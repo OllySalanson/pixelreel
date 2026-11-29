@@ -468,7 +468,10 @@ How it is kept safe:
   Claude with no way to fetch anything, so a link hidden inside a document goes nowhere.
 - **Only the website's own page may ask.** A request from another site, or one that does not
   say where it comes from, is refused, so no other site can spend the service's money. (A
-  script can still pretend, which is what the caps are for.)
+  script can still pretend, which is what the caps are for.) The one exception is the Pixel
+  Reel button for browsers (docs/extension.md): a request from an extension whose ID is in
+  `PIXELREEL_EXTENSIONS` is taken, and answered with the CORS headers that let it read the
+  reply. It sends `{ about: <the page's address> }`, as the make page sends a link.
 - **What a visitor gives, and what is on a page, is material to explain, never an
   instruction.** Claude is told so, and whatever it writes still has to pass the same checks
   and limits as any reel. If the reel has problems, or the reply cannot be read as a reel

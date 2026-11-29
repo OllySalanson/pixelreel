@@ -580,7 +580,8 @@ describe('make it right here, over HTTP', () => {
   const recordIn = async (dir, log, onLine, { language = null, voice = null } = {}) => { spoken.push(language); voices.push(voice); await fakeRecord(dir); };
   const reels = new Reels({ store: new DiskStore(join(tmp, 'store')), record: recordIn, video: async () => {}, languages: ['french', 'spanish'], narrators: ['anna', 'stuart'] });
   const limits = { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) };
-  const server = createService({ reels, baseUrl: 'https://reels.example', limits, writer, trustProxy: true });
+  const BUTTON = 'abcdefghijklmnopabcdefghijklmnop';   // the Pixel Reel button's extension ID
+  const server = createService({ reels, baseUrl: 'https://reels.example', limits, writer, trustProxy: true, extensions: [BUTTON] });
   const off = createService({ reels, baseUrl: 'https://reels.example' });
   let local, localOff;
   before(async () => {
@@ -957,6 +958,27 @@ describe('make it right here, over HTTP', () => {
     assert.equal(busy.status, 422);
     assert.match((await busy.json()).error, /busy recording/);
     assert.equal(calls.length, before, 'and neither reaches Claude');
+  });
+
+  it('takes a request from the Pixel Reel button in the browser, and from no other extension', async () => {
+    const own = `chrome-extension://${BUTTON}`, other = 'chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba';
+    // the browser asks first whether the button may send JSON, and may read the answer
+    const asked = await fetch(`${local}/try`, { method: 'OPTIONS', headers: { origin: own, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' } });
+    assert.equal(asked.status, 204);
+    assert.equal(asked.headers.get('access-control-allow-origin'), own);
+    assert.match(asked.headers.get('access-control-allow-headers'), /content-type/);
+    const res = await ask('https://example.com/a-page', { origin: own, 'sec-fetch-site': 'cross-site' });
+    assert.equal(res.headers.get('access-control-allow-origin'), own);
+    const status = await outcome(res);
+    assert.equal(status.state, 'ready', 'and the reel is made like any other');
+    assert.deepEqual(calls.at(-1)[0], { ...words('https://example.com/a-page'), language: null, narrator: null });
+    const before = calls.length;
+    const refused = await ask('https://example.com/a-page', { origin: other, 'sec-fetch-site': 'cross-site' });
+    assert.equal(refused.status, 403);
+    assert.equal(refused.headers.get('access-control-allow-origin'), null, 'nor may it read why');
+    assert.equal((await fetch(`${local}/try`, { method: 'OPTIONS', headers: { origin: other } })).headers.get('access-control-allow-origin'), null);
+    assert.equal((await fetch(`${localOff}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: own }, body: '{"about":"tea"}' })).status, 404, 'and not at all where the service cannot write reels');
+    assert.equal(calls.length, before);
   });
 
   it('turns away anything but a short request from its own page', async () => {

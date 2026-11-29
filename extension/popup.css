@@ -1,0 +1,42 @@
+/* The Pixel Reel button's little window: Reelie under the night sky, as on the website. */
+@font-face { font-family: 'Orange Kid'; src: url('fonts/orange-kid.woff2') format('woff2'); }
+@font-face { font-family: 'Lexend'; src: url('fonts/lexend.woff2') format('woff2'); font-weight: 100 900; }
+
+:root { --night: #0b1220; --dusk: #24476b; --gold: #ffcc4d; --cream: #f8f7dd; --ink: #141b2d; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--night); }
+body { width: 300px; color: var(--cream); font: 16px/1.5 'Lexend', system-ui, sans-serif; letter-spacing: 0.012em; }
+
+main {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 24px 20px 20px;
+  background: linear-gradient(var(--night), var(--dusk));
+}
+
+.reelie { image-rendering: pixelated; }
+[data-state='making'] .reelie { animation: bob 1.2s steps(2, jump-none) infinite alternate; }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+
+.sign { margin: 0; color: var(--gold); font: 32px/1 'Orange Kid', monospace; }
+/* one dot, then two, then three, and again */
+[data-state='making'] .dots { display: inline-block; animation: dots 1.5s steps(3, jump-start) infinite; }
+@keyframes dots { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+[data-state='sorry'] .sign { display: none; }
+
+.says { margin: 0; text-align: center; }
+.says:empty { display: none; }
+
+.again {
+  min-height: 44px; padding: 8px 20px;
+  border: 0; border-radius: 0; box-shadow: 0 4px 0 #b88a1f;
+  background: var(--gold); color: var(--ink);
+  font: 600 16px/1 'Lexend', system-ui, sans-serif; cursor: pointer;
+}
+.again:hover { background: #ffd970; }
+.again:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+.again:active { transform: translateY(2px); box-shadow: 0 2px 0 #b88a1f; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reelie, .dots { animation: none !important; }
+}

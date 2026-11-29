@@ -4,7 +4,7 @@
 import { calm, onComfortChange } from './calm.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
-import { forgetMine, mineStorage, openedMine, readMine, rememberMine, updateMine } from './mine.js';
+import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, updateMine } from './mine.js';
 import { startNotes } from './notes.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { showOf, waitingFor } from './reels.js';
@@ -22,6 +22,11 @@ export function startWatching() {
   const big = root.querySelector('.reel-big'), words = root.querySelector('.reel-words p');
   const heading = document.getElementById('watch-title'), name = root.querySelector('.reel-title');
   const mine = mineStorage();
+  // a reel the Pixel Reel button began comes with its key after the "#": kept with the list, and gone from the address, which may be shared
+  if (/(^#|&)key=/.test(location.hash)) {
+    if (takeKey(mine, { id, title: heading.textContent }, location.hash)) count('make_step', { step: 'reel_begun', from: 'button' });
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }
   // My notes, beside the reel, where the service can write the next reel from them
   const notes = holder.dataset.here === 'on' ? startNotes(id) : null;
   // a reel made from the notes left on another leads back to that one
