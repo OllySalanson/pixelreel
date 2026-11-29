@@ -26,6 +26,8 @@
 // PIXELREEL_NARRATORS (such as anna,stuart) lets someone ask for a narrator other than Peter.
 // PIXELREEL_PICTURES=cards puts the pictures back to the cards alone, as before the stage.
 // PIXELREEL_ANALYTICS (a Google Analytics measurement ID, G-...) counts the website's visits there.
+// PIXELREEL_EXTENSIONS lists the IDs of the Pixel Reel buttons for browsers (extension/, comma-separated)
+// that may ask Make it right here for a reel about the page they are on (docs/extension.md).
 // PIXELREEL_BOTTLE_KEY is Olly's own key to Message in a Bottle's note button (the link
 // #bottle=<key>), and PIXELREEL_BOTTLE_READER the admin key, which adds sites and people and
 // reads the notes (the message-in-a-bottle package's README). It sends email through Resend
@@ -153,7 +155,11 @@ if (bottle.mail && replyTo) {
 const counting = measurementOf(process.env.PIXELREEL_ANALYTICS ?? '');
 if (process.env.PIXELREEL_ANALYTICS && !counting) log(`PIXELREEL_ANALYTICS: "${process.env.PIXELREEL_ANALYTICS}" is not a Google Analytics measurement ID (G-...); visits are not counted`);
 else if (counting) log(`visits are counted with Google Analytics (${counting})`);
-const server = createService({ reels, baseUrl, log, limits, writer, hearing, hearFor, bottle, counting, trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+// the Pixel Reel buttons for browsers that may ask for a reel: each an extension's ID, 32 letters from a to p
+const extensions = (process.env.PIXELREEL_EXTENSIONS ?? '').split(',').map((id) => id.trim()).filter(Boolean);
+for (const id of extensions.filter((each) => !/^[a-p]{32}$/.test(each))) log(`PIXELREEL_EXTENSIONS: "${id}" is not an extension's ID (32 letters from a to p); it is ignored`);
+if (extensions.length && writer) log(`the Pixel Reel button may ask for reels from ${extensions.length === 1 ? 'one browser extension' : `${extensions.length} browser extensions`}`);
+const server = createService({ reels, baseUrl, log, limits, writer, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 server.listen(port, () => log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}`));
 
 const stop = () => {

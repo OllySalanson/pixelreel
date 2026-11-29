@@ -61,6 +61,22 @@ seen by whoever might get the link.
   them again, name them, and delete them. The list is never sent to Pixel Reel. Delete a
   reel from it and the reel is gone at once, with its recordings and video.
 
+## The Pixel Reel button for your browser
+
+The Pixel Reel button (an extension for Chrome and Brave) makes a reel about the web page you
+press it on.
+
+- It can see the page only when you press it, and only the page's address. It never reads
+  what is on the page, your other tabs, or your history.
+- When you press it, it sends that address to Pixel Reel, and nothing else. Claude reads the
+  page from the address, as it would a link you gave on this website, so a page you need to
+  sign in to see cannot be read.
+- The reel opens on this website, in a new tab, like any other reel made here. The key that
+  lets you delete it is handed to that tab after the "#" of its address, which a browser
+  never sends to a website: the page keeps it in your list of reels, on your own device.
+- The button keeps nothing itself: no settings, no list, nothing about you. It does not count
+  what you do with it.
+
 ## Questions
 
 Ask at: [contact to be added].

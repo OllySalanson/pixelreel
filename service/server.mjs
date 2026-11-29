@@ -196,11 +196,19 @@ const keptNotes = (source) => [...source.notes, ...(source.file ? [`(with a ${so
 async function handleTry(req, res, context) {
   const { reels, writer, limits, trustProxy, baseUrl } = context;
   if (!writer) { sendSitePage(req, res, 404, 'not-found', context); return; }
+  // The Pixel Reel button in a browser's toolbar (extension/) asks from its own address, which
+  // no web page can claim: only the buttons in `extensions` may, and the browser lets them read the answer.
+  const button = context.extensions.has(req.headers.origin) ? { 'access-control-allow-origin': req.headers.origin, vary: 'origin' } : null;
+  if (req.method === 'OPTIONS' && button) {
+    res.writeHead(204, { ...SAFE, ...button, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '600' }).end();
+    return;
+  }
+  for (const [name, value] of Object.entries(button ?? {})) res.setHeader(name, value);
   if (req.method !== 'POST') { res.setHeader('allow', 'POST'); sendJson(res, 405, { error: 'Ask with POST.' }); return; }
   // Only the website's own page may ask, so no other site can spend this service's money. A
   // browser says where a request comes from; anything that does not say is turned away too.
-  const elsewhere = req.headers.origin !== new URL(baseUrl).origin ||
-    (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin');
+  const elsewhere = !button && (req.headers.origin !== new URL(baseUrl).origin ||
+    (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin'));
   if (elsewhere) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
   const type = req.headers['content-type'], words = /^application\/json\b/i.test(type ?? '');
   const tooBig = () => {
@@ -428,10 +436,13 @@ async function sendWatchCard(req, res, name, { reels, cards, fresh, log }) {
  * button for the people on each site's list, this one's and other sites', with this site's
  * /review page where they sign in; `key` is Olly's own, and `reader` the admin key.
  * `counting` (a Google Analytics measurement ID) has every page of the site count its visits (site/js/count.js).
+ * `extensions` are the IDs of the Pixel Reel buttons for browsers (extension/, docs/extension.md) that may ask
+ * Make it right here for a reel about the page they are on, as the website's own pages may.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [] }) {
   const context = {
     reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pages: new Map(), cards: new Map(), writing: new Set(),
+    extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches

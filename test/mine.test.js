@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calledMine, deleteMine, forgetMine, MINE, MOST, openedMine, readMine, rememberMine, updateMine } from '../site/js/mine.js';
+import { calledMine, deleteMine, forgetMine, MINE, MOST, openedMine, readMine, rememberMine, takeKey, updateMine } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -98,5 +98,17 @@ describe('your reels, kept on this device', () => {
     rememberMine(storage, { id: id(2), title: 'Gone', expires: LATER, key: 'k' }, Date.now());
     assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: answering(404) }), 'gone');
     assert.deepEqual(readMine(storage), [], 'one that had gone already comes off the list too');
+  });
+
+  it('takes the key the Pixel Reel button hands over in the address, so its maker can delete it', () => {
+    const storage = fakeStorage();
+    assert.equal(takeKey(storage, { id: id(1), title: 'Your reel' }, '#key=a%2Bkey_1', NOW), true);
+    assert.deepEqual(readMine(storage, NOW).map((reel) => [reel.id, reel.key, reel.made]), [[id(1), 'a+key_1', NOW]], 'listed as one made here');
+    assert.equal(takeKey(storage, { id: id(1), title: 'Your reel' }, '#key=a-guess', NOW), false, 'a link with another key in it cannot take that one away');
+    assert.equal(readMine(storage, NOW)[0].key, 'a+key_1');
+    assert.equal(takeKey(storage, { id: id(2), title: 'x' }, '#bottle=abc', NOW), false, 'an address with no key adds nothing');
+    assert.equal(takeKey(storage, { id: id(2), title: 'x' }, '#key=', NOW), false);
+    openedMine(storage, { id: id(3), title: 'Sent to me', expires: LATER }, NOW);
+    assert.equal(takeKey(storage, { id: id(3), title: 'Sent to me' }, '#key=k3', NOW), true, 'one opened here before, with no key, takes it');
   });
 });

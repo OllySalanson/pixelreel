@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Pixel Reel",
+  "short_name": "Pixel Reel",
+  "version": "0.1.0",
+  "description": "Press it on any web page and Pixel Reel makes a short pixel-art cartoon about it, read aloud in a warm voice.",
+  "homepage_url": "https://pixelreel.pro",
+  "action": {
+    "default_title": "Make a pixel reel about this page",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "permissions": ["activeTab"],
+  "minimum_chrome_version": "102"
+}

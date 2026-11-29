@@ -235,6 +235,18 @@ npm run deploy -- --update-env-vars PIXELREEL_ANALYTICS=G-MJV7K1QL78
 `PIXELREEL_ANALYTICS=` (empty) switches it off, and the pages go back to loading nothing from
 anywhere else.
 
+### The Pixel Reel button
+
+The browser extension (docs/extension.md) asks Make it right here for reels from its own
+address, which the service turns away unless its ID is listed. Once the Chrome Web Store has
+given it an ID (when it is first uploaded, before review):
+
+```sh
+npm run deploy -- --update-env-vars PIXELREEL_EXTENSIONS=<the ID>
+```
+
+Several IDs go comma-separated; empty turns every one away.
+
 ### Message in a Bottle
 
 The note button (Message in a Bottle, a package of its own in the private repository

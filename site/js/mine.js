@@ -89,6 +89,19 @@ export function openedMine(storage, reel, now = Date.now()) {
   return readMine(storage, now);
 }
 
+/**
+ * A reel begun by the Pixel Reel button in the browser's toolbar (extension/) opens on its own
+ * page with the key the service gave it after the "#" of the address, as `#key=...`, since
+ * the button cannot reach this site's storage: it joins the list as one made here. A reel
+ * already listed with a key keeps its own, so a link with a key in it cannot take that away.
+ * Says whether the key was taken.
+ */
+export function takeKey(storage, reel, hash, now = Date.now()) {
+  const key = new URLSearchParams(String(hash).replace(/^#/, '')).get('key');
+  if (!key || readMine(storage, now).some((each) => each.id === reel.id && each.key)) return false;
+  return rememberMine(storage, { ...reel, key }, now).some((each) => each.id === reel.id && each.key === key.slice(0, 200));
+}
+
 /** Takes a reel off the list. Gives back the list. */
 export function forgetMine(storage, id, now = Date.now()) {
   const before = readMine(storage, now), reels = before.filter((reel) => reel.id !== id);
