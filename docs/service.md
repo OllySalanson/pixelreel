@@ -93,6 +93,10 @@ Or by hand: in Claude, open **Customize > Connectors**, add a custom connector, 
 with `/mcp` on the end. It needs no sign-in. Custom connectors work on every Claude plan (the
 Free plan allows one).
 
+It is not in Claude's own connector directory yet. [claude-directory.md](claude-directory.md)
+has everything needed to list it there: Anthropic's rules and where Pixel Reel stands on each
+(its AI voice is the one big problem), the form filled in, and the pictures for the listing.
+
 Ask for something like *"Make me a pixel reel explaining how to read my gas meter."*, or
 paste in a letter and ask for a reel of it. Claude writes the scenes and gives you a link to
 the reel. In the chat it can be played within seconds, while the rest of the voice is
