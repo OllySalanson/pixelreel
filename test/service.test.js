@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
-import { EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId } from '../service/mcp.mjs';
+import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, isId, KEEP_DAYS, languageName, NARRATORS, newId, Reels } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
@@ -485,6 +485,25 @@ describe('the reels service', () => {
   });
 });
 
+describe('when something breaks on the service\'s side', () => {
+  it('a tool says what happened and what to do, never a bare internal error, and the detail goes to the log', async () => {
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const logged = [];
+    const broken = { status: async () => { throw new Error('the bucket is unreachable'); } };
+    const server = createMcpServer({ reels: broken, baseUrl: 'https://reels.example', log: (line) => logged.push(line) });
+    const [ours, theirs] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'test', version: '1' });
+    await Promise.all([server.connect(ours), client.connect(theirs)]);
+    const result = await client.callTool({ name: 'get_reel', arguments: { id: 'abcdefghijklmnopqrstuv' } });
+    assert.equal(result.isError, true);
+    assert.equal(result.content[0].text, 'Something went wrong on Pixel Reel\'s side, so this was not done. Try again in a minute. If it keeps happening, Pixel Reel may be down for a while.');
+    assert.equal(logged.length, 1);
+    assert.match(logged[0], /^mcp: get_reel: Error: the bucket is unreachable/);
+    await client.close();
+  });
+});
+
 describe('the service limits', () => {
   const scene = (extra = {}) => ({ title: 'A', caption: 'Short.', ...extra });
   const problems = (raw) => limitProblems(reelFromData(raw), raw);
@@ -661,10 +680,12 @@ describe('the service over HTTP', async () => {
     assert.deepEqual(client.getServerVersion(), {
       name: 'pixelreel', title: 'Pixel Reel', version: '0.1.0', websiteUrl: 'https://reels.example',
       description: 'Turns anything wordy into a short pixel-art cartoon, read aloud by a warm recorded narrator: for anyone who would rather watch than read.',
-      icons: [{ src: 'https://reels.example/site/art/icon-192.png', mimeType: 'image/png', sizes: ['192x192'] },
+      icons: [{ src: `data:image/png;base64,${readFileSync(new URL('../site/art/icon-128.png', import.meta.url)).toString('base64')}`, mimeType: 'image/png', sizes: ['128x128'] },
+        { src: 'https://reels.example/site/art/icon-192.png', mimeType: 'image/png', sizes: ['192x192'] },
         { src: 'https://reels.example/site/art/icon-512.png', mimeType: 'image/png', sizes: ['512x512'] }]
     });
-    for (const size of [192, 512]) assert.ok(staticFile(`/site/art/icon-${size}.png`), 'the picture is there to be shown');
+    assert.ok(readFileSync(new URL('../site/art/icon-128.png', import.meta.url)).length < 10 * 1024, 'the icon carried inline is under 10 KB, as Claude\'s directory asks');
+    for (const size of [128, 192, 512]) assert.ok(staticFile(`/site/art/icon-${size}.png`), 'the picture is there to be shown');
     assert.match(client.getInstructions(), /^Pixel Reel makes short pixel-art explainers/);
     assert.match(client.getInstructions(), /answer in one or two short sentences/);
     await client.close();
@@ -677,6 +698,8 @@ describe('the service over HTTP', async () => {
     assert.match(make.description, /or the number or length the person asked for/, 'and what the person asked for comes first');
     assert.match(make.description, /a letter, a bill, a document, a web page, how something works, or the chat so far/);
     assert.ok(make.description.length < 2000, 'short enough for clients that cut a long description off');
+    // Claude's directory: a description says what the tool does, not how Claude should behave; that is in the result
+    assert.doesNotMatch(make.description, /answer in one or two short sentences|Do not list the scenes|Do not wait/);
     const { properties, $defs } = make.inputSchema;
     assert.equal(properties.format.const, 'pixelreel/1');
     assert.equal(properties.images, undefined, 'no pictures from elsewhere, so none are offered');

@@ -104,7 +104,7 @@ async function handleMcp(req, res, context) {
   if (raw === null) { rpcError(res, 413, -32600, `A request may carry at most ${MAX_BODY / 1024} KB.`); return; }
   let body;
   try { body = JSON.parse(raw); } catch { rpcError(res, 400, -32700, 'The request is not valid JSON.'); return; }
-  const server = createMcpServer({ reels, baseUrl, limits, client: callerOf(req, trustProxy) });
+  const server = createMcpServer({ reels, baseUrl, limits, client: callerOf(req, trustProxy), log });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on('close', () => { transport.close(); server.close(); });
   try {

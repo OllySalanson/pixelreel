@@ -19,6 +19,17 @@ Pixel Reel keeps as little as it can, for as short a time as it can.
   in the computer's memory for up to a day, to stop anyone making too many reels. It is not
   written down, and it is gone when the service restarts.
 
+- **A line in a notebook, for longer:** for each reel made, the first few words of its title,
+  how many scenes it has, which kinds of picture it used, and what it is about in a word or two
+  (such as cooking or bills). Never what the reel says. This is how Pixel Reel learns which
+  pictures are missing, and it is kept after the reel is gone.
+
+## When you use it in Claude
+
+Pixel Reel gets only what Claude sends it to make, check, change or delete a reel: the reel's
+titles, captions, the words to say and the pictures. It never sees the rest of your chat, your
+files, or what Claude remembers about you.
+
 ## How long
 
 Reels are deleted after 30 days. Ask Claude to delete a reel and it is gone at once, with its
@@ -35,7 +46,9 @@ seen by whoever might get the link.
 - The voice is recorded on Pixel Reel's own computer, with an open speech model. Your words
   are not sent to a voice company or any other outside service.
 - Claude, which writes the scenes, is run by Anthropic, under Anthropic's own privacy policy.
-- Pixel Reel runs on a hosting company's computers, which store the reels for it.
+- Before a reel is watched, Pixel Reel may show its pictures and words to Claude once more,
+  through Anthropic's service for businesses, to check that each picture shows the right thing.
+- Pixel Reel runs on Google Cloud's computers, in Europe, which store the reels for it.
 
 ## This website
 

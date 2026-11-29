@@ -26,6 +26,9 @@ const SHOWS_PLAYER = { ui: { resourceUri: PLAYER_URI } };
 
 /** The in-chat player page for a service at `baseUrl`. Built once per address, as it never changes. */
 const players = new Map();
+
+/** The icon carried inside the connector's own answer, so a host can show it without fetching anything (Claude's directory asks for a PNG of 64 to 128 pixels, under 10 KB). */
+const INLINE_ICON = `data:image/png;base64,${readFileSync(new URL('../site/art/icon-128.png', import.meta.url)).toString('base64')}`;
 export function playerHtml(baseUrl) {
   if (!players.has(baseUrl)) {
     // the page's own words for while a reel is recorded, in every language a reel can be in, then the page's side of the protocol
@@ -170,7 +173,9 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage' } 
           : 'Open on a title picture, then show each idea happening on a stage: a place, the people and things in it, and moves between them, each cued to the words Peter says. reel_format has the full guide, the library and a finished reel.\n') +
         'To change a reel you made, send the whole reel again with "improves" set to its id: only the lines you changed are recorded again.\n' +
         'It answers at once with a link. The reel can be played within seconds in the chat, where the player shows, while the rest of the voice is recorded; at the link it plays once the voice is finished, which takes about as long as the reel lasts. ' +
-        `Do not wait or check on it. ${HAND_OVER}`,
+        // with the stage, the description says what the tool does and leaves how to answer to its result, as Claude's directory asks;
+        // the cards keep their words exactly as before (test/fixtures/cards-told.json)
+        (pictures === 'cards' ? `Do not wait or check on it. ${HAND_OVER}` : 'There is no need to wait or check on it: the player and the page wait by themselves.'),
       inputSchema: reelInput(languages, narrators, pictures),
       annotations: { title: 'Make a pixel reel', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       _meta: SHOWS_PLAYER
@@ -405,7 +410,7 @@ function describe(status, baseUrl) {
     writing: `"${status.title}" is still being written. It plays by itself, once it is written and recorded, at ${watch}`,
     queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     recording: `"${status.title}" is made (${about}) and ${who} is recording the voice now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
-    ready: `"${status.title}" is ready: ${status.scenes} scenes, ${clockTime(status.seconds * 1000)}. Watch it at ${watch}`,
+    ready: `"${status.title}" is ready: ${status.scenes} scenes, ${clockTime(status.seconds * 1000)}. Watch it at ${watch}\n${HAND_OVER}`,
     failed: `"${status.title}" could not be made. ${status.error ?? ''}`.trim()
   }[status.state];
   const kept = status.kept && status.state !== 'ready' && status.state !== 'failed'
@@ -419,13 +424,13 @@ function describe(status, baseUrl) {
  * An MCP server for `reels` (a Reels), giving links on `baseUrl` (such as https://pixelreel.example).
  * `limits` ({ reels, videos }, each a RateLimit) count what `client` (the caller's address) asks for.
  */
-export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, version = '0.1.0' }) {
+export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, version = '0.1.0', log = (line) => console.error(line) }) {
   const art = `${baseUrl}/site/art`;
   const server = new Server(
     {
       name: 'pixelreel', title: 'Pixel Reel', version, websiteUrl: baseUrl,
       description: 'Turns anything wordy into a short pixel-art cartoon, read aloud by a warm recorded narrator: for anyone who would rather watch than read.',
-      icons: [{ src: `${art}/icon-192.png`, mimeType: 'image/png', sizes: ['192x192'] }, { src: `${art}/icon-512.png`, mimeType: 'image/png', sizes: ['512x512'] }]
+      icons: [{ src: INLINE_ICON, mimeType: 'image/png', sizes: ['128x128'] }, { src: `${art}/icon-192.png`, mimeType: 'image/png', sizes: ['192x192'] }, { src: `${art}/icon-512.png`, mimeType: 'image/png', sizes: ['512x512'] }]
     },
     {
       capabilities: { tools: {}, resources: {}, prompts: {} },
@@ -457,7 +462,16 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
       }]
     };
   });
-  server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    try {
+      return await callTool(request);
+    } catch (err) {
+      // never a bare "Internal error": say what happened and what to do, and keep the detail for the log
+      log(`mcp: ${request.params?.name}: ${err.stack ?? err}`);
+      return failure('Something went wrong on Pixel Reel\'s side, so this was not done. Try again in a minute. If it keeps happening, Pixel Reel may be down for a while.');
+    }
+  });
+  async function callTool({ params }) {
     const args = params.arguments ?? {};
     const id = reelId(args.id);   // the tools that take a reel take its id or its link
     switch (params.name) {
@@ -514,6 +528,6 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
       default:
         return failure(`There is no tool called ${params.name}.`);
     }
-  });
+  }
   return server;
 }
