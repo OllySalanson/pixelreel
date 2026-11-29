@@ -83,6 +83,8 @@ async function main() {
   save('touch-icon.png', icon(180, 5));
   save('icon-192.png', icon(192, 5));
   save('icon-512.png', icon(512, 14));
+  // small enough to carry inside the connector's own answer, as Claude's directory asks (64 to 128 pixels, under 10 KB)
+  save('icon-128.png', icon(128, 4));
   // smaller in its square, so nothing of Reelie is lost when a phone cuts the icon into a circle
   save('icon-maskable-192.png', icon(192, 4));
   save('icon-maskable-512.png', icon(512, 10));
