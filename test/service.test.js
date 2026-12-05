@@ -997,6 +997,9 @@ describe('the service over HTTP', async () => {
       assert.match(words(made), /and Anna is recording the voice now/);
       assert.equal(made.structuredContent.narrator, 'anna');
       assert.equal((await (await fetch(`${at}/r/${made.structuredContent.id}/play.json`)).json()).narrator, 'Anna', 'the player is told who is reading');
+      // a name as Claude writes it, with its capital, is the same narrator
+      assert.equal((await choosing.callTool({ name: 'make_reel', arguments: { ...tea, narrator: ' Stuart ' } })).structuredContent.narrator, 'stuart');
+      assert.equal((await choosing.callTool({ name: 'make_reel', arguments: { ...tea, narrator: 'Peter' } })).structuredContent.narrator, undefined);
       const refused = await choosing.callTool({ name: 'make_reel', arguments: { ...tea, narrator: 'paul' } });
       assert.match(words(refused), /narrator: the narrators here are Peter, Anna, Stuart, not "paul"/);
       await choosing.close();
