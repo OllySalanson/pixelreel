@@ -19,8 +19,17 @@ describe('the Pixel Reel button', () => {
   it('sends only the address of a web page, as the website takes a link', () => {
     assert.equal(ABOUT_MAX, SITE_ABOUT_MAX);
     assert.equal(addressOf('https://example.com/a/page?x=1#part'), 'https://example.com/a/page?x=1#part');
-    for (const url of ['chrome://extensions/', 'brave://settings', 'file:///home/me/letter.pdf', 'about:blank', '', undefined]) {
+    for (const url of ['chrome://extensions/', 'brave://settings', 'about:blank', '', undefined]) {
       assert.throws(() => addressOf(url), (err) => err instanceof SayError && err.message === SAYS.notPage, String(url));
+    }
+    // a file on this computer (a PDF opened in the browser, say), or a page only on this network, the website could never read
+    assert.throws(() => addressOf('file:///home/me/letter.pdf'), { message: SAYS.ownFile });
+    for (const url of ['http://localhost:3000/', 'http://127.0.0.1/', 'http://192.168.1.1/admin', 'http://10.0.0.5/', 'http://172.20.1.1/', 'http://169.254.1.1/',
+      'http://[::1]:8080/', 'http://[fd00::1]/', 'http://intranet/wiki', 'http://printer.local/', 'https://wiki.corp.internal/page', 'http://router.home.arpa/']) {
+      assert.throws(() => addressOf(url), { message: SAYS.ownNetwork }, url);
+    }
+    for (const url of ['https://172.15.0.1/', 'https://8.8.8.8/', 'https://[2001:db8::1]/', 'https://localhost.example.com/', 'https://example.local.com/']) {
+      assert.equal(addressOf(url), url, `${url} is on the internet`);
     }
     const long = `https://example.com/page?${'q'.repeat(ABOUT_MAX)}`;
     assert.equal(addressOf(`${long}#${'h'.repeat(10)}`), 'https://example.com/page', 'a long address loses its "#", then its "?"');

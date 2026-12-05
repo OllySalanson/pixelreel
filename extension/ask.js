@@ -8,6 +8,8 @@ export const ABOUT_MAX = 600;
 /** What the button says, in plain words, when it cannot make a reel. */
 export const SAYS = {
   notPage: 'Pixel Reel makes a reel about a web page. Open one, then press me again.',
+  ownFile: 'This is a file on your computer, so Pixel Reel cannot see it. Give it to pixelreel.pro/make instead.',
+  ownNetwork: 'This page is only on your own network, so Pixel Reel cannot read it. Try a page on the internet.',
   tooLong: 'That address is too long for Pixel Reel. Try the page it came from.',
   offline: 'That did not work. Check your internet, then try again.',
   failed: 'That did not work. Try again in a minute.'
@@ -22,14 +24,32 @@ export class SayError extends Error {
 }
 
 /**
+ * True if `host` (a URL's hostname) can only be reached from the network it is on: this
+ * computer, a home or office network, a name with no dots. The website reads pages from the
+ * internet, so it could never read one of these.
+ */
+export function onlyHere(host) {
+  const name = host.toLowerCase().replace(/\.$/, '');
+  if (name.startsWith('[')) return /^\[(::1?|f[cd][0-9a-f]*:.*|fe[89ab][0-9a-f]*:.*)\]$/.test(name);
+  const ip = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(name)?.slice(1).map(Number);
+  if (ip) {
+    const [a, b] = ip;
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
+  }
+  return !name.includes('.') || /\.(localhost|local|internal|lan|home\.arpa)$/.test(name);
+}
+
+/**
  * The address of the page to make a reel about, as the website takes it, or a SayError: only
- * a web page (http or https) can be read, and an address that is too long loses what comes
- * after its "#", then its "?", which most pages can do without.
+ * a web page (http or https) on the internet can be read, and an address that is too long
+ * loses what comes after its "#", then its "?", which most pages can do without.
  */
 export function addressOf(url) {
   let page;
   try { page = new URL(url); } catch { throw new SayError(SAYS.notPage); }
+  if (page.protocol === 'file:') throw new SayError(SAYS.ownFile);
   if (page.protocol !== 'https:' && page.protocol !== 'http:') throw new SayError(SAYS.notPage);
+  if (onlyHere(page.hostname)) throw new SayError(SAYS.ownNetwork);
   if (page.href.length <= ABOUT_MAX) return page.href;
   page.hash = '';
   if (page.href.length <= ABOUT_MAX) return page.href;
