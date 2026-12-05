@@ -454,13 +454,17 @@ export class ReelPlayer {
   }
 
   /**
-   * Marks the player when what the page offers at the end is taller than the picture, so
-   * the words and buttons it then lies over are hidden rather than cut through by its edge.
+   * Marks the player when what the page offers at the end is taller than the picture, and
+   * each of the title, the words and the buttons that it then lies over, so that those are
+   * hidden rather than cut through by its edge. Those it does not reach stay where they are,
+   * rather than leave an empty block under it.
    */
   markEndOver() {
     if (!this.end) return;
     const over = !this.end.hidden && this.end.offsetHeight > this.end.parentElement.offsetHeight + 1;
     this.root.classList.toggle('end-over', over);
+    const reach = over ? this.end.getBoundingClientRect().bottom : -Infinity;
+    for (const part of [this.title, this.time, this.words, this.playKey.parentElement]) part.classList.toggle('is-under', part.getBoundingClientRect().top < reach);
   }
 
   /**
