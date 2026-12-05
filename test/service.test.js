@@ -779,7 +779,8 @@ describe('the service over HTTP', async () => {
     await reels.idle();
     const ready = await client.callTool({ name: 'get_reel', arguments: { id } });
     assert.match(words(ready), /^"Tea" is ready: 2 scenes, 0:14\. Watch it at https:\/\/reels\.example\/r\//);
-    assert.match(await waiting.text(), /<h1 class="sr-only" id="watch-title">Tea<\/h1>/, 'the page is there at once, and waits for the voice itself');
+    const waitingHtml = await waiting.text();
+    assert.match(waitingHtml, /<h1 class="sr-only" id="watch-title">Tea<\/h1>/, 'the page is there at once, and waits for the voice itself');
 
     const page = await fetch(`${local}/r/${id}`);
     const html = await page.text();
@@ -787,7 +788,8 @@ describe('the service over HTTP', async () => {
     assert.equal(page.headers.get('content-security-policy'), SITE_POLICY, "a reel's page loads only the service's own files");
     assert.equal(page.headers.get('cache-control'), 'no-store');
     assert.match(html, /<title>Tea - Pixel Reel<\/title>/);
-    assert.match(html, new RegExp(`<div class="wrap watch-in" id="watch" data-watch="${id}" data-here="off" data-mic="off">`), 'the player on the page asks the service for this reel');
+    assert.match(html, new RegExp(`<div class="wrap watch-in" id="watch" data-watch="${id}" data-state="ready" data-here="off" data-mic="off">`), 'the player on the page asks the service for this reel, and the page says it is made, so it keeps no room for the words of one still being made');
+    assert.match(waitingHtml, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-state="(writing|queued|recording)"/, 'which one still being made does');
     assert.match(html, new RegExp(`<meta property="og:image" content="https://reels\\.example/r/${id}/card\\.png">`), 'a link sent in a message shows the reel\'s own picture');
     assert.match(html, /<meta property="og:image:alt" content="Tea: a pixel reel\. Press Play\.">/);
     const card = await fetch(`${local}/r/${id}/card.png`);
