@@ -2235,3 +2235,19 @@ they were not checked by speech-to-text this time.
 | A made reel's page at 390 x 844, while its scripts load and once they have: before (left pair) and after (right pair) |
 | --- |
 | ![Four pictures of a made reel's page on a phone. In the left pair, while the scripts load the player is titled A pixel reel on one line; once they have, it says How to read your gas meter on two lines and the buttons are lower. In the right pair, the player says How to read your gas meter from the start, and the player does not move; the buttons under it still appear once the reel is ready.](log/v110-made-reel-title.jpg) |
+
+### Version 111
+
+- **On a phone, the button that fills the screen no longer covers the picture.** It sat in the
+  picture's bottom corner, on the idea that pictures are plain there. On a phone the picture is
+  so small that this 44-pixel button covered a quarter to a third of its height, and a table
+  reaches that corner: on a bill's table at 320 wide it hid the last amounts, the total due
+  among them. On a player under 31rem wide it now sits under the picture, at the end of the bar
+  that shows where you are, which is made as tall as the button there (and so is easier to
+  press). When what a reel offers at its end is taller than the picture and lies over the bar,
+  the button goes with the words under it. On a full screen, and on a bigger player, it is
+  where it was.
+
+| A bill's table at 320 x 568: before (left) and after (right) |
+| --- |
+| ![Two pictures of a reel on a phone showing a table of a bill. On the left, the full screen button sits over the table's bottom right corner, hiding the VAT amount and the total, 115 pounds 8. On the right, the whole table shows, and the button is under the picture, at the end of a taller bar.](log/v111-full-screen-button.jpg) |
