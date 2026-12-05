@@ -797,8 +797,11 @@ code.address { display: inline-block; max-width: 100%; padding: 0.55rem 0.9rem; 
 
 /* ---------------------------------------------------------------- the theatre: a reel over the page */
 dialog { color: var(--ink); }
-.theatre { --focus: #ffffff; position: fixed; width: min(100vw - 1.5rem, calc((100dvh - 26.5rem) * 16 / 9), 62rem); min-width: min(100vw - 1.5rem, 22rem); max-width: none; max-height: calc(100dvh - 1.5rem); padding: 0; border: 0; overflow: auto; background: var(--night); color: var(--cream);
+.theatre { --focus: #ffffff; position: fixed; width: min(100vw - 1.5rem, calc((100dvh - 26.5rem) * 16 / 9), 62rem); min-width: min(100vw - 1.5rem, max(22rem, min(44rem, (100dvh - 6rem) * 16 / 9))); max-width: none; max-height: calc(100dvh - 1.5rem); padding: 0; border: 0; overflow: auto; background: var(--night); color: var(--cream);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
+/* On a short, wide screen (a 1366 x 650 laptop) the width that would fit the whole theatre
+   on the screen is narrow, and narrow it wraps its title and buttons and grows taller than
+   it saves: so it is never narrower than 44rem where that leaves the picture on the screen. */
 .theatre::backdrop { background: rgba(4, 7, 14, 0.9); }
 .theatre-in { padding: 1.25rem 1.5rem 1.5rem; }
 /* the reel's name with Close beside it, while the name's longest word has room there: when it has not, Close goes above it */
