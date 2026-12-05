@@ -661,6 +661,18 @@ describe('the service over HTTP', async () => {
   };
   const words = (result) => result.content.map((c) => c.text).join('\n');
 
+  it("names who reads a reel under its link in a message, when it is not Peter", async () => {
+    reels.narrators.push('anna');
+    try {
+      const { id } = await reels.create({ format: 'pixelreel/1', title: 'Owls', scenes: [{ title: 'Hoot', caption: 'Owls hoot at night.' }] }, { narrator: 'anna' });
+      const html = await (await fetch(`${local}/r/${id}`)).text();
+      for (const meta of ['name="description"', 'property="og:description"']) {
+        assert.ok(html.includes(`<meta ${meta} content="A pixel reel: a short cartoon with a warm voice. Press Play, and Anna will read it to you.">`), meta);
+      }
+      assert.doesNotMatch(html, /Peter will read it/);
+    } finally { reels.narrators.pop(); }
+  });
+
   it('lists its tools, each titled and marked read-only or destructive', async () => {
     const client = await connect();
     const { tools } = await client.listTools();
@@ -792,6 +804,7 @@ describe('the service over HTTP', async () => {
     assert.match(waitingHtml, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-state="(writing|queued|recording)"/, 'which one still being made does');
     assert.match(html, new RegExp(`<meta property="og:image" content="https://reels\\.example/r/${id}/card\\.png">`), 'a link sent in a message shows the reel\'s own picture');
     assert.match(html, /<meta property="og:image:alt" content="Tea: a pixel reel\. Press Play\.">/);
+    assert.match(html, /<meta property="og:description" content="A pixel reel: a short cartoon with a warm voice\. Press Play, and Peter will read it to you\.">/);
     const card = await fetch(`${local}/r/${id}/card.png`);
     assert.equal(card.status, 200);
     assert.equal(card.headers.get('content-type'), 'image/png');
