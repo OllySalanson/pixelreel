@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -503,5 +505,22 @@ describe('npm run check', () => {
     const nothing = await checkReel(join(dir, 'nothing-here'));
     assert.equal(nothing.ok, false);
     assert.match(nothing.report[0], /there is no reel\.js or reel\.json here\./);
+  });
+});
+
+describe('npm start', () => {
+  const serve = fileURLToPath(new URL('../scripts/serve.mjs', import.meta.url));
+
+  it('says plainly when its port is taken, or is not a port, instead of a stack trace', async () => {
+    const taken = createServer();
+    await new Promise((ok) => taken.listen(0, '127.0.0.1', ok));
+    const { port } = taken.address();
+    const busy = spawnSync(process.execPath, [serve, '--port', String(port)], { encoding: 'utf8', timeout: 10000 });
+    taken.close();
+    assert.equal(busy.status, 1);
+    assert.equal(busy.stderr.trim(), `Port ${port} is in use already, perhaps by pixelreel itself: try http://localhost:${port}/. To use another port: npm start -- --port 9000`);
+    const wrong = spawnSync(process.execPath, [serve, '--port', 'abc'], { encoding: 'utf8', timeout: 10000 });
+    assert.equal(wrong.status, 1);
+    assert.equal(wrong.stderr.trim(), '"abc" is not a port. Give a number such as 9000: npm start -- --port 9000');
   });
 });
