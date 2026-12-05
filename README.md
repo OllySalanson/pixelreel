@@ -150,9 +150,12 @@ In Claude Code, the same skill comes as a plugin from this repository:
 Inside a checkout of this project, Claude can also record the narrator for you with
 `npm run voices`.
 
-Or run the Pixel Reel service and add it to Claude as a connector: Claude writes the scenes,
-the service records the narrator and hands back a link to watch, and an MP4 if you ask. See
-[docs/service.md](docs/service.md).
+Or add Pixel Reel to Claude as a connector: Claude writes the scenes, the service records the
+narrator and hands back a link to watch (and plays the reel right there in the chat), and an MP4
+if you ask. The hosted one is free at `https://pixelreel.pro/mcp`: in Claude, Customize >
+Connectors > Add > Add custom connector, or open [pixelreel.pro/add](https://pixelreel.pro/add),
+which fills it in. [pixelreel.pro/claude](https://pixelreel.pro/claude) shows the steps. To run
+your own, see [docs/service.md](docs/service.md).
 
 ## Write a scene
 
