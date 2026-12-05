@@ -400,17 +400,20 @@ const links = (baseUrl, id) => ({ watch: `${baseUrl}/r/${id}`, video: `${baseUrl
 /** A tool result that says `words`, and carries `data` for clients that read data: some show Claude only that, so the words go in it too. */
 const told = (words, data) => ({ ...text(words), structuredContent: { ...data, message: words } });
 
+/** "1 scene" or "6 scenes". */
+const scenesOf = (count) => `${count} ${count === 1 ? 'scene' : 'scenes'}`;
+
 /** A reel's status in plain words, with its links, as a tool result. */
 function describe(status, baseUrl) {
   const { watch, video } = links(baseUrl, status.id);
-  const about = `${status.scenes} scenes, about ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}`;
+  const about = `${scenesOf(status.scenes)}, about ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}`;
   const who = status.narrator ? languageName(status.narrator) : 'Peter';
   const plays = `In the chat, where the player shows, it can be played within seconds, while the rest is recorded. At ${watch} it plays once the voice is finished, in about ${clockTime(status.seconds * 1000)}.`;
   const said = {
     writing: `"${status.title}" is still being written. It plays by itself, once it is written and recorded, at ${watch}`,
     queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     recording: `"${status.title}" is made (${about}) and ${who} is recording the voice now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
-    ready: `"${status.title}" is ready: ${status.scenes} scenes, ${clockTime(status.seconds * 1000)}. Watch it at ${watch}\n${HAND_OVER}`,
+    ready: `"${status.title}" is ready: ${scenesOf(status.scenes)}, ${clockTime(status.seconds * 1000)}. Watch it at ${watch}\n${HAND_OVER}`,
     failed: `"${status.title}" could not be made. ${status.error ?? ''}`.trim()
   }[status.state];
   const kept = status.kept && status.state !== 'ready' && status.state !== 'failed'
