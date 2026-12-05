@@ -8,18 +8,25 @@ export const ABOUT_MAX = 600;
 /** What the button says, in plain words, when it cannot make a reel. */
 export const SAYS = {
   notPage: 'Pixel Reel makes a reel about a web page. Open one, then press me again.',
-  ownFile: 'This is a file on your computer, so Pixel Reel cannot see it. Give it to pixelreel.pro/make instead.',
+  ownFile: 'This is a file on your computer, so Pixel Reel cannot see it. Give it to the make page instead.',
   ownNetwork: 'This page is only on your own network, so Pixel Reel cannot read it. Try a page on the internet.',
   tooLong: 'That address is too long for Pixel Reel. Try the page it came from.',
   offline: 'That did not work. Check your internet, then try again.',
   failed: 'That did not work. Try again in a minute.'
 };
 
-/** Something the button can say to whoever pressed it; `again` when pressing Try again may help. */
+/** The make page, which takes a file (a PDF or a photo) that the button cannot send. */
+export const MAKE_PAGE = { label: 'Open the make page', url: `${SITE}/make` };
+
+/**
+ * Something the button can say to whoever pressed it; `again` when pressing Try again may
+ * help, and `go` ({ label, url }) a page that can do what the button cannot.
+ */
 export class SayError extends Error {
-  constructor(message, { again = false } = {}) {
+  constructor(message, { again = false, go = null } = {}) {
     super(message);
     this.again = again;
+    this.go = go;
   }
 }
 
@@ -47,7 +54,7 @@ export function onlyHere(host) {
 export function addressOf(url) {
   let page;
   try { page = new URL(url); } catch { throw new SayError(SAYS.notPage); }
-  if (page.protocol === 'file:') throw new SayError(SAYS.ownFile);
+  if (page.protocol === 'file:') throw new SayError(SAYS.ownFile, { go: MAKE_PAGE });
   if (page.protocol !== 'https:' && page.protocol !== 'http:') throw new SayError(SAYS.notPage);
   if (onlyHere(page.hostname)) throw new SayError(SAYS.ownNetwork);
   if (page.href.length <= ABOUT_MAX) return page.href;
