@@ -994,17 +994,22 @@
   {
    "name": "delete_reel",
    "title": "Delete a pixel reel",
-   "description": "Deletes a reel and its recordings and video now, instead of after 30 days. Its links stop working.",
+   "description": "Deletes a reel and its recordings and video now, instead of after 30 days. Its links stop working. Only whoever made it can, with the key make_reel gave them.",
    "inputSchema": {
     "type": "object",
     "additionalProperties": false,
     "required": [
-     "id"
+     "id",
+     "key"
     ],
     "properties": {
      "id": {
       "type": "string",
       "description": "The reel's id, as make_reel gave it, or the reel's link."
+     },
+     "key": {
+      "type": "string",
+      "description": "The reel's delete key, as make_reel gave it to whoever made the reel."
      }
     }
    },
@@ -2033,17 +2038,22 @@
   {
    "name": "delete_reel",
    "title": "Delete a pixel reel",
-   "description": "Deletes a reel and its recordings and video now, instead of after 30 days. Its links stop working.",
+   "description": "Deletes a reel and its recordings and video now, instead of after 30 days. Its links stop working. Only whoever made it can, with the key make_reel gave them.",
    "inputSchema": {
     "type": "object",
     "additionalProperties": false,
     "required": [
-     "id"
+     "id",
+     "key"
     ],
     "properties": {
      "id": {
       "type": "string",
       "description": "The reel's id, as make_reel gave it, or the reel's link."
+     },
+     "key": {
+      "type": "string",
+      "description": "The reel's delete key, as make_reel gave it to whoever made the reel."
      }
     }
    },

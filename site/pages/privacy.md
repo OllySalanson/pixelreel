@@ -32,8 +32,8 @@ files, or what Claude remembers about you.
 
 ## How long
 
-Reels are deleted after 30 days. Ask Claude to delete a reel and it is gone at once, with its
-recordings and video.
+Reels are deleted after 30 days. Ask Claude, in the chat where it was made, to delete a reel
+and it is gone at once, with its recordings and video. Nobody else can delete it.
 
 ## Who can see a reel
 

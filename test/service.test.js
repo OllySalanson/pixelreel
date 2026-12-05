@@ -806,7 +806,17 @@ describe('the service over HTTP', async () => {
     assert.equal(video.structuredContent.video, `https://reels.example/r/${id}/video.mp4`);
     assert.equal(await (await fetch(`${local}/r/${id}/video.mp4`)).text(), 'video of Tea');
 
-    assert.match(words(await client.callTool({ name: 'delete_reel', arguments: { id } })), /^Deleted\./);
+    // having its link is enough to watch it, never to delete it: only the key it was made with will do
+    const { key } = made.structuredContent;
+    assert.match(key, /^[\w-]{32}$/);
+    assert.match(words(made), new RegExp(`\\(reel id ${id}; its delete key, for delete_reel, is ${key}; kept until `));
+    for (const wrong of [undefined, '', 'x'.repeat(32)]) {
+      const refused = await client.callTool({ name: 'delete_reel', arguments: { id, key: wrong } });
+      assert.equal(refused.isError, true);
+      assert.match(words(refused), /^Only whoever made "Tea" can delete it, with the key make_reel gave them, and that is not it\. Otherwise it is deleted by itself on \d{4}-\d\d-\d\d\.$/);
+    }
+    assert.equal((await fetch(`${local}/r/${id}`)).status, 200, 'and it is still there');
+    assert.match(words(await client.callTool({ name: 'delete_reel', arguments: { id, key } })), /^Deleted\./);
     assert.equal((await fetch(`${local}/r/${id}`)).status, 404);
     assert.equal((await fetch(`${local}/r/${id}/card.png`)).status, 404, 'its picture goes with it');
     assert.equal((await client.callTool({ name: 'get_reel', arguments: { id } })).isError, true);
@@ -1024,7 +1034,9 @@ describe('the service over HTTP', async () => {
 
       assert.match(words(await client.callTool({ name: 'get_reel_video', arguments: { id: `${first.watch}/video.mp4` } })), /being made/);
       await mine.idle();
-      assert.match(words(await client.callTool({ name: 'delete_reel', arguments: { id: first.watch } })), /^Deleted\./);
+      assert.equal(got.structuredContent.key, undefined, 'a reel\'s delete key is given once, when it is made, and never again');
+      assert.doesNotMatch(words(got), new RegExp(first.key));
+      assert.match(words(await client.callTool({ name: 'delete_reel', arguments: { id: first.watch, key: first.key } })), /^Deleted\./);
       const gone = await client.callTool({ name: 'get_reel', arguments: { id: first.watch } });
       assert.equal(gone.isError, true);
       assert.match(words(gone), new RegExp(`^There is no reel with the id "${first.id}"`));

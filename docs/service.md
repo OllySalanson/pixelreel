@@ -110,7 +110,7 @@ recorded; at its link it plays once the voice is finished, about as long as the 
 | `make_reel` | Checks a reel and starts recording it. Its input is the [reel.json format](scenes.md#a-reel-as-data-reeljson) as a JSON Schema. A reel with problems comes back as a tool error listing every one, for Claude to fix. | |
 | `get_reel` | Says whether a reel is waiting, being recorded, ready or failed, with its links and its scenes. | read-only |
 | `get_reel_video` | Asks for a ready reel's MP4 and gives its link once it is made. | |
-| `delete_reel` | Deletes a reel, its recordings and its video at once. | destructive |
+| `delete_reel` | Deletes a reel, its recordings and its video at once, given the key `make_reel` gave its maker. | destructive |
 
 Results come as plain words for Claude to pass on, and as `structuredContent` (`id`, `state`,
 `watch`, `video`, ...) for any other client. Some clients show Claude only the
@@ -395,7 +395,9 @@ that they can find them again, call them what they like, and delete them. The li
 in the visitor's own browser and never sent to the service. When a reel is begun, `/try`
 gives back a `key` with its id, which the service keeps only the hash of; `DELETE /r/<id>`
 with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. Having
-a reel's link is enough to watch it, never to delete it.
+a reel's link is enough to watch it, never to delete it. The connector keeps the same rule:
+`make_reel` gives Claude the reel's key (once, in its result), and `delete_reel` takes it.
+Reels made through the connector before 5 Dec 2026 have no key, so they go only after their 30 days.
 
 What can be known before Claude is asked is said under the panel's button, before the
 visitor leaves the page: a file Pixel Reel cannot read, too much of it, a PDF too long to
@@ -669,7 +671,7 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
 - The reel as it was sent (with its pictures timed to the voice), its recordings and, if asked for, its video. Nothing else: no
   accounts, no names, no addresses.
 - Each reel has a random 22-character id, so only people with its link can watch it.
-- Reels are deleted after 30 days, or at once with `delete_reel`.
+- Reels are deleted after 30 days, or at once with `delete_reel` by whoever made them.
 - The voice is recorded on the service's own machine. The words are never sent to another
   company.
 - A reel's page loads nothing from anywhere else (but Google Analytics, where visits are
