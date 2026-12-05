@@ -39,6 +39,11 @@ html[data-paper="night"] { --paper: #101a2e; --tint: #0b1322; --card: #19263f; -
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: calc(100% * var(--size)); scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.25rem/var(--leading) var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); overflow-x: clip; }
+/* a page shorter than the window (Your reels with none yet, on a big screen) keeps its foot at the bottom, not a band of paper under it */
+@media screen {
+  body { display: flex; flex-direction: column; min-height: 100svh; }
+  body > main { flex: 1 0 auto; }
+}
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; text-wrap: balance; }
