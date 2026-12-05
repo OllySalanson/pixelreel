@@ -12,6 +12,19 @@ export const MINE = 'pixelreel-mine';
 /** The most reels listed: older ones drop off the end (they are still where they were, until their 30 days are up). */
 export const MOST = 30;
 
+/**
+ * The list, newest first, cut to MOST. The oldest reels someone was sent go first: one they
+ * made goes only once there are more than MOST of those, as its key, the only way to delete
+ * it, goes with it, and opening other people's reels should never take that away.
+ */
+function trim(reels) {
+  let over = reels.length - MOST;
+  if (over <= 0) return reels;
+  const dropped = new Set();
+  for (let at = reels.length - 1; at >= 0 && over > 0; at--) if (!reels[at].key) { dropped.add(at); over--; }
+  return reels.filter((_, at) => !dropped.has(at)).slice(0, MOST);
+}
+
 const isId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{22}$/.test(id);
 const words = (value, most) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '');
 
@@ -38,15 +51,16 @@ export function readMine(storage, now = Date.now()) {
   let kept;
   try { kept = JSON.parse(storage.getItem(MINE) ?? '[]'); } catch { kept = []; }
   const seen = new Set();
-  return (Array.isArray(kept) ? kept : []).map(tidy)
+  const reels = (Array.isArray(kept) ? kept : []).map(tidy)
     .filter((reel) => reel && !seen.has(reel.id) && seen.add(reel.id) && !(reel.expires && Date.parse(reel.expires) <= now))
-    .sort((a, b) => Math.max(b.made, b.seen) - Math.max(a.made, a.seen)).slice(0, MOST);
+    .sort((a, b) => Math.max(b.made, b.seen) - Math.max(a.made, a.seen));
+  return trim(reels);
 }
 
 /** Keeps `reels` as the list. Says whether it could. */
 function writeMine(storage, reels) {
   try {
-    storage.setItem(MINE, JSON.stringify(reels.slice(0, MOST)));
+    storage.setItem(MINE, JSON.stringify(trim(reels)));
     return true;
   } catch {
     return false;   // private browsing, or no room: the reel is still made, just not listed
@@ -59,7 +73,7 @@ export function rememberMine(storage, reel, now = Date.now()) {
   if (!added) return readMine(storage, now);
   const reels = [added, ...readMine(storage, now).filter((each) => each.id !== added.id)];
   writeMine(storage, reels);
-  return reels.slice(0, MOST);
+  return trim(reels);
 }
 
 /**
