@@ -543,6 +543,18 @@ describe('waiting for a reel that is being made', () => {
   });
 });
 
+describe('what is said about playing with no internet', () => {
+  it('promises only what is kept: the pages, and a made reel only once Keep it is pressed', () => {
+    // a made reel's page and its play.json are no-store, so the service worker keeps them only through Keep it (site/js/kept.js)
+    const phone = JSON.parse(readFileSync(root('reels/site-phone/reel.json'), 'utf8')).scenes.map((scene) => `${scene.caption} ${scene.say}`).join(' ');
+    for (const words of [html.home, html.app, html.offline, phone]) {
+      assert.doesNotMatch(words, /every reel you watch|reels you watch there still play|reels you've watched there|Pages you have opened before still work\.<\/p>/);
+    }
+    assert.match(html.app, /press Keep it, and it plays with no internet/);
+    assert.match(html.offline, /A reel only does if you pressed Keep it under it\./);
+  });
+});
+
 describe('passing a reel on', () => {
   const link = 'https://reels.example/r/abc';
   const copies = (works) => { const copied = []; return { copied, copy: async (text) => { copied.push(text); return works; } }; };
