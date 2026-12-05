@@ -330,7 +330,7 @@ fetch: /reels/pixel-reel/reel.json /reels/pixel-reel/audio/manifest.json
     <div class="head">
       <p class="eyebrow">Questions</p>
       <h2 id="questions-title">The ones people ask most.</h2>
-      <button class="btn btn-reel" type="button" data-reel="site-questions">Make a pixel reel about this</button>
+      <button class="btn btn-reel" type="button" data-reel="site-questions" data-reel-here="site-questions-here">Make a pixel reel about this</button>
     </div>
     <div class="faq">
       <details>
@@ -339,7 +339,7 @@ fetch: /reels/pixel-reel/reel.json /reels/pixel-reel/audio/manifest.json
       </details>
       <details>
         <summary>Do I need Claude?</summary>
-        <p>Yes. Claude writes the scenes, so you need a Claude account. The free plan works.</p>
+        <p>{{needclaude}}</p>
       </details>
       <details>
         <summary>How long does it take?</summary>
@@ -355,7 +355,7 @@ fetch: /reels/pixel-reel/reel.json /reels/pixel-reel/audio/manifest.json
       </details>
       <details>
         <summary>Can I keep my reel?</summary>
-        <p>Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.</p>
+        <p>{{keepreel}}</p>
       </details>
       <details>
         <summary>Is there an app?</summary>
