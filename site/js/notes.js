@@ -39,13 +39,15 @@ export function writeNotes(storage, id, notes) {
 const askedKey = (id) => `pixelreel-asked:${id}`;
 
 /**
- * The make page's notes are for one reel: once it is asked for (`id`), they leave the page,
- * so the next reel made there is not about the last one too. They wait to one side until
- * the reel's page knows how it went (see settleAsked).
+ * The make page's notes are for one reel: once it is asked for (`id`), the ones it was made
+ * from (`sent`) leave the page, so the next reel made there is not about the last one too.
+ * They wait to one side until the reel's page knows how it went (see settleAsked). Any it
+ * was not made from (`left`: there were notes on the page when a suggestion was pressed,
+ * or something was shared from a phone) stay where they were.
  */
-export function sentFirst(storage, id, notes) {
-  try { storage.setItem(askedKey(id), JSON.stringify(notes)); } catch { /* nowhere to keep them */ }
-  writeNotes(storage, 'make', []);
+export function sentFirst(storage, id, sent, left = []) {
+  try { storage.setItem(askedKey(id), JSON.stringify(sent)); } catch { /* nowhere to keep them */ }
+  writeNotes(storage, 'make', left);
 }
 
 /**
@@ -386,9 +388,10 @@ export function startNotes(id, { first = false } = {}) {
       if (!res.ok || !answer.watch) throw new Error(answer.error || 'That did not work. Try again in a minute.');
       rememberMine(mineStorage(), answer);
       if (first) {
-        sentFirst(storage, answer.id, given);
-        notes = [];
-        clipped = null;
+        // the notes it was made from leave the page, and the photo or PDF if it went too; any others stay for another reel
+        notes = notes.filter((note) => !given.includes(note));
+        if (clip) clipped = null;
+        sentFirst(storage, answer.id, given, notes);
         draw();   // nor are they here if this page is come back to
       }
       await step('reel_begun');   // before the page is left, or it is lost
@@ -427,11 +430,11 @@ export function startNotes(id, { first = false } = {}) {
       stepOnce('file_added', { file: held.type === 'application/pdf' ? 'pdf' : 'picture' });
       draw();
       list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
+      // something shared from a phone is a reel of its own: notes already on the page are not mixed into it
+      if (andMake) makeFrom([], clipped, 'shared');
     } else {
-      box.value = held.words;
-      save();
+      add(held.words, { andMake });
     }
-    if (andMake && canMake({ notes: notes.length, clipped: Boolean(clipped) })) makeFrom(notes, clipped, 'shared');
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
   const clipOn = (file, more) => { clipping = clip(file, more); return clipping; };
@@ -465,11 +468,16 @@ export function startNotes(id, { first = false } = {}) {
   // coming back to this page with Back finds the button ready again
   addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; says.textContent = ''; settle(); } });
 
-  /** Adds a note, as if it had been typed in and saved; with `andMake`, makes the reel at once. */
+  /**
+   * Adds a note, as if it had been typed in and saved; with `andMake` (something shared from
+   * a phone), makes a reel of it at once, and of it alone: notes already on the page, which
+   * the person has not seen go, are not mixed into it, and stay for another reel.
+   */
   function add(words, { andMake = false } = {}) {
+    const note = tidyNote(words, { first });
     box.value = words;
     save();
-    if (andMake && notes.length) makeFrom(notes, clipped, 'shared');
+    if (andMake && note) makeFrom([note], null, 'shared');
   }
 
   draw();
