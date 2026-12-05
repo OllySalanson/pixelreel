@@ -73,6 +73,11 @@ export function exampleOf(given) {
   return name && WATCH.includes(name) ? name : null;
 }
 
+/** One of the website's own reels (a name exampleOf gave), as it is written in reels/. */
+function exampleReel(name) {
+  return JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
+}
+
 /** A kept reel as make_reel takes it: without the timings the service gave its pictures. */
 function asWritten(raw) {
   return {
@@ -555,7 +560,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
       case 'get_reel': {
         const example = exampleOf(args.id);
         if (example) {
-          const reel = asWritten(JSON.parse(readFileSync(new URL(`../reels/${example}/reel.json`, import.meta.url), 'utf8')));
+          const reel = asWritten(exampleReel(example));
           return told(`"${reel.title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes (without "improves"):\n${JSON.stringify(reel)}`,
             { example, title: reel.title, watch: `${baseUrl}/watch/${example}`, reel });   // the player in the chat plays it by its name
         }
@@ -569,6 +574,8 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         return told(words, { ...result.structuredContent, reel });
       }
       case 'get_reel_video': {
+        const example = exampleOf(args.id);
+        if (example) return failure(`"${exampleReel(example).title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}, and it has no video. For one, make a reel from its scenes (get_reel gives them), then ask for that reel's video.`);
         const before = await reels.status(id);
         if (before?.state === 'ready' && (before.video === 'none' || before.video === 'failed')) {
           const refused = limits?.videos.hit(client);
@@ -582,6 +589,8 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         return text(`The video of "${status.title}" is being made. It takes about a minute; ask again for the link.`);
       }
       case 'delete_reel': {
+        const example = exampleOf(args.id);
+        if (example) return failure(`"${exampleReel(example).title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}. It is part of the website, so it cannot be deleted.`);
         // having a reel's link is enough to watch it, never to delete it: only the key its maker was given will do
         if (await reels.owns(id, args.key)) {
           await reels.remove(id);

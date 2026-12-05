@@ -109,7 +109,7 @@ recorded; at its link it plays once the voice is finished, about as long as the 
 | `reel_format` | The full guide to writing a reel: what makes a good one, every picture and icon, how to draw a sprite, and a finished reel to learn from. | read-only |
 | `make_reel` | Checks a reel and starts recording it. Its input is the [reel.json format](scenes.md#a-reel-as-data-reeljson) as a JSON Schema. A reel with problems comes back as a tool error listing every one, for Claude to fix. | |
 | `get_reel` | Says whether a reel is waiting, being recorded, ready or failed, with its links and its scenes. Given the link of one of the site's examples (`/watch/<name>`), its scenes to start a new reel from, and the player in the chat plays it (`/watch/<name>/play.json`). | read-only |
-| `get_reel_video` | Asks for a ready reel's MP4 and gives its link once it is made. | |
+| `get_reel_video` | Asks for a ready reel's MP4 and gives its link once it is made. The site's examples have none, and it says so (as `delete_reel` says they cannot be deleted). | |
 | `delete_reel` | Deletes a reel, its recordings and its video at once, given the key `make_reel` gave its maker. | destructive |
 
 Results come as plain words for Claude to pass on, and as `structuredContent` (`id`, `state`,
