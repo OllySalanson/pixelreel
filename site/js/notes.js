@@ -132,6 +132,14 @@ async function thumbOf(file) {
 }
 
 /**
+ * What My notes says when more words are pasted into its line than it holds: on a reel, a
+ * note is a question or a thought, so a whole letter has a better place.
+ */
+export const cutShort = (first = false) => (first
+  ? `That is more than ${TEXT_MAX.toLocaleString('en-GB')} letters, so only the start of it went in.`
+  : `A note here can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it on the make page.`);
+
+/**
  * Wakes My notes on a reel's page, for reel `id`. Gives back { ready(), gone() }: the page
  * says when the reel can be followed (it is ready to play), or has gone or failed.
  */
@@ -457,7 +465,12 @@ export function startNotes(id, { first = false } = {}) {
   // a picture pasted into the line (a screenshot, say) is clipped on; words are pasted as words
   box.addEventListener('paste', (e) => {
     const given = givenFrom(e.clipboardData, { words: true });
-    if (!given?.file) return;
+    if (!given?.file) {
+      // the box keeps as much as it holds and drops the rest without a word: so the page says so
+      const room = (first ? TEXT_MAX : NOTE_MAX) - box.value.length + (box.selectionEnd - box.selectionStart);
+      if (given?.words && given.words.length > room) says.textContent = cutShort(first);
+      return;
+    }
     e.preventDefault();
     clipOn(given.file);
   });
@@ -477,6 +490,8 @@ export function startNotes(id, { first = false } = {}) {
     const note = tidyNote(words, { first });
     box.value = words;
     save();
+    // words dropped on the line keep only what a note holds, as a paste does: said, rather than lost without a word
+    if (String(words ?? '').replace(/\s+/g, ' ').trim().length > (first ? TEXT_MAX : NOTE_MAX)) says.textContent = cutShort(first);
     if (andMake && note) makeFrom([note], null, 'shared');
   }
 
