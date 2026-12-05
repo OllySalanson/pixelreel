@@ -196,6 +196,18 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel-full .ico { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .reel-full .ico:not(.on) { display: none; }
 .reel.is-waiting .reel-full, .reel.is-sorry .reel-full { display: none; }
+/* On a small player (a phone's) the picture is so small that the button covered a quarter of
+   its height, and the corner is not always plain: a table's last amounts, a bill's total, were
+   under it. There it goes under the picture instead, at the end of the bar that shows where you
+   are, which is made as tall as it is (and so easier to press). On a full screen the picture is
+   big again, and the button is back over its corner. */
+.reel { container: reel / inline-size; }
+@container reel (max-width: 31rem) {
+  .reel:not(.is-full) .reel-full { top: 100%; bottom: auto; right: 0; }
+  .reel:not(.is-full):has(> .reel-screen > .reel-full:not([hidden])):not(.is-waiting) .reel-seek { height: calc(2.75rem - 2 * var(--u)); margin-right: 2.75rem; }
+  /* what a reel offers at its end, taller than the picture, lies over it there: it goes, as the words under that do */
+  .reel.end-over:not(.is-full) .reel-full { visibility: hidden; }
+}
 /* A reel that fills the screen: the picture as big as the room left above its words and its
    buttons allows, in the middle. The browser makes it the whole screen where it can; where
    it cannot (.is-filling), it is laid over the whole page. */
