@@ -130,6 +130,20 @@ export function startWatching() {
   // coming back to this page with Back finds its buttons ready again
   addEventListener('pageshow', (e) => { if (e.persisted) { for (const each of remakes) each.disabled = false; remakeSays.textContent = ''; } });
 
+  // A reel plays as soon as the service says a player starting now will not catch Peter up
+  // (`playable`), long before his last line is recorded; the lines after that are handed to
+  // the player as they come (as the player in a chat does: service/app-bridge.js).
+  let started = false;
+  const local = (clips) => clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));   // from this address, wherever the service says it lives
+  const begin = (play, coming) => {
+    waiting = false;
+    says.textContent = '';
+    playable(true);
+    const clips = local(play.clips);
+    player.open(Object.assign(showOf(id, play.reel, { clips }), { about: play.about ?? {}, lang: spoken, coming }));
+    if (coming) player.takeClips(clips, true, play.guesses);
+  };
+
   async function look() {
     let play;
     try {
@@ -152,11 +166,8 @@ export function startWatching() {
     if (play.state === 'ready') {
       waiting = false;
       openedMine(mine, { id, title: play.title, expires: play.expires });   // to the top of Your reels, made here or not
-      says.textContent = '';
-      // the recordings come from this address, wherever the service says it lives
-      const clips = play.clips.map((clip) => ({ ...clip, file: new URL(clip.file).pathname }));
-      playable(true);
-      player.open(Object.assign(showOf(id, play.reel, { clips }), { about: play.about ?? {}, lang: spoken }));
+      if (started) player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
+      else begin(play, false);
       for (const send of sends) send.hidden = false;
       if (play.expires) {
         document.getElementById('watch-until').textContent = DAY.format(new Date(play.expires));
@@ -178,6 +189,7 @@ export function startWatching() {
       return;
     }
     if (play.state === 'failed' || play.state === 'gone') {
+      if (started) player.stop();   // the rest of it is not coming
       waiting = false;
       sorry = play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME';
       root.classList.add('is-sorry');   // there is nothing to play, so the buttons that play it go
@@ -188,10 +200,17 @@ export function startWatching() {
       if (play.state === 'failed') document.getElementById('watch-retry').hidden = false;
       return;
     }
-    now = play;
-    if (calm()) requestAnimationFrame(draw);   // held still, the picture is drawn again only when there is news
     for (const send of sends) send.hidden = play.state === 'writing';   // there is nothing to send until it is written
-    say(waitingFor(play).words);
+    if (started) {
+      if (play.state === 'recording' && play.clips) player.takeClips(local(play.clips), true, play.guesses);
+    } else if (play.state === 'recording' && play.playable && play.reel && play.clips) {
+      started = true;
+      begin(play, true);
+    } else {
+      now = play;
+      if (calm()) requestAnimationFrame(draw);   // held still, the picture is drawn again only when there is news
+      say(waitingFor(play).words);
+    }
     setTimeout(look, play.state === 'unreachable' ? AGAIN_MS * 2 : AGAIN_MS);
   }
   look();

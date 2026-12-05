@@ -301,8 +301,11 @@ A reel used to wait for its last line before anything played. Now:
   slows down), it waits for it, saying "This line is still being recorded", rather than
   read it in the browser's own voice; the scene then starts from the top with his.
 
-The player in the chat does this now. The reel's own page (`/r/<id>`) still waits for the
-last line: it can use the same `play.json` fields.
+The player in the chat does this, and so does the reel's own page (`/r/<id>`, `site/js/watch.js`):
+it opens the player once `play.json` says `playable`, hands it each line as it comes
+(`takeClips` in `site/js/player.js`), and says "This line is still being recorded" under the
+picture while a scene waits. Keep it on this phone (`site/js/kept.js`) waits for the last
+line (the player's `reelready` event), as a reel kept with lines missing would not play offline.
 
 ## Make it right here
 

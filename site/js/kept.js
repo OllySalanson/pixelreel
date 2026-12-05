@@ -88,7 +88,7 @@ function startKeeping(holder) {
     kept = true;
     says.textContent = `Kept on ${here}. It will play with no internet.`;
   };
-  holder.addEventListener('reelopen', async () => {
+  holder.addEventListener('reelready', async () => {   // once Peter has recorded every line: a reel can play before
     try {
       kept = await isKept(id);
       // kept before, or Pixel Reel is on the home screen: kept now, afresh, as a reel can be changed after it is made
