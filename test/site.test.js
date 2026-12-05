@@ -494,6 +494,15 @@ describe('making a reel has a page of its own', () => {
     assert.match(html.home, /id="make-reel" data-reel="site-make" data-reel-here="site-make-here"/);
   });
 
+  it('has the press kit say what Pixel Reel needs: a browser where reels are made here, and Claude where they are not', () => {
+    const here = sitePage('press', 'https://reels.example', { values: { here: 'on' } });
+    assert.match(here, /<p>Pixel Reel is free\. Give it a letter, an article or a plan, on its website or by asking Claude, and it comes back as a pixel reel: /);
+    assert.match(here, /<dt>What you need<\/dt><dd>A web browser\. Or Claude, on any plan, the free one included\.<\/dd>/);
+    assert.match(html.press, /<p>Pixel Reel is a free add-on for Claude\. Ask Claude to explain something, such as a letter, an article or a plan, and it comes back as a pixel reel: /);
+    assert.match(html.press, /<dt>What you need<\/dt><dd>Claude\. Any plan, the free one included\.<\/dd>/);
+    for (const page of [here, html.press]) assert.doesNotMatch(page, /\{\{press/);
+  });
+
   it('answers "Do I need Claude?" truly: no, where reels are made here, and its reel of the questions says the same', () => {
     const here = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
     assert.match(here, /<summary>Do I need Claude\?<\/summary>\s*<p>No\. You can make one right here\./);
