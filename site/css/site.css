@@ -1149,3 +1149,16 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 }
 html[data-motion="off"] { scroll-behavior: auto; }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+
+/* Windows high contrast (forced colours) takes away box-shadows, and with them the pixel edges
+   that show these are things to press: there they get a real border instead. Their gold and
+   blue go too, so what is chosen (a Make it comfy option, a narrator, a way to try) is shown in
+   the screen's own highlight colours, and how far a reel has played in its highlight. */
+@media (forced-colors: active) {
+  .btn, .top-menu, .top-add, .top-comfort, .reel-big, .reel-full, .reel-keys button, .comfy-try, .poster,
+  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span { border: 2px solid ButtonText; }
+  .reel-keys button:disabled { border-color: GrayText; }
+  .pick input:checked + span, .voice-pick input:checked + span, .comfy-try[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .reel-seek { border: 1px solid CanvasText; }
+  .reel-seek-fill { forced-color-adjust: none; background: Highlight; }
+}

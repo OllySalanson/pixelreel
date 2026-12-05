@@ -2114,3 +2114,17 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the second part of "Watch this whole page" at 1280 x 720 (top) and 1366 x 768 (bottom) |
 | --- |
 | ![Four pictures of the home page with a reel open over it. On the left, the panel runs off the bottom of the screen with a scrollbar inside it, its title on two lines and no foot in sight. On the right, the whole panel is on the screen: its title on one line, a slightly smaller picture, and under the buttons "Want one of your own?" beside the gold Add Pixel Reel to Claude button.](log/v102-theatre-short.jpg) |
+
+### Version 103
+
+- **In Windows high contrast, buttons still look like buttons.** High contrast (forced colours)
+  takes away box-shadows, and the site draws its pixel edges with them: so the player's Back,
+  Play, Next and Sound on, every gold and paper button, the bar's Claude and Aa, the Menu's
+  items and the Make it comfy choices all became bare words, and which Make it comfy choice
+  was chosen could not be seen at all. There, they now get a real border in the screen's own
+  button colour, and what is chosen (a Make it comfy option, a narrator, a way to try) and how
+  far a reel has played are shown in its highlight colours. Without high contrast nothing changes.
+
+| Before (left) and after (right) in high contrast: the top of the home page, and Make it comfy open over it |
+| --- |
+| ![Four pictures of the home page in Windows high contrast. On the left, the buttons are plain words with nothing round them, and in Make it comfy nothing shows which choice is made. On the right, every button has a white border, and the chosen Lexend, Normal, Normal and Cream are filled in the highlight colour.](log/v103-high-contrast.jpg) |
