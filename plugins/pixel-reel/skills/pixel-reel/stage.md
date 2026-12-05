@@ -72,7 +72,7 @@ If nothing there is the thing, draw your own: `rows` (and `colours`) instead of 
 - `mark` (`on`, `with`): a badge pops up on a thing: tick, cross, question, warning, lock, clock, heart or star.
 - `pulse` (`on`): rings spread out from a thing: it is ringing, working, switched on.
 - `say` (`who`, `text`): a speech bubble over a thing, four words at most.
-- `walk` (`who`, `to`): a thing walks to another spot.
+- `walk` (`who`, `to`): a thing walks to a free spot (or one whose thing has left).
 - `leave` (`who`): a thing fades away.
 
 `who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library or an icon; `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.

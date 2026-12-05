@@ -3562,7 +3562,7 @@ const MOVES = {
   mark: { says: 'a badge pops up on a thing: tick, cross, question, warning, lock, clock, heart or star', needs: ['on', 'with'] },
   pulse: { says: 'rings spread out from a thing: it is ringing, working, switched on', needs: ['on'] },
   say: { says: 'a speech bubble over a thing, four words at most', needs: ['who', 'text'] },
-  walk: { says: 'a thing walks to another spot', needs: ['who', 'to'] },
+  walk: { says: 'a thing walks to a free spot (or one whose thing has left)', needs: ['who', 'to'] },
   leave: { says: 'a thing fades away', needs: ['who'] }
 };
 /** The badges a mark can be. */
@@ -3674,6 +3674,26 @@ function stageProblems(p, looks = () => []) {
     if (m.cue !== undefined && !isText(m.cue)) problems.push(`${where}.cue must be the words the narrator says as it happens`);
     if (m.at !== undefined && (typeof m.at !== 'number' || !Number.isFinite(m.at) || m.at < 0)) problems.push(`${where}.at must be a number of seconds`);
     if (m.again !== undefined && typeof m.again !== 'boolean') problems.push(`${where}.again must be true or false`);
+  });
+  problems.push(...walkProblems(p.moves, taken));
+  return problems;
+}
+
+/**
+ * Walks that end where another thing stands, so the two are drawn on top of each other and
+ * their labels run together. `taken` is where each thing starts ("ground left" to the thing);
+ * the moves are taken in order, a walk moving its thing and a leave freeing its spot.
+ */
+function walkProblems(moves, taken) {
+  const at = new Map([...taken].map(([key, th]) => [th.id, key])), problems = [];
+  moves.forEach((m, i) => {
+    if (!isPlain(m)) return;
+    const from = at.get(m.who);
+    if (m.do === 'leave' && from) at.delete(m.who);
+    if (m.do !== 'walk' || !from || !Object.hasOwn(SPOTS, m.to)) return;
+    const to = `${from.split(' ')[0]} ${m.to}`, there = [...at].find(([id, key]) => key === to && id !== m.who)?.[0];
+    if (there) problems.push(`picture.moves[${i}]: "${m.who}" walks to ${m.to}, where "${there}" stands; walk it to a free spot, or have "${there}" leave first`);
+    else at.set(m.who, to);
   });
   return problems;
 }

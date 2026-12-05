@@ -50,6 +50,17 @@ describe('the stage', () => {
     assert.ok(wrong.some((p) => p.includes('things[1].hair must be one of')), wrong.join(' | '));
   });
 
+  it('sends back a walk that ends where another thing stands, unless it has left', () => {
+    const things = [{ id: 'boy', is: 'boy', spot: 'left', label: 'You' }, { id: 'sea', is: 'water', spot: 'middle', label: 'The sea' }, { id: 'shade', is: 'umbrella', spot: 'far-right', label: 'Beach' }];
+    // as a real reel had it (5 Dec 2026): the sea walked onto the umbrella, and their labels ran together
+    assert.deepEqual(pictureProblems(stage({ place: 'sea', things, moves: [{ do: 'walk', who: 'sea', to: 'far-right' }] })),
+      ['picture.moves[0]: "sea" walks to far-right, where "shade" stands; walk it to a free spot, or have "shade" leave first']);
+    assert.deepEqual(pictureProblems(stage({ place: 'sea', things, moves: [{ do: 'leave', who: 'shade' }, { do: 'walk', who: 'sea', to: 'far-right' }] })), [], 'a spot is free once its thing has left');
+    assert.deepEqual(pictureProblems(stage({ place: 'sea', things, moves: [{ do: 'walk', who: 'sea', to: 'right' }, { do: 'walk', who: 'boy', to: 'middle' }] })), [], 'or once its thing has walked on');
+    assert.equal(pictureProblems(stage({ place: 'sea', things, moves: [{ do: 'walk', who: 'sea', to: 'right' }, { do: 'walk', who: 'boy', to: 'right' }] })).length, 1, 'and taken again by a walk');
+    assert.deepEqual(pictureProblems(stage({ place: 'sea', things: [...things, { id: 'gull', is: 'cloud', spot: 'left', up: true }], moves: [{ do: 'walk', who: 'gull', to: 'far-right' }] })), [], 'a thing in the air is above the ground, not on it');
+  });
+
   it('draws every place and every move at every moment, inside the picture', () => {
     const all = Object.keys(MOVES);
     for (const place of Object.keys(PLACES)) {
