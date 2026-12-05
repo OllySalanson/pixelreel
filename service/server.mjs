@@ -10,6 +10,7 @@ import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { languageFor } from '../site/js/given.js';
+import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName } from './reels.mjs';
 import { addressMeant, addToClaudeLink, appManifest, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, WATCH, watchPage } from './site.mjs';
@@ -352,7 +353,7 @@ async function handleForget(req, res, id, { reels, baseUrl, log }) {
 }
 
 /** What a reel is called on its page until Claude has given it a title. */
-export const WRITING_TITLE = 'Your reel';
+export { WRITING_TITLE };
 
 /**
  * Has the writer write the scenes of reel `id` from what the visitor gave, and starts

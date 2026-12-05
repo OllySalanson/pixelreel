@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calledMine, deleteMine, forgetMine, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine } from '../site/js/mine.js';
+import { calledMine, deleteMine, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -121,6 +121,27 @@ describe('your reels, kept on this device', () => {
     assert.equal(takeKey(storage, { id: id(2), title: 'x' }, '#key=', NOW), false);
     openedMine(storage, { id: id(3), title: 'Sent to me', expires: LATER }, NOW);
     assert.equal(takeKey(storage, { id: id(3), title: 'Sent to me' }, '#key=k3', NOW), true, 'one opened here before, with no key, takes it');
+  });
+});
+
+describe('a reel whose page was left before Claude named it', () => {
+  it('takes its own title from the service once it is written, unless it was renamed', async () => {
+    const storage = fakeStorage();
+    for (const n of [1, 2, 3, 4, 5]) rememberMine(storage, { id: id(n), title: n === 5 ? 'Named already' : WRITING_TITLE, expires: LATER, key: `k${n}` }, NOW + n);
+    updateMine(storage, id(2), { name: 'My gas bill' }, NOW + 10);
+    const asked = [], id4 = id(4);
+    const answers = { [id(1)]: { title: 'Why owls have big eyes' }, [id(3)]: { title: WRITING_TITLE }, [id(4)]: null };
+    const get = async (path) => {
+      asked.push(path);
+      const id = path.split('/')[2];
+      if (id === id4) throw new TypeError('Failed to fetch');
+      return answers[id] ? { ok: true, json: async () => answers[id] } : { ok: false };
+    };
+    assert.equal(await freshTitles(storage, { get, now: NOW + 20 }), true);
+    assert.deepEqual(asked.sort(), [`/r/${id(1)}/play.json`, `/r/${id(3)}/play.json`, `/r/${id(4)}/play.json`], 'only the unnamed ones are asked about: not one renamed, nor one with a title');
+    const titles = Object.fromEntries(readMine(storage, NOW + 20).map((reel) => [reel.id, calledMine(reel)]));
+    assert.deepEqual([titles[id(1)], titles[id(2)], titles[id(3)], titles[id(4)], titles[id(5)]], ['Why owls have big eyes', 'My gas bill', WRITING_TITLE, WRITING_TITLE, 'Named already'], 'one still being written, or not reached, is asked again next time');
+    assert.equal(await freshTitles(fakeStorage(), { get }), false);
   });
 });
 
