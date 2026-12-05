@@ -2093,3 +2093,24 @@ they were not checked by speech-to-text this time.
 | Before and after: the end of a made reel on a phone (390 wide), OpenDyslexic at its biggest |
 | --- |
 | ![Two pictures of a reel's page on a phone at the end of the reel. In the first, the end panel with Send it to someone and Watch it again sits at the top and the rest of the player under it is an empty blue block; in the second, the same panel, with the last scene's title, its words and the four buttons under it.](log/v101-end-hides-only-what-it-covers.jpg) |
+
+### Version 102
+
+- **A reel over the page fits a laptop's screen, foot and all.** On a window under 60rem tall
+  (1280 x 720, 1366 x 768, 1536 x 864) the theatre ran taller than the screen and scrolled
+  inside itself: its foot ("Want one of your own?") was under the fold, and at 1280 x 720 a
+  part whose name took two lines ("2 of 10: How Pixel Reel works") pushed it right off. On
+  those windows the theatre is now tighter: a little less room round it, a picture a little
+  smaller (never so narrow that its four buttons cannot share a row), the reel's name on one
+  line (ending in "..." where it is too long, as one part's is at 1280 x 720), room for two
+  lines of words under the picture so a longer scene does not grow it mid-reel, and a smaller
+  button in its foot. All ten parts of "Watch this whole page" fit with nothing to scroll
+  at 1280 x 720, 1366 x 768, 1024 x 768, 1440 x 800, 1536 x 864 and 1600 x 960, and the site-fit
+  script finds all well at 1280 x 720, 1366 x 768 and 1536 x 864 at all 27 settings. Taller
+  screens keep Version 89's theatre, and phones are as they were. On 1366 x 650 it still
+  scrolls a little (98 pixels, from 182): narrower there, its buttons go two and two and it
+  comes out taller.
+
+| Before (left) and after (right): the second part of "Watch this whole page" at 1280 x 720 (top) and 1366 x 768 (bottom) |
+| --- |
+| ![Four pictures of the home page with a reel open over it. On the left, the panel runs off the bottom of the screen with a scrollbar inside it, its title on two lines and no foot in sight. On the right, the whole panel is on the screen: its title on one line, a slightly smaller picture, and under the buttons "Want one of your own?" beside the gold Add Pixel Reel to Claude button.](log/v102-theatre-short.jpg) |
