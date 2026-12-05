@@ -105,7 +105,10 @@ export class ReelPlayer {
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
     this.wire(find('reel-back'), find('reel-next'));
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.wake(); }).observe(root);
-    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.markEndOver(); }).observe(this.canvas);
+    this.keys = find('reel-keys');
+    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.markEndOver(); this.pairKeys(); }).observe(this.canvas);
+    document.fonts?.addEventListener('loadingdone', () => this.pairKeys());
+    new MutationObserver(() => this.pairKeys()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
@@ -404,6 +407,21 @@ export class ReelPlayer {
     if (!this.end) return;
     const over = !this.end.hidden && this.end.offsetHeight > this.end.parentElement.offsetHeight + 1;
     this.root.classList.toggle('end-over', over);
+  }
+
+  /**
+   * Puts the four buttons two and two when they cannot share one row, rather than three on
+   * a row and one stretched across the next; and back on one row when there is room again.
+   * Where even two to a row is too tight (big letters in a narrow player) they wrap as before.
+   */
+  pairKeys() {
+    const keys = this.keys;
+    if (!keys) return;
+    keys.classList.remove('paired');
+    const shown = [...keys.children].filter((button) => button.offsetWidth);
+    if (shown.length !== 4 || new Set(shown.map((button) => button.offsetTop)).size === 1) return;
+    keys.classList.add('paired');
+    if (shown.some((button) => button.scrollWidth > button.clientWidth + 1)) keys.classList.remove('paired');
   }
 
   /**
