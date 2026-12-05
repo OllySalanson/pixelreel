@@ -2,13 +2,17 @@
 // Packs the Claude skill: npm run skill writes skill/pixel-reel.zip, ready to upload in Claude
 // (Customize > Skills), and the same files into plugins/pixel-reel/skills/pixel-reel/, for the
 // Claude Code plugin this repository offers as a marketplace (.claude-plugin/marketplace.json).
-// The skill holds the hand-written SKILL.md and example.json from skill/pixel-reel/, the
+// The skill holds the hand-written SKILL.md and example.json from skill/pixel-reel/, stage.md
+// (every field of a stage picture, written here from the library so it never drifts), the
 // player as a one-file page with a gap for the reel (template.html), and make-page.mjs, which
 // checks a reel.json with the player's own checks and fills the gap. Both copies are
 // committed, so a test fails until they are remade after the player changes.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
+import { HAIRS, SKINS } from '../src/pictures.js';
+import { MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
 import { bundle } from './bundle.mjs';
 import { pageHtml } from './page.mjs';
 import { zip } from './zip.mjs';
@@ -67,6 +71,54 @@ const length = timeline(reel.scenes.map((s) => narrationMs(s, null))).total;
 console.log('Wrote ' + out + ': "' + reel.title + '", ' + reel.scenes.length + (reel.scenes.length === 1 ? ' scene' : ' scenes') + ', about ' + clockTime(length) + '.');
 `;
 
+/**
+ * stage.md: every field of a stage picture, from the library itself. A skill cannot reach the
+ * repository's docs (Claude often has no internet where it runs one), so all it needs is here.
+ */
+export function stageGuide() {
+  const code = (names) => names.map((n) => `\`${n}\``).join(', ');
+  return [
+    '# The stage',
+    '',
+    'A `stage` picture shows something happening, not a sign for it: a place, the people and things in it, and moves between them. For each scene ask what is happening, and show that.',
+    '',
+    '```json',
+    '{ "type": "stage", "place": "street",',
+    '  "things": [{ "id": "home", "is": "house", "spot": "left", "label": "Your home" }, { "id": "bank", "is": "bank", "spot": "right", "label": "The bank" }],',
+    '  "moves": [{ "do": "send", "what": "letter", "from": "bank", "to": "home" }, { "do": "pile", "on": "bank", "count": 5 }] }',
+    '```',
+    '',
+    '## place',
+    '',
+    ...Object.entries(PLACES).map(([name, says]) => `- \`${name}\`: ${says}`),
+    '',
+    '## things',
+    '',
+    `1 to ${STAGE_MAX.things}, each \`{ "id", "is", "spot" }\`: \`id\` is a short name of its own, for the moves; \`spot\` is one of ${code(Object.keys(SPOTS))}, one thing to a spot on the ground, and one more in the air above it with \`"up": true\` (a cloud, a plane). Optional: \`label\` (${STAGE_MAX.label} words at most, under it), \`"size": "big"\` (needs the spots either side clear, and not at either end) and \`"flip": true\` to face the other way.`,
+    '',
+    `\`is\` is \`reelie\` (the film reel who presents Pixel Reel: only ever Reelie, at the side), a person, a thing from the library below, or any icon from SKILL.md.`,
+    '',
+    `People: ${code(Object.keys(PEOPLE))} (\`person\` is an outline: anyone at all). A person takes \`skin\` (${code(Object.keys(SKINS))}), \`hair\` (${code(Object.keys(HAIRS))}) and \`wears\`, which says what they do: ${Object.entries(WEARS).filter(([, w]) => w).map(([name, w]) => `\`${name}\` (${w.says})`).join(', ')}. Set skin and hair only from what you were told; left out, each person gets a look of their own, the same in every scene for the same label.`,
+    '',
+    'The library, by what things are about:',
+    '',
+    ...Object.entries(THING_GROUPS).map(([group, names]) => `- **${group}:** ${code(names)}`),
+    '',
+    `If nothing there is the thing, draw your own: \`rows\` (and \`colours\`) instead of \`is\`, as a sprite's, at most ${OWN_MAX.cols} across and ${OWN_MAX.rows} down, outlined in \`k\`.`,
+    '',
+    '## moves',
+    '',
+    `1 to ${STAGE_MAX.moves}, in the order they happen, each \`{ "do", ... }\`:`,
+    '',
+    ...Object.entries(MOVES).map(([name, m]) => `- \`${name}\` (${code(m.needs)}): ${m.says}.`),
+    '',
+    `\`who\`, \`on\` and \`from\` are a thing's \`id\`; \`to\` is a thing's \`id\` (a spot for \`walk\`, a number for \`count\`, 0 to 1 for \`meter\`); \`what\` is a thing from the library or an icon; \`with\` is ${code(MARKS)}.`,
+    '',
+    'The moves come one after another. To land one on the words, give it `at`: the seconds into the scene when it happens.',
+    ''
+  ].join('\n');
+}
+
 /** The skill's files, in the order they go in the ZIP. */
 export function skillFiles() {
   const own = (name) => readFileSync(join(ROOT, 'skill', 'pixel-reel', name), 'utf8');
@@ -75,6 +127,7 @@ export function skillFiles() {
     { name: 'pixel-reel/', data: '' },
     { name: 'pixel-reel/SKILL.md', data: own('SKILL.md') },
     { name: 'pixel-reel/example.json', data: own('example.json') },
+    { name: 'pixel-reel/stage.md', data: stageGuide() },
     { name: 'pixel-reel/make-page.mjs', data: MAKE_PAGE + script },
     { name: 'pixel-reel/template.html', data: pageHtml({ reelJson: GAP }) }
   ];

@@ -1,0 +1,80 @@
+# The stage
+
+A `stage` picture shows something happening, not a sign for it: a place, the people and things in it, and moves between them. For each scene ask what is happening, and show that.
+
+```json
+{ "type": "stage", "place": "street",
+  "things": [{ "id": "home", "is": "house", "spot": "left", "label": "Your home" }, { "id": "bank", "is": "bank", "spot": "right", "label": "The bank" }],
+  "moves": [{ "do": "send", "what": "letter", "from": "bank", "to": "home" }, { "do": "pile", "on": "bank", "count": 5 }] }
+```
+
+## place
+
+- `home`: Indoors at home: a wall, a window and a wooden floor.
+- `office`: An office: a big window over the town, and a carpet.
+- `surgery`: A doctors’ surgery or a hospital: a pale wall with a red cross, and a clean floor.
+- `shop`: Inside a shop: shelves of goods along the back.
+- `school`: A classroom: a blackboard and a wooden floor.
+- `kitchen`: A kitchen: tiles, cupboards and a worktop along the back.
+- `bedroom`: A bedroom at night: a window with the moon, and a rug.
+- `cafe`: A cafe: a counter, a menu board and a striped awning.
+- `park`: A park: trees, a path and a bench along the back.
+- `festival`: A festival field: tents, flags and a stage far off, at dusk.
+- `station`: A railway station: the platform edge, a clock and a train shelter.
+- `outside`: Outdoors by day: sky, sun and green hills.
+- `street`: A street by day: houses along the back and a pavement.
+- `night`: Outdoors at night: stars, a moon and dark hills.
+- `sea`: The seaside: sky, a strip of sand and the sea.
+- `plain`: A plain dark blue, for things that have no place.
+
+## things
+
+1 to 6, each `{ "id", "is", "spot" }`: `id` is a short name of its own, for the moves; `spot` is one of `far-left`, `left`, `middle`, `right`, `far-right`, one thing to a spot on the ground, and one more in the air above it with `"up": true` (a cloud, a plane). Optional: `label` (3 words at most, under it), `"size": "big"` (needs the spots either side clear, and not at either end) and `"flip": true` to face the other way.
+
+`is` is `reelie` (the film reel who presents Pixel Reel: only ever Reelie, at the side), a person, a thing from the library below, or any icon from SKILL.md.
+
+People: `woman`, `man`, `girl`, `boy`, `baby`, `older-woman`, `older-man`, `person` (`person` is an outline: anyone at all). A person takes `skin` (`light`, `medium`, `deep`), `hair` (`black`, `brown`, `blonde`, `ginger`, `grey`) and `wears`, which says what they do: `doctor-coat` (a doctor), `nurse` (a nurse), `scrubs` (anyone working at a hospital, a dentist or a vet), `hi-vis` (someone working by a road or a railway, a steward), `builder` (a builder or an engineer on a site), `suit` (someone at work in an office, a bank or a council), `chef` (a chef or a cook), `apron` (someone serving in a shop, a cafe or a kitchen), `overalls` (a mechanic, a farmer, a plumber, someone doing a job with their hands), `police` (a police officer), `firefighter` (a firefighter), `postie` (someone delivering the post or parcels), `school-uniform` (a pupil at school), `winter-coat` (someone out in the cold), `sports-kit` (someone playing sport), `cap` (everyday clothes and a cap), `sun-hat` (everyday clothes and a sun hat: summer, a festival, the beach). Set skin and hair only from what you were told; left out, each person gets a look of their own, the same in every scene for the same label.
+
+The library, by what things are about:
+
+- **Post and paperwork:** `letter`, `document`, `bill`, `parcel`, `postbox`, `form`, `passport`
+- **Money:** `banknote`, `wallet`, `card`, `piggy-bank`, `cashpoint`, `receipt`
+- **Energy and the home:** `gas-meter`, `electric-meter`, `boiler`, `radiator`, `socket`
+- **At home:** `house`, `flats`, `door`, `sofa`, `kettle`, `tv`, `desk`
+- **Computers and phones:** `laptop`, `phone`, `computer`, `router`, `server`, `printer`, `padlock`, `mast`
+- **Health:** `pills`, `ambulance`, `hospital`, `bed`
+- **Out and about:** `bank`, `shop`, `school`, `town-hall`, `van`, `car`, `bus`
+- **Time:** `clock`, `calendar`
+- **Music and festivals:** `guitar`, `drums`, `keyboard`, `microphone`, `speaker`, `headphones`, `tent`, `festival-stage`, `wristband`, `bunting`, `ticket`
+- **Food and drink:** `plate`, `mug`, `pizza`, `burger`, `cake`, `ice-cream`
+- **In the kitchen:** `fridge`, `cooker`, `washing-machine`
+- **Work and tools:** `briefcase`, `toolbox`, `spanner`, `ladder`
+- **Travel:** `suitcase`, `bike`, `train`, `taxi`, `plane`
+- **Sport and play:** `football`, `games-controller`, `goal`
+- **Nature and the garden:** `tree`, `flowers`, `plant-pot`, `umbrella`
+- **School:** `backpack`, `books`
+- **Celebrations:** `balloons`
+
+If nothing there is the thing, draw your own: `rows` (and `colours`) instead of `is`, as a sprite's, at most 24 across and 24 down, outlined in `k`.
+
+## moves
+
+1 to 6, in the order they happen, each `{ "do", ... }`:
+
+- `arrive` (`who`): a thing drops in: it is not there until now.
+- `send` (`what`, `from`, `to`): something small flies from one thing to another: a letter, money, a message (again: true sends it again and again).
+- `flow` (`from`, `to`): a steady stream of dots from one thing to another: power, data or money moving all the time.
+- `wave` (`from`, `to`): a sound wave from one thing to another: a voice, a call.
+- `block` (`from`, `to`): a red barrier rises between two things: nothing passes, and anything sent between them bounces back.
+- `pile` (`on`, `count`): coins pile up beside a thing, as many as count (1 to 10): what it costs, small or tall.
+- `meter` (`on`): a bar over a thing fills to `to` (0 to 1): waiting, progress, how full.
+- `count` (`on`, `to`): a number over a thing counts up to `to`, with `before` (such as £) and `after` (such as " days").
+- `mark` (`on`, `with`): a badge pops up on a thing: tick, cross, question, warning, lock, clock, heart or star.
+- `pulse` (`on`): rings spread out from a thing: it is ringing, working, switched on.
+- `say` (`who`, `text`): a speech bubble over a thing, four words at most.
+- `walk` (`who`, `to`): a thing walks to another spot.
+- `leave` (`who`): a thing fades away.
+
+`who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library or an icon; `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
+
+The moves come one after another. To land one on the words, give it `at`: the seconds into the scene when it happens.

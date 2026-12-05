@@ -10,7 +10,9 @@ import { onePage, pageHtml } from '../scripts/page.mjs';
 import { GAP, PLUGIN_SKILL, SKILL_ZIP, skillFiles, skillZip } from '../scripts/skill.mjs';
 import { unzip, zip } from '../scripts/zip.mjs';
 import { REEL_FORMAT } from '../src/format.js';
+import { THING_GROUPS } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
+import { MOVES, PLACES } from '../src/stage.js';
 import { crc32 } from '../src/png.js';
 
 const src = (name) => new URL(`../src/${name}`, import.meta.url).pathname;
@@ -128,7 +130,13 @@ describe('the Claude skill', () => {
     assert.ok(front, 'SKILL.md starts with a name and a description');
     assert.equal(front[1], 'pixel-reel');
     assert.ok(front[2].length <= 1024, 'the description fits in 1024 characters');
-    assert.deepEqual(Object.keys(files), ['pixel-reel/', 'pixel-reel/SKILL.md', 'pixel-reel/example.json', 'pixel-reel/make-page.mjs', 'pixel-reel/template.html']);
+    assert.deepEqual(Object.keys(files), ['pixel-reel/', 'pixel-reel/SKILL.md', 'pixel-reel/example.json', 'pixel-reel/stage.md', 'pixel-reel/make-page.mjs', 'pixel-reel/template.html']);
+    // the stage's every field is in the skill itself: Claude often has no internet where it runs one
+    assert.match(files['pixel-reel/SKILL.md'], /`stage\.md` beside this file/);
+    assert.doesNotMatch(files['pixel-reel/SKILL.md'], /docs\/scenes\.md/);
+    for (const place of Object.keys(PLACES)) assert.match(files['pixel-reel/stage.md'], new RegExp(`^- \`${place}\`: `, 'm'), place);
+    for (const move of Object.keys(MOVES)) assert.match(files['pixel-reel/stage.md'], new RegExp(`^- \`${move}\` `, 'm'), move);
+    for (const thing of Object.values(THING_GROUPS).flat()) assert.ok(files['pixel-reel/stage.md'].includes(`\`${thing}\``), thing);
   });
 
   it('documents every ready-made picture, with its fields', () => {
