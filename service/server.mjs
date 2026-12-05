@@ -89,6 +89,11 @@ export function callerOf(req, hops) {
 
 async function handleMcp(req, res, context) {
   const { reels, baseUrl, log, limits, trustProxy } = context;
+  // the connector's address opened in a browser (it is shown large on /claude, to copy into Claude): the page that says what to do with it
+  if (req.method === 'GET' && /\btext\/html\b/.test(String(req.headers.accept ?? ''))) {
+    res.writeHead(302, { ...SAFE, location: '/claude', 'cache-control': 'no-store' }).end();
+    return;
+  }
   if (req.method !== 'POST') { res.setHeader('allow', 'POST'); rpcError(res, 405, -32000, 'Send MCP requests with POST.'); return; }
   if (trustProxy) {
     // How many addresses arrive says whether PIXELREEL_TRUST_PROXY is right, without logging any of them. A
