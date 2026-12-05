@@ -1891,3 +1891,16 @@ they were not checked by speech-to-text this time.
 | Before (top) and after (bottom), on a phone |
 | --- |
 | ![The bar on a phone, twice. Above, the gold Make button rides higher than Menu, the Claude plug and Aa. Below, all four sit on one line.](log/v87-make-lines-up.jpg) |
+
+### Version 88
+
+- **Play no longer dims the title's second line.** The big Play button wears a dark halo
+  so it stands out on a busy picture. On a reel that opens on its title, Play sits below the
+  title's words, and on a small player (a phone, or the make page's player on a laptop) the
+  halo lay over the second line ("Watch it. Don't read it.", "One box. One button.") and
+  greyed it out. A title's sky is plain, so there Play now goes without the halo; on any
+  other first picture it keeps it.
+
+| Before (left) and after (right): the home page and the make page, on a phone and on a 1366 x 650 laptop |
+| --- |
+| ![Four pairs of player pictures. On the left of each pair, a dark box round the gold Play button covers the grey line of words under the title. On the right, the box is gone and the line is bright.](log/v88-play-halo.jpg) |
