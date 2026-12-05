@@ -490,6 +490,8 @@ export function startNotes(id, { first = false } = {}) {
     const note = tidyNote(words, { first });
     box.value = words;
     save();
+    // words dropped on the line keep only what a note holds, as a paste does: said, rather than lost without a word
+    if (String(words ?? '').replace(/\s+/g, ' ').trim().length > (first ? TEXT_MAX : NOTE_MAX)) says.textContent = cutShort(first);
     if (andMake && note) makeFrom([note], null, 'shared');
   }
 
