@@ -12,7 +12,7 @@ import { HAIRS, PICTURES, SKINS, TABLE_MAX } from '../src/pictures.js';
 import { PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
 import { MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
 import { ReelError } from '../src/reel.js';
-import { APP_WORDS, LANG_CODES } from '../src/words.js';
+import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
 import { LIMITS } from './limits.mjs';
 import { promptList, promptMessages, WHAT_TO_PUT_IN } from './prompts.mjs';
@@ -518,17 +518,6 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
     }
     return given && typeof given === 'object' && !Array.isArray(given) ? { ...given, ...rest } : args;
   }
-  /**
-   * The language as the service names it (spanish), from that name or its code in any case
-   * (es, es-ES, Spanish): Claude writes the code as often as the name, and sent back for it
-   * costs the person a round for nothing. Anything else is kept as it was. One not read here is turned away later.
-   */
-  function languageNamed(value) {
-    if (typeof value !== 'string') return null;
-    const said = value.trim().toLowerCase();
-    if (Object.hasOwn(LANG_CODES, said)) return said;
-    return Object.keys(LANG_CODES).find((name) => LANG_CODES[name] === said.split(/[-_]/)[0]) ?? value;
-  }
   async function callTool({ params }) {
     const args = params.arguments ?? {};
     const id = reelId(args.id);   // the tools that take a reel take its id or its link
@@ -548,7 +537,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           if (pictures !== 'cards') { delete reel.wishes; delete reel.topic; }
           const word = (value) => (typeof value === 'string' ? value : null);
           const made = await reels.create(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel,
-            { improves: word(improves) && reelId(improves), language: languageNamed(language), narrator: word(narrator)?.trim().toLowerCase(), wishes, topic: word(topic), owned: true });
+            { improves: word(improves) && reelId(improves), language: typeof language === 'string' ? languageNamed(language) : null, narrator: word(narrator)?.trim().toLowerCase(), wishes, topic: word(topic), owned: true });
           limits?.reels.count(client);   // only a reel that is made counts: one sent back to be fixed does not
           return describe(made, baseUrl);
         } catch (err) {

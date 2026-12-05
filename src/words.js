@@ -120,6 +120,18 @@ export const APP_WORDS = {
 /** Each language's code, as a page's lang attribute and a browser's voices name it. */
 export const LANG_CODES = { english: 'en', french: 'fr', german: 'de', spanish: 'es', italian: 'it', portuguese: 'pt', dutch: 'nl' };
 
+/**
+ * A language as a reel names it (spanish), from that name or its code in any case (es, es-ES,
+ * Spanish): Claude writes the code as often as the name, and being sent back for it costs a
+ * round for nothing. Anything else is given back as it was, for the check to turn away.
+ */
+export function languageNamed(value) {
+  if (typeof value !== 'string') return value;
+  const said = value.trim().toLowerCase();
+  if (Object.hasOwn(LANG_CODES, said)) return said;
+  return Object.keys(LANG_CODES).find((name) => LANG_CODES[name] === said.split(/[-_]/)[0]) ?? value;
+}
+
 /** The player's words in `language` (as a reel names it: french), or in English for one it has none for. */
 export function wordsFor(language) {
   return WORDS[language] ?? WORDS.english;
