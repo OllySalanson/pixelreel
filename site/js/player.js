@@ -479,7 +479,9 @@ export class ReelPlayer {
     const shown = [...keys.children].filter((button) => button.offsetWidth);
     if (shown.length !== 4 || new Set(shown.map((button) => button.offsetTop)).size === 1) return;
     keys.classList.add('paired');
-    if (shown.some((button) => button.scrollWidth > button.clientWidth + 1)) keys.classList.remove('paired');
+    // a button too narrow for its words, or one so wide for them (Sound off, in the biggest
+    // OpenDyslexic) that its column pushes the pair out past the player's edge
+    if (keys.scrollWidth > keys.clientWidth + 1 || shown.some((button) => button.scrollWidth > button.clientWidth + 1)) keys.classList.remove('paired');
   }
 
   /**
