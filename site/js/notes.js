@@ -500,7 +500,7 @@ export function startMaking() {
   const panel = document.getElementById('mynotes');
   if (!panel?.hasAttribute('data-first')) return null;
   if (panel.closest('[data-here]')?.dataset.here !== 'on') {
-    document.getElementById('make-elsewhere').hidden = false;
+    // the way through Claude instead is shown by site.css, from the start
     for (const suggestion of document.querySelectorAll('.suggest')) suggestion.hidden = true;
     return null;
   }

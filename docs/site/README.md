@@ -2207,3 +2207,17 @@ they were not checked by speech-to-text this time.
 | Add to Claude at 390 x 844, while its scripts load and once they have: before (left pair) and after (right pair) |
 | --- |
 | ![Four pictures of the Add to Claude page on a phone. In the left pair, while the scripts load there is no Read this page to me button and step 1 sits higher; once they have, the button appears and step 1 is lower. In the right pair, the button is there from the start and nothing moves.](log/v108-read-aloud-early.jpg) |
+
+### Version 109
+
+- **Where the service does not make reels itself, the make page's way to Claude is there from
+  the start.** The page already says whether the service makes reels (`data-here`), but its
+  "Add Pixel Reel to Claude" button was hidden until the scripts had run and read that, so it
+  appeared late and pushed the foot of the page down 88 pixels (a layout shift of 0.04 on a
+  slow phone). Now the stylesheet shows it from the start where the page says reels are not
+  made here, and hides it where they are, as on pixelreel.pro, where nothing changes. It is a
+  plain link, so it works without the scripts too.
+
+| The make page at 390 x 844 where the service does not make reels, while its scripts load and once they have: before (left pair) and after (right pair) |
+| --- |
+| ![Four pictures of the make page on a phone. In the left pair, while the scripts load there is no button under the player and the foot of the page sits high; once they have, an Add Pixel Reel to Claude button appears and the foot is lower. In the right pair, the button is there from the start and nothing moves.](log/v109-make-elsewhere.jpg) |

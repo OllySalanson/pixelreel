@@ -455,7 +455,8 @@ describe('making a reel has a page of its own', () => {
     assert.match(end, /data-again>Watch it again<\/button>/);
     // the old form has gone
     assert.doesNotMatch(html.make, /id="maker"|id="maker-what"/);
-    assert.match(html.make, /<p class="make-elsewhere" id="make-elsewhere" hidden><a class="btn btn-gold btn-big" href="\/claude">Add Pixel Reel to Claude<\/a><\/p>/, 'and where reels are not made here, the way to Claude');
+    assert.match(html.make, /<p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="\/claude">Add Pixel Reel to Claude<\/a><\/p>/, 'and where reels are not made here, the way to Claude');
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.make-watch\[data-here="on"\] \.make-elsewhere \{ display: none; \}/, 'which the stylesheet shows from the start, as the page says, so it never pushes the page down late');
   });
 
   it('is where "Want one of your own?" leads, under a reel and in the theatre, where the service makes reels itself', () => {

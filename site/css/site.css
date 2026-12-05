@@ -663,6 +663,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .suggest { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; max-width: 36rem; }
 .suggest .btn { margin-block: var(--u) calc(var(--u) * 3); }
 .make-elsewhere { max-width: none; margin-top: 1.5rem; text-align: center; }
+.make-watch[data-here="on"] .make-elsewhere { display: none; }
 .yours { padding-block: clamp(2rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem); }
 .yours .mine { margin-top: 1rem; }
 .mine-none { display: grid; justify-items: start; gap: 1rem; margin-top: 1.5rem; }
