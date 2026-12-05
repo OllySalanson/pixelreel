@@ -393,7 +393,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .voice-name { font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
 .voice-kind { font-size: 1.0625rem; color: var(--ink-soft); }
 /* to hear and to choose: side by side where a card has room for both, one under the other where it has not */
-.voice .btn, .voice-pick { flex: 1 1 11ch; width: auto; margin: 0.9rem var(--u) 0; }
+.voice .btn, .voice-pick { flex: 1 1 9em; width: auto; margin: 0.9rem var(--u) 0; }   /* room for the longest, Hear Charles, on one line: where two that wide do not fit side by side, every card has them one under the other */
 .voice .btn { min-height: 2.75rem; margin-bottom: calc(var(--u) * 2); }
 .voice-pick { position: relative; display: grid; cursor: pointer; margin-bottom: calc(var(--u) * 2); }
 .voice-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -1044,6 +1044,10 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .voices-list { --gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13ch), 1fr)); }
   /* a card's buttons sit at its foot, so they line up along a row whatever the words above them take */
   .voice { display: grid; grid-template-rows: auto 1fr auto auto; gap: 0; padding: 0.9rem 0.8rem 1rem; }
+  /* and a button's words that take two lines (Hear Charles, 360 wide) make its neighbour's as tall, so the rows still line up */
+  @supports (grid-template-rows: subgrid) {
+    .voice { grid-row: span 4; grid-template-rows: subgrid; }
+  }
   .voice-kind { font-size: 0.9375rem; }
   .voice .btn, .voice-pick { margin-top: 0.6rem; }
   .voice .btn { padding-inline: 0.25rem; font-size: 1rem; }
