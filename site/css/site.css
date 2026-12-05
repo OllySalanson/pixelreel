@@ -932,6 +932,9 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 /* (a class of its own: .sheet is the press kit's page of facts) */
 .steps.storyboard { max-width: none; }
 .sheet-part .head .btn { margin-top: 1.5rem; }
+/* the heading is the reel's own title, written by Claude: on a phone at the bigger Make it comfy sizes it shrinks with the
+   screen, so that a long word in it ("lighthouses") stays whole rather than break in two; ordinary settings are unchanged */
+#sheet-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
 .sheet-scan h3 { font-size: 1.375rem; }
 .sheet-made { display: none; }
 .storyboard .step p:not(.step-n) { font-size: 1.1875rem; color: var(--ink); }
