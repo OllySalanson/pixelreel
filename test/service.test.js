@@ -963,6 +963,10 @@ describe('the service over HTTP', async () => {
       assert.deepEqual(asked, ['french']);
       assert.equal((await mine.reel(made.structuredContent.id)).language, undefined, 'the language is the service\'s to know, not part of the reel');
       assert.equal((await speaking.callTool({ name: 'make_reel', arguments: { ...tea, language: 'english' } })).structuredContent.language, undefined);
+      // the language's code, as Claude often writes it, is taken for its name
+      for (const code of ['de', 'de-DE', 'German']) assert.equal((await speaking.callTool({ name: 'make_reel', arguments: { ...tea, language: code } })).structuredContent.language, 'german', code);
+      assert.equal((await speaking.callTool({ name: 'make_reel', arguments: { ...tea, language: 'en' } })).structuredContent.language, undefined);
+      assert.match(words(await speaking.callTool({ name: 'make_reel', arguments: { ...tea, language: 'es' } })), /language: Peter reads English, French, German here, not "spanish"/, 'one not read here is still turned away');
       await mine.idle();
       await speaking.close();
     } finally {

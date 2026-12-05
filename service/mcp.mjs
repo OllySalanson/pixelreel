@@ -502,6 +502,17 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
     }
     return given && typeof given === 'object' && !Array.isArray(given) ? { ...given, ...rest } : args;
   }
+  /**
+   * The language as the service names it (spanish), from that name or its code in any case
+   * (es, es-ES, Spanish): Claude writes the code as often as the name, and sent back for it
+   * costs the person a round for nothing. Anything else is kept as it was. One not read here is turned away later.
+   */
+  function languageNamed(value) {
+    if (typeof value !== 'string') return null;
+    const said = value.trim().toLowerCase();
+    if (Object.hasOwn(LANG_CODES, said)) return said;
+    return Object.keys(LANG_CODES).find((name) => LANG_CODES[name] === said.split(/[-_]/)[0]) ?? value;
+  }
   async function callTool({ params }) {
     const args = params.arguments ?? {};
     const id = reelId(args.id);   // the tools that take a reel take its id or its link
@@ -521,7 +532,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           if (pictures !== 'cards') { delete reel.wishes; delete reel.topic; }
           const word = (value) => (typeof value === 'string' ? value : null);
           const made = await reels.create(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel,
-            { improves: word(improves) && reelId(improves), language: word(language), narrator: word(narrator), wishes, topic: word(topic), owned: true });
+            { improves: word(improves) && reelId(improves), language: languageNamed(language), narrator: word(narrator), wishes, topic: word(topic), owned: true });
           limits?.reels.count(client);   // only a reel that is made counts: one sent back to be fixed does not
           return describe(made, baseUrl);
         } catch (err) {
