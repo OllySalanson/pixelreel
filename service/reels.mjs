@@ -141,8 +141,9 @@ export class Reels {
    * `narrator` is who reads it, by first name: one of `narrators`, or Peter.
    * `wishes` are the things it wished the library had, and `topic` what it is about (one of
    * TOPICS in daybook.mjs): both are kept in the day book, and in its status for counting.
+   * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
-  async create(raw, { improves = null, language = null, narrator = null, wishes = null, topic = null } = {}) {
+  async create(raw, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend it and send it again, at no cost
     const who = narrator && narrator !== 'peter' ? narrator : null;
     if (who && !(this.narrators.includes(who) && NARRATORS[who])) {
@@ -161,10 +162,12 @@ export class Reels {
     if (who) status.narrator = who;
     const noted = this.noted(status, raw, { how: 'connector', wishes, topic });
     await this.save(status);
+    const key = owned ? await this.keyFor(status.id) : null;
     await this.book(status.id, noted);
     this.enqueue({ id: status.id, kind: 'voice' });
     // with nothing else in hand its recording has begun already, and whoever asked is told so
-    return this.running?.id === status.id ? { ...status, state: 'recording' } : status;
+    const made = this.running?.id === status.id ? { ...status, state: 'recording' } : status;
+    return key ? { ...made, key } : made;
   }
 
   /**
@@ -212,12 +215,17 @@ export class Reels {
     if (follows) status.follows = follows;
     if (notes) await this.store.put(`reels/${status.id}/${NOTES}`, JSON.stringify(notes));
     await this.save(status);
-    if (!owned) return status;
-    // The one who began it is given a key nobody else has, and only what the key hashes to
-    // is kept: with it they may delete the reel (owns()), and without it nobody may.
+    return owned ? { ...status, key: await this.keyFor(status.id) } : status;
+  }
+
+  /**
+   * A key for reel `id` that nobody else has. Only what it hashes to is kept: with it, whoever
+   * was given it may delete the reel (owns()), and without it nobody may.
+   */
+  async keyFor(id) {
     const key = randomBytes(24).toString('base64url');
-    await this.store.put(`reels/${status.id}/${OWNER}`, createHash('sha256').update(key).digest('hex'));
-    return { ...status, key };
+    await this.store.put(`reels/${id}/${OWNER}`, createHash('sha256').update(key).digest('hex'));
+    return key;
   }
 
   /**

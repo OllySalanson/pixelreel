@@ -45,6 +45,17 @@ const ID_INPUT = {
   properties: { id: { type: 'string', description: "The reel's id, as make_reel gave it, or the reel's link." } }
 };
 
+/** delete_reel's input: the reel, and the key make_reel gave whoever made it, without which nobody may delete it. */
+const DELETE_INPUT = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['id', 'key'],
+  properties: {
+    id: ID_INPUT.properties.id,
+    key: { type: 'string', description: 'The reel\'s delete key, as make_reel gave it to whoever made the reel.' }
+  }
+};
+
 /** A reel's id from what a person or Claude has to hand: the id itself, or the reel's link (https://.../r/<id>, with or without more after it). */
 export function reelId(given) {
   const said = typeof given === 'string' ? given.trim() : '';
@@ -198,8 +209,8 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage' } 
     {
       name: 'delete_reel',
       title: 'Delete a pixel reel',
-      description: `Deletes a reel and its recordings and video now, instead of after ${KEEP_DAYS} days. Its links stop working.`,
-      inputSchema: ID_INPUT,
+      description: `Deletes a reel and its recordings and video now, instead of after ${KEEP_DAYS} days. Its links stop working. Only whoever made it can, with the key make_reel gave them.`,
+      inputSchema: DELETE_INPUT,
       annotations: { title: 'Delete a pixel reel', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
     }
   ];
@@ -419,7 +430,9 @@ function describe(status, baseUrl) {
   const kept = status.kept && status.state !== 'ready' && status.state !== 'failed'
     ? `\n${status.kept} of its lines keep their recordings from the earlier reel, so it will be ready sooner. The earlier reel is still at its own link: delete_reel removes it, if the person no longer wants it.` : '';
   const extra = status.state === 'ready' && status.video === 'ready' ? ` The video is at ${video}` : '';
-  return told(said + kept + extra + `\n(reel id ${status.id}; kept until ${status.expires.slice(0, 10)}, and only people with the link can watch.)`,
+  // its delete key, only when it is made: nobody is ever told it again
+  const key = status.key ? `; its delete key, for delete_reel, is ${status.key}` : '';
+  return told(said + kept + extra + `\n(reel id ${status.id}${key}; kept until ${status.expires.slice(0, 10)}, and only people with the link can watch.)`,
     { ...status, watch, ...(status.video === 'ready' ? { video } : {}) });
 }
 
@@ -508,7 +521,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           if (pictures !== 'cards') { delete reel.wishes; delete reel.topic; }
           const word = (value) => (typeof value === 'string' ? value : null);
           const made = await reels.create(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel,
-            { improves: word(improves) && reelId(improves), language: word(language), narrator: word(narrator), wishes, topic: word(topic) });
+            { improves: word(improves) && reelId(improves), language: word(language), narrator: word(narrator), wishes, topic: word(topic), owned: true });
           limits?.reels.count(client);   // only a reel that is made counts: one sent back to be fixed does not
           return describe(made, baseUrl);
         } catch (err) {
@@ -540,9 +553,16 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         if (status.video === 'ready') return told(`The video of "${status.title}" is ready: ${links(baseUrl, status.id).video}`, { id: status.id, video: links(baseUrl, status.id).video });
         return text(`The video of "${status.title}" is being made. It takes about a minute; ask again for the link.`);
       }
-      case 'delete_reel':
-        return (await reels.remove(id)) ? text('Deleted. The reel, its recordings and its video are gone, and its links no longer work.')
-          : failure(`There is no reel with the id "${id}".`);
+      case 'delete_reel': {
+        // having a reel's link is enough to watch it, never to delete it: only the key its maker was given will do
+        if (await reels.owns(id, args.key)) {
+          await reels.remove(id);
+          return text('Deleted. The reel, its recordings and its video are gone, and its links no longer work.');
+        }
+        const status = await reels.status(id);
+        if (!status) return failure(`There is no reel with the id "${id}".`);
+        return failure(`Only whoever made "${status.title}" can delete it, with the key make_reel gave them, and that is not it. Otherwise it is deleted by itself on ${status.expires.slice(0, 10)}.`);
+      }
       default:
         return failure(`There is no tool called ${params.name}.`);
     }
