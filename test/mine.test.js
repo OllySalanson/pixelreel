@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calledMine, deleteMine, forgetMine, MINE, MOST, openedMine, readMine, rememberMine, takeKey, updateMine } from '../site/js/mine.js';
+import { calledMine, deleteMine, forgetMine, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -90,7 +90,7 @@ describe('your reels, kept on this device', () => {
     const [reel] = readMine(storage);
     const answering = (status) => async (address, options) => { asked.push([address, options]); return { status }; };
     assert.equal(await deleteMine(storage, reel, { ask: answering(403) }), 'failed');
-    assert.equal(await deleteMine(storage, reel, { ask: async () => { throw new TypeError('offline'); } }), 'failed');
+    assert.equal(await deleteMine(storage, reel, { ask: async () => { throw new TypeError('offline'); } }), 'unreached');
     assert.equal(readMine(storage).length, 1, 'it is still there, so it is still listed');
     assert.equal(await deleteMine(storage, reel, { ask: answering(200) }), 'deleted');
     assert.deepEqual(asked.at(-1), [`/r/${id(1)}`, { method: 'DELETE', headers: { 'x-reel-key': 'key-one' } }]);
@@ -110,5 +110,13 @@ describe('your reels, kept on this device', () => {
     assert.equal(takeKey(storage, { id: id(2), title: 'x' }, '#key=', NOW), false);
     openedMine(storage, { id: id(3), title: 'Sent to me', expires: LATER }, NOW);
     assert.equal(takeKey(storage, { id: id(3), title: 'Sent to me' }, '#key=k3', NOW), true, 'one opened here before, with no key, takes it');
+  });
+});
+
+describe('when the service cannot be reached', () => {
+  it('says to check the internet, not to wait a minute, even where the browser thinks it is online (a train\'s wifi with no internet behind it)', () => {
+    assert.equal(unreached(false), 'You are not online. Check your internet, then try again.');
+    assert.equal(unreached(true), 'Pixel Reel could not be reached. Check your internet, then try again.');
+    assert.doesNotMatch(unreached(true), /minute/);
   });
 });

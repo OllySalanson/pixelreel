@@ -5,7 +5,7 @@
 // It is one line to write in, with a paperclip before it for a photo or a PDF, which waits
 // in the list like a note, and a microphone after it. Its markup is notesHtml in service/site.mjs.
 import { count } from './count.js';
-import { deviceStorage, mineStorage, rememberMine } from './mine.js';
+import { deviceStorage, mineStorage, rememberMine, unreached } from './mine.js';
 import { base64Of, fileGiven, GivenError, givenFrom, NOTE_MAX, NOTES_MAX, TEXT_MAX } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
@@ -398,7 +398,7 @@ export function startNotes(id, { first = false } = {}) {
       location.assign(answer.watch);
     } catch (err) {
       step('make_failed');
-      says.textContent = err instanceof TypeError ? (navigator.onLine === false ? 'You are not online. Check your internet, then try again.' : 'That did not work. Try again in a minute.') : err.message;
+      says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
       busy = false;
       settle();
     }
