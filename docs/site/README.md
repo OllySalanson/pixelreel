@@ -1880,3 +1880,14 @@ they were not checked by speech-to-text this time.
   note. The make page was never told, so there My notes had no microphone at all in Brave,
   which is Olly's browser. Found by reading the live page after Version 84 went out; it
   had been so since the make page was given My notes (Version 81).
+
+### Version 87
+
+- **The bar's Make button lines up.** Its gold face sat 4 pixels above Menu, Claude and Aa,
+  so its word was higher than theirs on every page, at every size: it kept a gap below for
+  its lip. The lip now hangs into the bar, which has room for it, and the four words share
+  one line.
+
+| Before (top) and after (bottom), on a phone |
+| --- |
+| ![The bar on a phone, twice. Above, the gold Make button rides higher than Menu, the Claude plug and Aa. Below, all four sit on one line.](log/v87-make-lines-up.jpg) |
