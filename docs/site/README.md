@@ -2019,3 +2019,18 @@ they were not checked by speech-to-text this time.
 | Before and after: the top of the home page on a 1920 x 1080 screen |
 | --- |
 | ![Two pictures of the top of the home page. In the first, Make a pixel reel now and Add Pixel Reel to Claude are one under the other; in the second they share a row, and the words end level with the reel beside them.](log/v96-hero-buttons.jpg) |
+
+### Version 97
+
+- **Your reels: a reel's name has the room it needs.** Each name was given room for twenty
+  letters before its date and buttons, so on a tablet whether a row kept them beside the name
+  came down to a few pixels: "Mum's pension, Kept until 7 December, Rename, Remove" dropped
+  its buttons to a line of their own while the shorter "3 January ... Delete" beside it did
+  not. And a long name was squeezed into a narrow column five lines tall, with the space
+  beside it empty. Now a name takes the room its words need: a short one keeps its date and
+  buttons beside it, and a long one runs across the whole row with them under it. On a phone,
+  where they never fitted beside a name, it is as it was.
+
+| Before and after: Your reels with four reels in it on a tablet (820 wide) |
+| --- |
+| ![Two pictures of a list of four reels. In the first, the second row's buttons sit on a line of their own and the third row's long name is five lines tall in a narrow column; in the second, the first two rows each fit on one line and the long names run across the row with their date and buttons under them.](log/v97-your-reels.jpg) |
