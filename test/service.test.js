@@ -875,6 +875,23 @@ describe('the service over HTTP', async () => {
     await client.close();
   });
 
+  it('takes a reel sent whole under "reel", as Claude sends it before it has seen the schema', async () => {
+    const client = await connect();
+    // as a JSON string (what a real session sent, 5 Dec 2026), and as an object, with the fields beside it kept
+    const asText = await client.callTool({ name: 'make_reel', arguments: { reel: JSON.stringify(tea) } });
+    assert.equal(asText.isError, undefined, words(asText));
+    assert.deepEqual((await reels.reel(asText.structuredContent.id)).scenes, tea.scenes);
+    const asObject = await client.callTool({ name: 'make_reel', arguments: { reel: tea, language: 'english' } });
+    assert.equal(asObject.isError, undefined, words(asObject));
+    assert.equal((await reels.reel(asObject.structuredContent.id)).title, tea.title);
+    // a "reel" that is not one is still sent back, saying what a reel has
+    const broken = await client.callTool({ name: 'make_reel', arguments: { reel: '{"title": "Tea"' } });
+    assert.equal(broken.isError, true);
+    assert.match(words(broken), /reel: a reel has format, title/);
+    await reels.idle();
+    await client.close();
+  });
+
   it('lets Claude change a reel it made, keeping the lines it leaves alone', async () => {
     const mine = new Reels({ store: freshStore(), record: thriftyRecord(), video: fakeVideo, picture: fakePicture });
     const other = createService({ reels: mine, baseUrl: 'https://reels.example' });
