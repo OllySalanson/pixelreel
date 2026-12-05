@@ -1166,4 +1166,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .mynotes-add, .theatre { border: 2px solid CanvasText; }
   .mynotes-add:has(.mynotes-box:focus-visible), :root .mynotes.is-listening .mynotes-add { border-color: Highlight; outline: 2px solid Highlight; }
   .mynotes-mic.on .ico { forced-color-adjust: none; fill: HighlightText; background: Highlight; }
+  /* the framed panels (steps, people, questions, boxes) keep a frame, and a question's + and - a box */
+  .step, .person, .maker, .faq details, .specimen, .walk-step > .shot, .box, .downloads img, .open-shot { border: 2px solid CanvasText; }
+  .faq summary::after { border: 2px solid ButtonText; }
 }
