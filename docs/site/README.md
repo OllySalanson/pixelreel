@@ -1919,3 +1919,16 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the gas meter reel over the home page at 1366 x 650 (top) and 1366 x 768 (bottom) |
 | --- |
 | ![Four pictures of the home page with a reel open over it. On the left, a narrow panel with its title on three lines and a small picture. On the right, a wider panel with its title on one line and a picture twice as tall.](log/v89-theatre-wide.jpg) |
+
+### Version 90
+
+- **The player keeps its buttons on one row on a short laptop.** A reel's own page and the
+  make page make the player as big as leaves all of it on the screen, but never under 30rem.
+  At 30rem its four buttons do not fit on one row: on a 1366 x 650 laptop Sound on went down
+  a row, and the player ran 34 pixels off the bottom of the screen. The least is now 32rem,
+  the narrowest that keeps them on one row, and the whole player fits (its foot at 642 of
+  650). Taller screens and phones are as they were.
+
+| Before (left) and after (right): a reel's own page at 1366 x 650 |
+| --- |
+| ![A reel's page on a laptop, twice. On the left, the player's Sound on button sits alone on a second row, cut off by the bottom of the screen. On the right, Back, Play, Next and Sound on share one row and the whole player is on the screen.](log/v90-player-one-row.jpg) |

@@ -613,8 +613,10 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 
 /* ---------------------------------------------------------------- the page a shared reel is watched on */
 .watch { padding-block: clamp(1.75rem, 3.5vw, 3rem) clamp(2.5rem, 5vw, 4rem); overflow: hidden; }
-/* as big as will leave the whole player on the screen: its picture, its words and its buttons */
-.watch-in { width: min(100% - 2 * var(--gutter), 60rem, max(30rem, (100svh - 25rem) * 16 / 9)); }
+/* as big as will leave the whole player on the screen: its picture, its words and its buttons;
+   never under 32rem, the narrowest that keeps its four buttons on one row (under it, Sound on
+   went down a row and the player grew taller than the narrowing saved) */
+.watch-in { width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - 25rem) * 16 / 9)); }
 .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
 /* what to do with the reel, then the small print; room is kept for both, so nothing below jumps when they arrive */
 .watch-foot { display: grid; align-content: start; gap: 0.6rem; min-height: 6.25rem; margin-top: 1rem; font-size: 1.0625rem; color: var(--mist); }
@@ -649,7 +651,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .mynotes { position: relative; display: flex; flex-direction: column; gap: 0.75rem; margin: calc(var(--u) * -2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); padding: 1rem 1.25rem 1.25rem; background: var(--navy); color: var(--cream);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(3, 6, 12, 0.55); }
 @media (min-width: 62rem) {
-  .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { width: min(100% - 2 * var(--gutter), var(--player, 60rem) + 23rem); --player: min(60rem, max(30rem, (100svh - 25rem) * 16 / 9)); }
+  .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { width: min(100% - 2 * var(--gutter), var(--player, 60rem) + 23rem); --player: min(60rem, max(32rem, (100svh - 25rem) * 16 / 9)); }
   .watch-pair:has(> .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; align-items: stretch; }
   .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin-right: 0; }
   /* as tall as the player, and no taller: many notes scroll within it */
