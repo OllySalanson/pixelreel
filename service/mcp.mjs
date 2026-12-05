@@ -199,7 +199,9 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage' } 
         (pictures === 'cards' ? 'Open on a title picture, mix the pictures, and label a picture\'s items with words Peter says, so each arrives as he says it. reel_format has the full guide and a finished reel.\n'
           : 'Open on a title picture, then show each idea happening on a stage: a place, the people and things in it, and moves between them, each cued to the words Peter says. reel_format has the full guide, the library and a finished reel.\n') +
         'To change a reel you made, send the whole reel again with "improves" set to its id: only the lines you changed are recorded again.\n' +
-        'It answers at once with a link. The reel can be played within seconds in the chat, where the player shows, while the rest of the voice is recorded; at the link it plays once the voice is finished, which takes about as long as the reel lasts. ' +
+        // since the reel's page plays while it records too, the stage says so; the cards keep their words (test/fixtures/cards-told.json)
+        (pictures === 'cards' ? 'It answers at once with a link. The reel can be played within seconds in the chat, where the player shows, while the rest of the voice is recorded; at the link it plays once the voice is finished, which takes about as long as the reel lasts. '
+          : 'It answers at once with a link. The reel can be played within seconds, in the chat where the player shows or at the link, while the rest of the voice is recorded. ') +
         // with the stage, the description says what the tool does and leaves how to answer to its result, as Claude's directory asks;
         // the cards keep their words exactly as before (test/fixtures/cards-told.json)
         (pictures === 'cards' ? `Do not wait or check on it. ${HAND_OVER}` : 'There is no need to wait or check on it: the player and the page wait by themselves.'),
@@ -437,9 +439,9 @@ function describe(status, baseUrl) {
   const { watch, video } = links(baseUrl, status.id);
   const about = `${scenesOf(status.scenes)}, about ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}`;
   const who = status.narrator ? languageName(status.narrator) : 'Peter';
-  const plays = `In the chat, where the player shows, it can be played within seconds, while the rest is recorded. At ${watch} it plays once the voice is finished, in about ${clockTime(status.seconds * 1000)}.`;
+  const plays = `It can be played within seconds, in the chat where the player shows or at ${watch}, while the rest is recorded.`;
   const said = {
-    writing: `"${status.title}" is still being written. It plays by itself, once it is written and recorded, at ${watch}`,
+    writing: `"${status.title}" is still being written. It plays by itself at ${watch}, as soon as it is written and its first lines are recorded.`,
     queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     recording: `"${status.title}" is made (${about}) and ${who} is recording the voice now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     ready: `"${status.title}" is ready: ${scenesOf(status.scenes)}, ${clockTime(status.seconds * 1000)}. Watch it at ${watch}\n${HAND_OVER}`,
