@@ -94,15 +94,18 @@ export async function wantedOver(store, day, days = 7) {
   return { from: dayOf(Date.parse(day) - (days - 1) * 86400000), to: day, reels: all.length, wanted: wanted(all) };
 }
 
+/** "1 scene" or "3 scenes". */
+const many = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
 /** A day's summary in plain words, for an email. */
 export function summaryText(s) {
   if (!s.reels) return `Pixel Reel, ${s.day}: no reels were made.`;
   const lines = [
-    `Pixel Reel, ${s.day}: ${s.reels} reel${s.reels === 1 ? '' : 's'} made, ${s.scenes} scenes, ${s.stages} of them a stage.`,
+    `Pixel Reel, ${s.day}: ${many(s.reels, 'reel')} made, ${many(s.scenes, 'scene')}, ${s.stages} of them a stage.`,
     `${s.right} of ${s.reels} had the right drawings.`,
     `About: ${s.topics.map((t) => `${t.topic} ${t.reels}`).join(', ')}.`,
     '',
-    ...s.each.map((e) => `- ${e.title} (${e.topic}, ${e.scenes} scenes, ${e.stages} stages, by ${e.how}): ${e.right ? 'the right drawings' : `missing ${e.gaps.join(', ') || 'drawings the critic could not mend'}`}${e.critic?.faults ? `; the critic found ${e.critic.faults} fault${e.critic.faults === 1 ? '' : 's'}${e.critic.mended ? ' and mended them' : ''}` : ''}.`)
+    ...s.each.map((e) => `- ${e.title} (${e.topic}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${e.how}): ${e.right ? 'the right drawings' : `missing ${e.gaps.join(', ') || 'drawings the critic could not mend'}`}${e.critic?.faults ? `; the critic found ${e.critic.faults} fault${e.critic.faults === 1 ? '' : 's'}${e.critic.mended ? ' and mended them' : ''}` : ''}.`)
   ];
   if (s.wanted.length) lines.push('', 'Drawings to make, most wanted first:', ...s.wanted.map((w) => `- ${w.name} (${w.reels} reel${w.reels === 1 ? '' : 's'})`));
   return lines.join('\n');
@@ -127,8 +130,8 @@ export function summaryHtml(s) {
   .ok { color: #55d6be; } .gap { color: #ff8c2a; }
 </style></head><body><main>
 <h1>Pixel Reel, ${esc(s.day)}</h1>
-<div class="big"><div><b>${s.reels}</b>reels</div><div><b>${s.right}</b>right drawings</div><div><b>${s.stages}</b>stages of ${s.scenes} scenes</div></div>
-${s.reels ? `<h2>What about</h2>\n<ul>${s.topics.map((t) => `<li>${esc(t.topic)} <small>(${t.reels} reel${t.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>\n` : ''}${s.reels ? `<h2>Each reel</h2>\n<ul>${s.each.map((e) => `<li>${esc(e.title)} <small>(${esc(e.topic)}, ${e.scenes} scenes, ${e.stages} stages, by ${esc(e.how)})</small>: ${e.right ? '<span class="ok">the right drawings</span>' : `<span class="gap">missing ${esc(e.gaps.join(', ') || 'drawings the critic could not mend')}</span>`}</li>`).join('')}</ul>` : '<p>No reels were made.</p>'}
+<div class="big"><div><b>${s.reels}</b>${s.reels === 1 ? 'reel' : 'reels'}</div><div><b>${s.right}</b>right drawings</div><div><b>${s.stages}</b>${s.stages === 1 ? 'stage' : 'stages'} of ${many(s.scenes, 'scene')}</div></div>
+${s.reels ? `<h2>What about</h2>\n<ul>${s.topics.map((t) => `<li>${esc(t.topic)} <small>(${t.reels} reel${t.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>\n` : ''}${s.reels ? `<h2>Each reel</h2>\n<ul>${s.each.map((e) => `<li>${esc(e.title)} <small>(${esc(e.topic)}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${esc(e.how)})</small>: ${e.right ? '<span class="ok">the right drawings</span>' : `<span class="gap">missing ${esc(e.gaps.join(', ') || 'drawings the critic could not mend')}</span>`}</li>`).join('')}</ul>` : '<p>No reels were made.</p>'}
 ${s.wanted.length ? `<h2>Drawings to make</h2>\n<ul>${s.wanted.map((w) => `<li>${esc(w.name)} <small>(${w.reels} reel${w.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>` : ''}
 </main></body></html>
 `;

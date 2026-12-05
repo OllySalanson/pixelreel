@@ -63,6 +63,12 @@ describe('the day book', () => {
     assert.match(text, /2 reels made/);
     assert.match(text, /1 of 2 had the right drawings/);
     assert.match(text, /- inhaler \(1 reel\)/);
+    // one of a thing is never "1 scenes"
+    const one = { ...s, reels: 1, scenes: 1, stages: 1, each: [{ ...s.each[0], scenes: 1, stages: 1 }] };
+    assert.match(summaryText(one), /: 1 reel made, 1 scene, 1 of them a stage\./);
+    assert.match(summaryText(one), /, 1 scene, 1 stage, by /);
+    assert.match(summaryHtml(one), /<b>1<\/b>reel<\/div>.*<b>1<\/b>stage of 1 scene<\/div>/);
+    assert.match(summaryHtml(one), /, 1 scene, 1 stage, by /);
     const week = await wantedOver(await bookedStore(), '2026-11-26', 7);
     assert.deepEqual(week.wanted[0], { name: 'inhaler', reels: 2 });
   });
