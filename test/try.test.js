@@ -624,9 +624,10 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual({ ...told, share_target: plain.share_target }, plain, 'and it is the same in every other way');
   });
 
-  it('keeps My notes on the make page hidden until the page is told it may', async () => {
+  it('sends My notes on the make page showing, where the service writes reels itself, so nothing under it jumps when the script wakes it', async () => {
     const page = await (await fetch(`${local}/make`)).text();
-    assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/);
+    assert.match(page, /<section class="watch night make-watch" aria-labelledby="make-title" data-here="on">/);
+    assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
     assert.match(page, /<p class="make-elsewhere" id="make-elsewhere" hidden>/);
   });
 

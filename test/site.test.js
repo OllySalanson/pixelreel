@@ -1162,6 +1162,9 @@ describe('what the make-one box takes, on the home page', () => {
     }
     assert.match(panel(html.make), /^<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/);
     assert.match(panel(html.reel), /^<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" hidden>/);
+    // where the service writes reels itself the script always wakes it: sent showing, it holds its room, so the page's foot does not jump down
+    assert.match(sitePage('make', 'https://reels.example', { values: { here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
+    assert.match(sitePage('reel', 'https://reels.example', { ...forReel, values: { ...forReel.values, here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title">/);
   });
 
   it('promises nothing the make page does not take', () => {
