@@ -40,3 +40,8 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .reelie, .dots { animation: none !important; }
 }
+
+/* Windows high contrast takes away the gold and the shadow that show the button is a button: it gets a border there */
+@media (forced-colors: active) {
+  .again { border: 2px solid ButtonText; }
+}
