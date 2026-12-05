@@ -121,6 +121,7 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {
   const ffmpeg = findFfmpeg();
 
   const reel = await readReel(dir);
+  log(`Drawing ${basename(dir)} at ${fps} frames a second...`);   // only once it can be drawn
   const manifestFile = join(dir, 'audio', 'manifest.json');
   const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : null;
   const clipFor = clipLookup(manifest, join(dir, 'audio') + '/');
@@ -203,7 +204,6 @@ async function main() {
   if (!(fps >= 1 && fps <= 60)) throw new Error('--fps must be a number from 1 to 60');
   if (!Number.isInteger(scale) || scale < 1 || scale > 8) throw new Error('--scale must be a whole number from 1 to 8 (4 makes 1280 x 1080)');
   const out = resolve(values.out ?? `${basename(dir)}.mp4`);
-  console.log(`Drawing ${basename(dir)} at ${fps} frames a second...`);
   const { frames, seconds, silent } = await renderVideo(dir, out, { fps, scale, log: console.log });
   console.log(`Wrote ${out}: ${frames} frames, ${clockTime(seconds * 1000)}.`);
   if (silent.length) console.log(`Scenes with no up-to-date recording are silent: ${silent.join(', ')}. Record them with: npm run voices ${basename(dir)}`);
