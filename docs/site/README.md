@@ -2006,3 +2006,16 @@ they were not checked by speech-to-text this time.
 | Before and after: the make page printed on an A4 sheet |
 | --- |
 | ![Two pictures of a printed page. The first is a dark box saying My notes over an empty line. The second says Make a pixel reel, Go to the page's address, and Or point a phone's camera at this square, beside a QR code.](log/v95-make-on-paper.jpg) |
+
+### Version 96
+
+- **On a big screen, the two buttons at the top of the home page share a row again.** They
+  sat side by side on a 1440 to 1600 pixel wide screen, but one under the other on a 1920 x
+  1080 screen and wider, where the top of the page reaches its widest: there they were a third
+  of a pixel too wide for one row. Each now has a little less room either side of its words
+  (1.2rem, not 1.3rem), which leaves them about six pixels to spare. Where they did not fit
+  before (1366 wide and less), they still go one under the other.
+
+| Before and after: the top of the home page on a 1920 x 1080 screen |
+| --- |
+| ![Two pictures of the top of the home page. In the first, Make a pixel reel now and Add Pixel Reel to Claude are one under the other; in the second they share a row, and the words end level with the reel beside them.](log/v96-hero-buttons.jpg) |
