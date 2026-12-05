@@ -35,7 +35,14 @@ if (!input) {
   console.error('Usage: node make-page.mjs reel.json [page.html]');
   process.exit(2);
 }
-const text = readFileSync(input, 'utf8');
+/** Stops with plain words, not a stack trace, when a file cannot be read or written. */
+const stop = (words) => { console.error(words); process.exit(1); };
+let text;
+try {
+  text = readFileSync(input, 'utf8');
+} catch (err) {
+  stop(err.code === 'ENOENT' ? 'There is no file at ' + input + '. Write the reel there first, or give its path.' : 'Could not read ' + input + ': ' + err.message);
+}
 let reel;
 try {
   reel = parseReelJson(text);
@@ -51,9 +58,13 @@ const page = template
   .replace(/<title>[^<]*<\\/title>/, () => '<title>' + escapeHtml(reel.title) + ' - pixelreel</title>')
   .replace('${GAP}', () => reelJson);
 const out = output || basename(input).replace(/\\.json$/i, '') + '.html';
-writeFileSync(out, page);
+try {
+  writeFileSync(out, page);
+} catch (err) {
+  stop(err.code === 'ENOENT' ? 'There is no folder for ' + out + '. Make the folder first, or write the page somewhere that is there.' : 'Could not write ' + out + ': ' + err.message);
+}
 const length = timeline(reel.scenes.map((s) => narrationMs(s, null))).total;
-console.log('Wrote ' + out + ': "' + reel.title + '", ' + reel.scenes.length + ' scenes, about ' + clockTime(length) + '.');
+console.log('Wrote ' + out + ': "' + reel.title + '", ' + reel.scenes.length + (reel.scenes.length === 1 ? ' scene' : ' scenes') + ', about ' + clockTime(length) + '.');
 `;
 
 /** The skill's files, in the order they go in the ZIP. */

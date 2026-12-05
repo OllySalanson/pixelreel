@@ -160,5 +160,17 @@ describe('the Claude skill', () => {
     assert.equal(bad.stderr, 'This reel has problems. Fix them all, then run this again:\n' +
       '- colour: a reel has format, title, intro, note, transition, captions, language, images, scenes, not colour\n' +
       '- scene 1: needs a caption\n- scene 1: picture.text is needed for a big picture\n');
+
+    // a reel that is not there, or a folder that is not, is said plainly, not as a stack trace
+    const missing = spawnSync(process.execPath, [join(dir, 'make-page.mjs'), join(dir, 'nothere.json')], { encoding: 'utf8', cwd: dir });
+    assert.deepEqual([missing.status, missing.stderr], [1, `There is no file at ${join(dir, 'nothere.json')}. Write the reel there first, or give its path.\n`]);
+    const nowhere = spawnSync(process.execPath, [join(dir, 'make-page.mjs'), join(dir, 'example.json'), join(dir, 'no', 'such', 'tea.html')], { encoding: 'utf8', cwd: dir });
+    assert.deepEqual([nowhere.status, nowhere.stderr], [1, `There is no folder for ${join(dir, 'no', 'such', 'tea.html')}. Make the folder first, or write the page somewhere that is there.\n`]);
+
+    // and a reel of one scene is "1 scene"
+    const example = JSON.parse(files['pixel-reel/example.json']);
+    writeFileSync(join(dir, 'one.json'), JSON.stringify({ ...example, scenes: example.scenes.slice(0, 1) }));
+    const one = spawnSync(process.execPath, [join(dir, 'make-page.mjs'), join(dir, 'one.json')], { encoding: 'utf8', cwd: dir });
+    assert.match(one.stdout, /: "How to make a cup of tea", 1 scene, about 0:\d\d\.\n$/);
   });
 });
