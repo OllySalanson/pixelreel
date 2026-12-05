@@ -2172,3 +2172,22 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): "Watch this whole page" over the home page at 1366 x 650 |
 | --- |
 | ![Two pictures of the home page with a reel open over it on a short screen. On the left, its four buttons are two and two and the panel runs off the bottom. On the right, the picture is a little wider, the four buttons share one row, and the top of the gold button in its foot shows at the bottom.](log/v106-theatre-floor.jpg) |
+
+### Version 107
+
+- **A watch page no longer jumps when its reel has loaded.** On a phone, the player's caption
+  box held only the words before it starts until its script had read the reel, and the time
+  beside the title was empty, so the title fitted on one line; then the reel's longer captions
+  and its length arrived, the title wrapped, and the buttons and everything under them dropped
+  about 30 pixels, just as a visitor went to press Play. The "On one page" part, hidden until
+  then, appeared under it too, pushing down the rest. Each of these counted as a large layout
+  shift (0.44 to 0.51 on the six example pages, where 0.1 is the most a page should have). Now
+  the page comes with every scene's caption already in the box (one showing, as the script
+  puts them), the time keeps room for the reel's length, and a watch page's "On one page" part
+  is there from the start with each scene's title and words, its pictures drawn once the reel
+  is ready. All seven watch pages now load with no layout shift at all on a slow phone; a made
+  reel's page, which knows nothing of its reel until it asks, keeps that part hidden until then.
+
+| A watch page at 390 x 844, while its reel loads and once it has: before (left pair) and after (right pair) |
+| --- |
+| ![Four pictures of the gas meter reel's page on a phone. In the left pair, while the reel loads, its title is on one line and the part under it says Made with Pixel Reel; once loaded, the title is on two lines, the buttons and everything under them are lower, and the part under it now says On one page. In the right pair, the page is the same while the reel loads and once it has.](log/v107-watch-still.jpg) |

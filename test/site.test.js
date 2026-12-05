@@ -687,13 +687,26 @@ describe('the whole reel on one page', () => {
     for (const [i, { at }] of page.entries()) assert.equal(at, show.durations[i] / 1000, 'the end of the scene, when everything in its picture has arrived');
   });
 
-  it('is on the page a reel is watched on, out of sight until the reel is ready, with a button to print it', () => {
-    for (const name of ['reel', 'watch/offside-rule']) {
-      assert.match(html[name], /<section class="section sheet-part" id="sheet" aria-labelledby="sheet-title" hidden>/, name);
-      assert.match(html[name], /<button class="btn btn-gold" type="button" id="sheet-print">Print it<\/button>/, name);
-      assert.match(html[name], /<ol class="steps storyboard" id="sheet-list"><\/ol>/, name);
-    }
+  it('is on the page a reel is watched on, with a button to print it', () => {
+    for (const name of ['reel', 'watch/offside-rule']) assert.match(html[name], /<button class="btn btn-gold" type="button" id="sheet-print">Print it<\/button>/, name);
+    // a made reel's page knows nothing of the reel until it asks, so the part is out of sight until the reel is ready
+    assert.match(html.reel, /<section class="section sheet-part" id="sheet" aria-labelledby="sheet-title" hidden>/);
+    assert.match(html.reel, /<ol class="steps storyboard" id="sheet-list"><\/ol>/);
+    // a watch page has every scene from the start, so nothing under the part moves down when the reel has loaded
+    assert.match(html['watch/offside-rule'], /<section class="section sheet-part" id="sheet" aria-labelledby="sheet-title">/);
+    assert.match(html['watch/offside-rule'], /<h2 id="sheet-title">The offside rule, at last<\/h2>/);
+    const steps = html['watch/offside-rule'].match(/<ol class="steps storyboard" id="sheet-list">(.*?)<\/ol>/s)[1];
+    assert.equal(steps.match(/<li class="step">/g).length, 6);
+    assert.match(steps, /^<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"><\/canvas><p class="step-n" aria-hidden="true">1<\/p><h3>[^<]+<\/h3><p>The rule everybody argues about\. It is simpler than it sounds\.<\/p><\/li>/);
     assert.ok(!html.home.includes('id="sheet"'), 'and nowhere else');
+  });
+
+  it('has its player\'s caption box as tall as its longest caption before the script wakes', () => {
+    const player = playerHtml('offside-rule');
+    const words = player.match(/<div class="reel-words" aria-hidden="true">(.*?)<\/div>/s)[1];
+    assert.equal(words.match(/<p/g).length, 7, 'the words before it starts, and each scene\'s');
+    assert.match(words, /^<p class="on">[^<]+<\/p><p>The rule everybody argues about\./, 'only the first showing');
+    assert.match(css, /\.reel-time \{ min-width: 4ch;/, 'and room for its length beside the title');
   });
 
   it('is the only thing on paper, black on white, with no scene cut in two by the end of a sheet', () => {

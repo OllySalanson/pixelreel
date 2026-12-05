@@ -24,12 +24,12 @@ description: A pixel reel: a short cartoon with a warm voice. Press Play, and Pe
   </div>
 </section>
 
-<!-- the whole reel on one page, to glance over and to print: sheet.js fills it in, and shows it, once the reel is ready to play -->
-<section class="section sheet-part" id="sheet" aria-labelledby="sheet-title" hidden>
+<!-- the whole reel on one page, to glance over and to print: here from the start with the reel's scenes, and sheet.js draws their pictures once the reel is ready to play -->
+<section class="section sheet-part" id="sheet" aria-labelledby="sheet-title">
   <div class="wrap">
     <div class="head">
       <p class="eyebrow">On one page</p>
-      <h2 id="sheet-title">Every scene</h2>
+      <h2 id="sheet-title">{{reeltitle}}</h2>
       <p class="lead">Every scene, at a glance. Print it, and stick it on the fridge.</p>
       <button class="btn btn-gold" type="button" id="sheet-print">Print it</button>
       <!-- the reel's own QR code. On a screen it is for watching on a phone, and shows only where there is a mouse.
@@ -43,7 +43,7 @@ description: A pixel reel: a short cartoon with a warm voice. Press Play, and Pe
         </div>
       </div>
     </div>
-    <ol class="steps storyboard" id="sheet-list"></ol>
+    <ol class="steps storyboard" id="sheet-list">{{sheetsteps}}</ol>
     <!-- on paper only: where it came from -->
     <p class="sheet-made">A pixel reel, from pixelreel.pro</p>
   </div>
