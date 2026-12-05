@@ -2221,3 +2221,17 @@ they were not checked by speech-to-text this time.
 | The make page at 390 x 844 where the service does not make reels, while its scripts load and once they have: before (left pair) and after (right pair) |
 | --- |
 | ![Four pictures of the make page on a phone. In the left pair, while the scripts load there is no button under the player and the foot of the page sits high; once they have, an Add Pixel Reel to Claude button appears and the foot is lower. In the right pair, the button is there from the start and nothing moves.](log/v109-make-elsewhere.jpg) |
+
+### Version 110
+
+- **A made reel's player says the reel's name from the start.** A made reel's own page
+  (`/r/<id>`) knows the reel's name, but its player said "A pixel reel" until the scripts had
+  run and put the name in. A longer name then wrapped onto two lines, and the caption, the
+  buttons and everything under them dropped about 30 pixels. The player now has the name in it
+  from the start (`{{player:named}}`); the theatre's empty player still says "A pixel reel"
+  until it plays something. What still moves on that page, on a slow phone, is the buttons
+  under the player and the "On one page" part, which appear once the reel is ready to play.
+
+| A made reel's page at 390 x 844, while its scripts load and once they have: before (left pair) and after (right pair) |
+| --- |
+| ![Four pictures of a made reel's page on a phone. In the left pair, while the scripts load the player is titled A pixel reel on one line; once they have, it says How to read your gas meter on two lines and the buttons are lower. In the right pair, the player says How to read your gas meter from the start, and the player does not move; the buttons under it still appear once the reel is ready.](log/v110-made-reel-title.jpg) |

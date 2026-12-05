@@ -259,11 +259,12 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * fills the whole screen with the reel. With `name`, it is for that reel in reels/, and
  * says its title, and has every scene's caption in its caption box already, as the script
  * puts them, so the box is as tall as the longest before the script wakes and nothing under
- * it moves when it does; without, it is empty, for the script to fill in.
+ * it moves when it does; without, it is empty, for the script to fill in, but for its title
+ * where the page knows it (`titleHtml`, already made safe): a made reel's page.
  */
-export function playerHtml(name = null) {
+export function playerHtml(name = null, { titleHtml = null } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
-  const title = escapeHtml(reel?.title ?? 'A pixel reel'), intro = escapeHtml(reel?.intro ?? 'Sound will start. Use Next and Back any time.');
+  const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel'), intro = escapeHtml(reel?.intro ?? 'Sound will start. Use Next and Back any time.');
   return `<div class="reel"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
@@ -335,7 +336,8 @@ export function notesHtml(first = false, { shown = false } = {}) {
 
 /** The picture for {{icon:name:scale}} (an everyday icon) or {{sprite:name:scale}} (one of the site's own). */
 function art(kind, name, scale, values = {}) {
-  if (kind === 'player') return playerHtml(name === 'empty' ? null : name);
+  // {{player:empty}} is for the script to fill in; {{player:named}} too, but it says the page's reel's name (`reeltitle`, already made safe) from the start, so the title is the same before and after
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on' });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
