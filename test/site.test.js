@@ -11,7 +11,7 @@ import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, v
 import { tried } from '../site/js/comfort.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, startMenu } from '../site/js/menu.js';
-import { nowPlaying, onItsSide } from '../site/js/player.js';
+import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { qrSvg } from '../site/js/qr.js';
 import { lengthWords, showOf, waitingFor } from '../site/js/reels.js';
@@ -635,6 +635,26 @@ describe("Peter's pace", () => {
       assert.deepEqual(picks, [['slow', false], ['usual', true], ['quick', false]], name);
       for (const [value] of picks) assert.ok(value in PACES, `${value} is a pace the players know`);
     }
+  });
+});
+
+describe('the player\'s four buttons', () => {
+  /** A row of four keys as a browser lays it out: on one row or not, and paired, as wide as `pairedWidth` (the player has `room`), each button `tight` for its words or not. */
+  const row = ({ oneRow = false, room = 208, pairedWidth = 208, tight = false } = {}) => {
+    const classes = new Set();
+    const buttons = [0, 1, 2, 3].map((n) => ({ offsetWidth: 80, get offsetTop() { return oneRow ? 0 : n * 10; }, get clientWidth() { return 80; }, get scrollWidth() { return tight && classes.has('paired') ? 90 : 80; } }));
+    return { classes, children: buttons, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) }, get clientWidth() { return room; }, get scrollWidth() { return classes.has('paired') ? Math.max(room, pairedWidth) : room; } };
+  };
+  const pair = (keys) => { ReelPlayer.prototype.pairKeys.call({ keys }); return keys.classes.has('paired'); };
+
+  it('go two and two when they cannot share a row, and stay on one row when they can', () => {
+    assert.equal(pair(row()), true);
+    assert.equal(pair(row({ oneRow: true })), false);
+  });
+
+  it('wrap as they will where two to a row is too tight: a button too narrow for its words, or a pair wider than the player (Sound off in the biggest OpenDyslexic, at 320)', () => {
+    assert.equal(pair(row({ tight: true })), false);
+    assert.equal(pair(row({ pairedWidth: 271 })), false, 'not paired out past the player\'s edge');
   });
 });
 
