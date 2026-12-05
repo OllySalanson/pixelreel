@@ -100,6 +100,14 @@ describe('putting a page together', () => {
     assert.match(player, /role="slider" tabindex="0" aria-label="Where you are in the reel"/);
   });
 
+  it('writes a made reel\'s player with that reel\'s name, so its title does not change once the script has run', () => {
+    const page = sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea &amp; biscuits' } });
+    const players = [...page.matchAll(/<p class="reel-title">([^<]*)<\/p>/g)].map(([, title]) => title);
+    assert.deepEqual(players, ['Tea &amp; biscuits', 'A pixel reel'], 'the page\'s own player, and the theatre\'s, which says what it plays once it plays it');
+    assert.match(page, /aria-label="Pictures for: Tea &amp; biscuits"/);
+    assert.match(sitePage('reel', 'https://reels.example'), /<p class="reel-title">A pixel reel<\/p>/, 'and where the page has no name for it, the usual one');
+  });
+
   it('makes the link that opens Claude with the connector filled in', () => {
     assert.equal(addToClaudeLink('https://pixelreel.pro'),
       'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Pixel%20Reel&connectorUrl=https%3A%2F%2Fpixelreel.pro%2Fmcp');
