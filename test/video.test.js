@@ -70,6 +70,8 @@ describe('npm run video', { skip }, () => {
     const broken = join(dir, 'broken');
     mkdirSync(broken);
     writeFileSync(join(broken, 'reel.json'), JSON.stringify({ format: 'pixelreel/1', title: 'T', scenes: [{ title: 'A' }] }));
-    await assert.rejects(renderVideo(broken, join(dir, 'broken.mp4'), { fps: 2, scale: 1 }), (err) => err.problems?.includes('scene 1: needs a caption'));
+    const said = [];
+    await assert.rejects(renderVideo(broken, join(dir, 'broken.mp4'), { fps: 2, scale: 1, log: (line) => said.push(line) }), (err) => err.problems?.includes('scene 1: needs a caption'));
+    assert.deepEqual(said, [], 'not "Drawing broken..." first, as if it had begun');
   });
 });
