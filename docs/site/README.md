@@ -1978,3 +1978,18 @@ they were not checked by speech-to-text this time.
 | Before and after: the end of the make page's reel on a phone (left pair) and on a 1366 x 650 laptop (right pair) |
 | --- |
 | ![Four pictures. In each pair the first shows the panel of reels to try with the full screen button over one of them and, on the laptop, a line of words cut through by its bottom edge; the second shows the same panel clean, with nothing over it and nothing cut.](log/v93-end-over.jpg) |
+
+### Version 94
+
+- **The home page prints without a gap at the top.** On paper the top of the home page
+  kept its screen sizes: room for a whole screen's height, 14rem under it for the night sky,
+  and a column for the reel, though paper shows none of them. So a printed home page opened
+  with the heading, a blank space, the two buttons, and another blank space nearly half a
+  sheet tall before "What is it?". On a sheet turned sideways the heading also sat in a
+  narrow column, out of line with everything under it. Now, on paper, it is one column the
+  width of the sections under it, with no room kept for what is not printed. The screen is
+  as it was.
+
+| Before and after: the printed home page on an A4 sheet upright (left pair) and sideways (right pair) |
+| --- |
+| ![Four pictures of the printed top of the home page. The first and third have a wide blank space above and below the two buttons, and the third starts further left than the section below it; the second and fourth go straight from the heading to the buttons to What is it?, all lined up.](log/v94-print-hero.jpg) |
