@@ -92,6 +92,17 @@ body.embed .bigplay svg { width: 0.65em; height: 0.75em; }
 body.embed .caption .time { font-size: clamp(16px, 3vw, 22px); margin-top: 2px; }
 body.embed .dot { width: 12px; height: 12px; }
 button:disabled { opacity: 0.6; cursor: progress; }
+/* on a phone, Back, Play, Next and Sound share one row: they would just miss it (a chat
+   gives the player about 346 pixels at 390 wide), and Sound went down a row on its own */
+@media (max-width: 420px) {
+  .controls, body.embed .controls { gap: 6px; }
+  .controls > button, body.embed .controls > button { padding-inline: 8px; }
+}
+/* and in a chat on a phone 360 wide (a frame 328 wide), a little smaller still */
+@media (max-width: 340px) {
+  .controls > button, body.embed .controls > button { font-size: 14px; }
+  .controls > button.big, body.embed .controls > button.big { min-width: 76px; }
+}
 
 /* inside a chat (an MCP App): as wide as the chat, as tall as it needs, with a link to the reel's own page.
    The chat sizes the frame to fit, so the page never scrolls (a scrollbar would narrow the
