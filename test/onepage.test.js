@@ -132,6 +132,8 @@ describe('the Claude skill', () => {
     assert.deepEqual(market.plugins.map((p) => [p.name, p.source]), [['pixel-reel', './plugins/pixel-reel']]);
     assert.equal(plugin.name, 'pixel-reel');
     assert.equal(market.plugins[0].description, plugin.description);
+    // with no version, Claude Code takes each commit as a new one; a version that is never raised keeps everyone on their first copy
+    assert.equal('version' in plugin || 'version' in market.plugins[0], false, 'leave version out of plugin.json and marketplace.json');
   });
 
   it('is a skill Claude can load', () => {
