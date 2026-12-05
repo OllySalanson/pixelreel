@@ -628,7 +628,7 @@ describe('make it right here, over HTTP', () => {
     const page = await (await fetch(`${local}/make`)).text();
     assert.match(page, /<section class="watch night make-watch" aria-labelledby="make-title" data-here="on">/);
     assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
-    assert.match(page, /<p class="make-elsewhere" id="make-elsewhere" hidden>/);
+    assert.match(page, /<p class="make-elsewhere" id="make-elsewhere">/, 'and the way through Claude instead, which site.css hides here (data-here="on"), from the start');
   });
 
   /** Where the reel a request began has ended up, once it is written (or given up on) and recorded. */
