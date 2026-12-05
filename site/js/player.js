@@ -268,7 +268,8 @@ export class ReelPlayer {
     this.root.dataset.opens = show.opens;
     this.canvas.setAttribute('aria-label', `Pictures for: ${reel.title}`);
     const { timer, now } = this.clock;
-    this.narrator = createNarrator({ scenes: reel.scenes, clipFor, audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), timer, now });
+    // show.lang: the reel's language, when the page knows it is not English (see watch.js), for the browser's own voice
+    this.narrator = createNarrator({ scenes: reel.scenes, clipFor, audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
     this.intro = true;
     this.played = false;
@@ -305,6 +306,7 @@ export class ReelPlayer {
       if (sentences && i) p.append(...sentencesOf(text).map((sentence) => Object.assign(document.createElement('span'), { textContent: sentence })));
       else p.textContent = text;
       p.classList.toggle('on', i === on);
+      if (i && this.show?.lang) p.lang = this.show.lang;   // the reel's own lines, in its language; the first is the player's, in English
       return p;
     }));
   }
