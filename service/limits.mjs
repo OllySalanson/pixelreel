@@ -113,7 +113,8 @@ export class RateLimit {
     this.day = this.day.filter((t) => t > at - 86400000);
     const mine = (this.callers.get(key) ?? []).filter((t) => t > at - 3600000);
     if (mine.length >= most) {
-      const wait = `Try again in ${Math.ceil((mine[0] + 3600000 - at) / 60000)} minutes.`;
+      const minutes = Math.ceil((mine[0] + 3600000 - at) / 60000);
+      const wait = `Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`;
       return together ? `People using Claude have made ${most} in the last hour between them, which is as many as Pixel Reel can make. ${wait}`
         : `That is ${most} in the last hour from here. ${wait}`;
     }

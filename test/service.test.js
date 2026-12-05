@@ -555,6 +555,9 @@ describe('the service limits', () => {
     assert.equal(limit.hit('a'), null);
     assert.equal(limit.hit('a'), null);
     assert.equal(limit.hit('a'), 'That is 2 in the last hour from here. Try again in 60 minutes.');
+    clock += 3599000;
+    assert.equal(limit.hit('a'), 'That is 2 in the last hour from here. Try again in a minute.', 'not "1 minutes" (seen on live, 5 Dec 2026)');
+    clock -= 3599000;
     assert.equal(limit.hit('b'), null);
     assert.equal(limit.hit('c'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.');
     clock += 86400001;
