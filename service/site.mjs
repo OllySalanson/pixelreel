@@ -307,11 +307,14 @@ const NOTE_KEYS = {
  * that makes the reel: Make my reel on the make page, Make my next reel beside a reel. Every key is drawn ten pixels wide, half the size of the page's
  * pixel art, with strokes two of them wide (one --u). The two templates are pictures the script puts in the list: a PDF's, and a
  * note's X. The same on every page that has it: `first` is the make page, where
- * there is no reel before this one and a note may be as long as a piece of writing.
+ * there is no reel before this one and a note may be as long as a piece of writing. It is
+ * hidden until the script wakes it, except with `shown`, where the service writes reels itself
+ * (`here`): there the script always wakes it, and sent showing it holds its room from the
+ * start, so nothing under it (the page's foot, on a phone) jumps down when it does.
  */
-export function notesHtml(first = false) {
+export function notesHtml(first = false, { shown = false } = {}) {
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" aria-label="${label}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name === 'save' ? 'up' : name])}</button>`;
-  return `<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title"${first ? ' data-first' : ''} hidden>
+  return `<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title"${first ? ' data-first' : ''}${shown ? '' : ' hidden'}>
   <h2 class="mynotes-title" id="mynotes-title">My notes</h2>
   <ol class="mynotes-list" id="mynotes-list"></ol>
   <form class="mynotes-add" id="mynotes-add">
@@ -329,9 +332,9 @@ export function notesHtml(first = false) {
 }
 
 /** The picture for {{icon:name:scale}} (an everyday icon) or {{sprite:name:scale}} (one of the site's own). */
-function art(kind, name, scale) {
+function art(kind, name, scale, values = {}) {
   if (kind === 'player') return playerHtml(name === 'empty' ? null : name);
-  if (kind === 'mynotes') return notesHtml(name === 'first');
+  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on' });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
   return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4 });
@@ -344,7 +347,7 @@ function art(kind, name, scale) {
  * as it is, to be noticed.
  */
 const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
-  (name ? art(key, name, scale) : key in values ? values[key] : all));
+  (name ? art(key, name, scale, values) : key in values ? values[key] : all));
 
 const dropComments = (html) => html.replace(/<!--[\s\S]*?-->\n?/g, '');
 
