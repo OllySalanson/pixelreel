@@ -530,6 +530,12 @@ function sheetStepsHtml(name) {
   return reel.scenes.map((scene, i) => `<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"></canvas><p class="step-n" aria-hidden="true">${i + 1}</p><h3>${escapeHtml(scene.title ?? '')}</h3><p>${escapeHtml(scene.caption ?? '')}</p></li>`).join('');
 }
 
+/** Whether `title` ends a sentence itself, as a question does ("Why do cats purr?"), so nothing is put after it but a space. */
+const endsItself = (title) => /[.?!…]["'”’)]?$/.test(String(title).trim());
+
+/** What a picture of a reel is, said for anyone who cannot see it: "Tea: a pixel reel. Press Play.", or "Why do cats purr? A pixel reel. Press Play." */
+export const reelPictureAlt = (title) => (endsItself(title) ? `${title} A pixel reel. Press Play.` : `${title}: a pixel reel. Press Play.`);
+
 export function watchPage(name, baseUrl, { listed = false, here = false, counting = null } = {}) {
   const title = reelTitle(name), next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length];
   return sitePage('watch', baseUrl, {
@@ -537,9 +543,9 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
     counting,
     path: `/watch/${name}`,
     title: `${title} - Pixel Reel`,
-    description: `${title}. A pixel reel: a short cartoon with a warm voice. Press Play, and Peter will read it to you.`,
+    description: `${endsItself(title) ? title : `${title}.`} A pixel reel: a short cartoon with a warm voice. Press Play, and Peter will read it to you.`,
     image: `${baseUrl}/watch/${name}/card.png`,
-    imagealt: `${title}: a pixel reel. Press Play.`,
+    imagealt: reelPictureAlt(title),
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
       here: here ? 'on' : 'off',   // whether the service makes reels itself, for where "Want one of your own?" leads
