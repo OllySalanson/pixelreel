@@ -2278,3 +2278,16 @@ they were not checked by speech-to-text this time.
 | The home page's pension letter player at 1280 x 800 with the keyboard on Back: before (left) and after (right) |
 | --- |
 | ![Two pictures of a player's caption and buttons. On the left, the Back button has a thin dark blue ring that hardly shows against the navy. On the right, it has a clear white ring.](log/v113-player-focus.jpg) |
+
+### Version 114
+
+- **"Skip to the main part" stays out of sight until it is wanted.** It waits above the top
+  of the page for a keyboard, 6rem up. With the biggest OpenDyslexic letters and the most
+  room between them, it wraps onto three lines on a small phone and is taller than that, so
+  its last line ("part") hung over the header on every page, covering the logo and Menu; at
+  other widths a thin gold strip showed along the top. It now waits by its own height (and a
+  little more), however many lines it takes, and still comes down whole when Tab reaches it.
+
+| The home page at 320 x 568 with OpenDyslexic, Biggest and Very roomy: before (left) and after (right) |
+| --- |
+| ![Two pictures of the top of the home page on a small phone. On the left, a gold box with the word "part" covers the logo and the Menu button. On the right, the header is clear: the logo, Menu and Make.](log/v114-skip-link.jpg) |
