@@ -2266,3 +2266,15 @@ they were not checked by speech-to-text this time.
 | A made reel's page at 1280 x 800, while it waits to hear about its reel and once it has: before (left pair) and after (right pair) |
 | --- |
 | ![Four pictures of a made reel's player on a wide screen. In the left pair, while it waits there is an empty line under its one line of words and its switched-off buttons sit lower; once it has heard, the buttons are higher. In the right pair, the buttons are in the same place while it waits and once it has heard.](log/v112-made-reel-waits.jpg) |
+
+### Version 113
+
+- **The keyboard's ring shows in every player.** The ring round whatever the keyboard is on is
+  dark blue on paper and white on the night bands. The player is navy wherever it sits, and the
+  home page's second player (the pension letter, beside the letter itself) sits on paper, so
+  pressing Tab through it gave its Play, its buttons and its bar a dark blue ring on navy, hard
+  to see at all. The player now always has the white ring, as it already did on a night band.
+
+| The home page's pension letter player at 1280 x 800 with the keyboard on Back: before (left) and after (right) |
+| --- |
+| ![Two pictures of a player's caption and buttons. On the left, the Back button has a thin dark blue ring that hardly shows against the navy. On the right, it has a clear white ring.](log/v113-player-focus.jpg) |
