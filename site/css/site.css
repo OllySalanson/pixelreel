@@ -57,6 +57,7 @@ strong { font-weight: 700; }
 canvas, svg { display: block; }
 canvas { letter-spacing: 0; word-spacing: 0; }   /* a canvas's own words take their spacing from here */
 [hidden] { display: none !important; }
+html:not([data-speech]) [data-needs-speech] { display: none !important; }   /* what needs the browser's voice: boot.js says, before the page is drawn, whether there is one, so nothing appears late and pushes the page down */
 .px { image-rendering: pixelated; flex: none; }
 button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: inherit; }
 :focus-visible { outline: var(--u) solid var(--focus); outline-offset: var(--u); }
@@ -580,7 +581,7 @@ html:not([data-ready]) .finale-send { visibility: hidden; }   /* its button need
 .doc code.address { display: block; width: fit-content; max-width: 100%; margin-top: 0.5rem; padding: 0.6rem 0.9rem; font-size: 1.125rem; background: var(--navy); color: var(--cream); }
 .doc em { font-style: normal; font-weight: 500; color: var(--ink-soft); }
 .doc .doc-reel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0 0 2rem; }
-.doc .doc-reel:not(:has(> :not([hidden]))) { display: none; }   /* nothing in it to show: no gap left for it */
+.doc .doc-reel:not(:has(> :not([hidden]))), html:not([data-speech]) .doc .doc-reel:not(:has(> :not([hidden]):not([data-needs-speech]))) { display: none; }   /* nothing in it to show: no gap left for it */
 
 /* ---------------------------------------------------------------- nothing here: a test card */
 .lost .duo { align-items: center; }

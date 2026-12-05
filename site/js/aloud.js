@@ -177,8 +177,7 @@ export function createAloud({ speech, Utterance, lang = 'en-GB', rate = () => 1,
 
 export function startAloud() {
   const root = document.documentElement, speech = window.speechSynthesis, Utterance = window.SpeechSynthesisUtterance;
-  if (!speech || !Utterance) return;   // a browser with no voice: the choice stays out of sight
-  for (const choice of document.querySelectorAll('[data-needs-speech]')) choice.hidden = false;
+  if (!speech || !Utterance) return;   // a browser with no voice: the choice stays out of sight (boot.js and site.css)
   speech.getVoices();   // some browsers only start fetching their voices when first asked
   const on = () => root.dataset.aloud === 'on';
   // "Read this page to me": the buttons that read the whole page, and whether one of them is

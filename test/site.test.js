@@ -906,7 +906,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, fitsFrom = 0 } = {}) => {
+  const boot = ({ saved = null, fitsFrom = 0, voice = false } = {}) => {
     const bar = {
       dataset: {},
       get children() {
@@ -918,7 +918,8 @@ describe('before the page is drawn', () => {
       watchers: [], heard: {}, html: { dataset: {} },
       localStorage: { getItem: () => saved },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe() {} disconnect() {} },
-      addEventListener: (name, run) => { page.heard[name] = run; }
+      addEventListener: (name, run) => { page.heard[name] = run; },
+      ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {})
     };
     page.document = {
       documentElement: page.html, querySelector: (selector) => (selector === '.top-in' ? bar : null), getElementById: () => ({}),
@@ -932,6 +933,13 @@ describe('before the page is drawn', () => {
   it('puts back the comfort settings chosen last time, and nothing odd', () => {
     assert.deepEqual(boot({ saved: '{"font":"opendyslexic","size":"3","paper":"<b>","colour":"red","pace":"slow","words":"all","ruler":"on"}' }).page.html.dataset, { font: 'opendyslexic', size: '3', pace: 'slow', words: 'all', ruler: 'on' });
     assert.deepEqual(boot({ saved: 'not json' }).page.html.dataset, {});
+  });
+
+  it('says whether the browser has a voice, so what needs one is there from the first moment', () => {
+    assert.equal(boot({ voice: true }).page.html.dataset.speech, 'yes');
+    assert.equal(boot().page.html.dataset.speech, undefined);
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\nhtml:not\(\[data-speech\]\) \[data-needs-speech\] \{ display: none !important; \}/, 'and without one, or without the scripts, it stays out of sight');
   });
 
   it('lets go of one thing at a time until the bar across the top is on one row', () => {
@@ -1177,7 +1185,7 @@ describe('what the make-one box takes, on the home page', () => {
 
 describe('Make it comfy, tried on the home page', () => {
   const part = html.home.slice(html.home.indexOf('<section class="section" id="comfy"'), html.home.indexOf('<section class="section night cinema" id="examples"'));
-  const tiles = [...part.matchAll(/<li( data-needs-speech hidden)?><button class="comfy-try" type="button" data-comfy-try="([a-z]+):([a-z0-9]+)" aria-pressed="false">[\s\S]*?<span class="comfy-words">([^<]+)<\/span><span class="comfy-on" aria-hidden="true">On<\/span><\/button><\/li>/g)];
+  const tiles = [...part.matchAll(/<li( data-needs-speech)?><button class="comfy-try" type="button" data-comfy-try="([a-z]+):([a-z0-9]+)" aria-pressed="false">[\s\S]*?<span class="comfy-words">([^<]+)<\/span><span class="comfy-on" aria-hidden="true">On<\/span><\/button><\/li>/g)];
 
   it('has a part of its own, between who it is for and the examples, with its reel', () => {
     assert.ok(part.length > 0, 'it is there, and before the examples');
@@ -1427,14 +1435,14 @@ describe('press words to hear them', () => {
   });
 
   it('offers to read the whole page on the plain pages and the pages of steps, out of sight where the browser has no voice', () => {
-    const read = '<button class="btn btn-paper" type="button" data-read-page data-needs-speech hidden>Read this page to me</button>';
+    const read = '<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button>';
     for (const name of ['privacy', 'terms']) assert.ok(html[name].includes(`Make a pixel reel about this</button>${read}</p>`), `${name}: beside its reel`);
     assert.ok(html.credits.includes(`<p class="doc-reel">${read}</p>`), 'credits: on its own, since it has no reel');
     for (const name of ['claude', 'app']) assert.match(html[name], new RegExp(`<div class="row">\\s*<button class="btn btn-reel"[^>]*>Make a pixel reel about this</button>\\s*${read.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*</div>`), name);
     assert.ok(!html.home.includes('data-read-page'), 'the home page has Watch this whole page');
-    assert.match(html.press, /<div class="row" data-needs-speech hidden>\s*<button class="btn btn-paper" type="button" data-read-page>Read this page to me<\/button>\s*<\/div>/, 'the press kit: the button and the room it takes, out of sight together');
+    assert.match(html.press, /<div class="row" data-needs-speech>\s*<button class="btn btn-paper" type="button" data-read-page>Read this page to me<\/button>\s*<\/div>/, 'the press kit: the button and the room it takes, out of sight together');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.doc \.doc-reel:not\(:has\(> :not\(\[hidden\]\)\)\) \{ display: none; \}/, 'and leaves no gap where it is not shown');
+    assert.ok(css.includes('\n.doc .doc-reel:not(:has(> :not([hidden]))), html:not([data-speech]) .doc .doc-reel:not(:has(> :not([hidden]):not([data-needs-speech]))) { display: none; }'), 'and leaves no gap where it is not shown');
   });
 
   it('reads a page in the parts a press would read, with each question and its answer together', () => {
@@ -1468,7 +1476,7 @@ describe('press words to hear them', () => {
 
   it('is a choice in Make it comfy on every page, out of sight where the browser has no voice, and off until it is chosen', () => {
     for (const name of pages) {
-      const choice = /<fieldset class="pick" data-needs-speech hidden>([\s\S]*?)<\/fieldset>/.exec(html[name])?.[1] ?? '';
+      const choice = /<fieldset class="pick" data-needs-speech>([\s\S]*?)<\/fieldset>/.exec(html[name])?.[1] ?? '';
       assert.match(choice, /<legend>Press words to hear them<\/legend>/, name);
       const picks = [...choice.matchAll(/<input type="radio" name="aloud" value="([a-z]+)"( checked)?>/g)].map((found) => [found[1], Boolean(found[2])]);
       assert.deepEqual(picks, [['off', true], ['on', false]], name);

@@ -2191,3 +2191,19 @@ they were not checked by speech-to-text this time.
 | A watch page at 390 x 844, while its reel loads and once it has: before (left pair) and after (right pair) |
 | --- |
 | ![Four pictures of the gas meter reel's page on a phone. In the left pair, while the reel loads, its title is on one line and the part under it says Made with Pixel Reel; once loaded, the title is on two lines, the buttons and everything under them are lower, and the part under it now says On one page. In the right pair, the page is the same while the reel loads and once it has.](log/v107-watch-still.jpg) |
+
+### Version 108
+
+- **"Read this page to me" is there from the start, so nothing under it moves.** It needs the
+  browser's voice, so it was hidden until the site's scripts had run and found one, which nearly
+  every browser has; then it appeared and pushed everything under it down 80 pixels, a second or
+  two after the page showed, just as a visitor began to read. It did this on Add to Claude, the
+  app page, the press kit, privacy, terms and credits, and the same choice in Make it comfy. Now
+  the small script that runs before the page is drawn (boot.js) says whether there is a voice,
+  and the stylesheet hides what needs one only where there is not, or where the scripts do not
+  run at all. On a slow phone those six pages now load with no layout shift at all (they scored
+  0.02 to 0.06).
+
+| Add to Claude at 390 x 844, while its scripts load and once they have: before (left pair) and after (right pair) |
+| --- |
+| ![Four pictures of the Add to Claude page on a phone. In the left pair, while the scripts load there is no Read this page to me button and step 1 sits higher; once they have, the button appears and step 1 is lower. In the right pair, the button is there from the start and nothing moves.](log/v108-read-aloud-early.jpg) |
