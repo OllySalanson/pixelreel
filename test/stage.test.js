@@ -78,6 +78,18 @@ describe('the stage', () => {
     }
   });
 
+  it('leaves the night sky\'s own moon out when the reel brings a moon, so there are never two', () => {
+    const moons = (things) => {
+      const px = createKit(fakeContext()), sky = px.moon;
+      let drawn = 0;
+      px.moon = (...at) => { drawn++; return sky.apply(px, at); };
+      px.picture(stage({ place: 'night', things, moves: [] }), 1);
+      return drawn;
+    };
+    assert.equal(moons([{ id: 'h', is: 'house', spot: 'middle' }]), 1, 'the sky has its moon');
+    assert.equal(moons([{ id: 'm', is: 'moon', spot: 'right', up: true, label: 'Moon' }, { id: 'h', is: 'house', spot: 'middle' }]), 0, 'the sky lets the reel\'s moon be the only one');
+  });
+
   it('stands things on the ground in their spots', () => {
     assert.deepEqual(Object.values(SPOTS), [36, 98, 160, 222, 284]);
     assert.ok(GROUND > 120 && GROUND < 160);
