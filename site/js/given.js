@@ -169,13 +169,14 @@ function wordsRequest(words, language, narrator) {
 /**
  * Which of the languages on offer suits a browser: the first of the languages it says its
  * reader prefers (`preferred`, such as ['fr-FR', 'en']) that is among `offered` (such as
- * ['english', 'french']), or English.
+ * ['french']), or English, which is always on offer: so a reader who puts English first and
+ * French after it gets English.
  */
 export function languageFor(preferred = [], offered = []) {
   const codes = { en: 'english', fr: 'french', de: 'german', es: 'spanish', it: 'italian', pt: 'portuguese', nl: 'dutch' };
   for (const tag of preferred) {
     const language = codes[String(tag).toLowerCase().split('-')[0]];
-    if (language && offered.includes(language)) return language;
+    if (language === 'english' || (language && offered.includes(language))) return language;
   }
   return 'english';
 }

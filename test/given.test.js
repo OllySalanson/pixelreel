@@ -185,6 +185,10 @@ describe('what the page sends for it', () => {
     assert.equal(languageFor([], offered), 'english');
     assert.equal(languageFor(undefined, undefined), 'english');
     assert.equal(languageFor(['FR'], offered), 'french');
+    // the service offers the languages besides English, which is always there: English first is English
+    assert.equal(languageFor(['en-GB', 'en', 'fr'], ['french', 'german']), 'english');
+    assert.equal(languageFor(['de', 'en-GB', 'fr'], ['french']), 'english', 'the first of theirs that is on offer, English included');
+    assert.equal(languageFor(['fr-CA', 'en'], ['french']), 'french');
   });
 
   it('sends a PDF as it is, whatever it is called', async () => {
