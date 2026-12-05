@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
-import { canMake, keyAfter, noteRequest, readNotes, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
+import { canMake, keyAfter, noteRequest, readNotes, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -20,6 +20,30 @@ describe('My notes', () => {
     assert.deepEqual(readNotes(s, 'b'), []);
     writeNotes(s, 'a', []);
     assert.equal(s.kept.size, 0);
+  });
+
+  it('takes the make page\'s notes off it once their reel is asked for, and puts them back if it is not made', () => {
+    const s = storage();
+    writeNotes(s, 'make', ['council tax bands']);
+    sentFirst(s, 'r1', ['council tax bands']);
+    assert.deepEqual(readNotes(s, 'make'), [], 'the next reel made there is not about this one too');
+    settleAsked(s, 'r1', true);
+    assert.equal(s.kept.size, 0, 'made: nothing is left behind');
+    // asked for, and not made: back they come, before anything written since, and only once
+    writeNotes(s, 'make', ['why do cats purr?']);
+    sentFirst(s, 'r2', ['why do cats purr?']);
+    writeNotes(s, 'make', ['and dogs?']);
+    settleAsked(s, 'r2', false);
+    assert.deepEqual(readNotes(s, 'make'), ['why do cats purr?', 'and dogs?']);
+    settleAsked(s, 'r2', false);
+    assert.deepEqual(readNotes(s, 'make'), ['why do cats purr?', 'and dogs?']);
+    // a reel not asked for on the make page, or a browser that keeps nothing, changes nothing
+    settleAsked(s, 'someone-elses', false);
+    assert.deepEqual(readNotes(s, 'make'), ['why do cats purr?', 'and dogs?']);
+    const refuses = { getItem: () => { throw new Error('no'); }, setItem: () => { throw new Error('no'); }, removeItem: () => { throw new Error('no'); } };
+    sentFirst(refuses, 'r3', ['x']);
+    settleAsked(refuses, 'r3', false);
+    settleAsked(null, 'r3', true);
   });
 
   it('copes with a browser that keeps nothing, or with what it kept being spoilt', () => {
