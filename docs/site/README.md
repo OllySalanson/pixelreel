@@ -1961,3 +1961,19 @@ they were not checked by speech-to-text this time.
 | Before (top) and after (bottom): the home page and the make page, on phones 320 and 360 wide |
 | --- |
 | ![Eight small player pictures. In the top row the gold Play button covers the line of words under the title. In the bottom row a smaller Play sits under that line, which can be read.](log/v92-play-small-phones.jpg) |
+
+### Version 93
+
+- **What a reel offers at its end no longer cuts through the player.** On the make page
+  the end of the reel puts four reels to try and Watch it again over the last picture. On a
+  phone and on a 1366 x 650 laptop that is taller than the picture, so it ran down over the
+  words and the buttons under it: its edge cut through "Not sure? Try one of these.", the
+  buttons peeped out from under it, and the button that fills the screen sat on top of it,
+  over "How does a plane stay up?". Now, when it is taller than the picture, the words and
+  buttons it lies over are hidden (they keep their room, so nothing below moves), it stands
+  over the full screen button, and it is no longer faintly see-through. Where it fits in the
+  picture (a tablet), it is as it was.
+
+| Before and after: the end of the make page's reel on a phone (left pair) and on a 1366 x 650 laptop (right pair) |
+| --- |
+| ![Four pictures. In each pair the first shows the panel of reels to try with the full screen button over one of them and, on the laptop, a line of words cut through by its bottom edge; the second shows the same panel clean, with nothing over it and nothing cut.](log/v93-end-over.jpg) |
