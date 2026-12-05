@@ -441,7 +441,7 @@ function describe(status, baseUrl) {
   const who = status.narrator ? languageName(status.narrator) : 'Peter';
   const plays = `It can be played within seconds, in the chat where the player shows or at ${watch}, while the rest is recorded.`;
   const said = {
-    writing: `"${status.title}" is still being written. It plays by itself, once it is written and recorded, at ${watch}`,
+    writing: `"${status.title}" is still being written. It plays by itself at ${watch}, as soon as it is written and its first lines are recorded.`,
     queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     recording: `"${status.title}" is made (${about}) and ${who} is recording the voice now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     ready: `"${status.title}" is ready: ${scenesOf(status.scenes)}, ${clockTime(status.seconds * 1000)}. Watch it at ${watch}\n${HAND_OVER}`,
