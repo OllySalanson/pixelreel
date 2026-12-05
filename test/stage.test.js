@@ -102,6 +102,23 @@ describe('the stage', () => {
     }
   });
 
+  it('keeps a long label at either end of the stage wholly inside the picture', () => {
+    const p = stage({
+      place: 'outside',
+      things: [{ id: 'van', is: 'van', spot: 'far-left', label: 'Collection' }, { id: 'you', is: 'person', spot: 'middle', label: 'Sorting' }, { id: 'fire', is: 'fire', spot: 'far-right', label: 'Processing plant' }],
+      moves: [{ do: 'pulse', on: 'you' }]
+    });
+    assert.deepEqual(pictureProblems(p), []);
+    const g = fakeContext(), px = createKit(g);
+    px.picture(p, 7);
+    const labels = g.texts.filter((tx) => ['Collection', 'Processing plant'].includes(tx.str));
+    assert.ok(labels.length >= 2, 'both labels are drawn');
+    for (const tx of labels) {
+      const w = tx.str.length * (parseFloat(tx.font) / 2);
+      assert.ok(tx.x - w / 2 >= 0 && tx.x + w / 2 <= 320, `"${tx.str}" (${tx.x - w / 2} to ${tx.x + w / 2}) is inside the picture, not cut off at its edge`);
+    }
+  });
+
   it('leaves the night sky\'s own moon out when the reel brings a moon, so there are never two', () => {
     const moons = (things) => {
       const px = createKit(fakeContext()), sky = px.moon;
