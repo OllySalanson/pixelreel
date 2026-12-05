@@ -43,7 +43,7 @@ h1, h2, h3, p, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; text-wrap: balance; }
 h1, h2, h3, p, li, dd, summary { overflow-wrap: break-word; }   /* a long word breaks rather than run off a small screen */
-h2 { font-size: clamp(2.1rem, 3.4vw + 1rem, 3.75rem); line-height: 1.1; max-width: 15em; }
+h2 { font-size: clamp(2.1rem, 3.4vw + 1rem, 3.75rem); line-height: 1.1; max-width: min(15em, 100%); }
 h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: 0; }
 p { max-width: 34em; text-wrap: pretty; }
 a { color: inherit; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; }
@@ -140,7 +140,7 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 .hero-go .btn-big { padding-inline: 1.3rem; }
 .chip { display: inline-block; max-width: none; margin: 0 var(--u) 1.25rem; padding: 0.3rem 0.8rem 0.2rem; font: 1.5rem/1.1 var(--pixel); letter-spacing: 0.02em; color: #141b2d; background: var(--teal);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--deep), 0 var(--u) 0 0 var(--deep), calc(var(--u) * -1) 0 0 0 var(--deep), var(--u) 0 0 0 var(--deep); }
-h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; max-width: 14em; }
+h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; max-width: min(14em, 100%); }
 .hero h1 { font-size: clamp(2.9rem, 5.4vw + 0.75rem, 6rem); line-height: 1.04; letter-spacing: -0.03em; color: var(--cream); max-width: none; }
 .hero h1 span { display: block; color: var(--gold); }
 .hero-lead { margin-top: 1.25rem; font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem); line-height: 1.45; max-width: 24em; color: var(--cream); }
@@ -231,7 +231,7 @@ html.reel-filling { overflow: hidden; }
 /* ---------------------------------------------------------------- sections */
 .section { padding-block: clamp(4.5rem, 9vw, 8.5rem); position: relative; }
 .section-tint { background: var(--tint); }
-.head { display: grid; justify-items: start; gap: 0.25rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.head { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 0.25rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }   /* never wider than the page: with h1 and h2 no wider than it either, a word too long for the screen (a reel's own title, in the biggest letters) breaks rather than widen it */
 .eyebrow { margin: 0 var(--u) 1.25rem; padding: 0.3rem 0.8rem 0.2rem; font: 1.5rem/1.1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); max-width: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .night .eyebrow { background: var(--teal); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--deep), 0 var(--u) 0 0 var(--deep), calc(var(--u) * -1) 0 0 0 var(--deep), var(--u) 0 0 0 var(--deep); }
@@ -497,7 +497,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 /* your reels: the ones made here, each a row with its name, how long it is kept, and what can be done with it */
 .mine { margin-top: clamp(2.5rem, 5vw, 4rem); }
 .mine-lead { margin-top: 0.4rem; color: var(--ink-soft); }
-.mine-list { display: grid; gap: calc(var(--u) * 4); margin: 1.25rem var(--u) 0; max-width: 50rem; }
+.mine-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); margin: 1.25rem var(--u) 0; max-width: 50rem; }
 .mine-reel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; padding: 0.8rem 1.1rem; background: var(--card);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .mine-name { flex: 1 1 12ch; min-width: 0; font-size: 1.3125rem; font-weight: 700; }
