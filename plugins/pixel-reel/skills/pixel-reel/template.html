@@ -4611,7 +4611,7 @@ const KINDS = {
   cells: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= TABLE_MAX.rows && v.every((row) => isCells(row)),
     `must be 1 to ${TABLE_MAX.rows} rows, each a list of ${TABLE_MAX.minCols} to ${TABLE_MAX.cols} short cells of text, such as [["High Street", "9:05"], ["Station", "9:20"]]`],
   heads: [(v) => isCells(v), `must be a list of ${TABLE_MAX.minCols} to ${TABLE_MAX.cols} short headings, one for each column, such as ["Stop", "Time"]`],
-  objects: [(v) => Array.isArray(v) && v.length > 0, 'must be a list'],
+  objects: [(v) => Array.isArray(v), 'must be a list'],   // how many is the picture's own check, which says why
   colours: [(v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&
     Object.entries(v).every(([k, c]) => [...k].length === 1 && k !== '.' && k !== ' ' && typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)),
     'must be letters and the colours they stand for, such as { "h": "#6b3e2e" }']
