@@ -52,11 +52,23 @@ export function createReel(name, { title, reelsDir = join(ROOT, 'reels'), script
   return { file, warnings };
 }
 
+/** The script named by --from ("-" for standard input), or undefined with none: a missing file is said plainly. */
+export function readScript(from) {
+  if (from === undefined) return undefined;
+  try {
+    return readFileSync(from === '-' ? 0 : from, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') throw new Error(`There is no file ${from} to make the reel from. Check its name, or give its full path.`, { cause: err });
+    if (err.code === 'EISDIR') throw new Error(`${from} is a folder. Give the Markdown file in it to make the reel from.`, { cause: err });
+    throw err;
+  }
+}
+
 function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { title: { type: 'string' }, from: { type: 'string' } } });
   const name = positionals[0];
   try {
-    const script = values.from === undefined ? undefined : readFileSync(values.from === '-' ? 0 : values.from, 'utf8');
+    const script = readScript(values.from);
     const from = values.from === '-' ? 'standard input' : values.from && basename(values.from);
     const { file, warnings } = createReel(name, { title: values.title, script, from });
     for (const w of warnings) console.warn(`Note: ${w}.`);

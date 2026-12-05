@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { after, describe, it } from 'node:test';
 import { checkReel } from '../scripts/check-reel.mjs';
 import { parseScript, plainWords, reelSource } from '../scripts/from-script.mjs';
-import { createReel, titleFromName } from '../scripts/new-reel.mjs';
+import { createReel, readScript, titleFromName } from '../scripts/new-reel.mjs';
 import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, reelDir, speak } from '../scripts/voices.mjs';
 import { normalizeReel } from '../src/reel.js';
 
@@ -50,6 +50,12 @@ describe('npm run new', () => {
 
   it('will not make a reel from a script with no scenes', () => {
     assert.throws(() => createReel('empty-script', { reelsDir: dir, script: 'just words' }), /no scenes/);
+  });
+
+  it('says plainly when the script it is given is not there', () => {
+    assert.equal(readScript(undefined), undefined);
+    assert.throws(() => readScript(join(dir, 'missing.md')), { message: `There is no file ${join(dir, 'missing.md')} to make the reel from. Check its name, or give its full path.` });
+    assert.throws(() => readScript(dir), { message: `${dir} is a folder. Give the Markdown file in it to make the reel from.` });
   });
 });
 
