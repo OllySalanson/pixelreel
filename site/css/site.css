@@ -1161,4 +1161,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .pick input:checked + span, .voice-pick input:checked + span, .comfy-try[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .reel-seek { border: 1px solid CanvasText; }
   .reel-seek-fill { forced-color-adjust: none; background: Highlight; }
+  /* My notes' line to write in, and the theatre over the page, have an edge too; the line shows
+     where the keyboard is, and that it is listening, in the highlight colour (its red is gone) */
+  .mynotes-add, .theatre { border: 2px solid CanvasText; }
+  .mynotes-add:has(.mynotes-box:focus-visible), :root .mynotes.is-listening .mynotes-add { border-color: Highlight; outline: 2px solid Highlight; }
+  .mynotes-mic.on .ico { forced-color-adjust: none; fill: HighlightText; background: Highlight; }
 }
