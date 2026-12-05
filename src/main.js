@@ -219,6 +219,16 @@ async function start() {
   // scrollbar (the buttons wrap onto a second row in a narrower player, say), the picture
   // shrinks a little more, but only when that makes the whole page fit: a window too short
   // for any size of player keeps the bigger picture and scrolls.
+  // Back, Play, Next and Sound share one row where they fit. Where they do not (a chat on a
+  // phone, longer words in another language, bigger letters), they go in two even rows of
+  // two, rather than leave Sound alone on a row under the other three.
+  function pairKeys() {
+    const controls = document.querySelector('.controls');
+    controls.classList.remove('paired');
+    const tops = new Set([...controls.querySelectorAll(':scope > button')].map((key) => key.offsetTop));
+    controls.classList.toggle('paired', tops.size > 1);
+  }
+
   function fitCaption() {
     const cap = $('cap'), main = document.querySelector('main'), page = document.documentElement;
     cap.style.minHeight = '';
@@ -247,6 +257,7 @@ async function start() {
         room = tallest;
         main.style.setProperty('--caption-extra', `${room - least + more}px`);
       }
+      pairKeys();
       return Math.ceil(page.scrollHeight - page.clientHeight);
     };
     let over = fit(0), more = 0;

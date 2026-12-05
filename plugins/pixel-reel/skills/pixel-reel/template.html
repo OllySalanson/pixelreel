@@ -112,12 +112,10 @@ button:disabled { opacity: 0.6; cursor: progress; }
   .controls > button, body.embed .controls > button { font-size: 14px; }
   .controls > button.big, body.embed .controls > button.big { min-width: 76px; }
 }
-/* in a chat on a phone 320 wide (a frame 288 wide) they cannot share one row: two even rows
-   of two, rather than Sound alone under the other three */
-@media (max-width: 300px) {
-  .controls, body.embed .controls { display: grid; grid-template-columns: 1fr 1fr; }
-  .controls > .dots { grid-column: 1 / -1; }
-}
+/* where they cannot share one row (a chat on a phone 320 wide, longer words in another
+   language): two even rows of two, rather than Sound alone under the other three (main.js) */
+.controls.paired, body.embed .controls.paired { display: grid; grid-template-columns: 1fr 1fr; }
+.controls.paired > .dots { grid-column: 1 / -1; }
 
 /* inside a chat (an MCP App): as wide as the chat, as tall as it needs, with a link to the reel's own page.
    The chat sizes the frame to fit, so the page never scrolls (a scrollbar would narrow the
@@ -6539,6 +6537,16 @@ async function start() {
   // scrollbar (the buttons wrap onto a second row in a narrower player, say), the picture
   // shrinks a little more, but only when that makes the whole page fit: a window too short
   // for any size of player keeps the bigger picture and scrolls.
+  // Back, Play, Next and Sound share one row where they fit. Where they do not (a chat on a
+  // phone, longer words in another language, bigger letters), they go in two even rows of
+  // two, rather than leave Sound alone on a row under the other three.
+  function pairKeys() {
+    const controls = document.querySelector('.controls');
+    controls.classList.remove('paired');
+    const tops = new Set([...controls.querySelectorAll(':scope > button')].map((key) => key.offsetTop));
+    controls.classList.toggle('paired', tops.size > 1);
+  }
+
   function fitCaption() {
     const cap = $('cap'), main = document.querySelector('main'), page = document.documentElement;
     cap.style.minHeight = '';
@@ -6567,6 +6575,7 @@ async function start() {
         room = tallest;
         main.style.setProperty('--caption-extra', `${room - least + more}px`);
       }
+      pairKeys();
       return Math.ceil(page.scrollHeight - page.clientHeight);
     };
     let over = fit(0), more = 0;
