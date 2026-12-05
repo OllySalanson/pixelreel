@@ -75,6 +75,17 @@ describe('your reels, kept on this device', () => {
     assert.equal(reels[0].title, `Reel ${10 + MOST + 4}`);
   });
 
+  it('lets reels someone was sent drop off before one they made, whose key is the only way to delete it', () => {
+    const storage = fakeStorage();
+    rememberMine(storage, { id: id(1), title: 'My gas bill', expires: LATER, key: 'mine' }, NOW);
+    for (let n = 10; n < 10 + MOST + 5; n++) openedMine(storage, { id: id(n), title: `Sent ${n}`, expires: LATER }, NOW + n);
+    const reels = readMine(storage, NOW + 100);
+    assert.equal(reels.length, MOST);
+    assert.deepEqual(reels.at(-1), { ...reels.at(-1), title: 'My gas bill', key: 'mine' }, 'still listed, last, with its key');
+    assert.equal(reels[0].title, `Sent ${10 + MOST + 4}`);
+    assert.ok(!reels.some((reel) => reel.title === 'Sent 10'), 'the oldest reel it was sent went instead');
+  });
+
   it('makes do with a browser that keeps nothing, or keeps nonsense', () => {
     const nowhere = { getItem: () => null, setItem: () => { throw new Error('no room'); } };
     assert.deepEqual(rememberMine(nowhere, { id: id(1), title: 'Tea', key: 'k' }, NOW).map((reel) => reel.title), ['Tea'], 'the reel is made all the same');
