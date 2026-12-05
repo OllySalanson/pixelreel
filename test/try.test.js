@@ -722,6 +722,8 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(chain[0].notes.map((note) => note.length), [7, NOTE_MAX + 3], 'the chain carries its notes, a long one cut short');
     await outcome(await give('application/json', JSON.stringify({ notes: ['tea'] }), { 'accept-language': 'en-IE' }));
     assert.equal(calls.at(-1)[0].language, null, 'English, for a reader of English');
+    await outcome(await give('application/json', JSON.stringify({ notes: ['tea'] }), { 'accept-language': 'en-GB,en;q=0.9,fr;q=0.8' }));
+    assert.equal(calls.at(-1)[0].language, null, 'English, for a reader who puts English before the French they also read');
     await outcome(await give('application/json', JSON.stringify({ notes: ['tea'], language: 'spanish' }), { 'accept-language': 'fr' }));
     assert.equal(calls.at(-1)[0].language, 'spanish', 'one chosen on this device comes first');
   });
