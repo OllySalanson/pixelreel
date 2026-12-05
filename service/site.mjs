@@ -257,7 +257,9 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * The player as it stands before its script wakes it (site/js/player.js): the screen, the
  * progress bar, the caption and the buttons, and in the corner of the screen a button that
  * fills the whole screen with the reel. With `name`, it is for that reel in reels/, and
- * says its title; without, it is empty, for the script to fill in.
+ * says its title, and has every scene's caption in its caption box already, as the script
+ * puts them, so the box is as tall as the longest before the script wakes and nothing under
+ * it moves when it does; without, it is empty, for the script to fill in.
  */
 export function playerHtml(name = null) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
@@ -272,7 +274,7 @@ export function playerHtml(name = null) {
   <div class="reel-cap">
     <p class="reel-title">${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p></div>
+    <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}</div>
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">
@@ -508,6 +510,17 @@ export function sitemapXml(baseUrl) {
  * screen allows, a way to pass it on, and the other examples. A message that is sent its
  * address shows the reel's own picture (/watch/<name>/card.png).
  */
+/**
+ * The scenes of a reel in reels/, as sheet.js writes them in its "On one page" part: each its
+ * picture (drawn by the script), number, title and few words. A watch page has them from the
+ * start, so the part is there when the page first shows, rather than pushing what is under it
+ * down when the reel has loaded.
+ */
+function sheetStepsHtml(name) {
+  const reel = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
+  return reel.scenes.map((scene, i) => `<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"></canvas><p class="step-n" aria-hidden="true">${i + 1}</p><h3>${escapeHtml(scene.title ?? '')}</h3><p>${escapeHtml(scene.caption ?? '')}</p></li>`).join('');
+}
+
 export function watchPage(name, baseUrl, { listed = false, here = false, counting = null } = {}) {
   const title = reelTitle(name), next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length];
   return sitePage('watch', baseUrl, {
@@ -521,7 +534,7 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
       here: here ? 'on' : 'off',   // whether the service makes reels itself, for where "Want one of your own?" leads
-      reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }),
+      reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(name),
       // when it ends it offers the next one round: after the last example, the reel that explains Pixel Reel
       nextname: next, nexttitle: escapeHtml(reelTitle(next))
     }
