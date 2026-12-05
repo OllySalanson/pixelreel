@@ -402,6 +402,18 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
 }
 
 /**
+ * What a player needs to play one of the site's own reels, as play.json gives it for a made
+ * reel: the player inside a chat asks for it when Claude has looked one up (get_reel), from
+ * the chat's frame, so any origin may read it.
+ */
+function sendExamplePlay(res, name, { baseUrl }) {
+  const read = (file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
+  const reel = read('reel.json'), clips = (read('audio/manifest.json').clips ?? []).map((c) => ({ text: c.text, file: `${baseUrl}/reels/${name}/audio/${c.file}`, seconds: c.seconds }));
+  const play = { state: 'ready', title: reel.title, watch: `${baseUrl}/watch/${name}`, reel, clips };
+  res.writeHead(200, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' }).end(JSON.stringify(play));
+}
+
+/**
  * The picture a message shows for the page of one of the site's own reels
  * (/watch/<name>/card.png): drawn once, the way a made reel's is, and the site's own card if
  * it cannot be.
@@ -467,9 +479,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === '/add') { res.writeHead(302, { ...SAFE, ...UNLISTED, location: addToClaudeLink(context.baseUrl), 'cache-control': 'no-store' }).end(); return; }
       const reading = req.method === 'GET' || req.method === 'HEAD';
       if (reading && SITE_PAGES[path]) { sendSitePage(req, res, 200, SITE_PAGES[path], context); return; }
-      const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png)?$/.exec(path);
+      const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json)?$/.exec(path);
       if (reading && watch && WATCH.includes(watch[1])) {
-        if (watch[2]) await sendWatchCard(req, res, watch[1], context);
+        if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context);
+        else if (watch[2]) sendExamplePlay(res, watch[1], context);
         else sendSitePage(req, res, 200, `watch/${watch[1]}`, context);
         return;
       }

@@ -107,7 +107,8 @@
     for (let wait = 2000; shown === id; wait = started ? 1500 : Math.min(wait * 1.2, 4000)) {
       let state;
       try {
-        const res = await fetch(`${service}/r/${id}/play.json`, { cache: 'no-store' });
+        // a made reel by its id, or one of the site's own examples by its page (watch/<name>)
+        const res = await fetch(`${service}/${id.startsWith('watch/') ? id : `r/${id}`}/play.json`, { cache: 'no-store' });
         state = res.ok ? await res.json() : { state: res.status === 404 ? 'gone' : 'trouble' };
       } catch {
         state = { state: 'trouble' };
@@ -133,7 +134,8 @@
   }
 
   function toolResult(result) {
-    const id = result?.structuredContent?.id;
+    const example = result?.structuredContent?.example;
+    const id = result?.structuredContent?.id ?? (typeof example === 'string' && /^[a-z0-9-]+$/.test(example) ? `watch/${example}` : null);
     if (result?.isError || !id) {
       say('Pixel Reel', ['No reel to show', 'Claude will say what needs fixing.']);
       return;

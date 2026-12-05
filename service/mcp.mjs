@@ -18,6 +18,7 @@ import { LIMITS } from './limits.mjs';
 import { promptList, promptMessages, WHAT_TO_PUT_IN } from './prompts.mjs';
 import { BusyError, KEEP_DAYS, languageName } from './reels.mjs';
 import { TOPICS } from './daybook.mjs';
+import { WATCH } from './site.mjs';
 
 /** The player shown inside the chat (an MCP App), and how hosts are told to show it. */
 export const PLAYER_URI = 'ui://pixelreel/player.html';
@@ -60,6 +61,16 @@ const DELETE_INPUT = {
 export function reelId(given) {
   const said = typeof given === 'string' ? given.trim() : '';
   return /\/r\/([A-Za-z0-9_-]{22})(?:[/?#]|$)/.exec(said)?.[1] ?? said;
+}
+
+/**
+ * One of the website's own reels (its examples, at /watch/<name>), from what Claude was given:
+ * its name, or null. They are not made reels, so they have no id, but their scenes are as good
+ * a start for a new reel as any.
+ */
+export function exampleOf(given) {
+  const name = /\/watch\/([a-z0-9-]+)\/?(?:[?#]|$)/.exec(typeof given === 'string' ? given.trim() : '')?.[1];
+  return name && WATCH.includes(name) ? name : null;
 }
 
 /** A kept reel as make_reel takes it: without the timings the service gave its pictures. */
@@ -531,6 +542,12 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         }
       }
       case 'get_reel': {
+        const example = exampleOf(args.id);
+        if (example) {
+          const reel = asWritten(JSON.parse(readFileSync(new URL(`../reels/${example}/reel.json`, import.meta.url), 'utf8')));
+          return told(`"${reel.title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes (without "improves"):\n${JSON.stringify(reel)}`,
+            { example, title: reel.title, watch: `${baseUrl}/watch/${example}`, reel });   // the player in the chat plays it by its name
+        }
         const status = await reels.status(id);
         if (!status) return failure(`There is no reel with the id "${id}". It may have been deleted, or kept past its ${KEEP_DAYS} days.`);
         const result = describe(status, baseUrl), raw = status.scenes ? await reels.reel(id) : null;
