@@ -198,7 +198,7 @@ async function main() {
     allowPositionals: true,
     options: { out: { type: 'string' }, fps: { type: 'string', default: '20' }, scale: { type: 'string', default: '4' } }
   });
-  const dir = reelDir(positionals[0]);
+  const dir = reelDir(positionals[0], 'video');
   const fps = Number(values.fps), scale = Number(values.scale);
   if (!(fps >= 1 && fps <= 60)) throw new Error('--fps must be a number from 1 to 60');
   if (!Number.isInteger(scale) || scale < 1 || scale > 8) throw new Error('--scale must be a whole number from 1 to 8 (4 makes 1280 x 1080)');
