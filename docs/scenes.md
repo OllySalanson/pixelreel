@@ -177,7 +177,9 @@ picture: { type: 'compare', bad: { icon: 'document', label: 'A long letter' }, g
 timetable, a bill, prices, dates. `rows` is one to five rows, each a list of two to four
 short cells, every row the same length; `columns` (optional) gives a heading for each
 column. The rows arrive one by one, the newest lit. Keep a cell to a word or two, a time or
-an amount: the longest cell of each column may come to 56 letters between them.
+an amount: the longest cell of each column may come to 56 letters between them. A cell holds
+24 letters at most, so a web address longer than that goes whole in the caption, never split
+over two cells or rows.
 
 ```js
 picture: { type: 'table', heading: 'SUNDAY BUSES', columns: ['Stop', '1st bus', '2nd bus'], rows: [['High Street', '9:05', '9:35'], ['Station', '9:20', '9:50']] }
