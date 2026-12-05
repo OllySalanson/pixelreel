@@ -72,8 +72,8 @@ seen by whoever might get the link.
   come back.
 - When you press Speak beside My notes, what you say is turned into writing. In Chrome,
   Edge and Safari your browser does that itself, and may send your voice to the company that
-  makes it (Google, Microsoft or Apple) to do so. In Brave and Firefox, the page records what
-  you say and sends it to Pixel Reel, which writes it down on its own computer, with an open
+  makes it (Google, Microsoft or Apple) to do so. In Brave and Firefox, or where the
+  browser's own cannot, the page records what you say and sends it to Pixel Reel, which writes it down on its own computer, with an open
   speech model. Pixel Reel keeps neither the recording nor the writing; only the note you
   keep is kept.
 - A list of the reels you have made here is kept on your own device, so that you can find
