@@ -228,11 +228,13 @@ async function start() {
     cap.classList.remove('typing');
     $('cap-rest').textContent = '';
     // Sizes the caption for the player as wide as it can be with `more` pixels taken off the
-    // picture's height, and says by how much the page is then too tall for the window.
-    const fit = (more) => {
+    // picture's height, and says by how much the page is then too tall for the window. With
+    // `shrink` false the caption's room is measured at that width and the player kept at it:
+    // otherwise a taller caption narrows the player, which makes the caption taller still.
+    const fit = (more, shrink = true) => {
       main.style.setProperty('--caption-extra', `${more}px`);
       let room = least;
-      for (let pass = 0; pass < 3; pass++) {
+      for (let pass = 0; pass < (shrink ? 3 : 1); pass++) {
         cap.style.minHeight = '0px';
         let tallest = least;
         for (const [title, text] of all) {
@@ -241,7 +243,7 @@ async function start() {
           tallest = Math.max(tallest, cap.offsetHeight);
         }
         cap.style.minHeight = `${tallest}px`;
-        if (tallest === room && pass > 0) break;
+        if (!shrink || (tallest === room && pass > 0)) break;
         room = tallest;
         main.style.setProperty('--caption-extra', `${room - least + more}px`);
       }
@@ -254,7 +256,8 @@ async function start() {
       over = fit(more);
       if (main.offsetWidth === width) break;   // as small as the player goes
     }
-    if (over > 0 && more > 0) fit(0);
+    // too short for any size of player: the biggest picture, and the page scrolls
+    if (over > 0) fit(0, false);
     shownCaption = null;
     paintCaption();
   }
