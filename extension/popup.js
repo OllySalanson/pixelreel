@@ -4,13 +4,20 @@
 // button see it (activeTab) only because the button was pressed on that page.
 import { beginReel, SAYS, SayError } from './ask.js';
 
-const board = document.getElementById('board'), says = document.getElementById('says'), again = document.getElementById('again');
+const board = document.getElementById('board'), says = document.getElementById('says'), again = document.getElementById('again'), go = document.getElementById('go');
+let goTo = null;
 
-/** Shows what the button is doing: 'making', or 'sorry' with the words to say, and Try again where it may help. */
-function show(state, words = '', { offerAgain = false } = {}) {
+/**
+ * Shows what the button is doing: 'making', or 'sorry' with the words to say, Try again where
+ * it may help, and a button to a page that can do what it cannot (`page`: { label, url }).
+ */
+function show(state, words = '', { offerAgain = false, page = null } = {}) {
   board.dataset.state = state;
   says.textContent = words;
   again.hidden = !offerAgain;
+  goTo = page?.url ?? null;
+  go.textContent = page?.label ?? '';
+  go.hidden = !page;
 }
 
 async function make() {
@@ -23,10 +30,15 @@ async function make() {
     window.close();
   } catch (err) {
     const known = err instanceof SayError;
-    show('sorry', known ? err.message : SAYS.failed, { offerAgain: !known || err.again });
+    show('sorry', known ? err.message : SAYS.failed, { offerAgain: !known || err.again, page: known ? err.go : null });
     if (!again.hidden) again.focus();
+    else if (!go.hidden) go.focus();
   }
 }
 
 again.addEventListener('click', make);
+go.addEventListener('click', async () => {
+  await chrome.tabs.create({ url: goTo });
+  window.close();
+});
 make();

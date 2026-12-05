@@ -60,7 +60,7 @@ upload it.
    it, as it does for every reel made on the website.
 
 If it cannot make a reel, the window says why in plain words (not a web page; a file on the
-computer, such as a PDF opened in the browser, which the make page can take instead; a page
+computer, such as a PDF opened in the browser, with a button to the make page, which can take it; a page
 only on the person's own network, which the website could never read; the website's
 own reasons, such as too many reels this hour or a video link), with Try again only where
 trying again may help (no internet, or a fault at Pixel Reel's end).
