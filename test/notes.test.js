@@ -40,6 +40,12 @@ describe('My notes', () => {
     // a reel not asked for on the make page, or a browser that keeps nothing, changes nothing
     settleAsked(s, 'someone-elses', false);
     assert.deepEqual(readNotes(s, 'make'), ['why do cats purr?', 'and dogs?']);
+    // a reel made from something else (a suggestion, or something shared from a phone): the notes it was not made from stay
+    writeNotes(s, 'make', ['my own question', 'https://example.com/shared']);
+    sentFirst(s, 'r4', ['https://example.com/shared'], ['my own question']);
+    assert.deepEqual(readNotes(s, 'make'), ['my own question'], 'only what was sent leaves the page');
+    settleAsked(s, 'r4', false);
+    assert.deepEqual(readNotes(s, 'make'), ['https://example.com/shared', 'my own question'], 'and comes back beside it if it is not made');
     const refuses = { getItem: () => { throw new Error('no'); }, setItem: () => { throw new Error('no'); }, removeItem: () => { throw new Error('no'); } };
     sentFirst(refuses, 'r3', ['x']);
     settleAsked(refuses, 'r3', false);
