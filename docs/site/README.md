@@ -2049,3 +2049,17 @@ they were not checked by speech-to-text this time.
 | Before and after: the narrators' cards on a phone 360 wide (left pair) and a tablet 820 wide (right pair) |
 | --- |
 | ![Four pictures of six narrator cards. In the first, Hear Charles is two lines and Hear Paul beside it one, shorter; in the second both are the same height. In the third, the tablet's cards have their buttons side by side and Hear Charles broken over two lines; in the fourth, every card has its buttons one under the other, each on one line.](log/v98-narrators.jpg) |
+
+### Version 99
+
+- **A short page keeps its foot at the bottom of the window.** Your reels with none in it
+  yet is shorter than a 1920 x 1080 screen, so the dark foot, with Reelie asleep in the hills,
+  stopped a hundred pixels short and a band of paper showed under it. Now, on a screen, the
+  page is at least as tall as the window and its main part takes up the slack, so the foot
+  reaches the bottom. Every other page, at 390, 1366 and 1920 wide, is pixel for pixel as it was
+  (the same thing would have shown on the missing page and the offline page on a screen 1440
+  tall). Paper is left alone.
+
+| Before and after: Your reels, with none yet, on a 1920 x 1080 screen |
+| --- |
+| ![Two pictures of the Your reels page. In the first the dark foot ends above the bottom of the window, with a band of cream paper under it; in the second the foot reaches the bottom.](log/v99-foot-at-bottom.jpg) |
