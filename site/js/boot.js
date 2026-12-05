@@ -10,6 +10,11 @@
   } catch {
     // nothing saved, or nowhere to save it: the page keeps its usual look
   }
+  // Whether the browser has a voice, for what reads the page aloud (aloud.js): said here, before
+  // the page is drawn, so that "Read this page to me" is there from the start, rather than
+  // appearing once the scripts have run and pushing everything under it down. Without the
+  // scripts, or a voice, site.css keeps it out of sight.
+  if (globalThis.speechSynthesis && globalThis.SpeechSynthesisUtterance) root.dataset.speech = 'yes';
 
   // The bar across the top. Bigger letters and wider typefaces need more room than a fixed
   // rule can know, so this measures: it lets go of one thing at a time (site.css says what
