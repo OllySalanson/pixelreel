@@ -532,7 +532,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           if (pictures !== 'cards') { delete reel.wishes; delete reel.topic; }
           const word = (value) => (typeof value === 'string' ? value : null);
           const made = await reels.create(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel,
-            { improves: word(improves) && reelId(improves), language: languageNamed(language), narrator: word(narrator), wishes, topic: word(topic), owned: true });
+            { improves: word(improves) && reelId(improves), language: languageNamed(language), narrator: word(narrator)?.trim().toLowerCase(), wishes, topic: word(topic), owned: true });
           limits?.reels.count(client);   // only a reel that is made counts: one sent back to be fixed does not
           return describe(made, baseUrl);
         } catch (err) {
