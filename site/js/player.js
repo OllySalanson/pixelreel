@@ -105,7 +105,7 @@ export class ReelPlayer {
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
     this.wire(find('reel-back'), find('reel-next'));
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.wake(); }).observe(root);
-    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); }).observe(this.canvas);
+    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.markEndOver(); }).observe(this.canvas);
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
@@ -369,6 +369,7 @@ export class ReelPlayer {
     this.big.hidden = !(this.intro || (state.ended && !this.end));   // at the end, the page's own offer stands in for "Play again"
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;
+    this.markEndOver();
     this.root.classList.toggle('is-playing', state.playing);
     const scene = scenes[state.index];
     this.title.textContent = this.intro ? reel.title : `${state.index + 1}. ${scene.title}`;
@@ -393,6 +394,16 @@ export class ReelPlayer {
     this.tellPhone(state);
     this.paintProgress();
     this.wake();
+  }
+
+  /**
+   * Marks the player when what the page offers at the end is taller than the picture, so
+   * the words and buttons it then lies over are hidden rather than cut through by its edge.
+   */
+  markEndOver() {
+    if (!this.end) return;
+    const over = !this.end.hidden && this.end.offsetHeight > this.end.parentElement.offsetHeight + 1;
+    this.root.classList.toggle('end-over', over);
   }
 
   /**
