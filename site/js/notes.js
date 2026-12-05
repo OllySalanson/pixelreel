@@ -5,7 +5,7 @@
 // It is one line to write in, with a paperclip before it for a photo or a PDF, which waits
 // in the list like a note, and a microphone after it. Its markup is notesHtml in service/site.mjs.
 import { count } from './count.js';
-import { deviceStorage, mineStorage, rememberMine } from './mine.js';
+import { deviceStorage, mineStorage, rememberMine, unreached } from './mine.js';
 import { base64Of, fileGiven, GivenError, givenFrom, NOTE_MAX, NOTES_MAX, TEXT_MAX } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
@@ -37,13 +37,6 @@ export function writeNotes(storage, id, notes) {
 
 /** Where the make page's notes wait, once sent, until their reel is made. */
 const askedKey = (id) => `pixelreel-asked:${id}`;
-
-/**
- * What a button that asks the service for a reel says when the service could not be reached at
- * all (fetch threw). `navigator.onLine` is false only with no network: on a train's or a cafe's
- * wifi with no internet behind it, it is still true, and waiting a minute will not help there.
- */
-export const unreached = (online) => (online === false ? 'You are not online. Check your internet, then try again.' : 'Pixel Reel could not be reached. Check your internet, then try again.');
 
 /**
  * The make page's notes are for one reel: once it is asked for (`id`), the ones it was made

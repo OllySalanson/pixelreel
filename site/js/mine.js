@@ -127,16 +127,24 @@ const NOWHERE = { getItem: () => null, setItem: () => { throw new Error('nowhere
 export const mineStorage = () => deviceStorage() ?? NOWHERE;
 
 /**
+ * What a button that asks the service for something (a reel, a delete) says when the service could not be reached at
+ * all (fetch threw). `navigator.onLine` is false only with no network: on a train's or a cafe's
+ * wifi with no internet behind it, it is still true, and waiting a minute will not help there.
+ */
+export const unreached = (online) => (online === false ? 'You are not online. Check your internet, then try again.' : 'Pixel Reel could not be reached. Check your internet, then try again.');
+
+/**
  * Deletes a reel for good: asks the service, with the key its maker was given, then takes it
  * off the list. Resolves to 'deleted', 'gone' (it had gone already: off the list it comes),
- * or 'failed' (it is still there, and still listed).
+ * 'failed' (it is still there, and still listed) or 'unreached' (so is it: the service could
+ * not be reached at all).
  */
 export async function deleteMine(storage, reel, { ask = fetch } = {}) {
   let status;
   try {
     status = (await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key } })).status;
   } catch {
-    return 'failed';
+    return 'unreached';
   }
   if (status !== 200 && status !== 404) return 'failed';
   forgetMine(storage, reel.id);
@@ -217,8 +225,10 @@ export function startMine() {
         yes.addEventListener('click', async () => {
           yes.disabled = no.disabled = true;
           const how = await deleteMine(storage, reel);
-          if (how !== 'failed') await forgetReel(reel.id).catch(() => {});   // and any copy kept here to play with no internet
-          said.textContent = how === 'failed' ? 'That did not work. It is still there. Try again in a minute.' : `Deleted: ${calledMine(reel)}. It is gone for good.`;
+          if (how === 'deleted' || how === 'gone') await forgetReel(reel.id).catch(() => {});   // and any copy kept here to play with no internet
+          said.textContent = how === 'failed' ? 'That did not work. It is still there. Try again in a minute.'
+            : how === 'unreached' ? `It is still there. ${unreached(navigator.onLine)}`
+              : `Deleted: ${calledMine(reel)}. It is gone for good.`;
           draw();
         });
       });

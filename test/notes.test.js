@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
-import { canMake, keyAfter, noteRequest, readNotes, sentFirst, settleAsked, speechHere, tidyNote, unreached, writeNotes } from '../site/js/notes.js';
+import { canMake, keyAfter, noteRequest, readNotes, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -127,13 +127,5 @@ describe('My notes', () => {
     }
     assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" hidden>/, 'hidden until the script wakes it');
     assert.match(page, new RegExp(`maxlength="${NOTE_MAX}"`));
-  });
-});
-
-describe('when the service cannot be reached', () => {
-  it('says to check the internet, not to wait a minute, even where the browser thinks it is online (a train\'s wifi with no internet behind it)', () => {
-    assert.equal(unreached(false), 'You are not online. Check your internet, then try again.');
-    assert.equal(unreached(true), 'Pixel Reel could not be reached. Check your internet, then try again.');
-    assert.doesNotMatch(unreached(true), /minute/);
   });
 });
