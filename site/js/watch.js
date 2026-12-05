@@ -27,6 +27,8 @@ export function startWatching() {
     if (takeKey(mine, { id, title: heading.textContent }, location.hash)) count('make_step', { step: 'reel_begun', from: 'button' });
     history.replaceState(history.state, '', location.pathname + location.search);
   }
+  // whoever made this reel has one of their own already: "Want one of your own?" is for whoever they send it to
+  if (readMine(mine).some((reel) => reel.id === id && reel.key)) document.getElementById('own')?.setAttribute('hidden', '');
   // My notes, beside the reel, where the service can write the next reel from them
   const notes = holder.dataset.here === 'on' ? startNotes(id) : null;
   // a reel made from the notes left on another leads back to that one
