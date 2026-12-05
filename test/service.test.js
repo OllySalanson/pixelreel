@@ -904,6 +904,28 @@ describe('the service over HTTP', async () => {
     await client.close();
   });
 
+  it('gives Claude the scenes of one of the site\'s own examples to start from, and the chat\'s player plays it', async () => {
+    const client = await connect();
+    const got = await client.callTool({ name: 'get_reel', arguments: { id: 'https://reels.example/watch/volcano' } });
+    assert.equal(got.isError, undefined, words(got));
+    assert.match(words(got), /^"How a volcano works" is one of Pixel Reel's own examples, at https:\/\/reels\.example\/watch\/volcano\. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes \(without "improves"\):\n\{/);
+    assert.equal(got.structuredContent.example, 'volcano', 'by which the player in the chat finds it');
+    assert.equal(got.structuredContent.reel.scenes.length, JSON.parse(readFileSync(new URL('../reels/volcano/reel.json', import.meta.url), 'utf8')).scenes.length);
+    const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
+    assert.equal(made.isError, undefined, 'and they make a reel as they are');
+    assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: 'https://reels.example/watch/nothing-here' } })).isError, true, 'a page that is not an example is no reel');
+
+    const play = await fetch(`${local}/watch/volcano/play.json`);
+    assert.equal(play.headers.get('access-control-allow-origin'), '*', 'read from the chat\'s frame');
+    const state = await play.json();
+    assert.equal(state.state, 'ready');
+    assert.equal(state.watch, 'https://reels.example/watch/volcano');
+    assert.ok(state.clips.length && state.clips.every((c) => c.file.startsWith('https://reels.example/reels/volcano/audio/')), 'its recordings, where the site serves them');
+    assert.equal((await fetch(`${local}/watch/nothing-here/play.json`)).status, 404);
+    await reels.idle();
+    await client.close();
+  });
+
   it('lets Claude change a reel it made, keeping the lines it leaves alone', async () => {
     const mine = new Reels({ store: freshStore(), record: thriftyRecord(), video: fakeVideo, picture: fakePicture });
     const other = createService({ reels: mine, baseUrl: 'https://reels.example' });
