@@ -993,6 +993,10 @@ describe('the service over HTTP', async () => {
       await mine.idle();
       assert.deepEqual(asked, ['french']);
       assert.equal((await mine.reel(made.structuredContent.id)).language, undefined, 'the language is the service\'s to know, not part of the reel');
+      // its page says its title is French, for a screen reader; and play.json says so, for the rest of its words
+      const local = `http://127.0.0.1:${other.address().port}`;
+      assert.match(await (await fetch(`${local}/r/${made.structuredContent.id}`)).text(), /<h1 class="sr-only" id="watch-title" lang="fr">Le thé<\/h1>/);
+      assert.equal((await (await fetch(`${local}/r/${made.structuredContent.id}/play.json`)).json()).language, 'french');
       assert.equal((await speaking.callTool({ name: 'make_reel', arguments: { ...tea, language: 'english' } })).structuredContent.language, undefined);
       // the language's code, as Claude often writes it, is taken for its name
       for (const code of ['de', 'de-DE', 'German']) assert.equal((await speaking.callTool({ name: 'make_reel', arguments: { ...tea, language: code } })).structuredContent.language, 'german', code);

@@ -9,6 +9,7 @@ import { settleAsked, startNotes } from './notes.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { showOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
+import { LANG_CODES } from '../../src/words.js';
 
 const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
@@ -39,6 +40,15 @@ export function startWatching() {
     link.href = `/r/${follows.id}`;
     link.lastElementChild.textContent = follows.title;
     before.hidden = false;
+  };
+  // a reel in another language: its own words on the page say so, so that a screen reader, or the browser reading the
+  // page aloud, reads them in a voice of that language, and so does the browser's own voice for a line not recorded
+  let spoken;
+  const speaks = (language) => {
+    const code = LANG_CODES[language];
+    if (!code || code === spoken) return;
+    spoken = code;
+    for (const words of [heading, name, document.getElementById('sheet-title'), document.getElementById('sheet-list')]) words?.setAttribute('lang', code);   // and the player its lines (show.lang)
   };
   const keys = root.querySelectorAll('.reel-keys button');
   // nothing to play yet: the buttons say so by being switched off, and the words keep room for two lines
@@ -129,6 +139,7 @@ export function startWatching() {
     }
     called(play.title);
     leadBack(play.follows);
+    speaks(play.language ?? play.reel?.language);
     // if whoever is watching made this reel, their list of reels learns its name and how long it is kept; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
     // the notes it was asked for with on the make page are done with once it is made, and go back there if it was not
@@ -145,7 +156,7 @@ export function startWatching() {
       // the recordings come from this address, wherever the service says it lives
       const clips = play.clips.map((clip) => ({ ...clip, file: new URL(clip.file).pathname }));
       playable(true);
-      player.open(Object.assign(showOf(id, play.reel, { clips }), { about: play.about ?? {} }));
+      player.open(Object.assign(showOf(id, play.reel, { clips }), { about: play.about ?? {}, lang: spoken }));
       for (const send of sends) send.hidden = false;
       if (play.expires) {
         document.getElementById('watch-until').textContent = DAY.format(new Date(play.expires));
