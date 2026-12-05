@@ -461,9 +461,11 @@ At 30 a day, the most it can cost is about $3.60 a day if every one is a long PD
 $1.05 if every one is a link, plus the recording (see [deploy.md](deploy.md#what-it-costs)).
 
 **A YouTube link is turned away before it costs anything.** Claude's page reader cannot
-load a YouTube page (tried, on the live site), and Pixel Reel cannot watch a video. So the
-box says so at once, with what to do instead: "If it has a transcript, copy that and paste
-it here."
+load a YouTube page (tried, on the live site), and Pixel Reel cannot watch a video. So My notes
+says so at once, with what to do instead ("If it has a transcript, copy that and paste it
+here."), whether the link is typed, said, dropped or shared from a phone, and keeps it in the
+line rather than as a note. The service turns away a note that is a video link too
+(`tidyNotes`, `tidyFirstNotes` in `service/try.mjs`), as it does one given by itself.
 
 The service logs what each reel was made from and every kind of token it took (`try: words,
 48617 tokens in, 1227 out, 1 page fetched (claude-sonnet-5-5)`), so the real figure can be

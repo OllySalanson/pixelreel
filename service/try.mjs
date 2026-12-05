@@ -60,6 +60,7 @@ export function tidyNotes(notes, { orNone = false } = {}) {
   if (tidied.some((note) => note.length > NOTE_MAX)) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   const kept = tidied.filter(Boolean);
   if (!kept.length && !orNone) throw new TryError('Add a note first.');
+  if (kept.some(isVideoLink)) throw new TryError(VIDEO_SAYS);   // as for a link given by itself: said now, it costs nothing
   return kept;
 }
 
@@ -77,6 +78,7 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   const kept = notes.filter((note) => typeof note === 'string' && note.trim()).map((note) => tidyText(note));
   if (!kept.length && !orNone) throw new TryError('Add a note first.');
+  if (kept.some(isVideoLink)) throw new TryError(VIDEO_SAYS);
   if (kept.join('\n').length > TEXT_MAX) throw new TryError('That is too much for one reel. Give it less: a few pages at most.');
   return kept;
 }

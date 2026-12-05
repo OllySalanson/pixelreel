@@ -79,6 +79,11 @@ describe('what a visitor asks for', () => {
     assert.equal(tidyFirstNotes(['x'.repeat(TEXT_MAX)])[0].length, TEXT_MAX, 'one note may be a whole transcript');
     assert.throws(() => tidyFirstNotes(['x'.repeat(TEXT_MAX / 2), 'y'.repeat(TEXT_MAX / 2)]), /too much for one reel/, 'but all of them together no more');
     assert.throws(() => tidyFirstNotes(Array(NOTES_MAX + 1).fill('a')), /too many notes/);
+    // a video in My notes is said at once, as one given by itself is, and costs nothing
+    for (const tidy of [tidyNotes, tidyFirstNotes]) {
+      assert.throws(() => tidy(['Why do owls hoot?', 'https://www.youtube.com/watch?v=jNQXAC9IVRw']), (err) => err instanceof TryError && /cannot watch a video.*transcript.*paste it here/.test(err.message));
+      assert.deepEqual(tidy(['what is youtube.com/watch about']), ['what is youtube.com/watch about'], 'words about a video are still words');
+    }
     for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyFirstNotes(bad), /Add a note first/);
   });
 

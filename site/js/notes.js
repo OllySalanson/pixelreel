@@ -6,7 +6,7 @@
 // in the list like a note, and a microphone after it. Its markup is notesHtml in service/site.mjs.
 import { count } from './count.js';
 import { deviceStorage, mineStorage, rememberMine, unreached } from './mine.js';
-import { base64Of, fileGiven, GivenError, givenFrom, NOTE_MAX, NOTES_MAX, TEXT_MAX } from './given.js';
+import { base64Of, fileGiven, GivenError, givenFrom, isVideoLink, NOTE_MAX, NOTES_MAX, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
@@ -240,11 +240,14 @@ export function startNotes(id, { first = false } = {}) {
     if (focus !== null) list.querySelectorAll('.mynotes-note:not(.is-file) .mynotes-x')[focus]?.focus();
   }
 
+  /** Keeps what is in the line as a note; false only when it cannot be one (a link to a video), which is said. */
   function save() {
     const note = tidyNote(box.value, { first });
+    // Claude cannot watch a video, so a link to one is said so at once, and stays in the line, rather than cost a reel that cannot be made
+    if (note && isVideoLink(note)) { says.textContent = VIDEO_SAYS; box.select(); return false; }
     box.value = '';
     grow();
-    if (!note || full()) { settle(); return; }
+    if (!note || full()) { settle(); return true; }
     notes = [...notes, note];
     stepOnce('note_added', { how: saidIt ? 'said' : 'typed' });
     saidIt = false;
@@ -252,6 +255,7 @@ export function startNotes(id, { first = false } = {}) {
     else says.textContent = '';
     draw();
     list.lastElementChild?.scrollIntoView({ block: 'nearest' });
+    return true;
   }
 
   // The line grows with what is in it, up to a few lines, then scrolls. Empty, it is as tall
@@ -311,10 +315,10 @@ export function startNotes(id, { first = false } = {}) {
     mic.setAttribute('aria-pressed', 'false');
     nameMic('Speak');
     panel.classList.remove('is-listening');
-    if (saveAfter) save();
+    const kept = saveAfter ? save() : true;
     saveAfter = false;
     settle();
-    if (makeAfter) { makeAfter = false; if (!make.disabled && canMake({ notes: notes.length, clipped: Boolean(clipped) })) makeFrom(notes, clipped); }
+    if (makeAfter) { makeAfter = false; if (kept && !make.disabled && canMake({ notes: notes.length, clipped: Boolean(clipped) })) makeFrom(notes, clipped); }
   }
   function on(listener) {
     listening = listener;
@@ -416,7 +420,7 @@ export function startNotes(id, { first = false } = {}) {
     await clipping;
     // pressed while a note is being said: the note is finished and saved first, then the reel is made
     if (listening) { makeAfter = true; stopListening({ thenSave: true }); return; }
-    if (box.value.trim()) save();   // what is still in the line is a note too
+    if (box.value.trim() && !save()) return;   // what is still in the line is a note too, unless it cannot be one
     if (canMake({ notes: notes.length, clipped: Boolean(clipped) })) makeFrom(notes, clipped);
     else box.focus();   // nothing to make a reel from yet: here is where to write it
   });
@@ -489,7 +493,7 @@ export function startNotes(id, { first = false } = {}) {
   function add(words, { andMake = false } = {}) {
     const note = tidyNote(words, { first });
     box.value = words;
-    save();
+    if (!save()) return;   // a link to a video, which Claude cannot watch: said, and nothing is made
     // words dropped on the line keep only what a note holds, as a paste does: said, rather than lost without a word
     if (String(words ?? '').replace(/\s+/g, ' ').trim().length > (first ? TEXT_MAX : NOTE_MAX)) says.textContent = cutShort(first);
     if (andMake && note) makeFrom([note], null, 'shared');
