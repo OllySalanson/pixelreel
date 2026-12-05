@@ -839,6 +839,22 @@ dialog { color: var(--ink); }
 .theatre .reel { margin: calc(var(--u) * 2); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
 .theatre-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 1.1rem; }
 .theatre-foot p { color: var(--cream); font-weight: 500; }
+/* A window under 60rem tall and wider than a phone (a laptop: 1280 x 720, 1366 x 768, 1536 x 864): the theatre is made tighter,
+   so all of it, the foot too, is on the screen without scrolling inside it. Its picture is a
+   little smaller (never so narrow that its buttons cannot share a row), the reel's name keeps
+   to one line and ends in "..." where it is long, and the words under the picture keep room
+   for two lines, so a scene with more words does not push the foot off mid-reel. */
+@media (max-height: 60rem) and (min-width: 40.0625rem) {
+  .theatre { width: min(100vw - 1.5rem, 62rem, max(32rem, (100dvh - 26rem) * 16 / 9)); min-width: 0; }
+  .theatre-in { padding: 0.75rem 1rem 0.9rem; }
+  .theatre-head { flex-wrap: nowrap; margin-bottom: 0.6rem; }
+  .theatre-words { min-width: 0; }
+  .theatre-head h2 { max-width: none; font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .theatre .reel-words { min-height: 2lh; }
+  .theatre-foot { margin-top: 0.6rem; }
+  .theatre-foot p { flex: 1 1 0; min-width: min-content; }   /* beside the button, in two lines if it must, and under it only where its longest word has no room */
+  .theatre-foot .btn { flex: none; min-height: 2.75rem; padding-block: 0.3rem; font-size: 1.0625rem; white-space: nowrap; }
+}
 
 /* ---------------------------------------------------------------- make it comfy */
 .comfort { position: fixed; width: min(28rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: var(--u) solid var(--line); background: var(--card); overflow: auto; }
