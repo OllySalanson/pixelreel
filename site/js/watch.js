@@ -196,7 +196,7 @@ export function startWatching() {
       notes?.gone();   // nor anything to follow
       requestAnimationFrame(draw);
       for (const send of sends) send.hidden = true;   // nothing to pass on
-      say(play.state === 'gone' ? 'This reel has gone. Every reel is deleted after 30 days.' : `Sorry, this reel could not be made. ${play.error ?? ''}`.trim());
+      say(play.state === 'gone' ? 'This reel has gone. Reels are deleted after 30 days, or sooner if whoever made one asks.' : `Sorry, this reel could not be made. ${play.error ?? ''}`.trim());
       if (play.state === 'failed') document.getElementById('watch-retry').hidden = false;
       return;
     }

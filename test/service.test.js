@@ -1413,7 +1413,7 @@ describe('the service over HTTP', async () => {
       const lost = await fetch(`${local}${path}`);
       assert.equal(lost.status, 404, path);
       assert.equal(lost.headers.get('x-robots-tag'), 'noindex, nofollow', path);
-      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead">This reel has been deleted\. Every reel is deleted after 30 days\. Or the link is not quite right\.<\/p>/, path);
+      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead">This reel has been deleted\. Reels are deleted after 30 days, or sooner if whoever made one asks\. Or the link is not quite right\.<\/p>/, path);
     }
     assert.match(await (await fetch(`${local}/nothing-like-this`)).text(), /<title>Nothing here - Pixel Reel<\/title>/, 'anything else is still just not there');
   });
