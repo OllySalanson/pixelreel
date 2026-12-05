@@ -578,6 +578,8 @@ html[data-app] [data-not-app] { display: none; }
 }
 .pocket-have { margin-top: 1.5rem; font-size: 1.375rem; font-weight: 700; }
 .pocket .head > .said:empty { min-height: 0; margin: 0; }   /* no room kept for what it has not yet said: the buttons under it sit close */
+/* the phone's page: the words take more of the row than the phone does, so its big heading keeps "Keep Pixel Reel" on one line */
+.pocket .duo { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 .handset { display: grid; justify-items: center; }
 .handset .px { width: min(62%, 14.25rem); height: auto; filter: drop-shadow(calc(var(--u) * 3) calc(var(--u) * 3) 0 rgba(20, 27, 45, 0.16)); }
 /* the phone is nearly black: on Dark paper it gets a light edge, like every card there, or only its screen shows */
@@ -976,7 +978,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 @media (max-width: 60rem) {
   .hero-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: 'words' 'reel' 'go'; row-gap: 1.75rem; }
   .hero-go { padding-top: 0; }
-  .anatomy, .duo, .brief, .two-ways, .film { grid-template-columns: minmax(0, 1fr); }
+  .anatomy, .duo, .pocket .duo, .brief, .two-ways, .film { grid-template-columns: minmax(0, 1fr); }
   .letter { max-height: 19rem; }
   .walk-step { grid-template-columns: auto minmax(0, 1fr); }
   .walk-step > .shot, .walk-step > .box { grid-column: 2; width: min(100% - var(--u) * 2, 26rem); }
