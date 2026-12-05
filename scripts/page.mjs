@@ -89,7 +89,7 @@ export function onePage(dir) {
 
 async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string' } } });
-  const dir = reelDir(positionals[0]);
+  const dir = reelDir(positionals[0], 'page');
   const out = resolve(values.out ?? `${basename(dir)}.html`);
   const page = onePage(dir);
   writeFileSync(out, page);

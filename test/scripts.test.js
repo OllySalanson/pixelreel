@@ -7,7 +7,7 @@ import { after, describe, it } from 'node:test';
 import { checkReel } from '../scripts/check-reel.mjs';
 import { parseScript, plainWords, reelSource } from '../scripts/from-script.mjs';
 import { createReel, titleFromName } from '../scripts/new-reel.mjs';
-import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, speak } from '../scripts/voices.mjs';
+import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, reelDir, speak } from '../scripts/voices.mjs';
 import { normalizeReel } from '../src/reel.js';
 
 describe('npm run new', () => {
@@ -148,6 +148,24 @@ describe('reels from a script', () => {
     assert.match(reelSource({ title: "It's", scenes: [] }), /title: "It's"/, 'apostrophes read naturally');
     assert.ok(text.split('\n').every((l) => l.length <= 120), 'no line runs off the screen');
     rmSync(dirname(file), { recursive: true, force: true });
+  });
+});
+
+describe('which reel a tool is given', () => {
+  it('finds a reel by its name, its folder or its file', () => {
+    const dir = fileURLToPath(new URL('../reels/volcano', import.meta.url));
+    assert.equal(reelDir('volcano'), dir);
+    assert.equal(reelDir(join(dir, 'reel.json')), dir);
+  });
+
+  it('says which command to give a name to, and which reels there are', () => {
+    assert.throws(() => reelDir(undefined, 'page'), { message: 'Which reel? For example: npm run page what-is-pixelreel' });
+    assert.throws(() => reelDir('no-such-reel', 'video'), (err) => {
+      assert.match(err.message, /^There is no reel called "no-such-reel" in reels\/\. The reels there are: [a-z0-9-]+(, [a-z0-9-]+)*\. To start one: npm run new no-such-reel$/);
+      assert.match(err.message, /\bvolcano\b/);
+      return true;
+    });
+    assert.throws(() => reelDir(fileURLToPath(new URL('../README.md', import.meta.url))), /^Error: There is no reel\.js or reel\.json in .*README\.md\.$/);
   });
 });
 

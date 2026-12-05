@@ -118,12 +118,19 @@ export function planClips(scenes, settings, { manifest = null, existing = [], al
   return { clips, todo, stale };
 }
 
-/** Finds the reel folder from a name ("my-reel") or a path ("reels/my-reel", ".../reel.js" or ".../reel.json"). */
-export function reelDir(arg) {
-  if (!arg) throw new Error('Which reel? For example: npm run voices what-is-pixelreel');
-  if (REEL_NAME.test(arg) && !existsSync(arg)) return join(ROOT, 'reels', arg);
+/**
+ * Finds the reel folder from a name ("my-reel") or a path ("reels/my-reel", ".../reel.js" or
+ * ".../reel.json"), for `npm run <tool>`. Throws, saying what there is, if there is no reel there.
+ */
+export function reelDir(arg, tool = 'voices') {
+  if (!arg) throw new Error(`Which reel? For example: npm run ${tool} what-is-pixelreel`);
+  const named = REEL_NAME.test(arg) && !existsSync(arg);
   const full = resolve(arg);
-  return REEL_FILES.includes(basename(full)) ? dirname(full) : full;
+  const dir = named ? join(ROOT, 'reels', arg) : REEL_FILES.includes(basename(full)) ? dirname(full) : full;
+  if (reelFile(dir)) return dir;
+  if (!named) throw new Error(`There is no reel.js or reel.json in ${dir}.`);
+  const reels = readdirSync(join(ROOT, 'reels'), { withFileTypes: true }).filter((d) => d.isDirectory() && reelFile(join(ROOT, 'reels', d.name))).map((d) => d.name).sort();
+  throw new Error(`There is no reel called "${arg}" in reels/. The reels there are: ${reels.join(', ')}. To start one: npm run new ${arg}`);
 }
 
 export function findPython() {
@@ -210,7 +217,6 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
     }
   });
   const dir = reelDir(positionals[0]);
-  if (!reelFile(dir)) throw new Error(`There is no reel.js or reel.json in ${dir}`);
   const audioDir = join(dir, 'audio');
   const manifestPath = join(audioDir, 'manifest.json');
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null;
