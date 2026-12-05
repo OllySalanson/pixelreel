@@ -119,6 +119,26 @@ describe('the stage', () => {
     }
   });
 
+  it('puts a label too long for its neighbours onto more lines, so two labels never print over each other', () => {
+    const p = stage({
+      place: 'home',
+      things: [{ id: 'a', is: 'toolbox', spot: 'far-left', label: 'Electricity Collection Service' }, { id: 'b', is: 'backpack', spot: 'left', label: 'Recycling Collection Point' }],
+      moves: [{ do: 'pulse', on: 'a' }]
+    });
+    assert.deepEqual(pictureProblems(p), []);
+    const g = fakeContext(), px = createKit(g);
+    px.picture(p, 7);
+    const words = ['Electricity Collection Service', 'Recycling Collection Point'].join(' ').split(' ');
+    const lines = g.texts.filter((tx) => tx.c !== '#171717' && tx.str.split(' ').every((w) => words.includes(w)));
+    const boxes = lines.filter((a) => !lines.some((b) => b !== a && b.str === a.str && b.x === a.x - 1 && b.y === a.y - 1))
+      .map((tx) => { const w = tx.str.length * (parseFloat(tx.font) / 2); return { str: tx.str, l: tx.x - w / 2, r: tx.x + w / 2, top: tx.y, bottom: tx.y + parseFloat(tx.font) }; });
+    assert.ok(boxes.length >= 4, `each label is on more than one line: ${boxes.map((b) => b.str).join(' / ')}`);
+    for (const a of boxes) {
+      assert.ok(a.l >= 0 && a.r <= 320 && a.bottom <= 180, `"${a.str}" is inside the picture`);
+      for (const b of boxes) if (a !== b) assert.ok(!(a.l < b.r && b.l < a.r && a.top < b.bottom && b.top < a.bottom), `"${a.str}" and "${b.str}" do not overlap`);
+    }
+  });
+
   it('leaves the night sky\'s own moon out when the reel brings a moon, so there are never two', () => {
     const moons = (things) => {
       const px = createKit(fakeContext()), sky = px.moon;

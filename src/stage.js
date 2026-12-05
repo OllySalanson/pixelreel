@@ -534,10 +534,16 @@ export function drawStage(t, px, p, look = () => null) {
     const near = shown.filter((o) => o !== th && o.feet === th.feet).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
     const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges), size = labelSize(px, th.label, room);
-    // at the smallest size a long label at either end still may not fit: it moves in from the edge
-    const half = px.textW(th.label, size) / 2, x = Math.round(px.clamp(th.x, LABEL_MARGIN + half, px.W - LABEL_MARGIN - half));
-    const y = th.up ? th.feet + 3 : GROUND + 4;
-    px.text(th.label, x, y, size, th.up ? LIGHT : CREAM, 'center', INK);
+    // one too long even at the smallest size goes onto more lines, and a line that still does
+    // not fit at either end moves in from the edge
+    // the pixel font's letters stand a little shorter than its size, so lines a size apart do not touch
+    const y = th.up ? th.feet + 3 : GROUND + 4, most = Math.max(1, Math.floor((px.H - y) / size));
+    const lines = px.textW(th.label, size) > room ? px.wrap(th.label, room, size) : [th.label];
+    if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never below the picture
+    lines.forEach((line, i) => {
+      const half = px.textW(line, size) / 2, x = Math.round(px.clamp(th.x, LABEL_MARGIN + half, px.W - LABEL_MARGIN - half));
+      px.text(line, x, y + i * size, size, th.up ? LIGHT : CREAM, 'center', INK);
+    });
   }
 
   // in front of the things: what flies, rises, piles up and is said
