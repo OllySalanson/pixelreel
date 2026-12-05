@@ -147,6 +147,8 @@ In Claude Code, the same skill comes as a plugin from this repository:
 ```
 
 (or `/plugin marketplace add OllySalanson/pixelreel`, then `/plugin install pixel-reel@pixelreel`).
+To get the newest version later, run `claude plugin update pixel-reel@pixelreel`, or turn on
+auto-update for the `pixelreel` marketplace under `/plugin` > Marketplaces.
 Inside a checkout of this project, Claude can also record the narrator for you with
 `npm run voices`.
 
