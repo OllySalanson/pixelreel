@@ -1442,6 +1442,11 @@ describe('the service over HTTP', async () => {
 
   it('answers odd requests plainly, and serves nothing it should not', async () => {
     assert.equal((await fetch(`${local}/mcp`)).status, 405);
+    // opened in a browser, the connector's address leads to the page that says what to do with it
+    const opened = await fetch(`${local}/mcp`, { headers: { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' }, redirect: 'manual' });
+    assert.equal(opened.status, 302);
+    assert.equal(opened.headers.get('location'), '/claude');
+    assert.equal((await fetch(`${local}/mcp`, { headers: { accept: 'text/event-stream' } })).status, 405, 'a client asking for a stream is answered as before');
     assert.equal((await fetch(`${local}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{oops' })).status, 400);
     assert.equal((await fetch(`${local}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: 'x'.repeat(MAX_BODY + 1) })).status, 413);
     assert.equal((await fetch(`${local}/r/${newId()}`)).status, 404);
