@@ -60,7 +60,7 @@ describe('npm run page', () => {
     assert.equal((page.match(/<\/script>/g) || []).length, 2, 'the bundled player cannot end its own script early');
   });
 
-  it('carries a reel.json, its pictures and the recordings its scenes use', () => {
+  it('carries a reel.json, its pictures and the recordings its scenes use', async () => {
     const dir = join(tmp, 'tea');
     mkdirSync(join(dir, 'audio'), { recursive: true });
     writeFileSync(join(dir, 'reel.json'), JSON.stringify({ ...tea, images: { pot: 'pot.png', web: 'https://example.com/a.png' } }));
@@ -71,7 +71,7 @@ describe('npm run page', () => {
       { text: 'Boil it. </script> stays words.', file: 'a.mp3', seconds: 2 },
       { text: 'Words no scene says any more.', file: 'old.mp3', seconds: 1 }
     ] }));
-    const page = onePage(dir);
+    const page = await onePage(dir);
     const reel = pageJson(page, 'reel-data');
     assert.equal(reel.scenes[0].caption, tea.scenes[0].caption, '"</script>" in a caption is kept safe');
     assert.deepEqual(reel.images, { pot: 'data:image/png;base64,iVBORw==', web: 'https://example.com/a.png' });
@@ -80,15 +80,24 @@ describe('npm run page', () => {
     assert.match(page, /<title>Tea - pixelreel<\/title>/);
   });
 
-  it('only makes pages from reels that hold no code', () => {
+  it('makes a page of a reel.js that is all data, as npm run new makes from notes', async () => {
+    const dir = join(tmp, 'notes');
+    mkdirSync(dir);
+    writeFileSync(join(dir, 'reel.js'), "export default { title: 'Tea', scenes: [{ title: 'Boil', caption: 'Boil the kettle.', picture: { type: 'big', text: 'Boil' } }] };\n");
+    const reel = pageJson(await onePage(dir), 'reel-data');
+    assert.equal(reel.format, 'pixelreel/1');
+    assert.deepEqual(reel.scenes[0].picture, { type: 'big', text: 'Boil' });
+  });
+
+  it('only makes pages from reels that hold no code', async () => {
     const dir = join(tmp, 'code');
     mkdirSync(dir);
-    writeFileSync(join(dir, 'reel.js'), "export default { title: 'T', scenes: [{ title: 'A', caption: 'a' }] };\n");
-    assert.throws(() => onePage(dir), /Only a reel\.json, which holds no code, can be made into one page/);
+    writeFileSync(join(dir, 'reel.js'), "export default { title: 'T', scenes: [{ title: 'A', caption: 'a' }, { title: 'B', caption: 'b', draw() {} }] };\n");
+    await assert.rejects(onePage(dir), { message: 'code cannot be made into one page: scene 2 draws its own picture, and a page to send holds no code. Make a video of it instead (npm run video code), or give that scene a ready-made picture (docs/scenes.md).' });
     const bad = join(tmp, 'bad');
     mkdirSync(bad);
     writeFileSync(join(bad, 'reel.json'), JSON.stringify({ ...tea, format: undefined }));
-    assert.throws(() => onePage(bad), (err) => err.problems?.[0].startsWith('format: say which format'));
+    await assert.rejects(onePage(bad), (err) => err.problems?.[0].startsWith('format: say which format'));
   });
 });
 

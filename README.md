@@ -114,8 +114,8 @@ each scene aloud in its own voice, which sounds like a satnav having a moment. W
   exactly what to fix. It won't even ask for a pay rise. For a reel that carries no code at all,
   it writes a [`reel.json`](docs/scenes.md#a-reel-as-data-reeljson) instead, and there's a JSON
   Schema to hand it.
-- **One file.** `npm run page my-reel` packs a `reel.json` reel, its pictures and its recordings into
-  a single HTML file. Email it, drop it in a chat, open it from a download. No hosting, no internet.
+- **One file.** `npm run page my-reel` packs a reel that is all data (no `draw` code), its pictures and
+  its recordings into a single HTML file. Email it, drop it in a chat, open it from a download. No hosting, no internet.
 - **A video.** `npm run video my-reel` draws the reel frame by frame into an MP4, captions and
   voice included, for WhatsApp, slide decks and video sites. No screen recording, no browser.
 - **Claude.** Upload [the pixel-reel skill](#use-it-in-claude) and Claude makes reels for you in
