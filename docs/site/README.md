@@ -1904,3 +1904,18 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the home page and the make page, on a phone and on a 1366 x 650 laptop |
 | --- |
 | ![Four pairs of player pictures. On the left of each pair, a dark box round the gold Play button covers the grey line of words under the title. On the right, the box is gone and the line is bright.](log/v88-play-halo.jpg) |
+
+### Version 89
+
+- **A reel over the page is wide enough on a short laptop.** The theatre (an example reel
+  opened over the home page) takes the width that would fit all of it on the screen. On a
+  short, wide screen that width is narrow: about 400 pixels on a 1366 x 650 laptop, a phone's
+  panel in the middle of a laptop. Narrow, its title and its buttons wrap, so it grew taller
+  than it saved, and scrolled all the same. It is now never narrower than 44rem where that
+  still leaves the picture on the screen: on 1366 x 650 the picture is twice as tall and the
+  theatre 114 pixels shorter, and on 1366 x 768 it all but fits. Phones, and a phone turned on
+  its side, keep their sizes or grow a little; big screens are as they were.
+
+| Before (left) and after (right): the gas meter reel over the home page at 1366 x 650 (top) and 1366 x 768 (bottom) |
+| --- |
+| ![Four pictures of the home page with a reel open over it. On the left, a narrow panel with its title on three lines and a small picture. On the right, a wider panel with its title on one line and a picture twice as tall.](log/v89-theatre-wide.jpg) |
