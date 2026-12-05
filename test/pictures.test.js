@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createKit } from '../src/kit.js';
+import { WEARS } from '../src/library.js';
+import { PLACES } from '../src/stage.js';
 import { ICON_GROUPS, ICONS, ICON_SIZE } from '../src/icons.js';
 import { PALETTE } from '../src/palette.js';
 import { HAIRS, highlight, ICON_NAMES, noSignal, PERSON_ICONS, personLook, PICTURES, pictureProblems, SKINS } from '../src/pictures.js';
@@ -269,6 +271,13 @@ describe('the icons', () => {
     for (const [name, rows] of Object.entries(ICONS)) {
       assert.ok([...rows.join('')].some((ch) => ch !== '.' && ch !== 'k'), `${name} has a colour besides its outline`);
     }
+  });
+
+  it('are all named in docs/scenes.md for a stage: every place and everything a person wears, and nothing else', () => {
+    const text = readFileSync(new URL('../docs/scenes.md', import.meta.url), 'utf8').replace(/\n\s*/g, ' ');
+    const named = (list) => [...(new RegExp(`${list}([^(]*)\\(`).exec(text)?.[1] ?? '').matchAll(/`([\w-]+)`/g)].map((m) => m[1]);
+    assert.deepEqual(named('- `place`: '), Object.keys(PLACES));
+    assert.deepEqual(named('`wears`, which says what they do: '), Object.keys(WEARS));
   });
 
   it('are all listed, by group, where people and agents read what there is', () => {
