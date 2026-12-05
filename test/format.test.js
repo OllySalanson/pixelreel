@@ -83,6 +83,16 @@ describe('reelFromData', () => {
       (err) => err instanceof ReelError && /^language: must be one of 'english', 'french', .*; leave it out for any other language$/.test(err.problems[0]));
   });
 
+  it('reads a language named in any case or by its code, as the connector does', () => {
+    const scenes = [{ title: 'Thé', caption: 'Faites bouillir l\u2019eau.' }];
+    for (const said of ['French', ' FRENCH ', 'fr', 'fr-FR', 'FR_ca']) {
+      assert.equal(reelFromData({ format: REEL_FORMAT, title: 'Le thé', language: said, scenes }).language, 'french', said);
+    }
+    for (const said of ['Welsh', 'cy', 'franch']) {
+      assert.throws(() => reelFromData({ format: REEL_FORMAT, title: 'Te', language: said, scenes }), ReelError, `${said} is not read`);
+    }
+  });
+
   it('says plainly when it is not one object', () => {
     for (const bad of [null, [], 'reel', 3]) assert.match(problemsOf(() => reelFromData(bad))[0], /^a reel\.json must be one object/);
   });

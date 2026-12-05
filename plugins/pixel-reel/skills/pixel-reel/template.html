@@ -5386,6 +5386,18 @@ const APP_WORDS = {
 /** Each language's code, as a page's lang attribute and a browser's voices name it. */
 const LANG_CODES = { english: 'en', french: 'fr', german: 'de', spanish: 'es', italian: 'it', portuguese: 'pt', dutch: 'nl' };
 
+/**
+ * A language as a reel names it (spanish), from that name or its code in any case (es, es-ES,
+ * Spanish): Claude writes the code as often as the name, and being sent back for it costs a
+ * round for nothing. Anything else is given back as it was, for the check to turn away.
+ */
+function languageNamed(value) {
+  if (typeof value !== 'string') return value;
+  const said = value.trim().toLowerCase();
+  if (Object.hasOwn(LANG_CODES, said)) return said;
+  return Object.keys(LANG_CODES).find((name) => LANG_CODES[name] === said.split(/[-_]/)[0]) ?? value;
+}
+
 /** The player's words in `language` (as a reel names it: french), or in English for one it has none for. */
 function wordsFor(language) {
   return WORDS[language] ?? WORDS.english;
@@ -5396,7 +5408,7 @@ function filled(words, values) {
   return words.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
 }
 
-return { WORDS, APP_WORDS, LANG_CODES, wordsFor, filled };
+return { WORDS, APP_WORDS, LANG_CODES, languageNamed, wordsFor, filled };
 })();
 
 __m['reel.js'] = (() => {
@@ -5404,7 +5416,7 @@ __m['reel.js'] = (() => {
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 const { drawPicture, pictureProblems } = __m['pictures.js'];
 const { TRANSITIONS } = __m['transitions.js'];
-const { LANG_CODES } = __m['words.js'];
+const { LANG_CODES, languageNamed } = __m['words.js'];
 
 /** A reel name doubles as its folder name under reels/, so keep it URL- and file-safe. */
 const REEL_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -5444,7 +5456,8 @@ function normalizeReel(raw, { base = '' } = {}) {
   const transition = raw.transition ?? 'cut', captions = raw.captions ?? 'plain';
   if (!TRANSITIONS.includes(transition)) problems.push(`transition: must be one of ${oneOf(TRANSITIONS)}`);
   if (!CAPTION_STYLES.includes(captions)) problems.push(`captions: must be one of ${oneOf(CAPTION_STYLES)}`);
-  if (raw.language !== undefined && !LANGUAGES.includes(raw.language)) problems.push(`language: must be one of ${oneOf(LANGUAGES)}; leave it out for any other language`);
+  const language = languageNamed(raw.language);   // French, fr or fr-FR are french
+  if (language !== undefined && !LANGUAGES.includes(language)) problems.push(`language: must be one of ${oneOf(LANGUAGES)}; leave it out for any other language`);
 
   const images = {};
   if (raw.images !== undefined) {
@@ -5497,7 +5510,7 @@ function normalizeReel(raw, { base = '' } = {}) {
     captions,
     images,
     scenes,
-    ...(raw.language ? { language: raw.language } : {}),   // only a reel that says: the player then speaks it too
+    ...(language ? { language } : {}),   // only a reel that says: the player then speaks it too
     // the kind of picture it opens on, so the big Play button can keep off a title's words
     opens: raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
   };

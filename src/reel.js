@@ -2,7 +2,7 @@
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 import { drawPicture, pictureProblems } from './pictures.js';
 import { TRANSITIONS } from './transitions.js';
-import { LANG_CODES } from './words.js';
+import { LANG_CODES, languageNamed } from './words.js';
 
 /** A reel name doubles as its folder name under reels/, so keep it URL- and file-safe. */
 export const REEL_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -42,7 +42,8 @@ export function normalizeReel(raw, { base = '' } = {}) {
   const transition = raw.transition ?? 'cut', captions = raw.captions ?? 'plain';
   if (!TRANSITIONS.includes(transition)) problems.push(`transition: must be one of ${oneOf(TRANSITIONS)}`);
   if (!CAPTION_STYLES.includes(captions)) problems.push(`captions: must be one of ${oneOf(CAPTION_STYLES)}`);
-  if (raw.language !== undefined && !LANGUAGES.includes(raw.language)) problems.push(`language: must be one of ${oneOf(LANGUAGES)}; leave it out for any other language`);
+  const language = languageNamed(raw.language);   // French, fr or fr-FR are french
+  if (language !== undefined && !LANGUAGES.includes(language)) problems.push(`language: must be one of ${oneOf(LANGUAGES)}; leave it out for any other language`);
 
   const images = {};
   if (raw.images !== undefined) {
@@ -95,7 +96,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
     captions,
     images,
     scenes,
-    ...(raw.language ? { language: raw.language } : {}),   // only a reel that says: the player then speaks it too
+    ...(language ? { language } : {}),   // only a reel that says: the player then speaks it too
     // the kind of picture it opens on, so the big Play button can keep off a title's words
     opens: raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
   };
