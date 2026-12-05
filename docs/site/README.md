@@ -2077,3 +2077,19 @@ they were not checked by speech-to-text this time.
 | Before and after: the home page's player at 1180 x 820, then at 1024 x 768 |
 | --- |
 | ![Four pictures of the home page's player. In the first and third, Back, Play and Next share a row and Sound on is alone across the row under them; in the second and fourth, the four buttons are two and two.](log/v100-keys-two-and-two.jpg) |
+
+### Version 101
+
+- **At a reel's end, only what the end panel covers is hidden.** Version 93 hid the title, the
+  words and the buttons under a reel when what the page offers at its end (Send it to someone,
+  Watch it again) was taller than the picture, so its edge would not cut through them. But it
+  hid all three even when the panel reached only the first: on a phone with the biggest
+  letters, a made reel's end left a block of empty blue 430 pixels tall under the panel. Now
+  each of them is hidden only if the panel reaches it, and the rest (the last scene's words,
+  Back, Again, Next, Sound) stay. The make page's end, which is taller, hides all of them on a
+  phone as before, and on a 1366 x 650 laptop now keeps the buttons it does not reach. Checked
+  with the site-fit and site-press scripts at 390 and 1366 wide, all 27 settings.
+
+| Before and after: the end of a made reel on a phone (390 wide), OpenDyslexic at its biggest |
+| --- |
+| ![Two pictures of a reel's page on a phone at the end of the reel. In the first, the end panel with Send it to someone and Watch it again sits at the top and the rest of the player under it is an empty blue block; in the second, the same panel, with the last scene's title, its words and the four buttons under it.](log/v101-end-hides-only-what-it-covers.jpg) |
