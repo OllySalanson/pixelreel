@@ -13,7 +13,7 @@ const RED = '#d63a3a', GREEN = '#3fa34d', NAVY = '#13203a';
 /** Where the ground is, in picture pixels: things stand on it, and their labels sit under it. */
 export const GROUND = 146;
 /** Where a thing in the air has its feet. */
-const AIR = 62;
+export const AIR = 62;
 
 /** The places a stage can be, and what each is like, for whoever chooses one. */
 export const PLACES = {
@@ -451,6 +451,16 @@ function layout(t, p, times) {
   return things;
 }
 
+/**
+ * The places where what lies behind a label is pale (a clean floor, a sunny sky, a light
+ * wall), so a label there is written in ink with a light shadow, not cream with an ink one:
+ * where ink stands out at least twice as well, as test/stage.test.js measures.
+ */
+export const PALE_BEHIND = {
+  ground: new Set(['surgery', 'shop', 'kitchen', 'park', 'sea']),
+  air: new Set(['office', 'surgery', 'shop', 'school', 'kitchen', 'cafe', 'park', 'station', 'outside', 'street', 'sea'])
+};
+
 /** The least gap between a label and the picture's edge. */
 const LABEL_MARGIN = 3;
 
@@ -542,7 +552,8 @@ export function drawStage(t, px, p, look = () => null) {
     if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never below the picture
     lines.forEach((line, i) => {
       const half = px.textW(line, size) / 2, x = Math.round(px.clamp(th.x, LABEL_MARGIN + half, px.W - LABEL_MARGIN - half));
-      px.text(line, x, y + i * size, size, th.up ? LIGHT : CREAM, 'center', INK);
+      if (PALE_BEHIND[th.up ? 'air' : 'ground'].has(p.place)) px.text(line, x, y + i * size, size, INK, 'center', LIGHT);
+      else px.text(line, x, y + i * size, size, th.up ? LIGHT : CREAM, 'center', INK);
     });
   }
 

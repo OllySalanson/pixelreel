@@ -3969,6 +3969,16 @@ function layout(t, p, times) {
   return things;
 }
 
+/**
+ * The places where what lies behind a label is pale (a clean floor, a sunny sky, a light
+ * wall), so a label there is written in ink with a light shadow, not cream with an ink one:
+ * where ink stands out at least twice as well, as test/stage.test.js measures.
+ */
+const PALE_BEHIND = {
+  ground: new Set(['surgery', 'shop', 'kitchen', 'park', 'sea']),
+  air: new Set(['office', 'surgery', 'shop', 'school', 'kitchen', 'cafe', 'park', 'station', 'outside', 'street', 'sea'])
+};
+
 /** The least gap between a label and the picture's edge. */
 const LABEL_MARGIN = 3;
 
@@ -4060,7 +4070,8 @@ function drawStage(t, px, p, look = () => null) {
     if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never below the picture
     lines.forEach((line, i) => {
       const half = px.textW(line, size) / 2, x = Math.round(px.clamp(th.x, LABEL_MARGIN + half, px.W - LABEL_MARGIN - half));
-      px.text(line, x, y + i * size, size, th.up ? LIGHT : CREAM, 'center', INK);
+      if (PALE_BEHIND[th.up ? 'air' : 'ground'].has(p.place)) px.text(line, x, y + i * size, size, INK, 'center', LIGHT);
+      else px.text(line, x, y + i * size, size, th.up ? LIGHT : CREAM, 'center', INK);
     });
   }
 
@@ -4110,7 +4121,7 @@ function drawStage(t, px, p, look = () => null) {
   });
 }
 
-return { GROUND, PLACES, SPOTS, SIZES, CAST, MOVES, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, OWN_MAX, stageProblems, moveTimes, drawStage };
+return { GROUND, AIR, PLACES, SPOTS, SIZES, CAST, MOVES, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, OWN_MAX, stageProblems, moveTimes, PALE_BEHIND, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
