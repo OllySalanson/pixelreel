@@ -132,6 +132,13 @@ body.app .note.open-page a:focus-visible { outline: 3px solid var(--gold); outli
 .lines[hidden] { display: none; }
 .lines i { width: 16px; height: 16px; background: #33506e; border: 2px solid var(--cream); }
 .lines i.on { background: var(--gold); }
+
+/* Windows high contrast (forced colours) takes away the gold that marks the scene playing and
+   how far the reel has played: there they are shown in the screen's own highlight colour. */
+@media (forced-colors: active) {
+  .dot.on, .seek-fill { forced-color-adjust: none; background: Highlight; }
+  .dot.on { border-color: Highlight; }
+}
 </style>
 <script type="module">
 const __m = {};
