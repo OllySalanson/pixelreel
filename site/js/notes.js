@@ -35,6 +35,34 @@ export function writeNotes(storage, id, notes) {
   }
 }
 
+/** Where the make page's notes wait, once sent, until their reel is made. */
+const askedKey = (id) => `pixelreel-asked:${id}`;
+
+/**
+ * The make page's notes are for one reel: once it is asked for (`id`), they leave the page,
+ * so the next reel made there is not about the last one too. They wait to one side until
+ * the reel's page knows how it went (see settleAsked).
+ */
+export function sentFirst(storage, id, notes) {
+  try { storage.setItem(askedKey(id), JSON.stringify(notes)); } catch { /* nowhere to keep them */ }
+  writeNotes(storage, 'make', []);
+}
+
+/**
+ * Reel `id`'s page says how it went: made, and the notes it was asked with are done with;
+ * or not, and they go back on the make page (before any written since), for "Try something
+ * else" to start from. Nothing happens for a reel that was not asked for on the make page.
+ */
+export function settleAsked(storage, id, made) {
+  let asked;
+  try { asked = JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'); } catch { asked = null; }
+  if (!Array.isArray(asked)) return;
+  try { storage.removeItem(askedKey(id)); } catch { /* nowhere to keep them */ }
+  if (made) return;
+  const now = readNotes(storage, 'make');
+  writeNotes(storage, 'make', [...asked.filter((note) => typeof note === 'string' && !now.includes(note)), ...now].slice(0, NOTES_MAX));
+}
+
 /**
  * A note as it is kept: one line, no longer than a note may be. Empty for nothing worth
  * keeping. With `first` (the make page, where a note may be a pasted transcript), its lines
@@ -357,6 +385,12 @@ export function startNotes(id, { first = false } = {}) {
       const answer = await res.json().catch(() => ({}));
       if (!res.ok || !answer.watch) throw new Error(answer.error || 'That did not work. Try again in a minute.');
       rememberMine(mineStorage(), answer);
+      if (first) {
+        sentFirst(storage, answer.id, given);
+        notes = [];
+        clipped = null;
+        draw();   // nor are they here if this page is come back to
+      }
       await step('reel_begun');   // before the page is left, or it is lost
       location.assign(answer.watch);
     } catch (err) {

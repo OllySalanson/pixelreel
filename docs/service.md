@@ -329,7 +329,10 @@ him:
 - **Make my reel** (the button says Make my next reel beside a reel, where there is one
   before it) makes one reel from all the notes together, with whatever is still in the
   line and the photo or PDF clipped to them (`POST /try` with `{ notes }`, or
-  `{ notes, file }`; `firstAsk` in `service/writer.mjs`). A note that is a web address and
+  `{ notes, file }`; `firstAsk` in `service/writer.mjs`). Once the reel is asked for,
+  its notes leave the make page, so the next reel made there is not about this one too;
+  if the reel then cannot be made, its page puts them back (`sentFirst` and `settleAsked`
+  in `site/js/notes.js`), ready for Try something else. A note that is a web address and
   nothing else is read with Claude's page reader; a link inside some writing is not, and
   no page is read when a file is clipped on.
 - **Shared from a phone** (`site/js/shared.js`), a link, some words or a file is made into

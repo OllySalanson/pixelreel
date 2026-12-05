@@ -5,7 +5,7 @@ import { calm, onComfortChange } from './calm.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, updateMine } from './mine.js';
-import { startNotes } from './notes.js';
+import { settleAsked, startNotes } from './notes.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { showOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
@@ -129,6 +129,8 @@ export function startWatching() {
     leadBack(play.follows);
     // if whoever is watching made this reel, their list of reels learns its name and how long it is kept; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
+    // the notes it was asked for with on the make page are done with once it is made, and go back there if it was not
+    if (play.state === 'ready' || play.state === 'failed' || play.state === 'gone') settleAsked(mine, id, play.state === 'ready');
     else if (play.state !== 'unreachable' && play.state !== 'writing') {
       updateMine(mine, id, { title: play.title, expires: play.expires });
       // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says
