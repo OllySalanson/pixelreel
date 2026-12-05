@@ -24,6 +24,13 @@ export async function copyText(text) {
 }
 
 /**
+ * The words that go with a reel sent from a phone: "Your gas bill, as a pixel reel. Press
+ * Play.", or for a title that ends a sentence itself, as a question does, "Why do cats purr?
+ * A pixel reel. Press Play.", not "purr?, as".
+ */
+export const sendWords = (title) => (/[.?!…]["'”’)]?$/.test(String(title).trim()) ? `${String(title).trim()} A pixel reel. Press Play.` : `${title}, as a pixel reel. Press Play.`);
+
+/**
  * Passes a reel on. With `share` (a phone's own way of sending things) it opens that, with
  * the reel's title and address, and `words` to go with them where the page is not a reel;
  * without, or if that fails, it copies the address with `copy`.
@@ -33,7 +40,7 @@ export async function copyText(text) {
 export async function sendReel(title, url, { share = null, copy = copyText, words = null } = {}) {
   if (share) {
     try {
-      await share({ title, text: words ?? `${title}, as a pixel reel. Press Play.`, url });
+      await share({ title, text: words ?? sendWords(title), url });
       return 'shared';
     } catch (err) {
       if (err?.name === 'AbortError') return 'stopped';

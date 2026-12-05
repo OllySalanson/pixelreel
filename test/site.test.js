@@ -16,7 +16,7 @@ import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { qrSvg } from '../site/js/qr.js';
 import { lengthWords, showOf, waitingFor } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
-import { sendReel, sentWords } from '../site/js/send.js';
+import { sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { keepNarrator, narratorName, readNarrator, VOICE } from '../site/js/voice.js';
@@ -548,6 +548,9 @@ describe('passing a reel on', () => {
     assert.equal(await sendReel('Your gas bill', link, { share: async (what) => { shared.push(what); }, copy }), 'shared');
     assert.deepEqual(shared, [{ title: 'Your gas bill', text: 'Your gas bill, as a pixel reel. Press Play.', url: link }]);
     assert.deepEqual(copied, []);
+    await sendReel('Why do cats purr?', link, { share: async (what) => { shared.push(what); }, copy });
+    assert.equal(shared.at(-1).text, 'Why do cats purr? A pixel reel. Press Play.', 'a title that is a question ends its own sentence');
+    for (const title of ['Pay by 3 May!', 'What "free" means.', 'Is it "safe?"']) assert.equal(sendWords(title), `${title} A pixel reel. Press Play.`);
     assert.equal(sentWords('shared', link), '');
   });
 
