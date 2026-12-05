@@ -471,6 +471,11 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   Object.assign(links, links.here === 'on' ? { ownhref: '/make', owndo: 'Make a pixel reel' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude' });
+  // what the press kit says Pixel Reel is, and what it needs: Claude, unless the website makes reels itself
+  const reelIs = 'it comes back as a pixel reel: a short pixel-art cartoon with one idea in each scene, big plain captions, and a warm narrator called Peter.';
+  Object.assign(links, links.here === 'on'
+    ? { pressabout: `Pixel Reel is free. Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
+    : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
   // the home page's questions, as they are answered by its reel of them (site-questions, or site-questions-here where reels are made here)
   Object.assign(links, links.here === 'on'
     ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Keep it on this phone, and it plays with no internet.' }
