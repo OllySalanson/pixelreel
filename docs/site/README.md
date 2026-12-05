@@ -1993,3 +1993,16 @@ they were not checked by speech-to-text this time.
 | Before and after: the printed home page on an A4 sheet upright (left pair) and sideways (right pair) |
 | --- |
 | ![Four pictures of the printed top of the home page. The first and third have a wide blank space above and below the two buttons, and the third starts further left than the section below it; the second and fourth go straight from the heading to the buttons to What is it?, all lined up.](log/v94-print-hero.jpg) |
+
+### Version 95
+
+- **The make page says on paper where to make a reel.** Printed, the make page was one
+  dark box: My notes, with its empty "Add a note" line, and nothing else, since the reel
+  about making one is left off paper. Now paper leaves out My notes too (there is nothing to
+  type into on a sheet) and has instead "Make a pixel reel", the page's address, and its own
+  QR code, as a reel's page has. Where the address is too long for a code, the address still
+  prints. The screen is as it was.
+
+| Before and after: the make page printed on an A4 sheet |
+| --- |
+| ![Two pictures of a printed page. The first is a dark box saying My notes over an empty line. The second says Make a pixel reel, Go to the page's address, and Or point a phone's camera at this square, beside a QR code.](log/v95-make-on-paper.jpg) |

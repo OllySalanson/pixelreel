@@ -26,6 +26,18 @@ description: Type, say or paste anything: a link, a meeting's transcript, a ques
            this device. notes.js wakes it where the service can write a reel itself -->
       {{mynotes:first}}
     </div>
+    <!-- on paper, where there is no reel to watch and nothing to type in: where to make one -->
+    <div class="on-paper make-paper">
+      <h2>Make a pixel reel</h2>
+      <p>Go to {{url}}/make.</p>
+      <!-- left out, words and all, where the address is too long to make a code of -->
+      <div class="scan sheet-scan">
+        {{scanthis}}
+        <div class="words">
+          <p>Or point a phone's camera at this square.</p>
+        </div>
+      </div>
+    </div>
     <!-- where the service cannot write a reel itself, the way to make one is through Claude -->
     <p class="make-elsewhere" id="make-elsewhere" hidden><a class="btn btn-gold btn-big" href="/claude">Add Pixel Reel to Claude</a></p>
   </div>
