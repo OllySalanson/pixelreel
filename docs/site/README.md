@@ -2157,3 +2157,18 @@ they were not checked by speech-to-text this time.
 | In high contrast, before (left) and after (right): the questions people ask, and who it is for |
 | --- |
 | ![Four pictures of the home page in Windows high contrast. On the left, the questions are lines of yellow words with a loose + after each, and the cards of who it is for are pictures and words on black. On the right, each question and its answer are in a white frame with the + or - in a box, and each card has a white frame.](log/v105-panels-high-contrast.jpg) |
+
+### Version 106
+
+- **On a very short screen, the reel over the page keeps its buttons on one row.** Version
+  102's tighter theatre is never narrower than a width meant to keep its four buttons on one
+  row, but at that width (32rem) they went two and two after all, so on a window under about
+  700 tall (1366 x 650, 1024 x 600) the theatre came out taller than it needed to. It is now
+  never narrower than 34rem: there the buttons share a row, and what is left to scroll inside it
+  falls from 98 to 50 pixels at 1366 x 650 and from 146 to 100 at 1024 x 600. A 1280 x 720 and a
+  1366 x 768 screen still show all of it, foot and all, and the site-fit script finds all well at
+  1280 x 720 and 1366 x 650 at all 27 settings.
+
+| Before (left) and after (right): "Watch this whole page" over the home page at 1366 x 650 |
+| --- |
+| ![Two pictures of the home page with a reel open over it on a short screen. On the left, its four buttons are two and two and the panel runs off the bottom. On the right, the picture is a little wider, the four buttons share one row, and the top of the gold button in its foot shows at the bottom.](log/v106-theatre-floor.jpg) |

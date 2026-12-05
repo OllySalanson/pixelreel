@@ -845,7 +845,7 @@ dialog { color: var(--ink); }
    to one line and ends in "..." where it is long, and the words under the picture keep room
    for two lines, so a scene with more words does not push the foot off mid-reel. */
 @media (max-height: 60rem) and (min-width: 40.0625rem) {
-  .theatre { width: min(100vw - 1.5rem, 62rem, max(32rem, (100dvh - 26rem) * 16 / 9)); min-width: 0; }
+  .theatre { width: min(100vw - 1.5rem, 62rem, max(34rem, (100dvh - 26rem) * 16 / 9)); min-width: 0; }
   .theatre-in { padding: 0.75rem 1rem 0.9rem; }
   .theatre-head { flex-wrap: nowrap; margin-bottom: 0.6rem; }
   .theatre-words { min-width: 0; }
