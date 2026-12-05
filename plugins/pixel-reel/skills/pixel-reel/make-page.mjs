@@ -3837,6 +3837,9 @@ function layout(t, p, times) {
   return things;
 }
 
+/** The least gap between a label and the picture's edge. */
+const LABEL_MARGIN = 3;
+
 /** A thing's label: as big as fits between its neighbours, down to 10 pixels. */
 function labelSize(px, label, room) {
   let size = 14;
@@ -3911,13 +3914,16 @@ function drawStage(t, px, p, look = () => null) {
 
   [...things.values()].forEach((th, i) => drawThing(t, px, th, look, i));
 
-  // the labels, each as big as fits between its neighbours
+  // the labels, each as big as fits between its neighbours and inside the picture
   const shown = [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity);
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && o.feet === th.feet).map((o) => Math.abs(o.x - th.x));
-    const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6)), size = labelSize(px, th.label, room);
+    const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
+    const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges), size = labelSize(px, th.label, room);
+    // at the smallest size a long label at either end still may not fit: it moves in from the edge
+    const half = px.textW(th.label, size) / 2, x = Math.round(px.clamp(th.x, LABEL_MARGIN + half, px.W - LABEL_MARGIN - half));
     const y = th.up ? th.feet + 3 : GROUND + 4;
-    px.text(th.label, Math.round(th.x), y, size, th.up ? LIGHT : CREAM, 'center', INK);
+    px.text(th.label, x, y, size, th.up ? LIGHT : CREAM, 'center', INK);
   }
 
   // in front of the things: what flies, rises, piles up and is said
