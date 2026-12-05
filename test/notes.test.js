@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
-import { canMake, keyAfter, noteRequest, readNotes, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
+import { canMake, cutShort, keyAfter, noteRequest, readNotes, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -127,5 +127,12 @@ describe('My notes', () => {
     }
     assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" hidden>/, 'hidden until the script wakes it');
     assert.match(page, new RegExp(`maxlength="${NOTE_MAX}"`));
+  });
+});
+
+describe('words pasted into the line that do not fit', () => {
+  it('says only the start went in, and on a reel where the whole of it can go', () => {
+    assert.equal(cutShort(), `A note here can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it on the make page.`);
+    assert.equal(cutShort(true), 'That is more than 60,000 letters, so only the start of it went in.');
   });
 });
