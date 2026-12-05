@@ -27,8 +27,10 @@ works: Netlify, an S3 bucket, a shared drive behind a web server, a Raspberry Pi
 
 ## Send it as one file
 
-A reel written as a [`reel.json`](scenes.md#a-reel-as-data-reeljson) can be packed into a
-single HTML file, with the player, the font, its pictures and its recordings all inside:
+A reel that is all data, with no `draw` code of its own, can be packed into a single HTML
+file: a [`reel.json`](scenes.md#a-reel-as-data-reeljson), or a `reel.js` whose scenes all use
+ready-made pictures (as `npm run new my-reel -- --from notes.md` makes). The page holds the
+player, the font, the reel's pictures and its recordings:
 
 ```sh
 npm run page my-reel                  # writes my-reel.html
@@ -38,7 +40,8 @@ npm run page my-reel -- --out tea.html
 Email it, send it in a chat, or put it on a USB stick: it opens in any browser, from a
 download or straight from the disk, with nothing to host and no internet. A minute of
 narration adds about half a megabyte. A page with no recordings starts with the sound off.
-Only a `reel.json` can be packed, because it holds no code of its own.
+A reel with code (a scene that draws its own picture) cannot be packed, because the page
+runs no code but the player's own: make a video of it instead.
 
 ## Make it a video
 

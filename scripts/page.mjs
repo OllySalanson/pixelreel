@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Makes a reel into one HTML file that plays anywhere: npm run page my-reel [-- --out tea.html]
 // The player, its font, the reel and its recordings all go inside the page, so it can be
-// emailed, sent in a chat or opened from a download, with nothing to host. Only a reel.json
-// can be made into a page: it is data, so the page runs no code but the player's own.
+// emailed, sent in a chat or opened from a download, with nothing to host. Only a reel that is
+// all data can be made into a page (a reel.json, or a reel.js with no code in it, such as one
+// npm run new made from notes), so the page runs no code but the player's own.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { parseReelJson } from '../src/format.js';
+import { parseReelJson, REEL_FORMAT } from '../src/format.js';
 import { bundle } from './bundle.mjs';
 import { reelFile } from './reel-file.mjs';
 import { reelDir } from './voices.mjs';
@@ -63,12 +64,34 @@ export function pageHtml({ reelJson = '', manifest = null, title = 'pixelreel', 
   return page;
 }
 
-/** The one-file page for the reel.json in folder `dir`, with its pictures and recordings inside. */
-export function onePage(dir) {
+/** Where `value` holds code, as paths such as "scenes[1].draw": empty when it is all data. */
+function codeIn(value, path = '') {
+  if (typeof value === 'function') return [path];
+  if (!value || typeof value !== 'object') return [];
+  return Object.entries(value).flatMap(([key, inner]) => codeIn(inner, Array.isArray(value) ? `${path}[${key}]` : path ? `${path}.${key}` : key));
+}
+
+/**
+ * The reel a reel.js gives, as the data a reel.json would hold. One with code in it (a scene
+ * that draws its own picture) cannot be a page: JSON would silently drop the code, and with it
+ * the picture.
+ */
+async function reelJsData(file, name) {
+  const raw = (await import(pathToFileURL(file).href)).default;
+  const code = codeIn(raw);
+  if (code.length) {
+    const scenes = [...new Set(code.map((path) => /^scenes\[(\d+)\]/.exec(path)?.[1]).filter(Boolean))].map((i) => Number(i) + 1);
+    const where = scenes.length ? `${scenes.length === 1 ? 'scene' : 'scenes'} ${scenes.length === 1 ? scenes[0] : `${scenes.slice(0, -1).join(', ')} and ${scenes.at(-1)}`} ${scenes.length === 1 ? 'draws its own picture' : 'draw their own pictures'}` : `it holds code (${code.join(', ')})`;
+    throw new Error(`${name} cannot be made into one page: ${where}, and a page to send holds no code. Make a video of it instead (npm run video ${name}), or give ${scenes.length === 1 ? 'that scene' : 'those scenes'} a ready-made picture (docs/scenes.md).`);
+  }
+  return { format: REEL_FORMAT, ...JSON.parse(JSON.stringify(raw)) };
+}
+
+/** The one-file page for the reel in folder `dir` (all data), with its pictures and recordings inside. */
+export async function onePage(dir) {
   const file = reelFile(dir);
   if (!file) throw new Error(`There is no reel.js or reel.json in ${dir}.`);
-  if (!file.endsWith('.json')) throw new Error(`${basename(dir)} is a reel.js. Only a reel.json, which holds no code, can be made into one page.`);
-  const raw = JSON.parse(readFileSync(file, 'utf8'));
+  const raw = file.endsWith('.json') ? JSON.parse(readFileSync(file, 'utf8')) : await reelJsData(file, basename(dir));
   const reel = parseReelJson(JSON.stringify(raw));   // checks it, saying every problem at once
   if (raw.images) {
     for (const [name, src] of Object.entries(raw.images)) {
@@ -91,7 +114,7 @@ async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string' } } });
   const dir = reelDir(positionals[0], 'page');
   const out = resolve(values.out ?? `${basename(dir)}.html`);
-  const page = onePage(dir);
+  const page = await onePage(dir);
   writeFileSync(out, page);
   console.log(`Wrote ${out} (${Math.round(page.length / 1024)} KB). Open it in any browser, or send it to someone.`);
 }
