@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { GROUND, MOVES, moveTimes, PLACES, SPOTS, stageProblems } from '../src/stage.js';
+import { GROUND, MOVES, moveTimes, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
 
@@ -20,6 +20,12 @@ describe('the stage', () => {
   it('is a picture a reel.json can hold', () => {
     assert.deepEqual(pictureProblems(stage()), []);
     assert.equal(reelFromData(reel(stage())).scenes.length, 1);
+  });
+
+  it('says how many things and moves a stage needs, not only that they are a list, when a list is empty', () => {
+    assert.deepEqual(pictureProblems(stage({ moves: [] })), [`picture.moves must be a list of 1 to ${STAGE_MAX.moves} moves, so the picture shows something happening`]);
+    assert.match(pictureProblems(stage({ things: [] }))[0], /^picture\.things must be a list of 1 to \d+ things/);
+    assert.deepEqual(pictureProblems(stage({ moves: 'pulse' })), ['picture.moves must be a list']);
   });
 
   it('says what is wrong with a stage, every fault at once', () => {
