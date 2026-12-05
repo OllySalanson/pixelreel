@@ -1,14 +1,20 @@
 #!/usr/bin/env node
 // A tiny static web server for watching reels locally: npm start
 // Browsers will not load modules or audio from file:// pages, so reels need one.
-// PORT=9000 npm start picks another port.
+// npm start -- --port 9000 (or PORT=9000 npm start) picks another port.
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = Number(process.env.PORT) || 8000;
+const asked = parseArgs({ options: { port: { type: 'string' } }, strict: false }).values.port ?? process.env.PORT;
+const PORT = asked === undefined || asked === '' ? 8000 : Number(asked);
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  console.error(`"${asked}" is not a port. Give a number such as 9000: npm start -- --port 9000`);
+  process.exit(1);
+}
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.mp3': 'audio/mpeg',
@@ -46,6 +52,13 @@ const server = createServer((req, res) => {
   res.writeHead(200, { ...headers, 'content-length': stat.size });
   if (req.method === 'HEAD') { res.end(); return; }
   createReadStream(file).pipe(res);
+});
+
+server.on('error', (err) => {
+  console.error(err.code === 'EADDRINUSE'
+    ? `Port ${PORT} is in use already, perhaps by pixelreel itself: try http://localhost:${PORT}/. To use another port: npm start -- --port ${PORT === 9000 ? 9001 : 9000}`
+    : err.code === 'EACCES' ? `This computer will not let pixelreel use port ${PORT}. Use another: npm start -- --port 9000` : err.message);
+  process.exitCode = 1;
 });
 
 server.listen(PORT, '127.0.0.1', () => {
