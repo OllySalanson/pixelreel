@@ -2034,3 +2034,18 @@ they were not checked by speech-to-text this time.
 | Before and after: Your reels with four reels in it on a tablet (820 wide) |
 | --- |
 | ![Two pictures of a list of four reels. In the first, the second row's buttons sit on a line of their own and the third row's long name is five lines tall in a narrow column; in the second, the first two rows each fit on one line and the long names run across the row with their date and buttons under them.](log/v97-your-reels.jpg) |
+
+### Version 98
+
+- **The narrators' cards keep Hear Charles on one line.** Where the service offers other
+  narrators, the home page has a card for each, with Hear and Choose buttons. Each button was
+  given room for eleven letters, and "Hear Charles" needs more. On a tablet the two sat side by
+  side in every card with Hear Charles broken over two lines, its card's buttons taller than its
+  neighbour's. Now each button is given room for the longest name, so where two that wide do not
+  fit side by side, every card has them one under the other, as on a laptop. On a phone 360 wide,
+  where even one button cannot hold Hear Charles on a line, the cards in a row share their rows
+  (a subgrid), so Hear Paul beside it is as tall and the buttons still line up.
+
+| Before and after: the narrators' cards on a phone 360 wide (left pair) and a tablet 820 wide (right pair) |
+| --- |
+| ![Four pictures of six narrator cards. In the first, Hear Charles is two lines and Hear Paul beside it one, shorter; in the second both are the same height. In the third, the tablet's cards have their buttons side by side and Hear Charles broken over two lines; in the fourth, every card has its buttons one under the other, each on one line.](log/v98-narrators.jpg) |
