@@ -510,7 +510,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .mine-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); margin: 1.25rem var(--u) 0; max-width: 50rem; }
 .mine-reel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; padding: 0.8rem 1.1rem; background: var(--card);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-.mine-name { flex: 1 1 12ch; min-width: 0; font-size: 1.3125rem; font-weight: 700; }
+.mine-name { flex: 1 1 20ch; min-width: 0; font-size: 1.3125rem; font-weight: 700; }
 .mine-until { color: var(--ink-soft); font-size: 1.0625rem; }
 .mine-keys, .mine-sure { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; }
 .mine-sure { flex-basis: 100%; font-weight: 700; }
