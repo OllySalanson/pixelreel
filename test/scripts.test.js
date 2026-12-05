@@ -33,7 +33,7 @@ describe('npm run new', () => {
 
   it('refuses bad or taken names', () => {
     assert.throws(() => createReel('../escape', { reelsDir: dir }), /not a usable reel name/);
-    assert.throws(() => createReel(undefined, { reelsDir: dir }), /not a usable reel name/);
+    assert.throws(() => createReel(undefined, { reelsDir: dir }), { message: 'Which reel? Give it a name of lowercase letters, digits and dashes, for example: npm run new my-reel' });
     assert.throws(() => createReel('my-first-reel', { reelsDir: dir }), /already exists/);
   });
 

@@ -23,8 +23,9 @@ export function titleFromName(name) {
  * otherwise from the template. Throws on a bad or taken name.
  */
 export function createReel(name, { title, reelsDir = join(ROOT, 'reels'), script, from = 'a script' } = {}) {
-  if (!REEL_NAME.test(name ?? '')) {
-    throw new Error(`"${name ?? ''}" is not a usable reel name. Use lowercase letters, digits and dashes, for example: npm run new my-reel`);
+  if (!name) throw new Error('Which reel? Give it a name of lowercase letters, digits and dashes, for example: npm run new my-reel');
+  if (!REEL_NAME.test(name)) {
+    throw new Error(`"${name}" is not a usable reel name. Use lowercase letters, digits and dashes, for example: npm run new my-reel`);
   }
   const dir = join(reelsDir, name);
   if (existsSync(dir)) throw new Error(`reels/${name} already exists. Pick another name, or edit ${relative(process.cwd(), join(dir, 'reel.js'))}.`);
