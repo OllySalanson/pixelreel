@@ -173,10 +173,12 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 /* When a reel ends, what to do next goes over its last picture: a .reel-end the page writes
    after the player, which the player moves here. It is as tall as the picture, or as its
    own words need with large letters. */
-.reel-end { position: absolute; inset: 0 0 auto; z-index: 4; min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 0.25rem; padding: 0.75rem 1rem; text-align: center; background: rgb(11, 18, 32); }
+.reel-end { position: absolute; inset: 0 0 auto; z-index: 2; min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 0.25rem; padding: 0.75rem 1rem; text-align: center; background: rgb(11, 18, 32); }
 /* taller than the picture, it lies over the words and the buttons under it: those go, rather
-   than be cut through by its edge (and it stands over the button that fills the screen) */
+   than be cut through by its edge, and it stands over the button that fills the screen, except
+   on a full screen, where that button is the way back */
 .reel.end-over .reel-cap, .reel.end-over .reel-cap .reel-words > p.on, .reel.end-over .reel-keys { visibility: hidden; }
+.reel.end-over:not(.is-full) .reel-end { z-index: 4; }
 .reel-end p { max-width: none; margin-bottom: 0.4rem; font: 2.25rem/1.1 var(--pixel); color: var(--gold); }
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
 .reel-big:hover { filter: brightness(1.06); }

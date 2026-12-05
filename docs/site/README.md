@@ -1971,7 +1971,8 @@ they were not checked by speech-to-text this time.
   buttons peeped out from under it, and the button that fills the screen sat on top of it,
   over "How does a plane stay up?". Now, when it is taller than the picture, the words and
   buttons it lies over are hidden (they keep their room, so nothing below moves), it stands
-  over the full screen button, and it is no longer faintly see-through. Where it fits in the
+  over the full screen button (but not on a full screen, where that button is the way
+  back), and it is no longer faintly see-through. Where it fits in the
   picture (a tablet), it is as it was.
 
 | Before and after: the end of the make page's reel on a phone (left pair) and on a 1366 x 650 laptop (right pair) |
