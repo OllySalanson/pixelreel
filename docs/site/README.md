@@ -1932,3 +1932,17 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): a reel's own page at 1366 x 650 |
 | --- |
 | ![A reel's page on a laptop, twice. On the left, the player's Sound on button sits alone on a second row, cut off by the bottom of the screen. On the right, Back, Play, Next and Sound on share one row and the whole player is on the screen.](log/v90-player-one-row.jpg) |
+
+### Version 91
+
+- **The phone page's heading on two lines on a laptop.** Add to your phone gave its words
+  and its picture of a phone half the row each. The phone is drawn no wider than 14.25rem, so
+  its half was mostly empty, while the big heading, too wide for its half, broke as "Keep
+  Pixel / Reel a / press away." at 1366, 1100 and 1920 wide. The words now take three
+  fifths of the row: the heading reads "Keep Pixel Reel / a press away.", the phone is as
+  big as before, and on a 1366 x 650 laptop the Add Pixel Reel to your phone button comes up
+  onto the first screen. Phones and tablets, with one column, are as they were.
+
+| Before (left) and after (right): Add to your phone at 1366 x 650 |
+| --- |
+| ![The top of the phone page on a laptop, twice. On the left, the heading breaks over three lines, Keep Pixel, Reel a, press away, and the gold button is below the screen. On the right, it reads Keep Pixel Reel, a press away, on two lines, and the gold button is on the screen.](log/v91-phone-heading.jpg) |
