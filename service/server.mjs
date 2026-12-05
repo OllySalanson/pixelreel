@@ -134,7 +134,7 @@ async function handleReel(req, res, id, rest, context) {
     // watcher while the voice is still being recorded. It names the reel and points at
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reeltitle: escapeHtml(status.title), reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off' }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off' }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
       image: `${baseUrl}/r/${id}/card.png`, imagealt: `${status.title}: a pixel reel. Press Play.`
     });
     sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': sitePolicy(context.counting) });

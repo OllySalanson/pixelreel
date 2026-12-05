@@ -2251,3 +2251,17 @@ they were not checked by speech-to-text this time.
 | A bill's table at 320 x 568: before (left) and after (right) |
 | --- |
 | ![Two pictures of a reel on a phone showing a table of a bill. On the left, the full screen button sits over the table's bottom right corner, hiding the VAT amount and the total, 115 pounds 8. On the right, the whole table shows, and the button is under the picture, at the end of a taller bar.](log/v111-full-screen-button.jpg) |
+
+### Version 112
+
+- **A made reel's page keeps no room for words it will not need.** While a made reel's page
+  waits to hear from the service how its reel is doing, its player is switched off and its
+  caption keeps room for two lines, for the words shown while a reel is still being made. For a
+  reel that is already made, that wait is half a second, and on a wide screen its one line of
+  words then left an empty line under it, so its buttons dropped 32 pixels and came back up. The
+  page now says, from the server, whether its reel is made (`data-state`), and a made one keeps
+  no extra room; one still being written or recorded keeps it as before.
+
+| A made reel's page at 1280 x 800, while it waits to hear about its reel and once it has: before (left pair) and after (right pair) |
+| --- |
+| ![Four pictures of a made reel's player on a wide screen. In the left pair, while it waits there is an empty line under its one line of words and its switched-off buttons sit lower; once it has heard, the buttons are higher. In the right pair, the buttons are in the same place while it waits and once it has heard.](log/v112-made-reel-waits.jpg) |

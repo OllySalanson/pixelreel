@@ -908,7 +908,7 @@ describe('make it right here, over HTTP', () => {
     const made = await reels.create(tea);
     await reels.idle();
     const on = await (await fetch(`${local}/r/${made.id}`)).text(), without = await (await fetch(`${localOff}/r/${made.id}`)).text();
-    assert.match(on, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-here="on"/);
+    assert.match(on, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-state="ready" data-here="on"/);
     assert.match(without, /data-here="off"/);
     for (const page of [on, without]) {
       assert.match(page, /<div class="row watch-again" id="watch-again" hidden>/, 'hidden until the script shows it');
