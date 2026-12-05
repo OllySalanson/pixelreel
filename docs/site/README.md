@@ -2143,3 +2143,17 @@ they were not checked by speech-to-text this time.
 | In high contrast, before (first three) and after (last three): My notes' line at rest, with the keyboard in it, and listening |
 | --- |
 | ![Six pictures of My notes in Windows high contrast. In the first three, Add a note sits on black with nothing round it, the same with the keyboard in it, and only a red microphone when listening. In the last three, the line has a white edge; with the keyboard in it the edge is the highlight colour, and listening, the microphone is filled in it too.](log/v104-notes-high-contrast.jpg) |
+
+### Version 105
+
+- **In high contrast, the framed panels keep their frames.** The site's framed panels (the
+  steps, the cards of who it is for, the questions people ask, the boxes, the specimens, the
+  ways to add it to a phone) draw their ink frame with box-shadows, which Windows high contrast
+  takes away: so each question ran into the next, its answer had nothing round it, the + and -
+  had no box, and the cards were loose words on black. There, the panels now have a border in
+  the screen's text colour, and a question's + and - a box in its button colour. Without high
+  contrast nothing changes.
+
+| In high contrast, before (left) and after (right): the questions people ask, and who it is for |
+| --- |
+| ![Four pictures of the home page in Windows high contrast. On the left, the questions are lines of yellow words with a loose + after each, and the cards of who it is for are pictures and words on black. On the right, each question and its answer are in a white frame with the + or - in a box, and each card has a white frame.](log/v105-panels-high-contrast.jpg) |
