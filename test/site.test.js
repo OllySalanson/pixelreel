@@ -1535,6 +1535,16 @@ describe("a reel's own QR code", () => {
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /getElementById\('sheet-until'\)/, 'the page a reel is watched on fills in the day');
   });
 
+  it('plays a made reel while Peter is still recording it, as the player in a chat does', () => {
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8'), kept = readFileSync(root('site/js/kept.js'), 'utf8');
+    assert.match(watch, /play\.state === 'recording' && play\.playable && play\.reel && play\.clips/, 'it starts once the service says a player will not catch Peter up');
+    assert.match(watch, /player\.takeClips\(local\(play\.clips\), true, play\.guesses\)/, 'and hands over each line as it comes');
+    assert.match(watch, /if \(started\) player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
+    assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
+    assert.match(player, /const STILL = 'This line is still being recorded\. It plays in a moment\.'/, 'and the wait is said');
+    assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
+  });
+
   it('stands in on the printed make page for the reel and the notes, which paper cannot use', () => {
     assert.ok(html.make.includes(`<div class="scan sheet-scan">\n        ${qrSvg('https://reels.example/make', { label })}`));
     assert.match(html.make, /<div class="on-paper make-paper">\s*<h2>Make a pixel reel<\/h2>\s*<p>Go to https:\/\/reels\.example\/make\.<\/p>/, 'the address, which prints even where there is no code');

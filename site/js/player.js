@@ -9,9 +9,11 @@ import { loadReel } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { Player } from '../../src/player.js';
-import { clockTime } from '../../src/timing.js';
+import { clockTime, narrationMs } from '../../src/timing.js';
 import { transitionMs } from '../../src/transitions.js';
 
+/** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
+const STILL = 'This line is still being recorded. It plays in a moment.';
 const FRAME_MS = 50;                          // about 20 frames a second, as in the player itself
 const SILENCE = '/site/art/silence.mp3';
 const talkers = new Set();                    // everything on the page that can make a sound
@@ -259,17 +261,28 @@ export class ReelPlayer {
     this.root.dispatchEvent(new CustomEvent(what, { bubbles: true, detail: { ...about, name, scenes: reel.scenes.length } }));
   }
 
-  /** Shows a reel that is already loaded (see showOf in reels.js), ready to play. */
+  /**
+   * Shows a reel that is already loaded (see showOf in reels.js), ready to play. With
+   * `show.coming`, Peter is still recording it: the lines still to come are handed over as
+   * they arrive (takeClips), and a scene whose line has not come yet waits for it.
+   */
   open(show) {
     this.stop();
-    this.show = show;
-    const { reel, clipFor, durations, line } = show;
+    const late = new Map(), clipFor = (scene) => late.get(scene.say) ?? show.clipFor(scene);
+    this.late = late;
+    this.coming = Boolean(show.coming);
+    this.show = { ...show, clipFor };
+    const { reel, durations } = show;
     this.root.dataset.reel = show.name;
     this.root.dataset.opens = show.opens;
     this.canvas.setAttribute('aria-label', `Pictures for: ${reel.title}`);
     const { timer, now } = this.clock;
     // show.lang: the reel's language, when the page knows it is not English (see watch.js), for the browser's own voice
-    this.narrator = createNarrator({ scenes: reel.scenes, clipFor, audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now });
+    this.narrator = createNarrator({
+      scenes: reel.scenes, clipFor, audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now,
+      expecting: (scene) => this.coming && !clipFor(scene),   // still being recorded: waited for, not read in the browser's voice
+      onArrive: () => this.player?.resync()
+    });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
     this.intro = true;
     this.played = false;
@@ -280,6 +293,17 @@ export class ReelPlayer {
     this.previewStart = performance.now();
     this.warmed = new Set();
     this.allWords = null;   // changed() writes the words in: the short captions, or every word Peter says
+    this.markScenes();
+    fitCanvas(this.canvas);
+    this.changed(this.player.state);
+    this.wake();
+    this.root.dispatchEvent(new CustomEvent('reelopen', { bubbles: true }));   // for anything on the page that waits for a reel to play (sheet.js)
+    if (!this.coming) this.root.dispatchEvent(new CustomEvent('reelready', { bubbles: true }));   // and for its last line (kept.js)
+  }
+
+  /** The progress bar's ticks, one where each scene after the first starts, and how long the reel is. */
+  markScenes() {
+    const { line } = this.show;
     this.seek.setAttribute('aria-valuemax', String(Math.round(line.total / 1000)));
     for (const tick of this.seek.querySelectorAll('.tick')) tick.remove();
     for (const at of line.starts.slice(1)) {
@@ -288,10 +312,29 @@ export class ReelPlayer {
       tick.style.left = `${(100 * at) / line.total}%`;
       this.seek.appendChild(tick);
     }
-    fitCanvas(this.canvas);
-    this.changed(this.player.state);
-    this.wake();
-    this.root.dispatchEvent(new CustomEvent('reelopen', { bubbles: true }));   // for anything on the page that waits for a reel to be ready (kept.js)
+  }
+
+  /**
+   * Takes the lines recorded so far, of a reel opened while Peter was still recording it
+   * (`{ text, file, seconds }`, as play.json gives them), with `more` true while others are
+   * still to come, and `guesses` (`{ text, seconds }`) at how long those will be. Each scene
+   * then lasts as long as its line; what is playing carries on.
+   */
+  takeClips(clips, more, guesses = []) {
+    if (!this.player) return;
+    for (const clip of clips ?? []) {
+      if (typeof clip?.text === 'string' && typeof clip.file === 'string') this.late.set(clip.text.trim(), { url: clip.file, seconds: Number(clip.seconds) || 0 });
+    }
+    const guessed = new Map((guesses ?? []).filter((guess) => typeof guess?.text === 'string' && guess.seconds > 0).map((guess) => [guess.text.trim(), { seconds: Number(guess.seconds) }]));
+    const was = this.coming;
+    this.coming = Boolean(more);
+    const durations = this.show.reel.scenes.map((scene) => narrationMs(scene, this.show.clipFor(scene) ?? guessed.get(scene.say) ?? null));
+    this.player.retime(durations);
+    Object.assign(this.show, { durations, line: this.player.timeline });
+    this.markScenes();
+    this.second = -1;   // the time shown is out of date
+    this.paintProgress();
+    if (was && !this.coming) this.root.dispatchEvent(new CustomEvent('reelready', { bubbles: true }));
   }
 
   /**
@@ -306,7 +349,7 @@ export class ReelPlayer {
       if (sentences && i) p.append(...sentencesOf(text).map((sentence) => Object.assign(document.createElement('span'), { textContent: sentence })));
       else p.textContent = text;
       p.classList.toggle('on', i === on);
-      if (i && this.show?.lang) p.lang = this.show.lang;   // the reel's own lines, in its language; the first is the player's, in English
+      if (i && i <= (this.show?.reel.scenes.length ?? 0) && this.show.lang) p.lang = this.show.lang;   // the reel's own lines, in its language; the player's own (the first, and STILL) are in English
       return p;
     }));
   }
@@ -325,6 +368,14 @@ export class ReelPlayer {
     this.saying?.classList.remove('now');
     now?.classList.add('now');
     this.saying = now ?? null;
+  }
+
+  /** Which of the lines under the picture shows: the reel's opening words, the scene's, or STILL while a scene waits for Peter's line. */
+  showWords(state = this.player.state) {
+    this.still = Boolean(state.playing && this.narrator.lastSource === 'waiting');
+    if (this.still && !this.live.textContent.includes(STILL)) this.live.textContent = `${this.live.textContent} ${STILL}`.trim();   // told to a screen reader too, after the scene's name
+    const on = this.intro ? 0 : this.still && this.show.coming ? this.words.children.length - 1 : state.index + 1;
+    [...this.words.children].forEach((p, i) => p.classList.toggle('on', i === on));
   }
 
   /** Plays from the start, or carries on. */
@@ -386,9 +437,10 @@ export class ReelPlayer {
     if (all !== this.allWords) {
       this.allWords = all;
       this.root.classList.toggle('all-words', all);
-      this.setWords([reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption))], 0, all);
+      // a reel opened while Peter is still recording it has one more line, said while a scene waits for his
+      this.setWords([reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption)), ...(this.show.coming ? [STILL] : [])], 0, all);
     }
-    [...this.words.children].forEach((p, i) => p.classList.toggle('on', i === (this.intro ? 0 : state.index + 1)));
+    this.showWords(state);
     if (state.ended && !this.wasEnded) {
       this.live.textContent = 'The end.';
       this.played = false;   // played again, it is counted again
@@ -457,6 +509,8 @@ export class ReelPlayer {
 
   paintProgress() {
     this.follow();
+    // a scene has begun waiting for its line, or it has come: the narrator says which only by what it does
+    if (this.show.coming && Boolean(this.player.playing && this.narrator.lastSource === 'waiting') !== this.still) this.showWords();
     const { line, reel } = this.show, at = this.intro ? 0 : this.player.positionMs;
     this.fill.style.width = `${(100 * at) / line.total}%`;
     const second = Math.floor(at / 1000);
