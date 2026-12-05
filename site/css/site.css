@@ -156,10 +156,20 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
   font: 800 1.75rem/1 var(--font); color: #141b2d; background: var(--gold); border: 0; cursor: pointer; white-space: nowrap;
   box-shadow: 0 calc(var(--u) * -1) 0 0 #05080f, calc(var(--u) * -1) 0 0 0 #05080f, var(--u) 0 0 0 #05080f, 0 var(--u) 0 0 var(--gold-lip), calc(var(--u) * -1) var(--u) 0 0 #05080f, var(--u) var(--u) 0 0 #05080f, 0 calc(var(--u) * 2) 0 0 #05080f,
     0 0 0 calc(var(--u) * 5) var(--big-halo, rgba(11, 18, 32, 0.45)); }
-/* a reel that opens on a title has its words in the middle, so Play sits below them; the
-   title's sky is plain, and the dark halo that keeps Play clear of a busy picture would lie
-   over the title's second line on a small player */
-.reel[data-opens="title"] .reel-big, .reel:not([data-opens]) .reel-big { top: 72%; --big-halo: transparent; }
+/* a reel that opens on a title has its words in the middle, so Play sits below them: its top
+   just under the title's second line, which ends at about 58% of the picture's height, so on
+   a small player it does not cover it. The title's sky is plain, and the dark halo that keeps
+   Play clear of a busy picture would lie over that line, so there it goes without. */
+.reel[data-opens="title"] .reel-big, .reel:not([data-opens]) .reel-big { top: 60%; transform: translateX(-50%); --big-halo: transparent; }
+/* on a player narrower than most phones' (320 and 360 wide), Play is smaller, so it fits
+   between the title's second line and the bottom of the picture; there it stands on the
+   bottom, so that with the biggest letters it stays inside the picture */
+.reel-screen { container-type: inline-size; }
+@container (max-width: 19rem) {
+  .reel-screen .reel-big { gap: 0.6rem; min-height: 2.75rem; padding: 0.3rem 1rem 0.3rem 0.9rem; font-size: 1.125rem; }
+  .reel-screen .reel-big .ico { width: 0.85rem; height: 1rem; }
+  .reel[data-opens="title"] .reel-screen .reel-big, .reel:not([data-opens]) .reel-screen .reel-big { top: auto; bottom: calc(var(--u) * 3); }
+}
 /* When a reel ends, what to do next goes over its last picture: a .reel-end the page writes
    after the player, which the player moves here. It is as tall as the picture, or as its
    own words need with large letters. */
