@@ -2128,3 +2128,18 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right) in high contrast: the top of the home page, and Make it comfy open over it |
 | --- |
 | ![Four pictures of the home page in Windows high contrast. On the left, the buttons are plain words with nothing round them, and in Make it comfy nothing shows which choice is made. On the right, every button has a white border, and the chosen Lexend, Normal, Normal and Cream are filled in the highlight colour.](log/v103-high-contrast.jpg) |
+
+### Version 104
+
+- **In high contrast, My notes' line shows where it is, where the keyboard is, and that it
+  listens.** Version 103 gave the buttons an edge in Windows high contrast, but My notes' line
+  to write in draws its frame, its focus and its red "listening" frame with box-shadows too, and
+  sets the line's own outline aside: in high contrast it had no edge, pressing Tab into it showed
+  nothing at all, and nothing said it was listening. There, the line now has an edge, turns the
+  highlight colour (with an outline) while it has the keyboard or is listening, and the
+  microphone is filled in the highlight colour while it listens. The theatre over the page gets
+  an edge there too, and still fits a 1280 x 720 screen.
+
+| In high contrast, before (first three) and after (last three): My notes' line at rest, with the keyboard in it, and listening |
+| --- |
+| ![Six pictures of My notes in Windows high contrast. In the first three, Add a note sits on black with nothing round it, the same with the keyboard in it, and only a red microphone when listening. In the last three, the line has a white edge; with the keyboard in it the edge is the highlight colour, and listening, the microphone is filled in it too.](log/v104-notes-high-contrast.jpg) |
