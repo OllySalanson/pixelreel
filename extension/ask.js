@@ -42,15 +42,17 @@ export function addressOf(url) {
  * Asks the website to begin a reel about the page at `url`, and resolves to the address of
  * the reel's own page, where it is written and recorded while whoever asked watches. The key
  * that lets them delete it goes after the "#", which the page keeps with their list of reels
- * and which is never sent to the website. `ask` is fetch, or a stand-in for it.
+ * and which is never sent to the website. `ask` is fetch, or a stand-in for it, and `online`
+ * says whether the browser has the internet: when it has, a request that fails outright was
+ * turned away by the website (a button it does not know, say), so "check your internet" is not said.
  */
-export async function beginReel(url, { ask = fetch, site = SITE } = {}) {
+export async function beginReel(url, { ask = fetch, site = SITE, online = () => globalThis.navigator?.onLine !== false } = {}) {
   const about = addressOf(url);
   let res;
   try {
     res = await ask(`${site}/try`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ about }) });
   } catch {
-    throw new SayError(SAYS.offline, { again: true });
+    throw new SayError(online() ? SAYS.failed : SAYS.offline, { again: true });
   }
   const answer = await res.json().catch(() => ({}));
   if (!res.ok || typeof answer.watch !== 'string' || !answer.watch.startsWith('/r/')) {

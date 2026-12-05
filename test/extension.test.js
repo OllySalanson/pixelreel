@@ -42,8 +42,11 @@ describe('the Pixel Reel button', () => {
     assert.deepEqual([refused.message, refused.again], ['No more reels just now. Try again in an hour.', false]);
     const broken = await beginReel('https://example.com/', { ask: answering(500, {}) }).catch((err) => err);
     assert.deepEqual([broken.message, broken.again], [SAYS.failed, true]);
-    const offline = await beginReel('https://example.com/', { ask: async () => { throw new TypeError('Failed to fetch'); } }).catch((err) => err);
+    const unreached = async () => { throw new TypeError('Failed to fetch'); };
+    const offline = await beginReel('https://example.com/', { ask: unreached, online: () => false }).catch((err) => err);
     assert.deepEqual([offline.message, offline.again], [SAYS.offline, true]);
+    const turnedAway = await beginReel('https://example.com/', { ask: unreached, online: () => true }).catch((err) => err);
+    assert.deepEqual([turnedAway.message, turnedAway.again], [SAYS.failed, true], 'a website that will not answer this button is not a lost internet');
     const odd = await beginReel('https://example.com/', { ask: answering(200, { watch: 'https://elsewhere.example/' }) }).catch((err) => err);
     assert.equal(odd.message, SAYS.failed, 'and opens nothing that is not a reel of its own website');
   });
