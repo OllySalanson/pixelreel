@@ -3591,10 +3591,11 @@ function moveTimes(moves) {
 // ---------------------------------------------------------------------------------------
 // The places
 
-function place(t, px, kind) {
+/** Draws the place `kind` behind the things; `moon` false leaves the night sky's own moon out, for a reel that brings one. */
+function place(t, px, kind, { moon = true } = {}) {
   const { W, H } = px;
   if (kind === 'night') {
-    px.sky('#0b1220', '#2f5d8a'); px.stars(t); px.moon(284, 24);
+    px.sky('#0b1220', '#2f5d8a'); px.stars(t); if (moon) px.moon(284, 24);
     px.hills('#1f3b5e', GROUND + 4, 22, 0, 2);
     px.rect('#142a45', 0, GROUND, W, H - GROUND);
   } else if (kind === 'sea') {
@@ -3825,7 +3826,8 @@ function drawStage(t, px, p, look = () => null) {
   const live = (i) => t >= times[i];
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
-  place(t, px, p.place);
+  // a moon of the reel's own takes the sky's place, so there are never two
+  place(t, px, p.place, { moon: !p.things.some((th) => th.is === 'moon') });
 
   // behind the things: streams and waves
   p.moves.forEach((m, i) => {
