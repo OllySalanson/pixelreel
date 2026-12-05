@@ -628,7 +628,9 @@ describe('make it right here, over HTTP', () => {
     const page = await (await fetch(`${local}/make`)).text();
     assert.match(page, /<section class="watch night make-watch" aria-labelledby="make-title" data-here="on">/);
     assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
-    assert.match(page, /<p class="make-elsewhere" id="make-elsewhere" hidden>/);
+    // the way to Claude is sent too, unhidden, so where reels are not made here it never arrives late; here, site.css hides it (#236)
+    assert.match(page, /<p class="make-elsewhere" id="make-elsewhere">/);
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /^\.make-watch\[data-here="on"\] \.make-elsewhere \{ display: none; \}$/m);
   });
 
   /** Where the reel a request began has ended up, once it is written (or given up on) and recorded. */
