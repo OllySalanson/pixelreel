@@ -1946,3 +1946,18 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): Add to your phone at 1366 x 650 |
 | --- |
 | ![The top of the phone page on a laptop, twice. On the left, the heading breaks over three lines, Keep Pixel, Reel a, press away, and the gold button is below the screen. On the right, it reads Keep Pixel Reel, a press away, on two lines, and the gold button is on the screen.](log/v91-phone-heading.jpg) |
+
+### Version 92
+
+- **Play no longer hides the title's second line on small phones.** On a reel that opens on
+  its title, Play was centred at 72% of the picture's height and kept its size, while the
+  picture shrinks with the screen. On a 320 wide phone it covered "Watch it. Don't read it."
+  and "One box. One button." completely, and on a 360 wide phone (the commonest Android
+  width) by half. Play's top now sits at 60%, just under that line, which is where it was on
+  a laptop anyway; on a player narrower than 19rem it is smaller (44 pixels high, still a
+  whole finger) and stands 12 pixels above the bottom of the picture, so with the biggest
+  letters it stays inside the picture instead of running off it.
+
+| Before (top) and after (bottom): the home page and the make page, on phones 320 and 360 wide |
+| --- |
+| ![Eight small player pictures. In the top row the gold Play button covers the line of words under the title. In the bottom row a smaller Play sits under that line, which can be read.](log/v92-play-small-phones.jpg) |
