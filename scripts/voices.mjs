@@ -57,7 +57,8 @@ function recordedWith(manifest) {
  * For Pocket TTS, --lang is the language the words are in (POCKET_LANGUAGES); a reel keeps that too.
  */
 export function narrator(options, manifest = null) {
-  const { engine: wanted, voice, speed, lang } = options;
+  const { engine: wanted, voice, speed } = options;
+  const lang = options.lang?.trim().toLowerCase();   // "French" is french
   const command = options.command?.trim();
   if (command !== undefined) {
     if (!command.includes('{out}')) {
@@ -244,7 +245,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
       log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"`);
       onClip(clip, { done: ++done, of: todo.length });
     };
-    log(`Recording ${todo.length} of ${clips.length} clips with ${command ? 'your speech command' : `${ENGINES[settings.engine].name}, voice ${settings.voice}${settings.engine === 'pocket' && settings.lang ? `, in ${settings.lang}` : ''}`}...`);
+    log(`Recording ${todo.length} of ${clips.length} ${clips.length === 1 ? 'clip' : 'clips'} with ${command ? 'your speech command' : `${ENGINES[settings.engine].name}, voice ${settings.voice}${settings.engine === 'pocket' && settings.lang ? `, in ${settings.lang}` : ''}`}...`);
     try {
       if (command) speakWithCommand(lines, command, (wav) => encode(wav));
       else await speaker(lines, settings, Number(values.threads) || DEFAULTS.threads, encode);
@@ -265,7 +266,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
   for (const f of stale) rmSync(join(audioDir, f));
   save(clips);
   const total = clips.reduce((s, c) => s + c.seconds, 0);
-  log(`${clips.length} clips (${todo.length} new, ${stale.length} removed), ${(total / 60).toFixed(1)} minutes of speech.`);
+  log(`${clips.length} ${clips.length === 1 ? 'clip' : 'clips'} (${todo.length} new, ${stale.length} removed), ${total < 59.5 ? `${Math.max(1, Math.round(total))} seconds` : `${(total / 60).toFixed(1)} minutes`} of speech.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -276,6 +276,7 @@ describe('npm run voices narrator', () => {
     assert.deepEqual(narrator({}, french), { engine: 'pocket', voice: 'peter_yearsley', lang: 'french' });
     assert.deepEqual(narrator({ lang: 'english' }, french), { engine: 'pocket', voice: 'peter_yearsley' }, 'unless told otherwise');
     assert.deepEqual(narrator({ lang: 'dutch', voice: 'anna' }), { engine: 'pocket', voice: 'anna', lang: 'dutch' });
+    assert.deepEqual(narrator({ lang: 'French ' }), { engine: 'pocket', voice: 'peter_yearsley', lang: 'french' }, 'as a person writes it');
     assert.deepEqual(narrator({}, { engine: 'pocket', voice: 'peter_yearsley', lang: 'klingon', clips: [] }), { engine: 'pocket', voice: 'peter_yearsley' }, 'a language it does not speak is not kept');
     assert.throws(() => narrator({ lang: 'klingon' }), /--lang must be one of english, french, german, spanish, italian, portuguese, dutch for Pocket TTS/);
     assert.deepEqual(POCKET_LANGUAGES, ['english', 'french', 'german', 'spanish', 'italian', 'portuguese', 'dutch']);
