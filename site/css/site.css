@@ -236,11 +236,13 @@ html.reel-filling { overflow: hidden; }
 .reel.all-words .reel-words { font-size: 1.1875rem; line-height: 1.5; }   /* every word Peter says: more of them, so a little smaller */
 .reel-words span.now { color: var(--gold); }   /* the sentence being said, to keep a reader's place (follow.js) */
 .reel-keys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem + var(--u)); }
-/* the buttons share out each row between them, so they are big, and tidy on one row or
-   (with large letters in a narrow player) on three */
+/* the buttons share out each row between them, so they are big, and tidy on one row, two and
+   two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three */
 .reel-keys button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 1rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
 .reel-keys button:hover { background: #2f5d8a; }
+.reel-keys.paired { display: grid; grid-template-columns: 1fr 1fr; }
+.reel-keys.paired button { white-space: nowrap; }
 .reel-keys button > span { grid-area: 1 / 1; }
 .reel-keys button > span:not(.on) { visibility: hidden; }
 .reel-keys .reel-play { color: #141b2d; background: var(--gold); min-width: 6.5rem; }

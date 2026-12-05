@@ -2063,3 +2063,17 @@ they were not checked by speech-to-text this time.
 | Before and after: Your reels, with none yet, on a 1920 x 1080 screen |
 | --- |
 | ![Two pictures of the Your reels page. In the first the dark foot ends above the bottom of the window, with a band of cream paper under it; in the second the foot reaches the bottom.](log/v99-foot-at-bottom.jpg) |
+
+### Version 100
+
+- **The player's four buttons go two and two where they cannot share one row.** On a tablet
+  on its side and a small laptop (about 1000 to 1300 wide) the player at the top of the home
+  page is narrow, so Back, Play and Next took one row and Sound on was left alone, stretched
+  across the next. Now the player notices when its buttons do not fit on one row and puts them
+  two and two, as the player in a chat already does; with room again they go back on one row.
+  Where even two to a row is too tight (the biggest letters in a narrow player) they wrap as
+  before. Checked with the site-fit script at 390, 1024 and 1180 wide, all 27 settings.
+
+| Before and after: the home page's player at 1180 x 820, then at 1024 x 768 |
+| --- |
+| ![Four pictures of the home page's player. In the first and third, Back, Play and Next share a row and Sound on is alone across the row under them; in the second and fourth, the four buttons are two and two.](log/v100-keys-two-and-two.jpg) |
