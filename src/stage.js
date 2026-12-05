@@ -152,7 +152,8 @@ export function stageProblems(p, looks = () => []) {
     const where = `picture.things[${i}]`;
     if (!isPlain(th)) { problems.push(`${where} must be an object such as { "id": "bank", "is": "bank", "spot": "left" }`); return; }
     for (const key of Object.keys(th)) if (!THING_KEYS.includes(key)) problems.push(`${where}: a thing takes ${THING_KEYS.join(', ')}, not ${key}`);
-    if (!isText(th.id) || ids.has(th.id)) problems.push(`${where} needs an id of its own, a short name the moves can use`);
+    if (!isText(th.id)) problems.push(`${where} needs an id of its own, a short name the moves can use`);
+    else if (ids.has(th.id)) problems.push(`${where}: "${th.id}" is the id of another thing too; give each thing an id of its own, for the moves to name it by`);
     ids.add(th.id);
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));

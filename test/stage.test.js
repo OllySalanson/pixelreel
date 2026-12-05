@@ -49,6 +49,13 @@ describe('the stage', () => {
     }
   });
 
+  it('tells a thing with no id from one whose id another thing has already', () => {
+    const [first, second] = [stage({ things: [{ is: 'house', spot: 'left' }] }), stage({ things: [{ id: 'a', is: 'house', spot: 'left' }, { id: 'a', is: 'bank', spot: 'right' }] })]
+      .map((p) => stageProblems({ ...p, moves: [{ do: 'pulse', on: 'a' }] }));
+    assert.ok(first.includes('picture.things[0] needs an id of its own, a short name the moves can use'), first.join(' | '));
+    assert.ok(second.includes('picture.things[1]: "a" is the id of another thing too; give each thing an id of its own, for the moves to name it by'), second.join(' | '));
+  });
+
   it('keeps a big thing clear of its neighbours, and the air apart from the ground', () => {
     const things = [{ id: 'a', is: 'house', spot: 'left' }, { id: 'b', is: 'car', spot: 'middle' }];
     assert.ok(stageProblems(stage({ things, moves: [{ do: 'pulse', on: 'a' }] })).some((p) => p.includes('too wide to stand side by side')));
