@@ -5,7 +5,7 @@ import { calm, onComfortChange } from './calm.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, updateMine } from './mine.js';
-import { settleAsked, startNotes } from './notes.js';
+import { settleAsked, startNotes, unreached } from './notes.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { showOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
@@ -122,7 +122,7 @@ export function startWatching() {
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         location.assign(answer.watch);
       } catch (err) {
-        remakeSays.textContent = err instanceof TypeError ? (navigator.onLine === false ? 'You are not online. Check your internet, then try again.' : 'That did not work. Try again in a minute.') : err.message;
+        remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
         for (const each of remakes) each.disabled = false;
       }
     });

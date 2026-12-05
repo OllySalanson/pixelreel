@@ -39,6 +39,13 @@ export function writeNotes(storage, id, notes) {
 const askedKey = (id) => `pixelreel-asked:${id}`;
 
 /**
+ * What a button that asks the service for a reel says when the service could not be reached at
+ * all (fetch threw). `navigator.onLine` is false only with no network: on a train's or a cafe's
+ * wifi with no internet behind it, it is still true, and waiting a minute will not help there.
+ */
+export const unreached = (online) => (online === false ? 'You are not online. Check your internet, then try again.' : 'Pixel Reel could not be reached. Check your internet, then try again.');
+
+/**
  * The make page's notes are for one reel: once it is asked for (`id`), the ones it was made
  * from (`sent`) leave the page, so the next reel made there is not about the last one too.
  * They wait to one side until the reel's page knows how it went (see settleAsked). Any it
@@ -398,7 +405,7 @@ export function startNotes(id, { first = false } = {}) {
       location.assign(answer.watch);
     } catch (err) {
       step('make_failed');
-      says.textContent = err instanceof TypeError ? (navigator.onLine === false ? 'You are not online. Check your internet, then try again.' : 'That did not work. Try again in a minute.') : err.message;
+      says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
       busy = false;
       settle();
     }
