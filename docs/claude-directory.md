@@ -204,7 +204,7 @@ If any is flagged, stop and fix it in `service/mcp.mjs` first.
   >
   > Ask Claude for a pixel reel about anything: a letter or a bill, a document or a web page, how something works, or what a chat worked out. Claude writes the scenes, one idea at a time, each with a short caption, a picture and a line or two for Peter to say. The reel plays right in the chat within seconds, while the rest of the voice is recorded, and it has its own link to send to someone else.
   >
-  > Ask for a change ("make the last scene funnier") and only the changed lines are recorded again. Ask for a video to send on WhatsApp. Ask Claude to delete a reel and it is gone at once, with its recordings.
+  > Ask for a change ("make the last scene funnier") and only the changed lines are recorded again. Ask for a video to send on WhatsApp. Ask Claude, in the chat where it was made, to delete a reel and it is gone at once, with its recordings. Nobody else can delete it.
   >
   > There is no account and nothing to sign in to. Reels are deleted after 30 days. Anyone with a reel's link can watch it, so a reel of a letter leaves out names, addresses and account numbers unless asked.
   >
@@ -228,8 +228,8 @@ If any is flagged, stop and fix it in `service/mcp.mjs` first.
   3. Sum up a long document or web page: the few things that matter.
   4. Sum up what a chat worked out and what happens next.
 - **What people need first:** nothing. No account, no plan, no setup.
-- **Reads, writes or both:** both. It writes reels on Pixel Reel's own service (and deletes them
-  when asked), and reads back how a reel is getting on.
+- **Reads, writes or both:** both. It writes reels on Pixel Reel's own service (and deletes them,
+  when whoever made them asks), and reads back how a reel is getting on.
 - **Example prompts** (policy 3E asks for three; the first four made the pictures below, and the last two are what `make_reel`'s `improves` and `get_reel_video` are for):
   1. "Make me a pixel reel about how to read my gas meter."
   2. "Make me a pixel reel about how a heat pump keeps a house warm."
