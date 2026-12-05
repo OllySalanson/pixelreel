@@ -917,6 +917,12 @@ describe('the service over HTTP', async () => {
     const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
     assert.equal(made.isError, undefined, 'and they make a reel as they are');
     assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: 'https://reels.example/watch/nothing-here' } })).isError, true, 'a page that is not an example is no reel');
+    const video = await client.callTool({ name: 'get_reel_video', arguments: { id: 'https://reels.example/watch/volcano' } });
+    assert.equal(video.isError, true);
+    assert.equal(words(video), '"How a volcano works" is one of Pixel Reel\'s own examples, at https://reels.example/watch/volcano, and it has no video. For one, make a reel from its scenes (get_reel gives them), then ask for that reel\'s video.', 'not "there is no reel with the id https://..."');
+    const deleted = await client.callTool({ name: 'delete_reel', arguments: { id: 'https://reels.example/watch/volcano', key: 'anything' } });
+    assert.equal(deleted.isError, true);
+    assert.equal(words(deleted), '"How a volcano works" is one of Pixel Reel\'s own examples, at https://reels.example/watch/volcano. It is part of the website, so it cannot be deleted.');
 
     const play = await fetch(`${local}/watch/volcano/play.json`);
     assert.equal(play.headers.get('access-control-allow-origin'), '*', 'read from the chat\'s frame');
