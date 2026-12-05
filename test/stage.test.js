@@ -3,9 +3,11 @@ import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { GROUND, MOVES, moveTimes, nearestThing, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
+import { AIR, GROUND, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
+
+const realCanvas = await import('@napi-rs/canvas').catch(() => null);
 
 const stage = (more = {}) => ({
   type: 'stage',
@@ -175,5 +177,27 @@ describe('the stage', () => {
   it('is in the format\'s schema', () => {
     const pictures = reelSchema().$defs.picture.oneOf.map((p) => p.title);
     assert.ok(pictures.includes('stage'));
+  });
+});
+
+describe('a stage label on its place', () => {
+  // How light a colour is, and how far apart two are, as WCAG measures them.
+  const lum = ([r, g, b]) => [r, g, b].map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const apart = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+  it('is in ink where the place is pale behind it, and cream where it is dark, where ink stands out at least twice as well', { skip: !realCanvas && 'needs @napi-rs/canvas (npm install)' }, () => {
+    const ink = lum(hex('#1a1a1a'));
+    for (const place of Object.keys(PLACES)) {
+      const c = realCanvas.createCanvas(320, 180), g = c.getContext('2d');
+      createKit(g).picture({ type: 'stage', place, things: [{ id: 'a', is: 'phone', spot: 'far-left' }], moves: [{ do: 'pulse', on: 'a' }] }, 5);
+      for (const [where, top, light] of [['ground', GROUND + 4, '#ebeac5'], ['air', AIR + 3, '#fdf6e3']]) {
+        const behind = [];   // the middle lightness of the rows a label is written on, right across
+        for (let x = 0; x < 320; x += 2) for (let y = top; y < top + 10; y += 2) behind.push(lum(g.getImageData(x, y, 1, 1).data));
+        behind.sort((a, b) => a - b);
+        const mid = behind[behind.length >> 1], inInk = apart(mid, ink) >= 2 * apart(mid, lum(hex(light)));
+        assert.equal(PALE_BEHIND[where].has(place), inInk, `a label ${where === 'air' ? 'in the air' : 'on the ground'} in the ${place} reads ${inInk ? 'better in ink' : 'as well in cream'}`);
+      }
+    }
   });
 });
