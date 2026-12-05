@@ -123,6 +123,27 @@ export function forgetMine(storage, id, now = Date.now()) {
   return reels;
 }
 
+/** What a reel made on this website is called while Claude writes it, before it has a title of its own (the service's too). */
+export const WRITING_TITLE = 'Your reel';
+
+/**
+ * Asks the service for the titles of reels still listed as WRITING_TITLE and not renamed:
+ * ones whose page was left before Claude had named them. Each written one takes its own
+ * title. `get` is fetch, or a stand-in. Resolves to whether any changed.
+ */
+export async function freshTitles(storage, { get = fetch, now = Date.now() } = {}) {
+  let changed = false;
+  for (const reel of readMine(storage, now).filter((each) => each.title === WRITING_TITLE && !each.name)) {
+    try {
+      const res = await get(`/r/${reel.id}/play.json`);
+      if (!res.ok) continue;
+      const { title } = await res.json();
+      if (typeof title === 'string' && title.trim() && title !== WRITING_TITLE) { updateMine(storage, reel.id, { title }, now); changed = true; }
+    } catch { /* not online, or the service is busy: it is asked again next time */ }
+  }
+  return changed;
+}
+
 /** What a reel is called in the list: the name its maker gave it, or else its own title. */
 export const calledMine = (reel) => reel.name || reel.title;
 
@@ -250,6 +271,7 @@ export function startMine() {
     }));
   }
   draw();
+  freshTitles(storage).then((changed) => { if (changed) draw(); });   // reels whose page was left before Claude named them
   // coming back to this page with Back finds the reel just made in the list
   addEventListener('pageshow', (e) => { if (e.persisted) draw(); });
 }
