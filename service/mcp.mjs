@@ -471,6 +471,21 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
       return failure('Something went wrong on Pixel Reel\'s side, so this was not done. Try again in a minute. If it keeps happening, Pixel Reel may be down for a while.');
     }
   });
+  /**
+   * The arguments of make_reel, with a reel sent whole under "reel" (a JSON string, or an object)
+   * taken as if it were sent as the arguments themselves: Claude sends it so when the tool's
+   * schema was not yet in front of it (a chat with many connectors loads them as it needs them),
+   * and a reel has no field called "reel" to mistake it for.
+   */
+  function unwrapped(args) {
+    if (!('reel' in args) || 'scenes' in args) return args;
+    const { reel, ...rest } = args;
+    let given = reel;
+    if (typeof given === 'string') {
+      try { given = JSON.parse(given); } catch { return args; }
+    }
+    return given && typeof given === 'object' && !Array.isArray(given) ? { ...given, ...rest } : args;
+  }
   async function callTool({ params }) {
     const args = params.arguments ?? {};
     const id = reelId(args.id);   // the tools that take a reel take its id or its link
@@ -483,7 +498,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         try {
           // every reel made here is in the one format, so one that does not say is not sent back for it
           // not part of the reel: which earlier reel this one is a change to, the language it is in, and who reads it
-          const { improves, language, narrator, ...reel } = args;
+          const { improves, language, narrator, ...reel } = unwrapped(args);
           // with the stage, the things Claude wished the library had: not part of the reel, and kept for the weekly sheet
           // and what it is about (TOPICS in daybook.mjs), for the day book and for counting
           const wishes = pictures === 'cards' ? null : reel.wishes, topic = pictures === 'cards' ? null : reel.topic;
