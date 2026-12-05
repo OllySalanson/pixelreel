@@ -720,6 +720,8 @@ describe('make it right here, over HTTP', () => {
     assert.equal(status.follows, undefined, 'there is no reel before it');
     const chain = await reels.chain(status.id, CHAIN_MAX);
     assert.deepEqual(chain[0].notes.map((note) => note.length), [7, NOTE_MAX + 3], 'the chain carries its notes, a long one cut short');
+    const stored = JSON.parse(await reels.store.get(`reels/${status.id}/notes.json`));
+    assert.deepEqual(stored.map((note) => note.length), [7, NOTE_MAX + 3], 'and only that much of them is kept, not the whole of what was given');
     await outcome(await give('application/json', JSON.stringify({ notes: ['tea'] }), { 'accept-language': 'en-IE' }));
     assert.equal(calls.at(-1)[0].language, null, 'English, for a reader of English');
     await outcome(await give('application/json', JSON.stringify({ notes: ['tea'] }), { 'accept-language': 'en-GB,en;q=0.9,fr;q=0.8' }));

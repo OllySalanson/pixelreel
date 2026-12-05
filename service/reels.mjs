@@ -26,6 +26,8 @@ const OWNER = 'owner.txt';
 
 /** The file, beside a reel made from notes, that holds the notes it was made from (begin() and chain()). */
 const NOTES = 'notes.json';
+/** A note as far as a reel after it is told it: NOTE_MAX letters, and "..." where it goes on. */
+const cutNote = (note) => (typeof note === 'string' && note.length > NOTE_MAX ? `${note.slice(0, NOTE_MAX)}...` : note);
 
 /** A recording the recorder made and named itself (scripts/voices.mjs), which it will know again by its name. */
 const MADE_CLIP = /^[0-9a-f]{16}\.mp3$/;
@@ -213,7 +215,8 @@ export class Reels {
     const status = this.blank(title, 'writing');
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
-    if (notes) await this.store.put(`reels/${status.id}/${NOTES}`, JSON.stringify(notes));
+    // kept only as far as chain() will ever give them: a first reel's notes may be a whole letter or transcript, which is not kept
+    if (notes) await this.store.put(`reels/${status.id}/${NOTES}`, JSON.stringify(notes.map(cutNote)));
     await this.save(status);
     return owned ? { ...status, key: await this.keyFor(status.id) } : status;
   }
@@ -243,7 +246,7 @@ export class Reels {
       if (!raw) break;
       // the notes it was made from, each cut to a note's length: a first reel's may be a whole transcript, which the chain need not carry
       const kept = await this.store.get(`reels/${at}/${NOTES}`);
-      const notes = kept ? JSON.parse(kept).map((note) => (note.length > NOTE_MAX ? `${note.slice(0, NOTE_MAX)}...` : note)) : null;
+      const notes = kept ? JSON.parse(kept).map(cutNote) : null;   // and a reel's kept before they were cut when kept
       found.unshift({
         id: at, title: String(raw.title ?? ''),
         scenes: (raw.scenes ?? []).map((scene) => ({ title: scene.title ?? '', say: scene.say ?? scene.caption ?? '' })),
