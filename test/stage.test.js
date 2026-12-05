@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { GROUND, MOVES, moveTimes, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
+import { GROUND, MOVES, moveTimes, nearestThing, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
 
@@ -26,6 +26,13 @@ describe('the stage', () => {
     assert.deepEqual(pictureProblems(stage({ moves: [] })), [`picture.moves must be a list of 1 to ${STAGE_MAX.moves} moves, so the picture shows something happening`]);
     assert.match(pictureProblems(stage({ things: [] }))[0], /^picture\.things must be a list of 1 to \d+ things/);
     assert.deepEqual(pictureProblems(stage({ moves: 'pulse' })), ['picture.moves must be a list']);
+  });
+
+  it('names the thing a misspelt or plural name was meant to be, and nothing for a thing it does not have', () => {
+    assert.deepEqual(['kettel', 'Kettles', 'piggy bank', 'Gas Meter', 'buses', 'recipt', 'laptp'].map(nearestThing), ['kettle', 'kettle', 'piggy-bank', 'gas-meter', 'bus', 'receipt', 'laptop']);
+    assert.deepEqual(['unicorn', 'teacher', 'xyz', 'cow', undefined].map(nearestThing), [null, null, null, null, null]);
+    const [problem] = stageProblems(stage({ things: [{ id: 'k', is: 'kettel', spot: 'middle' }], moves: [{ do: 'pulse', on: 'k' }] }));
+    assert.match(problem, /^picture\.things\[0\]: "kettel" is not something the stage can draw \(did you mean "kettle"\?\); it can draw /);
   });
 
   it('says what is wrong with a stage, every fault at once', () => {
