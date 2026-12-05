@@ -936,6 +936,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .top, .foot, .skip, dialog, .scene, .reel, .reel-end, button, video, .doc-reel, .scan:not(.sheet-scan), .wireless, .handset { display: none !important; }
   /* and the parts of the home page that are only things to press or to watch */
   #ways, #examples, #comfy, .voices, .specimen, .hero-watch, .finale-send { display: none !important; }
+  /* and on the make page, the notes to type in: the page says where to make a reel instead (.make-paper) */
+  .mynotes { display: none !important; }
   :root:root { --paper: #fff; --tint: #fff; --card: #fff; --ink: #000; --ink-soft: #222; --line: #000; color-scheme: light; }
   html { font-size: 75%; }
   body { background: #fff; color: #000; }
@@ -972,7 +974,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .sheet-scan:has(.qr) { display: flex; flex-wrap: nowrap; margin-top: 1rem; break-inside: avoid; }
   .sheet-scan .qr { width: 9.5rem; box-shadow: 0 0 0 1px #000; }   /* about three centimetres across: a phone reads it from arm's length */
   .sheet-scan .words { max-width: none; }
-  .sheet-scan p { margin-top: 0.25rem; font-size: 1.25rem; font-weight: 500; color: #000; }
+  .sheet-scan p, .make-paper > p { margin-top: 0.25rem; font-size: 1.25rem; font-weight: 500; color: #000; }
   .on-screen { display: none; }
   .on-paper:not([hidden]) { display: block; }
 }

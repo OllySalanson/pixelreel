@@ -1535,6 +1535,13 @@ describe("a reel's own QR code", () => {
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /getElementById\('sheet-until'\)/, 'the page a reel is watched on fills in the day');
   });
 
+  it('stands in on the printed make page for the reel and the notes, which paper cannot use', () => {
+    assert.ok(html.make.includes(`<div class="scan sheet-scan">\n        ${qrSvg('https://reels.example/make', { label })}`));
+    assert.match(html.make, /<div class="on-paper make-paper">\s*<h2>Make a pixel reel<\/h2>\s*<p>Go to https:\/\/reels\.example\/make\.<\/p>/, 'the address, which prints even where there is no code');
+    assert.match(html.make, /<p>Or point a phone's camera at this square\.<\/p>/);
+    assert.match(css.slice(css.indexOf('@media print {\n  .top')), /\.mynotes \{ display: none !important; \}/);
+  });
+
   it('always shows on the printed page, with the words for paper and not the words for a screen', () => {
     const print = css.slice(css.indexOf('@media print {\n  .top'));
     assert.match(print, /\.sheet-scan:has\(\.qr\) \{ display: flex;/);
@@ -1544,7 +1551,7 @@ describe("a reel's own QR code", () => {
   });
 
   it('is made only for a page that shows one', () => {
-    for (const name of ['claude', 'make', 'privacy', 'press']) assert.doesNotMatch(html[name], /class="qr"/, name);
+    for (const name of ['claude', 'privacy', 'press']) assert.doesNotMatch(html[name], /class="qr"/, name);
   });
 
   it('is left out, words and all, where the address is too long to make a code of', () => {
