@@ -3598,6 +3598,37 @@ const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** True for a name a thing can be: one of the cast, a person or a thing in the library, or an icon. */
 const isThingName = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name) || Object.hasOwn(THINGS, name) || Object.hasOwn(ICONS, name);
 
+/** How many letters must be added, dropped, changed or swapped with the next to make one word the other. */
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/**
+ * The name the stage knows that `name` was most likely meant to be ("Kettles", "piggy bank",
+ * "kettel": kettle, piggy-bank), or null when none is close.
+ */
+function nearestThing(name) {
+  if (typeof name !== 'string') return null;
+  const names = [...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...Object.keys(ICONS)];
+  const plain = name.trim().toLowerCase().replace(/[\s_]+/g, '-');
+  for (const tried of [plain, plain.replace(/e?s$/, ''), plain.replace(/s$/, '')]) if (names.includes(tried)) return tried;
+  if (plain.length < 4) return null;
+  let best = null, bestDistance = plain.length < 7 ? 2 : 3;
+  for (const known of names) {
+    const distance = editDistance(plain, known);
+    if (distance < bestDistance) { best = known; bestDistance = distance; }
+  }
+  return best;
+}
+
 /** The rows a thing is drawn from: the library's own drawing, or the icon of that name. */
 function drawingOf(name) {
   return PEOPLE[name] ?? THINGS[name] ?? (Object.hasOwn(ICONS, name) ? { rows: ICONS[name] } : null);
@@ -3643,7 +3674,7 @@ function stageProblems(p, looks = () => []) {
     ids.add(th.id);
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));
-    } else if (!isThingName(th.is)) problems.push(`${where}: "${th.is}" is not something the stage can draw; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons`);
+    } else if (!isThingName(th.is)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is) ? ` (did you mean "${nearestThing(th.is)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons`);
     if (!Object.hasOwn(SPOTS, th.spot)) { problems.push(`${where}.spot must be one of: ${SPOT_NAMES.join(', ')}`); return; }
     if (th.up !== undefined && typeof th.up !== 'boolean') problems.push(`${where}.up must be true or false`);
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);
@@ -4067,7 +4098,7 @@ function drawStage(t, px, p, look = () => null) {
   });
 }
 
-return { GROUND, PLACES, SPOTS, SIZES, CAST, MOVES, MARKS, STAGE_MAX, isThingName, drawingOf, thingWidth, OWN_MAX, stageProblems, moveTimes, drawStage };
+return { GROUND, PLACES, SPOTS, SIZES, CAST, MOVES, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, OWN_MAX, stageProblems, moveTimes, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
