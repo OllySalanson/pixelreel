@@ -155,9 +155,11 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1.75rem 0.7rem 1.5rem; min-height: 4.5rem;
   font: 800 1.75rem/1 var(--font); color: #141b2d; background: var(--gold); border: 0; cursor: pointer; white-space: nowrap;
   box-shadow: 0 calc(var(--u) * -1) 0 0 #05080f, calc(var(--u) * -1) 0 0 0 #05080f, var(--u) 0 0 0 #05080f, 0 var(--u) 0 0 var(--gold-lip), calc(var(--u) * -1) var(--u) 0 0 #05080f, var(--u) var(--u) 0 0 #05080f, 0 calc(var(--u) * 2) 0 0 #05080f,
-    0 0 0 calc(var(--u) * 5) rgba(11, 18, 32, 0.45); }
-/* a reel that opens on a title has its words in the middle, so Play sits below them */
-.reel[data-opens="title"] .reel-big, .reel:not([data-opens]) .reel-big { top: 72%; }
+    0 0 0 calc(var(--u) * 5) var(--big-halo, rgba(11, 18, 32, 0.45)); }
+/* a reel that opens on a title has its words in the middle, so Play sits below them; the
+   title's sky is plain, and the dark halo that keeps Play clear of a busy picture would lie
+   over the title's second line on a small player */
+.reel[data-opens="title"] .reel-big, .reel:not([data-opens]) .reel-big { top: 72%; --big-halo: transparent; }
 /* When a reel ends, what to do next goes over its last picture: a .reel-end the page writes
    after the player, which the player moves here. It is as tall as the picture, or as its
    own words need with large letters. */
