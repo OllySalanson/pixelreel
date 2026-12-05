@@ -33,18 +33,21 @@ export function startCopying() {
 
 /**
  * Where the service makes reels itself, the pages say so: words marked data-here-says say
- * what they say then, and the reel about the make-one box (the button #make-reel, and
- * "Watch this whole page") is the one that explains the box as it is then.
+ * what they say then, and a reel with a version for then (a button's data-reel-here: the one
+ * about the make-one box, and the questions, where "Do I need Claude?" is answered "No") is
+ * played in its place, by its own button and by "Watch this whole page".
  */
 export function startHere() {
   if (!document.querySelector('[data-here="on"]')) return;
   for (const words of document.querySelectorAll('[data-here-says]')) words.textContent = words.dataset.hereSays;
-  const about = document.getElementById('make-reel');
-  if (!about) return;
-  for (const button of document.querySelectorAll('button[data-reels]')) {
-    button.dataset.reels = button.dataset.reels.split(/\s+/).map((name) => (name === about.dataset.reel ? about.dataset.reelHere : name)).join(' ');
+  const swaps = new Map();
+  for (const button of document.querySelectorAll('button[data-reel-here]')) {
+    swaps.set(button.dataset.reel, button.dataset.reelHere);
+    button.dataset.reel = button.dataset.reelHere;
   }
-  about.dataset.reel = about.dataset.reelHere;
+  for (const button of document.querySelectorAll('button[data-reels]')) {
+    button.dataset.reels = button.dataset.reels.split(/\s+/).map((name) => swaps.get(name) ?? name).join(' ');
+  }
 }
 
 /** A smaller copy of a picture, as a JPEG no more than PICTURE_SIDE pixels along its longest side. */

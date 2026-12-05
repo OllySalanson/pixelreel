@@ -489,6 +489,18 @@ describe('making a reel has a page of its own', () => {
     assert.match(html.home, /<p class="lead" data-here-says="[^"]{20,}">Say what you want explained\./);
     assert.match(html.home, /id="make-reel" data-reel="site-make" data-reel-here="site-make-here"/);
   });
+
+  it('answers "Do I need Claude?" truly: no, where reels are made here, and its reel of the questions says the same', () => {
+    const here = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
+    assert.match(here, /<summary>Do I need Claude\?<\/summary>\s*<p>No\. You can make one right here\./);
+    assert.match(here, /<summary>Can I keep my reel\?<\/summary>\s*<p>Yes\. Under your reel, press Keep it on this phone/);
+    assert.match(html.home, /<summary>Do I need Claude\?<\/summary>\s*<p>Yes\. Claude writes the scenes, so you need a Claude account\./, 'elsewhere, Claude is the only way to a reel');
+    assert.match(html.home, /data-reel="site-questions" data-reel-here="site-questions-here"/);
+    const said = (name) => JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).scenes.find((scene) => scene.title === 'Do I need Claude?').say;
+    assert.match(said('site-questions-here'), /^Do I need Claude\? No\./);
+    assert.match(said('site-questions'), /^Do I need Claude\? Yes/);
+    for (const page of [here, html.home]) assert.doesNotMatch(page, /\{\{(needclaude|keepreel)\}\}/);
+  });
 });
 
 describe('waiting for a reel that is being made', () => {
