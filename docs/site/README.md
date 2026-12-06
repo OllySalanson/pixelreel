@@ -2802,3 +2802,19 @@ they were not checked by speech-to-text this time.
 | The end of a reel on a 390 phone: before (left), Watch it again over the picture and Again just under it, and after (right), Send it to someone over the picture and Again under it |
 | --- |
 | ![Two pictures of the end of a reel on a phone. On the left, The end, a gold Send it to someone and a white Watch it again over the picture, and under it the keys Back, Again, Next and Sound on. On the right, the same without Watch it again.](log/v142-one-way-to-watch-it-again.jpg) |
+
+### Version 143
+
+- **A minute or so.** The home page's first player said "Press Play and Peter will explain.
+  It takes about a minute." right beside its clock, 1:15. Round 25's markers for Sam and
+  Priya both saw the two disagree. It now says "It takes a minute or so.", which is true and
+  no longer than before. Measured at 320 at all 27 Make it comfy settings, the player is the
+  same height at 26 and a line shorter at one, never taller; at 390 a line shorter (413
+  pixels, where the old words took three lines and made it 440); at 1280 the same. (The
+  plainer-looking "just over a minute" was tried first, and made the player a line taller at
+  five settings at 320, as these words are the longest it holds room for.) Peter does not say
+  them, so nothing is recorded again.
+
+| The home page's first player on a 390 phone before Play: before (left), "It takes about a minute." beside 1:15, and after (right), "It takes a minute or so." |
+| --- |
+| ![Two pictures of the words under the home page's player: What is Pixel Reel?, 1:15, and Press Play and Peter will explain. On the left It takes about a minute, over three lines; on the right It takes a minute or so, over two.](log/v143-a-minute-or-so.jpg) |
