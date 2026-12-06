@@ -1269,6 +1269,8 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n\.chip-back \{ display: none; \}\n:root\[data-mine\] \.chip-back \{ display: inline-block; \}\n:root\[data-mine\] \.chip-hello \{ display: none; \}/);
     // and Your reels has the way to another, under them
     assert.match(html.yours, /<p class="said" id="mine-said" role="status"><\/p>\s*<a class="btn btn-gold btn-big" href="\/make">Make another reel<\/a>\s*<\/div>/);
+    // as near them as one reel is to the next, with no room kept for what has not been said
+    assert.match(css, /\n\.yours \.mine > \.said:empty \{ min-height: 0; margin: 0; \}[^\n]*\n\.yours \.mine > \.btn \{ margin-top: 1rem; \}/);
   });
 
   it('lets go of one thing at a time until the bar across the top is on one row', () => {
