@@ -1594,8 +1594,21 @@ describe('what the make-one box takes, on the home page', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes \.mynotes-make \{ width: auto; margin: var\(--u\) 0 calc\(var\(--u\) \* 3\); scroll-margin-bottom: 1rem; \}/, 'with room under it for its lip');
     assert.doesNotMatch(press, /makeFrom/);
     assert.match(notes, /trying\.hidden = notes\.length > 0 \|\| Boolean\(clipped\);/, 'and they go once there is a note, or a photo or a PDF');
+    // they go unseen and keep their room, shared with the notes, so nothing under them moves (on a phone it all went up 100 pixels)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.mynotes\[data-first\] \{ display: grid; grid-template-columns: minmax\(0, 1fr\); grid-template-rows: auto minmax\(0, 1fr\); \}/);
+    assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-list, \.mynotes\[data-first\] > \.mynotes-try \{ grid-area: 2 \/ 1; \}/, 'one room for both');
+    assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: grid !important; visibility: hidden; \}/, 'unseen, so no key in them can be reached, but still taking their room');
+    assert.match(html.make, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first/);
     // the + is a picture, not a word a screen reader says
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ '';/);
+  });
+
+  it('keeps a note\'s X beside its words with the usual letters on a 320 phone, and under them only where the panel is narrower', () => {
+    // at 320 the list is 15.1rem wide with the usual letters (12.6 and 10.7 with bigger ones): at 16rem the X went
+    // under every note there, and "How does a plane stay up?" stood 120 pixels tall where its words need 68
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n@container \(max-width: 14rem\) \{\n {2}\.mynotes-note:not\(\.is-file\) \{ grid-template-columns: minmax\(0, 1fr\); \}\n {2}\.mynotes-note:not\(\.is-file\) \.mynotes-x \{ justify-self: end; \}\n\}/);
   });
 
   it('promises nothing the make page does not take', () => {

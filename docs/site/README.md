@@ -2741,3 +2741,32 @@ they were not checked by speech-to-text this time.
 | A player's keys on a 320 phone in OpenDyslexic, the biggest letters, widest spacing: before (left), Back and Play, then Next, then Sound on, each across the whole row, and after (right), two even rows, Sound on in two lines |
 | --- |
 | ![Two pictures of a player's keys. On the left, three rows: Back and Play side by side, then Next filling a row, then Sound on filling a row. On the right, two rows of two: Back and Play, then Next and Sound on, with Sound and on on two lines.](log/v139-four-keys-in-two-rows-whatever-the-letters.jpg) |
+
+### Version 140
+
+- **A thing to try leaves the page where it was.** Round 25's markers for Sam, Priya and
+  Maureen all saw the make page change shape under them when a thing to try was pressed. On a
+  phone the list of things to try gave way to the one note, which is shorter, so Make my reel,
+  the player and everything under them went up 100 pixels (measured at 390: My notes ended at
+  498, then 398). Now, on the make page, the things to try and the notes share one room. Once
+  there is a note, the things to try go out of sight but keep their room, and the note sits
+  just above the line, as notes do in a chat and as they already did beside the player on a
+  laptop. Measured at 320 and 390 at all 27 Make it comfy settings: pressing a thing to try
+  moves nothing on the page. Where Make my reel is below the foot of the screen (bigger
+  letters on a 320 phone, or the biggest at 1366 x 650), the page still scrolls just far
+  enough to bring it into sight, as Version 135 made it. My notes is also 20 pixels shorter
+  before a press, because the empty list no longer takes a gap of its own.
+- **A note no taller than its words.** On a 320 phone a note's X went under its words with
+  the usual letters too, so "How does a plane stay up?" stood 120 pixels tall where its words
+  need 68. The X goes under only where the panel is narrower than 14rem, not 16. With the
+  usual letters on a 320 phone it now stays beside the words, and with bigger letters it still
+  goes under. Measured at 320 and 390 at all 27 settings with long words ("Responsibilities",
+  "Photosynthesis"): no word is cut.
+
+| The make page on a 390 phone, before a thing to try is pressed and after: before the change (first two), Make my reel and the player go up 100 pixels, and after it (last two), nothing moves and the note sits just above the line |
+| --- |
+| ![Four pictures of My notes above the player. In the first, Try one with two questions, the line and Make my reel; in the second, one note, the line and a gold Make my reel, with the player 100 pixels higher. In the third and fourth the same, but in the fourth the note sits low in the panel, just above the line, and the gold Make my reel and the player are where they were.](log/v140-a-thing-to-try-leaves-the-page-where-it-was.jpg) |
+
+| A note on a 320 phone: before (left), its X alone on a line under its words, and after (right), beside them |
+| --- |
+| ![Two pictures of My notes on a narrow phone with the note How does a plane stay up? On the left the note box is tall, with the X at its bottom right under the words. On the right it is two lines tall, with the X beside the words.](log/v140-a-note-no-taller-than-its-words.jpg) |

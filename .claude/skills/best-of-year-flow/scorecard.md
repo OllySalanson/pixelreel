@@ -20,7 +20,8 @@ pictures in How it works (pictures caught part way); stray white specks (the nig
 stars); My notes "off centre" on a 320 phone (26 pixels in from the left, and its shadow ends
 26 from the right, centred as every framed thing is); "two teals" under a reel (one class,
 one colour). Then Version 139 (four keys in two rows, whatever the letters) took away what
-round 18 saw on the way.
+round 18 saw on the way, and Version 140 (a thing to try leaves the page where it was, and a
+note no taller than its words) two of step 3's reasons.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -50,9 +51,9 @@ what to ask a reel about; and "Claude", never said to be an AI.
    words 30 pixels lower than its neighbours'; under the radio its sound waves, at rest, are
    seven dashes that read as a stray line; small pixel labels in the pictures stay small with
    the biggest letters. Plus Olly's words.
-3. **Start a first reel.** On a phone pressing a thing to try takes the list away and the
-   player, and Make my reel itself, up 100 pixels (measured, 498 to 398); on a 320 phone the
-   note it puts in is twice as tall as its words, its X alone on a line under them; with the
+3. **Start a first reel.** Since Version 140 pressing a thing to try moves nothing on a phone
+   (it took Make my reel and the player up 100 pixels), and a note on a 320 phone is no taller
+   than its words. Still: with the
    biggest letters at 1366 x 650 the box and Make my reel are under the foot of the screen;
    the page has no heading, and its biggest gold thing is the Play of a reel about making one.
    Plus My notes.
@@ -73,8 +74,7 @@ what to ask a reel about; and "Claude", never said to be an AI.
 
 ## Next
 
-Fix, weakest first: the make page's 100-pixel move on a phone, and the note twice as tall as
-its words (step 3); the two Sends that disagree (step 6); Watch it again beside Again (step 5);
+Fix, weakest first: the two Sends that disagree (step 6); Watch it again beside Again (step 5);
 "about a minute" beside 1:15 (step 1); the meta lines, the card rows and the radio's resting
 waves (step 2); the moon on its rule (step 7). Still not a fix of ours: Olly's words, his small
 icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may go under
@@ -113,3 +113,4 @@ icon keys, and the fold with the biggest letters at 1366 x 650 (whether the play
 | 6 Dec 2026 | 2. Understand | Posters line up, and the grids fill the page (Version 138) | 3 | 3 |
 | 6 Dec 2026 | - | Round 25: every step walked again, marked by four fresh agents | 2 to 3 | 3 (all) |
 | 6 Dec 2026 | 2, 3, 4, 5 | Four keys in two rows, whatever the letters (Version 139) | 3 | 3 |
+| 6 Dec 2026 | 3. Start a first reel | A thing to try leaves the page where it was, and a note no taller than its words (Version 140) | 3 | 3 |
