@@ -103,8 +103,11 @@ export function waitingFor(play, waited = 0) {
  * reels as there might be, read by `who`): the page has them all in its words, out of sight, so
  * that they keep room for the longest and none of them moves what is under them.
  */
-/** What a reel's page says the moment a reel made while it was open can be played (watch.js): under the picture, and to a screen reader. */
-export const READY = 'It is ready. Press Play to hear it.';
+/**
+ * What a reel's page says the moment a reel made while it was open can be played (watch.js): under the picture, and to a
+ * screen reader. Watch, not hear: it was said to someone on a bus with the sound off (round 57), and the site says "Watch it."
+ */
+export const READY = 'Your reel is ready. Press Play to watch it.';
 
 /** What the player says under the picture while a scene waits for a line Peter is still recording (player.js). */
 export const STILL = 'This line is still being recorded. It plays in a moment.';
