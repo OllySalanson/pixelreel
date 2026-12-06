@@ -4066,3 +4066,20 @@ they were not checked by speech-to-text this time.
 | Your reels on a 390 phone with one reel kept: as first drawn before (left), "No reels yet." and the foot; as first drawn now (middle), the heading only; and once the list is in, both before and now (right) |
 | --- |
 | ![Three pictures of Your reels on a phone. On the left, Your reels, No reels yet., a gold Make a pixel reel button and the dark foot of the page. In the middle, Your reels and plain paper under it. On the right, Your reels with one poster, Why the sky is blue, Made by you, Kept until 5 January, Rename and Delete, Make another reel, and the foot.](log/v208-your-reels-from-the-first-moment.jpg) |
+
+### Version 209
+
+- **The menu's rows alike, in the biggest letters.** Each row of the menu has its picture,
+  and its words beside it while their longest word has room there, or under it when it has
+  not. With the biggest letters made for dyslexia, most spaced, on a 390 phone, "Examples"
+  and "Questions" need 199 and 204 pixels and have 192, so they went under their pictures,
+  while "Your reels", "Add to your phone" and "Make it comfy" stayed beside theirs, broken
+  over two and three lines: the rows looked like two kinds of thing. Now the menu measures its
+  rows as it opens (and if the window changes while it is open), and where any row's words go
+  under its picture, every row's do, as posters line up their kind and length (Version 141).
+  The words then have the row's whole width: "Your reels" and "Add to / your phone" take one
+  and two lines, not two and three. Anywhere every row fits, nothing changes.
+
+| The menu on a 390 phone, OpenDyslexic, biggest and most spaced, open on Your reels: before (left), Examples and Questions under their pictures, the rest beside theirs; after (middle), every row's words under its picture; and after on a 320 phone (right) |
+| --- |
+| ![Three pictures of the menu's rows in big spaced letters. On the left, Examples and Questions have their pictures above them, while Your reels, Add to your phone and Make it comfy have their pictures to the left and their words broken over two or three short lines. In the middle and on the right, every row has its picture above its words.](log/v209-menu-rows-alike.jpg) |
