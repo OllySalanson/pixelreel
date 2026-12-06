@@ -61,8 +61,12 @@ export function startWatching() {
     if (takeKey(mine, { id, title: heading.textContent }, location.hash)) count('make_step', { step: 'reel_begun', from: 'button' });
     history.replaceState(history.state, '', location.pathname + location.search);
   }
-  // whoever made this reel has one of their own already: "Want one of your own?" is for whoever they send it to
-  if (readMine(mine).some((reel) => reel.id === id && reel.key)) document.getElementById('own')?.setAttribute('hidden', '');
+  // whoever made this reel has one of their own already: "Want one of your own?" is for whoever they send it to, and so is
+  // what the reel's end offers. There whoever made it is offered to send it on, and whoever was sent it to make one of their
+  // own (round 57: sent a reel, Jo was offered only to send it on, as the gold button under it did too)
+  const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
+  if (maker) document.getElementById('own')?.setAttribute('hidden', '');
+  for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end [data-send], .reel-end .reel-end-sent')) offer.remove();
   // My notes, beside the reel, where the service can write the next reel from them
   const notes = holder.dataset.here === 'on' ? startNotes(id) : null;
   // a reel made from the notes left on another leads back to that one

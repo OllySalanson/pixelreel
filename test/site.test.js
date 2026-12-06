@@ -557,6 +557,14 @@ describe('making a reel has a page of its own', () => {
     assert.match(css, /@media print \{[^@]*\n {2}\.watch-pair \{ display: none !important; \}/);
   });
 
+  it('offers whoever was sent a reel one of their own at its end, and whoever made it to send it on', () => {
+    // sent a reel, Jo was offered at its end only to send it on, as the gold button under it did too (round 57)
+    const html = readFileSync(root('site/pages/reel.html'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    const end = /<div class="reel-end" hidden>([\s\S]*?)<\/div>/.exec(html)[1];
+    assert.match(end, /<p class="reel-end-sent" id="end-sent" role="status" data-room><\/p>\s*(?:<!--[\s\S]*?-->\s*)?<a class="btn btn-gold" href="\{\{ownhref\}\}" data-own>\{\{owndo\}\}<\/a>\s*<button class="btn btn-paper" type="button" data-again>/, 'where "Want one of your own?" leads, in its words');
+    assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end \[data-send\], \.reel-end \.reel-end-sent'\)\) offer\.remove\(\);/, 'one or the other, never both');
+  });
+
   it('says what Pixel Reel is straight after a reel, before its scenes', () => {
     // someone sent a link with no words met what Pixel Reel is only on the fifth screen of a phone, after six scenes (round 57)
     for (const page of ['reel', 'watch']) {
