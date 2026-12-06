@@ -461,10 +461,16 @@ describe('making a reel has a page of its own', () => {
     assert.match(html.make, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
     assert.match(html.make, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*" hidden>/);
     // when the reel ends, the things to try, each a button
-    const end = html.make.slice(html.make.indexOf('<div class="reel-end" hidden>'), html.make.indexOf('<aside'));
+    const end = /<div class="reel-end" hidden>[\s\S]*?<\/div>\s*<\/div>/.exec(html.make)[0];
     const tries = [...end.matchAll(/<button class="btn btn-gold btn-small" type="button" data-suggest="([^"]+)">\1<\/button>/g)];
     assert.ok(tries.length >= 4, 'four things to try');
     assert.match(end, /data-again>Watch it again<\/button>/);
+    // My notes comes before the reel, so the box is the first thing met on a phone and by a screen reader,
+    // and the reel's end card straight after the reel, where the player looks for it
+    assert.match(html.make, /<div class="watch-pair">\s*<aside class="mynotes" id="mynotes"[\s\S]*?<\/aside>\s*<div class="reel" data-reel="site-how-to-make">[\s\S]*?<\/div>\s*<div class="reel-end" hidden>/);
+    // where there is room the reel still stands on the left, with the notes drawn over its frame, as beside any reel
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /@media \(min-width: 62rem\) \{[^@]*\n {2}\.watch-pair > \.mynotes:first-child \{ grid-area: 1 \/ 2; z-index: 1; \}\n {2}\.watch-pair > \.mynotes:first-child \+ \.reel \{ grid-area: 1 \/ 1; \}/);
     // the old form has gone
     assert.doesNotMatch(html.make, /id="maker"|id="maker-what"/);
     assert.match(html.make, /<p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="\/claude">Add Pixel Reel to Claude<\/a><\/p>/, 'and where reels are not made here, the way to Claude');
@@ -1296,7 +1302,7 @@ describe('what the make-one box takes, on the home page', () => {
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, TRY_ONE, 'each is a button of its own, the words it puts in');
     // the same four as over the end of its reel, which make a reel in one press, and Peter names the first two
-    const end = html.make.slice(html.make.indexOf('<div class="reel-end" hidden>'), html.make.indexOf('<aside'));
+    const end = /<div class="reel-end" hidden>[\s\S]*?<\/div>\s*<\/div>/.exec(html.make)[0];
     assert.deepEqual([...end.matchAll(/data-suggest="([^"]+)"/g)].map(([, words]) => words), TRY_ONE);
     const last = JSON.parse(readFileSync(root('reels/site-how-to-make/reel.json'), 'utf8')).scenes.at(-1).say;
     for (const words of TRY_ONE.slice(0, 2)) assert.ok(last.toLowerCase().includes(words.toLowerCase()), `Peter names "${words}"`);

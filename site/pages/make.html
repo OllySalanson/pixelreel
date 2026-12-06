@@ -10,6 +10,11 @@ description: Type, say or paste anything: a link, a meeting's transcript, a ques
   <div class="wrap watch-in" id="making" data-mic="{{mic}}">
     <h1 class="sr-only" id="make-title">Make a pixel reel</h1>
     <div class="watch-pair">
+      <!-- My notes, for a first reel: anything typed, said or pasted (a link, a transcript, questions), kept on
+           this device. notes.js wakes it where the service can write a reel itself. It comes before the
+           reel, so that the box is the first thing met on a phone and by a screen reader; where there is
+           room, it still stands to the right of the reel (site.css) -->
+      {{mynotes:first}}
       {{player:site-how-to-make}}
       <!-- when it ends: things to try, each made into a reel with one press (notes.js), where the service makes reels itself -->
       <div class="reel-end" hidden>
@@ -19,9 +24,6 @@ description: Type, say or paste anything: a link, a meeting's transcript, a ques
         </div>
         <button class="btn btn-paper" type="button" data-again>Watch it again</button>
       </div>
-      <!-- My notes, for a first reel: anything typed, said or pasted (a link, a transcript, questions), kept on
-           this device. notes.js wakes it where the service can write a reel itself -->
-      {{mynotes:first}}
     </div>
     <!-- on paper, where there is no reel to watch and nothing to type in: where to make one -->
     <div class="on-paper make-paper">

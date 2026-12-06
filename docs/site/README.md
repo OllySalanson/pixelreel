@@ -2357,3 +2357,19 @@ they were not checked by speech-to-text this time.
 | As someone coming back on a 390 x 844 phone, the home page and Your reels: before (left pair) and after (right pair) |
 | --- |
 | ![Four pictures. In the left pair, the home page's chip says By invitation, for now. Hello., and Your reels lists How to read your gas meter with Rename and Delete and nothing under it. In the right pair, the chip says Welcome back. Your reels, underlined as a link, and under the list on Your reels is a gold Make another reel button.](log/v118-welcome-back.jpg) |
+
+### Version 119
+
+- **On a phone, the make page puts the box first.** The make page's reel stood above My
+  notes, so on a 390 x 844 phone Make my reel showed only its top edge at the foot of the
+  first screen, and on a 320 x 700 phone nothing of My notes but its name was on it: the one
+  thing there to press was the reel's Play. My notes now comes before the reel in the page,
+  so on a phone the things to try, the box and Make my reel are all on the first screen
+  (Make my reel at 410 to 466 pixels down on the 390 phone, 471 to 527 on the 320), with the
+  reel about making one under them; a screen reader and the keyboard meet the box first too.
+  Where there is room, the reel still stands on the left and My notes on the right, drawn
+  over the reel's frame as beside any reel, so the pair looks exactly as it did.
+
+| The make page on a 390 x 844 phone (left pair) and a 320 x 700 one (right pair): before, then after |
+| --- |
+| ![Four pictures of the make page on phones. In each before, the reel How to make a pixel reel fills the top of the screen, and My notes starts under it: on the 390 phone its box is at the very bottom and Make my reel is cut off, on the 320 phone only the words My notes and Try one show. In each after, My notes is at the top with Try one, two questions to try, the Add a note line and Make my reel, and the reel starts under it.](log/v119-make-box-first.jpg) |
