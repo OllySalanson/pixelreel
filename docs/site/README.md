@@ -2854,3 +2854,19 @@ they were not checked by speech-to-text this time.
 | The examples on a 390 phone: before (left), "A chore 39 seconds" on one line beside "Homework" over "44 seconds", and after (right), every kind with its length under it |
 | --- |
 | ![Two pictures of six posters, two across: the gas meter, the pension letter, the volcano, the cup of tea, the offside rule and the sky. On the left the first two have their kind and length on one line and the rest on two; on the right all six have them on two.](log/v145-every-poster-says-its-kind-and-length-alike.jpg) |
+
+### Version 146
+
+- **Hearing Peter moves nothing.** Two things beside the radio in Meet Peter. At rest, its
+  sound waves were seven still dashes, which round 25's marker for Priya read as a stray line
+  under it. Now they are there only while Peter is heard, in room kept for them. And pressing
+  Hear Peter say hello moved the page: the button says Stop while he speaks, and at 1280 the
+  shorter Stop let Make a pixel reel about this come up beside it, so the radio and everything
+  under them went up 40 pixels and the section was 80 pixels shorter (measured, on main's code
+  too). Now the button keeps its width while it says Stop, as Send keeps its width while it
+  says Link copied (Version 123), and has its own again once Peter is quiet. Measured at 1280:
+  the waves' top and the section's height are the same before the press and during it.
+
+| Meet Peter at 1280, at rest and while Peter is heard: before (top), still dashes under the radio, and pressing moves Make a pixel reel about this up beside Stop and the page with it; after (bottom), nothing under the radio at rest, the waves while he is heard, and nothing moves |
+| --- |
+| ![Four pictures of Meet Peter. Top left, a row of dark dashes under the radio. Top right, red waves under the radio, a short Stop button with Make a pixel reel about this beside it, and the next heading higher up. Bottom left, nothing under the radio. Bottom right, red waves under the radio, and a Stop button as wide as Hear Peter say hello was, with Make a pixel reel about this still under it.](log/v146-hearing-peter-moves-nothing.jpg) |
