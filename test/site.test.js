@@ -748,6 +748,48 @@ describe("Peter's pace", () => {
   });
 });
 
+describe('what a reel offers at its end, taller than its picture', () => {
+  // a picture from 100 to 246 on a 320 phone, the bar under it to 290, the reel's title under that
+  const at = (top, bottom = top + 20) => { const classes = new Set(); return { classes, classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, getBoundingClientRect: () => ({ top, bottom }) }; };
+  const reel = (natural, hidden = false) => {
+    const screen = { offsetHeight: 146, getBoundingClientRect: () => ({ top: 100, bottom: 246 }) };
+    const end = { hidden, style: { minHeight: '' }, parentElement: screen,
+      get offsetHeight() { return Math.max(natural, parseFloat(this.style.minHeight) || 0); },
+      getBoundingClientRect() { return { top: 100, bottom: 100 + this.offsetHeight }; } };
+    const keys = at(380);
+    return { end, root: at(80), seek: at(246, 290), title: at(301), time: at(301), words: at(330), playKey: { parentElement: keys } };
+  };
+  const mark = (r) => (ReelPlayer.prototype.markEndOver.call(r), r);
+
+  it('reaches on to the foot of the bar under the picture, rather than cut through it beside where the full screen button was', () => {
+    const r = mark(reel(167));
+    assert.equal(r.end.style.minHeight, '190px');
+    assert.ok(r.root.classes.has('end-over'));
+    assert.ok(r.seek.classes.has('is-under'), 'the bar it lies over goes, as the words under it do');
+    assert.ok(!r.title.classes.has('is-under'), 'and what is under the bar stays');
+    r.end.parentElement.offsetHeight = 200;   // a wider picture (a phone turned on its side), where its words fit
+    mark(r);
+    assert.equal(r.end.style.minHeight, '', 'the room it took over the bar is not kept, so it measures its own words again');
+    assert.ok(!r.root.classes.has('end-over') && !r.seek.classes.has('is-under'));
+  });
+
+  it('is as tall as its own words where they reach further, and measures them afresh each time', () => {
+    const r = mark(reel(243));
+    assert.equal(r.end.style.minHeight, '190px', 'no taller than they make it');
+    assert.ok(r.title.classes.has('is-under'));
+    r.end.hidden = true;
+    mark(r);
+    assert.equal(r.end.style.minHeight, '', 'gone once it is');
+    assert.ok(!r.root.classes.has('end-over') && !r.seek.classes.has('is-under'));
+  });
+
+  it('leaves the bar alone where it fits in the picture', () => {
+    const r = mark(reel(140));
+    assert.equal(r.end.style.minHeight, '');
+    assert.ok(!r.root.classes.has('end-over') && !r.seek.classes.has('is-under'));
+  });
+});
+
 describe('Next on the last scene of a reel', () => {
   beforeEach(() => mock.timers.enable({ apis: ['setTimeout', 'Date'] }));
   afterEach(() => mock.timers.reset());

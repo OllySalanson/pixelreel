@@ -482,10 +482,15 @@ export class ReelPlayer {
    */
   markEndOver() {
     if (!this.end) return;
-    const over = !this.end.hidden && this.end.offsetHeight > this.end.parentElement.offsetHeight + 1;
+    const end = this.end, screen = end.parentElement;
+    if (end.style.minHeight) end.style.minHeight = '';   // first, as tall as its own words need
+    const over = !end.hidden && end.offsetHeight > screen.offsetHeight + 1;
     this.root.classList.toggle('end-over', over);
-    const reach = over ? this.end.getBoundingClientRect().bottom : -Infinity;
-    for (const part of [this.title, this.time, this.words, this.playKey.parentElement]) part.classList.toggle('is-under', part.getBoundingClientRect().top < reach);
+    // taller than the picture, its edge would cut through the bar under it (on a phone, beside the
+    // full screen button, which goes): it reaches on to the foot of that bar instead
+    if (over) end.style.minHeight = `${this.seek.getBoundingClientRect().bottom - screen.getBoundingClientRect().top}px`;
+    const reach = over ? end.getBoundingClientRect().bottom : -Infinity;
+    for (const part of [this.seek, this.title, this.time, this.words, this.playKey.parentElement]) part.classList.toggle('is-under', part.getBoundingClientRect().top < reach);
   }
 
   /**
