@@ -897,6 +897,23 @@ describe('Next on the last scene of a reel', () => {
   });
 });
 
+describe('posters, and the grids of cards on the home page', () => {
+  const css = readFileSync(root('site/css/site.css'), 'utf8');
+
+  it('balance a poster\'s title, and put what kind of reel it is at its foot, so a row of them lines up', () => {
+    assert.match(css, /\n\.poster \{ display: flex; flex-direction: column;/);
+    assert.match(css, /\n\.poster-title \{ [^}]*text-wrap: balance; \}/, 'no word left on a line of its own');
+    assert.match(css, /\n\.poster-meta \{ [^}]*margin: auto 1\.1rem 0; padding-top: 0\.6rem;/);
+    assert.match(css, /\n {2}\.poster-meta \{ margin: auto 0\.7rem 0; padding-top: 0\.45rem;/, 'on a phone too');
+  });
+
+  it('fill the page\'s width, three across at most, as the posters above them do', () => {
+    assert.match(css, /\n\.comfy-list \{ --gap: calc\(var\(--u\) \* 5\); display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, max\(17rem, \(100% - 2 \* var\(--gap\)\) \/ 3\)\), 1fr\)\);/);
+    assert.match(css, /\n\.voices-list \{ --gap: clamp\(1rem, 2vw, 1\.5rem\); display: grid; gap: var\(--gap\); margin-top: 1\.75rem;\n {2}grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, max\(21ch, \(100% - 2 \* var\(--gap\)\) \/ 3\)\), 1fr\)\); \}/);
+    for (const list of ['comfy-list', 'voices-list']) assert.doesNotMatch(css.split('\n').find((line) => line.startsWith(`.${list} {`)), /max-width/, `${list}: no narrower than the page`);
+  });
+});
+
 describe('the player\'s four buttons', () => {
   it('are the same in the drawn player on the home page, word for word, and go two by two where a real one\'s would', () => {
     const drawn = [.../<div class="specimen-keys" aria-hidden="true">([\s\S]*?)<\/div>/.exec(html.home)[1].matchAll(/<span(?: class="on")?>([^<]+)<\/span>/g)].map((m) => m[1]);
