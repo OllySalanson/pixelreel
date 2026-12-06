@@ -693,8 +693,9 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .mynotes-note > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; white-space: pre-line; }
 
 /* My notes: beside the player where there is room, as tall as it is, with their frames
-   joined, so the two read as one thing; under it on a phone. The player keeps the size it
-   has without them. */
+   joined, so the two read as one thing; under it on a phone (over it on the make page, where
+   it comes first, so the box is on the first screen). The player keeps the size it has
+   without them. */
 .mynotes { position: relative; display: flex; flex-direction: column; gap: 0.75rem; margin: calc(var(--u) * -2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); padding: 1rem 1.25rem 1.25rem; background: var(--navy); color: var(--cream);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(3, 6, 12, 0.55); }
 @media (min-width: 62rem) {
@@ -703,6 +704,14 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
   .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin-right: 0; }
   /* as tall as the player, and no taller: many notes scroll within it */
   .watch-pair > .mynotes { contain: size; margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
+  /* the make page has My notes first: the reel still stands on the left, and the notes are
+     drawn over it, as where they come second, so their frames join the same way */
+  .watch-pair > .mynotes:first-child { grid-area: 1 / 2; z-index: 1; }
+  .watch-pair > .mynotes:first-child + .reel { grid-area: 1 / 1; }
+}
+@media (max-width: 61.99rem) {
+  .watch-pair > .mynotes:first-child { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
+  .watch-pair > .mynotes:first-child:not([hidden]) + .reel { margin-top: calc(var(--u) * -2); }
 }
 .mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--gold); }
 /* The notes fill the room between the name and the line, as in a chat: the newest sits just
