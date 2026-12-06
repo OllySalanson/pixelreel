@@ -2870,3 +2870,16 @@ they were not checked by speech-to-text this time.
 | Meet Peter at 1280, at rest and while Peter is heard: before (top), still dashes under the radio, and pressing moves Make a pixel reel about this up beside Stop and the page with it; after (bottom), nothing under the radio at rest, the waves while he is heard, and nothing moves |
 | --- |
 | ![Four pictures of Meet Peter. Top left, a row of dark dashes under the radio. Top right, red waves under the radio, a short Stop button with Make a pixel reel about this beside it, and the next heading higher up. Bottom left, nothing under the radio. Bottom right, red waves under the radio, and a Stop button as wide as Hear Peter say hello was, with Make a pixel reel about this still under it.](log/v146-hearing-peter-moves-nothing.jpg) |
+
+### Version 147
+
+- **The moon clear of the line.** At the foot of every page a small moon hangs over the
+  footer's thin rule. Round 25's marker for Sam saw it sitting on the rule, and measured, it
+  did: the moon is drawn down to 48 screen pixels and the rule began at 48 (3rem), at 390 and
+  at 1280 alike, so the line ran into its foot. The rule now begins at 3.25rem, so one of the
+  night's pixels (four screen pixels) lies between the moon and the line at the smallest
+  letters, and more with bigger ones. The footer is 4 pixels taller.
+
+| The moon at the foot of Your reels on a 390 phone, three times as big: before (left), the foot of the moon on the rule; after (right), a gap of night between them |
+| --- |
+| ![Two close-up pictures of a cream pixel crescent moon on a night sky over a thin blue-grey line. On the left the lowest pixel of the moon touches the line; on the right there is a dark gap between them.](log/v147-the-moon-clear-of-the-line.jpg) |
