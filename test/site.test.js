@@ -579,6 +579,16 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(waitingFor({ state: 'writing', written: 1 }, 600).part >= waitingFor({ state: 'writing', written: 1 }, 1).part, 'nor does it go back when the wait has been long');
   });
 
+  it('fills the bar under the picture as it goes, where the reel\'s scenes will be, and moves nothing once it is ready', () => {
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    // one bar: the strip under the picture, which the player takes back once the reel plays; none drawn in the picture too
+    assert.match(watch, /made = root\.querySelector\('\.reel-seek-fill'\)/);
+    assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[^\n]*px\.sign\([^\n]*\n {4}made\.style\.width = `\$\{Math\.round\(part \* 1000\) \/ 10\}%`;/);
+    assert.doesNotMatch(watch, /px\.window\(|px\.rect\('#ffcc4d'/);
+    // on a phone's player the strip is as tall while waiting as once it plays, when the button to fill the screen joins it at its end
+    assert.match(css, /\n {2}\.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\) \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); \}\n {2}\.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\):not\(\.is-waiting\) \.reel-seek \{ margin-right: 2\.75rem; \}/);
+  });
+
   it('offers a way back from a reel that could not be made', () => {
     assert.match(html.reel, /<a class="btn btn-gold" id="watch-retry" href="\/make" hidden>Try something else<\/a>/);
     // and a way back to the form from a reel that did work, shown only to whoever made it there

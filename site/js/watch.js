@@ -77,9 +77,10 @@ export function startWatching() {
     for (const send of sends) send.dataset.send = title;
   };
 
-  // While waiting, Reelie keeps the screen warm, under a sign that says what is being done
-  // and a bar that fills as it is. `now` is what the service last said of the reel.
-  const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g);
+  // While waiting, Reelie keeps the screen warm, over a sign that says what is being done, and
+  // the bar under the picture, where the reel's scenes will be, fills as it is. `now` is what
+  // the service last said of the reel.
+  const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g), made = root.querySelector('.reel-seek-fill');
   let waiting = true, now = { state: 'unreachable' }, part = 0, sorry = null, again = null;
   const born = performance.now();
   const draw = (at) => {
@@ -91,16 +92,15 @@ export function startWatching() {
     g.imageSmoothingEnabled = false;
     px.sky('#0b1220', '#24476b');
     px.stars(t);
-    px.zoom(3, W / 2, 54, () => reelie(px, W / 2 - 13, 40, t, { still }));
+    px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, t, { still }));
     if (sorry) {
-      px.sign(sorry, W / 2, 126, 16, '#ebeac5');
+      px.sign(sorry, W / 2, 136, 16, '#ebeac5');
       return;
     }
     const wait = waitingFor(now, (at - born) / 1000);
     if (wait.part !== null) part = Math.max(part, wait.part);   // it never goes backwards
-    px.sign(`${wait.sign}${'.'.repeat(still ? 3 : 1 + (Math.floor(t * 1.5) % 3))}`, W / 2, 120, 16, '#ffcc4d');
-    px.window(W / 2 - 82, 148, 164, 12, '#0b1220');
-    px.rect('#ffcc4d', W / 2 - 80, 150, Math.round(160 * part), 8);
+    px.sign(`${wait.sign}${'.'.repeat(still ? 3 : 1 + (Math.floor(t * 1.5) % 3))}`, W / 2, 136, 16, '#ffcc4d');
+    made.style.width = `${Math.round(part * 1000) / 10}%`;   // the player takes the bar back once the reel plays
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), 120);
   };
   requestAnimationFrame(draw);
