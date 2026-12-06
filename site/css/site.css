@@ -147,6 +147,11 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 .hero-go .btn-big { padding-inline: 1.2rem; }   /* 1.3rem let the two miss a shared row by a third of a pixel at the widest */
 .chip { display: inline-block; max-width: none; margin: 0 var(--u) 1.25rem; padding: 0.3rem 0.8rem 0.2rem; font: 1.5rem/1.1 var(--pixel); letter-spacing: 0.02em; color: #141b2d; background: var(--teal);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--deep), 0 var(--u) 0 0 var(--deep), calc(var(--u) * -1) 0 0 0 var(--deep), var(--u) 0 0 0 var(--deep); }
+/* someone coming back to reels of their own (boot.js says so before the page is drawn) is greeted with the way to them */
+.chip-back { display: none; }
+:root[data-mine] .chip-back { display: inline-block; }
+:root[data-mine] .chip-hello { display: none; }
+.chip-back a { color: inherit; text-decoration-thickness: 0.1em; text-underline-offset: 0.15em; }
 h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; max-width: min(14em, 100%); }
 .hero h1 { font-size: clamp(2.9rem, 5.4vw + 0.75rem, 6rem); line-height: 1.04; letter-spacing: -0.03em; color: var(--cream); max-width: none; }
 .hero h1 span { display: block; color: var(--gold); }
@@ -681,6 +686,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .make-watch[data-here="on"] .make-elsewhere { display: none; }
 .yours { padding-block: clamp(2rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem); }
 .yours .mine { margin-top: 1rem; }
+.yours .mine > .btn { margin-top: 2rem; }
 .mine-none { display: grid; justify-items: start; gap: 1rem; margin-top: 1.5rem; }
 .mine-none[hidden] { display: none; }
 /* a long note (a pasted transcript, say) shows its first few lines; all of it is kept, and sent */

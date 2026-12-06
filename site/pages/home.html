@@ -8,7 +8,9 @@ fetch: /reels/pixel-reel/reel.json /reels/pixel-reel/audio/manifest.json
   <canvas class="scene" data-scene="hero" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
     <div class="hero-words" data-quiet>
-      <p class="chip">By invitation, for now. Hello.</p>
+      <p class="chip chip-hello">By invitation, for now. Hello.</p>
+      <!-- in its place for someone coming back to reels of their own on this device (boot.js says so before the page is drawn) -->
+      <p class="chip chip-back"><a href="/yours">Welcome back. Your reels <span aria-hidden="true">&gt;</span></a></p>
       <h1 id="hero-title">Watch it. <span>Don't read it.</span></h1>
       <p class="hero-lead">Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice.</p>
     </div>

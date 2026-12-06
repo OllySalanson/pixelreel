@@ -9,7 +9,7 @@ Update it with every fix, and say what was walked.
 Walked 6 December 2026 on `scripts/flow-stand.mjs`: Sam (390 x 844, iPhone), Priya
 (1280 x 800), Maureen (1366 x 650, biggest letters), Dev (same phone, a day on). Step 3
 walked again after Version 116 (things to try in an empty My notes on the make page), step 2
-after Version 117 (How it works as it works here).
+after Version 117 (How it works as it works here), step 7 after Version 118 (welcome back).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ after Version 117 (How it works as it works here).
 | 4. Wait | 5 | 5 | 4 | 4 | 4 | 4 | 5 | **4** |
 | 5. Watch | 5 | 5 | 5 | 5 | 5 | 4 | 5 | **4** |
 | 6. Share | 5 | 5 | 4 | 5 | 5 | 4 | 5 | **4** |
-| 7. Come back | 4 | 3 | 4 | 5 | 4 | 4 | 4 | **3** |
+| 7. Come back | 5 | 5 | 4 | 5 | 4 | 4 | 5 | **4** |
 
 ## Why each mark under 5
 
@@ -41,12 +41,16 @@ after Version 117 (How it works as it works here).
    Reelie, but not yet a moment of delight.
 5. **Watch.** Not yet walked with a screen reader or in high contrast for a made reel.
 6. **Share.** Not yet walked: the link's preview in a chat, and Print it on paper.
-7. **Come back.** Nothing on the home page or the make page shows Dev their reels: Your
-   reels is in the bar on a laptop, and sixth in the Menu on a phone.
+7. **Come back.** Since Version 118 the home page greets Dev with "Welcome back. Your reels"
+   and Your reels has Make another reel. Still: Your reels is a plain list of names, with no
+   picture of each reel to know it by, and the greeting's link is small on a phone.
 
 ## Next
 
-Step 7, Come back: the last step on 3.
+Every step is on 4. Walk them all again, as every visitor, with fresh eyes, and take the
+lowest cell next: the candidates are step 1 (the big gold button under the player on a phone,
+the bar's Claude button with no word on a phone) and step 4 (Make my next reel offered while
+the first is still being written).
 
 ## History
 
@@ -55,3 +59,4 @@ Step 7, Come back: the last step on 3.
 | 6 Dec 2026 | - | First walk | - | - |
 | 6 Dec 2026 | 3. Start a first reel | Things to try in an empty My notes on the make page (Version 116) | 3 | 4 |
 | 6 Dec 2026 | 2. Understand | How it works and Good to know say how it works here (Version 117) | 3 | 4 |
+| 6 Dec 2026 | 7. Come back | Welcome back on the home page, Make another reel on Your reels (Version 118) | 3 | 4 |
