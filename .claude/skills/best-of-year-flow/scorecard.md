@@ -17,7 +17,8 @@ every browser command takes seconds); ticks out of line and an arrow to nothing 
 (pictures that play through once, caught part way). Then Version 125 (nothing moves while a
 reel is made) took step 4's Polish to 4, and Version 126 (the drawn player says Sound on)
 step 2's. Version 127 (Next rests at the end of a reel) and Version 128 (the end of a reel no longer cuts
-the bar under it) took two of step 5's reasons away.
+the bar under it) took two of step 5's reasons away, and Version 129 (Try one offers ones not
+made yet) one of step 3's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -49,7 +50,7 @@ notes" and "Add a note" for what to ask a reel about (all four, and three put it
 3. **Start a first reel.** The biggest gold thing on the make page is the Play of a reel about
    making one, so the obvious first press leads away from making; at 1366 x 650 with the
    biggest letters the box and Make my reel are under the foot of the screen; the paperclip and
-   microphone have no words; Try one offers again what was just made. Plus My notes.
+   microphone have no words. Since Version 129 Try one offers ones not made yet. Plus My notes.
 4. **Wait.** Since Version 125 nothing under the picture moves when the reel can be played or
    is ready. Still: at 1366 x 650 with the biggest letters the words saying what is happening
    are under the foot of the screen; for half a minute there is a still Reelie beside an empty
@@ -69,8 +70,8 @@ notes" and "Add a note" for what to ask a reel about (all four, and three put it
 
 ## Next
 
-Every step is on 3 again, by fresh eyes. The first 3s that are ours and not a fold: step 3's
-Try one offering what was just made, then step 5's two ways to watch again at the end. The folds at 1366 x 650 with the biggest letters (steps 1, 3, 4, 5)
+Every step is on 3 again, by fresh eyes. The first 3s that are ours and not a fold: step 5's
+two ways to watch again at the end, then step 3's paperclip and microphone with no words. The folds at 1366 x 650 with the biggest letters (steps 1, 3, 4, 5)
 are one question: whether the player may go under 32rem there, so its words and keys fit.
 
 ## History
@@ -93,3 +94,4 @@ are one question: whether the player may go under 32rem there, so its words and 
 | 6 Dec 2026 | 2. Understand | The drawn player says Sound on (Version 126) | 3 | 3 (Polish 3 to 4) |
 | 6 Dec 2026 | 5. Watch | Next rests at the end of a reel (Version 127) | 3 | 3 |
 | 6 Dec 2026 | 5. Watch | The end of a reel no longer cuts the bar under it (Version 128) | 3 | 3 |
+| 6 Dec 2026 | 3. Start a first reel | Try one offers ones not made yet (Version 129) | 3 | 3 |

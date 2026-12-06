@@ -309,6 +309,8 @@ const NOTE_KEYS = {
  * first two), and in My notes there while it is empty, where one press makes it a note.
  */
 export const TRY_ONE = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is yawning catching?', 'How do bees make honey?'];
+/** More things to try, in My notes on the make page only: they come up in place of any of TRY_ONE this device has made a reel of (boot.js). */
+export const TRY_MORE = ['Why is the sea salty?', 'How do fireflies glow?', 'Why do onions make you cry?', 'How does a fridge keep cold?'];
 
 /**
  * How it works on the home page: three steps, each with a picture from the reel of them.
@@ -366,6 +368,7 @@ const suggestHtml = () => TRY_ONE.map((words) => `<button class="btn btn-gold bt
  * On the make page, while there is nothing in it yet, it has things to try (TRY_ONE) above
  * the line: a first-timer sees at once what can go in, and one press puts one in as a note,
  * for the one button to make. They go once there is a note, and the box is as everywhere else.
+ * TRY_MORE wait under them, out of sight, for someone who has made a reel of one already.
  */
 export function notesHtml(first = false, { shown = false } = {}) {
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" aria-label="${label}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name === 'save' ? 'up' : name])}</button>`;
@@ -375,7 +378,7 @@ export function notesHtml(first = false, { shown = false } = {}) {
   <div class="mynotes-try" id="mynotes-try">
     <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
-      ${TRY_ONE.map((words) => `<li><button class="mynotes-try-one" type="button" data-try-note>${escapeHtml(words)}</button></li>`).join('\n      ')}
+      ${[...TRY_ONE, ...TRY_MORE].map((words) => `<li><button class="mynotes-try-one" type="button" data-try-note>${escapeHtml(words)}</button></li>`).join('\n      ')}
     </ul>
   </div>` : ''}
   <form class="mynotes-add" id="mynotes-add">

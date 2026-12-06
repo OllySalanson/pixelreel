@@ -54,4 +54,27 @@
   addEventListener('resize', fit);
   document.fonts?.addEventListener('loadingdone', fit);
   new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size'] });
+
+  // Things to try on the make page (Try one, in My notes) that this device has made a reel of
+  // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is
+  // offered ones they have not had, as soon as the list has been read and so before it is drawn.
+  let tried = [];
+  try { tried = JSON.parse(localStorage.getItem('pixelreel-tried') || '[]'); } catch { /* none made */ }
+  if (Array.isArray(tried) && tried.length) {
+    let sorted = false;
+    const sort = () => {
+      const list = document.querySelector('.mynotes-try-list');
+      if (sorted || !list) return;
+      sorted = true;
+      const ones = [...list.children];
+      for (const words of tried) {
+        const one = ones.find((li) => li.textContent.trim() === words);
+        if (one) list.append(one);
+      }
+    };
+    // the list is all there once what follows it is (or the page has been read, if it has none)
+    const reading = new MutationObserver(() => { if (document.getElementById('mynotes-add')) { reading.disconnect(); sort(); } });
+    reading.observe(root, { childList: true, subtree: true });
+    addEventListener('DOMContentLoaded', () => { reading.disconnect(); sort(); });
+  }
 }
