@@ -1,5 +1,6 @@
 // Runs before the page is drawn, so that nothing jumps once it is. It puts back the comfort
-// settings chosen last time (see comfort.js), and keeps the bar across the top on one row.
+// settings chosen last time (see comfort.js), says whether this device has reels of its own,
+// and keeps the bar across the top on one row.
 {
   const root = document.documentElement;
   try {
@@ -9,6 +10,15 @@
     }
   } catch {
     // nothing saved, or nowhere to save it: the page keeps its usual look
+  }
+  // Whether this device has reels of its own that are still kept (Your reels, mine.js), so the
+  // home page greets someone coming back with the way to them from the first moment, rather
+  // than changing its words once the scripts have run.
+  try {
+    const mine = JSON.parse(localStorage.getItem('pixelreel-mine') || '[]');
+    if (Array.isArray(mine) && mine.some((reel) => typeof reel?.id === 'string' && !(typeof reel.expires === 'string' && Date.parse(reel.expires) <= Date.now()))) root.dataset.mine = 'yes';
+  } catch {
+    // nothing kept: a first visit
   }
   // Whether the browser has a voice, for what reads the page aloud (aloud.js): said here, before
   // the page is drawn, so that "Read this page to me" is there from the start, rather than

@@ -75,7 +75,7 @@ narrator ([Who reads](#who-reads)).
 | `site/layout.html` | The shell every page shares: the bar across the top, the foot, Make it comfy and the theatre. |
 | `site/pages/*.html`, `*.md` | A page each. The comment at the top holds its `title` and `description`. Plain pages are Markdown. `reel.html` is the page every shared reel is watched on (`/r/<id>`), and `watch.html` the page each of the site's own reels has to be sent by (`/watch/<name>`: the examples in `EXAMPLES`, in `service/site.mjs`, which also writes their posters). |
 | `site/css/site.css` | The whole look. |
-| `site/js/` | `main.js` wakes the page up; `player.js` is the player; `theatre.js` plays a reel over the page; `shots.js` draws reel pictures as illustrations; `scenery.js` and `landscape.js` draw the night scenes; `comfort.js` is Make it comfy; `boot.js` runs before the page is drawn, to put its settings back and to keep the bar across the top on one row; `signal.js` is the test card on a page that is not there; `maker.js` writes what to say to Claude; `watch.js` is the page a shared reel is watched on; `send.js` copies words and passes a reel on; `count.js` counts visits with Google Analytics, where the service says to; `ruler.js` is the reading ruler; `pace.js` is the clock that lets Peter read slower or quicker; `sprites.js` is the site's own pixel art. |
+| `site/js/` | `main.js` wakes the page up; `player.js` is the player; `theatre.js` plays a reel over the page; `shots.js` draws reel pictures as illustrations; `scenery.js` and `landscape.js` draw the night scenes; `comfort.js` is Make it comfy; `boot.js` runs before the page is drawn, to put its settings back, to say whether this device has reels of its own (for the home page's greeting), and to keep the bar across the top on one row; `signal.js` is the test card on a page that is not there; `maker.js` writes what to say to Claude; `watch.js` is the page a shared reel is watched on; `send.js` copies words and passes a reel on; `count.js` counts visits with Google Analytics, where the service says to; `ruler.js` is the reading ruler; `pace.js` is the clock that lets Peter read slower or quicker; `sprites.js` is the site's own pixel art. |
 | `site/js/menu.js` | The menu a Menu button opens, where the bar across the top has no room for its links (`boot.js` decides): the same links as big rows, with Make it comfy and the way to add Pixel Reel to Claude. A link added to the bar goes in the menu too (a test says so). |
 | `site/js/aloud.js` | Press words to hear them: works out what a press reads (never a button, a link or a player), and says it with the browser's own voice a sentence at a time, at the pace chosen. It takes its turn with the players, so only one thing talks. |
 | `site/js/qr.js` | Makes a QR code from an address, with nothing loaded from anywhere else. The service draws it into a page where the page says `{{scan}}`: the code that opens the page about the phone. |
@@ -2340,3 +2340,20 @@ they were not checked by speech-to-text this time.
 | How it works on a 390 x 844 phone where reels are made here: before (left pair) and after (right pair) |
 | --- |
 | ![Four pictures of How it works on a phone. In the left pair, step 1 is Add it to Claude, with a picture of You, Claude and Pixel Reel, step 2 Ask for a reel with a chat with Claude, and step 3 Press play, It plays right there in the chat. In the right pair, step 1 is Ask for a reel, Type a question, or paste a link or a whole letter, with pictures of a question, a link and a photo and Make one now; step 2 Wait a minute, Claude writes the scenes, Peter reads them out; step 3 Press play, It plays right here.](log/v117-how-here.jpg) |
+
+### Version 118
+
+- **Coming back, the home page shows the way to your reels.** Someone who had made a reel met
+  the same home page as a stranger ("By invitation, for now. Hello."), and on a phone Your
+  reels was sixth in the Menu. Now, where this device has reels of its own still kept, the
+  chip at the top says "Welcome back. Your reels >", a link to them. The small script that
+  runs before the page is drawn (boot.js) says so, and the stylesheet shows one greeting or
+  the other, so nothing changes once the page is up. Nothing is sent anywhere: the list is
+  the browser's own, as before.
+- **Your reels has the way to another.** With reels listed, it had nothing to press but
+  their names, Rename and Delete. A gold Make another reel is now under them, as a reel's own
+  page has.
+
+| As someone coming back on a 390 x 844 phone, the home page and Your reels: before (left pair) and after (right pair) |
+| --- |
+| ![Four pictures. In the left pair, the home page's chip says By invitation, for now. Hello., and Your reels lists How to read your gas meter with Rename and Delete and nothing under it. In the right pair, the chip says Welcome back. Your reels, underlined as a link, and under the list on Your reels is a gold Make another reel button.](log/v118-welcome-back.jpg) |

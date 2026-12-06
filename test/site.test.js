@@ -1004,7 +1004,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, fitsFrom = 0, voice = false } = {}) => {
+  const boot = ({ saved = null, mine = null, fitsFrom = 0, voice = false } = {}) => {
     const bar = {
       dataset: {},
       get children() {
@@ -1014,7 +1014,7 @@ describe('before the page is drawn', () => {
     };
     const page = {
       watchers: [], heard: {}, html: { dataset: {} },
-      localStorage: { getItem: () => saved },
+      localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe() {} disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {})
@@ -1038,6 +1038,21 @@ describe('before the page is drawn', () => {
     assert.equal(boot().page.html.dataset.speech, undefined);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\nhtml:not\(\[data-speech\]\) \[data-needs-speech\] \{ display: none !important; \}/, 'and without one, or without the scripts, it stays out of sight');
+  });
+
+  it('says whether this device has reels of its own still kept, so the home page greets someone coming back from the first moment', () => {
+    const kept = (days) => ({ id: 'abcdefghijklmnopqrstuv', title: 'Tea', expires: new Date(Date.now() + days * 86400000).toISOString() });
+    assert.equal(boot({ mine: JSON.stringify([kept(3)]) }).page.html.dataset.mine, 'yes');
+    assert.equal(boot({ mine: JSON.stringify([{ id: 'abcdefghijklmnopqrstuv' }]) }).page.html.dataset.mine, 'yes', 'one with no day to go is kept');
+    for (const none of [null, '[]', 'not json', '{"id":"x"}', JSON.stringify([kept(-1)]), JSON.stringify([null, 7, { title: 'no id' }])]) {
+      assert.equal(boot({ mine: none }).page.html.dataset.mine, undefined, String(none));
+    }
+    // the home page has both greetings, and the stylesheet shows one, so nothing changes once the scripts run
+    assert.match(html.home, /<p class="chip chip-hello">By invitation, for now\. Hello\.<\/p>\s*<p class="chip chip-back"><a href="\/yours">Welcome back\. Your reels <span aria-hidden="true">&gt;<\/span><\/a><\/p>/);
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.chip-back \{ display: none; \}\n:root\[data-mine\] \.chip-back \{ display: inline-block; \}\n:root\[data-mine\] \.chip-hello \{ display: none; \}/);
+    // and Your reels has the way to another, under them
+    assert.match(html.yours, /<p class="said" id="mine-said" role="status"><\/p>\s*<a class="btn btn-gold btn-big" href="\/make">Make another reel<\/a>\s*<\/div>/);
   });
 
   it('lets go of one thing at a time until the bar across the top is on one row', () => {
