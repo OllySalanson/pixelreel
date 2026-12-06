@@ -50,6 +50,25 @@ export function sentFirst(storage, id, sent, left = []) {
   writeNotes(storage, 'make', left);
 }
 
+/** The longest name that what was asked for is shown by, while its reel is written. */
+export const ASKED_MAX = 60;
+
+/**
+ * What reel `id` was asked for on the make page, on this device, while its page waits for it:
+ * the first note it was asked with, on one line and cut at a word to no more than ASKED_MAX
+ * letters; or '' (asked for with a photo or a PDF alone, elsewhere, or already settled).
+ */
+export function askedFor(storage, id) {
+  let asked;
+  try { asked = JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'); } catch { asked = null; }
+  const note = Array.isArray(asked) ? asked.find((one) => typeof one === 'string' && one.trim()) : null;
+  if (!note) return '';
+  const line = note.replace(/\s+/g, ' ').trim();
+  if (line.length <= ASKED_MAX) return line;
+  const room = line.slice(0, ASKED_MAX), space = room.lastIndexOf(' ');
+  return `${(space > ASKED_MAX / 2 ? room.slice(0, space) : room).replace(/[\s,.;:!?-]+$/, '')}…`;
+}
+
 /**
  * Reel `id`'s page says how it went: made, and the notes it was asked with are done with;
  * or not, and they go back on the make page (before any written since), for "Try something
@@ -180,6 +199,7 @@ export function startNotes(id, { first = false } = {}) {
     // words are written down. With nothing to make a reel from yet, the button is not gold,
     // but it can still be pressed: that puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable || micBusy;
+    panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make my next reel out of sight until it is
     make.setAttribute('aria-disabled', String(!canMake({ notes: notes.length, clipped: Boolean(clipped), words })));
     box.disabled = full();
     box.placeholder = full() ? `${NOTES_MAX} notes is the most` : 'Add a note';

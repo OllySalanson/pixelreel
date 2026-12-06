@@ -11,14 +11,15 @@ Priya (1280 x 800), Maureen (1366 x 650, biggest letters) and a 320 x 700 phone,
 from landing to coming back, a picture at each, then marked by a fresh agent from the pictures
 alone (as the skill says) and its layout claims measured. Fresh eyes were stricter than the
 first walks: every step has a 3 somewhere, so each is on 3 again. Step 3 walked again after
-Version 119 (on a phone, the make page puts the box first).
+Version 119 (on a phone, the make page puts the box first), step 4 after Version 120 (the
+wait says what was asked, and asks nothing more).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Land | 4 | 4 | 4 | 5 | 3 | 3 | 3 | **3** |
 | 2. Understand | 4 | 5 | 5 | 5 | 4 | 5 | 3 | **3** |
 | 3. Start a first reel | 3 | 4 | 4 | 5 | 3 | 3 | 3 | **3** |
-| 4. Wait | 4 | 4 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 4. Wait | 5 | 5 | 4 | 5 | 3 | 4 | 3 | **3** |
 | 5. Watch | 4 | 4 | 5 | 5 | 3 | 4 | 5 | **3** |
 | 6. Share | 5 | 5 | 4 | 5 | 3 | 4 | 4 | **3** |
 | 7. Come back | 4 | 5 | 3 | 5 | 4 | 4 | 4 | **3** |
@@ -42,12 +43,13 @@ Version 119 (on a phone, the make page puts the box first).
    the biggest letters the box is cut by the foot of the screen (its pair is taller than the
    screen, as the player never goes under 32rem), though a thing to try is on it and pressing
    one brings Make my reel into view.
-4. **Wait.** While the first reel is being written, My notes under it offers Make my next
-   reel. What was asked is not shown anywhere ("Your reel"). Under the picture is an empty
-   strip, the bar the reel's scenes will fill. At 1366 x 650 with the biggest letters, the
-   words saying what is happening are cut by the foot of the screen, beside an empty My notes.
-   Only the thin bar moves; Reelie stands still. "Claude is writing it" names someone Maureen
-   has never heard of.
+4. **Wait.** Since Version 120 the reel is named by what was asked until Claude names it, and
+   nothing offers a next reel before there is a first. Still: under the picture is an empty
+   strip, the bar the reel's scenes will fill, though Claude has written six of them; beside
+   it on a laptop, My notes is a tall empty panel. At 1366 x 650 with the biggest letters, the
+   words saying what is happening are cut by the foot of the screen. Only the thin bar moves;
+   Reelie stands still. "Claude is writing it" names someone Maureen has never heard of (who
+   writes it is said honestly, and How it works says the same).
 5. **Watch.** Two Plays in one player before it starts (the big one and the key). At 1366 x
    650 with the biggest letters, the caption and the keys are under the foot of the screen
    while it plays. Next straight to a scene shows its first moment, which can be nearly empty.
@@ -62,10 +64,10 @@ Version 119 (on a phone, the make page puts the box first).
 
 ## Next
 
-Every step is on 3, so the tie goes to the one more visitors meet, then the earlier: all of
-them meet steps 1 and 3, and step 3's names are Olly's, so step 1, Land: the gold button and
-Watch this whole page cut by the foot of the first screen on a short laptop. Then step 4's
-Make my next reel while the first is still being written, which every maker meets.
+Every step is on 3. Step 1 ties and comes first, but its 3s are a fold that falls somewhere
+different at every height (no layout keeps all of it above every fold) and Olly's own words.
+So the next fix that is ours is step 4's Polish, which every maker meets: the empty strip
+under the waiting picture, which the scenes Claude has written could fill as they come.
 
 ## History
 
@@ -77,3 +79,4 @@ Make my next reel while the first is still being written, which every maker meet
 | 6 Dec 2026 | 7. Come back | Welcome back on the home page, Make another reel on Your reels (Version 118) | 3 | 4 |
 | 6 Dec 2026 | - | Round 5: every step walked again, marked by fresh eyes | 4 (all) | 3 (all) |
 | 6 Dec 2026 | 3. Start a first reel | On a phone, the make page puts the box first (Version 119) | 3 | 3 (First use 3 to 4) |
+| 6 Dec 2026 | 4. Wait | The wait says what was asked, and asks nothing more (Version 120) | 3 | 3 (Clear 4 to 5, First use 4 to 5) |
