@@ -6,34 +6,37 @@ Update it with every fix, and say what was walked.
 
 ## Now
 
-Walked again 6 December 2026, round 45, on `scripts/flow-stand.mjs` after Version 160: Sam
-(390 x 844, iPhone), Priya (1280 x 800), Maureen (1366 x 650, biggest letters) and a 320 x 700
-phone, every step, a picture at each, each visitor's pictures marked by a fresh agent of its
-own, and every layout claim measured before it was believed. Five steps are at 3 and one at 2,
-with 15 cells at 3 as in round 40. Up since round 40: Land's Everyone, step 2's Delight and
-Polish, step 3's First use, step 4's Clear and Speed, step 5's First use and Speed, and step 7's
-Clear, Polish and Everyone (Versions 154 to 160). Down: Share, which Maureen's marker gave a 2:
-pressed over the end of her reel, Send said Link copied and nothing more, as what to do next was
-said under the reel, a screen down. Version 161 (the end says what to do with the link) takes
-that away, so Share is back to 3, Version 162 (the gold button whole on a short laptop) one
-of Land's, Version 163 (one frame round the player and My notes) one each of steps 3, 4
-and 5, and Versions 164 (the reel's name moves nothing when it comes) and 165 (the wait's bar
-ends full) two more of step 4's.
-Not marked, as they are the walk's own doing or measured false: a clock "at 0:14 four seconds
-after Play" (the walk's own presses take some 15 seconds, as in rounds 25 and 40); the page
-"moving up 355 pixels" at the end and "back at the top" on Send (a press by the walk brings the
-key it presses into view); a title card's words half typed at the ready moment ("A mountain
-with a h": a title card types its words in each time round); a lighter Make it shorter (the
-walk's pointer left on it).
+Walked again 6 December 2026, round 50, on `scripts/flow-stand.mjs` after Version 165: Sam
+(390 x 844, iPhone), Priya (1280 x 800), Maureen (1366 x 650, biggest letters) and Dev on a
+320 x 700 phone, every step, a picture at each, each visitor's pictures marked by a fresh agent
+of its own, and every layout claim measured before it was believed. Every step is at 3, with
+no 2 (round 45 had one), and 16 cells are at 3 (15 in round 45). Up since round 45: step 4's
+First use and Delight, and step 6's First use and Delight (Versions 161 to 165). Down: Land's
+Polish (two Plays on a phone's first screen, the bar's wordless Claude button, the top edge of
+the next button at the foot of a short laptop's screen), step 2's Delight and Polish (an arrow
+to nothing in How it works), step 5's First use (Maureen: with the biggest letters at 1366 x 650
+the player's keys are under the foot of the screen while it plays, which round 45 put down to
+Polish) and step 6's No dead ends (two makes with two names; "paste" taken as known). All four
+markers found "Link copied" said twice when Send is pressed at a reel's end, on the button and
+in the line under it (round 45's Version 161): Version 166 (the end says Link copied once)
+takes that away, so Share's Polish is 4.
+Not marked, as they are the walk's own doing or measured false: a clock "at 0:16 four seconds
+after Play" (the walk's own presses take some 15 seconds, as in rounds 25, 40 and 45); the page
+"jumping to the top" on Send and "scrolling up 137 pixels by itself" when a thing to try is
+pressed (a press by the walk brings the key it presses into view); a title card "with no title"
+at the ready moment and "blinking" later (a title card types its words in each time round);
+"Keep it on this computer" on Dev's phone (the 320 walk has a computer's user agent: on a
+phone's it says phone); the bar "full, then empty" at 5 and 15 seconds at 320 (Version 165:
+filled to its end, it fades, which two pictures ten seconds apart cannot show).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1. Land | 4 | 3 | 3 | 4 | 4 | 4 | 4 | **3** |
-| 2. Understand | 3 | 4 | 5 | 4 | 4 | 4 | 3 | **3** |
+| 1. Land | 4 | 3 | 3 | 4 | 3 | 4 | 4 | **3** |
+| 2. Understand | 3 | 4 | 4 | 4 | 3 | 4 | 3 | **3** |
 | 3. Start a first reel | 3 | 4 | 4 | 5 | 3 | 4 | 3 | **3** |
-| 4. Wait | 4 | 4 | 3 | 4 | 3 | 4 | 4 | **3** |
-| 5. Watch | 4 | 5 | 4 | 5 | 3 | 4 | 3 | **3** |
-| 6. Share | 4 | 3 | 3 | 5 | 3 | 4 | 4 | **3** |
+| 4. Wait | 4 | 5 | 4 | 4 | 3 | 4 | 4 | **3** |
+| 5. Watch | 4 | 3 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 6. Share | 4 | 4 | 4 | 5 | 4 | 4 | 3 | **3** |
 | 7. Come back | 4 | 5 | 4 | 5 | 3 | 4 | 4 | **3** |
 
 ## Why each mark under 5
@@ -44,42 +47,52 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 "Make a pixel reel about this" (make or play? about what? It has a Play mark); "My notes" and
 "Add a note" for what to ask a reel about; and "Claude", never said to be an AI.
 
-1. **Land.** Since Version 162 the gold Make a pixel reel now is whole on a short laptop's first
-   screen at every letter size (at 1366 x 650 with the usual letters, the whole top of the page
-   is). Still: with the biggest letters "Free. Nothing to sign up for." is a screen down
-   (Maureen, First use 3), and in OpenDyslexic with the biggest letters so is the gold button;
-   the first screen's picture is the title card, which says the headline again, where a scene
-   would show what a reel is (Priya, Delight 3); "Aa" and the bar's Claude button say nothing on
-   a phone; on a short screen the top edge of the next button can show at the foot. Plus the
-   chip.
-2. **Understand.** Small pixel labels in the pictures; the page is long (the examples start on
-   the ninth screen at 1280); a star in the gutters between posters on a phone, and the Play on
-   the offside pitch's corner. Plus Olly's words.
-3. **Start a first reel.** Since Version 163 one frame goes round the player and My notes, with
-   one line between them, where a dark line ran through the cream; with the biggest letters at 1366 x 650 the box
-   and Make my reel are under the foot of the screen; the page has no heading, and its biggest
-   gold thing is the Play of a reel about making one; at 1280 the first thing to try takes two
-   lines, the others one. Plus My notes.
-4. **Wait.** The length changes after "It is ready" as Peter's lines come in (0:43, 0:44), and
-   the scene marks on the bar move with it; a still Reelie for the wait.
+1. **Land.** The first screen's picture is the title card, which says the headline again, where
+   a scene would show what a reel is (Sam, Delight 3); on a phone the picture's Play and the
+   keys' Play are both on the first screen, and "Aa" and the bar's Claude button say nothing
+   (Sam, Polish 3); with the biggest letters at 1366 x 650 the top edge of the button after the
+   gold one shows at the foot of the screen, and the hero player's keys are under it (Maureen,
+   Polish 3), and "Free. Nothing to sign up for." is a screen down; in OpenDyslexic with the
+   biggest letters so is the gold button. Plus the chip.
+2. **Understand.** In How it works, the picture for "Wait a minute" has an arrow after "Claude
+   writes" that points at nothing (Priya at 1280, Sam at 390); the three cards there have
+   headings at different heights; "Add Pixel Reel to Claude" is as big as the gold button just
+   above it on a phone; small pixel labels in the pictures; the page is long (the examples start
+   on the ninth screen at 1280). Plus Olly's words.
+3. **Start a first reel.** The page has no heading, and its biggest gold thing is the Play of a
+   reel about making one; Make my reel looks like a button before anything is given, and nothing
+   says why it does nothing; with the biggest letters at 1366 x 650 the box and Make my reel are
+   under the foot of the screen; at 1280 the first thing to try takes two lines, the others one.
+   Plus My notes.
+4. **Wait.** Under a reel being made, the first of the buttons under the player is cut by the
+   foot of the screen at 1280 x 800, 1366 x 768, 1440 x 900 and 1536 x 864 (by 4 to 8 pixels on
+   a reel's page; on the page of a reel just made, which keeps room for longer words, only its
+   top 20 pixels show at 1280 x 800); on a phone the bar is the width of the picture while it
+   waits and shorter once the button to fill the screen joins it; the length changes after "It
+   is ready" as Peter's lines come in (0:48, 0:47), and the scene marks on the bar move with it;
+   a still Reelie for the wait. Plus My notes, an empty column beside a reel being made.
 5. **Watch.** Make my next reel (My notes) and Make another reel are two makes with two names
-   (three markers); "Sound on" may read as a state; with the biggest letters at 1366 x 650 the
-   caption and keys are under the foot of the screen while it plays; the end card is a plain
-   black frame.
-6. **Share.** Since Version 161 the end says "Link copied. Paste it into an email or a message."
-   under its Send. Still: on a computer there is no way to send but pasting (Maureen); "Link
-   copied" is gold like a button; nothing shows what the friend will get, and "Only people with
-   this link can watch. It is deleted on 5 January." is under the reel, in grey.
-7. **Come back.** With the biggest letters at 1366 x 650 the home page's gold button is cut, as
-   in step 1, and on Your reels the one card is cut by the foot of the screen; the welcome back
-   is a small tag; a reel on Your reels has no Send; Make it again offers the same things to try
-   as the first visit.
+   (all four markers); with the biggest letters at 1366 x 650 the keys are under the foot of the
+   screen while it plays (Maureen, First use 3); the buttons under the player cut by the foot of
+   the screen, as in step 4; "Sound on" may read as a state; the end card is a plain black
+   frame.
+6. **Share.** Since Version 166 Link copied is said once, on the button, and the words under it
+   say what to do next. Still: on a computer there is no way to send but pasting, and nothing
+   says how to paste (Maureen, No dead ends 3); Make my next reel and Make another reel, as in
+   step 5; nothing shows what the friend will get, and "Only people with this link can watch.
+   It is deleted on 5 January." is under the reel, in grey.
+7. **Come back.** With the biggest letters at 1366 x 650 the home page's next button shows its
+   top edge at the foot, as in step 1, and on Your reels the one card is cut by the foot of the
+   screen; the welcome back is a small tag; a reel on Your reels shows a scene from its middle,
+   and its Play is some 30 pixels across.
 
 ## Next
 
-Walk again with fresh eyes, as the four visitors, and fix the weakest step first, earliest in
-the flow on a tie. The length after "It is ready" still wants a way to show a length the player
-does not know yet (round 44: a better guess barely helps).
+Fix, weakest first, earliest in the flow on a tie: Land's Polish (on a phone, the two Plays and
+the wordless buttons on the first screen; the top edge at the foot of a short laptop's screen),
+then How it works' arrow to nothing (step 2), then the buttons under the player cut by the foot
+of a laptop's screen (steps 4 and 5). The length after "It is ready" still wants a way to show a
+length the player does not know yet (round 44: a better guess barely helps).
 Still not a fix of ours: Olly's words, his small icon keys, and the player's fold with the
 biggest letters at 1366 x 650 (whether it may go under 32rem there).
 
@@ -142,3 +155,5 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | 3, 4, 5 | One frame round the player and My notes (Version 163) | 3 | 3 |
 | 6 Dec 2026 | 4. Wait | The reel's name moves nothing when it comes (Version 164) | 3 | 3 |
 | 6 Dec 2026 | 4. Wait | The wait's bar ends full (Version 165) | 3 | 3 |
+| 6 Dec 2026 | - | Round 50: every step walked again, marked by four fresh agents | 3 (all) | 3 (all) |
+| 6 Dec 2026 | 6. Share | The end says Link copied once (Version 166) | 3 | 3 (Polish 3 to 4) |
