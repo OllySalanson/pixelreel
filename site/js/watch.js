@@ -63,17 +63,26 @@ export function startWatching() {
   // send.js works the buttons that pass the reel on: its link is good as soon as it is written, even while Peter is still recording
   const sends = holder.querySelectorAll('button[data-send]');
 
+  // The tab says how the making goes, for whoever has gone to another tab meanwhile: Making, then
+  // Ready once it can be played, until it is played, or Not made. A page opened once the reel was
+  // made is called just what the reel is, as the service calls it (and so does a link to it, in a
+  // message: so this is said here, not by the service).
+  let stage = ['queued', 'writing', 'recording'].includes(holder.dataset.state) ? 'Making: ' : '';
+  const tab = (now = stage) => {
+    stage = now;
+    document.title = `${stage}${heading.textContent} - Pixel Reel`;
+  };
+  root.addEventListener('reelplay', () => { if (stage) tab(''); });
+
   // A reel made here is called something else until Claude has written it: then its own name goes everywhere the first one was.
   // Whoever asked for it on this device sees what they asked for meanwhile, in place of "Your reel": the page says what it is making
   const asked = heading.textContent === WRITING_TITLE ? askedFor(mine, id) : '';
-  if (asked) {
-    heading.textContent = name.textContent = asked;
-    document.title = `${asked} - Pixel Reel`;
-  }
+  if (asked) heading.textContent = name.textContent = asked;
+  if (asked || stage) tab();
   const called = (title) => {
     if (!title || title === heading.textContent || (asked && title === WRITING_TITLE)) return;
     heading.textContent = name.textContent = title;
-    document.title = `${title} - Pixel Reel`;
+    tab();
     for (const send of sends) send.dataset.send = title;
   };
 
@@ -144,6 +153,7 @@ export function startWatching() {
   const begin = (play, coming) => {
     waiting = false;
     says.textContent = '';
+    if (stage) tab('Ready: ');
     playable(true);
     const clips = local(play.clips);
     player.open(Object.assign(showOf(id, play.reel, { clips }), { about: play.about ?? {}, lang: spoken, coming }));
@@ -198,6 +208,7 @@ export function startWatching() {
       if (started) player.stop();   // the rest of it is not coming
       waiting = false;
       sorry = play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME';
+      if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
       root.classList.add('is-sorry');   // there is nothing to play, so the buttons that play it go
       notes?.gone();   // nor anything to follow
       requestAnimationFrame(draw);
