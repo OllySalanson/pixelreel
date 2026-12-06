@@ -1036,9 +1036,10 @@ dialog { color: var(--ink); }
 .comfy-rule { height: 1.25rem; border-block: 3px solid var(--gold-lip); }
 .comfy-try[aria-pressed="true"] .comfy-rule { border-color: #141b2d; }
 /* the words sit beside the picture while their longest one has room there, and go under it when it has not */
-.comfy-words { flex: 1 1 9ch; }
+.comfy-words { flex: 1 1 9ch; text-wrap: balance; }   /* no word left on a line of its own ("A ruler to keep your / place") */
 .comfy-on { display: none; flex: none; padding: 0.2rem 0.55rem 0.25rem; font: 1.375rem/1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); background: #141b2d; }
 .comfy-try[aria-pressed="true"] .comfy-on { display: block; }
+.comfy-say { margin: 0 0 1.25rem; }   /* over the six choices it means */
 .comfy-more { margin-top: 1.75rem; gap: 0.5rem 1.25rem; }
 .comfy-more p { font-size: 1.125rem; color: var(--ink-soft); }
 

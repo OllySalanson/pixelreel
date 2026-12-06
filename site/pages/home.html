@@ -185,11 +185,13 @@ fetch: /reels/pixel-reel/reel.json /reels/pixel-reel/audio/manifest.json
     <div class="head">
       <p class="eyebrow">Built for you</p>
       <h2 id="comfy-title">Hard on the eyes? Change it.</h2>
-      <p class="lead">This site is made for people who find reading hard work. Press one of these, and watch it change.</p>
+      <p class="lead">This site is made for people who find reading hard work.</p>
       <button class="btn btn-reel" type="button" data-reel="site-comfy">Make a pixel reel about this</button>
     </div>
-    <!-- each switches one choice of Make it comfy on, and off again: comfort.js works them, and shows them, since without it they would do nothing -->
-    <ul class="comfy-list" data-comfy hidden>
+    <!-- each switches one choice of Make it comfy on, and off again: comfort.js works them, and shows them, since without it they would do nothing;
+         what to do with them is said just over them, not over the button between, and only where they are -->
+    <p class="lead comfy-say" id="comfy-say" data-comfy hidden>Press one of these, and watch it change.</p>
+    <ul class="comfy-list" aria-labelledby="comfy-say" data-comfy hidden>
       <li><button class="comfy-try" type="button" data-comfy-try="size:2" aria-pressed="false"><span class="comfy-glyph" aria-hidden="true">A</span><span class="comfy-words">Bigger letters</span><span class="comfy-on" aria-hidden="true">On</span></button></li>
       <li><button class="comfy-try" type="button" data-comfy-try="font:opendyslexic" aria-pressed="false">{{icon:book:3}}<span class="comfy-words">Letters made for dyslexia</span><span class="comfy-on" aria-hidden="true">On</span></button></li>
       <li><button class="comfy-try" type="button" data-comfy-try="paper:night" aria-pressed="false">{{icon:moon:3}}<span class="comfy-words">Dark paper</span><span class="comfy-on" aria-hidden="true">On</span></button></li>

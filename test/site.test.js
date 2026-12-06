@@ -1800,8 +1800,20 @@ describe('Make it comfy, tried on the home page', () => {
     for (const name of pages) if (name !== 'home') assert.doesNotMatch(html[name], /data-comfy-try/, name);
   });
 
+  it('says what to do with the buttons just over them, not over the button between', () => {
+    // "Press one of these, and watch it change." ended the words under the heading, and the teal button
+    // came between it and the choices it meant (round 40, Sam's marker): now it is over them, and names them
+    assert.match(part, /<p class="lead">This site is made for people who find reading hard work\.<\/p>\s*<button class="btn btn-reel"/);
+    assert.match(part, /<\/div>\s*(<!--[\s\S]*?-->\s*)?<p class="lead comfy-say" id="comfy-say" data-comfy hidden>Press one of these, and watch it change\.<\/p>\s*<ul class="comfy-list" aria-labelledby="comfy-say" data-comfy hidden>/, 'out of sight with them, where there is no script to show them');
+    assert.equal((part.match(/Press one of these/g) ?? []).length, 1);
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.comfy-say \{ margin: 0 0 1\.25rem; \}/);
+    // and no button leaves a word on a line of its own ("A ruler to keep your / place", Priya's marker)
+    assert.match(css, /\n\.comfy-words \{ flex: 1 1 9ch; text-wrap: balance; \}/);
+  });
+
   it('keeps the buttons out of sight until the script that works them is there', () => {
-    assert.match(part, /<ul class="comfy-list" data-comfy hidden>/);
+    assert.match(part, /<ul class="comfy-list" aria-labelledby="comfy-say" data-comfy hidden>/);
     assert.match(part, /<div class="row comfy-more" data-comfy hidden>\s*<button class="btn btn-paper" type="button" data-open="comfort">See every choice<\/button>/);
     assert.match(readFileSync(root('site/js/comfort.js'), 'utf8'), /querySelectorAll\('\[data-comfy\]'\)\) part\.hidden = false;/);
   });
