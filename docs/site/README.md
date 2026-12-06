@@ -2291,3 +2291,16 @@ they were not checked by speech-to-text this time.
 | The home page at 320 x 568 with OpenDyslexic, Biggest and Very roomy: before (left) and after (right) |
 | --- |
 | ![Two pictures of the top of the home page on a small phone. On the left, a gold box with the word "part" covers the logo and the Menu button. On the right, the header is clear: the logo, Menu and Make.](log/v114-skip-link.jpg) |
+
+### Version 115
+
+- **The player's frame is whole at the start of a reel.** The bar under the picture has a
+  white mark where the reel has got to, centred on the gold that fills it. Before Play, and
+  again at the very end, half of that mark lay outside the bar: on the left it covered the
+  player's cream frame, a white notch on every player on every page. The bar now keeps its
+  mark inside it, so the frame's line runs unbroken and the mark still shows where the reel
+  starts.
+
+| The home page's player on a 390 wide phone before Play, its bar's left end: before (left) and after (right) |
+| --- |
+| ![Two close-ups of the left end of a player's bar. On the left, a white block covers the cream frame beside the bar. On the right, the frame runs unbroken and a thin white mark sits just inside the bar.](log/v115-seek-edge.jpg) |
