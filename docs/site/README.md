@@ -3159,3 +3159,27 @@ they were not checked by speech-to-text this time.
 | The end of a reel at 1366 x 650 with the biggest letters, a second after pressing Send it to someone: before (left), the button says Link copied and nothing else does, and after (right), the words under it say what to do next |
 | --- |
 | ![Two pictures of the end of a reel over its last picture: The end, a gold button saying Link copied, and the full screen button in the corner, with the last scene's name and words under the bar. On the left there is nothing under the button. On the right, under it in white: Link copied. Paste it into an email or a message.](log/v161-the-end-says-what-to-do-with-the-link.jpg) |
+
+### Version 162
+
+- **The gold button whole on a short laptop.** A 1366 x 768 laptop, still the commonest, leaves
+  a page about 650 pixels tall once the browser has its bars (a 1280 x 800 one about 700 to
+  800, and a 1080p laptop at 150% about 600). The top of the home page kept the room above and
+  between its words that a tall screen has, so on these the first screen cut through what it
+  should show: with the biggest letters at 1366 x 650 the gold Make a pixel reel now was cut
+  by the foot of the screen (Maureen's marker, round 45), and so it was at 1280 x 600; with the
+  usual letters at 1366 x 650 the player's keys and Add Pixel Reel to Claude were, and at
+  1280 x 800 Watch this whole page (Priya's). Now, on a screen under 816 pixels tall (51rem),
+  there is less room above the chip, and under 680 (42.5rem) less between the chip, the
+  headline, its words and the buttons too, with the headline no taller than 13% of the screen.
+  Measured at 1366 x 650, 1280 x 800, 1536 x 730, 1440 x 780, 1280 x 600 and 1024 x 650 at
+  each letter size: the gold button is whole in all 18, where it was cut in 2, and the parts
+  cut by the foot of the screen go from 22 to 16. At 1366 x 650 with the usual letters all of
+  it is on the first screen: both buttons, Free, and the whole player beside them, keys and
+  all. Phones and taller screens are as they were. In OpenDyslexic, whose headline takes three
+  lines, everything is about 50 pixels higher, but with the biggest letters the gold button is
+  still under the foot of a short screen.
+
+| The top of the home page at 1366 x 650 with the biggest letters: before (left), the gold Make a pixel reel now cut by the foot of the screen, and after (right), whole, with the chip, headline and words a little closer together |
+| --- |
+| ![Two pictures of the left half of the home page's first screen: the teal chip By invitation, for now. Hello., the headline Watch it. Don't read it., the words under it, and the gold button. On the left there is a lot of room above the chip, and only the top of the gold button shows at the foot, its words cut through. On the right the chip is nearer the bar, the words a little closer, and the gold button is whole, with the top edge of the next button under it.](log/v162-the-gold-button-whole-on-a-short-laptop.jpg) |

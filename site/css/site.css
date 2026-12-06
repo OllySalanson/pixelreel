@@ -164,6 +164,21 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .hero-lead { margin-top: 1.25rem; font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem); line-height: 1.45; max-width: 24em; color: var(--cream); }
 .hero-small { flex-basis: 100%; font-size: 1.0625rem; color: var(--mist); max-width: none; }
 .hero-watch { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 1.25rem; max-width: none; font-weight: 500; color: var(--cream); }
+/* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so the
+   first screen holds the gold button whole, with the biggest letters too, and as much under it as will fit
+   (at 1366 x 650 with the usual letters, all of it: both buttons, Free, and the whole player beside them) */
+@media (max-height: 51rem) and (min-width: 60.0625rem) {
+  .hero-in { padding-top: 1.5rem; }
+  .hero-words { padding-top: var(--u); }
+  .hero-reel { padding-top: 0; }
+}
+@media (max-height: 42.5rem) and (min-width: 60.0625rem) {
+  .hero-in { padding-top: 0.75rem; }
+  .hero .chip { margin-bottom: 0.75rem; }
+  .hero h1 { font-size: min(clamp(2.9rem, 5.4vw + 0.75rem, 6rem), 13svh); }   /* as big as ever, but no taller than 13% of the screen */
+  .hero-lead { margin-top: 0.75rem; }
+  .hero-go { padding-top: 1rem; }
+}
 
 /* ---------------------------------------------------------------- the player */
 /* the player is navy wherever it sits, on a night band or on paper, so the keyboard's ring in it is always white, as on a night band */
