@@ -3263,3 +3263,25 @@ they were not checked by speech-to-text this time.
 | The end of a reel at 1280 x 800 a second after pressing Send it to someone: before (left), and after (middle), and four seconds later (right), when the button says Send it to someone again |
 | --- |
 | ![Three crops of the end of a reel: The end. over a gold button. On the left the button says Link copied, and the words under it say Link copied. Paste it into an email or a message. In the middle the button says Link copied, and the words under it say Now paste the link into an email or a message. On the right the button says Send it to someone, with the same words under it.](log/v166-the-end-says-link-copied-once.jpg) |
+
+### Version 167
+
+- **The stars keep clear of the player.** The night skies behind the home page's top, the
+  make page and a reel's page keep their stars off the words (`data-quiet`, with room round
+  them), but not off the players over them. At 1366 x 650 with the biggest letters, a star
+  stood just over the home page's player, between its frame and the bar at the top of the
+  page, and two showed dim through its shadow, like specks on the frame (Maureen's marker,
+  round 50); on a 320 phone, stars a few pixels from the frame round the make page's player
+  and My notes looked like dust in its narrow margins (Dev's). Now the stars keep the same
+  room round every player and My notes as round words (`FRAMED` in `site/js/scenery.js`). The
+  home page's dawn still glows only below the words, not below the player, so it is where it
+  was. And an element marked to be kept plain but hidden no longer leaves a plain patch where
+  the page's top left is. Counted in screenshots, the light pixels between 8 and 36 pixels out
+  from the frame: round the home page's player at 1366 x 650 with the biggest letters, 88
+  before and none after; round the make page's at 320, 32 and none. `scripts/site-fit.js` and
+  `scripts/site-press.js` on the home page, the make page and a reel's page at 320, 390 and
+  1280: all well.
+
+| Before (left) and after (right): at the top, the home page's player at 1366 x 650 with the biggest letters; at the foot, the make page's My notes on a 320 phone |
+| --- |
+| ![Four crops of a framed player over a starry night sky. On the left, small stars stand just over the top of the frame and beside it, and two grey specks show at its right edge in its shadow; at the foot, single stars sit a few pixels from the frame in the narrow dark margins either side. On the right the same, with the sky plain all round each frame.](log/v167-the-stars-keep-clear-of-the-player.jpg) |

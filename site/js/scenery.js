@@ -7,6 +7,7 @@ import { ROOM, SCENES } from './landscape.js';
 import { createKit } from '../../src/kit.js';
 
 const UNIT = 4;         // page pixels to one pixel of scenery, the same as --u in site.css
+export const FRAMED = '.reel, .mynotes';   // what stands framed over a scene: its players, and My notes beside one
 const FRAME_MS = 125;   // 8 frames a second: slow, calm movement
 const FOOT = 96;        // how much of a scene's foot must show before it counts as seen, in page pixels
 const WATCH_MS = 6000;  // how long Reelie goes on looking at a pointer that has stopped moving
@@ -16,18 +17,17 @@ const paper = () => getComputedStyle(document.documentElement).getPropertyValue(
 
 export function startScenes() {
   const scenes = [...document.querySelectorAll('canvas.scene[data-scene]')].map((canvas) => ({
-    canvas, g: canvas.getContext('2d'), draw: SCENES[canvas.dataset.scene], visible: false, w: 0, h: 0, quiet: [], met: null,
+    canvas, g: canvas.getContext('2d'), draw: SCENES[canvas.dataset.scene], visible: false, w: 0, h: 0, quiet: [], words: [], met: null,
     spot: null, poked: null, pokes: 0   // where Reelie stands in it, if it does, and when it was last pressed
   })).filter((scene) => scene.draw);
   for (const scene of scenes) scene.px = createKit(scene.g);
   const born = performance.now();
 
   // where the words are, in the scene's own pixels, with room round them: enough for the
-  // tall letters of OpenDyslexic, which reach well above and below their own line
-  const quietZones = (scene, box) => [...scene.canvas.parentElement.querySelectorAll('[data-quiet]')].map((el) => {
-    const r = el.getBoundingClientRect();
-    return [Math.floor((r.left - box.left) / UNIT) - ROOM, Math.floor((r.top - box.top) / UNIT) - ROOM, Math.ceil(r.width / UNIT) + ROOM * 2, Math.ceil(r.height / UNIT) + ROOM * 2];
-  });
+  // tall letters of OpenDyslexic, which reach well above and below their own line. Nothing
+  // hidden: it would leave a plain patch where the page's top left is, wherever that is.
+  const quietZones = (scene, box, which) => [...scene.canvas.parentElement.querySelectorAll(which)].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) =>
+    [Math.floor((r.left - box.left) / UNIT) - ROOM, Math.floor((r.top - box.top) / UNIT) - ROOM, Math.ceil(r.width / UNIT) + ROOM * 2, Math.ceil(r.height / UNIT) + ROOM * 2]);
   // Reelie is only painted on a canvas, behind the page, so the page watches the pointer for
   // it: its eyes follow, and a press on it (that is not a press on anything else) makes it hop.
   let pointerAt = null;
@@ -42,8 +42,12 @@ export function startScenes() {
   }) ?? null);
   const paint = (scene, now) => {
     if (!scene.w) return;
-    // where the words are now: they move when the letters change, without the scene changing size
-    scene.quiet = quietZones(scene, scene.canvas.getBoundingClientRect());
+    // where the words are now: they move when the letters change, without the scene changing size;
+    // and where the players are, with My notes beside them, as the stars keep clear of those too
+    // (one just over a frame, or dim through its shadow, looked like a speck of dust: round 50)
+    const box = scene.canvas.getBoundingClientRect();
+    scene.words = quietZones(scene, box, '[data-quiet]');
+    scene.quiet = [...scene.words, ...quietZones(scene, box, FRAMED)];
     scene.g.setTransform(UNIT, 0, 0, UNIT, 0, 0);   // drawn at the page's own resolution, so its words are crisp
     scene.g.imageSmoothingEnabled = false;
     const still = calm();
@@ -52,7 +56,7 @@ export function startScenes() {
     const met = scene.met === null ? null : (now - scene.met) / 1000;
     const pointer = pointerAt && now - pointerAt.when < WATCH_MS ? inScene(scene, pointerAt.x, pointerAt.y) : null;
     const poked = scene.poked === null ? null : (now - scene.poked) / 1000;
-    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, paper: paper(), still, met, pointer, poked, pokes: scene.pokes })?.reelie ?? null;
+    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), still, met, pointer, poked, pokes: scene.pokes })?.reelie ?? null;
   };
   const size = (scene) => {
     const box = scene.canvas.getBoundingClientRect();

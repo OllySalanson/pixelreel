@@ -292,6 +292,24 @@ describe('the site\'s own pictures', () => {
     assert.ok(stars.every((r) => r.y > 9 && r.y < 100 - 10), 'no star in among the holes');
   });
 
+  it('keeps the stars clear of the players over a sky, and its dawn below the words alone', () => {
+    // round 50: a star just over the home page's player, and two dim through its shadow, looked like specks of dust,
+    // and so did stars a few pixels from the frame round the player and My notes on a phone
+    const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
+    assert.match(scenery, /\nexport const FRAMED = '\.reel, \.mynotes';/);
+    assert.match(scenery, /scene\.words = quietZones\(scene, box, '\[data-quiet\]'\);\n {4}scene\.quiet = \[\.\.\.scene\.words, \.\.\.quietZones\(scene, box, FRAMED\)\];/);
+    assert.match(scenery, /\.filter\(\(r\) => r\.width && r\.height\)/, 'and nothing hidden, which would leave a plain patch where the page\'s top left is');
+    // the hero's sky glows below its words: a player lower down than them leaves it as it was
+    const night = (options) => {
+      const g = fakeContext();
+      SCENES.hero(createKit(g), 360, 234, 3, { paper: '#faf3e1', still: true, ...options });
+      return g.rects.find((r) => r.c.toLowerCase() === '#0b1220');
+    };
+    const words = [[10, 10, 150, 80]], player = [[180, 10, 170, 190]];
+    assert.ok(night({ quiet: [...words, ...player] }).h > night({ quiet: words }).h, 'taken for words, the player would push the dawn down');
+    assert.deepEqual(night({ quiet: [...words, ...player], words }), night({ quiet: words }), 'so it is not');
+  });
+
   it('has Reelie look towards the pointer, and straight ahead when it is close', () => {
     assert.deepEqual(lookAt(50, 50, 200, 50), [1, 0]);
     assert.deepEqual(lookAt(50, 50, 0, 0), [-1, -1]);

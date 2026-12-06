@@ -19,7 +19,8 @@ the player's keys are under the foot of the screen while it plays, which round 4
 Polish) and step 6's No dead ends (two makes with two names; "paste" taken as known). All four
 markers found "Link copied" said twice when Send is pressed at a reel's end, on the button and
 in the line under it (round 45's Version 161): Version 166 (the end says Link copied once)
-takes that away, so Share's Polish is 4.
+takes that away, so Share's Polish is 4. Version 167 (the stars keep clear of the player) takes
+one of Land's Polish faults and one of step 3's.
 Not marked, as they are the walk's own doing or measured false: a clock "at 0:16 four seconds
 after Play" (the walk's own presses take some 15 seconds, as in rounds 25, 40 and 45); the page
 "jumping to the top" on Send and "scrolling up 137 pixels by itself" when a thing to try is
@@ -52,7 +53,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    keys' Play are both on the first screen, and "Aa" and the bar's Claude button say nothing
    (Sam, Polish 3); with the biggest letters at 1366 x 650 the top edge of the button after the
    gold one shows at the foot of the screen, and the hero player's keys are under it (Maureen,
-   Polish 3), and "Free. Nothing to sign up for." is a screen down; in OpenDyslexic with the
+   Polish 3; since Version 167 no star stands against the player's frame or shows through its
+   shadow), and "Free. Nothing to sign up for." is a screen down; in OpenDyslexic with the
    biggest letters so is the gold button. Plus the chip.
 2. **Understand.** In How it works, the picture for "Wait a minute" has an arrow after "Claude
    writes" that points at nothing (Priya at 1280, Sam at 390); the three cards there have
@@ -62,8 +64,9 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 3. **Start a first reel.** The page has no heading, and its biggest gold thing is the Play of a
    reel about making one; Make my reel looks like a button before anything is given, and nothing
    says why it does nothing; with the biggest letters at 1366 x 650 the box and Make my reel are
-   under the foot of the screen; at 1280 the first thing to try takes two lines, the others one.
-   Plus My notes.
+   under the foot of the screen; at 1280 the first thing to try takes two lines, the others one
+   (since Version 167 no star is left like dust in a phone's margins beside the frame). Plus My
+   notes.
 4. **Wait.** Under a reel being made, the first of the buttons under the player is cut by the
    foot of the screen at 1280 x 800, 1366 x 768, 1440 x 900 and 1536 x 864 (by 4 to 8 pixels on
    a reel's page; on the page of a reel just made, which keeps room for longer words, only its
@@ -89,7 +92,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 ## Next
 
 Fix, weakest first, earliest in the flow on a tie: Land's Polish (on a phone, the two Plays and
-the wordless buttons on the first screen; the top edge at the foot of a short laptop's screen),
+the wordless buttons on the first screen; the top edge at the foot of a short laptop's screen;
+the stars were Version 167),
 then How it works' arrow to nothing (step 2), then the buttons under the player cut by the foot
 of a laptop's screen (steps 4 and 5). The length after "It is ready" still wants a way to show a
 length the player does not know yet (round 44: a better guess barely helps).
@@ -157,3 +161,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | 4. Wait | The wait's bar ends full (Version 165) | 3 | 3 |
 | 6 Dec 2026 | - | Round 50: every step walked again, marked by four fresh agents | 3 (all) | 3 (all) |
 | 6 Dec 2026 | 6. Share | The end says Link copied once (Version 166) | 3 | 3 (Polish 3 to 4) |
+| 6 Dec 2026 | 1, 3 | The stars keep clear of the player (Version 167) | 3 | 3 |
