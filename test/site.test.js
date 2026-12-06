@@ -9,6 +9,7 @@ import { hopHeight, lookAt, REELIE, SAYINGS, SCENES } from '../site/js/landscape
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { tried } from '../site/js/comfort.js';
+import { madeBar } from '../site/js/watch.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, startMenu } from '../site/js/menu.js';
 import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
@@ -735,12 +736,59 @@ describe('waiting for a reel that is being made', () => {
 
   it('fills the bar under the picture as it goes, where the reel\'s scenes will be, and moves nothing once it is ready', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
-    // one bar: the strip under the picture, which the player takes back once the reel plays; none drawn in the picture too
-    assert.match(watch, /made = root\.querySelector\('\.reel-seek-fill'\)/);
-    assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[^\n]*px\.sign\([^\n]*\n {4}made\.style\.width = `\$\{Math\.round\(part \* 1000\) \/ 10\}%`;/);
+    // one bar: the strip under the picture, where the player's bar is once the reel can be played; none drawn in the picture too
+    assert.match(watch, /made = madeBar\(root\.querySelector\('\.reel-seek'\)\);\n {2}root\.addEventListener\('reelplay', made\.gone\);/);
+    assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[^\n]*px\.sign\([^\n]*\n {4}made\.show\(part\);/);
+    assert.match(watch, /playable\(true\);\n {4}made\.done\(\);\n {4}const clips = /, 'done the moment it can be played');
     assert.doesNotMatch(watch, /px\.window\(|px\.rect\('#ffcc4d'/);
     // on a phone's player the strip is as tall while waiting as once it plays, when the button to fill the screen joins it at its end
     assert.match(css, /\n {2}\.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\) \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); \}\n {2}\.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\):not\(\.is-waiting\) \.reel-seek \{ margin-right: 2\.75rem; \}/);
+  });
+
+  it('fills the bar to its end once the reel can be played, and then lets it go, rather than empty it', () => {
+    // round 45, at 320: the bar was the player's, which starts empty, so at the ready moment it went from three quarters
+    // full to empty, as if the making had gone backwards
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      const fakeSeek = () => {
+        const seek = { kids: [], ownerDocument: { createElement: () => bar } };
+        const bar = { className: '', style: {}, classes: new Set(), classList: { add: (name) => bar.classes.add(name) }, get isConnected() { return seek.kids.includes(bar); }, remove: () => { seek.kids = seek.kids.filter((kid) => kid !== bar); } };
+        seek.append = (kid) => seek.kids.push(kid);
+        return { seek, bar };
+      };
+      const { seek, bar } = fakeSeek(), made = madeBar(seek);
+      assert.deepEqual([seek.kids, bar.className], [[bar], 'reel-seek-made'], 'a layer of its own, over the player\'s bar');
+      made.show(0.75);
+      assert.equal(bar.style.width, '75%');
+      made.done();
+      assert.equal(bar.style.width, '100%', 'done: filled to its end');
+      mock.timers.tick(1399);
+      assert.ok(!bar.classes.has('is-going'), 'and left so a moment');
+      mock.timers.tick(1);
+      assert.ok(bar.classes.has('is-going'), 'then it fades');
+      mock.timers.tick(599);
+      assert.ok(bar.isConnected);
+      mock.timers.tick(1);
+      assert.ok(!bar.isConnected, 'and is gone, leaving the player\'s bar');
+      // pressed Play meanwhile, it goes at once, and nothing comes of it after
+      const played = fakeSeek(), playing = madeBar(played.seek);
+      playing.show(0.6);
+      playing.done();
+      playing.gone();
+      assert.ok(!played.bar.isConnected);
+      mock.timers.tick(5000);
+      assert.ok(!played.bar.classes.has('is-going'));
+      // a reel made when the page opened: the bar showed nothing, and has nothing to finish
+      const ready = fakeSeek(), opened = madeBar(ready.seek);
+      opened.done();
+      assert.ok(!ready.bar.isConnected);
+    } finally {
+      mock.timers.reset();
+    }
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel-seek-fill, \.reel-seek-made \{ position: absolute; inset: 0 auto 0 0; width: 0; background: var\(--gold\); \}/, 'drawn as the player\'s is');
+    assert.match(css, /\n\.reel-seek-made \{ transition: width 0\.4s ease-out, opacity 0\.6s ease-in; \}\n\.reel-seek-made\.is-going \{ opacity: 0; \}/, 'fading in the time it is given (GOING_MS)');
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\nconst GOING_MS = 600;/);
   });
 
   it('offers a way back from a reel that could not be made', () => {

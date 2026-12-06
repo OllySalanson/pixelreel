@@ -3223,3 +3223,23 @@ they were not checked by speech-to-text this time.
 | A reel being written on a 390 phone: on the left before, on the right after, each first with what was asked for and then once the reel's own name has come |
 | --- |
 | ![Four phone screens of a reel being written, Reelie over a sign saying Writing. In the two on the left, the name under the picture is "How does a plane stay up?" on one line, and then "How to read your gas meter" on two, and the buttons and My notes under it are lower in the second. In the two on the right, the same two names, with a line's room kept under the first, and the buttons and My notes in the same place in both.](log/v164-the-reels-name-moves-nothing-when-it-comes.jpg) |
+
+### Version 165
+
+- **The wait's bar ends full.** While a reel is made, the bar under its picture fills in gold
+  as Claude writes and Peter records (Version 121). It was the player's own bar, which starts
+  empty when the reel opens, so the moment the reel could be played it went from three
+  quarters full to empty, as if the making had gone backwards (round 45, at 320). Now what has
+  been made is a layer of its own over the player's bar (`madeBar` in `site/js/watch.js`).
+  When the reel can be played, it fills to its end, with the scenes' marks over it, stays so a
+  moment, and fades, leaving the player's bar, empty and marked with the scenes; it goes at
+  once if Play is pressed meanwhile. With Still chosen in Make it comfy, or less motion asked
+  for by the device, it fills and goes at once, with no fade. A page opened on a reel already
+  made shows no such bar. Logged every 100 ms at 320 x 700: 75%, then 100% within 0.3 seconds
+  of the ready moment, faded 1.4 seconds later and gone at 2; with Still, 100%, then gone.
+  `scripts/site-fit.js` and `scripts/site-press.js` on a reel's page at 320, 390 and 1280: all
+  well.
+
+| A reel being made on a 320 phone, just before and at the moment it can be played: before (top), the gold bar under the picture goes from three quarters full to empty; after (foot), it fills to its end, then the player's bar is left |
+| --- |
+| ![Five crops of a phone's player. In the top row, Reelie over a sign saying Recording with the bar under the picture three quarters gold, then the reel's title picture with a Play button and the bar empty, marked in six. In the foot row, the same first picture, then the title picture with the bar all gold and marked in six, then the same with the bar empty, marked in six.](log/v165-the-wait-bar-ends-full.jpg) |
