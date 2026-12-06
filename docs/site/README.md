@@ -4048,3 +4048,21 @@ they were not checked by speech-to-text this time.
 | The left of the home page's first screen at 1366 x 650, twice as big, a red line where the chip's and the buttons' faces start: before the change (left) and after (right) |
 | --- |
 | ![Two views of the hero's left edge on the night: the teal chip Welcome back, the big headline Watch it. Don't read it., the words under it, the gold and cream buttons and the small words Free. Nothing to sign up for. In the left view the headline, the words and Free start a little left of the red line the chip and the buttons start on; in the right view they all start on it.](log/v207-words-in-a-night-band-start-at-the-edge-that-shows.jpg) |
+
+### Version 208
+
+- **Your reels shows them from the first moment.** The page is written with its list hidden
+  and "No reels yet." shown, and mine.js fills the list in from the browser's own storage once
+  the scripts have run. So someone coming back with reels was first told they had none, with
+  Make a pixel reel under it and the foot of the page a third of the way down, and then, 0.1
+  to 0.35 seconds later on a phone (Fast 4G, a slow processor), the list arrived and pushed
+  them 300 pixels down: a layout shift of 0.20 at 390 wide and at 1366. boot.js already says,
+  before the page is drawn, whether the device has reels kept, so now the stylesheet shows
+  the list from the first moment and not "No reels yet.", keeps a screen of room for it, and
+  keeps Make another reel and the foot out of sight until the posters are in. Nothing is seen
+  to move: the layout shift is 0 at both sizes. Where the list turns out to have none after
+  all, mine.js takes the mark off, and "No reels yet." is shown as before.
+
+| Your reels on a 390 phone with one reel kept: as first drawn before (left), "No reels yet." and the foot; as first drawn now (middle), the heading only; and once the list is in, both before and now (right) |
+| --- |
+| ![Three pictures of Your reels on a phone. On the left, Your reels, No reels yet., a gold Make a pixel reel button and the dark foot of the page. In the middle, Your reels and plain paper under it. On the right, Your reels with one poster, Why the sky is blue, Made by you, Kept until 5 January, Rename and Delete, Make another reel, and the foot.](log/v208-your-reels-from-the-first-moment.jpg) |

@@ -651,6 +651,14 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 /* your reels: the ones made here, each a poster with its picture, as the examples have, and under it what can be done with it */
 .mine { margin-top: clamp(2.5rem, 5vw, 4rem); }
 .mine-lead { margin-top: 0.4rem; color: var(--ink-soft); }
+/* coming back with reels kept (boot.js says so before the page is drawn), the list is there from the first
+   moment, not "No reels yet", which is not so; and until mine.js has drawn it, it keeps a screen of room,
+   and Make another reel and the foot, under it, are out of sight, so they are not seen to move into
+   their places when it is */
+:root[data-mine] .mine[hidden] { display: block; }
+:root[data-mine] .mine-none { display: none; }
+:root[data-mine] .mine-list:empty { min-height: 100svh; }
+:root[data-mine] .mine-list:empty ~ .btn, :root[data-mine]:has(.mine-list:empty) .foot { visibility: hidden; }
 /* one across on a phone, where what can be done under each needs the room; each reel two rows of the list's grid, so the
    posters in a row are as tall as each other, and a box to rename one grows only the row under them */
 .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.25rem; }

@@ -249,6 +249,9 @@ export function startMine() {
   function draw(reels = readMine(storage)) {
     const gone = told?.gone ? told : null;
     block.hidden = reels.length === 0 && !gone;
+    // none after all (boot.js counted one this list does not, or the last has gone): the
+    // stylesheet's room for the list goes, and No reels yet comes back
+    if (block.hidden) delete document.documentElement.dataset.mine;
     const none = document.getElementById('mine-none');
     if (none) none.hidden = !block.hidden;
     const items = reels.map((reel, at) => {
