@@ -565,6 +565,14 @@ describe('making a reel has a page of its own', () => {
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end \[data-send\], \.reel-end \.reel-end-sent'\)\) offer\.remove\(\);/, 'one or the other, never both');
   });
 
+  it('names the key under each of Your reels by what it does: delete one made here, take one sent off the list', () => {
+    // "Remove" under one reel and "Delete" under another, with nothing to say why they differ (round 57)
+    const mine = readFileSync(root('site/js/mine.js'), 'utf8');
+    assert.match(mine, /remove = button\(reel\.key \? 'Delete' : 'Take off my list'\);/);
+    assert.match(mine, /'Take it off your list\?'/, 'and asks so');
+    assert.match(mine, /'Delete it for good\?'/);
+  });
+
   it('says at its end whose a reel is, to whoever made it', () => {
     // at the end of the first reel Jo made, nothing said it was theirs (round 57); the home page's reel ends "That is Pixel Reel."
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
