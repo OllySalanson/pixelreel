@@ -156,8 +156,9 @@ function says(px, words, x, y, quiet) {
 }
 
 /**
- * Each scene: draw(px, w, h, t, { quiet, paper, still, met, pointer, poked, pokes }) paints it
- * w x h pixels big at time t. `quiet` is where words sit (no stars there), `paper` the
+ * Each scene: draw(px, w, h, t, { quiet, words, paper, still, met, pointer, poked, pokes }) paints it
+ * w x h pixels big at time t. `quiet` is where words and players sit (no stars there), `words`
+ * where the words alone do (the hero's dawn glows below them), `paper` the
  * page's colour, `still` holds it calm, and `met` is how many seconds ago its foot first
  * came into view (null: not yet). `pointer` is where the pointer is, in the scene's pixels;
  * `poked` how many seconds ago Reelie was last pressed, and `pokes` how many times so far.
@@ -177,9 +178,9 @@ const FILM = 11;          // how far in from the top and the foot of the cinema 
 
 export const SCENES = {
   // the top of the home page: night, with dawn on its way, and the page itself as the nearest hill
-  hero(px, w, h, t, { quiet = [], paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0 } = {}) {
-    // the sky is plain behind the words, and glows only below them, low down behind the hills
-    const horizon = h - 32, words = Math.max(0, ...quiet.map(([, y, , qh]) => y + qh));
+  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0 } = {}) {
+    // the sky is plain behind the words (and round the player), and glows only below the words, low down behind the hills
+    const horizon = h - 32, words = Math.max(0, ...said.map(([, y, , qh]) => y + qh));
     const glow = Math.max(14, Math.min(44, horizon - words));
     px.rect(NIGHT, 0, 0, w, horizon - glow);
     sky(px, w, horizon - glow, horizon + 2, [[0, NIGHT], [0.26, '#152748'], [0.46, '#2c4c84'], [0.62, '#544b8d'], [0.76, '#a2587e'], [0.9, '#ee8a5f'], [1, '#ffc46b']]);
