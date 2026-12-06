@@ -2551,3 +2551,21 @@ they were not checked by speech-to-text this time.
 | My notes on the make page at 1280 x 800, after making a reel of Why do cats knead blankets?: before (left) and after (right) |
 | --- |
 | ![Two pictures of My notes. On the left Try one offers Why do cats knead blankets? first, though a reel of it was just made. On the right it offers How does a plane stay up?, Why is yawning catching?, How do bees make honey? and Why is the sea salty?.](log/v129-try-one-offers-new-ones.jpg) |
+
+### Version 130
+
+- **The whole player on a short laptop screen.** A 1366 x 768 laptop, still the commonest,
+  leaves a page about 650 pixels once the browser has its bars. There a reel's page, the make
+  page and an example's page make the player as narrow as it goes (32rem, for its four buttons
+  on one row), and with the room above it the player and My notes ended 9 pixels under the
+  foot of the screen: their bottom edges, and the buttons' frames, were cut off. On a screen
+  under 680 pixels high (42.5rem) the room above the player is now 1.25rem rather than up to
+  3rem, so the whole of it is on the screen with its frame and shadow: its foot 19 pixels
+  inside the screen on a reel's page and the make page, 10 on an example's. Taller screens,
+  and phones held upright, are as they were; a phone on its side gets the same little room
+  above. With the biggest letters at 1366 x 650 the keys are still under the foot of the
+  screen (155 pixels, from 176): that is the question of the player going under 32rem there.
+
+| A reel playing at 1366 x 650: before (left), with the foot of the player and My notes under the foot of the screen, and after (right), with both whole |
+| --- |
+| ![Two pictures of the volcano reel playing beside My notes on a short laptop screen. On the left the keys' frames and the bottom edges of the player and My notes are cut off by the foot of the screen. On the right there is a little less room above the player, and its bottom edge, and My notes', are on the screen.](log/v130-the-whole-player-on-a-short-screen.jpg) |
