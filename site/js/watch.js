@@ -67,6 +67,9 @@ export function startWatching() {
   const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
   if (maker) document.getElementById('own')?.setAttribute('hidden', '');
   for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end [data-send], .reel-end .reel-end-sent')) offer.remove();
+  // and its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel
+  // Jo made, nothing said it was theirs)
+  if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren('That is your reel.');
   // My notes, beside the reel, where the service can write the next reel from them
   const notes = holder.dataset.here === 'on' ? startNotes(id) : null;
   // a reel made from the notes left on another leads back to that one

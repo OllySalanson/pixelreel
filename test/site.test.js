@@ -565,6 +565,14 @@ describe('making a reel has a page of its own', () => {
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end \[data-send\], \.reel-end \.reel-end-sent'\)\) offer\.remove\(\);/, 'one or the other, never both');
   });
 
+  it('says at its end whose a reel is, to whoever made it', () => {
+    // at the end of the first reel Jo made, nothing said it was theirs (round 57); the home page's reel ends "That is Pixel Reel."
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /\n {2}if \(maker\) holder\.querySelector\('\.reel-end > p:first-child'\)\?\.replaceChildren\('That is your reel\.'\);/);
+    assert.match(readFileSync(root('site/pages/reel.html'), 'utf8'), /<div class="reel-end" hidden>\s*<p>The end\.<\/p>/, 'to whoever was sent it, the end');
+    assert.match(readFileSync(root('site/pages/home.html'), 'utf8'), /<div class="reel-end" hidden>\s*<p>That is Pixel Reel\.<\/p>/);
+  });
+
   it('says what Pixel Reel is straight after a reel, before its scenes', () => {
     // someone sent a link with no words met what Pixel Reel is only on the fifth screen of a phone, after six scenes (round 57)
     for (const page of ['reel', 'watch']) {
