@@ -1163,7 +1163,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* posters go two across on a phone, like posters on a wall, while their words have room: with bigger letters, one */
   .posters { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)); gap: 0.5rem; }
   .poster-title { margin: 0.7rem 0.7rem 0; font-size: 1.0625rem; line-height: 1.25; }
-  .poster-meta { margin: auto 0.7rem 0; padding-top: 0.45rem; font-size: 1.1875rem; gap: 0.1rem 0.5rem; }
+  /* what kind of reel it is, and its length under that, on every poster alike: side by side, they fitted on some and not others */
+  .poster-meta { flex-direction: column; align-items: flex-start; margin: auto 0.7rem 0; padding-top: 0.45rem; font-size: 1.1875rem; gap: 0.1rem 0.5rem; }
   .poster { padding-bottom: 0.8rem; }
   /* and the narrators two across, each with its two buttons one under the other */
   .voices-list { --gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13ch), 1fr)); }

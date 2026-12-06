@@ -928,7 +928,7 @@ describe('posters, and the grids of cards on the home page', () => {
     assert.match(css, /\n\.poster \{ display: flex; flex-direction: column;/);
     assert.match(css, /\n\.poster-title \{ [^}]*text-wrap: balance; \}/, 'no word left on a line of its own');
     assert.match(css, /\n\.poster-meta \{ [^}]*margin: auto 1\.1rem 0; padding-top: 0\.6rem;/);
-    assert.match(css, /\n {2}\.poster-meta \{ margin: auto 0\.7rem 0; padding-top: 0\.45rem;/, 'on a phone too');
+    assert.match(css, /\n {2}\.poster-meta \{ flex-direction: column; align-items: flex-start; margin: auto 0\.7rem 0; padding-top: 0\.45rem;/, 'on a phone too, its length under its kind on every poster alike (side by side, they fitted on two posters of six at 390)');
   });
 
   it('fill the page\'s width, three across at most, as the posters above them do', () => {
