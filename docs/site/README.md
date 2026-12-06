@@ -3304,3 +3304,26 @@ they were not checked by speech-to-text this time.
 | A reel being made on a 320 phone, just before and once it can be played: before (top), the bar runs the width of the picture, then grows shorter as the button to fill the screen joins it; after (foot), the button is there from the start, off, and the bar is the same length throughout |
 | --- |
 | ![Four crops of a phone's player. Top row: Reelie over a sign saying Recording, with a gold bar under the picture the whole width; then the reel's title picture with Play, and the bar shorter, with a square button at its end. Foot row: the same first picture with the bar ending at a faded square button; then the title picture with the bar the same length and the button bright.](log/v168-the-full-screen-key-is-there-while-it-waits.jpg) |
+
+### Version 169
+
+- **The Send button whole on a laptop.** The player on a reel's page is as big as leaves all of
+  it on the screen: its picture, its words and its keys. The row under it was left out, and
+  that row has Send it to someone, the way to share a reel. So on every laptop the foot of the
+  screen cut through it: by 4 to 8 pixels at 1280 x 800, 1366 x 768, 1440 x 900 and 1536 x 864,
+  and by 36 where a reel's words take two lines (two of the six examples at 1280 x 800, and the
+  page of a reel being made, which keeps room for two). Then only the top 20 pixels of Send
+  showed (round 50, steps 4 and 5). The page now leaves room for that row too, with the words
+  on two lines. Where the screen's height sizes the player, the room above it is 1.75rem (28
+  pixels), not 45. The rest comes from the player, which is a tenth narrower on a laptop: 632
+  pixels wide at 1280 x 800, not 703, and 575 at 1366 x 768, not 646. The make page, with no
+  row under its player, keeps its size. Measured on all six examples' pages at the four
+  laptops: Send ends 21 pixels over the foot of the screen at worst, and 52 where every line
+  takes one. The same on the page of a reel being made, where Send keeps its place before it
+  shows. `scripts/site-fit.js` and `scripts/site-press.js` on a reel's page, ready and being
+  made, and on the make page, at 320, 390, 1280 and 1366 x 650 with the biggest letters: all
+  well, at all 27 settings.
+
+| The offside rule's page at 1280 x 800: before (left), Send it to someone and Keep it on this computer are cut by the foot of the screen; after (right), the player is a little smaller and higher, and both buttons are whole |
+| --- |
+| ![Two pictures of a reel's page on a laptop: the player with My notes beside it, under a night sky. On the left, only the top edges of a gold button and a cream one show at the foot. On the right, the player is a little smaller and both buttons, Send it to someone and Keep it on this computer, are whole above the foot.](log/v169-the-send-button-whole-on-a-laptop.jpg) |

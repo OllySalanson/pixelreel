@@ -725,13 +725,21 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 
 /* ---------------------------------------------------------------- the page a shared reel is watched on */
 .watch { padding-block: clamp(1.75rem, 3.5vw, 3rem) clamp(2.5rem, 5vw, 4rem); overflow: hidden; }
-/* as big as will leave the whole player on the screen: its picture, its words and its buttons;
-   never under 32rem, the narrowest that keeps its four buttons on one row (under it, Sound on
-   went down a row and the player grew taller than the narrowing saved) */
-.watch-in { width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - 25rem) * 16 / 9)); }
-/* on a short screen (a 1366 x 768 laptop's, less the browser's bars) the player is as narrow as it
-   goes, and the room above it is what is left to give: there, its foot and its frame were under
-   the foot of the screen */
+/* as big as will leave the whole player on the screen: its picture, its words and its buttons
+   (--room is all of the screen's height its picture does not take); never under 32rem, the
+   narrowest that keeps its four buttons on one row (under it, Sound on went down a row and the
+   player grew taller than the narrowing saved) */
+.watch-in { --room: 25rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - var(--room)) * 16 / 9)); }
+/* a reel's own page: and the first row of buttons under it, Send it to someone first, with its
+   words on two lines (round 50: on a laptop the foot of the screen cut through that row, by 4 to
+   8 pixels, and by 36 at 1280 x 800 where a reel's words took two lines; only 20 pixels of it
+   showed). The player is a little smaller for it: 632 pixels wide at 1280 x 800, not 703 */
+.watch-in:has(> .watch-foot) { --room: 27.5rem; }
+/* where the screen's height sizes the player, less room above it, which is what is left to give
+   (at 1280 x 800 it was 45 pixels); on a short screen (a 1366 x 768 laptop's, less the browser's
+   bars) the player is as narrow as it goes, and there its foot and its frame were under the foot
+   of the screen */
+@media (max-height: 60rem) { .watch { padding-top: 1.75rem; } }
 @media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }
 .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
 /* what to do with the reel, then the small print; room is kept for both, so nothing below jumps when they arrive */
@@ -775,7 +783,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-pair > .mynotes { border-top: var(--u) solid var(--frame); }
 .watch-pair > .mynotes:first-child { border-top: 0; border-bottom: var(--u) solid var(--frame); }
 @media (min-width: 62rem) {
-  .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { width: min(100% - 2 * var(--gutter), var(--player, 60rem) + 23rem); --player: min(60rem, max(32rem, (100svh - 25rem) * 16 / 9)); }
+  .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { width: min(100% - 2 * var(--gutter), var(--player, 60rem) + 23rem); --player: min(60rem, max(32rem, (100svh - var(--room)) * 16 / 9)); }
   /* the notes' column is 23rem less the frame's room at its right (a frame alone round the player took 2 more at its left) */
   .watch-pair:has(> .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) calc(23rem - var(--u) * 4); align-items: stretch; }
   /* as tall as the player, and no taller: many notes scroll within it */
