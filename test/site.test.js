@@ -17,7 +17,7 @@ import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { qrSvg } from '../site/js/qr.js';
 import { lengthWords, showOf, waitingFor } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
-import { sendReel, sendWords, sentWords } from '../site/js/send.js';
+import { COPIED_MS, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { keepNarrator, narratorName, readNarrator, VOICE } from '../site/js/voice.js';
@@ -639,6 +639,24 @@ describe('passing a reel on', () => {
     assert.equal(await sendReel('A reel', link, copies(false)), 'failed');
     assert.equal(sentWords('copied', link), 'Link copied. Paste it into a message.');
     assert.equal(sentWords('failed', link), `That did not copy. The link is ${link}`);
+  });
+
+  it('says Link copied on the button pressed, where the eye is, as wide as it was, then its own words again', () => {
+    let width = 180;
+    const button = { textContent: 'Send it to someone', style: { minWidth: '' }, getBoundingClientRect: () => ({ width }) };
+    const timers = [], cleared = [];
+    const clock = { set: (fn, ms) => timers.push({ fn, ms }) - 1, clear: (id) => cleared.push(id) };
+    sayOnButton(button, 'Link copied', 'Send it to someone', COPIED_MS, clock);
+    assert.deepEqual([button.textContent, button.style.minWidth, timers[0].ms], ['Link copied', '180px', 4000], 'as wide as its own words, so nothing beside it moves');
+    width = 120;   // narrower now it says less
+    sayOnButton(button, 'Link copied', 'Send it to someone', COPIED_MS, clock);
+    assert.deepEqual([cleared, button.style.minWidth], [[0], '180px'], 'pressed again, it says it for longer, still as wide as its own words');
+    timers[1].fn();
+    assert.deepEqual([button.textContent, button.style.minWidth], ['Send it to someone', '']);
+    // every Send button does it once it has copied the link, the theatre's too, and the words under it stay for whoever cannot see it change
+    const send = readFileSync(root('site/js/send.js'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
+    assert.match(send, /says\.textContent = sentWords\(how, url\);\n\s+if \(how === 'copied'\) sayOnButton\(button, 'Link copied', label\);/);
+    assert.match(theatre, /sent\.textContent = sentWords\(how, url\);[\s\S]*if \(how === 'copied'\) sayOnButton\(send, 'Link copied', sendLabel\);/);
   });
 
   it('has its button on a reel\'s page, out of sight until the script that works it has woken', () => {

@@ -59,22 +59,45 @@ export function countSent(how, path) {
 /** What to say after sendReel: nothing when a phone took over, or when they changed their mind. */
 export const sentWords = (how, url) => ({ copied: 'Link copied. Paste it into a message.', failed: `That did not copy. The link is ${url}` })[how] ?? '';
 
+/** How long a button that has copied a link says so. */
+export const COPIED_MS = 4000;
+const saying = new WeakMap();   // a button saying something for a while: when it stops
+
+/**
+ * Has `button` say `words` for `ms`, then its own `label` again: an answer where the eye is
+ * when it is pressed, as the words saying it elsewhere may be off the screen (a Send under a
+ * reel's last picture says it under the reel). It keeps its width while it does, so nothing
+ * beside it moves; pressed again, it says it for longer.
+ */
+export function sayOnButton(button, words, label, ms = COPIED_MS, { set = setTimeout, clear = clearTimeout } = {}) {
+  if (saying.has(button)) clear(saying.get(button));
+  else button.style.minWidth = `${button.getBoundingClientRect().width}px`;
+  button.textContent = words;
+  saying.set(button, set(() => {
+    saying.delete(button);
+    button.textContent = label;
+    button.style.minWidth = '';
+  }, ms));
+}
+
 /** A phone's own way of sending things (to WhatsApp, to a message), or null on a computer, which copies the link. */
 export const phoneShare = () => (navigator.share && matchMedia('(pointer: coarse)').matches ? (what) => navigator.share(what) : null);
 
 /**
  * Wakes every <button data-send="A reel's name" data-says="#where-to-say-so">: pressed, it
- * passes on the page it is on, or the page at data-path, with the words in data-words if it has any.
+ * passes on the page it is on, or the page at data-path, with the words in data-words if it
+ * has any. Once it has copied the link, it says so itself, too.
  */
 export function startSending() {
   for (const button of document.querySelectorAll('button[data-send]')) {
-    const says = document.querySelector(button.dataset.says);
+    const says = document.querySelector(button.dataset.says), label = button.textContent;
     button.hidden = false;
     button.addEventListener('click', async () => {
       const path = button.dataset.path ?? location.pathname, url = location.origin + path;
       const how = await sendReel(button.dataset.send, url, { share: phoneShare(), words: button.dataset.words ?? null });
       countSent(how, path);
       says.textContent = sentWords(how, url);
+      if (how === 'copied') sayOnButton(button, 'Link copied', label);
     });
   }
 }
