@@ -24,7 +24,7 @@ round 18 saw on the way, and Version 140 (a thing to try leaves the page where i
 note no taller than its words) two of step 3's reasons, and Version 141 (every Send says
 Link copied) one of step 6's, and Version 142 (one way to watch it again) one of step 5's, and Version 143 (a minute or so)
 one of step 1's, and Version 144 (cards in a row line up) and Version 145 (every poster gives its kind and
-length alike) two of step 2's.
+length alike) two of step 2's, and Version 146 (hearing Peter moves nothing) another.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -49,10 +49,10 @@ what to ask a reel about; and "Claude", never said to be an AI.
    its clock, 1:15, not "about a minute"); with the biggest letters at 1366 x 650 the gold Make
    a pixel reel now is cut by the foot of the screen; the bar's Claude button is a picture with
    no word on a phone, and "Aa" says nothing. Plus the chip.
-2. **Understand.** Since Versions 144 and 145 a row of cards has its words level, and every
-   poster on a phone gives its kind and length alike. Still: under the radio its sound waves,
-   at rest, are seven dashes that read as a stray line; small pixel labels in the pictures stay
-   small with the biggest letters. Plus Olly's words.
+2. **Understand.** Since Versions 144 to 146 a row of cards has its words level, every poster
+   on a phone gives its kind and length alike, and the radio's waves are there only while Peter
+   is heard. Still: small pixel labels in the pictures stay small with the biggest letters.
+   Plus Olly's words.
 3. **Start a first reel.** Since Version 140 pressing a thing to try moves nothing on a phone
    (it took Make my reel and the player up 100 pixels), and a note on a 320 phone is no taller
    than its words. Still: with the
@@ -76,9 +76,9 @@ what to ask a reel about; and "Claude", never said to be an AI.
 
 ## Next
 
-Fix, weakest first: the radio's resting waves (step 2); the moon on its rule (step 7). Still
-not a fix of ours: Olly's words, his small icon keys, and the fold with the biggest letters at
-1366 x 650 (whether the player may go under 32rem there).
+Fix, weakest first: the moon on its rule (step 7). Still not a fix of ours: Olly's words, his
+small icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may go
+under 32rem there).
 
 ## History
 
@@ -119,3 +119,4 @@ not a fix of ours: Olly's words, his small icon keys, and the fold with the bigg
 | 6 Dec 2026 | 1. Land | A minute or so (Version 143) | 3 | 3 |
 | 6 Dec 2026 | 2. Understand | Cards in a row line up (Version 144) | 3 | 3 |
 | 6 Dec 2026 | 2. Understand | Every poster gives its kind and length alike (Version 145) | 3 | 3 |
+| 6 Dec 2026 | 2. Understand | Hearing Peter moves nothing (Version 146) | 3 | 3 |

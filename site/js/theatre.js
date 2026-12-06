@@ -87,7 +87,7 @@ export function startTheatre() {
 export function startHearing() {
   for (const button of document.querySelectorAll('button[data-hear]')) {
     const audio = new Audio(), label = button.textContent, stage = button.closest('section')?.querySelector('.wireless');
-    const quiet = () => { button.textContent = label; stage?.classList.remove('playing'); };
+    const quiet = () => { button.textContent = label; button.style.minWidth = ''; stage?.classList.remove('playing'); };
     const talker = { pause() { audio.pause(); audio.currentTime = 0; quiet(); } };
     addTalker(talker);
     audio.addEventListener('ended', quiet);
@@ -99,6 +99,9 @@ export function startHearing() {
         audio.src = clipFor(reel.scenes[0]).url;
         audio.playbackRate = rateOf(document.documentElement.dataset.pace);   // at the pace chosen in Make it comfy
         await audio.play();
+        // Stop is shorter: the button keeps its width while it says it, so nothing beside or under it moves
+        // (beside the radio, the button after it came up beside Stop, and all under them 40 pixels with it)
+        button.style.minWidth = `${button.getBoundingClientRect().width}px`;
         button.textContent = 'Stop';
         stage?.classList.add('playing');
       } catch {

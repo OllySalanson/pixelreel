@@ -1168,6 +1168,14 @@ describe('who reads', () => {
   const others = ['anna', 'vera', 'stuart', 'charles', 'paul'];
   const home = sitePage('home', 'https://reels.example', { narrators: others }), plain = sitePage('home', 'https://reels.example');
 
+  it('moves nothing when Peter is heard: the radio\'s waves come only then, in room kept for them, and Stop is as wide as what it said', () => {
+    // still, the waves were seven dashes that read as a stray line; and Stop, shorter, let the button after it come up beside it, and the page 40 pixels with it
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
+    assert.match(css, /\n\.waves i \{ [^}]*visibility: hidden; \}\n\.playing \.waves i \{ visibility: visible;/);
+    assert.match(theatre, /button\.style\.minWidth = `\$\{button\.getBoundingClientRect\(\)\.width\}px`;\n\s+button\.textContent = 'Stop';/);
+    assert.match(theatre, /const quiet = \(\) => \{ button\.textContent = label; button\.style\.minWidth = '';/, 'and its own width again once it is quiet');
+  });
+
   it('offers a card for Peter and for each narrator the service has, each to hear and to choose, Peter chosen', () => {
     const cards = [...home.matchAll(/<li class="voice">\s*<p class="voice-name">(\w+)<\/p>\s*<p class="voice-kind">([^<]+)<\/p>\s*<button class="btn btn-teal btn-small" type="button" data-hear="([a-z-]+)">Hear (\w+)<\/button>\s*<label class="voice-pick"><input type="radio" name="narrator" value="([a-z]+)"( checked)?>/g)];
     assert.deepEqual(cards.map(([, name]) => name), ['Peter', 'Anna', 'Vera', 'Stuart', 'Charles', 'Paul']);

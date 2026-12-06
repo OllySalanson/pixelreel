@@ -408,8 +408,9 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .wireless { display: grid; justify-items: center; gap: 1.5rem; }
 .wireless .px { width: min(100%, 21rem); height: auto; }
 .waves { display: flex; align-items: flex-end; gap: calc(var(--u) * 2); height: calc(var(--u) * 12); }
-.waves i { width: calc(var(--u) * 3); height: calc(var(--u) * 2); background: var(--ink); }
-.playing .waves i { background: var(--red); animation: wave 0.9s steps(4) infinite alternate; }
+/* only while Peter is heard: still, they were a row of dashes that read as a stray line under the radio. Their room is kept. */
+.waves i { width: calc(var(--u) * 3); height: calc(var(--u) * 2); background: var(--ink); visibility: hidden; }
+.playing .waves i { visibility: visible; background: var(--red); animation: wave 0.9s steps(4) infinite alternate; }
 .playing .waves i:nth-child(2) { animation-duration: 0.6s; animation-delay: -0.3s; }
 .playing .waves i:nth-child(3) { animation-duration: 0.75s; animation-delay: -0.5s; }
 .playing .waves i:nth-child(4) { animation-duration: 0.5s; animation-delay: -0.1s; }
