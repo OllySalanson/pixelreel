@@ -2643,3 +2643,21 @@ they were not checked by speech-to-text this time.
 | Your reels on a 390 phone with one reel: before (left), Make another reel far under Rename and Delete, and after (right) |
 | --- |
 | ![Two pictures of Your reels with one reel, How a volcano works, its picture, and Rename and Delete under it. On the left the gold Make another reel button is a wide empty band lower; on the right it is a short way under Rename and Delete.](log/v134-your-reels-keeps-make-another-reel-near.jpg) |
+
+### Version 135
+
+- **A thing to try moves the page only as far as it must.** On the make page, pressing one of
+  the things to try puts it in as a note and gives Make my reel the keyboard. With the biggest
+  letters on a 1366 x 650 laptop that button was below the foot of the screen. A browser puts
+  a button it gives the keyboard to in the middle of the screen, so a moment after the press
+  the page slid up 321 pixels, and the player went out of sight with it. Round 18's walk
+  caught it (Maureen's marker put step 3's Polish at 2). Measured: the move was the keyboard
+  alone, not the browser's scroll anchoring. Now the button is given the keyboard without a
+  move, then brought into sight no further than it needs, with 1rem under it for its lip, as
+  My notes already does with its own questions. There the page goes up 115 pixels, and the
+  player's Play, name and keys stay in sight beside the note and the button. Where the button
+  is already in sight (the usual letters, or a phone), nothing changes.
+
+| The make page at 1366 x 650 with the biggest letters: before pressing How does a plane stay up? (left), a moment after it before (middle), the player gone, and after (right), the player still there beside the note and Make my reel |
+| --- |
+| ![Three pictures of the make page. On the left, the player beside My notes with four things to try, and the box cut by the foot of the screen. In the middle, the page has moved far up: only the player's foot shows, beside the note and Make my reel. On the right, the player's picture with its Play button, its name and its keys show beside the note, the box and Make my reel.](log/v135-a-thing-to-try-moves-the-page-only-as-far-as-it-must.jpg) |

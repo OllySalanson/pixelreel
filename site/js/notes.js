@@ -531,7 +531,11 @@ export function startNotes(id, { first = false } = {}) {
     one.addEventListener('click', () => {
       if (busy) return;
       add(one.textContent, { how: 'tried' });
-      make.focus();
+      // the button that makes it, in sight and moved no further than that: given the keyboard
+      // below the foot of the screen, the browser put it in the middle, and the page went up
+      // some 320 pixels a moment after the press, the player out of sight with it
+      make.focus({ preventScroll: true });
+      make.scrollIntoView({ block: 'nearest' });
     });
   }
   // coming back to this page with Back finds the button ready again

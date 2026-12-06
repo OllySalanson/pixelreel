@@ -17,8 +17,9 @@ answer on another button are the walk's); the drawn player in What is it? "playi
 (its Pause is drawn lit); an arrow to nothing and a title cut in half (pictures caught part
 way); stray white specks (the night sky's stars). Then Version 132 (the names under a reel hold
 their room) took away one of step 5's reasons, Version 133 (the drawn player pairs its keys
-as a real one does) one of step 2's, and Version 134 (Your reels keeps Make another reel near
-them) one of step 7's.
+as a real one does) one of step 2's, Version 134 (Your reels keeps Make another reel near
+them) one of step 7's, and Version 135 (a thing to try moves the page only as far as it must)
+one of step 3's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -47,8 +48,10 @@ reel about; and "Claude", never said to be an AI.
    short of the page's right edge on a laptop; small pixel labels in the pictures stay small
    with the biggest letters.
 3. **Start a first reel.** With the biggest letters at 1366 x 650 the box and Make my reel are
-   under the foot of the screen, and pressing a thing to try moves the page some 340 pixels (it
-   puts the keyboard on Make my reel, and the browser scrolls to it); the page has no heading,
+   under the foot of the screen (since Version 135 pressing a thing to try brings them into
+   sight, 115 pixels, where it took the page up 321 and the player out of sight); on a phone
+   the list of things to try goes once one is pressed, and the player under it moves up 100
+   pixels with it; the page has no heading,
    and its biggest gold thing is the Play of a reel about making one; on a phone the box and the
    reel under it are only a few pixels apart; the paperclip and microphone have no words (Olly's
    design). Plus My notes.
@@ -71,12 +74,12 @@ reel about; and "Claude", never said to be an AI.
 ## Next
 
 The 3s and 2s that are ours, most first: what Rename and Delete say, out of sight under a long
-list, the make page moving when a thing to try is pressed, the olive switched-off Play, poster
-titles with one word on a line, and the grids' right edges. Then walk again with fresh eyes.
-Seen on the way, and to look at: with OpenDyslexic, the biggest letters and the widest spacing
-on a 320 phone, a player's keys fall back to three uneven rows (Back and Pause, Next, Sound
-on). Still not a fix of ours: Olly's words, his small icon keys, and the fold with the biggest
-letters at 1366 x 650 (whether the player may go under 32rem there).
+list, the olive switched-off Play, poster titles with one word on a line, and the grids' right
+edges. Then walk again with fresh eyes. Seen on the way, and to look at: with OpenDyslexic, the
+biggest letters and the widest spacing on a 320 phone, a player's keys fall back to three
+uneven rows (Back and Pause, Next, Sound on). Still not a fix of ours: Olly's words, his small
+icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may go under
+32rem there).
 
 ## History
 
@@ -105,3 +108,4 @@ letters at 1366 x 650 (whether the player may go under 32rem there).
 | 6 Dec 2026 | 5. Watch | The names under a reel hold their room (Version 132) | 3 | 3 |
 | 6 Dec 2026 | 2. Understand | The drawn player pairs its keys as a real one does (Version 133) | 3 | 3 |
 | 6 Dec 2026 | 7. Come back | Your reels keeps Make another reel near them (Version 134) | 3 | 3 |
+| 6 Dec 2026 | 3. Start a first reel | A thing to try moves the page only as far as it must (Version 135) | 2 | 2 |

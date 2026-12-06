@@ -812,7 +812,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    is out of sight until there is (notes.js), keeping its room, so the box above it and all under it stay where they are
    when it comes; beside one drawn as made, it is there from the start */
 #watch:not([data-state="ready"]) .mynotes:not(.is-followable) .mynotes-make { visibility: hidden; }
-.mynotes .mynotes-make { width: auto; margin: var(--u) 0 calc(var(--u) * 3); }   /* (.mynotes is there to outweigh the width a button has on a phone) */
+.mynotes .mynotes-make { width: auto; margin: var(--u) 0 calc(var(--u) * 3); scroll-margin-bottom: 1rem; }   /* (.mynotes is there to outweigh the width a button has on a phone); brought into sight (a thing to try, notes.js), it has room under it for its lip */
 .mynotes-make:disabled, .mynotes-make[aria-disabled="true"] { --bg: var(--dusk); --lip: var(--deep); --fg: var(--cream); --edge: var(--deep); opacity: 1; cursor: default; filter: none; }
 .mynotes-make[aria-disabled="true"]:active { transform: none; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge); }
 .mynotes-says { max-width: none; font-weight: 700; color: var(--gold); }
