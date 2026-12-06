@@ -3086,3 +3086,18 @@ they were not checked by speech-to-text this time.
 | The bar at 1280 on the make page, Your reels and the Claude page (top to bottom): before (left), all three alike; after (right), Make a pixel reel in navy framed in gold, Your reels underlined in gold, and Claude framed in gold |
 | --- |
 | ![Six pictures of the bar across the top of the site. On the left, three bars that are all alike: How it works, Examples, Questions and Your reels in grey, a gold Make a pixel reel, a Claude box and Aa. On the right, the same three bars, each marking its own page: Make a pixel reel navy with gold words and frame, Your reels cream and underlined in gold, the Claude box framed in gold.](log/v157-the-bar-says-where-you-are.jpg) |
+
+### Version 158
+
+- **No stars on the dusk's light rows.** Right then. Your turn. stands under a band of dusk,
+  paper giving way to gold, orange, plum and night, and the stars came out over its last eight
+  rows. On a wide screen the dusk is 52 rows deep, so those were its plum and night rows. On a
+  phone the words begin a few rows down and the dusk is as shallow as that (about 11 rows at
+  390), so its last eight were nearly all of it, and a star now and then lit on the paper or
+  the gold: a white or blue speck, like dirt on the page. Now the stars start 85 hundredths of
+  the way down the dusk, which is the same eight rows on a wide screen and the last one or two
+  on a phone.
+
+| The dusk over Right then. Your turn. on a 390 phone, twice as big: before (left), a blue star on the paper row and a white one on the orange, and after (right), none |
+| --- |
+| ![Two strips of the dithered dusk, paper, gold, orange, plum, then night. On the left a small blue square sits on the top paper row and a white one on the orange rows. On the right there are none.](log/v158-no-stars-on-the-dusk.jpg) |
