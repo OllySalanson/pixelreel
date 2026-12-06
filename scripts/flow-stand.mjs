@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+// The whole website as a first-time visitor meets it, on this machine, at no cost:
+//   node scripts/flow-stand.mjs [port]            (default 8790)
+// Make it right here is on, with a stand-in for Claude and one for Peter, so a reel can be
+// made, waited for, watched, sent and come back to, as on pixelreel.pro, without paying for a
+// reel or loading a voice model. The stand-in "writes" one of the example reels in reels/
+// (picked by the words asked for, or in turn), telling the page how far it has got as Claude
+// does, and "records" it by handing over that reel's own recordings a line at a time. So the
+// reel that comes back is real and plays with Peter's voice, though it may not be about what
+// was asked for. PIXELREEL_FLOW_PACE scales the waits (1 is about as long as live takes for a
+// few words: some 15 seconds to write and 3 a line to record; 0.2 is quick). Narrators are
+// offered as live offers them (PIXELREEL_NARRATORS, default all), and languages if
+// PIXELREEL_LANGUAGES names them. Reels are kept in a fresh folder that goes when it stops.
+// Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { NARRATORS, Reels } from '../service/reels.mjs';
+import { RateLimit } from '../service/limits.mjs';
+import { createService } from '../service/server.mjs';
+import { DiskStore } from '../service/store.mjs';
+
+const port = Number(process.argv[2]) || 8790;
+const pace = Number(process.env.PIXELREEL_FLOW_PACE ?? 1);
+const baseUrl = `http://localhost:${port}`;
+const data = await mkdtemp(join(tmpdir(), 'pixelreel-flow-'));
+const log = (line) => console.log(`${new Date().toISOString().slice(11, 19)} ${line}`);
+const wait = (ms) => new Promise((done) => setTimeout(done, ms * pace));
+const listed = (name, all) => (process.env[name] === undefined ? all : process.env[name].split(',').map((n) => n.trim()).filter(Boolean));
+
+/** The examples it can hand back, and words that pick each one. */
+const EXAMPLES = [
+  ['gas-meter', /gas|meter|bill|energy|read/i],
+  ['volcano', /volcano|erupt|lava|mountain|earth/i],
+  ['cup-of-tea', /tea|kettle|drink|cook|make a/i],
+  ['offside-rule', /offside|football|sport|rule|game/i],
+  ['blue-sky', /sky|blue|light|sun|colour|color|why/i],
+  ['pension-letter', /pension|letter|statement|money|tax/i]
+];
+let turn = 0;
+const examplePicked = (asked) => (EXAMPLES.find(([, words]) => words.test(asked)) ?? EXAMPLES[turn++ % EXAMPLES.length])[0];
+const read = async (name, file) => JSON.parse(await readFile(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
+const askedIn = (source) => [source.about, source.text, ...(source.notes ?? [])].filter(Boolean).join(' ') || source.kind;
+
+/** Stands in for Claude: the scenes arrive a few at a time, as they do from the real writer. */
+async function writer(source, { onProgress = () => {} } = {}) {
+  const name = examplePicked(askedIn(source));
+  const reel = await read(name, 'reel.json');
+  log(`writing "${askedIn(source).slice(0, 60)}" as ${name}`);
+  await wait(4000);
+  for (let i = 1; i <= reel.scenes.length; i++) {
+    onProgress({ title: reel.title, scenes: i });
+    await wait(11000 / reel.scenes.length);
+  }
+  return reel;
+}
+
+/** Stands in for Peter: each line's own recording from reels/<name>/audio, one at a time. */
+async function record(dir, _log, onLine) {
+  const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'));
+  const name = EXAMPLES.map(([n]) => n).find((n) => n === reel.name) ?? (await whichExample(reel));
+  const manifest = await read(name, 'audio/manifest.json');
+  await mkdir(join(dir, 'audio'), { recursive: true });
+  const clips = [];
+  for (const [i, scene] of reel.scenes.entries()) {
+    const text = scene.say ?? scene.caption, clip = manifest.clips.find((c) => c.text === text);
+    await wait(clip ? clip.seconds * 500 : 2000);
+    if (clip) {
+      await copyFile(new URL(`../reels/${name}/audio/${clip.file}`, import.meta.url), join(dir, 'audio', clip.file));
+      clips.push(clip);
+    }
+    onLine(i + 1, reel.scenes.length, clip ?? null);
+  }
+  await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: manifest.engine, voice: manifest.voice, clips }));
+}
+
+/** Which example a written reel came from, by its first line. */
+async function whichExample(reel) {
+  for (const [name] of EXAMPLES) if ((await read(name, 'reel.json')).scenes[0].say === reel.scenes[0].say) return name;
+  throw new Error('not one of the examples');
+}
+
+const reels = new Reels({
+  store: new DiskStore(data), record, log,
+  video: async (_dir, out) => writeFile(out, ''),
+  narrators: listed('PIXELREEL_NARRATORS', Object.keys(NARRATORS)),
+  languages: listed('PIXELREEL_LANGUAGES', [])
+});
+const limits = {
+  reels: new RateLimit({ perHour: 1000, perDay: 10000 }),
+  videos: new RateLimit({ perHour: 1000, perDay: 10000 }),
+  tries: new RateLimit({ perHour: 1000, perDay: 10000 }),
+  hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
+};
+const server = createService({ reels, baseUrl, writer, limits, log, fresh: true });
+server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data})`));
+const stop = async () => { server.close(); await rm(data, { recursive: true, force: true }); process.exit(0); };
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);
