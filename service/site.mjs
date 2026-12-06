@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { qrSvg } from '../site/js/qr.js';
+import { waitingFor, waitingWords } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { PALETTE } from '../src/palette.js';
@@ -260,11 +261,14 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * says its title, and has every scene's caption in its caption box already, as the script
  * puts them, so the box is as tall as the longest before the script wakes and nothing under
  * it moves when it does; without, it is empty, for the script to fill in, but for its title
- * where the page knows it (`titleHtml`, already made safe): a made reel's page.
+ * where the page knows it (`titleHtml`, already made safe): a made reel's page. One drawn while
+ * its reel is made (`waiting`: its state, and who reads it) says what is being done, and has
+ * out of sight every other thing the wait may say, so the words keep room for the longest.
  */
-export function playerHtml(name = null, { titleHtml = null } = {}) {
+export function playerHtml(name = null, { titleHtml = null, waiting = null } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
-  const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel'), intro = escapeHtml(reel?.intro ?? 'Sound will start. Use Next and Back any time.');
+  const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
+  const intro = escapeHtml(waiting ? waitingFor({ state: waiting.state, narrator: waiting.who }).words : reel?.intro ?? 'Sound will start. Use Next and Back any time.');
   return `<div class="reel"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
@@ -275,7 +279,7 @@ export function playerHtml(name = null, { titleHtml = null } = {}) {
   <div class="reel-cap">
     <p class="reel-title">${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}</div>
+    <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p>${[...(reel?.scenes ?? []).map((scene) => scene.caption ?? ''), ...(waiting ? waitingWords(waiting.who) : [])].map((words) => `<p>${escapeHtml(words)}</p>`).join('')}</div>
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">
@@ -398,7 +402,9 @@ export function notesHtml(first = false, { shown = false } = {}) {
 /** The picture for {{icon:name:scale}} (an everyday icon) or {{sprite:name:scale}} (one of the site's own). */
 function art(kind, name, scale, values = {}) {
   // {{player:empty}} is for the script to fill in; {{player:named}} too, but it says the page's reel's name (`reeltitle`, already made safe) from the start, so the title is the same before and after
-  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null }) : playerHtml(name);
+  // a made reel's page drawn while the reel is made keeps room in its words for all the wait may say (`reelwho` reads it)
+  const waiting = name === 'named' && ['queued', 'writing', 'recording'].includes(values.reelstate) ? { state: values.reelstate, who: values.reelwho || 'Peter' } : null;
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on' });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);

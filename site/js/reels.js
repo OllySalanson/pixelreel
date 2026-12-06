@@ -75,16 +75,14 @@ export function waitingFor(play, waited = 0) {
       const creep = 0.45 * (1 - Math.exp(-Math.max(0, waited) / 14)), scenes = play.written > 0 ? play.written : 0;
       return {
         sign: 'WRITING',
-        words: scenes ? `Claude is writing it: ${scenes === 1 ? 'one scene' : `${scenes} scenes`} so far.` : 'Claude is reading it and writing the scenes. This takes about half a minute.',
+        words: scenes ? `Claude is writing it: ${scenes === 1 ? 'one scene' : `${scenes} scenes`} so far.` : 'Claude is writing it: about half a minute.',
         part: scenes ? Math.max(creep, 0.05 + 0.4 * Math.min(scenes, 6) / 6) : creep
       };
     }
     case 'queued':
       return {
         sign: 'WRITTEN',
-        words: play.ahead > 0
-          ? (who === 'Peter' ? `It is written. Peter has ${play.ahead === 1 ? 'one reel' : `${play.ahead} reels`} to record first.` : `It is written. There ${play.ahead === 1 ? 'is one reel' : `are ${play.ahead} reels`} to record first.`)
-          : `It is written. ${who} is about to record it.`,
+        words: play.ahead > 0 ? `It is written. ${play.ahead === 1 ? 'One reel' : `${play.ahead} reels`} to record first.` : `It is written. ${who} records it next.`,
         part: 0.5
       };
     case 'recording': {
@@ -93,10 +91,21 @@ export function waitingFor(play, waited = 0) {
       const done = known ? Math.min(play.recorded, play.lines) : 0;
       return known
         ? { sign: 'RECORDING', words: `${who} is recording scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, part: 0.5 + 0.5 * done / play.lines }
-        : { sign: 'RECORDING', words: `${who} is recording it. It will play here in a moment.`, part: 0.75 };
+        : { sign: 'RECORDING', words: `${who} is recording it. Not long now.`, part: 0.75 };
     }
     default:
       return { sign: 'ONE MOMENT', words: 'Trying to reach Pixel Reel. One moment.', part: null };
   }
+}
+
+/**
+ * Every sentence a reel's page may say while it waits, each at its longest (as many scenes and
+ * reels as there might be, read by `who`): the page has them all in its words, out of sight, so
+ * that they keep room for the longest and none of them moves what is under them.
+ */
+export function waitingWords(who = 'Peter') {
+  const many = 12;
+  return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, {}]
+    .map((play) => waitingFor({ ...play, narrator: who }).words);
 }
 
