@@ -15,8 +15,9 @@ Polish, step 3's First use, step 4's Clear and Speed, step 5's First use and Spe
 Clear, Polish and Everyone (Versions 154 to 160). Down: Share, which Maureen's marker gave a 2:
 pressed over the end of her reel, Send said Link copied and nothing more, as what to do next was
 said under the reel, a screen down. Version 161 (the end says what to do with the link) takes
-that away, so Share is back to 3, and Version 162 (the gold button whole on a short laptop) one
-of Land's.
+that away, so Share is back to 3, Version 162 (the gold button whole on a short laptop) one
+of Land's, and Version 163 (one frame round the player and My notes) one each of steps 3, 4
+and 5.
 Not marked, as they are the walk's own doing or measured false: a clock "at 0:14 four seconds
 after Play" (the walk's own presses take some 15 seconds, as in rounds 25 and 40); the page
 "moving up 355 pixels" at the end and "back at the top" on Send (a press by the walk brings the
@@ -53,9 +54,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 2. **Understand.** Small pixel labels in the pictures; the page is long (the examples start on
    the ninth screen at 1280); a star in the gutters between posters on a phone, and the Play on
    the offside pitch's corner. Plus Olly's words.
-3. **Start a first reel.** Where the player and My notes meet, their frames do not: at 1280 a
-   4-pixel dark line runs down between them and through the cream line along their tops, and
-   on a phone across their join (Priya, Sam); with the biggest letters at 1366 x 650 the box
+3. **Start a first reel.** Since Version 163 one frame goes round the player and My notes, with
+   one line between them, where a dark line ran through the cream; with the biggest letters at 1366 x 650 the box
    and Make my reel are under the foot of the screen; the page has no heading, and its biggest
    gold thing is the Play of a reel about making one; at 1280 the first thing to try takes two
    lines, the others one. Plus My notes.
@@ -64,11 +64,11 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    longer question, not of a longer name); at the ready moment the bar under the picture, which
    filled as the reel was made, goes empty again, as if it went backwards (320); the length
    changes after "It is ready" as Peter's lines come in (0:43, 0:44), and the scene marks on the
-   bar move with it; a still Reelie for the wait; the frames' join, as in step 3.
+   bar move with it; a still Reelie for the wait.
 5. **Watch.** Make my next reel (My notes) and Make another reel are two makes with two names
    (three markers); "Sound on" may read as a state; with the biggest letters at 1366 x 650 the
    caption and keys are under the foot of the screen while it plays; the end card is a plain
-   black frame; the frames' join, as in step 3.
+   black frame.
 6. **Share.** Since Version 161 the end says "Link copied. Paste it into an email or a message."
    under its Send. Still: on a computer there is no way to send but pasting (Maureen); "Link
    copied" is gold like a button; nothing shows what the friend will get, and "Only people with
@@ -80,9 +80,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 
 ## Next
 
-Fix, weakest first, earliest in the flow on a tie: where the player's and My notes' frames
-meet (steps 3, 4, 5); then the wait's 31 pixels when a longer name comes, and its bar going
-empty at the ready moment (step 4); then walk again with fresh eyes. The length after "It is
+Fix, weakest first, earliest in the flow on a tie: the wait's 31 pixels when a longer name
+comes, and its bar going empty at the ready moment (step 4); then walk again with fresh eyes. The length after "It is
 ready" still wants a way to show a length the player does not know yet (round 44: a better
 guess barely helps). Still not a fix of ours: Olly's words, his small icon keys, and the
 player's fold with the biggest letters at 1366 x 650 (whether it may go under 32rem there).
@@ -143,3 +142,4 @@ player's fold with the biggest letters at 1366 x 650 (whether it may go under 32
 | 6 Dec 2026 | - | Round 45: every step walked again, marked by four fresh agents | 3 (all) | 2 to 3 |
 | 6 Dec 2026 | 6. Share | The end says what to do with the link (Version 161) | 2 | 3 |
 | 6 Dec 2026 | 1. Land | The gold button whole on a short laptop (Version 162) | 3 | 3 (Polish 3 to 4) |
+| 6 Dec 2026 | 3, 4, 5 | One frame round the player and My notes (Version 163) | 3 | 3 |
