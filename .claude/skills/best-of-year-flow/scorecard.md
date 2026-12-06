@@ -125,10 +125,10 @@ marked every picture. No step is under 3, and six of the eight are at 4.
   on someone else's reel (Olly's words); two "Send it to someone" at the end, over the picture
   and under it, and nothing in the frame offering Jo one of their own (since Version 172, the
   end of a reel Jo was sent offers Make a pixel reel, and only its maker is offered Send there);
-  empty room in the caption under one-line words (kept for two); no "you made
-  this" moment at the end of a first reel; the link Jo was first sent says nothing of Jo's own
-  reels when they come back to it; Your reels says Remove under one reel and Delete under
-  another.
+  empty room in the caption under one-line words (kept for two); no "you made this" moment at
+  the end of a first reel (since Version 173 it ends "That is your reel."); the link Jo was
+  first sent says nothing of Jo's own reels when they come back to it; Your reels says Remove
+  under one reel and Delete under another.
 - Not marked, as the walk's own doing: "Keep it on this phone" cut by the foot of the first
   screen (the row under the player on a phone is below the reel and My notes); the clock at 0:16
   "four seconds after Play" (the walk's presses); a title card's subtitle there in one picture and
@@ -139,7 +139,9 @@ marked every picture. No step is under 3, and six of the eight are at 4.
 Jo's pass first, where it has the lowest marks: Start their own is Olly's (his words for the
 box, his small icon keys, and the arrow that sends a typed line is his layout; a letter among
 the things to try would change what Peter says in the make page's reel), so the rest of its 4s
-(Version 172 took the end of a reel Jo was sent). Then, weakest first, earliest in
+(Version 172 took the end of a reel Jo was sent, Version 173 the end of one Jo made; the
+"RIGHT" label cut by a panel's edge was a picture caught mid-way through a torn-paper change of
+scene). Then, weakest first, earliest in
 the flow on a tie: Land's Polish (the top edge at the foot of a
 short laptop's screen with the biggest letters; the stars were Version 167 and the two Plays
 Version 170; the wordless buttons are Olly's small icon keys),
@@ -220,3 +222,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | 1. Land | One gold Play at a time (Version 170) | 3 | 3 |
 | 6 Dec 2026 | Jo 2. Understand | What it is, straight after the reel (Version 171): Jo's first pass, from a shared link | 3 | 4, until walked again |
 | 6 Dec 2026 | Jo 3. Watch what they were sent | One of your own at the end of a reel you were sent (Version 172) | 4 | 4 |
+| 6 Dec 2026 | Jo 6. Watch their own | That is your reel (Version 173) | 4 | 4 |

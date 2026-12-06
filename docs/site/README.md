@@ -3385,3 +3385,19 @@ they were not checked by speech-to-text this time.
 | The end of a reel someone was sent, on a 412 phone: before (left), the end card offers Send it to someone, as the gold button under the reel does; after (right), it offers Make a pixel reel, and the only Send is the one under the reel |
 | --- |
 | ![Two pictures of a phone at the end of the reel Why the sky is blue. Over its last picture, The end. On the left, under it a gold button, Send it to someone, and another lower down the screen under My notes. On the right the button over the picture says Make a pixel reel, and Send it to someone is only lower down.](log/v172-one-of-your-own-at-the-end.jpg) |
+
+### Version 173
+
+- **That is your reel.** At the end of the first reel Jo made, the end card said "The end." and
+  Send it to someone, as it does at the end of any reel: nothing said the reel was theirs (Jo's
+  marker, round 57, Watch their own, Clear and Delight 4). The home page's own reel ends "That
+  is Pixel Reel."; a reel's page now ends "That is your reel." for whoever made it (as the page
+  knows by the reel's key on their device), and still "The end." for whoever was sent it.
+  Checked by making a reel on a device that never made one and going on to its end, at 412 x
+  915 as an Android phone, 320 x 700 and 1280 x 800: one line at each. At 320 the end card lies
+  over the picture and the words under it, as it did with "The end." (190 pixels high either
+  way, over a picture 146 high).
+
+| The end of a reel made on a 412 phone, seen on that phone: before (left, the gas meter reel), "The end."; after (right, the offside rule), "That is your reel." |
+| --- |
+| ![Two pictures of a phone at the end of a reel, over its last picture a line of gold pixel words and a gold button, Send it to someone. On the left the words say The end. On the right they say That is your reel.](log/v173-that-is-your-reel.jpg) |
