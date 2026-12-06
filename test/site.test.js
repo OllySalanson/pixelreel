@@ -462,8 +462,9 @@ describe('when a reel ends', () => {
 describe('making a reel has a page of its own', () => {
   it('is in the menu across the top and at the foot of every page', () => {
     for (const name of pages) {
-      assert.match(html[name], /<a class="btn btn-gold top-make" href="\/make">/, `${name}: the first button across the top`);
-      assert.match(html[name], /<nav class="foot-nav"[^>]*>[\s\S]*?<a href="\/make">Make a pixel reel<\/a>/, `${name}: and at the foot`);
+      const page = html[name].replaceAll(' aria-current="page"', '');   // on the make page itself, each is marked as the page someone is on
+      assert.match(page, /<a class="btn btn-gold top-make" href="\/make">/, `${name}: the first button across the top`);
+      assert.match(page, /<nav class="foot-nav"[^>]*>[\s\S]*?<a href="\/make">Make a pixel reel<\/a>/, `${name}: and at the foot`);
       assert.doesNotMatch(html[name], /href="\/?#make"/, `${name}: nothing still points at the old place on the home page`);
     }
   });
@@ -2212,7 +2213,8 @@ describe('the menu, where the bar has no room for its links', () => {
 
   it('holds every link the bar has, and more, each with a picture and its words', () => {
     for (const name of pages) {
-      const menu = menuOf(html[name]), bar = /<nav class="top-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html[name])[1];
+      const page = html[name].replaceAll(' aria-current="page"', '');   // the page someone is on is marked in both
+      const menu = menuOf(page), bar = /<nav class="top-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(page)[1];
       const links = [...bar.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)];
       assert.ok(links.length >= 3, name);
       assert.match(menu, new RegExp(`<a href="/make">${SVG}<span>Make a pixel reel</span></a>`), `${name}: and the make page`);
@@ -2272,19 +2274,33 @@ describe('the menu, where the bar has no room for its links', () => {
     assert.equal(heard.onTheWayDown, true, 'and it has closed before Make it comfy hears the press and opens');
   });
 
-  it('marks the row for the page someone is on, and no other', () => {
+  it('marks the links to the page someone is on, and no others, where the page is drawn: the bar, the menu and the foot', () => {
     assert.equal(leadsHere('/make', '/make'), true);
     assert.equal(leadsHere('/', '/'), true, 'the home page');
     assert.equal(leadsHere('/app', '/app/'), true, 'with or without a slash on the end');
     assert.equal(leadsHere('/#how', '/'), false, 'a part of the home page is not the page');
     assert.equal(leadsHere('/claude', '/make'), false);
     assert.equal(leadsHere('/', '/make'), false);
-    // a pretend menu with three links, on the make page
-    const links = ['/', '/make', '/#how'].map((href) => ({ says: {}, getAttribute: () => href, setAttribute(name, value) { this.says[name] = value; } }));
-    const dialog = { addEventListener() {}, querySelectorAll: () => links };
-    startMenu({ location: { pathname: '/make' }, getElementById: () => dialog, querySelectorAll: () => [] });
-    assert.deepEqual(links.map((link) => link.says), [{}, { 'aria-current': 'page' }, {}]);
-    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.menu-list \[aria-current="page"\]::after \{ content: 'You are here';/);
+    const marked = (page) => [...page.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map(([tag]) => /href="([^"]*)"/.exec(tag)[1]);
+    // the bar never said which page was open (round 40, Priya's marker): now its link to it says so from the first paint,
+    // as the menu's row does ("You are here"); the menu's script once marked the rows after the page was shown
+    assert.match(html.make, /<a class="btn btn-gold top-make" href="\/make" aria-current="page">/);
+    assert.match(html.yours, /<nav class="top-nav" aria-label="Main">[\s\S]*?<a href="\/yours" aria-current="page">Your reels<\/a>/);
+    assert.match(html.claude, /<a class="top-add" href="\/claude" aria-label="Add Pixel Reel to Claude" aria-current="page">/);
+    for (const name of ['home', 'make', 'yours', 'claude', 'privacy']) {
+      const path = name === 'home' ? '/' : `/${name}`, here = marked(html[name]);
+      assert.ok(here.length > 0, `${name}: its own links are marked`);
+      assert.deepEqual([...new Set(here)], [path], `${name}: and only those`);
+    }
+    assert.doesNotMatch(html.home, /href="\/#[a-z]+" aria-current/, 'a part of the home page is not the page');
+    assert.doesNotMatch(readFileSync(root('site/js/menu.js'), 'utf8'), /aria-current/);
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.menu-list \[aria-current="page"\]::after \{ content: 'You are here';/);
+    assert.match(css, /\n\.top-nav a\[aria-current="page"\] \{ color: var\(--cream\); text-decoration: underline; text-decoration-color: var\(--gold\);/);
+    assert.match(css, /\n\.top-add\[aria-current="page"\] \{ box-shadow: [^}]*var\(--gold\)/);
+    // on the make page, not a second gold thing to press beside Make my reel: the same button, in navy, framed in gold
+    assert.match(css, /\n\.top \.top-make\[aria-current="page"\] \{ --bg: var\(--navy\); --fg: var\(--gold\); --edge: var\(--gold\); --lip: var\(--gold\); \}/);
+    assert.match(css, /\n {2}\.top \.top-make\[aria-current="page"\], \.top-add\[aria-current="page"\] \{ border-color: Highlight; \}/, 'and where the system picks the colours, which drops the frames, its edge in the highlight colour');
   });
 
   it('does nothing on a page with no menu', () => {
