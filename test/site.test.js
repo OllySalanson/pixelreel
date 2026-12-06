@@ -803,6 +803,38 @@ describe('what a reel offers at its end, taller than its picture', () => {
   });
 });
 
+describe('the names under a reel\'s picture', () => {
+  // a narrow player: the reel's own name takes two lines, its scenes' one
+  const lines = { 'How to make a proper cup of tea': 2, '1. A proper cup of tea': 1, '2. Boil the kettle': 1, '2. Boil the kettle, then let it stand a moment': 3 };
+  const caption = (now, scenes) => {
+    const cap = { style: { minHeight: '' } }, title = { textContent: now, offsetWidth: 300, parentElement: cap };
+    cap.getBoundingClientRect = () => ({ height: 100 + 31 * lines[title.textContent] });
+    return { title, cap, show: { reel: { title: 'How to make a proper cup of tea', scenes: scenes.map((name) => ({ title: name })) } } };
+  };
+  const hold = (r) => (ReelPlayer.prototype.holdCaption.call(r), r);
+
+  it('keep the room the tallest needs, so nothing under the player moves up when it begins', () => {
+    const r = hold(caption('How to make a proper cup of tea', ['A proper cup of tea', 'Boil the kettle']));
+    assert.equal(r.cap.style.minHeight, '162px', 'the reel\'s own name, on two lines');
+    assert.equal(r.title.textContent, 'How to make a proper cup of tea', 'and it shows what it showed');
+    assert.equal(hold(caption('1. A proper cup of tea', ['A proper cup of tea', 'Boil the kettle, then let it stand a moment'])).cap.style.minHeight, '193px', 'or a scene\'s, if that is longer');
+  });
+
+  it('keep none on a full screen, which has no names under its picture, nor before a reel is open', () => {
+    const full = caption('1. A proper cup of tea', ['A proper cup of tea']);
+    full.cap.style.minHeight = '162px';
+    full.title.offsetWidth = 0;
+    assert.equal(hold(full).cap.style.minHeight, '');
+    const none = caption('Your reel', []);
+    none.show = null;
+    assert.equal(hold(none).cap.style.minHeight, '');
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-cap \{ display: grid; grid-template-columns: 1fr auto; align-content: start;/, 'what is spare goes after the words');
+    const code = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(code, /this\.markEndOver\(\); this\.pairKeys\(\); this\.holdCaption\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size');
+    assert.match(code, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); \}\)/, 'or the letters do');
+  });
+});
+
 describe('Next on the last scene of a reel', () => {
   beforeEach(() => mock.timers.enable({ apis: ['setTimeout', 'Date'] }));
   afterEach(() => mock.timers.reset());

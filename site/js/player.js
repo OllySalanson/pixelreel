@@ -111,9 +111,9 @@ export class ReelPlayer {
     this.wire(find('reel-back'), this.nextKey);
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.wake(); }).observe(root);
     this.keys = find('reel-keys');
-    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.markEndOver(); this.pairKeys(); }).observe(this.canvas);
-    document.fonts?.addEventListener('loadingdone', () => this.pairKeys());
-    new MutationObserver(() => this.pairKeys()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.markEndOver(); this.pairKeys(); this.holdCaption(); }).observe(this.canvas);
+    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); });
+    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
@@ -460,6 +460,7 @@ export class ReelPlayer {
       this.root.classList.toggle('all-words', all);
       // a reel opened while Peter is still recording it has one more line, said while a scene waits for his
       this.setWords([reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption)), ...(this.show.coming ? [STILL] : [])], 0, all);
+      this.holdCaption();
     }
     this.showWords(state);
     if (state.ended && !this.wasEnded) {
@@ -491,6 +492,27 @@ export class ReelPlayer {
     if (over) end.style.minHeight = `${this.seek.getBoundingClientRect().bottom - screen.getBoundingClientRect().top}px`;
     const reach = over ? end.getBoundingClientRect().bottom : -Infinity;
     for (const part of [this.seek, this.title, this.time, this.words, this.playKey.parentElement]) part.classList.toggle('is-under', part.getBoundingClientRect().top < reach);
+  }
+
+  /**
+   * Keeps the room under the picture that the tallest of its names needs: the reel's own, shown
+   * until Play, or a scene's, shown after. On a narrow player a name on two lines gave way to
+   * scene titles on one, and everything under the player moved up as it began. (The words under
+   * them keep the room of the longest already: they are all there, one shown.) What room is
+   * spare goes after the words, as it does while a reel is made.
+   */
+  holdCaption() {
+    const cap = this.title.parentElement, reel = this.show?.reel;
+    cap.style.minHeight = '';
+    if (!reel || !this.title.offsetWidth) return;   // nothing open yet, or a full screen, which has no names under its picture
+    const now = this.title.textContent;
+    let most = 0;
+    for (const name of [now, reel.title, ...reel.scenes.map((scene, i) => `${i + 1}. ${scene.title}`)]) {
+      this.title.textContent = name;
+      most = Math.max(most, cap.getBoundingClientRect().height);
+    }
+    this.title.textContent = now;
+    cap.style.minHeight = `${most}px`;
   }
 
   /**
