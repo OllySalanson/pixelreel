@@ -2587,3 +2587,21 @@ they were not checked by speech-to-text this time.
 | The tab, from asking to pressing Play: before (left) and after (right) |
 | --- |
 | ![Two columns of browser tabs. Before, each says the question asked, then the reel's name, with nothing to say when it is ready. After, they say Making: and the question, Making: and the name, Ready: and the name, then just the name.](log/v131-the-tab-says-how-it-goes.jpg) |
+
+### Version 132
+
+- **The names under a reel hold their room.** Under a reel's picture its own name shows until
+  Play is pressed, then each scene's title. On a narrow player a long name took two lines where
+  the scenes' titles take one ("How to make a proper cup of tea", then "1. A proper cup of
+  tea"), so the moment Play was pressed everything under the player moved up 30 pixels on a
+  390 phone: My notes, Send it to someone and the rest. Round 18's walk caught it. The words
+  under the names already kept the room of the longest (they are all there, one shown); now the
+  player measures its tallest name too, the reel's own or a scene's, and keeps that room, with
+  what is spare after the words, as it is while a reel is made. It measures again when the
+  player changes size or the letters do, and keeps none on a full screen, which has no names
+  under its picture. Measured on a reel's page at 390, 320 and 1280: nothing under the player
+  moves from ready through every scene.
+
+| A reel's page on a 390 phone, ready and just after Play: before (the two on the left), with My notes moving up, and after (the two on the right), where it stays |
+| --- |
+| ![Four pictures of the tea reel's page. In the first, its name takes two lines and My notes is under the keys; in the second, after Play, the scene's title takes one line and the keys and My notes have moved up. In the third and fourth, the keys and My notes are in the same place before and after Play, with a little room under the scene's words.](log/v132-the-names-under-a-reel-hold-their-room.jpg) |
