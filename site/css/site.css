@@ -239,8 +239,8 @@ html.reel-filling { overflow: hidden; }
 }
 /* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
    its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */
-.reel-keys button:disabled { opacity: 0.4; pointer-events: none; }
-.reel-keys button[aria-disabled="true"], .reel-keys button[aria-disabled="true"]:hover { opacity: 0.4; background: var(--dusk); cursor: default; }   /* Next at the end, with nowhere to go */
+.reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-keys button[aria-disabled="true"]:hover { opacity: 0.4; color: var(--cream); background: var(--dusk); cursor: default; }   /* Next at the end, with nowhere to go, and all four while a reel is made: one look for a key that is off, Play's too (gold, faded, it was a muddy olive that looked broken) */
+.reel-keys button:disabled { pointer-events: none; }
 .reel.is-waiting .reel-words, #watch:not([data-state="ready"]) > .watch-pair > .reel .reel-words { min-height: 2lh; }
 [data-state="ready"] > .watch-pair > .reel.is-waiting .reel-words { min-height: 0; }   /* a reel the page says is made only waits a moment for its first words: no room kept, as it would be taken back at once */
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
