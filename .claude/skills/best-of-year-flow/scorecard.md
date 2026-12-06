@@ -20,8 +20,9 @@ Polish) and step 6's No dead ends (two makes with two names; "paste" taken as kn
 markers found "Link copied" said twice when Send is pressed at a reel's end, on the button and
 in the line under it (round 45's Version 161): Version 166 (the end says Link copied once)
 takes that away, so Share's Polish is 4. Version 167 (the stars keep clear of the player) takes
-one of Land's Polish faults and one of step 3's, and Version 168 (the full-screen key is there
-while it waits) one of step 4's.
+one of Land's Polish faults and one of step 3's, Version 168 (the full-screen key is there
+while it waits) one of step 4's, and Version 169 (the Send button whole on a laptop) one each of
+steps 4 and 5.
 Not marked, as they are the walk's own doing or measured false: a clock "at 0:16 four seconds
 after Play" (the walk's own presses take some 15 seconds, as in rounds 25, 40 and 45); the page
 "jumping to the top" on Send and "scrolling up 137 pixels by itself" when a thing to try is
@@ -72,18 +73,16 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    under the foot of the screen; at 1280 the first thing to try takes two lines, the others one
    (since Version 167 no star is left like dust in a phone's margins beside the frame). Plus My
    notes.
-4. **Wait.** Under a reel being made, the first of the buttons under the player is cut by the
-   foot of the screen at 1280 x 800, 1366 x 768, 1440 x 900 and 1536 x 864 (by 4 to 8 pixels on
-   a reel's page; on the page of a reel just made, which keeps room for longer words, only its
-   top 20 pixels show at 1280 x 800); the length changes after "It is ready" as Peter's lines
-   come in (0:48, 0:47), and the scene marks on the bar move with it; a still Reelie for the
-   wait (since Version 168 the bar on a phone is as long while it waits as after). Plus My
-   notes, an empty column beside a reel being made.
+4. **Wait.** The length changes after "It is ready" as Peter's lines come in (0:48, 0:47), and
+   the scene marks on the bar move with it; a still Reelie for the wait (since Version 168 the
+   bar on a phone is as long while it waits as after, and since Version 169 the row under the
+   player is whole on a laptop's screen). Plus My notes, an empty column beside a reel being
+   made.
 5. **Watch.** Make my next reel (My notes) and Make another reel are two makes with two names
    (all four markers); with the biggest letters at 1366 x 650 the keys are under the foot of the
-   screen while it plays (Maureen, First use 3); the buttons under the player cut by the foot of
-   the screen, as in step 4; "Sound on" may read as a state; the end card is a plain black
-   frame.
+   screen while it plays (Maureen, First use 3); "Sound on" may read as a state; the end card is
+   a plain black frame. (Version 169: the buttons under the player are no longer cut by the
+   foot of a laptop's screen.)
 6. **Share.** Since Version 166 Link copied is said once, on the button, and the words under it
    say what to do next. Still: on a computer there is no way to send but pasting, and nothing
    says how to paste (Maureen, No dead ends 3); Make my next reel and Make another reel, as in
@@ -99,10 +98,13 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 Fix, weakest first, earliest in the flow on a tie: Land's Polish (on a phone, the two Plays and
 the wordless buttons on the first screen; the top edge at the foot of a short laptop's screen;
 the stars were Version 167),
-then the buttons under the player cut by the foot of a laptop's screen (steps 4 and 5), which
-wants the player's size weighed against them: room for them all at 1280 x 800 would take a
-fifth off the player's width. The length after "It is ready" still wants a way to show a
-length the player does not know yet (round 44: a better guess barely helps).
+then step 2's Polish (in The idea the letter's caption and the reel's some 130 pixels apart;
+Add Pixel Reel to Claude as big as the gold button over it on a phone), then the end card's
+plain black frame (step 5) and what the friend will get (step 6). The
+length after "It is ready" still wants a way to show a length the player does not know yet
+(round 44: a better guess barely helps). Version 169 made the player a tenth narrower on a
+laptop to keep the row under it on the screen: a reel whose words all take one line now has
+some 50 pixels to spare under that row, which a player sized to its own words could use.
 Still not a fix of ours: Olly's words, his small icon keys, and the player's fold with the
 biggest letters at 1366 x 650 (whether it may go under 32rem there).
 
@@ -169,3 +171,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | 6. Share | The end says Link copied once (Version 166) | 3 | 3 (Polish 3 to 4) |
 | 6 Dec 2026 | 1, 3 | The stars keep clear of the player (Version 167) | 3 | 3 |
 | 6 Dec 2026 | 4. Wait | The full-screen key is there while it waits (Version 168) | 3 | 3 |
+| 6 Dec 2026 | 4, 5 | The Send button whole on a laptop (Version 169) | 3 | 3 |

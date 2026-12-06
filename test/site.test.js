@@ -1749,9 +1749,20 @@ describe('a short laptop screen', () => {
   it('gives the player the room above it, so the whole of it is on the screen', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // the player is as narrow as it goes there (32rem, for its four buttons on one row): at 1366 x 650 it ended 9 pixels under the foot of the screen
-    assert.match(css, /\.watch-in \{ width: min\(100% - 2 \* var\(--gutter\), 60rem, max\(32rem, \(100svh - 25rem\) \* 16 \/ 9\)\); \}/);
-    assert.match(css, /\n@media \(max-height: 42\.5rem\) \{ \.watch \{ padding-top: 1\.25rem; \} \}/);
+    assert.match(css, /\.watch-in \{ --room: 25rem; width: min\(100% - 2 \* var\(--gutter\), 60rem, max\(32rem, \(100svh - var\(--room\)\) \* 16 \/ 9\)\); \}/);
+    assert.match(css, /\n@media \(max-height: 60rem\) \{ \.watch \{ padding-top: 1\.75rem; \} \}\n@media \(max-height: 42\.5rem\) \{ \.watch \{ padding-top: 1\.25rem; \} \}/, 'less room above it where the height sizes it, and less again where it is as narrow as it goes');
     for (const page of ['reel', 'make', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night[ "]/, `the ${page} page has the player in it`);
+  });
+
+  it('keeps the first row of buttons under a reel on the screen of its own page, Send it to someone first', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    // at 1280 x 800 the foot of the screen cut through Send it to someone, by 36 pixels where a reel's words took two
+    // lines (round 50): the page leaves room for that row, with the words on two lines, and the notes beside the player too
+    assert.match(css, /\n\.watch-in:has\(> \.watch-foot\) \{ --room: 27\.5rem; \}/);
+    assert.match(css, /--player: min\(60rem, max\(32rem, \(100svh - var\(--room\)\) \* 16 \/ 9\)\); \}/);
+    assert.doesNotMatch(css, /100svh - 25rem/, 'one room, said once');
+    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<div class="wrap watch-in"[^>]*>[\s\S]*\n {4}<div class="watch-foot"/, `the ${page} page has the row in its own room`);
+    assert.doesNotMatch(readFileSync(root('site/pages/make.html'), 'utf8'), /watch-foot/, 'the make page has no row under its player, so its player keeps its size');
   });
 
   it('holds the home page\'s gold button whole on its first screen, with the biggest letters too', () => {
