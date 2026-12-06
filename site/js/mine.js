@@ -4,7 +4,11 @@
 // kept in the browser and never sent anywhere. A reel they made has the key the service gave
 // when it was begun, which is what lets its maker, and nobody else, delete it.
 // The top half touches no page, so Node can test it.
-import { forgetReel } from './kept.js';
+import { forgetReel, reelPoster } from './kept.js';
+import { reelie } from './landscape.js';
+import { haveReel, showOf, waitingFor } from './reels.js';
+import { startShots } from './shots.js';
+import { createKit, H, W } from '../../src/kit.js';
 
 /** Where the list is kept, in the browser's own storage. */
 export const MINE = 'pixelreel-mine';
@@ -190,8 +194,9 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
 
 /**
  * Shows the list on the page of your reels (/yours), in the block <div id="mine">, with
- * #mine-none instead while it is empty: each reel a link to its page, with the day it is kept until, a button to call it
- * something else and a button to delete it, which asks once more before it does.
+ * #mine-none instead while it is empty: each reel a poster with its picture, a link to its
+ * page, with the day it is kept until, and under it a button to call it something else and a
+ * button to delete it, which asks once more before it does.
  */
 export function startMine() {
   const block = document.getElementById('mine');
@@ -200,26 +205,56 @@ export function startMine() {
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text ? { textContent: text } : {});
   const button = (text, cls = 'plain-btn') => Object.assign(el('button', cls, text), { type: 'button' });
 
+  // what the service says of each reel, for its picture (and for its title, if it was left
+  // before Claude named it): asked once a visit, however often the list is drawn
+  const plays = new Map();
+  const playOf = (id) => {
+    if (!plays.has(id)) plays.set(id, fetch(`/r/${id}/play.json`).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null));
+    return plays.get(id);
+  };
+  const picture = (poster, id) => playOf(id).then((play) => {
+    const canvas = poster.querySelector('canvas');
+    try {
+      haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }));
+    } catch {
+      // still being made, gone, or out of reach with no copy kept here: Reelie stands where its
+      // picture will be, with the sign its page has (watch.js), or none where nothing is known
+      const g = canvas.getContext('2d'), px = createKit(g);
+      g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+      g.imageSmoothingEnabled = false;
+      px.sky('#0b1220', '#24476b');
+      px.stars(3);
+      px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, 3, { still: true }));
+      const sign = !play ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
+        : ['writing', 'queued', 'recording'].includes(play.state) ? waitingFor(play).sign : null;
+      if (sign) px.sign(sign, W / 2, 136, 16, ['gone', 'failed'].includes(play.state) ? '#ebeac5' : '#ffcc4d');
+      return;
+    }
+    canvas.dataset.reel = id;
+    startShots(poster);
+  });
+
   function draw(reels = readMine(storage)) {
     block.hidden = reels.length === 0;
     const none = document.getElementById('mine-none');
     if (none) none.hidden = reels.length > 0;
     list.replaceChildren(...reels.map((reel) => {
-      const item = el('li', 'mine-reel'), name = Object.assign(el('a', 'mine-name', calledMine(reel)), { href: `/r/${reel.id}` });
-      const until = el('span', 'mine-until', reel.expires ? `Kept until ${DAY.format(new Date(reel.expires))}` : '');
-      // one made here can be deleted for good; one only opened here can be taken off the list
+      // one made here is theirs, and can be deleted for good; one only opened here can be taken off the list
+      const item = el('li', 'mine-reel');
+      const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Yours' : 'Sent to you', reel.expires ? `Kept until ${DAY.format(new Date(reel.expires))}` : '');
+      picture(poster, reel.id);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Remove');
       keys.append(rename, remove);
-      item.append(name, until, keys);
+      item.append(poster, keys);
 
-      // call it something else: the link becomes a box, with what it is called now in it
+      // call it something else: under its poster, a box with what it is called now in it
       rename.addEventListener('click', () => {
         said.textContent = '';
         const form = el('form', 'mine-rename'), box = Object.assign(el('input'), { type: 'text', value: calledMine(reel), maxLength: 80, autocomplete: 'off' });
         box.setAttribute('aria-label', `A name for ${calledMine(reel)}`);
         const save = Object.assign(el('button', 'btn btn-gold btn-small', 'Save'), { type: 'submit' }), cancel = button('Cancel');
         form.append(box, save, cancel);
-        item.replaceChildren(form);
+        keys.replaceWith(form);
         box.focus();
         box.select();
         const done = (words) => {
@@ -271,7 +306,9 @@ export function startMine() {
     }));
   }
   draw();
-  freshTitles(storage).then((changed) => { if (changed) draw(); });   // reels whose page was left before Claude named them
-  // coming back to this page with Back finds the reel just made in the list
-  addEventListener('pageshow', (e) => { if (e.persisted) draw(); });
+  // reels whose page was left before Claude named them, from what the service said of them for their pictures
+  const asked = (url) => playOf(url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
+  freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
+  // coming back to this page with Back finds the reel just made in the list, and asks afresh how each one is
+  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); draw(); } });
 }

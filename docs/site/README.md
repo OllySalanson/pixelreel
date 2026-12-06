@@ -2441,3 +2441,26 @@ they were not checked by speech-to-text this time.
 | The end of a reel at 1280 x 800, just after pressing its Send it to someone: before (left) and after (right) |
 | --- |
 | ![Two pictures of a reel's page at its end. On the left, the end over the last picture still says Send it to someone after it was pressed, and Link copied. Paste it into a message. is at the foot of the screen, half cut off. On the right, the same button says Link copied, as wide as before, with Watch it again under it.](log/v123-link-copied-on-the-button.jpg) |
+
+### Version 124
+
+- **Your reels shows each reel's picture.** Your reels was a list of names, each a line of
+  words with its date and buttons, and half a page of empty paper under it on a laptop. Now
+  each reel is a poster, as the examples on the home page and the reels kept on a device are:
+  its own picture (its first after the title, playing through when pointed at), its name,
+  "Yours" or "Sent to you", and the day it is kept until; Rename and Delete sit under it, and
+  renaming leaves the poster where it is, with a box as wide as it for the whole name. A reel
+  with nothing to draw yet has Reelie in its place, with the sign its page has: WRITING (or
+  WRITTEN, RECORDING) while it is made, THIS REEL HAS GONE, or NO REEL THIS TIME. They go three
+  across on a laptop and one across on a phone, where what can be done under each needs the
+  room; the posters in a row are as tall as each other, and a box to rename one grows only
+  the row under them. Each reel's picture comes from what its page asks the service for
+  (`play.json`), asked once a visit, which also names a reel left before Claude named it.
+
+| Your reels at 1280 x 800 with one reel: before (left) and after (right) |
+| --- |
+| ![Two pictures of Your reels with one reel. On the left, a white bar with How a volcano works, Kept until 5 January, Rename and Delete, over half a page of empty paper. On the right, a poster of the volcano, glowing with magma, named How a volcano works, Yours, Kept until 5 January, with Rename and Delete under it.](log/v124-your-reels-as-posters.jpg) |
+
+| Five reels, at 1280 x 800 and on a phone |
+| --- |
+| ![Your reels with five posters: Why the sky is blue, with Reelie and the sign WRITING; How a volcano works; How to make a cup of tea, a steaming kettle; Reading your gas meter, Sent to you; and Why is the sky blue?, with Reelie and the sign THIS REEL HAS GONE. On a phone they go one across.](log/v124-five-reels.jpg) |

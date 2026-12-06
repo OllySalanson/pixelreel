@@ -121,6 +121,24 @@ function startKeeping(holder) {
 }
 
 /**
+ * A poster for a made reel, a link to its page, as the examples have (postersHtml in
+ * service/site.mjs): its picture, which shots.js draws from its second scene once the reel
+ * is had (haveReel) and the canvas is given its id (data-reel), its name, and `kind` and
+ * `words` under it.
+ */
+export function reelPoster(id, title, kind, words) {
+  const el = (tag, className, textContent) => Object.assign(document.createElement(tag), className ? { className } : {}, textContent ? { textContent } : {});
+  const poster = Object.assign(el('a', 'poster'), { href: `/r/${id}` });
+  const shot = Object.assign(el('canvas', 'shot'), { width: 960, height: 540 });
+  Object.assign(shot.dataset, { scene: '2', hover: '' });   // its first picture after the title, which tells one reel from another at a glance
+  shot.setAttribute('aria-hidden', 'true');
+  const meta = el('span', 'poster-meta');
+  meta.append(el('span', 'poster-kind', kind), el('span', null, words));
+  poster.append(shot, el('span', 'poster-title', title), meta);
+  return poster;
+}
+
+/**
  * Fills <ul data-kept> with a poster for each reel kept on this device, each a link to its
  * page, and shows the part of the page it is in (hidden until there is something to show).
  */
@@ -135,14 +153,8 @@ async function fillShelf(list) {
       continue;   // kept by an older version of the site, in a shape this one cannot play
     }
     haveReel(show);
-    const item = document.createElement('li'), poster = Object.assign(document.createElement('a'), { className: 'poster', href: `/r/${id}` });
-    const shot = Object.assign(document.createElement('canvas'), { className: 'shot', width: 960, height: 540 });
-    Object.assign(shot.dataset, { reel: id, scene: '2', hover: '' });   // its first picture after the title, which tells one reel from another at a glance
-    shot.setAttribute('aria-hidden', 'true');
-    const name = Object.assign(document.createElement('span'), { className: 'poster-title', textContent: title });
-    const meta = Object.assign(document.createElement('span'), { className: 'poster-meta' });
-    meta.append(Object.assign(document.createElement('span'), { className: 'poster-kind', textContent: 'Yours' }), Object.assign(document.createElement('span'), { textContent: keptWords(show.line.total, expires) }));
-    poster.append(shot, name, meta);
+    const item = document.createElement('li'), poster = reelPoster(id, title, 'Yours', keptWords(show.line.total, expires));
+    poster.querySelector('canvas').dataset.reel = id;
     item.append(poster);
     list.append(item);
   }

@@ -539,19 +539,18 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .plain-btn:hover { text-decoration-color: var(--gold-lip); }
 .maker-own { margin-top: 0.25rem; }
 .maker-own .ask { margin-top: 1.5rem; }
-/* your reels: the ones made here, each a row with its name, how long it is kept, and what can be done with it */
+/* your reels: the ones made here, each a poster with its picture, as the examples have, and under it what can be done with it */
 .mine { margin-top: clamp(2.5rem, 5vw, 4rem); }
 .mine-lead { margin-top: 0.4rem; color: var(--ink-soft); }
-.mine-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); margin: 1.25rem var(--u) 0; max-width: 50rem; }
-.mine-reel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; padding: 0.8rem 1.1rem; background: var(--card);
-  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-.mine-name { flex: 1 1 auto; min-width: 0; font-size: 1.3125rem; font-weight: 700; }
-.mine-until { color: var(--ink-soft); font-size: 1.0625rem; }
-.mine-keys, .mine-sure { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; }
-.mine-sure { flex-basis: 100%; font-weight: 700; }
-.mine-rename { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-/* the box takes the room there is, and never asks for more than the row has */
-.mine-rename input { flex: 1 1 14ch; width: 0; min-width: 0; max-width: 100%; padding: 0.6rem 0.8rem; font: 500 1.25rem/1.4 var(--font); letter-spacing: var(--tracking); color: var(--ink); background: var(--paper); border: var(--u) solid var(--line); border-radius: 0; }
+/* one across on a phone, where what can be done under each needs the room; each reel two rows of the list's grid, so the
+   posters in a row are as tall as each other, and a box to rename one grows only the row under them */
+.posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.25rem; }
+.mine-reel { grid-row: span 2; grid-template-rows: subgrid; }
+.mine-keys, .mine-sure, .mine-rename { display: flex; flex-wrap: wrap; align-items: center; align-self: start; gap: 0.25rem 1.25rem; margin: 0.4rem calc(var(--u) * 2) clamp(1.5rem, 3vw, 2.5rem); }
+.mine-sure { font-weight: 700; }
+.mine-rename { min-width: 0; gap: 0.5rem 1rem; }
+/* the box is as wide as the poster above it, so the whole name shows, with Save and Cancel under it */
+.mine-rename input { flex: 1 1 100%; width: 0; min-width: 0; max-width: 100%; padding: 0.6rem 0.8rem; font: 500 1.25rem/1.4 var(--font); letter-spacing: var(--tracking); color: var(--ink); background: var(--paper); border: var(--u) solid var(--line); border-radius: 0; }
 /* over the whole page while something is dragged across it: one plain panel to aim for */
 .drop-over { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: var(--gutter); background: rgba(11, 18, 32, 0.9); pointer-events: none; }
 .drop-over-in { display: grid; justify-items: center; gap: 0.5rem; padding: clamp(1.75rem, 5vw, 3rem) clamp(1.75rem, 6vw, 4.5rem); text-align: center; color: var(--ink); background: var(--card);
