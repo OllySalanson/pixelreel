@@ -21,7 +21,8 @@ stars); My notes "off centre" on a 320 phone (26 pixels in from the left, and it
 26 from the right, centred as every framed thing is); "two teals" under a reel (one class,
 one colour). Then Version 139 (four keys in two rows, whatever the letters) took away what
 round 18 saw on the way, and Version 140 (a thing to try leaves the page where it was, and a
-note no taller than its words) two of step 3's reasons.
+note no taller than its words) two of step 3's reasons, and Version 141 (every Send says
+Link copied) one of step 6's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,9 +65,9 @@ what to ask a reel about; and "Claude", never said to be an AI.
    and Make another reel are two makes with two names, among seven next steps; "Sound on" may
    read as a state; with the biggest letters at 1366 x 650 the caption and keys are under the
    foot of the screen while it plays; the end card is a plain black frame.
-6. **Share.** Pressed, one Send says Link copied while the other (the end card's, or the one
-   under the reel) still says Send it to someone; "Link copied" is all it says, with no word
-   on pasting it; Send it to someone does not say it only gets a link ready.
+6. **Share.** Since Version 141 every Send of a reel says Link copied when one is pressed.
+   Still: "Link copied" is all the button says, and the words on pasting it are under the
+   reel; Send it to someone does not say it only gets a link ready.
 7. **Come back.** With one reel and the biggest letters at 1366 x 650, Make another reel is
    under the foot of the screen; a poster has no Play mark; the "Yours" tag says nothing on a
    page called Your reels; on a phone the moon in the foot of every page sits on its rule; the
@@ -74,7 +75,7 @@ what to ask a reel about; and "Claude", never said to be an AI.
 
 ## Next
 
-Fix, weakest first: the two Sends that disagree (step 6); Watch it again beside Again (step 5);
+Fix, weakest first: Watch it again beside Again (step 5);
 "about a minute" beside 1:15 (step 1); the meta lines, the card rows and the radio's resting
 waves (step 2); the moon on its rule (step 7). Still not a fix of ours: Olly's words, his small
 icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may go under
@@ -114,3 +115,4 @@ icon keys, and the fold with the biggest letters at 1366 x 650 (whether the play
 | 6 Dec 2026 | - | Round 25: every step walked again, marked by four fresh agents | 2 to 3 | 3 (all) |
 | 6 Dec 2026 | 2, 3, 4, 5 | Four keys in two rows, whatever the letters (Version 139) | 3 | 3 |
 | 6 Dec 2026 | 3. Start a first reel | A thing to try leaves the page where it was, and a note no taller than its words (Version 140) | 3 | 3 |
+| 6 Dec 2026 | 6. Share | Every Send says Link copied (Version 141) | 3 | 3 |
