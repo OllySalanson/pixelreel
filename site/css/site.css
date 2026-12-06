@@ -670,6 +670,10 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    never under 32rem, the narrowest that keeps its four buttons on one row (under it, Sound on
    went down a row and the player grew taller than the narrowing saved) */
 .watch-in { width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - 25rem) * 16 / 9)); }
+/* on a short screen (a 1366 x 768 laptop's, less the browser's bars) the player is as narrow as it
+   goes, and the room above it is what is left to give: there, its foot and its frame were under
+   the foot of the screen */
+@media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }
 .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
 /* what to do with the reel, then the small print; room is kept for both, so nothing below jumps when they arrive */
 .watch-foot { display: grid; align-content: start; gap: 0.6rem; min-height: 6.25rem; margin-top: 1rem; font-size: 1.0625rem; color: var(--mist); }

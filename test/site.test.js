@@ -1329,6 +1329,16 @@ describe('on a phone, posters and narrators two across', () => {
   });
 });
 
+describe('a short laptop screen', () => {
+  it('gives the player the room above it, so the whole of it is on the screen', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    // the player is as narrow as it goes there (32rem, for its four buttons on one row): at 1366 x 650 it ended 9 pixels under the foot of the screen
+    assert.match(css, /\.watch-in \{ width: min\(100% - 2 \* var\(--gutter\), 60rem, max\(32rem, \(100svh - 25rem\) \* 16 \/ 9\)\); \}/);
+    assert.match(css, /\n@media \(max-height: 42\.5rem\) \{ \.watch \{ padding-top: 1\.25rem; \} \}/);
+    for (const page of ['reel', 'make', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night[ "]/, `the ${page} page has the player in it`);
+  });
+});
+
 describe('a phone held on its side', () => {
   it('is a screen wider than it is tall, too short for a reel with its words under it, and with no mouse', () => {
     assert.equal(onItsSide({ width: 844, height: 390 }), true, 'a phone on its side');

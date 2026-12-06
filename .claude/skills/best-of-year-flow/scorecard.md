@@ -18,7 +18,8 @@ every browser command takes seconds); ticks out of line and an arrow to nothing 
 reel is made) took step 4's Polish to 4, and Version 126 (the drawn player says Sound on)
 step 2's. Version 127 (Next rests at the end of a reel) and Version 128 (the end of a reel no longer cuts
 the bar under it) took two of step 5's reasons away, and Version 129 (Try one offers ones not
-made yet) one of step 3's.
+made yet) one of step 3's. Version 130 found and fixed one no visitor had walked: at 1366 x 650
+with the usual letters (a 1366 x 768 laptop) the player's foot was under the foot of the screen.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -70,9 +71,21 @@ notes" and "Add a note" for what to ask a reel about (all four, and three put it
 
 ## Next
 
-Every step is on 3 again, by fresh eyes. The first 3s that are ours and not a fold: step 5's
-two ways to watch again at the end, then step 3's paperclip and microphone with no words. The folds at 1366 x 650 with the biggest letters (steps 1, 3, 4, 5)
-are one question: whether the player may go under 32rem there, so its words and keys fit.
+Every step is on 3 again, by fresh eyes, and what holds each there now is mostly not a flow
+fix of ours:
+
+- Olly's words (the chip, the teal button, My notes and Add a note, Claude unexplained),
+  asked on 6 December.
+- Olly's design: the box's paperclip and microphone with no words (his small icon keys), and
+  the make page's reel coming before the box.
+- The fold with the biggest letters at 1366 x 650 (steps 1, 3, 4, 5): whether the player may go
+  under 32rem there (155 pixels short after Version 130). It would be a small picture beside
+  My notes on a wide screen, so it is a choice, not a fix.
+
+Left as they are on purpose: the end card's Watch it again beside the keys' Again (a player
+offers playing again in both places, as most do), and posters with no Play mark (the
+examples' have none either). What is ours and left: at ready no word says so; the welcome
+back is a small tag; the small grey words under Send. Then walk again with fresh eyes.
 
 ## History
 
@@ -95,3 +108,4 @@ are one question: whether the player may go under 32rem there, so its words and 
 | 6 Dec 2026 | 5. Watch | Next rests at the end of a reel (Version 127) | 3 | 3 |
 | 6 Dec 2026 | 5. Watch | The end of a reel no longer cuts the bar under it (Version 128) | 3 | 3 |
 | 6 Dec 2026 | 3. Start a first reel | Try one offers ones not made yet (Version 129) | 3 | 3 |
+| 6 Dec 2026 | 3, 4, 5 | The whole player on a short laptop screen (Version 130) | 3 | 3 |
