@@ -26,7 +26,7 @@ Link copied) one of step 6's, and Version 142 (one way to watch it again) one of
 one of step 1's, and Version 144 (cards in a row line up) and Version 145 (every poster gives its kind and
 length alike) two of step 2's, and Version 146 (hearing Peter moves nothing) another, and Version 147 (the moon clear of the
 line) one of step 7's, and Version 148 (posters alike in every list, by measuring) what Version
-145 had missed.
+145 had missed, and Version 149 (made by you) another of step 7's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -71,17 +71,17 @@ what to ask a reel about; and "Claude", never said to be an AI.
 6. **Share.** Since Version 141 every Send of a reel says Link copied when one is pressed.
    Still: "Link copied" is all the button says, and the words on pasting it are under the
    reel; Send it to someone does not say it only gets a link ready.
-7. **Come back.** Since Version 147 the moon in the foot of every page is clear of its rule.
-   Still: with one reel and the biggest letters at 1366 x 650, Make another reel is under the
-   foot of the screen; a poster has no Play mark; the "Yours" tag says nothing on a page called
-   Your reels; the welcome back is a small tag.
+7. **Come back.** Since Version 147 the moon in the foot of every page is clear of its rule,
+   and since Version 149 a made reel says "Made by you", not "Yours". Still: with one reel and
+   the biggest letters at 1366 x 650, Make another reel is under the foot of the screen; a
+   poster has no Play mark; the welcome back is a small tag.
 
 ## Next
 
-Fix, weakest first: on Your reels, the "Yours" tag and a poster with no Play mark (step 7);
-nothing saying "ready" when a reel is made (step 4); then walk again (round 33) with fresh
-eyes. Still not a fix of ours: Olly's words, his small icon keys, and the fold with the biggest
-letters at 1366 x 650 (whether the player may go under 32rem there).
+Fix, weakest first: on Your reels, a poster with no Play mark (step 7); nothing saying "ready"
+when a reel is made (step 4); then walk again (round 33) with fresh eyes. Still not a fix of
+ours: Olly's words, his small icon keys, and the fold with the biggest letters at 1366 x 650
+(whether the player may go under 32rem there).
 
 ## History
 
@@ -125,3 +125,4 @@ letters at 1366 x 650 (whether the player may go under 32rem there).
 | 6 Dec 2026 | 2. Understand | Hearing Peter moves nothing (Version 146) | 3 | 3 |
 | 6 Dec 2026 | 7. Come back | The moon clear of the line (Version 147) | 3 | 3 |
 | 6 Dec 2026 | 2, 7 | Posters alike in every list, by measuring (Version 148) | 3 | 3 |
+| 6 Dec 2026 | 7. Come back | Made by you (Version 149) | 3 | 3 |

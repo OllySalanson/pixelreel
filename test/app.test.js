@@ -480,7 +480,7 @@ describe('Your reels, each with its picture', () => {
     assert.match(yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>/);
     assert.match(css, /\n\.posters\.mine-list \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 17rem\), 1fr\)\);/);
     assert.match(css, /\n\.mine-reel \{ grid-row: span 2; grid-template-rows: subgrid; \}/, 'posters in a row as tall as each other, however tall what is under one of them grows');
-    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \? 'Yours' : 'Sent to you', /);
+    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \? 'Made by you' : 'Sent to you', /);
     assert.match(mine, /item\.append\(poster, keys\);/);
     assert.match(mine, /keys\.replaceWith\(form\);/, 'renaming leaves the poster where it is');
     assert.match(mine, /freshTitles\(storage, \{ get: asked \}\)/, 'the titles of reels left before they were named come from the same answer as their pictures');

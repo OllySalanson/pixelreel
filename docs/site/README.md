@@ -2910,3 +2910,17 @@ they were not checked by speech-to-text this time.
 | At 700 with the biggest letters: before (left), "Homework 44 seconds" on one line over "An argument" and "47 seconds" on two; after (right), every poster's length under its kind |
 | --- |
 | ![Two pictures of four posters, two across: the volcano, the cup of tea, the offside rule and the sky. On the left the first two have kind and length on one line and the last two on two lines; on the right all four have them on two lines.](log/v148-with-bigger-letters-alike.jpg) |
+
+### Version 149
+
+- **Made by you.** On Your reels each poster said "Yours" or "Sent to you" in teal before the
+  day it is kept until. Round 25's markers for Sam, Maureen and the 320 phone all saw "Yours"
+  say nothing on a page called Your reels (for Maureen, it suggested some of them were not
+  hers). What it told apart is who made the reel: one made here, which can be deleted, from one
+  sent and only watched, which can be removed from the list. It now says that: "Made by you",
+  beside "Sent to you". The reels kept for no internet still say "Yours", under their heading
+  "Your reels still play.".
+
+| Your reels at 1280 with one reel made here and one sent: before (top), "Yours" and "Sent to you"; after (bottom), "Made by you" and "Sent to you" |
+| --- |
+| ![Two pictures of Your reels with two posters, How to read your gas meter and Why the sky is blue, Rename and Delete under the first and Rename and Remove under the second. In the top one the first says Yours, Kept until 5 January; in the bottom one it says Made by you, Kept until 5 January. The second says Sent to you in both.](log/v149-made-by-you.jpg) |
