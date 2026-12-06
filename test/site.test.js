@@ -1122,6 +1122,14 @@ describe('Next on the last scene of a reel', () => {
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /for \(const key of keys\) key\.disabled = !on;/);
   });
 
+  it('has one gold Play at a time: the key under the picture is plain while the big Play is over it', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), code = readFileSync(root('site/js/player.js'), 'utf8');
+    // on a phone's first screen two gold Plays, one over the other, read as two things to press (round 50)
+    assert.match(code, /this\.big\.hidden = [^\n]*\n {4}this\.root\.classList\.toggle\('big-shown', !this\.big\.hidden\);/);
+    assert.match(css, /\n\.reel\.big-shown \.reel-keys \.reel-play \{ color: var\(--cream\); background: var\(--dusk\); \}\n\.reel\.big-shown \.reel-keys \.reel-play:hover \{ background: #2f5d8a; \}/, 'as the other keys are, and their hover');
+    assert.ok(css.indexOf('.reel.big-shown .reel-keys .reel-play {') > css.indexOf('.reel-keys .reel-play:hover {'), 'after its own gold');
+  });
+
   it('goes on to the next reel instead, where the page plays one after another', () => {
     const p = reel(narrator());
     let past = 0;

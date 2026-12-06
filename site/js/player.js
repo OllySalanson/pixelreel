@@ -468,6 +468,7 @@ export class ReelPlayer {
     if (this.nextRests(state)) this.nextKey.setAttribute('aria-disabled', 'true');
     else this.nextKey.removeAttribute('aria-disabled');
     this.big.hidden = !(this.intro || (state.ended && !this.end));   // at the end, the page's own offer stands in for "Play again"
+    this.root.classList.toggle('big-shown', !this.big.hidden);   // the Play key under the picture is plain then: one gold Play at a time
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;
     this.markEndOver();

@@ -3327,3 +3327,21 @@ they were not checked by speech-to-text this time.
 | The offside rule's page at 1280 x 800: before (left), Send it to someone and Keep it on this computer are cut by the foot of the screen; after (right), the player is a little smaller and higher, and both buttons are whole |
 | --- |
 | ![Two pictures of a reel's page on a laptop: the player with My notes beside it, under a night sky. On the left, only the top edges of a gold button and a cream one show at the foot. On the right, the player is a little smaller and both buttons, Send it to someone and Keep it on this computer, are whole above the foot.](log/v169-the-send-button-whole-on-a-laptop.jpg) |
+
+### Version 170
+
+- **One gold Play at a time.** Before a reel is first played, a big Play stands over its
+  picture, and the keys under the words have a Play of their own, in gold too, as the main
+  key. On a phone's first screen they were one over the other: two gold buttons that say Play,
+  which read as two different things to press (Sam's marker, round 50, Land's Polish). While
+  the big Play is over the picture, the key under it is now plain, as Back and Next are. Once
+  the reel plays, the big Play goes and the key, now Pause, is gold again. The same happens at
+  the end of a reel on a page with no end card of its own, where the big Play says Play again.
+  Checked on the home page at 390: plain before Play, gold with Pause while playing and with
+  Play once paused, and gold with Again at the end, where the page's own end card takes the
+  big Play's place. `scripts/site-fit.js` and `scripts/site-press.js` on the home page, a reel's
+  page and the make page at 320, 390, 1280 and 1366 x 650 with the biggest letters: all well.
+
+| The home page's player on a 390 phone before a reel is played: before (left), the Play over the picture and the Play under the words are both gold; after (right), the one under the words is plain, as the keys beside it are |
+| --- |
+| ![Two pictures of the home page's player on a phone: a title card saying Pixel Reel with a big gold Play button over it, and under the words four keys, Back, Play, Next and Sound on. On the left the Play key is gold; on the right it is navy like the other three.](log/v170-one-gold-play-at-a-time.jpg) |
