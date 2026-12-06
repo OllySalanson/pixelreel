@@ -1475,6 +1475,17 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n\.yours \.mine > \.btn \{ margin-top: 1rem; \}/);
   });
 
+  it('has Your reels show the list from the first moment to someone coming back, with room for it, and no "No reels yet"', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
+    // the page is written with the list hidden and No reels yet shown; boot.js marks a device with reels before it is drawn
+    assert.match(html.yours, /<div class="mine" id="mine" hidden>[\s\S]*<div class="mine-none" id="mine-none">/);
+    assert.match(css, /\n:root\[data-mine\] \.mine\[hidden\] \{ display: block; \}\n:root\[data-mine\] \.mine-none \{ display: none; \}\n:root\[data-mine\] \.mine-list:empty \{ min-height: 100svh; \}\n/);
+    // and what is under it is out of sight until it is drawn, so it is not seen to move up into its place either
+    assert.match(css, /\n:root\[data-mine\] \.mine-list:empty ~ \.btn, :root\[data-mine\]:has\(\.mine-list:empty\) \.foot \{ visibility: hidden; \}\n/);
+    // and where the list turns out to have none, the mark goes, so No reels yet is shown after all
+    assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;\n[^\n]*\n[^\n]*\n {4}if \(block\.hidden\) delete document\.documentElement\.dataset\.mine;\n {4}const none = document\.getElementById\('mine-none'\);\n {4}if \(none\) none\.hidden = !block\.hidden;/);
+  });
+
   it('says what was done to a reel on Your reels where it was done, and to a screen reader even once the last has gone', () => {
     // the page's status line is out of sight and outside the list, which is hidden when it is empty
     assert.match(html.yours, /<h1 id="mine-title">Your reels<\/h1>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>/);
