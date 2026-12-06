@@ -736,9 +736,11 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .mynotes-note { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: var(--u) var(--u) var(--u) calc(var(--u) * 3); background: #1d3050; font-size: 1.125rem; line-height: 1.45; }
 .mynotes-note > p { max-width: none; padding-block: 0.25rem; }
 .mynotes-note.is-asking { grid-template-columns: minmax(0, 1fr); }
-/* in a narrow panel, with big letters, a note has the whole width and its X goes under it, so no word is cut in two */
+/* in a narrow panel, with big letters, a note has the whole width and its X goes under it, so no word is cut in two
+   (not with the usual letters on a 320 phone, where the X beside it leaves room enough, and under it made a note twice
+   as tall as its words) */
 .mynotes-list { container-type: inline-size; }
-@container (max-width: 16rem) {
+@container (max-width: 14rem) {
   .mynotes-note:not(.is-file) { grid-template-columns: minmax(0, 1fr); }
   .mynotes-note:not(.is-file) .mynotes-x { justify-self: end; }
 }
@@ -769,6 +771,15 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    each takes a row of its own, the first two, which Peter names in the reel. */
 .mynotes-try { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 0.5rem; margin-inline: calc(var(--u) * -1); padding: var(--u); }
 .mynotes-try[hidden] { display: none; }
+/* On the make page the things to try and the notes share one room. Once a note is in, the things
+   to try give way to it unseen but keep their room, so Make my reel and everything under it stay
+   where they were (on a phone they went up 100 pixels). As in a chat, the note sits just above
+   the line it would have been written in. Where the panel is as tall as the player, the room is
+   whatever the rest leaves. */
+.mynotes[data-first] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.mynotes[data-first] > .mynotes-list, .mynotes[data-first] > .mynotes-try { grid-area: 2 / 1; }
+.mynotes[data-first] > .mynotes-try { align-self: end; max-height: 100%; }
+.mynotes[data-first] > .mynotes-try[hidden] { display: grid !important; visibility: hidden; }
 .mynotes-try-title { max-width: none; font-weight: 700; color: var(--mist); }
 .mynotes-try-list { display: grid; gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 /* the first four (two on a phone): the rest wait for someone who has made a reel of one of them already, which boot.js puts last */
