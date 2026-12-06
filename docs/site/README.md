@@ -2785,3 +2785,20 @@ they were not checked by speech-to-text this time.
 | The end of a reel on a 390 phone after pressing the end card's Send: before (left), the Send under the reel still says Send it to someone, and after (right), it says Link copied too |
 | --- |
 | ![Two pictures of the end of a reel on a phone: The end, a gold Link copied button and Watch it again over the picture, the keys and My notes below it, and at the foot of the screen another gold button. On the left that one says Send it to someone; on the right it says Link copied.](log/v141-every-send-says-link-copied.jpg) |
+
+### Version 142
+
+- **One way to watch it again.** Since Version 15 the end of a reel has offered Watch it
+  again over its last picture, and the button that played the reel says Again just under it.
+  Round 25's markers for Sam, Priya and the 320 phone each saw two buttons that do the same
+  thing on one screen. Now Watch it again is offered only where the end lies over the buttons
+  (with big letters on a small player, it can reach that far and hide them). Everywhere else
+  Again is in sight under it. Measured at the end of a reel, a make page's reel and the home
+  page's: at 320, 390 and 1366 x 650, at all 27 Make it comfy settings, exactly one of the two
+  is in sight, every time. The end's reach is now measured again when the letters change, as
+  well as when the player's size does (a bigger size made its words taller in a picture that
+  stayed the same size), and after the buttons and the names under the picture have settled.
+
+| The end of a reel on a 390 phone: before (left), Watch it again over the picture and Again just under it, and after (right), Send it to someone over the picture and Again under it |
+| --- |
+| ![Two pictures of the end of a reel on a phone. On the left, The end, a gold Send it to someone and a white Watch it again over the picture, and under it the keys Back, Again, Next and Sound on. On the right, the same without Watch it again.](log/v142-one-way-to-watch-it-again.jpg) |

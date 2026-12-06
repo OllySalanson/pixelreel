@@ -146,9 +146,11 @@ export class ReelPlayer {
     this.wire(find('reel-back'), this.nextKey);
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.wake(); }).observe(root);
     this.keys = find('reel-keys');
-    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.markEndOver(); this.pairKeys(); this.holdCaption(); }).observe(this.canvas);
-    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); });
-    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+    // the end's reach is measured last, once the buttons and the names under the picture have settled
+    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.markEndOver(); }).observe(this.canvas);
+    // letters changed, the words over the end may reach further, or less far, though the picture is as it was
+    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.markEndOver(); });
+    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.markEndOver(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
@@ -515,18 +517,27 @@ export class ReelPlayer {
    * each of the title, the words and the buttons that it then lies over, so that those are
    * hidden rather than cut through by its edge. Those it does not reach stay where they are,
    * rather than leave an empty block under it.
+   *
+   * Its Watch it again is there only where it lies over the buttons ("keys-under"): elsewhere
+   * the button that played the reel says Again just under it, and the two did the same.
    */
   markEndOver() {
     if (!this.end) return;
-    const end = this.end, screen = end.parentElement;
-    if (end.style.minHeight) end.style.minHeight = '';   // first, as tall as its own words need
-    const over = !end.hidden && end.offsetHeight > screen.offsetHeight + 1;
-    this.root.classList.toggle('end-over', over);
-    // taller than the picture, its edge would cut through the bar under it (on a phone, beside the
-    // full screen button, which goes): it reaches on to the foot of that bar instead
-    if (over) end.style.minHeight = `${this.seek.getBoundingClientRect().bottom - screen.getBoundingClientRect().top}px`;
-    const reach = over ? end.getBoundingClientRect().bottom : -Infinity;
-    for (const part of [this.seek, this.title, this.time, this.words, this.playKey.parentElement]) part.classList.toggle('is-under', part.getBoundingClientRect().top < reach);
+    const end = this.end, screen = end.parentElement, keys = this.playKey.parentElement;
+    const measure = () => {
+      if (end.style.minHeight) end.style.minHeight = '';   // first, as tall as its own words need
+      const over = !end.hidden && end.offsetHeight > screen.offsetHeight + 1;
+      this.root.classList.toggle('end-over', over);
+      // taller than the picture, its edge would cut through the bar under it (on a phone, beside the
+      // full screen button, which goes): it reaches on to the foot of that bar instead
+      if (over) end.style.minHeight = `${this.seek.getBoundingClientRect().bottom - screen.getBoundingClientRect().top}px`;
+      return over ? end.getBoundingClientRect().bottom : -Infinity;
+    };
+    this.root.classList.toggle('keys-under', false);
+    let reach = measure();
+    // reaching the buttons without it, it reaches them with it too, and then it is the way to watch again
+    if (keys.getBoundingClientRect().top < reach) { this.root.classList.toggle('keys-under', true); reach = measure(); }
+    for (const part of [this.seek, this.title, this.time, this.words, keys]) part.classList.toggle('is-under', part.getBoundingClientRect().top < reach);
   }
 
   /**
