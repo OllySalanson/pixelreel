@@ -2483,3 +2483,17 @@ they were not checked by speech-to-text this time.
 | A reel's page at 1280 x 800, half a minute into the wait and once it is ready: before (top) and after (bottom) |
 | --- |
 | ![Four pictures of the volcano reel's page. Top: half a minute in, Add a note sits near the foot of My notes; once ready it has moved up, with Make my next reel under it. Bottom: Add a note sits in the same place in both, and Make my next reel appears under it once the reel is ready; the words under the picture keep a second line's room.](log/v125-nothing-moves-while-made.jpg) |
+
+### Version 126
+
+- **The drawn player says Sound on.** What is it? shows a scene taken apart as a drawn player,
+  whose keys said Back, Pause, Next and Sound, where every real player's sound key says Sound
+  on. Now it says Sound on too, and where four keys would not fit in a row its keys go two by
+  two, each on one line, as a real player's do (a real one's are paired by its script; the
+  drawn one's by a container query, as it has none), with slimmer sides so Sound on keeps to one
+  line even in OpenDyslexic at the biggest letters on a 320 phone. Measured at every width from
+  320 to 1366 and every letter size: one row or two by two, never three and one.
+
+| What is it? on a 390 x 844 phone: before (left) and after (right) |
+| --- |
+| ![Two pictures of the drawn player under What is it?. On the left its keys read Back, Pause, Next and Sound in a row. On the right they read Back and Pause, then Next and Sound on, two by two.](log/v126-the-drawn-player-says-sound-on.jpg) |
