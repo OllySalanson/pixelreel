@@ -611,7 +611,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .finale .row { margin-top: 2rem; }
 .finale-send p { max-width: none; font-weight: 500; color: var(--cream); }
 html:not([data-ready]) .finale-send { visibility: hidden; }   /* its button needs the script, so neither is seen without it; its room is kept */
-.foot { padding-block: 3rem clamp(11rem, 16vw, 13rem); overflow: hidden; }   /* room under the words for the hills, Reelie asleep and a few Zs */
+.foot { padding-block: 3.25rem clamp(11rem, 16vw, 13rem); overflow: hidden; }   /* room over the rule for the moon (four of the night's pixels above it and below it, landscape.js), and under the words for the hills, Reelie asleep and a few Zs */
 .foot-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem 4rem; border-top: var(--u) solid #22344f; padding-top: 3rem; }
 .foot-brand p { margin-top: 0.5rem; color: var(--mist); }
 /* three across where there is room, so its nine links make three rows with none left over, and none of them runs to two lines */

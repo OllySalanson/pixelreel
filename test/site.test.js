@@ -325,6 +325,18 @@ describe('the site\'s own pictures', () => {
     assert.ok(footer({ poked: 0.5, still: true }).includes('z'), 'left to sleep when pictures are held still');
   });
 
+  it('keeps the moon in the foot of the page clear of the footer\'s rule, a pixel of night between them', () => {
+    // its foot sat on the rule (both 48 screen pixels down), so the line ran through the moon
+    const g = fakeContext(), w = 200, cx = w - 16;
+    SCENES.footer(createKit(g), w, 120, 3);
+    const moon = g.rects.filter((r) => r.c.toLowerCase() === '#fdf6e3' && r.x >= cx - 5 && r.x <= cx + 5 && r.y < 20);
+    const foot = Math.max(...moon.map((r) => r.y + r.h)) * 4;   // in screen pixels, at four to one of these
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const rule = Number(/\n\.foot \{ padding-block: ([\d.]+)rem /.exec(css)[1]) * 16;
+    assert.ok(moon.length > 20, 'the moon is drawn there');
+    assert.equal(rule - foot, 4, 'four screen pixels under it, at the smallest letters');
+  });
+
   it('lets sleeping Reelie\'s Zs drift up only as far as the words in the footer', () => {
     const zs = (quiet) => {
       const found = [];

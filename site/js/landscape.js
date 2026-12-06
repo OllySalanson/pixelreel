@@ -227,7 +227,7 @@ export const SCENES = {
   footer(px, w, h, t, { quiet = [], still = false, poked = null } = {}) {
     px.rect(NIGHT, 0, 0, w, h);
     stars(px, w, h - 30, t, 21, quiet);
-    moon(px, w - Math.max(14, Math.round(w * 0.08)), 6, 5);   // small, above the footer's rule (3rem down), so the line never crosses it
+    moon(px, w - Math.max(14, Math.round(w * 0.08)), 6, 5);   // small, above the footer's rule (3.25rem down, one of these pixels under the moon), so the line never touches it
     const far = ridge(w, h - 12, 18, 14), near = ridge(w, h - 2, 14, 17);
     ground(px, far, '#17294a', h);
     pines(px, far, '#17294a', 3);
