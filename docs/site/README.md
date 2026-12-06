@@ -4083,3 +4083,17 @@ they were not checked by speech-to-text this time.
 | The menu on a 390 phone, OpenDyslexic, biggest and most spaced, open on Your reels: before (left), Examples and Questions under their pictures, the rest beside theirs; after (middle), every row's words under its picture; and after on a 320 phone (right) |
 | --- |
 | ![Three pictures of the menu's rows in big spaced letters. On the left, Examples and Questions have their pictures above them, while Your reels, Add to your phone and Make it comfy have their pictures to the left and their words broken over two or three short lines. In the middle and on the right, every row has its picture above its words.](log/v209-menu-rows-alike.jpg) |
+
+### Version 210
+
+- **OpenDyslexic fits Make it comfy again.** On a 320 phone with the biggest, most spaced
+  letters made for dyslexia, the chosen "OpenDyslexic", in bold, was 16 pixels wider than Make
+  it comfy's panel, so the panel scrolled sideways, with a bar under it, and the button ran
+  off its edge. On the narrowest phones (under 23.5rem) the choices' letters are now a touch
+  smaller (1rem, from 1.125rem), as headings and scenes there already are: it fits with room
+  for a scrollbar too (a computer at 400% zoom), in OpenDyslexic, Atkinson and Lexend, at 320
+  and 360. Size's choices keep their own sizes.
+
+| Make it comfy on a 320 phone, OpenDyslexic, biggest and most spaced: before (left), OpenDyslexic running off the edge and a bar to scroll sideways at the foot; after (right), it fits |
+| --- |
+| ![Two pictures of the Letters choices, Lexend, Atkinson and OpenDyslexic, chosen in gold, then Size. On the left, the gold OpenDyslexic button runs past the right edge of the panel and a sideways scrollbar shows at the foot. On the right, it ends inside the panel, with no sideways bar.](log/v210-opendyslexic-fits-make-it-comfy.jpg) |
