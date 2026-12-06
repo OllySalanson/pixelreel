@@ -2839,3 +2839,18 @@ they were not checked by speech-to-text this time.
 | Who it's for at 1280: before (top), "Volcanoes. Fractions." and "The letter can wait" start 30 pixels above "Send a reel, not an essay." and after (bottom), the three start level, each title just over its words |
 | --- |
 | ![Two pictures of a row of three cards: You've got children, It's late, and it's long, and You're the one explaining, whose title takes two lines. In the top one the first two cards' words start higher than the third's. In the bottom one the first two titles have moved down, level with the second line of the third, and all three cards' words start on one line.](log/v144-cards-in-a-row-line-up.jpg) |
+
+### Version 145
+
+- **Every poster gives its kind and length alike.** On a phone the examples' posters go two
+  across, and under each title is what kind of reel it is and how long it lasts. Side by side,
+  those fitted on two posters of six ("A chore 39 seconds") and not on the other four
+  ("Homework", then "44 seconds" under it), which round 25's marker for Sam saw as untidy.
+  Measured at 390, a poster had 8.44rem for them and they need 7.98 to 11.43. On a phone they
+  now go one under the other on every poster, so all six read alike (the grid is 23 pixels
+  taller). Wider, they still share a line, where all of them fit: at 320 a poster is one to a
+  row with 15.38rem for them, and at 1280 19.56.
+
+| The examples on a 390 phone: before (left), "A chore 39 seconds" on one line beside "Homework" over "44 seconds", and after (right), every kind with its length under it |
+| --- |
+| ![Two pictures of six posters, two across: the gas meter, the pension letter, the volcano, the cup of tea, the offside rule and the sky. On the left the first two have their kind and length on one line and the rest on two; on the right all six have them on two.](log/v145-every-poster-says-its-kind-and-length-alike.jpg) |
