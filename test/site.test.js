@@ -14,6 +14,7 @@ import { leadsHere, startMenu } from '../site/js/menu.js';
 import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
+import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
 import { lengthWords, showOf, waitingFor } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
@@ -940,7 +941,7 @@ describe('posters, and the grids of cards on the home page', () => {
     assert.match(css, /\n\.poster \{ display: flex; flex-direction: column;/);
     assert.match(css, /\n\.poster-title \{ [^}]*text-wrap: balance; \}/, 'no word left on a line of its own');
     assert.match(css, /\n\.poster-meta \{ [^}]*margin: auto 1\.1rem 0; padding-top: 0\.6rem;/);
-    assert.match(css, /\n {2}\.poster-meta \{ flex-direction: column; align-items: flex-start; margin: auto 0\.7rem 0; padding-top: 0\.45rem;/, 'on a phone too, its length under its kind on every poster alike (side by side, they fitted on two posters of six at 390)');
+    assert.match(css, /\n {2}\.poster-meta \{ margin: auto 0\.7rem 0; padding-top: 0\.45rem;/, 'on a phone too');
   });
 
   it('fill the page\'s width, three across at most, as the posters above them do', () => {
@@ -959,6 +960,46 @@ describe('posters, and the grids of cards on the home page', () => {
     // the grid's own gap would come between a card's rows too, and stretch a short title to it: rows of cards are kept apart by margins
     assert.match(block, /\.people, \.points, \.facts \{ row-gap: 0; margin-bottom: calc\(var\(--rows\) \* -1\); \}/);
     assert.match(block, /\.person \{ margin-bottom: calc\(var\(--rows\) \+ var\(--u\)\); \}/, 'with the room a card\'s frame takes');
+  });
+});
+
+describe('a list of posters', () => {
+  // side by side, the kind and length fitted on two posters of six across a 390 phone and not on the other four
+  const meta = (...tops) => ({ children: tops.map((offsetTop) => ({ offsetTop })) });
+  const list = (...metas) => {
+    const classes = new Set(), wrapped = new Set(metas.filter((one) => new Set(one.children.map((kid) => kid.offsetTop)).size > 1));
+    return {
+      classList: { add: (name) => classes.add(name), remove: (...names) => names.forEach((name) => classes.delete(name)), contains: (name) => classes.has(name) },
+      // measured with the list as it is when asked: put under, every one is on two lines
+      querySelectorAll: () => metas.map((one) => (classes.has('meta-under') && !wrapped.has(one) ? meta(0, 20) : one)),
+      classes
+    };
+  };
+
+  it('puts every length under its kind where any one would not share a line with it, and none where all would', () => {
+    const uneven = list(meta(0, 0), meta(0, 0), meta(0, 26), meta(0, 26));
+    lineUpMeta(uneven);
+    assert.deepEqual([...uneven.classes], ['meta-under']);
+    lineUpMeta(uneven);
+    assert.deepEqual([...uneven.classes], ['meta-under'], 'measured afresh each time, not from its own last answer');
+    const room = list(meta(0, 0), meta(0, 0));
+    room.classList.add('meta-under');
+    lineUpMeta(room);
+    assert.deepEqual([...room.classes], [], 'on one line again once all of them fit, as on a wider page');
+    const empty = list();
+    lineUpMeta(empty);
+    assert.deepEqual([...empty.classes], [], 'a list with no posters yet');
+  });
+
+  it('is lined up on every page, as its width, its letters and its posters\' words change', () => {
+    const posters = readFileSync(root('site/js/posters.js'), 'utf8'), main = readFileSync(root('site/js/main.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(main, /\nstartPosterMeta\(\);\n/);
+    assert.match(posters, /new ResizeObserver\(line\)\.observe\(list\);/);
+    assert.match(posters, /new MutationObserver\(line\)\.observe\(list, \{ childList: true, characterData: true, subtree: true \}\);/, 'posters added, and each length once known');
+    assert.match(posters, /document\.fonts\?\.addEventListener\('loadingdone', line\);/);
+    assert.match(posters, /attributeFilter: \['data-font', 'data-size', 'data-space'\]/);
+    assert.match(css, /\n\.meta-under \.poster-meta \{ flex-direction: column; align-items: flex-start; \}/);
+    assert.doesNotMatch(css, /\n\s*\.poster-meta \{[^}]*flex-direction: column/, 'not on every phone: at 320, one poster to a row, they all fit side by side');
   });
 });
 

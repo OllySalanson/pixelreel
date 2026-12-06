@@ -2883,3 +2883,30 @@ they were not checked by speech-to-text this time.
 | The moon at the foot of Your reels on a 390 phone, three times as big: before (left), the foot of the moon on the rule; after (right), a gap of night between them |
 | --- |
 | ![Two close-up pictures of a cream pixel crescent moon on a night sky over a thin blue-grey line. On the left the lowest pixel of the moon touches the line; on the right there is a dark gap between them.](log/v147-the-moon-clear-of-the-line.jpg) |
+
+### Version 148
+
+- **Posters alike in every list, by measuring.** Version 145 put each poster's length under its
+  kind on every phone, and said that at 320, one poster to a row, they still shared a line.
+  They did not: the rule went by the screen's width, so at 320 every poster took two lines
+  where all six fitted on one (the grid 135 pixels taller), and so did Your reels on any
+  phone. And wider than a phone, with the biggest letters at 700, the examples were as uneven
+  as before (four on one line, two on two), as they were at 320 with the biggest letters.
+  Now it goes by what is there, as the player's four keys do (Version 139): in each list of
+  posters (the examples, More to watch under a shared reel, Your reels, the reels kept for
+  no internet), the kind and length
+  share a line where every poster's fit, and the length goes under the kind on every poster
+  where any one's would not (`site/js/posters.js`, measured again as the page's width, its
+  letters and what the posters say change). Measured on the examples: at 390, 390 in
+  OpenDyslexic with the most room between letters, 320 and 700 with the biggest letters, the
+  length under on all six; at 320, 390 with bigger letters, 1024 in OpenDyslexic and 1280,
+  one line on all six. Before, at 700 with the biggest letters, 1 1 1 1 2 2 lines. On Your
+  reels, one line at 320, 390 and 1280, and two on both at 320 with the biggest letters.
+
+| On a 320 phone: before (left), "A chore" over "39 seconds" though both fit on one line; after (right), on one line |
+| --- |
+| ![Two pictures of the first two posters at 320, the gas meter and the pension letter. On the left each has its kind and length on two lines; on the right each has them on one.](log/v148-on-a-small-phone-one-line.jpg) |
+
+| At 700 with the biggest letters: before (left), "Homework 44 seconds" on one line over "An argument" and "47 seconds" on two; after (right), every poster's length under its kind |
+| --- |
+| ![Two pictures of four posters, two across: the volcano, the cup of tea, the offside rule and the sky. On the left the first two have kind and length on one line and the last two on two lines; on the right all four have them on two lines.](log/v148-with-bigger-letters-alike.jpg) |
