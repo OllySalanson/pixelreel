@@ -2514,3 +2514,21 @@ they were not checked by speech-to-text this time.
 | The end of a reel on a 390 x 844 phone: before (left) and after (right) |
 | --- |
 | ![Two pictures of the end of the volcano reel. On the left the keys under it read Back, Again, Next and Sound on, all equally bright. On the right Next is dimmed.](log/v127-next-rests-at-the-end.jpg) |
+
+### Version 128
+
+- **The end of a reel no longer cuts the bar under it.** On a small phone, or a bigger one with
+  the biggest letters, what a reel offers at its end (The end., Send it to someone, Watch it
+  again) is taller than the picture, so it lies over what is under it. Its edge fell part way
+  down the bar that shows how far the reel has got: half that bar showed under it, cut short
+  beside an empty square where the full screen button had been. Now, whenever it is taller than
+  the picture, it reaches on to the foot of that bar, so it meets the reel's name and words
+  under it in a straight line; where its own words reach further it is as tall as they need, as
+  before, and the bar goes with the rest of what it lies over. It is measured again each time,
+  so on a phone turned on its side, where it fits in the picture, the bar is back. Measured at
+  320 x 700 and 390 x 844 at the usual and the biggest letters: its foot is on the bar's foot
+  to the hundredth of a pixel, or below it.
+
+| The end of a reel: on a 320 x 700 phone before and after (left), and on a 390 x 844 one with the biggest letters before and after (right) |
+| --- |
+| ![Four pictures of the end of the volcano reel. In the first and third, a short gold bar with a dark square at its end shows under the end card. In the second and fourth, the end card meets the reel's name in a straight line.](log/v128-the-end-card-meets-the-words.jpg) |
