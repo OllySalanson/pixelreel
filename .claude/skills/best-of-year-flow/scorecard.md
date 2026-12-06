@@ -22,7 +22,8 @@ stars); My notes "off centre" on a 320 phone (26 pixels in from the left, and it
 one colour). Then Version 139 (four keys in two rows, whatever the letters) took away what
 round 18 saw on the way, and Version 140 (a thing to try leaves the page where it was, and a
 note no taller than its words) two of step 3's reasons, and Version 141 (every Send says
-Link copied) one of step 6's, and Version 142 (one way to watch it again) one of step 5's.
+Link copied) one of step 6's, and Version 142 (one way to watch it again) one of step 5's, and Version 143 (a minute or so)
+one of step 1's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -42,11 +43,11 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 "Make a pixel reel about this" (make or play? about what?); "My notes" and "Add a note" for
 what to ask a reel about; and "Claude", never said to be an AI.
 
-1. **Land.** The first screen's picture is the title card, which says the headline again,
-   where a scene would show what a reel is; "Press Play and Peter will explain. It takes about
-   a minute." stands beside its clock, 1:15; with the biggest letters at 1366 x 650 the gold
-   Make a pixel reel now is cut by the foot of the screen; the bar's Claude button is a picture
-   with no word on a phone, and "Aa" says nothing. Plus the chip.
+1. **Land.** The first screen's picture is the title card, which says the headline again, where
+   a scene would show what a reel is (since Version 143 its words say "a minute or so" beside
+   its clock, 1:15, not "about a minute"); with the biggest letters at 1366 x 650 the gold Make
+   a pixel reel now is cut by the foot of the screen; the bar's Claude button is a picture with
+   no word on a phone, and "Aa" says nothing. Plus the chip.
 2. **Understand.** On a phone the examples' "Homework / 44 seconds" takes two lines where "A
    chore 39 seconds" takes one; in a row of Who it's for cards a title on two lines puts its
    words 30 pixels lower than its neighbours'; under the radio its sound waves, at rest, are
@@ -75,10 +76,9 @@ what to ask a reel about; and "Claude", never said to be an AI.
 
 ## Next
 
-Fix, weakest first: "about a minute" beside 1:15 (step 1); the meta lines, the card rows and
-the radio's resting waves (step 2); the moon on its rule (step 7). Still not a fix of ours:
-Olly's words, his small icon keys, and the fold with the biggest letters at 1366 x 650 (whether
-the player may go under 32rem there).
+Fix, weakest first: the meta lines, the card rows and the radio's resting waves (step 2); the
+moon on its rule (step 7). Still not a fix of ours: Olly's words, his small icon keys, and the
+fold with the biggest letters at 1366 x 650 (whether the player may go under 32rem there).
 
 ## History
 
@@ -116,3 +116,4 @@ the player may go under 32rem there).
 | 6 Dec 2026 | 3. Start a first reel | A thing to try leaves the page where it was, and a note no taller than its words (Version 140) | 3 | 3 |
 | 6 Dec 2026 | 6. Share | Every Send says Link copied (Version 141) | 3 | 3 |
 | 6 Dec 2026 | 5. Watch | One way to watch it again (Version 142) | 3 | 3 |
+| 6 Dec 2026 | 1. Land | A minute or so (Version 143) | 3 | 3 |
