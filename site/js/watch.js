@@ -18,6 +18,36 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
 
 /** What a reel waited for on its page says the moment it can be played, in place of what Play does (and in no more room). */
 
+const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
+const GOING_MS = 600;    // and how long it takes to go (site.css)
+
+/**
+ * How far the making has got, in gold along the bar under the picture: a layer over the player's
+ * own bar, as the player's starts empty when the reel opens, and it emptied in a moment as if the
+ * making had gone backwards (round 45). Once the reel can be played, `done` fills it to its end
+ * and then lets it go, leaving the player's bar marked with the scenes; at once if it showed
+ * nothing (the reel was made when the page opened), or when the reel plays.
+ */
+export function madeBar(seek) {
+  const bar = seek.ownerDocument.createElement('div');
+  bar.className = 'reel-seek-made';
+  seek.append(bar);
+  let part = 0, going = null;
+  const gone = () => { clearTimeout(going); bar.remove(); };
+  return {
+    show(now) {
+      part = now;
+      bar.style.width = `${Math.round(part * 1000) / 10}%`;
+    },
+    done() {
+      if (!part || !bar.isConnected) return gone();
+      bar.style.width = '100%';
+      going = setTimeout(() => { bar.classList.add('is-going'); going = setTimeout(gone, GOING_MS); }, DONE_MS);
+    },
+    gone
+  };
+}
+
 export function startWatching() {
   const holder = document.getElementById('watch');
   if (!holder) return;
@@ -99,7 +129,8 @@ export function startWatching() {
   // While waiting, Reelie keeps the screen warm, over a sign that says what is being done, and
   // the bar under the picture, where the reel's scenes will be, fills as it is. `now` is what
   // the service last said of the reel.
-  const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g), made = root.querySelector('.reel-seek-fill');
+  const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g), made = madeBar(root.querySelector('.reel-seek'));
+  root.addEventListener('reelplay', made.gone);
   let waiting = true, now = { state: 'unreachable' }, part = 0, sorry = null, again = null;
   const born = performance.now();
   const draw = (at) => {
@@ -119,7 +150,7 @@ export function startWatching() {
     const wait = waitingFor(now, (at - born) / 1000);
     if (wait.part !== null) part = Math.max(part, wait.part);   // it never goes backwards
     px.sign(`${wait.sign}${'.'.repeat(still ? 3 : 1 + (Math.floor(t * 1.5) % 3))}`, W / 2, 136, 16, '#ffcc4d');
-    made.style.width = `${Math.round(part * 1000) / 10}%`;   // the player takes the bar back once the reel plays
+    made.show(part);
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), 120);
   };
   requestAnimationFrame(draw);
@@ -166,6 +197,7 @@ export function startWatching() {
     says.textContent = waited ? READY : '';
     if (stage) tab('Ready: ');
     playable(true);
+    made.done();
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && show.reel.intro === INTRO) show.reel.intro = READY;   // a reel's own words before Play are its own
     player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited }));

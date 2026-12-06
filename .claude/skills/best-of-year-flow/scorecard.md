@@ -17,7 +17,8 @@ pressed over the end of her reel, Send said Link copied and nothing more, as wha
 said under the reel, a screen down. Version 161 (the end says what to do with the link) takes
 that away, so Share is back to 3, Version 162 (the gold button whole on a short laptop) one
 of Land's, Version 163 (one frame round the player and My notes) one each of steps 3, 4
-and 5, and Version 164 (the reel's name moves nothing when it comes) another of step 4's.
+and 5, and Versions 164 (the reel's name moves nothing when it comes) and 165 (the wait's bar
+ends full) two more of step 4's.
 Not marked, as they are the walk's own doing or measured false: a clock "at 0:14 four seconds
 after Play" (the walk's own presses take some 15 seconds, as in rounds 25 and 40); the page
 "moving up 355 pixels" at the end and "back at the top" on Send (a press by the walk brings the
@@ -59,10 +60,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    and Make my reel are under the foot of the screen; the page has no heading, and its biggest
    gold thing is the Play of a reel about making one; at 1280 the first thing to try takes two
    lines, the others one. Plus My notes.
-4. **Wait.** At the ready moment the bar under the picture, which filled as the reel was made,
-   goes empty again, as if it went backwards (320); the length changes after "It is ready" as
-   Peter's lines come in (0:43, 0:44), and the scene marks on the bar move with it; a still
-   Reelie for the wait.
+4. **Wait.** The length changes after "It is ready" as Peter's lines come in (0:43, 0:44), and
+   the scene marks on the bar move with it; a still Reelie for the wait.
 5. **Watch.** Make my next reel (My notes) and Make another reel are two makes with two names
    (three markers); "Sound on" may read as a state; with the biggest letters at 1366 x 650 the
    caption and keys are under the foot of the screen while it plays; the end card is a plain
@@ -78,9 +77,9 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 
 ## Next
 
-Fix, weakest first, earliest in the flow on a tie: the wait's bar going empty at the ready
-moment (step 4); then walk again with fresh eyes. The length after "It is ready" still wants a
-way to show a length the player does not know yet (round 44: a better guess barely helps).
+Walk again with fresh eyes, as the four visitors, and fix the weakest step first, earliest in
+the flow on a tie. The length after "It is ready" still wants a way to show a length the player
+does not know yet (round 44: a better guess barely helps).
 Still not a fix of ours: Olly's words, his small icon keys, and the player's fold with the
 biggest letters at 1366 x 650 (whether it may go under 32rem there).
 
@@ -142,3 +141,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | 1. Land | The gold button whole on a short laptop (Version 162) | 3 | 3 (Polish 3 to 4) |
 | 6 Dec 2026 | 3, 4, 5 | One frame round the player and My notes (Version 163) | 3 | 3 |
 | 6 Dec 2026 | 4. Wait | The reel's name moves nothing when it comes (Version 164) | 3 | 3 |
+| 6 Dec 2026 | 4. Wait | The wait's bar ends full (Version 165) | 3 | 3 |
