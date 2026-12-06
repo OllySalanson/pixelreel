@@ -265,6 +265,22 @@ describe('the site\'s own pictures', () => {
     assert.equal(said({ met: 2, quiet: [[0, 0, 360, 234]] }), false, 'nor on top of any words');
   });
 
+  it('keeps every star and twinkle off the top row of its sky, where it would touch what is above', () => {
+    // a star is one pixel of cream or faint blue, or the cross of a twinkle
+    const isStar = (r) => ['#fdf6e3', '#8fa3c4'].includes(r.c.toLowerCase()) && r.w * r.h <= 3;
+    for (const [name, top] of [['hero', 0], ['cinema', 11], ['footer', 0]]) {
+      let seen = 0;
+      for (let t = 0; t < 12; t += 0.25) {
+        const g = fakeContext();
+        SCENES[name](createKit(g), 400, 200, t, { still: true });
+        const stars = g.rects.filter(isStar).filter((r) => r.y < top + 30);
+        seen += stars.length;
+        assert.ok(stars.every((r) => r.y >= top + 1), `${name}: a star at row ${Math.min(...stars.map((r) => r.y))}`);
+      }
+      assert.ok(seen > 0, `${name} has stars near its top`);
+    }
+  });
+
   it('keeps stars away from where the words are, and out of the strips of film', () => {
     const g = fakeContext();
     SCENES.cinema(createKit(g), 200, 100, 3, { quiet: [[20, 10, 100, 60]] });

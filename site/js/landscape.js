@@ -21,6 +21,8 @@ function sky(px, w, y0, y1, stops) {
 /**
  * Stars over w x h, thicker towards the top, each twinkling in its own time. None is drawn
  * inside `quiet` (a list of [x, y, w, h]): words are easier to read on a plain background.
+ * None is on its top two rows, so neither a star nor its twinkle touches what lies above the
+ * sky (on a page's paper, a star on the first row reads as a drip of it).
  */
 /** Whether a run of pixels, `run` wide from x, y, lies where words sit. */
 const amongWords = (quiet, x, y, run = 1) => quiet.some(([qx, qy, qw, qh]) => x + run > qx && x < qx + qw && y >= qy && y < qy + qh);
@@ -28,7 +30,7 @@ const amongWords = (quiet, x, y, run = 1) => quiet.some(([qx, qy, qw, qh]) => x 
 function stars(px, w, h, t, seed, quiet = [], y0 = 0) {
   const n = Math.round((w * h) / 520);
   for (let i = 0; i < n; i++) {
-    const x = Math.floor(rand(seed + i * 1.37) * w), y = y0 + Math.floor(rand(seed + i * 2.71 + 5) ** 1.5 * h);
+    const x = Math.floor(rand(seed + i * 1.37) * w), y = y0 + 2 + Math.floor(rand(seed + i * 2.71 + 5) ** 1.5 * (h - 2));
     const beat = Math.floor(t * 1.2 + rand(i + 0.5) * 9) % 9;
     if (beat === 0 || amongWords(quiet, x, y)) continue;
     px.rect(i % 4 ? STAR : FAINT, x, y, 1, 1);
