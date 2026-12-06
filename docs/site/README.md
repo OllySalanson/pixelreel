@@ -2625,3 +2625,21 @@ they were not checked by speech-to-text this time.
 | The drawn player in What is it? on a 390 phone: before (left), its keys two by two, and after (right), one row, as on every real player at this width |
 | --- |
 | ![Two pictures of the drawn player: a dark picture with "4. One thing at a time" and "One idea. A few plain words. A picture." under it. On the left its four keys, Back, Pause, Next and Sound on, are in two rows of two. On the right they are in one row.](log/v133-the-drawn-player-pairs-its-keys-as-a-real-one-does.jpg) |
+
+### Version 134
+
+- **Your reels keeps Make another reel near them.** Under the last reel's Rename and Delete,
+  Make another reel came 93 pixels down on a 390 phone, 110 on a laptop and 135 with the
+  biggest letters. Every marker in round 18's walk took the empty room for a fault: it is
+  three things stacked. One is the reels' own row gap. The second is the line that says
+  Renamed. or Deleted., which kept room for its words while it had none. The third is 2rem
+  over the button. That line speaks only after a rename or a delete, and those change the
+  list above it anyway, so it now keeps no room while it is empty (as the pocket's status line
+  does). The button sits one row gap and 1rem under the last reel, as near the list as a reel
+  is to the next: 40 pixels at 390, 54 at 1280, 62 with the biggest letters. On a 1280 x 800
+  laptop with three reels the button is now in the first screen (its foot was at 899). Rename
+  and Delete, pressed for real, still say what they did.
+
+| Your reels on a 390 phone with one reel: before (left), Make another reel far under Rename and Delete, and after (right) |
+| --- |
+| ![Two pictures of Your reels with one reel, How a volcano works, its picture, and Rename and Delete under it. On the left the gold Make another reel button is a wide empty band lower; on the right it is a short way under Rename and Delete.](log/v134-your-reels-keeps-make-another-reel-near.jpg) |

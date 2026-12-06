@@ -696,7 +696,8 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .make-watch[data-here="on"] .make-elsewhere { display: none; }
 .yours { padding-block: clamp(2rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem); }
 .yours .mine { margin-top: 1rem; }
-.yours .mine > .btn { margin-top: 2rem; }
+.yours .mine > .said:empty { min-height: 0; margin: 0; }   /* no room kept for what it has not said: it speaks only after a rename or delete, which change the list above it anyway */
+.yours .mine > .btn { margin-top: 1rem; }   /* under the last reel's row gap: as near the list as a reel is to the next */
 .mine-none { display: grid; justify-items: start; gap: 1rem; margin-top: 1.5rem; }
 .mine-none[hidden] { display: none; }
 /* a long note (a pasted transcript, say) shows its first few lines; all of it is kept, and sent */
