@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, pageFacts, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, pageFacts, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, SAYINGS, SCENES } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
@@ -1217,7 +1217,8 @@ describe('what the make-one box takes, on the home page', () => {
     const panel = (page) => /<aside class="mynotes"[\s\S]*?<\/aside>/.exec(page)[0];
     // the button says what it makes: a first reel on the make page, the next one beside a reel
     for (const [name, page, most, makes] of [['the make page', html.make, 60000, 'Make my reel'], ['a reel\'s page', html.reel, 600, 'Make my next reel']]) {
-      const box = panel(page), form = /<form class="mynotes-add" id="mynotes-add">([\s\S]*?)<\/form>/.exec(box)[1];
+      // the make page's things to try, there only while it is empty, are its own test below
+      const box = panel(page).replace(/\n {2}<div class="mynotes-try" id="mynotes-try">[\s\S]*?\n {2}<\/div>/, ''), form = /<form class="mynotes-add" id="mynotes-add">([\s\S]*?)<\/form>/.exec(box)[1];
       // in the order they are seen: the paperclip, the line, then the microphone or the arrow that takes its place
       assert.deepEqual([...form.matchAll(/<(?:button|textarea|input)[^>]* id="([a-z-]+)"/g)].map(([, id]) => id), ['mynotes-file', 'mynotes-box', 'mynotes-mic', 'mynotes-save', 'mynotes-files'], name);
       assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${most}" enterkeyhint="done" aria-label="Add a note" placeholder="Add a note"></textarea>`), name);
@@ -1242,6 +1243,30 @@ describe('what the make-one box takes, on the home page', () => {
     // where the service writes reels itself the script always wakes it: sent showing, it holds its room, so the page's foot does not jump down
     assert.match(sitePage('make', 'https://reels.example', { values: { here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
     assert.match(sitePage('reel', 'https://reels.example', { ...forReel, values: { ...forReel.values, here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title">/);
+  });
+
+  it('has things to try in My notes on the make page, the same as when its reel ends, each put in as a note and not made', () => {
+    const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.make)?.[1];
+    assert.ok(tries, 'the make page has them');
+    assert.match(tries, /^\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/);
+    const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
+    assert.deepEqual(ones, TRY_ONE, 'each is a button of its own, the words it puts in');
+    // the same four as over the end of its reel, which make a reel in one press, and Peter names the first two
+    const end = html.make.slice(html.make.indexOf('<div class="reel-end" hidden>'), html.make.indexOf('<aside'));
+    assert.deepEqual([...end.matchAll(/data-suggest="([^"]+)"/g)].map(([, words]) => words), TRY_ONE);
+    const last = JSON.parse(readFileSync(root('reels/site-how-to-make/reel.json'), 'utf8')).scenes.at(-1).say;
+    for (const words of TRY_ONE.slice(0, 2)) assert.ok(last.toLowerCase().includes(words.toLowerCase()), `Peter names "${words}"`);
+    // above the line, and only on the make page: beside a reel, notes are about that reel
+    assert.ok(html.make.indexOf('id="mynotes-try"') > html.make.indexOf('id="mynotes-list"') && html.make.indexOf('id="mynotes-try"') < html.make.indexOf('id="mynotes-add"'));
+    assert.doesNotMatch(html.reel, /mynotes-try|data-try-note/);
+    // one press puts the words in as a note and makes nothing: the one button with words makes the reel
+    const notes = readFileSync(root('site/js/notes.js'), 'utf8');
+    const press = /trying\?\.querySelectorAll\('button\[data-try-note\]'\)[\s\S]*?\n {2}\}/.exec(notes)?.[0] ?? '';
+    assert.match(press, /add\(one\.textContent, \{ how: 'tried' \}\);\s*make\.focus\(\);/);
+    assert.doesNotMatch(press, /makeFrom/);
+    assert.match(notes, /trying\.hidden = notes\.length > 0 \|\| Boolean\(clipped\);/, 'and they go once there is a note, or a photo or a PDF');
+    // the + is a picture, not a word a screen reader says
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ '';/);
   });
 
   it('promises nothing the make page does not take', () => {

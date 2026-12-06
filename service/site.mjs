@@ -304,6 +304,16 @@ const NOTE_KEYS = {
 };
 
 /**
+ * Things to try on the make page, each a first reel: two cute, two "how does that happen?".
+ * They are offered over the end of its reel ("Try one of these", which Peter says naming the
+ * first two), and in My notes there while it is empty, where one press makes it a note.
+ */
+export const TRY_ONE = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is yawning catching?', 'How do bees make honey?'];
+
+/** The things to try over the end of the make page's reel: each makes a reel with one press. */
+const suggestHtml = () => TRY_ONE.map((words) => `<button class="btn btn-gold btn-small" type="button" data-suggest="${escapeHtml(words)}">${escapeHtml(words)}</button>`).join('\n          ');
+
+/**
  * My notes, as it stands before its script wakes it (site/js/notes.js): its name, the list,
  * and one line to write in, with a paperclip before it (a photo or a PDF) and a microphone
  * after it, which gives way to an arrow once there are words to add. Then the one button
@@ -314,12 +324,21 @@ const NOTE_KEYS = {
  * hidden until the script wakes it, except with `shown`, where the service writes reels itself
  * (`here`): there the script always wakes it, and sent showing it holds its room from the
  * start, so nothing under it (the page's foot, on a phone) jumps down when it does.
+ * On the make page, while there is nothing in it yet, it has things to try (TRY_ONE) above
+ * the line: a first-timer sees at once what can go in, and one press puts one in as a note,
+ * for the one button to make. They go once there is a note, and the box is as everywhere else.
  */
 export function notesHtml(first = false, { shown = false } = {}) {
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" aria-label="${label}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name === 'save' ? 'up' : name])}</button>`;
   return `<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title"${first ? ' data-first' : ''}${shown ? '' : ' hidden'}>
   <h2 class="mynotes-title" id="mynotes-title">My notes</h2>
-  <ol class="mynotes-list" id="mynotes-list"></ol>
+  <ol class="mynotes-list" id="mynotes-list"></ol>${first ? `
+  <div class="mynotes-try" id="mynotes-try">
+    <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
+    <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
+      ${TRY_ONE.map((words) => `<li><button class="mynotes-try-one" type="button" data-try-note>${escapeHtml(words)}</button></li>`).join('\n      ')}
+    </ul>
+  </div>` : ''}
   <form class="mynotes-add" id="mynotes-add">
     ${key('file', 'file', 'Add a photo or a PDF', ' type="button"')}
     <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="done" aria-label="Add a note" placeholder="Add a note"></textarea>
@@ -467,7 +486,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', posters: postersHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...quiet, ...values };
+  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', posters: postersHtml(), suggest: suggestHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   Object.assign(links, links.here === 'on' ? { ownhref: '/make', owndo: 'Make a pixel reel' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude' });
