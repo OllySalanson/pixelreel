@@ -791,6 +791,15 @@ describe('Next on the last scene of a reel', () => {
 });
 
 describe('the player\'s four buttons', () => {
+  it('are the same in the drawn player on the home page, word for word, and go two by two where a real one\'s would', () => {
+    const drawn = [.../<div class="specimen-keys" aria-hidden="true">([\s\S]*?)<\/div>/.exec(html.home)[1].matchAll(/<span(?: class="on")?>([^<]+)<\/span>/g)].map((m) => m[1]);
+    assert.deepEqual(drawn, ['Back', 'Pause', 'Next', 'Sound on']);
+    assert.match(playerHtml('gas-meter'), /<span class="on">Sound on<\/span>/, 'what a real player\'s sound key says while the sound is on');
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\.specimen \{ container: specimen \/ inline-size;/);
+    assert.match(css, /@container specimen \(max-width: 25rem\) \{\n {2}\.specimen-keys \{ display: grid; grid-template-columns: 1fr 1fr; \}\n {2}\.specimen \.specimen-keys span \{ white-space: nowrap; padding-inline: 0\.2rem; \}/);
+  });
+
   /** A row of four keys as a browser lays it out: on one row or not, and paired, as wide as `pairedWidth` (the player has `room`), each button `tight` for its words or not. */
   const row = ({ oneRow = false, room = 208, pairedWidth = 208, tight = false } = {}) => {
     const classes = new Set();

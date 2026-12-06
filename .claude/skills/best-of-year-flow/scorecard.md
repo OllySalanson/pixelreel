@@ -15,12 +15,13 @@ Measured false, so not marked: the examples' pictures ending at different height
 high); the player skipping scenes (each walk's picture after Play is some 15 seconds late, as
 every browser command takes seconds); ticks out of line and an arrow to nothing in How it works
 (pictures that play through once, caught part way). Then Version 125 (nothing moves while a
-reel is made) took step 4's Polish to 4.
+reel is made) took step 4's Polish to 4, and Version 126 (the drawn player says Sound on)
+step 2's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Land | 4 | 4 | 4 | 5 | 3 | 4 | 3 | **3** |
-| 2. Understand | 4 | 4 | 5 | 5 | 3 | 4 | 3 | **3** |
+| 2. Understand | 4 | 4 | 5 | 5 | 4 | 4 | 3 | **3** |
 | 3. Start a first reel | 3 | 4 | 4 | 5 | 3 | 3 | 3 | **3** |
 | 4. Wait | 4 | 5 | 3 | 4 | 4 | 3 | 3 | **3** |
 | 5. Watch | 4 | 5 | 4 | 5 | 3 | 3 | 3 | **3** |
@@ -40,9 +41,10 @@ notes" and "Add a note" for what to ask a reel about (all four, and three put it
    the foot of the first screen, and at 1280 x 800 Watch this whole page is; on a phone it is a
    screen down. On a phone the bar's Claude button is a picture with no word, and "Aa" says
    nothing to Maureen. The only picture on the first screen is a still title card.
-2. **Understand.** The drawn player in What is it? says "Sound" where every real one says
-   "Sound on". Small pixel labels in the pictures (How it works, the examples' kinds) stay
-   small with the biggest letters. Plus Olly's words above.
+2. **Understand.** Since Version 126 the drawn player in What is it? says Sound on, as every
+   real one does. Still: the grids of the comfort buttons and the narrators end short of the
+   page's right edge on a laptop; small pixel labels in the pictures (How it works, the
+   examples' kinds) stay small with the biggest letters. Plus Olly's words above.
 3. **Start a first reel.** The biggest gold thing on the make page is the Play of a reel about
    making one, so the obvious first press leads away from making; at 1366 x 650 with the
    biggest letters the box and Make my reel are under the foot of the screen; the paperclip and
@@ -66,9 +68,8 @@ notes" and "Add a note" for what to ask a reel about (all four, and three put it
 
 ## Next
 
-Every step is on 3 again, by fresh eyes. The first 3s that are ours and not a fold: step 2's
-drawn "Sound", then step 5's Next lit at the end and the strip's notch, then step 3's Try one
-offering what was just made. The folds at 1366 x 650 with the biggest letters (steps 1, 3, 4, 5)
+Every step is on 3 again, by fresh eyes. The first 3s that are ours and not a fold: step 5's
+Next lit at the end and the strip's notch, then step 3's Try one offering what was just made. The folds at 1366 x 650 with the biggest letters (steps 1, 3, 4, 5)
 are one question: whether the player may go under 32rem there, so its words and keys fit.
 
 ## History
@@ -88,3 +89,4 @@ are one question: whether the player may go under 32rem there, so its words and 
 | 6 Dec 2026 | 7. Come back | Your reels shows each reel's picture (Version 124) | 3 | 4 |
 | 6 Dec 2026 | - | Round 11: every step walked again, marked by four fresh agents | 3 to 4 | 3 (all) |
 | 6 Dec 2026 | 4. Wait | Nothing moves while a reel is made (Version 125) | 3 | 3 (Polish 3 to 4) |
+| 6 Dec 2026 | 2. Understand | The drawn player says Sound on (Version 126) | 3 | 3 (Polish 3 to 4) |
