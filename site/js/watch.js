@@ -7,7 +7,7 @@ import { aboutReel, count, firstTime } from './count.js';
 import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, settleAsked, startNotes } from './notes.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { READY, showOf, waitingFor } from './reels.js';
+import { LONG_NAME, READY, showOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -80,6 +80,10 @@ export function startWatching() {
 
   // A reel made here is called something else until Claude has written it: then its own name goes everywhere the first one was.
   // Whoever asked for it on this device sees what they asked for meanwhile, in place of "Your reel": the page says what it is making
+  // Until Claude names it, the room of a long name is kept too: what was asked for took one line at 390 and its own
+  // name two, and everything under them moved down 31 pixels when it came (round 45). Of the names Claude gave on the
+  // test bench, one takes more room than LONG_NAME: three lines at 320
+  if (heading.textContent === WRITING_TITLE) player.keepNameRoom(LONG_NAME);
   const asked = heading.textContent === WRITING_TITLE ? askedFor(mine, id) : '';
   if (asked) heading.textContent = name.textContent = asked;
   if (asked) player.keepNameRoom(asked);

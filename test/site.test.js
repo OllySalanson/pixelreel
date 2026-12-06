@@ -16,7 +16,7 @@ import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
-import { lengthWords, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { lengthWords, LONG_NAME, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
 import { COPIED_MS, sameSends, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -647,7 +647,7 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'It is ready. Press Play to hear it.');
-    assert.match(watch, /import \{ READY, showOf, waitingFor \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ LONG_NAME, READY, showOf, waitingFor \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     assert.match(begin, /says\.textContent = waited \? READY : '';/);
@@ -667,6 +667,16 @@ describe('waiting for a reel that is being made', () => {
     assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}this\.setWords\(\[reel\.intro, \.\.\.scenes\.map\(\(s\) => \(all \? s\.say \?\? s\.caption : s\.caption\)\), \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
     assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited \}\)\);/);
     for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /if \(asked\) player\.keepNameRoom\(asked\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
+  });
+
+  it('keeps the room of a long name until Claude names the reel, so its own name moves nothing when it comes', () => {
+    // round 45, at 390: "How does a plane stay up?" took one line, "How to read your gas meter" two, and everything
+    // under them moved down 31 pixels when it came
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /\n {2}if \(heading\.textContent === WRITING_TITLE\) player\.keepNameRoom\(LONG_NAME\);\n {2}const asked = /, 'from the first, before what was asked for');
+    const titles = readdirSync(root('reels')).filter((name) => existsSync(root(`reels/${name}/reel.json`))).map((name) => JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).title);
+    assert.ok(titles.includes(LONG_NAME), 'a real reel\'s name');
+    assert.ok(titles.every((title) => title.length <= LONG_NAME.length), 'the longest of the reels here');
   });
 
   it('keeps the room of the tallest name it has been given, before a reel opens and after', () => {
