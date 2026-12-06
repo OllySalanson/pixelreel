@@ -27,7 +27,8 @@ one of step 1's, and Version 144 (cards in a row line up) and Version 145 (every
 length alike) two of step 2's, and Version 146 (hearing Peter moves nothing) another, and Version 147 (the moon clear of the
 line) one of step 7's, and Version 148 (posters alike in every list, by measuring) what Version
 145 had missed, and Version 149 (made by you) another of step 7's, and Version 150 (it says when it is ready)
-and Version 151 (the wait moves nothing) two of step 4's.
+and Version 151 (the wait moves nothing) two of step 4's, and Version 152 (a reel with no day
+leaves the others alone) what Version 148 had missed.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -130,3 +131,4 @@ biggest letters at 1366 x 650 (whether the player may go under 32rem there).
 | 6 Dec 2026 | 7. Come back | Made by you (Version 149) | 3 | 3 |
 | 6 Dec 2026 | 4. Wait | It says when it is ready (Version 150) | 3 | 3 |
 | 6 Dec 2026 | 4. Wait | The wait moves nothing (Version 151) | 3 | 3 |
+| 6 Dec 2026 | 7. Come back | A reel with no day leaves the others alone (Version 152) | 3 | 3 |
