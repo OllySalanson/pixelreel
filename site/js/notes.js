@@ -13,6 +13,8 @@ import { readNarrator } from './voice.js';
 
 /** Where a reel's notes are kept on this device. */
 const keyOf = (id) => `pixelreel-notes:${id}`;
+/** Said when a note is put in and this browser cannot keep it. */
+const NOT_KEPT = 'This browser will not keep notes, so they go when the page is left.';
 
 /** The notes kept for reel `id`: a list of strings, oldest first. Nothing kept, or nowhere to keep it, is an empty list. */
 export function readNotes(storage, id) {
@@ -186,6 +188,7 @@ export function startNotes(id, { first = false } = {}) {
   const mic = document.getElementById('mynotes-mic'), saver = document.getElementById('mynotes-save'), make = document.getElementById('mynotes-make'), says = document.getElementById('mynotes-says');
   const filer = document.getElementById('mynotes-file'), files = document.getElementById('mynotes-files');
   const trying = document.getElementById('mynotes-try');   // things to try, on the make page while it is empty
+  const tries = [...trying?.querySelectorAll('button[data-try-note]') ?? []];
   const paper = document.getElementById('mynotes-paper'), crossed = document.getElementById('mynotes-cross');
   const storage = deviceStorage();
   let notes = readNotes(storage, id), followable = false, busy = false;
@@ -210,6 +213,13 @@ export function startNotes(id, { first = false } = {}) {
 
   const keep = () => writeNotes(storage, id, notes);
   const full = () => notes.length >= NOTES_MAX;
+  /**
+   * The thing to try that was pressed, while it is all there is: it stays where it was, ticked,
+   * rather than going to the list, so nothing goes from under the finger and no room is left
+   * empty. Not one this screen shows no longer (a phone shows two, a wider screen four): that
+   * is a note like any other.
+   */
+  const picked = () => (notes.length === 1 && !clipped ? tries.find((one) => tidyNote(one.textContent, { first }) === notes[0] && one.getClientRects().length) ?? null : null);
   function settle() {
     const words = Boolean(box.value.trim());
     // What is still in the line goes with the rest; so does a note being said, once its last
@@ -228,8 +238,12 @@ export function startNotes(id, { first = false } = {}) {
     saver.disabled = full();
     filer.disabled = busy;
     if (trying) {
-      trying.hidden = notes.length > 0 || Boolean(clipped);
-      for (const one of trying.querySelectorAll('button')) one.disabled = busy;
+      const chosen = picked();
+      trying.hidden = !chosen && (notes.length > 0 || Boolean(clipped));
+      for (const one of tries) {
+        one.disabled = busy;
+        one.setAttribute('aria-pressed', String(one === chosen));
+      }
     }
     if ((held === mic && mic.hidden) || (held === saver && saver.hidden)) (after === 'mic' ? mic : after === 'save' ? saver : box).focus();   // the key in hand gave way to the other
   }
@@ -274,8 +288,10 @@ export function startNotes(id, { first = false } = {}) {
     return item;
   }
 
+  let ticked = null;   // the thing to try ticked when the list was last drawn
   function draw(focus = null) {
-    const items = notes.map(noteItem);
+    ticked = picked();
+    const items = ticked ? [] : notes.map(noteItem);   // a thing to try that was pressed is ticked where it is, not here
     if (clipped) items.splice(Math.min(clipped.after, items.length), 0, clipItem());
     list.replaceChildren(...items);
     settle();
@@ -293,8 +309,7 @@ export function startNotes(id, { first = false } = {}) {
     notes = [...notes, note];
     stepOnce('note_added', { how });
     saidIt = false;
-    if (!keep()) says.textContent = 'This browser will not keep notes, so they go when the page is left.';
-    else says.textContent = '';
+    says.textContent = keep() ? '' : NOT_KEPT;
     draw();
     list.lastElementChild?.scrollIntoView({ block: 'nearest' });
     return true;
@@ -526,11 +541,18 @@ export function startNotes(id, { first = false } = {}) {
     suggestion.addEventListener('click', () => { if (!busy) makeFrom([suggestion.dataset.suggest], null, 'suggestion'); });
   }
   // things to try, in My notes on the make page while it is empty: one press puts one in as a
-  // note, and the one button, now gold, makes the reel. Nothing is made until it is pressed.
-  for (const one of trying?.querySelectorAll('button[data-try-note]') ?? []) {
+  // note, ticked where it is, and the one button, now gold, makes the reel. Nothing is made
+  // until it is pressed. Another press puts that one in instead; the same one again takes it
+  // out. Words being written in the line stay there, to go with it.
+  for (const one of tries) {
     one.addEventListener('click', () => {
-      if (busy) return;
-      add(one.textContent, { how: 'tried' });
+      if (busy || trying.hidden) return;   // out of sight, given way to notes of the visitor's own
+      const again = picked() === one;
+      notes = again ? [] : [tidyNote(one.textContent, { first })];
+      if (!again) stepOnce('note_added', { how: 'tried' });
+      says.textContent = keep() ? '' : NOT_KEPT;
+      draw();
+      if (again) return;
       // the button that makes it, in sight and moved no further than that: given the keyboard
       // below the foot of the screen, the browser put it in the middle, and the page went up
       // some 320 pixels a moment after the press, the player out of sight with it
@@ -538,6 +560,8 @@ export function startNotes(id, { first = false } = {}) {
       make.scrollIntoView({ block: 'nearest' });
     });
   }
+  // a phone turned, or a window made narrower, may put a ticked one out of sight: it is then in the list
+  if (trying && typeof ResizeObserver === 'function') new ResizeObserver(() => { if (picked() !== ticked) draw(); }).observe(trying);
   // coming back to this page with Back finds the button ready again
   addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; says.textContent = ''; settle(); } });
 

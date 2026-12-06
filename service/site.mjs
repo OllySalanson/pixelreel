@@ -371,7 +371,8 @@ const suggestHtml = () => TRY_ONE.map((words) => `<button class="btn btn-gold bt
  * start, so nothing under it (the page's foot, on a phone) jumps down when it does.
  * On the make page, while there is nothing in it yet, it has things to try (TRY_ONE) above
  * the line: a first-timer sees at once what can go in, and one press puts one in as a note,
- * for the one button to make. They go once there is a note, and the box is as everywhere else.
+ * ticked where it is, for the one button to make. They go once there is a note of the
+ * visitor's own, and the box is as everywhere else.
  * TRY_MORE wait under them, out of sight, for someone who has made a reel of one already.
  */
 export function notesHtml(first = false, { shown = false } = {}) {

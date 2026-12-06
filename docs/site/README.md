@@ -2998,3 +2998,33 @@ they were not checked by speech-to-text this time.
 | On a 390 phone: Your reels before and after (left pair), then the examples on the home page before and after (right pair), each poster after with a small gold Play in the top corner of its picture |
 | --- |
 | ![Four pictures. The first two are Your reels with How to read your gas meter and Why the sky is blue; in the second each picture has a small gold square with a dark Play triangle in its top right corner. The last two are the six examples two across; in the last, each has the same small gold Play in its top right corner.](log/v153-a-poster-shows-it-plays.jpg) |
+
+### Version 154
+
+- **A thing to try is ticked where it is.** Round 40 walked the whole flow again with four
+  fresh markers, and all four found the same thing on the make page: a thing to try pressed,
+  Try one and the others went, and the note sat under an empty band ("an empty hole of about
+  120px", "about 320px of empty navy above one note"). Version 140 had them go unseen but keep
+  their room, so nothing under them moved, and that room was the band: 97 pixels of it on a
+  390 phone, between My notes and the note. Now one pressed stays where it is, ticked, in a
+  gold frame, and Make my reel turns gold; another press puts that one in instead, and the
+  same one again takes it out. Nothing goes and nothing moves: on a 390 phone, the line, Make
+  my reel and the player are at 330, 390 and 486 pixels before the press and after, and so at
+  320 and 1280, and at 320 with the biggest letters made for dyslexia. It is the note all the
+  same: it is kept, it is ticked when the page is opened again, and the reel is made from it.
+  A note of the visitor's own, or a photo or a PDF, puts it in the list with the rest, and the
+  things to try give way to them as before; taking the visitor's own off brings the tick back.
+  A screen that no longer shows it (a phone shows two, a wider one four) has it in the list.
+  The tick is drawn as the panel's keys are, two pixels to one of the tick in the reels, in
+  the room of the + it takes the place of, which is now as wide as it is, so every thing to
+  try's words start 13 pixels further in, and stay put when it is ticked.
+- **Words being written stay.** A thing to try was put in through the line, so words typed
+  in it and not yet added were lost at the press. They stay now, to go with it.
+- **The things to try keep to their room.** With the biggest letters made for dyslexia, most
+  spaced, on a 320 phone, "blankets?" took the list 1.5 pixels wider than its room, and it
+  scrolled sideways, with a grey bar under it. Its columns now never grow for a word: the word
+  takes 1.5 pixels of its button's 12 of room on the right.
+
+| On a 390 phone, My notes on the make page: as it opens (left); after pressing "How does a plane stay up?" before (middle), the things to try gone and the note under an empty band; and now (right), ticked where it was pressed |
+| --- |
+| ![Three pictures of My notes. On the left, My notes, Try one, Why do cats knead blankets? and How does a plane stay up?, each with a gold plus, the line, and Make my reel in blue. In the middle, under My notes an empty band, then the note How does a plane stay up? with an X, the line, and Make my reel in gold. On the right, the same as on the left but How does a plane stay up? has a gold tick in place of its plus and a gold frame, and Make my reel is gold.](log/v154-a-thing-to-try-is-ticked-where-it-is.jpg) |

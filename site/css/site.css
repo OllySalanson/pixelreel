@@ -802,25 +802,34 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 /* On the make page, while My notes is empty: things to try, just above the line. Each looks
    like a note waiting to go in, and one press puts it in. Under the player (a phone), where
    each takes a row of its own, the first two, which Peter names in the reel. */
-.mynotes-try { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 0.5rem; margin-inline: calc(var(--u) * -1); padding: var(--u); }
+/* as wide as the panel lets it be, never as wide as its longest word: with the biggest letters made for
+   dyslexia, most spaced, on a 320 phone, "blankets?" took the list 1.5 pixels wider, and it scrolled sideways */
+.mynotes-try { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin-inline: calc(var(--u) * -1); padding: var(--u); }
 .mynotes-try[hidden] { display: none; }
-/* On the make page the things to try and the notes share one room. Once a note is in, the things
-   to try give way to it unseen but keep their room, so Make my reel and everything under it stay
-   where they were (on a phone they went up 100 pixels). As in a chat, the note sits just above
-   the line it would have been written in. Where the panel is as tall as the player, the room is
-   whatever the rest leaves. */
+/* On the make page the things to try and the notes share one room. One pressed stays where it
+   is, ticked (notes.js): it went to the list, and the things to try went from under the finger,
+   leaving the room they kept empty above it, 97 pixels of it on a 390 phone. Once a note of the
+   visitor's own is in, or a photo or a PDF, they give way to it unseen but keep their room, so
+   Make my reel and everything under it stay where they were (on a phone they went up 100
+   pixels). As in a chat, the notes sit just above the line they were written in. Where the panel
+   is as tall as the player, the room is whatever the rest leaves. */
 .mynotes[data-first] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
 .mynotes[data-first] > .mynotes-list, .mynotes[data-first] > .mynotes-try { grid-area: 2 / 1; }
 .mynotes[data-first] > .mynotes-try { align-self: end; max-height: 100%; }
 .mynotes[data-first] > .mynotes-try[hidden] { display: grid !important; visibility: hidden; }
 .mynotes-try-title { max-width: none; font-weight: 700; color: var(--mist); }
-.mynotes-try-list { display: grid; gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
+.mynotes-try-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 /* the first four (two on a phone): the rest wait for someone who has made a reel of one of them already, which boot.js puts last */
 .mynotes-try-list > li:nth-child(n + 5) { display: none; }
 .mynotes-try-one { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.75rem; padding: var(--u) calc(var(--u) * 3);
   font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); text-align: left; color: var(--cream);
   background: #1d3050; border: 0; border-radius: 0; box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--dusk); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mynotes-try-one::before { content: '+'; content: '+' / ''; flex: none; font: 1.75rem/1 var(--pixel); color: var(--gold); }
+.mynotes-try-one::before { content: '+'; content: '+' / ''; flex: none; min-inline-size: calc(var(--u) * 5); text-align: center; font: 1.75rem/1 var(--pixel); color: var(--gold); }
+/* the one put in: a tick in place of its +, drawn as the keys are (two pixels to one of the tick in
+   src/pictures.js), and a gold frame in place of its blue one, so it is no bigger than the rest */
+.mynotes-try-one[aria-pressed='true'] { box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--gold); }
+.mynotes-try-one[aria-pressed='true']::before { color: transparent; background: var(--gold);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7' shape-rendering='crispEdges'%3E%3Cpath d='M9 0h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM7 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM1 4h2v1h-2zM5 4h2v1h-2zM2 5h4v1h-4zM3 6h2v1h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 5) calc(var(--u) * 3.5) no-repeat; }
 .mynotes-try-one:focus-visible { outline-offset: calc(var(--u) * -1); }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { display: none; } }
