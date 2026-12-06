@@ -237,9 +237,10 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys { width: auto; margin: 0; flex-wrap: nowrap; align-items: center; padding: calc(var(--u) * 2) calc(var(--u) * 3); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 0.9375rem; white-space: nowrap; }
 }
-/* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines */
+/* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
+   its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */
 .reel-keys button:disabled { opacity: 0.4; pointer-events: none; }
-.reel.is-waiting .reel-words { min-height: 2lh; }
+.reel.is-waiting .reel-words, #watch:not([data-state="ready"]) > .watch-pair > .reel .reel-words { min-height: 2lh; }
 [data-state="ready"] > .watch-pair > .reel.is-waiting .reel-words { min-height: 0; }   /* a reel the page says is made only waits a moment for its first words: no room kept, as it would be taken back at once */
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
@@ -797,8 +798,9 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 :root .mynotes.is-listening .mynotes-add { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--red), 0 var(--u) 0 0 var(--red), calc(var(--u) * -1) 0 0 0 var(--red), var(--u) 0 0 0 var(--red); }
 /* the one button with words: as wide as the line's frame, and readable before there is anything to make */
 /* beside a reel the page was drawn for while it was still being made, there is no reel to follow yet: Make my next reel
-   is out of sight until there is (notes.js); beside one drawn as made, it is there from the start */
-#watch:not([data-state="ready"]) .mynotes:not(.is-followable) .mynotes-make { display: none; }
+   is out of sight until there is (notes.js), keeping its room, so the box above it and all under it stay where they are
+   when it comes; beside one drawn as made, it is there from the start */
+#watch:not([data-state="ready"]) .mynotes:not(.is-followable) .mynotes-make { visibility: hidden; }
 .mynotes .mynotes-make { width: auto; margin: var(--u) 0 calc(var(--u) * 3); }   /* (.mynotes is there to outweigh the width a button has on a phone) */
 .mynotes-make:disabled, .mynotes-make[aria-disabled="true"] { --bg: var(--dusk); --lip: var(--deep); --fg: var(--cream); --edge: var(--deep); opacity: 1; cursor: default; filter: none; }
 .mynotes-make[aria-disabled="true"]:active { transform: none; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge); }

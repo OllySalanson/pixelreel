@@ -2464,3 +2464,22 @@ they were not checked by speech-to-text this time.
 | Five reels, at 1280 x 800 and on a phone |
 | --- |
 | ![Your reels with five posters: Why the sky is blue, with Reelie and the sign WRITING; How a volcano works; How to make a cup of tea, a steaming kettle; Reading your gas meter, Sent to you; and Why is the sky blue?, with Reelie and the sign THIS REEL HAS GONE. On a phone they go one across.](log/v124-five-reels.jpg) |
+
+### Version 125
+
+- **Nothing moves while a reel is made.** On a reel's page while the reel was being made,
+  two things moved everything under the picture once it could be played. Make my next reel
+  was kept out of sight (Version 120) by taking it out of the page, so when the reel was
+  ready it came back and pushed the box above it up 84 pixels, and on a phone everything
+  under it down. And the words under the picture had room for two lines while waiting, given
+  back once the reel opened, so a reel whose words take one line pulled everything under it
+  up 32 pixels as soon as it could be played. Now Make my next reel keeps its place while it
+  is out of sight (still not seen, pressed or read out), and the page keeps the words' two
+  lines once the reel plays, as the player over the home page does. Measured through a whole
+  wait at 1280 x 800 and 390 x 844: the box, the buttons under the reel and Send it to
+  someone stay where they are from the first second to ready. (The name still changes once
+  Claude names the reel, which can take another line.)
+
+| A reel's page at 1280 x 800, half a minute into the wait and once it is ready: before (top) and after (bottom) |
+| --- |
+| ![Four pictures of the volcano reel's page. Top: half a minute in, Add a note sits near the foot of My notes; once ready it has moved up, with Make my next reel under it. Bottom: Add a note sits in the same place in both, and Make my next reel appears under it once the reel is ready; the words under the picture keep a second line's room.](log/v125-nothing-moves-while-made.jpg) |

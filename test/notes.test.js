@@ -79,12 +79,13 @@ describe('My notes', () => {
     assert.match(watch, /if \(!title \|\| title === heading\.textContent \|\| \(asked && title === WRITING_TITLE\)\) return;/);
   });
 
-  it('keeps Make my next reel out of sight beside a reel still being made, and there from the start beside one made', () => {
+  it('keeps Make my next reel out of sight beside a reel still being made, in its place, and there from the start beside one made', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /make\.disabled = busy \|\| !followable \|\| micBusy;\n {4}panel\.classList\.toggle\('is-followable', followable\);/);
-    // out of sight from the first moment, by the state the page was drawn with, which the script never changes
+    // out of sight from the first moment, by the state the page was drawn with, which the script never changes, and keeping its
+    // room, so nothing moves when it comes (out of the page's flow, the box above it jumped a button's height once the reel was made)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n#watch:not\(\[data-state="ready"\]\) \.mynotes:not\(\.is-followable\) \.mynotes-make \{ display: none; \}/);
+    assert.match(css, /\n#watch:not\(\[data-state="ready"\]\) \.mynotes:not\(\.is-followable\) \.mynotes-make \{ visibility: hidden; \}/);
     const reel = (state) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Tea', here: 'on' } });
     for (const state of ['writing', 'ready']) assert.match(reel(state), new RegExp(`<div class="wrap watch-in" id="watch" data-watch="abc" data-state="${state}"[^>]*>[\\s\\S]*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="button"`));
     assert.doesNotMatch(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /dataset\.state =/);

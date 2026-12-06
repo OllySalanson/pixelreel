@@ -580,6 +580,12 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(waitingFor({ state: 'writing', written: 1 }, 600).part >= waitingFor({ state: 'writing', written: 1 }, 1).part, 'nor does it go back when the wait has been long');
   });
 
+  it('keeps the room it had for words once the reel can be played, so a reel of one-line words pulls nothing up', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel\.is-waiting \.reel-words, #watch:not\(\[data-state="ready"\]\) > \.watch-pair > \.reel \.reel-words \{ min-height: 2lh; \}/);
+    assert.match(css, /\n\[data-state="ready"\] > \.watch-pair > \.reel\.is-waiting \.reel-words \{ min-height: 0; \}/, 'a page drawn once the reel was made keeps no room it would take back');
+  });
+
   it('fills the bar under the picture as it goes, where the reel\'s scenes will be, and moves nothing once it is ready', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     // one bar: the strip under the picture, which the player takes back once the reel plays; none drawn in the picture too
