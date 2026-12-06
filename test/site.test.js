@@ -1537,7 +1537,8 @@ describe('what the make-one box takes, on the home page', () => {
     // one press puts the words in as a note and makes nothing: the one button with words makes the reel
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
     const press = /trying\?\.querySelectorAll\('button\[data-try-note\]'\)[\s\S]*?\n {2}\}/.exec(notes)?.[0] ?? '';
-    assert.match(press, /add\(one\.textContent, \{ how: 'tried' \}\);\s*make\.focus\(\);/);
+    assert.match(press, /add\(one\.textContent, \{ how: 'tried' \}\);(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes \.mynotes-make \{ width: auto; margin: var\(--u\) 0 calc\(var\(--u\) \* 3\); scroll-margin-bottom: 1rem; \}/, 'with room under it for its lip');
     assert.doesNotMatch(press, /makeFrom/);
     assert.match(notes, /trying\.hidden = notes\.length > 0 \|\| Boolean\(clipped\);/, 'and they go once there is a note, or a photo or a PDF');
     // the + is a picture, not a word a screen reader says
