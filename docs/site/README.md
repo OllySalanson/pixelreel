@@ -2569,3 +2569,21 @@ they were not checked by speech-to-text this time.
 | A reel playing at 1366 x 650: before (left), with the foot of the player and My notes under the foot of the screen, and after (right), with both whole |
 | --- |
 | ![Two pictures of the volcano reel playing beside My notes on a short laptop screen. On the left the keys' frames and the bottom edges of the player and My notes are cut off by the foot of the screen. On the right there is a little less room above the player, and its bottom edge, and My notes', are on the screen.](log/v130-the-whole-player-on-a-short-screen.jpg) |
+
+### Version 131
+
+- **The tab says how the making goes.** A reel takes a minute or so to make, and plenty of people
+  go to another tab meanwhile. The tab said only what was asked, then the reel's name, so from
+  another tab there was no telling whether it was ready. Now, on a page opened while the reel is
+  being made, the tab says Making: and its name; Ready: once it can be played, until it is; or
+  Not made: if it could not be made. A page opened once the reel was made is called just what
+  the reel is, as before. It is said by the page's script only: the service's own title is what
+  a link to the reel says in a message, long after, so it never says Making. (Counting visits
+  never sends a reel's title: count.js calls every reel's page "A pixel reel".) Walked with real
+  presses at 1280 x 800, from Try one to Play: the tab said Making: How does a plane stay up?,
+  Making: How to read your gas meter, Ready: How to read your gas meter, then How to read your
+  gas meter.
+
+| The tab, from asking to pressing Play: before (left) and after (right) |
+| --- |
+| ![Two columns of browser tabs. Before, each says the question asked, then the reel's name, with nothing to say when it is ready. After, they say Making: and the question, Making: and the name, Ready: and the name, then just the name.](log/v131-the-tab-says-how-it-goes.jpg) |

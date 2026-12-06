@@ -553,6 +553,19 @@ describe('making a reel has a page of its own', () => {
 });
 
 describe('waiting for a reel that is being made', () => {
+  it('says in the tab how the making goes, for whoever has gone to another tab meanwhile, and only from the page', () => {
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    // only where the page was drawn while it was being made: one opened once it was made is called what it is
+    assert.match(watch, /let stage = \['queued', 'writing', 'recording'\]\.includes\(holder\.dataset\.state\) \? 'Making: ' : '';/);
+    assert.match(watch, /document\.title = `\$\{stage\}\$\{heading\.textContent\} - Pixel Reel`;/);
+    assert.equal((watch.match(/document\.title =/g) ?? []).length, 1, 'everything that names the tab goes through it');
+    assert.match(watch, /const begin = \(play, coming\) => \{[^}]*if \(stage\) tab\('Ready: '\);/, 'Ready once it can be played');
+    assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ if \(stage\) tab\(''\); \}\);/, 'and just its name once it is');
+    assert.match(watch, /if \(stage\) tab\(play\.state === 'failed' \? 'Not made: ' : ''\);/);
+    // the service's own title has no such word: it is what a link to the reel says in a message, long after
+    assert.doesNotMatch(readFileSync(root('service/server.mjs'), 'utf8'), /Making: /);
+  });
+
   it('says which of the two jobs is being done, in a word for the screen and a plain sentence', () => {
     assert.deepEqual(waitingFor({ state: 'writing' }), { sign: 'WRITING', words: 'Claude is reading it and writing the scenes. This takes about half a minute.', part: 0 });
     assert.deepEqual(waitingFor({ state: 'writing', written: 0 }), waitingFor({ state: 'writing' }));

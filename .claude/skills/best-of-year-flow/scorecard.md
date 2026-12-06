@@ -55,7 +55,8 @@ notes" and "Add a note" for what to ask a reel about (all four, and three put it
 4. **Wait.** Since Version 125 nothing under the picture moves when the reel can be played or
    is ready. Still: at 1366 x 650 with the biggest letters the words saying what is happening
    are under the foot of the screen; for half a minute there is a still Reelie beside an empty
-   My notes panel; when it is ready, no word says so; the name changes once Claude names it.
+   My notes panel; the name changes once Claude names it. Since Version 131 the tab says
+   Making, then Ready, for whoever went to another tab meanwhile.
 5. **Watch.** Since Version 127 Next rests at the end of a reel, and since Version 128 the end
    card no longer cuts the bar under it on a small phone. Still: the end card's Watch it
    again sits over the keys' Again; Make my next reel (My notes) and Make another reel
@@ -84,8 +85,8 @@ fix of ours:
 
 Left as they are on purpose: the end card's Watch it again beside the keys' Again (a player
 offers playing again in both places, as most do), and posters with no Play mark (the
-examples' have none either). What is ours and left: at ready no word says so; the welcome
-back is a small tag; the small grey words under Send. Then walk again with fresh eyes.
+examples' have none either). What is ours and left: the welcome back is a small tag; the small
+grey words under Send. Then walk again with fresh eyes.
 
 ## History
 
@@ -109,3 +110,4 @@ back is a small tag; the small grey words under Send. Then walk again with fresh
 | 6 Dec 2026 | 5. Watch | The end of a reel no longer cuts the bar under it (Version 128) | 3 | 3 |
 | 6 Dec 2026 | 3. Start a first reel | Try one offers ones not made yet (Version 129) | 3 | 3 |
 | 6 Dec 2026 | 3, 4, 5 | The whole player on a short laptop screen (Version 130) | 3 | 3 |
+| 6 Dec 2026 | 4. Wait | The tab says how the making goes (Version 131) | 3 | 3 |
