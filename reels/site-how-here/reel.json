@@ -1,0 +1,104 @@
+{
+  "format": "pixelreel/1",
+  "title": "How Pixel Reel works here",
+  "transition": "slide",
+  "scenes": [
+    {
+      "title": "Three steps",
+      "caption": "Three steps. One of them is pressing play.",
+      "say": "Getting a pixel reel takes three steps. And one of them is pressing play.",
+      "picture": {
+        "type": "big",
+        "text": "3 STEPS",
+        "sub": "one is pressing play"
+      }
+    },
+    {
+      "title": "Ask for a reel",
+      "caption": "Say what you want explained.",
+      "say": "First, say what you want explained. Type a question, paste in a link, or add a photo of a letter. There's nothing to sign up for.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "question",
+            "label": "A question"
+          },
+          {
+            "icon": "phone",
+            "label": "A link"
+          },
+          {
+            "icon": "camera",
+            "label": "A photo"
+          }
+        ],
+        "start": 2.1,
+        "every": 0.9
+      }
+    },
+    {
+      "title": "Wait a minute",
+      "caption": "Claude writes it. Peter reads it.",
+      "say": "Then press Make my reel. Claude writes the scenes, and I read them out. It takes about a minute.",
+      "picture": {
+        "type": "flow",
+        "items": [
+          {
+            "icon": "person",
+            "label": "You"
+          },
+          {
+            "icon": "computer",
+            "label": "Claude writes"
+          },
+          {
+            "icon": "speech",
+            "label": "Peter reads"
+          }
+        ],
+        "start": 0.3,
+        "every": 1.4
+      }
+    },
+    {
+      "title": "Press play",
+      "caption": "It plays right here.",
+      "say": "Then press play, right here. And you get a link to send to anyone you like.",
+      "picture": {
+        "type": "sprite",
+        "label": "PRESS PLAY",
+        "rows": [
+          ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+          "kcccccccccccccccccccccccccccccccck",
+          "kcccccccccccccccccccccccccccccccck",
+          "kcckkkkkkkkkkkkkkkkkkkkkkkkkkkkcck",
+          "kcckbbbbbbbbbbbbbbbbbbbbbbbbbbkcck",
+          "kcckBBBBBBBBBBBBBBBBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBByBBBBBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBByyBBBBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBByyyBBBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBByyyyBBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBByyyyyBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBByyyyBBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBByyyBBBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBByyBBBBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBByBBBBBBBBBBBBBBBkcck",
+          "kcckBBBBBBBBBBBBBBBBBBBBBBBBBBkcck",
+          "kcckkkkkkkkkkkkkkkkkkkkkkkkkkkkcck",
+          "kcccccccccccccccccccccccccccccccck",
+          "keeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeek",
+          "keeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeek",
+          "keeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeek",
+          ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+          "..............kkkkkk..............",
+          "..............kkkkkk..............",
+          "..............kkkkkk..............",
+          ".........keeeeeeeeeeeeeek.........",
+          ".........kkkkkkkkkkkkkkkk.........",
+          ".................................."
+        ]
+      }
+    }
+  ]
+}

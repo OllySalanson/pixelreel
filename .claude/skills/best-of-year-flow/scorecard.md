@@ -8,12 +8,13 @@ Update it with every fix, and say what was walked.
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs`: Sam (390 x 844, iPhone), Priya
 (1280 x 800), Maureen (1366 x 650, biggest letters), Dev (same phone, a day on). Step 3
-walked again after Version 116 (things to try in an empty My notes on the make page).
+walked again after Version 116 (things to try in an empty My notes on the make page), step 2
+after Version 117 (How it works as it works here).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Land | 5 | 4 | 5 | 4 | 4 | 5 | 4 | **4** |
-| 2. Understand | 3 | 4 | 5 | 5 | 5 | 5 | 3 | **3** |
+| 2. Understand | 5 | 4 | 5 | 5 | 5 | 5 | 4 | **4** |
 | 3. Start a first reel | 4 | 5 | 4 | 5 | 5 | 4 | 4 | **4** |
 | 4. Wait | 5 | 5 | 4 | 4 | 4 | 4 | 5 | **4** |
 | 5. Watch | 5 | 5 | 5 | 5 | 5 | 4 | 5 | **4** |
@@ -26,10 +27,10 @@ walked again after Version 116 (things to try in an empty My notes on the make p
    screen (the bar's Make a reel is on it). The bar's Claude button is a small picture with
    no word on a phone. "By invitation, for now" can read as "you need an invitation".
    Speed not yet measured on a slow phone.
-2. **Understand.** How it works says step 1 is "Add it to Claude" and that a reel plays "in
-   the chat", though this site makes reels itself with no Claude account: Maureen, who has
-   never heard of Claude, reads that she cannot use it. "Or ask Claude to delete it now"
-   under Good to know, the same.
+2. **Understand.** Since Version 117 nothing on the home page says Claude comes first where
+   reels are made here. Still: "Claude writes the scenes" names Claude without saying what it
+   is (Questions answers "Do I need Claude?" further down), and the way from How it works to
+   making one is a small link, Make one now, rather than a button.
 3. **Start a first reel.** Since Version 116, "Try one" in the empty box gives something to
    press on the first screen at every size (four on a laptop, two on a phone), and two presses
    make a reel. Still: nothing on the page itself says a link, a letter or a photo can go in
@@ -45,8 +46,7 @@ walked again after Version 116 (things to try in an empty My notes on the make p
 
 ## Next
 
-Step 2, Understand: it ties with step 7 on 3, and more visitors meet it (Priya and Maureen
-read the home page; only Dev comes back).
+Step 7, Come back: the last step on 3.
 
 ## History
 
@@ -54,3 +54,4 @@ read the home page; only Dev comes back).
 | --- | --- | --- | --- | --- |
 | 6 Dec 2026 | - | First walk | - | - |
 | 6 Dec 2026 | 3. Start a first reel | Things to try in an empty My notes on the make page (Version 116) | 3 | 4 |
+| 6 Dec 2026 | 2. Understand | How it works and Good to know say how it works here (Version 117) | 3 | 4 |

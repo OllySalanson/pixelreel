@@ -253,6 +253,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `pixel-reel` | The player at the top of the home page. |
 | `site-what`, `site-how`, `site-who`, `site-comfy`, `site-peter`, `site-make`, `site-good`, `site-phone`, `site-questions` | "Make a pixel reel about this", one for each part of the home page. With `site-open`, they are also "Watch this whole page". |
 | `site-make-here` | "Make a pixel reel about this" beside the make-one box where the box makes the reel itself (Make it right here): it takes `site-make`'s place there, and in "Watch this whole page". |
+| `site-how-here`, `site-good-here` | How it works and Good to know where the service makes reels itself: the first step is asking right here, not adding it to Claude, and a reel is deleted sooner under Your reels. Each takes the place of `site-how` or `site-good`, as `site-make-here` does, and the page's own words say the same (`howStepsHtml` and `deletereel` in `service/site.mjs`). |
 | `site-questions-here` | The questions where the service makes reels itself: "Do I need Claude?" is answered "No. You can make one right here", and "Can I keep it?" with Keep it on this phone. It takes `site-questions`' place there, as `site-make-here` does, and the page's own answers say the same (`needclaude`, `keepreel` in `service/site.mjs`). |
 | `site-open` | The reel for "It is all open", and the code typing out beside it. |
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
@@ -2322,3 +2323,20 @@ they were not checked by speech-to-text this time.
 | The make page as a first-timer finds it, on a 390 x 844 phone and at 1280 x 800: before (top) and after (bottom) |
 | --- |
 | ![Four pictures of the make page. In the top two, beside or under the reel How to make a pixel reel, My notes has only its title, a line saying Add a note and a dark Make my reel button; on the laptop the panel is a tall empty space. In the bottom two, above the line it says Try one, with questions each in a box with a gold plus: Why do cats knead blankets? and How does a plane stay up? on the phone, and those and Why is yawning catching? and How do bees make honey? on the laptop.](log/v116-make-try-one.jpg) |
+
+### Version 117
+
+- **How it works says how it works here.** Where the service makes reels itself, as
+  pixelreel.pro does, How it works still said step 1 was "Add it to Claude" and that a reel
+  "plays right there in the chat", and Good to know said to "ask Claude to delete it": a
+  first-timer who has never heard of Claude read that they could not use it, a few sections
+  after being told to make one right here. There, the steps are now Ask for a reel (with
+  Make one now), Wait a minute and Press play ("It plays right here"), with "Use Claude? Add
+  Pixel Reel to it, and ask for a reel in any chat too" under them; and a reel is deleted
+  sooner "under Your reels". Their reels say the same (`site-how-here` and `site-good-here`,
+  recorded by Peter), and play in place of `site-how` and `site-good` from their buttons and in
+  Watch this whole page. Where the service does not make reels, the page is as it was.
+
+| How it works on a 390 x 844 phone where reels are made here: before (left pair) and after (right pair) |
+| --- |
+| ![Four pictures of How it works on a phone. In the left pair, step 1 is Add it to Claude, with a picture of You, Claude and Pixel Reel, step 2 Ask for a reel with a chat with Claude, and step 3 Press play, It plays right there in the chat. In the right pair, step 1 is Ask for a reel, Type a question, or paste a link or a whole letter, with pictures of a question, a link and a photo and Make one now; step 2 Wait a minute, Claude writes the scenes, Peter reads them out; step 3 Press play, It plays right here.](log/v117-how-here.jpg) |

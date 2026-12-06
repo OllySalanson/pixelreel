@@ -117,31 +117,10 @@ fetch: /reels/pixel-reel/reel.json /reels/pixel-reel/audio/manifest.json
     <div class="head">
       <p class="eyebrow">How it works</p>
       <h2 id="how-title">Three steps. One of them is pressing play.</h2>
-      <button class="btn btn-reel" type="button" data-reel="site-how">Make a pixel reel about this</button>
+      <button class="btn btn-reel" type="button" data-reel="site-how" data-reel-here="site-how-here">Make a pixel reel about this</button>
     </div>
-    <ol class="steps">
-      <li class="step">
-        <canvas class="shot" data-reel="site-how" data-scene="2" width="960" height="540" aria-hidden="true"></canvas>
-        <p class="step-n" aria-hidden="true">1</p>
-        <h3>Add it to Claude</h3>
-        <p>Do this once. It takes about a minute.</p>
-        <a class="more" href="/claude">Show me how</a>
-      </li>
-      <li class="step">
-        <canvas class="shot" data-reel="site-how" data-scene="3" width="960" height="540" aria-hidden="true"></canvas>
-        <p class="step-n" aria-hidden="true">2</p>
-        <h3>Ask for a reel</h3>
-        <p>Say what you want explained. Paste a link, or a whole letter.</p>
-        <a class="more" href="/make">Help me ask</a>
-      </li>
-      <li class="step">
-        <canvas class="shot" data-reel="site-how" data-scene="4" width="960" height="540" aria-hidden="true"></canvas>
-        <p class="step-n" aria-hidden="true">3</p>
-        <h3>Press play</h3>
-        <p>It plays right there in the chat. Send the link to anyone you like.</p>
-      </li>
-    </ol>
-    <p class="aside">Claude writes the scenes. Pixel Reel records the voice. A minute or two later, it is ready.</p>
+    <!-- the steps, and the reel each picture is from, are howStepsHtml's in service/site.mjs: making one right here, where the service makes reels itself; adding it to Claude first, where it does not -->
+{{howsteps}}
   </div>
 </section>
 
@@ -286,13 +265,13 @@ fetch: /reels/pixel-reel/reel.json /reels/pixel-reel/audio/manifest.json
     <div class="head">
       <p class="eyebrow">Good to know</p>
       <h2 id="good-title">Free, private, and gone in 30 days.</h2>
-      <button class="btn btn-reel" type="button" data-reel="site-good">Make a pixel reel about this</button>
+      <button class="btn btn-reel" type="button" data-reel="site-good" data-reel-here="site-good-here">Make a pixel reel about this</button>
     </div>
     <ul class="facts">
       <li>{{icon:money:3}}<div class="words"><h3>It's free</h3><p>No catch, and nothing to pay later.</p></div></li>
       <li>{{icon:person:3}}<div class="words"><h3>No sign-up</h3><p>No account. No name. No email.</p></div></li>
       <li>{{icon:lock:3}}<div class="words"><h3>Your reel is private</h3><p>Only people with the link can watch.</p></div></li>
-      <li>{{icon:calendar:3}}<div class="words"><h3>Gone in 30 days</h3><p>Or ask Claude to delete it now.</p></div></li>
+      <li>{{icon:calendar:3}}<div class="words"><h3>Gone in 30 days</h3><p>{{deletereel}}</p></div></li>
       <li>{{icon:heart:3}}<div class="words"><h3>Your words stay put</h3><p>The voice is made by Pixel Reel itself, not sent to a voice company.</p></div></li>
       <li>{{icon:computer:3}}<div class="words"><h3>A quiet website</h3><p>{{quietly}}</p></div></li>
     </ul>

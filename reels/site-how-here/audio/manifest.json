@@ -1,0 +1,26 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "Getting a pixel reel takes three steps. And one of them is pressing play.",
+      "file": "c6612f7ffd769b36.mp3",
+      "seconds": 4.24
+    },
+    {
+      "text": "First, say what you want explained. Type a question, paste in a link, or add a photo of a letter. There's nothing to sign up for.",
+      "file": "d1355c9ccac89146.mp3",
+      "seconds": 6.96
+    },
+    {
+      "text": "Then press Make my reel. Claude writes the scenes, and I read them out. It takes about a minute.",
+      "file": "7a2de4c3e9e173da.mp3",
+      "seconds": 6.32
+    },
+    {
+      "text": "Then press play, right here. And you get a link to send to anyone you like.",
+      "file": "f3d93629bf801864.mp3",
+      "seconds": 4
+    }
+  ]
+}
