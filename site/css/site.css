@@ -211,7 +211,9 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel { container: reel / inline-size; }
 @container reel (max-width: 31rem) {
   .reel:not(.is-full) .reel-full { top: 100%; bottom: auto; right: 0; }
-  .reel:not(.is-full):has(> .reel-screen > .reel-full:not([hidden])):not(.is-waiting) .reel-seek { height: calc(2.75rem - 2 * var(--u)); margin-right: 2.75rem; }
+  /* (as tall while a reel is still being made, when it shows how far that has got: so nothing moves once it is ready) */
+  .reel:not(.is-full):has(> .reel-screen > .reel-full:not([hidden])) .reel-seek { height: calc(2.75rem - 2 * var(--u)); }
+  .reel:not(.is-full):has(> .reel-screen > .reel-full:not([hidden])):not(.is-waiting) .reel-seek { margin-right: 2.75rem; }
   /* what a reel offers at its end, taller than the picture, lies over it there: it goes, as the words under that do */
   .reel.end-over:not(.is-full) .reel-full { visibility: hidden; }
 }

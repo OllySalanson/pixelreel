@@ -2390,3 +2390,22 @@ they were not checked by speech-to-text this time.
 | Waiting for a first reel on a 390 x 844 phone, a second after Make my reel and once Claude has named it: before (left pair) and after (right pair) |
 | --- |
 | ![Four pictures of a reel's page while Reelie waits under a sign saying Writing. In the left pair the reel is called Your reel and then How to read your gas meter, and My notes under it has a greyed Make my next reel button. In the right pair it is called How does a plane stay up?, what was asked for, and then the title Claude gave it, and My notes has only its line, Add a note.](log/v120-wait-asked.jpg) |
+
+### Version 121
+
+- **While a reel is made, the bar under its picture fills, and does not grow once it is
+  ready.** Waiting for a reel, the strip under the picture (where its scenes go once it
+  plays) sat empty, while a thin bar drawn in the picture under Reelie's sign showed how far
+  the making had got. Now that strip is the one bar: it fills in gold as Claude writes and
+  Peter records, and the player takes it back, empty and marked with the scenes, once the reel
+  plays. The picture has Reelie and the sign alone, a little lower to sit in the middle. And
+  on a phone's player the strip was 18 pixels tall while waiting and grew to the height of the
+  button to fill the screen once the reel was ready, so the reel's name, words and buttons
+  dropped 18 pixels just as it could be played: it is that height from the start now, and the
+  button only joins it at its end. (The buttons under the words can still move once it is
+  ready, when the reel's longest caption needs more than the two lines kept for words while
+  it waits: those are not known until it is written.)
+
+| Waiting for a reel on a 390 x 844 phone, then ready: before (left pair) and after (right pair) |
+| --- |
+| ![Four pictures of a reel's page on a phone. In the left pair, while Claude writes, a thin gold bar fills under the sign in the picture and the strip under the picture is empty; once ready, the strip has grown taller and the reel's name has moved down. In the right pair, the strip under the picture is a tall gold bar filling as Claude writes, and once ready it is the same height, empty and marked with the scenes, with the name where it was; the buttons under the words sit lower, as this reel has a caption of three lines.](log/v121-wait-strip.jpg) |
