@@ -58,16 +58,22 @@ const pacedUtterance = (clock) => window.SpeechSynthesisUtterance && class exten
 /**
  * Puts a player's four buttons two and two when they cannot share one row, rather than three
  * on a row and one stretched across the next; and back on one row when there is room again.
- * Where even two to a row is too tight (big letters in a narrow player) they wrap as before.
+ * Where a button's words will not fit on one line in a pair (Sound off, in the biggest
+ * OpenDyslexic, spaced widest, on a 320 phone) they take two lines in it ("wordy"), rather
+ * than the four falling to three uneven rows; only where a single word is too wide even so do
+ * they wrap as they will.
  */
 export function pairKeys(keys) {
-  keys.classList.remove('paired');
+  keys.classList.remove('paired', 'wordy');
   const shown = [...keys.children].filter((button) => button.offsetWidth);
   if (shown.length !== 4 || new Set(shown.map((button) => button.offsetTop)).size === 1) return;
+  // a button too narrow for its words, or one so wide for them that its column pushes the
+  // pair out past the player's edge
+  const fits = () => keys.scrollWidth <= keys.clientWidth + 1 && shown.every((button) => button.scrollWidth <= button.clientWidth + 1);
   keys.classList.add('paired');
-  // a button too narrow for its words, or one so wide for them (Sound off, in the biggest
-  // OpenDyslexic) that its column pushes the pair out past the player's edge
-  if (keys.scrollWidth > keys.clientWidth + 1 || shown.some((button) => button.scrollWidth > button.clientWidth + 1)) keys.classList.remove('paired');
+  if (fits()) return;
+  keys.classList.add('wordy');
+  if (!fits()) keys.classList.remove('paired', 'wordy');
 }
 
 /**

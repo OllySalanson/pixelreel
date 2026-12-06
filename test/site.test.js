@@ -932,22 +932,33 @@ describe('the player\'s four buttons', () => {
     assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nstartDrawnKeys\(\);\n/);
   });
 
-  /** A row of four keys as a browser lays it out: on one row or not, and paired, as wide as `pairedWidth` (the player has `room`), each button `tight` for its words or not. */
-  const row = ({ oneRow = false, room = 208, pairedWidth = 208, tight = false } = {}) => {
-    const classes = new Set();
-    const buttons = [0, 1, 2, 3].map((n) => ({ offsetWidth: 80, get offsetTop() { return oneRow ? 0 : n * 10; }, get clientWidth() { return 80; }, get scrollWidth() { return tight && classes.has('paired') ? 90 : 80; } }));
-    return { classes, children: buttons, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) }, get clientWidth() { return room; }, get scrollWidth() { return classes.has('paired') ? Math.max(room, pairedWidth) : room; } };
+  /** A row of four keys as a browser lays it out: on one row or not, and paired, as wide as `pairedWidth` (the player has `room`), each button `tight` for its words on one line or not, and whether its words fit on two (`wordyFits`). */
+  const row = ({ oneRow = false, room = 208, pairedWidth = 208, tight = false, wordyFits = true } = {}) => {
+    const classes = new Set(), roomy = () => classes.has('wordy') && wordyFits;
+    const buttons = [0, 1, 2, 3].map((n) => ({ offsetWidth: 80, get offsetTop() { return oneRow ? 0 : n * 10; }, get clientWidth() { return 80; }, get scrollWidth() { return tight && classes.has('paired') && !roomy() ? 90 : 80; } }));
+    return { classes, children: buttons, classList: { add: (...c) => c.forEach((one) => classes.add(one)), remove: (...c) => c.forEach((one) => classes.delete(one)) }, get clientWidth() { return room; }, get scrollWidth() { return classes.has('paired') && !roomy() ? Math.max(room, pairedWidth) : room; } };
   };
-  const pair = (keys) => { ReelPlayer.prototype.pairKeys.call({ keys }); return keys.classes.has('paired'); };
+  const pair = (keys) => { ReelPlayer.prototype.pairKeys.call({ keys }); return [...keys.classes].sort().join(' ') || 'one row, or as they will'; };
 
   it('go two and two when they cannot share a row, and stay on one row when they can', () => {
-    assert.equal(pair(row()), true);
-    assert.equal(pair(row({ oneRow: true })), false);
+    assert.equal(pair(row()), 'paired');
+    assert.equal(pair(row({ oneRow: true })), 'one row, or as they will');
   });
 
-  it('wrap as they will where two to a row is too tight: a button too narrow for its words, or a pair wider than the player (Sound off in the biggest OpenDyslexic, at 320)', () => {
-    assert.equal(pair(row({ tight: true })), false);
-    assert.equal(pair(row({ pairedWidth: 271 })), false, 'not paired out past the player\'s edge');
+  it('take two lines in a pair where a button\'s words will not fit on one, rather than fall to three uneven rows (Sound off in the biggest OpenDyslexic, spaced widest, at 320)', () => {
+    assert.equal(pair(row({ tight: true })), 'paired wordy');
+    assert.equal(pair(row({ pairedWidth: 271 })), 'paired wordy', 'not paired out past the player\'s edge');
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel-keys\.paired button \{ white-space: nowrap; \}\n\.reel-keys\.paired\.wordy button \{ white-space: normal; \}/);
+    assert.match(css, /\n\.specimen \.specimen-keys\.paired\.wordy span \{ white-space: normal; line-height: 1\.2; \}/, 'and the drawn player\'s, by the same rule');
+    assert.match(css, /\n\.specimen-keys span \{ flex: 1 0 auto; display: grid; align-content: center;/, 'its words in the middle of a key, as a real key has them');
+  });
+
+  it('wrap as they will only where a single word is too wide even so', () => {
+    assert.equal(pair(row({ tight: true, wordyFits: false })), 'one row, or as they will');
+    const keys = row();
+    keys.classes.add('wordy');
+    assert.equal(pair(keys), 'paired', 'and a pair that fits again goes back to one line each');
   });
 });
 
