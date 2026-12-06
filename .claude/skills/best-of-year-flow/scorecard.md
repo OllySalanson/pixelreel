@@ -28,7 +28,8 @@ length alike) two of step 2's, and Version 146 (hearing Peter moves nothing) ano
 line) one of step 7's, and Version 148 (posters alike in every list, by measuring) what Version
 145 had missed, and Version 149 (made by you) another of step 7's, and Version 150 (it says when it is ready)
 and Version 151 (the wait moves nothing) two of step 4's, and Version 152 (a reel with no day
-leaves the others alone) what Version 148 had missed.
+leaves the others alone) what Version 148 had missed, and Version 153 (a poster shows it
+plays) another of step 7's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -76,15 +77,15 @@ what to ask a reel about; and "Claude", never said to be an AI.
    Still: "Link copied" is all the button says, and the words on pasting it are under the
    reel; Send it to someone does not say it only gets a link ready.
 7. **Come back.** Since Version 147 the moon in the foot of every page is clear of its rule,
-   and since Version 149 a made reel says "Made by you", not "Yours". Still: with one reel and
-   the biggest letters at 1366 x 650, Make another reel is under the foot of the screen; a
-   poster has no Play mark; the welcome back is a small tag.
+   since Version 149 a made reel says "Made by you", not "Yours", and since Version 153 a
+   poster has a small Play. Still: with one reel and the biggest letters at 1366 x 650, Make
+   another reel is under the foot of the screen; the welcome back is a small tag.
 
 ## Next
 
-Fix, weakest first: on Your reels, a poster with no Play mark (step 7); then walk again with
-fresh eyes. Still not a fix of ours: Olly's words, his small icon keys, and the fold with the
-biggest letters at 1366 x 650 (whether the player may go under 32rem there).
+Walk again (round 40) with fresh eyes: since round 25, Versions 139 to 153. Still not a fix of
+ours: Olly's words, his small icon keys, and the fold with the biggest letters at 1366 x 650
+(whether the player may go under 32rem there).
 
 ## History
 
@@ -132,3 +133,4 @@ biggest letters at 1366 x 650 (whether the player may go under 32rem there).
 | 6 Dec 2026 | 4. Wait | It says when it is ready (Version 150) | 3 | 3 |
 | 6 Dec 2026 | 4. Wait | The wait moves nothing (Version 151) | 3 | 3 |
 | 6 Dec 2026 | 7. Come back | A reel with no day leaves the others alone (Version 152) | 3 | 3 |
+| 6 Dec 2026 | 7. Come back | A poster shows it plays (Version 153) | 3 | 3 |
