@@ -26,7 +26,8 @@ Link copied) one of step 6's, and Version 142 (one way to watch it again) one of
 one of step 1's, and Version 144 (cards in a row line up) and Version 145 (every poster gives its kind and
 length alike) two of step 2's, and Version 146 (hearing Peter moves nothing) another, and Version 147 (the moon clear of the
 line) one of step 7's, and Version 148 (posters alike in every list, by measuring) what Version
-145 had missed, and Version 149 (made by you) another of step 7's.
+145 had missed, and Version 149 (made by you) another of step 7's, and Version 150 (it says when it is ready)
+one of step 4's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -61,9 +62,11 @@ what to ask a reel about; and "Claude", never said to be an AI.
    biggest letters at 1366 x 650 the box and Make my reel are under the foot of the screen;
    the page has no heading, and its biggest gold thing is the Play of a reel about making one.
    Plus My notes.
-4. **Wait.** For half a minute a still Reelie beside an empty My notes; nothing says "ready",
-   the words just change; the length changes as Peter's lines come in; with the biggest letters
-   at 1366 x 650 the words saying what is happening are under the foot of the screen.
+4. **Wait.** Since Version 150 the page says "It is ready." the moment a reel can be played.
+   Still: for half a minute a still Reelie beside an empty My notes; the first words take three
+   lines at 390, so the player is 27 pixels shorter once the first scene is written; the length
+   changes as Peter's lines come in; with the biggest letters at 1366 x 650 the words saying
+   what is happening are under the foot of the screen.
 5. **Watch.** Since Version 142 the end has one way to watch it again in sight, not two.
    Still: Make my next reel (My notes) and Make another reel are two makes with two names; "Sound on" may
    read as a state; with the biggest letters at 1366 x 650 the caption and keys are under the
@@ -78,10 +81,11 @@ what to ask a reel about; and "Claude", never said to be an AI.
 
 ## Next
 
-Fix, weakest first: on Your reels, a poster with no Play mark (step 7); nothing saying "ready"
-when a reel is made (step 4); then walk again (round 33) with fresh eyes. Still not a fix of
-ours: Olly's words, his small icon keys, and the fold with the biggest letters at 1366 x 650
-(whether the player may go under 32rem there).
+Fix, weakest first: the wait's words kept to the room kept for them (step 4: the first ones
+take three lines at 390 at every setting, "Peter is recording it. It will play here in a
+moment." at 21 of 27); on Your reels, a poster with no Play mark (step 7); then walk again with
+fresh eyes. Still not a fix of ours: Olly's words, his small icon keys, and the fold with the
+biggest letters at 1366 x 650 (whether the player may go under 32rem there).
 
 ## History
 
@@ -126,3 +130,4 @@ ours: Olly's words, his small icon keys, and the fold with the biggest letters a
 | 6 Dec 2026 | 7. Come back | The moon clear of the line (Version 147) | 3 | 3 |
 | 6 Dec 2026 | 2, 7 | Posters alike in every list, by measuring (Version 148) | 3 | 3 |
 | 6 Dec 2026 | 7. Come back | Made by you (Version 149) | 3 | 3 |
+| 6 Dec 2026 | 4. Wait | It says when it is ready (Version 150) | 3 | 3 |

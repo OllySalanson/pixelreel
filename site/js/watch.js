@@ -9,11 +9,15 @@ import { askedFor, settleAsked, startNotes } from './notes.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { showOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
+import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
 
 const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
+
+/** What a reel waited for on its page says the moment it can be played, in place of what Play does (and in no more room). */
+export const READY = 'It is ready. Press Play to hear it.';
 
 export function startWatching() {
   const holder = document.getElementById('watch');
@@ -152,11 +156,13 @@ export function startWatching() {
   const local = (clips) => clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));   // from this address, wherever the service says it lives
   const begin = (play, coming) => {
     waiting = false;
-    says.textContent = '';
+    const waited = Boolean(stage);   // made while this page was open: the tab says Ready, and so does the page
+    says.textContent = waited ? READY : '';
     if (stage) tab('Ready: ');
     playable(true);
-    const clips = local(play.clips);
-    player.open(Object.assign(showOf(id, play.reel, { clips }), { about: play.about ?? {}, lang: spoken, coming }));
+    const clips = local(play.clips), show = showOf(id, play.reel, { clips });
+    if (waited && show.reel.intro === INTRO) show.reel.intro = READY;   // a reel's own words before Play are its own
+    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming }));
     if (coming) player.takeClips(clips, true, play.guesses);
   };
 
