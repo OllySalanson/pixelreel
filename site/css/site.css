@@ -237,7 +237,7 @@ html.reel-filling { overflow: hidden; }
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
-.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: none; }
+.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: none; overflow: hidden; }
 .reel-seek:focus-visible { outline-offset: 0; }
 .reel-seek-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
 .reel-seek-fill::after { content: ''; position: absolute; top: 0; bottom: 0; right: calc(var(--u) * -1); width: calc(var(--u) * 2); background: #fff; }
