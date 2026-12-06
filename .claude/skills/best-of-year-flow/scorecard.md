@@ -19,8 +19,9 @@ way); stray white specks (the night sky's stars). Then Version 132 (the names un
 their room) took away one of step 5's reasons, Version 133 (the drawn player pairs its keys
 as a real one does) one of step 2's, Version 134 (Your reels keeps Make another reel near
 them) and Version 136 (Your reels says what was done where it was done) two of step 7's, and
-Version 135 (a thing to try moves the page only as far as it must) one of step 3's, and
-Version 137 (a switched-off key has one look) one of step 4's.
+Version 135 (a thing to try moves the page only as far as it must) one of step 3's,
+Version 137 (a switched-off key has one look) one of step 4's, and Version 138 (posters line
+up, and the grids fill the page) two more of step 2's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -44,10 +45,8 @@ reel about; and "Claude", never said to be an AI.
    foot of the first screen, and at 1280 x 800 Watch this whole page is; four gold things vie
    for the first press; the bar's Claude button is a picture with no word on a phone, and "Aa"
    says nothing; "Watch it. Don't read it." on the title card is small pixel words.
-2. **Understand.** Poster titles leave one word on a line ("in plain / words"), and their meta
-   lines then sit at different heights; the grids of the comfort buttons and the narrators end
-   short of the page's right edge on a laptop; small pixel labels in the pictures stay small
-   with the biggest letters.
+2. **Understand.** Small pixel labels in the pictures stay small with the biggest letters.
+   Plus Olly's words.
 3. **Start a first reel.** With the biggest letters at 1366 x 650 the box and Make my reel are
    under the foot of the screen (since Version 135 pressing a thing to try brings them into
    sight, 115 pixels, where it took the page up 321 and the player out of sight); on a phone
@@ -71,12 +70,12 @@ reel about; and "Claude", never said to be an AI.
 
 ## Next
 
-The 3s and 2s that are ours, most first: poster titles with one word on a line, and the grids'
-right edges. Then walk again with fresh eyes. Seen on the way, and to look at: with
-OpenDyslexic, the biggest letters and the widest spacing on a 320 phone, a player's keys fall
-back to three uneven rows (Back and Pause, Next, Sound on). Still not a fix of ours: Olly's
-words, his small icon keys, and the fold with the biggest letters at 1366 x 650 (whether the
-player may go under 32rem there).
+Every 3 and 2 found in round 18 that is ours to fix has had its fix. Walk again with fresh
+eyes, as round 18 did, and mark it anew. Seen on the way, and to look at: with OpenDyslexic,
+the biggest letters and the widest spacing on a 320 phone, a player's keys fall back to three
+uneven rows (Back and Pause, Next, Sound on). Still not a fix of ours: Olly's words, his small
+icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may go under
+32rem there).
 
 ## History
 
@@ -108,3 +107,4 @@ player may go under 32rem there).
 | 6 Dec 2026 | 3. Start a first reel | A thing to try moves the page only as far as it must (Version 135) | 2 | 2 |
 | 6 Dec 2026 | 7. Come back | Your reels says what was done where it was done (Version 136) | 3 | 3 |
 | 6 Dec 2026 | 4. Wait | A switched-off key has one look (Version 137) | 3 | 3 |
+| 6 Dec 2026 | 2. Understand | Posters line up, and the grids fill the page (Version 138) | 3 | 3 |

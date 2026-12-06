@@ -2695,3 +2695,31 @@ they were not checked by speech-to-text this time.
 | A reel's keys on a 390 phone while it is made: before (left), Play an olive box, and after (middle), all four alike; at the end of a reel (right), Next resting with the same look |
 | --- |
 | ![Three pictures of a player's keys. On the left, Back, Next and Sound on are faded blue and Play is a faded olive with dark words. In the middle, all four are faded blue with pale words. On the right, at the end of a reel, Back, Again and Sound on are lit and Next is faded blue with pale words, like the middle ones.](log/v137-a-switched-off-key-has-one-look.jpg) |
+
+### Version 138
+
+- **Posters line up, and the grids fill the page.** Round 18's markers saw three small things
+  on the home page. Measured:
+  - **Poster titles left a word alone on a line.** At 1280, "Your pension letter, in plain /
+    words" and the cup of tea's title did, and on a 390 phone four titles of six did.
+    Headings and paragraphs are balanced (`text-wrap`), but poster titles had no rule. Now
+    they are balanced like headings, and no title of the examples, nor on Your reels, ends
+    with one word.
+  - **The words under the titles sat at different heights.** "A letter, 41 seconds" and the
+    like sit under each title, so in a row they were 11 to 17 pixels apart where one title
+    took two lines. A poster is now a column with those words at its foot, so a row of
+    posters (as tall as each other already) has them at one height: measured at 390, 768,
+    1280, and 1366 with the biggest letters, and on Your reels.
+  - **The grids stopped short.** At 1280 the six Make it comfy buttons stopped at x 1072 and
+    the six narrators' cards at 1040, where the posters above them run to 1217, the page's
+    edge. Their widest was set (64rem, 62rem) to keep them three across. Now they are three
+    across at most by their columns' own rule, as wide as the page. With the biggest letters
+    and on a phone they were already as wide as the page, and they still are.
+
+| The examples' posters on a 390 phone: before (left), "meter" and "words" each alone on a line, and after (right), balanced, with the words under them in line |
+| --- |
+| ![Two pictures of two posters, the gas meter and the pension letter. On the left their titles end with one word on the last line. On the right the titles are three even lines.](log/v138-poster-titles-balanced.jpg) |
+
+| Make it comfy's six buttons at 1280: before (top), stopping well short of the page's right edge, and after (bottom), as wide as the page |
+| --- |
+| ![Two pictures of six buttons in two rows of three: Bigger letters, Letters made for dyslexia, Dark paper, A ruler to keep your place, Hear any words you press, A slower voice. In the top one a wide strip of empty page is to their right; in the bottom one they reach the page's right edge, and Letters made for dyslexia fits on one line.](log/v138-grids-fill-the-page.jpg) |
