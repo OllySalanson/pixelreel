@@ -35,6 +35,23 @@ export function writeNotes(storage, id, notes) {
   }
 }
 
+/** Which things to try on the make page this device has made a reel of, oldest first: boot.js puts them last there. */
+const TRIED = 'pixelreel-tried';
+
+/** Notes that of `offered` (the make page's things to try) a reel has been made from `made`. Only the site's own words are kept. */
+export function rememberTried(storage, made, offered) {
+  const fresh = made.filter((words) => offered.includes(words));
+  if (!fresh.length) return;
+  let kept;
+  try { kept = JSON.parse(storage.getItem(TRIED) ?? '[]'); } catch { kept = []; }
+  const before = Array.isArray(kept) ? kept.filter((words) => offered.includes(words) && !fresh.includes(words)) : [];
+  try {
+    storage.setItem(TRIED, JSON.stringify([...before, ...fresh]));
+  } catch {
+    // nowhere to keep it: the same things to try come up next time
+  }
+}
+
 /** Where the make page's notes wait, once sent, until their reel is made. */
 const askedKey = (id) => `pixelreel-asked:${id}`;
 
@@ -424,6 +441,7 @@ export function startNotes(id, { first = false } = {}) {
       const answer = await res.json().catch(() => ({}));
       if (!res.ok || !answer.watch) throw new Error(answer.error || 'That did not work. Try again in a minute.');
       rememberMine(mineStorage(), answer);
+      if (trying) rememberTried(storage, given, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       if (first) {
         // the notes it was made from leave the page, and the photo or PDF if it went too; any others stay for another reel
         notes = notes.filter((note) => !given.includes(note));

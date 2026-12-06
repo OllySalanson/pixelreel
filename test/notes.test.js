@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
-import { ASKED_MAX, askedFor, canMake, cutShort, keyAfter, noteRequest, readNotes, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
+import { ASKED_MAX, askedFor, canMake, cutShort, keyAfter, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -168,6 +168,41 @@ describe('My notes', () => {
     }
     assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" hidden>/, 'hidden until the script wakes it');
     assert.match(page, new RegExp(`maxlength="${NOTE_MAX}"`));
+  });
+});
+
+describe('the things to try on the make page that a reel has been made of', () => {
+  const offered = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is the sea salty?'];
+  const store = (kept) => { const items = new Map(kept === undefined ? [] : [['pixelreel-tried', kept]]); return { items, getItem: (k) => items.get(k) ?? null, setItem: (k, v) => items.set(k, String(v)) }; };
+  const tried = (storage) => JSON.parse(storage.items.get('pixelreel-tried') ?? 'null');
+
+  it('are kept, oldest first, and only the site\'s own words: nothing a visitor wrote', () => {
+    const storage = store();
+    rememberTried(storage, ['How does a plane stay up?', 'my own question about my landlord'], offered);
+    assert.deepEqual(tried(storage), ['How does a plane stay up?']);
+    rememberTried(storage, ['Why do cats knead blankets?'], offered);
+    rememberTried(storage, ['How does a plane stay up?'], offered);
+    assert.deepEqual(tried(storage), ['Why do cats knead blankets?', 'How does a plane stay up?'], 'made again, it is the newest');
+  });
+
+  it('keep nothing when none of them was made, drop what is no longer offered, and mend what is not a list', () => {
+    const none = store();
+    rememberTried(none, ['my own question'], offered);
+    assert.equal(none.items.size, 0);
+    const old = store(JSON.stringify(['Why is a thing no longer offered?', 'Why is the sea salty?', 7]));
+    rememberTried(old, ['How does a plane stay up?'], offered);
+    assert.deepEqual(tried(old), ['Why is the sea salty?', 'How does a plane stay up?']);
+    for (const broken of ['not json', '{"a":1}']) {
+      const storage = store(broken);
+      rememberTried(storage, ['Why is the sea salty?'], offered);
+      assert.deepEqual(tried(storage), ['Why is the sea salty?'], broken);
+    }
+    assert.doesNotThrow(() => rememberTried(null, ['Why is the sea salty?'], offered), 'and a browser that keeps nothing just offers the same next time');
+  });
+
+  it('are noted once a reel is begun from them, on the make page', () => {
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /rememberMine\(mineStorage\(\), answer\);\n\s+if \(trying\) rememberTried\(storage, given, \[\.\.\.trying\.querySelectorAll\('button\[data-try-note\]'\)\]\.map\(\(one\) => one\.textContent\)\);/);
   });
 });
 

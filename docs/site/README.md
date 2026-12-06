@@ -2532,3 +2532,22 @@ they were not checked by speech-to-text this time.
 | The end of a reel: on a 320 x 700 phone before and after (left), and on a 390 x 844 one with the biggest letters before and after (right) |
 | --- |
 | ![Four pictures of the end of the volcano reel. In the first and third, a short gold bar with a dark square at its end shows under the end card. In the second and fourth, the end card meets the reel's name in a straight line.](log/v128-the-end-card-meets-the-words.jpg) |
+
+### Version 129
+
+- **Try one offers ones not made yet.** On the make page, My notes has things to try while it
+  is empty, and they were always the same four. Someone who made a reel of one, then came back
+  to make another, was offered the same one first again. Now there are eight: the four the make
+  page's reel names (and offers at its end, as before), then four more out of sight. A reel made
+  from one of them is noted on the device (only the site's own words, never anything typed; the
+  privacy page says so), and before the list is drawn the ones made go to its end, so the four
+  shown (two on a phone) are ones not made yet, and once all are made, the ones made longest
+  ago. It is done by boot.js as soon as the list has been read, as it fits the bar across the
+  top, so nothing changes once the page is drawn. Walked with real presses at 390 x 844 and
+  1280 x 800: Why do cats knead blankets? made, then How does a plane stay up?, each time
+  offered no more, with no layout shift on loading, on a slow 3G network and a slowed processor
+  too.
+
+| My notes on the make page at 1280 x 800, after making a reel of Why do cats knead blankets?: before (left) and after (right) |
+| --- |
+| ![Two pictures of My notes. On the left Try one offers Why do cats knead blankets? first, though a reel of it was just made. On the right it offers How does a plane stay up?, Why is yawning catching?, How do bees make honey? and Why is the sea salty?.](log/v129-try-one-offers-new-ones.jpg) |

@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, pageFacts, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, pageFacts, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, SAYINGS, SCENES } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
@@ -1149,7 +1149,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, fitsFrom = 0, voice = false } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false } = {}) => {
     const bar = {
       dataset: {},
       get children() {
@@ -1159,19 +1159,37 @@ describe('before the page is drawn', () => {
     };
     const page = {
       watchers: [], heard: {}, html: { dataset: {} },
-      localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : saved) },
+      localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe() {} disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {})
     };
     page.document = {
-      documentElement: page.html, querySelector: (selector) => (selector === '.top-in' ? bar : null), getElementById: () => ({}),
+      documentElement: page.html, querySelector: (selector) => (selector === '.top-in' ? bar : selector === '.mynotes-try-list' ? list : null), getElementById: () => ({}),
       fonts: { addEventListener: (name, run) => { page.heard[name] = run; } }
     };
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
     page.watchers[0].run();   // the page has been read as far as the bar
     return { bar, page };
   };
+
+  it('puts the things to try on the make page that a reel has been made of last, as soon as they have been read', () => {
+    const words = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is yawning catching?', 'How do bees make honey?', 'Why is the sea salty?', 'How do fireflies glow?'];
+    const list = () => ({ children: words.map((w) => ({ textContent: `\n  ${w}\n` })), append(li) { this.children = [...this.children.filter((one) => one !== li), li]; } });
+    const shown = (l) => l.children.map((li) => li.textContent.trim());
+    const others = boot().page.watchers.length;   // the bar's
+    const made = list(), { page } = boot({ tried: JSON.stringify(['How do bees make honey?', 'Why do cats knead blankets?', 'Why is a thing no longer offered?']), list: made });
+    assert.equal(page.watchers.length, others + 1, 'it watches for the list while the page is read');
+    page.watchers.at(-1).run();
+    assert.deepEqual(shown(made), ['How does a plane stay up?', 'Why is yawning catching?', 'Why is the sea salty?', 'How do fireflies glow?', 'How do bees make honey?', 'Why do cats knead blankets?'], 'the first four are ones not made, and the ones made go last, the latest last');
+    page.heard.DOMContentLoaded();
+    assert.equal(shown(made).at(-1), 'Why do cats knead blankets?', 'once only');
+    // none made, or a page with no such list: nothing is watched, or nothing changes
+    assert.equal(boot({ list: list() }).page.watchers.length, others);
+    assert.equal(boot({ tried: 'not json', list: list() }).page.watchers.length, others);
+    const elsewhere = boot({ tried: JSON.stringify(['Why is the sea salty?']) }).page;
+    assert.doesNotThrow(() => { elsewhere.watchers.at(-1).run(); elsewhere.heard.DOMContentLoaded(); });
+  });
 
   it('puts back the comfort settings chosen last time, and nothing odd', () => {
     assert.deepEqual(boot({ saved: '{"font":"opendyslexic","size":"3","paper":"<b>","colour":"red","pace":"slow","words":"all","ruler":"on"}' }).page.html.dataset, { font: 'opendyslexic', size: '3', pace: 'slow', words: 'all', ruler: 'on' });
@@ -1439,7 +1457,10 @@ describe('what the make-one box takes, on the home page', () => {
     assert.ok(tries, 'the make page has them');
     assert.match(tries, /^\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/);
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
-    assert.deepEqual(ones, TRY_ONE, 'each is a button of its own, the words it puts in');
+    assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
+    assert.equal(new Set(ones).size, 8);
+    // four are shown (two on a phone): the others wait for someone who has made one already (boot.js puts those last)
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.mynotes-try-list > li:nth-child\(n \+ 5\) \{ display: none; \}\n[\s\S]*@media \(max-width: 61\.99rem\) \{ \.mynotes-try-list > li:nth-child\(n \+ 3\) \{ display: none; \} \}/);
     // the same four as over the end of its reel, which make a reel in one press, and Peter names the first two
     const end = /<div class="reel-end" hidden>[\s\S]*?<\/div>\s*<\/div>/.exec(html.make)[0];
     assert.deepEqual([...end.matchAll(/data-suggest="([^"]+)"/g)].map(([, words]) => words), TRY_ONE);
