@@ -1022,6 +1022,17 @@ describe('a list of posters', () => {
     assert.deepEqual([...empty.classes], [], 'a list with no posters yet');
   });
 
+  it('has a small Play on each poster with a reel to play, in the top corner of its picture, and none on one without', () => {
+    // a poster on Your reels gave no sign that pressing it plays it (round 25, Maureen and the 320 phone)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.poster:has\(> \.shot\[data-reel\]\) \{ --play: clamp\(1\.5rem, 8\.5cqw, 2rem\); position: relative; container-type: inline-size; \}/, 'only where its picture is a reel\'s: one still being written, or gone, has Reelie');
+    assert.match(css, /\n\.poster:has\(> \.shot\[data-reel\]\)::before \{ top: calc\(var\(--u\) \* 3\); right: calc\(var\(--u\) \* 3\); width: var\(--play\); height: var\(--play\); background: var\(--gold\);/);
+    assert.match(css, /\n\.poster:has\(> \.shot\[data-reel\]\)::before, \.poster:has\(> \.shot\[data-reel\]\)::after \{ content: ''; position: absolute; pointer-events: none; \}/, 'a mark, not a button of its own: the poster is pressed');
+    assert.match(readFileSync(root('site/js/mine.js'), 'utf8'), /canvas\.dataset\.reel = id;\n {4}startShots\(poster\);/, 'Your reels gives a picture its reel only when there is one to play');
+    assert.match(readFileSync(root('site/js/kept.js'), 'utf8'), /poster\.querySelector\('canvas'\)\.dataset\.reel = id;/);
+    assert.match(html.home, /<canvas class="shot" data-reel="gas-meter"/);
+  });
+
   it('is lined up on every page, as its width, its letters and its posters\' words change', () => {
     const posters = readFileSync(root('site/js/posters.js'), 'utf8'), main = readFileSync(root('site/js/main.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(main, /\nstartPosterMeta\(\);\n/);

@@ -2980,3 +2980,21 @@ they were not checked by speech-to-text this time.
 | Your reels on a 390 phone with a reel that has gone at the foot of the list: before (left), every poster's day under its kind though it fits beside it; after (right), on one line |
 | --- |
 | ![Two pictures of Your reels: How to read your gas meter, Made by you, and Why the sky is blue, Sent to you. On the left each has Kept until 5 January on a line of its own; on the right it is beside Made by you and Sent to you.](log/v152-a-reel-with-no-day-leaves-the-others-alone.jpg) |
+
+### Version 153
+
+- **A poster shows it plays.** A poster is pressed to watch its reel: on the home page it
+  opens over the page, on Your reels it goes to the reel's own page. Nothing on it said so:
+  round 25's markers for Maureen and the 320 phone found a poster on Your reels "has no Play
+  sign, so pressing it is a guess" (on Your reels it says when a reel is kept until, not how
+  long it lasts, which on the home page reads as something to watch). Now every poster with a
+  reel to play has a small gold Play, like the big one on a player, in the top corner of its
+  picture: about a twelfth of the poster's width, and never under 1.5rem, so it is seen on a
+  phone's small posters. A poster with Reelie in its place, for a reel still being written or
+  gone, has none. It is a mark, not a button: the poster is what is pressed. It covers a
+  corner of the picture, and on the home page's posters on a phone, a little of what is in
+  that corner (the gas meter's last red number).
+
+| On a 390 phone: Your reels before and after (left pair), then the examples on the home page before and after (right pair), each poster after with a small gold Play in the top corner of its picture |
+| --- |
+| ![Four pictures. The first two are Your reels with How to read your gas meter and Why the sky is blue; in the second each picture has a small gold square with a dark Play triangle in its top right corner. The last two are the six examples two across; in the last, each has the same small gold Play in its top right corner.](log/v153-a-poster-shows-it-plays.jpg) |
