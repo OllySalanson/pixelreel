@@ -132,15 +132,27 @@ export class ReelPlayer {
     if (playing) this.player.play();
   }
 
+  /**
+   * Next: the next scene. On the last, the next reel where the page plays one after another
+   * (onPast); otherwise the end of this one, as if it had been watched through, where the
+   * page's offer is. Past the end there is nowhere to go: the end stays, with its offer.
+   */
+  onward() {
+    const p = this.player;
+    if (!p) return;
+    this.intro = false;
+    if (p.index < p.count - 1) { p.next(); return; }
+    if (this.onPast() || p.ended) return;
+    p.seek(p.timeline.total);   // the very end of the last scene, where nothing is left to say
+    if (!p.playing) p.play();   // and on from there, which is the end
+  }
+
   wire(back, next) {
     const act = (fn) => () => { if (!this.player) return; this.intro = false; fn(); };
     this.big.onclick = () => { this.start(); this.fillOnItsSide(); };
     this.canvas.onclick = () => this.toggle();
     this.playKey.onclick = () => this.toggle();
-    const onward = act(() => {
-      if (this.player.index === this.player.count - 1 && this.onPast()) return;
-      this.player.next();
-    });
+    const onward = () => this.onward();
     back.onclick = act(() => this.player.back());
     next.onclick = onward;
     this.soundKey.onclick = () => this.player?.toggleMuted();
@@ -499,10 +511,7 @@ export class ReelPlayer {
       button('play', () => this.start());
       button('pause', () => this.pause());
       button('previoustrack', () => { this.intro = false; this.player.back(); });
-      button('nexttrack', () => {
-        this.intro = false;
-        if (!(this.player.index === this.player.count - 1 && this.onPast())) this.player.next();
-      });
+      button('nexttrack', () => this.onward());
     }
     if (onPhone !== this) return;
     const scene = `${this.show.name} ${state.index}`;

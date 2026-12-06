@@ -13,7 +13,8 @@ alone (as the skill says) and its layout claims measured. Fresh eyes were strict
 first walks: every step has a 3 somewhere, so each is on 3 again. Step 3 walked again after
 Version 119 (on a phone, the make page puts the box first), step 4 after Versions 120 (the
 wait says what was asked, and asks nothing more) and 121 (the strip under the picture fills,
-and does not grow once it is ready).
+and does not grow once it is ready), step 5 after Version 122 (Next at the end leaves the end
+where it is).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,7 +22,7 @@ and does not grow once it is ready).
 | 2. Understand | 4 | 5 | 5 | 5 | 4 | 5 | 3 | **3** |
 | 3. Start a first reel | 3 | 4 | 4 | 5 | 3 | 3 | 3 | **3** |
 | 4. Wait | 5 | 5 | 4 | 5 | 4 | 4 | 3 | **3** |
-| 5. Watch | 4 | 4 | 5 | 5 | 3 | 4 | 5 | **3** |
+| 5. Watch | 4 | 4 | 5 | 5 | 4 | 4 | 5 | **4** |
 | 6. Share | 5 | 5 | 4 | 5 | 3 | 4 | 4 | **3** |
 | 7. Come back | 4 | 5 | 3 | 5 | 4 | 4 | 4 | **3** |
 
@@ -53,9 +54,12 @@ and does not grow once it is ready).
    happening are cut by the foot of the screen; Reelie bobs and blinks, but a still picture
    cannot show it. "Claude is writing it" names someone Maureen has never heard of (who writes
    it is said honestly, and How it works says the same): the 3 that is left.
-5. **Watch.** Two Plays in one player before it starts (the big one and the key). At 1366 x
-   650 with the biggest letters, the caption and the keys are under the foot of the screen
-   while it plays. Next straight to a scene shows its first moment, which can be nearly empty.
+5. **Watch.** Since Version 122 Next at the end leaves the end and its offer where they are
+   (it took them away, leaving the last scene's first, nearly empty picture). Still: two Plays
+   in one player before it starts (the big one and the key); at 1366 x 650 with the biggest
+   letters, the caption and the keys are under the foot of the screen while it plays (the
+   player never goes under 32rem); a scene reached by Next while paused draws itself from an
+   empty start.
 6. **Share.** On a laptop "Link copied. Paste it into a message." appears under the button,
    which at 1280 x 800 sits at the foot of the first screen, so it can be off it; it assumes
    Maureen knows how to paste. "Keep it on this computer" and "It is deleted on 5 January"
@@ -69,10 +73,10 @@ and does not grow once it is ready).
 
 Every step is on 3. Step 1 ties and comes first, but its 3s are a fold that falls somewhere
 different at every height (no layout keeps all of it above every fold) and Olly's own words.
-Step 4's last 3 is the honest name of who writes it. So next, the earliest step with a 3
-that is ours: step 2's No dead ends (does Make a pixel reel about this make or play?) and
-Polish (the drawn player's "Sound"), then step 5's Polish (Next to a scene shows its first,
-nearly empty moment).
+Step 4's last 3 is the honest name of who writes it, and step 2's (does Make a pixel reel
+about this make or play?) is a design rule's own words (Watch instead), so both wait for Olly
+with the other names that are his. The next 3 that is ours is step 6's Polish: on a laptop,
+"Link copied" can appear under the foot of the screen, under a button half off it.
 
 ## History
 
@@ -86,3 +90,4 @@ nearly empty moment).
 | 6 Dec 2026 | 3. Start a first reel | On a phone, the make page puts the box first (Version 119) | 3 | 3 (First use 3 to 4) |
 | 6 Dec 2026 | 4. Wait | The wait says what was asked, and asks nothing more (Version 120) | 3 | 3 (Clear 4 to 5, First use 4 to 5) |
 | 6 Dec 2026 | 4. Wait | The strip under the picture fills, and does not grow once ready (Version 121) | 3 | 3 (Polish 3 to 4) |
+| 6 Dec 2026 | 5. Watch | Next at the end leaves the end where it is (Version 122) | 3 | 4 |
