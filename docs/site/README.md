@@ -3364,3 +3364,24 @@ they were not checked by speech-to-text this time.
 | A shared reel's page on a 412 phone, one screen down from where its link opens: before (left), the scenes of the reel come next, under On one page; after (right), what made it comes next, Made with Pixel Reel, Want one of your own? |
 | --- |
 | ![Two pictures of a phone's screen under a reel: Make it simpler and Make it shorter, and the line saying only people with this link can watch, then a cream part of the page. On the left the cream part is headed On one page, Why the sky is blue, with Print it and the first scene's picture. On the right it is headed Made with Pixel Reel, Want one of your own?, with Make a pixel reel and See what it is.](log/v171-what-it-is-straight-after-the-reel.jpg) |
+
+### Version 172
+
+- **One of your own, at the end of a reel you were sent.** At the end of a reel, what the page
+  offers lies over its last picture: "The end." and Send it to someone. That is right for
+  whoever made it, but Jo, sent a reel by a relative, was offered only to send it on, and on a
+  phone the gold Send under the reel was on the same screen (Jo's marker, round 57: "nothing in
+  the frame offers Jo their own; the only way is the bar's Make a reel"). Whoever was sent a
+  reel is now offered one of their own there instead: "The end." and Make a pixel reel, which
+  goes where "Want one of your own?" under the reel goes, in its words (Add Pixel Reel to
+  Claude where the service does not make reels itself). Whoever made it, as the page already
+  knows by the reel's key on their device, is offered Send it to someone, as before. Checked at
+  412 x 915 as an Android phone: at the end of a reel opened from its link on a device that
+  never made it, The end., Make a pixel reel and nothing else in the end card, and one Send on
+  the screen, the one under the reel. At the end of one made on that device, The end., Send it
+  to someone and the room for what it says. `scripts/site-fit.js` and `scripts/site-press.js`
+  on a shared reel's page at 320, 390, 1280 and 1366 x 650 with the biggest letters: all well.
+
+| The end of a reel someone was sent, on a 412 phone: before (left), the end card offers Send it to someone, as the gold button under the reel does; after (right), it offers Make a pixel reel, and the only Send is the one under the reel |
+| --- |
+| ![Two pictures of a phone at the end of the reel Why the sky is blue. Over its last picture, The end. On the left, under it a gold button, Send it to someone, and another lower down the screen under My notes. On the right the button over the picture says Make a pixel reel, and Send it to someone is only lower down.](log/v172-one-of-your-own-at-the-end.jpg) |
