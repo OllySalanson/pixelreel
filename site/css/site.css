@@ -757,26 +757,26 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 /* a long note (a pasted transcript, say) shows its first few lines; all of it is kept, and sent */
 .mynotes-note > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; white-space: pre-line; }
 
-/* My notes: beside the player where there is room, as tall as it is, with their frames
-   joined, so the two read as one thing; under it on a phone (over it on the make page, where
-   it comes first, so the box is on the first screen). The player keeps the size it has
-   without them. */
-.mynotes { position: relative; display: flex; flex-direction: column; gap: 0.75rem; margin: calc(var(--u) * -2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); padding: 1rem 1.25rem 1.25rem; background: var(--navy); color: var(--cream);
+/* My notes: beside the player where there is room, as tall as it is, under it on a phone (over
+   it on the make page, where it comes first, so the box is on the first screen). The two read as
+   one thing: one frame round both, as the player has on its own, and one line between them (two
+   frames, each drawn over the other's edge, left a dark line through the cream where they met).
+   The player keeps the size it has without them. */
+.mynotes { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1.25rem 1.25rem; background: var(--navy); color: var(--cream); }
+.watch-pair:has(> .mynotes:not([hidden])) { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(3, 6, 12, 0.55); }
+.watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: 0; box-shadow: none; }
+.watch-pair > .mynotes { border-top: var(--u) solid var(--frame); }
+.watch-pair > .mynotes:first-child { border-top: 0; border-bottom: var(--u) solid var(--frame); }
 @media (min-width: 62rem) {
   .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { width: min(100% - 2 * var(--gutter), var(--player, 60rem) + 23rem); --player: min(60rem, max(32rem, (100svh - 25rem) * 16 / 9)); }
-  .watch-pair:has(> .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; align-items: stretch; }
-  .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin-right: 0; }
+  /* the notes' column is 23rem less the frame's room at its right (a frame alone round the player took 2 more at its left) */
+  .watch-pair:has(> .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) calc(23rem - var(--u) * 4); align-items: stretch; }
   /* as tall as the player, and no taller: many notes scroll within it */
-  .watch-pair > .mynotes { contain: size; margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
-  /* the make page has My notes first: the reel still stands on the left, and the notes are
-     drawn over it, as where they come second, so their frames join the same way */
-  .watch-pair > .mynotes:first-child { grid-area: 1 / 2; z-index: 1; }
+  .watch-pair > .mynotes, .watch-pair > .mynotes:first-child { contain: size; border: 0; border-left: var(--u) solid var(--frame); }
+  /* the make page has My notes first: the reel still stands on the left */
+  .watch-pair > .mynotes:first-child { grid-area: 1 / 2; }
   .watch-pair > .mynotes:first-child + .reel { grid-area: 1 / 1; }
-}
-@media (max-width: 61.99rem) {
-  .watch-pair > .mynotes:first-child { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
-  .watch-pair > .mynotes:first-child:not([hidden]) + .reel { margin-top: calc(var(--u) * -2); }
 }
 .mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--gold); }
 /* The notes fill the room between the name and the line, as in a chat: the newest sits just
@@ -1103,6 +1103,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   #ways, #examples, #comfy, .voices, .specimen, .hero-watch, .finale-send { display: none !important; }
   /* and on the make page, the notes to type in: the page says where to make a reel instead (.make-paper) */
   .mynotes { display: none !important; }
+  .watch-pair { display: none !important; }   /* the frame round the player and the notes, with nothing left in it */
   :root:root { --paper: #fff; --tint: #fff; --card: #fff; --ink: #000; --ink-soft: #222; --line: #000; color-scheme: light; }
   html { font-size: 75%; }
   body { background: #fff; color: #000; }
@@ -1236,6 +1237,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel.all-words .reel-words { font-size: 1.0625rem; }
   .reel { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(3, 6, 12, 0.55); }
+  .watch-pair:has(> .mynotes:not([hidden])) { box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(3, 6, 12, 0.55); }
   .reel-keys { gap: calc(var(--u) * 3) calc(var(--u) * 2); padding: var(--u) calc(0.9rem + var(--u)) calc(0.9rem + var(--u)); }
   .reel-keys button { padding: 0.3rem 0.35rem; font-size: 0.9375rem; min-height: 2.75rem; white-space: nowrap; }
   .reel-keys .reel-play { min-width: 3.75rem; }

@@ -513,13 +513,29 @@ describe('making a reel has a page of its own', () => {
     // My notes comes before the reel, so the box is the first thing met on a phone and by a screen reader,
     // and the reel's end card straight after the reel, where the player looks for it
     assert.match(html.make, /<div class="watch-pair">\s*<aside class="mynotes" id="mynotes"[\s\S]*?<\/aside>\s*<div class="reel" data-reel="site-how-to-make">[\s\S]*?<\/div>\s*<div class="reel-end" hidden>/);
-    // where there is room the reel still stands on the left, with the notes drawn over its frame, as beside any reel
+    // where there is room the reel still stands on the left, as beside any reel
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /@media \(min-width: 62rem\) \{[^@]*\n {2}\.watch-pair > \.mynotes:first-child \{ grid-area: 1 \/ 2; z-index: 1; \}\n {2}\.watch-pair > \.mynotes:first-child \+ \.reel \{ grid-area: 1 \/ 1; \}/);
+    assert.match(css, /@media \(min-width: 62rem\) \{[^@]*\n {2}\.watch-pair > \.mynotes:first-child \{ grid-area: 1 \/ 2; \}\n {2}\.watch-pair > \.mynotes:first-child \+ \.reel \{ grid-area: 1 \/ 1; \}/);
     // the old form has gone
     assert.doesNotMatch(html.make, /id="maker"|id="maker-what"/);
     assert.match(html.make, /<p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="\/claude">Add Pixel Reel to Claude<\/a><\/p>/, 'and where reels are not made here, the way to Claude');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.make-watch\[data-here="on"\] \.make-elsewhere \{ display: none; \}/, 'which the stylesheet shows from the start, as the page says, so it never pushes the page down late');
+  });
+
+  it('draws one frame round the player and My notes, with one line between them', () => {
+    // each had a frame of its own, the second drawn over the first's edge: a dark line ran through the cream where they met
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const ring = 'box-shadow: 0 0 0 var\\(--u\\) var\\(--frame\\), 0 0 0 calc\\(var\\(--u\\) \\* 2\\) var\\(--deep\\), calc\\(var\\(--u\\) \\* 4\\) calc\\(var\\(--u\\) \\* 4\\) 0 0 rgba\\(3, 6, 12, 0\\.55\\);';
+    assert.match(css, new RegExp(`\\n\\.watch-pair:has\\(> \\.mynotes:not\\(\\[hidden\\]\\)\\) \\{ margin: [^;]+;\\s+${ring} \\}`), 'the frame a player has alone, round both');
+    assert.match(css, /\n\.watch-pair:has\(> \.mynotes:not\(\[hidden\]\)\) > \.reel \{ margin: 0; box-shadow: none; \}/, 'and none of its own');
+    assert.doesNotMatch(/\n\.mynotes \{[^}]*\}/.exec(css)[0], /box-shadow|margin/, 'nor the notes');
+    // the line: under the player on a phone, over it where the notes come first (the make page), beside it where there is room
+    assert.match(css, /\n\.watch-pair > \.mynotes \{ border-top: var\(--u\) solid var\(--frame\); \}\n\.watch-pair > \.mynotes:first-child \{ border-top: 0; border-bottom: var\(--u\) solid var\(--frame\); \}/);
+    assert.match(css, /@media \(min-width: 62rem\) \{[^@]*\n {2}\.watch-pair > \.mynotes, \.watch-pair > \.mynotes:first-child \{ contain: size; border: 0; border-left: var\(--u\) solid var\(--frame\); \}/);
+    // the player as wide as it is alone: its column is the room less 23rem and the 2 of the frame at its left
+    assert.match(css, /grid-template-columns: minmax\(0, 1fr\) calc\(23rem - var\(--u\) \* 4\); align-items: stretch;/);
+    // printed, the player and the notes are not there, and nor is their frame
+    assert.match(css, /@media print \{[^@]*\n {2}\.watch-pair \{ display: none !important; \}/);
   });
 
   it('is where "Want one of your own?" leads, under a reel and in the theatre, where the service makes reels itself', () => {

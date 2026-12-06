@@ -3183,3 +3183,22 @@ they were not checked by speech-to-text this time.
 | The top of the home page at 1366 x 650 with the biggest letters: before (left), the gold Make a pixel reel now cut by the foot of the screen, and after (right), whole, with the chip, headline and words a little closer together |
 | --- |
 | ![Two pictures of the left half of the home page's first screen: the teal chip By invitation, for now. Hello., the headline Watch it. Don't read it., the words under it, and the gold button. On the left there is a lot of room above the chip, and only the top of the gold button shows at the foot, its words cut through. On the right the chip is nearer the bar, the words a little closer, and the gold button is whole, with the top edge of the next button under it.](log/v162-the-gold-button-whole-on-a-short-laptop.jpg) |
+
+### Version 163
+
+- **One frame round the player and My notes.** Where My notes stands beside a reel (on a
+  laptop) or under it (on a phone), and on the make page, the two were meant to read as one
+  thing, with their frames joined. Each had a frame of its own, and the second was drawn over
+  the first's edge, so where they met a dark line ran down between them and cut through the
+  cream line along their tops and feet, and there was a gap in their shadow: the player looked
+  as if it had lost its right edge (Priya's marker at 1280, round 45) and My notes its foot
+  (Sam's at 390). Now the pair has the one frame a player has alone, round both, and a single
+  cream line between them, beside the player where there is room, under it on a phone and over
+  it where My notes comes first. The player is exactly as wide as it was; My notes is a pixel
+  or four wider, and on a phone everything under them is four pixels higher. Printed, the frame
+  goes with the player and the notes. Measured on the make page and a reel's page at 1366 x 650,
+  1280 x 800 and 390 x 844, at all 27 Make it comfy settings: all well.
+
+| Where the player and My notes meet, four times bigger: on the left before, on the right after. At the top, the tops of the two frames at 1280; in the middle, their feet; at the foot, the left end of the line between them on a 390 phone |
+| --- |
+| ![Six enlarged pictures of cream frame lines on navy. On the left, each cream line along the top and the foot is broken by a dark strip where the two frames meet, a dark line runs down between them beside the cream, and on the phone a dark line runs across under the cream at the join and cuts the cream line down the side. On the right, the cream lines run on unbroken, with one cream line meeting them in a T, and no dark strip.](log/v163-one-frame-round-the-player-and-my-notes.jpg) |
