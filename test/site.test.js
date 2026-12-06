@@ -894,8 +894,16 @@ describe('the player\'s four buttons', () => {
     assert.deepEqual(drawn, ['Back', 'Pause', 'Next', 'Sound on']);
     assert.match(playerHtml('gas-meter'), /<span class="on">Sound on<\/span>/, 'what a real player\'s sound key says while the sound is on');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\.specimen \{ container: specimen \/ inline-size;/);
-    assert.match(css, /@container specimen \(max-width: 25rem\) \{\n {2}\.specimen-keys \{ display: grid; grid-template-columns: 1fr 1fr; \}\n {2}\.specimen \.specimen-keys span \{ white-space: nowrap; padding-inline: 0\.2rem; \}/);
+    assert.match(css, /\n\.specimen-keys\.paired \{ display: grid; grid-template-columns: 1fr 1fr; \}\n\.specimen \.specimen-keys\.paired span \{ white-space: nowrap; padding-inline: 0\.2rem; \}/);
+    assert.doesNotMatch(css, /@container specimen/, 'not at a width of its own, which paired them on every phone');
+  });
+
+  it('are paired in the drawn player by a real player\'s rule, measured again as the page or its letters change', () => {
+    const code = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(code, /pairKeys\(\) \{ if \(this\.keys\) pairKeys\(this\.keys\); \}/, 'one rule, for both');
+    assert.match(code, /const keys = drawn\.querySelector\('\.specimen-keys'\), pair = \(\) => pairKeys\(keys\);\n {4}new ResizeObserver\(pair\)\.observe\(drawn\.querySelector\('canvas'\)\);/);
+    assert.match(code, /document\.fonts\?\.addEventListener\('loadingdone', pair\);\n {4}new MutationObserver\(pair\)\.observe\(document\.documentElement, \{ attributes: true, attributeFilter: \['data-font', 'data-size', 'data-space'\] \}\);/);
+    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nstartDrawnKeys\(\);\n/);
   });
 
   /** A row of four keys as a browser lays it out: on one row or not, and paired, as wide as `pairedWidth` (the player has `room`), each button `tight` for its words or not. */

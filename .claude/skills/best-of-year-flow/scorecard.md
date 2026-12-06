@@ -16,7 +16,8 @@ scrolls to the top before pressing Send, and presses the end card's, so the page
 answer on another button are the walk's); the drawn player in What is it? "playing unpressed"
 (its Pause is drawn lit); an arrow to nothing and a title cut in half (pictures caught part
 way); stray white specks (the night sky's stars). Then Version 132 (the names under a reel hold
-their room) took away one of step 5's reasons.
+their room) took away one of step 5's reasons, and Version 133 (the drawn player pairs its keys
+as a real one does) one of step 2's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -40,11 +41,10 @@ reel about; and "Claude", never said to be an AI.
    foot of the first screen, and at 1280 x 800 Watch this whole page is; four gold things vie
    for the first press; the bar's Claude button is a picture with no word on a phone, and "Aa"
    says nothing; "Watch it. Don't read it." on the title card is small pixel words.
-2. **Understand.** On a 390 phone the drawn player in What is it? goes two by two where every
-   real one is one row (Version 126 set the turn at 25rem; to measure); poster titles leave one
-   word on a line ("in plain / words"), and their meta lines then sit at different heights;
-   the grids of the comfort buttons and the narrators end short of the page's right edge on a
-   laptop; small pixel labels in the pictures stay small with the biggest letters.
+2. **Understand.** Poster titles leave one word on a line ("in plain / words"), and their meta
+   lines then sit at different heights; the grids of the comfort buttons and the narrators end
+   short of the page's right edge on a laptop; small pixel labels in the pictures stay small
+   with the biggest letters.
 3. **Start a first reel.** With the biggest letters at 1366 x 650 the box and Make my reel are
    under the foot of the screen, and pressing a thing to try moves the page some 340 pixels (it
    puts the keyboard on Make my reel, and the browser scrolls to it); the page has no heading,
@@ -68,10 +68,11 @@ reel about; and "Claude", never said to be an AI.
 
 ## Next
 
-The 3s and 2s that are ours, most first: the drawn player's keys at 390 (a slip of Version
-126), the room on Your reels, the make page moving when a thing to try is pressed, the olive
+The 3s and 2s that are ours, most first: the room on Your reels, the make page moving when a thing to try is pressed, the olive
 switched-off Play, poster titles with one word on a line, and the grids' right edges. Then
-walk again with fresh eyes. Still not a fix of ours: Olly's words, his small icon keys, and
+walk again with fresh eyes. Seen on the way, and to look at: with OpenDyslexic, the biggest
+letters and the widest spacing on a 320 phone, a player's keys fall back to three uneven rows
+(Back and Pause, Next, Sound on). Still not a fix of ours: Olly's words, his small icon keys, and
 the fold with the biggest letters at 1366 x 650 (whether the player may go under 32rem there).
 
 ## History
@@ -99,3 +100,4 @@ the fold with the biggest letters at 1366 x 650 (whether the player may go under
 | 6 Dec 2026 | 4. Wait | The tab says how the making goes (Version 131) | 3 | 3 |
 | 6 Dec 2026 | - | Round 18: every step walked again, marked by four fresh agents | 3 | 2 to 3 |
 | 6 Dec 2026 | 5. Watch | The names under a reel hold their room (Version 132) | 3 | 3 |
+| 6 Dec 2026 | 2. Understand | The drawn player pairs its keys as a real one does (Version 133) | 3 | 3 |
