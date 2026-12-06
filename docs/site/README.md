@@ -3432,3 +3432,18 @@ they were not checked by speech-to-text this time.
 | A reel's page on a 412 phone the moment the reel can be played: before (left), "It is ready. Press Play to hear it."; after (right), "Your reel is ready. Press Play to watch it." |
 | --- |
 | ![Two pictures of a reel's first picture with a big Play button over it, on a phone. Under the reel's name, on the left the words say It is ready. Press Play to hear it. On the right they say Your reel is ready. Press Play to watch it.](log/v175-press-play-to-watch-it.jpg) |
+
+### Version 176
+
+- **Make a simpler one. Make a shorter one.** Under a reel, "Too much to take in?" offered
+  Make it simpler and Make it shorter (Version 23). Either one writes a new reel with a page of
+  its own, and the reel on the page stays as it is. But "it" read as this reel, and Jo had been
+  sent it: they "sit on someone else's reel, and nothing says whether they change the sender's
+  reel or make Jo a new one" (Jo's marker, round 57, Understand and Watch what they were sent,
+  Jargon 4). They now say Make a simpler one and Make a shorter one. Each is still on one line
+  in its button: checked with `scripts/site-fit.js` and `scripts/site-press.js` on a reel's page
+  at 320, 390, 1280 and 1366 x 650.
+
+| Under a reel on a 412 phone: before (left), Make it simpler and Make it shorter; after (right), Make a simpler one and Make a shorter one |
+| --- |
+| ![Two pictures of the part under a reel on a phone: the words Too much to take in?, two teal buttons and a line saying only people with this link can watch. On the left the buttons say Make it simpler and Make it shorter; on the right, Make a simpler one and Make a shorter one.](log/v176-a-simpler-one.jpg) |

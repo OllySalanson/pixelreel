@@ -121,14 +121,16 @@ marked every picture. No step is under 3, and six of the eight are at 4.
   small icon keys); once something is typed there are two ways to send it, the arrow in the box
   and Make my reel.
 - At 4, each once: nothing on the first screen names Pixel Reel or says someone made this for
-  Jo; "Sound on" may read as a state (as in step 5 above); "Make my next reel" and "My notes"
-  on someone else's reel (Olly's words); two "Send it to someone" at the end, over the picture
-  and under it, and nothing in the frame offering Jo one of their own (since Version 172, the
-  end of a reel Jo was sent offers Make a pixel reel, and only its maker is offered Send there);
-  empty room in the caption under one-line words (kept for two); no "you made this" moment at
-  the end of a first reel (since Version 173 it ends "That is your reel."); the link Jo was
-  first sent says nothing of Jo's own reels when they come back to it; Your reels says Remove
-  under one reel and Delete under another (since Version 174, Take off my list and Delete).
+  Jo; Make it simpler and Make it shorter on someone else's reel, unclear whose reel would
+  change (since Version 176, Make a simpler one and Make a shorter one); "Sound on" may read as
+  a state (as in step 5 above); "Make my next reel" and "My notes" on someone else's reel
+  (Olly's words); two "Send it to someone" at the end, over the picture and under it, and
+  nothing in the frame offering Jo one of their own (since Version 172, the end of a reel Jo was
+  sent offers Make a pixel reel, and only its maker is offered Send there); empty room in the
+  caption under one-line words (kept for two); no "you made this" moment at the end of a first
+  reel (since Version 173 it ends "That is your reel."); the link Jo was first sent says nothing
+  of Jo's own reels when they come back to it; Your reels says Remove under one reel and Delete
+  under another (since Version 174, Take off my list and Delete).
 - Not marked, as the walk's own doing: "Keep it on this phone" cut by the foot of the first
   screen (the row under the player on a phone is below the reel and My notes); the clock at 0:16
   "four seconds after Play" (the walk's presses); a title card's subtitle there in one picture and
@@ -226,3 +228,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | Jo 6. Watch their own | That is your reel (Version 173) | 4 | 4 |
 | 6 Dec 2026 | Jo 8. Come back | Take off my list (Version 174) | 4 | 4 |
 | 6 Dec 2026 | Jo 5. Wait | Press Play to watch it (Version 175) | 4 | 4 |
+| 6 Dec 2026 | Jo 3. Watch what they were sent | Make a simpler one (Version 176) | 4 | 4 |
