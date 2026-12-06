@@ -7,7 +7,7 @@ import { aboutReel, count, firstTime } from './count.js';
 import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, settleAsked, startNotes } from './notes.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { showOf, waitingFor } from './reels.js';
+import { READY, showOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -17,7 +17,6 @@ const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
 
 /** What a reel waited for on its page says the moment it can be played, in place of what Play does (and in no more room). */
-export const READY = 'It is ready. Press Play to hear it.';
 
 export function startWatching() {
   const holder = document.getElementById('watch');
@@ -63,6 +62,7 @@ export function startWatching() {
   };
   playable(false);
   name.textContent = heading.textContent;
+  player.keepNameRoom(name.textContent);
 
   // send.js works the buttons that pass the reel on: its link is good as soon as it is written, even while Peter is still recording
   const sends = holder.querySelectorAll('button[data-send]');
@@ -82,10 +82,12 @@ export function startWatching() {
   // Whoever asked for it on this device sees what they asked for meanwhile, in place of "Your reel": the page says what it is making
   const asked = heading.textContent === WRITING_TITLE ? askedFor(mine, id) : '';
   if (asked) heading.textContent = name.textContent = asked;
+  if (asked) player.keepNameRoom(asked);
   if (asked || stage) tab();
   const called = (title) => {
     if (!title || title === heading.textContent || (asked && title === WRITING_TITLE)) return;
     heading.textContent = name.textContent = title;
+    player.keepNameRoom(title);   // what was asked for may have taken a line more: its room stays, so nothing under it moves up
     tab();
     for (const send of sends) send.dataset.send = title;
   };
@@ -162,7 +164,7 @@ export function startWatching() {
     playable(true);
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && show.reel.intro === INTRO) show.reel.intro = READY;   // a reel's own words before Play are its own
-    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming }));
+    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited }));
     if (coming) player.takeClips(clips, true, play.guesses);
   };
 

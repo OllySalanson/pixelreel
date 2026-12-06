@@ -103,6 +103,20 @@ export function waitingFor(play, waited = 0) {
  * reels as there might be, read by `who`): the page has them all in its words, out of sight, so
  * that they keep room for the longest and none of them moves what is under them.
  */
+/** What a reel's page says the moment a reel made while it was open can be played (watch.js): under the picture, and to a screen reader. */
+export const READY = 'It is ready. Press Play to hear it.';
+
+/** What the player says under the picture while a scene waits for a line Peter is still recording (player.js). */
+export const STILL = 'This line is still being recorded. It plays in a moment.';
+
+/**
+ * Never shown: words about as long as the longest a scene is given (writers are told 12 words at
+ * most; the longest of the reels here is 68 letters). A reel's page keeps them out of sight under
+ * the picture while the reel is made, and after, so the room for its scenes' words is there before
+ * they come (playerHtml in service/site.mjs, and the player's words: setWords in player.js).
+ */
+export const ROOM = 'Under each picture go a few words, and Peter says more about them.';
+
 export function waitingWords(who = 'Peter') {
   const many = 12;
   return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, {}]
