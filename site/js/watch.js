@@ -83,7 +83,7 @@ export function startWatching() {
     spoken = code;
     for (const words of [heading, name, document.getElementById('sheet-title'), document.getElementById('sheet-list')]) words?.setAttribute('lang', code);   // and the player its lines (show.lang)
   };
-  const keys = root.querySelectorAll('.reel-keys button');
+  const keys = root.querySelectorAll('.reel-keys button, .reel-full');   // and the button to fill the screen, which a phone's player shows under the picture while it waits
   // nothing to play yet: the buttons say so by being switched off, and the words keep room for two lines
   const playable = (on) => {
     big.hidden = true;

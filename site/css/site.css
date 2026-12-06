@@ -227,6 +227,7 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel-full { position: absolute; bottom: calc(var(--u) * 2); right: calc(var(--u) * 2); z-index: 3; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--cream); background: rgba(11, 18, 32, 0.72); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
 .reel-full:hover { background: var(--dusk); }
+.reel-full:disabled { opacity: 0.4; background: var(--dusk); cursor: default; }   /* off, as the keys are, while a reel is made */
 .reel-full .ico { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .reel-full .ico:not(.on) { display: none; }
 .reel.is-waiting .reel-full, .reel.is-sorry .reel-full { display: none; }
@@ -238,9 +239,11 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel { container: reel / inline-size; }
 @container reel (max-width: 31rem) {
   .reel:not(.is-full) .reel-full { top: 100%; bottom: auto; right: 0; }
-  /* (as tall while a reel is still being made, when it shows how far that has got: so nothing moves once it is ready) */
-  .reel:not(.is-full):has(> .reel-screen > .reel-full:not([hidden])) .reel-seek { height: calc(2.75rem - 2 * var(--u)); }
-  .reel:not(.is-full):has(> .reel-screen > .reel-full:not([hidden])):not(.is-waiting) .reel-seek { margin-right: 2.75rem; }
+  /* (as tall and as short while a reel is still being made, when it shows how far that has got, with the button there,
+     off, as the keys are: so nothing moves once it is ready. The bar was as wide as the picture until then, and grew
+     shorter as the button joined it, just as it filled to its end: round 50) */
+  .reel:not(.is-full):has(> .reel-screen > .reel-full:not([hidden])) .reel-seek { height: calc(2.75rem - 2 * var(--u)); margin-right: 2.75rem; }
+  .reel.is-waiting:not(.is-sorry):not(.is-full) .reel-full { display: grid; }
   /* what a reel offers at its end, taller than the picture, lies over it there: it goes, as the words under that do */
   .reel.end-over:not(.is-full) .reel-full { visibility: hidden; }
 }
@@ -1299,7 +1302,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 @media (forced-colors: active) {
   .btn, .top-menu, .top-add, .top-comfort, .reel-big, .reel-full, .reel-keys button, .comfy-try, .poster,
   .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .mynotes-try-one { border: 2px solid ButtonText; }
-  .reel-keys button:disabled, .reel-keys button[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+  .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }
   .top .top-make[aria-current="page"], .top-add[aria-current="page"] { border-color: Highlight; }   /* the page someone is on: its gold frame is gone here */
   .pick input:checked + span, .voice-pick input:checked + span, .comfy-try[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .reel-seek { border: 1px solid CanvasText; }

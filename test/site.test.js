@@ -759,8 +759,12 @@ describe('waiting for a reel that is being made', () => {
     assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[^\n]*px\.sign\([^\n]*\n {4}made\.show\(part\);/);
     assert.match(watch, /playable\(true\);\n {4}made\.done\(\);\n {4}const clips = /, 'done the moment it can be played');
     assert.doesNotMatch(watch, /px\.window\(|px\.rect\('#ffcc4d'/);
-    // on a phone's player the strip is as tall while waiting as once it plays, when the button to fill the screen joins it at its end
-    assert.match(css, /\n {2}\.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\) \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); \}\n {2}\.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\):not\(\.is-waiting\) \.reel-seek \{ margin-right: 2\.75rem; \}/);
+    // on a phone's player the strip is as tall and as long while waiting as once it plays, with the button to fill the
+    // screen at its end from the start, off as the keys are (round 50: it joined the strip once ready, and the strip shrank)
+    assert.match(css, /\n {2}\.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\) \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); margin-right: 2\.75rem; \}\n {2}\.reel\.is-waiting:not\(\.is-sorry\):not\(\.is-full\) \.reel-full \{ display: grid; \}/);
+    assert.match(css, /\n\.reel\.is-waiting \.reel-full, \.reel\.is-sorry \.reel-full \{ display: none; \}/, 'over the picture of a bigger player, it comes once it can be played, and moves nothing');
+    assert.match(css, /\n\.reel-full:disabled \{ opacity: 0\.4; background: var\(--dusk\); cursor: default; \}/);
+    assert.match(watch, /const keys = root\.querySelectorAll\('\.reel-keys button, \.reel-full'\);/, 'and it is off with them');
   });
 
   it('fills the bar to its end once the reel can be played, and then lets it go, rather than empty it', () => {
