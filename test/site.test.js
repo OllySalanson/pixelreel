@@ -1665,6 +1665,12 @@ describe('the narrowest phones', () => {
     assert.match(narrow, /\n {2}\.storyboard \.step p:not\(\.step-n\) \{ font-size: 1\.0625rem; \}/);
     assert.match(narrow, /\n {2}\.step > :not\(\.shot\):not\(\.step-n\) \{ margin-inline: 1rem; \}/);
   });
+
+  it('have Make it comfy\'s choices in letters a touch smaller, so the chosen OpenDyslexic fits its panel at the biggest, widest letters', () => {
+    // at 320 wide, OpenDyslexic, biggest and most spaced, it was 16 pixels wider than the panel, which scrolled sideways
+    const narrow = readFileSync(root('site/css/site.css'), 'utf8').split('@media (max-width: 23.5rem) {')[1];
+    assert.match(narrow, /\n {2}\.pick span \{ padding-inline: 0\.75rem; font-size: 1rem; \}/);
+  });
 });
 
 describe('a reel over the page', () => {
