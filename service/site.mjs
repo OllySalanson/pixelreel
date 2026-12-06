@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { qrSvg } from '../site/js/qr.js';
-import { waitingFor, waitingWords } from '../site/js/reels.js';
+import { READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { PALETTE } from '../src/palette.js';
@@ -264,7 +264,9 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * it moves when it does; without, it is empty, for the script to fill in, but for its title
  * where the page knows it (`titleHtml`, already made safe): a made reel's page. One drawn while
  * its reel is made (`waiting`: its state, and who reads it) says what is being done, and has
- * out of sight every other thing the wait may say, so the words keep room for the longest.
+ * out of sight every other thing the wait may say, the two things the player says once it is
+ * ready (READY, STILL), and words as long as a scene's longest (ROOM), so the words keep room
+ * for the longest and none of it moves what is under them, then or the moment it can be played.
  */
 export function playerHtml(name = null, { titleHtml = null, waiting = null } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
@@ -280,7 +282,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null } = {
   <div class="reel-cap">
     <p class="reel-title">${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p>${[...(reel?.scenes ?? []).map((scene) => scene.caption ?? ''), ...(waiting ? waitingWords(waiting.who) : [])].map((words) => `<p>${escapeHtml(words)}</p>`).join('')}</div>
+    <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p>${[...(reel?.scenes ?? []).map((scene) => scene.caption ?? ''), ...(waiting ? [...waitingWords(waiting.who), READY, ROOM, STILL] : [])].map((words) => `<p>${escapeHtml(words)}</p>`).join('')}</div>
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">

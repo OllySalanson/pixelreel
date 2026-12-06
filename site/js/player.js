@@ -5,7 +5,7 @@
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { loadReel } from './reels.js';
+import { loadReel, ROOM, STILL } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { Player } from '../../src/player.js';
@@ -13,7 +13,6 @@ import { clockTime, narrationMs } from '../../src/timing.js';
 import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
-const STILL = 'This line is still being recorded. It plays in a moment.';
 const FRAME_MS = 50;                          // about 20 frames a second, as in the player itself
 const SILENCE = '/site/art/silence.mp3';
 const talkers = new Set();                    // everything on the page that can make a sound
@@ -117,6 +116,7 @@ export class ReelPlayer {
     this.show = null;          // what is loaded: see loadReel
     this.player = null;
     this.intro = true;         // nobody has pressed anything yet
+    this.names = [];           // names the page gave it before it opened, while the reel was made (keepNameRoom)
     this.visible = false;
     this.ticking = false;
     this.scrubbing = null;
@@ -482,8 +482,11 @@ export class ReelPlayer {
     if (all !== this.allWords) {
       this.allWords = all;
       this.root.classList.toggle('all-words', all);
-      // a reel opened while Peter is still recording it has one more line, said while a scene waits for his
-      this.setWords([reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption)), ...(this.show.coming ? [STILL] : [])], 0, all);
+      // a reel opened while Peter is still recording it has one more line, said while a scene waits for his, and
+      // last; one the page waited for keeps it even if he has finished, and the room for long words, never shown,
+      // as the wait kept the room of both (playerHtml, service/site.mjs), so nothing under them moves as it opens
+      const kept = this.show.waited ? [ROOM, STILL] : this.show.coming ? [STILL] : [];
+      this.setWords([reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption)), ...kept], 0, all);
       this.holdCaption();
     }
     this.showWords(state);
@@ -529,23 +532,30 @@ export class ReelPlayer {
 
   /**
    * Keeps the room under the picture that the tallest of its names needs: the reel's own, shown
-   * until Play, or a scene's, shown after. On a narrow player a name on two lines gave way to
-   * scene titles on one, and everything under the player moved up as it began. (The words under
-   * them keep the room of the longest already: they are all there, one shown.) What room is
-   * spare goes after the words, as it does while a reel is made.
+   * until Play, or a scene's, shown after, and any the page gave it while the reel was made. On a
+   * narrow player a name on two lines gave way to scene titles on one, and everything under the
+   * player moved up as it began; and what was asked for, on two lines, gave way to the reel's own
+   * name on one. (The words under them keep the room of the longest already: they are all there,
+   * one shown.) What room is spare goes after the words, as it does while a reel is made.
    */
   holdCaption() {
     const cap = this.title.parentElement, reel = this.show?.reel;
     cap.style.minHeight = '';
-    if (!reel || !this.title.offsetWidth) return;   // nothing open yet, or a full screen, which has no names under its picture
+    if ((!reel && !this.names.length) || !this.title.offsetWidth) return;   // nothing to keep room for yet, or a full screen, which has no names under its picture
     const now = this.title.textContent;
     let most = 0;
-    for (const name of [now, reel.title, ...reel.scenes.map((scene, i) => `${i + 1}. ${scene.title}`)]) {
+    for (const name of [now, ...this.names, ...(reel ? [reel.title, ...reel.scenes.map((scene, i) => `${i + 1}. ${scene.title}`)] : [])]) {
       this.title.textContent = name;
       most = Math.max(most, cap.getBoundingClientRect().height);
     }
     this.title.textContent = now;
     cap.style.minHeight = `${most}px`;
+  }
+
+  /** A name the page shows under the picture while the reel is made (what was asked for, then its own): its room is kept from now on. */
+  keepNameRoom(name) {
+    if (name && !this.names.includes(name)) this.names.push(name);
+    this.holdCaption();
   }
 
   pairKeys() { if (this.keys) pairKeys(this.keys); }

@@ -16,7 +16,7 @@ import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
-import { lengthWords, showOf, waitingFor, waitingWords } from '../site/js/reels.js';
+import { lengthWords, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
 import { COPIED_MS, sameSends, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -621,7 +621,7 @@ describe('waiting for a reel that is being made', () => {
     assert.equal(waitingWords()[2], 'It is written. Peter records it next.', 'Peter, when nobody else is named');
     const page = (state, who) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Your reel', reelwho: who, here: 'on', mic: 'off' } });
     const words = (html) => /<div class="reel-words" aria-hidden="true">([\s\S]*?)<\/div>/.exec(html)[1];
-    assert.equal(words(page('writing', 'Charles')), `<p class="on">Claude is writing it: about half a minute.</p>${said.map((one) => `<p>${one}</p>`).join('')}`, 'the first words the right ones, not "Sound will start" until the script wakes');
+    assert.equal(words(page('writing', 'Charles')), `<p class="on">Claude is writing it: about half a minute.</p>${[...said, READY, ROOM, STILL].map((one) => `<p>${one}</p>`).join('')}`, 'the first words the right ones, not "Sound will start" until the script wakes');
     assert.match(words(page('recording', 'Anna')), /^<p class="on">Anna is recording it\. Not long now\.<\/p><p>Claude is writing it: about half a minute\.<\/p>/);
     assert.equal(words(page('ready', 'Anna')), '<p class="on">Sound will start. Use Next and Back any time.</p>', 'a page opened once it is made keeps no such room');
     assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /reelwho: status\.narrator \? languageName\(status\.narrator\) : 'Peter',/);
@@ -630,12 +630,48 @@ describe('waiting for a reel that is being made', () => {
   it('says it is ready the moment it can be played, on the page and to a screen reader, where it would say what Play does', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(watch, /\nexport const READY = 'It is ready\. Press Play to hear it\.';\n/, 'in no more room than those words, at any of the 27 settings at 320 and 390');
+    assert.equal(READY, 'It is ready. Press Play to hear it.');
+    assert.match(watch, /import \{ READY, showOf, waitingFor \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     assert.match(begin, /says\.textContent = waited \? READY : '';/);
     assert.match(begin, /if \(waited && show\.reel\.intro === INTRO\) show\.reel\.intro = READY;/, 'a reel with words of its own before Play keeps them');
     assert.ok(begin.indexOf('show.reel.intro = READY') < begin.indexOf('player.open('), 'before the player shows them');
+  });
+
+  it('moves nothing under the picture the moment it can be played, nor when its name comes', () => {
+    // round 40, at 320: the words grew from two lines to three when it was ready ("This line is still being recorded. It plays
+    // in a moment." and the longer captions take three; at 390, the captions), and what was asked for, on two lines, gave way to
+    // the reel's name on one: everything under the picture moved down 28 pixels, and up 31
+    const page = sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: 'writing', reeltitle: 'Your reel', reelwho: 'Peter', here: 'on', mic: 'off' } });
+    const words = /<div class="reel-words" aria-hidden="true">([\s\S]*?)<\/div>/.exec(page)[1];
+    assert.ok(words.endsWith(`<p>${READY}</p><p>${ROOM}</p><p>${STILL}</p>`), 'the wait keeps room for what the player says once it is ready, and for a scene\'s words, as for its own');
+    assert.ok(ROOM.length >= 66 && ROOM.split(' ').length > 12, 'as long as the longest a scene is given (12 words at most; the longest of the reels here, 68 letters)');
+    const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}this\.setWords\(\[reel\.intro, \.\.\.scenes\.map\(\(s\) => \(all \? s\.say \?\? s\.caption : s\.caption\)\), \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
+    assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited \}\)\);/);
+    for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /if \(asked\) player\.keepNameRoom\(asked\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
+  });
+
+  it('keeps the room of the tallest name it has been given, before a reel opens and after', () => {
+    // a pretend player: its names box is as tall as the lines of its name, each a line of 10 characters
+    const cap = { style: { minHeight: '' }, getBoundingClientRect: () => ({ height: Math.ceil(title.textContent.length / 10) * 31 }) };
+    const title = { textContent: 'Why do cats knead blankets?', offsetWidth: 300, parentElement: cap };
+    const reelPlayer = Object.assign(Object.create(ReelPlayer.prototype), { title, show: null, names: [] });
+    reelPlayer.holdCaption();
+    assert.equal(cap.style.minHeight, '', 'nothing to keep room for yet');
+    reelPlayer.keepNameRoom(title.textContent);
+    assert.equal(cap.style.minHeight, '93px', 'what was asked for: three lines');
+    title.textContent = 'Why the sky is blue';
+    reelPlayer.keepNameRoom(title.textContent);
+    assert.equal(cap.style.minHeight, '93px', 'its own name, on two, leaves the room as it was');
+    assert.equal(title.textContent, 'Why the sky is blue', 'and is what shows');
+    reelPlayer.show = { reel: { title: 'Why the sky is blue', scenes: [{ title: 'Light' }, { title: 'Air' }] } };
+    reelPlayer.holdCaption();
+    assert.equal(cap.style.minHeight, '93px', 'and so it is once the reel opens');
+    title.offsetWidth = 0;
+    reelPlayer.holdCaption();
+    assert.equal(cap.style.minHeight, '', 'but for a full screen, which has no names under its picture');
   });
 
   it('says which of the two jobs is being done, in a word for the screen and a plain sentence', () => {
@@ -905,7 +941,7 @@ describe('the names under a reel\'s picture', () => {
   const caption = (now, scenes) => {
     const cap = { style: { minHeight: '' } }, title = { textContent: now, offsetWidth: 300, parentElement: cap };
     cap.getBoundingClientRect = () => ({ height: 100 + 31 * lines[title.textContent] });
-    return { title, cap, show: { reel: { title: 'How to make a proper cup of tea', scenes: scenes.map((name) => ({ title: name })) } } };
+    return { title, cap, names: [], show: { reel: { title: 'How to make a proper cup of tea', scenes: scenes.map((name) => ({ title: name })) } } };
   };
   const hold = (r) => (ReelPlayer.prototype.holdCaption.call(r), r);
 
@@ -916,7 +952,7 @@ describe('the names under a reel\'s picture', () => {
     assert.equal(hold(caption('1. A proper cup of tea', ['A proper cup of tea', 'Boil the kettle, then let it stand a moment'])).cap.style.minHeight, '193px', 'or a scene\'s, if that is longer');
   });
 
-  it('keep none on a full screen, which has no names under its picture, nor before a reel is open', () => {
+  it('keep none on a full screen, which has no names under its picture, nor before a reel is open (unless the page has named it meanwhile)', () => {
     const full = caption('1. A proper cup of tea', ['A proper cup of tea']);
     full.cap.style.minHeight = '162px';
     full.title.offsetWidth = 0;
@@ -2193,7 +2229,8 @@ describe("a reel's own QR code", () => {
     assert.match(watch, /player\.takeClips\(local\(play\.clips\), true, play\.guesses\)/, 'and hands over each line as it comes');
     assert.match(watch, /if \(started\) player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
-    assert.match(player, /const STILL = 'This line is still being recorded\. It plays in a moment\.'/, 'and the wait is said');
+    assert.equal(STILL, 'This line is still being recorded. It plays in a moment.', 'and the wait is said');
+    assert.match(player, /import \{ loadReel, ROOM, STILL \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 

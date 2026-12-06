@@ -19,7 +19,8 @@ Version 154 (a thing to try is ticked where it is) takes that away, with words t
 yet added that a press had lost, and a list 1.5 pixels too wide with the biggest letters.
 Version 155 (What is it? shows a scene, not a player) takes away one of step 2's, and Version
 156 (the choices say what to do just over them) two more. Version 157 (the bar says which
-page is open) takes one of step 7's.
+page is open) takes one of step 7's, and Version 160 (the moment it is ready moves nothing) one
+of step 4's.
 Not marked, as they are the walk's own doing or measured false: a title card's words gone or
 half typed (the make page's after a press, VOLCANO at 30 seconds, "Expain": a player waiting
 to be played loops its first scene, and a title card drops in again each time round); white
@@ -61,11 +62,11 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    are under the foot of the screen (a press brings Make my reel into sight, 137 pixels up); the
    page has no heading, and its biggest gold thing is the Play of a reel about making one; at
    1280 the first thing to try takes two lines, the others one. Plus My notes.
-4. **Wait.** Since Version 151 nothing moves while it waits, but for the moment it is ready,
-   when its name and words come (28 pixels at 320). Still: a still Reelie for the wait; the
-   length changes after "It is ready" as Peter's lines come in (0:41, 0:43, 0:44); with the
-   biggest letters at 1366 x 650 the words saying what is happening are under the foot of the
-   screen.
+4. **Wait.** Since Version 151 nothing moves while it waits, and since Version 160 nothing when
+   its name comes or it is ready either (it moved 31 and 28 pixels at 320). Still: a still Reelie
+   for the wait; the length changes after "It is ready" as Peter's lines come in (0:41, 0:43,
+   0:44), and the scene marks on the bar move with it; with the biggest letters at 1366 x 650 the
+   words saying what is happening are under the foot of the screen.
 5. **Watch.** Make my next reel (My notes) and Make another reel are two makes with two names
    (three markers); "Sound on" may read as a state; with the biggest letters at 1366 x 650 the
    caption and keys are under the foot of the screen while it plays; the end card is a plain
@@ -80,7 +81,11 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 ## Next
 
 Fix, weakest first: the length that changes after "It is ready" (step 4); then walk again
-with fresh eyes. Still not a fix of ours: Olly's words, his
+with fresh eyes. The length is a guess until Peter's last line is in, and measured on the 24
+reels he has read here, a better guess barely helps (0.45 seconds off a line against 0.51 now,
+and scaling it to his pace so far is worse), while hiding it would hide it for most of a reel
+played early on live, where his last line comes about when the player gets to it. So the fix
+is in how the player shows a length it does not know yet, not in the guess. Still not a fix of ours: Olly's words, his
 small icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may
 go under 32rem there).
 
@@ -136,3 +141,4 @@ go under 32rem there).
 | 6 Dec 2026 | 2. Understand | What is it? shows a scene, not a player (Version 155) | 3 | 3 |
 | 6 Dec 2026 | 2. Understand | The choices say what to do just over them (Version 156) | 3 | 3 |
 | 6 Dec 2026 | 7. Come back | The bar says which page is open (Version 157) | 3 | 3 |
+| 6 Dec 2026 | 4. Wait | The moment it is ready moves nothing (Version 160) | 3 | 3 |

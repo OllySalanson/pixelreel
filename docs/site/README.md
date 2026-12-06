@@ -3114,3 +3114,25 @@ they were not checked by speech-to-text this time.
 | The top of the foot of Your reels at 820 wide, twice as big: before (left), a white star against the paper on the first row; after (right), none |
 | --- |
 | ![Two strips: cream paper above, night below, with a crescent moon on the right. On the left a white pixel hangs from the paper's edge on the first row of the night, and two faint stars sit lower. On the right the first rows of night are clear.](log/v159-no-star-on-the-edge.jpg) |
+
+### Version 160
+
+- **The moment it is ready moves nothing.** On a 320 phone, the room under the picture of a
+  reel being made changed twice. When the reel's own name came in place of what was asked for
+  ("Why do cats knead blankets?", two lines, gave way to "Why the sky is blue", one), everything
+  under the picture moved up 31 pixels. When the reel was ready, its words grew from two lines
+  to three, and everything moved back down 28 (36 on a 390 phone with the biggest letters). The
+  wait kept room for its own words, but not for what comes once it is ready: "This line is still
+  being recorded. It plays in a moment." takes three lines at 320, and so do the longer
+  captions, which at 390 are the only ones that need three. Now the wait keeps, out of sight,
+  the room of both sentences the player says once a reel is ready, and of words as long as a
+  scene's longest (writers are told 12 words at most; the longest of the reels here is 68
+  letters). The player keeps that room once a reel it waited for opens, and the room of the
+  tallest name it was given while the reel was made. What room is spare goes after the words,
+  as it does between scenes. Measured from Make my reel to the last scene, nothing under the
+  picture moves at 320, 390 and 1280, nor at 390 with the biggest letters, for three of the
+  example reels.
+
+| The reel's page at 320, just after Make my reel, once the reel has its own name, and the moment it is ready: before (the three on the left), the buttons move up as the name comes and down when it is ready; after (the three on the right), they stay where they are |
+| --- |
+| ![Six pictures of the part under a reel being made, on a narrow phone. In the first three, the name Why do cats knead blankets? on two lines gives way to Why the sky is blue on one, and the switched-off buttons under the words move up; then It is ready. Press Play to hear it. comes, and the buttons, now switched on, are lower again. In the last three, the same names and words come, and the buttons stay at the same height in all three, with room left under the words.](log/v160-the-ready-moment-moves-nothing.jpg) |
