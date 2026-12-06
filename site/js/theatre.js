@@ -4,9 +4,7 @@
 import { rateOf } from './pace.js';
 import { addTalker, hush, ReelPlayer } from './player.js';
 import { loadReel } from './reels.js';
-import { countSent, phoneShare, sendReel, sentWords } from './send.js';
-
-const COPIED_MS = 4000;   // how long the send button says "Link copied"
+import { countSent, phoneShare, sayOnButton, sendReel, sentWords } from './send.js';
 
 export function startTheatre() {
   const dialog = document.getElementById('theatre');
@@ -73,9 +71,7 @@ export function startTheatre() {
     countSent(how, path);
     sent.textContent = sentWords(how, url);
     if (how === 'failed') { location.assign(path); return; }   // its own page, where the address can be copied by hand
-    if (how !== 'copied') return;
-    send.textContent = 'Link copied';
-    setTimeout(() => { send.textContent = sendLabel; }, COPIED_MS);
+    if (how === 'copied') sayOnButton(send, 'Link copied', sendLabel);
   });
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });

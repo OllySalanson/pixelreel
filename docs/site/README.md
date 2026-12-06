@@ -2425,3 +2425,19 @@ they were not checked by speech-to-text this time.
 | A reel's page at 1280 x 800 after pressing Next at the end: before (left) and after (right) |
 | --- |
 | ![Two pictures of a reel's page. On the left, the volcano reel's last scene, Remember, paused at 0:35 of 0:44 with Play, and its end gone. On the right, the end stays over the last picture: The end., Send it to someone and Watch it again, at 0:44 of 0:44, with Again.](log/v122-next-at-the-end.jpg) |
+
+### Version 123
+
+- **Send it to someone says Link copied itself.** On a computer, Send it to someone copies
+  the reel's link, and the words saying so went under the reel, beside the Send at its foot.
+  Pressed on the reel's end, over its last picture, nothing near it changed: at 1280 x 800
+  the words were 450 pixels below it, cut by the foot of the screen. Now the button pressed
+  says Link copied for four seconds, as the one over the home page's reels already did, and
+  keeps its width while it does, so nothing beside it moves; the words under the reel stay,
+  for whoever cannot see the button change. Every Send on the site does the same (a reel's
+  page, the examples' pages, the end of the home page, the pages for adding Pixel Reel to a
+  phone or to Claude).
+
+| The end of a reel at 1280 x 800, just after pressing its Send it to someone: before (left) and after (right) |
+| --- |
+| ![Two pictures of a reel's page at its end. On the left, the end over the last picture still says Send it to someone after it was pressed, and Link copied. Paste it into a message. is at the foot of the screen, half cut off. On the right, the same button says Link copied, as wide as before, with Watch it again under it.](log/v123-link-copied-on-the-button.jpg) |
