@@ -367,6 +367,20 @@ describe('the site\'s own pictures', () => {
     assert.ok(duskEnds([[4, 30, 80, 60]]) <= 30, 'and no deeper than where the words begin');
   });
 
+  it('puts the finale\'s stars only on the dusk\'s darkest rows, however shallow a phone makes it', () => {
+    for (const top of [8, 12, 20, 52, 90]) {
+      const quiet = top === 90 ? [] : [[4, top, 80, 60]];
+      const dusk = Math.min(52, top);
+      for (let t = 0; t < 12; t += 0.5) {
+        const g = fakeContext();
+        SCENES.finale(createKit(g), 100, 200, t, { quiet, paper: '#faf3e1' });
+        const stars = g.rects.filter((r) => ['#fdf6e3', '#8fa3c4'].includes(r.c.toLowerCase()) && r.w * r.h <= 3);   // a star, or its twinkle's cross
+        assert.ok(stars.length > 0, `stars with the words at ${top}`);
+        assert.ok(stars.every((r) => r.y >= Math.round(dusk * 0.85) - 1), `none on the light rows of a dusk ${dusk} deep`);
+      }
+    }
+  });
+
   it('sends its shooting stars behind the words and clear of the film, never across them', () => {
     // a shooting star's trail is the only thing in these skies drawn two pixels wide and one deep
     const trails = (name, quiet) => {
