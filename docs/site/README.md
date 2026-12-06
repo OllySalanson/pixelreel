@@ -2770,3 +2770,18 @@ they were not checked by speech-to-text this time.
 | A note on a 320 phone: before (left), its X alone on a line under its words, and after (right), beside them |
 | --- |
 | ![Two pictures of My notes on a narrow phone with the note How does a plane stay up? On the left the note box is tall, with the X at its bottom right under the words. On the right it is two lines tall, with the X beside the words.](log/v140-a-note-no-taller-than-its-words.jpg) |
+
+### Version 141
+
+- **Every Send says Link copied.** A reel's page has two Send it to someone buttons: one over
+  the end of the reel and one under it, and on a phone both are on the screen together. Since
+  Version 123 the one pressed says Link copied, but the other went on saying Send it to
+  someone, as if nothing had been sent (round 25's marker for Sam saw the two disagree). Now
+  every Send that sends the same reel says Link copied together, for the same four seconds,
+  and a Send for another reel, another page or other words does not. Measured at 390: pressing
+  the end card's Send turns both, at 146 and 789, to Link copied, and both are Send it to
+  someone again four seconds later.
+
+| The end of a reel on a 390 phone after pressing the end card's Send: before (left), the Send under the reel still says Send it to someone, and after (right), it says Link copied too |
+| --- |
+| ![Two pictures of the end of a reel on a phone: The end, a gold Link copied button and Watch it again over the picture, the keys and My notes below it, and at the foot of the screen another gold button. On the left that one says Send it to someone; on the right it says Link copied.](log/v141-every-send-says-link-copied.jpg) |

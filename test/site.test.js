@@ -17,7 +17,7 @@ import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { qrSvg } from '../site/js/qr.js';
 import { lengthWords, showOf, waitingFor } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
-import { COPIED_MS, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
+import { COPIED_MS, sameSends, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { keepNarrator, narratorName, readNarrator, VOICE } from '../site/js/voice.js';
@@ -674,8 +674,18 @@ describe('passing a reel on', () => {
     assert.deepEqual([button.textContent, button.style.minWidth], ['Send it to someone', '']);
     // every Send button does it once it has copied the link, the theatre's too, and the words under it stay for whoever cannot see it change
     const send = readFileSync(root('site/js/send.js'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
-    assert.match(send, /says\.textContent = sentWords\(how, url\);\n\s+if \(how === 'copied'\) sayOnButton\(button, 'Link copied', label\);/);
+    assert.match(send, /says\.textContent = sentWords\(how, url\);\n\s+if \(how === 'copied'\) for \(const one of sameSends\(buttons, button\)\) sayOnButton\(one, 'Link copied', labels\.get\(one\)\);/);
     assert.match(theatre, /sent\.textContent = sentWords\(how, url\);[\s\S]*if \(how === 'copied'\) sayOnButton\(send, 'Link copied', sendLabel\);/);
+  });
+
+  it('says Link copied on every Send that sends the same thing, so none still offers to send it', () => {
+    // a reel's page has one over the end of the reel and one under it: pressed, one said Link copied and the other still Send it to someone
+    const sends = [...html.reel.matchAll(/<button [^>]*data-send="([^"]*)"[^>]*>/g)];
+    assert.equal(sends.length, 2);
+    assert.equal(new Set(sends.map(([tag]) => tag.replace(/ hidden/, ''))).size, 1, 'the two send the same thing');
+    const button = (send, path, words) => ({ dataset: { send, ...(path ? { path } : {}), ...(words ? { words } : {}) } });
+    const end = button('Tea'), under = button('Tea'), other = button('Coffee'), elsewhere = button('Tea', '/r/abc'), worded = button('Tea', undefined, 'A reel about tea.');
+    assert.deepEqual(sameSends([end, under, other, elsewhere, worded], end), [end, under], 'not one that sends another reel, another page, or other words');
   });
 
   it('has its button on a reel\'s page, out of sight until the script that works it has woken', () => {

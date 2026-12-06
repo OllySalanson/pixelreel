@@ -84,20 +84,29 @@ export function sayOnButton(button, words, label, ms = COPIED_MS, { set = setTim
 export const phoneShare = () => (navigator.share && matchMedia('(pointer: coarse)').matches ? (what) => navigator.share(what) : null);
 
 /**
+ * The Send buttons of `buttons` that send what `button` does: the same name, page and words.
+ * A reel's page has two, one over the end of the reel and one under it.
+ */
+export const sameSends = (buttons, button) => buttons.filter(({ dataset: one }) =>
+  one.send === button.dataset.send && one.path === button.dataset.path && one.words === button.dataset.words);
+
+/**
  * Wakes every <button data-send="A reel's name" data-says="#where-to-say-so">: pressed, it
  * passes on the page it is on, or the page at data-path, with the words in data-words if it
- * has any. Once it has copied the link, it says so itself, too.
+ * has any. Once it has copied the link, it says so itself, and so does any other button
+ * that sends the same thing, so that no Send still offers to do what has been done.
  */
 export function startSending() {
-  for (const button of document.querySelectorAll('button[data-send]')) {
-    const says = document.querySelector(button.dataset.says), label = button.textContent;
+  const buttons = [...document.querySelectorAll('button[data-send]')], labels = new Map(buttons.map((button) => [button, button.textContent]));
+  for (const button of buttons) {
+    const says = document.querySelector(button.dataset.says);
     button.hidden = false;
     button.addEventListener('click', async () => {
       const path = button.dataset.path ?? location.pathname, url = location.origin + path;
       const how = await sendReel(button.dataset.send, url, { share: phoneShare(), words: button.dataset.words ?? null });
       countSent(how, path);
       says.textContent = sentWords(how, url);
-      if (how === 'copied') sayOnButton(button, 'Link copied', label);
+      if (how === 'copied') for (const one of sameSends(buttons, button)) sayOnButton(one, 'Link copied', labels.get(one));
     });
   }
 }
