@@ -20,7 +20,8 @@ Polish) and step 6's No dead ends (two makes with two names; "paste" taken as kn
 markers found "Link copied" said twice when Send is pressed at a reel's end, on the button and
 in the line under it (round 45's Version 161): Version 166 (the end says Link copied once)
 takes that away, so Share's Polish is 4. Version 167 (the stars keep clear of the player) takes
-one of Land's Polish faults and one of step 3's.
+one of Land's Polish faults and one of step 3's, and Version 168 (the full-screen key is there
+while it waits) one of step 4's.
 Not marked, as they are the walk's own doing or measured false: a clock "at 0:16 four seconds
 after Play" (the walk's own presses take some 15 seconds, as in rounds 25, 40 and 45); the page
 "jumping to the top" on Send and "scrolling up 137 pixels by itself" when a thing to try is
@@ -28,7 +29,11 @@ pressed (a press by the walk brings the key it presses into view); a title card 
 at the ready moment and "blinking" later (a title card types its words in each time round);
 "Keep it on this computer" on Dev's phone (the 320 walk has a computer's user agent: on a
 phone's it says phone); the bar "full, then empty" at 5 and 15 seconds at 320 (Version 165:
-filled to its end, it fades, which two pictures ten seconds apart cannot show).
+filled to its end, it fades, which two pictures ten seconds apart cannot show); How it works'
+"arrow to nothing" after Claude writes (it is drawn 0.4 seconds before Peter drops in, 2.7
+seconds into the scene, and both walks took their picture 2.5 seconds after scrolling to it).
+Kept, as a choice made before: a title on one line sits just over its words, as one on two
+does, so the room between a card's picture and its title differs (Priya, Maureen).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,11 +61,11 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    Polish 3; since Version 167 no star stands against the player's frame or shows through its
    shadow), and "Free. Nothing to sign up for." is a screen down; in OpenDyslexic with the
    biggest letters so is the gold button. Plus the chip.
-2. **Understand.** In How it works, the picture for "Wait a minute" has an arrow after "Claude
-   writes" that points at nothing (Priya at 1280, Sam at 390); the three cards there have
-   headings at different heights; "Add Pixel Reel to Claude" is as big as the gold button just
-   above it on a phone; small pixel labels in the pictures; the page is long (the examples start
-   on the ninth screen at 1280). Plus Olly's words.
+2. **Understand.** In a row of cards the cards' pictures stand at different distances over their
+   titles (kept: see above); in The idea the letter's caption and the reel's are some 130 pixels
+   apart at 1280, as the letter is shorter than the player; "Add Pixel Reel to Claude" is as big
+   as the gold button just above it on a phone; small pixel labels in the pictures; the page is
+   long (the examples start on the ninth screen at 1280). Plus Olly's words.
 3. **Start a first reel.** The page has no heading, and its biggest gold thing is the Play of a
    reel about making one; Make my reel looks like a button before anything is given, and nothing
    says why it does nothing; with the biggest letters at 1366 x 650 the box and Make my reel are
@@ -70,10 +75,10 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 4. **Wait.** Under a reel being made, the first of the buttons under the player is cut by the
    foot of the screen at 1280 x 800, 1366 x 768, 1440 x 900 and 1536 x 864 (by 4 to 8 pixels on
    a reel's page; on the page of a reel just made, which keeps room for longer words, only its
-   top 20 pixels show at 1280 x 800); on a phone the bar is the width of the picture while it
-   waits and shorter once the button to fill the screen joins it; the length changes after "It
-   is ready" as Peter's lines come in (0:48, 0:47), and the scene marks on the bar move with it;
-   a still Reelie for the wait. Plus My notes, an empty column beside a reel being made.
+   top 20 pixels show at 1280 x 800); the length changes after "It is ready" as Peter's lines
+   come in (0:48, 0:47), and the scene marks on the bar move with it; a still Reelie for the
+   wait (since Version 168 the bar on a phone is as long while it waits as after). Plus My
+   notes, an empty column beside a reel being made.
 5. **Watch.** Make my next reel (My notes) and Make another reel are two makes with two names
    (all four markers); with the biggest letters at 1366 x 650 the keys are under the foot of the
    screen while it plays (Maureen, First use 3); the buttons under the player cut by the foot of
@@ -94,8 +99,9 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 Fix, weakest first, earliest in the flow on a tie: Land's Polish (on a phone, the two Plays and
 the wordless buttons on the first screen; the top edge at the foot of a short laptop's screen;
 the stars were Version 167),
-then How it works' arrow to nothing (step 2), then the buttons under the player cut by the foot
-of a laptop's screen (steps 4 and 5). The length after "It is ready" still wants a way to show a
+then the buttons under the player cut by the foot of a laptop's screen (steps 4 and 5), which
+wants the player's size weighed against them: room for them all at 1280 x 800 would take a
+fifth off the player's width. The length after "It is ready" still wants a way to show a
 length the player does not know yet (round 44: a better guess barely helps).
 Still not a fix of ours: Olly's words, his small icon keys, and the player's fold with the
 biggest letters at 1366 x 650 (whether it may go under 32rem there).
@@ -162,3 +168,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | - | Round 50: every step walked again, marked by four fresh agents | 3 (all) | 3 (all) |
 | 6 Dec 2026 | 6. Share | The end says Link copied once (Version 166) | 3 | 3 (Polish 3 to 4) |
 | 6 Dec 2026 | 1, 3 | The stars keep clear of the player (Version 167) | 3 | 3 |
+| 6 Dec 2026 | 4. Wait | The full-screen key is there while it waits (Version 168) | 3 | 3 |

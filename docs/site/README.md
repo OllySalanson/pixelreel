@@ -3285,3 +3285,22 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): at the top, the home page's player at 1366 x 650 with the biggest letters; at the foot, the make page's My notes on a 320 phone |
 | --- |
 | ![Four crops of a framed player over a starry night sky. On the left, small stars stand just over the top of the frame and beside it, and two grey specks show at its right edge in its shadow; at the foot, single stars sit a few pixels from the frame in the narrow dark margins either side. On the right the same, with the sky plain all round each frame.](log/v167-the-stars-keep-clear-of-the-player.jpg) |
+
+### Version 168
+
+- **The full-screen key is there while it waits.** On a phone's player the button to fill the
+  screen sits under the picture, at the end of the bar that shows where you are (Version 121
+  made that bar as tall from the start, so nothing under it moves once a reel is ready). While
+  a reel was made the button was not there, and the bar ran the width of the picture; once the
+  reel could be played the button joined it and the bar grew shorter, 260 pixels to 216 at
+  320, just as it filled to its end (Dev's marker, round 50). Now the button is in its place
+  from the start, off, faded as the four keys under the words are while a reel is made, and it
+  comes on with them. Over a bigger player's picture it still comes only once the reel can be
+  played, as it moves nothing there. Logged every 100 ms at 320 x 700 from the moment the page
+  opens until after it is ready: the bar 216 pixels and the button at 242 throughout, off and
+  then on. `scripts/site-fit.js` and `scripts/site-press.js` on a reel's page while it is made
+  and once it is ready, at 320, 390 and 1280: all well.
+
+| A reel being made on a 320 phone, just before and once it can be played: before (top), the bar runs the width of the picture, then grows shorter as the button to fill the screen joins it; after (foot), the button is there from the start, off, and the bar is the same length throughout |
+| --- |
+| ![Four crops of a phone's player. Top row: Reelie over a sign saying Recording, with a gold bar under the picture the whole width; then the reel's title picture with Play, and the bar shorter, with a square button at its end. Foot row: the same first picture with the bar ending at a faded square button; then the title picture with the bar the same length and the button bright.](log/v168-the-full-screen-key-is-there-while-it-waits.jpg) |
