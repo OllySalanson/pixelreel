@@ -67,7 +67,7 @@ Score each of the seven from 1 to 5, for each step, as each persona:
 A step scores its lowest mark: a beautiful screen with a dead end is a dead end. Top marks
 means 5 in every cell, for every persona.
 
-## The four visitors
+## The visitors
 
 Walk as each of them, in a fresh browser (no Make it comfy, no reels, nothing kept), and
 think as they would. Do not know what you know about the site.
@@ -87,6 +87,13 @@ think as they would. Do not know what you know about the site.
 4. **Dev, a returning maker.** Made a reel on this phone yesterday (make one first, in the
    same browser). Comes back to find it, show a friend, and make another. Expects the site to
    remember them without an account.
+5. **Jo, sent a reel with no words.** 412 x 915, an Android phone's user agent, touch. A
+   relative put a reel's link in a family chat and said nothing else (make one first, then
+   clear everything the browser keeps). Watches it on the bus, sound off at first, then wants
+   one of their own about a letter (their phone contract), types it, sends it on, and comes
+   back later. Jo's walk starts on the reel's page, so it has eight steps of its own: Land,
+   Understand, Watch what they were sent, Start their own, Wait, Watch their own, Share, Come
+   back.
 
 ## The flow
 

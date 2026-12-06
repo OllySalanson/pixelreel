@@ -57,7 +57,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 1. **Land.** The first screen's picture is the title card, which says the headline again, where
    a scene would show what a reel is (Sam, Delight 3); on a phone "Aa" and the bar's Claude
    button say nothing (Sam, Polish 3; since Version 170 the keys' Play is plain while the
-   picture's Play is over it, so there is one gold Play on the first screen); with the biggest letters at 1366 x 650 the top edge of the button after the
+   picture's Play is over it, so there is one gold Play on the first screen); with the biggest
+   letters at 1366 x 650 the top edge of the button after the
    gold one shows at the foot of the screen, and the hero player's keys are under it (Maureen,
    Polish 3; since Version 167 no star stands against the player's frame or shows through its
    shadow), and "Free. Nothing to sign up for." is a screen down; in OpenDyslexic with the
@@ -93,9 +94,49 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    screen; the welcome back is a small tag; a reel on Your reels shows a scene from its middle,
    and its Play is some 30 pixels across.
 
+## From a shared link: Jo (round 57)
+
+Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
+([SKILL.md](SKILL.md)): Jo, on a 412 x 915 Android phone, opens a reel's link a relative sent
+with no words, watches it, makes one of their own, sends it on and comes back. One fresh agent
+marked every picture. No step is under 3, and six of the eight are at 4.
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land (the reel's page) | 4 | 5 | 4 | 5 | 4 | 4 | 4 | **4** |
+| 2. Understand | 3 | 5 | 4 | 5 | 5 | 4 | 4 | **3** |
+| 3. Watch what they were sent | 4 | 5 | 4 | 5 | 4 | 4 | 4 | **4** |
+| 4. Start their own | 3 | 3 | 4 | 5 | 4 | 4 | 3 | **3** |
+| 5. Wait | 5 | 5 | 4 | 5 | 4 | 4 | 4 | **4** |
+| 6. Watch their own | 4 | 5 | 4 | 5 | 4 | 4 | 4 | **4** |
+| 7. Share | 5 | 5 | 4 | 5 | 4 | 5 | 5 | **4** |
+| 8. Come back | 4 | 5 | 5 | 5 | 4 | 4 | 4 | **4** |
+
+- **Understand, Clear 3:** what Pixel Reel is came first on the fifth screen ("Want one of your
+  own?"), after the reel's six scenes. Version 171 puts it straight after the reel, on the
+  second screen of a phone (1.5 screens down at 412 x 915, 2.1 at 320).
+- **Start their own, Clear, First use and No dead ends 3:** the make page says what goes in only
+  in Olly's words ("My notes", "Add a note"); the things to try are all curious questions, none
+  a letter or a bill, though a letter can go in; the paperclip that takes one has no word (his
+  small icon keys); once something is typed there are two ways to send it, the arrow in the box
+  and Make my reel.
+- At 4, each once: nothing on the first screen names Pixel Reel or says someone made this for
+  Jo; "Sound on" may read as a state (as in step 5 above); "Make my next reel" and "My notes"
+  on someone else's reel (Olly's words); two "Send it to someone" at the end, over the picture
+  and under it; empty room in the caption under one-line words (kept for two); no "you made
+  this" moment at the end of a first reel; the link Jo was first sent says nothing of Jo's own
+  reels when they come back to it; Your reels says Remove under one reel and Delete under
+  another.
+- Not marked, as the walk's own doing: "Keep it on this phone" cut by the foot of the first
+  screen (the row under the player on a phone is below the reel and My notes); the clock at 0:16
+  "four seconds after Play" (the walk's presses); a title card's subtitle there in one picture and
+  not the next (it types its words in each time round).
+
 ## Next
 
-Fix, weakest first, earliest in the flow on a tie: Land's Polish (the top edge at the foot of a
+Jo's pass first, where it has the lowest marks: Start their own (a letter among the things to
+try; one way to send what was typed), then the rest of its 4s. Then, weakest first, earliest in
+the flow on a tie: Land's Polish (the top edge at the foot of a
 short laptop's screen with the biggest letters; the stars were Version 167 and the two Plays
 Version 170; the wordless buttons are Olly's small icon keys),
 then step 2's Polish (in The idea the letter's caption and the reel's some 130 pixels apart;
@@ -173,3 +214,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | 4. Wait | The full-screen key is there while it waits (Version 168) | 3 | 3 |
 | 6 Dec 2026 | 4, 5 | The Send button whole on a laptop (Version 169) | 3 | 3 |
 | 6 Dec 2026 | 1. Land | One gold Play at a time (Version 170) | 3 | 3 |
+| 6 Dec 2026 | Jo 2. Understand | What it is, straight after the reel (Version 171): Jo's first pass, from a shared link | 3 | 4, until walked again |
