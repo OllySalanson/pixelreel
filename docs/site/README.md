@@ -2965,3 +2965,18 @@ they were not checked by speech-to-text this time.
 | A reel's page on a 390 phone as the first scene is written: before (left pair), three lines of words, then two, and My notes 27 pixels higher; after (right pair), two lines each time, and nothing moves |
 | --- |
 | ![Four pictures of a reel's page while it is made, Reelie over the sign WRITING. In the first, the words say Claude is reading it and writing the scenes. This takes about half a minute. on three lines; in the second, Claude is writing it: one scene so far. on two, with the buttons and My notes higher up. In the third and fourth, Claude is writing it: about half a minute. and Claude is writing it: one scene so far., each on two lines, with everything under them in the same place.](log/v151-the-wait-moves-nothing.jpg) |
+
+### Version 152
+
+- **A reel with no day leaves the others alone.** Version 148 measures each list of posters,
+  and puts every length under its kind where any poster's would not share a line. On Your
+  reels a reel kept with no day it goes (one that has gone, say) has nothing after its kind,
+  and that empty part sits at a height of its own, which was taken for a second line: so at
+  390, where "Made by you" and "Kept until 5 January" fit on one line, every poster in the
+  list put them on two. Now a part with nothing in it is on no line. Measured on Your reels
+  with two reels and one that has gone: one line at 390 and 320, and two on all three at 320
+  with the biggest letters, where they do not fit.
+
+| Your reels on a 390 phone with a reel that has gone at the foot of the list: before (left), every poster's day under its kind though it fits beside it; after (right), on one line |
+| --- |
+| ![Two pictures of Your reels: How to read your gas meter, Made by you, and Why the sky is blue, Sent to you. On the left each has Kept until 5 January on a line of its own; on the right it is beside Made by you and Sent to you.](log/v152-a-reel-with-no-day-leaves-the-others-alone.jpg) |

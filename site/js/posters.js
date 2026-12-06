@@ -5,7 +5,8 @@
 /** Lines up the kinds and lengths of the posters in one list, measured as it is now. */
 export function lineUpMeta(list) {
   list.classList.remove('meta-under');
-  const wraps = (meta) => new Set([...meta.children].map((one) => one.offsetTop)).size > 1;
+  // a part with nothing in it (a reel kept with no day it goes) sits at its own height, on no line of its own
+  const wraps = (meta) => new Set([...meta.children].filter((one) => one.textContent.trim()).map((one) => one.offsetTop)).size > 1;
   if ([...list.querySelectorAll('.poster-meta')].some(wraps)) list.classList.add('meta-under');
 }
 

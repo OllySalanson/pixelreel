@@ -993,7 +993,7 @@ describe('posters, and the grids of cards on the home page', () => {
 
 describe('a list of posters', () => {
   // side by side, the kind and length fitted on two posters of six across a 390 phone and not on the other four
-  const meta = (...tops) => ({ children: tops.map((offsetTop) => ({ offsetTop })) });
+  const meta = (...tops) => ({ children: tops.map((offsetTop) => ({ offsetTop, textContent: 'A chore' })) });
   const list = (...metas) => {
     const classes = new Set(), wrapped = new Set(metas.filter((one) => new Set(one.children.map((kid) => kid.offsetTop)).size > 1));
     return {
@@ -1014,6 +1014,9 @@ describe('a list of posters', () => {
     room.classList.add('meta-under');
     lineUpMeta(room);
     assert.deepEqual([...room.classes], [], 'on one line again once all of them fit, as on a wider page');
+    const kept = list(meta(0, 0), { children: [{ offsetTop: 0, textContent: 'Made by you' }, { offsetTop: 9, textContent: '' }] });
+    lineUpMeta(kept);
+    assert.deepEqual([...kept.classes], [], 'a part with nothing in it is on no line (Your reels, a reel kept with no day it goes)');
     const empty = list();
     lineUpMeta(empty);
     assert.deepEqual([...empty.classes], [], 'a list with no posters yet');
