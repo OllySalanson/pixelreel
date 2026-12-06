@@ -3101,3 +3101,16 @@ they were not checked by speech-to-text this time.
 | The dusk over Right then. Your turn. on a 390 phone, twice as big: before (left), a blue star on the paper row and a white one on the orange, and after (right), none |
 | --- |
 | ![Two strips of the dithered dusk, paper, gold, orange, plum, then night. On the left a small blue square sits on the top paper row and a white one on the orange rows. On the right there are none.](log/v158-no-stars-on-the-dusk.jpg) |
+
+### Version 159
+
+- **No star on the edge of the night.** Every night band's stars were scattered from its very
+  first row, thickest at the top. Where a band meets a paper one, the foot of every page
+  above all, a star on that row sat against the paper like a drip of it, and a twinkle there
+  lost the top of its cross. The stars now start two rows down, so a star and its twinkle have
+  a row of night above them at least; there are as many, and they sit as before otherwise.
+  The picture for a shared link (`npm run site-art`) is drawn again, as its sky is the same.
+
+| The top of the foot of Your reels at 820 wide, twice as big: before (left), a white star against the paper on the first row; after (right), none |
+| --- |
+| ![Two strips: cream paper above, night below, with a crescent moon on the right. On the left a white pixel hangs from the paper's edge on the first row of the night, and two faint stars sit lower. On the right the first rows of night are clear.](log/v159-no-star-on-the-edge.jpg) |
