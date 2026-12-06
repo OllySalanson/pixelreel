@@ -3049,3 +3049,22 @@ they were not checked by speech-to-text this time.
 | What is it? on a 390 phone: before (left), the scene with Back, Pause, Next and Sound on drawn under it, and after (right), the scene with its heading and words only |
 | --- |
 | ![Two pictures of a dark scene with a gold tag, EVERY SCENE HAS, and one ticked line, One idea. On the left, under it, 4. One thing at a time, One idea. A few plain words. A picture., and four keys, Back, Pause in gold, Next and Sound on. On the right, One thing at a time and the same words, and no keys; the cards under it start higher.](log/v155-what-is-it-shows-a-scene.jpg) |
+
+### Version 156
+
+- **The choices say what to do just over them.** Under "Hard on the eyes? Change it." the
+  words ended "Press one of these, and watch it change.", and then came Make a pixel reel
+  about this, then the six choices: round 40's marker for Sam found that "the first 'one of
+  these' a visitor meets is the wrong thing". The sentence is now just over the six choices,
+  and names them for a screen reader (the list is labelled by it), with the words under the
+  heading ending "This site is made for people who find reading hard work." Like the choices,
+  it is shown only by the script that works them, so where there is none it no longer says to
+  press what is not there. The section is a line taller, 56 pixels at 1280 and 50 at 390.
+- **No choice leaves a word on a line of its own.** At 1280 "A ruler to keep your / place"
+  and "Hear any words you / press" (Priya's marker) each had one word on their second line;
+  the choices' words now balance their lines, as headings do: "A ruler to keep / your place",
+  "Hear any words / you press", and on a phone "Letters made / for dyslexia".
+
+| Make it comfy on the home page at 1280: before (left), "Press one of these" over Make a pixel reel about this, and a word alone under A ruler to keep your and Hear any words you; after (right), the sentence over the choices, and their words balanced |
+| --- |
+| ![Two pictures of Hard on the eyes? Change it. On the left, the words under it end Press one of these, and watch it change., then the teal button, then six choices, two of them with one word on their second line. On the right, the words end hard work., then the teal button, then Press one of these, and watch it change. just over the six choices, each with its words on balanced lines.](log/v156-the-choices-say-what-to-do-over-them.jpg) |

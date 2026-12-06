@@ -17,7 +17,8 @@ what?). All four markers found one thing on the make page: a thing to try presse
 to try went and left their room empty above the note (97 pixels on a 390 phone, measured).
 Version 154 (a thing to try is ticked where it is) takes that away, with words typed and not
 yet added that a press had lost, and a list 1.5 pixels too wide with the biggest letters.
-Version 155 (What is it? shows a scene, not a player) takes away one of step 2's.
+Version 155 (What is it? shows a scene, not a player) takes away one of step 2's, and Version
+156 (the choices say what to do just over them) two more.
 Not marked, as they are the walk's own doing or measured false: a title card's words gone or
 half typed (the make page's after a press, VOLCANO at 30 seconds, "Expain": a player waiting
 to be played loops its first scene, and a title card drops in again each time round); white
@@ -50,10 +51,10 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    down"); with the biggest letters at 1366 x 650 the gold Make a pixel reel now is cut by the
    foot of the screen; "Aa" and the bar's Claude button say nothing on a phone. Plus the chip.
 2. **Understand.** Since Version 155 What is it? shows a scene, not a drawn player whose keys
-   nobody could press (with Pause lit it read as a reel playing by itself). Still: in Make it
-   comfy, "Press one of these" has the teal button between it and the choices (Sam), and "A
-   ruler to keep your / place" leaves a word alone (Priya); small pixel labels in the
-   pictures; the page is long (Priya: about 19 screens). Plus Olly's words.
+   nobody could press (with Pause lit it read as a reel playing by itself), and since Version
+   156 Make it comfy says "Press one of these" just over its choices, not over the teal
+   button, and no choice leaves a word alone. Still: small pixel labels in the pictures; the
+   page is long (Priya: about 19 screens). Plus Olly's words.
 3. **Start a first reel.** Since Version 154 a thing to try is ticked where it is pressed, and
    nothing goes or moves. Still: with the biggest letters at 1366 x 650 the box and Make my reel
    are under the foot of the screen (a press brings Make my reel into sight, 137 pixels up); the
@@ -77,8 +78,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 
 ## Next
 
-Fix, weakest first: Make it comfy's order and its lone words (step 2); then walk again with
-fresh eyes. Still not a fix of ours: Olly's words, his
+Fix, weakest first: the bar says which page is open (step 7, Priya), then the length that
+changes after "It is ready" (step 4); then walk again with fresh eyes. Still not a fix of ours: Olly's words, his
 small icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may
 go under 32rem there).
 
@@ -132,3 +133,4 @@ go under 32rem there).
 | 6 Dec 2026 | - | Round 40: every step walked again, marked by four fresh agents | 3 (all) | 3 (all) |
 | 6 Dec 2026 | 3. Start a first reel | A thing to try is ticked where it is (Version 154) | 3 | 3 |
 | 6 Dec 2026 | 2. Understand | What is it? shows a scene, not a player (Version 155) | 3 | 3 |
+| 6 Dec 2026 | 2. Understand | The choices say what to do just over them (Version 156) | 3 | 3 |
