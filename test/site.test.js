@@ -811,6 +811,20 @@ describe('what a reel offers at its end, taller than its picture', () => {
     assert.equal(r.end.style.minHeight, '');
     assert.ok(!r.root.classes.has('end-over') && !r.seek.classes.has('is-under'));
   });
+
+  it('offers Watch it again only where it lies over the buttons, whose Again says the same', () => {
+    assert.ok(!mark(reel(140)).root.classes.has('keys-under'), 'in the picture, the buttons are in sight under it');
+    assert.ok(!mark(reel(243)).root.classes.has('keys-under'), 'over the words but short of the buttons');
+    const r = mark(reel(300));
+    assert.ok(r.root.classes.has('keys-under') && r.playKey.parentElement.classes.has('is-under'), 'over the buttons: it is the way to watch again');
+    r.end.hidden = true;
+    assert.ok(!mark(r).root.classes.has('keys-under'));
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel:not\(\.keys-under\) \.reel-end \[data-again\] \{ display: none; \}/);
+    // measured again when the letters change, as the words over the end take more room or less in a picture as it was
+    const player = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(player, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); \}\)/);
+    assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); \}\)/);
+  });
 });
 
 describe('the names under a reel\'s picture', () => {
@@ -840,8 +854,8 @@ describe('the names under a reel\'s picture', () => {
     assert.equal(hold(none).cap.style.minHeight, '');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-cap \{ display: grid; grid-template-columns: 1fr auto; align-content: start;/, 'what is spare goes after the words');
     const code = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(code, /this\.markEndOver\(\); this\.pairKeys\(\); this\.holdCaption\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size');
-    assert.match(code, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); \}\)/, 'or the letters do');
+    assert.match(code, /this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size, before the end\'s reach is');
+    assert.match(code, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); \}\)/, 'or the letters do');
   });
 });
 

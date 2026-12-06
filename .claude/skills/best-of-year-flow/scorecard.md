@@ -22,7 +22,7 @@ stars); My notes "off centre" on a 320 phone (26 pixels in from the left, and it
 one colour). Then Version 139 (four keys in two rows, whatever the letters) took away what
 round 18 saw on the way, and Version 140 (a thing to try leaves the page where it was, and a
 note no taller than its words) two of step 3's reasons, and Version 141 (every Send says
-Link copied) one of step 6's.
+Link copied) one of step 6's, and Version 142 (one way to watch it again) one of step 5's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -61,8 +61,8 @@ what to ask a reel about; and "Claude", never said to be an AI.
 4. **Wait.** For half a minute a still Reelie beside an empty My notes; nothing says "ready",
    the words just change; the length changes as Peter's lines come in; with the biggest letters
    at 1366 x 650 the words saying what is happening are under the foot of the screen.
-5. **Watch.** At the end Watch it again and Again both replay, and Make my next reel (My notes)
-   and Make another reel are two makes with two names, among seven next steps; "Sound on" may
+5. **Watch.** Since Version 142 the end has one way to watch it again in sight, not two.
+   Still: Make my next reel (My notes) and Make another reel are two makes with two names; "Sound on" may
    read as a state; with the biggest letters at 1366 x 650 the caption and keys are under the
    foot of the screen while it plays; the end card is a plain black frame.
 6. **Share.** Since Version 141 every Send of a reel says Link copied when one is pressed.
@@ -75,11 +75,10 @@ what to ask a reel about; and "Claude", never said to be an AI.
 
 ## Next
 
-Fix, weakest first: Watch it again beside Again (step 5);
-"about a minute" beside 1:15 (step 1); the meta lines, the card rows and the radio's resting
-waves (step 2); the moon on its rule (step 7). Still not a fix of ours: Olly's words, his small
-icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may go under
-32rem there).
+Fix, weakest first: "about a minute" beside 1:15 (step 1); the meta lines, the card rows and
+the radio's resting waves (step 2); the moon on its rule (step 7). Still not a fix of ours:
+Olly's words, his small icon keys, and the fold with the biggest letters at 1366 x 650 (whether
+the player may go under 32rem there).
 
 ## History
 
@@ -116,3 +115,4 @@ icon keys, and the fold with the biggest letters at 1366 x 650 (whether the play
 | 6 Dec 2026 | 2, 3, 4, 5 | Four keys in two rows, whatever the letters (Version 139) | 3 | 3 |
 | 6 Dec 2026 | 3. Start a first reel | A thing to try leaves the page where it was, and a note no taller than its words (Version 140) | 3 | 3 |
 | 6 Dec 2026 | 6. Share | Every Send says Link copied (Version 141) | 3 | 3 |
+| 6 Dec 2026 | 5. Watch | One way to watch it again (Version 142) | 3 | 3 |

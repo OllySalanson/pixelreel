@@ -192,6 +192,8 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
    on a full screen, where that button is the way back */
 .reel.end-over .is-under, .reel.end-over .reel-words.is-under > p.on { visibility: hidden; }
 .reel.end-over:not(.is-full) .reel-end { z-index: 4; }
+/* Watch it again, only where it lies over the buttons and their Again (markEndOver, player.js) */
+.reel:not(.keys-under) .reel-end [data-again] { display: none; }
 .reel-end p { max-width: none; margin-bottom: 0.4rem; font: 2.25rem/1.1 var(--pixel); color: var(--gold); }
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
 .reel-big:hover { filter: brightness(1.06); }
