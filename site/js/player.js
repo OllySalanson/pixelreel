@@ -63,7 +63,7 @@ const pacedUtterance = (clock) => window.SpeechSynthesisUtterance && class exten
  * than the four falling to three uneven rows; only where a single word is too wide even so do
  * they wrap as they will.
  */
-export function pairKeys(keys) {
+function pairKeys(keys) {
   keys.classList.remove('paired', 'wordy');
   const shown = [...keys.children].filter((button) => button.offsetWidth);
   if (shown.length !== 4 || new Set(shown.map((button) => button.offsetTop)).size === 1) return;
@@ -76,19 +76,6 @@ export function pairKeys(keys) {
   if (!fits()) keys.classList.remove('paired', 'wordy');
 }
 
-/**
- * The player drawn on the home page (What is it?) lays out its four buttons as a real one
- * does, by the same rule: at a width where every real player has them on one row, so has it,
- * whatever the letters. (A width set in the style sheet paired them on every phone.)
- */
-export function startDrawnKeys() {
-  for (const drawn of document.querySelectorAll('.specimen')) {
-    const keys = drawn.querySelector('.specimen-keys'), pair = () => pairKeys(keys);
-    new ResizeObserver(pair).observe(drawn.querySelector('canvas'));   // as wide as the player, and only as tall as that makes it
-    document.fonts?.addEventListener('loadingdone', pair);
-    new MutationObserver(pair).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
-  }
-}
 
 /** Sizes a canvas showing a 320 x 180 picture so each of its pixels is a whole number of the screen's. */
 export function fitCanvas(canvas) {

@@ -1046,21 +1046,18 @@ describe('a list of posters', () => {
 });
 
 describe('the player\'s four buttons', () => {
-  it('are the same in the drawn player on the home page, word for word, and go two by two where a real one\'s would', () => {
-    const drawn = [.../<div class="specimen-keys" aria-hidden="true">([\s\S]*?)<\/div>/.exec(html.home)[1].matchAll(/<span(?: class="on")?>([^<]+)<\/span>/g)].map((m) => m[1]);
-    assert.deepEqual(drawn, ['Back', 'Pause', 'Next', 'Sound on']);
+  it('are a real player\'s only: the scene taken apart in What is it? has none drawn, which nobody could press', () => {
+    // with Pause lit, round 40's marker for Maureen read the drawn player as a reel playing by itself, and Sam's
+    // found it had no strip, clock or full-screen key as a real one has: a scene, its picture, heading and words
+    const scene = /<figure class="specimen"[\s\S]*?<\/figure>/.exec(html.home)[0];
+    assert.match(scene, /^<figure class="specimen" aria-label="A scene from a pixel reel: a picture, a heading and a short caption\.">/);
+    assert.match(scene, /<p class="specimen-title">One thing at a time<\/p>/, 'no number: there is no reel round it to count in');
+    assert.doesNotMatch(scene, /specimen-keys|<span|Pause|Sound on/);
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), code = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.doesNotMatch(css, /specimen-keys/);
+    assert.doesNotMatch(code + readFileSync(root('site/js/main.js'), 'utf8'), /startDrawnKeys/);
+    assert.match(code, /pairKeys\(\) \{ if \(this\.keys\) pairKeys\(this\.keys\); \}/, 'a real player pairs its own');
     assert.match(playerHtml('gas-meter'), /<span class="on">Sound on<\/span>/, 'what a real player\'s sound key says while the sound is on');
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.specimen-keys\.paired \{ display: grid; grid-template-columns: 1fr 1fr; \}\n\.specimen \.specimen-keys\.paired span \{ white-space: nowrap; padding-inline: 0\.2rem; \}/);
-    assert.doesNotMatch(css, /@container specimen/, 'not at a width of its own, which paired them on every phone');
-  });
-
-  it('are paired in the drawn player by a real player\'s rule, measured again as the page or its letters change', () => {
-    const code = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(code, /pairKeys\(\) \{ if \(this\.keys\) pairKeys\(this\.keys\); \}/, 'one rule, for both');
-    assert.match(code, /const keys = drawn\.querySelector\('\.specimen-keys'\), pair = \(\) => pairKeys\(keys\);\n {4}new ResizeObserver\(pair\)\.observe\(drawn\.querySelector\('canvas'\)\);/);
-    assert.match(code, /document\.fonts\?\.addEventListener\('loadingdone', pair\);\n {4}new MutationObserver\(pair\)\.observe\(document\.documentElement, \{ attributes: true, attributeFilter: \['data-font', 'data-size', 'data-space'\] \}\);/);
-    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nstartDrawnKeys\(\);\n/);
   });
 
   /** A row of four keys as a browser lays it out: on one row or not, and paired, as wide as `pairedWidth` (the player has `room`), each button `tight` for its words on one line or not, and whether its words fit on two (`wordyFits`). */
@@ -1081,8 +1078,6 @@ describe('the player\'s four buttons', () => {
     assert.equal(pair(row({ pairedWidth: 271 })), 'paired wordy', 'not paired out past the player\'s edge');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-keys\.paired button \{ white-space: nowrap; \}\n\.reel-keys\.paired\.wordy button \{ white-space: normal; \}/);
-    assert.match(css, /\n\.specimen \.specimen-keys\.paired\.wordy span \{ white-space: normal; line-height: 1\.2; \}/, 'and the drawn player\'s, by the same rule');
-    assert.match(css, /\n\.specimen-keys span \{ flex: 1 0 auto; display: grid; align-content: center;/, 'its words in the middle of a key, as a real key has them');
   });
 
   it('wrap as they will only where a single word is too wide even so', () => {

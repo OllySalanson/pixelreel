@@ -3028,3 +3028,24 @@ they were not checked by speech-to-text this time.
 | On a 390 phone, My notes on the make page: as it opens (left); after pressing "How does a plane stay up?" before (middle), the things to try gone and the note under an empty band; and now (right), ticked where it was pressed |
 | --- |
 | ![Three pictures of My notes. On the left, My notes, Try one, Why do cats knead blankets? and How does a plane stay up?, each with a gold plus, the line, and Make my reel in blue. In the middle, under My notes an empty band, then the note How does a plane stay up? with an X, the line, and Make my reel in gold. On the right, the same as on the left but How does a plane stay up? has a gold tick in place of its plus and a gold frame, and Make my reel is gold.](log/v154-a-thing-to-try-is-ticked-where-it-is.jpg) |
+
+### Version 155
+
+- **What is it? shows a scene, not a player.** What is it? on the home page shows a scene
+  taken apart: its picture, its heading and its words, and under them a player's four keys,
+  drawn, with Pause lit. Nobody could press them. Rounds 11 and 18 found they said other words
+  than a real player's and were laid out otherwise, and Versions 126, 133 and 139 made them
+  the same. Round 40 found what that made of it: with its picture moving and Pause lit,
+  Maureen's marker read it as "the demo reel playing on its own", and Sam's found it had no
+  strip, clock or full-screen key, as a real player has. A drawing as like a player as that is
+  one that is pressed, and does nothing. Now it is a scene: its picture, its heading and its
+  words, and no keys, and its heading has no number, as there is no reel round it to count in
+  ("One thing at a time", not "4. One thing at a time"). Being in charge of a reel, Pause, Go
+  back and Watch it twice, is still beside it, in words, under You're in charge; and the page's
+  first player, a screen up, is a real one. The scene is 59 pixels shorter at 390, 60 at 1280
+  and 76 at 1366 with the biggest letters; the script that laid out its keys as a real
+  player's is gone.
+
+| What is it? on a 390 phone: before (left), the scene with Back, Pause, Next and Sound on drawn under it, and after (right), the scene with its heading and words only |
+| --- |
+| ![Two pictures of a dark scene with a gold tag, EVERY SCENE HAS, and one ticked line, One idea. On the left, under it, 4. One thing at a time, One idea. A few plain words. A picture., and four keys, Back, Pause in gold, Next and Sound on. On the right, One thing at a time and the same words, and no keys; the cards under it start higher.](log/v155-what-is-it-shows-a-scene.jpg) |
