@@ -117,6 +117,9 @@ export const STILL = 'This line is still being recorded. It plays in a moment.';
  */
 export const ROOM = 'Under each picture go a few words, and Peter says more about them.';
 
+/** A name as long as the longest of the reels here: the wait keeps the room it takes under the picture until Claude names the reel. */
+export const LONG_NAME = 'Your pension letter, in plain words';
+
 export function waitingWords(who = 'Peter') {
   const many = 12;
   return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, {}]

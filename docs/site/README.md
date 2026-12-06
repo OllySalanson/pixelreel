@@ -3202,3 +3202,24 @@ they were not checked by speech-to-text this time.
 | Where the player and My notes meet, four times bigger: on the left before, on the right after. At the top, the tops of the two frames at 1280; in the middle, their feet; at the foot, the left end of the line between them on a 390 phone |
 | --- |
 | ![Six enlarged pictures of cream frame lines on navy. On the left, each cream line along the top and the foot is broken by a dark strip where the two frames meet, a dark line runs down between them beside the cream, and on the phone a dark line runs across under the cream at the join and cuts the cream line down the side. On the right, the cream lines run on unbroken, with one cream line meeting them in a T, and no dark strip.](log/v163-one-frame-round-the-player-and-my-notes.jpg) |
+
+### Version 164
+
+- **The reel's name moves nothing when it comes.** While a reel is written, its page shows
+  what was asked for, or "Your reel" to anyone else, until Claude names it. Version 160 kept
+  the room of the longest of those, but not of the name still to come: on a 390 phone "How does
+  a plane stay up?" took one line, "How to read your gas meter" two, and the moment it came,
+  the buttons, My notes and everything under them moved down 31 pixels (round 45). Until a reel
+  has its name, the room of a long one is kept too: "Your pension letter, in plain words", the
+  longest of the reels here (`LONG_NAME` in `site/js/reels.js`, which a test holds to that).
+  Of the 43 names of the reels here and on the test bench, and two things to try, it has room
+  for all but one at 320 (37 letters, on three lines), and for all at 390 and at 1280, where
+  each takes one. What room is spare goes after
+  the words, as it already did. Measured from the moment the page opens to the moment it can
+  be played at 320 x 700, 390 x 844 and 1366 x 650 with the biggest letters: nothing under the
+  picture moves. `scripts/site-fit.js` and `scripts/site-press.js` on a reel's page while it
+  is written, at 320, 390 and 1280: all well.
+
+| A reel being written on a 390 phone: on the left before, on the right after, each first with what was asked for and then once the reel's own name has come |
+| --- |
+| ![Four phone screens of a reel being written, Reelie over a sign saying Writing. In the two on the left, the name under the picture is "How does a plane stay up?" on one line, and then "How to read your gas meter" on two, and the buttons and My notes under it are lower in the second. In the two on the right, the same two names, with a line's room kept under the first, and the buttons and My notes in the same place in both.](log/v164-the-reels-name-moves-nothing-when-it-comes.jpg) |
