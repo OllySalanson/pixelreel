@@ -149,6 +149,7 @@ export function startNotes(id, { first = false } = {}) {
   const list = document.getElementById('mynotes-list'), form = document.getElementById('mynotes-add'), box = document.getElementById('mynotes-box');
   const mic = document.getElementById('mynotes-mic'), saver = document.getElementById('mynotes-save'), make = document.getElementById('mynotes-make'), says = document.getElementById('mynotes-says');
   const filer = document.getElementById('mynotes-file'), files = document.getElementById('mynotes-files');
+  const trying = document.getElementById('mynotes-try');   // things to try, on the make page while it is empty
   const paper = document.getElementById('mynotes-paper'), crossed = document.getElementById('mynotes-cross');
   const storage = deviceStorage();
   let notes = readNotes(storage, id), followable = false, busy = false;
@@ -189,6 +190,10 @@ export function startNotes(id, { first = false } = {}) {
     mic.disabled = full() || micBusy;
     saver.disabled = full();
     filer.disabled = busy;
+    if (trying) {
+      trying.hidden = notes.length > 0 || Boolean(clipped);
+      for (const one of trying.querySelectorAll('button')) one.disabled = busy;
+    }
     if ((held === mic && mic.hidden) || (held === saver && saver.hidden)) (after === 'mic' ? mic : after === 'save' ? saver : box).focus();   // the key in hand gave way to the other
   }
 
@@ -240,8 +245,8 @@ export function startNotes(id, { first = false } = {}) {
     if (focus !== null) list.querySelectorAll('.mynotes-note:not(.is-file) .mynotes-x')[focus]?.focus();
   }
 
-  /** Keeps what is in the line as a note; false only when it cannot be one (a link to a video), which is said. */
-  function save() {
+  /** Keeps what is in the line as a note; false only when it cannot be one (a link to a video), which is said. `how` it got there is counted. */
+  function save(how = saidIt ? 'said' : 'typed') {
     const note = tidyNote(box.value, { first });
     // Claude cannot watch a video, so a link to one is said so at once, and stays in the line, rather than cost a reel that cannot be made
     if (note && isVideoLink(note)) { says.textContent = VIDEO_SAYS; box.select(); return false; }
@@ -249,7 +254,7 @@ export function startNotes(id, { first = false } = {}) {
     grow();
     if (!note || full()) { settle(); return true; }
     notes = [...notes, note];
-    stepOnce('note_added', { how: saidIt ? 'said' : 'typed' });
+    stepOnce('note_added', { how });
     saidIt = false;
     if (!keep()) says.textContent = 'This browser will not keep notes, so they go when the page is left.';
     else says.textContent = '';
@@ -482,6 +487,15 @@ export function startNotes(id, { first = false } = {}) {
   for (const suggestion of document.querySelectorAll('button[data-suggest]')) {
     suggestion.addEventListener('click', () => { if (!busy) makeFrom([suggestion.dataset.suggest], null, 'suggestion'); });
   }
+  // things to try, in My notes on the make page while it is empty: one press puts one in as a
+  // note, and the one button, now gold, makes the reel. Nothing is made until it is pressed.
+  for (const one of trying?.querySelectorAll('button[data-try-note]') ?? []) {
+    one.addEventListener('click', () => {
+      if (busy) return;
+      add(one.textContent, { how: 'tried' });
+      make.focus();
+    });
+  }
   // coming back to this page with Back finds the button ready again
   addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; says.textContent = ''; settle(); } });
 
@@ -490,10 +504,10 @@ export function startNotes(id, { first = false } = {}) {
    * a phone), makes a reel of it at once, and of it alone: notes already on the page, which
    * the person has not seen go, are not mixed into it, and stay for another reel.
    */
-  function add(words, { andMake = false } = {}) {
+  function add(words, { andMake = false, how = 'typed' } = {}) {
     const note = tidyNote(words, { first });
     box.value = words;
-    if (!save()) return;   // a link to a video, which Claude cannot watch: said, and nothing is made
+    if (!save(how)) return;   // a link to a video, which Claude cannot watch: said, and nothing is made
     // words dropped on the line keep only what a note holds, as a paste does: said, rather than lost without a word
     if (String(words ?? '').replace(/\s+/g, ' ').trim().length > (first ? TEXT_MAX : NOTE_MAX)) says.textContent = cutShort(first);
     if (andMake && note) makeFrom([note], null, 'shared');

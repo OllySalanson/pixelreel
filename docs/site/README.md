@@ -2304,3 +2304,21 @@ they were not checked by speech-to-text this time.
 | The home page's player on a 390 wide phone before Play, its bar's left end: before (left) and after (right) |
 | --- |
 | ![Two close-ups of the left end of a player's bar. On the left, a white block covers the cream frame beside the bar. On the right, the frame runs unbroken and a thin white mark sits just inside the bar.](log/v115-seek-edge.jpg) |
+
+### Version 116
+
+- **The make page shows what to put in, and has something to press, before anything is
+  watched.** A first-timer met a reel to watch and a box called My notes that said only "Add a
+  note": what could go in, and the four things to try, came only at the end of the 48-second
+  reel beside it. On a laptop the box was a tall empty panel; at 1366 x 650 with the biggest
+  letters its line was under the fold, so nothing on the first screen could be pressed but
+  Play. Now, while My notes is empty on the make page, it has "Try one" just above its line:
+  the same four questions as the reel's end (two of them under the player on a phone, the two
+  Peter names). One press puts one in as a note, and Make my reel turns gold, still the one
+  button that makes a reel; nothing is made until it is pressed. They go once there is a note,
+  a photo or a PDF, and the box is then as it is beside every reel. Beside a reel there are
+  none: notes there are about that reel.
+
+| The make page as a first-timer finds it, on a 390 x 844 phone and at 1280 x 800: before (top) and after (bottom) |
+| --- |
+| ![Four pictures of the make page. In the top two, beside or under the reel How to make a pixel reel, My notes has only its title, a line saying Add a note and a dark Make my reel button; on the laptop the panel is a tall empty space. In the bottom two, above the line it says Try one, with questions each in a box with a gold plus: Why do cats knead blankets? and How does a plane stay up? on the phone, and those and Why is yawning catching? and How do bees make honey? on the laptop.](log/v116-make-try-one.jpg) |

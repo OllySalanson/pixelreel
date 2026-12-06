@@ -722,7 +722,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it to someone worked | `method` (`share` or `copy`), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to `/make` | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed or said), `mic_on`, `file_added`, `make_pressed` (`how`: button, suggestion, shared, simpler, shorter; `notes`, `file`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` on a reel, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, or tried: one of the things to try in an empty My notes on the make page), `mic_on`, `file_added`, `make_pressed` (`how`: button, suggestion, shared, simpler, shorter; `notes`, `file`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` on a reel, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

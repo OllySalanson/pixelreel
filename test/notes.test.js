@@ -119,8 +119,8 @@ describe('My notes', () => {
     const make = sitePage('make', 'https://reels.example');
     const lookedIn = (script) => [...readFileSync(new URL(`../site/js/${script}`, import.meta.url), 'utf8').matchAll(/getElementById\('([a-z-]+)'\)/g)].map(([, id]) => id);
     for (const id of lookedIn('watch.js')) assert.ok(page.includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
-    // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude is the make page's own
-    const own = ['make-elsewhere'];
+    // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty, are the make page's own
+    const own = ['make-elsewhere', 'mynotes-try'];
     for (const id of lookedIn('notes.js')) {
       assert.ok(make.includes(` id="${id}"`), `notes.js: the make page has nothing called ${id}`);
       if (!own.includes(id)) assert.ok(page.includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);
