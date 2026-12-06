@@ -3068,3 +3068,21 @@ they were not checked by speech-to-text this time.
 | Make it comfy on the home page at 1280: before (left), "Press one of these" over Make a pixel reel about this, and a word alone under A ruler to keep your and Hear any words you; after (right), the sentence over the choices, and their words balanced |
 | --- |
 | ![Two pictures of Hard on the eyes? Change it. On the left, the words under it end Press one of these, and watch it change., then the teal button, then six choices, two of them with one word on their second line. On the right, the words end hard work., then the teal button, then Press one of these, and watch it change. just over the six choices, each with its words on balanced lines.](log/v156-the-choices-say-what-to-do-over-them.jpg) |
+
+### Version 157
+
+- **The bar says which page is open.** Round 40's marker for Priya found that the bar never
+  showed which page was open, and that its gold Make a pixel reel stayed lit on the make page
+  beside Make my reel, a second gold thing to press. Now the service marks every link to the
+  page it draws as the page someone is on (`aria-current`, from `markHere` in
+  `service/site.mjs`), so the mark is there from the first paint and the bar never changes
+  after. On Your reels its link is cream and underlined in gold. On the make page Make a pixel
+  reel is the same button in navy with gold words and a gold frame. On the Claude page the
+  Claude box is framed in gold. The menu's "You are here" row and the foot's link take the same
+  mark, which the menu's script used to add once the page was shown. Where the system picks the
+  colours, which drops the gold frames, the marked box's edge is in the highlight colour. Every
+  key in the bar keeps its size and place, measured on all three pages at 1280 and 390.
+
+| The bar at 1280 on the make page, Your reels and the Claude page (top to bottom): before (left), all three alike; after (right), Make a pixel reel in navy framed in gold, Your reels underlined in gold, and Claude framed in gold |
+| --- |
+| ![Six pictures of the bar across the top of the site. On the left, three bars that are all alike: How it works, Examples, Questions and Your reels in grey, a gold Make a pixel reel, a Claude box and Aa. On the right, the same three bars, each marking its own page: Make a pixel reel navy with gold words and frame, Your reels cream and underlined in gold, the Claude box framed in gold.](log/v157-the-bar-says-where-you-are.jpg) |

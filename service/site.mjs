@@ -4,6 +4,7 @@
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
 import { NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { leadsHere } from '../site/js/menu.js';
 import { qrSvg } from '../site/js/qr.js';
 import { waitingFor, waitingWords } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
@@ -562,7 +563,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ...siteModules().map((module) => `<link rel="modulepreload" href="${module}">`),
     ...(fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`)
   ];
-  return fill(dropComments(readFileSync(siteFile('layout.html'), 'utf8')), {
+  return fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')), path), {
     ...links,
     count: counting ? ` data-count="${escapeHtml(counting)}"` : '',   // count.js counts the page's visits with Google Analytics
     ahead: ahead.join('\n'),
@@ -577,6 +578,13 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     main
   });
 }
+
+/**
+ * The layout with every link to the page it is drawn for marked as the page someone is on: in
+ * the bar (Your reels, Make a pixel reel, Claude), the menu ("You are here") and the foot.
+ * Marked here, it is there when the page is first shown, rather than changing the bar after.
+ */
+const markHere = (layout, path) => layout.replace(/<a ([^>]*?)href="([^"]*)"([^>]*)>/g, (tag, before, href, after) => (leadsHere(href, path) ? `<a ${before}href="${href}"${after} aria-current="page">` : tag));
 
 /** What the site tells search engines' robots: keep out, until it is listed; and never look at people's reels. */
 export function robotsTxt(baseUrl, listed = false) {

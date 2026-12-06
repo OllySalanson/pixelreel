@@ -18,7 +18,8 @@ to try went and left their room empty above the note (97 pixels on a 390 phone, 
 Version 154 (a thing to try is ticked where it is) takes that away, with words typed and not
 yet added that a press had lost, and a list 1.5 pixels too wide with the biggest letters.
 Version 155 (What is it? shows a scene, not a player) takes away one of step 2's, and Version
-156 (the choices say what to do just over them) two more.
+156 (the choices say what to do just over them) two more. Version 157 (the bar says which
+page is open) takes one of step 7's.
 Not marked, as they are the walk's own doing or measured false: a title card's words gone or
 half typed (the make page's after a press, VOLCANO at 30 seconds, "Expain": a player waiting
 to be played loops its first scene, and a title card drops in again each time round); white
@@ -73,13 +74,13 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    reel; nothing shows what the friend will get.
 7. **Come back.** Since Version 153 a poster has a small Play (at 1280 it covers the corner of
    the offside pitch). Still: with one reel and the biggest letters at 1366 x 650, Make another
-   reel is under the foot of the screen; the welcome back is a small tag; the bar does not say
-   which page is open (Priya); a reel on Your reels has no Send.
+   reel is under the foot of the screen; the welcome back is a small tag; a reel on Your reels
+   has no Send. Since Version 157 the bar says which page is open, from the first paint.
 
 ## Next
 
-Fix, weakest first: the bar says which page is open (step 7, Priya), then the length that
-changes after "It is ready" (step 4); then walk again with fresh eyes. Still not a fix of ours: Olly's words, his
+Fix, weakest first: the length that changes after "It is ready" (step 4); then walk again
+with fresh eyes. Still not a fix of ours: Olly's words, his
 small icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may
 go under 32rem there).
 
@@ -134,3 +135,4 @@ go under 32rem there).
 | 6 Dec 2026 | 3. Start a first reel | A thing to try is ticked where it is (Version 154) | 3 | 3 |
 | 6 Dec 2026 | 2. Understand | What is it? shows a scene, not a player (Version 155) | 3 | 3 |
 | 6 Dec 2026 | 2. Understand | The choices say what to do just over them (Version 156) | 3 | 3 |
+| 6 Dec 2026 | 7. Come back | The bar says which page is open (Version 157) | 3 | 3 |
