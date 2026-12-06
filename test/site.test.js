@@ -871,7 +871,16 @@ describe('Next on the last scene of a reel', () => {
     const code = readFileSync(root('site/js/player.js'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(code, /if \(this\.nextRests\(state\)\) this\.nextKey\.setAttribute\('aria-disabled', 'true'\);\n\s+else this\.nextKey\.removeAttribute\('aria-disabled'\);/, 'aria-disabled, not disabled: it keeps the keyboard\'s place');
     assert.match(theatre, /\n {4}hasPast: more\n/);
-    assert.match(css, /\n\.reel-keys button\[aria-disabled="true"\], \.reel-keys button\[aria-disabled="true"\]:hover \{ opacity: 0\.4;/);
+    assert.match(css, /\n\.reel-keys button:disabled, \.reel-keys button\[aria-disabled="true"\], \.reel-keys button\[aria-disabled="true"\]:hover \{ opacity: 0\.4; color: var\(--cream\); background: var\(--dusk\);/);
+  });
+
+  it('are all switched off alike while a reel is made, gold Play too, and out of the pointer\'s way', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    // Play keeps its own gold and dark words otherwise, and faded they were a muddy olive
+    assert.match(css, /\n\.reel-keys \.reel-play \{ color: #141b2d; background: var\(--gold\);/);
+    assert.match(css, /\n\.reel-keys button:disabled, [^{]*\{ opacity: 0\.4; color: var\(--cream\); background: var\(--dusk\); cursor: default; \}/, 'the look of Next resting, which outweighs Play\'s own');
+    assert.match(css, /\n\.reel-keys button:disabled \{ pointer-events: none; \}/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /for \(const key of keys\) key\.disabled = !on;/);
   });
 
   it('goes on to the next reel instead, where the page plays one after another', () => {

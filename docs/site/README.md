@@ -2682,3 +2682,16 @@ they were not checked by speech-to-text this time.
 | Your reels on a 390 phone: Renamed. before (first), out of sight under the list, and after (second), under the reel; the last reel deleted, before (third), No reels yet and nothing said, and after (fourth) |
 | --- |
 | ![Four pictures of Your reels. In the first, the volcano reel has been renamed Volcano, for Sam, and nothing under it says so. In the second, "Renamed." is under its Rename and Delete. In the third, after the last reel was deleted, the page says only "No reels yet." In the fourth, a dashed frame says "Deleted: How to read your gas meter. It is gone for good." above Make another reel.](log/v136-your-reels-says-what-was-done-where-it-was-done.jpg) |
+
+### Version 137
+
+- **A switched-off key has one look.** While a reel is made its four keys are switched off,
+  faded to 40 per cent. Faded, Play's gold over the dark player was a muddy olive with dark
+  words on it, beside three keys that plainly looked off. Round 18's markers read it as
+  broken. Next resting at the end of a reel (Version 127) already had a look for off: dusk,
+  cream words, faded. Every switched-off key now has that look, Play's too, so all four look
+  alike while a reel is made, and Play turns gold the moment it is ready.
+
+| A reel's keys on a 390 phone while it is made: before (left), Play an olive box, and after (middle), all four alike; at the end of a reel (right), Next resting with the same look |
+| --- |
+| ![Three pictures of a player's keys. On the left, Back, Next and Sound on are faded blue and Play is a faded olive with dark words. In the middle, all four are faded blue with pale words. On the right, at the end of a reel, Back, Again and Sound on are lit and Next is faded blue with pale words, like the middle ones.](log/v137-a-switched-off-key-has-one-look.jpg) |
