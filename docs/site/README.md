@@ -2924,3 +2924,20 @@ they were not checked by speech-to-text this time.
 | Your reels at 1280 with one reel made here and one sent: before (top), "Yours" and "Sent to you"; after (bottom), "Made by you" and "Sent to you" |
 | --- |
 | ![Two pictures of Your reels with two posters, How to read your gas meter and Why the sky is blue, Rename and Delete under the first and Rename and Remove under the second. In the top one the first says Yours, Kept until 5 January; in the bottom one it says Made by you, Kept until 5 January. The second says Sent to you in both.](log/v149-made-by-you.jpg) |
+
+### Version 150
+
+- **It says when it is ready.** While a reel is made its page says what is being done ("Claude
+  is writing it: 6 scenes so far.", "Peter is recording scene 3 of 6."), and since Version 131
+  the tab says Ready once it can be played. The page itself did not: the words under the
+  picture went straight on to "Sound will start. Use Next and Back any time.", the words every
+  reel has before Play, and what a screen reader is told went quiet. Round 25's markers for
+  Sam, Priya and the 320 phone all saw that nothing said it was ready. Now a reel waited for on
+  its page says "It is ready. Press Play to hear it." the moment it can be played, under the
+  picture and to a screen reader. A page opened once the reel was made says what it always did,
+  and so does a reel with words of its own before Play. Measured: the new words never take more
+  lines than the ones they replace, at all 27 settings at 320 and at 390.
+
+| A reel's page on a 390 phone the moment the reel can be played: before (left), "Sound will start. Use Next and Back any time."; after (right), "It is ready. Press Play to hear it." |
+| --- |
+| ![Two pictures of a reel called How a volcano works, its first picture with a big Play button over it. On the left the words under it say Sound will start. Use Next and Back any time. On the right they say It is ready. Press Play to hear it.](log/v150-it-says-when-it-is-ready.jpg) |

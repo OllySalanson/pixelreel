@@ -579,6 +579,17 @@ describe('waiting for a reel that is being made', () => {
     assert.doesNotMatch(readFileSync(root('service/server.mjs'), 'utf8'), /Making: /);
   });
 
+  it('says it is ready the moment it can be played, on the page and to a screen reader, where it would say what Play does', () => {
+    // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /\nexport const READY = 'It is ready\. Press Play to hear it\.';\n/, 'in no more room than those words, at any of the 27 settings at 320 and 390');
+    const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
+    assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
+    assert.match(begin, /says\.textContent = waited \? READY : '';/);
+    assert.match(begin, /if \(waited && show\.reel\.intro === INTRO\) show\.reel\.intro = READY;/, 'a reel with words of its own before Play keeps them');
+    assert.ok(begin.indexOf('show.reel.intro = READY') < begin.indexOf('player.open('), 'before the player shows them');
+  });
+
   it('says which of the two jobs is being done, in a word for the screen and a plain sentence', () => {
     assert.deepEqual(waitingFor({ state: 'writing' }), { sign: 'WRITING', words: 'Claude is reading it and writing the scenes. This takes about half a minute.', part: 0 });
     assert.deepEqual(waitingFor({ state: 'writing', written: 0 }), waitingFor({ state: 'writing' }));
