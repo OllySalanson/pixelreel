@@ -254,7 +254,7 @@ export function startMine() {
     const items = reels.map((reel, at) => {
       // one made here is theirs, and can be deleted for good; one only opened here can be taken off the list
       const item = el('li', 'mine-reel');
-      const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Yours' : 'Sent to you', reel.expires ? `Kept until ${DAY.format(new Date(reel.expires))}` : '');
+      const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', reel.expires ? `Kept until ${DAY.format(new Date(reel.expires))}` : '');
       picture(poster, reel.id);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Remove');
       keys.append(rename, remove);
