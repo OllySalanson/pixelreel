@@ -65,15 +65,17 @@ export function fitCanvas(canvas) {
 export class ReelPlayer {
   /**
    * @param {HTMLElement} root   the .reel element playerHtml wrote
-   * @param {{ onEnd?: () => void, onPast?: () => boolean }} [options]   onEnd is called when a reel
-   *   has played to its end; onPast when Next is pressed on its last scene, and returns true
-   *   if it has dealt with it (by moving on to another reel, say)
+   * @param {{ onEnd?: () => void, onPast?: () => boolean, hasPast?: () => boolean }} [options]   onEnd
+   *   is called when a reel has played to its end; onPast when Next is pressed on its last
+   *   scene, and returns true if it has dealt with it (by moving on to another reel, say);
+   *   hasPast says, without going anywhere, whether onPast would
    */
-  constructor(root, { onEnd = () => {}, onPast = () => false } = {}) {
+  constructor(root, { onEnd = () => {}, onPast = () => false, hasPast = () => false } = {}) {
     const find = (cls) => root.querySelector(`.${cls}`);
     this.root = root;
     this.onEnd = onEnd;
     this.onPast = onPast;
+    this.hasPast = hasPast;
     this.canvas = root.querySelector('canvas');
     this.g = this.canvas.getContext('2d');
     this.px = createKit(this.g);
@@ -105,7 +107,8 @@ export class ReelPlayer {
     }
     talkers.add(this);
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
-    this.wire(find('reel-back'), find('reel-next'));
+    this.nextKey = find('reel-next');
+    this.wire(find('reel-back'), this.nextKey);
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.wake(); }).observe(root);
     this.keys = find('reel-keys');
     new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.markEndOver(); this.pairKeys(); }).observe(this.canvas);
@@ -146,6 +149,9 @@ export class ReelPlayer {
     p.seek(p.timeline.total);   // the very end of the last scene, where nothing is left to say
     if (!p.playing) p.play();   // and on from there, which is the end
   }
+
+  /** Whether Next has nowhere to go: at the end of a reel, with no other reel after it. */
+  nextRests(state) { return state.ended && !this.hasPast(); }
 
   wire(back, next) {
     const act = (fn) => () => { if (!this.player) return; this.intro = false; fn(); };
@@ -434,6 +440,9 @@ export class ReelPlayer {
     label(this.playKey, state.playing ? 'Pause' : state.ended ? 'Again' : 'Play');
     label(this.soundKey, state.muted ? 'Sound off' : 'Sound on');
     this.soundKey.setAttribute('aria-pressed', String(!state.muted));
+    // at the end Next rests, as it does nothing there; still where the keyboard is, it says so rather than going
+    if (this.nextRests(state)) this.nextKey.setAttribute('aria-disabled', 'true');
+    else this.nextKey.removeAttribute('aria-disabled');
     this.big.hidden = !(this.intro || (state.ended && !this.end));   // at the end, the page's own offer stands in for "Play again"
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;

@@ -22,7 +22,8 @@ export function startTheatre() {
       if (!more()) return false;
       play(run, run.at + 1);
       return true;
-    }
+    },
+    hasPast: more
   });
 
   /** Plays reel `at` of a run: one reel, or one after another for "Watch this whole page". */

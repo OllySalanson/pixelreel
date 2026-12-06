@@ -16,7 +16,7 @@ high); the player skipping scenes (each walk's picture after Play is some 15 sec
 every browser command takes seconds); ticks out of line and an arrow to nothing in How it works
 (pictures that play through once, caught part way). Then Version 125 (nothing moves while a
 reel is made) took step 4's Polish to 4, and Version 126 (the drawn player says Sound on)
-step 2's.
+step 2's. Version 127 (Next rests at the end of a reel) took one of step 5's reasons away.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -53,8 +53,8 @@ notes" and "Add a note" for what to ask a reel about (all four, and three put it
    is ready. Still: at 1366 x 650 with the biggest letters the words saying what is happening
    are under the foot of the screen; for half a minute there is a still Reelie beside an empty
    My notes panel; when it is ready, no word says so; the name changes once Claude names it.
-5. **Watch.** At the end Next is still lit, though it does nothing there, and the end card's
-   Watch it again sits over the keys' Again; Make my next reel (My notes) and Make another reel
+5. **Watch.** Since Version 127 Next rests at the end of a reel. Still: the end card's Watch it
+   again sits over the keys' Again; Make my next reel (My notes) and Make another reel
    are two makes with two names; on a 320 phone the strip under the end has a notch where the
    full screen button was; at 1366 x 650 with the biggest letters the caption and keys are under
    the foot of the screen while it plays; "Sound on" may read as a state, not a button.
@@ -69,7 +69,7 @@ notes" and "Add a note" for what to ask a reel about (all four, and three put it
 ## Next
 
 Every step is on 3 again, by fresh eyes. The first 3s that are ours and not a fold: step 5's
-Next lit at the end and the strip's notch, then step 3's Try one offering what was just made. The folds at 1366 x 650 with the biggest letters (steps 1, 3, 4, 5)
+strip with a notch on a 320 phone, then step 3's Try one offering what was just made. The folds at 1366 x 650 with the biggest letters (steps 1, 3, 4, 5)
 are one question: whether the player may go under 32rem there, so its words and keys fit.
 
 ## History
@@ -90,3 +90,4 @@ are one question: whether the player may go under 32rem there, so its words and 
 | 6 Dec 2026 | - | Round 11: every step walked again, marked by four fresh agents | 3 to 4 | 3 (all) |
 | 6 Dec 2026 | 4. Wait | Nothing moves while a reel is made (Version 125) | 3 | 3 (Polish 3 to 4) |
 | 6 Dec 2026 | 2. Understand | The drawn player says Sound on (Version 126) | 3 | 3 (Polish 3 to 4) |
+| 6 Dec 2026 | 5. Watch | Next rests at the end of a reel (Version 127) | 3 | 3 |
