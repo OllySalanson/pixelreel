@@ -10,7 +10,7 @@ import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { tried } from '../site/js/comfort.js';
 import { askFor } from '../site/js/maker.js';
-import { leadsHere, startMenu } from '../site/js/menu.js';
+import { leadsHere, lineUpRows, startMenu } from '../site/js/menu.js';
 import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
@@ -2281,6 +2281,29 @@ describe('the menu, where the bar has no room for its links', () => {
     const inside = (pressable) => ({ closest: (selector) => (selector === 'a, button' && pressable ? {} : null) });
     return { dialog, opener, heard, inside };
   };
+
+  it('puts every row\'s words under its picture where any one\'s would not fit beside it, and none where all would', () => {
+    // a row: a picture 47 high at the top, and its words beside it (top 10) or under it (top 52)
+    const row = (wordsTop) => {
+      const picture = { getBoundingClientRect: () => ({ top: 0, bottom: 47 }) }, words = { getBoundingClientRect: () => ({ top: wordsTop, bottom: wordsTop + 30 }) };
+      return { firstElementChild: picture, querySelector: (selector) => (selector === ':scope > span:last-child' ? words : null) };
+    };
+    const menu = (...tops) => {
+      const classes = new Set();
+      return { classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name) }, get children() { return tops.map(row); }, classes };
+    };
+    const mixed = menu(10, 10, 52, 52, 10);
+    lineUpRows(mixed);
+    assert.deepEqual([...mixed.classes], ['words-under'], 'Examples and Questions under, so all of them');
+    const room = menu(10, 10, 10);
+    room.classList.add('words-under');
+    lineUpRows(room);
+    assert.deepEqual([...room.classes], [], 'all beside again once all of them fit, as on a wider screen');
+    const none = menu();
+    lineUpRows(none);
+    assert.deepEqual([...none.classes], []);
+    assert.match(css, /\n\.menu-list\.words-under span:last-child \{ flex-basis: 100%; \}/);
+  });
 
   it('opens on a press of the button', () => {
     const { dialog, opener } = pretend();

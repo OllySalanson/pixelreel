@@ -1033,6 +1033,8 @@ dialog { color: var(--ink); }
 .menu-list [aria-current="page"]::after { content: 'You are here'; flex: none; padding: 0.2rem 0.5rem 0.25rem; font: 1.25rem/1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); }
 /* the words sit beside the picture while their longest one has room there, and go under it when it has not */
 .menu-list span:last-child { flex: 1 1 9ch; }
+/* and where one row's have not, every row's go under its picture, so the rows look alike (lineUpRows, menu.js) */
+.menu-list.words-under span:last-child { flex-basis: 100%; }
 .menu-list .px { flex: none; width: 2.25rem; height: auto; }
 .menu-list .aa { flex: none; width: 2.25rem; text-align: center; font-weight: 800; font-size: 1.5rem; letter-spacing: 0; }
 .menu .btn-big { width: calc(100% - var(--u) * 2); }
