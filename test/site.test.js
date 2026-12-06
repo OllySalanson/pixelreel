@@ -1709,7 +1709,7 @@ describe('what the make-one box takes, on the home page', () => {
     assert.match(sitePage('reel', 'https://reels.example', { ...forReel, values: { ...forReel.values, here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title">/);
   });
 
-  it('has things to try in My notes on the make page, the same as when its reel ends, each put in as a note and not made', () => {
+  it('has things to try in My notes on the make page, the same as when its reel ends, each put in as a note, ticked where it is, and not made', () => {
     const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.make)?.[1];
     assert.ok(tries, 'the make page has them');
     assert.match(tries, /^\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/);
@@ -1726,15 +1726,30 @@ describe('what the make-one box takes, on the home page', () => {
     // above the line, and only on the make page: beside a reel, notes are about that reel
     assert.ok(html.make.indexOf('id="mynotes-try"') > html.make.indexOf('id="mynotes-list"') && html.make.indexOf('id="mynotes-try"') < html.make.indexOf('id="mynotes-add"'));
     assert.doesNotMatch(html.reel, /mynotes-try|data-try-note/);
-    // one press puts the words in as a note and makes nothing: the one button with words makes the reel
+    // one press puts the words in as the note and makes nothing: the one button with words makes the reel
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
-    const press = /trying\?\.querySelectorAll\('button\[data-try-note\]'\)[\s\S]*?\n {2}\}/.exec(notes)?.[0] ?? '';
-    assert.match(press, /add\(one\.textContent, \{ how: 'tried' \}\);(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
+    const press = /\n {2}for \(const one of tries\) \{[\s\S]*?\n {2}\}/.exec(notes)?.[0] ?? '';
+    assert.match(press, /if \(busy \|\| trying\.hidden\) return;/, 'never from a list given way to notes of the visitor\'s own');
+    assert.match(press, /const again = picked\(\) === one;\s*notes = again \? \[\] : \[tidyNote\(one\.textContent, \{ first \}\)\];/, 'another press puts that one in instead, the same one again takes it out');
+    assert.doesNotMatch(press, /box\.value|add\(/, 'and words being written in the line stay there (they were lost)');
+    assert.match(press, /if \(again\) return;(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes \.mynotes-make \{ width: auto; margin: var\(--u\) 0 calc\(var\(--u\) \* 3\); scroll-margin-bottom: 1rem; \}/, 'with room under it for its lip');
     assert.doesNotMatch(press, /makeFrom/);
-    assert.match(notes, /trying\.hidden = notes\.length > 0 \|\| Boolean\(clipped\);/, 'and they go once there is a note, or a photo or a PDF');
+    // the one put in stays where it was pressed, ticked, and not in the list as well: it went to the list, and the
+    // things to try went from under the finger, leaving their room empty above it (97 pixels on a 390 phone, round 40)
+    assert.match(notes, /const picked = \(\) => \(notes\.length === 1 && !clipped \? tries\.find\(\(one\) => tidyNote\(one\.textContent, \{ first \}\) === notes\[0\] && one\.getClientRects\(\)\.length\) \?\? null : null\);/, 'only while it is all there is, and only one this screen shows');
+    assert.match(notes, /const chosen = picked\(\);\s*trying\.hidden = !chosen && \(notes\.length > 0 \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === chosen\)\);/, 'and they go once there is a note of the visitor\'s own, or a photo or a PDF');
+    assert.match(notes, /ticked = picked\(\);\s*const items = ticked \? \[\] : notes\.map\(noteItem\);/);
+    assert.match(notes, /new ResizeObserver\(\(\) => \{ if \(picked\(\) !== ticked\) draw\(\); \}\)\.observe\(trying\);/, 'a ticked one put out of sight (a phone turned) is a note in the list');
     // they go unseen and keep their room, shared with the notes, so nothing under them moves (on a phone it all went up 100 pixels)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
+    // ticked: a tick in the room of its +, and a gold frame for its blue one, so it is no bigger than the rest
+    assert.match(css, /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ ''; flex: none; min-inline-size: calc\(var\(--u\) \* 5\);/);
+    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--gold\); \}/);
+    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{ color: transparent; background: var\(--gold\);\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
+    // as wide as the panel, never as wide as a long word (1.5 pixels too wide, it scrolled sideways)
+    assert.match(css, /\n\.mynotes-try \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\);/);
+    assert.match(css, /\n\.mynotes-try-list \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes\[data-first\] \{ display: grid; grid-template-columns: minmax\(0, 1fr\); grid-template-rows: auto minmax\(0, 1fr\); \}/);
     assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-list, \.mynotes\[data-first\] > \.mynotes-try \{ grid-area: 2 \/ 1; \}/, 'one room for both');
     assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: grid !important; visibility: hidden; \}/, 'unseen, so no key in them can be reached, but still taking their room');
