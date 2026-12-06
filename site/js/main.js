@@ -10,7 +10,7 @@ import { startCopying, startHere } from './maker.js';
 import { startMenu } from './menu.js';
 import { startMine } from './mine.js';
 import { startMaking } from './notes.js';
-import { ReelPlayer, startDrawnKeys } from './player.js';
+import { ReelPlayer } from './player.js';
 import { startPosterMeta } from './posters.js';
 import { startRuler } from './ruler.js';
 import { startScenes } from './scenery.js';
@@ -32,7 +32,6 @@ startAloud();
 startScenes();
 startShots();
 startPosterMeta();
-startDrawnKeys();
 startTheatre();
 startHearing();
 startVoice();   // before the make-one box, so that its first words say who was chosen

@@ -303,20 +303,13 @@ html.reel-filling { overflow: hidden; }
 /* a picture from a reel, drawn live */
 .shot { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; background: var(--navy); }
 
-/* what is it: a scene taken apart */
+/* what is it: a scene taken apart, its picture, its heading and its words (it had a player's keys
+   too, drawn, which nobody could press, and with Pause lit it read as a reel playing by itself) */
 .anatomy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
 .specimen { background: var(--navy); color: var(--cream); }
 .specimen-cap { padding: 0.8rem 1.1rem 0.9rem; border-top: var(--u) solid var(--line); }
 .specimen-title { font: 1.875rem/1.1 var(--pixel); color: var(--gold); }
 .specimen-words { margin-top: 0.2rem; font-size: 1.1875rem; line-height: 1.4; }
-.specimen-keys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); padding: var(--u) calc(1.1rem + var(--u)) calc(1.1rem + var(--u)); }
-.specimen-keys span { flex: 1 0 auto; display: grid; align-content: center; text-align: center; padding: 0.3rem 0.8rem; font-size: 1rem; font-weight: 700; background: var(--dusk);   /* words in the middle, as a real key has them (.reel-keys button) */
-  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
-.specimen-keys span.on { color: #141b2d; background: var(--gold); }
-/* its keys are a real player's, word for word, and go two by two where four would not fit in a row, by a real player's own rule (pairKeys, startDrawnKeys in player.js) */
-.specimen-keys.paired { display: grid; grid-template-columns: 1fr 1fr; }
-.specimen .specimen-keys.paired span { white-space: nowrap; padding-inline: 0.2rem; }   /* the room for Sound on in the widest letters, on one line (.specimen outweighs a phone's padding) */
-.specimen .specimen-keys.paired.wordy span { white-space: normal; line-height: 1.2; }   /* two lines held together, as a real key's are */
 .points { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem 2rem; }
 .point .px { margin-bottom: 0.75rem; }
 .point p { margin-top: 0.35rem; font-size: 1.125rem; color: var(--ink-soft); }
@@ -1225,8 +1218,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-end p { margin-bottom: 0.15rem; font-size: 1.625rem; }
   .reel-end .btn { width: auto; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
   .reel-big .ico { width: 1.05rem; height: 1.2rem; }
-  .specimen-keys { gap: calc(var(--u) * 2.5); padding-inline: calc(0.9rem + var(--u)); }
-  .specimen-keys span { padding: 0.3rem 0.5rem; font-size: 0.9375rem; }
   .specimen-cap { padding-inline: 0.9rem; }
   .theatre-in { padding: 1rem; }
   .theatre-foot .btn { width: calc(100% - var(--u) * 2); }
