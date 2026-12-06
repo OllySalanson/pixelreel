@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, KEPT, keepReel, keptReels, keptWords } from '../site/js/kept.js';
+import { forgetReel, isKept, KEPT, keepReel, keptReels, keptWords, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -450,6 +450,42 @@ describe('a reel kept on the device', () => {
     assert.equal(deviceName({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-X710) Chrome/131.0.0.0 Safari/537.36' }), 'tablet');
     assert.equal(deviceName({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36' }), 'computer');
     assert.equal(deviceName(), 'computer');
+  });
+});
+
+describe('Your reels, each with its picture', () => {
+  // just enough of a page to build a poster in
+  const page = () => ({
+    createElement: (tagName) => ({ tagName, dataset: {}, attributes: {}, children: [], append(...more) { this.children.push(...more); }, setAttribute(name, value) { this.attributes[name] = value; } })
+  });
+
+  it('is a poster like the examples\' and the kept reels\', drawn once the reel is had, a link to its page', () => {
+    const was = globalThis.document;
+    globalThis.document = page();
+    try {
+      const poster = reelPoster('abcdefghijklmnopqrstuv', 'Tea, for Mum', 'Yours', 'Kept until 5 January');
+      assert.deepEqual([poster.tagName, poster.className, poster.href], ['a', 'poster', '/r/abcdefghijklmnopqrstuv']);
+      const [shot, title, meta] = poster.children;
+      assert.deepEqual([shot.tagName, shot.className, shot.width, shot.height, shot.attributes['aria-hidden']], ['canvas', 'shot', 960, 540, 'true']);
+      assert.deepEqual(shot.dataset, { scene: '2', hover: '' }, 'its second scene, the first after its title; not drawn (no data-reel) until the reel is had');
+      assert.deepEqual([title.className, title.textContent], ['poster-title', 'Tea, for Mum']);
+      assert.deepEqual(meta.children.map((one) => [one.className, one.textContent]), [['poster-kind', 'Yours'], [undefined, 'Kept until 5 January']]);
+    } finally {
+      globalThis.document = was;
+    }
+  });
+
+  it('lists them as posters, one across on a phone, with what can be done under each, and asks the service once a visit how each one is', () => {
+    const yours = sitePage('yours'), css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
+    assert.match(yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>/);
+    assert.match(css, /\n\.posters\.mine-list \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 17rem\), 1fr\)\);/);
+    assert.match(css, /\n\.mine-reel \{ grid-row: span 2; grid-template-rows: subgrid; \}/, 'posters in a row as tall as each other, however tall what is under one of them grows');
+    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \? 'Yours' : 'Sent to you', /);
+    assert.match(mine, /item\.append\(poster, keys\);/);
+    assert.match(mine, /keys\.replaceWith\(form\);/, 'renaming leaves the poster where it is');
+    assert.match(mine, /freshTitles\(storage, \{ get: asked \}\)/, 'the titles of reels left before they were named come from the same answer as their pictures');
+    // a reel with nothing to draw yet has Reelie, and the sign its own page has
+    assert.match(mine, /play\.state === 'gone' \? 'THIS REEL HAS GONE' : play\.state === 'failed' \? 'NO REEL THIS TIME'\s*: \['writing', 'queued', 'recording'\]\.includes\(play\.state\) \? waitingFor\(play\)\.sign : null;/);
   });
 });
 
