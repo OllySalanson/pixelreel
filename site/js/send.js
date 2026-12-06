@@ -57,7 +57,7 @@ export function countSent(how, path) {
 }
 
 /** What to say after sendReel: nothing when a phone took over, or when they changed their mind. */
-export const sentWords = (how, url) => ({ copied: 'Link copied. Paste it into a message.', failed: `That did not copy. The link is ${url}` })[how] ?? '';
+export const sentWords = (how, url) => ({ copied: 'Link copied. Paste it into an email or a message.', failed: `That did not copy. The link is ${url}` })[how] ?? '';
 
 /** How long a button that has copied a link says so. */
 export const COPIED_MS = 4000;
@@ -100,6 +100,9 @@ export function startSending() {
   const buttons = [...document.querySelectorAll('button[data-send]')], labels = new Map(buttons.map((button) => [button, button.textContent]));
   for (const button of buttons) {
     const says = document.querySelector(button.dataset.says);
+    // <p data-room> keeps room for what it will say where the link is copied, so nothing moves when it does (a
+    // reel's end); a phone hands the link to its own way of sending, and says nothing, so there it keeps none
+    if (says?.hasAttribute('data-room')) says.dataset.room = phoneShare() ? '' : sentWords('copied');
     button.hidden = false;
     button.addEventListener('click', async () => {
       const path = button.dataset.path ?? location.pathname, url = location.origin + path;

@@ -16,7 +16,9 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
       {{player:named}}
       <div class="reel-end" hidden>
         <p>The end.</p>
-        <button class="btn btn-gold" type="button" data-send="{{reeltitle}}" data-says="#watch-sent">Send it to someone</button>
+        <button class="btn btn-gold" type="button" data-send="{{reeltitle}}" data-says="#end-sent">Send it to someone</button>
+        <!-- what Send did, where the eye is: on a computer, which copies the link, send.js keeps room for the words from the start -->
+        <p class="reel-end-sent" id="end-sent" role="status" data-room></p>
         <button class="btn btn-paper" type="button" data-again>Watch it again</button>
       </div>
       <!-- My notes: questions and thoughts, typed or said, kept on this device, for the next reel to answer.
