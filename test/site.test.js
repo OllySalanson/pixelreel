@@ -557,6 +557,16 @@ describe('making a reel has a page of its own', () => {
     assert.match(css, /@media print \{[^@]*\n {2}\.watch-pair \{ display: none !important; \}/);
   });
 
+  it('says what Pixel Reel is straight after a reel, before its scenes', () => {
+    // someone sent a link with no words met what Pixel Reel is only on the fifth screen of a phone, after six scenes (round 57)
+    for (const page of ['reel', 'watch']) {
+      const html = readFileSync(root(`site/pages/${page}.html`), 'utf8');
+      const own = html.indexOf('<h2 id="own-title">Want one of your own?</h2>'), sheet = html.indexOf('<section class="section sheet-part" id="sheet"'), player = html.indexOf('<section class="watch night"');
+      assert.ok(player >= 0 && own > player && sheet > own, `the ${page} page: the reel, what made it, then its scenes`);
+    }
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\)/, 'whoever made the reel has the scenes straight after it');
+  });
+
   it('is where "Want one of your own?" leads, under a reel and in the theatre, where the service makes reels itself', () => {
     // what comes after the question, under a reel, and the gold button beside it in the theatre that every page carries
     const under = (page) => /<h2 id="own-title">Want one of your own\?<\/h2>[\s\S]*?<a class="btn btn-gold btn-big" href="([^"]*)">([^<]*)<\/a>\s*<a class="btn btn-paper btn-big" href="\/">See what it is<\/a>/.exec(page)?.slice(1);

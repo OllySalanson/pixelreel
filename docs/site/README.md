@@ -3345,3 +3345,22 @@ they were not checked by speech-to-text this time.
 | The home page's player on a 390 phone before a reel is played: before (left), the Play over the picture and the Play under the words are both gold; after (right), the one under the words is plain, as the keys beside it are |
 | --- |
 | ![Two pictures of the home page's player on a phone: a title card saying Pixel Reel with a big gold Play button over it, and under the words four keys, Back, Play, Next and Sound on. On the left the Play key is gold; on the right it is navy like the other three.](log/v170-one-gold-play-at-a-time.jpg) |
+
+### Version 171
+
+- **What it is, straight after the reel.** A new visitor walked the flow this time (Jo, in
+  the flow skill): on an Android phone, sent a reel's link in a family chat with no words, then
+  making one of their own. What Pixel Reel is ("Made with Pixel Reel. Want one of your own?
+  Pixel Reel turns anything wordy into a short cartoon like this one. It is free.") came first
+  on the fifth screen, after every scene of the reel, which took three and a half
+  screens (Jo's marker, Understand, Clear 3). It now comes straight after the reel and the row
+  under it, before the scenes: on the second screen of a phone (1.5 screens down at 412 x 915,
+  1.6 at 390, 2.1 at 320, 1.5 at 1280 x 800). The same on an example's own page
+  (`/watch/<name>`). Whoever made the reel still does not see it, so their reel's scenes come
+  straight after it, as before. `scripts/site-fit.js` and `scripts/site-press.js` on a shared
+  reel's page and an example's page at 320, 390, 1280 and 1366 x 650 with the biggest letters:
+  all well.
+
+| A shared reel's page on a 412 phone, one screen down from where its link opens: before (left), the scenes of the reel come next, under On one page; after (right), what made it comes next, Made with Pixel Reel, Want one of your own? |
+| --- |
+| ![Two pictures of a phone's screen under a reel: Make it simpler and Make it shorter, and the line saying only people with this link can watch, then a cream part of the page. On the left the cream part is headed On one page, Why the sky is blue, with Print it and the first scene's picture. On the right it is headed Made with Pixel Reel, Want one of your own?, with Make a pixel reel and See what it is.](log/v171-what-it-is-straight-after-the-reel.jpg) |
