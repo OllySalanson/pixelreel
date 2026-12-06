@@ -56,8 +56,12 @@ export function countSent(how, path) {
   count('reel_shared', { method: how === 'shared' ? 'share' : 'copy', reel: reel ? reelName(reel) : 'page' });
 }
 
-/** What to say after sendReel: nothing when a phone took over, or when they changed their mind. */
-export const sentWords = (how, url) => ({ copied: 'Link copied. Paste it into an email or a message.', failed: `That did not copy. The link is ${url}` })[how] ?? '';
+/**
+ * What to say after sendReel: nothing when a phone took over, or when they changed their mind.
+ * Copied, what to do next, as the button pressed says Link copied itself (sayOnButton): the two
+ * said it twice, one over the other (round 50).
+ */
+export const sentWords = (how, url) => ({ copied: 'Now paste the link into an email or a message.', failed: `That did not copy. The link is ${url}` })[how] ?? '';
 
 /** How long a button that has copied a link says so. */
 export const COPIED_MS = 4000;

@@ -3243,3 +3243,23 @@ they were not checked by speech-to-text this time.
 | A reel being made on a 320 phone, just before and at the moment it can be played: before (top), the gold bar under the picture goes from three quarters full to empty; after (foot), it fills to its end, then the player's bar is left |
 | --- |
 | ![Five crops of a phone's player. In the top row, Reelie over a sign saying Recording with the bar under the picture three quarters gold, then the reel's title picture with a Play button and the bar empty, marked in six. In the foot row, the same first picture, then the title picture with the bar all gold and marked in six, then the same with the bar empty, marked in six.](log/v165-the-wait-bar-ends-full.jpg) |
+
+### Version 166
+
+- **The end says Link copied once.** Pressed at a reel's end on a computer, Send it to someone
+  copies the reel's link and says Link copied itself for four seconds (Version 123), and since
+  Version 161 the words just under it say what to do next. They said "Link copied. Paste it
+  into an email or a message.", so Link copied was said twice, one over the other, and all four
+  visitors' markers in round 50 picked it out. Now the words under it say only what to do next:
+  "Now paste the link into an email or a message." They still make sense once the button has
+  its own words again, and to a screen reader, which hears the words and not the button. The
+  same goes for every Send that copies a link (the home page's Send it to them, the phone
+  page's, the Claude page's). The room kept for them at the end is a little shorter, and the
+  end still reaches over the scene's words in the same 3 of 20 sizes as before. Pressed at
+  1280 x 800, 1366 x 650 with the biggest letters and 390 x 844: the button is where it was, and
+  says Link copied for four seconds. `scripts/site-fit.js` and `scripts/site-press.js` on a
+  reel's page at 320, 390 and 1280: all well.
+
+| The end of a reel at 1280 x 800 a second after pressing Send it to someone: before (left), and after (middle), and four seconds later (right), when the button says Send it to someone again |
+| --- |
+| ![Three crops of the end of a reel: The end. over a gold button. On the left the button says Link copied, and the words under it say Link copied. Paste it into an email or a message. In the middle the button says Link copied, and the words under it say Now paste the link into an email or a message. On the right the button says Send it to someone, with the same words under it.](log/v166-the-end-says-link-copied-once.jpg) |

@@ -838,7 +838,8 @@ describe('passing a reel on', () => {
   it('copies the link on a computer, and gives it in words if that cannot be done', async () => {
     assert.equal(await sendReel('A reel', link, copies(true)), 'copied');
     assert.equal(await sendReel('A reel', link, copies(false)), 'failed');
-    assert.equal(sentWords('copied', link), 'Link copied. Paste it into an email or a message.');
+    assert.equal(sentWords('copied', link), 'Now paste the link into an email or a message.', 'what to do next: the button says Link copied');
+    assert.doesNotMatch(sentWords('copied', link), /copied/i, 'and not twice');
     assert.equal(sentWords('failed', link), `That did not copy. The link is ${link}`);
   });
 
