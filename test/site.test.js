@@ -776,6 +776,17 @@ describe('Next on the last scene of a reel', () => {
     }
   });
 
+  it('rests at the end, dimmed and saying so, where it has nowhere to go; not where another reel comes next', () => {
+    const rests = (state, more) => ReelPlayer.prototype.nextRests.call({ hasPast: () => more }, state);
+    assert.equal(rests({ ended: true }, false), true, 'at the end of a reel on its own');
+    assert.equal(rests({ ended: true }, true), false, 'at the end of one in Watch this whole page, with more to come');
+    assert.equal(rests({ ended: false }, false), false, 'on the last scene it still goes to the end');
+    const code = readFileSync(root('site/js/player.js'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(code, /if \(this\.nextRests\(state\)\) this\.nextKey\.setAttribute\('aria-disabled', 'true'\);\n\s+else this\.nextKey\.removeAttribute\('aria-disabled'\);/, 'aria-disabled, not disabled: it keeps the keyboard\'s place');
+    assert.match(theatre, /\n {4}hasPast: more\n/);
+    assert.match(css, /\n\.reel-keys button\[aria-disabled="true"\], \.reel-keys button\[aria-disabled="true"\]:hover \{ opacity: 0\.4;/);
+  });
+
   it('goes on to the next reel instead, where the page plays one after another', () => {
     const p = reel(narrator());
     let past = 0;

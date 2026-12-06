@@ -240,6 +240,7 @@ html.reel-filling { overflow: hidden; }
 /* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
    its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */
 .reel-keys button:disabled { opacity: 0.4; pointer-events: none; }
+.reel-keys button[aria-disabled="true"], .reel-keys button[aria-disabled="true"]:hover { opacity: 0.4; background: var(--dusk); cursor: default; }   /* Next at the end, with nowhere to go */
 .reel.is-waiting .reel-words, #watch:not([data-state="ready"]) > .watch-pair > .reel .reel-words { min-height: 2lh; }
 [data-state="ready"] > .watch-pair > .reel.is-waiting .reel-words { min-height: 0; }   /* a reel the page says is made only waits a moment for its first words: no room kept, as it would be taken back at once */
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
@@ -1215,7 +1216,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 @media (forced-colors: active) {
   .btn, .top-menu, .top-add, .top-comfort, .reel-big, .reel-full, .reel-keys button, .comfy-try, .poster,
   .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .mynotes-try-one { border: 2px solid ButtonText; }
-  .reel-keys button:disabled { border-color: GrayText; }
+  .reel-keys button:disabled, .reel-keys button[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
   .pick input:checked + span, .voice-pick input:checked + span, .comfy-try[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .reel-seek { border: 1px solid CanvasText; }
   .reel-seek-fill { forced-color-adjust: none; background: Highlight; }

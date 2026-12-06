@@ -2497,3 +2497,20 @@ they were not checked by speech-to-text this time.
 | What is it? on a 390 x 844 phone: before (left) and after (right) |
 | --- |
 | ![Two pictures of the drawn player under What is it?. On the left its keys read Back, Pause, Next and Sound in a row. On the right they read Back and Pause, then Next and Sound on, two by two.](log/v126-the-drawn-player-says-sound-on.jpg) |
+
+### Version 127
+
+- **Next rests at the end of a reel.** Since Version 122 Next at the end of a reel leaves the
+  end where it is, but it still looked as ready to press as Back and Sound on, so a visitor
+  who pressed it got nothing. All four markers of round 11 saw it. Now, at the end of a reel
+  with no other reel after it, Next is dimmed as the keys are while a reel is made, and says
+  it is unavailable to a screen reader, while keeping its place for the keyboard
+  (`aria-disabled`, not `disabled`). It lights again as soon as there is somewhere to go: Back,
+  Again or Watch it again. In Watch this whole page it stays lit at the end of every reel but
+  the last, where it goes on to the next one (`hasPast`, the theatre's own test of whether
+  there is another). Measured on a reel's page at 390 x 844 and through all ten reels of Watch
+  this whole page at 1280 x 800: lit on every last scene, resting only at the very end.
+
+| The end of a reel on a 390 x 844 phone: before (left) and after (right) |
+| --- |
+| ![Two pictures of the end of the volcano reel. On the left the keys under it read Back, Again, Next and Sound on, all equally bright. On the right Next is dimmed.](log/v127-next-rests-at-the-end.jpg) |
