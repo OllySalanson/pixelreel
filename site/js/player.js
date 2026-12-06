@@ -55,6 +55,35 @@ const pacedUtterance = (clock) => window.SpeechSynthesisUtterance && class exten
   set rate(value) { super.rate = value * clock.rate; }
 };
 
+/**
+ * Puts a player's four buttons two and two when they cannot share one row, rather than three
+ * on a row and one stretched across the next; and back on one row when there is room again.
+ * Where even two to a row is too tight (big letters in a narrow player) they wrap as before.
+ */
+export function pairKeys(keys) {
+  keys.classList.remove('paired');
+  const shown = [...keys.children].filter((button) => button.offsetWidth);
+  if (shown.length !== 4 || new Set(shown.map((button) => button.offsetTop)).size === 1) return;
+  keys.classList.add('paired');
+  // a button too narrow for its words, or one so wide for them (Sound off, in the biggest
+  // OpenDyslexic) that its column pushes the pair out past the player's edge
+  if (keys.scrollWidth > keys.clientWidth + 1 || shown.some((button) => button.scrollWidth > button.clientWidth + 1)) keys.classList.remove('paired');
+}
+
+/**
+ * The player drawn on the home page (What is it?) lays out its four buttons as a real one
+ * does, by the same rule: at a width where every real player has them on one row, so has it,
+ * whatever the letters. (A width set in the style sheet paired them on every phone.)
+ */
+export function startDrawnKeys() {
+  for (const drawn of document.querySelectorAll('.specimen')) {
+    const keys = drawn.querySelector('.specimen-keys'), pair = () => pairKeys(keys);
+    new ResizeObserver(pair).observe(drawn.querySelector('canvas'));   // as wide as the player, and only as tall as that makes it
+    document.fonts?.addEventListener('loadingdone', pair);
+    new MutationObserver(pair).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+  }
+}
+
 /** Sizes a canvas showing a 320 x 180 picture so each of its pixels is a whole number of the screen's. */
 export function fitCanvas(canvas) {
   const wide = canvas.getBoundingClientRect().width * (window.devicePixelRatio || 1);
@@ -515,22 +544,7 @@ export class ReelPlayer {
     cap.style.minHeight = `${most}px`;
   }
 
-  /**
-   * Puts the four buttons two and two when they cannot share one row, rather than three on
-   * a row and one stretched across the next; and back on one row when there is room again.
-   * Where even two to a row is too tight (big letters in a narrow player) they wrap as before.
-   */
-  pairKeys() {
-    const keys = this.keys;
-    if (!keys) return;
-    keys.classList.remove('paired');
-    const shown = [...keys.children].filter((button) => button.offsetWidth);
-    if (shown.length !== 4 || new Set(shown.map((button) => button.offsetTop)).size === 1) return;
-    keys.classList.add('paired');
-    // a button too narrow for its words, or one so wide for them (Sound off, in the biggest
-    // OpenDyslexic) that its column pushes the pair out past the player's edge
-    if (keys.scrollWidth > keys.clientWidth + 1 || shown.some((button) => button.scrollWidth > button.clientWidth + 1)) keys.classList.remove('paired');
-  }
+  pairKeys() { if (this.keys) pairKeys(this.keys); }
 
   /**
    * Tells the phone what is playing, for its lock screen and for the buttons on headphones:

@@ -2605,3 +2605,23 @@ they were not checked by speech-to-text this time.
 | A reel's page on a 390 phone, ready and just after Play: before (the two on the left), with My notes moving up, and after (the two on the right), where it stays |
 | --- |
 | ![Four pictures of the tea reel's page. In the first, its name takes two lines and My notes is under the keys; in the second, after Play, the scene's title takes one line and the keys and My notes have moved up. In the third and fourth, the keys and My notes are in the same place before and after Play, with a little room under the scene's words.](log/v132-the-names-under-a-reel-hold-their-room.jpg) |
+
+### Version 133
+
+- **The drawn player pairs its keys as a real one does.** What is it? on the home page has a
+  drawn player. Since Version 126 its keys said what a real player's say, and went two by two
+  where its own width fell under 25rem. That width was meant to follow a real player, but it
+  could not, as a real player pairs its keys only when four will not fit in a row, by measuring
+  (`pairKeys`). Letters are part of that, and a width in the style sheet cannot know them. Round
+  18's walk caught the drawn keys two by two on a 390 phone, where every real player has one
+  row. Measured at all 27 Make it comfy settings, the two disagreed at 25 of 81 places (390,
+  320 and 1280), both ways. Now the drawn player uses the same rule, by the same function,
+  measured again when the page changes width or its letters change. At 390 and 320 the two
+  now agree at every setting. At 1280 the drawn player is a little wider than the home page's
+  own, with smaller letters on its keys, so it stays on one row at sizes where that one pairs:
+  the same rule, at a different width. Nothing moves as they pair (no layout shift, even with
+  the processor slowed four times and the drawn player on screen as the page loads).
+
+| The drawn player in What is it? on a 390 phone: before (left), its keys two by two, and after (right), one row, as on every real player at this width |
+| --- |
+| ![Two pictures of the drawn player: a dark picture with "4. One thing at a time" and "One idea. A few plain words. A picture." under it. On the left its four keys, Back, Pause, Next and Sound on, are in two rows of two. On the right they are in one row.](log/v133-the-drawn-player-pairs-its-keys-as-a-real-one-does.jpg) |
