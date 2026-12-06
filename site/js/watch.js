@@ -4,8 +4,8 @@
 import { calm, onComfortChange } from './calm.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
-import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine } from './mine.js';
-import { settleAsked, startNotes } from './notes.js';
+import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { askedFor, settleAsked, startNotes } from './notes.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { showOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
@@ -63,9 +63,15 @@ export function startWatching() {
   // send.js works the buttons that pass the reel on: its link is good as soon as it is written, even while Peter is still recording
   const sends = holder.querySelectorAll('button[data-send]');
 
-  // A reel made here is called something else until Claude has written it: then its own name goes everywhere the first one was
+  // A reel made here is called something else until Claude has written it: then its own name goes everywhere the first one was.
+  // Whoever asked for it on this device sees what they asked for meanwhile, in place of "Your reel": the page says what it is making
+  const asked = heading.textContent === WRITING_TITLE ? askedFor(mine, id) : '';
+  if (asked) {
+    heading.textContent = name.textContent = asked;
+    document.title = `${asked} - Pixel Reel`;
+  }
   const called = (title) => {
-    if (!title || title === heading.textContent) return;
+    if (!title || title === heading.textContent || (asked && title === WRITING_TITLE)) return;
     heading.textContent = name.textContent = title;
     document.title = `${title} - Pixel Reel`;
     for (const send of sends) send.dataset.send = title;

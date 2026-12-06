@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
-import { canMake, cutShort, keyAfter, noteRequest, readNotes, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
+import { ASKED_MAX, askedFor, canMake, cutShort, keyAfter, noteRequest, readNotes, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -50,6 +50,46 @@ describe('My notes', () => {
     sentFirst(refuses, 'r3', ['x']);
     settleAsked(refuses, 'r3', false);
     settleAsked(null, 'r3', true);
+  });
+
+  it('says what a reel was asked for while it is written, on the device that asked, in a few words on one line', () => {
+    const s = storage();
+    sentFirst(s, 'r1', ['How does a plane\n  stay up?', 'and a glider?']);
+    assert.equal(askedFor(s, 'r1'), 'How does a plane stay up?', 'the first note, on one line');
+    const long = 'Explain this letter from the council about my council tax band changing next April please';
+    sentFirst(s, 'r2', [' ', long]);
+    const said = askedFor(s, 'r2');
+    assert.equal(said, 'Explain this letter from the council about my council tax…', 'cut at a word, and said to be cut');
+    assert.ok(said.length <= ASKED_MAX + 1);
+    sentFirst(s, 'r3', [`https://example.com/${'a'.repeat(80)}`]);
+    assert.equal(askedFor(s, 'r3'), `https://example.com/${'a'.repeat(ASKED_MAX - 20)}…`, 'a link with no spaces is cut where it must be');
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n\.reel-title \{[^}]*overflow-wrap: anywhere;/, 'and breaks anywhere in the player, rather than widen it');
+    // nothing to say: a photo or a PDF alone, a reel asked for elsewhere, once its page knows how it went, or a browser that keeps nothing
+    sentFirst(s, 'r4', []);
+    assert.equal(askedFor(s, 'r4'), '');
+    assert.equal(askedFor(s, 'someone-elses'), '');
+    settleAsked(s, 'r1', true);
+    assert.equal(askedFor(s, 'r1'), '');
+    assert.equal(askedFor({ getItem: () => '{spoilt' }, 'r1'), '');
+    assert.equal(askedFor({ getItem: () => { throw new Error('no'); } }, 'r1'), '');
+    assert.equal(askedFor(null, 'r1'), '');
+    // the reel's page shows it in place of "Your reel" until Claude names the reel, and not over a name Claude has given
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = name\.textContent = asked;/);
+    assert.match(watch, /if \(!title \|\| title === heading\.textContent \|\| \(asked && title === WRITING_TITLE\)\) return;/);
+  });
+
+  it('keeps Make my next reel out of sight beside a reel still being made, and there from the start beside one made', () => {
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /make\.disabled = busy \|\| !followable \|\| micBusy;\n {4}panel\.classList\.toggle\('is-followable', followable\);/);
+    // out of sight from the first moment, by the state the page was drawn with, which the script never changes
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n#watch:not\(\[data-state="ready"\]\) \.mynotes:not\(\.is-followable\) \.mynotes-make \{ display: none; \}/);
+    const reel = (state) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Tea', here: 'on' } });
+    for (const state of ['writing', 'ready']) assert.match(reel(state), new RegExp(`<div class="wrap watch-in" id="watch" data-watch="abc" data-state="${state}"[^>]*>[\\s\\S]*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="button"`));
+    assert.doesNotMatch(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /dataset\.state =/);
+    // the make page has no reel to wait for
+    assert.doesNotMatch(sitePage('make', 'https://reels.example', { values: { here: 'on' } }), /id="watch"/);
   });
 
   it('copes with a browser that keeps nothing, or with what it kept being spoilt', () => {

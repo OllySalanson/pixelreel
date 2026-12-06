@@ -2373,3 +2373,20 @@ they were not checked by speech-to-text this time.
 | The make page on a 390 x 844 phone (left pair) and a 320 x 700 one (right pair): before, then after |
 | --- |
 | ![Four pictures of the make page on phones. In each before, the reel How to make a pixel reel fills the top of the screen, and My notes starts under it: on the 390 phone its box is at the very bottom and Make my reel is cut off, on the 320 phone only the words My notes and Try one show. In each after, My notes is at the top with Try one, two questions to try, the Add a note line and Make my reel, and the reel starts under it.](log/v119-make-box-first.jpg) |
+
+### Version 120
+
+- **While a reel is written, its page says what was asked, and asks nothing more.** Waiting
+  for a first reel, its page called it "Your reel" until Claude had named it, so nothing on
+  it said what was being made; and My notes beside it already offered Make my next reel,
+  greyed, before there was a first. Now the device that asked sees what it asked for in the
+  reel's name ("How does a plane stay up?", on one line and cut at a word after 60 letters)
+  until Claude gives it its own; and Make my next reel is out of sight beside a reel the page
+  was drawn for while it was still being made, until it is ready to play. Beside a reel that
+  was made already it is there from the first moment, as before, since the stylesheet goes
+  by how far the reel had got when the page was drawn. The player's name now breaks
+  anywhere it must, so a link it is named by never widens the player.
+
+| Waiting for a first reel on a 390 x 844 phone, a second after Make my reel and once Claude has named it: before (left pair) and after (right pair) |
+| --- |
+| ![Four pictures of a reel's page while Reelie waits under a sign saying Writing. In the left pair the reel is called Your reel and then How to read your gas meter, and My notes under it has a greyed Make my next reel button. In the right pair it is called How does a plane stay up?, what was asked for, and then the title Claude gave it, and My notes has only its line, Add a note.](log/v120-wait-asked.jpg) |
