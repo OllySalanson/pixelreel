@@ -503,6 +503,35 @@ describe('making a reel has a page of its own', () => {
     for (const page of [here, html.press]) assert.doesNotMatch(page, /\{\{press/);
   });
 
+  it('says how it works truly: asking right here first where reels are made here, adding it to Claude first where they are not, as its reel says', () => {
+    const here = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
+    const steps = (page) => {
+      const part = page.slice(page.indexOf('<section class="section" id="how"'), page.indexOf('<section class="section section-tint" id="who"'));
+      return [...part.matchAll(/<canvas class="shot" data-reel="([a-z-]+)" data-scene="(\d)"[^>]*><\/canvas>\s*<p class="step-n" aria-hidden="true">(\d)<\/p>\s*<h3>([^<]+)<\/h3>/g)].map(([, reel, scene, n, title]) => ({ reel, scene: Number(scene), n: Number(n), title }));
+    };
+    assert.deepEqual(steps(here).map((step) => step.title), ['Ask for a reel', 'Wait a minute', 'Press play'], 'here, nothing to add first');
+    assert.deepEqual(steps(html.home).map((step) => step.title), ['Add it to Claude', 'Ask for a reel', 'Press play'], 'elsewhere, Claude is the only way to a reel');
+    assert.doesNotMatch(here.slice(here.indexOf('id="how"'), here.indexOf('id="who"')), /in the chat|Add it to Claude/);
+    assert.match(here, /<p class="aside">Use Claude\? Add Pixel Reel to it, and ask for a reel in any chat too\. <a href="\/claude">Show me how<\/a><\/p>/);
+    // each step's picture is from the reel of the steps, and is the scene that says it
+    for (const [page, reel] of [[here, 'site-how-here'], [html.home, 'site-how']]) {
+      const scenes = JSON.parse(readFileSync(root(`reels/${reel}/reel.json`), 'utf8')).scenes;
+      for (const step of steps(page)) {
+        assert.equal(step.reel, reel);
+        assert.equal(scenes[step.scene - 1].title, step.title, `${reel}: step ${step.n} is its scene ${step.scene}`);
+      }
+    }
+    assert.match(html.home, /data-reel="site-how" data-reel-here="site-how-here">Make a pixel reel about this/);
+    // and a reel is deleted sooner the way the page can: under Your reels here, by asking Claude elsewhere, as Good to know's reel says
+    assert.match(here, /<h3>Gone in 30 days<\/h3><p>Or delete it now, under Your reels\.<\/p>/);
+    assert.match(html.home, /<h3>Gone in 30 days<\/h3><p>Or ask Claude to delete it now\.<\/p>/);
+    assert.match(html.home, /data-reel="site-good" data-reel-here="site-good-here">Make a pixel reel about this/);
+    const sooner = (name) => JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).scenes.find((scene) => scene.title === 'It doesn\'t hang about').say;
+    assert.match(sooner('site-good-here'), /under Your reels/);
+    assert.match(sooner('site-good'), /ask Claude to delete it/);
+    for (const page of [here, html.home]) assert.doesNotMatch(page, /\{\{(howsteps|deletereel)\}\}/);
+  });
+
   it('answers "Do I need Claude?" truly: no, where reels are made here, and its reel of the questions says the same', () => {
     const here = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
     assert.match(here, /<summary>Do I need Claude\?<\/summary>\s*<p>No\. You can make one right here\./);

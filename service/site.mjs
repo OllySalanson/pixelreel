@@ -310,6 +310,45 @@ const NOTE_KEYS = {
  */
 export const TRY_ONE = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is yawning catching?', 'How do bees make honey?'];
 
+/**
+ * How it works on the home page: three steps, each with a picture from the reel of them.
+ * Where the service makes reels itself (`here`), the first step is asking, right here, and
+ * Claude is only a way to ask from a chat as well; elsewhere Claude is the only way, so adding
+ * Pixel Reel to it comes first. Each is what its reel says (site-how-here, site-how).
+ */
+const HOW = {
+  on: {
+    reel: 'site-how-here',
+    steps: [
+      ['Ask for a reel', 'Type a question, or paste a link or a whole letter. Nothing to sign up for.', ['/make', 'Make one now']],
+      ['Wait a minute', 'Claude writes the scenes. Peter reads them out.'],
+      ['Press play', 'It plays right here. Send the link to anyone you like.']
+    ],
+    aside: 'Use Claude? Add Pixel Reel to it, and ask for a reel in any chat too. <a href="/claude">Show me how</a>'
+  },
+  off: {
+    reel: 'site-how',
+    steps: [
+      ['Add it to Claude', 'Do this once. It takes about a minute.', ['/claude', 'Show me how']],
+      ['Ask for a reel', 'Say what you want explained. Paste a link, or a whole letter.', ['/make', 'Help me ask']],
+      ['Press play', 'It plays right there in the chat. Send the link to anyone you like.']
+    ],
+    aside: 'Claude writes the scenes. Pixel Reel records the voice. A minute or two later, it is ready.'
+  }
+};
+
+/** The steps of How it works, and the line under them, for a service that makes reels itself (`here`) or not. */
+export function howStepsHtml(here = false) {
+  const { reel, steps, aside } = HOW[here ? 'on' : 'off'];
+  const step = ([title, words, more], i) => `      <li class="step">
+        <canvas class="shot" data-reel="${reel}" data-scene="${i + 2}" width="960" height="540" aria-hidden="true"></canvas>
+        <p class="step-n" aria-hidden="true">${i + 1}</p>
+        <h3>${title}</h3>
+        <p>${words}</p>${more ? `\n        <a class="more" href="${more[0]}">${more[1]}</a>` : ''}
+      </li>`;
+  return `<ol class="steps">\n${steps.map(step).join('\n')}\n    </ol>\n    <p class="aside">${aside}</p>`;
+}
+
 /** The things to try over the end of the make page's reel: each makes a reel with one press. */
 const suggestHtml = () => TRY_ONE.map((words) => `<button class="btn btn-gold btn-small" type="button" data-suggest="${escapeHtml(words)}">${escapeHtml(words)}</button>`).join('\n          ');
 
@@ -495,6 +534,8 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, links.here === 'on'
     ? { pressabout: `Pixel Reel is free. Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
+  // How it works, and how a reel is deleted sooner, as their reels say (site-how and site-good, or their -here versions where reels are made here)
+  Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), deletereel: links.here === 'on' ? 'Or delete it now, under Your reels.' : 'Or ask Claude to delete it now.' });
   // the home page's questions, as they are answered by its reel of them (site-questions, or site-questions-here where reels are made here)
   Object.assign(links, links.here === 'on'
     ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Keep it on this phone, and it plays with no internet.' }
