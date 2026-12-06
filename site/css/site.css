@@ -202,6 +202,10 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel:not(.keys-under) .reel-end [data-again] { display: none; }
 .reel-end p { max-width: none; margin-bottom: 0.4rem; font: 2.25rem/1.1 var(--pixel); color: var(--gold); }
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
+/* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
+.reel-end .reel-end-sent { max-width: 30em; margin: 0 0 var(--u); font: 700 1.125rem/var(--leading) var(--font); color: var(--cream); }
+.reel-end-sent:empty::before { content: attr(data-room); visibility: hidden; }
+.reel-end-sent[data-room=""]:empty { display: none; }
 .reel-big:hover { filter: brightness(1.06); }
 .reel-big[hidden] { display: none; }
 /* in the bottom corner of the picture, where pictures are plain (a title has its moon in the top one): fills the whole screen with the reel, and puts it back */

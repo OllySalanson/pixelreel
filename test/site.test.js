@@ -473,7 +473,7 @@ describe('when a reel ends', () => {
   const offer = (page) => /<\/noscript>\s*<\/div>\s*<div class="reel-end" hidden>([\s\S]*?)<\/div>/.exec(page)?.[1];
 
   it('offers something to do next, straight after the player, out of sight until then', () => {
-    for (const [name, wants] of [['home', /<a class="btn btn-gold" href="\/make">Make a pixel reel now<\/a>/], ['reel', /<button class="btn btn-gold" type="button" data-send="Tea" data-says="#watch-sent">Send it to someone<\/button>/]]) {
+    for (const [name, wants] of [['home', /<a class="btn btn-gold" href="\/make">Make a pixel reel now<\/a>/], ['reel', /<button class="btn btn-gold" type="button" data-send="Tea" data-says="#end-sent">Send it to someone<\/button>/]]) {
       assert.match(offer(html[name]) ?? '', wants, name);
       assert.match(offer(html[name]), /<button class="btn btn-paper" type="button" data-again>Watch it again<\/button>/, name);
     }
@@ -764,8 +764,18 @@ describe('passing a reel on', () => {
   it('copies the link on a computer, and gives it in words if that cannot be done', async () => {
     assert.equal(await sendReel('A reel', link, copies(true)), 'copied');
     assert.equal(await sendReel('A reel', link, copies(false)), 'failed');
-    assert.equal(sentWords('copied', link), 'Link copied. Paste it into a message.');
+    assert.equal(sentWords('copied', link), 'Link copied. Paste it into an email or a message.');
     assert.equal(sentWords('failed', link), `That did not copy. The link is ${link}`);
+  });
+
+  it("says just under the Send at a reel's end what was done and what to do next, in room kept for it where the link is copied", () => {
+    const reel = readFileSync(root('site/pages/reel.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8'), send = readFileSync(root('site/js/send.js'), 'utf8');
+    const end = /<div class="reel-end" hidden>([\s\S]*?)<\/div>/.exec(reel)[1];
+    // the words under the reel may be off the screen when the end's Send is pressed: it said Link copied, and nothing said what next
+    assert.match(end, /data-says="#end-sent">Send it to someone<\/button>\s*(?:<!--[\s\S]*?-->\s*)?<p class="reel-end-sent" id="end-sent" role="status" data-room><\/p>/);
+    assert.match(send, /if \(says\?\.hasAttribute\('data-room'\)\) says\.dataset\.room = phoneShare\(\) \? '' : sentWords\('copied'\);/, 'a phone hands the link to its own way of sending, and keeps no room');
+    assert.match(css, /\n\.reel-end-sent:empty::before \{ content: attr\(data-room\); visibility: hidden; \}/, 'the room is the words themselves, unseen, so they take it exactly');
+    assert.match(css, /\n\.reel-end-sent\[data-room=""\]:empty \{ display: none; \}/);
   });
 
   it('says Link copied on the button pressed, where the eye is, as wide as it was, then its own words again', () => {
@@ -790,7 +800,7 @@ describe('passing a reel on', () => {
     // a reel's page has one over the end of the reel and one under it: pressed, one said Link copied and the other still Send it to someone
     const sends = [...html.reel.matchAll(/<button [^>]*data-send="([^"]*)"[^>]*>/g)];
     assert.equal(sends.length, 2);
-    assert.equal(new Set(sends.map(([tag]) => tag.replace(/ hidden/, ''))).size, 1, 'the two send the same thing');
+    assert.equal(new Set(sends.map(([tag]) => tag.replace(/ hidden/, '').replace(/ data-says="[^"]*"/, ''))).size, 1, 'the two send the same thing (each says so where it is)');
     const button = (send, path, words) => ({ dataset: { send, ...(path ? { path } : {}), ...(words ? { words } : {}) } });
     const end = button('Tea'), under = button('Tea'), other = button('Coffee'), elsewhere = button('Tea', '/r/abc'), worded = button('Tea', undefined, 'A reel about tea.');
     assert.deepEqual(sameSends([end, under, other, elsewhere, worded], end), [end, under], 'not one that sends another reel, another page, or other words');

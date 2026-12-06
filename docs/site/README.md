@@ -3136,3 +3136,26 @@ they were not checked by speech-to-text this time.
 | The reel's page at 320, just after Make my reel, once the reel has its own name, and the moment it is ready: before (the three on the left), the buttons move up as the name comes and down when it is ready; after (the three on the right), they stay where they are |
 | --- |
 | ![Six pictures of the part under a reel being made, on a narrow phone. In the first three, the name Why do cats knead blankets? on two lines gives way to Why the sky is blue on one, and the switched-off buttons under the words move up; then It is ready. Press Play to hear it. comes, and the buttons, now switched on, are lower again. In the last three, the same names and words come, and the buttons stay at the same height in all three, with room left under the words.](log/v160-the-ready-moment-moves-nothing.jpg) |
+
+### Version 161
+
+- **The end says what to do with the link.** On a computer, Send it to someone copies the
+  reel's link, and since Version 123 the button says Link copied for four seconds. What to do
+  with it, "Link copied. Paste it into a message.", was said only under the reel, by the Send
+  there. Pressed over the reel's last picture, as Maureen (in her seventies, the biggest
+  letters, 1366 x 650) presses it when her reel ends, that is a screen down, and the end said
+  Link copied and nothing more: she could not tell whether anything had been sent, or what to
+  do now. Her marker gave Share a 2, round 45's lowest mark. Now the end says it just under its
+  Send, in plain letters, "Link copied. Paste it into an email or a message.", and so does
+  every Send that copies a link ("an email" is what she would paste it into). The end keeps
+  room for those words from the first, unseen, so nothing in it moves when they come; a phone,
+  which hands the link to its own way of sending and says nothing, keeps none. Measured at ten
+  widths from 420 to 1366 at each letter size: the Send stays exactly where it was pressed, and
+  the words never run under the button that fills the screen. With big letters in a narrow
+  window (420 wide, and 1024 x 700 with the biggest), the room makes the end reach over the
+  bar under the picture, as it already does wherever its words need more room than the picture
+  has.
+
+| The end of a reel at 1366 x 650 with the biggest letters, a second after pressing Send it to someone: before (left), the button says Link copied and nothing else does, and after (right), the words under it say what to do next |
+| --- |
+| ![Two pictures of the end of a reel over its last picture: The end, a gold button saying Link copied, and the full screen button in the corner, with the last scene's name and words under the bar. On the left there is nothing under the button. On the right, under it in white: Link copied. Paste it into an email or a message.](log/v161-the-end-says-what-to-do-with-the-link.jpg) |
