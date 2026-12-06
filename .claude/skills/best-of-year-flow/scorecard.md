@@ -15,7 +15,8 @@ Polish, step 3's First use, step 4's Clear and Speed, step 5's First use and Spe
 Clear, Polish and Everyone (Versions 154 to 160). Down: Share, which Maureen's marker gave a 2:
 pressed over the end of her reel, Send said Link copied and nothing more, as what to do next was
 said under the reel, a screen down. Version 161 (the end says what to do with the link) takes
-that away, so Share is back to 3.
+that away, so Share is back to 3, and Version 162 (the gold button whole on a short laptop) one
+of Land's.
 Not marked, as they are the walk's own doing or measured false: a clock "at 0:14 four seconds
 after Play" (the walk's own presses take some 15 seconds, as in rounds 25 and 40); the page
 "moving up 355 pixels" at the end and "back at the top" on Send (a press by the walk brings the
@@ -25,7 +26,7 @@ walk's pointer left on it).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1. Land | 4 | 3 | 3 | 4 | 3 | 4 | 4 | **3** |
+| 1. Land | 4 | 3 | 3 | 4 | 4 | 4 | 4 | **3** |
 | 2. Understand | 3 | 4 | 5 | 4 | 4 | 4 | 3 | **3** |
 | 3. Start a first reel | 3 | 4 | 4 | 5 | 3 | 4 | 3 | **3** |
 | 4. Wait | 4 | 4 | 3 | 4 | 3 | 4 | 4 | **3** |
@@ -41,12 +42,14 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 "Make a pixel reel about this" (make or play? about what? It has a Play mark); "My notes" and
 "Add a note" for what to ask a reel about; and "Claude", never said to be an AI.
 
-1. **Land.** With the biggest letters at 1366 x 650 the gold Make a pixel reel now is cut by the
-   foot of the screen (it starts at 610, the screen ends at 650), and "Free. Nothing to sign up
-   for." is a screen down (First use 3, Polish 3); the first screen's picture is the title card,
-   which says the headline again, where a scene would show what a reel is (Priya, Delight 3);
-   at 1280 x 800 Watch this whole page is cut by the foot of the screen; "Aa" and the bar's
-   Claude button say nothing on a phone. Plus the chip.
+1. **Land.** Since Version 162 the gold Make a pixel reel now is whole on a short laptop's first
+   screen at every letter size (at 1366 x 650 with the usual letters, the whole top of the page
+   is). Still: with the biggest letters "Free. Nothing to sign up for." is a screen down
+   (Maureen, First use 3), and in OpenDyslexic with the biggest letters so is the gold button;
+   the first screen's picture is the title card, which says the headline again, where a scene
+   would show what a reel is (Priya, Delight 3); "Aa" and the bar's Claude button say nothing on
+   a phone; on a short screen the top edge of the next button can show at the foot. Plus the
+   chip.
 2. **Understand.** Small pixel labels in the pictures; the page is long (the examples start on
    the ninth screen at 1280); a star in the gutters between posters on a phone, and the Play on
    the offside pitch's corner. Plus Olly's words.
@@ -77,14 +80,12 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 
 ## Next
 
-Fix, weakest first, earliest in the flow on a tie: the home page's first screen with the
-biggest letters at 1366 x 650 (step 1: the gold button whole, and "Free" on the first screen);
-then where the player's and My notes' frames meet (steps 3, 4, 5); then the wait's 31 pixels
-when a longer name comes, and its bar going empty at the ready moment (step 4); then walk again
-with fresh eyes. The length after "It is ready" still wants a way to show a length the player
-does not know yet (round 44: a better guess barely helps). Still not a fix of ours: Olly's
-words, his small icon keys, and the player's fold with the biggest letters at 1366 x 650
-(whether it may go under 32rem there).
+Fix, weakest first, earliest in the flow on a tie: where the player's and My notes' frames
+meet (steps 3, 4, 5); then the wait's 31 pixels when a longer name comes, and its bar going
+empty at the ready moment (step 4); then walk again with fresh eyes. The length after "It is
+ready" still wants a way to show a length the player does not know yet (round 44: a better
+guess barely helps). Still not a fix of ours: Olly's words, his small icon keys, and the
+player's fold with the biggest letters at 1366 x 650 (whether it may go under 32rem there).
 
 ## History
 
@@ -141,3 +142,4 @@ words, his small icon keys, and the player's fold with the biggest letters at 13
 | 6 Dec 2026 | 4. Wait | The moment it is ready moves nothing (Version 160) | 3 | 3 |
 | 6 Dec 2026 | - | Round 45: every step walked again, marked by four fresh agents | 3 (all) | 2 to 3 |
 | 6 Dec 2026 | 6. Share | The end says what to do with the link (Version 161) | 2 | 3 |
+| 6 Dec 2026 | 1. Land | The gold button whole on a short laptop (Version 162) | 3 | 3 (Polish 3 to 4) |

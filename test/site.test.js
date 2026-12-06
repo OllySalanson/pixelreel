@@ -1656,6 +1656,18 @@ describe('a short laptop screen', () => {
     assert.match(css, /\n@media \(max-height: 42\.5rem\) \{ \.watch \{ padding-top: 1\.25rem; \} \}/);
     for (const page of ['reel', 'make', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night[ "]/, `the ${page} page has the player in it`);
   });
+
+  it('holds the home page\'s gold button whole on its first screen, with the biggest letters too', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    // at 1366 x 650 with the biggest letters it was cut by the foot of the screen (610 to 699): less room above the
+    // words and between them where the screen is short, and only beside the player (on a phone the top is laid out otherwise)
+    const under = (height) => new RegExp(`\\n@media \\(max-height: ${height.replace('.', '\\.')}\\) and \\(min-width: 60\\.0625rem\\) \\{([^@]*?)\\n\\}`).exec(css)?.[1] ?? '';
+    assert.match(under('51rem'), /\.hero-in \{ padding-top: 1\.5rem; \}[\s\S]*\.hero-words \{ padding-top: var\(--u\); \}[\s\S]*\.hero-reel \{ padding-top: 0; \}/, 'the player still starts just above the chip, as it does on a tall screen');
+    const short = under('42.5rem');
+    for (const rule of [/\.hero-in \{ padding-top: 0\.75rem; \}/, /\.hero \.chip \{ margin-bottom: 0\.75rem; \}/, /\.hero-lead \{ margin-top: 0\.75rem; \}/, /\.hero-go \{ padding-top: 1rem; \}/]) assert.match(short, rule);
+    assert.match(short, /\.hero h1 \{ font-size: min\(clamp\(2\.9rem, 5\.4vw \+ 0\.75rem, 6rem\), 13svh\); \}/, 'the headline as on a tall screen, but no taller than 13% of this one');
+    assert.match(css, /\n\.hero h1 \{ font-size: clamp\(2\.9rem, 5\.4vw \+ 0\.75rem, 6rem\);/, 'which is its size everywhere else');
+  });
 });
 
 describe('a phone held on its side', () => {
