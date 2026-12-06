@@ -2818,3 +2818,24 @@ they were not checked by speech-to-text this time.
 | The home page's first player on a 390 phone before Play: before (left), "It takes about a minute." beside 1:15, and after (right), "It takes a minute or so." |
 | --- |
 | ![Two pictures of the words under the home page's player: What is Pixel Reel?, 1:15, and Press Play and Peter will explain. On the left It takes about a minute, over three lines; on the right It takes a minute or so, over two.](log/v143-a-minute-or-so.jpg) |
+
+### Version 144
+
+- **Cards in a row line up.** The home page has three grids of cards, each a picture, a title
+  and a few words: Who it's for, the points under What is it?, and Good to know. Where one
+  title in a row took two lines, its card's words sat lower than its neighbours', which round
+  25's markers for Maureen and Priya both saw. Measured: 30 pixels at 1280 (You're the one
+  explaining), 39 with the biggest letters at 1366, 34 in OpenDyslexic at 1024. Now, wherever
+  there is more than one card to a row, a card's picture, title and words are three rows
+  shared along the row (`subgrid`). Each title sits at the foot of its row, just over its
+  words, so a title on one line beside one on two keeps its words close, and the words of a
+  row start level: 0 pixels apart in every row measured, at 768, 1024, 1280 and 1366. The
+  grid's own gap would have come between a card's rows too, stretching a short title, so rows
+  of cards are kept apart by margins instead. Everything under the three grids is where it
+  was, except where a row's two-line title and its longest words were in different cards (at
+  768, one row of Who it's for is 29 pixels taller). On a phone, one card to a row, the
+  picture still goes beside the words.
+
+| Who it's for at 1280: before (top), "Volcanoes. Fractions." and "The letter can wait" start 30 pixels above "Send a reel, not an essay." and after (bottom), the three start level, each title just over its words |
+| --- |
+| ![Two pictures of a row of three cards: You've got children, It's late, and it's long, and You're the one explaining, whose title takes two lines. In the top one the first two cards' words start higher than the third's. In the bottom one the first two titles have moved down, level with the second line of the third, and all three cards' words start on one line.](log/v144-cards-in-a-row-line-up.jpg) |

@@ -573,6 +573,25 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem 2.5rem; }
 .facts .px { margin-bottom: 0.9rem; }
 .facts p { margin-top: 0.35rem; font-size: 1.125rem; color: var(--ink-soft); }
+/* In a row of cards (Who it's for, the points under What is it?, Good to know), each picture,
+   title and line of words starts level with its neighbours', however many lines a title takes:
+   one title on two lines put the words of its card 30 to 39 pixels lower than theirs. (On a
+   phone, one to a row, the picture goes beside the words instead.) */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 40.01rem) {
+    .person, .point, .facts li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+    .person .words, .point .words, .facts .words { display: contents; }   /* its title and words are rows of the card's own */
+    .person h3, .point h3, .facts h3 { align-self: end; }   /* a title on one line sits just over its words, as one on two does */
+    /* rows of cards are kept apart by each card's margin, not the grid's gap, which would also
+       come between a card's picture, title and words, and stretch a short title to its height */
+    .people { --rows: var(--gap); }
+    .points { --rows: 2.25rem; }
+    .facts { --rows: 2.75rem; }
+    .people, .points, .facts { row-gap: 0; margin-bottom: calc(var(--rows) * -1); }
+    .point, .facts li { margin-bottom: var(--rows); }
+    .person { margin-bottom: calc(var(--rows) + var(--u)); }   /* and the room its frame takes all round */
+  }
+}
 
 /* questions */
 .faq { display: grid; gap: 1rem; max-width: 46rem; }

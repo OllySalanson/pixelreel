@@ -936,6 +936,18 @@ describe('posters, and the grids of cards on the home page', () => {
     assert.match(css, /\n\.voices-list \{ --gap: clamp\(1rem, 2vw, 1\.5rem\); display: grid; gap: var\(--gap\); margin-top: 1\.75rem;\n {2}grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, max\(21ch, \(100% - 2 \* var\(--gap\)\) \/ 3\)\), 1fr\)\); \}/);
     for (const list of ['comfy-list', 'voices-list']) assert.doesNotMatch(css.split('\n').find((line) => line.startsWith(`.${list} {`)), /max-width/, `${list}: no narrower than the page`);
   });
+
+  it('line up a row of cards, each title just over its words and the words level, wherever there is more than one to a row', () => {
+    // Who it's for, the points under What is it?, Good to know: one title on two lines put its card's words 30 to 39 pixels lower than its neighbours'
+    for (const list of ['people', 'points', 'facts']) assert.match(html.home, new RegExp(`<ul class="${list}">`));
+    const block = /@supports \(grid-template-rows: subgrid\) \{\n {2}@media \(min-width: 40\.01rem\) \{\n([\s\S]*?)\n {2}\}\n\}/.exec(css)?.[1] ?? '';
+    assert.match(block, /\.person, \.point, \.facts li \{ display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;/, 'a picture, a title and words: three rows shared along the row');
+    assert.match(block, /\.person \.words, \.point \.words, \.facts \.words \{ display: contents; \}/);
+    assert.match(block, /\.person h3, \.point h3, \.facts h3 \{ align-self: end; \}/, 'a title on one line beside one on two sits just over its words');
+    // the grid's own gap would come between a card's rows too, and stretch a short title to it: rows of cards are kept apart by margins
+    assert.match(block, /\.people, \.points, \.facts \{ row-gap: 0; margin-bottom: calc\(var\(--rows\) \* -1\); \}/);
+    assert.match(block, /\.person \{ margin-bottom: calc\(var\(--rows\) \+ var\(--u\)\); \}/, 'with the room a card\'s frame takes');
+  });
 });
 
 describe('the player\'s four buttons', () => {
