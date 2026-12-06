@@ -2941,3 +2941,27 @@ they were not checked by speech-to-text this time.
 | A reel's page on a 390 phone the moment the reel can be played: before (left), "Sound will start. Use Next and Back any time."; after (right), "It is ready. Press Play to hear it." |
 | --- |
 | ![Two pictures of a reel called How a volcano works, its first picture with a big Play button over it. On the left the words under it say Sound will start. Use Next and Back any time. On the right they say It is ready. Press Play to hear it.](log/v150-it-says-when-it-is-ready.jpg) |
+
+### Version 151
+
+- **The wait moves nothing.** While a reel is made, the words under its picture say what is
+  being done, and keep room for two lines (Version 125). The first thing they said, "Claude is
+  reading it and writing the scenes. This takes about half a minute.", took three lines at
+  390 at every one of the 27 settings, so the moment Claude had written a scene everything
+  under the player went up 27 pixels; at 320 the page moved twice in a wait, and with bigger
+  letters more. Now the long sentences are shorter, so that each fits the two lines at 390:
+  "Claude is writing it: about half a minute.", "It is written. Peter records it next.", "It
+  is written. 2 reels to record first." and "Peter is recording it. Not long now.". And a
+  reel's page drawn while its reel is made has every sentence the wait may say already in its
+  words, out of sight, each at its longest, so the words keep room for the longest of them at
+  any setting, and starts on the right one, not "Sound will start" until its script wakes.
+  Measured through whole waits, the player's height: at 390, 438 then 411 before, 411 from the
+  first second to ready now; at 320, 482, 458 then 486 before, 427 until ready now; in
+  OpenDyslexic, bigger, with the most room between letters, 629 then 570 before, 534 until
+  ready now. What still changes it is the moment the reel can be played, when its name and
+  its own words come (at 320, its name took two lines where "Your reel" took one, and its
+  words three).
+
+| A reel's page on a 390 phone as the first scene is written: before (left pair), three lines of words, then two, and My notes 27 pixels higher; after (right pair), two lines each time, and nothing moves |
+| --- |
+| ![Four pictures of a reel's page while it is made, Reelie over the sign WRITING. In the first, the words say Claude is reading it and writing the scenes. This takes about half a minute. on three lines; in the second, Claude is writing it: one scene so far. on two, with the buttons and My notes higher up. In the third and fourth, Claude is writing it: about half a minute. and Claude is writing it: one scene so far., each on two lines, with everything under them in the same place.](log/v151-the-wait-moves-nothing.jpg) |
