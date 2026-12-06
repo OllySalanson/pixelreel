@@ -1268,9 +1268,25 @@ describe('before the page is drawn', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.chip-back \{ display: none; \}\n:root\[data-mine\] \.chip-back \{ display: inline-block; \}\n:root\[data-mine\] \.chip-hello \{ display: none; \}/);
     // and Your reels has the way to another, under them
-    assert.match(html.yours, /<p class="said" id="mine-said" role="status"><\/p>\s*<a class="btn btn-gold btn-big" href="\/make">Make another reel<\/a>\s*<\/div>/);
-    // as near them as one reel is to the next, with no room kept for what has not been said
-    assert.match(css, /\n\.yours \.mine > \.said:empty \{ min-height: 0; margin: 0; \}[^\n]*\n\.yours \.mine > \.btn \{ margin-top: 1rem; \}/);
+    assert.match(html.yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>\s*<a class="btn btn-gold btn-big" href="\/make">Make another reel<\/a>\s*<\/div>/);
+    // as near them as one reel is to the next
+    assert.match(css, /\n\.yours \.mine > \.btn \{ margin-top: 1rem; \}/);
+  });
+
+  it('says what was done to a reel on Your reels where it was done, and to a screen reader even once the last has gone', () => {
+    // the page's status line is out of sight and outside the list, which is hidden when it is empty
+    assert.match(html.yours, /<h1 id="mine-title">Your reels<\/h1>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>/);
+    const mine = readFileSync(root('site/js/mine.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    // Renamed, or a delete that did not work: under the reel's own buttons
+    assert.match(mine, /if \(told && !told\.gone && told\.id === reel\.id\) keys\.append\(el\('span', 'mine-told', told\.words\)\);/);
+    assert.match(css, /\n\.mine-told \{ flex-basis: 100%; font-weight: 700; \}/);
+    // a reel deleted or taken off: in its place, which is given the keyboard (no longer lost to the top of the page)
+    assert.match(mine, /const place = el\('li', 'mine-reel mine-gone'\), words = Object\.assign\(el\('p', null, gone\.words\), \{ tabIndex: -1 \}\);/);
+    assert.match(mine, /items\.splice\(Math\.min\(gone\.at, items\.length\), 0, place\);/);
+    assert.match(mine, /list\.querySelector\('\.mine-gone > p'\)\?\.focus\(\{ preventScroll: true \}\);/);
+    assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;/, 'the last one gone still says so, with Make another reel under it');
+    assert.match(mine, /said\.textContent = told\?\.gone \? '' : words;/, 'said once: a place given the keyboard is read out');
+    assert.match(css, /\n\.mine-gone > p \{ display: grid; place-content: center;/);
   });
 
   it('lets go of one thing at a time until the bar across the top is on one row', () => {

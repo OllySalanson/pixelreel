@@ -553,6 +553,8 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .mine-reel { grid-row: span 2; grid-template-rows: subgrid; }
 .mine-keys, .mine-sure, .mine-rename { display: flex; flex-wrap: wrap; align-items: center; align-self: start; gap: 0.25rem 1.25rem; margin: 0.4rem calc(var(--u) * 2) clamp(1.5rem, 3vw, 2.5rem); }
 .mine-sure { font-weight: 700; }
+.mine-told { flex-basis: 100%; font-weight: 700; }   /* what was just done to it, said under it (mine.js) */
+.mine-gone > p { display: grid; place-content: center; min-height: 5rem; max-width: none; padding: 1rem 1.25rem; font-weight: 700; text-align: center; border: var(--u) dashed var(--line); }   /* where a reel was, until the list is drawn for something else: as tall as the posters beside it */
 .mine-rename { min-width: 0; gap: 0.5rem 1rem; }
 /* the box is as wide as the poster above it, so the whole name shows, with Save and Cancel under it */
 .mine-rename input { flex: 1 1 100%; width: 0; min-width: 0; max-width: 100%; padding: 0.6rem 0.8rem; font: 500 1.25rem/1.4 var(--font); letter-spacing: var(--tracking); color: var(--ink); background: var(--paper); border: var(--u) solid var(--line); border-radius: 0; }
@@ -696,7 +698,6 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .make-watch[data-here="on"] .make-elsewhere { display: none; }
 .yours { padding-block: clamp(2rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem); }
 .yours .mine { margin-top: 1rem; }
-.yours .mine > .said:empty { min-height: 0; margin: 0; }   /* no room kept for what it has not said: it speaks only after a rename or delete, which change the list above it anyway */
 .yours .mine > .btn { margin-top: 1rem; }   /* under the last reel's row gap: as near the list as a reel is to the next */
 .mine-none { display: grid; justify-items: start; gap: 1rem; margin-top: 1.5rem; }
 .mine-none[hidden] { display: none; }
