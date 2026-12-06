@@ -2409,3 +2409,19 @@ they were not checked by speech-to-text this time.
 | Waiting for a reel on a 390 x 844 phone, then ready: before (left pair) and after (right pair) |
 | --- |
 | ![Four pictures of a reel's page on a phone. In the left pair, while Claude writes, a thin gold bar fills under the sign in the picture and the strip under the picture is empty; once ready, the strip has grown taller and the reel's name has moved down. In the right pair, the strip under the picture is a tall gold bar filling as Claude writes, and once ready it is the same height, empty and marked with the scenes, with the name where it was; the buttons under the words sit lower, as this reel has a caption of three lines.](log/v121-wait-strip.jpg) |
+
+### Version 122
+
+- **Next at the end of a reel leaves its end where it is.** Next on a reel's last scene
+  started that scene again from its first moment, paused where the reel had ended, so
+  pressing it at the end took away the end and what it offers (The end. Send it to someone.
+  Watch it again.) and left the last scene's first, nearly empty picture at 0:35 of 0:44.
+  Now Next on the last scene goes to the end, as if it had been watched through, with
+  nothing more said; at the end it does nothing; and where the page plays reels one after
+  another (Watch this whole page) it still goes on to the next reel. The key, the arrow key
+  and a phone's own next button all go the same way. (The one-page player in a chat is
+  unchanged.)
+
+| A reel's page at 1280 x 800 after pressing Next at the end: before (left) and after (right) |
+| --- |
+| ![Two pictures of a reel's page. On the left, the volcano reel's last scene, Remember, paused at 0:35 of 0:44 with Play, and its end gone. On the right, the end stays over the last picture: The end., Send it to someone and Watch it again, at 0:44 of 0:44, with Again.](log/v122-next-at-the-end.jpg) |

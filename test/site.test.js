@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
 import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, pageFacts, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
@@ -12,6 +12,7 @@ import { tried } from '../site/js/comfort.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, startMenu } from '../site/js/menu.js';
 import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
+import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { qrSvg } from '../site/js/qr.js';
 import { lengthWords, showOf, waitingFor } from '../site/js/reels.js';
@@ -720,6 +721,48 @@ describe("Peter's pace", () => {
       assert.deepEqual(picks, [['slow', false], ['usual', true], ['quick', false]], name);
       for (const [value] of picks) assert.ok(value in PACES, `${value} is a pace the players know`);
     }
+  });
+});
+
+describe('Next on the last scene of a reel', () => {
+  beforeEach(() => mock.timers.enable({ apis: ['setTimeout', 'Date'] }));
+  afterEach(() => mock.timers.reset());
+  // a narrator that says each scene for five seconds on the mocked clock, and what it was asked to say
+  const narrator = () => {
+    const said = [];
+    return { said, speak(index, { from = 0 }, done) { said.push(index); const id = setTimeout(done, Math.max(0, 5000 - from)); return { stop: () => clearTimeout(id), from }; } };
+  };
+  const reel = (n) => new Player({ count: 3, narrator: n, durations: [5000, 5000, 5000] });
+  const next = (site) => ReelPlayer.prototype.onward.call(site);
+
+  it('goes to the end, as if it had been watched through, saying nothing more; and past the end, nowhere', () => {
+    for (const playing of [true, false]) {
+      const n = narrator(), p = reel(n), site = { player: p, onPast: () => false, intro: true };
+      if (playing) p.play();
+      next(site); next(site);
+      assert.deepEqual([p.index, p.ended, site.intro], [2, false, false], 'scene by scene to the last');
+      const said = n.said.length;
+      next(site);
+      mock.timers.tick(1);
+      assert.deepEqual([p.ended, p.playing, p.positionMs], [true, false, p.timeline.total], `the end, ${playing ? 'playing' : 'paused'}: where the page has its offer`);
+      assert.equal(n.said.length, said, 'with nothing more said');
+      next(site);
+      mock.timers.tick(1);
+      assert.deepEqual([p.index, p.ended], [2, true], 'and Next at the end leaves the end, and its offer, where they are');
+    }
+  });
+
+  it('goes on to the next reel instead, where the page plays one after another', () => {
+    const p = reel(narrator());
+    let past = 0;
+    p.goTo(2);
+    next({ player: p, onPast: () => { past += 1; return true; }, intro: false });
+    assert.deepEqual([past, p.ended, p.index], [1, false, 2]);
+    // the keys, the arrow key and a phone's own next button all go this one way
+    const code = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(code, /next\.onclick = onward;/);
+    assert.match(code, /e\.key === 'ArrowRight'\) \{ e\.preventDefault\(\); onward\(\); \}/);
+    assert.match(code, /button\('nexttrack', \(\) => this\.onward\(\)\);/);
   });
 });
 
