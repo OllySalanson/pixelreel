@@ -268,6 +268,7 @@ html.reel-filling { overflow: hidden; }
 .reel-keys button:hover { background: #2f5d8a; }
 .reel-keys.paired { display: grid; grid-template-columns: 1fr 1fr; }
 .reel-keys.paired button { white-space: nowrap; }
+.reel-keys.paired.wordy button { white-space: normal; }   /* words on two lines in a pair, where one will not fit (pairKeys, player.js); outweighs a phone's nowrap */
 .reel-keys button > span { grid-area: 1 / 1; }
 .reel-keys button > span:not(.on) { visibility: hidden; }
 .reel-keys .reel-play { color: #141b2d; background: var(--gold); min-width: 6.5rem; }
@@ -307,12 +308,13 @@ html.reel-filling { overflow: hidden; }
 .specimen-title { font: 1.875rem/1.1 var(--pixel); color: var(--gold); }
 .specimen-words { margin-top: 0.2rem; font-size: 1.1875rem; line-height: 1.4; }
 .specimen-keys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); padding: var(--u) calc(1.1rem + var(--u)) calc(1.1rem + var(--u)); }
-.specimen-keys span { flex: 1 0 auto; text-align: center; padding: 0.3rem 0.8rem; font-size: 1rem; font-weight: 700; background: var(--dusk);
+.specimen-keys span { flex: 1 0 auto; display: grid; align-content: center; text-align: center; padding: 0.3rem 0.8rem; font-size: 1rem; font-weight: 700; background: var(--dusk);   /* words in the middle, as a real key has them (.reel-keys button) */
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
 .specimen-keys span.on { color: #141b2d; background: var(--gold); }
 /* its keys are a real player's, word for word, and go two by two where four would not fit in a row, by a real player's own rule (pairKeys, startDrawnKeys in player.js) */
 .specimen-keys.paired { display: grid; grid-template-columns: 1fr 1fr; }
 .specimen .specimen-keys.paired span { white-space: nowrap; padding-inline: 0.2rem; }   /* the room for Sound on in the widest letters, on one line (.specimen outweighs a phone's padding) */
+.specimen .specimen-keys.paired.wordy span { white-space: normal; line-height: 1.2; }   /* two lines held together, as a real key's are */
 .points { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem 2rem; }
 .point .px { margin-bottom: 0.75rem; }
 .point p { margin-top: 0.35rem; font-size: 1.125rem; color: var(--ink-soft); }

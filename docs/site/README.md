@@ -2723,3 +2723,21 @@ they were not checked by speech-to-text this time.
 | Make it comfy's six buttons at 1280: before (top), stopping well short of the page's right edge, and after (bottom), as wide as the page |
 | --- |
 | ![Two pictures of six buttons in two rows of three: Bigger letters, Letters made for dyslexia, Dark paper, A ruler to keep your place, Hear any words you press, A slower voice. In the top one a wide strip of empty page is to their right; in the bottom one they reach the page's right edge, and Letters made for dyslexia fits on one line.](log/v138-grids-fill-the-page.jpg) |
+
+### Version 139
+
+- **Four keys in two rows, whatever the letters.** Since Version 133 a player's four keys go
+  two by two where four will not fit in a row. Round 18's walk saw one setting where even that
+  gave way: on a 320 phone, in OpenDyslexic with the biggest letters and wider or widest
+  spacing, "Sound on" would not fit on one line in half the row, so the keys fell back to
+  wrapping as they would, three uneven rows (Back and Play, then Next alone, then Sound on
+  alone), 222 pixels tall. Now a pair whose words will not fit on one line lets them take two
+  ("Sound / on"), as a key with long words does anywhere, and only where a single word is too
+  wide even so do the keys wrap as they will. Measured at 320 and 390 at all 27 Make it comfy
+  settings: never more than two rows, 153 pixels tall where it was 222, and the drawn player in
+  What is it? agrees with a real one at every setting (its keys now hold their words in the
+  middle, as a real key does).
+
+| A player's keys on a 320 phone in OpenDyslexic, the biggest letters, widest spacing: before (left), Back and Play, then Next, then Sound on, each across the whole row, and after (right), two even rows, Sound on in two lines |
+| --- |
+| ![Two pictures of a player's keys. On the left, three rows: Back and Play side by side, then Next filling a row, then Sound on filling a row. On the right, two rows of two: Back and Play, then Next and Sound on, with Sound and on on two lines.](log/v139-four-keys-in-two-rows-whatever-the-letters.jpg) |
