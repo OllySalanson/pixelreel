@@ -21,8 +21,8 @@ markers found "Link copied" said twice when Send is pressed at a reel's end, on 
 in the line under it (round 45's Version 161): Version 166 (the end says Link copied once)
 takes that away, so Share's Polish is 4. Version 167 (the stars keep clear of the player) takes
 one of Land's Polish faults and one of step 3's, Version 168 (the full-screen key is there
-while it waits) one of step 4's, and Version 169 (the Send button whole on a laptop) one each of
-steps 4 and 5.
+while it waits) one of step 4's, Version 169 (the Send button whole on a laptop) one each of
+steps 4 and 5, and Version 170 (one gold Play at a time) one of Land's.
 Not marked, as they are the walk's own doing or measured false: a clock "at 0:16 four seconds
 after Play" (the walk's own presses take some 15 seconds, as in rounds 25, 40 and 45); the page
 "jumping to the top" on Send and "scrolling up 137 pixels by itself" when a thing to try is
@@ -55,9 +55,9 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 "Add a note" for what to ask a reel about; and "Claude", never said to be an AI.
 
 1. **Land.** The first screen's picture is the title card, which says the headline again, where
-   a scene would show what a reel is (Sam, Delight 3); on a phone the picture's Play and the
-   keys' Play are both on the first screen, and "Aa" and the bar's Claude button say nothing
-   (Sam, Polish 3); with the biggest letters at 1366 x 650 the top edge of the button after the
+   a scene would show what a reel is (Sam, Delight 3); on a phone "Aa" and the bar's Claude
+   button say nothing (Sam, Polish 3; since Version 170 the keys' Play is plain while the
+   picture's Play is over it, so there is one gold Play on the first screen); with the biggest letters at 1366 x 650 the top edge of the button after the
    gold one shows at the foot of the screen, and the hero player's keys are under it (Maureen,
    Polish 3; since Version 167 no star stands against the player's frame or shows through its
    shadow), and "Free. Nothing to sign up for." is a screen down; in OpenDyslexic with the
@@ -95,9 +95,9 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 
 ## Next
 
-Fix, weakest first, earliest in the flow on a tie: Land's Polish (on a phone, the two Plays and
-the wordless buttons on the first screen; the top edge at the foot of a short laptop's screen;
-the stars were Version 167),
+Fix, weakest first, earliest in the flow on a tie: Land's Polish (the top edge at the foot of a
+short laptop's screen with the biggest letters; the stars were Version 167 and the two Plays
+Version 170; the wordless buttons are Olly's small icon keys),
 then step 2's Polish (in The idea the letter's caption and the reel's some 130 pixels apart;
 Add Pixel Reel to Claude as big as the gold button over it on a phone), then the end card's
 plain black frame (step 5) and what the friend will get (step 6). The
@@ -172,3 +172,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | 1, 3 | The stars keep clear of the player (Version 167) | 3 | 3 |
 | 6 Dec 2026 | 4. Wait | The full-screen key is there while it waits (Version 168) | 3 | 3 |
 | 6 Dec 2026 | 4, 5 | The Send button whole on a laptop (Version 169) | 3 | 3 |
+| 6 Dec 2026 | 1. Land | One gold Play at a time (Version 170) | 3 | 3 |
