@@ -18,8 +18,8 @@ answer on another button are the walk's); the drawn player in What is it? "playi
 way); stray white specks (the night sky's stars). Then Version 132 (the names under a reel hold
 their room) took away one of step 5's reasons, Version 133 (the drawn player pairs its keys
 as a real one does) one of step 2's, Version 134 (Your reels keeps Make another reel near
-them) one of step 7's, and Version 135 (a thing to try moves the page only as far as it must)
-one of step 3's.
+them) and Version 136 (Your reels says what was done where it was done) two of step 7's, and
+Version 135 (a thing to try moves the page only as far as it must) one of step 3's.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -66,20 +66,17 @@ reel about; and "Claude", never said to be an AI.
 6. **Share.** "Link copied" says no next step in the button (the words under the reel do);
    "Only people with this link can watch. It is deleted on 5 January." is small grey words far
    from Send; Send it to someone does not say it only gets a link ready.
-7. **Come back.** On Your reels, what Rename and Delete say comes under the whole list, so
-   on a phone with three reels "Renamed." for the first is out of sight (measured at y 1258 of
-   844), and so would a delete that did not work be; a poster has no Play mark; the "Yours" tag
-   says nothing on a page called Your reels; the welcome back is a small tag.
+7. **Come back.** A poster has no Play mark; the "Yours" tag says nothing on a page called
+   Your reels; the welcome back is a small tag.
 
 ## Next
 
-The 3s and 2s that are ours, most first: what Rename and Delete say, out of sight under a long
-list, the olive switched-off Play, poster titles with one word on a line, and the grids' right
-edges. Then walk again with fresh eyes. Seen on the way, and to look at: with OpenDyslexic, the
-biggest letters and the widest spacing on a 320 phone, a player's keys fall back to three
-uneven rows (Back and Pause, Next, Sound on). Still not a fix of ours: Olly's words, his small
-icon keys, and the fold with the biggest letters at 1366 x 650 (whether the player may go under
-32rem there).
+The 3s and 2s that are ours, most first: the olive switched-off Play, poster titles with one
+word on a line, and the grids' right edges. Then walk again with fresh eyes. Seen on the way,
+and to look at: with OpenDyslexic, the biggest letters and the widest spacing on a 320 phone, a
+player's keys fall back to three uneven rows (Back and Pause, Next, Sound on). Still not a fix
+of ours: Olly's words, his small icon keys, and the fold with the biggest letters at 1366 x 650
+(whether the player may go under 32rem there).
 
 ## History
 
@@ -109,3 +106,4 @@ icon keys, and the fold with the biggest letters at 1366 x 650 (whether the play
 | 6 Dec 2026 | 2. Understand | The drawn player pairs its keys as a real one does (Version 133) | 3 | 3 |
 | 6 Dec 2026 | 7. Come back | Your reels keeps Make another reel near them (Version 134) | 3 | 3 |
 | 6 Dec 2026 | 3. Start a first reel | A thing to try moves the page only as far as it must (Version 135) | 2 | 2 |
+| 6 Dec 2026 | 7. Come back | Your reels says what was done where it was done (Version 136) | 3 | 3 |

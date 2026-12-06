@@ -2661,3 +2661,24 @@ they were not checked by speech-to-text this time.
 | The make page at 1366 x 650 with the biggest letters: before pressing How does a plane stay up? (left), a moment after it before (middle), the player gone, and after (right), the player still there beside the note and Make my reel |
 | --- |
 | ![Three pictures of the make page. On the left, the player beside My notes with four things to try, and the box cut by the foot of the screen. In the middle, the page has moved far up: only the player's foot shows, beside the note and Make my reel. On the right, the player's picture with its Play button, its name and its keys show beside the note, the box and Make my reel.](log/v135-a-thing-to-try-moves-the-page-only-as-far-as-it-must.jpg) |
+
+### Version 136
+
+- **Your reels says what was done where it was done.** What Rename and Delete said
+  ("Renamed.", "Deleted: ... It is gone for good.", or that a delete did not work) went in one
+  line under the whole list. On a phone with three reels, "Renamed." for the first was out of
+  sight (y 1258 on an 844 high screen), and so was a delete that did not work. Deleting the
+  last reel hid the list, and the line with it, so its words were neither seen nor read out:
+  a status line in a hidden block says nothing. After a delete the keyboard was lost to the
+  top of the page. Now what was done to a reel is said under its own Rename and Delete. A reel
+  deleted or taken off leaves an empty frame in its place, as tall as the posters beside it,
+  which says so and is given the keyboard. After the last one goes, that frame stays above
+  Make another reel until the page is next opened, when it says No reels yet. The page's
+  status line is now out of sight and outside the list, so a screen reader hears what was done
+  even once the last reel has gone (and hears a deleted one's words once, from the frame that
+  has the keyboard). Pressed for real at 390 and 1280: rename, a delete in the middle, a delete
+  with no connection, and deleting the last; every one's words on screen where it was done.
+
+| Your reels on a 390 phone: Renamed. before (first), out of sight under the list, and after (second), under the reel; the last reel deleted, before (third), No reels yet and nothing said, and after (fourth) |
+| --- |
+| ![Four pictures of Your reels. In the first, the volcano reel has been renamed Volcano, for Sam, and nothing under it says so. In the second, "Renamed." is under its Rename and Delete. In the third, after the last reel was deleted, the page says only "No reels yet." In the fourth, a dashed frame says "Deleted: How to read your gas meter. It is gone for good." above Make another reel.](log/v136-your-reels-says-what-was-done-where-it-was-done.jpg) |

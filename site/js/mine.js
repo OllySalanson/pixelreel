@@ -234,22 +234,36 @@ export function startMine() {
     startShots(poster);
   });
 
+  // What was last done to a reel is said where it was done, until the list is drawn for
+  // something else: under the reel, or in its place once it has gone. (One line under the whole
+  // list was out of sight under a long one, and went with the list when the last reel did.)
+  // The page's own status line, out of sight and outside the list, says it to a screen reader;
+  // of a reel gone, the place it leaves says it, as it is given the keyboard.
+  let told = null;
+  const tell = (reel, words, at = -1) => {
+    told = words ? { id: reel.id, words, gone: at >= 0, at } : null;
+    said.textContent = told?.gone ? '' : words;
+  };
+  const backTo = (reel) => list.querySelector(`a[href="/r/${reel.id}"]`)?.focus();
+
   function draw(reels = readMine(storage)) {
-    block.hidden = reels.length === 0;
+    const gone = told?.gone ? told : null;
+    block.hidden = reels.length === 0 && !gone;
     const none = document.getElementById('mine-none');
-    if (none) none.hidden = reels.length > 0;
-    list.replaceChildren(...reels.map((reel) => {
+    if (none) none.hidden = !block.hidden;
+    const items = reels.map((reel, at) => {
       // one made here is theirs, and can be deleted for good; one only opened here can be taken off the list
       const item = el('li', 'mine-reel');
       const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Yours' : 'Sent to you', reel.expires ? `Kept until ${DAY.format(new Date(reel.expires))}` : '');
       picture(poster, reel.id);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Remove');
       keys.append(rename, remove);
+      if (told && !told.gone && told.id === reel.id) keys.append(el('span', 'mine-told', told.words));
       item.append(poster, keys);
 
       // call it something else: under its poster, a box with what it is called now in it
       rename.addEventListener('click', () => {
-        said.textContent = '';
+        tell(reel, '');
         const form = el('form', 'mine-rename'), box = Object.assign(el('input'), { type: 'text', value: calledMine(reel), maxLength: 80, autocomplete: 'off' });
         box.setAttribute('aria-label', `A name for ${calledMine(reel)}`);
         const save = Object.assign(el('button', 'btn btn-gold btn-small', 'Save'), { type: 'submit' }), cancel = button('Cancel');
@@ -258,9 +272,9 @@ export function startMine() {
         box.focus();
         box.select();
         const done = (words) => {
-          said.textContent = words;
+          tell(reel, words);
           draw();
-          list.querySelector(`a[href="/r/${reel.id}"]`)?.focus();
+          backTo(reel);
         };
         form.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -273,17 +287,23 @@ export function startMine() {
 
       // delete it for good: asked twice, since it cannot be put back
       remove.addEventListener('click', () => {
-        said.textContent = '';
+        tell(reel, '');
+        const keep = () => { draw(); backTo(reel); };
+        // a reel that has gone leaves its place, which is given the keyboard and says so
+        const goneFrom = (words) => {
+          tell(reel, words, at);
+          draw();
+          list.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
+        };
         if (!reel.key) {
           const sure = el('span', 'mine-sure'), yes = button('Yes, remove it', 'btn btn-gold btn-small'), no = button('No, keep it');
           sure.append(el('span', null, 'Take it off your list?'), yes, no);
           keys.replaceWith(sure);
           yes.focus();
-          no.addEventListener('click', () => { said.textContent = ''; draw(); });
+          no.addEventListener('click', keep);
           yes.addEventListener('click', () => {
             forgetMine(storage, reel.id);
-            said.textContent = `Removed: ${calledMine(reel)}.`;
-            draw();
+            goneFrom(`Removed: ${calledMine(reel)}.`);
           });
           return;
         }
@@ -291,24 +311,29 @@ export function startMine() {
         sure.append(el('span', null, 'Delete it for good?'), yes, no);
         keys.replaceWith(sure);
         yes.focus();
-        no.addEventListener('click', () => { said.textContent = ''; draw(); });
+        no.addEventListener('click', keep);
         yes.addEventListener('click', async () => {
           yes.disabled = no.disabled = true;
           const how = await deleteMine(storage, reel);
           if (how === 'deleted' || how === 'gone') await forgetReel(reel.id).catch(() => {});   // and any copy kept here to play with no internet
-          said.textContent = how === 'failed' ? 'That did not work. It is still there. Try again in a minute.'
-            : how === 'unreached' ? `It is still there. ${unreached(navigator.onLine)}`
-              : `Deleted: ${calledMine(reel)}. It is gone for good.`;
-          draw();
+          if (how === 'deleted' || how === 'gone') { goneFrom(`Deleted: ${calledMine(reel)}. It is gone for good.`); return; }
+          tell(reel, how === 'failed' ? 'That did not work. It is still there. Try again in a minute.' : `It is still there. ${unreached(navigator.onLine)}`);
+          keep();
         });
       });
       return item;
-    }));
+    });
+    if (gone) {
+      const place = el('li', 'mine-reel mine-gone'), words = Object.assign(el('p', null, gone.words), { tabIndex: -1 });
+      place.append(words, el('span', 'mine-keys'));   // the room a reel's buttons have under it, so the next is as far away as ever
+      items.splice(Math.min(gone.at, items.length), 0, place);
+    }
+    list.replaceChildren(...items);
   }
   draw();
   // reels whose page was left before Claude named them, from what the service said of them for their pictures
   const asked = (url) => playOf(url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
   freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
   // coming back to this page with Back finds the reel just made in the list, and asks afresh how each one is
-  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); draw(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); tell(null, ''); draw(); } });
 }
