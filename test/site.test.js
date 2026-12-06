@@ -10,7 +10,7 @@ import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { tried } from '../site/js/comfort.js';
 import { askFor } from '../site/js/maker.js';
-import { leadsHere, startMenu } from '../site/js/menu.js';
+import { leadsHere, lineUpRows, startMenu } from '../site/js/menu.js';
 import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
@@ -1475,6 +1475,17 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n\.yours \.mine > \.btn \{ margin-top: 1rem; \}/);
   });
 
+  it('has Your reels show the list from the first moment to someone coming back, with room for it, and no "No reels yet"', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
+    // the page is written with the list hidden and No reels yet shown; boot.js marks a device with reels before it is drawn
+    assert.match(html.yours, /<div class="mine" id="mine" hidden>[\s\S]*<div class="mine-none" id="mine-none">/);
+    assert.match(css, /\n:root\[data-mine\] \.mine\[hidden\] \{ display: block; \}\n:root\[data-mine\] \.mine-none \{ display: none; \}\n:root\[data-mine\] \.mine-list:empty \{ min-height: 100svh; \}\n/);
+    // and what is under it is out of sight until it is drawn, so it is not seen to move up into its place either
+    assert.match(css, /\n:root\[data-mine\] \.mine-list:empty ~ \.btn, :root\[data-mine\]:has\(\.mine-list:empty\) \.foot \{ visibility: hidden; \}\n/);
+    // and where the list turns out to have none, the mark goes, so No reels yet is shown after all
+    assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;\n[^\n]*\n[^\n]*\n {4}if \(block\.hidden\) delete document\.documentElement\.dataset\.mine;\n {4}const none = document\.getElementById\('mine-none'\);\n {4}if \(none\) none\.hidden = !block\.hidden;/);
+  });
+
   it('says what was done to a reel on Your reels where it was done, and to a screen reader even once the last has gone', () => {
     // the page's status line is out of sight and outside the list, which is hidden when it is empty
     assert.match(html.yours, /<h1 id="mine-title">Your reels<\/h1>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>/);
@@ -1653,6 +1664,12 @@ describe('the narrowest phones', () => {
     assert.match(narrow, /\n {2}\.brief h2, \.press-h \{ font-size: 1\.5rem; \}/);
     assert.match(narrow, /\n {2}\.storyboard \.step p:not\(\.step-n\) \{ font-size: 1\.0625rem; \}/);
     assert.match(narrow, /\n {2}\.step > :not\(\.shot\):not\(\.step-n\) \{ margin-inline: 1rem; \}/);
+  });
+
+  it('have Make it comfy\'s choices in letters a touch smaller, so the chosen OpenDyslexic fits its panel at the biggest, widest letters', () => {
+    // at 320 wide, OpenDyslexic, biggest and most spaced, it was 16 pixels wider than the panel, which scrolled sideways
+    const narrow = readFileSync(root('site/css/site.css'), 'utf8').split('@media (max-width: 23.5rem) {')[1];
+    assert.match(narrow, /\n {2}\.pick span \{ padding-inline: 0\.75rem; font-size: 1rem; \}/);
   });
 });
 
@@ -2270,6 +2287,29 @@ describe('the menu, where the bar has no room for its links', () => {
     const inside = (pressable) => ({ closest: (selector) => (selector === 'a, button' && pressable ? {} : null) });
     return { dialog, opener, heard, inside };
   };
+
+  it('puts every row\'s words under its picture where any one\'s would not fit beside it, and none where all would', () => {
+    // a row: a picture 47 high at the top, and its words beside it (top 10) or under it (top 52)
+    const row = (wordsTop) => {
+      const picture = { getBoundingClientRect: () => ({ top: 0, bottom: 47 }) }, words = { getBoundingClientRect: () => ({ top: wordsTop, bottom: wordsTop + 30 }) };
+      return { firstElementChild: picture, querySelector: (selector) => (selector === ':scope > span:last-child' ? words : null) };
+    };
+    const menu = (...tops) => {
+      const classes = new Set();
+      return { classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name) }, get children() { return tops.map(row); }, classes };
+    };
+    const mixed = menu(10, 10, 52, 52, 10);
+    lineUpRows(mixed);
+    assert.deepEqual([...mixed.classes], ['words-under'], 'Examples and Questions under, so all of them');
+    const room = menu(10, 10, 10);
+    room.classList.add('words-under');
+    lineUpRows(room);
+    assert.deepEqual([...room.classes], [], 'all beside again once all of them fit, as on a wider screen');
+    const none = menu();
+    lineUpRows(none);
+    assert.deepEqual([...none.classes], []);
+    assert.match(css, /\n\.menu-list\.words-under span:last-child \{ flex-basis: 100%; \}/);
+  });
 
   it('opens on a press of the button', () => {
     const { dialog, opener } = pretend();

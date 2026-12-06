@@ -3114,3 +3114,52 @@ they were not checked by speech-to-text this time.
 | The top of the foot of Your reels at 820 wide, twice as big: before (left), a white star against the paper on the first row; after (right), none |
 | --- |
 | ![Two strips: cream paper above, night below, with a crescent moon on the right. On the left a white pixel hangs from the paper's edge on the first row of the night, and two faint stars sit lower. On the right the first rows of night are clear.](log/v159-no-star-on-the-edge.jpg) |
+
+### Version 160
+
+- **Your reels shows them from the first moment.** The page is written with its list hidden
+  and "No reels yet." shown, and mine.js fills the list in from the browser's own storage once
+  the scripts have run. So someone coming back with reels was first told they had none, with
+  Make a pixel reel under it and the foot of the page a third of the way down, and then, 0.1
+  to 0.35 seconds later on a phone (Fast 4G, a slow processor), the list arrived and pushed
+  them 300 pixels down: a layout shift of 0.20 at 390 wide and at 1366. boot.js already says,
+  before the page is drawn, whether the device has reels kept, so now the stylesheet shows
+  the list from the first moment and not "No reels yet.", keeps a screen of room for it, and
+  keeps Make another reel and the foot out of sight until the posters are in. Nothing is seen
+  to move: the layout shift is 0 at both sizes. Where the list turns out to have none after
+  all, mine.js takes the mark off, and "No reels yet." is shown as before.
+
+| Your reels on a 390 phone with one reel kept: as first drawn before (left), "No reels yet." and the foot; as first drawn now (middle), the heading only; and once the list is in, both before and now (right) |
+| --- |
+| ![Three pictures of Your reels on a phone. On the left, Your reels, No reels yet., a gold Make a pixel reel button and the dark foot of the page. In the middle, Your reels and plain paper under it. On the right, Your reels with one poster, Why the sky is blue, Made by you, Kept until 5 January, Rename and Delete, Make another reel, and the foot.](log/v160-your-reels-from-the-first-moment.jpg) |
+
+### Version 161
+
+- **The menu's rows alike, in the biggest letters.** Each row of the menu has its picture,
+  and its words beside it while their longest word has room there, or under it when it has
+  not. With the biggest letters made for dyslexia, most spaced, on a 390 phone, "Examples"
+  and "Questions" need 199 and 204 pixels and have 192, so they went under their pictures,
+  while "Your reels", "Add to your phone" and "Make it comfy" stayed beside theirs, broken
+  over two and three lines: the rows looked like two kinds of thing. Now the menu measures its
+  rows as it opens (and if the window changes while it is open), and where any row's words go
+  under its picture, every row's do, as posters line up their kind and length (Version 141).
+  The words then have the row's whole width: "Your reels" and "Add to / your phone" take one
+  and two lines, not two and three. Anywhere every row fits, nothing changes.
+
+| The menu on a 390 phone, OpenDyslexic, biggest and most spaced, open on Your reels: before (left), Examples and Questions under their pictures, the rest beside theirs; after (middle), every row's words under its picture; and after on a 320 phone (right) |
+| --- |
+| ![Three pictures of the menu's rows in big spaced letters. On the left, Examples and Questions have their pictures above them, while Your reels, Add to your phone and Make it comfy have their pictures to the left and their words broken over two or three short lines. In the middle and on the right, every row has its picture above its words.](log/v161-menu-rows-alike.jpg) |
+
+### Version 162
+
+- **OpenDyslexic fits Make it comfy again.** On a 320 phone with the biggest, most spaced
+  letters made for dyslexia, the chosen "OpenDyslexic", in bold, was 16 pixels wider than Make
+  it comfy's panel, so the panel scrolled sideways, with a bar under it, and the button ran
+  off its edge. On the narrowest phones (under 23.5rem) the choices' letters are now a touch
+  smaller (1rem, from 1.125rem), as headings and scenes there already are: it fits with room
+  for a scrollbar too (a computer at 400% zoom), in OpenDyslexic, Atkinson and Lexend, at 320
+  and 360. Size's choices keep their own sizes.
+
+| Make it comfy on a 320 phone, OpenDyslexic, biggest and most spaced: before (left), OpenDyslexic running off the edge and a bar to scroll sideways at the foot; after (right), it fits |
+| --- |
+| ![Two pictures of the Letters choices, Lexend, Atkinson and OpenDyslexic, chosen in gold, then Size. On the left, the gold OpenDyslexic button runs past the right edge of the panel and a sideways scrollbar shows at the foot. On the right, it ends inside the panel, with no sideways bar.](log/v162-opendyslexic-fits-make-it-comfy.jpg) |
