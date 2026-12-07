@@ -64,11 +64,11 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    shadow), and "Free. Nothing to sign up for." is a screen down; in OpenDyslexic with the
    biggest letters so is the gold button. Plus the chip.
 2. **Understand.** In a row of cards the cards' pictures stand at different distances over their
-   titles (kept: see above); in The idea the letter's caption and the reel's were some 130 pixels
-   apart at 1280, as the letter was shorter than the player (on one line since Version 177);
-   "Add Pixel Reel to Claude" is as big
-   as the gold button just above it on a phone; small pixel labels in the pictures; the page is
-   long (the examples start on the ninth screen at 1280). Plus Olly's words.
+   titles (kept: see above); in The idea the letter's caption and the reel's were some 130
+   pixels apart at 1280, as the letter was shorter than the player (on one line since Version
+   177); "Add Pixel Reel to Claude" was as big as the gold button just above it on a phone (a
+   size smaller since Version 178); small pixel labels in the pictures; the page is long (the
+   examples start on the ninth screen at 1280). Plus Olly's words.
 3. **Start a first reel.** The page has no heading, and its biggest gold thing is the Play of a
    reel about making one; Make my reel looks like a button before anything is given, and nothing
    says why it does nothing; with the biggest letters at 1366 x 650 the box and Make my reel are
@@ -155,13 +155,11 @@ Then, weakest first, earliest in the flow on a tie:
 1. Land's Polish: with the biggest letters at 1366 x 650, the top edge of the button after the
    gold one at the foot of the screen (the stars were Version 167, the two Plays Version 170,
    and the wordless buttons are Olly's small icon keys).
-2. Step 2's Polish: "Add Pixel Reel to Claude" as big as the gold button over it on a phone
-   (the two ways' captions were Version 177).
-3. The end card's plain black frame (step 5), and what the friend will get (step 6; Jo's
+2. The end card's plain black frame (step 5), and what the friend will get (step 6; Jo's
    marker too: nothing shows what they will receive, such as the reel's picture).
-4. The length after "It is ready" still wants a way to show a length the player does not know
+3. The length after "It is ready" still wants a way to show a length the player does not know
    yet (round 44: a better guess barely helps).
-5. Version 169 made the player a tenth narrower on a laptop to keep the row under it on the
+4. Version 169 made the player a tenth narrower on a laptop to keep the row under it on the
    screen: a reel whose words all take one line now has some 50 pixels to spare under that
    row, which a player sized to its own words could use.
 
@@ -240,3 +238,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | Jo 5. Wait | Press Play to watch it (Version 175) | 4 | 4 |
 | 6 Dec 2026 | Jo 3. Watch what they were sent | Make a simpler one (Version 176) | 4 | 4 |
 | 7 Dec 2026 | 2. Understand | The letter and the reel side by side (Version 177) | 3 | 3, Polish still 3 for Add Pixel Reel to Claude |
+| 7 Dec 2026 | 2. Understand | The way to Claude under the gold button, on a phone (Version 178) | 3 | 3, until walked again |

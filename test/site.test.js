@@ -565,6 +565,17 @@ describe('making a reel has a page of its own', () => {
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end \[data-send\], \.reel-end \.reel-end-sent'\)\) offer\.remove\(\);/, 'one or the other, never both');
   });
 
+  it('makes the way to Claude a plain-sized button under the big gold one on a phone', () => {
+    // one over the other, the two were as big as each other, so the way to Claude read as just as much the thing to do
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const phone = css.slice(css.indexOf('@media (max-width: 40rem) {'));
+    assert.match(phone, /\n {2}\.hero-go \.btn-paper\.btn-big, \.finale \.btn-paper\.btn-big \{ min-height: 3\.5rem; padding-block: 0\.7rem; font-size: 1\.125rem; \}/);
+    const home = readFileSync(root('site/pages/home.html'), 'utf8');
+    for (const part of [/<div class="hero-go" data-quiet>\s*([\s\S]*?)<p class="hero-small">/, /<h2 id="finale-title">[\s\S]*?<div class="row">\s*([\s\S]*?)<\/div>/]) {
+      assert.equal(part.exec(home)[1].trim().replace(/\s+/g, ' '), '<a class="btn btn-gold btn-big" href="/make">Make a pixel reel now</a> <a class="btn btn-paper btn-big" href="/claude">Add Pixel Reel to Claude</a>');
+    }
+  });
+
   it('lines up the letter and the reel side by side, their captions on one line', () => {
     // the letter stopped at 27rem and the player beside it went on, so their captions were some 130 pixels apart at 1280
     const css = readFileSync(root('site/css/site.css'), 'utf8');

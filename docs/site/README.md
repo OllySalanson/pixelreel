@@ -3465,3 +3465,20 @@ they were not checked by speech-to-text this time.
 | The idea at 1280 x 880: before (left), the letter shorter than the player and its caption high up; after (right), the two the same height and their captions on one line |
 | --- |
 | ![Two pictures of the home page's two ways: 1, Read it, a dense pension letter; 2, Or watch it, a player with a big Play button over a pixel letter. On the left the letter ends well above the player's keys, and its caption, Three pages of this, sits about a third of the way up the player. On the right the letter reaches the foot of the player, and the two captions start on the same line under them.](log/v177-two-ways-side-by-side.jpg) |
+
+### Version 178
+
+- **On a phone, the way to Claude is under the gold button, not beside it in size.** Under the
+  home page's reel, and again at its foot ("Right then. Your turn."), Make a pixel reel now and
+  Add Pixel Reel to Claude go one over the other on a phone, both the width of the screen and
+  both big: 64 pixels high, in 20 pixel words. So the way to Claude read as just as much the
+  thing to do as the gold button (the scorecard, Understand, Polish). On a phone it is now a
+  button of the usual size, 56 pixels high in 18 pixel words, as Watch this whole page under it
+  is, and the gold one stays big. On a computer, where the two make a pair, both stay as big as
+  each other. With the biggest letters at 320 both take two lines, the gold one still the
+  bigger. `scripts/site-fit.js` and `scripts/site-press.js` say all well on the home page at
+  320, 390 and 1280.
+
+| The top of the home page under its reel, on a 390 phone: before (left), the cream Add Pixel Reel to Claude as big as the gold Make a pixel reel now; after (right), a size smaller |
+| --- |
+| ![Two pictures of three buttons on a phone, one over the other: a gold Make a pixel reel now, a cream Add Pixel Reel to Claude, and under the words Free. Nothing to sign up for, a teal Watch this whole page. On the left the cream button is as tall as the gold one, its words as big. On the right it is shorter, its words smaller, the size of the teal one.](log/v178-the-way-to-claude-under-the-gold.jpg) |
