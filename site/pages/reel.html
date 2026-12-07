@@ -43,8 +43,9 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
       <!-- the same reel written again: shown by watch.js once it plays, and only where the service can write a reel itself -->
       <div class="row watch-again" id="watch-again" hidden>
         <p id="watch-again-label">Too much to take in?</p>
-        <button class="btn btn-teal" type="button" data-remake="simpler">Make it simpler</button>
-        <button class="btn btn-teal" type="button" data-remake="shorter">Make it shorter</button>
+        <!-- a new reel each, this one staying as it is: "one", not "it", so whoever was sent it does not think to change it (round 57) -->
+        <button class="btn btn-teal" type="button" data-remake="simpler">Make a simpler one</button>
+        <button class="btn btn-teal" type="button" data-remake="shorter">Make a shorter one</button>
         <p class="watch-sent" id="watch-again-says" role="status"></p>
       </div>
       <!-- "kept" is left for the copy on the device (Keep it on this phone), so this says what the service does on the day: deletes it -->

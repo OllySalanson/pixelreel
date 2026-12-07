@@ -917,8 +917,8 @@ describe('make it right here, over HTTP', () => {
     assert.match(without, /data-here="off"/);
     for (const page of [on, without]) {
       assert.match(page, /<div class="row watch-again" id="watch-again" hidden>/, 'hidden until the script shows it');
-      assert.match(page, /<button class="btn btn-teal" type="button" data-remake="simpler">Make it simpler<\/button>/);
-      assert.match(page, /<button class="btn btn-teal" type="button" data-remake="shorter">Make it shorter<\/button>/);
+      assert.match(page, /<button class="btn btn-teal" type="button" data-remake="simpler">Make a simpler one<\/button>/);
+      assert.match(page, /<button class="btn btn-teal" type="button" data-remake="shorter">Make a shorter one<\/button>/);
     }
   });
 

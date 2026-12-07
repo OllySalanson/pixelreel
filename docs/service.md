@@ -369,7 +369,7 @@ why in plain words, and "Try something else" leads back to the box, with the wor
 asked about still in it. Giving the words to their own Claude is still there, behind "Use
 your own Claude instead".
 
-Once a reel plays, its page offers it again: **Make it simpler** and **Make it shorter**
+Once a reel plays, its page offers it again: **Make a simpler one** and **Make a shorter one**
 (wherever the service can write a reel itself, for anyone who has the reel's link). Claude is
 given the reel as it was written, since what it was made from was never kept, and writes a
 new one: simpler words and smaller ideas, or about half as long. It is a new reel with a
