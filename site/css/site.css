@@ -1227,6 +1227,9 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .maker-read summary { font-size: 1rem; }   /* so "Read by Peter in English" is one line */
   .maker-here > .btn-big { min-height: 4.5rem; font-size: 1.375rem; }
   .hero-go { gap: 0.4rem; }
+  /* one over the other, the way to Claude is a plain-sized button under the big gold one: as big, it read as just as much
+     the thing to do (side by side on a computer, the two are a pair, and stay as big as each other) */
+  .hero-go .btn-paper.btn-big, .finale .btn-paper.btn-big { min-height: 3.5rem; padding-block: 0.7rem; font-size: 1.125rem; }
   .people { --across: 1; }
   .facts, .points, .sheet, .names, .downloads { grid-template-columns: minmax(0, 1fr); }
   /* posters go two across on a phone, like posters on a wall, while their words have room: with bigger letters, one */
