@@ -565,6 +565,19 @@ describe('making a reel has a page of its own', () => {
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end \[data-send\], \.reel-end \.reel-end-sent'\)\) offer\.remove\(\);/, 'one or the other, never both');
   });
 
+  it('puts a poster\'s Play in its foot where it has room, clear of its picture, and in the picture\'s corner on a small one', () => {
+    // in the corner it sat over the gas meter's last numbers and the offside pitch's goal (round 65)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\.poster \{ --foot: 1\.1rem; [^\n]*padding: 0 0 var\(--foot\);/);
+    assert.match(css, /\n {2}\.poster \{ --foot: 0\.8rem; \}/, 'less on a phone, where the key follows it');
+    assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\)::before \{ top: calc\(var\(--u\) \* 3\); right: calc\(var\(--u\) \* 3\);/, 'in the corner by default');
+    const foot = /@container \(min-width: 17rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\)::before \{ top: auto; bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2\); right: calc\(1\.1rem \+ var\(--u\)\); \}/);
+    assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\)::after \{ top: auto; bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2 \+ \(var\(--play\) - var\(--h\)\) \/ 2\);/);
+    assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\) > \.poster-meta \{ margin-right: calc\(1\.1rem \+ var\(--play\) \+ var\(--u\) \* 4\); min-height: calc\(var\(--play\) \+ var\(--u\) \* 3\); align-content: center; \}/, 'beside a line as tall as it is');
+    assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\) \{ --play: [^;]+; position: relative; container-type: inline-size; \}/, 'the poster is what it measures');
+  });
+
   it('makes the way to Claude a plain-sized button under the big gold one on a phone', () => {
     // one over the other, the two were as big as each other, so the way to Claude read as just as much the thing to do
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -1206,7 +1219,7 @@ describe('posters, and the grids of cards on the home page', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
 
   it('balance a poster\'s title, and put what kind of reel it is at its foot, so a row of them lines up', () => {
-    assert.match(css, /\n\.poster \{ display: flex; flex-direction: column;/);
+    assert.match(css, /\n\.poster \{ --foot: 1\.1rem; display: flex; flex-direction: column;/);
     assert.match(css, /\n\.poster-title \{ [^}]*text-wrap: balance; \}/, 'no word left on a line of its own');
     assert.match(css, /\n\.poster-meta \{ [^}]*margin: auto 1\.1rem 0; padding-top: 0\.6rem;/);
     assert.match(css, /\n {2}\.poster-meta \{ margin: auto 0\.7rem 0; padding-top: 0\.45rem;/, 'on a phone too');

@@ -3482,3 +3482,22 @@ they were not checked by speech-to-text this time.
 | The top of the home page under its reel, on a 390 phone: before (left), the cream Add Pixel Reel to Claude as big as the gold Make a pixel reel now; after (right), a size smaller |
 | --- |
 | ![Two pictures of three buttons on a phone, one over the other: a gold Make a pixel reel now, a cream Add Pixel Reel to Claude, and under the words Free. Nothing to sign up for, a teal Watch this whole page. On the left the cream button is as tall as the gold one, its words as big. On the right it is shorter, its words smaller, the size of the teal one.](log/v178-the-way-to-claude-under-the-gold.jpg) |
+
+### Version 179
+
+- **A poster's Play in its foot, clear of its picture.** Every poster with a reel to play has a
+  small gold Play (Version 153), in the top corner of its picture. Round 65's markers for
+  Priya, Sam and Lee each found it over the picture: on the gas meter's last red numbers, and
+  on the offside pitch's goal. Where a poster has room (17rem across or more: the home page's
+  examples on a computer or a tablet, and Your reels), the Play is now in its foot, on the line
+  that says what kind of reel it is and how long, where it covers nothing: that line keeps room
+  at its right for it, and is at least as tall as it is, so it never reaches up into the name
+  over it (on Your reels, where the name is straight over that line, it did). On a phone's
+  small posters, two across, there is no room beside that line, and the Play stays in the
+  picture's corner. `scripts/site-fit.js` and `scripts/site-press.js` say all well on the home
+  page at 320, 390, 1280 and 1366 x 650; Your reels was looked at with two reels at 390 and
+  1280.
+
+| The home page's examples at 1280 x 800: before (left), each Play in the top corner of the picture, over the gas meter and the offside pitch; after (right), each in the poster's foot, beside its kind and length |
+| --- |
+| ![Two pictures of six posters, three across, each a picture over a name and a line such as A chore 39 seconds. On the left a small gold Play stands in the top right corner of every picture, over the gas meter's last digits and the corner of the football pitch. On the right the pictures are whole, and the gold Play stands at the right end of each poster's last line.](log/v179-play-in-the-posters-foot.jpg) |

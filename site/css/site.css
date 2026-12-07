@@ -417,7 +417,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .cinema::after { bottom: calc(var(--u) * 4); }
 .posters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
 .posters li { display: grid; }   /* so the posters in a row are all as tall as the tallest */
-.poster { display: flex; flex-direction: column; text-decoration: none; width: calc(100% - var(--u) * 4); margin: calc(var(--u) * 2); padding: 0 0 1.1rem; text-align: left; color: var(--cream); background: var(--navy); border: 0; cursor: pointer;
+.poster { --foot: 1.1rem; display: flex; flex-direction: column; text-decoration: none; width: calc(100% - var(--u) * 4); margin: calc(var(--u) * 2); padding: 0 0 var(--foot); text-align: left; color: var(--cream); background: var(--navy); border: 0; cursor: pointer;
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(3, 6, 12, 0.55); transition: transform 0.12s; }
 .poster:hover, .poster:focus-visible { transform: translateY(calc(var(--u) * -2)); box-shadow: 0 0 0 var(--u) var(--gold), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 6) 0 0 rgba(3, 6, 12, 0.55); }
 .poster .shot { border-bottom: var(--u) solid var(--frame); }
@@ -431,6 +431,15 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .poster:has(> .shot[data-reel])::after { --w: calc(var(--play) * 0.32); --h: calc(var(--play) * 0.36); top: calc(var(--u) * 3 + (var(--play) - var(--h)) / 2); right: calc(var(--u) * 3 + (var(--play) - var(--w)) / 2 - var(--play) * 0.03);
   width: var(--w); height: var(--h); background: #141b2d;
   clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
+/* where a poster has room, the Play is in its foot, beside what kind of reel it is and how long, and covers none of the picture
+   (in the corner it sat over the gas meter's last numbers and the offside pitch's goal: round 65's markers); on a phone's small
+   posters, two across, there is no room beside those, and it stays in the picture's corner */
+@container (min-width: 17rem) {
+  .poster:has(> .shot[data-reel])::before { top: auto; bottom: calc(var(--foot) + var(--u) * 2); right: calc(1.1rem + var(--u)); }
+  .poster:has(> .shot[data-reel])::after { top: auto; bottom: calc(var(--foot) + var(--u) * 2 + (var(--play) - var(--h)) / 2); right: calc(1.1rem + var(--u) + (var(--play) - var(--w)) / 2 - var(--play) * 0.03); }
+  /* the line beside it is as tall as it is, so it never reaches up into the name over that line */
+  .poster:has(> .shot[data-reel]) > .poster-meta { margin-right: calc(1.1rem + var(--play) + var(--u) * 4); min-height: calc(var(--play) + var(--u) * 3); align-content: center; }
+}
 .poster-title { display: block; margin: 0.9rem 1.1rem 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }   /* balanced, as a heading is: no word left on a line of its own */
 .poster-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; margin: auto 1.1rem 0; padding-top: 0.6rem; font: 1.375rem/1.1 var(--pixel); color: var(--mist); }   /* at the poster's foot: in a row, under a title of one line or two, at one height */
 .poster-kind { color: var(--teal); }
@@ -1236,7 +1245,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .posters { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)); gap: 0.5rem; }
   .poster-title { margin: 0.7rem 0.7rem 0; font-size: 1.0625rem; line-height: 1.25; }
   .poster-meta { margin: auto 0.7rem 0; padding-top: 0.45rem; font-size: 1.1875rem; gap: 0.1rem 0.5rem; }
-  .poster { padding-bottom: 0.8rem; }
+  .poster { --foot: 0.8rem; }
   /* and the narrators two across, each with its two buttons one under the other */
   .voices-list { --gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13ch), 1fr)); }
   /* a card's buttons sit at its foot, so they line up along a row whatever the words above them take */

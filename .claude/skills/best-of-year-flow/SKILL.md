@@ -94,6 +94,13 @@ think as they would. Do not know what you know about the site.
    back later. Jo's walk starts on the reel's page, so it has eight steps of its own: Land,
    Understand, Watch what they were sent, Start their own, Wait, Watch their own, Share, Come
    back.
+6. **Lee, found it by searching.** 1536 x 730 laptop (a 1920 x 1080 screen at 125%, less the
+   browser's bars). Their energy bill went up and its letter made no sense; they searched for a
+   way to have it explained, and this site came up, with no one's link and no one to say what
+   it is. Unsure: is it real, is it free, is there a catch, who is behind it, and what happens
+   to what they give it. Looks around first (the home page, Questions, the privacy page), then
+   types their own question in their own words. Leaves as soon as anything feels like a trick.
+   Their marker is also asked where Lee would find each answer, or that they would not.
 
 ## The flow
 

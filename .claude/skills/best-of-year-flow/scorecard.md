@@ -6,44 +6,35 @@ Update it with every fix, and say what was walked.
 
 ## Now
 
-Walked again 6 December 2026, round 50, on `scripts/flow-stand.mjs` after Version 165: Sam
-(390 x 844, iPhone), Priya (1280 x 800), Maureen (1366 x 650, biggest letters) and Dev on a
-320 x 700 phone, every step, a picture at each, each visitor's pictures marked by a fresh agent
-of its own, and every layout claim measured before it was believed. Every step is at 3, with
-no 2 (round 45 had one), and 16 cells are at 3 (15 in round 45). Up since round 45: step 4's
-First use and Delight, and step 6's First use and Delight (Versions 161 to 165). Down: Land's
-Polish (two Plays on a phone's first screen, the bar's wordless Claude button, the top edge of
-the next button at the foot of a short laptop's screen), step 2's Delight and Polish (an arrow
-to nothing in How it works), step 5's First use (Maureen: with the biggest letters at 1366 x 650
-the player's keys are under the foot of the screen while it plays, which round 45 put down to
-Polish) and step 6's No dead ends (two makes with two names; "paste" taken as known). All four
-markers found "Link copied" said twice when Send is pressed at a reel's end, on the button and
-in the line under it (round 45's Version 161): Version 166 (the end says Link copied once)
-takes that away, so Share's Polish is 4. Version 167 (the stars keep clear of the player) takes
-one of Land's Polish faults and one of step 3's, Version 168 (the full-screen key is there
-while it waits) one of step 4's, Version 169 (the Send button whole on a laptop) one each of
-steps 4 and 5, and Version 170 (one gold Play at a time) one of Land's.
-Not marked, as they are the walk's own doing or measured false: a clock "at 0:16 four seconds
-after Play" (the walk's own presses take some 15 seconds, as in rounds 25, 40 and 45); the page
-"jumping to the top" on Send and "scrolling up 137 pixels by itself" when a thing to try is
-pressed (a press by the walk brings the key it presses into view); a title card "with no title"
-at the ready moment and "blinking" later (a title card types its words in each time round);
-"Keep it on this computer" on Dev's phone (the 320 walk has a computer's user agent: on a
-phone's it says phone); the bar "full, then empty" at 5 and 15 seconds at 320 (Version 165:
-filled to its end, it fades, which two pictures ten seconds apart cannot show); How it works'
-"arrow to nothing" after Claude writes (it is drawn 0.4 seconds before Peter drops in, 2.7
-seconds into the scene, and both walks took their picture 2.5 seconds after scrolling to it).
-Kept, as a choice made before: a title on one line sits just over its words, as one on two
-does, so the room between a card's picture and its title differs (Priya, Maureen).
+Walked again 7 December 2026, round 65, on `scripts/flow-stand.mjs` after Version 178: Sam (390
+x 844, iPhone), Priya (1280 x 800), Maureen (1366 x 650, biggest letters) and Dev on a 320 x 700
+phone, every step, a picture at each, each visitor's pictures marked by a fresh agent of its
+own, and every layout claim measured before it was believed. Land has no cell under 4 for the
+first time (three 3s in round 50); the other six steps are at 3, with no 2, and 12 cells are at
+3 (16 in round 50). Up since round 50: Land's First use, Delight and Polish, step 2's Delight,
+step 5's First use, and step 6's Everyone and No dead ends. Down: step 5's Clear (Maureen: seven
+ways on at a reel's end, two of them gold) and step 6's Polish (Maureen: with the biggest
+letters at 1366 x 650 the Add a note box is cut by the foot of the screen there too). Version
+179 (a poster's Play in its foot) takes one of step 2's Polish faults.
+Not marked, as they are the walk's own doing or measured false: the page "jumping to the top" on
+Send at 1366 x 650 (the walk presses the Send on the reel's end card, which was off the screen,
+and the browser brings it into view, as in round 50); a clock at 0:17 four seconds after Play
+(the walk's presses, as in round 50); "Why is it bl" on a title card (it types its words in);
+"Make a shorter one" a lighter teal than the one over it (lit as if pointed at: the walk's
+pointer was left over it); "Keep it on this computer" on Dev's phone (that walk has a computer's
+user agent); the bar full at 15 seconds and empty at 30 (Version 165: filled, it fades); How it
+works' lone question mark and arrow to nothing (each picture is drawn as its scene comes in:
+Maureen's picture of the same card has the question, the link and the photo); and an "empty
+speech bubble" at the top of a screen (Reelie's Hello!, scrolled under the bar).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1. Land | 4 | 3 | 3 | 4 | 3 | 4 | 4 | **3** |
-| 2. Understand | 3 | 4 | 4 | 4 | 3 | 4 | 3 | **3** |
+| 1. Land | 4 | 4 | 4 | 4 | 4 | 4 | 4 | **4** |
+| 2. Understand | 3 | 4 | 5 | 4 | 3 | 4 | 3 | **3** |
 | 3. Start a first reel | 3 | 4 | 4 | 5 | 3 | 4 | 3 | **3** |
 | 4. Wait | 4 | 5 | 4 | 4 | 3 | 4 | 4 | **3** |
-| 5. Watch | 4 | 3 | 4 | 5 | 3 | 4 | 3 | **3** |
-| 6. Share | 4 | 4 | 4 | 5 | 4 | 4 | 3 | **3** |
+| 5. Watch | 3 | 4 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 6. Share | 4 | 4 | 4 | 5 | 3 | 5 | 4 | **3** |
 | 7. Come back | 4 | 5 | 4 | 5 | 3 | 4 | 4 | **3** |
 
 ## Why each mark under 5
@@ -54,46 +45,48 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 "Make a pixel reel about this" (make or play? about what? It has a Play mark); "My notes" and
 "Add a note" for what to ask a reel about; and "Claude", never said to be an AI.
 
-1. **Land.** The first screen's picture is the title card, which says the headline again, where
-   a scene would show what a reel is (Sam, Delight 3); on a phone "Aa" and the bar's Claude
-   button say nothing (Sam, Polish 3; since Version 170 the keys' Play is plain while the
-   picture's Play is over it, so there is one gold Play on the first screen); with the biggest
-   letters at 1366 x 650 the top edge of the button after the
-   gold one shows at the foot of the screen, and the hero player's keys are under it (Maureen,
-   Polish 3; since Version 167 no star stands against the player's frame or shows through its
-   shadow), and "Free. Nothing to sign up for." is a screen down; in OpenDyslexic with the
-   biggest letters so is the gold button. Plus the chip.
-2. **Understand.** In a row of cards the cards' pictures stand at different distances over their
-   titles (kept: see above); in The idea the letter's caption and the reel's were some 130
-   pixels apart at 1280, as the letter was shorter than the player (on one line since Version
-   177); "Add Pixel Reel to Claude" was as big as the gold button just above it on a phone (a
-   size smaller since Version 178); small pixel labels in the pictures; the page is long (the
-   examples start on the ninth screen at 1280). Plus Olly's words.
-3. **Start a first reel.** The page has no heading, and its biggest gold thing is the Play of a
-   reel about making one; Make my reel looks like a button before anything is given, and nothing
-   says why it does nothing; with the biggest letters at 1366 x 650 the box and Make my reel are
-   under the foot of the screen; at 1280 the first thing to try takes two lines, the others one
-   (since Version 167 no star is left like dust in a phone's margins beside the frame). Plus My
-   notes.
-4. **Wait.** The length changes after "It is ready" as Peter's lines come in (0:48, 0:47), and
-   the scene marks on the bar move with it; a still Reelie for the wait (since Version 168 the
-   bar on a phone is as long while it waits as after, and since Version 169 the row under the
-   player is whole on a laptop's screen). Plus My notes, an empty column beside a reel being
-   made.
-5. **Watch.** Make my next reel (My notes) and Make another reel are two makes with two names
-   (all four markers); with the biggest letters at 1366 x 650 the keys are under the foot of the
-   screen while it plays (Maureen, First use 3); "Sound on" may read as a state; the end card is
-   a plain black frame. (Version 169: the buttons under the player are no longer cut by the
-   foot of a laptop's screen.)
-6. **Share.** Since Version 166 Link copied is said once, on the button, and the words under it
-   say what to do next. Still: on a computer there is no way to send but pasting, and nothing
-   says how to paste (Maureen, No dead ends 3); Make my next reel and Make another reel, as in
-   step 5; nothing shows what the friend will get, and "Only people with this link can watch.
-   It is deleted on 5 January." is under the reel, in grey.
-7. **Come back.** With the biggest letters at 1366 x 650 the home page's next button shows its
-   top edge at the foot, as in step 1, and on Your reels the one card is cut by the foot of the
-   screen; the welcome back is a small tag; a reel on Your reels shows a scene from its middle,
-   and its Play is some 30 pixels across.
+1. **Land.** At 4: the chip, and "Claude" three times with nothing to say what it is (Olly's
+   words); the bar's Aa and Claude keys have no words (his small icon keys); the player's
+   subtitle is small pixel letters; on a phone the big gold button is a screen down (the bar's
+   Make a reel is on the first); with the biggest letters at 1366 x 650 the top of the cream
+   button after the gold one shows at the foot of the screen.
+2. **Understand.** Clear and No dead ends are Olly's words (the teal button with a Play mark
+   that says Make; "Claude"). Polish (Priya, Sam, Lee): the posters' Play over the gas meter and
+   the offside pitch (in the poster's foot since Version 179, where it has room; still in the
+   picture's corner on a phone's small posters); a card's title on two lines nearer its picture
+   (kept: see above). On a 320 phone the steps' numbers stand 2 pixels from the screen's edge
+   (Dev, Polish 4). Small pixel labels in the pictures; the examples start on the ninth screen
+   at 1280 (Speed 4).
+3. **Start a first reel.** Olly's words (My notes, Add a note) and his icon keys (Lee could not
+   tell the box's send arrow from Make my reel); the biggest gold thing is the Play of a reel
+   about making one. Polish: the frame is wider on the make page than on a reel's page, so it
+   narrows when Make my reel is pressed (955 to 884 pixels across at 1536 x 730; Lee, and Priya
+   under Wait); Make my reel is 4 pixels wider at each side than the box over it (Priya); a
+   thing to try on two lines where the others take one (Priya), and with a long question typed
+   in, words alone on a line and the browser's grey scrollbar (Lee); with the biggest letters at
+   1366 x 650 the box and Make my reel are under the foot of the screen (Maureen).
+4. **Wait.** Polish (Sam, Priya, Lee, Maureen): once the row under the frame comes, only its top
+   shows at the foot of the screen (Sam at 390 x 844; Lee at 1536 x 730, its top 40 pixels); the
+   length and the scene marks change after "Your reel is ready" (Priya, Dev); with the biggest
+   letters at 1366 x 650 the Add a note box is cut by the foot of the screen (Maureen). My notes
+   is an empty column beside a reel being made, and Reelie stands still.
+5. **Watch.** Clear and No dead ends: seven ways on at the end, two of them gold (Maureen),
+   among them Make my next reel (Olly's) and Make another reel. Polish: with the biggest letters
+   at 1366 x 650 the player's keys are under the foot of the screen (Maureen); "Send it to
+   someone" over the picture and under it (Priya, Lee; Version 141 has them say Link copied
+   together); at the end the words under the picture are still the last scene's (Priya). "Sound
+   on" may read as a state (Sam, Lee). Kept: the end card's plain dark ground (a picture behind
+   its words was tried in round 65, and the words lost their plain sky).
+6. **Share.** Polish 3 (Maureen): with the biggest letters at 1366 x 650 the Add a note box is
+   cut by the foot of the screen, as in steps 3 to 5. At 4: nothing shows what the friend will
+   get, and the link itself is never shown (Priya, Sam, Lee); "paste" is taken as known; Link
+   copied stays on a raised gold button; on a phone the buttons under the player stand 8 pixels
+   out past the right edge of the frame round it and My notes (Dev).
+7. **Come back.** Polish (Maureen): Your reels' one card sits at the left of an empty page, its
+   Play small in the corner (in its foot since Version 179), and with the biggest letters at
+   1366 x 650 it is cut by the foot of the screen; its shadow is grey where cards on cream have
+   beige ones (Priya, Polish 4). The welcome back is a small tag, and the make page is as on a
+   first visit.
 
 ## From a shared link: Jo (round 57)
 
@@ -137,34 +130,55 @@ marked every picture. No step is under 3, and six of the eight are at 4.
   "four seconds after Play" (the walk's presses); a title card's subtitle there in one picture and
   not the next (it types its words in each time round).
 
+## From a search: Lee (round 65)
+
+Walked 7 December 2026 on `scripts/flow-stand.mjs` after Version 178, as the sixth visitor
+([SKILL.md](SKILL.md)): Lee, on a 1536 x 730 laptop, found the site by searching for a way to
+have an energy bill's letter explained, with no one's link and unsure what it is; looks round
+the home page, Questions and the privacy page, types their own question, watches, sends it and
+comes back. One fresh agent marked every picture, and said where Lee would find that it is free,
+who is behind it and what happens to what they type.
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 3 | 4 | 4 | 5 | 5 | 4 | 3 | **3** |
+| 2. Understand | 3 | 4 | 5 | 5 | 3 | 4 | 3 | **3** |
+| 3. Start a first reel | 3 | 4 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 4. Wait | 5 | 5 | 4 | 5 | 3 | 5 | 4 | **3** |
+| 5. Watch | 5 | 5 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 6. Share | 4 | 5 | 4 | 5 | 4 | 4 | 5 | **4** |
+| 7. Come back | 4 | 4 | 4 | 5 | 4 | 4 | 4 | **4** |
+
+- **Free, with no catch:** on the first screen, in small grey letters under the buttons; the
+  chip "By invitation, for now" and "Works with every Claude plan" beside it read as a catch
+  (Olly's words); Questions' "Does it cost anything?" is closed until pressed, and nothing about
+  cost is near the box on the make page.
+- **Who is behind it:** on no screen (Land and Understand, Clear 3). The site names no person or
+  company: Olly's to decide.
+- **What happens to what they type:** the privacy page opens "Draft: not final yet." and its
+  first screen does not say the words go to Claude, or for how long they are kept; the plain
+  answer ("Only people with this link can watch. It is deleted on 6 January.") comes only after
+  a reel is made. The privacy page is Olly's to finish.
+- The rest of Land's and Understand's 3s are Olly's words, and Understand's Polish is the
+  offside pitch under its poster's Play (Version 179); Start, Wait and Watch are as in the main
+  table (the frame narrowing from the make page, the row cut at the foot of a 730 screen, the
+  two makes).
+
 ## Next
 
-Jo's pass: Start their own (3) is Olly's: his words for the box, his small icon keys, and the
-arrow that sends a typed line is his layout; a letter among the things to try would change what
-Peter says in the make page's reel. Of Jo's 4s, Versions 172 to 176 took the ends of a reel Jo
-was sent and one Jo made, Remove beside Delete, the ready moment and Make it simpler. Kept, with
-reasons: "Link copied" on both Sends at once (Version 141 made them say it together); the home
-page's gold button cut by the foot of a 412 x 915 phone (some phone's fold always cuts it);
-"Peter will explain" before Peter is met (the reel's first line is "I'm Peter"); a picture
-caught mid-way through a change of scene, or the title card typing its words in again before
-Play. The rest of Jo's 4s are Olly's words ("Make my next reel", "My notes", the chip,
-"Claude").
+Weakest first, earliest in the flow on a tie. Step 2's 3s are Olly's words but for Polish, whose
+faults Version 179 took or which are kept or the walk's own. Then step 3's Polish: the frame
+narrowing from the make page to a reel's (Priya, Lee), Make my reel wider than the box over it
+(Priya), a word alone on a line in the things to try and the grey scrollbar while a long
+question is typed (Lee). Then step 4's: the row under the frame at the foot of the screen (Sam,
+Lee). Then step 5's: at the end the words under the picture still the last scene's (Priya), and
+the two makes. Then step 6's: on a phone the buttons under the player standing out past the
+frame round it and My notes (Dev). Then step 7's: a poster's grey shadow on Your reels (Priya).
 
-Then, weakest first, earliest in the flow on a tie:
-
-1. Land's Polish: with the biggest letters at 1366 x 650, the top edge of the button after the
-   gold one at the foot of the screen (the stars were Version 167, the two Plays Version 170,
-   and the wordless buttons are Olly's small icon keys).
-2. The end card's plain black frame (step 5), and what the friend will get (step 6; Jo's
-   marker too: nothing shows what they will receive, such as the reel's picture).
-3. The length after "It is ready" still wants a way to show a length the player does not know
-   yet (round 44: a better guess barely helps).
-4. Version 169 made the player a tenth narrower on a laptop to keep the row under it on the
-   screen: a reel whose words all take one line now has some 50 pixels to spare under that
-   row, which a player sized to its own words could use.
-
-Still not a fix of ours: Olly's words, his small icon keys, and the player's fold with the
-biggest letters at 1366 x 650 (whether it may go under 32rem there).
+Olly's, not a fix of ours: his words (the chip, the teal button, My notes and Add a note,
+"Claude"), his small icon keys, who is named behind the site and the privacy page's draft (Lee),
+and the fold with the biggest letters at 1366 x 650 (whether the player may go under 32rem
+there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to 7).
 
 ## History
 
@@ -239,3 +253,5 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | Jo 3. Watch what they were sent | Make a simpler one (Version 176) | 4 | 4 |
 | 7 Dec 2026 | 2. Understand | The letter and the reel side by side (Version 177) | 3 | 3, Polish still 3 for Add Pixel Reel to Claude |
 | 7 Dec 2026 | 2. Understand | The way to Claude under the gold button, on a phone (Version 178) | 3 | 3, until walked again |
+| 7 Dec 2026 | All, round 65 | Walked again as Sam, Priya, Maureen and Dev after Version 178, and as Lee, from a search, for the first time | 3 | 3 (Land 4) |
+| 7 Dec 2026 | 2. Understand | A poster's Play in its foot (Version 179) | 3 | 3 |
