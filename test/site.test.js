@@ -565,6 +565,19 @@ describe('making a reel has a page of its own', () => {
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end \[data-send\], \.reel-end \.reel-end-sent'\)\) offer\.remove\(\);/, 'one or the other, never both');
   });
 
+  it('lines up the letter and the reel side by side, their captions on one line', () => {
+    // the letter stopped at 27rem and the player beside it went on, so their captions were some 130 pixels apart at 1280
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const side = /@supports \(grid-template-rows: subgrid\) \{\n {2}@media \(min-width: 60\.01rem\) \{\n([\s\S]*?)\n {2}\}\n\}/.exec(css)[1];
+    assert.match(side, /\.two-ways \{ grid-template-rows: auto 1fr auto; row-gap: 0; \}/);
+    assert.match(side, /\.two-ways > \.way \{ display: grid; grid-row: span 3; grid-template-rows: subgrid; \}/);
+    assert.match(side, /\.two-ways \.letter \{ max-height: none; contain: size; \}/, 'as tall as the player, its own words not making the row taller');
+    assert.match(css, /\.anatomy, \.duo, \.pocket \.duo, \.brief, \.two-ways, \.film \{ grid-template-columns: minmax\(0, 1fr\); \}\n {2}\.letter \{ max-height: 19rem; \}/, 'one over the other, as it was');
+    const home = readFileSync(root('site/pages/home.html'), 'utf8');
+    assert.match(home, /<div class="way way-read">\s*<h3>[\s\S]*?<\/h3>\s*<p class="sr-only">[^<]*<\/p>\s*<div class="letter" aria-hidden="true">[\s\S]*?<\/div>\s*<p class="way-note">/, 'a heading, the letter and its caption (the words for a screen reader take no row)');
+    assert.match(home, /<div class="way way-watch">\s*<h3>[\s\S]*?<\/h3>\s*\{\{player:pension-letter\}\}\s*<p class="way-note">/);
+  });
+
   it('names the key under each of Your reels by what it does: delete one made here, take one sent off the list', () => {
     // "Remove" under one reel and "Delete" under another, with nothing to say why they differ (round 57)
     const mine = readFileSync(root('site/js/mine.js'), 'utf8');

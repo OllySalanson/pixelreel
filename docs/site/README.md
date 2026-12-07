@@ -3447,3 +3447,21 @@ they were not checked by speech-to-text this time.
 | Under a reel on a 412 phone: before (left), Make it simpler and Make it shorter; after (right), Make a simpler one and Make a shorter one |
 | --- |
 | ![Two pictures of the part under a reel on a phone: the words Too much to take in?, two teal buttons and a line saying only people with this link can watch. On the left the buttons say Make it simpler and Make it shorter; on the right, Make a simpler one and Make a shorter one.](log/v176-a-simpler-one.jpg) |
+
+### Version 177
+
+- **The letter and the reel side by side.** On the home page, The idea shows the same letter
+  two ways: read it, and watch it. Side by side, the letter stopped at 27rem and the player
+  beside it went on, so at 1280 the two captions under them were 134 pixels apart ("Three
+  pages of this" high up, "The same letter, as a pixel reel" under the player's keys). The two
+  sides now share three rows, a heading, a picture and a caption, as the cards in a row do
+  (Version 118's `.person`): the letter is as tall as the player, with its words going on under
+  its fade, and the two captions start on one line. Measured from their tops: the same at 990,
+  1280, 1366 and 1920, with the biggest letters at 1280 (where the player's name takes two
+  lines) and on Dark paper. One over the other (under 60rem: a phone, or one on its side) it is
+  as before, the letter 19rem high. `scripts/site-fit.js` and `scripts/site-press.js` say all
+  well on the home page at 320, 390, 1280 and 1366 x 650.
+
+| The idea at 1280 x 880: before (left), the letter shorter than the player and its caption high up; after (right), the two the same height and their captions on one line |
+| --- |
+| ![Two pictures of the home page's two ways: 1, Read it, a dense pension letter; 2, Or watch it, a player with a big Play button over a pixel letter. On the left the letter ends well above the player's keys, and its caption, Three pages of this, sits about a third of the way up the player. On the right the letter reaches the foot of the player, and the two captions start on the same line under them.](log/v177-two-ways-side-by-side.jpg) |
