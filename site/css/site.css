@@ -375,6 +375,15 @@ html.reel-filling { overflow: hidden; }
 .letter-ref { font-size: 0.75rem; text-align: right; }
 .letter-title { font-weight: 700; text-align: left; color: #3d4047; }
 .letter::after { content: ''; position: absolute; inset: auto 0 0; height: 7rem; background: linear-gradient(var(--sheet-clear), var(--sheet) 85%); }
+/* side by side, the two ways share three rows (heading, picture, caption): the letter is as tall as the player beside it,
+   its words going on under the fade, and the two captions start on one line (they were some 130 pixels apart at 1280) */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 60.01rem) {
+    .two-ways { grid-template-rows: auto 1fr auto; row-gap: 0; }
+    .two-ways > .way { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+    .two-ways .letter { max-height: none; contain: size; }
+  }
+}
 /* on Dark paper, chosen so that nothing dazzles, the letter is the grey of paper in a dim room: still paper, still dense */
 html[data-paper="night"] .letter { --sheet: #c9c5b4; --sheet-clear: rgba(201, 197, 180, 0); --under: #a9a594; color: #3f434a; }
 html[data-paper="night"] .letter-title { color: #25272c; }
