@@ -3401,3 +3401,18 @@ they were not checked by speech-to-text this time.
 | The end of a reel made on a 412 phone, seen on that phone: before (left, the gas meter reel), "The end."; after (right, the offside rule), "That is your reel." |
 | --- |
 | ![Two pictures of a phone at the end of a reel, over its last picture a line of gold pixel words and a gold button, Send it to someone. On the left the words say The end. On the right they say That is your reel.](log/v173-that-is-your-reel.jpg) |
+
+### Version 174
+
+- **Take off my list.** Your reels has two kinds of reel: one made on this device, which can
+  be deleted for good, and one only opened here, sent by someone else, which can be taken off
+  the list and no more. Under the first the key said Delete, and under the second Remove, with
+  nothing to say why they differ (Jo's marker, round 57, Come back). The second now says what
+  it does: Take off my list, in the voice of the site's other buttons (Make my reel), and it
+  still asks "Take it off your list?" first. Delete is as it was, under a reel marked Made by
+  you. Checked on Your reels with one of each at 320 and 412: Rename and Take off my list on
+  one line, 120 to 262 pixels across.
+
+| Your reels on a 412 phone with a reel made there and one sent: before (left), Remove under the one sent; after (right), Take off my list |
+| --- |
+| ![Two pictures of Your reels on a phone, each with two reels, one marked Made by you with Rename and Delete under it, and Why the sky is blue, marked Sent to you. On the left the keys under Why the sky is blue are Rename and Remove; on the right, Rename and Take off my list.](log/v174-take-off-my-list.jpg) |

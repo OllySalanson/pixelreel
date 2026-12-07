@@ -128,7 +128,7 @@ marked every picture. No step is under 3, and six of the eight are at 4.
   empty room in the caption under one-line words (kept for two); no "you made this" moment at
   the end of a first reel (since Version 173 it ends "That is your reel."); the link Jo was
   first sent says nothing of Jo's own reels when they come back to it; Your reels says Remove
-  under one reel and Delete under another.
+  under one reel and Delete under another (since Version 174, Take off my list and Delete).
 - Not marked, as the walk's own doing: "Keep it on this phone" cut by the foot of the first
   screen (the row under the player on a phone is below the reel and My notes); the clock at 0:16
   "four seconds after Play" (the walk's presses); a title card's subtitle there in one picture and
@@ -223,3 +223,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | Jo 2. Understand | What it is, straight after the reel (Version 171): Jo's first pass, from a shared link | 3 | 4, until walked again |
 | 6 Dec 2026 | Jo 3. Watch what they were sent | One of your own at the end of a reel you were sent (Version 172) | 4 | 4 |
 | 6 Dec 2026 | Jo 6. Watch their own | That is your reel (Version 173) | 4 | 4 |
+| 6 Dec 2026 | Jo 8. Come back | Take off my list (Version 174) | 4 | 4 |

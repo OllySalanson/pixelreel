@@ -252,11 +252,12 @@ export function startMine() {
     const none = document.getElementById('mine-none');
     if (none) none.hidden = !block.hidden;
     const items = reels.map((reel, at) => {
-      // one made here is theirs, and can be deleted for good; one only opened here can be taken off the list
+      // one made here is theirs, and can be deleted for good; one only opened here can be taken off the list, and its key
+      // says so (round 57: "Remove" under one and "Delete" under the other, with nothing to say why they differ)
       const item = el('li', 'mine-reel');
       const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', reel.expires ? `Kept until ${DAY.format(new Date(reel.expires))}` : '');
       picture(poster, reel.id);
-      const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Remove');
+      const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Take off my list');
       keys.append(rename, remove);
       if (told && !told.gone && told.id === reel.id) keys.append(el('span', 'mine-told', told.words));
       item.append(poster, keys);
