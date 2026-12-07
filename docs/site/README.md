@@ -3416,3 +3416,19 @@ they were not checked by speech-to-text this time.
 | Your reels on a 412 phone with a reel made there and one sent: before (left), Remove under the one sent; after (right), Take off my list |
 | --- |
 | ![Two pictures of Your reels on a phone, each with two reels, one marked Made by you with Rename and Delete under it, and Why the sky is blue, marked Sent to you. On the left the keys under Why the sky is blue are Rename and Remove; on the right, Rename and Take off my list.](log/v174-take-off-my-list.jpg) |
+
+### Version 175
+
+- **Press Play to watch it.** The moment a reel made while its page was open can be played,
+  the words under the picture said "It is ready. Press Play to hear it." Jo was on a bus with
+  the sound off, and the moment was flat (Jo's marker, round 57, Wait: "Press Play to hear it
+  assumes the sound is on"; "Nothing like Your reel is ready"). It now says "Your reel is ready.
+  Press Play to watch it.", as the site says "Watch it." It is said only on a page that was open
+  while the reel was made, which is whoever asked for it. The page keeps room for the longest of
+  the words it may say while it waits (56 letters), and this is 43, so nothing moves: from the
+  moment the page opened until after it was ready, the keys under the words stayed at 463 pixels
+  down at 320 x 700, 515 at 412 x 915, and 665 at 390 x 844 with the biggest letters.
+
+| A reel's page on a 412 phone the moment the reel can be played: before (left), "It is ready. Press Play to hear it."; after (right), "Your reel is ready. Press Play to watch it." |
+| --- |
+| ![Two pictures of a reel's first picture with a big Play button over it, on a phone. Under the reel's name, on the left the words say It is ready. Press Play to hear it. On the right they say Your reel is ready. Press Play to watch it.](log/v175-press-play-to-watch-it.jpg) |

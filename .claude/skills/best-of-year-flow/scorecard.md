@@ -139,7 +139,8 @@ marked every picture. No step is under 3, and six of the eight are at 4.
 Jo's pass first, where it has the lowest marks: Start their own is Olly's (his words for the
 box, his small icon keys, and the arrow that sends a typed line is his layout; a letter among
 the things to try would change what Peter says in the make page's reel), so the rest of its 4s
-(Version 172 took the end of a reel Jo was sent, Version 173 the end of one Jo made; the
+(Version 172 took the end of a reel Jo was sent, Version 173 the end of one Jo made, Version
+175 the ready moment, which said "Press Play to hear it"; the
 "RIGHT" label cut by a panel's edge was a picture caught mid-way through a torn-paper change of
 scene). Then, weakest first, earliest in
 the flow on a tie: Land's Polish (the top edge at the foot of a
@@ -224,3 +225,4 @@ biggest letters at 1366 x 650 (whether it may go under 32rem there).
 | 6 Dec 2026 | Jo 3. Watch what they were sent | One of your own at the end of a reel you were sent (Version 172) | 4 | 4 |
 | 6 Dec 2026 | Jo 6. Watch their own | That is your reel (Version 173) | 4 | 4 |
 | 6 Dec 2026 | Jo 8. Come back | Take off my list (Version 174) | 4 | 4 |
+| 6 Dec 2026 | Jo 5. Wait | Press Play to watch it (Version 175) | 4 | 4 |

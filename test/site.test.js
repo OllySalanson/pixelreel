@@ -699,7 +699,7 @@ describe('waiting for a reel that is being made', () => {
   it('says it is ready the moment it can be played, on the page and to a screen reader, where it would say what Play does', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.equal(READY, 'It is ready. Press Play to hear it.');
+    assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
     assert.match(watch, /import \{ LONG_NAME, READY, showOf, waitingFor \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
