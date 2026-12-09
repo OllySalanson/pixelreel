@@ -51,7 +51,8 @@ colours), 214 (the buttons at the top, one under the other, one width) and 215 (
 clear of the button over it) four of Priya's; and Version 216 (the steps' pictures on the
 page's line) one of Maureen's; and Versions 217 (the keyboard stays on the reel once it starts),
 218 (the ring round the bar under a reel shows) and 220 (the skip link's ring white, as the
-bar's are) three of Priya's.
+bar's are) three of Priya's; and Version 224 (high contrast keeps what the colours showed) one
+of Maureen's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -286,6 +287,28 @@ this card already: the make page leading with its reel, so the box comes after t
 and Try one; the make page's Make a pixel reel framed in gold (Version 157), which the marker
 read as a ring; Try one giving way as she typed (round 65); the arrow key beside Make my reel;
 the two makes; the end's two Sends.
+
+Maureen walked again 9 December 2026, round 106, after Version 220, with her screen's high
+contrast on (Windows' contrast themes, dark: the browser puts the site's colours out for the
+system's and keeps pictures; the first walk so, through the browser's own connection, as its
+tool cannot), at 1366 x 650 with the biggest letters, landing to coming back, marked by a fresh
+agent: 4 at every step. Nothing was lost against the black, and what is chosen, pressed or
+played shows in the system's highlight. Measured there: under a reel, the line kept unseen for
+what Send will say had the system's black behind it, an empty strip about 560 pixels long on the
+night's drawn sky; Make a pixel reel about this and Watch this whole page lost their reel's mark
+(a background), leaving a gap before their words; a reel's bar before it plays was a framed
+black strip with a white line at its start, a box to type in with its cursor; and the letter
+lost its paper and sheets, its words stopping mid-line with no edge (Version 224 took all four).
+Measured, not faults: Next dim at the end and the box's Add a note in green (the system's own
+colour for what is off, and for a hint); the black behind words over a drawn sky (the system
+draws it behind words over any picture); the bar emptying once a reel is ready (the made bar
+fades and the played one starts, as in the site's colours); the two headings beside Every scene
+has starting at different heights (their feet lined up, so the words under them start level);
+that picture half drawn (it draws itself as it comes into view). Not yet measured: a drawn
+scene's cream foot ending hard against the black where the paper was; the welcome back the
+smallest words on the screen. Olly's, or on this card already: Free under the first screen at
+her size; Try one giving way as she typed (round 65); My notes empty beside the wait; the two
+makes; Sound on; the send arrow.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -629,3 +652,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 2. Understand | A poster's Play in its foot on a phone, clear of its picture (Version 221): the examples at 320, 360, 390, 412, 768 and 1280, and Your reels at 390, before and after | 3 on a phone | 3 on a phone |
 | 9 Dec 2026 | Sam, phone: 6. Share | Held on its side, a phone's buttons under a reel are one width (Version 222): a made reel's page at 844 x 390, 932 x 430, 740 x 360, 390, 768, 1280 and 1366 x 650, and an example's page sideways, before and after | 3 on a phone | 3 on a phone |
 | 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, the menu and Make it comfy have no line down the screen's edge (Version 223): both panels at 390, 430, 768 and 1280, and with the biggest letters at 430 and 768, before and after | 3 on a phone | 3 on a phone |
+| 9 Dec 2026 | Maureen: 2. Understand | High contrast keeps what the site's colours showed (Version 224): the strip under a reel, the reel's mark on its buttons, a reel's bar before and while it plays, and the letter, with high contrast on at 1366 x 650 and the biggest letters, before and after | 4 | 4, until walked again |

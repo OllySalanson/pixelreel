@@ -4347,3 +4347,24 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the menu open on a phone, 390 x 844 |
 | --- |
 | ![Two pictures of the top of the menu: the word Menu, a Close button, and rows for Home, marked You are here, and Make a pixel reel. On the left, before, a dark line runs down the screen's left edge. On the right, after, there is none, and the rows stand as far from the left edge as from the right.](log/v223-the-panels-edge-only-beside-the-page.jpg) |
+
+### Version 224
+
+- **High contrast keeps what the site's colours showed.** Where a screen's own high contrast
+  is on (Windows' contrast themes), the browser puts the site's colours out for the system's,
+  keeping pictures. Walked so for the first time, at 1366 x 650 with the biggest letters
+  (round 106, Maureen), four things were lost or added, each measured there. Under a reel, the
+  line kept unseen for what Send will say had the system's black behind it, an empty strip on
+  the night's drawn sky: now nothing is drawn behind it. Make a pixel reel about this and
+  Watch this whole page lost their reel's mark, drawn as a background, leaving a gap before
+  their words: it is drawn in the buttons' own colour now. A reel's bar, empty before it
+  plays, was a framed black strip with a cursor at its start, a box to type in: it now marks
+  where each scene starts, half dark and half light, so the marks show on the black and on the
+  highlight that fills it. And the made-up letter lost its paper and its sheets, so its words
+  stopped mid-line in the black: it is framed, as the site's other panels are there, and its
+  foot fades into the black. The site in its own colours is untouched. `scripts/site-fit.js`
+  and `scripts/site-press.js` say all well at 1280 and 390.
+
+| High contrast on, before (left) and after (right), at 1366 x 650 with the biggest letters: under a made reel, Watch this whole page, a reel's bar before it plays, and the foot of the letter |
+| --- |
+| ![Eight pictures in four pairs, white and yellow words on black. Under a reel: on the left an empty black strip lies between the buttons and Too much to take in?; on the right there is none. Watch this whole page: on the left a gap before the words; on the right a small reel's mark there. A reel's bar: on the left an empty black box with a white frame and a white line at its start; on the right the same bar marked off into scenes. The letter's foot: on the left its words stop mid-line with no edge; on the right it has a white frame and its last lines fade into the black.](log/v224-high-contrast-keeps-what-the-colours-showed.jpg) |
