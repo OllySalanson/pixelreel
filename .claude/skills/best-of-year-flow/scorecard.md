@@ -43,7 +43,8 @@ clear of its frame's shadow) and 197 (Rename at the card's edge) five of Lee's; 
 are the bar's), 200 (the home page's buttons end with its player), 201 (the sign over a reel being
 made keeps its width) and 202 (the chip's words in its middle) four of Sam's; and Versions 203 (the
 eyebrows' words in their middle), 204 (the gold numbers in their squares), 205 (My notes'
-button on the keys' line) and 206 (a player on paper casts a paper shadow) four of Maureen's.
+button on the keys' line) and 206 (a player on paper casts a paper shadow) four of Maureen's; and
+Version 207 (words in a night band start at the edge that shows) one of Maureen's and Lee's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -157,18 +158,40 @@ it). Measured: beside the player, My notes' button stood 24 pixels over the fram
 player's keys 20, 30 and 26 with the biggest letters, at every computer size (Version 205 took
 it). The home page's Or watch it player, the one player on paper, cast the night's shadow there,
 a grey block (#73716c) beside the letter's beige sheets, where How it works' cards and the
-posters on Your reels cast #d4d0c3 (Version 206 took it). New, not yet measured: Too much to
-take in? and the words under a reel start at the buttons' dark edges, 4 pixels left of their
-faces; once Link copied shows over the picture, 83 pixels stand over Too much to take in? and 20
-under it (Version 190 keeps the room for Now paste the link); three gold buttons on the first
-screen; the full screen key at the end of the home player's bar and over the corner of a reel
-page's picture, and the home player's keys in two rows. Olly's, or on this card already: each
-caption's second line under the foot of the screen while it plays, and the make page's box at
-its foot (the fold with the biggest letters at 1366 x 650); By invitation, and Free a screen
-down; "My notes", "Claude", "Peter"; her question cut in the title while it is made; My notes
-empty beside it; Link copied looking like a button still to press; "It is deleted on 8 January",
-with no year; Your reels' small Play; the make page the same when she comes back. The walk's
-own: the clock at 0:14 four seconds after Play, and the end card's Send pressed, as before.
+posters on Your reels cast #d4d0c3 (Version 206 took it). Too much to take in? and the words
+under a reel started at the buttons' dark edges, 4 pixels left of their faces, which on the
+night hardly show (Version 207 took it, in every night band). New, not yet measured: once Link
+copied shows over the picture, 83 pixels stand over Too much to take in? and 20 under it
+(Version 190 keeps the room for Now paste the link); three gold buttons on the first screen; the
+full screen key at the end of the home player's bar and over the corner of a reel page's
+picture, and the home player's keys in two rows. Olly's, or on this card already: each caption's
+second line under the foot of the screen while it plays, and the make page's box at its foot
+(the fold with the biggest letters at 1366 x 650); By invitation, and Free a screen down; "My
+notes", "Claude", "Peter"; her question cut in the title while it is made; My notes empty beside
+it; Link copied looking like a button still to press; "It is deleted on 8 January", with no
+year; Your reels' small Play; the make page the same when she comes back. The walk's own: the
+clock at 0:14 four seconds after Play, and the end card's Send pressed, as before.
+
+Lee walked again 9 December 2026, round 94, after Version 206 (1536 x 730, from a search, a
+question about a council tax letter), marked by a fresh agent: Land 3, Understand 2, Start 3,
+Wait 3, Watch 3, Share 4, Come back 4. Measured: in every night band the words started 4 pixels
+left of the edges the chip, the buttons and the frames show there, as Maureen's marker found
+under a reel (Version 207 took it). New, not yet measured: after pressing Questions in the bar
+only two questions show whole, under the section's own room over its heading; the full screen
+key gone while a reel is made and there once it is ready (Version 168 has it there from the
+start); the bar under the picture touching the full screen key; the box's send arrow 4 pixels
+from the box's edges, where the microphone it takes the place of kept 12; a long question
+wrapping in a column 98 pixels narrower than its box; Make my reel, before anything is typed, as
+lively as the player's keys; the hero's teal button's foot 11 pixels under the player's; the
+four pictures over Built for you's headings unlike in size and place; two ways to watch on the
+first screen. Olly's, or on this card already: "Draft: not final yet." first on the privacy
+page, which does not say where words typed on the site go; no one named behind the site; "No. It
+is free." with no reason; By invitation and Works with every Claude plan; "Claude is writing
+it"; the row under the frame coming in pieces while a reel is made; the room kept for Now paste
+the link; Link copied; the date said two ways; the end's two Sends; My notes empty beside a
+reel; Your reels' small Play; the make page the same on coming back. The walk's own: the reel
+about a gas meter (the stand-in), the clock at 0:17, the frame under the bar (the walk
+scrolled).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -442,3 +465,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Maureen: 2. Understand | The gold numbers in their squares (Version 204): rows counted on every one on four pages, at two computer sizes and a phone's, the squares as big | 3 | 3 |
 | 9 Dec 2026 | Maureen: 5. Watch | My notes' button on the keys' line (Version 205): both feet measured over the frame's at five computer sizes, on a reel's page and the make page | 3 | 3 |
 | 9 Dec 2026 | Maureen: 2. Understand | A player on paper casts a paper shadow (Version 206): the colours beside it sampled on four papers, and in the night unchanged | 3 | 3 |
+| 9 Dec 2026 | Lee: 1. Land | Words in a night band start at the edge that shows (Version 207): every night band's words and framed edges measured at three computer sizes and a phone's | 3 | 3 |
