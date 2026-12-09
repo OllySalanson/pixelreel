@@ -70,6 +70,11 @@ h1, h2, h3, p, li, dd, summary { overflow-wrap: break-word; }   /* a long word b
 h2 { font-size: clamp(2.1rem, 3.4vw + 1rem, 3.75rem); line-height: 1.1; max-width: min(15em, 100%); }
 h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: 0; }
 p { max-width: 34em; text-wrap: pretty; }
+li, dd { text-wrap: pretty; }   /* as a paragraph's, a list's lines leave no word alone at the end: "Remove one with its / cross." on a phone (round P4) */
+/* a short line of words, and every legend, set as even lines, not one long and a stub: "Which, let's be honest, is most
+   / of us." and "Or choose who reads to / you" on a phone (round P4). Not every paragraph: a long one is not balanced
+   past six lines, and would lose pretty's care for its last line */
+.even, legend { text-wrap: balance; }
 /* a sentence kept whole where it fits, so a line breaks between two sentences before it breaks inside one: "...can
    watch. It / is deleted on 8 January." under a made reel on a phone (round P2), and a heading of two, "Real reels. Go
    / on, press one." (round P3) */
@@ -880,6 +885,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .presses h3 { font-size: 1.375rem; }
 .presses h3::before { counter-increment: press; content: counter(press) '. '; }
 .faq .presses p { margin-top: 0.25rem; padding: 0; font-size: 1.125rem; color: var(--ink-soft); }
+.presses .words p { text-wrap: balance; }   /* a step's words are a line or two, set as even lines: not "At the top of / Chrome." on a phone (round P4) */
 .faq .presses-more { padding-top: 0.25rem; font-weight: 500; }
 .presses .words .btn { margin-top: 0.75rem; }
 /* A QR code: a phone's camera reads it as this site's address, so nobody has to type one.
