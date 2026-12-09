@@ -2296,6 +2296,26 @@ describe('the link to skip to the main part', () => {
   });
 });
 
+describe('high contrast (colours forced by the system)', () => {
+  const css = readFileSync(root('site/css/site.css'), 'utf8');
+  const block = css.split('\n@media (forced-colors: active) {\n')[1]?.split('\n}\n')[0] ?? '';
+  it('marks where each scene starts on a reel\'s bar, on the black and the highlight, so the empty bar is not a box to type in', () => {
+    assert.match(block, /\n {2}\.reel-seek \.tick \{ forced-color-adjust: none; background: linear-gradient\(90deg, Canvas 50%, CanvasText 50%\); opacity: 1; \}/);
+  });
+  it('keeps the reel\'s mark on the buttons that make or play a reel, in the buttons\' words\' colour', () => {
+    assert.match(css, /\n\.btn-reel::before \{[^}]*background: currentColor;/, 'a background, which the system puts out');
+    assert.match(block, /\n {2}\.btn-reel::before \{ forced-color-adjust: none; background: ButtonText; \}/);
+    for (const page of ['home.html', 'claude.html']) assert.doesNotMatch(readFileSync(root(`site/pages/${page}`), 'utf8'), /<a [^>]*class="[^"]*btn-reel/, 'each a button, in ButtonText');
+  });
+  it('draws nothing behind the words a reel\'s Send keeps room for', () => {
+    assert.match(block, /\n {2}\.watch-sent\[data-room\]:empty \{ forced-color-adjust: none; \}/);
+  });
+  it('frames the made-up letter, and fades its foot into the screen\'s black', () => {
+    assert.match(block, /\n {2}\.step, [^{]*, \.letter \{ border: 2px solid CanvasText; \}/);
+    assert.match(block, /\n {2}\.letter::after \{ forced-color-adjust: none; background: linear-gradient\(transparent, Canvas 85%\); \}/);
+  });
+});
+
 describe('a phone held on its side', () => {
   it('is a screen wider than it is tall, too short for a reel with its words under it, and with no mouse', () => {
     assert.equal(onItsSide({ width: 844, height: 390 }), true, 'a phone on its side');

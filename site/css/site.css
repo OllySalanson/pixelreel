@@ -1530,12 +1530,23 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .pick input:checked + span, .voice-pick input:checked + span, .comfy-try[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .reel-seek { border: 1px solid CanvasText; }
   .reel-seek-fill, .reel-seek-made { forced-color-adjust: none; background: Highlight; }
+  /* where each scene starts, as on the bar in its own colours: without them the empty bar was a box to type in, its
+     mark at the start a cursor (round 106, Maureen); half dark and half light, they show on the black and the highlight */
+  .reel-seek .tick { forced-color-adjust: none; background: linear-gradient(90deg, Canvas 50%, CanvasText 50%); opacity: 1; }
+  /* the reel's mark before Make a pixel reel about this and Watch this whole page is drawn in the words' colour as a
+     background, which was put out with the button's own, leaving a gap before the words */
+  .btn-reel::before { forced-color-adjust: none; background: ButtonText; }
+  /* what Send will say, kept unseen for its room under a reel: the screen's black behind it stood out on the night's
+     drawn sky as an empty strip */
+  .watch-sent[data-room]:empty { forced-color-adjust: none; }
   /* My notes' line to write in, and the theatre over the page, have an edge too; the line shows
      where the keyboard is, and that it is listening, in the highlight colour (its red is gone) */
   .mynotes-add, .theatre { border: 2px solid CanvasText; }
   .mynotes-add:has(.mynotes-box:focus-visible), :root .mynotes.is-listening .mynotes-add { border-color: Highlight; outline: 2px solid Highlight; }
   .mynotes-mic.on .ico { forced-color-adjust: none; fill: HighlightText; background: Highlight; }
   /* the framed panels (steps, people, questions, boxes) keep a frame, and a question's + and - a box */
-  .step, .person, .maker, .faq details, .specimen, .walk-step > .shot, .box, .downloads img, .open-shot { border: 2px solid CanvasText; }
+  .step, .person, .maker, .faq details, .specimen, .walk-step > .shot, .box, .downloads img, .open-shot, .letter { border: 2px solid CanvasText; }
+  /* the letter's paper and sheets go, so it has a frame, and its foot still fades out, into the screen's own black */
+  .letter::after { forced-color-adjust: none; background: linear-gradient(transparent, Canvas 85%); }
   .faq summary::after { border: 2px solid ButtonText; }
 }
