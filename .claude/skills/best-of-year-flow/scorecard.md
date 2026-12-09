@@ -47,7 +47,8 @@ button on the keys' line) and 206 (a player on paper casts a paper shadow) four 
 Version 207 (words in a night band start at the edge that shows) one of Maureen's and Lee's; and
 Version 211 (the pictures over headings stand where their words do) one of Lee's; and Versions
 212 (My notes' scrollbars square, with no arrows), 213 (the page's scrollbar in the site's
-colours) and 214 (the buttons at the top, one under the other, one width) three of Priya's.
+colours), 214 (the buttons at the top, one under the other, one width) and 215 (Reelie's Hello!
+clear of the button over it) four of Priya's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -210,13 +211,14 @@ and the things to try too); and the browser's light grey scrollbar down every da
 213 took it); and the buttons at the top, one under the other at 1280 x 800, each as wide as its
 words, three edges (Version 214 took it, at every setting where they go one under the other; at
 1366 Watch this whole page now goes under its words with them, and Reelie's Hello! in the hills
-stands 10 pixels under it, as it did at 1280 already: next). Measured, not a fault: Your reels'
-heading over its posters (20 pixels between their boxes, as on every page's heading and what
-follows it); the moon in the foot (4 pixels from the line under it, as from the top of its sky,
-on purpose: landscape.js); the bar's gold button, its face and lip 60 pixels tall where Claude's
-and Aa's rings are 52, its box on the same middle as theirs, so its foot ends where the bar's
-line starts: the bigger key of the three. Olly's, by design or on this card already: "Add a
-note" and My notes for a first question, and Enter putting it in as a note rather than making
+stood 7 pixels under its foot, as it did at 1280 already: Version 215 took that, the bubble
+keeping 12 pixels under the words or standing beside Reelie's head). Measured, not a fault: Your
+reels' heading over its posters (20 pixels between their boxes, as on every page's heading and
+what follows it); the moon in the foot (4 pixels from the line under it, as from the top of its
+sky, on purpose: landscape.js); the bar's gold button, its face and lip 60 pixels tall where
+Claude's and Aa's rings are 52, its box on the same middle as theirs, so its foot ends where the
+bar's line starts: the bigger key of the three. Olly's, by design or on this card already: "Add
+a note" and My notes for a first question, and Enter putting it in as a note rather than making
 the reel; By invitation and Works with every Claude plan; the make page opening on a reel; My
 notes empty beside a reel; Make my reel, pressed with nothing given, putting the cursor in the
 line ("It never does nothing"); Make my reel giving way while the reel is made; the row under a
@@ -502,3 +504,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Priya: 3. Start | My notes' scrollbars square, with no arrows (Version 212): the line with an 1,800-word article and the list with twelve notes, looked at in Chrome at 1280 x 800 | 3 | 3 |
 | 9 Dec 2026 | Priya: 1. Land | The page's scrollbar in the site's colours (Version 213): the right edge of the home page, the make page and Your reels at 1280 x 800, before and after | 3 | 3 |
 | 9 Dec 2026 | Priya: 1. Land | The buttons at the top, one under the other, one width (Version 214): 27 settings at nine widths, and the top of the page at 1440, 1536 and 1920 unmoved | 3 | 3 |
+| 9 Dec 2026 | Priya: 1. Land | Reelie's Hello! clear of the button over it (Version 215): the bubble at six computer widths and two phones, and the foot's, before and after | 3 | 3 |

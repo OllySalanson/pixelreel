@@ -4179,3 +4179,21 @@ they were not checked by speech-to-text this time.
 | --- |
 | ![Four pictures of the left side of the top of the home page. In each, a gold Make a pixel reel now button, a cream Add Pixel Reel to Claude button, the words Free, nothing to sign up for, and Rather not read the rest? with a teal Watch this whole page button. On the left, before, the three buttons end at three different places, and in the lower picture the teal button stands beside its words. On the right, after, all three buttons are the same width, one under the other, the teal one under its words.](log/v214-the-top-buttons-one-edge.jpg) |
 
+### Version 215
+
+- **Reelie's Hello! keeps clear of the button over it.** At the foot of the top of the home
+  page, Reelie says Hello! in a bubble over its head, which may stand in the room kept round
+  the words but never on them. Its top could come right to the foot of the words' box, and a
+  button's box takes in the room under it: at 1280 and 1366 wide, where Watch this whole page
+  is the last thing in the box, the bubble stood 3 or 4 pixels under that box, 7 under the
+  button's dark foot, as if stuck to it (round 97, Priya). Now a bubble keeps 3 of the
+  scene's pixels (12 of the page's) under the words, or it stands beside Reelie's head, as it
+  already did at 1024 wide, on a phone, and at the foot of the page. At 1440, 1536 and 1920,
+  where it stood 16 to 20 pixels under them, and on a phone, it stands where it did; the
+  same holds for the foot's Mmm? when Reelie is pressed there. `scripts/site-fit.js` says all
+  well at 1280 and 1366 through all 27 settings, and `scripts/site-press.js` at 1280.
+
+| Before (left) and after (right): the foot of the top of the home page at 1280 x 800 (top) and 1366 x 650 (bottom) |
+| --- |
+| ![Four pictures of Reelie, a round film reel with a smiling face, standing in the hills under a teal Watch this whole page button. On the left, before, its Hello! bubble stands over its head, almost touching the button's dark foot. On the right, after, the bubble stands beside its head, well clear of the button.](log/v215-reelies-hello-clear-of-the-button.jpg) |
+
