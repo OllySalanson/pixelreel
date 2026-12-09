@@ -481,6 +481,38 @@ shown in its own size: kept); in step 5, the end card
 (its Another? button: 8 above) and full screen sideways (6 above); in step 6, the link's picture, its frame against the top edge, and
 the ragged buttons sideways (3 above). Not yet measured.
 
+Round P2, walked 9 December 2026 on `scripts/flow-stand.mjs` after Version 231: Sam again at
+390 x 844 from landing to coming back (35 pictures), sideways at 844 x 390, the home, make, reel
+and Your reels pages at 360 x 740, and the link's picture, marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 4 | 4 | 4 | 5 | 4 | 5 | 3 | **3** |
+| 2. Understand | 4 | 4 | 5 | 5 | 3 | 4 | 3 | **3** |
+| 3. Start a first reel | 4 | 4 | 4 | 5 | 4 | 5 | 3 | **3** |
+| 4. Wait | 5 | 4 | 4 | 5 | 4 | 5 | 4 | **4** |
+| 5. Watch | 5 | 5 | 4 | 5 | 3 | 4 | 4 | **3** |
+| 6. Share | 5 | 5 | 4 | 5 | 4 | 5 | 4 | **4** |
+| 7. Come back | 4 | 5 | 5 | 5 | 5 | 5 | 5 | **4** |
+
+Measured before believed:
+
+1. Step 2's Polish 3: stars stood in the 16-pixel strips between the examples' posters and the
+   screen's edge, and one twinkled half under a poster in the gap between two, "a grey notch"
+   (Version 233 took it). Kept: the panels it saw half-drawn are drawings caught as they come
+   in; the posters' picture labels are a picture's words in a thumbnail.
+2. Step 5's Polish 3: sideways, a reel's page shows its whole picture and Play, and Play fills
+   the screen (`fillOnItsSide`), so the bar and buttons under the fold are as meant; the end's
+   empty room is what a reel keeps for its tallest words, so nothing moves; and the keys' 8
+   pixels at the right in full screen are Version 228's, for the biggest letters. Kept.
+3. The 3s for No dead ends in steps 1 to 3 are words and the box, which are Olly's: "By
+   invitation, for now. Hello." first on the page (read as "not for me"), Claude named and not
+   explained, My notes and Add a note for a first question, and the arrow beside Make my reel
+   in the box. Asked, not changed.
+4. Its 4s for Polish, not yet measured: the make page's two questions to try, one and two lines
+   tall side by side; "Claude is writing / it: 3 scenes so far."; Keep it on this phone whiter
+   than the cream button under it; the length 0:43 while it was written, 0:42 when ready.
+
 Fine on a phone, and kept: the wait (Writing, the bar filling, "Claude is writing it: about half
 a minute", ready at about 30 seconds); Play, the clock on real time; the end card with Send; the
 share sheet given the reel's name, "Why the sky is blue, as a pixel reel. Press Play." and the
@@ -705,3 +737,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Lee: 4. Wait | What is under a reel is there from the first, and nothing under it moves as its page wakes (Version 230): a made reel's page and an example's, traced from the first picture at five computer sizes and on a phone, for whoever made it and whoever was sent it, before and after | 3 | 3, until walked again |
 | 9 Dec 2026 | Sam, phone: 5. Watch | On a phone, a button's words on two lines are two halves (Version 231): every button that wraps on the home, make, Claude, app, privacy and press pages and an example's page at 320, 360, 390 and 844 x 390, and the end of a reel at 390, before and after | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Lee: 4. Wait | My notes' microphone is in the line from the first (Version 232): the make page with its scripts held back, before and after; probed as Chrome and as Brave on a service that does not write speech down | 3 | 3, until walked again |
+| 9 Dec 2026 | Sam, phone: 2. Understand | Round P2 marked; on a phone, no star stands beside the examples' posters (Version 233): the examples at 390 and 360 held still, and 1280, before and after | 3 on a phone | 3 on a phone, until marked again |
