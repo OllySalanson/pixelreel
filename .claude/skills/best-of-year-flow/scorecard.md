@@ -54,8 +54,9 @@ page's line) one of Maureen's; and Versions 217 (the keyboard stays on the reel 
 bar's are) three of Priya's; and Versions 224 (high contrast keeps what the colours showed) and
 226 (in high contrast, the scenes run into the screen's own colour) two of Maureen's; and
 Versions 227 (a reel's page opens as its script will leave it), 230 (what is under it is there
-from the first) and 232 (My notes' microphone from the first) three of Lee's; and Version 236
-(nothing under a reel moves as it plays and ends) one of Priya's.
+from the first) and 232 (My notes' microphone from the first) three of Lee's; and Versions 236
+(nothing under a reel moves as it plays and ends) and 237 (on Your reels, what is under a card
+stands clear of it) two of Priya's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -361,13 +362,12 @@ question, and the send arrow beside Make my reel; Share's words on the two makes
 on a made reel's page leaving full screen moved everything under the picture down 37 pixels, and
 as a reel ended its own name came back beside 0:47 / 0:47, a line more than beside 0:47 before
 Play wherever it nearly filled its line (37 pixels for two examples at 1366 x 650 and one at
-1536 x 730, 31 on phones: Version 236 took both). Measured, not faults: Make my reel pressed
+1536 x 730, 31 on phones: Version 236 took both); and on Your reels the ring round the box for a new
+name lay on the card's frame, and so did Rename's and Delete's from the keyboard, and Save's and Yes,
+delete it's words stood 5 pixels over the link's beside them (Version 237 took them). Measured, not faults: Make my reel pressed
 twice made one reel; the reel "starting over by itself" at its end (the walk's check for Play
 matched the key's every word, so it pressed Again). For later, seen in the marker's crops and
-not yet measured: on Your reels the box for a new name has its blue ring against the card's
-frame, Save close under it, and Save and Yes, delete it on another line from the link beside
-them; Delete it for good? close under the card's shadow; the full screen key's dark fill lets the
-picture show faintly through it.
+not yet measured: the full screen key's dark fill lets the picture show faintly through it.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -773,3 +773,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 6. Share | On a phone, a tapped button no longer stays lit (Version 234): Keep it on this phone and a reel's Sound key tapped with a finger at 390, before and after; a mouse at 1280 still lights them | 4 on a phone | 4 on a phone, until marked again |
 | 9 Dec 2026 | Sam, phone: 4. Wait | On a phone, the words under a reel break between sentences, not after It nor before "it:" (Version 235): the wait and the line under a made reel at 390, before and after; every line of the wait at 320 at the biggest letters in all three fonts | 4 on a phone | 4 on a phone, until marked again |
 | 9 Dec 2026 | Priya: 5. Watch | Round 112 marked; nothing under a reel moves as it plays and ends (Version 236): a made reel's page at 1280 x 800 before full screen and after it, and four examples played to their end at 390, 1366 x 650 and 1536 x 730, before and after; every page's player against main's at five sizes |
+| 9 Dec 2026 | Priya: 7. Come back | On Your reels, what is under a card stands clear of it (Version 237): Rename, the box for a new name and Delete's question at 1280 x 800 drawn at 2x, before and after, the rings from the keyboard measured against the card's frame |
