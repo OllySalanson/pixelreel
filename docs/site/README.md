@@ -4004,3 +4004,22 @@ they were not checked by speech-to-text this time.
 | The foot of a reel's frame at 1366 x 650, twice as big, the player's keys at the left and My notes' button at the right, a red line under the keys: before the change (top) and after (bottom) |
 | --- |
 | ![Two views of the dark frame's foot: at the left Sound on in its cream edge, at the right Make my next reel with its dark lip, a cream line down between them. In the top view the button's foot is 4 pixels over the red line the keys end on; in the bottom view both end on it.](log/v205-my-notes-button-on-the-keys-line.jpg) |
+
+### Version 206
+
+- **A player on paper casts a paper shadow.** Players mostly stand in the night (the home
+  page's first, a reel's page, the make page) and cast a dark night shadow there. One stands on
+  the cream paper: the home page's Or watch it, beside the letter it explains. Its shadow was
+  still the night's, so on the cream it was a grey block (#73716c) beside the letter's beige
+  sheets, where How it works' cards and the posters on Your reels cast a soft #d4d0c3 (round 90,
+  Maureen: "two shadow colours on the same cream"). As a poster's since Version 186, the
+  player's shadow is now its `--cast`, the night's, and on paper (`.ways .reel`) the paper
+  cards' own; on a phone it is a pixel nearer, as before. Sampled beside it at 1280 x 800:
+  #d4d0c3 on the cream, the same as the cards beside it, and on Make it comfy's blue and night
+  papers the cards' own there; the players in the night cast what they did.
+  `scripts/site-fit.js` says all well on the home page and a reel's page at 1366 x 650,
+  1536 x 730 and 1280, and `scripts/site-press.js` at 1280.
+
+| The home page's two ways at 1280 x 800, half size, the letter and Or watch it: before the change (top) and after (bottom) |
+| --- |
+| ![Two views of a pension letter on white paper and, beside it, the navy pixel player with its gold Play. In the top view the player casts a grey shadow on the cream page, darker than the beige sheets under the letter; in the bottom view its shadow is the same soft beige.](log/v206-a-player-on-paper-casts-a-paper-shadow.jpg) |
