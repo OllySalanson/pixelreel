@@ -3891,3 +3891,20 @@ they were not checked by speech-to-text this time.
 | The bar under a reel's picture on a 390 phone, four times as big: before the change (top) and after (bottom), while the reel is made (left) and once it is ready (right) |
 | --- |
 | ![Four close-ups of a dark bar with cream lines over and under it, ending in a square key with a full screen mark. In the top pair the key's own cream lines stand a little higher and lower than the bar's, a step at each end, and on the left, while the reel is made, the key's lines are grey. In the bottom pair the bar's lines run straight on over and under the key, cream on both, and on the left only the key's mark is dimmed.](log/v199-the-full-screen-keys-lines-are-the-bars.jpg) |
+
+### Version 200
+
+- **The home page's buttons end with its player.** On a phone the home page's three buttons
+  under its player, Make a pixel reel now, Add Pixel Reel to Claude and Watch this whole page,
+  each a row wide less the usual 4 pixels a side, ended 4 pixels right of the player's cream
+  frame, which keeps 12 pixels at its right for its shadow (round 86, Sam: "the three big buttons
+  end at 368 points, but the player's cream frame above them ends at 364"). Under a reel on its
+  own page the buttons already end where its frame does (Version 184), and now the home page's
+  do too, with the same rule. Measured at 320, 390 and 412, and with the biggest letters at
+  390: every button under a player ends on its frame, on the home page and a reel's.
+  `scripts/site-fit.js` says all well on the home page at 320, 390, 412 and 1280, through every
+  Make it comfy setting, and `scripts/site-press.js` at 390.
+
+| The home page on a 390 phone, under its player, with a red line down its frame's right edge and the right edges three times as big beside each: before the change (left) and after (right) |
+| --- |
+| ![Two views of the foot of the home page's player on the night blue, its cream frame round the Back, Play, Next and Sound on keys, and under it a gold Make a pixel reel now and a cream Add Pixel Reel to Claude, then the small words "Free. Nothing to sign up for." In the left view the two buttons run a little past a thin red line down the frame's right edge; in the right view they end on it.](log/v200-the-home-pages-buttons-end-with-its-player.jpg) |
