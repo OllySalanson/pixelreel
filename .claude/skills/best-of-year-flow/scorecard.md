@@ -51,8 +51,8 @@ colours), 214 (the buttons at the top, one under the other, one width) and 215 (
 clear of the button over it) four of Priya's; and Version 216 (the steps' pictures on the
 page's line) one of Maureen's; and Versions 217 (the keyboard stays on the reel once it starts),
 218 (the ring round the bar under a reel shows) and 220 (the skip link's ring white, as the
-bar's are) three of Priya's; and Version 224 (high contrast keeps what the colours showed) one
-of Maureen's.
+bar's are) three of Priya's; and Versions 224 (high contrast keeps what the colours showed) and
+226 (in high contrast, the scenes run into the screen's own colour) two of Maureen's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -304,11 +304,14 @@ colour for what is off, and for a hint); the black behind words over a drawn sky
 draws it behind words over any picture); the bar emptying once a reel is ready (the made bar
 fades and the played one starts, as in the site's colours); the two headings beside Every scene
 has starting at different heights (their feet lined up, so the words under them start level);
-that picture half drawn (it draws itself as it comes into view). Not yet measured: a drawn
-scene's cream foot ending hard against the black where the paper was; the welcome back the
-smallest words on the screen. Olly's, or on this card already: Free under the first screen at
-her size; Try one giving way as she typed (round 65); My notes empty beside the wait; the two
-makes; Sound on; the send arrow.
+that picture half drawn (it draws itself as it comes into view). Measured after: the hills at
+the top section's foot stood on a cream band about 50 pixels deep against the black where the
+paper was, and the last section's dusk started on a hard cream line (the drawing took the site's
+paper, which a forced colour does not change: Version 226 took both). By design: the welcome
+back the smallest-looking words on the screen (the pixel font, 31.2 pixels at her size, as every
+section's tag, in the site's own colours too). Olly's, or on this card already: Free under the
+first screen at her size; Try one giving way as she typed (round 65); My notes empty beside the
+wait; the two makes; Sound on; the send arrow.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -657,3 +660,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, the menu and Make it comfy have no line down the screen's edge (Version 223): both panels at 390, 430, 768 and 1280, and with the biggest letters at 430 and 768, before and after | 3 on a phone | 3 on a phone |
 | 9 Dec 2026 | Maureen: 2. Understand | High contrast keeps what the site's colours showed (Version 224): the strip under a reel, the reel's mark on its buttons, a reel's bar before and while it plays, and the letter, with high contrast on at 1366 x 650 and the biggest letters, before and after | 4 | 4, until walked again |
 | 9 Dec 2026 | Sam, phone: 1. Land | On a small phone, no caption or question to try ends with a word or two alone (Version 225): the home and make pages at 320, 360, 375, 390 and 412, before and after | 4 on a phone | 4 on a phone |
+| 9 Dec 2026 | Maureen: 1. Land | In high contrast, the scenes run into the screen's own colour where the paper was (Version 226): the hills' foot and the dusk's top, in dark and light high contrast and in the site's own colours, before and after | 4 | 4, until walked again |

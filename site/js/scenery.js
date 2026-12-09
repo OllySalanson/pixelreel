@@ -13,9 +13,12 @@ const FOOT = 96;        // how much of a scene's foot must show before it counts
 const WATCH_MS = 6000;  // how long Reelie goes on looking at a pointer that has stopped moving
 const HOP_MS = 600;     // how long to draw every frame after Reelie is pressed
 
-const paper = () => getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#faf3e1';
-
 export function startScenes() {
+  // the paper a scene runs into, at the hills' foot and the dusk's top: where a high contrast
+  // setting puts the site's colours out for the system's, the screen's own, which the paper
+  // has become (in the site's cream the hills ended on a band of it, against black: round 107)
+  const forced = matchMedia('(forced-colors: active)');
+  const paper = () => (forced.matches ? 'Canvas' : getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#faf3e1');
   const scenes = [...document.querySelectorAll('canvas.scene[data-scene]')].map((canvas) => ({
     canvas, g: canvas.getContext('2d'), draw: SCENES[canvas.dataset.scene], visible: false, w: 0, h: 0, quiet: [], words: [], met: null,
     spot: null, poked: null, pokes: 0   // where Reelie stands in it, if it does, and when it was last pressed
@@ -107,7 +110,9 @@ export function startScenes() {
     requestAnimationFrame(hop);
   });
   document.addEventListener('visibilitychange', tick);
-  onComfortChange(() => { scenes.forEach((s) => paint(s, performance.now())); tick(); });
+  const again = () => { scenes.forEach((s) => paint(s, performance.now())); tick(); };
+  onComfortChange(again);
+  forced.addEventListener('change', again);   // the setting turned on or off with the page open
   // the pixel font arrives after the first frame: draw again with it
   document.fonts?.ready.then(() => scenes.forEach((s) => paint(s, performance.now())));
 }

@@ -4387,3 +4387,23 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the home page's reel caption (top) and the make page's questions to try (bottom) at 360 x 740 |
 | --- |
 | ![Four pictures. At the top, the caption under the home page's reel, What is Pixel Reel?: on the left, before, Press Play and Peter will / explain. It takes a minute / or so., with or so. alone on its line; on the right, after, Press Play and Peter / will explain. It takes / a minute or so. At the bottom, two questions to try, each with a gold plus: on the left, Why do cats knead / blankets? and How does a plane stay / up?, with up? alone; on the right, Why do cats / knead blankets? and How does a / plane stay up?](log/v225-no-word-alone-on-a-small-phone.jpg) |
+
+### Version 226
+
+- **In high contrast, the scenes run into the screen's own colour where the paper was.** The
+  home page's hills and its last section's dusk are drawn to run on into the cream paper of
+  the sections beside them: the nearest hill is the paper's colour, and the dusk starts from
+  it. Where a screen's high contrast is on, the browser puts the paper out for the screen's
+  own colour, but the drawing still took the site's cream (`--paper`, which a forced colour
+  does not change), so the hills stood on a cream band about 50 pixels deep against the black,
+  and the dusk started on a hard cream line under it (round 106, Maureen, 1366 x 650 with the
+  biggest letters). Now, where colours are forced, the scenes take the screen's own colour
+  (`Canvas`) for the paper, and draw again if the setting is turned on or off with the page
+  open: in a dark theme the hills end on black and the dusk dithers up out of it, as each of
+  its bands does into the next; in a light one both run into white. In the site's own colours
+  nothing changes: the hills' foot is the same to the pixel. `scripts/site-fit.js` and
+  `scripts/site-press.js` say all well at 1280 and 390.
+
+| High contrast on, before (left) and after (right), at 1366 x 650: the foot of the hills in a dark theme, the top of the dusk in a dark theme, and the foot of the hills in a light one |
+| --- |
+| ![Six pictures in three pairs. Top: night hills with Reelie; on the left a cream band runs along their foot above the black section below; on the right the hills end straight on the black. Middle: a black section above a sunset; on the left the sunset starts on a hard cream line; on the right it dithers up out of the black into gold. Bottom: the same hills in a light theme; on the left a cream band above the white section; on the right they end on white.](log/v226-high-contrast-scenes-run-into-the-screen.jpg) |
