@@ -1217,6 +1217,26 @@ describe('words in a night band', () => {
   });
 });
 
+describe('the buttons at the top of the home page', () => {
+  it('share a row where they fit, and where they do not are as wide as the widest of them, Watch this whole page too', () => {
+    // one under the other they were each as wide as its words, three edges (round 97, Priya)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const wide = css.split('\n@media (min-width: 60.0625rem) {\n  .hero-go {')[1]?.split('\n}\n')[0] ?? '';
+    assert.match(wide, /^ display: grid; grid-template-columns: fit-content\(calc\(100% - 0\.75rem\)\) minmax\(0, 1fr\); container: hero-go \/ inline-size; \}/);
+    // one column for all three, no wider than the column it is in less its gap, so nothing goes past it
+    assert.match(wide, /\n {2}\.hero-go > \.btn-big, \.hero-watch > \.btn \{ grid-column: 1; \}/);
+    assert.match(wide, /\n {2}\.hero-watch \{ display: grid; grid-template-columns: subgrid; column-gap: normal; \}/);
+    // the row is measured: only in the usual letters, or Atkinson's, at the usual spacing, can the two fit beside the reel
+    assert.match(wide, /\n {2}:root\[data-font="atkinson"\] \.hero-go \{ container-name: hero-go-atkinson; \}/);
+    assert.match(wide, /\n {2}:root:is\(\[data-font="opendyslexic"\], \[data-space="2"\], \[data-space="3"\]\) \.hero-go \{ container-name: none; \}/);
+    for (const [name, rem] of [['hero-go', '39.25'], ['hero-go-atkinson', '37.125']]) {
+      assert.ok(css.includes(`\n@container ${name} (width >= calc(${rem}rem + 16px)) {\n  .hero-go > .btn-paper { grid-area: 1 / 2; justify-self: start; }\n  .hero-watch { display: flex; column-gap: 1rem; }\n}\n`), name);
+    }
+    // after the rules they change, which would otherwise win
+    assert.ok(css.indexOf('\n.hero-watch { flex-basis: 100%; display: flex;') < css.indexOf('\n@media (min-width: 60.0625rem) {\n  .hero-go {'));
+  });
+});
+
 describe('the page\'s scrollbar', () => {
   it('is in the colours of the bar and the foot, square and with no arrows, and the system\'s own where colours are forced', () => {
     // the browser's own was a light grey strip down every dark page (round 97, Priya)

@@ -190,6 +190,27 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .hero-lead { margin-top: 1.25rem; font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem); line-height: 1.45; max-width: 24em; color: var(--cream); }
 .hero-small { flex-basis: 100%; font-size: 1.0625rem; color: var(--mist); max-width: none; }
 .hero-watch { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 1.25rem; max-width: none; font-weight: 500; color: var(--cream); }
+/* Beside the reel, Make a pixel reel now and Add Pixel Reel to Claude share a row where they fit (Version 96). Where they
+   do not, they go one under the other, and they and Watch this whole page are as wide as the widest of them: one straight
+   edge, not three (round 97, Priya). They fit in 39.25rem in the usual letters, 37.125rem in Atkinson's (and four margins
+   of 4 pixels), and with more space between the letters, or in OpenDyslexic, never beside the reel (its column is at most
+   41rem). */
+@media (min-width: 60.0625rem) {
+  .hero-go { display: grid; grid-template-columns: fit-content(calc(100% - 0.75rem)) minmax(0, 1fr); container: hero-go / inline-size; }
+  :root[data-font="atkinson"] .hero-go { container-name: hero-go-atkinson; }
+  :root:is([data-font="opendyslexic"], [data-space="2"], [data-space="3"]) .hero-go { container-name: none; }
+  .hero-go > :not(.btn-big), .hero-watch > span { grid-column: 1 / -1; }
+  .hero-go > .btn-big, .hero-watch > .btn { grid-column: 1; }
+  .hero-watch { display: grid; grid-template-columns: subgrid; column-gap: normal; }   /* its own gap would be split into its button's margins */
+}
+@container hero-go (width >= calc(39.25rem + 16px)) {
+  .hero-go > .btn-paper { grid-area: 1 / 2; justify-self: start; }
+  .hero-watch { display: flex; column-gap: 1rem; }
+}
+@container hero-go-atkinson (width >= calc(37.125rem + 16px)) {
+  .hero-go > .btn-paper { grid-area: 1 / 2; justify-self: start; }
+  .hero-watch { display: flex; column-gap: 1rem; }
+}
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so the
    first screen holds the gold button whole, with the biggest letters too, and as much under it as will fit
    (at 1366 x 650 with the usual letters, all of it: both buttons, Free, and the whole player beside them) */
