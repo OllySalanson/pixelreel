@@ -227,6 +227,7 @@ export function startNotes(id, { first = false } = {}) {
     // but it can still be pressed: that puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable || micBusy;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make my next reel out of sight until it is
+    panel.classList.toggle('is-writing', words);   // beside the player, site.css has the things to try give way to words being written
     make.setAttribute('aria-disabled', String(!canMake({ notes: notes.length, clipped: Boolean(clipped), words })));
     box.disabled = full();
     box.placeholder = full() ? `${NOTES_MAX} notes is the most` : 'Add a note';
