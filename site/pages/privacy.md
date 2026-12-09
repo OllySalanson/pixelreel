@@ -58,24 +58,25 @@ seen by whoever might get the link.
 - So that it opens with no internet, your browser keeps a copy of the pages of this site
   you have opened, and of the voice in any of its example reels you have played. The copies
   stay on your own device. They are never sent anywhere.
-- A reel someone made is kept on your device only if you ask: with the Keep button on its
-  page, or by adding Pixel Reel to your home screen, which keeps each reel you open there.
-  The copy goes on the day the reel is deleted. The same button removes it sooner.
+- A reel someone made is kept on your device only if you ask, with the Keep button on its
+  page. The copy goes on the day the reel is deleted. The same button removes it sooner.
 - If you share something to Pixel Reel from your phone's Share menu, it goes into the box
   on your phone. The sharing itself sends nothing to Pixel Reel.
 - The box that writes what to say to Claude does its work on your device. What you type in
   it is not sent to Pixel Reel.
-- Where the box says Make my reel, it makes the reel for you. Then what you give it (your
-  words, a link, a file or a photo) is sent to Pixel Reel, and on to Claude, to write the
-  reel. Pixel Reel does not keep what you gave it: only the reel. Your browser remembers
-  the words you asked about until you close the tab, so they are still in the box if you
-  come back.
+- Where the page says Make my reel, it makes the reel for you. Then what you give it (your
+  notes, a link, a file or a photo) is sent to Pixel Reel, and on to Claude, to write the
+  reel. Pixel Reel does not keep a file or photo you gave it. It keeps your notes with the
+  reel, each cut to its first 600 letters, so that a reel made from that reel's own notes
+  knows what came before. They are deleted with the reel.
+- Your notes are kept on your own device too, beside the reel they are on, so they are
+  still there when you come back. Remove one with its cross.
 - When you press Speak beside My notes, what you say is turned into writing. In Chrome,
   Edge and Safari your browser does that itself, and may send your voice to the company that
   makes it (Google, Microsoft or Apple) to do so. In Brave and Firefox, or where the
-  browser's own cannot, the page records what you say and sends it to Pixel Reel, which writes it down on its own computer, with an open
-  speech model. Pixel Reel keeps neither the recording nor the writing; only the note you
-  keep is kept.
+  browser's own cannot, the page records what you say and sends it to Pixel Reel, which
+  writes it down on its own computer, with an open speech model. Pixel Reel keeps neither
+  the recording nor the writing; only the note you keep is kept.
 - A list of the reels you have made here is kept on your own device, so that you can find
   them again, name them, and delete them. The list is never sent to Pixel Reel. Delete a
   reel from it and the reel is gone at once, with its recordings and video.
