@@ -68,7 +68,8 @@ h2 { font-size: clamp(2.1rem, 3.4vw + 1rem, 3.75rem); line-height: 1.1; max-widt
 h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: 0; }
 p { max-width: 34em; text-wrap: pretty; }
 /* a sentence kept whole where it fits, so a line breaks between two sentences before it breaks inside one: "...can
-   watch. It / is deleted on 8 January." under a made reel on a phone (round P2) */
+   watch. It / is deleted on 8 January." under a made reel on a phone (round P2), and a heading of two, "Real reels. Go
+   / on, press one." (round P3) */
 .whole { display: inline-block; }
 a { color: inherit; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; }
 @media (hover: hover) { a:hover { text-decoration-color: var(--gold-lip); } }
@@ -502,7 +503,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 /* what the make-one box takes, four cards under "Make a pixel reel now": only where the service makes the reel itself */
 .gives { --across: 4; margin-top: 2.5rem; }
 #make:not([data-here="on"]) .gives { display: none; }
-.person p { margin-top: 0.4rem; font-size: 1.125rem; color: var(--ink-soft); }
+.person p { margin-top: 0.4rem; font-size: 1.125rem; color: var(--ink-soft); text-wrap: balance; }   /* not "Of the letter on the / doormat." on a phone (round P3): short words, as a heading's */
 
 /* now showing: a strip of film */
 .cinema { background: linear-gradient(var(--night), var(--navy)); padding-block: clamp(6rem, 11vw, 10rem); }
@@ -791,7 +792,8 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 
 /* questions */
 .faq { display: grid; gap: 1rem; max-width: 46rem; }
-.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; cursor: pointer; list-style: none; }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; cursor: pointer; list-style: none;
+  text-wrap: balance; }   /* a question on two lines as two halves: not "Can someone else read / it?" on a phone (round P3) */
 .faq summary::-webkit-details-marker { display: none; }
 /* its + and - in the middle of their box: the pixel letters stand on their line 0.1em under the middle of their own,
    so they sat 3.5 pixels low in it, with 15 over them and 8 under (round 80, Lee) */
