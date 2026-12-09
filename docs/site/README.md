@@ -3618,3 +3618,21 @@ they were not checked by speech-to-text this time.
 | Your reels at 1280 x 800 with two reels, before (left): a dark grey shadow behind each poster; after (right): a soft beige one, as the page's other cards have |
 | --- |
 | ![Four posters on a cream page, two before and two after: each a pixel picture (a sun with a rainbow, a house and a question mark) over a dark blue foot with its name, Made by you, Kept until 8 January and a small gold Play. Behind the two on the left lies a hard dark grey shadow; behind the two on the right, a pale beige one.](log/v186-a-paper-shadow-on-paper.jpg) |
+
+### Version 187
+
+- **A poster's foot lines up with its name.** At a poster's foot are what kind of reel it is
+  and how long; where any poster in a row has no room for both on one line, each puts its
+  length under its kind (Version 166's `.meta-under`). Beside the Play the foot is centred in
+  the Play's height, a rule written for one line, and on the two it centred the pair across
+  instead: "A chore" and "39 seconds" stood 62 to 87 pixels in from the name above them on
+  every example on the home page, and 41 pixels on Your reels, with the biggest letters at
+  1366 x 650 (round 74's marker for Maureen). Now the pair stands at the name's edge and is
+  centred in the Play's height. Measured on the home page and Your reels at 1366 x 650,
+  1280 x 800, 1920 x 1080, 390 x 844 and 320 x 700, at each letter size: every kind and length
+  starts where its name does. `scripts/site-fit.js` says all well on both pages, and
+  `scripts/site-press.js` on the home page, at 390 and 1280.
+
+| The home page's examples at 1366 x 650 with the biggest letters, before (left): under each name, "A chore" and "39 seconds" stand well in from it; after (right): they start where the name does |
+| --- |
+| ![Four pixel posters on a dark page, two before and two after: a gas meter's counter and a pink piggy bank, each over a dark blue foot with its name (How to read your gas meter, Your pension letter, in plain words), then a teal kind (A chore, A letter), its length (39 seconds, 41 seconds) and a small gold Play at the right. On the left the kind and length sit about a third of the way across, under the middle of the name; on the right they start at the name's left edge.](log/v187-a-poster-foot-at-its-name.jpg) |

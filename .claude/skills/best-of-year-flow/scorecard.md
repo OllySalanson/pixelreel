@@ -19,8 +19,23 @@ letters at 1366 x 650 the Add a note box is cut by the foot of the screen there 
 frame stays put when Make my reel is pressed), 181 (Make my reel lines up with the box over it),
 182 (Try one gives way to a question being written) and 183 (no grey scrollbar in My notes)
 four of step 3's, Version 184 (on a phone, the buttons under a reel end where its frame does)
-one of step 6's, Version 185 (the end names the reel) one of step 5's, and Version 186 (a
-poster on paper casts a paper shadow) one of step 7's.
+one of step 6's, Version 185 (the end names the reel) one of step 5's, Version 186 (a
+poster on paper casts a paper shadow) one of step 7's, and Version 187 (a poster's foot lines up
+with its name) one of steps 2's and 7's.
+
+Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
+Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
+keeps the lowest of every visitor). New, and measured: with the biggest letters at 1366 x 650 a
+poster's kind and length stood 62 to 87 pixels in from its name on every example, and 41 on
+Your reels (Version 187 took it). New, not yet measured or changed: "Link copied" over the
+picture looks like a button still to press; her question leaves My notes while it is written
+(it is the caption's title, cut to "What does that..."); at the end the caption is empty
+between the reel's name and the keys (Version 185 keeps the words' room); "It is deleted on 8
+January" alarms, with no year and nothing tying it to Keep it on this computer; "Sound on" could
+be what it is or what it does; the home page's letter half under its Play. The rest were on this
+card already, Olly's, or the walk's own: the reel "skipping its first three scenes" was the
+walk's press of Play taking 14 seconds to come back on a busy machine, and the page "jumping" on
+Send its press of the end card's Send, as before.
 Not marked, as they are the walk's own doing or measured false: the page "jumping to the top" on
 Send at 1366 x 650 (the walk presses the Send on the reel's end card, which was off the screen,
 and the browser brings it into view, as in round 50); a clock at 0:17 four seconds after Play
@@ -61,15 +76,16 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    picture's corner on a phone's small posters); a card's title on two lines nearer its picture
    (kept: see above). On a 320 phone the steps' numbers stand 2 pixels from the screen's edge
    (Dev, Polish 4). Small pixel labels in the pictures; the examples start on the ninth screen
-   at 1280 (Speed 4).
+   at 1280 (Speed 4). Version 187 took the examples' kind and length standing in from their
+   names with the biggest letters at 1366 x 650 (Maureen, round 74).
 3. **Start a first reel.** Olly's words (My notes, Add a note) and his icon keys (Lee could not
    tell the box's send arrow from Make my reel); the biggest gold thing is the Play of a reel
    about making one. Polish: a thing to try on two lines where the others take one (Priya:
    measured on 9 December, "Why do cats knead blankets?" needs 320 pixels for one line and has
    308 at every computer size; kept, as fitting it would take smaller letters, cramped room
    round them, or new words that Peter names in the make page's reel and would have to record
-   again), and with a long question typed in, words alone on a line (Lee); with the biggest letters at 1366 x 650 the box and Make my reel are under the foot of
-   the screen (Maureen). Version 180 took the frame narrowing when Make my reel is pressed
+   again), and with a long question typed in, words alone on a line (Lee); with the biggest
+   letters at 1366 x 650 the box and Make my reel are under the foot of the screen (Maureen). Version 180 took the frame narrowing when Make my reel is pressed
    (Priya, Lee), Version 181 Make my reel standing 4 pixels wider at each side than the box over
    it (Priya), Version 182 the things to try squeezed into a strip that scrolled while a long
    question is typed, and Version 183 the browser's grey scrollbar in the line (Lee).
@@ -101,8 +117,9 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 7. **Come back.** Polish (Maureen): Your reels' one card sits at the left of an empty page, its
    Play small in the corner (in its foot since Version 179), and with the biggest letters at
    1366 x 650 it is cut by the foot of the screen. Version 186 took its shadow, grey where cards
-   on cream have beige ones (Priya, Polish 4). The welcome back is a small tag, and the make page
-   is as on a first visit.
+   on cream have beige ones (Priya, Polish 4), and Version 187 its kind and length standing in
+   from its name with the biggest letters (Maureen, round 74). The welcome back is a small tag,
+   and the make page is as on a first visit.
 
 ## From a shared link: Jo (round 57)
 
@@ -275,3 +292,5 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | 6. Share | On a phone, the buttons under a reel end where its frame does (Version 184): measured at 320, 390 and 412 | 3 | 3 |
 | 9 Dec 2026 | 5. Watch | The end names the reel, and Back from it is the last scene (Version 185): played to the end at 1280 x 800 and 390 x 844 | 3 | 3 |
 | 9 Dec 2026 | 7. Come back | A poster on paper casts a paper shadow (Version 186): Your reels with two reels at 1280 x 800 | 3 | 3 |
+| 9 Dec 2026 | All, round 74 | Walked again as Maureen after Version 186, marked by a fresh agent | 3 | 3 |
+| 9 Dec 2026 | 2. Understand, 7. Come back | A poster's foot lines up with its name (Version 187): measured on the home page and Your reels at five sizes and three letter sizes | 3 | 3 |
