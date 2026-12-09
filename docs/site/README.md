@@ -4135,3 +4135,22 @@ they were not checked by speech-to-text this time.
 | --- |
 | ![Two close pictures of a dark box of typed words about airlines selling more seats than a flight has, with a paperclip at the bottom left and a cream arrow key at the bottom right. On the left a rounded cream pill sits near the top of the box's right side, with a tiny cream triangle above it and another at the bottom beside the arrow key. On the right a small square cream bar sits a little below the box's top edge, with no triangles, and the words run a little wider.](log/v212-square-scrollbars-in-my-notes.jpg) |
 
+### Version 213
+
+- **The page's scrollbar is in the site's colours.** Down the right of every page, on a
+  computer whose scrollbars stay in sight (Windows, Linux, or a Mac set to always show them),
+  the browser drew its own: a light grey strip with a grey bar and an arrow at each end,
+  bright beside the night of the bar, the make page and a reel's page (round 97, Priya). Now,
+  where the browser can draw it so (Chrome, Edge, Safari), it is in the colours of the bar
+  and the foot it runs between: night, with a square mist bar, the colour of the bar's links,
+  4 pixels in from its sides and ends, cream under the mouse, and no arrows. It is as wide as
+  the browser's own, 16 pixels, so it is as easy to take hold of. Where a browser cannot draw
+  it so (Firefox) it takes the same two colours. Where colours are forced (a high contrast
+  setting), it is the system's own, as before. A phone's, which shows only while scrolling,
+  is untouched. `scripts/site-fit.js` says all well on the home page, the make page and Your
+  reels at 1280 x 800 through all 27 settings, and `scripts/site-press.js` on the home page.
+
+| The right edge of three pages at 1280 x 800, the last 120 pixels, in pairs: the home page, the make page and Your reels, each before (left of the pair), a light grey strip with a grey bar, and after (right of the pair), night with a narrow mist bar |
+| --- |
+| ![Six tall strips in three pairs, each the right-hand edge of a page with the Aa key at the top. In the left strip of each pair a white scrollbar runs down the page's edge with a grey bar and small arrows; in the right strip the edge is dark, the same night as the bar at the top, with a narrow pale blue-grey bar standing a little in from its edges. The third pair's page is cream paper between a dark bar and a dark foot, and there too the edge after is dark.](log/v213-the-page-scrollbar-in-the-sites-colours.jpg) |
+

@@ -1217,6 +1217,20 @@ describe('words in a night band', () => {
   });
 });
 
+describe('the page\'s scrollbar', () => {
+  it('is in the colours of the bar and the foot, square and with no arrows, and the system\'s own where colours are forced', () => {
+    // the browser's own was a light grey strip down every dark page (round 97, Priya)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const block = `${css.split('\n@media (forced-colors: none) {\n')[1]?.split('\n}\n')[0] ?? ''}\n`;   // where colours are forced, none of it
+    for (const rule of [
+      'html::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }',
+      'html::-webkit-scrollbar-thumb { background: var(--mist); border: var(--u) solid var(--night); }',
+      'html::-webkit-scrollbar-button { display: none; }',
+      '@supports not selector(::-webkit-scrollbar) { html { scrollbar-color: var(--mist) var(--night); } }',
+    ]) assert.ok(block.includes(`  ${rule}\n`), rule);
+  });
+});
+
 describe('the player\'s shadow', () => {
   it('is a night one in the night, and on the home page\'s paper the paper one its cards and the posters on paper cast', () => {
     // round 90 (Maureen): Or watch it cast a grey block on the cream, beside the letter's beige sheets
@@ -2370,7 +2384,7 @@ describe('what the make-one box takes, on the home page', () => {
       '@supports not selector(::-webkit-scrollbar) { .mynotes-list, .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--night); } }',
     ]) assert.ok(css.includes(`\n${rule}\n`), rule);
     // given scrollbar-color, a browser that can draw the square one draws its own instead, so it is only for one that cannot
-    assert.doesNotMatch(css.replace(/@supports not selector\(::-webkit-scrollbar\) \{[^\n]*\n/, ''), /\.mynotes-(?:list|try|box)[^{\n]*\{[^}]*scrollbar-color/);
+    assert.doesNotMatch(css.replace(/@supports not selector\(::-webkit-scrollbar\) \{[^\n]*\n/g, ''), /\.mynotes-(?:list|try|box)[^{\n]*\{[^}]*scrollbar-color/);
     assert.match(css, /\n@media \(min-width: 62rem\) \{ \.mynotes\[data-first\]\.is-writing > \.mynotes-try:not\(:has\(\[aria-pressed='true'\]\)\) \{ visibility: hidden; \} \}/, 'beside the player, where the panel is no taller than it');
     assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\)/, 'which is where the panel stands beside it');
     assert.match(html.make, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first/);
