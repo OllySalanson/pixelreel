@@ -4453,3 +4453,27 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): full screen on a phone held on its side, 844 x 390 |
 | --- |
 | ![Two pictures of the Gas Meter reel filling a phone's screen held sideways, its title card and a gold Play in the middle, a key with four corners at the right, a progress bar under it, and under that the words Sound will start. Use Next and Back any time. beside four keys, Back, Play, Next and Sound on. On the left, before, the keys' cream frames almost touch the bar above them and the screen's foot below, and the key with four corners almost touches the screen's right edge. On the right, after, the picture is a little smaller, and the keys have a clear band of dark above and below them; the key with four corners stands off the edge, in line with Sound on.](log/v228-full-screen-sideways-keys-off-the-edge.jpg) |
+
+### Version 229
+
+- **On a phone, Reelie says Hello! over its head, clear of the cottage.** At the foot of the
+  top of the home page, Reelie's bubble goes over its head where it stands 3 of the scene's
+  pixels (12 of the page's) under the words, and beside it where not (Version 215). In one
+  column, from 320 to 844 wide, its head stood 18 or 19 of the scene's pixels under the words,
+  where a bubble over it needs 22, so every bubble went beside it: Hello! stood on the
+  cottage, its two lit windows peeking over the bubble's top, and a press's Press Play!, You
+  rang? and Mind out. ran off the side of a 320 or 360 screen (round P1 on a phone; a fresh
+  marker named the first). The chimney's smoke rose right up to Watch this whole page's foot.
+  Now, on a screen up to 60rem wide, the top of the home page keeps 16 more pixels under its
+  words, and every saying stands over Reelie's head, its tail on it, as the bubble first
+  did (Version 8); the cottage stands clear of the widest of them, its chimney on the screen
+  (it stood 62% of the way across under 600 wide, and 36% from there, as it still does from
+  768 wide); and the smoke is gone before it comes within 3 of the scene's pixels of the
+  words, as a bubble keeps, which at 1024 wide trims its last puff too. Measured at 320, 360, 390, 412, 600, 740, 768, 844 and 932 wide, and with
+  the biggest letters and OpenDyslexic, which leave more room. `scripts/site-fit.js` says all
+  well on the home page at 360, 390, 844 and 1280 through all 27 settings, and
+  `scripts/site-press.js` at 390 and 1280.
+
+| Before (left) and after (right): the foot of the top of the home page, Hello! at 360 x 740 (top), and Press Play! after two presses at 360 x 740 (middle) and 320 x 640 (bottom) |
+| --- |
+| ![Six pictures of Reelie, a round film reel with a smiling face, standing in the night hills under a teal Watch this whole page button. On the left, before: its bubble stands beside its head; Hello! covers a cottage whose two lit windows peek over the bubble's top, smoke rises to the button's foot, and Press Play! runs off the screen's right edge, at 320 cut to Press Pla. On the right, after: each bubble stands over Reelie's head with a tail pointing down at it, whole, and the cottage stands to the right with its two lit windows and a little smoke well under the button.](log/v229-reelies-hello-over-its-head-on-a-phone.jpg) |

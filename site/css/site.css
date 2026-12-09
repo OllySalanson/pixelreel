@@ -1388,6 +1388,11 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .top-menu { display: inline-flex; }
   .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* in one column, Reelie stands under the last of the words, at the foot of the top of the home page: 16 more pixels
+   there give its Hello! room over its head, with 12 kept under the words (landscape.js). With 14rem its head was 72 to
+   76 pixels under them from 320 to 844 wide, 12 too few, so its bubbles went beside its head, onto the cottage, and a
+   press's Press Play! ran off a 320 or 360 screen (round P1). On the screen only: a printed page keeps its own room. */
+@media screen and (max-width: 60rem) { .hero-in { padding-bottom: calc(14rem + var(--u) * 4); } }
 @media (max-width: 60rem) {
   .hero-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: 'words' 'reel' 'go'; row-gap: 1.75rem; }
   .hero-go { padding-top: 0; }

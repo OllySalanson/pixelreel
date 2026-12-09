@@ -76,8 +76,8 @@ function pines(px, tops, colour, seed, every = 23) {
   }
 }
 
-/** A cottage with a lit window, and smoke from its chimney. */
-function cottage(px, x, y, t, wall, still) {
+/** A cottage with a lit window, and smoke from its chimney that is gone before it comes within CLEAR of the words (`quiet`). */
+function cottage(px, x, y, t, wall, still, quiet = []) {
   px.rect(wall, x, y - 9, 14, 9);
   for (let i = 0; i < 6; i++) px.rect(wall, x - 1 + i, y - 10 - i, 16 - 2 * i, 1);
   px.rect(wall, x + 10, y - 17, 2, 5);
@@ -87,7 +87,8 @@ function cottage(px, x, y, t, wall, still) {
   if (still) return;
   for (let k = 0; k < 3; k++) {
     const age = (t * 0.35 + k / 3) % 1;
-    px.rect('#3d5378', x + 10 + Math.round(Math.sin(age * 5 + k) * 2 + age * 3), y - 19 - Math.round(age * 12), 2, 2);
+    const sx = x + 10 + Math.round(Math.sin(age * 5 + k) * 2 + age * 3), sy = y - 19 - Math.round(age * 12);
+    if (!amongWords(quiet, sx, sy + ROOM - CLEAR, 2)) px.rect('#3d5378', sx, sy, 2, 2);
   }
 }
 
@@ -200,13 +201,16 @@ export const SCENES = {
     pines(px, far, '#25385f', 11, 31);
     ground(px, mid, '#17294a', h);
     pines(px, mid, '#17294a', 5);
-    const home = Math.round(w * (w < 150 ? 0.62 : 0.36));   // clear of Reelie on a narrow screen
-    cottage(px, home, mid[home + 7] + 2, t, '#17294a', still);
+    // the cottage stands clear of Reelie and of the widest thing it says over its head (a narrow screen has no room for
+    // a bubble beside it), its chimney on the screen
+    const at = Math.round(Math.min(w - 40, Math.max(12, w * 0.06))), widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
+    const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), at + widest + 2));
+    cottage(px, home, mid[home + 7] + 2, t, '#17294a', still, quiet);
     ground(px, near, '#0d1930', h);
     pines(px, near, '#0d1930', 8, 37);
     const front = ridge(w, h - 2, 12, 6);
     ground(px, front, paper, h);
-    const at = Math.round(Math.min(w - 40, Math.max(12, w * 0.06))), top = front[at + 13] - 27;
+    const top = front[at + 13] - 27;
     // Reelie watches the pointer, and hops when it is pressed; held still, it does neither
     const hop = still ? 0 : hopHeight(poked ?? -1);
     reelie(px, at, top, t, { still, hop, look: still || !pointer ? null : lookAt(at + 13, top + 12, ...pointer) });
