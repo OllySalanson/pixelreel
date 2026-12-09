@@ -283,8 +283,10 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel-end-sent[data-room=""]:empty { display: none; }
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
 .reel-big[hidden] { display: none; }
-/* in the bottom corner of the picture, where pictures are plain (a title has its moon in the top one): fills the whole screen with the reel, and puts it back */
-.reel-full { position: absolute; bottom: calc(var(--u) * 2); right: calc(var(--u) * 2); z-index: 3; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--cream); background: rgba(11, 18, 32, 0.72); border: 0; cursor: pointer;
+/* in the bottom corner of the picture, where pictures are plain (a title has its moon in the top one): fills the whole screen with the reel, and puts it back.
+   Its night is solid: a little see-through, the picture showed through it in half tones no picture has, a card's
+   cream corner a grey band in its own, its shadow a darker one, and the stars faint squares round its mark (round 112) */
+.reel-full { position: absolute; bottom: calc(var(--u) * 2); right: calc(var(--u) * 2); z-index: 3; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--cream); background: var(--night); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
 @media (hover: hover) { .reel-full:hover { background: var(--dusk); } }
 .reel-full:disabled { opacity: 0.4; background: var(--dusk); cursor: default; }   /* off, as the keys are, while a reel is made */
@@ -304,7 +306,7 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
      reel is made, only its picture is dimmed, as a key's words are, not the bar's line, which was grey along it
      (round 86, Sam) */
   .reel:not(.is-full) .reel-full { box-shadow: inset 0 var(--u) 0 0 var(--frame), inset 0 calc(var(--u) * -1) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
-  .reel:not(.is-full) .reel-full:disabled { opacity: 1; background: rgba(11, 18, 32, 0.72); }
+  .reel:not(.is-full) .reel-full:disabled { opacity: 1; background: var(--night); }
   .reel:not(.is-full) .reel-full:disabled .ico { opacity: 0.4; }
   /* (as tall and as short while a reel is still being made, when it shows how far that has got, with the button there,
      off, as the keys are: so nothing moves once it is ready. The bar was as wide as the picture until then, and grew

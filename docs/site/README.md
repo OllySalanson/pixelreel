@@ -4741,3 +4741,18 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the strip at the top of Now showing, drawn at 2x, at 375 (top) and 390 (middle) on a phone, and its two ends at 1280 (bottom) |
 | --- |
 | ![Three pairs of pictures of a strip of film, a dark band with a row of cream square holes. At 375, before, the first hole is half as wide again as the rest and the last is cut by the right edge; after, all are the same, with the same room at each end. At 390, before, the first hole starts a little in and the last runs into the right edge; after, the same room at each end. At 1280, before, a thin sliver of a hole stands at the left edge and the right end cuts a hole; after, both ends have the same room before a whole hole.](log/v240-whole-holes-in-the-film.jpg) |
+
+### Version 241
+
+- **The full screen key is solid.** Over the bottom corner of a reel's picture, the key that
+  fills the screen was night a little see-through (72%), and the picture showed through it in
+  half tones no picture has: on the offside rule's One moment, the card's cream corner a grey
+  band along the key's top, its shadow a darker band under that, and four stars faint squares
+  round the key's mark (round 112, Priya's marker, at 2x). Now its night is solid, the same
+  night, so it stands on the picture as a key and nothing shows through. On a phone, where it
+  stands beside the bar under the picture, it was over the player's own navy and looks as it
+  did. Pictured at 1280 x 800 and 390 x 844 at 2x, before and after.
+
+| Before (left) and after (right): the full screen key at 2x, over the offside rule's One moment at 1280 x 800 (top), and beside the bar at 390 x 844 (bottom), enlarged three times |
+| --- |
+| ![Four close-ups of a square key with a cream frame and a cream full screen mark on dark night. Top left, before: over the corner of a cream card in the picture, the card's corner shows through the key as a grey band along its top, with a darker band under it, and four faint squares sit round the mark. Top right, after: the key is plain night inside its frame. Bottom: the key beside the bar under the picture on a phone, the same before and after.](log/v241-the-full-screen-key-solid.jpg) |

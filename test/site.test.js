@@ -2466,6 +2466,16 @@ describe('the sign over a reel being made', () => {
   });
 });
 
+describe('the full screen key over a reel\'s picture', () => {
+  it('is solid night, so the picture does not show through it in half tones no picture has', () => {
+    // round 112: a little see-through, a card's cream corner showed as a grey band in it, and the stars as faint squares
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel-full \{ [^}]*background: var\(--night\);/);
+    assert.match(css, /\n {2}\.reel:not\(\.is-full\) \.reel-full:disabled \{ opacity: 1; background: var\(--night\); \}/, 'and so beside the bar, off, while a reel is made');
+    assert.doesNotMatch(css, /\.reel-full[^{]*\{[^}]*background: rgba/, 'nowhere a little see-through');
+  });
+});
+
 describe('the full screen key at the end of a small player\'s bar', () => {
   it('has the bar\'s lines over and under it, bright even while it is off', () => {
     // drawn outside it, as over a picture, its lines stood 4 pixels over and under the bar's, and while a reel was made
