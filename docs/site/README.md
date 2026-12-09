@@ -4775,3 +4775,22 @@ they were not checked by speech-to-text this time.
 | Before and after: the footer at 390 drawn at 2x, before (left) and after (right), then at 1280 drawn at 2x, before (above) and after (below); a thin red line marks where the logo starts |
 | --- |
 | ![Two dark footers side by side, then two wide ones one over the other. Each has the Pixel Reel logo, the tagline Watch it. Don't read it., the links (Add to Claude, Make a pixel reel, Examples and more) and the small print No cookies. No trackers. Nothing loaded from anywhere else. A thin red line runs down where the logo starts. In the before pictures the tagline and the small print start a little right of the line, while the logo and links start on it; in the after pictures all of them start on it.](log/v242-footer-words-on-the-column.jpg) |
+
+### Version 243
+
+- **A page in the letters someone chose is drawn in them from the first.** With Make it comfy's
+  OpenDyslexic or Atkinson chosen, every page was first drawn in the browser's own letters, and
+  jumped as the chosen ones came: on a reel's page at 1366 x 650, the bar's Menu by 133 pixels
+  and Make a pixel reel by 115, and the words under it changed shape (round 113, Maureen, walked at
+  OpenDyslexic, the biggest letters and roomy). The stylesheet asks for them only as the page is
+  first laid out, so they came 65 to 250 milliseconds after it was drawn, in every run, on a
+  press of a link as well as on an address opened. Lexend, the usual letters, does not jump: the
+  page's head asks for it before anything else. Now `boot.js`, which reads the chosen letters
+  before the page is drawn, asks for them at once and keeps the page out of sight until they are
+  here, or for a second at most, when it is shown in what there is. A press on a link keeps the
+  page it came from on the screen meanwhile, so the next one comes whole; the page is first drawn
+  40 to 55 milliseconds after its letters come. With Lexend nothing changes.
+
+| A reel's page at 1366 x 650 with OpenDyslexic chosen, the bar across its top: before, as first drawn (top) and once its letters came (second); after, as first drawn (third) and later (bottom) |
+| --- |
+| ![Four dark bars across the top of a page, one under another. The first has Pixel Reel, Menu, a gold Make a pixel reel, Claude and Aa in plain sans-serif letters, with Menu and the gold button further right. The second, the same page a moment later, is in OpenDyslexic: wider letters, Menu and the gold button moved left. The third and fourth, after, are both in OpenDyslexic, the same as each other.](log/v243-the-chosen-letters-from-the-first.jpg) |

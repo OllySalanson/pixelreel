@@ -379,6 +379,23 @@ let the picture show faintly through it (Version 241 took it).
 | 6. Share | 4 | 4 | 5 | 5 | 3 | 4 | 3 | **3** |
 | 7. Come back | 3 | 5 | 4 | 5 | 3 | 4 | 5 | **3** |
 
+Maureen walked again 9 December 2026, round 113, after Version 242 (1366 x 650, arriving with
+the site as it comes and setting Make it comfy herself from Aa in the bar: OpenDyslexic, the
+biggest letters and roomy), landing to coming back with a question about her council tax band;
+marked by a fresh agent: Land 3, Understand 3, Start 3, Wait 3, Watch 3, Share 3, Come back 4.
+The 3s rest mostly on Olly's own: the fold at her size (the box, the hero's buttons, a reel's
+keys under the first screen), My notes and Add a note, Claude, By invitation, Sound on, the many
+makes, and deleted on 8 January. Measured: with letters chosen other than Lexend, every page was
+first drawn in the browser's own and jumped as hers came, 65 to 250 milliseconds later, the
+bar's Menu by 133 pixels (Version 243 took it). Measured, not a fault: the reel "starting again"
+at its end (the walk's check for Play matched Play again, as in round 112). Not yet measured:
+Make it comfy's panel changing shape as she picks (Done drops under its heading once
+OpenDyslexic is picked, and is out of sight once the panel scrolls); the box's first line cut by
+its top edge once her question fills it; the chosen Cream with a dark gold bar under it that the
+chosen Biggest and Roomy have not; the player 9 pixels higher once Play is pressed; the page's
+scrollbar a pale square about 12 pixels tall on the home page at her size; a reel's picture
+black for a moment before it is drawn.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -812,3 +829,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 2. Understand | The strip of film has whole holes at every width, 20 pixels apart, with the same room at both ends (Version 240): its holes measured at 360, 375, 390, 412, sideways at 844, 1280 and 1366, the foot strip's at 375 and 1280, none part way | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Priya: 5. Watch | The full screen key is solid (Version 241): the key over the offside rule's One moment at 1280 x 800 and beside the bar at 390 x 844, at 2x, before and after |
 | 9 Dec 2026 | Sam, phone: 2. Understand | The footer's tagline and small print start with its logo and links (Version 242): measured at 320, 360, 390, sideways at 844, 1280 and 1366 | 3 on a phone | 3 on a phone, until marked again |
+| 9 Dec 2026 | Maureen: 1. Land | Round 113 marked; a page in the letters someone chose is drawn in them from the first (Version 243): a reel's page, the make page and the home page with OpenDyslexic and with Atkinson, opened and by a press on a link, frames and font timings before and after | 3 | 3 |
