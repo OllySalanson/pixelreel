@@ -68,7 +68,7 @@ h2 { font-size: clamp(2.1rem, 3.4vw + 1rem, 3.75rem); line-height: 1.1; max-widt
 h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: 0; }
 p { max-width: 34em; text-wrap: pretty; }
 a { color: inherit; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; }
-a:hover { text-decoration-color: var(--gold-lip); }
+@media (hover: hover) { a:hover { text-decoration-color: var(--gold-lip); } }
 strong { font-weight: 700; }
 canvas, svg { display: block; }
 canvas { letter-spacing: 0; word-spacing: 0; }   /* a canvas's own words take their spacing from here */
@@ -99,7 +99,10 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge),
     0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge);
 }
-.btn:hover { filter: brightness(1.06); }
+/* Lit under a mouse only, here and wherever else something lights as a pointer goes over it: a phone keeps :hover on
+   whatever was last tapped, so a button stayed lit after it was pressed, Take it off this phone white beside the cream
+   Make another reel, a reel's key a lighter blue than the others (round P2 on a phone) */
+@media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
 .btn:active { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
 .btn:focus-visible { outline-offset: calc(var(--u) * 3); }
 .btn-big { min-height: 4.25rem; padding: 0.85rem 1.75rem; font-size: 1.375rem; }
@@ -134,14 +137,14 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 .top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-menu { display: inline-flex; }
 .top-nav { display: flex; gap: 0.25rem; }
 .top-nav a { padding: 0.5rem 0.8rem; font-size: 1.0625rem; font-weight: 500; text-decoration: none; color: var(--mist); }
-.top-nav a:hover { color: var(--cream); text-decoration: underline; text-decoration-color: var(--gold); }
+@media (hover: hover) { .top-nav a:hover { color: var(--cream); text-decoration: underline; text-decoration-color: var(--gold); } }
 .top-comfort, .top-menu, .top-add { align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.8rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--cream); background: transparent; border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 #3b5173, 0 var(--u) 0 0 #3b5173, calc(var(--u) * -1) 0 0 0 #3b5173, var(--u) 0 0 0 #3b5173; margin: var(--u); }
 .top-comfort { display: inline-flex; min-width: 2.75rem; padding-inline: 0.25rem; }
 /* Add to Claude: a small box beside Make it comfy, with a plug and the word Claude (the word goes first when room is short) */
 .top-add { display: inline-flex; min-width: 2.75rem; padding-inline: 0.6rem; gap: 0.45rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .top-add .px { width: 1.75rem; height: auto; margin-inline: -0.2rem; }
-.top-comfort:hover, .top-menu:hover, .top-add:hover { background: var(--navy); }
+@media (hover: hover) { .top-comfort:hover, .top-menu:hover, .top-add:hover { background: var(--navy); } }
 /* the page someone is on, marked where the page is drawn (markHere in service/site.mjs): Your reels
    underlined in gold, the Claude box framed in it, and on the make page Make a pixel reel is not a
    second gold thing to press beside Make my reel, but the same button in navy, framed in gold */
@@ -274,12 +277,12 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel-end .reel-end-sent { max-width: 30em; margin: 0 0 var(--u); font: 700 1.125rem/var(--leading) var(--font); color: var(--cream); }
 .reel-end-sent:empty::before { content: attr(data-room); visibility: hidden; }
 .reel-end-sent[data-room=""]:empty { display: none; }
-.reel-big:hover { filter: brightness(1.06); }
+@media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
 .reel-big[hidden] { display: none; }
 /* in the bottom corner of the picture, where pictures are plain (a title has its moon in the top one): fills the whole screen with the reel, and puts it back */
 .reel-full { position: absolute; bottom: calc(var(--u) * 2); right: calc(var(--u) * 2); z-index: 3; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--cream); background: rgba(11, 18, 32, 0.72); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
-.reel-full:hover { background: var(--dusk); }
+@media (hover: hover) { .reel-full:hover { background: var(--dusk); } }
 .reel-full:disabled { opacity: 0.4; background: var(--dusk); cursor: default; }   /* off, as the keys are, while a reel is made */
 .reel-full .ico { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .reel-full .ico:not(.on) { display: none; }
@@ -377,19 +380,19 @@ html.reel-filling { overflow: hidden; }
    two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three */
 .reel-keys button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 1rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
-.reel-keys button:hover { background: #2f5d8a; }
+@media (hover: hover) { .reel-keys button:hover { background: #2f5d8a; } }
 .reel-keys.paired { display: grid; grid-template-columns: 1fr 1fr; }
 .reel-keys.paired button { white-space: nowrap; }
 .reel-keys.paired.wordy button { white-space: normal; }   /* words on two lines in a pair, where one will not fit (pairKeys, player.js); outweighs a phone's nowrap */
 .reel-keys button > span { grid-area: 1 / 1; }
 .reel-keys button > span:not(.on) { visibility: hidden; }
 .reel-keys .reel-play { color: #141b2d; background: var(--gold); min-width: 6.5rem; }
-.reel-keys .reel-play:hover { background: #ffd970; }
+@media (hover: hover) { .reel-keys .reel-play:hover { background: #ffd970; } }
 /* while the big Play is over the picture (before a reel is first played, and at its end on a page
    with no end of its own), the key under it does the same, so it is plain, as the others are: two
    gold Plays, one over the other, read as two different things to press (round 50) */
 .reel.big-shown .reel-keys .reel-play { color: var(--cream); background: var(--dusk); }
-.reel.big-shown .reel-keys .reel-play:hover { background: #2f5d8a; }
+@media (hover: hover) { .reel.big-shown .reel-keys .reel-play:hover { background: #2f5d8a; } }
 
 .reel-off { padding: 0 1.25rem 1rem; }
 
@@ -510,7 +513,11 @@ html[data-paper="night"] .letter-title { color: #25272c; }
    there casts (round 65, Priya: a dark grey block beside a cream page's beige shadows) */
 .poster { --foot: 1.1rem; --side: 1.1rem; --cast: rgba(3, 6, 12, 0.55); display: flex; flex-direction: column; text-decoration: none; width: calc(100% - var(--u) * 4); margin: calc(var(--u) * 2); padding: 0 0 var(--foot); text-align: left; color: var(--cream); background: var(--navy); border: 0; cursor: pointer;
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); transition: transform 0.12s; }
-.poster:hover, .poster:focus-visible { transform: translateY(calc(var(--u) * -2)); box-shadow: 0 0 0 var(--u) var(--gold), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 6) 0 0 var(--cast); }
+/* lifted under a mouse, or when come to by keyboard */
+.poster:focus-visible { transform: translateY(calc(var(--u) * -2)); box-shadow: 0 0 0 var(--u) var(--gold), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 6) 0 0 var(--cast); }
+@media (hover: hover) {
+  .poster:hover { transform: translateY(calc(var(--u) * -2)); box-shadow: 0 0 0 var(--u) var(--gold), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 6) 0 0 var(--cast); }
+}
 .yours .poster { --cast: rgba(20, 27, 45, 0.16); }
 .poster .shot { border-bottom: var(--u) solid var(--frame); }
 /* a small Play in the foot of every poster with a reel to play, at the right, beside what kind of reel it is and how long,
@@ -635,7 +642,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .maker-read-says b::after { content: ''; display: inline-block; width: 2px; height: 2px; margin: 0 4px 0.2em calc(0.35rem + 4px); vertical-align: middle; background: currentColor;
   box-shadow: -4px 0, -2px 0, 2px 0, 4px 0, -2px 2px, 0 2px, 2px 2px, 0 4px; }
 .maker-read[open] .maker-read-says b::after { transform: scaleY(-1); margin-bottom: 0; margin-top: 0.2em; }
-.maker-read summary:hover b { background: var(--gold); color: #141b2d; }
+@media (hover: hover) { .maker-read summary:hover b { background: var(--gold); color: #141b2d; } }
 .maker-read[open] { padding-bottom: 0.5rem; }
 /* things to try: a few words each, which go in the box when pressed */
 .maker-tries { margin-top: 1.5rem; }
@@ -643,7 +650,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .tries { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); margin-top: 0.6rem; }
 .tries button { min-height: 2.75rem; padding: 0.35rem 0.8rem; font-size: 1.0625rem; font-weight: 500; color: var(--ink); background: var(--tint); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); margin: var(--u); }
-.tries button:hover { background: var(--gold); color: #141b2d; }
+@media (hover: hover) { .tries button:hover { background: var(--gold); color: #141b2d; } }
 .tries button:disabled { opacity: 0.6; cursor: progress; }
 .ask { margin: 1.75rem var(--u) 1.25rem; padding: 1rem 1.25rem 1.2rem; background: var(--navy); color: var(--cream);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
@@ -702,7 +709,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .maker-wait > p:last-child { margin-top: 0.25rem; }
 .maker-other { margin-top: 0.75rem; }
 .plain-btn { min-height: 2.75rem; padding: 0.25rem 0; font-weight: 500; text-align: left; background: none; border: 0; text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; cursor: pointer; }
-.plain-btn:hover { text-decoration-color: var(--gold-lip); }
+@media (hover: hover) { .plain-btn:hover { text-decoration-color: var(--gold-lip); } }
 .maker-own { margin-top: 0.25rem; }
 .maker-own .ask { margin-top: 1.5rem; }
 /* your reels: the ones made here, each a poster with its picture, as the examples have, and under it what can be done with it */
@@ -800,7 +807,8 @@ html:not([data-ready]) .finale-send { visibility: hidden; }   /* its button need
 /* three across where there is room, so its nine links make three rows with none left over, and none of them runs to two lines */
 .foot-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.25rem 1.5rem; align-content: start; }
 .foot-nav a { padding: 0.4rem 0; font-weight: 500; color: var(--cream); text-decoration: none; }
-.foot-nav a:hover, .foot-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--gold); }
+.foot-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--gold); }
+@media (hover: hover) { .foot-nav a:hover { text-decoration: underline; text-decoration-color: var(--gold); } }
 .foot-small { grid-column: 1 / -1; font-size: 1.0625rem; color: var(--mist); max-width: none; }
 
 /* ---------------------------------------------------------------- plain pages: privacy, terms, credits */
@@ -1270,7 +1278,7 @@ dialog { color: var(--ink); }
 :where(.menu-list > *) { display: flex; }
 .menu-list > * { flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; min-height: 3.75rem; padding: 0.5rem 1rem; font: 700 1.25rem/1.25 var(--font); letter-spacing: var(--tracking); text-align: left; text-decoration: none; color: var(--ink); background: var(--paper); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-.menu-list > *:hover { background: var(--gold); color: #141b2d; }
+@media (hover: hover) { .menu-list > *:hover { background: var(--gold); color: #141b2d; } }
 /* the page they are on: a gold edge down its side, and "You are here" after its name */
 .menu-list [aria-current="page"] { background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), inset calc(var(--u) * 2) 0 0 0 var(--gold); }
 .menu-list [aria-current="page"]::after { content: 'You are here'; flex: none; padding: 0.2rem 0.5rem 0.25rem; font: 1.25rem/1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); }
@@ -1288,7 +1296,7 @@ dialog { color: var(--ink); }
 .comfy-list { --gap: calc(var(--u) * 5); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17rem, (100% - 2 * var(--gap)) / 3)), 1fr)); gap: var(--gap); padding: var(--u); }   /* three across at most, so six make two full rows, as wide as the page (as the posters above are): fewer across where 17rem will not fit */
 .comfy-try { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; width: 100%; min-height: 5.25rem; padding: 0.9rem 1.1rem; font: 700 1.25rem/1.25 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); text-align: left; color: var(--ink); background: var(--card); border: 0; border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16); }
-.comfy-try:hover { background: var(--tint); }
+@media (hover: hover) { .comfy-try:hover { background: var(--tint); } }
 .comfy-try[aria-pressed="true"] { background: var(--gold); color: #141b2d; }
 .comfy-try .px { flex: none; width: 3rem; height: auto; }
 .comfy-glyph { flex: none; width: 3rem; text-align: center; font-size: 2.75rem; font-weight: 800; line-height: 1; letter-spacing: 0; }

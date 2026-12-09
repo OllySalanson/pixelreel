@@ -509,9 +509,11 @@ Measured before believed:
    invitation, for now. Hello." first on the page (read as "not for me"), Claude named and not
    explained, My notes and Add a note for a first question, and the arrow beside Make my reel
    in the box. Asked, not changed.
-4. Its 4s for Polish, not yet measured: the make page's two questions to try, one and two lines
-   tall side by side; "Claude is writing / it: 3 scenes so far."; Keep it on this phone whiter
-   than the cream button under it; the length 0:43 while it was written, 0:42 when ready.
+4. Its 4s for Polish: Keep it on this phone whiter than the cream button under it was the light
+   a mouse gets, left on by the tap, as on every button, a reel's keys, Make it comfy and the
+   menu (Version 234 keeps it for a mouse). Not yet measured: the make page's two questions to
+   try, one and two lines tall side by side; "Claude is writing / it: 3 scenes so far."; the
+   length 0:43 while it was written, 0:42 when ready.
 
 Fine on a phone, and kept: the wait (Writing, the bar filling, "Claude is writing it: about half
 a minute", ready at about 30 seconds); Play, the clock on real time; the end card with Send; the
@@ -738,3 +740,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 5. Watch | On a phone, a button's words on two lines are two halves (Version 231): every button that wraps on the home, make, Claude, app, privacy and press pages and an example's page at 320, 360, 390 and 844 x 390, and the end of a reel at 390, before and after | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Lee: 4. Wait | My notes' microphone is in the line from the first (Version 232): the make page with its scripts held back, before and after; probed as Chrome and as Brave on a service that does not write speech down | 3 | 3, until walked again |
 | 9 Dec 2026 | Sam, phone: 2. Understand | Round P2 marked; on a phone, no star stands beside the examples' posters (Version 233): the examples at 390 and 360 held still, and 1280, before and after | 3 on a phone | 3 on a phone, until marked again |
+| 9 Dec 2026 | Sam, phone: 6. Share | On a phone, a tapped button no longer stays lit (Version 234): Keep it on this phone and a reel's Sound key tapped with a finger at 390, before and after; a mouse at 1280 still lights them | 4 on a phone | 4 on a phone, until marked again |
