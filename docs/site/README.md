@@ -4154,3 +4154,28 @@ they were not checked by speech-to-text this time.
 | --- |
 | ![Six tall strips in three pairs, each the right-hand edge of a page with the Aa key at the top. In the left strip of each pair a white scrollbar runs down the page's edge with a grey bar and small arrows; in the right strip the edge is dark, the same night as the bar at the top, with a narrow pale blue-grey bar standing a little in from its edges. The third pair's page is cream paper between a dark bar and a dark foot, and there too the edge after is dark.](log/v213-the-page-scrollbar-in-the-sites-colours.jpg) |
 
+### Version 214
+
+- **The buttons at the top of the home page, one under the other, are one width.** Beside the
+  reel, Make a pixel reel now and Add Pixel Reel to Claude share a row where they fit
+  (Version 96), from about 1400 pixels wide. On a laptop (1280 and 1366 wide) they go one
+  under the other, and each was as wide as its own words, as was Watch this whole page
+  under them: three right edges, 293, 323 and 311 pixels wide (round 97, Priya). Now, one
+  under the other, all three are as wide as the widest, one straight edge, and Watch this
+  whole page goes under Rather not read the rest? with them, as it already did at 1280. Where
+  they share a row, nothing moves: at 1440, 1536 and 1920 every part of the top of the page is
+  where it was to the tenth of a pixel. Whether they fit is measured, not guessed: they need
+  39.25rem in the usual letters and 37.125rem in Atkinson's (and four margins of 4 pixels),
+  which the top of the page asks of its column as a container query; with more space between
+  the letters, or in OpenDyslexic, they never fit beside the reel, so there they always go one
+  under the other. With the biggest OpenDyslexic letters on a 980 wide screen, the three are
+  as wide as the column and their words wrap inside them. At 1366 x 650 the top of the page is
+  36 pixels taller, all below the first screen. Through all 27 Make it comfy settings at nine
+  widths from 980 to 2560, every pair one under the other is one width, and none is wider than
+  its column. `scripts/site-fit.js` says all well at 1280, 1366 and 1024 through all 27, and
+  `scripts/site-press.js` at 1280. A phone's and a tablet's are untouched.
+
+| Before (left) and after (right): the buttons at the top of the home page at 1280 x 800 (top), and at 1366 x 650 scrolled down (bottom) |
+| --- |
+| ![Four pictures of the left side of the top of the home page. In each, a gold Make a pixel reel now button, a cream Add Pixel Reel to Claude button, the words Free, nothing to sign up for, and Rather not read the rest? with a teal Watch this whole page button. On the left, before, the three buttons end at three different places, and in the lower picture the teal button stands beside its words. On the right, after, all three buttons are the same width, one under the other, the teal one under its words.](log/v214-the-top-buttons-one-edge.jpg) |
+
