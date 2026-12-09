@@ -42,11 +42,12 @@ html[data-paper="night"] { --paper: #101a2e; --tint: #0b1322; --card: #19263f; -
 html { font-size: calc(100% * var(--size)); scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* The page's own scrollbar in the colours of the bar and the foot it runs between: a square mist bar, set in from its
    edges, on night, never the browser's light grey strip down a dark page (round 97, Priya). As wide as the browser's
-   own, so it is as easy to take hold of. Where colours are forced, the system's own; where a browser cannot draw it so
-   (Firefox), its colours. */
+   own, so it is as easy to take hold of, and never shorter than five times its width: on the home page at the biggest,
+   roomiest letters, as long as the page is then, it was a pale square 11 pixels tall (round 113). Where colours are
+   forced, the system's own; where a browser cannot draw it so (Firefox), its colours. */
 @media (forced-colors: none) {
   html::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }
-  html::-webkit-scrollbar-thumb { background: var(--mist); border: var(--u) solid var(--night); }
+  html::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }
   html::-webkit-scrollbar-thumb:hover, html::-webkit-scrollbar-thumb:active { background: var(--cream); }
   html::-webkit-scrollbar-button { display: none; }
   html::-webkit-scrollbar-corner { background: var(--night); }
