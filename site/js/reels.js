@@ -58,6 +58,14 @@ export function lengthWords(ms) {
 }
 
 /**
+ * Words that go on one line together, joined by no-break spaces, so a line of the wait never starts
+ * with "it:" nor ends on "It", "12" or "Pixel" (round P2 on a phone: "Claude is writing / it: 3
+ * scenes so far."). Two short words, 13 letters at most, as many as a line holds at the biggest
+ * letters on the narrowest phone: longer, they are left to break (a reader's name may be a language's).
+ */
+const together = (words) => (words.length <= 13 ? words.replaceAll(' ', '\u00a0') : words);
+
+/**
  * What a reel's page shows while the reel is not ready: { sign, words, part }. `play` is
  * what the service says of it (its state, and how far it has got); `waited` is how many
  * seconds the page has been waiting. `sign` is a word or two for the screen, `words` a
@@ -75,14 +83,14 @@ export function waitingFor(play, waited = 0) {
       const creep = 0.45 * (1 - Math.exp(-Math.max(0, waited) / 14)), scenes = play.written > 0 ? play.written : 0;
       return {
         sign: 'WRITING',
-        words: scenes ? `Claude is writing it: ${scenes === 1 ? 'one scene' : `${scenes} scenes`} so far.` : 'Claude is writing it: about half a minute.',
+        words: `Claude is ${together('writing it:')} ${scenes ? `${together(scenes === 1 ? 'one scene' : `${scenes} scenes`)} so far` : 'about half a minute'}.`,
         part: scenes ? Math.max(creep, 0.05 + 0.4 * Math.min(scenes, 6) / 6) : creep
       };
     }
     case 'queued':
       return {
         sign: 'WRITTEN',
-        words: play.ahead > 0 ? `It is written. ${play.ahead === 1 ? 'One reel' : `${play.ahead} reels`} to record first.` : `It is written. ${who} records it next.`,
+        words: play.ahead > 0 ? `It is written. ${together(play.ahead === 1 ? 'One reel' : `${play.ahead} reels`)} to record first.` : `It is written. ${together(`${who} records`)} it next.`,
         part: 0.5
       };
     case 'recording': {
@@ -91,18 +99,13 @@ export function waitingFor(play, waited = 0) {
       const done = known ? Math.min(play.recorded, play.lines) : 0;
       return known
         ? { sign: 'RECORDING', words: `${who} is recording scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, part: 0.5 + 0.5 * done / play.lines }
-        : { sign: 'RECORDING', words: `${who} is recording it. Not long now.`, part: 0.75 };
+        : { sign: 'RECORDING', words: `${who} is ${together('recording it.')} Not long now.`, part: 0.75 };
     }
     default:
-      return { sign: 'ONE MOMENT', words: 'Trying to reach Pixel Reel. One moment.', part: null };
+      return { sign: 'ONE MOMENT', words: `Trying to reach ${together('Pixel Reel.')} One moment.`, part: null };
   }
 }
 
-/**
- * Every sentence a reel's page may say while it waits, each at its longest (as many scenes and
- * reels as there might be, read by `who`): the page has them all in its words, out of sight, so
- * that they keep room for the longest and none of them moves what is under them.
- */
 /**
  * What a reel's page says the moment a reel made while it was open can be played (watch.js): under the picture, and to a
  * screen reader. Watch, not hear: it was said to someone on a bus with the sound off (round 57), and the site says "Watch it."
@@ -110,7 +113,7 @@ export function waitingFor(play, waited = 0) {
 export const READY = 'Your reel is ready. Press Play to watch it.';
 
 /** What the player says under the picture while a scene waits for a line Peter is still recording (player.js). */
-export const STILL = 'This line is still being recorded. It plays in a moment.';
+export const STILL = `This line is still being recorded. ${together('It plays')} in a moment.`;
 
 /**
  * Never shown: words about as long as the longest a scene is given (writers are told 12 words at
@@ -129,6 +132,11 @@ export const endAtWord = (text) => `${text.replace(/(?:[\s,.;:!?-]+|\s+(?:and|or
 /** A name as long as the longest of the reels here: the wait keeps the room it takes under the picture until Claude names the reel. */
 export const LONG_NAME = 'Your pension letter, in plain words';
 
+/**
+ * Every sentence a reel's page may say while it waits, each at its longest (as many scenes and
+ * reels as there might be, read by `who`): the page has them all in its words, out of sight, so
+ * that they keep room for the longest and none of them moves what is under them.
+ */
 export function waitingWords(who = 'Peter') {
   const many = 12;
   return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, {}]

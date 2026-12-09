@@ -805,19 +805,35 @@ describe('waiting for a reel that is being made', () => {
     // "Claude is reading it and writing the scenes. This takes about half a minute." took three lines at 390, at every setting, and the next words two
     const said = waitingWords('Charles');
     assert.deepEqual(said, [
-      'Claude is writing it: about half a minute.', 'Claude is writing it: 12 scenes so far.', 'It is written. Charles records it next.', 'It is written. 12 reels to record first.',
-      'Charles is recording scene 12 of 12.', 'Charles is recording it. Not long now.', 'Trying to reach Pixel Reel. One moment.'
+      'Claude is writing\u00a0it: about half a minute.', 'Claude is writing\u00a0it: 12\u00a0scenes so far.', 'It is written. Charles records it next.', 'It is written. 12\u00a0reels to record first.',
+      'Charles is recording scene 12 of 12.', 'Charles is recording\u00a0it. Not long now.', 'Trying to reach Pixel\u00a0Reel. One moment.'
     ]);
     assert.ok(said.every((words) => words.length <= 42), 'each about as long as "It is written. Peter records it next."');
-    assert.equal(waitingWords()[2], 'It is written. Peter records it next.', 'Peter, when nobody else is named');
+    assert.equal(waitingWords()[2], 'It is written. Peter\u00a0records it next.', 'Peter, when nobody else is named');
     const page = (state, who) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Your reel', reelwho: who, here: 'on', mic: 'off' } });
     const words = (html) => /<div class="reel-words" aria-hidden="true">([\s\S]*?)<\/div>/.exec(html)[1];
-    assert.equal(words(page('writing', 'Charles')), `<p class="on">Claude is writing it: about half a minute.</p>${[...said, READY, ROOM, STILL].map((one) => `<p>${one}</p>`).join('')}`, 'the first words the right ones, not "Sound will start" until the script wakes');
-    assert.match(words(page('recording', 'Anna')), /^<p class="on">Anna is recording it\. Not long now\.<\/p><p>Claude is writing it: about half a minute\.<\/p>/);
+    assert.equal(words(page('writing', 'Charles')), `<p class="on">Claude is writing\u00a0it: about half a minute.</p>${[...said, READY, ROOM, STILL].map((one) => `<p>${one}</p>`).join('')}`, 'the first words the right ones, not "Sound will start" until the script wakes');
+    assert.match(words(page('recording', 'Anna')), /^<p class="on">Anna is recording\u00a0it\. Not long now\.<\/p><p>Claude is writing\u00a0it: about half a minute\.<\/p>/);
     // a page opened once it is made has nothing to wait for, but keeps room for words as long as a scene's longest, as the player
     // keeps it (held), holding none of the reel's own: drawn with its first line alone, it grew a line as its script put them in (round 108)
     assert.equal(words(page('ready', 'Anna')), `<p class="on">Sound will start. Use Next and Back any time.</p><p data-held>${ROOM}</p>`);
     assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /reelwho: status\.narrator \? languageName\(status\.narrator\) : 'Peter',/);
+  });
+
+  it('breaks the words under a reel between sentences, and never after It nor before "it:", on a phone', () => {
+    // round P2 on a phone, at 390: "Claude is writing / it: 3 scenes so far.", and under the made reel "...can watch. It / is deleted on 8 January."
+    const glued = [...waitingWords('Charles'), waitingFor({ state: 'writing', written: 1 }).words, waitingFor({ state: 'queued', ahead: 1 }).words, READY, ROOM, STILL]
+      .flatMap((words) => words.match(/\S*\u00a0\S*(?:\u00a0\S*)*/g) ?? []);
+    assert.deepEqual([...new Set(glued)].sort(), ['12\u00a0reels', '12\u00a0scenes', 'One\u00a0reel', 'It\u00a0plays', 'Pixel\u00a0Reel.', 'one\u00a0scene', 'recording\u00a0it.', 'writing\u00a0it:'].sort());
+    // each short enough for a line at the biggest letters on the narrowest phone: a reader's name with "records" only while it is,
+    // as a name may be a language's
+    assert.ok(glued.every((words) => words.length <= 13), glued.join(', '));
+    assert.equal(waitingFor({ state: 'queued' }).words, 'It is written. Peter\u00a0records it next.');
+    assert.equal(waitingFor({ state: 'queued', narrator: 'Portuguese' }).words, 'It is written. Portuguese records it next.');
+    // a sentence kept whole where it fits: the line under a made reel is two
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), html = readFileSync(root('site/pages/reel.html'), 'utf8');
+    assert.match(css, /\n\.whole \{ display: inline-block; \}/);
+    assert.match(html, /<p id="watch-kept"\{\{keptshown\}\}><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until">\{\{reeluntil\}\}<\/span>\.<\/span><\/p>/);
   });
 
   it('says it is ready the moment it can be played, on the page and to a screen reader, where it would say what Play does', () => {
@@ -878,7 +894,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(made, /id="watch-video" href="\/r\/abc\/video\.mp4" download>Save the video<\/a>/);
     assert.match(made, /id="watch-keep"><span class="on">Keep it on this computer<\/span><span>Take it off this computer<\/span><\/button>/, 'named for the device, as kept.js names it');
     assert.match(made, /<div class="row watch-again" id="watch-again">/);
-    assert.match(made, /<p id="watch-kept">Only people with this link can watch\. It is deleted on <span id="watch-until">8 January<\/span>\.<\/p>/);
+    assert.match(made, /<p id="watch-kept"><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until">8 January<\/span>\.<\/span><\/p>/);
     assert.match(made, /id="watch-another" href="\/make">Make another reel<\/a>/, 'for whoever made it, which only their own device knows (site.css, boot.js)');
     unseen(foot({ reelstate: 'ready', here: 'off' }), 'watch-another');
     unseen(foot({ reelstate: 'recording' }), 'watch-another');
@@ -949,18 +965,18 @@ describe('waiting for a reel that is being made', () => {
   });
 
   it('says which of the two jobs is being done, in a word for the screen and a plain sentence', () => {
-    assert.deepEqual(waitingFor({ state: 'writing' }), { sign: 'WRITING', words: 'Claude is writing it: about half a minute.', part: 0 });
+    assert.deepEqual(waitingFor({ state: 'writing' }), { sign: 'WRITING', words: 'Claude is writing\u00a0it: about half a minute.', part: 0 });
     assert.deepEqual(waitingFor({ state: 'writing', written: 0 }), waitingFor({ state: 'writing' }));
-    assert.equal(waitingFor({ state: 'writing', written: 1 }).words, 'Claude is writing it: one scene so far.');
-    assert.equal(waitingFor({ state: 'writing', written: 4 }).words, 'Claude is writing it: 4 scenes so far.');
-    assert.deepEqual(waitingFor({ state: 'queued', ahead: 0 }), { sign: 'WRITTEN', words: 'It is written. Peter records it next.', part: 0.5 });
-    assert.equal(waitingFor({ state: 'queued', ahead: 1 }).words, 'It is written. One reel to record first.');
-    assert.equal(waitingFor({ state: 'queued', ahead: 3 }).words, 'It is written. 3 reels to record first.');
+    assert.equal(waitingFor({ state: 'writing', written: 1 }).words, 'Claude is writing\u00a0it: one\u00a0scene so far.');
+    assert.equal(waitingFor({ state: 'writing', written: 4 }).words, 'Claude is writing\u00a0it: 4\u00a0scenes so far.');
+    assert.deepEqual(waitingFor({ state: 'queued', ahead: 0 }), { sign: 'WRITTEN', words: 'It is written. Peter\u00a0records it next.', part: 0.5 });
+    assert.equal(waitingFor({ state: 'queued', ahead: 1 }).words, 'It is written. One\u00a0reel to record first.');
+    assert.equal(waitingFor({ state: 'queued', ahead: 3 }).words, 'It is written. 3\u00a0reels to record first.');
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 0 }), { sign: 'RECORDING', words: 'Peter is recording scene 1 of 6.', part: 0.5 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 3 }), { sign: 'RECORDING', words: 'Peter is recording scene 4 of 6.', part: 0.75 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 9 }), { sign: 'RECORDING', words: 'Peter is recording scene 6 of 6.', part: 1 }, 'never past the last scene');
-    assert.deepEqual(waitingFor({ state: 'recording' }), { sign: 'RECORDING', words: 'Peter is recording it. Not long now.', part: 0.75 }, 'a recorder that does not say how far it has got');
-    assert.deepEqual(waitingFor({ state: 'unreachable' }), { sign: 'ONE MOMENT', words: 'Trying to reach Pixel Reel. One moment.', part: null });
+    assert.deepEqual(waitingFor({ state: 'recording' }), { sign: 'RECORDING', words: 'Peter is recording\u00a0it. Not long now.', part: 0.75 }, 'a recorder that does not say how far it has got');
+    assert.deepEqual(waitingFor({ state: 'unreachable' }), { sign: 'ONE MOMENT', words: 'Trying to reach Pixel\u00a0Reel. One moment.', part: null });
   });
 
   it('fills the bar towards half way while Claude writes, and never reaches it by waiting', () => {
@@ -1969,10 +1985,10 @@ describe('who reads', () => {
 
   it('names whoever is reading while a reel is recorded', () => {
     assert.equal(waitingFor({ state: 'recording', recorded: 2, lines: 6, narrator: 'Anna' }).words, 'Anna is recording scene 3 of 6.');
-    assert.equal(waitingFor({ state: 'recording', narrator: 'Vera' }).words, 'Vera is recording it. Not long now.');
-    assert.equal(waitingFor({ state: 'queued', ahead: 0, narrator: 'Paul' }).words, 'It is written. Paul records it next.');
-    assert.equal(waitingFor({ state: 'queued', ahead: 2, narrator: 'Paul' }).words, 'It is written. 2 reels to record first.');
-    assert.equal(waitingFor({ state: 'queued', ahead: 1, narrator: 'Paul' }).words, 'It is written. One reel to record first.');
+    assert.equal(waitingFor({ state: 'recording', narrator: 'Vera' }).words, 'Vera is recording\u00a0it. Not long now.');
+    assert.equal(waitingFor({ state: 'queued', ahead: 0, narrator: 'Paul' }).words, 'It is written. Paul\u00a0records it next.');
+    assert.equal(waitingFor({ state: 'queued', ahead: 2, narrator: 'Paul' }).words, 'It is written. 2\u00a0reels to record first.');
+    assert.equal(waitingFor({ state: 'queued', ahead: 1, narrator: 'Paul' }).words, 'It is written. One\u00a0reel to record first.');
     assert.equal(waitingFor({ state: 'recording', recorded: 0, lines: 4 }).words, 'Peter is recording scene 1 of 4.', 'Peter, when nobody is named');
     assert.equal(waitingFor({ state: 'recording', recorded: 0, lines: 4, narrator: '<b>x</b>' }).words, 'Peter is recording scene 1 of 4.', 'and nothing odd is taken for a name');
   });
@@ -3141,7 +3157,7 @@ describe("a reel's own QR code", () => {
     assert.match(watch, /player\.takeClips\(local\(play\.clips\), true, play\.guesses\)/, 'and hands over each line as it comes');
     assert.match(watch, /if \(started\) player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
-    assert.equal(STILL, 'This line is still being recorded. It plays in a moment.', 'and the wait is said');
+    assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
     assert.match(player, /import \{ endAtWord, loadReel, ROOM, STILL \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
