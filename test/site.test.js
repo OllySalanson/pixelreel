@@ -1452,10 +1452,20 @@ describe('the page\'s scrollbar', () => {
     const block = `${css.split('\n@media (forced-colors: none) {\n')[1]?.split('\n}\n')[0] ?? ''}\n`;   // where colours are forced, none of it
     for (const rule of [
       'html::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }',
-      'html::-webkit-scrollbar-thumb { background: var(--mist); border: var(--u) solid var(--night); }',
+      'html::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }',
       'html::-webkit-scrollbar-button { display: none; }',
       '@supports not selector(::-webkit-scrollbar) { html { scrollbar-color: var(--mist) var(--night); } }',
     ]) assert.ok(block.includes(`  ${rule}\n`), rule);
+  });
+
+  it('has a bar never shorter than five times its width, so it can be seen and taken hold of on the longest page', () => {
+    // round 113: on the home page at the biggest, roomiest letters it was a pale square 11 pixels tall (8 wide)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const thumb = /\n {2}html::-webkit-scrollbar-thumb \{ min-height: calc\(var\(--u\) \* (\d+)\);[^}]*border: var\(--u\) solid var\(--night\); \}/.exec(css);
+    const track = /\n {2}html::-webkit-scrollbar \{ width: calc\(var\(--u\) \* (\d+)\);/.exec(css);
+    assert.ok(thumb && track, 'a least height for the bar, set in from the scrollbar\'s edges by its border');
+    const shown = { long: Number(thumb[1]) - 2, wide: Number(track[1]) - 2 };   // less the border at each end and each side, in pixels of 4
+    assert.equal(shown.long, 5 * shown.wide);
   });
 });
 

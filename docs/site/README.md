@@ -4810,3 +4810,17 @@ they were not checked by speech-to-text this time.
 | The home page's player at 1280 x 800 before its script draws it (left) and once it has (right): before (top), black; after (bottom), the night sky |
 | --- |
 | ![Four pictures of the home page's player, two by two. Top left: a black screen with a gold Play button and the full screen key. Top right: the same screen drawn, a night sky with PIXEL REEL, a moon and hills. Bottom left: the screen before drawing is now a dark blue sky, darker at the top, with Play on it. Bottom right: drawn, as top right.](log/v244-sky-behind-every-reel.jpg) |
+
+### Version 245
+
+- **A scrollbar to take hold of on the longest page.** The page's scrollbar (Version 213) takes
+  its bar's length from how much of the page shows, as every scrollbar does, and the home page is
+  long: at 1366 x 650 the bar was 19 pixels tall, and at the biggest, roomiest letters, with the
+  page 22,413 pixels long, a pale square 11 tall by 8 wide, hard to see beside the dark bar and
+  harder to take hold of (round 113, Maureen's marker). At 1280 x 800 it was 34 and 20. Now it is
+  never shorter than five times its width, 40 pixels; where it was longer already (66 and 42 at
+  1920 x 1080), it is as it was, and it still runs the length of the page.
+
+| The home page's scrollbar at 1366 x 650, halfway down, enlarged four times: at the biggest, roomiest letters before and after (left pair), and at the usual letters before and after (right pair) |
+| --- |
+| ![Four strips of a dark scrollbar, each with a pale blue bar in it. Left pair: before, a small square bar; after, a bar five times as tall as it is wide. Right pair: before, a bar a little taller than it is wide; after, the same tall bar as the left pair's.](log/v245-a-scrollbar-to-take-hold-of.jpg) |
