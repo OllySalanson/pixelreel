@@ -3636,3 +3636,20 @@ they were not checked by speech-to-text this time.
 | The home page's examples at 1366 x 650 with the biggest letters, before (left): under each name, "A chore" and "39 seconds" stand well in from it; after (right): they start where the name does |
 | --- |
 | ![Four pixel posters on a dark page, two before and two after: a gas meter's counter and a pink piggy bank, each over a dark blue foot with its name (How to read your gas meter, Your pension letter, in plain words), then a teal kind (A chore, A letter), its length (39 seconds, 41 seconds) and a small gold Play at the right. On the left the kind and length sit about a third of the way across, under the middle of the name; on the right they start at the name's left edge.](log/v187-a-poster-foot-at-its-name.jpg) |
+
+### Version 188
+
+- **On a phone, a step's number keeps clear of the screen's edge.** A numbered card (How it
+  works on the home page, and every scene on a reel's own page, under Every scene) has its
+  number in a gold square over its top left corner, hung 16 pixels out above it and 16 to its
+  left. On a computer that is in the page's wide margin. On a phone the margin is 18 pixels,
+  so the square's dark edge stood 2 pixels from the screen's edge (round 65's marker for Dev,
+  and round 75's for Jo, sent a reel on a 412 phone). Now on a phone the square stands over
+  the card's top, flush with its left edge, like a tab: its edge is the card's, 18 pixels in.
+  It covers 16 pixels more of the picture's corner, sky in each of the scenes looked at.
+  Measured at 320 x 700, 390 x 844 and 412 x 915 on the home page and a reel's page; on a
+  computer it is as it was.
+
+| How it works on the home page (left pair) and a reel's Every scene (right pair) on a 390 x 844 phone, before (first of each pair): the gold 1 hangs out to 2 pixels from the screen's edge; after (second): it stands flush with its card's left edge |
+| --- |
+| ![Four pictures of the top of a numbered card on a phone, each with its left side at the screen's edge. In the first and third, a gold square with a 1 in it hangs over the card's top left corner, its dark edge almost touching the screen's edge. In the second and fourth, the same square sits on the card's top, its left side in line with the card's, leaving the same cream margin as the card has. The first pair's card says Ask for a reel; the second pair's shows THE SKY, Why is it blue?, and says The sky.](log/v188-a-step-number-clear-of-the-edge.jpg) |
