@@ -387,6 +387,9 @@ html.reel-filling { overflow: hidden; }
 .way h3 { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.25rem; font-size: 1.75rem; }
 .way-n { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: var(--u); font: 2.25rem/1 var(--pixel); color: #141b2d; background: var(--gold);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+/* a gold number's digit in its square's middle: the pixel font keeps room above its digits, and they sat 2 to 4 pixels low,
+   a fifteenth of their size (round 90, Maureen); room under the line lifts it by half as much, in a square as big */
+.step .step-n, .way-n, .walk-n { padding-bottom: 0.13em; }
 .way-note { margin-top: 1.25rem; font-size: 1.125rem; color: var(--ink-soft); }
 /* the letter is everything this site is not: small, grey, justified, endless. It is a picture of a letter, not for reading. */
 .letter { position: relative; max-height: 27rem; margin: var(--u) calc(var(--u) * 4) calc(var(--u) * 4) var(--u); padding: 1.6rem 1.75rem 0; overflow: hidden; --sheet: #fffefa; --sheet-clear: rgba(255, 254, 250, 0); --under: #e9e4cf; background: var(--sheet); color: #5b5f66;
