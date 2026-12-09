@@ -75,7 +75,7 @@ describe('My notes', () => {
     assert.equal(askedFor(null, 'r1'), '');
     // the reel's page shows it in place of "Your reel" until Claude names the reel, and not over a name Claude has given
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = player\.fitName\(asked\);[^\n]*\n {4}player\.keepNameRoom\(name\.textContent\);\n {2}\}\n {2}if \(asked \|\| stage\) tab\(\);/, 'and the room its lines take is kept once the reel has its own name');
+    assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = player\.fitName\(asked\);[^\n]*\n {4}player\.keepNameRoom\(name\.textContent\);\n {2}\}\n {2}name\.removeAttribute\('data-naming'\);[^\n]*\n {2}if \(asked \|\| stage\) tab\(\);/, 'and the room its lines take is kept once the reel has its own name');
     assert.match(watch, /if \(!title \|\| title === heading\.textContent \|\| \(asked && title === WRITING_TITLE\)\) return;/);
   });
 
@@ -88,7 +88,7 @@ describe('My notes', () => {
     assert.match(css, /\n#watch:not\(\[data-state="ready"\]\) \.mynotes:not\(\.is-followable\) \.mynotes-make \{ visibility: hidden; \}/);
     const reel = (state) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Tea', here: 'on' } });
     for (const state of ['writing', 'ready']) assert.match(reel(state), new RegExp(`<div class="wrap watch-in" id="watch" data-watch="abc" data-state="${state}"[^>]*>[\\s\\S]*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="button"`));
-    assert.doesNotMatch(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /dataset\.state =/);
+    assert.doesNotMatch(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /dataset\.state =(?!=)/);   // it is read, never set
     // the make page has no reel to wait for
     assert.doesNotMatch(sitePage('make', 'https://reels.example', { values: { here: 'on' } }), /id="watch"/);
   });

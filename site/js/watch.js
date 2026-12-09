@@ -100,13 +100,16 @@ export function startWatching() {
     for (const words of [heading, name, document.getElementById('sheet-title'), document.getElementById('sheet-list')]) words?.setAttribute('lang', code);   // and the player its lines (show.lang)
   };
   const keys = root.querySelectorAll('.reel-keys button, .reel-full');   // and the button to fill the screen, which a phone's player shows under the picture while it waits
-  // nothing to play yet: the buttons say so by being switched off, and the words keep room for two lines
+  // nothing to play yet: the buttons say so by being switched off, and the words keep room for two lines. The page comes
+  // so from the service (playerHtml), for a reel being made; a reel the page says is made looks ready to play from the first,
+  // and stays so while it is asked for (round 108: it showed Play, then the wait's picture with its buttons off, then Play)
   const playable = (on) => {
     big.hidden = true;
     root.classList.toggle('is-waiting', !on);
     for (const key of keys) key.disabled = !on;
   };
-  playable(false);
+  const ready = holder.dataset.state === 'ready';
+  if (!ready) playable(false);
   name.textContent = heading.textContent;
   player.keepNameRoom(name.textContent);
 
@@ -136,6 +139,7 @@ export function startWatching() {
     name.textContent = player.fitName(asked);   // under the picture, in the room kept for a long name, so Make my reel moves nothing
     player.keepNameRoom(name.textContent);
   }
+  name.removeAttribute('data-naming');   // its name, or what was asked for, is in place: the service drew it out of sight till now
   if (asked || stage) tab();
   const called = (title) => {
     if (!title || title === heading.textContent || (asked && title === WRITING_TITLE)) return;
@@ -150,7 +154,10 @@ export function startWatching() {
   // the service last said of the reel.
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g), made = madeBar(root.querySelector('.reel-seek'));
   root.addEventListener('reelplay', made.gone);
-  let waiting = true, now = { state: 'unreachable' }, part = 0, sorry = null, again = null;
+  let waiting = !ready, now = { state: 'unreachable' }, part = 0, sorry = null, again = null;
+  // Play pressed on a reel that is made, before it has come, is not lost: it plays as it comes
+  let begun = false, early = false;
+  if (ready) for (const press of [big, root.querySelector('.reel-play'), canvas]) press.addEventListener('click', () => { if (!begun) early = true; });
   const born = performance.now();
   const draw = (at) => {
     clearTimeout(again);   // however often it is asked to draw, one picture follows another, not several at once
@@ -172,7 +179,7 @@ export function startWatching() {
     made.show(part);
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), 120);
   };
-  requestAnimationFrame(draw);
+  if (waiting) requestAnimationFrame(draw);
   onComfortChange(() => { if (waiting || sorry) requestAnimationFrame(draw); });
 
   // said aloud to a screen reader only when it changes, not every time the service is asked
@@ -221,6 +228,8 @@ export function startWatching() {
     if (waited && show.reel.intro === INTRO) show.reel.intro = READY;   // a reel's own words before Play are its own
     player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited }));
     if (coming) player.takeClips(clips, true, play.guesses);
+    begun = true;
+    if (early) player.start();
   };
 
   async function look() {
@@ -288,7 +297,11 @@ export function startWatching() {
       begin(play, true);
     } else {
       now = play;
-      if (calm()) requestAnimationFrame(draw);   // held still, the picture is drawn again only when there is news
+      if (!waiting) {   // a reel the page said was made, which the service cannot hand over now (as when the internet is gone): it waits after all
+        waiting = true;
+        playable(false);
+        requestAnimationFrame(draw);
+      } else if (calm()) requestAnimationFrame(draw);   // held still, the picture is drawn again only when there is news
       say(waitingFor(play).words);
     }
     setTimeout(look, play.state === 'unreachable' ? AGAIN_MS * 2 : AGAIN_MS);
