@@ -3588,3 +3588,20 @@ they were not checked by speech-to-text this time.
 | Under a reel's player and My notes on a 390 x 844 phone, drawn at twice the size: before (left), Send it to someone and the buttons under it stand out past the frame's right edge; after (right), they end with it |
 | --- |
 | ![Two pictures of the foot of a dark blue panel framed in cream, with a gold Send it to someone button and two cream buttons, Keep it on this computer and Make another reel, stacked under it. On the left each button reaches a little further right than the cream frame above it. On the right both sides of every button line up with the frame.](log/v184-buttons-end-with-the-frame.jpg) |
+
+### Version 185
+
+- **The end names the reel.** When a reel ends, the end lies over its picture (That is your
+  reel., or The end., and what to do next), but under the picture the last scene's number,
+  name and words stayed, about a picture that had gone (round 65's marker for Priya: "at the
+  end the words under the picture are still the last scene's"). Now the end names the reel
+  there, as before it starts, and shows no scene's words; their room is kept, so nothing
+  under them moves (measured: the keys stay at 627 at 1280 x 800 and at 472 at 390 x 844).
+  Back from the end goes to the last scene, which the end no longer names (it went past it, to
+  the one before), and from a scene to the one before, as it did: the Back key, the left arrow
+  and a phone's own back button alike. `scripts/site-press.js` says all well on the home page
+  and a reel's page, and `scripts/site-fit.js` on a reel's page, at 390 and 1280.
+
+| The end of a reel at 1280 x 800, before (left): under That is your reel., the last scene's name, 6. And sunsets?, and its words; after (right): the reel's own name, Why the sky is blue, and nothing else |
+| --- |
+| ![Two pictures of a pixel player at the end of a reel. In both, a dark picture says That is your reel. over a gold Send it to someone button, and under it a full gold bar, the time 0:42 / 0:42 and the keys Back, Again, Next and Sound on. On the left the caption reads 6. And sunsets? and At sunset the light goes the long way round, and the blue gets lost. On the right it reads only Why the sky is blue.](log/v185-the-end-names-the-reel.jpg) |

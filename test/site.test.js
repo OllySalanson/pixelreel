@@ -1113,6 +1113,32 @@ describe('what a reel offers at its end, taller than its picture', () => {
   });
 });
 
+describe('the end of a reel, under its picture', () => {
+  it('names the reel and shows no scene\'s words, keeping their room', () => {
+    // the last scene's name and words stayed under a picture that had given way to the end (round 65, Priya)
+    const player = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(player, /\n {4}this\.title\.textContent = this\.intro \|\| state\.ended \? reel\.title : `\$\{state\.index \+ 1\}\. \$\{scene\.title\}`;/);
+    assert.match(player, /\n {4}const on = this\.intro \? 0 : state\.ended \? -1 : /);
+    // every line of words is in the one place, and only the one shown is seen, so the room stays the tallest's
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel-words > p \{ grid-area: 1 \/ 1; max-width: none; color: var\(--cream\); visibility: hidden; \}\n\.reel-words > p\.on \{ visibility: visible; \}/);
+  });
+
+  it('goes Back from there to the last scene, which the end no longer names, and from a scene to the one before', () => {
+    const went = [], at = (ended, index) => ({ player: { ended, index, goTo: (i) => went.push(['to', i]), back: () => went.push(['back']) } });
+    ReelPlayer.prototype.backward.call(at(true, 5));
+    ReelPlayer.prototype.backward.call(at(false, 3));
+    ReelPlayer.prototype.backward.call({ player: null });   // before the reel has come: nothing
+    assert.deepEqual(went, [['to', 5], ['back']]);
+    // the Back key, the left arrow and a phone's own back button alike
+    const player = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(player, /\n {4}back\.onclick = \(\) => this\.backward\(\);/);
+    assert.match(player, /e\.key === 'ArrowLeft'\) \{ e\.preventDefault\(\); this\.backward\(\); \}/);
+    assert.match(player, /button\('previoustrack', \(\) => this\.backward\(\)\);/);
+    assert.doesNotMatch(player, /this\.player\.back\(\)/);
+  });
+});
+
 describe('the names under a reel\'s picture', () => {
   // a narrow player: the reel's own name takes two lines, its scenes' one
   const lines = { 'How to make a proper cup of tea': 2, '1. A proper cup of tea': 1, '2. Boil the kettle': 1, '2. Boil the kettle, then let it stand a moment': 3 };

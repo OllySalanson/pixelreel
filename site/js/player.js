@@ -174,16 +174,27 @@ export class ReelPlayer {
     if (!p.playing) p.play();   // and on from there, which is the end
   }
 
+  /**
+   * Back: the scene before. From the end, the last scene: the end names the reel, not that
+   * scene, and Back from there went past it, to the one before (round 65).
+   */
+  backward() {
+    const p = this.player;
+    if (!p) return;
+    this.intro = false;
+    if (p.ended) p.goTo(p.index);
+    else p.back();
+  }
+
   /** Whether Next has nowhere to go: at the end of a reel, with no other reel after it. */
   nextRests(state) { return state.ended && !this.hasPast(); }
 
   wire(back, next) {
-    const act = (fn) => () => { if (!this.player) return; this.intro = false; fn(); };
     this.big.onclick = () => { this.start(); this.fillOnItsSide(); };
     this.canvas.onclick = () => this.toggle();
     this.playKey.onclick = () => this.toggle();
     const onward = () => this.onward();
-    back.onclick = act(() => this.player.back());
+    back.onclick = () => this.backward();
     next.onclick = onward;
     this.soundKey.onclick = () => this.player?.toggleMuted();
     if (this.fullKey) {
@@ -196,7 +207,7 @@ export class ReelPlayer {
       const onButton = e.target instanceof HTMLButtonElement;
       if (e.key === ' ' && !onButton) { e.preventDefault(); this.toggle(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); onward(); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); act(() => this.player.back())(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); this.backward(); }
       else if (e.key.toLowerCase() === 'm') this.player.toggleMuted();
       else if (e.key.toLowerCase() === 'f' && this.fullKey) this.toggleFull();
       else if (e.key === 'Escape' && this.root.classList.contains('is-filling')) { e.preventDefault(); e.stopPropagation(); this.toggleFull(); }   // not the dialog it may be in
@@ -412,11 +423,15 @@ export class ReelPlayer {
     this.saying = now ?? null;
   }
 
-  /** Which of the lines under the picture shows: the reel's opening words, the scene's, or STILL while a scene waits for Peter's line. */
+  /**
+   * Which of the lines under the picture shows: the reel's opening words, the scene's, or STILL
+   * while a scene waits for Peter's line. At the end, none: the last scene's words stayed under
+   * a picture that had given way to the end (round 65, Priya). They keep their room all the same.
+   */
   showWords(state = this.player.state) {
     this.still = Boolean(state.playing && this.narrator.lastSource === 'waiting');
     if (this.still && !this.live.textContent.includes(STILL)) this.live.textContent = `${this.live.textContent} ${STILL}`.trim();   // told to a screen reader too, after the scene's name
-    const on = this.intro ? 0 : this.still && this.show.coming ? this.words.children.length - 1 : state.index + 1;
+    const on = this.intro ? 0 : state.ended ? -1 : this.still && this.show.coming ? this.words.children.length - 1 : state.index + 1;
     [...this.words.children].forEach((p, i) => p.classList.toggle('on', i === on));
   }
 
@@ -474,7 +489,8 @@ export class ReelPlayer {
     this.markEndOver();
     this.root.classList.toggle('is-playing', state.playing);
     const scene = scenes[state.index];
-    this.title.textContent = this.intro ? reel.title : `${state.index + 1}. ${scene.title}`;
+    // the reel's name before it starts and once it has ended, as a player names what it plays; the scene's in between
+    this.title.textContent = this.intro || state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
     // Under the picture go a few words, which Peter enlarges on. Every word he says goes
     // there instead for anyone who asks for it in Make it comfy (to read along, or because
     // they cannot hear him). Sound on and off change only the sound: swapping the words with
@@ -575,7 +591,7 @@ export class ReelPlayer {
       const button = (name, press) => { try { phone.setActionHandler(name, press); } catch { /* this phone has no such button */ } };
       button('play', () => this.start());
       button('pause', () => this.pause());
-      button('previoustrack', () => { this.intro = false; this.player.back(); });
+      button('previoustrack', () => this.backward());
       button('nexttrack', () => this.onward());
     }
     if (onPhone !== this) return;
