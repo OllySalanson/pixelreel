@@ -1254,6 +1254,16 @@ describe('the buttons at the top of the home page', () => {
   });
 });
 
+describe('the steps to add it to Claude', () => {
+  it('have their pictures as wide as the box beside step 2, their dark edges on the page\'s line', () => {
+    // as wide as the column, a picture's margin put its edge 8 pixels past the line and past the box's (round 101, Maureen)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /, \.walk-step > \.shot, \.box,[^{]*\{\n {2}background: var\(--card\); margin: var\(--u\);/, 'both framed, with a margin of 4 pixels for the dark edge');
+    assert.match(css, /\n\.walk-step > \.shot \{ width: calc\(100% - var\(--u\) \* 2\); \}\n/, 'so a picture takes the column less its two margins, as the box does');
+    assert.match(css, /\n {2}\.walk-step > \.shot, \.walk-step > \.box \{ grid-column: 2; width: min\(100% - var\(--u\) \* 2, 26rem\); \}\n/, 'and on a tablet the same as each other');
+  });
+});
+
 describe('the page\'s scrollbar', () => {
   it('is in the colours of the bar and the foot, square and with no arrows, and the system\'s own where colours are forced', () => {
     // the browser's own was a light grey strip down every dark page (round 97, Priya)

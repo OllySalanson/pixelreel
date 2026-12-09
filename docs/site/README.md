@@ -4197,3 +4197,20 @@ they were not checked by speech-to-text this time.
 | --- |
 | ![Four pictures of Reelie, a round film reel with a smiling face, standing in the hills under a teal Watch this whole page button. On the left, before, its Hello! bubble stands over its head, almost touching the button's dark foot. On the right, after, the bubble stands beside its head, well clear of the button.](log/v215-reelies-hello-clear-of-the-button.jpg) |
 
+### Version 216
+
+- **On Add it to Claude, the steps' pictures end on the page's line.** Beside steps 1, 3 and
+  4 is a picture from a reel, and beside step 2 a box like Claude's. Both are framed, with a
+  margin of 4 pixels for their dark edge. The box fills its column less that margin, so its
+  dark edge ends on the page's line, but each picture was as wide as the column, so its
+  margin put its dark edge 8 pixels past the line and past the box's, at every computer size
+  and every letter size (round 101, Maureen). Now a picture is as wide as the column less its
+  two margins, as on a tablet already, so all four end on the line. Each picture is 8 pixels
+  narrower and 4.5 shorter; the page is 4 to 9 pixels shorter. A tablet's and a phone's are
+  untouched. `scripts/site-fit.js` says all well on the page at 1366 and 1280 through all 27
+  settings.
+
+| Before (left) and after (right): the pictures beside steps 1 and 2 on Add it to Claude at 1366 x 650 with the biggest letters, the page's right line drawn in red |
+| --- |
+| ![Two pictures, each of a dark picture of You, Claude and Pixel Reel joined by arrows above a cream box headed Add a connector. A thin red line marks the page's right edge. On the left, before, the dark picture's edge runs past the red line while the box's ends on it. On the right, after, both end on it.](log/v216-the-steps-pictures-on-the-line.jpg) |
+
