@@ -874,6 +874,12 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .mynotes[data-first] > .mynotes-list, .mynotes[data-first] > .mynotes-try { grid-area: 2 / 1; }
 .mynotes[data-first] > .mynotes-try { align-self: end; max-height: 100%; }
 .mynotes[data-first] > .mynotes-try[hidden] { display: grid !important; visibility: hidden; }
+/* Beside the player, where the panel is as tall as the player and no taller, they give way in
+   the same way to words being written in the line, which grows up into their room: left there,
+   a long question squeezed them into a strip that scrolled (round 65, Lee). With the line
+   emptied, or one of them ticked, they are back. Under the player (a phone) the panel grows
+   with the line, squeezing nothing, and they stay where they are. */
+@media (min-width: 62rem) { .mynotes[data-first].is-writing > .mynotes-try:not(:has([aria-pressed='true'])) { visibility: hidden; } }
 .mynotes-try-title { max-width: none; font-weight: 700; color: var(--mist); }
 .mynotes-try-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 /* the first four (two on a phone): the rest wait for someone who has made a reel of one of them already, which boot.js puts last */

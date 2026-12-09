@@ -3538,3 +3538,22 @@ they were not checked by speech-to-text this time.
 | The line to write in and Make my reel under it, on the make page at 1280 x 800 (left) and 390 x 844 (right), drawn at twice the size: before (top), the button's dark edge stands out past the line's cream frame at both sides; after (bottom), the two edges line up |
 | --- |
 | ![Four close pictures of a dark blue panel. In each, a box with a cream frame, a paperclip, the words Add a note and a microphone, and under it a blue button that says Make my reel. In the top two the button's black edge reaches a little further left and right than the cream frame. In the bottom two the black edge and the cream frame end at the same place on both sides.](log/v181-make-my-reel-under-the-box.jpg) |
+
+### Version 182
+
+- **Try one gives way to a question being written.** On the make page, My notes offers things
+  to try just above its line, until a note, a photo or a PDF goes in. Beside the player, where
+  the panel is as tall as the player and no taller, a long question typed into the line grew
+  it up into their room, and squeezed them into a strip that scrolled, with the browser's grey
+  scrollbar beside its one visible thing to try (round 65's marker for Lee, at 1536 x 730:
+  measured, the line grew to 240 pixels, and the strip held one and a half of the four). Now,
+  beside the player, they give way while words are being written in the line, unseen but
+  keeping their room as they do for a note, so nothing else moves, and the line grows up into
+  it. Emptied, the line has them back; one already ticked stays. Under the player (a phone) the
+  panel grows with the line and squeezes nothing, so they stay there, as they were. Checked by
+  typing and emptying the line with keys at 1536 x 730, 1366 x 650 with the biggest letters,
+  and 390 x 844.
+
+| My notes on the make page at 1536 x 730 with a long question typed in, before (left): the things to try squeezed into a strip with a grey scrollbar over the line; after (right): they have given way, and the line has the room |
+| --- |
+| ![Two pictures of the dark blue My notes panel. On the left, under the heading, Try one and a single suggestion, Why do cats knead blankets?, sit in a short box with a grey scrollbar, just above a tall box of typed words about an energy bill. On the right the suggestions are gone, leaving plain room under the heading, and the same box of typed words sits above Make my reel.](log/v182-try-one-gives-way.jpg) |

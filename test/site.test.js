@@ -2034,6 +2034,11 @@ describe('what the make-one box takes, on the home page', () => {
     assert.match(css, /\n\.mynotes\[data-first\] \{ display: grid; grid-template-columns: minmax\(0, 1fr\); grid-template-rows: auto minmax\(0, 1fr\); \}/);
     assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-list, \.mynotes\[data-first\] > \.mynotes-try \{ grid-area: 2 \/ 1; \}/, 'one room for both');
     assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: grid !important; visibility: hidden; \}/, 'unseen, so no key in them can be reached, but still taking their room');
+    // beside the player a long question squeezed them into a strip that scrolled (round 65): there they give way to
+    // words being written in the line too, unless one is ticked; under the player the panel grows, and they stay
+    assert.match(readFileSync(root('site/js/notes.js'), 'utf8'), /\n {4}panel\.classList\.toggle\('is-writing', words\);/, 'the panel says while words are being written in its line');
+    assert.match(css, /\n@media \(min-width: 62rem\) \{ \.mynotes\[data-first\]\.is-writing > \.mynotes-try:not\(:has\(\[aria-pressed='true'\]\)\) \{ visibility: hidden; \} \}/, 'beside the player, where the panel is no taller than it');
+    assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\)/, 'which is where the panel stands beside it');
     assert.match(html.make, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first/);
     // the + is a picture, not a word a screen reader says
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ '';/);
