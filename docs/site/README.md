@@ -4853,3 +4853,25 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): short lines on a phone, the first four at 390, the next four at 360, the last at 320 |
 | --- |
 | ![Nine pairs of short lines of words. Which, let's be honest, is most / of us. becomes Which, let's be honest, / is most of us. Press one of these, and watch / it change. becomes Press one of these, / and watch it change. Your choices are remembered on this / device only. becomes Your choices are remembered / on this device only. The heading Or choose who reads to / you becomes Or choose who / reads to you. There is no password, and nothing to / sign in to. becomes There is no password, / and nothing to sign in to. Reelie is the film reel with / the face. becomes Reelie is the film reel / with the face. A list item ending Remove one with its / cross. now ends Remove one with / its cross. An app step, At the top of / Chrome., becomes At the top / of Chrome. Early days. By invitation, for / now. becomes Early days. / By invitation, for now.](log/v246-short-lines-set-even.jpg) |
+
+### Version 247
+
+- **Make it comfy's choices stand in rows as wide as the panel.** Each choice was as wide as
+  its words, and they wrapped where they ran out of room, so at 390 Letters, Size and Space
+  between letters and lines each broke two and one, with the third alone under the other two,
+  and Paper three, three and one, Dark alone (round P4 on a phone). Every row ended where its
+  words did, short of the panel's edge by a different amount. Now the choices in a row share
+  what room is over, their words in the middle: every row ends on the panel's edge, the third
+  of a group stands under the other two as wide as both, and each choice is bigger to press.
+  Where a group fits on one row, as Size does at 1280, it fills it. Each choice still shows
+  itself in its own letters, size and spacing. Measured at 320, 390 and 1280, with the usual
+  letters and with the biggest, roomiest letters in OpenDyslexic, where at 320 each choice of
+  letters, size and space has a row of its own and the papers go two to a row: every row's last
+  choice ends on the same pixel, 4 pixels inside the
+  panel's column (362 at 390, 1221 at 1280). `scripts/site-fit.js`, which opens the panel at
+  all 27 settings, says all well on the home page at 320, 390 and 1280 and the make page at
+  360, and `scripts/site-press.js` on the home page at 390.
+
+| Before (left) and after (right): Make it comfy at 390 drawn at 2x (its two halves, top), and at 1280 drawn at 2x (bottom) |
+| --- |
+| ![Three pairs of pictures of the Make it comfy panel's choices, as framed buttons on cream. Before, at 390: Lexend and Atkinson, then OpenDyslexic alone under them; Normal and Bigger, then Biggest alone; Normal and Roomy, then Very roomy alone; the papers Cream, Blue and Peach, then Mint, Rose and Lilac, then Dark alone; each row stops where its words do. After: the same choices, but each row is as wide as the panel, its buttons sharing the room, OpenDyslexic, Biggest, Very roomy and Dark each as wide as the two or three above them. At 1280 the same: Normal, Bigger and Biggest fill their row.](log/v247-comfy-choices-in-even-rows.jpg) |

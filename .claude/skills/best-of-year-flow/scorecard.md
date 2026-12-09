@@ -623,9 +623,9 @@ Measured before believed:
    ending on a word or two, and lists ending on one word, as only a paragraph's lines were
    pretty: Version 246 took them (44 lines ending on one word, not counting the press kit's
    colour swatches, are 7: six in paragraphs of three lines or more, and a narrator's card too
-   narrow for "A woman's voice" at 360). Still to do: Make it
-   comfy's choices break two and one at 390 (Letters, Size, Space), its papers three, three
-   and one.
+   narrow for "A woman's voice" at 360). Make it comfy's
+   choices broke two and one at 390 (Letters, Size, Space), its papers three, three and one:
+   Version 247 took them.
 2. Not so: Play does not run ahead (0:00 to 0:27 in 27 seconds, read each second; the walk's
    tap was slow); the 360 bar's "Make" has 42 pixels spare where "Make a reel" needs 52; the
    whole poster and a Your reels card's link (338 x 276) are pressable, not only their Play
@@ -867,3 +867,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Maureen: 1. Land | No black box before a reel's picture (Version 244): the screen before drawing on the home page, the make page and a reel's page at 1280 x 800, from pictures taken as fast as the browser gives them, before and after | 3 | 3 |
 | 9 Dec 2026 | Maureen: 2. Understand | A scrollbar to take hold of on the longest page (Version 245): its bar measured down the home page at 1366 x 650, 1280 x 800 and 1920 x 1080, at the usual and at the biggest, roomiest letters, before and after | 3 | 3 |
 | 9 Dec 2026 | Sam, phone: 2. Understand | Round P4 marked; on a phone, no short line of words ends on a word or two, and no list on one word (Version 246): nine of them at 390, 360 and 320, before and after; lines ending on one word on ten pages at four widths, 44 to 7 | 3 on a phone | 3 on a phone, until marked again |
+| 9 Dec 2026 | Sam, phone: 1. Land | Make it comfy's choices stand in rows as wide as the panel (Version 247): every row's last choice on the panel's edge at 320, 390 and 1280, with usual and with the biggest letters | 3 on a phone | 3 on a phone, until marked again |
