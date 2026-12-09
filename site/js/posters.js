@@ -5,8 +5,10 @@
 /** Lines up the kinds and lengths of the posters in one list, measured as it is now. */
 export function lineUpMeta(list) {
   list.classList.remove('meta-under');
-  // a part with nothing in it (a reel kept with no day it goes) sits at its own height, on no line of its own
-  const wraps = (meta) => new Set([...meta.children].filter((one) => one.textContent.trim()).map((one) => one.offsetTop)).size > 1;
+  // a part with nothing in it (a reel kept with no day it goes) sits at its own height, on no line of its own. Parts on one line
+  // may start at different heights (on a small poster the last is as tall as the Play beside it, and the kind is set at its
+  // words' foot), so a part is on a line of its own only where it starts at or under the foot of the one before it
+  const wraps = (meta) => [...meta.children].filter((one) => one.textContent.trim()).some((one, i, parts) => i > 0 && one.offsetTop >= parts[i - 1].offsetTop + parts[i - 1].offsetHeight);
   if ([...list.querySelectorAll('.poster-meta')].some(wraps)) list.classList.add('meta-under');
 }
 

@@ -601,16 +601,22 @@ describe('making a reel has a page of its own', () => {
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end \[data-send\], \.reel-end \.reel-end-sent'\)\) offer\.remove\(\);/, 'one or the other, never both');
   });
 
-  it('puts a poster\'s Play in its foot where it has room, clear of its picture, and in the picture\'s corner on a small one', () => {
-    // in the corner it sat over the gas meter's last numbers and the offside pitch's goal (round 65)
+  it('puts a poster\'s Play in its foot, clear of its picture, on a small poster as on a big one', () => {
+    // in the corner it sat over the gas meter's last numbers and the offside pitch's goal (round 65), and on a phone's small
+    // posters, where it stayed, over the meter's last red number and the pig's snout (round P1 on a phone, Sam)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\.poster \{ --foot: 1\.1rem; [^\n]*padding: 0 0 var\(--foot\);/);
-    assert.match(css, /\n {2}\.poster \{ --foot: 0\.8rem; \}/, 'less on a phone, where the key follows it');
-    assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\)::before \{ top: calc\(var\(--u\) \* 3\); right: calc\(var\(--u\) \* 3\);/, 'in the corner by default');
+    assert.match(css, /\.poster \{ --foot: 1\.1rem; --side: 1\.1rem; [^\n]*padding: 0 0 var\(--foot\);/);
+    assert.match(css, /\n {2}\.poster \{ --foot: 0\.8rem; --side: 0\.7rem; \}/, 'less on a phone, where the key follows both');
+    assert.match(css, /\.poster-title \{ display: block; margin: 0\.9rem var\(--side\) 0;/, 'the words as far in from the left as the key from the right');
+    assert.match(css, /\.poster-meta \{ [^\n]*margin: auto var\(--side\) 0;/);
+    assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\)::before \{ bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2\); right: calc\(var\(--side\) \+ var\(--u\)\);/);
+    assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\)::after \{ [^\n]*bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2 \+ \(var\(--play\) - var\(--h\)\) \/ 2\); right: calc\(var\(--side\) \+ var\(--u\) \+/);
+    assert.doesNotMatch(css, /\.poster:has\(> \.shot\[data-reel\]\)::(?:before|after) \{[^}]*\btop:/, 'never in the picture\'s corner');
     const foot = /@container \(min-width: 17rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
-    assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\)::before \{ top: auto; bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2\); right: calc\(1\.1rem \+ var\(--u\)\); \}/);
-    assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\)::after \{ top: auto; bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2 \+ \(var\(--play\) - var\(--h\)\) \/ 2\);/);
-    assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\) > \.poster-meta \{ margin-right: calc\(1\.1rem \+ var\(--play\) \+ var\(--u\) \* 4\); min-height: calc\(var\(--play\) \+ var\(--u\) \* 3\); align-content: center; \}/, 'beside a line as tall as it is');
+    assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\) > \.poster-meta \{ margin-right: calc\(var\(--side\) \+ var\(--play\) \+ var\(--u\) \* 4\); min-height: calc\(var\(--play\) \+ var\(--u\) \* 3\); align-content: center; \}/, 'beside a line as tall as it is');
+    // on a small one there is no room beside both for A good question: the last line beside it, the kind over both
+    const small = /@container \(width < 17rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.match(small, /\.poster:has\(> \.shot\[data-reel\]\) > \.poster-meta > :last-child \{ display: flex; align-items: center; min-height: calc\(var\(--play\) \+ var\(--u\) \* 3\); margin-right: calc\(var\(--play\) \+ var\(--u\) \* 4\); \}/);
     // with its length under its kind it is a column, which that centred across: 62 to 87 pixels in from the name (round 74, Maureen)
     assert.match(foot, /\n {2}\.meta-under \.poster:has\(> \.shot\[data-reel\]\) > \.poster-meta \{ align-content: normal; justify-content: center; \}/, 'a column at the name\'s edge, set in its height');
     assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\) \{ --play: [^;]+; position: relative; container-type: inline-size; \}/, 'the poster is what it measures');
@@ -1213,7 +1219,7 @@ describe('a poster\'s shadow', () => {
   it('is a night one in the night, and on Your reels\' paper the paper one every other card there casts', () => {
     // round 65 (Priya): on Your reels a poster cast a dark grey block beside the page's beige shadows
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.poster \{ --foot: 1\.1rem; --cast: rgba\(3, 6, 12, 0\.55\);/);
+    assert.match(css, /\n\.poster \{ --foot: 1\.1rem; --side: 1\.1rem; --cast: rgba\(3, 6, 12, 0\.55\);/);
     assert.equal((css.match(/\n\.poster(?::hover, \.poster:focus-visible)? \{[^}]*calc\(var\(--u\) \* [46]\) 0 0 var\(--cast\)/g) ?? []).length, 2, 'standing and lifted');
     assert.match(css, /\n\.yours \.poster \{ --cast: rgba\(20, 27, 45, 0\.16\); \}/);
     assert.ok(css.includes('calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16)'), 'the paper cards\' own');
@@ -1422,10 +1428,10 @@ describe('posters, and the grids of cards on the home page', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
 
   it('balance a poster\'s title, and put what kind of reel it is at its foot, so a row of them lines up', () => {
-    assert.match(css, /\n\.poster \{ --foot: 1\.1rem; --cast: [^;]+; display: flex; flex-direction: column;/);
+    assert.match(css, /\n\.poster \{ --foot: 1\.1rem; --side: 1\.1rem; --cast: [^;]+; display: flex; flex-direction: column;/);
     assert.match(css, /\n\.poster-title \{ [^}]*text-wrap: balance; \}/, 'no word left on a line of its own');
-    assert.match(css, /\n\.poster-meta \{ [^}]*margin: auto 1\.1rem 0; padding-top: 0\.6rem;/);
-    assert.match(css, /\n {2}\.poster-meta \{ margin: auto 0\.7rem 0; padding-top: 0\.45rem;/, 'on a phone too');
+    assert.match(css, /\n\.poster-meta \{ [^}]*margin: auto var\(--side\) 0; padding-top: 0\.6rem;/);
+    assert.match(css, /\n {2}\.poster-meta \{ padding-top: 0\.45rem;/, 'on a phone too');
   });
 
   it('fill the page\'s width, three across at most, as the posters above them do', () => {
@@ -1449,7 +1455,7 @@ describe('posters, and the grids of cards on the home page', () => {
 
 describe('a list of posters', () => {
   // side by side, the kind and length fitted on two posters of six across a 390 phone and not on the other four
-  const meta = (...tops) => ({ children: tops.map((offsetTop) => ({ offsetTop, textContent: 'A chore' })) });
+  const meta = (...tops) => ({ children: tops.map((offsetTop) => ({ offsetTop, offsetHeight: 21, textContent: 'A chore' })) });
   const list = (...metas) => {
     const classes = new Set(), wrapped = new Set(metas.filter((one) => new Set(one.children.map((kid) => kid.offsetTop)).size > 1));
     return {
@@ -1470,7 +1476,10 @@ describe('a list of posters', () => {
     room.classList.add('meta-under');
     lineUpMeta(room);
     assert.deepEqual([...room.classes], [], 'on one line again once all of them fit, as on a wider page');
-    const kept = list(meta(0, 0), { children: [{ offsetTop: 0, textContent: 'Made by you' }, { offsetTop: 9, textContent: '' }] });
+    const tall = list({ children: [{ offsetTop: 8, offsetHeight: 21, textContent: 'A chore' }, { offsetTop: 0, offsetHeight: 36, textContent: '39 seconds' }] });
+    lineUpMeta(tall);
+    assert.deepEqual([...tall.classes], [], 'on one line, though the last starts higher, as tall as the Play beside it (a 320 phone)');
+    const kept = list(meta(0, 0), { children: [{ offsetTop: 0, offsetHeight: 21, textContent: 'Made by you' }, { offsetTop: 9, offsetHeight: 0, textContent: '' }] });
     lineUpMeta(kept);
     assert.deepEqual([...kept.classes], [], 'a part with nothing in it is on no line (Your reels, a reel kept with no day it goes)');
     const empty = list();
@@ -1478,11 +1487,11 @@ describe('a list of posters', () => {
     assert.deepEqual([...empty.classes], [], 'a list with no posters yet');
   });
 
-  it('has a small Play on each poster with a reel to play, in the top corner of its picture, and none on one without', () => {
+  it('has a small Play on each poster with a reel to play, in its foot, and none on one without', () => {
     // a poster on Your reels gave no sign that pressing it plays it (round 25, Maureen and the 320 phone)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.poster:has\(> \.shot\[data-reel\]\) \{ --play: clamp\(1\.5rem, 8\.5cqw, 2rem\); position: relative; container-type: inline-size; \}/, 'only where its picture is a reel\'s: one still being written, or gone, has Reelie');
-    assert.match(css, /\n\.poster:has\(> \.shot\[data-reel\]\)::before \{ top: calc\(var\(--u\) \* 3\); right: calc\(var\(--u\) \* 3\); width: var\(--play\); height: var\(--play\); background: var\(--gold\);/);
+    assert.match(css, /\n\.poster:has\(> \.shot\[data-reel\]\)::before \{ bottom: [^;]+; right: [^;]+; width: var\(--play\); height: var\(--play\); background: var\(--gold\);/);
     assert.match(css, /\n\.poster:has\(> \.shot\[data-reel\]\)::before, \.poster:has\(> \.shot\[data-reel\]\)::after \{ content: ''; position: absolute; pointer-events: none; \}/, 'a mark, not a button of its own: the poster is pressed');
     assert.match(readFileSync(root('site/js/mine.js'), 'utf8'), /canvas\.dataset\.reel = id;\n {4}startShots\(poster\);/, 'Your reels gives a picture its reel only when there is one to play');
     assert.match(readFileSync(root('site/js/kept.js'), 'utf8'), /poster\.querySelector\('canvas'\)\.dataset\.reel = id;/);
