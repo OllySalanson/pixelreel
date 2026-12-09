@@ -789,6 +789,41 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(begin.indexOf('show.reel.intro = READY') < begin.indexOf('player.open('), 'before the player shows them');
   });
 
+  it('opens as its script will leave it: no flash of Play before the wait, nor of the wait before Play', () => {
+    // round 108, 1536 x 730: half a second after Make my reel the reel's page showed a black screen, Play over it, its four
+    // buttons on and the name Your reel; a quarter of a second later its script had hidden Play, switched them off, drawn Reelie
+    // and put what was asked for in place of the name. A reel made already showed Play, then the wait, then Play again
+    const page = (state, title = 'Tea') => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: title, reelwho: 'Peter', here: 'on', mic: 'off' } });
+    const player = (html) => /<div class="reel[^"]*">[\s\S]*?<\/noscript>\n<\/div>/.exec(html)[0];
+    for (const state of ['queued', 'writing', 'recording', 'failed']) {
+      const drawn = player(page(state));
+      assert.match(drawn, /^<div class="reel is-waiting">/, state);
+      assert.match(drawn, /<button class="reel-big" type="button" hidden>/, state);
+      assert.equal((drawn.match(/<button class="reel-(back|play|next|sound|full)" type="button"[^>]* disabled>/g) ?? []).length, 5, `${state}: its four buttons, and the one to fill the screen, off`);
+    }
+    const made = player(page('ready'));
+    assert.match(made, /^<div class="reel">/);
+    assert.match(made, /<button class="reel-big" type="button">/);
+    assert.doesNotMatch(made, / disabled>/);
+    // the name it has while Claude writes it is out of sight, for whoever asked to see what they asked for there in its place
+    assert.match(player(page('writing', 'Your reel')), /<p class="reel-title" data-naming>Your reel<\/p>/);
+    assert.match(player(page('recording', 'Why tea goes cold')), /<p class="reel-title">Why tea goes cold<\/p>/);
+    assert.match(player(page('ready', 'Your reel')), /<p class="reel-title">Your reel<\/p>/, 'a reel that kept that name');
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel-title\[data-naming\] \{ visibility: hidden; \}/);
+    assert.match(css, /\n\.reel\.is-waiting:not\(\.is-full\) \.reel-screen \{ background: linear-gradient\(#0b1220, #24476b\); \}/, 'the sky Reelie stands in, not black, till it is drawn');
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /px\.sky\('#0b1220', '#24476b'\);/, 'the sky of the wait\'s own picture');
+    assert.match(watch, /\n {2}const ready = holder\.dataset\.state === 'ready';\n {2}if \(!ready\) playable\(false\);/);
+    assert.match(watch, /\n {2}name\.removeAttribute\('data-naming'\);/);
+    assert.match(watch, /let waiting = !ready,/);
+    assert.match(watch, /\n {2}if \(waiting\) requestAnimationFrame\(draw\);/, 'no wait drawn for a reel made already');
+    // Play pressed before it has come plays it as it comes, and a reel the service cannot hand over waits after all
+    assert.match(watch, /if \(ready\) for \(const press of \[big, root\.querySelector\('\.reel-play'\), canvas\]\) press\.addEventListener\('click', \(\) => \{ if \(!begun\) early = true; \}\);/);
+    assert.match(watch, /begun = true;\n {4}if \(early\) player\.start\(\);/);
+    assert.match(watch, /if \(!waiting\) \{[^}]*\n {8}waiting = true;\n {8}playable\(false\);\n {8}requestAnimationFrame\(draw\);\n {6}\}/);
+  });
+
   it('moves nothing under the picture the moment it can be played, nor when its name comes', () => {
     // round 40, at 320: the words grew from two lines to three when it was ready ("This line is still being recorded. It plays
     // in a moment." and the longer captions take three; at 390, the captions), and what was asked for, on two lines, gave way to

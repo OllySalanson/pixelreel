@@ -330,6 +330,10 @@ html.reel-filling { overflow: hidden; }
 .reel-keys button:disabled { pointer-events: none; }
 .reel.is-waiting .reel-words, #watch:not([data-state="ready"]) > .watch-pair > .reel .reel-words { min-height: 2lh; }
 [data-state="ready"] > .watch-pair > .reel.is-waiting .reel-words { min-height: 0; }   /* a reel the page says is made only waits a moment for its first words: no room kept, as it would be taken back at once */
+/* a reel being made, before its script draws Reelie on the screen: the sky Reelie stands in, not black (round 108); and the name
+   it has while Claude writes it, unseen, as its script puts what was asked for there (watch.js), in the room the title keeps */
+.reel.is-waiting:not(.is-full) .reel-screen { background: linear-gradient(#0b1220, #24476b); }
+.reel-title[data-naming] { visibility: hidden; }
 /* the make page's player keeps room for all that the page Make my reel opens may say under its picture while it waits
    (MAKING_ROOM, service/site.mjs), and for two lines, as that page does, so pressing it moves nothing (round 80, Lee). Only
    where My notes stands beside the player: on a narrower screen it stands over the make page's player and under a reel's,

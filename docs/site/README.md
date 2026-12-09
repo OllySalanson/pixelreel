@@ -4407,3 +4407,28 @@ they were not checked by speech-to-text this time.
 | High contrast on, before (left) and after (right), at 1366 x 650: the foot of the hills in a dark theme, the top of the dusk in a dark theme, and the foot of the hills in a light one |
 | --- |
 | ![Six pictures in three pairs. Top: night hills with Reelie; on the left a cream band runs along their foot above the black section below; on the right the hills end straight on the black. Middle: a black section above a sunset; on the left the sunset starts on a hard cream line; on the right it dithers up out of the black into gold. Bottom: the same hills in a light theme; on the left a cream band above the white section; on the right they end on white.](log/v226-high-contrast-scenes-run-into-the-screen.jpg) |
+
+### Version 227
+
+- **A reel's page opens as its script will leave it.** Half a second after Make my reel, the
+  reel's page opened looking ready to play: a black screen with Play over it, its four buttons
+  on (Play lit) and the name Your reel; a quarter of a second later its script hid Play,
+  switched the buttons off, drew Reelie and the WRITING sign, and put what was asked for in
+  place of the name (round 108, Lee, 1536 x 730; a fresh marker caught it, and a trace of the
+  page's first seconds showed it on every reel made). A reel made already did the opposite:
+  Play, then for a moment the wait's picture with the buttons off while its script asked the
+  service for the reel, then Play again. Now the service draws a reel's page as its script
+  will leave it: one being made, or that could not be made, with no Play and its buttons off,
+  the wait's sky behind the screen till Reelie is drawn on it, and the name a reel has while
+  Claude writes it out of sight, for the script to put what was asked for there; and a reel
+  made already looks ready to play from the first and stays so while it is asked for, with
+  Play pressed meanwhile not lost but played as the reel comes, and the wait only if the
+  service cannot hand it over. A trace of the first three seconds, before and after: the page
+  being made went from ready to waiting, and now opens waiting; the page made already went
+  ready, waiting, ready, and now opens ready once; with its play.json held back 1.5 seconds,
+  Play pressed meanwhile plays as the reel comes (pressed before the page's script has woken,
+  it does nothing, as before); with it blocked the page says it is trying to reach Pixel Reel.
+
+| The page Make my reel opens, at 1536 x 730, before (top) and after (bottom): as it first shows (left), and a quarter of a second later, once its script has woken (right) |
+| --- |
+| ![Four pictures of a reel's page beside My notes. Top left, before: a black screen with a gold Play over it, the name Your reel, and the buttons Back, Play (gold), Next and Sound on lit. Top right, a moment later: Reelie under a WRITING sign, the question Why is my water bill higher... as its name, and the four buttons greyed. Bottom left, after: the screen the night blue of the wait's sky, no name, and the four buttons already greyed. Bottom right: Reelie and the question come into it, and nothing else changes.](log/v227-a-reels-page-opens-as-it-stands.jpg) |

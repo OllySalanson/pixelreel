@@ -52,7 +52,8 @@ clear of the button over it) four of Priya's; and Version 216 (the steps' pictur
 page's line) one of Maureen's; and Versions 217 (the keyboard stays on the reel once it starts),
 218 (the ring round the bar under a reel shows) and 220 (the skip link's ring white, as the
 bar's are) three of Priya's; and Versions 224 (high contrast keeps what the colours showed) and
-226 (in high contrast, the scenes run into the screen's own colour) two of Maureen's.
+226 (in high contrast, the scenes run into the screen's own colour) two of Maureen's; and
+Version 227 (a reel's page opens as its script will leave it) one of Lee's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -312,6 +313,28 @@ back the smallest-looking words on the screen (the pixel font, 31.2 pixels at he
 section's tag, in the site's own colours too). Olly's, or on this card already: Free under the
 first screen at her size; Try one giving way as she typed (round 65); My notes empty beside the
 wait; the two makes; Sound on; the send arrow.
+
+Lee walked again 9 December 2026, round 108, after Version 226 (1536 x 730 drawn at 125%, as a
+1920 x 1080 laptop at Windows' usual setting draws it, 1.25 screen pixels to the page's one;
+every walk before was at 100%), from a search, landing to coming back, marked by a fresh agent:
+Land 3, Understand 2, Start 3, Wait 3, Watch 3, Share 3, Come back 4. Understand's 2 and most 3s
+rest on Olly's own: By invitation, the privacy page's Draft, no one named behind it, Claude, My
+notes and Add a note, the send arrow, the two makes, Sound on, Free small and grey. Measured:
+half a second after Make my reel the reel's page looked ready to play (Play, its buttons on, the
+name Your reel) a quarter of a second before its script showed the wait, and a page made already
+went ready, waiting, ready (Version 227 took both). Measured, not faults: Examples underlined in
+the bar while Questions showed (its pointer's underline; with the pointer on Questions, at 125%
+and at 100%, Questions takes it, and the home page marks no section); the page jumping as Lee
+typed and as Pause was pressed (the walk's own presses scroll each button to the middle of the
+screen); Every scene has half drawn, a scene caught mid-change, and the home player's words half
+typed (each drawn as it comes). Measured for later: at 125% the lines under a player's picture
+and its frame's foot are four screen pixels and a blended fifth (the picture's height is a
+fraction of a pixel, 355.484 on the make page; snapping it to the 4 pixel grid makes the bar's
+top line five clean pixels, but the bar's own 18 pixels and the words' heights leave the rest
+off it); the microphone in My notes comes a moment after the page; the buttons under a made reel
+come one by one as its page asks for it. Not yet measured: the everyday icons' pixels three
+screen pixels wide and four tall at 125%; the pixel lettering in the pictures soft; Why do cats
+knead blankets? the one Try one on two lines at 1536.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -661,3 +684,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Maureen: 2. Understand | High contrast keeps what the site's colours showed (Version 224): the strip under a reel, the reel's mark on its buttons, a reel's bar before and while it plays, and the letter, with high contrast on at 1366 x 650 and the biggest letters, before and after | 4 | 4, until walked again |
 | 9 Dec 2026 | Sam, phone: 1. Land | On a small phone, no caption or question to try ends with a word or two alone (Version 225): the home and make pages at 320, 360, 375, 390 and 412, before and after | 4 on a phone | 4 on a phone |
 | 9 Dec 2026 | Maureen: 1. Land | In high contrast, the scenes run into the screen's own colour where the paper was (Version 226): the hills' foot and the dusk's top, in dark and light high contrast and in the site's own colours, before and after | 4 | 4, until walked again |
+| 9 Dec 2026 | Lee: 4. Wait | A reel's page opens as its script will leave it (Version 227): the first three seconds after Make my reel, and of a made reel's page, traced before and after at 1536 x 730, with Play pressed while its play.json was held back and with it blocked | 3 | 3, until walked again |

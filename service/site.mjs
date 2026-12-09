@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
+import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
 import { READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
@@ -272,29 +273,35 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * out of sight every other thing the wait may say, the two things the player says once it is
  * ready (READY, STILL), and words as long as a scene's longest (ROOM), so the words keep room
  * for the longest and none of it moves what is under them, then or the moment it can be played.
+ * It is drawn as its script will leave it (site/js/watch.js): no Play, its buttons off (`off`:
+ * so too one that could not be made), and the name it has while Claude writes it out of sight,
+ * for the script to put what was asked for in its place (round 108: for a moment as the page
+ * opened, a reel being made looked ready to play, and was called Your reel, then all of that
+ * changed at once).
  */
-export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [] } = {}) {
+export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting) } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const intro = escapeHtml(waiting ? waitingFor({ state: waiting.state, narrator: waiting.who }).words : reel?.intro ?? 'Sound will start. Use Next and Back any time.');
-  return `<div class="reel"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
+  const keyOff = off ? ' disabled' : '';
+  return `<div class="reel${off ? ' is-waiting' : ''}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
-    <button class="reel-big" type="button">${PLAY_ICON}<span>Play</span></button>
-    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false" hidden>${FULL_ICONS}</button>
+    <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
+    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false" hidden${keyOff}>${FULL_ICONS}</button>
   </div>
   <div class="reel-seek" role="slider" tabindex="0" aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
   <div class="reel-cap">
-    <p class="reel-title">${title}</p>
+    <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
     <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p>${[...(reel?.scenes ?? []).map((scene) => scene.caption ?? ''), ...(waiting ? waitRoom(waiting.who) : [])].map((words) => `<p>${escapeHtml(words)}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}</div>
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">
-    <button class="reel-back" type="button">Back</button>
-    <button class="reel-play" type="button"><span class="on">Play</span><span>Pause</span><span>Again</span></button>
-    <button class="reel-next" type="button">Next</button>
-    <button class="reel-sound" type="button" aria-pressed="true"><span class="on">Sound on</span><span>Sound off</span></button>
+    <button class="reel-back" type="button"${keyOff}>Back</button>
+    <button class="reel-play" type="button"${keyOff}><span class="on">Play</span><span>Pause</span><span>Again</span></button>
+    <button class="reel-next" type="button"${keyOff}>Next</button>
+    <button class="reel-sound" type="button" aria-pressed="true"${keyOff}><span class="on">Sound on</span><span>Sound off</span></button>
   </div>
   <noscript><p class="reel-off">This reel needs JavaScript switched on to play.</p></noscript>
 </div>`;
@@ -423,7 +430,8 @@ function art(kind, name, scale, values = {}) {
   // {{player:empty}} is for the script to fill in; {{player:named}} too, but it says the page's reel's name (`reeltitle`, already made safe) from the start, so the title is the same before and after
   // a made reel's page drawn while the reel is made keeps room in its words for all the wait may say (`reelwho` reads it)
   const waiting = name === 'named' && ['queued', 'writing', 'recording'].includes(values.reelstate) ? { state: values.reelstate, who: values.reelwho || 'Peter' } : null;
-  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting }) : playerHtml(name);
+  // and it is drawn with its buttons off unless the page says its reel is made: one being made, or that could not be
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && values.reelstate !== 'ready' }) : playerHtml(name);
   // {{makeplayer:reel-name}}: the make page's player, as tall as the page Make my reel opens (MAKING_ROOM)
   if (kind === 'makeplayer') return playerHtml(name, { held: MAKING_ROOM });
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on' });
