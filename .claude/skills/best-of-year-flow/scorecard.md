@@ -55,8 +55,8 @@ bar's are) three of Priya's; and Versions 224 (high contrast keeps what the colo
 226 (in high contrast, the scenes run into the screen's own colour) two of Maureen's; and
 Versions 227 (a reel's page opens as its script will leave it), 230 (what is under it is there
 from the first) and 232 (My notes' microphone from the first) three of Lee's; and Versions 236
-(nothing under a reel moves as it plays and ends) and 237 (on Your reels, what is under a card
-stands clear of it) two of Priya's.
+(nothing under a reel moves as it plays and ends), 237 (on Your reels, what is under a card
+stands clear of it) and 241 (the full screen key is solid) three of Priya's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -366,8 +366,8 @@ Play wherever it nearly filled its line (37 pixels for two examples at 1366 x 65
 name lay on the card's frame, and so did Rename's and Delete's from the keyboard, and Save's and Yes,
 delete it's words stood 5 pixels over the link's beside them (Version 237 took them). Measured, not faults: Make my reel pressed
 twice made one reel; the reel "starting over by itself" at its end (the walk's check for Play
-matched the key's every word, so it pressed Again). For later, seen in the marker's crops and
-not yet measured: the full screen key's dark fill lets the picture show faintly through it.
+matched the key's every word, so it pressed Again). Seen in the marker's crops: the full screen key's dark fill
+let the picture show faintly through it (Version 241 took it).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -810,3 +810,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 2. Understand | Round P3 marked; on a phone, a heading of two sentences breaks between them, and no question or card leaves a word alone (Version 238): six of them at 390, before and after; every heading at 320, 360, 390, 1280 and 1366 | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Olly's ask: 5. Watch | A reel's picture moves only while the reel plays (Version 239): the home page's player and the player on one page at 1280 x 800 and 390 x 844, three pictures a second apart before Play, paused at a scene's start and part of the way, playing and at the end, before and after |
 | 9 Dec 2026 | Sam, phone: 2. Understand | The strip of film has whole holes at every width, 20 pixels apart, with the same room at both ends (Version 240): its holes measured at 360, 375, 390, 412, sideways at 844, 1280 and 1366, the foot strip's at 375 and 1280, none part way | 3 on a phone | 3 on a phone, until marked again |
+| 9 Dec 2026 | Priya: 5. Watch | The full screen key is solid (Version 241): the key over the offside rule's One moment at 1280 x 800 and beside the bar at 390 x 844, at 2x, before and after |
