@@ -630,7 +630,10 @@ html[data-paper="night"] .letter-title { color: #25272c; }
    posters in a row are as tall as each other, and a box to rename one grows only the row under them */
 .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.25rem; }
 .mine-reel { grid-row: span 2; grid-template-rows: subgrid; }
-.mine-keys, .mine-sure, .mine-rename { display: flex; flex-wrap: wrap; align-items: center; align-self: start; gap: 0.25rem 1.25rem; margin: 0.4rem calc(var(--u) * 2) clamp(1.5rem, 3vw, 2.5rem); }
+/* under a reel's card, from the card's left edge as it is seen, its frame's dark line, where the heading starts
+   and Make another reel's edge: at the card's own edge, inside its frame, Rename stood 8 pixels in from all three
+   (round 80, Lee) */
+.mine-keys, .mine-sure, .mine-rename { display: flex; flex-wrap: wrap; align-items: center; align-self: start; gap: 0.25rem 1.25rem; margin: 0.4rem 0 clamp(1.5rem, 3vw, 2.5rem); }
 .mine-sure { font-weight: 700; }
 .mine-told { flex-basis: 100%; font-weight: 700; }   /* what was just done to it, said under it (mine.js) */
 .mine-gone > p { display: grid; place-content: center; min-height: 5rem; max-width: none; padding: 1rem 1.25rem; font-weight: 700; text-align: center; border: var(--u) dashed var(--line); }   /* where a reel was, until the list is drawn for something else: as tall as the posters beside it */
