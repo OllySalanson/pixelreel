@@ -3571,3 +3571,20 @@ they were not checked by speech-to-text this time.
 | My notes' line with a long question typed in, at 1536 x 730 (left) and 390 x 844 (right), drawn at twice the size: before (top), a grey scrollbar on white down its right side; after (bottom), a cream one on the line's own night blue |
 | --- |
 | ![Four close pictures of a dark box of typed words about an energy bill, with a paperclip at the bottom left and an arrow key at the bottom right. In the top two a light grey scrollbar on a white strip runs down beside the words. In the bottom two the strip is the box's own dark blue and the bar is cream.](log/v183-cream-scrollbar-in-the-line.jpg) |
+
+### Version 184
+
+- **On a phone, the buttons under a reel end where its frame does.** On a phone each button is
+  a row wide, less 8 pixels for its dark edge. Under a reel that left them 8 pixels out past
+  the right edge of the frame round the reel and My notes, since the frame stands 16 pixels in
+  at its right (room for its shadow) and 8 at its left (round 65's marker for Dev). Now the
+  buttons under the player (Send it to someone, Keep it on this phone, Make another reel, Make
+  a simpler one and Make a shorter one, and the make page's Add Pixel Reel to Claude where the
+  site cannot make a reel itself) are the frame's width, from its left: measured edge to edge
+  with it at 320 x 700, 390 x 844 and 412 x 915. On a computer they are as they were.
+  `scripts/site-fit.js` says all well on a reel's page and the make page at 320, 390 and 1280,
+  and `scripts/site-press.js` on a reel's page at 390.
+
+| Under a reel's player and My notes on a 390 x 844 phone, drawn at twice the size: before (left), Send it to someone and the buttons under it stand out past the frame's right edge; after (right), they end with it |
+| --- |
+| ![Two pictures of the foot of a dark blue panel framed in cream, with a gold Send it to someone button and two cream buttons, Keep it on this computer and Make another reel, stacked under it. On the left each button reaches a little further right than the cream frame above it. On the right both sides of every button line up with the frame.](log/v184-buttons-end-with-the-frame.jpg) |

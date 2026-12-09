@@ -18,7 +18,8 @@ letters at 1366 x 650 the Add a note box is cut by the foot of the screen there 
 179 (a poster's Play in its foot) takes one of step 2's Polish faults, and Versions 180 (the
 frame stays put when Make my reel is pressed), 181 (Make my reel lines up with the box over it),
 182 (Try one gives way to a question being written) and 183 (no grey scrollbar in My notes)
-four of step 3's.
+four of step 3's, and Version 184 (on a phone, the buttons under a reel end where its frame
+does) one of step 6's.
 Not marked, as they are the walk's own doing or measured false: the page "jumping to the top" on
 Send at 1366 x 650 (the walk presses the Send on the reel's end card, which was off the screen,
 and the browser brings it into view, as in round 50); a clock at 0:17 four seconds after Play
@@ -62,17 +63,27 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    at 1280 (Speed 4).
 3. **Start a first reel.** Olly's words (My notes, Add a note) and his icon keys (Lee could not
    tell the box's send arrow from Make my reel); the biggest gold thing is the Play of a reel
-   about making one. Polish: a thing to try on two lines where the others take one (Priya),
-   and with a long question typed in, words alone on a line (Lee); with the biggest letters at 1366 x 650 the box and Make my reel are under the foot of
+   about making one. Polish: a thing to try on two lines where the others take one (Priya:
+   measured on 9 December, "Why do cats knead blankets?" needs 320 pixels for one line and has
+   308 at every computer size; kept, as fitting it would take smaller letters, cramped room
+   round them, or new words that Peter names in the make page's reel and would have to record
+   again), and with a long question typed in, words alone on a line (Lee); with the biggest letters at 1366 x 650 the box and Make my reel are under the foot of
    the screen (Maureen). Version 180 took the frame narrowing when Make my reel is pressed
    (Priya, Lee), Version 181 Make my reel standing 4 pixels wider at each side than the box over
    it (Priya), Version 182 the things to try squeezed into a strip that scrolled while a long
    question is typed, and Version 183 the browser's grey scrollbar in the line (Lee).
 4. **Wait.** Polish (Sam, Priya, Lee, Maureen): once the row under the frame comes, only its top
-   shows at the foot of the screen (Sam at 390 x 844; Lee at 1536 x 730, its top 40 pixels); the
+   shows at the foot of the screen (Sam at 390 x 844: measured on 9 December, Send it to someone
+   at 822 to 878 of 844; Lee's at 1536 x 730 measured whole through the wait on 9 December,
+   its foot at 709); the
    length and the scene marks change after "Your reel is ready" (Priya, Dev); with the biggest
    letters at 1366 x 650 the Add a note box is cut by the foot of the screen (Maureen). My notes
-   is an empty column beside a reel being made, and Reelie stands still.
+   is an empty column beside a reel being made, and Reelie stands still. Found on 9 December
+   (not yet marked): the player says "Your reel is ready. Press Play to watch it." as soon as it
+   can play, while Peter is still recording, but Send it to someone, Keep it, Make another reel,
+   Make a simpler one and Make my next reel come only once he has finished, 14 seconds later on
+   `scripts/flow-stand.mjs` at live's pace (the service passes the chain on to a next reel only
+   from one that is ready, so Make my next reel cannot come sooner as it stands).
 5. **Watch.** Clear and No dead ends: seven ways on at the end, two of them gold (Maureen),
    among them Make my next reel (Olly's) and Make another reel. Polish: with the biggest letters
    at 1366 x 650 the player's keys are under the foot of the screen (Maureen); "Send it to
@@ -83,8 +94,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 6. **Share.** Polish 3 (Maureen): with the biggest letters at 1366 x 650 the Add a note box is
    cut by the foot of the screen, as in steps 3 to 5. At 4: nothing shows what the friend will
    get, and the link itself is never shown (Priya, Sam, Lee); "paste" is taken as known; Link
-   copied stays on a raised gold button; on a phone the buttons under the player stand 8 pixels
-   out past the right edge of the frame round it and My notes (Dev).
+   copied stays on a raised gold button. Version 184 took the buttons under the player standing
+   8 pixels out past the frame's right edge on a phone (Dev).
 7. **Come back.** Polish (Maureen): Your reels' one card sits at the left of an empty page, its
    Play small in the corner (in its foot since Version 179), and with the biggest letters at
    1366 x 650 it is cut by the foot of the screen; its shadow is grey where cards on cream have
@@ -171,10 +182,10 @@ who is behind it and what happens to what they type.
 
 Weakest first, earliest in the flow on a tie. Step 2's 3s are Olly's words but for Polish, whose
 faults Version 179 took or which are kept or the walk's own. Then step 3's Polish: words
-alone on a line while a long question is typed (Lee); a thing to try on two lines (Priya). Then step 4's: the row under the frame at the foot of the screen (Sam,
-Lee). Then step 5's: at the end the words under the picture still the last scene's (Priya), and
-the two makes. Then step 6's: on a phone the buttons under the player standing out past the
-frame round it and My notes (Dev). Then step 7's: a poster's grey shadow on Your reels (Priya).
+alone on a line while a long question is typed (Lee). Then step 4's: the row under the frame
+at the foot of a phone's screen (Sam), and the buttons coming 14 seconds after "Your reel is
+ready". Then step 5's: at the end the words under the picture still the last scene's (Priya),
+and the two makes. Then step 7's: a poster's grey shadow on Your reels (Priya).
 
 Olly's, not a fix of ours: his words (the chip, the teal button, My notes and Add a note,
 "Claude"), his small icon keys, who is named behind the site and the privacy page's draft (Lee),
@@ -260,3 +271,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | 3. Start a first reel | Make my reel lines up with the box over it (Version 181): measured at 1280 x 800 and 390 x 844 | 3 | 3 |
 | 9 Dec 2026 | 3. Start a first reel | Try one gives way to a question being written (Version 182): typed and emptied with keys at 1536 x 730, 1366 x 650 (biggest letters) and 390 x 844 | 3 | 3 |
 | 9 Dec 2026 | 3. Start a first reel | No grey scrollbar in My notes (Version 183): looked at with a long question at 1536 x 730 and 390 x 844 | 3 | 3 |
+| 9 Dec 2026 | 6. Share | On a phone, the buttons under a reel end where its frame does (Version 184): measured at 320, 390 and 412 | 3 | 3 |
