@@ -8,6 +8,7 @@ import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
 import { READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { sentWords } from '../site/js/send.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { PALETTE } from '../src/palette.js';
@@ -284,11 +285,12 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const intro = escapeHtml(waiting ? waitingFor({ state: waiting.state, narrator: waiting.who }).words : reel?.intro ?? 'Sound will start. Use Next and Back any time.');
   const keyOff = off ? ' disabled' : '';
-  return `<div class="reel${off ? ' is-waiting' : ''}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
+  // with the big Play over its picture, the key under it plain (big-shown, player.js): it was gold too till the script woke
+  return `<div class="reel${off ? ' is-waiting' : ' big-shown'}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
-    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false" hidden${keyOff}>${FULL_ICONS}</button>
+    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>
   </div>
   <div class="reel-seek" role="slider" tabindex="0" aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
   <div class="reel-cap">
@@ -430,8 +432,12 @@ function art(kind, name, scale, values = {}) {
   // {{player:empty}} is for the script to fill in; {{player:named}} too, but it says the page's reel's name (`reeltitle`, already made safe) from the start, so the title is the same before and after
   // a made reel's page drawn while the reel is made keeps room in its words for all the wait may say (`reelwho` reads it)
   const waiting = name === 'named' && ['queued', 'writing', 'recording'].includes(values.reelstate) ? { state: values.reelstate, who: values.reelwho || 'Peter' } : null;
-  // and it is drawn with its buttons off unless the page says its reel is made: one being made, or that could not be
-  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && values.reelstate !== 'ready' }) : playerHtml(name);
+  // and it is drawn with its buttons off unless the page says its reel is made: one being made, or that could not be.
+  // One made already keeps room, out of sight, for words as long as a scene's longest, as the player keeps it (`held`):
+  // the page holds none of its words, and drawn with only its first line it grew a line as its script put them in,
+  // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
+  const made = name === 'named' && values.reelstate === 'ready';
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
   // {{makeplayer:reel-name}}: the make page's player, as tall as the page Make my reel opens (MAKING_ROOM)
   if (kind === 'makeplayer') return playerHtml(name, { held: MAKING_ROOM });
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on' });
@@ -448,6 +454,27 @@ function art(kind, name, scale, values = {}) {
  */
 const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
   (name ? art(key, name, scale, values) : key in values ? values[key] : all));
+
+const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });   // as watch.js says it: 8 January
+
+/**
+ * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard
+ * how the reel stands, which the service knows already: Send once it is written, with room for what it says when it has
+ * copied the link (none on a phone: site.css, boot.js); once it is made, Keep it on this device
+ * (`reeldevice`, named as kept.js names it), the video if there is one, Too much to take in? where reels are made here, and
+ * the day it is deleted, and Make another reel where reels are made here, for whoever made it, which only their device knows
+ * (boot.js says so, for site.css). As a made reel's page opened, they came in four goes over half a second, Keep last, between
+ * two that were there, and the section under them moved down 169 pixels (round 108). The script names the day again, in the
+ * visitor's own time.
+ */
+function reelFoot({ reelstate = '', here = 'off', reelexpires = '', reelvideo = '', reeldevice = 'phone' }) {
+  const shown = (on) => (on ? '' : ' hidden'), made = reelstate === 'ready';
+  const expires = made && reelexpires ? new Date(reelexpires) : null, until = expires && !Number.isNaN(expires.getTime()) ? DAY.format(expires) : '';
+  return {
+    sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), sentroom: escapeHtml(sentWords('copied')), videoshown: shown(made && reelvideo === 'ready'),
+    keepshown: shown(made), anothershown: shown(made && here === 'on'), reeldevice: escapeHtml(reeldevice), againshown: shown(made && here === 'on'), keptshown: shown(Boolean(until)), reeluntil: until
+  };
+}
 
 const dropComments = (html) => html.replace(/<!--[\s\S]*?-->\n?/g, '');
 
@@ -567,6 +594,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   Object.assign(links, links.here === 'on' ? { ownhref: '/make', owndo: 'Make a pixel reel' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude' });
+  Object.assign(links, reelFoot(links));
   // what the press kit says Pixel Reel is, and what it needs: Claude, unless the website makes reels itself
   const reelIs = 'it comes back as a pixel reel: a short pixel-art cartoon with one idea in each scene, big plain captions, and a warm narrator called Peter.';
   Object.assign(links, links.here === 'on'

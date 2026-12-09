@@ -4477,3 +4477,35 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the foot of the top of the home page, Hello! at 360 x 740 (top), and Press Play! after two presses at 360 x 740 (middle) and 320 x 640 (bottom) |
 | --- |
 | ![Six pictures of Reelie, a round film reel with a smiling face, standing in the night hills under a teal Watch this whole page button. On the left, before: its bubble stands beside its head; Hello! covers a cottage whose two lit windows peek over the bubble's top, smoke rises to the button's foot, and Press Play! runs off the screen's right edge, at 320 cut to Press Pla. On the right, after: each bubble stands over Reelie's head with a tail pointing down at it, whole, and the cottage stands to the right with its two lit windows and a little smoke well under the button.](log/v229-reelies-hello-over-its-head-on-a-phone.jpg) |
+
+### Version 230
+
+- **What is under a reel is there from the first, and nothing under it moves as its page
+  wakes.** Version 227 drew a reel's player as its script leaves it, but not what is under it
+  (round 108, Lee, 1536 x 730; traced afterwards on every page with a player, at five computer
+  sizes). As a made reel's page opened, what is under it came in four goes over half a second
+  once its scripts had asked for the reel: Send, then Make another reel, Too much to take in?
+  and the day it is deleted, then Keep it, between two that were there; the section under them
+  moved down 169 pixels. At 1280 x 800 its words, drawn with their first line alone (the page
+  holds none of the reel's own), grew a line as the script put them in, moving the buttons,
+  Send and My notes' box 31 pixels down. On an example's page at 1536 x 730 and 1366 x 650,
+  where the button to fill the screen sits under the picture, the script showed that button,
+  the bar beside it grew 18 pixels, and Send came under it, at the foot of the first screen.
+  Now the service draws what is under a made reel as far as it knows the reel is made (Send
+  once it is written, Keep it on this device named as the script names it, the video, Too much
+  to take in?, the day it is deleted), with room for the words of a scene's longest, as a page
+  opened while it was made keeps, and the Play under the picture plain while the big one is
+  over it. boot.js, which runs before the page is drawn, says that the scripts are on, so Send
+  and the button to fill the screen are there from the first and are out of sight only without
+  them; how Send will pass a link on, so the room for Now paste the link is kept from the
+  first on a computer and not on a phone; and whether this device made the reel, so its maker
+  has Make another reel from the first and not Want one of your own?. Traced before and after,
+  at 1536 x 730, 1366 x 650, 1280 x 800, 1920 x 1080 and 390, for whoever made the reel (from
+  the make page, and from the button for Chrome, with its key in the address) and whoever was
+  sent it: from the first picture to the reel playing, nothing under the picture moves. What
+  still comes with the script moves nothing: the reel's first picture, its length, the marks
+  on the bar where each scene starts, and the microphone in My notes.
+
+| A made reel's page at 1280 x 800 (top two rows) and an example's at 1536 x 730 (bottom two), before (first and third rows) and after: as the service draws it, its scripts held back (left), and once they have woken (right) |
+| --- |
+| ![Eight pictures of the bottom of a reel's player and what is under it. Top row, before: the page as drawn has the reel's name, one line of words, a gold Play key and no buttons under the player; once woken, the words have room for two lines, every key is plain, a length shows, My notes' box has moved down, and Send it to someone, Keep it on this computer and Make another reel have come under it. Second row, after: the page as drawn is already as it is once woken, with all three buttons under it. Third row, before: an example's player as drawn has a short bar under its picture, no button to fill the screen, a gold Play and nothing under it; once woken, the bar is taller with the button at its end, and Send it to someone has come under the player, everything moved down. Bottom row, after: the page as drawn is already as it is once woken.](log/v230-a-reels-page-opens-with-all-under-it.jpg) |

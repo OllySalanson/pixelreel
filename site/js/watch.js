@@ -76,6 +76,9 @@ export function startWatching() {
   const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
   if (maker) document.getElementById('own')?.setAttribute('hidden', '');
   for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end [data-send], .reel-end .reel-end-sent')) offer.remove();
+  // as boot.js said before the page was drawn, for site.css to show Make another reel from the first: said again, as it knows
+  if (maker) document.documentElement.dataset.made = 'yes';
+  else delete document.documentElement.dataset.made;
   // and its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel
   // Jo made, nothing said it was theirs)
   if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren('That is your reel.');
@@ -115,6 +118,9 @@ export function startWatching() {
 
   // send.js works the buttons that pass the reel on: its link is good as soon as it is written, even while Peter is still recording
   const sends = holder.querySelectorAll('button[data-send]');
+  // the page is drawn with nothing to send while the reel is written, or once it could not be made (reel.html), and is kept so
+  // as it wakes, for what wakes Send shows every one (send.js)
+  if (holder.dataset.state === 'writing' || holder.dataset.state === 'failed') for (const send of sends) send.hidden = true;
 
   // The tab says how the making goes, for whoever has gone to another tab meanwhile: Making, then
   // Ready once it can be played, until it is played, or Not made. A page opened once the reel was

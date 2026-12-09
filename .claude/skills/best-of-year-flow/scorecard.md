@@ -53,7 +53,8 @@ page's line) one of Maureen's; and Versions 217 (the keyboard stays on the reel 
 218 (the ring round the bar under a reel shows) and 220 (the skip link's ring white, as the
 bar's are) three of Priya's; and Versions 224 (high contrast keeps what the colours showed) and
 226 (in high contrast, the scenes run into the screen's own colour) two of Maureen's; and
-Version 227 (a reel's page opens as its script will leave it) one of Lee's.
+Versions 227 (a reel's page opens as its script will leave it) and 230 (what is under it is there
+from the first) two of Lee's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -322,19 +323,23 @@ rest on Olly's own: By invitation, the privacy page's Draft, no one named behind
 notes and Add a note, the send arrow, the two makes, Sound on, Free small and grey. Measured:
 half a second after Make my reel the reel's page looked ready to play (Play, its buttons on, the
 name Your reel) a quarter of a second before its script showed the wait, and a page made already
-went ready, waiting, ready (Version 227 took both). Measured, not faults: Examples underlined in
-the bar while Questions showed (its pointer's underline; with the pointer on Questions, at 125%
-and at 100%, Questions takes it, and the home page marks no section); the page jumping as Lee
-typed and as Pause was pressed (the walk's own presses scroll each button to the middle of the
-screen); Every scene has half drawn, a scene caught mid-change, and the home player's words half
-typed (each drawn as it comes). Measured for later: at 125% the lines under a player's picture
-and its frame's foot are four screen pixels and a blended fifth (the picture's height is a
-fraction of a pixel, 355.484 on the make page; snapping it to the 4 pixel grid makes the bar's
-top line five clean pixels, but the bar's own 18 pixels and the words' heights leave the rest
-off it); the microphone in My notes comes a moment after the page; the buttons under a made reel
-come one by one as its page asks for it. Not yet measured: the everyday icons' pixels three
-screen pixels wide and four tall at 125%; the pixel lettering in the pictures soft; Why do cats
-knead blankets? the one Try one on two lines at 1536.
+went ready, waiting, ready (Version 227 took both). Measured after: what is under a made reel
+came in four goes as its page woke, the section under it moving down 169 pixels; at 1280 x 800
+its words grew a line as the script put them in, moving its buttons 31 pixels; and on an
+example's page at 1536 x 730 and 1366 x 650 the bar under the picture grew 18 pixels as the
+button to fill the screen came, and Send under it (Version 230 took all three). Measured, not
+faults: Examples underlined in the bar while Questions showed (its pointer's underline; with the
+pointer on Questions, at 125% and at 100%, Questions takes it, and the home page marks no
+section); the page jumping as Lee typed and as Pause was pressed (the walk's own presses scroll
+each button to the middle of the screen); Every scene has half drawn, a scene caught mid-change,
+and the home player's words half typed (each drawn as it comes). Measured for later: at 125% the
+lines under a player's picture and its frame's foot are four screen pixels and a blended fifth
+(the picture's height is a fraction of a pixel, 355.484 on the make page; snapping it to the 4
+pixel grid makes the bar's top line five clean pixels, but the bar's own 18 pixels and the
+words' heights leave the rest off it); the microphone in My notes comes a moment after the page.
+Not yet measured: the everyday icons' pixels three screen pixels wide and four tall at 125%; the
+pixel lettering in the pictures soft; Why do cats knead blankets? the one Try one on two lines
+at 1536.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -694,3 +699,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Lee: 4. Wait | A reel's page opens as its script will leave it (Version 227): the first three seconds after Make my reel, and of a made reel's page, traced before and after at 1536 x 730, with Play pressed while its play.json was held back and with it blocked | 3 | 3, until walked again |
 | 9 Dec 2026 | Sam, phone: 5. Watch | On a phone on its side, a reel's keys in full screen stand clear of the bar and the screen's edge (Version 228): an example's page in full screen at 740 x 360, 844 x 390 and 932 x 430, with the usual letters and the biggest, before and after | 3 on a phone | 3 on a phone, the end card left |
 | 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, Reelie says Hello! over its head, clear of the cottage (Version 229): every saying at 320, 360, 390, 412, 600, 740, 768, 844 and 932 wide, with the usual letters, the biggest and OpenDyslexic, before and after | 3 on a phone | 3 on a phone, until marked again |
+| 9 Dec 2026 | Lee: 4. Wait | What is under a reel is there from the first, and nothing under it moves as its page wakes (Version 230): a made reel's page and an example's, traced from the first picture at five computer sizes and on a phone, for whoever made it and whoever was sent it, before and after | 3 | 3, until walked again |

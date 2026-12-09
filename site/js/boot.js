@@ -17,6 +17,12 @@
   try {
     const mine = JSON.parse(localStorage.getItem('pixelreel-mine') || '[]');
     if (Array.isArray(mine) && mine.some((reel) => typeof reel?.id === 'string' && !(typeof reel.expires === 'string' && Date.parse(reel.expires) <= Date.now()))) root.dataset.mine = 'yes';
+    // And whether the reel this page is for (/r/<id>) was made here: its maker has its key, kept,
+    // or in the address the page was opened at, which its script keeps (takeKey, mine.js). Its
+    // page offers them Make another reel beside it from the first moment, and not Want one of
+    // your own? under it, both for whoever they send it to (watch.js says so again once it wakes).
+    const id = /^\/r\/([A-Za-z0-9_-]{22})$/.exec(globalThis.location?.pathname ?? '')?.[1];
+    if (id && (mine.some((reel) => reel?.id === id && reel.key) || new URLSearchParams(location.hash.slice(1)).has('key'))) root.dataset.made = 'yes';
   } catch {
     // nothing kept: a first visit
   }
@@ -25,6 +31,13 @@
   // appearing once the scripts have run and pushing everything under it down. Without the
   // scripts, or a voice, site.css keeps it out of sight.
   if (globalThis.speechSynthesis && globalThis.SpeechSynthesisUtterance) root.dataset.speech = 'yes';
+  // That the scripts are on, so what needs them is there from the start, the button to fill the
+  // screen and Send, rather than appearing once they have run and pushing what is under them
+  // down (round 108); without them, site.css keeps those out of sight. And how Send passes a link
+  // on (send.js, phoneShare): to a phone's own way of sending, which says nothing on the page, or
+  // by copying it, which says so under the button, in room kept for it where it will say it.
+  root.dataset.scripts = 'on';
+  root.dataset.sharing = globalThis.navigator?.share && globalThis.matchMedia?.('(pointer: coarse)').matches ? 'phone' : 'copy';
 
   // The bar across the top. Bigger letters and wider typefaces need more room than a fixed
   // rule can know, so this measures: it lets go of one thing at a time (site.css says what

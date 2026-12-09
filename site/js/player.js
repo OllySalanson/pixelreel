@@ -200,7 +200,7 @@ export class ReelPlayer {
     next.onclick = onward;
     this.soundKey.onclick = () => this.player?.toggleMuted();
     if (this.fullKey) {
-      this.fullKey.hidden = false;   // it needs this script, so it is not seen without it
+      this.fullKey.hidden = false;   // it needs this script, so it is not seen without it (site.css), nor on a page kept from before that said so itself
       this.fullKey.onclick = () => this.toggleFull();
       this.root.addEventListener('fullscreenchange', () => this.filled(document.fullscreenElement === this.root));
     }
