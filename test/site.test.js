@@ -575,6 +575,8 @@ describe('making a reel has a page of its own', () => {
     assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\)::before \{ top: auto; bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2\); right: calc\(1\.1rem \+ var\(--u\)\); \}/);
     assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\)::after \{ top: auto; bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2 \+ \(var\(--play\) - var\(--h\)\) \/ 2\);/);
     assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\) > \.poster-meta \{ margin-right: calc\(1\.1rem \+ var\(--play\) \+ var\(--u\) \* 4\); min-height: calc\(var\(--play\) \+ var\(--u\) \* 3\); align-content: center; \}/, 'beside a line as tall as it is');
+    // with its length under its kind it is a column, which that centred across: 62 to 87 pixels in from the name (round 74, Maureen)
+    assert.match(foot, /\n {2}\.meta-under \.poster:has\(> \.shot\[data-reel\]\) > \.poster-meta \{ align-content: normal; justify-content: center; \}/, 'a column at the name\'s edge, set in its height');
     assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\) \{ --play: [^;]+; position: relative; container-type: inline-size; \}/, 'the poster is what it measures');
   });
 
