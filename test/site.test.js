@@ -1781,6 +1781,10 @@ describe('before the page is drawn', () => {
     assert.match(html.home, /<p class="chip chip-hello">By invitation, for now\. Hello\.<\/p>\s*<p class="chip chip-back"><a href="\/yours">Welcome back\. Your reels <span aria-hidden="true">&gt;<\/span><\/a><\/p>/);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.chip-back \{ display: none; \}\n:root\[data-mine\] \.chip-back \{ display: inline-block; \}\n:root\[data-mine\] \.chip-hello \{ display: none; \}/);
+    // each with its capitals in its middle and a "y" or the underline clear of its foot: the pixel font keeps room above its
+    // capitals, and the chip's words sat 3 pixels low, the foot of either a pixel from its edge (round 86, Sam). Lifted, not
+    // grown: the chip is as tall as it was, so nothing under it moves
+    assert.match(css, /\n\.chip \{ [^\n]*padding: 0\.15rem 0\.8rem 0\.35rem; font: 1\.5rem\/1\.1 var\(--pixel\);/);
     // and Your reels has the way to another, under them
     assert.match(html.yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>\s*<a class="btn btn-gold btn-big" href="\/make">Make another reel<\/a>\s*<\/div>/);
     // as near them as one reel is to the next

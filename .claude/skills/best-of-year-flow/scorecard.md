@@ -40,8 +40,8 @@ Versions 193 (the frame stays put whatever was asked), 194 (a part of the page s
 bar), 195 (a question's + and - alike, in the middle of their box), 196 (the row under a reel
 clear of its frame's shadow) and 197 (Rename at the card's edge) five of Lee's; Version 198
 (what My notes says moves nothing) one of Priya's; and Versions 199 (the full screen key's lines
-are the bar's), 200 (the home page's buttons end with its player) and 201 (the sign over a reel
-being made keeps its width) three of Sam's.
+are the bar's), 200 (the home page's buttons end with its player), 201 (the sign over a reel being
+made keeps its width) and 202 (the chip's words in its middle) four of Sam's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -129,18 +129,19 @@ while a reel was made the key was dimmed lines and all, so the bar's line went g
 (Version 199 took it); on the home page the three buttons under the player ended 4 pixels right
 of its frame at 320, 390 and 412, where a reel's own page lines them up with it (Version 200
 took it); the WRITING sign over a reel being made grew a dot wider with each of its dots, so
-both its edges moved, 2 picture pixels a dot (Version 201 took it). Not yet measured: the
-welcome-back chip's underline 1 point from its foot; the home page's letter 7 points over its
-words and 14 from the screen's edge; a grey strip under the pension reel's Play; Your reels'
-card's shadow 10 points from the edge and its Play 36 by 39; under a reel, 90 points over Too
-much to take in? and 8 under it. The walk's own: the clock at 0:19 four seconds after Play
-(measured on the stand: 0:05 at 5 seconds; the walk's press is slow, as in rounds 50 and 65);
-white squares over two words (a picture caught changing); Keep it white beside cream (the walk's
-pointer). Olly's, by design or on this card already: Free and the gold button a screen down on a
-phone; Add Pixel Reel to Claude over Works with every Claude plan; the make page's reel first;
-the rooms kept under a caption and in My notes; the end card; two ways to make another; "Peter";
-the top of the row under the frame at the foot of the screen while a reel is made; the make page
-empty of the reel just made.
+both its edges moved, 2 picture pixels a dot (Version 201 took it); the chip at the top of the
+home page, Welcome back or By invitation, had its words 3 pixels low, its underline or a "y" a
+pixel from its foot, at every width (Version 202 took it). Not yet measured: the home page's
+letter 7 points over its words and 14 from the screen's edge; a grey strip under the pension
+reel's Play; Your reels' card's shadow 10 points from the edge and its Play 36 by 39; under a
+reel, 90 points over Too much to take in? and 8 under it. The walk's own: the clock at 0:19 four
+seconds after Play (measured on the stand: 0:05 at 5 seconds; the walk's press is slow, as in
+rounds 50 and 65); white squares over two words (a picture caught changing); Keep it white
+beside cream (the walk's pointer). Olly's, by design or on this card already: Free and the gold
+button a screen down on a phone; Add Pixel Reel to Claude over Works with every Claude plan; the
+make page's reel first; the rooms kept under a caption and in My notes; the end card; two ways
+to make another; "Peter"; the top of the row under the frame at the foot of the screen while a
+reel is made; the make page empty of the reel just made.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -409,3 +410,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam: 5. Watch | The full screen key's lines are the bar's (Version 199): its lines counted on the bar's at 390 and 320, ready and while a reel is made | 3 | 3 |
 | 9 Dec 2026 | Sam: 1. Land | The home page's buttons end with its player (Version 200): measured at 320, 390, 412 and with the biggest letters | 3 | 3 |
 | 9 Dec 2026 | Sam: 4. Wait | The sign over a reel being made keeps its width (Version 201): its edges sampled in the picture as its dots came and went | 4 | 4 |
+| 9 Dec 2026 | Sam: 7. Come back | The chip's words in its middle (Version 202): rows counted at four desktop sizes and on phones, nothing under it moved | 4 | 4 |
