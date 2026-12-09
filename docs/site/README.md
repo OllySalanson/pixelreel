@@ -3871,3 +3871,23 @@ they were not checked by speech-to-text this time.
 | My notes on the make page at 1280 x 800, a red line at Make my reel's top: a long YouTube link typed in, then pressed before the change, then pressed after it |
 | --- |
 | ![Three views of the My notes panel on the night blue. In the first, a long YouTube link fills the line and Make my reel sits under it, its top on a thin red line. In the second, after pressing, the line and Make my reel have jumped up well off the red line and gold words under the button say "Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here." In the third, the same words stand over the line instead, and the line and Make my reel are where they were, the button's top on the red line.](log/v198-what-my-notes-says-moves-nothing.jpg) |
+
+### Version 199
+
+- **The full screen key's lines are the bar's.** On a phone (any player under 31rem across)
+  the full screen key stands at the end of the bar under the picture, which is made as tall as
+  the key for it, with its cream lines inside it. The key kept the lines it has over a picture,
+  drawn outside it, so they stood 4 pixels over and under the bar's: a step at each end where
+  the two met. And while a reel was made, the key, off, was dimmed lines and all, so the bar's
+  line went grey along it (round 86, Sam: "its box is 4 points taller than the scene bar at top
+  and bottom"). There its lines over and under it are now inside it, on the bar's own, and when
+  it is off only its picture is dimmed, as a key's words are. Counted in pixels at 390 and 320,
+  on the home page, the make page and a reel's page, ready and while a reel is made: the key's
+  lines are the bar's rows, cream. On a computer, and on a full screen, the key over the
+  picture's corner is as it was. `scripts/site-fit.js` says all well on the home page, the make
+  page and an example's at 320, 390 and 1280, and `scripts/site-press.js` on the home page at
+  390.
+
+| The bar under a reel's picture on a 390 phone, four times as big: before the change (top) and after (bottom), while the reel is made (left) and once it is ready (right) |
+| --- |
+| ![Four close-ups of a dark bar with cream lines over and under it, ending in a square key with a full screen mark. In the top pair the key's own cream lines stand a little higher and lower than the bar's, a step at each end, and on the left, while the reel is made, the key's lines are grey. In the bottom pair the bar's lines run straight on over and under the key, cream on both, and on the left only the key's mark is dimmed.](log/v199-the-full-screen-keys-lines-are-the-bars.jpg) |

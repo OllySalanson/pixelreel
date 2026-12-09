@@ -243,6 +243,13 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel { container: reel / inline-size; }
 @container reel (max-width: 31rem) {
   .reel:not(.is-full) .reel-full { top: 100%; bottom: auto; right: 0; }
+  /* there its lines over and under it are the bar's, inside it, as the bar's are: drawn outside it as over the picture,
+     they stood 4 pixels over and under the bar's, a step at each end of the line where the two met; and off while a
+     reel is made, only its picture is dimmed, as a key's words are, not the bar's line, which was grey along it
+     (round 86, Sam) */
+  .reel:not(.is-full) .reel-full { box-shadow: inset 0 var(--u) 0 0 var(--frame), inset 0 calc(var(--u) * -1) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
+  .reel:not(.is-full) .reel-full:disabled { opacity: 1; background: rgba(11, 18, 32, 0.72); }
+  .reel:not(.is-full) .reel-full:disabled .ico { opacity: 0.4; }
   /* (as tall and as short while a reel is still being made, when it shows how far that has got, with the button there,
      off, as the keys are: so nothing moves once it is ready. The bar was as wide as the picture until then, and grew
      shorter as the button joined it, just as it filled to its end: round 50) */

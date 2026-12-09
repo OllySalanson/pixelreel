@@ -38,8 +38,9 @@ takes the room its shadow leaves), 190 (under a reel, what Send did has its room
 start), 191 (Keep it keeps its width) and 192 (Play without a dark box) four of Jo's; and
 Versions 193 (the frame stays put whatever was asked), 194 (a part of the page starts under the
 bar), 195 (a question's + and - alike, in the middle of their box), 196 (the row under a reel
-clear of its frame's shadow) and 197 (Rename at the card's edge) five of Lee's; and Version 198
-(what My notes says moves nothing) one of Priya's.
+clear of its frame's shadow) and 197 (Rename at the card's edge) five of Lee's; Version 198
+(what My notes says moves nothing) one of Priya's; and Version 199 (the full screen key's lines
+are the bar's) one of Sam's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -117,6 +118,26 @@ link the box selects. Olly's, by design or on this card already: the make page's
 Play first, My notes empty beside a reel, a title card's words coming in, the cats on two lines,
 "Sound on", the room under a short caption, "deleted on" and "Kept until", "Works with every
 Claude plan".
+
+Sam walked again 9 December 2026, round 86, after Version 198 (390 x 844, an iPhone's user agent
+at its pixel density, from a friend's link: the home page, then a reel about their cat), marked
+by a fresh agent: Land 3, Understand 3, Start 4, Wait 4, Watch 3, Share 4, Come back 4. New, and
+measured: on a phone the full screen key at the end of the bar under the picture had its lines
+drawn outside it, 4 pixels over and under the bar's, a step at each end where they met, and
+while a reel was made the key was dimmed lines and all, so the bar's line went grey along it
+(Version 199 took it); on the home page the three buttons under the player end 4 pixels right of
+its frame at 390, where a reel's own page lines them up with it (Version 184). Not yet
+measured: the WRITING tag's dots changing its width; the welcome-back chip's underline 1 point
+from its foot; the home page's letter 7 points over its words and 14 from the screen's edge; a
+grey strip under the pension reel's Play; Your reels' card's shadow 10 points from the edge and
+its Play 36 by 39; under a reel, 90 points over Too much to take in? and 8 under it. The walk's
+own: the clock at 0:19 four seconds after Play (measured on the stand: 0:05 at 5 seconds; the
+walk's press is slow, as in rounds 50 and 65); white squares over two words (a picture caught
+changing); Keep it white beside cream (the walk's pointer). Olly's, by design or on this card
+already: Free and the gold button a screen down on a phone; Add Pixel Reel to Claude over Works
+with every Claude plan; the make page's reel first; the rooms kept under a caption and in My
+notes; the end card; two ways to make another; "Peter"; the top of the row under the frame at
+the foot of the screen while a reel is made; the make page empty of the reel just made.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -382,3 +403,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Lee: 6. Share | The row under a reel clear of its frame's shadow (Version 196): 20 pixels under the cream line at six sizes, on a made reel's page and an example's | 3 | 3 |
 | 9 Dec 2026 | Lee: 7. Come back | Rename at the card's edge (Version 197): Rename, Delete and their questions measured at four sizes and the biggest letters | 4 | 4 |
 | 9 Dec 2026 | Priya: 3. Start a first reel | What My notes says moves nothing (Version 198): the line and Make my reel measured still at three computer sizes and the biggest letters | 3 | 3 |
+| 9 Dec 2026 | Sam: 5. Watch | The full screen key's lines are the bar's (Version 199): its lines counted on the bar's at 390 and 320, ready and while a reel is made | 3 | 3 |

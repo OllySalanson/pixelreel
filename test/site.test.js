@@ -1982,6 +1982,18 @@ describe('the big Play over a reel\'s picture', () => {
   });
 });
 
+describe('the full screen key at the end of a small player\'s bar', () => {
+  it('has the bar\'s lines over and under it, bright even while it is off', () => {
+    // drawn outside it, as over a picture, its lines stood 4 pixels over and under the bar's, and while a reel was made
+    // the whole key was dimmed, lines and all, so the bar's line went grey along it (round 86, Sam)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const small = css.slice(css.indexOf('@container reel (max-width: 31rem) {'));
+    assert.match(small, /^@container reel \(max-width: 31rem\) \{[^@]*\n {2}\.reel:not\(\.is-full\) \.reel-full \{ box-shadow: inset 0 var\(--u\) 0 0 var\(--frame\), inset 0 calc\(var\(--u\) \* -1\) 0 0 var\(--frame\), calc\(var\(--u\) \* -1\) 0 0 0 var\(--frame\), var\(--u\) 0 0 0 var\(--frame\); \}/);
+    assert.match(small, /^@container reel \(max-width: 31rem\) \{[^@]*\n {2}\.reel:not\(\.is-full\) \.reel-full:disabled \{ opacity: 1; [^}]*\}\n {2}\.reel:not\(\.is-full\) \.reel-full:disabled \.ico \{ opacity: 0\.4; \}/, 'off, only its picture is dimmed');
+    assert.match(small, /\.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); margin-right: 2\.75rem; \}/, 'the bar as tall as the key, its lines inside it');
+  });
+});
+
 describe('what My notes says', () => {
   it('stands over the line beside the player, so the line and Make my reel stay where they were', () => {
     // under the button, in a panel as tall as the player, it took its room from above: the line and the button just
