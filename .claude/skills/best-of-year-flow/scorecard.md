@@ -409,7 +409,8 @@ Marked from the walk's pictures by a fresh agent (round P1, before Version 219):
 Its 3s for Clear in step 3 and No dead ends in step 6 are Olly's (the arrow key beside Make my
 reel; the two makes). Its Polish 3s, besides 1 and 2 above: in step 2, Reelie's smoke and gold
 blocks against the Hello! box and the teal button, a dark strip down the left of the menu and
-Make it comfy, and Biggest and Very roomy on rows of their own there; in step 5, the end card
+Make it comfy (Version 223 took it), and Biggest and Very roomy on rows of their own there (each
+shown in its own size: kept); in step 5, the end card
 and full screen sideways; in step 6, the link's picture, its frame against the top edge, and
 the ragged buttons sideways (3 above). Not yet measured.
 
@@ -627,3 +628,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Priya: 1. Land | The skip link's ring white, as the bar's are (Version 220): the first Tab on the home page and the make page at 1280 x 800, before and after | 3 | 3, until walked again |
 | 9 Dec 2026 | Sam, phone: 2. Understand | A poster's Play in its foot on a phone, clear of its picture (Version 221): the examples at 320, 360, 390, 412, 768 and 1280, and Your reels at 390, before and after | 3 on a phone | 3 on a phone |
 | 9 Dec 2026 | Sam, phone: 6. Share | Held on its side, a phone's buttons under a reel are one width (Version 222): a made reel's page at 844 x 390, 932 x 430, 740 x 360, 390, 768, 1280 and 1366 x 650, and an example's page sideways, before and after | 3 on a phone | 3 on a phone |
+| 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, the menu and Make it comfy have no line down the screen's edge (Version 223): both panels at 390, 430, 768 and 1280, and with the biggest letters at 430 and 768, before and after | 3 on a phone | 3 on a phone |

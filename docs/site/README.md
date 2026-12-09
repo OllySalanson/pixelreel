@@ -4329,3 +4329,21 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the buttons under a made reel on a phone held on its side, 844 x 390 |
 | --- |
 | ![Two pictures of the dark page under a reel. On the left, before, five buttons one under the other at the left of a narrow column, each as wide as its words: a gold Send it to someone, cream Keep it on this phone and Make another reel, then Too much to take in? and two teal buttons, Make a simpler one and Make a shorter one, their right edges all at different places. On the right, after, the same five buttons are each as wide as the column, their words in the middle, one straight edge down each side.](log/v222-sideways-the-buttons-one-width.jpg) |
+
+### Version 223
+
+- **On a phone, the menu and Make it comfy have no line down the screen's edge.** Both are
+  panels at the right, over the page, with a 4 pixel line at their left between the two. On a
+  phone each fills the screen, so there is no page beside it, and the line stood down the
+  screen's left edge, a dark strip (a light one on Night paper) with nothing beside it, and the
+  panel's words 4 pixels further from that edge than from the other (round P1 on a phone, Sam;
+  a fresh marker named it). Now the line is there only where the screen is wider than the
+  panel, worked out in the page's own letters as the panel's width is, so with the biggest
+  letters a 430 phone's panels have none either, and a tablet's and a computer's keep theirs.
+  Measured at 390, 430, 768 and 1280, and with the biggest letters at 430 and 768.
+  `scripts/site-fit.js`, which opens both, says all well at 390 and 1280 through all 27
+  settings, and `scripts/site-press.js` at 390.
+
+| Before (left) and after (right): the menu open on a phone, 390 x 844 |
+| --- |
+| ![Two pictures of the top of the menu: the word Menu, a Close button, and rows for Home, marked You are here, and Make a pixel reel. On the left, before, a dark line runs down the screen's left edge. On the right, after, there is none, and the rows stand as far from the left edge as from the right.](log/v223-the-panels-edge-only-beside-the-page.jpg) |

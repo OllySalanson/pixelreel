@@ -1201,7 +1201,11 @@ dialog { color: var(--ink); }
 }
 
 /* ---------------------------------------------------------------- make it comfy */
-.comfort { position: fixed; width: min(28rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: var(--u) solid var(--line); background: var(--card); overflow: auto; }
+/* a panel at the right, over the page, with a line at its left between the two (the menu's is the same). Where it fills the
+   screen, on a phone, there is no page beside it and no line: the line stood down the screen's left edge, a 4 pixel dark
+   strip, and its words 4 pixels further from that edge than from the other (round P1 on a phone, Sam). The line goes
+   where the screen is no wider than the panel, measured in the page's own letters, as the panel is */
+.comfort { position: fixed; width: min(28rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 28rem) * 100, var(--u)) solid var(--line); background: var(--card); overflow: auto; }
 .comfort::backdrop { background: rgba(4, 7, 14, 0.55); }
 .comfort-in { padding: 1.5rem; display: grid; gap: 1.5rem; }
 .comfort-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -1236,7 +1240,7 @@ dialog { color: var(--ink); }
 /* ---------------------------------------------------------------- the menu */
 /* Where the bar across the top has no room for its links, they are here: a list of big rows,
    a picture and a few words each, in a panel like Make it comfy's. */
-.menu { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: var(--u) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
+.menu { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 26rem) * 100, var(--u)) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
 .menu::backdrop { background: rgba(4, 7, 14, 0.55); }
 .menu-in { display: grid; gap: 1.25rem; padding: 1.5rem; }
 .menu-list { display: grid; gap: calc(var(--u) * 4); padding: var(--u); }

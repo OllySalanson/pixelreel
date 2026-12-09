@@ -2939,6 +2939,12 @@ describe('the menu, where the bar has no room for its links', () => {
   const SVG = '<svg class="px"[^>]*>[\\s\\S]*?</svg>';
   const menuOf = (page) => /<dialog class="menu" id="menu"[^>]*>([\s\S]*?)<\/dialog>/.exec(page)?.[1] ?? '';
 
+  it('has a line at its left, as Make it comfy has, only where there is page beside it', () => {
+    // filling a phone's screen, the line stood down the screen's left edge, a dark strip with nothing beside it (round P1 on a phone, Sam)
+    assert.match(css, /\n\.menu \{ position: fixed; width: min\(26rem, 100vw\);[^\n]* border-left: clamp\(0px, \(100vw - 26rem\) \* 100, var\(--u\)\) solid var\(--line\);/);
+    assert.match(css, /\n\.comfort \{ position: fixed; width: min\(28rem, 100vw\);[^\n]* border-left: clamp\(0px, \(100vw - 28rem\) \* 100, var\(--u\)\) solid var\(--line\);/, 'each as wide as its own panel');
+  });
+
   it('has a Menu button on every page, shown only when the links are not', () => {
     for (const name of pages) assert.match(html[name], /<a class="top-menu" href="#more" data-open="menu">Menu<\/a>/, name);
     assert.match(css, /\n\.top-menu \{ display: none; \}/, 'out of sight while the links have room');
