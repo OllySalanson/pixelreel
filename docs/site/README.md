@@ -3720,3 +3720,20 @@ they were not checked by speech-to-text this time.
 | The foot of a reel's page at 1536 x 730, before the change (top) and after (bottom), before Keep is pressed (left) and just after (right): at the top, Remove it from this computer pushes Make another reel to a second row and everything under it down; at the bottom, Take it off this computer is as wide as Keep it was, and nothing moves |
 | --- |
 | ![Four pictures of the buttons under a reel on a dark page: a gold Send it to someone, cream Keep it on this computer and Make another reel, then Too much to take in? with two teal buttons and the small print. Top right, the second button says Remove it from this computer, Make another reel has gone down to a row of its own beside gold words, Kept on this computer. It will play with no internet., and everything under it is lower. Bottom right, the second button says Take it off this computer, Make another reel is still beside it, the gold words are on the line under them, and nothing under them has moved.](log/v191-keep-it-keeps-its-width.jpg) |
+
+### Version 192
+
+- **Play without a dark box.** The big Play button wore a dark halo 20 pixels wide, so it
+  would stand out on a busy picture (Version 88 took it off a reel that opens on its title).
+  On any other first picture it lay over the reel's own picture as a dark box: on the pension
+  letter, the letter showed bright above and below it and grey beside it, and at a reel's end
+  it dimmed the last picture round Play again the same way. Play already stands clear of any
+  picture by its own edge, 4 pixels of near black round its gold, as every button on the site
+  does, so the halo is gone, and the picture round Play is the picture. Looked at on the home
+  page's letter and the letter's own page at 412 and 1280, and at the end of the letter on the
+  home page. `scripts/site-fit.js` says all well on the home page and a reel's page at 320, 390
+  and 1280, and `scripts/site-press.js` on the home page at 390.
+
+| The home page's letter at 1280 (top) and the letter's own page on a 412 phone (bottom, at 1.6 times), before (left) and after (right) |
+| --- |
+| ![Four pictures of a reel's first picture, a letter on a starry blue sky with a gold Play button over its middle and a label, ONCE A YEAR, under it. On the left, a dark box round Play greys the letter beside it, and the letter shows bright above and below the box. On the right, there is no box: the letter is bright all round Play, whose own black edge keeps it clear.](log/v192-play-without-a-dark-box.jpg) |
