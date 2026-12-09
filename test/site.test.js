@@ -16,6 +16,8 @@ import { leadsHere, lineUpRows, startMenu } from '../site/js/menu.js';
 import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
+import { canRecord } from '../site/js/hearing.js';
+import { speechHere } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
 import { endAtWord, lengthWords, LONG_NAME, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
@@ -1977,7 +1979,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, at = null } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, at = null, hearing = {} } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -1992,7 +1994,8 @@ describe('before the page is drawn', () => {
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe() {} disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
-      navigator: share ? { share() {} } : {}, matchMedia: (query) => ({ matches: coarse && query === '(pointer: coarse)' }),
+      navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator }, matchMedia: (query) => ({ matches: coarse && query === '(pointer: coarse)' }),
+      ...Object.fromEntries(Object.entries(hearing).filter(([name]) => name !== 'navigator')),
       ...(at ? { location: new URL(at, 'https://reels.example'), URLSearchParams } : {})
     };
     page.document = {
@@ -2039,6 +2042,28 @@ describe('before the page is drawn', () => {
     assert.equal(boot({ share: true }).page.html.dataset.sharing, 'copy', 'a computer that could share copies the link, as send.js does');
     assert.equal(boot({ coarse: true }).page.html.dataset.sharing, 'copy', 'and a phone that cannot');
     assert.equal(boot().page.html.dataset.scripts, 'on', 'and that the scripts are on, for what needs them');
+  });
+
+  it('says how My notes\' microphone can hear, as notes.js will find, so it is in the line from the first moment', () => {
+    // round 108: it came a moment after the page, once the scripts had run, into the room kept for it at the end of the line
+    class Speech {}
+    const record = { navigator: { mediaDevices: { getUserMedia() {} } }, AudioWorkletNode: class {}, AudioContext: class {} };
+    const browsers = [
+      [{ webkitSpeechRecognition: Speech, navigator: {} }, 'speech'],   // Chrome, Edge, Safari
+      [{ SpeechRecognition: Speech, ...record }, 'speech'],
+      [{ webkitSpeechRecognition: Speech, ...record, navigator: { ...record.navigator, brave: {} } }, 'record'],   // Brave, whose own does not work
+      [record, 'record'],   // Firefox
+      [{ navigator: {} }, undefined],
+      [{ webkitSpeechRecognition: Speech, navigator: { brave: {} } }, undefined]
+    ];
+    for (const [hearing, said] of browsers) {
+      assert.equal(boot({ hearing }).page.html.dataset.microphone, said);
+      // as the scripts will find it
+      assert.equal(said === 'speech' ? Boolean(speechHere(hearing)) : said === 'record' ? !speechHere(hearing) && canRecord(hearing) : !speechHere(hearing) && !canRecord(hearing), true, String(said));
+    }
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\nhtml:not\(\[data-microphone\]\) \.mynotes-mic, html\[data-microphone='record'\] \.mynotes-mic:not\(\[data-mic='on'\] \.mynotes-mic\) \{ display: none !important; \}/, 'out of sight where it cannot hear, or would record for a service that cannot write it down');
+    for (const page of ['make', 'reel']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /data-mic="\{\{mic\}\}"/, page);
   });
 
   it('says whether the reel a page is for was made on this device, so it offers its maker Make another reel from the first moment', () => {
@@ -2593,7 +2618,7 @@ describe('what the make-one box takes, on the home page', () => {
       const keys = [...form.matchAll(/<button class="mynotes-key mynotes-[a-z]+" id="mynotes-([a-z]+)" aria-label="([^"]+)" title="([^"]+)" type="(button|submit)"([^>]*)><svg class="ico"[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>/g)];
       assert.deepEqual(keys.map(([, id, label, title, type, more]) => [id, label, title, type, more.trim()]), [
         ['file', 'Add a photo or a PDF', 'Add a photo or a PDF', 'button', ''],
-        ['mic', 'Speak', 'Speak', 'button', 'aria-pressed="false" hidden'],   // shown by the script, where the microphone can hear
+        ['mic', 'Speak', 'Speak', 'button', 'aria-pressed="false"'],   // there from the start where the microphone can hear (site.css, boot.js)
         ['save', 'Add this note', 'Add this note', 'submit', 'hidden']        // shown by the script, once there are words to add
       ], name);
       assert.equal((box.match(/<button/g) ?? []).length, 4, `${name}: three small keys and one button with words`);

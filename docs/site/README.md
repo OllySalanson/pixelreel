@@ -4531,3 +4531,22 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the end of a reel at 390 x 844 (top), Make a pixel reel about this at 360 x 740 (middle), and Add Pixel Reel to your phone at 320 x 640 (bottom) |
 | --- |
 | ![Six pictures of buttons. Top: The end. Another? over a gold button; on the left, before, Your pension letter, in plain / words, with words alone on the second line; on the right, after, Your pension letter, / in plain words. Middle: a teal button with a play mark; before, Make a pixel reel about / this; after, Make a pixel / reel about this. Bottom: a gold button; before, Add Pixel Reel to your / phone; after, Add Pixel Reel / to your phone.](log/v231-a-buttons-words-in-two-halves.jpg) |
+
+### Version 232
+
+- **My notes' microphone is in the line from the first.** The microphone at the end of the
+  line to write in came a moment after the page, once its script had found whether the browser
+  can hear (round 108, Lee: on the make page and beside every made reel, at every size). Now
+  boot.js, which runs before the page is drawn, finds it as notes.js will: the browser's own
+  speech recognition, but in Brave, whose own does not work, or recording for the service to
+  write down; and site.css shows the microphone from the start where it can hear, and where it
+  would record, only on a page that says the service can write it down (`data-mic`). A test
+  runs boot.js on six browsers' worth of what they have, Chrome's, Safari's, Brave's,
+  Firefox's and none, and checks it says what notes.js will find. Pictured on the make page at
+  1366 x 650 with its scripts held back, before and after; probed as Chrome (the microphone
+  there from the first) and as Brave on a service that does not write speech down (out of
+  sight from the first, as before once woken).
+
+| My notes on the make page at 1366 x 650, before (top) and after (bottom): as the service draws it, its scripts held back (left), and once they have woken (right) |
+| --- |
+| ![Four pictures of the end of My notes: the last thing to try, How do bees make honey?, the line to write in, Add a note, with a paperclip at its start, and Make my reel under it. Top left, before, as drawn: no microphone at the end of the line. Top right, once woken: a microphone has come at its end. Bottom, after: the microphone is there in both.](log/v232-the-microphone-from-the-first.jpg) |

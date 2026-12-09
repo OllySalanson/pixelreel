@@ -388,7 +388,7 @@ const suggestHtml = () => TRY_ONE.map((words) => `<button class="btn btn-gold bt
 /**
  * My notes, as it stands before its script wakes it (site/js/notes.js): its name, the list,
  * and one line to write in, with a paperclip before it (a photo or a PDF) and a microphone
- * after it, which gives way to an arrow once there are words to add. Then the one button
+ * after it where it can hear (site.css, as boot.js says), which gives way to an arrow once there are words to add. Then the one button
  * that makes the reel: Make my reel on the make page, Make my next reel beside a reel. Every key is drawn ten pixels wide, half the size of the page's
  * pixel art, with strokes two of them wide (one --u). The two templates are pictures the script puts in the list: a PDF's, and a
  * note's X. The same on every page that has it: `first` is the make page, where
@@ -416,7 +416,7 @@ export function notesHtml(first = false, { shown = false } = {}) {
   <form class="mynotes-add" id="mynotes-add">
     ${key('file', 'file', 'Add a photo or a PDF', ' type="button"')}
     <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="done" aria-label="Add a note" placeholder="Add a note"></textarea>
-    ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false" hidden')}
+    ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}
     ${key('save', 'save', 'Add this note', ' type="submit" hidden')}
     <input id="mynotes-files" type="file" accept="application/pdf,image/*" hidden>
   </form>

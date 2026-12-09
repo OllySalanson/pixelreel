@@ -38,6 +38,12 @@
   // by copying it, which says so under the button, in room kept for it where it will say it.
   root.dataset.scripts = 'on';
   root.dataset.sharing = globalThis.navigator?.share && globalThis.matchMedia?.('(pointer: coarse)').matches ? 'phone' : 'copy';
+  // And how My notes' microphone can hear here, as notes.js will find (speechHere, and canRecord
+  // in hearing.js): the browser's own speech recognition, but in Brave, or by recording for the
+  // service to write down, where its page says the service can (data-mic, site.css). So the
+  // microphone is in the line from the start, rather than coming once the scripts have run.
+  if (!globalThis.navigator?.brave && (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition)) root.dataset.microphone = 'speech';
+  else if (globalThis.navigator?.mediaDevices?.getUserMedia && globalThis.AudioWorkletNode && globalThis.AudioContext) root.dataset.microphone = 'record';
 
   // The bar across the top. Bigger letters and wider typefaces need more room than a fixed
   // rule can know, so this measures: it lets go of one thing at a time (site.css says what
