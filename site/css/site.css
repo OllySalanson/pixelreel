@@ -247,7 +247,9 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel { --focus: #ffffff; --cast: rgba(3, 6, 12, 0.55); position: relative; margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); background: var(--navy); color: var(--cream);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
 .ways .reel { --cast: rgba(20, 27, 45, 0.16); }
-.reel-screen { position: relative; background: #000; }
+/* behind a reel's picture until its script draws it, a moment on every page with one: the sky its title stands in, which
+   its picture's own sky takes over from, not black, which no picture has (round 113); as a reel being made has had since round 108 */
+.reel-screen { position: relative; background: linear-gradient(#0b1220, #24476b); }
 .reel canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; }
 .reel-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1.75rem 0.7rem 1.5rem; min-height: 4.5rem;
   font: 800 1.75rem/1 var(--font); color: #141b2d; background: var(--gold); border: 0; cursor: pointer; white-space: nowrap;
@@ -349,9 +351,8 @@ html.reel-filling { overflow: hidden; }
 .reel-keys button:disabled { pointer-events: none; }
 .reel.is-waiting .reel-words, #watch:not([data-state="ready"]) > .watch-pair > .reel .reel-words { min-height: 2lh; }
 [data-state="ready"] > .watch-pair > .reel.is-waiting .reel-words { min-height: 0; }   /* a reel the page says is made only waits a moment for its first words: no room kept, as it would be taken back at once */
-/* a reel being made, before its script draws Reelie on the screen: the sky Reelie stands in, not black (round 108); and the name
-   it has while Claude writes it, unseen, as its script puts what was asked for there (watch.js), in the room the title keeps */
-.reel.is-waiting:not(.is-full) .reel-screen { background: linear-gradient(#0b1220, #24476b); }
+/* the name a reel being made has while Claude writes it, unseen, as its script puts what was asked for there (watch.js), in the
+   room the title keeps */
 .reel-title[data-naming] { visibility: hidden; }
 /* the make page's player keeps room for all that the page Make my reel opens may say under its picture while it waits
    (MAKING_ROOM, service/site.mjs), and for two lines, as that page does, so pressing it moves nothing (round 80, Lee). Only

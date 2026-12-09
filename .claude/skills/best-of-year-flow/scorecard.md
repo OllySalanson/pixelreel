@@ -392,9 +392,10 @@ at its end (the walk's check for Play matched Play again, as in round 112). Not 
 Make it comfy's panel changing shape as she picks (Done drops under its heading once
 OpenDyslexic is picked, and is out of sight once the panel scrolls); the box's first line cut by
 its top edge once her question fills it; the chosen Cream with a dark gold bar under it that the
-chosen Biggest and Roomy have not; the player 9 pixels higher once Play is pressed; the page's
-scrollbar a pale square about 12 pixels tall on the home page at her size; a reel's picture
-black for a moment before it is drawn.
+chosen Biggest and Roomy have not; the page's scrollbar a pale square about 12 pixels tall on
+the home page at her size. Measured since: a reel's picture black for 300 to 600 milliseconds
+before it is drawn, on every page with one (Version 244 took it); the player 9 pixels higher once
+Play was pressed was the walk's (its press puts what it presses in the middle of the screen).
 
 ## Why each mark under 5
 
@@ -830,3 +831,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Priya: 5. Watch | The full screen key is solid (Version 241): the key over the offside rule's One moment at 1280 x 800 and beside the bar at 390 x 844, at 2x, before and after |
 | 9 Dec 2026 | Sam, phone: 2. Understand | The footer's tagline and small print start with its logo and links (Version 242): measured at 320, 360, 390, sideways at 844, 1280 and 1366 | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Maureen: 1. Land | Round 113 marked; a page in the letters someone chose is drawn in them from the first (Version 243): a reel's page, the make page and the home page with OpenDyslexic and with Atkinson, opened and by a press on a link, frames and font timings before and after | 3 | 3 |
+| 9 Dec 2026 | Maureen: 1. Land | No black box before a reel's picture (Version 244): the screen before drawing on the home page, the make page and a reel's page at 1280 x 800, from pictures taken as fast as the browser gives them, before and after | 3 | 3 |

@@ -879,7 +879,8 @@ describe('waiting for a reel that is being made', () => {
     assert.match(player(page('ready', 'Your reel')), /<p class="reel-title">Your reel<\/p>/, 'a reel that kept that name');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-title\[data-naming\] \{ visibility: hidden; \}/);
-    assert.match(css, /\n\.reel\.is-waiting:not\(\.is-full\) \.reel-screen \{ background: linear-gradient\(#0b1220, #24476b\); \}/, 'the sky Reelie stands in, not black, till it is drawn');
+    assert.match(css, /\n\.reel-screen \{ position: relative; background: linear-gradient\(#0b1220, #24476b\); \}/, 'the sky Reelie stands in, not black, till it is drawn, as every reel has (round 113)');
+    assert.doesNotMatch(css, /\.reel-screen \{[^}]*background: #000/, 'black behind no reel\'s picture');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /px\.sky\('#0b1220', '#24476b'\);/, 'the sky of the wait\'s own picture');
     assert.match(watch, /\n {2}const ready = holder\.dataset\.state === 'ready';\n {2}if \(!ready\) playable\(false\);/);
