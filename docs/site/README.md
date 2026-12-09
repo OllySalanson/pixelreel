@@ -4233,3 +4233,22 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): a made reel's page at 1280 x 800, after Tab to the big Play, Space, three seconds, and Space again |
 | --- |
 | ![Two pictures of a reel's page. On the left, before, the page has scrolled down past the reel: only the foot of its frame shows under the bar, with Send it to someone, Too much to take in? and the cream section below, and the reel is still playing out of sight. On the right, after, the page has not moved: the reel Why the sky is blue is paused on its third scene, Into the air, and its gold Play key under the picture has the keyboard's ring.](log/v217-the-keyboard-stays-on-the-reel.jpg) |
+
+### Version 218
+
+- **The keyboard's ring round the bar under a reel's picture shows.** With the keyboard on the
+  bar (Where you are in the reel, whose arrow keys move through the reel), its ring was 4
+  white pixels close round it, straight against the bar's own cream lines over and under it,
+  so it showed only as those lines grown thicker: a fresh marker could not see it at 1280 x
+  800 (round 103, Priya with only the keyboard). That close ring was the site's first
+  version's. Now the ring stands 4 pixels clear over and under the bar, as round every key,
+  and is cut where the bar ends, so on every page the frame's own lines close it: the player's
+  sides, the line beside My notes, and on a phone the full screen key beside the bar. Over the
+  bar, that key stands in front of the ring. Nothing moves, as a ring is drawn over what is
+  round it. Seen on a made reel's page, the home page's two players, a reel over the page and
+  full screen at 1280 x 800, with the biggest letters at 1366 x 650, and on a 390 phone.
+  `scripts/site-fit.js` and `scripts/site-press.js` say all well at 1280 and 390.
+
+| Before (top) and after (bottom): a made reel's page at 1280 x 800 with the keyboard on the bar under the picture, at twice the size |
+| --- |
+| ![Two pictures of the foot of a reel's picture, a bar of dark segments under it, and the reel's name, Why the sky is blue, under that. In the top one, before, a white line runs straight against each of the bar's cream lines, so they look like thicker cream lines. In the bottom one, after, a white line runs over and under the bar with a dark gap between it and the bar's cream lines, from the frame's left edge to its right.](log/v218-the-ring-round-the-bar-shows.jpg) |
