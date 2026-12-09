@@ -1929,6 +1929,17 @@ describe('a short laptop screen', () => {
   });
 });
 
+describe('the big Play over a reel\'s picture', () => {
+  it('stands clear of it by its own dark edge, with no dark box round it over the picture', () => {
+    // a halo 20 pixels wide dimmed whatever of the opening picture lay round Play, a dark box with the picture
+    // showing above and below it (round 75, Jo); its edge, 4 pixels of near black, keeps it clear on any picture
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), big = /\n\.reel-big \{([\s\S]*?)\}/.exec(css)?.[1] ?? '';
+    assert.match(big, /box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 #05080f, calc\(var\(--u\) \* -1\) 0 0 0 #05080f, var\(--u\) 0 0 0 #05080f,/);
+    assert.match(big, /, 0 calc\(var\(--u\) \* 2\) 0 0 #05080f; $/, 'its edge is the last of its shadows');
+    assert.doesNotMatch(css, /--big-halo/, 'and no halo for a picture to put back');
+  });
+});
+
 describe('the buttons under a reel on a phone', () => {
   it('end where the frame round the reel does, not 8 pixels past it', () => {
     // the frame stands 12 pixels in at its right on a phone (for its shadow) and 8 at its left; a button a row wide less the usual
