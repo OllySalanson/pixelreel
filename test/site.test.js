@@ -1115,6 +1115,17 @@ describe('what a reel offers at its end, taller than its picture', () => {
   });
 });
 
+describe('a step\'s number', () => {
+  it('hangs over its card\'s corner on a computer, and on a phone stands flush with its left edge, clear of the screen\'s', () => {
+    // hung out to the left on a phone too, its edge stood 2 pixels from the screen's (round 65, Dev; round 75, Jo)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.step \.step-n \{ position: absolute; margin: 0; top: calc\(var\(--u\) \* -4\); left: calc\(var\(--u\) \* -4\);/);
+    const phone = /\n@media \(max-width: 40rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.match(phone, /\n {2}\.step \.step-n \{ left: 0; \}/);
+    assert.match(phone, /^ {2}:root \{ --gutter: 1\.125rem; \}/m, 'a phone\'s gutter is 18 pixels: 16 of it was the number\'s');
+  });
+});
+
 describe('a poster\'s shadow', () => {
   it('is a night one in the night, and on Your reels\' paper the paper one every other card there casts', () => {
     // round 65 (Priya): on Your reels a poster cast a dark grey block beside the page's beige shadows

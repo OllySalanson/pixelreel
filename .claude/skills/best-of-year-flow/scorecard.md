@@ -21,7 +21,8 @@ frame stays put when Make my reel is pressed), 181 (Make my reel lines up with t
 four of step 3's, Version 184 (on a phone, the buttons under a reel end where its frame does)
 one of step 6's, Version 185 (the end names the reel) one of step 5's, Version 186 (a
 poster on paper casts a paper shadow) one of step 7's, and Version 187 (a poster's foot lines up
-with its name) one of steps 2's and 7's.
+with its name) one of steps 2's and 7's, and Version 188 (on a phone, a step's number keeps
+clear of the screen's edge) one of step 2's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -36,6 +37,20 @@ be what it is or what it does; the home page's letter half under its Play. The r
 card already, Olly's, or the walk's own: the reel "skipping its first three scenes" was the
 walk's press of Play taking 14 seconds to come back on a busy machine, and the page "jumping" on
 Send its press of the end card's Send, as before.
+
+Jo walked again 9 December 2026, round 75, after Version 187 (a reel's link opened on a 412 x
+915 Android phone with nothing kept), marked by a fresh agent: Land 3, Understand 4, Watch what
+they were sent 4, Start their own 3, Wait 4, Watch their own 4, Share 4, Come back 4. New, and
+measured: every step's number on a phone (How it works, and a reel's Every scene) stood 2
+pixels from the screen's edge (Version 188 took it); beside the reel, the frame round the
+player and My notes stands 16 pixels in at its right for a shadow that is 12 on a phone, so on
+the dark it ends 8 pixels short of the cream sections' buttons (the player alone keeps 12).
+New, not yet measured or changed: "Now paste the link" comes two buttons under Link copied,
+and moves Too much to take in? down 62 pixels; the ready picture's Play stands on a dark box
+over the reel's own picture. Olly's or the walk's own: the first screen of a sent reel names
+Pixel Reel only in its logo (Land's Clear 3), My notes and Make my next reel on a reel Jo was
+sent, the make page's words, the box's send arrow, "Claude"; Keep it white beside cream (the
+walk's last tap left it lit), and the page 4 pixels higher at the end (the walk scrolled it).
 Not marked, as they are the walk's own doing or measured false: the page "jumping to the top" on
 Send at 1366 x 650 (the walk presses the Send on the reel's end card, which was off the screen,
 and the browser brings it into view, as in round 50); a clock at 0:17 four seconds after Play
@@ -75,9 +90,10 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    the offside pitch (in the poster's foot since Version 179, where it has room; still in the
    picture's corner on a phone's small posters); a card's title on two lines nearer its picture
    (kept: see above). On a 320 phone the steps' numbers stand 2 pixels from the screen's edge
-   (Dev, Polish 4). Small pixel labels in the pictures; the examples start on the ninth screen
-   at 1280 (Speed 4). Version 187 took the examples' kind and length standing in from their
-   names with the biggest letters at 1366 x 650 (Maureen, round 74).
+   (Dev, Polish 4; Version 188 took it, and the same on a reel's Every scene, Jo). Small pixel
+   labels in the pictures; the examples start on the ninth screen at 1280 (Speed 4). Version
+   187 took the examples' kind and length standing in from their names with the biggest letters
+   at 1366 x 650 (Maureen, round 74).
 3. **Start a first reel.** Olly's words (My notes, Add a note) and his icon keys (Lee could not
    tell the box's send arrow from Make my reel); the biggest gold thing is the Play of a reel
    about making one. Polish: a thing to try on two lines where the others take one (Priya:
@@ -85,7 +101,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    308 at every computer size; kept, as fitting it would take smaller letters, cramped room
    round them, or new words that Peter names in the make page's reel and would have to record
    again), and with a long question typed in, words alone on a line (Lee); with the biggest
-   letters at 1366 x 650 the box and Make my reel are under the foot of the screen (Maureen). Version 180 took the frame narrowing when Make my reel is pressed
+   letters at 1366 x 650 the box and Make my reel are under the foot of the screen (Maureen).
+   Version 180 took the frame narrowing when Make my reel is pressed
    (Priya, Lee), Version 181 Make my reel standing 4 pixels wider at each side than the box over
    it (Priya), Version 182 the things to try squeezed into a strip that scrolled while a long
    question is typed, and Version 183 the browser's grey scrollbar in the line (Lee).
@@ -294,3 +311,5 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | 7. Come back | A poster on paper casts a paper shadow (Version 186): Your reels with two reels at 1280 x 800 | 3 | 3 |
 | 9 Dec 2026 | All, round 74 | Walked again as Maureen after Version 186, marked by a fresh agent | 3 | 3 |
 | 9 Dec 2026 | 2. Understand, 7. Come back | A poster's foot lines up with its name (Version 187): measured on the home page and Your reels at five sizes and three letter sizes | 3 | 3 |
+| 9 Dec 2026 | All, round 75 | Walked again as Jo, sent a reel on a 412 phone, after Version 187, marked by a fresh agent | 3 | 3 |
+| 9 Dec 2026 | 2. Understand | On a phone, a step's number keeps clear of the screen's edge (Version 188): measured at 320, 390 and 412 on the home page and a reel's page | 3 | 3 |

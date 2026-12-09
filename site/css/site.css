@@ -1314,6 +1314,9 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .specimen-cap { padding-inline: 0.9rem; }
   .theatre-in { padding: 1rem; }
   .theatre-foot .btn { width: calc(100% - var(--u) * 2); }
+  /* a step's number stands over its card's top, flush with its left edge: hung out to the left as well, as on a
+     computer, it stood 2 pixels from the screen's edge (round 65, Dev; round 75, Jo) */
+  .step .step-n { left: 0; }
   .faq summary { font-size: 1.1875rem; padding: 1rem 1.1rem; }
   .faq details p { padding: 0 1.1rem 1.1rem; }
 }
