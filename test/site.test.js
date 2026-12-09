@@ -2037,6 +2037,7 @@ describe('what the make-one box takes, on the home page', () => {
     // beside the player a long question squeezed them into a strip that scrolled (round 65): there they give way to
     // words being written in the line too, unless one is ticked; under the player the panel grows, and they stay
     assert.match(readFileSync(root('site/js/notes.js'), 'utf8'), /\n {4}panel\.classList\.toggle\('is-writing', words\);/, 'the panel says while words are being written in its line');
+    assert.match(css, /\n\.mynotes-list, \.mynotes-try, \.mynotes-box \{ scrollbar-color: var\(--frame\) var\(--night\); \}/, 'and anything in My notes that scrolls has a cream scrollbar, never the browser\'s grey (round 65, Lee)');
     assert.match(css, /\n@media \(min-width: 62rem\) \{ \.mynotes\[data-first\]\.is-writing > \.mynotes-try:not\(:has\(\[aria-pressed='true'\]\)\) \{ visibility: hidden; \} \}/, 'beside the player, where the panel is no taller than it');
     assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\)/, 'which is where the panel stands beside it');
     assert.match(html.make, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first/);

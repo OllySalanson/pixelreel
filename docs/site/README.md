@@ -3557,3 +3557,17 @@ they were not checked by speech-to-text this time.
 | My notes on the make page at 1536 x 730 with a long question typed in, before (left): the things to try squeezed into a strip with a grey scrollbar over the line; after (right): they have given way, and the line has the room |
 | --- |
 | ![Two pictures of the dark blue My notes panel. On the left, under the heading, Try one and a single suggestion, Why do cats knead blankets?, sit in a short box with a grey scrollbar, just above a tall box of typed words about an energy bill. On the right the suggestions are gone, leaving plain room under the heading, and the same box of typed words sits above Make my reel.](log/v182-try-one-gives-way.jpg) |
+
+### Version 183
+
+- **No grey scrollbar in My notes.** My notes' list of notes has always had its scrollbar in
+  the panel's own colours, cream on night, as its frames are. Its line to write in and its
+  things to try did not, so a long question typed into the line (it grows to 240 pixels, then
+  scrolls) brought up the browser's grey scrollbar on white, the only one on the page (round
+  65's marker for Lee). Now everything that scrolls in My notes has the cream on night one.
+  Looked at with a long question typed in at 1536 x 730 and 390 x 844;
+  `scripts/site-fit.js` and `scripts/site-press.js` say all well on the make page at both.
+
+| My notes' line with a long question typed in, at 1536 x 730 (left) and 390 x 844 (right), drawn at twice the size: before (top), a grey scrollbar on white down its right side; after (bottom), a cream one on the line's own night blue |
+| --- |
+| ![Four close pictures of a dark box of typed words about an energy bill, with a paperclip at the bottom left and an arrow key at the bottom right. In the top two a light grey scrollbar on a white strip runs down beside the words. In the bottom two the strip is the box's own dark blue and the bar is cream.](log/v183-cream-scrollbar-in-the-line.jpg) |

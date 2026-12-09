@@ -16,8 +16,9 @@ step 5's First use, and step 6's Everyone and No dead ends. Down: step 5's Clear
 ways on at a reel's end, two of them gold) and step 6's Polish (Maureen: with the biggest
 letters at 1366 x 650 the Add a note box is cut by the foot of the screen there too). Version
 179 (a poster's Play in its foot) takes one of step 2's Polish faults, and Versions 180 (the
-frame stays put when Make my reel is pressed), 181 (Make my reel lines up with the box over it)
-and 182 (Try one gives way to a question being written) three of step 3's.
+frame stays put when Make my reel is pressed), 181 (Make my reel lines up with the box over it),
+182 (Try one gives way to a question being written) and 183 (no grey scrollbar in My notes)
+four of step 3's.
 Not marked, as they are the walk's own doing or measured false: the page "jumping to the top" on
 Send at 1366 x 650 (the walk presses the Send on the reel's end card, which was off the screen,
 and the browser brings it into view, as in round 50); a clock at 0:17 four seconds after Play
@@ -62,12 +63,11 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 3. **Start a first reel.** Olly's words (My notes, Add a note) and his icon keys (Lee could not
    tell the box's send arrow from Make my reel); the biggest gold thing is the Play of a reel
    about making one. Polish: a thing to try on two lines where the others take one (Priya),
-   and with a long question typed in, words alone on a line and the browser's grey scrollbar in
-   the line (Lee); with the biggest letters at 1366 x 650 the box and Make my reel are under the foot of
+   and with a long question typed in, words alone on a line (Lee); with the biggest letters at 1366 x 650 the box and Make my reel are under the foot of
    the screen (Maureen). Version 180 took the frame narrowing when Make my reel is pressed
    (Priya, Lee), Version 181 Make my reel standing 4 pixels wider at each side than the box over
-   it (Priya), and Version 182 the things to try squeezed into a strip that scrolled while a
-   long question is typed (Lee).
+   it (Priya), Version 182 the things to try squeezed into a strip that scrolled while a long
+   question is typed, and Version 183 the browser's grey scrollbar in the line (Lee).
 4. **Wait.** Polish (Sam, Priya, Lee, Maureen): once the row under the frame comes, only its top
    shows at the foot of the screen (Sam at 390 x 844; Lee at 1536 x 730, its top 40 pixels); the
    length and the scene marks change after "Your reel is ready" (Priya, Dev); with the biggest
@@ -170,9 +170,8 @@ who is behind it and what happens to what they type.
 ## Next
 
 Weakest first, earliest in the flow on a tie. Step 2's 3s are Olly's words but for Polish, whose
-faults Version 179 took or which are kept or the walk's own. Then step 3's Polish: the grey
-scrollbar in the line while a long question is typed, and words alone on a line there (Lee); a
-thing to try on two lines (Priya). Then step 4's: the row under the frame at the foot of the screen (Sam,
+faults Version 179 took or which are kept or the walk's own. Then step 3's Polish: words
+alone on a line while a long question is typed (Lee); a thing to try on two lines (Priya). Then step 4's: the row under the frame at the foot of the screen (Sam,
 Lee). Then step 5's: at the end the words under the picture still the last scene's (Priya), and
 the two makes. Then step 6's: on a phone the buttons under the player standing out past the
 frame round it and My notes (Dev). Then step 7's: a poster's grey shadow on Your reels (Priya).
@@ -260,3 +259,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | 3. Start a first reel | The frame stays put when Make my reel is pressed (Version 180): measured equal at 1280 x 800, 1536 x 730, 1366 x 650 and 1920 x 1080 | 3 | 3 |
 | 9 Dec 2026 | 3. Start a first reel | Make my reel lines up with the box over it (Version 181): measured at 1280 x 800 and 390 x 844 | 3 | 3 |
 | 9 Dec 2026 | 3. Start a first reel | Try one gives way to a question being written (Version 182): typed and emptied with keys at 1536 x 730, 1366 x 650 (biggest letters) and 390 x 844 | 3 | 3 |
+| 9 Dec 2026 | 3. Start a first reel | No grey scrollbar in My notes (Version 183): looked at with a long question at 1536 x 730 and 390 x 844 | 3 | 3 |

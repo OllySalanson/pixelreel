@@ -821,7 +821,11 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 /* The notes fill the room between the name and the line, as in a chat: the newest sits just
    above the line it was written in, and they scroll when there are many. (The first one's
    margin, not an alignment, pushes them down, so that the top of a long list can still be reached.) */
-.mynotes-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--u) * 2); margin-inline: calc(var(--u) * -1); padding: var(--u); scrollbar-color: var(--frame) var(--night); }
+.mynotes-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--u) * 2); margin-inline: calc(var(--u) * -1); padding: var(--u); }
+/* whatever scrolls in My notes has its scrollbar in the panel's own colours, cream on night as its frames are, never the
+   browser's grey on white: the notes, the things to try, and a long question in the line (round 65: Lee typed one, and
+   the line had the only grey scrollbar on the page) */
+.mynotes-list, .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--night); }
 .mynotes-list > :first-child { margin-top: auto; }
 .mynotes-note { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: var(--u) var(--u) var(--u) calc(var(--u) * 3); background: #1d3050; font-size: 1.125rem; line-height: 1.45; }
 .mynotes-note > p { max-width: none; padding-block: 0.25rem; }
