@@ -780,6 +780,11 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-foot button[data-send][hidden] { display: inline-flex !important; visibility: hidden; }
 .watch-sent { font-weight: 700; color: var(--gold); }
 .watch-sent:empty { display: none; }
+/* what Send did keeps its room where the link is copied (send.js), as the end card's does: said, it moved Too much to
+   take in? and the small print 35 pixels down (round 75, Jo). Keep's words have that room while Send has said nothing */
+.watch-sent[data-room]:not([data-room='']):empty { display: block; }
+.watch-sent[data-room]:empty::before { content: attr(data-room); visibility: hidden; }
+#watch-sent:empty:has(~ #watch-keep-says:not(:empty)) { display: none; }
 .watch-again { margin-top: 0.5rem; }
 .watch-again > p:first-child { flex-basis: 100%; font-weight: 500; color: var(--cream); }
 /* a reel made from the notes left on another: the way back to that one, over the player */
