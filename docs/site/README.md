@@ -4794,3 +4794,19 @@ they were not checked by speech-to-text this time.
 | A reel's page at 1366 x 650 with OpenDyslexic chosen, the bar across its top: before, as first drawn (top) and once its letters came (second); after, as first drawn (third) and later (bottom) |
 | --- |
 | ![Four dark bars across the top of a page, one under another. The first has Pixel Reel, Menu, a gold Make a pixel reel, Claude and Aa in plain sans-serif letters, with Menu and the gold button further right. The second, the same page a moment later, is in OpenDyslexic: wider letters, Menu and the gold button moved left. The third and fourth, after, are both in OpenDyslexic, the same as each other.](log/v243-the-chosen-letters-from-the-first.jpg) |
+
+### Version 244
+
+- **No black box before a reel's picture.** Behind a reel's picture, until its script draws it,
+  was black, a colour no picture on the site has: for 300 to 600 milliseconds after a page
+  first showed, on the home page, the make page and every reel's page at 1280 x 800 (and longer
+  wherever the scripts come slowly), the player was a black box with Play on it, then the
+  picture came, mostly a night sky (round 113, Maureen's marker; measured on each page from
+  pictures taken as fast as the browser gives them). Now it is the sky a title stands in, which a
+  reel being made has had since Version 227 (round 108), from `#0b1220` at the top to
+  `#24476b`; the picture's own sky, `#0f1a2c` at its top, takes over from it with hardly a
+  change. A full screen keeps its night round the picture.
+
+| The home page's player at 1280 x 800 before its script draws it (left) and once it has (right): before (top), black; after (bottom), the night sky |
+| --- |
+| ![Four pictures of the home page's player, two by two. Top left: a black screen with a gold Play button and the full screen key. Top right: the same screen drawn, a night sky with PIXEL REEL, a moon and hills. Bottom left: the screen before drawing is now a dark blue sky, darker at the top, with Play on it. Bottom right: drawn, as top right.](log/v244-sky-behind-every-reel.jpg) |
