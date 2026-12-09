@@ -4673,3 +4673,25 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): Your reels at 1280 x 800 drawn at 2x, Rename pressed (top), Delete pressed (middle), and Rename reached with Tab (bottom) |
 | --- |
 | ![Six pictures in three rows, each the foot of a reel's card on cream paper and what is under it. Top: the box for a new name with its blue ring, Save and Cancel under it. On the left, before, the ring lies on the card's dark bottom line, and Save's word stands higher than Cancel's. On the right, after, a strip of the card's shadow shows between its line and the ring, and Save and Cancel sit on one line. Middle: Delete it for good?, with a gold Yes, delete it and the link No, keep it; on the left the gold button's words stand higher than the link's, on the right they sit on one line. Bottom: Rename with a blue ring and Delete beside it; on the left the ring touches the card's line, on the right it stands clear of it.](log/v237-under-a-card-clear-of-it.jpg) |
+
+### Version 238
+
+- **On a phone, a heading of two sentences breaks between them, and no question or card leaves
+  a word alone.** The headings were balanced, two even lines, with no thought for where a
+  sentence ends: at 390, "Real reels. Go / on, press one.", "Same letter. Two / ways to take it
+  in." and "Hard on the / eyes? Change it.", and at 1280 too, "Three steps. One of / them is
+  pressing play." (round P3 on a phone). Each sentence of a heading of two is now `.whole`, as
+  the line under a made reel is (Version 235): "Real reels. / Go on, press one.", "Hard on the
+  eyes? / Change it.", and on a computer the short ones stay on one line. "Same letter. / Two
+  ways / to take it in." takes a line more at 390, its second sentence being too long for one.
+  The questions were not balanced ("Can someone else read / it?") nor the cards of who it is
+  for ("Of the letter on the / doormat."): both are now, "Can someone / else read it?". The
+  made-up letter's reference keeps "Private and confidential" together on its own line, and the
+  letter stays as dense as it was made to be (Version 3): its title still wraps as it falls. A
+  test keeps every heading of two sentences whole. Measured on the home page at 320, 360, 390,
+  1280 and 1366; `scripts/site-fit.js` says all well on the home page at 320, 390 and 1280 and
+  on `/app` at 390, at all 27 settings, and `scripts/site-press.js` on the home page at 390.
+
+| Before (left) and after (right): the home page on a phone, 390 x 844 |
+| --- |
+| ![Six pairs of pictures. The headings Real reels. Go / on, press one. become Real reels. / Go on, press one.; Same letter. Two / ways to take it in. becomes Same letter. / Two ways / to take it in.; Hard on the / eyes? Change it. becomes Hard on the eyes? / Change it. The question Can someone else read / it? becomes Can someone / else read it?. The card A photo, Of the letter on the / doormat., becomes Of the letter on / the doormat. The letter's reference, Ref: ABS/2026/00417729/DC Private and / confidential, becomes Ref: ABS/2026/00417729/DC / Private and confidential.](log/v238-sentences-kept-whole.jpg) |

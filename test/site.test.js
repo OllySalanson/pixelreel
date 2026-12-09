@@ -1382,6 +1382,28 @@ describe('words in a night band', () => {
   });
 });
 
+describe('a heading of two sentences', () => {
+  it('breaks between them before it breaks inside one, at any width', () => {
+    // round P3 on a phone, at 390: "Real reels. Go / on, press one.", "Same letter. Two / ways to take it in.", "Hard on the / eyes? Change it.";
+    // at 1280 too: "Three steps. One of / them is pressing play."
+    const headings = readdirSync(root('site/pages')).filter((file) => file.endsWith('.html'))
+      .flatMap((file) => [...readFileSync(root(`site/pages/${file}`), 'utf8').matchAll(/<(h[123])\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => [file, m[2]]));
+    const two = headings.filter(([, inner]) => /[.?!] [A-Z]/.test(inner.replace(/<[^>]+>/g, '')));
+    assert.ok(two.length >= 7, two.map(([file, inner]) => `${file}: ${inner}`).join('\n'));
+    for (const [file, inner] of two) {
+      if (file === 'home.html' && inner.startsWith('Watch it. <span>')) continue;   // the top's, whose second sentence has a line of its own
+      assert.match(inner, /^<span class="whole">[^<]+<\/span> <span class="whole">[^<]+<\/span>$/, `${file}: ${inner}`);
+    }
+    // and the questions and the short words on the cards are set as two halves, not "Can someone else read / it?"
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.faq summary \{[^}]*text-wrap: balance; \}/);
+    assert.match(css, /\n\.person p \{[^}]*text-wrap: balance; \}/);
+    // and the made-up letter's reference keeps "Private and confidential" together, the letter itself as dense as ever
+    assert.match(html.home, /<p class="letter-ref"><span class="whole">Ref: ABS\/2026\/00417729\/DC<\/span> <span class="whole">&nbsp; Private and confidential<\/span><\/p>/);
+    assert.match(css, /\n\.letter p \{ max-width: none; margin-bottom: 0\.7rem; text-wrap: wrap; \}/);
+  });
+});
+
 describe('the buttons at the top of the home page', () => {
   it('share a row where they fit, and where they do not are as wide as the widest of them, Watch this whole page too', () => {
     // one under the other they were each as wide as its words, three edges (round 97, Priya)
@@ -2826,7 +2848,7 @@ describe('Make it comfy, tried on the home page', () => {
   it('has a part of its own, between who it is for and the examples, with its reel', () => {
     assert.ok(part.length > 0, 'it is there, and before the examples');
     assert.ok(html.home.indexOf('id="who"') < html.home.indexOf('id="comfy"'));
-    assert.match(part, /<h2 id="comfy-title">Hard on the eyes\? Change it\.<\/h2>/);
+    assert.match(part, /<h2 id="comfy-title"><span class="whole">Hard on the eyes\?<\/span> <span class="whole">Change it\.<\/span><\/h2>/);
     assert.match(part, /<button class="btn btn-reel" type="button" data-reel="site-comfy">Make a pixel reel about this<\/button>/);
     assert.match(html.home, /data-reels="[^"]*site-who site-comfy site-peter[^"]*"/, 'and Watch this whole page plays it in its place');
   });

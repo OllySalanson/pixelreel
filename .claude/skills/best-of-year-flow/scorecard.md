@@ -542,8 +542,41 @@ Measured before believed:
    menu (Version 234 keeps it for a mouse). "Claude is writing / it: 3 scenes so far." broke at
    the wrong word, as did "It / is deleted on 8 January." under the made reel (Version 235). Kept:
    the make page's questions to try, one and two lines tall, as "Why do cats knead blankets?"
-   needs 266 pixels and has 253 at 390 (one line at 412, two each at 360). Not yet measured: the
-   length 0:43 while it was written, 0:42 when ready.
+   needs 266 pixels and has 253 at 390 (one line at 412, two each at 360); and the length, 0:43
+   while it was recorded and 0:42 once ready, as the player counts a guess for each line still
+   to come and puts it right as each is recorded.
+
+Round P3, walked 9 December 2026 after Version 235: Sam again at 390 x 844, landing to coming
+back, sideways and 360 x 740 (49 pictures), by a script that stopped while Customer Care filmed,
+marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 4 | 4 | 3 | 5 | 4 | 4 | 4 | **3** |
+| 2. Understand | 3 | 3 | 4 | 4 | 3 | 4 | 3 | **3** |
+| 3. Start a first reel | 3 | 4 | 4 | 5 | 4 | 4 | 3 | **3** |
+| 4. Wait | 4 | 5 | 4 | 4 | 4 | 5 | 4 | **4** |
+| 5. Watch | 5 | 5 | 3 | 5 | 3 | 4 | 4 | **3** |
+| 6. Share | 4 | 5 | 3 | 5 | 4 | 4 | 4 | **3** |
+| 7. Come back | 5 | 5 | 4 | 5 | 4 | 4 | 5 | **4** |
+
+Measured before believed:
+
+1. Step 2's Polish 3: headings of two sentences broke inside one ("Real reels. Go / on, press
+   one.", at 1280 too), and short lines left a word alone ("Can someone else read / it?");
+   Version 238 took them. Still to do: the footer's tagline and small print stand 4 pixels in
+   from its logo and links (a padding of 4); the strip of film's holes start 10 pixels in and
+   end flush at 390, and one is cut by the edge at 1264. Not so: the top bar's gold button sits
+   4 pixels lower (all four start at 10).
+2. Step 5's Polish 3: the keys "jumping 31 pixels" when Play was pressed was two page loads
+   compared, the reel's page that waited and the same reel's page opened afresh; on the one
+   page they stay at 505 writing, ready and playing. The two Sends at the end are round 25's,
+   and say Link copied together. After Send, the poster's missing words were its title card
+   still drawing.
+3. The 3s for Delight in steps 1, 5 and 6 are the stand's own example reel and its first scene,
+   the link's picture by design (round P1). The 3s for Clear and No dead ends in steps 2 and 3
+   are words, Olly's: My notes for a first question, Claude first, and Make a pixel reel about
+   this with a Play triangle beside Make a pixel reel. Asked.
 
 Fine on a phone, and kept: the wait (Writing, the bar filling, "Claude is writing it: about half
 a minute", ready at about 30 seconds); Play, the clock on real time; the end card with Send; the
@@ -774,3 +807,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 4. Wait | On a phone, the words under a reel break between sentences, not after It nor before "it:" (Version 235): the wait and the line under a made reel at 390, before and after; every line of the wait at 320 at the biggest letters in all three fonts | 4 on a phone | 4 on a phone, until marked again |
 | 9 Dec 2026 | Priya: 5. Watch | Round 112 marked; nothing under a reel moves as it plays and ends (Version 236): a made reel's page at 1280 x 800 before full screen and after it, and four examples played to their end at 390, 1366 x 650 and 1536 x 730, before and after; every page's player against main's at five sizes |
 | 9 Dec 2026 | Priya: 7. Come back | On Your reels, what is under a card stands clear of it (Version 237): Rename, the box for a new name and Delete's question at 1280 x 800 drawn at 2x, before and after, the rings from the keyboard measured against the card's frame |
+| 9 Dec 2026 | Sam, phone: 2. Understand | Round P3 marked; on a phone, a heading of two sentences breaks between them, and no question or card leaves a word alone (Version 238): six of them at 390, before and after; every heading at 320, 360, 390, 1280 and 1366 | 3 on a phone | 3 on a phone, until marked again |
