@@ -457,6 +457,9 @@ Measured on the walk, phones only, worst first by how many phone visitors meet i
    every width to 844: its head 18 or 19 of the scene's pixels under the words, where a bubble
    over it needs 22. Pressed, Press Play!, You rang? and Mind out. ran off a 320 or 360 screen,
    and the smoke rose to the button's foot (Version 229 took all three).
+8. A button whose words wrap left the last alone: "this" under every Make a pixel reel about
+   at 360, "words" under the end's Your pension letter, in plain, and at 320 "phone", "it" and
+   "computer" (Version 231 took them all).
 
 Marked from the walk's pictures by a fresh agent (round P1, before Version 219):
 
@@ -475,7 +478,7 @@ reel; the two makes). Its Polish 3s, besides 1 and 2 above: in step 2, Reelie's 
 blocks against the Hello! box and the teal button (7 above), a dark strip down the left of the menu and
 Make it comfy (Version 223 took it), and Biggest and Very roomy on rows of their own there (each
 shown in its own size: kept); in step 5, the end card
-and full screen sideways (6 above); in step 6, the link's picture, its frame against the top edge, and
+(its Another? button: 8 above) and full screen sideways (6 above); in step 6, the link's picture, its frame against the top edge, and
 the ragged buttons sideways (3 above). Not yet measured.
 
 Fine on a phone, and kept: the wait (Writing, the bar filling, "Claude is writing it: about half
@@ -700,3 +703,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 5. Watch | On a phone on its side, a reel's keys in full screen stand clear of the bar and the screen's edge (Version 228): an example's page in full screen at 740 x 360, 844 x 390 and 932 x 430, with the usual letters and the biggest, before and after | 3 on a phone | 3 on a phone, the end card left |
 | 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, Reelie says Hello! over its head, clear of the cottage (Version 229): every saying at 320, 360, 390, 412, 600, 740, 768, 844 and 932 wide, with the usual letters, the biggest and OpenDyslexic, before and after | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Lee: 4. Wait | What is under a reel is there from the first, and nothing under it moves as its page wakes (Version 230): a made reel's page and an example's, traced from the first picture at five computer sizes and on a phone, for whoever made it and whoever was sent it, before and after | 3 | 3, until walked again |
+| 9 Dec 2026 | Sam, phone: 5. Watch | On a phone, a button's words on two lines are two halves (Version 231): every button that wraps on the home, make, Claude, app, privacy and press pages and an example's page at 320, 360, 390 and 844 x 390, and the end of a reel at 390, before and after | 3 on a phone | 3 on a phone, until marked again |

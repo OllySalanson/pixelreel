@@ -1432,6 +1432,10 @@ describe('the end of a reel, under its picture', () => {
     assert.match(css, /\n\.reel\.all-words \.reel-words > p \{ text-wrap: pretty; \}/);
     // and a question to try, on two lines, as two halves ("up?" stood alone)
     assert.match(css, /\n\.mynotes-try-one \{ [^}]*text-wrap: balance; \}/);
+    // and every button's words, the end's Another? among them: "this" stood alone under Make a pixel reel about, and
+    // "words" under Your pension letter, in plain, on a phone
+    const button = /\n\.btn \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    assert.match(button, /\n {2}text-wrap: balance;/);
   });
 
   it('goes Back from there to the last scene, which the end no longer names, and from a scene to the one before', () => {
