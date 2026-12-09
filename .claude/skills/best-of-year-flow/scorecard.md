@@ -42,7 +42,8 @@ clear of its frame's shadow) and 197 (Rename at the card's edge) five of Lee's; 
 (what My notes says moves nothing) one of Priya's; and Versions 199 (the full screen key's lines
 are the bar's), 200 (the home page's buttons end with its player), 201 (the sign over a reel being
 made keeps its width) and 202 (the chip's words in its middle) four of Sam's; and Versions 203 (the
-eyebrows' words in their middle) and 204 (the gold numbers in their squares) two of Maureen's.
+eyebrows' words in their middle), 204 (the gold numbers in their squares) and 205 (My notes'
+button on the keys' line) three of Maureen's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -152,20 +153,21 @@ heading (THE IDEA, HOW IT WORKS) had its capitals 3 pixels low, 4 with the bigge
 the chip had (Version 203 took it); every gold number's digit sat low in its square too, a
 fifteenth of its size (How it works, the letter's 1 and 2, Add it to Claude's steps and a reel's
 every scene: 16 rows over it and 10 under, 21 and 13 with the biggest letters; Version 204 took
-it). New, not yet measured: at a reel's end Make my next reel ends 4 pixels over the player's
-keys beside it; Too much to take in? and the words under a reel start at the buttons' dark
-edges, 4 pixels left of their faces; the home page's Or watch it player casts a grey shadow on
-the cream where Your reels' card casts beige (Version 186); once Link copied shows over the
-picture, 83 pixels stand over Too much to take in? and 20 under it (Version 190 keeps the room
-for Now paste the link); three gold buttons on the first screen; the full screen key at the end
-of the home player's bar and over the corner of a reel page's picture, and the home player's
-keys in two rows. Olly's, or on this card already: each caption's second line under the foot of
-the screen while it plays, and the make page's box at its foot (the fold with the biggest
-letters at 1366 x 650); By invitation, and Free a screen down; "My notes", "Claude", "Peter";
-her question cut in the title while it is made; My notes empty beside it; Link copied looking
-like a button still to press; "It is deleted on 8 January", with no year; Your reels' small
-Play; the make page the same when she comes back. The walk's own: the clock at 0:14 four seconds
-after Play, and the end card's Send pressed, as before.
+it). Measured: beside the player, My notes' button stood 24 pixels over the frame's foot and the
+player's keys 20, 30 and 26 with the biggest letters, at every computer size (Version 205 took
+it). New, not yet measured: Too much to take in? and the words under a reel start at the
+buttons' dark edges, 4 pixels left of their faces; the home page's Or watch it player casts a
+grey shadow on the cream where Your reels' card casts beige (Version 186); once Link copied
+shows over the picture, 83 pixels stand over Too much to take in? and 20 under it (Version 190
+keeps the room for Now paste the link); three gold buttons on the first screen; the full screen
+key at the end of the home player's bar and over the corner of a reel page's picture, and the
+home player's keys in two rows. Olly's, or on this card already: each caption's second line
+under the foot of the screen while it plays, and the make page's box at its foot (the fold with
+the biggest letters at 1366 x 650); By invitation, and Free a screen down; "My notes", "Claude",
+"Peter"; her question cut in the title while it is made; My notes empty beside it; Link copied
+looking like a button still to press; "It is deleted on 8 January", with no year; Your reels'
+small Play; the make page the same when she comes back. The walk's own: the clock at 0:14 four
+seconds after Play, and the end card's Send pressed, as before.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -437,3 +439,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam: 7. Come back | The chip's words in its middle (Version 202): rows counted at four desktop sizes and on phones, nothing under it moved | 4 | 4 |
 | 9 Dec 2026 | Maureen: 2. Understand | The eyebrows' words in their middle (Version 203): rows counted on every one on four pages at three computer sizes, nothing under them moved | 3 | 3 |
 | 9 Dec 2026 | Maureen: 2. Understand | The gold numbers in their squares (Version 204): rows counted on every one on four pages, at two computer sizes and a phone's, the squares as big | 3 | 3 |
+| 9 Dec 2026 | Maureen: 5. Watch | My notes' button on the keys' line (Version 205): both feet measured over the frame's at five computer sizes, on a reel's page and the make page | 3 | 3 |

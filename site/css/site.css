@@ -1002,6 +1002,11 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
   .mynotes-says { order: 1; }
   .mynotes-add, .mynotes-make { order: 2; }
 }
+/* and its button's foot is on the line the player's keys stand on beside it, 20 pixels over the frame's: with 4 pixels
+   more room under it than its lip takes, it stood 4 higher (round 90, Maureen) */
+@media (min-width: 62rem) {
+  .mynotes .mynotes-make { margin-bottom: calc(var(--u) * 2); }
+}
 
 /* ---------------------------------------------------------------- adding it to Claude, step by step */
 .walk { display: grid; gap: clamp(2.75rem, 5vw, 4.5rem); }

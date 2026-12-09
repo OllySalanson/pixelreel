@@ -2039,6 +2039,17 @@ describe('what My notes says', () => {
     // under the player (a phone) it is still said under the button: the panel grows downwards there, and the words are read in that order
     assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make my reel<\/button>\s*<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
   });
+
+  it('has its button\'s foot on the line of the player\'s keys beside it', () => {
+    // the keys' cream edge stands 20 pixels over the frame's foot (their row keeps 1.25rem and 4 under them, and the edge takes 4);
+    // the button kept 12 under it, its lip and edge taking 8, so it stood 24 over it, 4 higher (round 90, Maureen)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel-keys \{ [^\n]*padding: var\(--u\) calc\(1\.25rem \+ var\(--u\)\) calc\(1\.25rem \+ var\(--u\)\); \}/);
+    assert.match(css, /\n\.mynotes \{ [^\n]*padding: 1rem 1\.25rem 1\.25rem;/);
+    assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.mynotes \.mynotes-make \{ margin-bottom: calc\(var\(--u\) \* 2\); \}\n\}/);
+    // under the player, with no keys beside it, it keeps its room
+    assert.match(css, /\n\.mynotes \.mynotes-make \{ width: auto; margin: var\(--u\) var\(--u\) calc\(var\(--u\) \* 3\);/);
+  });
 });
 
 describe('the keys under a reel on Your reels', () => {
