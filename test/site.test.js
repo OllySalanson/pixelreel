@@ -1785,6 +1785,8 @@ describe('before the page is drawn', () => {
     // capitals, and the chip's words sat 3 pixels low, the foot of either a pixel from its edge (round 86, Sam). Lifted, not
     // grown: the chip is as tall as it was, so nothing under it moves
     assert.match(css, /\n\.chip \{ [^\n]*padding: 0\.15rem 0\.8rem 0\.35rem; font: 1\.5rem\/1\.1 var\(--pixel\);/);
+    // and so does the tag over each section's heading, in capitals: 3 pixels low, 4 with the biggest letters (round 90, Maureen)
+    assert.match(css, /\n\.eyebrow \{ [^\n]*padding: 0\.15rem 0\.8rem 0\.35rem; font: 1\.5rem\/1\.1 var\(--pixel\);/);
     // and Your reels has the way to another, under them
     assert.match(html.yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>\s*<a class="btn btn-gold btn-big" href="\/make">Make another reel<\/a>\s*<\/div>/);
     // as near them as one reel is to the next
