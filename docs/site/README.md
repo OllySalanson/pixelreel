@@ -4118,3 +4118,20 @@ they were not checked by speech-to-text this time.
 | What is it?'s four points at 1536 x 730, red lines down the left of each column, where its words start, and across under each row's first drawing: before (left), the bulb 3 pixels and the paper 6 right of the lines, and the tick 6 above the heart's line; after (right), all four on them |
 | --- |
 | ![Two views of four points on cream paper: a yellow bulb over One idea at a time, a sheet of paper over Big, plain words, a red heart over A warm voice and a green tick over You're in charge, with thin red lines down the left of each column and across under each row's first picture. On the left the bulb and the paper start a little right of their lines and the tick ends above the line under the heart; on the right every picture starts on its column's line and ends on its row's line.](log/v211-pictures-stand-where-their-words-do.jpg) |
+
+### Version 212
+
+- **My notes' scrollbars are square, with no arrows.** Since Version 183, whatever scrolls in
+  My notes (the notes, the things to try, and a long question in the line) has its scrollbar
+  in the panel's own colours, cream on night. But given only its colours the browser drew it
+  its own way: a rounded pill with a loose triangle at each end, the lower one just beside
+  the arrow key, in a panel where everything else is square pixels. Priya pasted in a long
+  article (round 97), and the line showed it. Now, where the browser can draw it so (Chrome,
+  Edge, Safari), it is a square cream bar 8 pixels wide, with no arrows, 4 pixels in from
+  the frame at each end, and the line's words get 7 pixels more room. Where it cannot (Firefox), it keeps the colours alone, as before. Looked at with the
+  article in the line and with twelve notes, at 1280 x 800.
+
+| My notes' line at 1280 x 800 with a long article pasted in, twice as big: before (left), a rounded cream pill near the top and a small triangle at each end of the line's right side, the lower one beside the arrow key; after (right), a small square cream bar, a little in from the frame, and no triangles |
+| --- |
+| ![Two close pictures of a dark box of typed words about airlines selling more seats than a flight has, with a paperclip at the bottom left and a cream arrow key at the bottom right. On the left a rounded cream pill sits near the top of the box's right side, with a tiny cream triangle above it and another at the bottom beside the arrow key. On the right a small square cream bar sits a little below the box's top edge, with no triangles, and the words run a little wider.](log/v212-square-scrollbars-in-my-notes.jpg) |
+
