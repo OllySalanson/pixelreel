@@ -906,8 +906,15 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .mynotes-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--u) * 2); margin-inline: calc(var(--u) * -1); padding: var(--u); }
 /* whatever scrolls in My notes has its scrollbar in the panel's own colours, cream on night as its frames are, never the
    browser's grey on white: the notes, the things to try, and a long question in the line (round 65: Lee typed one, and
-   the line had the only grey scrollbar on the page) */
-.mynotes-list, .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--night); }
+   the line had the only grey scrollbar on the page). And square, as the site's pixels are, a little in from the frame,
+   with no arrows at its ends: given only its colours, the browser drew a rounded pill with a loose triangle at each end,
+   the lower one beside the arrow key (round 97: Priya pasted in a long article). Where a browser cannot draw it so
+   (Firefox), its colours. */
+:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar { width: calc(var(--u) * 2); background: transparent; }
+:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-track { margin-block: var(--u); background: transparent; }
+:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-thumb { background: var(--frame); }
+:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-button { display: none; }
+@supports not selector(::-webkit-scrollbar) { .mynotes-list, .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--night); } }
 .mynotes-list > :first-child { margin-top: auto; }
 .mynotes-note { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: var(--u) var(--u) var(--u) calc(var(--u) * 3); background: #1d3050; font-size: 1.125rem; line-height: 1.45; }
 .mynotes-note > p { max-width: none; padding-block: 0.25rem; }
