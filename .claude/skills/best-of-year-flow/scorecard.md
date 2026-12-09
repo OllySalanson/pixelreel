@@ -49,8 +49,9 @@ Version 211 (the pictures over headings stand where their words do) one of Lee's
 212 (My notes' scrollbars square, with no arrows), 213 (the page's scrollbar in the site's
 colours), 214 (the buttons at the top, one under the other, one width) and 215 (Reelie's Hello!
 clear of the button over it) four of Priya's; and Version 216 (the steps' pictures on the
-page's line) one of Maureen's; and Versions 217 (the keyboard stays on the reel once it starts)
-and 218 (the ring round the bar under a reel shows) two of Priya's.
+page's line) one of Maureen's; and Versions 217 (the keyboard stays on the reel once it starts),
+218 (the ring round the bar under a reel shows) and 220 (the skip link's ring white, as the
+bar's are) three of Priya's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -276,14 +277,15 @@ sight, on the home page, the make page, an example's page and a made reel's; the
 it again did the same (Version 217 took both). Measured, not yet changed: the ring on the bar
 under the picture (Where you are in the reel) is 4 white pixels close round it, beside the bar's
 own cream lines, so it barely shows (Land's 3; Version 218 took it); and the skip link's ring is
-dark blue on the night bar, though the gold link coming into view shows where the keyboard is.
-Measured, not faults: the keyboard starting at the top of the reel's page after Make my reel (it
-is a new page, as any); Tab going from the bar to the reel on the right and then back to the
-buttons under the words (the page's order is a phone's, where the reel stands between the words
-and the buttons: a design call). Olly's, or on this card already: the make page leading with its
-reel, so the box comes after the reel's keys and Try one; the make page's Make a pixel reel
-framed in gold (Version 157), which the marker read as a ring; Try one giving way as she typed
-(round 65); the arrow key beside Make my reel; the two makes; the end's two Sends.
+dark blue on the night bar, though the gold link coming into view shows where the keyboard is
+(Version 220 made it white, as the bar's are). Measured, not faults: the keyboard starting at
+the top of the reel's page after Make my reel (it is a new page, as any); Tab going from the bar
+to the reel on the right and then back to the buttons under the words (the page's order is a
+phone's, where the reel stands between the words and the buttons: a design call). Olly's, or on
+this card already: the make page leading with its reel, so the box comes after the reel's keys
+and Try one; the make page's Make a pixel reel framed in gold (Version 157), which the marker
+read as a ring; Try one giving way as she typed (round 65); the arrow key beside Make my reel;
+the two makes; the end's two Sends.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -602,3 +604,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Priya: 5. Watch | The keyboard stays on the reel once it starts (Version 217): Tab to the big Play and Space twice on four pages at 1280 x 800, a real mouse press, and the end's Watch it again, before and after | 2 | 2, until walked again |
 | 9 Dec 2026 | Priya: 1. Land | The ring round the bar under a reel's picture shows (Version 218): the bar with the keyboard on it on a made reel's page, the home page's two players, a reel over the page and full screen at 1280 x 800, the biggest letters at 1366 x 650 and a 390 phone, before and after | 3 | 3, until walked again |
 | 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, the captions under the two ways stand clear of the letter and the player (Version 219): measured at 320, 390, 412, 768, 1280 and 1366, before and after | 2 | 2 |
+| 9 Dec 2026 | Priya: 1. Land | The skip link's ring white, as the bar's are (Version 220): the first Tab on the home page and the make page at 1280 x 800, before and after | 3 | 3, until walked again |

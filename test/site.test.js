@@ -2275,6 +2275,15 @@ describe('the bar under a reel\'s picture', () => {
   });
 });
 
+describe('the link to skip to the main part', () => {
+  it('has the bar\'s white ring, as it shows over the bar, not the paper\'s blue, which barely showed on the night there', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.top \{ --focus: #ffffff;/);
+    assert.match(css, /\n\.skip \{ --focus: #ffffff; position: absolute;/);
+    assert.match(css, /\n\.skip:focus \{ top: 1rem;/, 'over the bar');
+  });
+});
+
 describe('a phone held on its side', () => {
   it('is a screen wider than it is tall, too short for a reel with its words under it, and with no mouse', () => {
     assert.equal(onItsSide({ width: 844, height: 390 }), true, 'a phone on its side');
