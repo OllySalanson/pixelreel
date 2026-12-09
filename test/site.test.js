@@ -1332,7 +1332,7 @@ describe('what a reel offers at its end, taller than its picture', () => {
     // measured again when the letters change, as the words over the end take more room or less in a picture as it was
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); \}\)/);
-    assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); \}\)/);
+    assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.wake\(\); \}\)/);
   });
 });
 
@@ -1445,6 +1445,28 @@ describe('the page\'s scrollbar', () => {
       'html::-webkit-scrollbar-button { display: none; }',
       '@supports not selector(::-webkit-scrollbar) { html { scrollbar-color: var(--mist) var(--night); } }',
     ]) assert.ok(block.includes(`  ${rule}\n`), rule);
+  });
+});
+
+describe('a reel\'s picture', () => {
+  // Olly, 9 Dec 2026: the picture looped through its scene before Play, and paused at a scene's start, as if it played
+  const player = (state) => Object.assign(Object.create(ReelPlayer.prototype), { fade: null, show: { durations: [3000, 5000] }, player: { playing: false, ended: false, held: false, elapsedMs: 0, index: 1, ...state } });
+
+  it('moves only while the reel plays, or changes from one scene to another', () => {
+    assert.ok(!player({}).moving, 'before Play, or paused at a scene\'s start');
+    assert.ok(!player({ held: true, elapsedMs: 2500 }).moving, 'paused part of the way through');
+    assert.ok(!player({ ended: true, elapsedMs: 5000 }).moving, 'at its end');
+    assert.ok(player({ playing: true }).moving, 'playing');
+    assert.ok(Object.assign(player({}), { fade: { ms: 400 } }).moving, 'changing scene, as Next or Back is pressed');
+  });
+
+  it('is still where it is not playing: where it stopped, or the scene\'s finished picture, as Still shows it', () => {
+    assert.equal(player({}).sceneTime(), 5, 'before Play, or paused at a scene\'s start: its finished picture');
+    assert.equal(player({ held: true, elapsedMs: 2500 }).sceneTime(), 2.5, 'paused part of the way through: there');
+    assert.equal(player({ playing: true, elapsedMs: 1200 }).sceneTime(), 1.2, 'playing: where the voice is');
+    const main = readFileSync(root('src/main.js'), 'utf8');
+    assert.match(main, /\n {2}function sceneTime\(\) \{\n {4}if \(player\.playing \|\| player\.ended \|\| player\.held\) return player\.elapsedMs \/ 1000;\n {4}return durations\[player\.index\] \/ 1000;\n {2}\}/, 'and so in the player on one page, in a chat or the skill');
+    assert.doesNotMatch(main + readFileSync(root('site/js/player.js'), 'utf8'), /previewStart/, 'which loops through a scene no more');
   });
 });
 

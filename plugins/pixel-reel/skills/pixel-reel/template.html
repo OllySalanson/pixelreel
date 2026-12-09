@@ -6468,7 +6468,7 @@ async function start() {
 
   let shownSecond = -1;                     // the second the time under the picture shows
   let intro = !params.has('scene');        // the "Press Play" card, until anyone does anything
-  let shownIndex = -1, previewStart = performance.now(), lastT = 0;
+  let shownIndex = -1, lastT = 0;
   let fade = null;                          // a transition in progress: { from, kind, start, ms, t }
   let scrubbing = null;                     // dragging the progress bar: { resume }
   let typed = 0, typedText = null;          // typewriter captions: how much of which caption is typed
@@ -6484,11 +6484,13 @@ async function start() {
     return player.muted ? words.quiet : words.intro;
   }
 
-  // The picture's clock: the narration's while playing or paused part-way; a preview that
-  // loops through the scene for one that has not started (before Play, or browsing paused).
-  function sceneTime(now) {
+  // The picture's clock: the narration's while playing, or paused part of the way through;
+  // otherwise, before Play or paused at a scene's start, the scene's finished picture, still.
+  // The picture moves only while the reel plays: it looped through its scene while it waited
+  // for Play, as if it were playing (Olly, 9 Dec 2026).
+  function sceneTime() {
     if (player.playing || player.ended || player.held) return player.elapsedMs / 1000;
-    return ((now - previewStart) % player.timeline.spans[player.index]) / 1000;
+    return durations[player.index] / 1000;
   }
 
   function render(state) {
@@ -6497,7 +6499,6 @@ async function start() {
       const kind = calm.matches || scrubbing || shownIndex < 0 ? 'cut' : scenes[state.index].transition;
       fade = transitionMs(kind) ? { from: shownIndex, kind, start: now, ms: transitionMs(kind), t: lastT } : null;
       shownIndex = state.index;
-      previewStart = now;
       typedText = null;
       const s = scenes[state.index];
       $('cap-live').textContent = `${filled(words.scene, { n: state.index + 1, of: scenes.length })}: ${s.title}. ${s.caption}`;
@@ -6666,7 +6667,8 @@ async function start() {
   });
 
   // ?scene=N&t=S holds scene N (counting from 1) at S seconds in: handy for checking a picture
-  player.goTo((Number(params.get('scene')) || 1) - 1, (Number(params.get('t')) || 0) * 1000);
+  // (t=0 too, held a millisecond in: a scene not begun shows its finished picture)
+  player.goTo((Number(params.get('scene')) || 1) - 1, params.has('t') ? Math.max(1, (Number(params.get('t')) || 0) * 1000) : 0);
   if (document.body.dataset.sound === 'off') player.setMuted(true);   // a one-file reel with no recordings starts quiet
 
   function paint(s, t, i) {
@@ -6687,7 +6689,7 @@ async function start() {
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
-    const i = player.index, t = sceneTime(now);
+    const i = player.index, t = sceneTime();
     if (fade && now - fade.start >= fade.ms) fade = null;
     if (fade) {
       const { from, kind, start, ms } = fade, oldT = fade.t + (now - start) / 1000;

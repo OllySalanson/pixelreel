@@ -160,7 +160,7 @@ export class ReelPlayer {
     // the end's reach is measured last, once the buttons and the names under the picture have settled
     new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.markEndOver(); }).observe(this.canvas);
     // letters changed, the words over the end may reach further, or less far, though the picture is as it was
-    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.markEndOver(); });
+    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.wake(); });   // a still picture is drawn again in its own letters
     new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.markEndOver(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
     onComfortChange(() => {
       this.setPace();
@@ -367,7 +367,6 @@ export class ReelPlayer {
     this.shown = -1;
     this.fade = null;
     this.lastT = 0;
-    this.previewStart = performance.now();
     this.warmed = new Set();
     this.allWords = null;   // changed() writes the words in: the short captions, or every word Peter says
     this.markScenes();
@@ -491,7 +490,6 @@ export class ReelPlayer {
       const kind = calm() || this.scrubbing || this.shown < 0 ? 'cut' : scenes[state.index].transition;
       this.fade = transitionMs(kind) ? { from: this.shown, kind, start: now, ms: transitionMs(kind), t: this.lastT } : null;
       this.shown = state.index;
-      this.previewStart = now;
       const s = scenes[state.index];
       if (!this.intro) this.live.textContent = `Scene ${state.index + 1} of ${scenes.length}: ${s.title}. ${s.caption}`;
       const next = scenes[state.index + 1], clip = next && clipFor(next);
@@ -698,12 +696,16 @@ export class ReelPlayer {
     this.seek.setAttribute('aria-valuetext', `${clockTime(at)} of ${clockTime(line.total)}, scene ${this.player.index + 1}: ${reel.scenes[this.player.index].title}`);
   }
 
-  /** The picture's clock: the narration's while playing or paused part-way; otherwise a quiet loop through the scene (or, when calm, its finished picture). */
-  sceneTime(now) {
+  /**
+   * The picture's clock: the narration's while playing, or paused part of the way through; otherwise, before
+   * Play or paused at a scene's start, the scene's finished picture, still, as Make it comfy's Still shows it.
+   * The picture moves only while the reel plays: it looped through its scene while it waited for Play, as if
+   * it were playing (Olly, 9 Dec 2026).
+   */
+  sceneTime() {
     const p = this.player;
     if (p.playing || p.ended || p.held) return p.elapsedMs / 1000;
-    if (calm()) return this.show.durations[p.index] / 1000;
-    return ((now - this.previewStart) % p.timeline.spans[p.index]) / 1000;
+    return this.show.durations[p.index] / 1000;
   }
 
   paint(now) {
@@ -715,7 +717,7 @@ export class ReelPlayer {
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
-    const i = this.player.index, t = this.sceneTime(now);
+    const i = this.player.index, t = this.sceneTime();
     if (this.fade && now - this.fade.start >= this.fade.ms) this.fade = null;
     if (this.fade) {
       const { from, kind, start, ms } = this.fade;
@@ -726,9 +728,9 @@ export class ReelPlayer {
     this.lastT = t;
   }
 
-  /** Whether the picture is moving: playing, changing scene, or looping quietly while it waits (unless calm). */
+  /** Whether the picture is moving: only while the reel plays, or changes from one scene to another. */
   get moving() {
-    return this.player && (this.player.playing || this.fade || (!calm() && !this.player.held && !this.player.ended));
+    return this.player && (this.player.playing || this.fade);
   }
 
   /** Starts the drawing loop if there is anything to draw, and one is not already running. */

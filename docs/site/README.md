@@ -4695,3 +4695,26 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the home page on a phone, 390 x 844 |
 | --- |
 | ![Six pairs of pictures. The headings Real reels. Go / on, press one. become Real reels. / Go on, press one.; Same letter. Two / ways to take it in. becomes Same letter. / Two ways / to take it in.; Hard on the / eyes? Change it. becomes Hard on the eyes? / Change it. The question Can someone else read / it? becomes Can someone / else read it?. The card A photo, Of the letter on the / doormat., becomes Of the letter on / the doormat. The letter's reference, Ref: ABS/2026/00417729/DC Private and / confidential, becomes Ref: ABS/2026/00417729/DC / Private and confidential.](log/v238-sentences-kept-whole.jpg) |
+### Version 239
+
+- **A reel's picture moves only while the reel plays.** Olly asked on 9 December 2026 for the
+  picture to stop when the reel does: before Play, the player looped through its scene, and
+  again when paused at a scene's start (Back or Next pressed while paused), as if it were
+  playing, the title scene's hills drifting and the letter swaying under a Play still to be
+  pressed. (Paused part of the way through, and at the end, it already stood still, and off
+  the screen it is not drawn.) Now, wherever the reel is not playing, the picture is still:
+  where it stopped, or, before Play and at a scene's start, the scene's finished picture, which
+  is what Make it comfy's Still has always shown there. It still changes from one scene to the
+  next as Back or Next is pressed. The same in the player on one page (`src/main.js`, in a chat
+  and the skill), which looped so even for those who asked for less motion; there
+  `?scene=N&t=0` holds the scene's first moment still, as any `t` does. The wait while a reel
+  is made is not the reel: Reelie and the sign over it keep moving, to show it is being made.
+  A still picture is drawn again once the fonts have come, so its words are in its own
+  letters. Measured: the home page's player at 1280 x 800 and 390 x 844, and the player on one
+  page at both, three pictures a second apart before Play and paused at a scene's start, three
+  different before and one after; playing, three different still; paused part of the way and at
+  the end, one before and after.
+
+| Before (left) and after (right): the home page's player at 1280 x 800 (top two rows) and 390 x 844 (bottom two), three pictures a second apart and, in red, what changed in those two seconds; before Play, and paused at the second scene's start |
+| --- |
+| ![Two halves of four rows each. Each row is three pictures of a reel's screen a second apart, then a dark copy with every pixel that changed between the first and the third marked red. Rows one and three: the title PIXEL REEL with a gold Play over night hills; rows two and four: a letter on a stand with a gold sign OH NO. On the left, before, the red marks a band of hills in the title rows and the whole letter in the letter rows. On the right, after, the dark copies show no red at all.](log/v239-still-unless-playing.jpg) |
