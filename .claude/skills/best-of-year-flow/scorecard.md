@@ -385,13 +385,32 @@ Measured on the walk, phones only, worst first by how many phone visitors meet i
    (Version 179 left it: no room beside the kind and the length there). Measured: at 360 to 412
    the length line is 69 to 73 pixels in a column of 120 to 146, so the Play fits beside it; at
    320 the posters go one across, 268 pixels, 4 short of the 17rem that puts the Play in the
-   foot.
+   foot. Version 221 took it.
 3. Sideways (844 x 390), the buttons under a reel go one under the other, each as wide as its
    words: Send it to someone 248, Keep it on this phone 271, Make another reel 237, the two
    teal ones 252 and 250, five right edges (upright, a phone's are a row wide).
 4. While a reel is made, at 390 x 844 only the top of Send it to someone shows at the foot of
    the first screen (829 to 885 of 844); opened once ready, its lip (798 to 854).
 5. At 360 x 740 the make page's How does a plane stay up? leaves "up?" alone on its second line.
+
+Marked from the walk's pictures by a fresh agent (round P1, before Version 219):
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 5 | 5 | 4 | 4 | 4 | 5 | 5 | **4** |
+| 2. Understand | 4 | 5 | 5 | 5 | 3 | 5 | 5 | **3** |
+| 3. Start a first reel | 3 | 5 | 4 | 5 | 4 | 5 | 5 | **3** |
+| 4. Wait | 5 | 5 | 4 | 4 | 4 | 5 | 4 | **4** |
+| 5. Watch | 4 | 5 | 5 | 5 | 3 | 5 | 5 | **3** |
+| 6. Share | 5 | 5 | 4 | 5 | 3 | 5 | 3 | **3** |
+| 7. Come back | 5 | 5 | 5 | 5 | 4 | 4 | 5 | **4** |
+
+Its 3s for Clear in step 3 and No dead ends in step 6 are Olly's (the arrow key beside Make my
+reel; the two makes). Its Polish 3s, besides 1 and 2 above: in step 2, Reelie's smoke and gold
+blocks against the Hello! box and the teal button, a dark strip down the left of the menu and
+Make it comfy, and Biggest and Very roomy on rows of their own there; in step 5, the end card
+and full screen sideways; in step 6, the link's picture, its frame against the top edge, and
+the ragged buttons sideways (3 above). Not yet measured.
 
 Fine on a phone, and kept: the wait (Writing, the bar filling, "Claude is writing it: about half
 a minute", ready at about 30 seconds); Play, the clock on real time; the end card with Send; the
@@ -605,3 +624,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Priya: 1. Land | The ring round the bar under a reel's picture shows (Version 218): the bar with the keyboard on it on a made reel's page, the home page's two players, a reel over the page and full screen at 1280 x 800, the biggest letters at 1366 x 650 and a 390 phone, before and after | 3 | 3, until walked again |
 | 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, the captions under the two ways stand clear of the letter and the player (Version 219): measured at 320, 390, 412, 768, 1280 and 1366, before and after | 2 | 2 |
 | 9 Dec 2026 | Priya: 1. Land | The skip link's ring white, as the bar's are (Version 220): the first Tab on the home page and the make page at 1280 x 800, before and after | 3 | 3, until walked again |
+| 9 Dec 2026 | Sam, phone: 2. Understand | A poster's Play in its foot on a phone, clear of its picture (Version 221): the examples at 320, 360, 390, 412, 768 and 1280, and Your reels at 390, before and after | 3 on a phone | 3 on a phone |

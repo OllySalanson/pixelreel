@@ -4286,3 +4286,26 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the home page at 1280 x 800 after the first press of Tab, at twice the size |
 | --- |
 | ![Two pictures of a gold link, Skip to the main part, over the dark bar at the top of the page, beside How it works. On the left, before, a dark blue ring round it barely shows on the dark bar. On the right, after, the ring is white.](log/v220-the-skip-links-ring-white.jpg) |
+
+### Version 221
+
+- **On a phone, a poster's Play is in its foot, clear of its picture.** Each example's poster
+  has a small gold Play, as a player has. Where a poster has room it stood in the poster's
+  foot, beside what kind of reel it is and how long (Version 179), but on a phone's posters,
+  two across, there was no room beside those, and it stayed in the picture's top corner, over
+  the gas meter's last red number and against the pig's snout (round P1 on a phone, Sam; a
+  fresh marker named both). Now it is in the foot on every poster: on a small one, only the
+  last line, its length, stands beside it, as tall as it is, and the kind of reel stands over
+  them both, as there is no room beside it for the longest, A good question. At 320, one
+  poster across, the kind and length still share a line beside it. A poster's words now stand
+  as far in from its left as the Play from its right, on a phone too, where the Play stood 6
+  pixels further in than the words (Your reels). The posters on a phone are 15 pixels taller,
+  and on a computer unmoved. Telling a length under its kind from one beside it
+  (`site/js/posters.js`) now asks whether it starts under the other's foot, not only lower,
+  as a part as tall as the Play starts higher than the words beside it. `scripts/site-fit.js`
+  says all well at 320, 390 and 1280 through all 27 settings and on Your reels at 390, and
+  `scripts/site-press.js` at 390.
+
+| Before (left) and after (right): the first two examples' posters on the home page at 390 x 844 |
+| --- |
+| ![Two pictures of two posters side by side. Each poster has a picture, a gas meter on the left and a pink piggy bank on the right, a name under it, How to read your gas meter and Your pension letter, in plain words, then A chore and 39 seconds, A letter and 41 seconds. On the left, before, a small gold Play key stands in each picture's top right corner, over the meter's last red number and against the pig's snout. On the right, after, the pictures are whole and each Play key is in the poster's foot, beside 39 seconds and 41 seconds.](log/v221-the-play-in-a-small-posters-foot.jpg) |
