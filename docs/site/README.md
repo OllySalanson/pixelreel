@@ -4368,3 +4368,22 @@ they were not checked by speech-to-text this time.
 | High contrast on, before (left) and after (right), at 1366 x 650 with the biggest letters: under a made reel, Watch this whole page, a reel's bar before it plays, and the foot of the letter |
 | --- |
 | ![Eight pictures in four pairs, white and yellow words on black. Under a reel: on the left an empty black strip lies between the buttons and Too much to take in?; on the right there is none. Watch this whole page: on the left a gap before the words; on the right a small reel's mark there. A reel's bar: on the left an empty black box with a white frame and a white line at its start; on the right the same bar marked off into scenes. The letter's foot: on the left its words stop mid-line with no edge; on the right it has a white frame and its last lines fade into the black.](log/v224-high-contrast-keeps-what-the-colours-showed.jpg) |
+
+### Version 225
+
+- **On a small phone, no caption or question to try ends with a word or two alone.** At 360
+  wide, a common Android phone, the home page's reel said Press Play and Peter will explain.
+  It takes a minute, with "or so." alone on a third line, and the make page's How does a plane
+  stay left "up?" alone under it (round P1 on a phone; a fresh marker named the first). The
+  browser's own "pretty" wrapping, which every paragraph has, keeps only one word off a line of
+  its own, and only in some browsers. Now a reel's captions and the questions to try are
+  balanced, as headings and posters' names are: Press Play and Peter / will explain. It takes /
+  a minute or so., and How does a / plane stay up?. Balancing never adds a line, so the room a
+  reel keeps for its tallest caption still holds. Every word Peter says, a paragraph rather
+  than a caption, wraps as before. Measured at 320, 360, 375, 390 and 412 on both pages.
+  `scripts/site-fit.js` says all well on both at 360 and 1280 through all 27 settings, and
+  `scripts/site-press.js` on the home page at 390.
+
+| Before (left) and after (right): the home page's reel caption (top) and the make page's questions to try (bottom) at 360 x 740 |
+| --- |
+| ![Four pictures. At the top, the caption under the home page's reel, What is Pixel Reel?: on the left, before, Press Play and Peter will / explain. It takes a minute / or so., with or so. alone on its line; on the right, after, Press Play and Peter / will explain. It takes / a minute or so. At the bottom, two questions to try, each with a gold plus: on the left, Why do cats knead / blankets? and How does a plane stay / up?, with up? alone; on the right, Why do cats / knead blankets? and How does a / plane stay up?](log/v225-no-word-alone-on-a-small-phone.jpg) |

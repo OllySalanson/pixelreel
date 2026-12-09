@@ -414,8 +414,11 @@ Measured on the walk, phones only, worst first by how many phone visitors meet i
    teal ones 252 and 250, five right edges (upright, a phone's are a row wide). Version 222 took
    it.
 4. While a reel is made, at 390 x 844 only the top of Send it to someone shows at the foot of
-   the first screen (829 to 885 of 844); opened once ready, its lip (798 to 854).
-5. At 360 x 740 the make page's How does a plane stay up? leaves "up?" alone on its second line.
+   the first screen (829 to 885 of 844); opened once ready, its lip (798 to 854). Not changed:
+   that fold is the whole screen's, and Safari's own bars leave a 390 x 844 iPhone 660 to 750 of
+   it, so a real phone cuts the page somewhere else (My notes), and where differs with its bars.
+5. At 360 x 740 the make page's How does a plane stay up? leaves "up?" alone on its second line,
+   and the home page's reel caption "or so." on its third (Version 225 took both).
 
 Marked from the walk's pictures by a fresh agent (round P1, before Version 219):
 
@@ -653,3 +656,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 6. Share | Held on its side, a phone's buttons under a reel are one width (Version 222): a made reel's page at 844 x 390, 932 x 430, 740 x 360, 390, 768, 1280 and 1366 x 650, and an example's page sideways, before and after | 3 on a phone | 3 on a phone |
 | 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, the menu and Make it comfy have no line down the screen's edge (Version 223): both panels at 390, 430, 768 and 1280, and with the biggest letters at 430 and 768, before and after | 3 on a phone | 3 on a phone |
 | 9 Dec 2026 | Maureen: 2. Understand | High contrast keeps what the site's colours showed (Version 224): the strip under a reel, the reel's mark on its buttons, a reel's bar before and while it plays, and the letter, with high contrast on at 1366 x 650 and the biggest letters, before and after | 4 | 4, until walked again |
+| 9 Dec 2026 | Sam, phone: 1. Land | On a small phone, no caption or question to try ends with a word or two alone (Version 225): the home and make pages at 320, 360, 375, 390 and 412, before and after | 4 on a phone | 4 on a phone |

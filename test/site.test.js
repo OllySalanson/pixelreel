@@ -1304,7 +1304,12 @@ describe('the end of a reel, under its picture', () => {
     assert.match(player, /\n {4}const on = this\.intro \? 0 : state\.ended \? -1 : /);
     // every line of words is in the one place, and only the one shown is seen, so the room stays the tallest's
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.reel-words > p \{ grid-area: 1 \/ 1; max-width: none; color: var\(--cream\); visibility: hidden; \}\n\.reel-words > p\.on \{ visibility: visible; \}/);
+    assert.match(css, /\n\.reel-words > p \{ grid-area: 1 \/ 1; max-width: none; color: var\(--cream\); visibility: hidden; text-wrap: balance; \}\n\.reel-words > p\.on \{ visibility: visible; \}/);
+    // balanced, which never adds a line, so that room still holds: "or so." stood alone on a 360 phone (round P1 on a phone);
+    // every word Peter says is a paragraph, and wraps as one
+    assert.match(css, /\n\.reel\.all-words \.reel-words > p \{ text-wrap: pretty; \}/);
+    // and a question to try, on two lines, as two halves ("up?" stood alone)
+    assert.match(css, /\n\.mynotes-try-one \{ [^}]*text-wrap: balance; \}/);
   });
 
   it('goes Back from there to the last scene, which the end no longer names, and from a scene to the one before', () => {
