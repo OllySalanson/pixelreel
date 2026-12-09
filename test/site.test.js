@@ -1162,6 +1162,15 @@ describe('a step\'s number', () => {
     assert.match(phone, /\n {2}\.step \.step-n \{ left: 0; \}/);
     assert.match(phone, /^ {2}:root \{ --gutter: 1\.125rem; \}/m, 'a phone\'s gutter is 18 pixels: 16 of it was the number\'s');
   });
+
+  it('stands in the middle of its square, as every gold number does', () => {
+    // the pixel font keeps room above its digits, and they sat 2 to 4 pixels low (round 90, Maureen)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.step \.step-n, \.way-n, \.walk-n \{ padding-bottom: 0\.13em; \}/);
+    // in a square as big as it was: each is a fixed size, its room inside it
+    for (const square of [/\n\.step \.step-n \{ [^\n]*width: 3\.25rem; height: 3\.25rem; display: grid; place-items: center;/, /\n\.way-n \{ display: grid; place-items: center; width: 2\.75rem; height: 2\.75rem;/, /\n\.walk-n \{ width: 3\.75rem; height: 3\.75rem; margin: var\(--u\); display: grid; place-items: center;/]) assert.match(css, square);
+    assert.match(css, /\n\*, \*::before, \*::after \{ box-sizing: border-box; \}/);
+  });
 });
 
 describe('a poster\'s shadow', () => {

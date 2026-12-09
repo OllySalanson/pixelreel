@@ -3965,3 +3965,23 @@ they were not checked by speech-to-text this time.
 | THE IDEA at 1366 x 650 with the biggest letters, four times as big: before the change (left) and after (right) |
 | --- |
 | ![Two gold tags with a dark edge on the cream, each reading THE IDEA in pixel capitals. On the left the letters sit low, with more gold over them than under; on the right they stand in the middle of the same tag.](log/v203-the-eyebrows-words-in-their-middle.jpg) |
+
+### Version 204
+
+- **The gold numbers in their squares.** The site numbers things in gold squares in the pixel
+  font: the letter's 1 and 2 on the home page, the three steps of How it works, Add it to Claude's
+  four, and every scene of a reel's scene list. Each square centred its line, and the pixel
+  font keeps room above its digits, so they sat low by about a fifteenth of their size: in How
+  it works 16 rows of gold over the digit and 10 under, 21 and 13 with the biggest letters; 2
+  pixels low in the letter's squares and 3 and a half on Add it to Claude (round 90, Maureen,
+  who found the same in the section tags, Version 203). Each now keeps 0.13em of room under its
+  line, which lifts the digit by half as much, inside a square as big as it was, so nothing
+  round it moves. Rows counted on every number on the home page, Add it to Claude and a reel's
+  page at 1280 x 800, on the home page and Add it to Claude at 1366 x 650 with the biggest
+  letters, and at 390: each digit within a row of its square's middle. `scripts/site-fit.js`
+  says all well on the home page, Add it to Claude and a reel's page at 1366 x 650, 1536 x 730
+  and 1280, and `scripts/site-press.js` at 1280.
+
+| The letter's 1 (left pair) and the first step of How it works (right pair) at 1280 x 800, four times as big, before and after the change, a red line across each square's middle |
+| --- |
+| ![Four gold squares with a dark edge, each with the pixel digit 1. In the first and third, before, the digit sits below the red line through the square's middle; in the second and fourth, after, the line crosses the digit's middle.](log/v204-the-gold-numbers-in-their-squares.jpg) |
