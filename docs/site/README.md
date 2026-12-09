@@ -3791,3 +3791,20 @@ they were not checked by speech-to-text this time.
 | Questions, opened from the bar on another page, at 1536 x 730 (left) and on a 320 phone (right), before the change (top) and after (bottom): at the top a band of the section before it, a darker cream, shows under the bar, on the phone with the foot of that section's button in it; at the bottom Questions starts right under the bar |
 | --- |
 | ![Four pictures of the top of the home page under its dark bar. Top row: under the bar a band of darker cream, the end of the section before, and then the lighter cream of Questions, with its gold QUESTIONS tag and its heading, The ones people ask most.; on the phone the band holds the grey foot of a button. Bottom row: the lighter cream of Questions starts right under the bar.](log/v194-a-part-starts-under-the-bar.jpg) |
+
+### Version 195
+
+- **A question's + and - alike, in the middle of their box.** An open question's mark was a
+  hyphen, in the pixel letters a stub 8 pixels wide where the + of a closed one is 13 across
+  (round 80, Lee: "a thin hyphen-like '-' ... much lighter than the '+'"). It is now the pixel
+  letters' own minus sign, which is the +'s crossbar exactly: 13 by 3, on its line. And both
+  sat 3.5 pixels low in their 36-pixel box, 15 over them and 8 under, as the pixel letters stand
+  on their line 0.1em under the middle of their own; the box now lifts them 0.1em, on a line
+  short enough to be lifted, so it scales with the letters. Measured at 1536 x 730 and 390 (12
+  over and 11 under the +), on a 320 phone and with the biggest letters at 1366 x 650 (centred to
+  a pixel). `scripts/site-fit.js` says all well on the home page at 320, 390 and 1280, and
+  `scripts/site-press.js` at 390.
+
+| Questions at 1536 x 730, before the change (top) and after (bottom), with the open question's mark and a closed one's three times as big on the right |
+| --- |
+| ![Two pairs of question cards, "Does it cost anything?" open, with "No. It is free." under it, and "Do I need Claude?" closed. Each has a square on its right, teal with a mark for the open one and gold with a + for the closed one. In the top pair, shown three times as big beside it, the teal square holds a short dash, narrower than the +, and both marks sit low in their squares. In the bottom pair the dash is as wide as the +'s crossbar, and both are in the middle.](log/v195-a-question-mark-in-its-box.jpg) |

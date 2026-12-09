@@ -1973,6 +1973,16 @@ describe('the big Play over a reel\'s picture', () => {
   });
 });
 
+describe('a question\'s + and -', () => {
+  it('are the same width, and in the middle of their box', () => {
+    // the open one's was a hyphen, a stub two thirds as wide as the +, and both sat 3.5 pixels low in their 36 pixel box,
+    // 15 over them and 8 under (round 80, Lee)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.faq details\[open\] summary::after \{ content: '\\2212'; background: var\(--teal\); \}/, 'the pixel letters\' own minus, as wide as their +');
+    assert.match(css, /\n\.faq summary::after \{ content: '\+'; flex: none; width: 2\.25rem; height: 2\.25rem; padding-bottom: 0\.2em; display: grid; place-items: center; font: 2\.25rem\/0\.5 var\(--pixel\);/, 'lifted 0.1em, on a line short enough to be lifted');
+  });
+});
+
 describe('a part of the page a link leads to', () => {
   it('starts right under the bar, with no strip of the part before it showing', () => {
     // the room kept over anything brought into sight (6rem) is more than the bar: 20 pixels of the part before showed
