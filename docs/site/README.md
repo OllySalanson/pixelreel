@@ -4509,3 +4509,25 @@ they were not checked by speech-to-text this time.
 | A made reel's page at 1280 x 800 (top two rows) and an example's at 1536 x 730 (bottom two), before (first and third rows) and after: as the service draws it, its scripts held back (left), and once they have woken (right) |
 | --- |
 | ![Eight pictures of the bottom of a reel's player and what is under it. Top row, before: the page as drawn has the reel's name, one line of words, a gold Play key and no buttons under the player; once woken, the words have room for two lines, every key is plain, a length shows, My notes' box has moved down, and Send it to someone, Keep it on this computer and Make another reel have come under it. Second row, after: the page as drawn is already as it is once woken, with all three buttons under it. Third row, before: an example's player as drawn has a short bar under its picture, no button to fill the screen, a gold Play and nothing under it; once woken, the bar is taller with the button at its end, and Send it to someone has come under the player, everything moved down. Bottom row, after: the page as drawn is already as it is once woken.](log/v230-a-reels-page-opens-with-all-under-it.jpg) |
+
+### Version 231
+
+- **On a phone, a button's words on two lines are two halves.** A button whose words wrap
+  on a phone left the last of them alone: at 360 wide, every Make a pixel reel about this on
+  the home page, the Claude page, the app page and the privacy page put "this" on a line of
+  its own; at the end of a reel, the next one to watch said Your pension letter, in plain /
+  words; and at 320 Add Pixel Reel to your / phone, Open Claude and add / it and Send it to my
+  / computer (round P1 on a phone). Version 225 balanced a reel's captions and the questions
+  to try; now every button's words are balanced too: Make a pixel / reel about this, Your
+  pension letter, / in plain words, Add Pixel Reel / to your phone. Balancing never adds a
+  line and never changes a button's size, so a button on one line is as it was. Hear
+  Charles, two words in a narrow card at 360, still goes one over the other. Every wrapped
+  button found on the home, make, Claude, app, privacy and press pages and an example's page,
+  at 320, 360, 390 and 844 x 390 (none wraps on the make and press pages, an example's page or
+  sideways), and measured again after on the four pages that have them. `scripts/site-fit.js` says all well on the home page at 320 and 360, the Claude
+  page at 320, the app page at 360 and an example's page at 390, through all 27 settings, and
+  `scripts/site-press.js` on the home page at 390.
+
+| Before (left) and after (right): the end of a reel at 390 x 844 (top), Make a pixel reel about this at 360 x 740 (middle), and Add Pixel Reel to your phone at 320 x 640 (bottom) |
+| --- |
+| ![Six pictures of buttons. Top: The end. Another? over a gold button; on the left, before, Your pension letter, in plain / words, with words alone on the second line; on the right, after, Your pension letter, / in plain words. Middle: a teal button with a play mark; before, Make a pixel reel about / this; after, Make a pixel / reel about this. Bottom: a gold button; before, Add Pixel Reel to your / phone; after, Add Pixel Reel / to your phone.](log/v231-a-buttons-words-in-two-halves.jpg) |

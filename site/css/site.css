@@ -94,6 +94,7 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; position: relative;
   min-height: 3.5rem; padding: 0.7rem 1.4rem; margin: var(--u) var(--u) calc(var(--u) * 3);
   font: 700 1.25rem/1.2 var(--font); letter-spacing: var(--tracking); text-align: center; text-decoration: none; color: var(--fg); background: var(--bg);
+  text-wrap: balance;   /* words on two lines as two halves: "this" stood alone under Make a pixel reel about on a 360 phone (round P1) */
   border: 0; border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge),
     0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge);
