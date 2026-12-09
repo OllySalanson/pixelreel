@@ -1083,6 +1083,9 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 /* ---------------------------------------------------------------- adding it to Claude, step by step */
 .walk { display: grid; gap: clamp(2.75rem, 5vw, 4.5rem); }
 .walk-step { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 24rem); gap: 1.5rem clamp(1.5rem, 3.5vw, 3rem); align-items: start; }
+/* a step's picture inside its column, its dark edge on the page's line, as the box beside step 2 has: as wide as the
+   column, its margin put its edge 8 pixels past it, and past the box's (round 101, Maureen) */
+.walk-step > .shot { width: calc(100% - var(--u) * 2); }
 .walk-n { width: 3.75rem; height: 3.75rem; margin: var(--u); display: grid; place-items: center; font: 3.25rem/1 var(--pixel); color: #141b2d; background: var(--gold);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .walk-words h2 { font-size: clamp(1.75rem, 1.6vw + 1.2rem, 2.375rem); }

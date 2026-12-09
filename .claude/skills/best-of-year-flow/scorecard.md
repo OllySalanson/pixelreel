@@ -48,7 +48,8 @@ Version 207 (words in a night band start at the edge that shows) one of Maureen'
 Version 211 (the pictures over headings stand where their words do) one of Lee's; and Versions
 212 (My notes' scrollbars square, with no arrows), 213 (the page's scrollbar in the site's
 colours), 214 (the buttons at the top, one under the other, one width) and 215 (Reelie's Hello!
-clear of the button over it) four of Priya's.
+clear of the button over it) four of Priya's; and Version 216 (the steps' pictures on the
+page's line) one of Maureen's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -226,6 +227,27 @@ reel 20 pixels under its frame; the full screen key 4 pixels in from the picture
 arrow key beside Make my reel; the many ways to make another; Send copying the link without
 showing it; the end's two Sends; Your reels' small Play. The walk's own: the Hello! bubble cut
 by the bar where the walk stopped scrolling; the title card's words caught half typed.
+
+Maureen walked again 9 December 2026, round 101, after Version 215 (1366 x 650, the biggest
+letters, her question about a power of attorney, and Add Pixel Reel to Claude pressed first, as
+someone who has never heard of Claude), marked by a fresh agent: Land 3, Understand 2, Start 2,
+Wait 4, Watch 3, Share 3, Come back 4. Measured: on Add it to Claude, the pictures beside steps
+1, 3 and 4 were as wide as their column, and their margin put their dark edges 8 pixels past the
+page's line and past the box beside step 2, at every computer size and letter size (Version 216
+took it). Measured, not faults: the teal row under a reel 6 pixels out from the row over it (two
+rows of buttons, each as wide as its words); Try one giving way as she typed (round 65, Lee:
+beside the player the line grows up into its room, and it is back when the line is emptied); the
+page moving 14 pixels as she typed (the browser bringing the line into view, at her size partly
+under the first screen). Understand's 2 and Start's 2 rest on words and on Olly's own: Add it to
+Claude's Do this once and You may need to sign in to Claude first, which she read against the
+home page's Nothing to sign up for (the signing in is Claude's, not Pixel Reel's: a wording
+call); Make a pixel reel about this playing a reel; My notes and Add a note for a first
+question; the line and Make my reel under the first screen at her size; By invitation; Claude
+and Peter; the many ways to make another; Sound on; the end's empty caption (the room Version
+190 keeps); It is deleted on 8 January; Your reels' small Play and its pictures' words not
+growing with Make it comfy (drawn, not written); the long home page. The walk's own: Play four
+seconds in showing scene 4 (the walk's slow press, as before); the page at its top after Send
+(the walk had scrolled to the button); the title card's words between one showing and the next.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -505,3 +527,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Priya: 1. Land | The page's scrollbar in the site's colours (Version 213): the right edge of the home page, the make page and Your reels at 1280 x 800, before and after | 3 | 3 |
 | 9 Dec 2026 | Priya: 1. Land | The buttons at the top, one under the other, one width (Version 214): 27 settings at nine widths, and the top of the page at 1440, 1536 and 1920 unmoved | 3 | 3 |
 | 9 Dec 2026 | Priya: 1. Land | Reelie's Hello! clear of the button over it (Version 215): the bubble at six computer widths and two phones, and the foot's, before and after | 3 | 3 |
+| 9 Dec 2026 | Maureen: 2. Understand | The steps' pictures on Add it to Claude on the page's line (Version 216): four computer widths at two letter sizes, a tablet and a phone, before and after | 2 | 2 |
