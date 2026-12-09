@@ -3521,3 +3521,20 @@ they were not checked by speech-to-text this time.
 | The make page (left) and the reel's page that Make my reel opens (right), at 1280 x 800, with the reel page's frame drawn across both as dashed lines: before (top), the make page's frame stands out past them on both sides; after (bottom), it lines up with them |
 | --- |
 | ![Four pictures of the site at night, two to a row. Each shows a frame holding a pixel player on the left and a My notes column on the right. In the top row the left frame is wider than the right one, and two dashed gold lines, at the right one's edges, cross inside the left frame's border. In the bottom row both frames sit exactly between the dashed lines.](log/v180-the-frame-stays-put.jpg) |
+
+### Version 181
+
+- **Make my reel lines up with the box over it.** My notes' line to write in has a cream frame
+  drawn round the outside of it, and the line stands in from the column's sides by the frame's
+  width, so the frame's outer edge is the column's. Make my reel filled the column, and its
+  dark edge is drawn round the outside of it too, so that edge stood out 4 pixels past the
+  frame at each side (round 65's marker for Priya, at 1280 x 800). Now the button stands in as
+  the line does, as a whole-width button does everywhere else on the site, and the two edges
+  are one above the other: measured equal at 1280 x 800 and 390 x 844, and the same for Make
+  my next reel beside a reel. `scripts/site-fit.js` says all well on the make page and a
+  reel's page at 320, 390, 1280, 1366 x 650 and 1536 x 730, and `scripts/site-press.js` on
+  both at 1280.
+
+| The line to write in and Make my reel under it, on the make page at 1280 x 800 (left) and 390 x 844 (right), drawn at twice the size: before (top), the button's dark edge stands out past the line's cream frame at both sides; after (bottom), the two edges line up |
+| --- |
+| ![Four close pictures of a dark blue panel. In each, a box with a cream frame, a paperclip, the words Add a note and a microphone, and under it a blue button that says Make my reel. In the top two the button's black edge reaches a little further left and right than the cream frame. In the bottom two the black edge and the cream frame end at the same place on both sides.](log/v181-make-my-reel-under-the-box.jpg) |

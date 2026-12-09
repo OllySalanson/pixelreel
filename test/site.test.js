@@ -2014,7 +2014,7 @@ describe('what the make-one box takes, on the home page', () => {
     assert.match(press, /const again = picked\(\) === one;\s*notes = again \? \[\] : \[tidyNote\(one\.textContent, \{ first \}\)\];/, 'another press puts that one in instead, the same one again takes it out');
     assert.doesNotMatch(press, /box\.value|add\(/, 'and words being written in the line stay there (they were lost)');
     assert.match(press, /if \(again\) return;(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
-    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes \.mynotes-make \{ width: auto; margin: var\(--u\) 0 calc\(var\(--u\) \* 3\); scroll-margin-bottom: 1rem; \}/, 'with room under it for its lip');
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes \.mynotes-make \{ width: auto; margin: var\(--u\) var\(--u\) calc\(var\(--u\) \* 3\); scroll-margin-bottom: 1rem; \}/, 'with room under it for its lip, and its edge over the line\'s frame, not past it');
     assert.doesNotMatch(press, /makeFrom/);
     // the one put in stays where it was pressed, ticked, and not in the list as well: it went to the list, and the
     // things to try went from under the finger, leaving their room empty above it (97 pixels on a 390 phone, round 40)
