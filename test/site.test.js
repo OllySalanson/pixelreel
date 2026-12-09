@@ -2266,6 +2266,15 @@ describe('the keyboard on a reel', () => {
   });
 });
 
+describe('the bar under a reel\'s picture', () => {
+  it('has the keyboard\'s ring 4 pixels clear over and under it, as every key has, cut where it ends so the frame closes it', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n:focus-visible \{ outline: var\(--u\) solid var\(--focus\); outline-offset: var\(--u\); \}/);
+    assert.doesNotMatch(css, /\.reel-seek:focus-visible \{[^}]*outline-offset/, 'not close against its cream lines, where it showed as no more than a thicker line');
+    assert.match(css, /\n\.reel-seek:focus-visible \{ clip-path: inset\(calc\(var\(--u\) \* -2\) 0\); \}/);
+  });
+});
+
 describe('a phone held on its side', () => {
   it('is a screen wider than it is tall, too short for a reel with its words under it, and with no mouse', () => {
     assert.equal(onItsSide({ width: 844, height: 390 }), true, 'a phone on its side');

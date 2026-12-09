@@ -340,7 +340,7 @@ html.reel-filling { overflow: hidden; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
 .reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: none; overflow: hidden; }
-.reel-seek:focus-visible { outline-offset: 0; }
+.reel-seek:focus-visible { clip-path: inset(calc(var(--u) * -2) 0); }   /* the keyboard's ring 4 pixels clear over and under it, as round every key; cut where it ends, so the frame closes it */
 .reel-seek-fill, .reel-seek-made { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
 .reel-seek-fill::after, .reel-seek-made::after { content: ''; position: absolute; top: 0; bottom: 0; right: calc(var(--u) * -1); width: calc(var(--u) * 2); background: #fff; }
 /* how far a reel has been made, over the player's bar while it waits (madeBar, watch.js): filled to its end once it can be played, it fades (GOING_MS) */
