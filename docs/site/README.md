@@ -3501,3 +3501,23 @@ they were not checked by speech-to-text this time.
 | The home page's examples at 1280 x 800: before (left), each Play in the top corner of the picture, over the gas meter and the offside pitch; after (right), each in the poster's foot, beside its kind and length |
 | --- |
 | ![Two pictures of six posters, three across, each a picture over a name and a line such as A chore 39 seconds. On the left a small gold Play stands in the top right corner of every picture, over the gas meter's last digits and the corner of the football pitch. On the right the pictures are whole, and the gold Play stands at the right end of each poster's last line.](log/v179-play-in-the-posters-foot.jpg) |
+
+### Version 180
+
+- **The frame stays put when Make my reel is pressed.** The make page and a reel's own page
+  have the same frame round the player and My notes, but the make page's was wider: a reel's
+  page keeps room under its player for a row of buttons (Send it to someone first, Version
+  169), and the make page, which has no such row, kept less and so had a bigger player. Make
+  my reel opens a reel's own page, so the frame narrowed and moved in as the visitor's reel
+  began: 931 to 860 pixels across at 1536 x 730, and 1055 to 984 at 1280 x 800 (round 65's
+  markers for Priya and Lee; Maureen gets lost when the screen changes shape under her). Now
+  every page with a player keeps the one room, so the make page's frame is the size of the
+  reel's, measured equal at 1280 x 800, 1536 x 730, 1366 x 650 and 1920 x 1080 (at the last
+  two it already was: the player is as narrow as it goes on a short screen, and as wide as it
+  goes on a tall one). Phones are as they were. `scripts/site-fit.js` says all well on the
+  make page and a reel's page at 320, 390, 1280, 1366 x 650 and 1536 x 730, and
+  `scripts/site-press.js` on the home page, the make page and a reel's page at 1280.
+
+| The make page (left) and the reel's page that Make my reel opens (right), at 1280 x 800, with the reel page's frame drawn across both as dashed lines: before (top), the make page's frame stands out past them on both sides; after (bottom), it lines up with them |
+| --- |
+| ![Four pictures of the site at night, two to a row. Each shows a frame holding a pixel player on the left and a My notes column on the right. In the top row the left frame is wider than the right one, and two dashed gold lines, at the right one's edges, cross inside the left frame's border. In the bottom row both frames sit exactly between the dashed lines.](log/v180-the-frame-stays-put.jpg) |
