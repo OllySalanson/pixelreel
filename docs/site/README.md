@@ -3849,3 +3849,25 @@ they were not checked by speech-to-text this time.
 | Your reels at 1536 x 730, a red line where the heading starts: before the change and after, then the same with Rename pressed, before and after |
 | --- |
 | ![Four views of Your reels, each with the heading "Your reels", a reel's card, "How to read your gas meter", and a thin red line down the left where the heading starts. In the first, Rename and Delete under the card start a little right of the line, where the card's frame and Make another reel start on it. In the second, Rename starts on the line. In the third, Rename has opened a box with the reel's name in it, set in from the card's edges, with Save and Cancel under it; in the fourth, the box is as wide as the card and Save's edge is on the line.](log/v197-rename-at-the-cards-edge.jpg) |
+
+### Version 198
+
+- **What My notes says moves nothing.** Beside the player, where My notes is as tall as the
+  player and no taller, whatever it said ("Pixel Reel cannot watch a video", "Note removed.",
+  "One moment." as a reel is asked for, the microphone's troubles) went under Make my reel and
+  took its room from the notes above, so the line and the button just pressed went up: 108
+  pixels at 1280 x 800 and 1536 x 730 with a YouTube link, 125 with the biggest letters at 1366
+  x 650, where the words themselves went under the foot of the screen, and a line's height on
+  every Make my reel (round 85, Priya: "the box and Make my reel jump up 108 pixels"). There it
+  now stands over the line, in the room the notes leave, so "paste it here" points down at the
+  box it means, and nothing that was pressed moves. Under the player (a phone) the panel grows
+  downwards, so there it stays under the button, where it moved nothing, and the page reads it
+  in that order everywhere. Measured with a YouTube link at 1280 x 800, 1536 x 730, 1920 x 1080
+  and 390, with the biggest letters at 1366 x 650, and with Note removed. on a reel's page:
+  the line and the button stay to the pixel. `scripts/site-fit.js` says all well on the make page
+  and an example's at 320, 390 and 1280, and `scripts/site-press.js` on the home page at 390 and
+  1280.
+
+| My notes on the make page at 1280 x 800, a red line at Make my reel's top: a long YouTube link typed in, then pressed before the change, then pressed after it |
+| --- |
+| ![Three views of the My notes panel on the night blue. In the first, a long YouTube link fills the line and Make my reel sits under it, its top on a thin red line. In the second, after pressing, the line and Make my reel have jumped up well off the red line and gold words under the button say "Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here." In the third, the same words stand over the line instead, and the line and Make my reel are where they were, the button's top on the red line.](log/v198-what-my-notes-says-moves-nothing.jpg) |

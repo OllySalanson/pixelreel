@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, pageFacts, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, SAYINGS, SCENES } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
@@ -1979,6 +1979,18 @@ describe('the big Play over a reel\'s picture', () => {
     assert.match(big, /box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 #05080f, calc\(var\(--u\) \* -1\) 0 0 0 #05080f, var\(--u\) 0 0 0 #05080f,/);
     assert.match(big, /, 0 calc\(var\(--u\) \* 2\) 0 0 #05080f; $/, 'its edge is the last of its shadows');
     assert.doesNotMatch(css, /--big-halo/, 'and no halo for a picture to put back');
+  });
+});
+
+describe('what My notes says', () => {
+  it('stands over the line beside the player, so the line and Make my reel stay where they were', () => {
+    // under the button, in a panel as tall as the player, it took its room from above: the line and the button just
+    // pressed went up 108 pixels with "Pixel Reel cannot watch a video" at 1280 x 800 (round 85, Priya)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.mynotes-says \{ order: 1; \}\n {2}\.mynotes-add, \.mynotes-make \{ order: 2; \}\n\}/);
+    assert.match(css, /\.watch-pair > \.mynotes, \.watch-pair > \.mynotes:first-child \{ contain: size;/, 'where the panel is as tall as the player (the same width)');
+    // under the player (a phone) it is still said under the button: the panel grows downwards there, and the words are read in that order
+    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make my reel<\/button>\s*<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
   });
 });
 
