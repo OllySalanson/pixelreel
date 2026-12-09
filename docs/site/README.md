@@ -3766,3 +3766,28 @@ they were not checked by speech-to-text this time.
 | The make page with Lee's question typed in (left) and the reel's page Make my reel opens (right), at 1536 x 730, with the make page's frame's foot drawn across both as a dashed line: before (top), the frame grows past it, and what was asked takes two lines under the picture; after (bottom), it ends on the line, and what was asked takes one |
 | --- |
 | ![Four pictures of a frame holding a pixel player and a My notes column. On the left of each row the make page: a title card, MAKE A REEL, and a long question about an energy bill typed into the box. On the right, the reel being written: Reelie and WRITING over a starry sky. Top right, the gold words under the picture take two lines, "My energy bill has gone up and the letter makes no sense to...", and the frame's foot is below the dashed line, with the switched-off buttons across it. Bottom right, the words take one line, "My energy bill has gone up...", and the frame ends on the dashed line.](log/v193-the-frame-stays-put-whatever-was-asked.jpg) |
+
+### Version 194
+
+- **A part of the page starts under the bar.** The bar's How it works, Examples and Questions
+  took the page to that part with the room kept over anything brought into sight, 6rem, which
+  is more than the bar: a strip of the part before it showed between them, 20 pixels at 1536 x
+  730 and 27 to 38 on a phone or with bigger letters (round 80, Lee: "a 20 px strip of the
+  previous section's colour sits under the bar"). Now `boot.js`, which fits the bar on one row
+  before the page is drawn, says how tall it is then (`--bar`), and a part a link leads to
+  starts right under the bar and its shadow; anything else brought into sight keeps its room.
+  And on a 320 phone, a page opened at one of its parts from another page ended 31 pixels too
+  low even so: the browser took it there as the page was read, and then the home page's player
+  over it woke and kept a line more for its names. So a page opened at a part (not one opened
+  again, or gone back to) brings it back under the bar whenever it changes size, until it has
+  settled or whoever opened it moves (`holdPart`, menu.js). Measured on the home page, opened
+  at How it works, Examples and Questions from the make page, at 320, 390, 412, 1280 x 800 and
+  1536 x 730, and with bigger letters at 1366 x 650, 1280 x 800 and 390: each starts within
+  half a pixel of the bar's foot, as it does from the bar on the home page and from the menu on
+  a phone; a page opened again after scrolling stays where it was. `scripts/site-fit.js` says
+  all well on the home page, the make page and a reel's page at 320, 390 and 1280, and
+  `scripts/site-press.js` on the home page at 390 and 1280.
+
+| Questions, opened from the bar on another page, at 1536 x 730 (left) and on a 320 phone (right), before the change (top) and after (bottom): at the top a band of the section before it, a darker cream, shows under the bar, on the phone with the foot of that section's button in it; at the bottom Questions starts right under the bar |
+| --- |
+| ![Four pictures of the top of the home page under its dark bar. Top row: under the bar a band of darker cream, the end of the section before, and then the lighter cream of Questions, with its gold QUESTIONS tag and its heading, The ones people ask most.; on the phone the band holds the grey foot of a button. Bottom row: the lighter cream of Questions starts right under the bar.](log/v194-a-part-starts-under-the-bar.jpg) |

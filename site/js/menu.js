@@ -8,6 +8,24 @@
  */
 export const leadsHere = (href, path) => !href.includes('#') && href.replace(/\/$/, '') === path.replace(/\/$/, '');
 
+/**
+ * Keeps a page opened at one of its parts (/#questions, from the bar on another page) there while it settles. It is
+ * taken there as it is read, and then the players over it wake and keep the room their names need: on a 320 phone the
+ * part ended 31 pixels too low, a strip of the part before it under the bar (round 80, Lee). So until the page has
+ * settled, or whoever opened it moves, the part is brought back under the bar whenever the page changes size. Not on
+ * a page opened again, or gone back to, where the browser puts back where they were.
+ */
+export function holdPart(page = document) {
+  const part = location.hash.length > 1 ? page.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  const how = performance.getEntriesByType?.('navigation')[0]?.type;
+  if (!part || (how && how !== 'navigate')) return;
+  const hold = new ResizeObserver(() => part.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  const stop = () => hold.disconnect();
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, stop, { once: true, passive: true });
+  addEventListener('load', () => setTimeout(stop, 2000), { once: true });
+  hold.observe(page.querySelector('main') ?? page.body);
+}
+
 export function startMenu(page = document) {
   const dialog = page.getElementById('menu');
   if (!dialog) return;

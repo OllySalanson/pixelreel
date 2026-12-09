@@ -38,6 +38,10 @@ html[data-paper="night"] { --paper: #101a2e; --tint: #0b1322; --card: #19263f; -
 
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: calc(100% * var(--size)); scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* a part of the page a link leads to (the bar's How it works, Examples and Questions) starts right under the bar and its
+   shadow, as tall as boot.js measures it (--bar): with the room kept over anything brought into sight, a strip of the part
+   before it showed between them, 20 pixels at 1536 x 730 and 38 on a phone (round 80, Lee) */
+section[id] { scroll-margin-top: calc(var(--bar, 6rem - var(--u)) + var(--u) - 6rem); }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.25rem/var(--leading) var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); overflow-x: clip; }
 /* a page shorter than the window (Your reels with none yet, on a big screen) keeps its foot at the bottom, not a band of paper under it */
 @media screen {
@@ -1226,6 +1230,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the bar goes up with the page: stuck to the top it took nearly a fifth of a screen this short */
   .top { position: static; }
   html { scroll-padding-top: 1rem; }
+  section[id] { scroll-margin-top: 0; }
   .hero-reel .reel, .way-watch .reel { width: min(100%, calc((100svh - 2.5rem) * 16 / 9)); margin-inline: auto; }
 }
 

@@ -41,6 +41,9 @@
       if (step) bar.dataset.tight = String(step); else delete bar.dataset.tight;
       if (oneRow()) break;
     }
+    // and how tall it is then, so that a part of the page a link leads to starts right under it (site.css, section[id]),
+    // said before the browser takes a page opened at one of its parts there
+    root.style.setProperty('--bar', `${bar.parentElement.getBoundingClientRect().height}px`);
   };
   // First as soon as the bar has been read, which is when what follows it is there. The
   // stylesheet is in by then: it comes before this script, which waits for it.
