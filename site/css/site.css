@@ -1071,6 +1071,9 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
 .mynotes-box { grid-column: 2; grid-row: 1; width: 100%; min-height: 2.75rem; padding: 0.55rem 0.25rem; font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); color: var(--cream); background: none; border: 0; border-radius: 0; resize: none; }
 .mynotes-file { grid-column: 1; grid-row: 1; }
 .mynotes-mic, .mynotes-save { grid-column: 3; grid-row: 1; }
+/* the microphone, where it can hear: boot.js says how, before the page is drawn, as notes.js will find, so it is there from the
+   start; out of sight where it cannot, and where it would record for a service that cannot write it down (round 108) */
+html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynotes-mic:not([data-mic='on'] .mynotes-mic) { display: none !important; }
 .mynotes-box::placeholder { color: var(--mist); opacity: 1; }
 .mynotes-box:disabled::placeholder { color: var(--gold); }
 /* the line being written in: its own frame turns white, so that nothing round it moves or is crowded */
