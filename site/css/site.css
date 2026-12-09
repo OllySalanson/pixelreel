@@ -920,12 +920,15 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 /* listening: the microphone is white on red, and the frame it is writing into is red too. Nothing flashes: the words arriving show that it hears. */
 .mynotes-mic.on .ico { fill: #fff; background: var(--red); }
 :root .mynotes.is-listening .mynotes-add { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--red), 0 var(--u) 0 0 var(--red), calc(var(--u) * -1) 0 0 0 var(--red), var(--u) 0 0 0 var(--red); }
-/* the one button with words: as wide as the line's frame, and readable before there is anything to make */
+/* the one button with words: as wide as the line's frame, and readable before there is anything to make. Its dark edge
+   is drawn outside it, as the line's cream frame is outside the line, so it stands in from the sides as the line does
+   and the two edges are one above the other (filling the column, its edge stood out 4 pixels past the frame at each
+   side, round 65) */
 /* beside a reel the page was drawn for while it was still being made, there is no reel to follow yet: Make my next reel
    is out of sight until there is (notes.js), keeping its room, so the box above it and all under it stay where they are
    when it comes; beside one drawn as made, it is there from the start */
 #watch:not([data-state="ready"]) .mynotes:not(.is-followable) .mynotes-make { visibility: hidden; }
-.mynotes .mynotes-make { width: auto; margin: var(--u) 0 calc(var(--u) * 3); scroll-margin-bottom: 1rem; }   /* (.mynotes is there to outweigh the width a button has on a phone); brought into sight (a thing to try, notes.js), it has room under it for its lip */
+.mynotes .mynotes-make { width: auto; margin: var(--u) var(--u) calc(var(--u) * 3); scroll-margin-bottom: 1rem; }   /* (.mynotes is there to outweigh the width a button has on a phone); brought into sight (a thing to try, notes.js), it has room under it for its lip */
 .mynotes-make:disabled, .mynotes-make[aria-disabled="true"] { --bg: var(--dusk); --lip: var(--deep); --fg: var(--cream); --edge: var(--deep); opacity: 1; cursor: default; filter: none; }
 .mynotes-make[aria-disabled="true"]:active { transform: none; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge); }
 .mynotes-says { max-width: none; font-weight: 700; color: var(--gold); }
