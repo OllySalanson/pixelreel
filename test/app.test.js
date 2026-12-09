@@ -443,7 +443,7 @@ describe('a reel kept on the device', () => {
 
   it('is the only thing on its page that is called kept: the small print says the day the reel is deleted', () => {
     const page = sitePage('reel', ORIGIN, { values: { reelid: ID, reeltitle: 'Tea' } });
-    assert.match(page, /<p id="watch-kept" hidden>Only people with this link can watch\. It is deleted on <span id="watch-until"><\/span>\.<\/p>/);
+    assert.match(page, /<p id="watch-kept" hidden><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until"><\/span>\.<\/span><\/p>/);
     assert.doesNotMatch(page, /It is kept until/, 'or the same word would mean a copy on the phone and the reel at the service');
   });
 

@@ -67,6 +67,9 @@ h1, h2, h3, p, li, dd, summary { overflow-wrap: break-word; }   /* a long word b
 h2 { font-size: clamp(2.1rem, 3.4vw + 1rem, 3.75rem); line-height: 1.1; max-width: min(15em, 100%); }
 h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: 0; }
 p { max-width: 34em; text-wrap: pretty; }
+/* a sentence kept whole where it fits, so a line breaks between two sentences before it breaks inside one: "...can
+   watch. It / is deleted on 8 January." under a made reel on a phone (round P2) */
+.whole { display: inline-block; }
 a { color: inherit; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; }
 @media (hover: hover) { a:hover { text-decoration-color: var(--gold-lip); } }
 strong { font-weight: 700; }

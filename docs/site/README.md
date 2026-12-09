@@ -4592,3 +4592,32 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): tapped with a finger on a phone, 390 x 844 |
 | --- |
 | ![Four pictures in two pairs. Top: under a reel, a gold Send it to someone, then Take it off this phone, then Make another reel, then the words Kept on this phone. It will play with no internet. On the left, before, Take it off this phone, just pressed, is a whiter white than the cream Make another reel under it; on the right, after, both are the same cream. Bottom: a reel's keys, Back, a gold Pause, Next and Sound off. On the left, before, Sound off, just pressed, is a lighter blue than Back and Next; on the right, after, all three are the same blue.](log/v234-a-tap-leaves-no-light.jpg) |
+
+### Version 235
+
+- **On a phone, the words under a reel break between sentences, not after It nor before "it:".**
+  At 390, while Claude wrote a reel, the line under its picture said "Claude is writing / it: 3
+  scenes so far.", its "it:" torn from its verb, and once it was made the line under it said
+  "Only people with this link can watch. It / is deleted on 8 January." (round P2 on a phone).
+  More of the wait's words broke so at 390 or 360: "It is written. Peter / records it next.",
+  "It is written. 12 / reels to record first.", "Peter is recording / it. Not long now.",
+  "Trying to reach Pixel / Reel. One moment.", "being recorded. It / plays in a moment.". Now
+  a few pairs of short words in them are joined by no-break spaces (`together` in
+  `site/js/reels.js`): writing it:, recording it., Pixel Reel., It plays, a number and its
+  scenes or reels, and a reader's name and records while that is 13 letters or fewer, as many
+  as a line holds at the biggest letters on a 320 phone (a name may be a language's,
+  Portuguese, and is then left to break). Every
+  line of the wait was measured at 390, 360, and at 320 at the biggest letters and spacing in
+  Lexend, OpenDyslexic and Atkinson: none runs past its edge. There a few take a line more
+  ("Claude is / writing it: / 12 scenes / so far."), and the room kept for the wait does not
+  grow, as the longest is still a scene's (six lines). The line under a made reel keeps each
+  of its two sentences whole where it fits (`.whole`, an inline block each), so it is one line
+  on a computer as before, and on a phone or held sideways breaks between them ("Only people
+  with this link can watch. / It is deleted on 8 January." at 390, 412 and 844 wide; at 320
+  three lines, as before). `scripts/site-fit.js` says all well on a made reel's page at 320,
+  390, 844 sideways and 1280 at all 27 settings, and `scripts/site-press.js` on the home page
+  at 390.
+
+| Before (left) and after (right): a reel being written, and the line under it once made, on a phone, 390 x 844 |
+| --- |
+| ![Four pictures in two pairs. Top: under the picture of a reel being made, its name Why the sky is blue, and under it on the left, before, Claude is writing on one line and it: 5 scenes so far. on the next; on the right, after, Claude is writing it: on one line and 4 scenes so far. on the next. Bottom: under a made reel, on the left, before, Only people with this link can watch. It on one line and is deleted on 8 January. on the next; on the right, after, Only people with this link can watch. on one line and It is deleted on 8 January. on the next.](log/v235-whole-sentences-under-a-reel.jpg) |

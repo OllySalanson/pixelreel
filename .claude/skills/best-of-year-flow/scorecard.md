@@ -511,8 +511,10 @@ Measured before believed:
    in the box. Asked, not changed.
 4. Its 4s for Polish: Keep it on this phone whiter than the cream button under it was the light
    a mouse gets, left on by the tap, as on every button, a reel's keys, Make it comfy and the
-   menu (Version 234 keeps it for a mouse). Not yet measured: the make page's two questions to
-   try, one and two lines tall side by side; "Claude is writing / it: 3 scenes so far."; the
+   menu (Version 234 keeps it for a mouse). "Claude is writing / it: 3 scenes so far." broke at
+   the wrong word, as did "It / is deleted on 8 January." under the made reel (Version 235). Kept:
+   the make page's questions to try, one and two lines tall, as "Why do cats knead blankets?"
+   needs 266 pixels and has 253 at 390 (one line at 412, two each at 360). Not yet measured: the
    length 0:43 while it was written, 0:42 when ready.
 
 Fine on a phone, and kept: the wait (Writing, the bar filling, "Claude is writing it: about half
@@ -741,3 +743,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Lee: 4. Wait | My notes' microphone is in the line from the first (Version 232): the make page with its scripts held back, before and after; probed as Chrome and as Brave on a service that does not write speech down | 3 | 3, until walked again |
 | 9 Dec 2026 | Sam, phone: 2. Understand | Round P2 marked; on a phone, no star stands beside the examples' posters (Version 233): the examples at 390 and 360 held still, and 1280, before and after | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Sam, phone: 6. Share | On a phone, a tapped button no longer stays lit (Version 234): Keep it on this phone and a reel's Sound key tapped with a finger at 390, before and after; a mouse at 1280 still lights them | 4 on a phone | 4 on a phone, until marked again |
+| 9 Dec 2026 | Sam, phone: 4. Wait | On a phone, the words under a reel break between sentences, not after It nor before "it:" (Version 235): the wait and the line under a made reel at 390, before and after; every line of the wait at 320 at the biggest letters in all three fonts | 4 on a phone | 4 on a phone, until marked again |
