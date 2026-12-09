@@ -4023,3 +4023,28 @@ they were not checked by speech-to-text this time.
 | The home page's two ways at 1280 x 800, half size, the letter and Or watch it: before the change (top) and after (bottom) |
 | --- |
 | ![Two views of a pension letter on white paper and, beside it, the navy pixel player with its gold Play. In the top view the player casts a grey shadow on the cream page, darker than the beige sheets under the letter; in the bottom view its shadow is the same soft beige.](log/v206-a-player-on-paper-casts-a-paper-shadow.jpg) |
+
+### Version 207
+
+- **Words in a night band start at the edge that shows.** What is framed stands with its dark
+  outer edge on the column: a button's face is 4 pixels in, its dark edge outside it, and so is a
+  chip's and a tag's, and a frame's cream line stands outside its dark one. On paper that dark
+  edge shows, and the words start with it (Version 197). On the night it hardly shows (#05080f on
+  #0b1220), so there the words stood out 4 pixels past everything framed around them: the home
+  page's headline, its words and "Free." past the chip and the gold buttons, Too much to take in?
+  and the words under a reel past the frame and Send it to someone, and the same in Now showing,
+  Your turn and an example's page (round 90, Maureen: "the buttons' coloured faces and the
+  frame's cream line start at 108; only their near-invisible dark outlines reach 104"; round 94,
+  Lee, the same in the hero). In a night band the words now start 4 pixels in, at the edge that
+  shows: a heading or a paragraph there keeps 4 pixels at its start, but not the words in a
+  frame, nor a line that holds a button, which stands on the column itself (Watch this whole
+  page's line moves only its words, as its button wraps under them on a phone). Measured in every
+  night band of the home page, a reel's page and an example's page at 1366 x 650, 1280 x 800 and
+  390: every first word 4 pixels in, with every face and cream line beside it. The bands are as
+  tall as they were at four computer sizes, so no line wrapped anew. `scripts/site-fit.js` says
+  all well on the home page, a reel's page, an example's page and the make page at 1366 x 650,
+  1536 x 730 and 1280, and `scripts/site-press.js` at 1280.
+
+| The left of the home page's first screen at 1366 x 650, twice as big, a red line where the chip's and the buttons' faces start: before the change (left) and after (right) |
+| --- |
+| ![Two views of the hero's left edge on the night: the teal chip Welcome back, the big headline Watch it. Don't read it., the words under it, the gold and cream buttons and the small words Free. Nothing to sign up for. In the left view the headline, the words and Free start a little left of the red line the chip and the buttons start on; in the right view they all start on it.](log/v207-words-in-a-night-band-start-at-the-edge-that-shows.jpg) |
