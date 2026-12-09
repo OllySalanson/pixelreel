@@ -748,16 +748,18 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 
 /* ---------------------------------------------------------------- the page a shared reel is watched on */
 .watch { padding-block: clamp(1.75rem, 3.5vw, 3rem) clamp(2.5rem, 5vw, 4rem); overflow: hidden; }
-/* as big as will leave the whole player on the screen: its picture, its words and its buttons
-   (--room is all of the screen's height its picture does not take); never under 32rem, the
-   narrowest that keeps its four buttons on one row (under it, Sound on went down a row and the
-   player grew taller than the narrowing saved) */
-.watch-in { --room: 25rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - var(--room)) * 16 / 9)); }
-/* a reel's own page: and the first row of buttons under it, Send it to someone first, with its
-   words on two lines (round 50: on a laptop the foot of the screen cut through that row, by 4 to
-   8 pixels, and by 36 at 1280 x 800 where a reel's words took two lines; only 20 pixels of it
-   showed). The player is a little smaller for it: 632 pixels wide at 1280 x 800, not 703 */
-.watch-in:has(> .watch-foot) { --room: 27.5rem; }
+/* as big as will leave the whole player on the screen: its picture, its words and its buttons,
+   and on a reel's own page the first row of buttons under it, Send it to someone first, with its
+   words on two lines (--room is all of the screen's height its picture does not take); never
+   under 32rem, the narrowest that keeps its four buttons on one row (under it, Sound on went
+   down a row and the player grew taller than the narrowing saved). Round 50: on a laptop the
+   foot of the screen cut through that row, by 4 to 8 pixels, and by 36 at 1280 x 800 where a
+   reel's words took two lines, so the room grew from 25rem to 27.5rem. The make page has no row
+   under its player, but has the same room all the same: Make my reel opens a reel's own page,
+   and with less room the frame round the player and My notes was wider there, so it narrowed
+   as the reel began (round 65: 931 to 860 pixels across at 1536 x 730, 1055 to 984 at 1280 x
+   800). One room, so the frame stays where it is */
+.watch-in { --room: 27.5rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - var(--room)) * 16 / 9)); }
 /* where the screen's height sizes the player, less room above it, which is what is left to give
    (at 1280 x 800 it was 45 pixels); on a short screen (a 1366 x 768 laptop's, less the browser's
    bars) the player is as narrow as it goes, and there its foot and its frame were under the foot
