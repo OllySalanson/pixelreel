@@ -363,6 +363,41 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    from its name with the biggest letters (Maureen, round 74). The welcome back is a small tag,
    and the make page is as on a first visit.
 
+## On a phone: the second tester's card
+
+From 9 December 2026 a second tester walks phones only, and keeps this part of the card (the
+rest is the computer's). Round P1, on `scripts/flow-stand.mjs` after Version 217: Sam on an
+iPhone (390 x 844 at its pixel density, its user agent, touch only) from landing to coming back,
+and the same pages at 360 x 740 (an Android phone) and sideways at 844 x 390, a picture at each.
+Headless Chromium has no `navigator.share`, so the walk gives the page a phone's own (through
+the browser's debugging port, before the page's scripts run): without it, Send copies the link
+and the page keeps room for Now paste the link that a phone never shows.
+
+Measured on the walk, phones only, worst first by how many phone visitors meet it:
+
+1. The home page's two ways: the line under the letter stood on the last sheet's dark edge, 0
+   pixels clear, and the line under the player 8 under its shadow, where a computer has 16 and
+   20 (Version 219 took it).
+2. The examples' small Play stands in the top corner of each picture on a phone, two posters
+   across (over the gas meter's last red digit), where a computer's is in the poster's foot
+   (Version 179 left it: no room beside the kind and the length there). Measured: at 360 to 412
+   the length line is 69 to 73 pixels in a column of 120 to 146, so the Play fits beside it; at
+   320 the posters go one across, 268 pixels, 4 short of the 17rem that puts the Play in the
+   foot.
+3. Sideways (844 x 390), the buttons under a reel go one under the other, each as wide as its
+   words: Send it to someone 248, Keep it on this phone 271, Make another reel 237, the two
+   teal ones 252 and 250, five right edges (upright, a phone's are a row wide).
+4. While a reel is made, at 390 x 844 only the top of Send it to someone shows at the foot of
+   the first screen (829 to 885 of 844); opened once ready, its lip (798 to 854).
+5. At 360 x 740 the make page's How does a plane stay up? leaves "up?" alone on its second line.
+
+Fine on a phone, and kept: the wait (Writing, the bar filling, "Claude is writing it: about half
+a minute", ready at about 30 seconds); Play, the clock on real time; the end card with Send; the
+share sheet given the reel's name, "Why the sky is blue, as a pixel reel. Press Play." and the
+link; the link's picture; Welcome back and Your reels; full screen sideways (the picture the
+screen's height, the words and keys in a band under it). The bar's buttons, the menu and Make
+it comfy whole at 360 and 390.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -566,3 +601,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Maureen: 2. Understand | The steps' pictures on Add it to Claude on the page's line (Version 216): four computer widths at two letter sizes, a tablet and a phone, before and after | 2 | 2 |
 | 9 Dec 2026 | Priya: 5. Watch | The keyboard stays on the reel once it starts (Version 217): Tab to the big Play and Space twice on four pages at 1280 x 800, a real mouse press, and the end's Watch it again, before and after | 2 | 2, until walked again |
 | 9 Dec 2026 | Priya: 1. Land | The ring round the bar under a reel's picture shows (Version 218): the bar with the keyboard on it on a made reel's page, the home page's two players, a reel over the page and full screen at 1280 x 800, the biggest letters at 1366 x 650 and a 390 phone, before and after | 3 | 3, until walked again |
+| 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, the captions under the two ways stand clear of the letter and the player (Version 219): measured at 320, 390, 412, 768, 1280 and 1366, before and after | 2 | 2 |
