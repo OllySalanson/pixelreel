@@ -45,8 +45,9 @@ made keeps its width) and 202 (the chip's words in its middle) four of Sam's; an
 eyebrows' words in their middle), 204 (the gold numbers in their squares), 205 (My notes'
 button on the keys' line) and 206 (a player on paper casts a paper shadow) four of Maureen's; and
 Version 207 (words in a night band start at the edge that shows) one of Maureen's and Lee's; and
-Version 211 (the pictures over headings stand where their words do) one of Lee's; and Version 212
-(My notes' scrollbars square, with no arrows) one of Priya's.
+Version 211 (the pictures over headings stand where their words do) one of Lee's; and Versions
+212 (My notes' scrollbars square, with no arrows) and 213 (the page's scrollbar in the site's
+colours) two of Priya's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -205,13 +206,15 @@ an article of 1,800 words pasted in, the page reloaded while it was written), ma
 agent: Land 3, Understand 4, Start 3, Wait 4, Watch 4, Share 4, Come back 4. Measured: with the
 article in the line, the scrollbar the browser drew in My notes' colours was a rounded pill with
 a triangle at each end, the lower one beside the arrow key (Version 212 took it, in the notes
-and the things to try too). New, not yet measured: the browser's light grey scrollbar down every
-dark page; the hero's three buttons, one under another at 1280 x 800, each as wide as its words;
-the gold button in the bar 58 pixels tall where Claude and Aa are 50; the moon in the foot close
-to the line over it; Your reels' heading 29 pixels over its posters. Olly's, by design or on
-this card already: "Add a note" and My notes for a first question, and Enter putting it in as a
-note rather than making the reel; By invitation and Works with every Claude plan; the make page
-opening on a reel; My notes empty beside a reel; Make my reel, pressed with nothing given,
+and the things to try too); and the browser's light grey scrollbar down every dark page (Version
+213 took it). Measured, not a fault: the bar's gold button, its face and lip 60 pixels tall
+where Claude's and Aa's rings are 52, its box on the same middle as theirs, so its foot ends
+where the bar's line starts: the bigger key of the three. New, not yet measured: the hero's
+three buttons, one under another at 1280 x 800, each as wide as its words; the moon in the foot
+close to the line over it; Your reels' heading 29 pixels over its posters. Olly's, by design or
+on this card already: "Add a note" and My notes for a first question, and Enter putting it in as
+a note rather than making the reel; By invitation and Works with every Claude plan; the make
+page opening on a reel; My notes empty beside a reel; Make my reel, pressed with nothing given,
 putting the cursor in the line ("It never does nothing"); Make my reel giving way while the reel
 is made; the row under a reel 20 pixels under its frame; the full screen key 4 pixels in from
 the picture's edge; the arrow key beside Make my reel; the many ways to make another; Send
@@ -494,3 +497,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Lee: 1. Land | Words in a night band start at the edge that shows (Version 207): every night band's words and framed edges measured at three computer sizes and a phone's | 3 | 3 |
 | 9 Dec 2026 | Lee: 2. Understand | The pictures over headings stand where their words do (Version 211): every drawing's ink measured against its heading in What is it? and Good to know, at four computer sizes and the biggest letters | 2 | 2 |
 | 9 Dec 2026 | Priya: 3. Start | My notes' scrollbars square, with no arrows (Version 212): the line with an 1,800-word article and the list with twelve notes, looked at in Chrome at 1280 x 800 | 3 | 3 |
+| 9 Dec 2026 | Priya: 1. Land | The page's scrollbar in the site's colours (Version 213): the right edge of the home page, the make page and Your reels at 1280 x 800, before and after | 3 | 3 |
