@@ -14,16 +14,28 @@ first time (three 3s in round 50); the other six steps are at 3, with no 2, and 
 3 (16 in round 50). Up since round 50: Land's First use, Delight and Polish, step 2's Delight,
 step 5's First use, and step 6's Everyone and No dead ends. Down: step 5's Clear (Maureen: seven
 ways on at a reel's end, two of them gold) and step 6's Polish (Maureen: with the biggest
-letters at 1366 x 650 the Add a note box is cut by the foot of the screen there too). Version
-179 (a poster's Play in its foot) takes one of step 2's Polish faults, and Versions 180 (the
-frame stays put when Make my reel is pressed), 181 (Make my reel lines up with the box over it),
-182 (Try one gives way to a question being written) and 183 (no grey scrollbar in My notes)
-four of step 3's, Version 184 (on a phone, the buttons under a reel end where its frame does)
-one of step 6's, Version 185 (the end names the reel) one of step 5's, Version 186 (a
-poster on paper casts a paper shadow) one of step 7's, and Version 187 (a poster's foot lines up
-with its name) one of steps 2's and 7's, and Version 188 (on a phone, a step's number keeps
-clear of the screen's edge) one of step 2's, and Version 189 (on a phone, a reel's frame takes
-the room its shadow leaves) one of Jo's.
+letters at 1366 x 650 the Add a note box is cut by the foot of the screen there too). Round 65
+did not mark these, as they are the walk's own doing or measured false: the page "jumping to
+the top" on Send at 1366 x 650 (the walk presses the Send on the reel's end card, which was off
+the screen, and the browser brings it into view, as in round 50); a clock at 0:17 four seconds
+after Play (the walk's presses, as in round 50); "Why is it bl" on a title card (it types its
+words in); "Make a shorter one" a lighter teal than the one over it (lit as if pointed at: the
+walk's pointer was left over it); "Keep it on this computer" on Dev's phone (that walk has a
+computer's user agent); the bar full at 15 seconds and empty at 30 (Version 165: filled, it
+fades); How it works' lone question mark and arrow to nothing (each picture is drawn as its
+scene comes in: Maureen's picture of the same card has the question, the link and the photo);
+and an "empty speech bubble" at the top of a screen (Reelie's Hello!, scrolled under the bar).
+
+Since then: Version 179 (a poster's Play in its foot) took one of step 2's Polish faults;
+Versions 180 (the frame stays put when Make my reel is pressed), 181 (Make my reel lines up with
+the box over it), 182 (Try one gives way to a question being written) and 183 (no grey
+scrollbar in My notes) four of step 3's; Version 184 (on a phone, the buttons under a reel end
+where its frame does) one of step 6's; Version 185 (the end names the reel) one of step 5's;
+Version 186 (a poster on paper casts a paper shadow) one of step 7's; Version 187 (a poster's
+foot lines up with its name) one of steps 2's and 7's; Version 188 (on a phone, a step's number
+keeps clear of the screen's edge) one of step 2's; and Versions 189 (on a phone, a reel's frame
+takes the room its shadow leaves) and 190 (under a reel, what Send did has its room from the
+start) two of Jo's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -46,22 +58,16 @@ measured: every step's number on a phone (How it works, and a reel's Every scene
 pixels from the screen's edge (Version 188 took it); a reel's frame, alone or with My notes,
 stood 16 pixels in at its right for a shadow that is 12 on a phone, so on the dark it and the
 buttons under it ended 8 pixels short of the cream sections' buttons (Version 189 took it).
-New, not yet measured or changed: "Now paste the link" comes two buttons under Link copied,
-and moves Too much to take in? down 62 pixels; the ready picture's Play stands on a dark box
-over the reel's own picture. Olly's or the walk's own: the first screen of a sent reel names
-Pixel Reel only in its logo (Land's Clear 3), My notes and Make my next reel on a reel Jo was
-sent, the make page's words, the box's send arrow, "Claude"; Keep it white beside cream (the
-walk's last tap left it lit), and the page 4 pixels higher at the end (the walk scrolled it).
-Not marked, as they are the walk's own doing or measured false: the page "jumping to the top" on
-Send at 1366 x 650 (the walk presses the Send on the reel's end card, which was off the screen,
-and the browser brings it into view, as in round 50); a clock at 0:17 four seconds after Play
-(the walk's presses, as in round 50); "Why is it bl" on a title card (it types its words in);
-"Make a shorter one" a lighter teal than the one over it (lit as if pointed at: the walk's
-pointer was left over it); "Keep it on this computer" on Dev's phone (that walk has a computer's
-user agent); the bar full at 15 seconds and empty at 30 (Version 165: filled, it fades); How it
-works' lone question mark and arrow to nothing (each picture is drawn as its scene comes in:
-Maureen's picture of the same card has the question, the link and the photo); and an "empty
-speech bubble" at the top of a screen (Reelie's Hello!, scrolled under the bar).
+Measured: "Now paste the link" moved Too much to take in? down, 35 pixels on a computer
+(Version 190 took it; on a phone the phone's own way of sending says nothing, and the walk's
+62 was its want of one), and so did Keep's words; pressing Keep still moves it 45 pixels where
+the column is narrow (1536 x 730, 1366 x 650), as Remove it from this computer is wider than
+Keep it on this computer and pushes Make another reel to a second row. Not yet measured or
+changed: the ready picture's Play stands on a dark box over the reel's own picture. Olly's or
+the walk's own: the first screen of a sent reel names Pixel Reel only in its logo (Land's Clear
+3), My notes and Make my next reel on a reel Jo was sent, the make page's words, the box's send
+arrow, "Claude"; Keep it white beside cream (the walk's last tap left it lit), and the page 4
+pixels higher at the end (the walk scrolled it).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -315,3 +321,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | All, round 75 | Walked again as Jo, sent a reel on a 412 phone, after Version 187, marked by a fresh agent | 3 | 3 |
 | 9 Dec 2026 | 2. Understand | On a phone, a step's number keeps clear of the screen's edge (Version 188): measured at 320, 390 and 412 on the home page and a reel's page | 3 | 3 |
 | 9 Dec 2026 | Jo: 3. Watch what they were sent | On a phone, a reel's frame takes the room its shadow leaves (Version 189): measured alone and with My notes at 320 and 412 | 4 | 4 |
+| 9 Dec 2026 | Jo: 7. Share | Under a reel, what Send did has its room from the start (Version 190): Send and Keep pressed at five sizes | 4 | 4 |

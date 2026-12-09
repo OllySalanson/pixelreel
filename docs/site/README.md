@@ -3674,3 +3674,27 @@ they were not checked by speech-to-text this time.
 | The right of a reel's page on a 412 x 915 phone, from the foot of the frame round the player and My notes to the cream section's first button, at twice the size: before (left), the frame and the buttons under it end well short of where the cream section's button does; after (right), nearer, as on the home page |
 | --- |
 | ![Two tall strips of the right of a phone's page, enlarged. At the top, the corner of a dark blue frame in cream with My notes' microphone key and Make my next reel, then a gold button, a cream one and two teal ones on a dark band, then a cream band with a gold button at its foot. On the left the dark band's things end 8 pixels further in than the cream band's gold button; on the right, 4.](log/v189-the-frame-ends-with-the-column.jpg) |
+
+### Version 190
+
+- **Under a reel, what Send did has its room from the start.** On a computer, Send it to
+  someone under a reel copies its link, says Link copied itself, and says what to do next on a
+  line under the buttons: "Now paste the link into an email or a message." That line came only
+  then, and moved Too much to take in?, its buttons and the small print 35 pixels down, under
+  the visitor's eyes, though the foot's own rule says room is kept so nothing below jumps
+  (round 75's marker for Jo). Now the line keeps its room, as the end card's Send's does
+  (Version 141's `data-room`): the words are there unseen until they are said, so nothing moves
+  when they are. Keep it on this computer's words ("Kept on this computer. It will play with no
+  internet.") have that room while Send has said nothing, so pressing Keep moves nothing either
+  where the buttons stay on one row. A phone hands the link to its own way of sending and says
+  nothing, so there no room is kept, as before. Measured at 1280 x 800, 1920 x 1080, 800 x 700
+  and 390 x 844: Send moved what is under it 35 pixels and now moves nothing; Keep moved it 35
+  at 1280 and now nothing. Where the column is narrow (1536 x 730, 1366 x 650), pressing Keep
+  still moves it 45 pixels, as Remove it from this computer is wider than Keep it on this
+  computer and pushes Make another reel to a second row: left for its own change.
+  `scripts/site-fit.js` says all well on a reel's page at 320, 390 and 1280, and
+  `scripts/site-press.js` at 390 and 1280.
+
+| The foot of a reel's page at 1280 x 800, before the change (top) and after (bottom), before Send is pressed (left) and just after (right): at the top, Now paste the link comes in and Too much to take in? moves down; at the bottom, its line is there all along and nothing moves |
+| --- |
+| ![Four pictures of the buttons under a reel on a dark page: a gold Send it to someone, a cream Keep it on this computer and Make another reel, then Too much to take in? with two teal buttons, Make a simpler one and Make a shorter one, and the small print. On the right of each pair the gold button says Link copied and gold words under the buttons say Now paste the link into an email or a message. In the top pair Too much to take in? is lower on the right than on the left; in the bottom pair it is at the same height in both, with a little more room under the buttons on the left.](log/v190-room-for-what-send-did.jpg) |

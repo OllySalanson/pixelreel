@@ -948,6 +948,17 @@ describe('passing a reel on', () => {
     assert.match(css, /\n\.reel-end-sent\[data-room=""\]:empty \{ display: none; \}/);
   });
 
+  it('keeps room under the reel for what its Send did, where the link is copied, which Keep\'s words have while Send has said nothing', () => {
+    // said, Now paste the link moved Too much to take in? and the small print 35 pixels down on a computer (round 75, Jo)
+    const reel = readFileSync(root('site/pages/reel.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(reel, /data-says="#watch-sent" hidden>Send it to someone<\/button>/);
+    assert.match(reel, /<p class="watch-sent" id="watch-sent" role="status" data-room><\/p>\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/, 'Keep\'s words just after');
+    assert.match(css, /\n\.watch-sent:empty \{ display: none; \}\n/, 'no room otherwise: a phone hands the link on, and says nothing');
+    assert.match(css, /\n\.watch-sent\[data-room\]:not\(\[data-room=''\]\):empty \{ display: block; \}/);
+    assert.match(css, /\n\.watch-sent\[data-room\]:empty::before \{ content: attr\(data-room\); visibility: hidden; \}/, 'the words themselves, unseen');
+    assert.match(css, /\n#watch-sent:empty:has\(~ #watch-keep-says:not\(:empty\)\) \{ display: none; \}/, 'one line for both');
+  });
+
   it('says Link copied on the button pressed, where the eye is, as wide as it was, then its own words again', () => {
     let width = 180;
     const button = { textContent: 'Send it to someone', style: { minWidth: '' }, getBoundingClientRect: () => ({ width }) };
@@ -978,7 +989,7 @@ describe('passing a reel on', () => {
 
   it('has its button on a reel\'s page, out of sight until the script that works it has woken', () => {
     assert.match(html.reel, /<button class="btn btn-gold" type="button" data-send="Tea" data-says="#watch-sent" hidden>Send it to someone<\/button>/);
-    assert.match(html.reel, /<p class="watch-sent" id="watch-sent" role="status"><\/p>/);
+    assert.match(html.reel, /<p class="watch-sent" id="watch-sent" role="status" data-room><\/p>/);
   });
 });
 

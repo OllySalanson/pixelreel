@@ -37,7 +37,8 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
         <button class="btn btn-paper" type="button" id="watch-keep" hidden>Keep it on this phone</button>
         <!-- the way back to the form, for whoever made this reel there: watch.js shows it once the reel plays -->
         <a class="btn btn-paper" id="watch-another" href="/make" hidden>Make another reel</a>
-        <p class="watch-sent" id="watch-sent" role="status"></p>
+        <!-- what Send did, in room kept for it where the link is copied (send.js), so nothing under it moves when it is said -->
+        <p class="watch-sent" id="watch-sent" role="status" data-room></p>
         <p class="watch-sent" id="watch-keep-says" role="status"></p>
       </div>
       <!-- the same reel written again: shown by watch.js once it plays, and only where the service can write a reel itself -->
