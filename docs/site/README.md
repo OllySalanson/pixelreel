@@ -4272,3 +4272,17 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the foot of the letter (top) and of the player (bottom) and the line under each, on the home page at 390 x 844 |
 | --- |
 | ![Four pictures. At the top, a letter in small grey print with two sheets stacked behind it, each edged in dark blue, and under it the words Three pages of this. We made this one up, but you know the sort. On the left, before, the words touch the dark edge of the last sheet. On the right, after, a clear gap stands between them. At the bottom, the foot of a dark player with Back, Play, Next and Sound on keys, and under it The same letter, as a pixel reel. Press Play. On the left the words stand close under the player's shadow; on the right, further.](log/v219-the-captions-clear-of-the-letter.jpg) |
+
+### Version 220
+
+- **The skip link's ring is white, as the bar's are.** The first press of Tab on any page
+  shows Skip to the main part, a gold link over the top of the bar. Its ring was the paper's
+  dark blue (#1f4e9c), as the link stands outside the bar in the page, though it shows over
+  the bar's night, where the blue hardly showed (round 103, Priya with only the keyboard).
+  Every other ring in the bar is white, so it is white too, the same 4 pixels, 4 clear. The
+  link and where it shows are as they were. `scripts/site-press.js` says all well at 1280 and
+  390.
+
+| Before (left) and after (right): the home page at 1280 x 800 after the first press of Tab, at twice the size |
+| --- |
+| ![Two pictures of a gold link, Skip to the main part, over the dark bar at the top of the page, beside How it works. On the left, before, a dark blue ring round it barely shows on the dark bar. On the right, after, the ring is white.](log/v220-the-skip-links-ring-white.jpg) |

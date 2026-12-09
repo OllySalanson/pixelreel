@@ -80,7 +80,7 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 .night { --focus: #ffffff; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* out of sight by its own height, however many lines the biggest letters wrap it onto, until a keyboard reaches it */
-.skip { position: absolute; left: 1rem; right: 1rem; width: fit-content; top: 0; transform: translateY(calc(-100% - 1rem)); z-index: 100; background: var(--gold); color: #141b2d; font-weight: 700; padding: 0.75rem 1.25rem; }
+.skip { --focus: #ffffff; position: absolute; left: 1rem; right: 1rem; width: fit-content; top: 0; transform: translateY(calc(-100% - 1rem)); z-index: 100; background: var(--gold); color: #141b2d; font-weight: 700; padding: 0.75rem 1.25rem; }
 .skip:focus { top: 1rem; transform: none; }
 .wrap { width: min(100% - 2 * var(--gutter), 74rem); margin-inline: auto; }
 
