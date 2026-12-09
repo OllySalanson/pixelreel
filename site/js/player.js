@@ -75,6 +75,28 @@ function pairKeys(keys) {
   if (!fits()) keys.classList.remove('paired', 'wordy');
 }
 
+/**
+ * Of the times a reel `total` milliseconds long shows while it plays, "0:00 / 0:47" to "0:47 / 0:47",
+ * the one that takes most room by `width`: the pixel font's figures are not all one width ("0:11 / 0:47"
+ * is 7 pixels narrower than "0:47 / 0:47"), and a scene's name beside it takes the room the widest leaves.
+ */
+export function widestTime(total, width) {
+  let widest = '', most = -Infinity;
+  for (let at = 0; at <= total; at += 1000) {
+    const text = `${clockTime(at)} / ${clockTime(total)}`, room = width(text);
+    if (room > most) [widest, most] = [text, room];
+  }
+  return widest;
+}
+
+/** How wide a text is in `el`'s letters, by a canvas, without laying the page out; or where none can measure, how long it is. */
+function widthIn(el) {
+  const pen = globalThis.document?.createElement('canvas').getContext('2d');
+  if (!pen || !globalThis.getComputedStyle) return (text) => text.length;
+  const look = getComputedStyle(el);
+  pen.font = `${look.fontStyle} ${look.fontWeight} ${look.fontSize} ${look.fontFamily}`;
+  return (text) => pen.measureText(text).width;
+}
 
 /** Sizes a canvas showing a 320 x 180 picture so each of its pixels is a whole number of the screen's. */
 export function fitCanvas(canvas) {
@@ -572,17 +594,32 @@ export class ReelPlayer {
    * player moved up as it began; and what was asked for, on two lines, gave way to the reel's own
    * name on one. (The words under them keep the room of the longest already: they are all there,
    * one shown.) What room is spare goes after the words, as it does while a reel is made.
+   * Each name is measured beside the time it is shown with: the reel's own beside its length, as
+   * before Play and at the end; a scene's beside the widest of the times it may have; and the names
+   * the page gave it while the reel was made beside none. Measured beside the time as it happened
+   * to be, what was asked for, on one line while the reel was made, took two beside "0:05 / 0:47",
+   * and leaving full screen, which measures again, moved everything under the picture down 37
+   * pixels (round 112, 1280 x 800).
    */
   holdCaption() {
     const cap = this.title.parentElement, reel = this.show?.reel;
     cap.style.minHeight = '';
     if ((!reel && !this.names.length) || !this.title.offsetWidth) return;   // nothing to keep room for yet, or a full screen, which has no names under its picture
-    const now = this.title.textContent;
-    let most = 0;
-    for (const name of [now, ...this.names, ...(reel ? [reel.title, ...reel.scenes.map((scene, i) => `${i + 1}. ${scene.title}`)] : [])]) {
-      this.title.textContent = name;
-      most = Math.max(most, cap.getBoundingClientRect().height);
+    const now = this.title.textContent, time = this.time.textContent, total = this.show?.line?.total;
+    let most = cap.getBoundingClientRect().height;   // as it stands
+    const measure = (names, length) => {
+      this.time.textContent = length;
+      for (const name of names) {
+        this.title.textContent = name;
+        most = Math.max(most, cap.getBoundingClientRect().height);
+      }
+    };
+    if (reel) {
+      measure([reel.title], clockTime(total));
+      measure(reel.scenes.map((scene, i) => `${i + 1}. ${scene.title}`), widestTime(total, widthIn(this.time)));
     }
+    measure(this.names, '');
+    this.time.textContent = time;
     this.title.textContent = now;
     cap.style.minHeight = `${most}px`;
   }
@@ -649,11 +686,14 @@ export class ReelPlayer {
     if (this.show.coming && Boolean(this.player.playing && this.narrator.lastSource === 'waiting') !== this.still) this.showWords();
     const { line, reel } = this.show, at = this.intro ? 0 : this.player.positionMs;
     this.fill.style.width = `${(100 * at) / line.total}%`;
-    const second = Math.floor(at / 1000);
-    if (second === this.second && this.intro === this.wasIntro) return;
+    // before Play and at the end the reel's own name shows, and its length beside it: "0:47 / 0:47" there took the
+    // name a line more than "0:47" before Play, and everything under the picture moved down 31 to 37 pixels as each
+    // reel ended (round 112)
+    const second = Math.floor(at / 1000), whole = this.intro || this.player.ended;
+    if (second === this.second && whole === this.wasWhole) return;
     this.second = second;
-    this.wasIntro = this.intro;
-    this.time.textContent = this.intro ? clockTime(line.total) : `${clockTime(at)} / ${clockTime(line.total)}`;
+    this.wasWhole = whole;
+    this.time.textContent = whole ? clockTime(line.total) : `${clockTime(at)} / ${clockTime(line.total)}`;
     this.seek.setAttribute('aria-valuenow', String(second));
     this.seek.setAttribute('aria-valuetext', `${clockTime(at)} of ${clockTime(line.total)}, scene ${this.player.index + 1}: ${reel.scenes[this.player.index].title}`);
   }

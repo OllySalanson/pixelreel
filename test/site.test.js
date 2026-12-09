@@ -13,7 +13,7 @@ import { madeBar, waitSign } from '../site/js/watch.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUpRows, startMenu } from '../site/js/menu.js';
-import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
+import { nowPlaying, onItsSide, ReelPlayer, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -947,7 +947,7 @@ describe('waiting for a reel that is being made', () => {
     // a pretend player: its names box is as tall as the lines of its name, each a line of 10 characters
     const cap = { style: { minHeight: '' }, getBoundingClientRect: () => ({ height: Math.ceil(title.textContent.length / 10) * 31 }) };
     const title = { textContent: 'Why do cats knead blankets?', offsetWidth: 300, parentElement: cap };
-    const reelPlayer = Object.assign(Object.create(ReelPlayer.prototype), { title, show: null, names: [] });
+    const reelPlayer = Object.assign(Object.create(ReelPlayer.prototype), { title, time: { textContent: '' }, show: null, names: [] });
     reelPlayer.holdCaption();
     assert.equal(cap.style.minHeight, '', 'nothing to keep room for yet');
     reelPlayer.keepNameRoom(title.textContent);
@@ -1479,9 +1479,51 @@ describe('the names under a reel\'s picture', () => {
   const caption = (now, scenes) => {
     const cap = { style: { minHeight: '' } }, title = { textContent: now, offsetWidth: 300, parentElement: cap };
     cap.getBoundingClientRect = () => ({ height: 100 + 31 * lines[title.textContent] });
-    return { title, cap, names: [], show: { reel: { title: 'How to make a proper cup of tea', scenes: scenes.map((name) => ({ title: name })) } } };
+    return { title, time: { textContent: '' }, cap, names: [], show: { line: { total: 47000 }, reel: { title: 'How to make a proper cup of tea', scenes: scenes.map((name) => ({ title: name })) } } };
   };
   const hold = (r) => (ReelPlayer.prototype.holdCaption.call(r), r);
+
+  it('measure each name beside the time it is shown with, so leaving a full screen, or a reel ending, moves nothing', () => {
+    // round 112, 1280 x 800: what was asked for, on one line beside no time while the reel was made, took two beside 0:05 / 0:47
+    // once it played; leaving full screen measured it there, and everything under the picture moved down 37 pixels
+    const cap = { style: { minHeight: '' } }, title = { textContent: 'Why the sky is blue', offsetWidth: 300, parentElement: cap }, time = { textContent: '' };
+    cap.getBoundingClientRect = () => ({ height: 100 + 31 * Math.ceil((title.textContent.length + time.textContent.length) / 45) });   // 45 letters to a line, the time's among them
+    const r = { title, time, cap, names: ['What do the new rules on AI chatbots mean?', 'Why the sky is blue'], show: { line: { total: 47000 }, reel: { title: 'Why the sky is blue', scenes: [{ title: 'Light' }] } } };
+    hold(r);
+    assert.equal(r.cap.style.minHeight, '131px', 'what was asked for, beside no time as it was shown: one line');
+    time.textContent = '0:05 / 0:47';
+    title.textContent = '1. Light';
+    hold(r);
+    assert.equal(r.cap.style.minHeight, '131px', 'and so once it plays: measured again, nothing under it moves');
+    assert.deepEqual([title.textContent, time.textContent], ['1. Light', '0:05 / 0:47'], 'and it shows what it showed');
+    r.show.reel.title = 'Why chatbot rules matter to all of us';
+    hold(r);
+    assert.equal(r.cap.style.minHeight, '131px', 'the reel\'s own name beside its length, 0:47, as before Play and at the end: one line');
+    r.show.reel.scenes[0].title = 'Why the new rules matter to us all';
+    hold(r);
+    assert.equal(r.cap.style.minHeight, '162px', 'a scene\'s beside a time as wide as it gets: two');
+  });
+
+  it('finds the widest of the times a reel shows as it plays, as the pixel font\'s figures are not all one width', () => {
+    const width = (text) => [...text].reduce((room, letter) => room + ({ 1: 3, 4: 5, 7: 5 }[letter] ?? 4), 0);
+    assert.equal(widestTime(47000, width), '0:44 / 0:47');
+    assert.equal(widestTime(9500, width), '0:04 / 0:09');
+    assert.equal(widestTime(0, width), '0:00 / 0:00');
+  });
+
+  it('show the reel\'s length beside its name at the end, as before Play, not 0:47 / 0:47', () => {
+    const time = { textContent: '' };
+    const r = { follow() {}, show: { coming: false, line: { total: 47000 }, reel: { scenes: [{ title: 'Offside' }] } }, intro: true, second: -1, player: { positionMs: 0, ended: false, index: 0 }, fill: { style: {} }, time, seek: { setAttribute() {} } };
+    const paint = () => (ReelPlayer.prototype.paintProgress.call(r), time.textContent);
+    assert.equal(paint(), '0:47', 'before Play');
+    Object.assign(r, { intro: false });
+    r.player.positionMs = 5200;
+    assert.equal(paint(), '0:05 / 0:47', 'as it plays');
+    Object.assign(r.player, { positionMs: 47000, ended: true });
+    assert.equal(paint(), '0:47', 'at the end');
+    r.player.ended = false;
+    assert.equal(paint(), '0:47 / 0:47', 'and played on from there, where it is again');
+  });
 
   it('keep the room the tallest needs, so nothing under the player moves up when it begins', () => {
     const r = hold(caption('How to make a proper cup of tea', ['A proper cup of tea', 'Boil the kettle']));

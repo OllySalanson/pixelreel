@@ -4621,3 +4621,34 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): a reel being written, and the line under it once made, on a phone, 390 x 844 |
 | --- |
 | ![Four pictures in two pairs. Top: under the picture of a reel being made, its name Why the sky is blue, and under it on the left, before, Claude is writing on one line and it: 5 scenes so far. on the next; on the right, after, Claude is writing it: on one line and 4 scenes so far. on the next. Bottom: under a made reel, on the left, before, Only people with this link can watch. It on one line and is deleted on 8 January. on the next; on the right, after, Only people with this link can watch. on one line and It is deleted on 8 January. on the next.](log/v235-whole-sentences-under-a-reel.jpg) |
+
+### Version 236
+
+- **Nothing under a reel moves as it plays and ends.** Under the picture stand the reel's
+  name, then each scene's, with the time beside them, and the player keeps the room the
+  tallest needs (Version 132), measured again whenever it changes size. It measured each name
+  beside the time as it happened to be. On a made reel's page that includes what was asked
+  for, shown with no time beside it while the reel was made: measured again once the reel
+  played, beside "0:05 / 0:47", it took a line more, so leaving full screen moved everything
+  under the picture down 37 pixels (round 112, Priya, 1280 x 800 drawn at 2x). And as any
+  reel ended, its own name came back beside "0:47 / 0:47", which took it a line more than
+  "0:47" did before Play wherever it nearly filled its line, and the keys and all under them
+  moved down: 37 pixels for the pension letter at 1366 x 650 and 1536 x 730 and the cup of tea
+  at 1366 x 650, and 31 for the offside rule at 390 (Version 185 measured reels whose names
+  fit). Now each name is measured beside the time it is shown with: what the page gave it
+  while the reel was made beside none; the reel's own beside its length, which the end shows
+  again, "0:47", as before Play; and a scene's beside the widest of the times it may have, as
+  the pixel font's figures are not all one width ("0:11 / 0:47" is 7 pixels narrower than
+  "0:47 / 0:47"; a canvas measures the times without laying the page out). Measured: a made
+  reel's player at 1280 x 800 is 595 pixels tall before full screen and after it (633 after
+  it before); the pension letter's keys at 1536 x 730 stand at 566 as it plays and at its end
+  (604 at its end before), and the cup of tea at 1366 x 650 and the offside rule at 390 keep
+  their room from Play to the end too. Every page with a player (the home page, the make page
+  and the seven examples) is as tall as before at 1280 x 800, 1366 x 650, 1536 x 730, 390 and
+  320, so nothing new goes under the first screen. `scripts/site-fit.js` and
+  `scripts/site-press.js` say all well on the home page, the make page, a made reel's page and
+  an example's at 390 and 1280.
+
+| Before (left) and after (right): a made reel's page at 1280 x 800 after leaving full screen (top), and the pension letter at its end at 1536 x 730 (bottom) |
+| --- |
+| ![Four pictures in two rows. Top: a reel's page with its player beside My notes, paused on the scene One moment. On the left, before, a band of empty dark blue lies between the scene's words and the keys Back, Play, Next and Sound off, which stand low in the frame, and the row Send it to someone, Keep it on this computer and Make another reel is cut by the foot of the screen. On the right, after, the keys sit right under the words, the frame is shorter, and the row under it shows whole. Bottom: the pension letter's player at its end, The end. Another? over its picture. On the left, before, the name under the picture takes two lines, Your pension letter, in / plain words, beside 0:41 / 0:41, and the keys stand lower. On the right, after, the name takes one line beside 0:41, and the keys and the gold Send it to someone under them stand higher.](log/v236-nothing-moves-as-a-reel-ends.jpg) |
