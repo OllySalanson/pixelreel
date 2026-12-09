@@ -22,7 +22,8 @@ four of step 3's, Version 184 (on a phone, the buttons under a reel end where it
 one of step 6's, Version 185 (the end names the reel) one of step 5's, Version 186 (a
 poster on paper casts a paper shadow) one of step 7's, and Version 187 (a poster's foot lines up
 with its name) one of steps 2's and 7's, and Version 188 (on a phone, a step's number keeps
-clear of the screen's edge) one of step 2's.
+clear of the screen's edge) one of step 2's, and Version 189 (on a phone, a reel's frame takes
+the room its shadow leaves) one of Jo's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -42,9 +43,9 @@ Jo walked again 9 December 2026, round 75, after Version 187 (a reel's link open
 915 Android phone with nothing kept), marked by a fresh agent: Land 3, Understand 4, Watch what
 they were sent 4, Start their own 3, Wait 4, Watch their own 4, Share 4, Come back 4. New, and
 measured: every step's number on a phone (How it works, and a reel's Every scene) stood 2
-pixels from the screen's edge (Version 188 took it); beside the reel, the frame round the
-player and My notes stands 16 pixels in at its right for a shadow that is 12 on a phone, so on
-the dark it ends 8 pixels short of the cream sections' buttons (the player alone keeps 12).
+pixels from the screen's edge (Version 188 took it); a reel's frame, alone or with My notes,
+stood 16 pixels in at its right for a shadow that is 12 on a phone, so on the dark it and the
+buttons under it ended 8 pixels short of the cream sections' buttons (Version 189 took it).
 New, not yet measured or changed: "Now paste the link" comes two buttons under Link copied,
 and moves Too much to take in? down 62 pixels; the ready picture's Play stands on a dark box
 over the reel's own picture. Olly's or the walk's own: the first screen of a sent reel names
@@ -313,3 +314,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | 2. Understand, 7. Come back | A poster's foot lines up with its name (Version 187): measured on the home page and Your reels at five sizes and three letter sizes | 3 | 3 |
 | 9 Dec 2026 | All, round 75 | Walked again as Jo, sent a reel on a 412 phone, after Version 187, marked by a fresh agent | 3 | 3 |
 | 9 Dec 2026 | 2. Understand | On a phone, a step's number keeps clear of the screen's edge (Version 188): measured at 320, 390 and 412 on the home page and a reel's page | 3 | 3 |
+| 9 Dec 2026 | Jo: 3. Watch what they were sent | On a phone, a reel's frame takes the room its shadow leaves (Version 189): measured alone and with My notes at 320 and 412 | 4 | 4 |

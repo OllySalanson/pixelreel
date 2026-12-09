@@ -3653,3 +3653,24 @@ they were not checked by speech-to-text this time.
 | How it works on the home page (left pair) and a reel's Every scene (right pair) on a 390 x 844 phone, before (first of each pair): the gold 1 hangs out to 2 pixels from the screen's edge; after (second): it stands flush with its card's left edge |
 | --- |
 | ![Four pictures of the top of a numbered card on a phone, each with its left side at the screen's edge. In the first and third, a gold square with a 1 in it hangs over the card's top left corner, its dark edge almost touching the screen's edge. In the second and fourth, the same square sits on the card's top, its left side in line with the card's, leaving the same cream margin as the card has. The first pair's card says Ask for a reel; the second pair's shows THE SKY, Why is it blue?, and says The sky.](log/v188-a-step-number-clear-of-the-edge.jpg) |
+
+### Version 189
+
+- **On a phone, a reel's frame takes the room its shadow leaves.** The frame round a reel's
+  player (and My notes) stands in from the column at its right and foot, as room for its
+  shadow. On a phone that shadow is 3 of the page's pixels, and the home page's player keeps 3
+  for it, but a reel's own page kept a computer's 4, so on its dark band the frame and the
+  buttons under it (Version 184) ended 8 pixels short of the column's right edge, and of the
+  cream section's buttons under them, where the home page's end 4 short and their shadow fills
+  the rest (round 75's marker for Jo, sent a reel on a 412 phone: "margins 18 left and 26
+  right"). Now a reel's page keeps a phone's room, with My notes or without: the frame and its
+  buttons end 4 pixels further right, as on the home page, measured at 320 x 700 and 412 x 915
+  (at 412, 386 became 390, of 394). At 412 the wider frame lets the room kept for a scene's
+  words take a line fewer, so the frame is 25 pixels shorter there; at 320 and 390 it is 2
+  pixels taller, as its picture is a little wider. On a computer it is as it was.
+  `scripts/site-fit.js` says all well on a reel's page and the make page at 320, 390 and 412,
+  and `scripts/site-press.js` on a reel's page at 390.
+
+| The right of a reel's page on a 412 x 915 phone, from the foot of the frame round the player and My notes to the cream section's first button, at twice the size: before (left), the frame and the buttons under it end well short of where the cream section's button does; after (right), nearer, as on the home page |
+| --- |
+| ![Two tall strips of the right of a phone's page, enlarged. At the top, the corner of a dark blue frame in cream with My notes' microphone key and Make my next reel, then a gold button, a cream one and two teal ones on a dark band, then a cream band with a gold button at its foot. On the left the dark band's things end 8 pixels further in than the cream band's gold button; on the right, 4.](log/v189-the-frame-ends-with-the-column.jpg) |

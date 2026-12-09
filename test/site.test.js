@@ -1920,12 +1920,22 @@ describe('a short laptop screen', () => {
 
 describe('the buttons under a reel on a phone', () => {
   it('end where the frame round the reel does, not 8 pixels past it', () => {
-    // the frame stands 16 pixels in at its right (for its shadow) and 8 at its left; a button a row wide less the usual
+    // the frame stands 12 pixels in at its right on a phone (for its shadow) and 8 at its left; a button a row wide less the usual
     // 8 pixels stood out past it at the right (round 65, Dev). Under the player only: elsewhere a button a row wide has no frame over it
     const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = /\n@media \(max-width: 40rem\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
-    assert.match(css, /\n\.watch \.reel \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\); \}/, 'the frame: 8 pixels in at the left, 16 at the right');
+    assert.match(css, /\n\.watch \.reel \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\); \}/, 'on a computer, 8 pixels in at the left, 16 at the right');
     assert.match(phone, /\n {2}\.btn \{ width: calc\(100% - var\(--u\) \* 2\);/, 'a button a row wide elsewhere');
-    assert.match(phone, /\n {2}\.watch-foot \.btn, \.make-elsewhere \.btn \{ width: calc\(100% - var\(--u\) \* 4\); \}\n {2}\.make-elsewhere \{ text-align: start; \}/, 'and under the player, as wide as its frame, from its left');
+    assert.match(phone, /\n {2}\.watch-foot \.btn, \.make-elsewhere \.btn \{ width: calc\(100% - var\(--u\) \* 3\); \}\n {2}\.make-elsewhere \{ text-align: start; \}/, 'and under the player, as wide as its frame, from its left');
+  });
+
+  it('end with the column as the home page\'s player does: the frame keeps a phone\'s room for its shadow, alone or with My notes', () => {
+    // with a computer's room on a phone, the frame and the buttons under it stood 8 pixels short of the cream section's (round 75, Jo)
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = /\n@media \(max-width: 40rem\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+    const room = 'margin: calc\\(var\\(--u\\) \\* 2\\) calc\\(var\\(--u\\) \\* 3\\) calc\\(var\\(--u\\) \\* 3\\) calc\\(var\\(--u\\) \\* 2\\);';
+    const shadow = 'calc\\(var\\(--u\\) \\* 3\\) calc\\(var\\(--u\\) \\* 3\\) 0 0 rgba\\(3, 6, 12, 0\\.55\\)';
+    assert.match(phone, new RegExp(`\\n {2}\\.reel \\{ ${room}\\n {4}box-shadow: [^}]*${shadow}; \\}`), 'the home page\'s');
+    assert.match(phone, new RegExp(`\\n {2}\\.watch \\.reel \\{ ${room} \\}`), 'a reel\'s own, alone');
+    assert.match(phone, new RegExp(`\\n {2}\\.watch-pair:has\\(> \\.mynotes:not\\(\\[hidden\\]\\)\\) \\{ ${room}\\n {4}box-shadow: [^}]*${shadow}; \\}`), 'and with My notes');
   });
 });
 
