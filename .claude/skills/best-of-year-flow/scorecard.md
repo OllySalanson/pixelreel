@@ -603,6 +603,39 @@ link; the link's picture; Welcome back and Your reels; full screen sideways (the
 screen's height, the words and keys in a band under it). The bar's buttons, the menu and Make
 it comfy whole at 360 and 390.
 
+Round P4, walked 9 December 2026 after Version 242: Sam again at 390 x 844, landing to coming
+back, sideways and 360 x 740 (50 pictures), marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 3 | 4 | 4 | 5 | 4 | 4 | 3 | **3** |
+| 2. Understand | 3 | 4 | 5 | 5 | 4 | 5 | 3 | **3** |
+| 3. Start a first reel | 3 | 4 | 4 | 5 | 4 | 5 | 3 | **3** |
+| 4. Wait | 3 | 5 | 4 | 4 | 3 | 5 | 4 | **3** |
+| 5. Watch | 4 | 5 | 4 | 5 | 3 | 5 | 4 | **3** |
+| 6. Share | 5 | 5 | 4 | 5 | 4 | 5 | 4 | **4** |
+| 7. Come back | 4 | 5 | 4 | 5 | 4 | 5 | 5 | **4** |
+
+Measured before believed:
+
+1. Step 2's Polish 4: "Or choose who reads to / you" and "Which, let's be honest, is most / of
+   us." at 390 and 360. A sweep of ten pages at 320, 360, 390 and 1280 found more short lines
+   ending on a word or two, and lists ending on one word, as only a paragraph's lines were
+   pretty: Version 246 took them (44 lines ending on one word, not counting the press kit's
+   colour swatches, are 7: six in paragraphs of three lines or more, and a narrator's card too
+   narrow for "A woman's voice" at 360). Still to do: Make it
+   comfy's choices break two and one at 390 (Letters, Size, Space), its papers three, three
+   and one.
+2. Not so: Play does not run ahead (0:00 to 0:27 in 27 seconds, read each second; the walk's
+   tap was slow); the 360 bar's "Make" has 42 pixels spare where "Make a reel" needs 52; the
+   whole poster and a Your reels card's link (338 x 276) are pressable, not only their Play
+   squares; the keys' 31 pixels and two Sends are round P3's.
+3. The 3s for Clear and No dead ends in steps 1 to 4 are Olly's words, asked in round P3: By
+   invitation on the first screen, My notes for a first question, Claude first, and Make a
+   pixel reel about this. Step 4's Polish 3 is the room kept for the longest caption (nothing
+   moves) and the length put right as lines are recorded (round P3); Play waits for recorded
+   lines, as it must.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -833,3 +866,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Maureen: 1. Land | Round 113 marked; a page in the letters someone chose is drawn in them from the first (Version 243): a reel's page, the make page and the home page with OpenDyslexic and with Atkinson, opened and by a press on a link, frames and font timings before and after | 3 | 3 |
 | 9 Dec 2026 | Maureen: 1. Land | No black box before a reel's picture (Version 244): the screen before drawing on the home page, the make page and a reel's page at 1280 x 800, from pictures taken as fast as the browser gives them, before and after | 3 | 3 |
 | 9 Dec 2026 | Maureen: 2. Understand | A scrollbar to take hold of on the longest page (Version 245): its bar measured down the home page at 1366 x 650, 1280 x 800 and 1920 x 1080, at the usual and at the biggest, roomiest letters, before and after | 3 | 3 |
+| 9 Dec 2026 | Sam, phone: 2. Understand | Round P4 marked; on a phone, no short line of words ends on a word or two, and no list on one word (Version 246): nine of them at 390, 360 and 320, before and after; lines ending on one word on ten pages at four widths, 44 to 7 | 3 on a phone | 3 on a phone, until marked again |

@@ -1415,6 +1415,22 @@ describe('a heading of two sentences', () => {
   });
 });
 
+describe('a short line of words', () => {
+  it('is set as even lines, and no list leaves a word alone at its end', () => {
+    // round P4 on a phone: "Which, let's be honest, is most / of us.", "Or choose who reads to / you", "At the top of / Chrome.",
+    // and in lists "Remove one with its / cross.": a paragraph's lines were pretty, a list's not
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\np \{ max-width: 34em; text-wrap: pretty; \}\nli, dd \{ text-wrap: pretty; \}/);
+    assert.match(css, /\n\.even, legend \{ text-wrap: balance; \}/);
+    assert.match(css, /\n\.presses \.words p \{ text-wrap: balance; \}/);
+    // only where it is short: balance lets go past six lines, and a long paragraph keeps pretty's care for its last line
+    assert.doesNotMatch(css, /\n(p|\.lead) \{[^}]*text-wrap: balance/);
+    // and a phrase that must not break stays whole: "Which, let's be / honest" was no better
+    assert.match(html.home, /<p class="lead even"><span class="whole">Which, let's be honest,<\/span> is most of us\.<\/p>/);
+    assert.match(html.home, /<p class="even">Your choices are remembered on this device only\.<\/p>/);
+  });
+});
+
 describe('the buttons at the top of the home page', () => {
   it('share a row where they fit, and where they do not are as wide as the widest of them, Watch this whole page too', () => {
     // one under the other they were each as wide as its words, three edges (round 97, Priya)
@@ -2953,7 +2969,7 @@ describe('Make it comfy, tried on the home page', () => {
     // "Press one of these, and watch it change." ended the words under the heading, and the teal button
     // came between it and the choices it meant (round 40, Sam's marker): now it is over them, and names them
     assert.match(part, /<p class="lead">This site is made for people who find reading hard work\.<\/p>\s*<button class="btn btn-reel"/);
-    assert.match(part, /<\/div>\s*(<!--[\s\S]*?-->\s*)?<p class="lead comfy-say" id="comfy-say" data-comfy hidden>Press one of these, and watch it change\.<\/p>\s*<ul class="comfy-list" aria-labelledby="comfy-say" data-comfy hidden>/, 'out of sight with them, where there is no script to show them');
+    assert.match(part, /<\/div>\s*(<!--[\s\S]*?-->\s*)?<p class="lead comfy-say even" id="comfy-say" data-comfy hidden>Press one of these, and watch it change\.<\/p>\s*<ul class="comfy-list" aria-labelledby="comfy-say" data-comfy hidden>/, 'out of sight with them, where there is no script to show them');
     assert.equal((part.match(/Press one of these/g) ?? []).length, 1);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.comfy-say \{ margin: 0 0 1\.25rem; \}/);

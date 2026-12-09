@@ -4824,3 +4824,32 @@ they were not checked by speech-to-text this time.
 | The home page's scrollbar at 1366 x 650, halfway down, enlarged four times: at the biggest, roomiest letters before and after (left pair), and at the usual letters before and after (right pair) |
 | --- |
 | ![Four strips of a dark scrollbar, each with a pale blue bar in it. Left pair: before, a small square bar; after, a bar five times as tall as it is wide. Right pair: before, a bar a little taller than it is wide; after, the same tall bar as the left pair's.](log/v245-a-scrollbar-to-take-hold-of.jpg) |
+
+### Version 246
+
+- **On a phone, no short line of words ends on a word or two, and no list on one word.** A
+  paragraph's lines are `pretty`, which keeps one word from standing alone at its end, but two
+  short words still could, and a list's or a legend's lines were not even that (round P4 on a
+  phone): "Which, let's be honest, is most / of us." and "Or choose who reads to / you" at 390
+  and 360, "Press one of these, and watch / it change.", "Your choices are remembered on this
+  / device only.", "There is no password, and nothing to / sign in to.", "Reelie is the film
+  reel with / the face.", "At the top of / Chrome." and "Remove one with its / cross.". Now a
+  list's and a definition's lines are `pretty` too, every legend is balanced, as a heading is,
+  and so are an app step's words and a short paragraph marked `.even`. Not every paragraph: a
+  long one is not balanced past six lines, so it would lose `pretty`'s care for its last line.
+  Where balancing alone broke a phrase ("Which, let's be / honest", "the film / reel"), the
+  phrase is kept whole, and the press kit's "Early days. By invitation, for now." breaks
+  between its sentences. A sweep of ten pages (the home page, the make page, a reel's page,
+  Your reels, Add to Claude, the app page, the press kit, privacy, terms and credits) at 320,
+  360, 390 and 1280 found 44 lines ending on one word, not counting the press kit's colour
+  swatches, whose names stand over their codes on purpose; 7 are left: six in paragraphs of
+  three lines or more, where `pretty` finds no better break, and a narrator's card at 360, "A
+  woman's / voice", too narrow for both words. The terms page's "Pixel Reel is
+  free, and offered as / it is." at 360 is written in Markdown, so it is left. Before and
+  after pictured at 390, 360 and 320; `scripts/site-fit.js` says all well on the home page at
+  320, 390 and 1280, the app page at 360, the press kit at 320 and 1280, privacy and Add to
+  Claude at 390, at all 27 settings, and `scripts/site-press.js` on the home page at 390.
+
+| Before (left) and after (right): short lines on a phone, the first four at 390, the next four at 360, the last at 320 |
+| --- |
+| ![Nine pairs of short lines of words. Which, let's be honest, is most / of us. becomes Which, let's be honest, / is most of us. Press one of these, and watch / it change. becomes Press one of these, / and watch it change. Your choices are remembered on this / device only. becomes Your choices are remembered / on this device only. The heading Or choose who reads to / you becomes Or choose who / reads to you. There is no password, and nothing to / sign in to. becomes There is no password, / and nothing to sign in to. Reelie is the film reel with / the face. becomes Reelie is the film reel / with the face. A list item ending Remove one with its / cross. now ends Remove one with / its cross. An app step, At the top of / Chrome., becomes At the top / of Chrome. Early days. By invitation, for / now. becomes Early days. / By invitation, for now.](log/v246-short-lines-set-even.jpg) |
