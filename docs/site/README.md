@@ -3808,3 +3808,26 @@ they were not checked by speech-to-text this time.
 | Questions at 1536 x 730, before the change (top) and after (bottom), with the open question's mark and a closed one's three times as big on the right |
 | --- |
 | ![Two pairs of question cards, "Does it cost anything?" open, with "No. It is free." under it, and "Do I need Claude?" closed. Each has a square on its right, teal with a mark for the open one and gold with a + for the closed one. In the top pair, shown three times as big beside it, the teal square holds a short dash, narrower than the +, and both marks sit low in their squares. In the bottom pair the dash is as wide as the +'s crossbar, and both are in the middle.](log/v195-a-question-mark-in-its-box.jpg) |
+
+### Version 196
+
+- **The row under a reel clear of its frame's shadow.** Send it to someone, Keep it and Make
+  another reel stood right on the foot of the shadow the frame round the player and My notes
+  casts, its dark band running into their dark edges, 16 pixels from the frame's cream line to
+  their colour where they stand 20 apart from each other (round 80, Lee: "the row under a reel
+  stands 18 pixels under its frame, near its shadow"). The frame keeps 16 pixels under it for
+  that shadow, and the row asked for 1rem over it; margins one over the other fall together, so
+  the row's margin added nothing. It is now 1.25rem: the row stands 20 pixels under the cream
+  line, as far as its buttons stand apart, with a strip of the night between the shadow and their
+  edges. The page's room for the player is as it was, so the frame keeps its size: at 1536 x 730
+  the room was made to leave that row on the first screen with a reel's words on two lines, and
+  on an example's page the foot of Send it to someone now rests on the screen's last row of
+  pixels, 4 lower than it did. Measured on a made reel's page and an example's at 1536 x 730,
+  1366 x 650, 1280 x 800, 1920 x 1080, 390 and 320 (20 at each), and every example's page at
+  1536 x 730, 1280 x 800, 1440 x 760 and 1600 x 780 (the row whole on the first screen).
+  `scripts/site-fit.js` says all well on both at 320, 390 and 1280, and `scripts/site-press.js`
+  on the home page at 390 and 1280.
+
+| A made reel's page at 1536 x 730, before the change (top) and after (bottom), with the frame's foot and Send it to someone four times as big on the right |
+| --- |
+| ![Two strips of a reel's page on the night background: the foot of the frame round the player and My notes, cream-lined, and under it a row of three buttons, Send it to someone in gold, then Keep it on this computer and Make another reel in cream. In the top strip the buttons start just under the frame, and in the close-up the frame's dark shadow runs straight into the gold button's dark edge. In the bottom strip the row stands a little lower, and in the close-up a band of night lies between the shadow and the button.](log/v196-the-row-under-a-reel-clear-of-its-shadow.jpg) |

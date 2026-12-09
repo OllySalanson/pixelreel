@@ -1938,6 +1938,15 @@ describe('a short laptop screen', () => {
     for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<div class="wrap watch-in"[^>]*>[\s\S]*\n {4}<div class="watch-foot"/, `the ${page} page has the row in its own room`);
   });
 
+  it('stands the row under a reel as far under its frame as its buttons stand apart', () => {
+    // the frame's room for its shadow and the row's margin fall together, so at 1rem the row stood right on the foot
+    // of the shadow, 16 pixels under the cream line where its buttons stand 20 apart (round 80, Lee)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.watch-foot \{ display: grid; align-content: start; gap: 0\.6rem; min-height: 6\.25rem; margin-top: 1\.25rem;/);
+    assert.match(css, /\n\.row \{ display: flex; flex-wrap: wrap; gap: 0\.5rem 0\.75rem;/, 'the gap between its buttons, and their 4 pixel edges, make the 20');
+    assert.match(css, /\n\.watch-pair:has\(> \.mynotes:not\(\[hidden\]\)\) \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\);/, 'under a 16 pixel room for the shadow, which the margin takes in');
+  });
+
   it('gives the make page\'s player the size of a reel\'s own, so the frame stays put when Make my reel is pressed', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // the make page has no row under its player, and kept less room for it, so its frame was wider: Make my reel opens
