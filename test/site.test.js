@@ -1345,7 +1345,8 @@ describe('a poster\'s shadow', () => {
     // round 65 (Priya): on Your reels a poster cast a dark grey block beside the page's beige shadows
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.poster \{ --foot: 1\.1rem; --side: 1\.1rem; --cast: rgba\(3, 6, 12, 0\.55\);/);
-    assert.equal((css.match(/\n\.poster(?::hover, \.poster:focus-visible)? \{[^}]*calc\(var\(--u\) \* [46]\) 0 0 var\(--cast\)/g) ?? []).length, 2, 'standing and lifted');
+    assert.equal((css.match(/\n\.poster(?::focus-visible)? \{[^}]*calc\(var\(--u\) \* [46]\) 0 0 var\(--cast\)/g) ?? []).length, 2, 'standing and lifted');
+    assert.match(css, /\n {2}\.poster:hover \{[^}]*calc\(var\(--u\) \* 6\) 0 0 var\(--cast\)/, 'and lifted under a mouse');
     assert.match(css, /\n\.yours \.poster \{ --cast: rgba\(20, 27, 45, 0\.16\); \}/);
     assert.ok(css.includes('calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16)'), 'the paper cards\' own');
     assert.match(readFileSync(root('site/pages/yours.html'), 'utf8'), /<section class="section yours"[^>]*>[\s\S]*<ul class="posters mine-list"/, 'Your reels are on paper');
@@ -1540,7 +1541,7 @@ describe('Next on the last scene of a reel', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), code = readFileSync(root('site/js/player.js'), 'utf8');
     // on a phone's first screen two gold Plays, one over the other, read as two things to press (round 50)
     assert.match(code, /this\.big\.hidden = [^\n]*\n {4}this\.root\.classList\.toggle\('big-shown', !this\.big\.hidden\);/);
-    assert.match(css, /\n\.reel\.big-shown \.reel-keys \.reel-play \{ color: var\(--cream\); background: var\(--dusk\); \}\n\.reel\.big-shown \.reel-keys \.reel-play:hover \{ background: #2f5d8a; \}/, 'as the other keys are, and their hover');
+    assert.match(css, /\n\.reel\.big-shown \.reel-keys \.reel-play \{ color: var\(--cream\); background: var\(--dusk\); \}\n@media \(hover: hover\) \{ \.reel\.big-shown \.reel-keys \.reel-play:hover \{ background: #2f5d8a; \} \}/, 'as the other keys are, and their hover');
     assert.ok(css.indexOf('.reel.big-shown .reel-keys .reel-play {') > css.indexOf('.reel-keys .reel-play:hover {'), 'after its own gold');
   });
 
@@ -2180,6 +2181,33 @@ describe('getting the site onto a phone with no address to type', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.scan \{ display: none;/);
     assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\n {2}\.scan \{ display: flex; \}\n\}/);
+  });
+
+  it('lights what a pointer goes over only where there is a mouse, as a phone keeps it on what was last tapped', () => {
+    // round P2 on a phone: Take it off this phone stood white beside the cream Make another reel once pressed, and Sound off a
+    // lighter blue than Back and Next, as if it were on, until something else was tapped
+    const css = readFileSync(root('site/css/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const outside = [], within = [];
+    let depth = 0;
+    const open = [];
+    for (const [part] of css.matchAll(/[^{}]+\{|\}/g)) {
+      if (part === '}') { open.pop(); depth--; continue; }
+      const prelude = part.slice(0, -1).trim();
+      open.push(prelude);
+      depth++;
+      if (!prelude.includes(':hover')) continue;
+      // the scrollbar's own, and a disabled key's, which only takes a hover's light away
+      const lights = prelude.split(',').map((one) => one.trim()).filter((one) => one.includes(':hover') && !one.includes('::-webkit-scrollbar') && !one.includes('[aria-disabled="true"]'));
+      if (!lights.length) continue;
+      (open.slice(0, -1).some((at) => /^@media \(hover: hover\)/.test(at)) ? within : outside).push(...lights);
+    }
+    assert.equal(depth, 0, 'every block closed');
+    assert.deepEqual(outside, [], 'all for a mouse');
+    assert.ok(within.length >= 18, `${within.length}: the buttons, the reel's keys, the posters, the menu, Make it comfy, My notes and the links`);
+    for (const one of ['.btn:hover', '.reel-keys button:hover', '.poster:hover', '.menu-list > *:hover', '.comfy-try:hover']) assert.ok(within.includes(one), one);
+    // still lifted and lit when come to by keyboard, and the page someone is on still underlined in the foot, on a phone too
+    assert.match(css, /\n\.poster:focus-visible \{ transform: translateY/);
+    assert.match(css, /\n\.foot-nav a\[aria-current="page"\] \{ text-decoration: underline;/);
   });
 });
 

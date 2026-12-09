@@ -4570,3 +4570,25 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the examples on a phone, 390 x 844, held still |
 | --- |
 | ![Two pictures of six example posters, two across, each a framed picture over its name, its kind and its length with a small gold Play, on a night sky. On the left, before, a white star stands in the narrow dark strip at the left beside the gas meter's poster, another between the posters and the right edge, and a grey dot lower down at the right. On the right, after, those strips and the gaps between the posters are plain night.](log/v233-no-star-beside-a-poster.jpg) |
+
+### Version 234
+
+- **On a phone, a tapped button no longer stays lit.** A phone keeps `:hover` on whatever was
+  last tapped, until something else is, and most of what lights under a mouse lit so on a phone
+  too: once pressed, Keep it on this phone (then Take it off this phone) stood white beside the
+  cream Make another reel under it, which a fresh marker took for two whites (round P2 on a
+  phone), and a reel's Sound off stood a lighter blue than Back and Next, as if it were on. So
+  could any button, the reel's other keys, its big Play and Full screen, Make it comfy's
+  buttons on the home page, the menu's rows, the posters and the links. Each of those
+  lights is now in `@media (hover: hover)`, as My notes' keys already were (a phone says it has
+  no hover), and a test keeps every new one so. Nothing moved: each rule stands where it stood,
+  so a mouse lights things as before. A poster is still lifted when come to by keyboard, and
+  the page someone is on is still underlined in the foot. Tapped with a finger (touch events,
+  as a phone sends them) at 390 x 844, before and after. Headless Chromium says it has no hover
+  even at 1280, so a mouse was checked there with those rules unwrapped, as a computer reads
+  them: buttons brighten, Next lights, a poster lifts 8 pixels. `scripts/site-fit.js` and
+  `scripts/site-press.js` say all well on the home page and a made reel's page at 390 and 1280.
+
+| Before (left) and after (right): tapped with a finger on a phone, 390 x 844 |
+| --- |
+| ![Four pictures in two pairs. Top: under a reel, a gold Send it to someone, then Take it off this phone, then Make another reel, then the words Kept on this phone. It will play with no internet. On the left, before, Take it off this phone, just pressed, is a whiter white than the cream Make another reel under it; on the right, after, both are the same cream. Bottom: a reel's keys, Back, a gold Pause, Next and Sound off. On the left, before, Sound off, just pressed, is a lighter blue than Back and Next; on the right, after, all three are the same blue.](log/v234-a-tap-leaves-no-light.jpg) |
