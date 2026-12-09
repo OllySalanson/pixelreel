@@ -2315,6 +2315,14 @@ describe('high contrast (colours forced by the system)', () => {
   it('draws nothing behind the words a reel\'s Send keeps room for', () => {
     assert.match(block, /\n {2}\.watch-sent\[data-room\]:empty \{ forced-color-adjust: none; \}/);
   });
+  it('runs the scenes into the screen\'s own colour where the paper was, and draws them again if the setting changes', () => {
+    const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
+    assert.match(scenery, /\n {2}const forced = matchMedia\('\(forced-colors: active\)'\);\n {2}const paper = \(\) => \(forced\.matches \? 'Canvas' : getComputedStyle\(document\.documentElement\)\.getPropertyValue\('--paper'\)/);
+    assert.match(scenery, /\n {2}onComfortChange\(again\);\n {2}forced\.addEventListener\('change', again\);/);
+    const landscape = readFileSync(root('site/js/landscape.js'), 'utf8');
+    assert.match(landscape, /\n {4}ground\(px, front, paper, h\);/, 'the hero\'s nearest hill');
+    assert.match(landscape, /\n {4}sky\(px, w, 0, dusk, \[\[0, paper\], /, 'the finale\'s dusk');
+  });
   it('frames the made-up letter, and fades its foot into the screen\'s black', () => {
     assert.match(block, /\n {2}\.step, [^{]*, \.letter \{ border: 2px solid CanvasText; \}/);
     assert.match(block, /\n {2}\.letter::after \{ forced-color-adjust: none; background: linear-gradient\(transparent, Canvas 85%\); \}/);
