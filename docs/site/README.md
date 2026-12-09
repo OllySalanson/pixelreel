@@ -4097,3 +4097,24 @@ they were not checked by speech-to-text this time.
 | Make it comfy on a 320 phone, OpenDyslexic, biggest and most spaced: before (left), OpenDyslexic running off the edge and a bar to scroll sideways at the foot; after (right), it fits |
 | --- |
 | ![Two pictures of the Letters choices, Lexend, Atkinson and OpenDyslexic, chosen in gold, then Size. On the left, the gold OpenDyslexic button runs past the right edge of the panel and a sideways scrollbar shows at the foot. On the right, it ends inside the panel, with no sideways bar.](log/v210-opendyslexic-fits-make-it-comfy.jpg) |
+
+### Version 211
+
+- **The pictures over What is it?'s and Good to know's headings stand where their words do.**
+  Each picture is a drawing 16 pixels square, and some drawings keep blank columns at their
+  left or blank rows at their foot. The page stood the squares, not the drawings, on the
+  words' line. So in What is it? the bulb started 3 pixels right of its heading and the paper
+  6, and the tick, which keeps three blank rows under it, stood 6 pixels higher over its
+  heading than the heart beside it (round 94, Lee). In Good to know the person started 6
+  pixels in and the lock 3, and the lock and the heart stood 3 pixels higher than the rest.
+  Now each drawing says how much blank it keeps (spriteSvg's `data-px-left` and
+  `data-px-foot`), and on a computer or a tablet each of these pictures is moved by that much
+  where it is seen, not where it takes room, so nothing round it moves. Every drawing starts
+  on its heading's line and stands as far over it as the others: 12 pixels in What is it?
+  and 14 in Good to know, the room the stylesheet gives them, so the bulb, the paper and the
+  heart come 3 pixels nearer their headings. On a phone they sit beside their words, as
+  before.
+
+| What is it?'s four points at 1536 x 730, red lines down the left of each column, where its words start, and across under each row's first drawing: before (left), the bulb 3 pixels and the paper 6 right of the lines, and the tick 6 above the heart's line; after (right), all four on them |
+| --- |
+| ![Two views of four points on cream paper: a yellow bulb over One idea at a time, a sheet of paper over Big, plain words, a red heart over A warm voice and a green tick over You're in charge, with thin red lines down the left of each column and across under each row's first picture. On the left the bulb and the paper start a little right of their lines and the tick ends above the line under the heart; on the right every picture starts on its column's line and ends on its row's line.](log/v211-pictures-stand-where-their-words-do.jpg) |

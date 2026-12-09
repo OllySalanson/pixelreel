@@ -44,7 +44,8 @@ are the bar's), 200 (the home page's buttons end with its player), 201 (the sign
 made keeps its width) and 202 (the chip's words in its middle) four of Sam's; and Versions 203 (the
 eyebrows' words in their middle), 204 (the gold numbers in their squares), 205 (My notes'
 button on the keys' line) and 206 (a player on paper casts a paper shadow) four of Maureen's; and
-Version 207 (words in a night band start at the edge that shows) one of Maureen's and Lee's.
+Version 207 (words in a night band start at the edge that shows) one of Maureen's and Lee's; and
+Version 211 (the pictures over headings stand where their words do) one of Lee's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -176,22 +177,26 @@ Lee walked again 9 December 2026, round 94, after Version 206 (1536 x 730, from 
 question about a council tax letter), marked by a fresh agent: Land 3, Understand 2, Start 3,
 Wait 3, Watch 3, Share 4, Come back 4. Measured: in every night band the words started 4 pixels
 left of the edges the chip, the buttons and the frames show there, as Maureen's marker found
-under a reel (Version 207 took it). New, not yet measured: after pressing Questions in the bar
-only two questions show whole, under the section's own room over its heading; the full screen
-key gone while a reel is made and there once it is ready (Version 168 has it there from the
-start); the bar under the picture touching the full screen key; the box's send arrow 4 pixels
-from the box's edges, where the microphone it takes the place of kept 12; a long question
-wrapping in a column 98 pixels narrower than its box; Make my reel, before anything is typed, as
-lively as the player's keys; the hero's teal button's foot 11 pixels under the player's; the
-four pictures over Built for you's headings unlike in size and place; two ways to watch on the
-first screen. Olly's, or on this card already: "Draft: not final yet." first on the privacy
-page, which does not say where words typed on the site go; no one named behind the site; "No. It
-is free." with no reason; By invitation and Works with every Claude plan; "Claude is writing
-it"; the row under the frame coming in pieces while a reel is made; the room kept for Now paste
-the link; Link copied; the date said two ways; the end's two Sends; My notes empty beside a
-reel; Your reels' small Play; the make page the same on coming back. The walk's own: the reel
-about a gas meter (the stand-in), the clock at 0:17, the frame under the bar (the walk
-scrolled).
+under a reel (Version 207 took it); and the pictures over What is it?'s headings (the marker
+called them Built for you's) stood their squares, not their drawings, on the words' line: the
+paper 6 pixels in, the tick 6 pixels higher than the heart (Version 211 took it, and Good to
+know's too). Measured, not faults: the full screen key gone over a bigger player while a reel is
+made, and there once it can be played (Version 168); its frame 4 pixels clear of the bar under
+the picture and of the picture's edge, not touching them; the box's keys, each a 36-pixel square
+4 pixels from the box's edges, the send arrow's filled and the paperclip's and microphone's lit
+only under the mouse, so nothing moves on the first letter typed; the hero's teal button and the
+player each in a column of its own, their feet 131 pixels apart at 1280 x 800, 10 at 1536 x 730
+and the other way round at 1440 x 900. New, not yet measured: after pressing Questions in the
+bar only two questions show whole, under the section's own room over its heading; a long
+question wrapping in a column 98 pixels narrower than its box; Make my reel, before anything is
+typed, as lively as the player's keys; two ways to watch on the first screen. Olly's, or on this
+card already: "Draft: not final yet." first on the privacy page, which does not say where words
+typed on the site go; no one named behind the site; "No. It is free." with no reason; By
+invitation and Works with every Claude plan; "Claude is writing it"; the row under the frame
+coming in pieces while a reel is made; the room kept for Now paste the link; Link copied; the
+date said two ways; the end's two Sends; My notes empty beside a reel; Your reels' small Play;
+the make page the same on coming back. The walk's own: the reel about a gas meter (the
+stand-in), the clock at 0:17, the frame under the bar (the walk scrolled).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -466,3 +471,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Maureen: 5. Watch | My notes' button on the keys' line (Version 205): both feet measured over the frame's at five computer sizes, on a reel's page and the make page | 3 | 3 |
 | 9 Dec 2026 | Maureen: 2. Understand | A player on paper casts a paper shadow (Version 206): the colours beside it sampled on four papers, and in the night unchanged | 3 | 3 |
 | 9 Dec 2026 | Lee: 1. Land | Words in a night band start at the edge that shows (Version 207): every night band's words and framed edges measured at three computer sizes and a phone's | 3 | 3 |
+| 9 Dec 2026 | Lee: 2. Understand | The pictures over headings stand where their words do (Version 211): every drawing's ink measured against its heading in What is it? and Good to know, at four computer sizes and the biggest letters | 2 | 2 |
