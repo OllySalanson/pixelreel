@@ -1982,6 +1982,16 @@ describe('the big Play over a reel\'s picture', () => {
   });
 });
 
+describe('the keys under a reel on Your reels', () => {
+  it('start at the card\'s edge as it is seen, where the heading and Make another reel start', () => {
+    // the card's frame is drawn outside its own edge, 8 pixels of cream and dark line, and its keys started at its own
+    // edge, inside that frame: Rename stood 8 pixels in from the heading, the card and the button under them (round 80, Lee)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.mine-keys, \.mine-sure, \.mine-rename \{ [^}]*margin: 0\.4rem 0 clamp\(1\.5rem, 3vw, 2\.5rem\); \}/, 'no margin to the sides: the cell the card and its keys share starts at its frame');
+    assert.match(css, /\n\.poster \{ [^}]*width: calc\(100% - var\(--u\) \* 4\); margin: calc\(var\(--u\) \* 2\);/, 'where the card is 8 pixels in, for its frame');
+  });
+});
+
 describe('a question\'s + and -', () => {
   it('are the same width, and in the middle of their box', () => {
     // the open one's was a hyphen, a stub two thirds as wide as the +, and both sat 3.5 pixels low in their 36 pixel box,

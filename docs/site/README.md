@@ -3831,3 +3831,21 @@ they were not checked by speech-to-text this time.
 | A made reel's page at 1536 x 730, before the change (top) and after (bottom), with the frame's foot and Send it to someone four times as big on the right |
 | --- |
 | ![Two strips of a reel's page on the night background: the foot of the frame round the player and My notes, cream-lined, and under it a row of three buttons, Send it to someone in gold, then Keep it on this computer and Make another reel in cream. In the top strip the buttons start just under the frame, and in the close-up the frame's dark shadow runs straight into the gold button's dark edge. In the bottom strip the row stands a little lower, and in the close-up a band of night lies between the shadow and the button.](log/v196-the-row-under-a-reel-clear-of-its-shadow.jpg) |
+
+### Version 197
+
+- **Rename at the card's edge.** On Your reels, Rename and Delete under a reel's card stood 8
+  pixels in from the card's left edge as it is seen, from the heading over it and from Make
+  another reel under it, which all start at one line (round 80, Lee: "Rename sits 7 pixels in
+  from its card's edge"). The card's frame, a cream line and a dark one, is drawn 8 pixels
+  outside its own edge, and its keys started at that own edge, inside the frame. They now have
+  no margin to the sides, so they start where the frame does: Rename and Delete, the box Rename
+  opens (now as wide as the card as it is seen, not 16 pixels less), its Save, and Delete's
+  question and gold Yes, whose own edge a button's margin already puts on the line. Measured at
+  1536 x 730, 1280 x 800, 390 and 320, and with the biggest letters at 1366 x 650 and 390:
+  every one starts on the heading's line. `scripts/site-fit.js` says all well on Your reels at
+  320, 390 and 1280, and `scripts/site-press.js` on the home page at 390.
+
+| Your reels at 1536 x 730, a red line where the heading starts: before the change and after, then the same with Rename pressed, before and after |
+| --- |
+| ![Four views of Your reels, each with the heading "Your reels", a reel's card, "How to read your gas meter", and a thin red line down the left where the heading starts. In the first, Rename and Delete under the card start a little right of the line, where the card's frame and Make another reel start on it. In the second, Rename starts on the line. In the third, Rename has opened a box with the reel's name in it, set in from the card's edges, with Save and Cancel under it; in the fourth, the box is as wide as the card and Save's edge is on the line.](log/v197-rename-at-the-cards-edge.jpg) |

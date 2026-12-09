@@ -37,8 +37,8 @@ keeps clear of the screen's edge) one of step 2's; and Versions 189 (on a phone,
 takes the room its shadow leaves), 190 (under a reel, what Send did has its room from the
 start), 191 (Keep it keeps its width) and 192 (Play without a dark box) four of Jo's; and
 Versions 193 (the frame stays put whatever was asked), 194 (a part of the page starts under the
-bar), 195 (a question's + and - alike, in the middle of their box) and 196 (the row under a reel
-clear of its frame's shadow) four of Lee's.
+bar), 195 (a question's + and - alike, in the middle of their box), 196 (the row under a reel
+clear of its frame's shadow) and 197 (Rename at the card's edge) five of Lee's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -85,8 +85,8 @@ in the bar a strip of the section before showed under it, 20 pixels at 1536 x 73
 on a phone (Version 194 took it); an open question's - was a stub 8 pixels wide beside the
 13 of a closed one's +, both 3.5 pixels low in their box (Version 195 took it); the row under a
 reel stood on the foot of its frame's shadow, 16 pixels under the cream line where its buttons
-stand 20 apart (Version 196 took it). Measured, not yet changed: Rename and Delete on Your reels
-stand 8 pixels in from the card's edge, which the heading and Make another reel keep. By design:
+stand 20 apart (Version 196 took it); Rename and Delete on Your reels stood 8 pixels in from the
+card's edge, which the heading and Make another reel keep (Version 197 took it). By design:
 the card shows the reel's second scene, its first picture after the title (kept.js); the bar and
 the first section are 82rem across and the rest 74rem, since the site's first version, so at
 1536 the sections stand 64 pixels in from the logo. Olly's, the walk's own or on this card
@@ -357,3 +357,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Lee: 2. Understand | A part of the page starts under the bar (Version 194): How it works, Examples and Questions opened at eight sizes and letter sizes | 2 | 2 |
 | 9 Dec 2026 | Lee: 2. Understand | A question's + and - alike, in the middle of their box (Version 195): measured at four sizes and letter sizes | 2 | 2 |
 | 9 Dec 2026 | Lee: 6. Share | The row under a reel clear of its frame's shadow (Version 196): 20 pixels under the cream line at six sizes, on a made reel's page and an example's | 3 | 3 |
+| 9 Dec 2026 | Lee: 7. Come back | Rename at the card's edge (Version 197): Rename, Delete and their questions measured at four sizes and the biggest letters | 4 | 4 |
