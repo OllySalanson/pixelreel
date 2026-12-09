@@ -232,10 +232,13 @@ export function pageFacts(source) {
 
 /**
  * Pixel art as an SVG picture: rows of palette letters (see src/palette.js), each letter
- * `scale` pixels big. Crisp at any size, and there before any script has run.
+ * `scale` pixels big. Crisp at any size, and there before any script has run. A drawing that
+ * keeps blank columns at its left or blank rows at its foot says how many (`data-px-left`,
+ * `data-px-foot`), so a page can stand its ink, not its square, where the words are.
  */
 export function spriteSvg(rows, { colours = {}, scale = 4 } = {}) {
   const width = Math.max(...rows.map((r) => r.length)), shapes = new Map();
+  let left = width, foot = rows.length;
   rows.forEach((row, y) => {
     for (let x = 0, n; x < row.length; x += n) {
       const ch = row[x];
@@ -243,10 +246,12 @@ export function spriteSvg(rows, { colours = {}, scale = 4 } = {}) {
       if (ch === '.' || ch === ' ') continue;
       const colour = colours[ch] ?? PALETTE[ch];
       shapes.set(colour, `${shapes.get(colour) ?? ''}M${x} ${y}h${n}v1h-${n}z`);
+      left = Math.min(left, x); foot = rows.length - 1 - y;
     }
   });
   const paths = [...shapes].map(([colour, d]) => `<path fill="${colour}" d="${d}"/>`).join('');
-  return `<svg class="px" width="${width * scale}" height="${rows.length * scale}" viewBox="0 0 ${width} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${paths}</svg>`;
+  const blank = `${left > 0 && left < width ? ` data-px-left="${left}"` : ''}${foot > 0 && foot < rows.length ? ` data-px-foot="${foot}"` : ''}`;
+  return `<svg class="px" width="${width * scale}" height="${rows.length * scale}" viewBox="0 0 ${width} ${rows.length}"${blank} shape-rendering="crispEdges" aria-hidden="true" focusable="false">${paths}</svg>`;
 }
 
 /** Four corners pointing outwards, and four pointing inwards: to fill the screen with a reel, and to put it back. */

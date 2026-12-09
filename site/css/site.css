@@ -683,6 +683,15 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 /* good to know */
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem 2.5rem; }
 .facts .px { margin-bottom: 0.9rem; }
+/* how many blank columns at its left and rows at its foot a drawing keeps (spriteSvg), for a page to stand its ink where it wants it */
+[data-px-left="1"] { --px-left: 1; }
+[data-px-left="2"] { --px-left: 2; }
+[data-px-left="3"] { --px-left: 3; }
+[data-px-left="4"] { --px-left: 4; }
+[data-px-foot="1"] { --px-foot: 1; }
+[data-px-foot="2"] { --px-foot: 2; }
+[data-px-foot="3"] { --px-foot: 3; }
+[data-px-foot="4"] { --px-foot: 4; }
 .facts p { margin-top: 0.35rem; font-size: 1.125rem; color: var(--ink-soft); }
 /* In a row of cards (Who it's for, the points under What is it?, Good to know), each picture,
    title and line of words starts level with its neighbours', however many lines a title takes:
@@ -693,6 +702,11 @@ html[data-paper="night"] .letter-title { color: #25272c; }
     .person, .point, .facts li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
     .person .words, .point .words, .facts .words { display: contents; }   /* its title and words are rows of the card's own */
     .person h3, .point h3, .facts h3 { align-self: end; }   /* a title on one line sits just over its words, as one on two does */
+    /* a bare picture over a title stands its drawing, not its square, on the line its words start on, and as far over its
+       title as every other's, whatever blank its drawing keeps (spriteSvg says how much): the document stood 6 pixels in
+       and the tick 6 higher than the bulb beside them (round 94, Lee). Moved where it is seen, not where it takes room, so
+       nothing round it moves; these are drawn 3 pixels to a pixel ({{icon:name:3}}) */
+    .point .px, .facts .px { position: relative; left: calc(var(--px-left, 0) * -3px); top: calc(var(--px-foot, 0) * 3px); }
     /* rows of cards are kept apart by each card's margin, not the grid's gap, which would also
        come between a card's picture, title and words, and stretch a short title to its height */
     .people { --rows: var(--gap); }

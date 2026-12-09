@@ -10,6 +10,7 @@ import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { tried } from '../site/js/comfort.js';
 import { madeBar, waitSign } from '../site/js/watch.js';
+import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUpRows, startMenu } from '../site/js/menu.js';
 import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
@@ -47,6 +48,24 @@ describe('putting a page together', () => {
       '<svg class="px" width="16" height="8" viewBox="0 0 4 2" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
       '<path fill="#1a1a1a" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1z"/><path fill="#ffcc4d" d="M1 1h2v1h-2z"/></svg>');
     assert.match(spriteSvg(['h'], { colours: { h: '#123456' } }), /fill="#123456"/, 'a sprite can bring colours of its own');
+  });
+
+  it('says how much blank a drawing keeps at its left and its foot, and the cards over their headings stand the drawing there, not its square', () => {
+    // the tick keeps three blank rows at its foot and the paper two blank columns at its left: their squares on the words' line
+    // put the paper 6 pixels in and the tick 6 pixels higher over its heading than the heart beside it (round 94, Lee)
+    assert.match(spriteSvg(['..k.', '.kk.', '....'], { scale: 3 }), /viewBox="0 0 4 3" data-px-left="1" data-px-foot="1" shape-rendering/);
+    assert.doesNotMatch(spriteSvg(['k.', '.k'], { scale: 3 }), /data-px/, 'a drawing that fills its square says nothing');
+    assert.doesNotMatch(spriteSvg(['..', '..'], { scale: 3 }), /data-px/, 'nor one with nothing in it');
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    for (const n of [1, 2, 3, 4]) assert.match(css, new RegExp(`\\n\\[data-px-left="${n}"\\] \\{ --px-left: ${n}; \\}\\n[\\s\\S]*\\n\\[data-px-foot="${n}"\\] \\{ --px-foot: ${n}; \\}`));
+    // every drawing those cards use keeps no more blank than the stylesheet knows
+    for (const name of ['lightbulb', 'document', 'heart', 'tick', 'money', 'person', 'lock', 'calendar', 'computer']) {
+      for (const [, count] of spriteSvg(ICONS[name], { scale: 3 }).matchAll(/data-px-(?:left|foot)="(\d+)"/g)) assert.ok(Number(count) <= 4, name);
+    }
+    // moved where they are seen, as many of their own pixels (3 of the page's, {{icon:name:3}}) as they keep blank; only where the words are under them
+    const wide = css.split('@media (min-width: 40.01rem) {')[1];
+    assert.match(wide, /\n {4}\.point \.px, \.facts \.px \{ position: relative; left: calc\(var\(--px-left, 0\) \* -3px\); top: calc\(var\(--px-foot, 0\) \* 3px\); \}\n/);
+    assert.match(html.home, /<li class="point point-2">\s*<svg class="px" width="48" height="48" viewBox="0 0 16 16" data-px-left="2" data-px-foot="1" /);
   });
 
   it('gives every page its own title and description, and the layout round it', () => {
