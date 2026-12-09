@@ -2244,6 +2244,28 @@ describe('the buttons under a reel on a phone', () => {
   });
 });
 
+describe('the keyboard on a reel', () => {
+  it('goes on to the Play key under the picture as the big Play or the end\'s Watch it again goes, not to the top of the page', () => {
+    const was = globalThis.document, box = (...inside) => ({ contains(x) { return x === this || inside.includes(x); } });
+    const words = {}, again = {}, big = box(words), end = box(again), elsewhere = {};
+    const press = (at, bigStays, endStays, ending = end) => {
+      let moved = null;
+      globalThis.document = { activeElement: at };
+      try { ReelPlayer.prototype.keepKeys.call({ big, end: ending, playKey: { focus: (how) => { moved = how; } } }, bigStays, endStays); } finally { globalThis.document = was; }
+      return moved;
+    };
+    assert.deepEqual(press(big, false, false), { preventScroll: true }, 'the big Play, as the reel starts: without moving the page');
+    assert.deepEqual(press(words, false, false), { preventScroll: true }, 'whatever in it holds the keyboard');
+    assert.deepEqual(press(again, false, false), { preventScroll: true }, 'the end\'s Watch it again');
+    assert.equal(press(big, true, false), null, 'the big Play staying, the keyboard stays on it');
+    assert.equal(press(again, false, true), null, 'and on the end, while it stays');
+    assert.equal(press(elsewhere, false, false), null, 'the keyboard anywhere else is left where it is');
+    assert.equal(press(elsewhere, false, false, null), null, 'a page with no end of its own');
+    const player = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(player, /this\.keepKeys\(big, state\.ended\);\n {4}this\.big\.hidden = !big;/, 'before either goes');
+  });
+});
+
 describe('a phone held on its side', () => {
   it('is a screen wider than it is tall, too short for a reel with its words under it, and with no mouse', () => {
     assert.equal(onItsSide({ width: 844, height: 390 }), true, 'a phone on its side');

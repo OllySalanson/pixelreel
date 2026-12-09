@@ -4214,3 +4214,22 @@ they were not checked by speech-to-text this time.
 | --- |
 | ![Two pictures, each of a dark picture of You, Claude and Pixel Reel joined by arrows above a cream box headed Add a connector. A thin red line marks the page's right edge. On the left, before, the dark picture's edge runs past the red line while the box's ends on it. On the right, after, both end on it.](log/v216-the-steps-pictures-on-the-line.jpg) |
 
+
+### Version 217
+
+- **The keyboard stays on the reel once it starts.** A reel's big Play goes as the reel
+  starts, and the end's own Watch it again goes as it starts again. Pressed from the keyboard,
+  each took the keyboard with it, leaving it on the page itself, so the next Space, the key
+  that plays and pauses, scrolled the page instead: on a made reel's page at 1280 x 800 it
+  went 616 pixels down while the reel played on out of sight (round 103, Priya with only the
+  keyboard). The home page, the make page and an example's page did the same, 373 to 616
+  pixels. Now the keyboard goes on to the Play key under the picture, without moving the page,
+  so the next Space pauses the reel where it is. Pressed with a mouse or a finger, it goes
+  there too, with no ring, as the browser rings only what the keyboard moved to (checked with
+  a real mouse press). The player in a chat already played and paused on Space wherever the
+  keyboard was, so it is unchanged. `scripts/site-fit.js` and `scripts/site-press.js` say all
+  well at 1280 and 390.
+
+| Before (left) and after (right): a made reel's page at 1280 x 800, after Tab to the big Play, Space, three seconds, and Space again |
+| --- |
+| ![Two pictures of a reel's page. On the left, before, the page has scrolled down past the reel: only the foot of its frame shows under the bar, with Send it to someone, Too much to take in? and the cream section below, and the reel is still playing out of sight. On the right, after, the page has not moved: the reel Why the sky is blue is paused on its third scene, Into the air, and its gold Play key under the picture has the keyboard's ring.](log/v217-the-keyboard-stays-on-the-reel.jpg) |

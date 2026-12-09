@@ -49,7 +49,8 @@ Version 211 (the pictures over headings stand where their words do) one of Lee's
 212 (My notes' scrollbars square, with no arrows), 213 (the page's scrollbar in the site's
 colours), 214 (the buttons at the top, one under the other, one width) and 215 (Reelie's Hello!
 clear of the button over it) four of Priya's; and Version 216 (the steps' pictures on the
-page's line) one of Maureen's.
+page's line) one of Maureen's; and Version 217 (the keyboard stays on the reel once it starts)
+one of Priya's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -248,6 +249,41 @@ and Peter; the many ways to make another; Sound on; the end's empty caption (the
 growing with Make it comfy (drawn, not written); the long home page. The walk's own: Play four
 seconds in showing scene 4 (the walk's slow press, as before); the page at its top after Send
 (the walk had scrolled to the button); the title card's words between one showing and the next.
+
+Lee walked again 9 December 2026, round 102, after Version 216 (1536 x 730, from a search, a
+question about a direct debit going up; Watch this whole page pressed on the first screen, and
+the Terms and Credits pages from the foot), marked by a fresh agent: Land 3, Understand 2, Start
+3, Wait 4, Watch 4, Share 4, Come back 4. Measured, not faults: at a reel's end, the end's words
+and Send stand 22 to 27 pixels over the middle of the last picture at 1536 x 730, 1280 x 800,
+1920 x 1080 and with the biggest letters at 1366 x 650, as the end keeps a line's room under
+Send for Now paste the link (the room Version 161 keeps there, so nothing moves on Send);
+centred without that room, the line, once there, comes down onto the full screen key's frame (at
+1536 x 730 the line's box ends 4 pixels into the key's, and with the biggest letters at 1366 x
+650 it touches it). The make page's Make a pixel reel in navy with a gold frame is the same box
+as the gold one on every other page, its edges 4 pixels all round (Version 157). The specks at
+the foot of the first screen are the sky's stars, cut by the screen's edge. And a look round
+every page at 1280 x 800, 1536 x 730, 1920 x 1080 and the biggest letters at 1366 x 650 found no
+button or frame whose dark edge runs past the page's line. Understand's 2 rests on Olly's own:
+"Draft: not final yet." first on the privacy page; no one named behind the site; By invitation;
+nothing on the make page about where typed words go.
+
+Priya walked again 9 December 2026, round 103, after Version 216, with only the keyboard (1280 x
+800: Tab, Enter and Space from landing to coming back, as a judge of Open to everyone would),
+marked by a fresh agent: Land 3, Start 3, Wait 3, Watch 2, Share 4, Come back 5. Measured: Space
+on a reel's big Play started the reel and left the keyboard on the page itself, as the big Play
+went, so the next Space scrolled the page 373 to 616 pixels while the reel played on out of
+sight, on the home page, the make page, an example's page and a made reel's; the end's own Watch
+it again did the same (Version 217 took both). Measured, not yet changed: the ring on the bar
+under the picture (Where you are in the reel) is 4 white pixels close round it, beside the bar's
+own cream lines, so it barely shows (Land's 3; next); and the skip link's ring is dark blue on
+the night bar, though the gold link coming into view shows where the keyboard is. Measured, not
+faults: the keyboard starting at the top of the reel's page after Make my reel (it is a new
+page, as any); Tab going from the bar to the reel on the right and then back to the buttons
+under the words (the page's order is a phone's, where the reel stands between the words and the
+buttons: a design call). Olly's, or on this card already: the make page leading with its reel,
+so the box comes after the reel's keys and Try one; the make page's Make a pixel reel framed in
+gold (Version 157), which the marker read as a ring; Try one giving way as she typed (round 65);
+the arrow key beside Make my reel; the two makes; the end's two Sends.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -528,3 +564,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Priya: 1. Land | The buttons at the top, one under the other, one width (Version 214): 27 settings at nine widths, and the top of the page at 1440, 1536 and 1920 unmoved | 3 | 3 |
 | 9 Dec 2026 | Priya: 1. Land | Reelie's Hello! clear of the button over it (Version 215): the bubble at six computer widths and two phones, and the foot's, before and after | 3 | 3 |
 | 9 Dec 2026 | Maureen: 2. Understand | The steps' pictures on Add it to Claude on the page's line (Version 216): four computer widths at two letter sizes, a tablet and a phone, before and after | 2 | 2 |
+| 9 Dec 2026 | Priya: 5. Watch | The keyboard stays on the reel once it starts (Version 217): Tab to the big Play and Space twice on four pages at 1280 x 800, a real mouse press, and the end's Watch it again, before and after | 2 | 2, until walked again |

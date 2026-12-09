@@ -484,7 +484,9 @@ export class ReelPlayer {
     // at the end Next rests, as it does nothing there; still where the keyboard is, it says so rather than going
     if (this.nextRests(state)) this.nextKey.setAttribute('aria-disabled', 'true');
     else this.nextKey.removeAttribute('aria-disabled');
-    this.big.hidden = !(this.intro || (state.ended && !this.end));   // at the end, the page's own offer stands in for "Play again"
+    const big = this.intro || (state.ended && !this.end);   // at the end, the page's own offer stands in for "Play again"
+    this.keepKeys(big, state.ended);
+    this.big.hidden = !big;
     this.root.classList.toggle('big-shown', !this.big.hidden);   // the Play key under the picture is plain then: one gold Play at a time
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;
@@ -521,6 +523,18 @@ export class ReelPlayer {
     this.tellPhone(state);
     this.paintProgress();
     this.wake();
+  }
+
+  /**
+   * The big Play, and the end's own Watch it again, go as the reel starts. Pressed from the
+   * keyboard, they would take it with them to the top of the page, where the next Space
+   * scrolls the reel away as it plays: it goes on to the Play key under the picture instead,
+   * so Space pauses (round 103). Pressed with a mouse or a finger, it goes there too, and no
+   * ring shows, as the browser rings only what the keyboard moved to.
+   */
+  keepKeys(bigStays, endStays) {
+    const at = document.activeElement, going = (el, stays) => !stays && el?.contains(at);
+    if (going(this.big, bigStays) || going(this.end, endStays)) this.playKey.focus({ preventScroll: true });
   }
 
   /**
