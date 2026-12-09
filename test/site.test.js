@@ -1867,6 +1867,17 @@ describe('a short laptop screen', () => {
   });
 });
 
+describe('the buttons under a reel on a phone', () => {
+  it('end where the frame round the reel does, not 8 pixels past it', () => {
+    // the frame stands 16 pixels in at its right (for its shadow) and 8 at its left; a button a row wide less the usual
+    // 8 pixels stood out past it at the right (round 65, Dev). Under the player only: elsewhere a button a row wide has no frame over it
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = /\n@media \(max-width: 40rem\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(css, /\n\.watch \.reel \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\); \}/, 'the frame: 8 pixels in at the left, 16 at the right');
+    assert.match(phone, /\n {2}\.btn \{ width: calc\(100% - var\(--u\) \* 2\);/, 'a button a row wide elsewhere');
+    assert.match(phone, /\n {2}\.watch-foot \.btn, \.make-elsewhere \.btn \{ width: calc\(100% - var\(--u\) \* 4\); \}\n {2}\.make-elsewhere \{ text-align: start; \}/, 'and under the player, as wide as its frame, from its left');
+  });
+});
+
 describe('a phone held on its side', () => {
   it('is a screen wider than it is tall, too short for a reel with its words under it, and with no mouse', () => {
     assert.equal(onItsSide({ width: 844, height: 390 }), true, 'a phone on its side');
