@@ -7,7 +7,9 @@ import { ROOM, SCENES } from './landscape.js';
 import { createKit } from '../../src/kit.js';
 
 const UNIT = 4;         // page pixels to one pixel of scenery, the same as --u in site.css
-export const FRAMED = '.reel, .mynotes';   // what stands framed over a scene: its players, and My notes beside one
+// what stands framed over a scene: its players, My notes beside one, and the examples' posters (a star in the narrow
+// strip between a poster's frame and the screen's edge, or in the gap between two, looked like a speck of dust: round P1)
+export const FRAMED = '.reel, .mynotes, .poster';
 const FRAME_MS = 125;   // 8 frames a second: slow, calm movement
 const FOOT = 96;        // how much of a scene's foot must show before it counts as seen, in page pixels
 const WATCH_MS = 6000;  // how long Reelie goes on looking at a pointer that has stopped moving

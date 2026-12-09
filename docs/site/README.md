@@ -4550,3 +4550,23 @@ they were not checked by speech-to-text this time.
 | My notes on the make page at 1366 x 650, before (top) and after (bottom): as the service draws it, its scripts held back (left), and once they have woken (right) |
 | --- |
 | ![Four pictures of the end of My notes: the last thing to try, How do bees make honey?, the line to write in, Add a note, with a paperclip at its start, and Make my reel under it. Top left, before, as drawn: no microphone at the end of the line. Top right, once woken: a microphone has come at its end. Bottom, after: the microphone is there in both.](log/v232-the-microphone-from-the-first.jpg) |
+
+### Version 233
+
+- **On a phone, no star stands beside the examples' posters.** The examples hang in the night
+  sky of the cinema, whose stars keep 9 of the scene's pixels (36 of the page's) clear of the
+  words and of what stands framed over a scene, the players and My notes, as stars a few pixels
+  from a frame looked like specks of dust (round 50). The posters were not among them: on a
+  phone, two across, stars stood in the 16-pixel strips between their frames and the screen's
+  edge, a white one 4 pixels from a frame, and a twinkle showed half of itself in the 8-pixel
+  gap between two, a grey notch a fresh marker took for a glitch (round P2 on a phone). Now
+  the posters are framed as the players are, and no star comes within 36 pixels of one; on a
+  phone that leaves their sides and the gaps between them plain night, and on a computer the
+  sky round the heading and the margins keeps its stars. Held still (Make it comfy's motion
+  off) at 390 and 360, and seen at 1280. `scripts/site-fit.js` says all well on the home page
+  at 360, 390 and 1280 and on an example's page at 1280, through all 27 settings, and
+  `scripts/site-press.js` on the home page at 390 and 1280.
+
+| Before (left) and after (right): the examples on a phone, 390 x 844, held still |
+| --- |
+| ![Two pictures of six example posters, two across, each a framed picture over its name, its kind and its length with a small gold Play, on a night sky. On the left, before, a white star stands in the narrow dark strip at the left beside the gas meter's poster, another between the posters and the right edge, and a grey dot lower down at the right. On the right, after, those strips and the gaps between the posters are plain night.](log/v233-no-star-beside-a-poster.jpg) |
