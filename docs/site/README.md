@@ -4309,3 +4309,23 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the first two examples' posters on the home page at 390 x 844 |
 | --- |
 | ![Two pictures of two posters side by side. Each poster has a picture, a gas meter on the left and a pink piggy bank on the right, a name under it, How to read your gas meter and Your pension letter, in plain words, then A chore and 39 seconds, A letter and 41 seconds. On the left, before, a small gold Play key stands in each picture's top right corner, over the meter's last red number and against the pig's snout. On the right, after, the pictures are whole and each Play key is in the poster's foot, beside 39 seconds and 41 seconds.](log/v221-the-play-in-a-small-posters-foot.jpg) |
+
+### Version 222
+
+- **Held on its side, a phone's buttons under a reel are one width.** On a phone held upright
+  the buttons under a reel (Send it to someone, Keep it on this phone, Make another reel, and
+  the two under Too much to take in?) are each a row wide. Held on its side the screen is
+  short, so the player and the row under it are narrow, 32rem, too narrow for two buttons to
+  share a line, and they went one under the other, each as wide as its words: five right edges
+  under a frame in the middle of the screen, ending 229 to 263 pixels short of it (round P1 on
+  a phone, Sam, 844 x 390; a fresh marker named it). Now, wherever that row is no wider than a
+  phone's (under 40rem, measured on the row itself, so the letters' size counts), its buttons
+  are a row wide and end where the frame does, as upright, at 844 x 390, 932 x 430 and 740 x
+  360, and on an example's page too. A tablet's and a computer's rows, side by side, are as
+  they were. `scripts/site-fit.js` says all well on a made reel's page at 844 sideways, 390
+  and 1280 through all 27 settings, and on an example's page at 844, and `scripts/site-press.js`
+  at 390.
+
+| Before (left) and after (right): the buttons under a made reel on a phone held on its side, 844 x 390 |
+| --- |
+| ![Two pictures of the dark page under a reel. On the left, before, five buttons one under the other at the left of a narrow column, each as wide as its words: a gold Send it to someone, cream Keep it on this phone and Make another reel, then Too much to take in? and two teal buttons, Make a simpler one and Make a shorter one, their right edges all at different places. On the right, after, the same five buttons are each as wide as the column, their words in the middle, one straight edge down each side.](log/v222-sideways-the-buttons-one-width.jpg) |

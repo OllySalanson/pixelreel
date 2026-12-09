@@ -2229,7 +2229,10 @@ describe('the buttons under a reel on a phone', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = /\n@media \(max-width: 40rem\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(css, /\n\.watch \.reel \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\); \}/, 'on a computer, 8 pixels in at the left, 16 at the right');
     assert.match(phone, /\n {2}\.btn \{ width: calc\(100% - var\(--u\) \* 2\);/, 'a button a row wide elsewhere');
-    assert.match(phone, /\n {2}\.watch-foot \.btn, \.make-elsewhere \.btn, \.hero-go \.btn \{ width: calc\(100% - var\(--u\) \* 3\); \}\n {2}\.make-elsewhere \{ text-align: start; \}/, 'and under the player, as wide as its frame, from its left');
+    assert.match(phone, /\n {2}\.make-elsewhere \.btn, \.hero-go \.btn \{ width: calc\(100% - var\(--u\) \* 3\); \}\n {2}\.make-elsewhere \{ text-align: start; \}/, 'and under the player, as wide as its frame, from its left');
+    // under a reel's own, wherever the row is no wider than a phone's: held on its side, a phone's row is 32rem, and its
+    // buttons went one under the other, each as wide as its words (round P1 on a phone, Sam, 844 x 390)
+    assert.match(css, /\n\.watch-foot \{ container-type: inline-size; \}\n@container \(width < 40rem\) \{ \.watch-foot \.btn \{ width: calc\(100% - var\(--u\) \* 3\); \} \}\n/);
   });
 
   it('end where the home page\'s player does too', () => {

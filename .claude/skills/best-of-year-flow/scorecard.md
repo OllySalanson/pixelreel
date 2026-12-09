@@ -388,7 +388,8 @@ Measured on the walk, phones only, worst first by how many phone visitors meet i
    foot. Version 221 took it.
 3. Sideways (844 x 390), the buttons under a reel go one under the other, each as wide as its
    words: Send it to someone 248, Keep it on this phone 271, Make another reel 237, the two
-   teal ones 252 and 250, five right edges (upright, a phone's are a row wide).
+   teal ones 252 and 250, five right edges (upright, a phone's are a row wide). Version 222 took
+   it.
 4. While a reel is made, at 390 x 844 only the top of Send it to someone shows at the foot of
    the first screen (829 to 885 of 844); opened once ready, its lip (798 to 854).
 5. At 360 x 740 the make page's How does a plane stay up? leaves "up?" alone on its second line.
@@ -625,3 +626,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 2. Understand | On a phone, the captions under the two ways stand clear of the letter and the player (Version 219): measured at 320, 390, 412, 768, 1280 and 1366, before and after | 2 | 2 |
 | 9 Dec 2026 | Priya: 1. Land | The skip link's ring white, as the bar's are (Version 220): the first Tab on the home page and the make page at 1280 x 800, before and after | 3 | 3, until walked again |
 | 9 Dec 2026 | Sam, phone: 2. Understand | A poster's Play in its foot on a phone, clear of its picture (Version 221): the examples at 320, 360, 390, 412, 768 and 1280, and Your reels at 390, before and after | 3 on a phone | 3 on a phone |
+| 9 Dec 2026 | Sam, phone: 6. Share | Held on its side, a phone's buttons under a reel are one width (Version 222): a made reel's page at 844 x 390, 932 x 430, 740 x 360, 390, 768, 1280 and 1366 x 650, and an example's page sideways, before and after | 3 on a phone | 3 on a phone |
