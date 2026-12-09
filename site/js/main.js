@@ -7,7 +7,7 @@ import { startComfort } from './comfort.js';
 import { startCounting } from './count.js';
 import { startKept } from './kept.js';
 import { startCopying, startHere } from './maker.js';
-import { holdPart, startMenu } from './menu.js';
+import { holdPart, lineUnderHead, startMenu } from './menu.js';
 import { startMine } from './mine.js';
 import { startMaking } from './notes.js';
 import { ReelPlayer } from './player.js';
@@ -27,6 +27,7 @@ startCounting();   // first, so that it hears every reel played
 startComfort();
 startMenu();
 holdPart();
+for (const panel of ['comfort', 'menu']) lineUnderHead(document.getElementById(panel));
 startApp();
 startRuler();
 startAloud();
