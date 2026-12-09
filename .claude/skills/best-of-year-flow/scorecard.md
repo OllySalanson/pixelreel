@@ -565,9 +565,9 @@ Measured before believed:
 1. Step 2's Polish 3: headings of two sentences broke inside one ("Real reels. Go / on, press
    one.", at 1280 too), and short lines left a word alone ("Can someone else read / it?");
    Version 238 took them. The strip of film's holes started 10 pixels in and ended flush at 390,
-   and at 375 the first was half as wide again as the rest: Version 240 took them. Still to do:
-   the footer's tagline and small print stand 4 pixels in from its logo and links (a padding
-   of 4). Not so: the top bar's gold button sits 4 pixels lower (all four start at 10).
+   and at 375 the first was half as wide again as the rest: Version 240 took them. The footer's
+   tagline and small print stood 4 pixels in from its logo and links: Version 242 took them.
+   Not so: the top bar's gold button sits 4 pixels lower (all four start at 10).
 2. Step 5's Polish 3: the keys "jumping 31 pixels" when Play was pressed was two page loads
    compared, the reel's page that waited and the same reel's page opened afresh; on the one
    page they stay at 505 writing, ready and playing. The two Sends at the end are round 25's,
@@ -811,3 +811,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Olly's ask: 5. Watch | A reel's picture moves only while the reel plays (Version 239): the home page's player and the player on one page at 1280 x 800 and 390 x 844, three pictures a second apart before Play, paused at a scene's start and part of the way, playing and at the end, before and after |
 | 9 Dec 2026 | Sam, phone: 2. Understand | The strip of film has whole holes at every width, 20 pixels apart, with the same room at both ends (Version 240): its holes measured at 360, 375, 390, 412, sideways at 844, 1280 and 1366, the foot strip's at 375 and 1280, none part way | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Priya: 5. Watch | The full screen key is solid (Version 241): the key over the offside rule's One moment at 1280 x 800 and beside the bar at 390 x 844, at 2x, before and after |
+| 9 Dec 2026 | Sam, phone: 2. Understand | The footer's tagline and small print start with its logo and links (Version 242): measured at 320, 360, 390, sideways at 844, 1280 and 1366 | 3 on a phone | 3 on a phone, until marked again |

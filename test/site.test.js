@@ -1382,7 +1382,8 @@ describe('words in a night band', () => {
   it('start where what is framed beside them shows its edge, 4 pixels in, as on paper they start with its dark edge', () => {
     // on the night a frame's or a button's dark outer edge hardly shows, and the words stood out 4 pixels past them (round 90, Maureen; round 94, Lee)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.night :is\(h1, h2, h3, p\):not\(:is\(\.reel, \.poster, \.mynotes, \.theatre, dialog\) \*, \.chip, \.eyebrow, \.sr-only, \.watch-before, :has\(\.btn\)\),\n\.night \.hero-watch > span \{ padding-inline-start: var\(--u\); \}/);
+    // but not in the footer, where nothing is framed: its tagline and small print start with its logo and links (round P3 on a phone)
+    assert.match(css, /\n\.night :is\(h1, h2, h3, p\):not\(:is\(\.reel, \.poster, \.mynotes, \.theatre, dialog, \.foot\) \*, \.chip, \.eyebrow, \.sr-only, \.watch-before, :has\(\.btn\)\),\n\.night \.hero-watch > span \{ padding-inline-start: var\(--u\); \}/);
     // what is framed shows its edge there: a button's face 4 pixels in, its margin; a frame's cream line, outside its dark one
     assert.match(css, /\n\.btn \{\n[^}]*margin: var\(--u\) var\(--u\) calc\(var\(--u\) \* 3\);[^}]*box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--edge\), calc\(var\(--u\) \* -1\) 0 0 0 var\(--edge\)/);
     assert.match(css, /\n\.reel \{ [^\n]*margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\);[^}]*box-shadow: 0 0 0 var\(--u\) var\(--frame\), 0 0 0 calc\(var\(--u\) \* 2\) var\(--deep\)/);

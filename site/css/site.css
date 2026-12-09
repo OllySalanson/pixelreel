@@ -167,8 +167,9 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
    line, stand 4 pixels in from the column, their dark edge outside it: on paper that edge shows, and stands on the column
    with the words (Version 197); on the night it hardly shows, so there the words stood out 4 pixels past everything framed
    around them (round 90, Maureen; round 94, Lee). Not the words in a frame, nor a line holding a button, which stands on
-   the column itself */
-.night :is(h1, h2, h3, p):not(:is(.reel, .poster, .mynotes, .theatre, dialog) *, .chip, .eyebrow, .sr-only, .watch-before, :has(.btn)),
+   the column itself, nor the footer's, where nothing is framed and the logo and the links stand on the column: there the
+   tagline and the small print stood 4 pixels in from them (round P3 on a phone) */
+.night :is(h1, h2, h3, p):not(:is(.reel, .poster, .mynotes, .theatre, dialog, .foot) *, .chip, .eyebrow, .sr-only, .watch-before, :has(.btn)),
 .night .hero-watch > span { padding-inline-start: var(--u); }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .on-reelie, .on-reelie * { cursor: pointer; }   /* Reelie is pressable (scenery.js), though it is only painted */
