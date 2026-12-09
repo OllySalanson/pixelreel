@@ -36,8 +36,8 @@ foot lines up with its name) one of steps 2's and 7's; Version 188 (on a phone, 
 keeps clear of the screen's edge) one of step 2's; and Versions 189 (on a phone, a reel's frame
 takes the room its shadow leaves), 190 (under a reel, what Send did has its room from the
 start), 191 (Keep it keeps its width) and 192 (Play without a dark box) four of Jo's; and
-Versions 193 (the frame stays put whatever was asked) and 194 (a part of the page starts under
-the bar) two of Lee's.
+Versions 193 (the frame stays put whatever was asked), 194 (a part of the page starts under the
+bar) and 195 (a question's + and - alike, in the middle of their box) three of Lee's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -81,15 +81,16 @@ at 1536 x 730 and 1366 x 650 with a long question (its first 60 letters took two
 picture, where a reel's name keeps one) and 31 at 1280 x 800 and 1920 x 1080 with any, which
 put the row under the frame under the foot of Lee's screen (Version 193 took it); after Questions
 in the bar a strip of the section before showed under it, 20 pixels at 1536 x 730 and up to 38
-on a phone (Version 194 took it). Not yet measured or changed: an opened question's minus is
-fainter than a closed one's plus; the row under a reel stands 18 pixels under its frame, near
-its shadow; Rename on Your reels 7 pixels in from its card's edge, and the card shows the
-reel's second scene; the home page's sections stand 65 pixels in from the hero's left edge.
-Olly's, the walk's own or on this card already: the chip, "Claude", "Works with every Claude
-plan", My notes and Add a note, the box's arrow, the teal button; My notes empty while the reel
-is made (its notes are done with once it is asked for: `settleAsked`, notes.js); the reel being
-about a gas meter (the stand-in writes an example); the Every scene box half drawn and a title
-card's words coming in (drawn as they come); "Sound on"; the cats on two lines; the two makes.
+on a phone (Version 194 took it); an open question's - was a stub 8 pixels wide beside the
+13 of a closed one's +, both 3.5 pixels low in their box (Version 195 took it). Not yet measured
+or changed: the row under a reel stands 18 pixels under its frame, near its shadow; Rename on
+Your reels 7 pixels in from its card's edge, and the card shows the reel's second scene; the
+home page's sections stand 65 pixels in from the hero's left edge. Olly's, the walk's own or on
+this card already: the chip, "Claude", "Works with every Claude plan", My notes and Add a
+note, the box's arrow, the teal button; My notes empty while the reel is made (its notes are
+done with once it is asked for: `settleAsked`, notes.js); the reel being about a gas meter (the
+stand-in writes an example); the Every scene box half drawn and a title card's words coming in
+(drawn as they come); "Sound on"; the cats on two lines; the two makes.
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -350,3 +351,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | All, round 80 | Walked again as Lee, from a search, after Version 192, marked by a fresh agent (Understand's No dead ends 2: Olly's) | 3 | 2 |
 | 9 Dec 2026 | Lee: 4. Wait | The frame stays put whatever was asked (Version 193): make, wait and ready at five computer sizes, short and long questions | 3 | 3 |
 | 9 Dec 2026 | Lee: 2. Understand | A part of the page starts under the bar (Version 194): How it works, Examples and Questions opened at eight sizes and letter sizes | 2 | 2 |
+| 9 Dec 2026 | Lee: 2. Understand | A question's + and - alike, in the middle of their box (Version 195): measured at four sizes and letter sizes | 2 | 2 |

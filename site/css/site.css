@@ -672,9 +672,11 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .faq { display: grid; gap: 1rem; max-width: 46rem; }
 .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; cursor: pointer; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: '+'; flex: none; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; font: 2.25rem/1 var(--pixel); color: #141b2d; background: var(--gold);
+/* its + and - in the middle of their box: the pixel letters stand on their line 0.1em under the middle of their own,
+   so they sat 3.5 pixels low in it, with 15 over them and 8 under (round 80, Lee) */
+.faq summary::after { content: '+'; flex: none; width: 2.25rem; height: 2.25rem; padding-bottom: 0.2em; display: grid; place-items: center; font: 2.25rem/0.5 var(--pixel); color: #141b2d; background: var(--gold);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-.faq details[open] summary::after { content: '-'; background: var(--teal); }
+.faq details[open] summary::after { content: '\2212'; background: var(--teal); }   /* the pixel letters' minus, as wide as their + and on its line: a hyphen was a stub two thirds as wide (round 80, Lee) */
 .faq summary:focus-visible { outline-offset: calc(var(--u) * -2); }
 .faq details p { padding: 0 1.4rem 1.3rem; }
 
