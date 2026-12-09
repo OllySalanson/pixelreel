@@ -4756,3 +4756,22 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the full screen key at 2x, over the offside rule's One moment at 1280 x 800 (top), and beside the bar at 390 x 844 (bottom), enlarged three times |
 | --- |
 | ![Four close-ups of a square key with a cream frame and a cream full screen mark on dark night. Top left, before: over the corner of a cream card in the picture, the card's corner shows through the key as a grey band along its top, with a darker band under it, and four faint squares sit round the mark. Top right, after: the key is plain night inside its frame. Bottom: the key beside the bar under the picture on a phone, the same before and after.](log/v241-the-full-screen-key-solid.jpg) |
+
+### Version 242
+
+- **The footer's tagline and small print start with its logo and links.** In a night band the
+  words keep 4 pixels at their start, to stand with the faces of the buttons and frames beside
+  them (Version 207). The footer is a night band with nothing framed in it: its logo and links
+  stand on the column, and its tagline, "Watch it. Don't read it.", and its small print, "No
+  cookies...", stood 4 pixels in from them on every page (round P3 on a phone). The footer is
+  now left out of that rule, as the words in a frame are. Measured on the home page at 320,
+  360, 390, sideways at 844, 1280 and 1366: logo, tagline, first link and small print each
+  start on the same pixel (18 at 390, 48 at 1280, where the links start their own column). At
+  320 the small print takes two lines instead of three, so the footer is 27 pixels shorter;
+  elsewhere it is as tall as it was. `scripts/site-fit.js` says all well on the home page at
+  320, 390 and 1280, the make page and Your reels at 390 and the press kit at 1280, at all 27
+  settings, and `scripts/site-press.js` on the home page at 390.
+
+| Before and after: the footer at 390 drawn at 2x, before (left) and after (right), then at 1280 drawn at 2x, before (above) and after (below); a thin red line marks where the logo starts |
+| --- |
+| ![Two dark footers side by side, then two wide ones one over the other. Each has the Pixel Reel logo, the tagline Watch it. Don't read it., the links (Add to Claude, Make a pixel reel, Examples and more) and the small print No cookies. No trackers. Nothing loaded from anywhere else. A thin red line runs down where the logo starts. In the before pictures the tagline and the small print start a little right of the line, while the logo and links start on it; in the after pictures all of them start on it.](log/v242-footer-words-on-the-column.jpg) |
