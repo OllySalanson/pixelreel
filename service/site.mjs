@@ -268,7 +268,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * ready (READY, STILL), and words as long as a scene's longest (ROOM), so the words keep room
  * for the longest and none of it moves what is under them, then or the moment it can be played.
  */
-export function playerHtml(name = null, { titleHtml = null, waiting = null } = {}) {
+export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [] } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const intro = escapeHtml(waiting ? waitingFor({ state: waiting.state, narrator: waiting.who }).words : reel?.intro ?? 'Sound will start. Use Next and Back any time.');
@@ -282,7 +282,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null } = {
   <div class="reel-cap">
     <p class="reel-title">${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p>${[...(reel?.scenes ?? []).map((scene) => scene.caption ?? ''), ...(waiting ? [...waitingWords(waiting.who), READY, ROOM, STILL] : [])].map((words) => `<p>${escapeHtml(words)}</p>`).join('')}</div>
+    <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p>${[...(reel?.scenes ?? []).map((scene) => scene.caption ?? ''), ...(waiting ? waitRoom(waiting.who) : [])].map((words) => `<p>${escapeHtml(words)}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}</div>
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">
@@ -294,6 +294,16 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null } = {
   <noscript><p class="reel-off">This reel needs JavaScript switched on to play.</p></noscript>
 </div>`;
 }
+
+/** All a made reel's page may say under its picture while it waits, read by `who`, and once it can be played. */
+const waitRoom = (who) => [...waitingWords(who), READY, ROOM, STILL];
+
+/**
+ * What the make page's player keeps room for, out of sight, as well as its own words: all a made reel's page may
+ * say while it waits, read by anyone, so that Make my reel, which opens that page, moves nothing under the picture.
+ * The player keeps them once it opens (`held`, player.js).
+ */
+const MAKING_ROOM = [...new Set(Object.keys(NARRATORS).flatMap((narrator) => waitRoom(named(narrator))))];
 
 /** A small picture for a key with no word on it: `rows` of pixels ('X' is one), drawn in the colour of the words round it. */
 function keyIcon(rows) {
@@ -409,6 +419,8 @@ function art(kind, name, scale, values = {}) {
   // a made reel's page drawn while the reel is made keeps room in its words for all the wait may say (`reelwho` reads it)
   const waiting = name === 'named' && ['queued', 'writing', 'recording'].includes(values.reelstate) ? { state: values.reelstate, who: values.reelwho || 'Peter' } : null;
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting }) : playerHtml(name);
+  // {{makeplayer:reel-name}}: the make page's player, as tall as the page Make my reel opens (MAKING_ROOM)
+  if (kind === 'makeplayer') return playerHtml(name, { held: MAKING_ROOM });
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on' });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -417,9 +429,9 @@ function art(kind, name, scale, values = {}) {
 
 /**
  * Puts `values` where `text` says {{name}}, pixel art where it says {{icon:name:scale}} or
- * {{sprite:name:scale}}, a player where it says {{player:reel-name}}, and My notes where it
- * says {{mynotes:next}} ({{mynotes:first}} on the make page). A name with no value is left
- * as it is, to be noticed.
+ * {{sprite:name:scale}}, a player where it says {{player:reel-name}} ({{makeplayer:reel-name}}
+ * on the make page), and My notes where it says {{mynotes:next}} ({{mynotes:first}} on the
+ * make page). A name with no value is left as it is, to be noticed.
  */
 const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
   (name ? art(key, name, scale, values) : key in values ? values[key] : all));

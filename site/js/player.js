@@ -5,7 +5,7 @@
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { loadReel, ROOM, STILL } from './reels.js';
+import { endAtWord, loadReel, ROOM, STILL } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { Player } from '../../src/player.js';
@@ -117,6 +117,8 @@ export class ReelPlayer {
     this.player = null;
     this.intro = true;         // nobody has pressed anything yet
     this.names = [];           // names the page gave it before it opened, while the reel was made (keepNameRoom)
+    // words the page gave it to keep room for, never shown (the make page's: all a made reel's page may say while it waits)
+    this.held = [...this.words.children].filter((p) => p.hasAttribute('data-held')).map((p) => p.textContent);
     this.visible = false;
     this.ticking = false;
     this.scrubbing = null;
@@ -503,7 +505,9 @@ export class ReelPlayer {
       // last; one the page waited for keeps it even if he has finished, and the room for long words, never shown,
       // as the wait kept the room of both (playerHtml, service/site.mjs), so nothing under them moves as it opens
       const kept = this.show.waited ? [ROOM, STILL] : this.show.coming ? [STILL] : [];
-      this.setWords([reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption)), ...kept], 0, all);
+      const own = [reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption))];
+      this.setWords([...own, ...this.held, ...kept], 0, all);
+      for (const p of [...this.words.children].slice(own.length, own.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
       this.holdCaption();
     }
     this.showWords(state);
@@ -567,6 +571,28 @@ export class ReelPlayer {
     }
     this.title.textContent = now;
     cap.style.minHeight = `${most}px`;
+  }
+
+  /**
+   * `text` as it may go under the picture in the room already kept for a name: whole if it fits, or else cut at a
+   * word, and marked so. What was asked for may be a long question: on a line more than the room a reel's name keeps
+   * (LONG_NAME, watch.js), it moved everything under the picture down the moment Make my reel opened its page, 38
+   * pixels at 1536 x 730 (round 80, Lee).
+   */
+  fitName(text) {
+    const cap = this.title.parentElement, room = parseFloat(cap.style.minHeight);
+    if (!room || !this.title.offsetWidth) return text;
+    const now = this.title.textContent, words = text.replace(/…$/, '').split(' ');
+    cap.style.minHeight = '';
+    let fit = text;
+    this.title.textContent = text;
+    for (let n = words.length - 1; n > 0 && cap.getBoundingClientRect().height > room + 0.5; n--) {
+      fit = endAtWord(words.slice(0, n).join(' '));
+      this.title.textContent = fit;
+    }
+    this.title.textContent = now;
+    cap.style.minHeight = `${room}px`;
+    return fit;
   }
 
   /** A name the page shows under the picture while the reel is made (what was asked for, then its own): its room is kept from now on. */
