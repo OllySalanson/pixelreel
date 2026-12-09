@@ -4252,3 +4252,23 @@ they were not checked by speech-to-text this time.
 | Before (top) and after (bottom): a made reel's page at 1280 x 800 with the keyboard on the bar under the picture, at twice the size |
 | --- |
 | ![Two pictures of the foot of a reel's picture, a bar of dark segments under it, and the reel's name, Why the sky is blue, under that. In the top one, before, a white line runs straight against each of the bar's cream lines, so they look like thicker cream lines. In the bottom one, after, a white line runs over and under the bar with a dark gap between it and the bar's cream lines, from the frame's left edge to its right.](log/v218-the-ring-round-the-bar-shows.jpg) |
+
+### Version 219
+
+- **On a phone, the captions under the two ways stand clear of the letter and the player.**
+  The home page's Same letter. Two ways to take it in. shows a pension letter, then the same
+  letter as a reel, each with a line under it. The letter's two sheets behind it are drawn as
+  its shadows, 20 pixels under its foot, and the player's shadow is 12. Side by side on a
+  computer each way is a grid, so the picture's margin and the caption's add up, and the
+  caption stands 16 pixels under the last sheet and 20 under the player's shadow. One over the
+  other, on a phone or a tablet, the two margins fell together, and Three pages of this. stood
+  right on the last sheet's dark edge, 0 pixels clear, and The same letter, as a pixel reel. 8
+  under the player's shadow (round 1 on a phone, Sam). Now each way is a grid at every width,
+  so a phone's are spaced as a computer's: 16 and 20 clear, and the headings 24 and 28 over
+  the letter and the player, as on a computer. The home page is 40 pixels longer on a phone;
+  a computer's is unmoved. `scripts/site-fit.js` says all well at 320, 390 and 1280 through all
+  27 settings, and `scripts/site-press.js` at 390.
+
+| Before (left) and after (right): the foot of the letter (top) and of the player (bottom) and the line under each, on the home page at 390 x 844 |
+| --- |
+| ![Four pictures. At the top, a letter in small grey print with two sheets stacked behind it, each edged in dark blue, and under it the words Three pages of this. We made this one up, but you know the sort. On the left, before, the words touch the dark edge of the last sheet. On the right, after, a clear gap stands between them. At the bottom, the foot of a dark player with Back, Play, Next and Sound on keys, and under it The same letter, as a pixel reel. Press Play. On the left the words stand close under the player's shadow; on the right, further.](log/v219-the-captions-clear-of-the-letter.jpg) |

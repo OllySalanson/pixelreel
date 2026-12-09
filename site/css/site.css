@@ -434,6 +434,11 @@ html.reel-filling { overflow: hidden; }
    a fifteenth of their size (round 90, Maureen); room under the line lifts it by half as much, in a square as big */
 .step .step-n, .way-n, .walk-n { padding-bottom: 0.13em; }
 .way-note { margin-top: 1.25rem; font-size: 1.125rem; color: var(--ink-soft); }
+/* each way keeps the room round its heading, its picture and its caption, as it does side by side on a computer, where it
+   is a grid: one over the other (a phone, a tablet), the margins fell together, and the caption stood right on the foot of
+   the letter's last sheet (its sheets are shadows, 20 pixels under it), 0 pixels clear, and 8 under the player's shadow
+   (round 1 on a phone, Sam). Now 16 and 20, as on a computer */
+.way { display: grid; align-content: start; }
 /* the letter is everything this site is not: small, grey, justified, endless. It is a picture of a letter, not for reading. */
 .letter { position: relative; max-height: 27rem; margin: var(--u) calc(var(--u) * 4) calc(var(--u) * 4) var(--u); padding: 1.6rem 1.75rem 0; overflow: hidden; --sheet: #fffefa; --sheet-clear: rgba(255, 254, 250, 0); --under: #e9e4cf; background: var(--sheet); color: #5b5f66;
   font: 0.8125rem/1.42 Georgia, 'Times New Roman', serif; letter-spacing: 0; word-spacing: 0; text-align: justify; user-select: none;
