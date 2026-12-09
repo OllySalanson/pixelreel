@@ -2453,8 +2453,22 @@ describe('the keys under a reel on Your reels', () => {
     // the card's frame is drawn outside its own edge, 8 pixels of cream and dark line, and its keys started at its own
     // edge, inside that frame: Rename stood 8 pixels in from the heading, the card and the button under them (round 80, Lee)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.mine-keys, \.mine-sure, \.mine-rename \{ [^}]*margin: 0\.4rem 0 clamp\(1\.5rem, 3vw, 2\.5rem\); \}/, 'no margin to the sides: the cell the card and its keys share starts at its frame');
+    assert.match(css, /\n\.mine-keys, \.mine-sure, \.mine-rename \{ [^}]*margin: calc\(var\(--u\) \* 3\) 0 clamp\(1\.5rem, 3vw, 2\.5rem\); \}/, 'no margin to the sides: the cell the card and its keys share starts at its frame');
     assert.match(css, /\n\.poster \{ [^}]*width: calc\(100% - var\(--u\) \* 4\); margin: calc\(var\(--u\) \* 2\);/, 'where the card is 8 pixels in, for its frame');
+  });
+
+  it('stand clear of the card\'s shadow, so the keyboard\'s ring round them stands clear of its frame', () => {
+    // round 112, Priya: 14 pixels under the card, inside its shadow (16), the ring round the box for a new name, 8 pixels
+    // out, lay on the frame's dark line, 8 pixels under the card; and so did Rename's and Delete's
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), px = (u) => 4 * u;
+    const [, under] = css.match(/\n\.mine-keys, \.mine-sure, \.mine-rename \{ [^}]*margin: calc\(var\(--u\) \* (\d+)\) 0 /);
+    const [, around] = css.match(/\n\.poster \{ [^}]*margin: calc\(var\(--u\) \* (\d+)\);/);
+    const [, cast] = css.match(/\n\.poster \{[^}]*box-shadow: [^;]*, calc\(var\(--u\) \* \d+\) calc\(var\(--u\) \* (\d+)\) 0 0 var\(--cast\)/);
+    assert.match(css, /\n:focus-visible \{ outline: var\(--u\) solid var\(--focus\); outline-offset: var\(--u\); \}/, 'a ring 8 pixels out');
+    const keys = px(Number(around) + Number(under)), frame = px(2), shadow = px(Number(cast));
+    assert.ok(keys >= shadow + 4, `the keys ${keys} pixels under the card, 4 clear of its shadow (${shadow})`);
+    assert.ok(keys - 8 >= frame + 4, 'and the ring round them 4 pixels clear of its frame');
+    assert.match(css, /\n\.mine-sure, \.mine-rename \{ align-items: baseline; \}/, 'Save and Cancel, Yes and No, their words on one line');
   });
 });
 

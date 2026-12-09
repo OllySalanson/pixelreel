@@ -4652,3 +4652,24 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): a made reel's page at 1280 x 800 after leaving full screen (top), and the pension letter at its end at 1536 x 730 (bottom) |
 | --- |
 | ![Four pictures in two rows. Top: a reel's page with its player beside My notes, paused on the scene One moment. On the left, before, a band of empty dark blue lies between the scene's words and the keys Back, Play, Next and Sound off, which stand low in the frame, and the row Send it to someone, Keep it on this computer and Make another reel is cut by the foot of the screen. On the right, after, the keys sit right under the words, the frame is shorter, and the row under it shows whole. Bottom: the pension letter's player at its end, The end. Another? over its picture. On the left, before, the name under the picture takes two lines, Your pension letter, in / plain words, beside 0:41 / 0:41, and the keys stand lower. On the right, after, the name takes one line beside 0:41, and the keys and the gold Send it to someone under them stand higher.](log/v236-nothing-moves-as-a-reel-ends.jpg) |
+
+### Version 237
+
+- **On Your reels, what is under a card stands clear of it.** Rename and Delete, and what they
+  open, started 14 pixels under each card, inside its shadow (16 pixels under it). The
+  keyboard's ring, 8 pixels out round whatever has it, so lay on the card's frame: round the box
+  for a new name, which has it as soon as Rename is pressed, and round Rename and Delete for
+  whoever gets there by Tab (round 112, Priya, 1280 x 800 drawn at 2x): from 1.6 pixels over
+  the frame's dark line at 1280 x 800 and at 390, and 0.3 clear of it with the biggest letters.
+  Now they stand 20 pixels under the card, 4 clear of its shadow, as the row under a reel stands
+  under its frame, and every ring there 4 pixels clear of the frame, at every size; Rename and
+  Delete stand 5.6 pixels lower (3.7 with the biggest letters). And beside a link, Save and Yes,
+  delete it, gold and in smaller letters, were centred on it, so their words stood 5.2 pixels
+  over Cancel's and No, keep it's at 1280 x 800, 3.4 at 390 and 5.4 with the biggest letters:
+  now each row lines their words up, to the tenth of a pixel. Measured at those three; the
+  rings with Rename pressed and from the keyboard. `scripts/site-fit.js` and
+  `scripts/site-press.js` say all well on Your reels with a reel on it at 390 and 1280.
+
+| Before (left) and after (right): Your reels at 1280 x 800 drawn at 2x, Rename pressed (top), Delete pressed (middle), and Rename reached with Tab (bottom) |
+| --- |
+| ![Six pictures in three rows, each the foot of a reel's card on cream paper and what is under it. Top: the box for a new name with its blue ring, Save and Cancel under it. On the left, before, the ring lies on the card's dark bottom line, and Save's word stands higher than Cancel's. On the right, after, a strip of the card's shadow shows between its line and the ring, and Save and Cancel sit on one line. Middle: Delete it for good?, with a gold Yes, delete it and the link No, keep it; on the left the gold button's words stand higher than the link's, on the right they sit on one line. Bottom: Rename with a blue ring and Delete beside it; on the left the ring touches the card's line, on the right it stands clear of it.](log/v237-under-a-card-clear-of-it.jpg) |
