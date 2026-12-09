@@ -82,7 +82,16 @@ function startKeeping(holder) {
   if (!button) return;
   const here = `this ${deviceName(navigator)}`;
   let kept = false, busy = false;
-  const show = () => { button.textContent = kept ? `Remove it from ${here}` : `Keep it on ${here}`; };
+  // both of its labels are in the button, one unseen (site.css, .btn-two), so it keeps one width: "Remove it from this
+  // computer" was wider than "Keep it on this computer", and pushed Make another reel to a row of its own (round 75, Jo)
+  if (button.children.length !== 2) {   // a page kept from before it had them
+    button.replaceChildren(document.createElement('span'), document.createElement('span'));
+    button.classList.add('btn-two');
+  }
+  const [keepIt, takeIt] = button.children;
+  keepIt.textContent = `Keep it on ${here}`;
+  takeIt.textContent = `Take it off ${here}`;
+  const show = () => { keepIt.classList.toggle('on', !kept); takeIt.classList.toggle('on', kept); };
   const keep = async () => {
     await keepReel(id);
     kept = true;
@@ -107,7 +116,7 @@ function startKeeping(holder) {
       if (kept) {
         await forgetReel(id);
         kept = false;
-        says.textContent = `Removed from ${here}.`;
+        says.textContent = `Taken off ${here}.`;
       } else {
         says.textContent = 'Keeping it. One moment.';
         await keep();

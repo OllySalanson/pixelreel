@@ -3698,3 +3698,25 @@ they were not checked by speech-to-text this time.
 | The foot of a reel's page at 1280 x 800, before the change (top) and after (bottom), before Send is pressed (left) and just after (right): at the top, Now paste the link comes in and Too much to take in? moves down; at the bottom, its line is there all along and nothing moves |
 | --- |
 | ![Four pictures of the buttons under a reel on a dark page: a gold Send it to someone, a cream Keep it on this computer and Make another reel, then Too much to take in? with two teal buttons, Make a simpler one and Make a shorter one, and the small print. On the right of each pair the gold button says Link copied and gold words under the buttons say Now paste the link into an email or a message. In the top pair Too much to take in? is lower on the right than on the left; in the bottom pair it is at the same height in both, with a little more room under the buttons on the left.](log/v190-room-for-what-send-did.jpg) |
+
+### Version 191
+
+- **Keep it keeps its width.** Pressed, Keep it on this computer becomes Remove it from this
+  computer, which was 54 pixels wider (360 to 306). Where a reel's column is narrow (1536 x 730,
+  1366 x 650) that pushed Make another reel to a row of its own, and Too much to take in?, its
+  buttons and the small print 45 pixels down (80 before Version 190), under the visitor's eyes;
+  taking it off brought them back up. It now says Take it off this computer, in the plainer
+  words of keeping (as wide as Keep it on this computer in Lexend: 306 pixels each), and it
+  holds both of its labels in one place, the one not said unseen (as the player's keys do with
+  Play and Pause, and Sound on and off), so it is always as wide as the wider, in any letters
+  and at any size, and a screen reader hears only the one shown. What it says when it has, under
+  it, is Taken off this computer. A page kept from before, without the two, has them made by
+  its script. Measured at 1536 x 730, 1366 x 650 and 1280 x 800: keeping it and taking it off
+  move nothing. On a phone each button is a row wide, so nothing beside it could move; under it,
+  "Taken off this phone." is a line shorter than "Kept on this phone. It will play with no
+  internet.", as before. `scripts/site-fit.js` says all well on a reel's page at 320, 390 and
+  1280, and `scripts/site-press.js` at 390.
+
+| The foot of a reel's page at 1536 x 730, before the change (top) and after (bottom), before Keep is pressed (left) and just after (right): at the top, Remove it from this computer pushes Make another reel to a second row and everything under it down; at the bottom, Take it off this computer is as wide as Keep it was, and nothing moves |
+| --- |
+| ![Four pictures of the buttons under a reel on a dark page: a gold Send it to someone, cream Keep it on this computer and Make another reel, then Too much to take in? with two teal buttons and the small print. Top right, the second button says Remove it from this computer, Make another reel has gone down to a row of its own beside gold words, Kept on this computer. It will play with no internet., and everything under it is lower. Bottom right, the second button says Take it off this computer, Make another reel is still beside it, the gold words are on the line under them, and nothing under them has moved.](log/v191-keep-it-keeps-its-width.jpg) |

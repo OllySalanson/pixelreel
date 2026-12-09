@@ -778,6 +778,11 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-foot p { max-width: none; }
 /* until its script wakes it the send button is not seen, but keeps its place, so nothing moves when it is */
 .watch-foot button[data-send][hidden] { display: inline-flex !important; visibility: hidden; }
+/* a button with two things to say, one at a time (Keep it, kept.js): both in one place, the one not said unseen, so it is
+   as wide as the wider and nothing beside or under it moves when it changes */
+.btn.btn-two { display: inline-grid; place-items: center; }
+.btn-two > span { grid-area: 1 / 1; }
+.btn-two > span:not(.on) { visibility: hidden; }
 .watch-sent { font-weight: 700; color: var(--gold); }
 .watch-sent:empty { display: none; }
 /* what Send did keeps its room where the link is copied (send.js), as the end card's does: said, it moved Too much to
