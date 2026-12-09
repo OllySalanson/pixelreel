@@ -417,9 +417,12 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .cinema::after { bottom: calc(var(--u) * 4); }
 .posters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
 .posters li { display: grid; }   /* so the posters in a row are all as tall as the tallest */
-.poster { --foot: 1.1rem; display: flex; flex-direction: column; text-decoration: none; width: calc(100% - var(--u) * 4); margin: calc(var(--u) * 2); padding: 0 0 var(--foot); text-align: left; color: var(--cream); background: var(--navy); border: 0; cursor: pointer;
-  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(3, 6, 12, 0.55); transition: transform 0.12s; }
-.poster:hover, .poster:focus-visible { transform: translateY(calc(var(--u) * -2)); box-shadow: 0 0 0 var(--u) var(--gold), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 6) 0 0 rgba(3, 6, 12, 0.55); }
+/* its shadow is a night one, as posters mostly stand in the night; on paper (Your reels) a paper one, as every other card
+   there casts (round 65, Priya: a dark grey block beside a cream page's beige shadows) */
+.poster { --foot: 1.1rem; --cast: rgba(3, 6, 12, 0.55); display: flex; flex-direction: column; text-decoration: none; width: calc(100% - var(--u) * 4); margin: calc(var(--u) * 2); padding: 0 0 var(--foot); text-align: left; color: var(--cream); background: var(--navy); border: 0; cursor: pointer;
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); transition: transform 0.12s; }
+.poster:hover, .poster:focus-visible { transform: translateY(calc(var(--u) * -2)); box-shadow: 0 0 0 var(--u) var(--gold), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 6) 0 0 var(--cast); }
+.yours .poster { --cast: rgba(20, 27, 45, 0.16); }
 .poster .shot { border-bottom: var(--u) solid var(--frame); }
 /* a small Play in the top corner of the picture of every poster with a reel to play, like the big one on a player: pressing
    a poster plays it (none on one still being written or gone, which has Reelie in its place). As wide as a twelfth of the
