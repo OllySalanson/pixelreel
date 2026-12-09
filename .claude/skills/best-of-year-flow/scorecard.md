@@ -445,6 +445,9 @@ Measured on the walk, phones only, worst first by how many phone visitors meet i
    it, so a real phone cuts the page somewhere else (My notes), and where differs with its bars.
 5. At 360 x 740 the make page's How does a plane stay up? leaves "up?" alone on its second line,
    and the home page's reel caption "or so." on its third (Version 225 took both).
+6. Sideways in full screen, the keys' frames stood 4 pixels under the bar's and 4 over the
+   screen's foot, and the key out of full screen 4 from the right edge (Version 228 took it: 12
+   clear, the picture 16 pixels shorter; the keys' 8 at the right kept for the biggest letters).
 
 Marked from the walk's pictures by a fresh agent (round P1, before Version 219):
 
@@ -463,7 +466,7 @@ reel; the two makes). Its Polish 3s, besides 1 and 2 above: in step 2, Reelie's 
 blocks against the Hello! box and the teal button, a dark strip down the left of the menu and
 Make it comfy (Version 223 took it), and Biggest and Very roomy on rows of their own there (each
 shown in its own size: kept); in step 5, the end card
-and full screen sideways; in step 6, the link's picture, its frame against the top edge, and
+and full screen sideways (6 above); in step 6, the link's picture, its frame against the top edge, and
 the ragged buttons sideways (3 above). Not yet measured.
 
 Fine on a phone, and kept: the wait (Writing, the bar filling, "Claude is writing it: about half
@@ -685,3 +688,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 1. Land | On a small phone, no caption or question to try ends with a word or two alone (Version 225): the home and make pages at 320, 360, 375, 390 and 412, before and after | 4 on a phone | 4 on a phone |
 | 9 Dec 2026 | Maureen: 1. Land | In high contrast, the scenes run into the screen's own colour where the paper was (Version 226): the hills' foot and the dusk's top, in dark and light high contrast and in the site's own colours, before and after | 4 | 4, until walked again |
 | 9 Dec 2026 | Lee: 4. Wait | A reel's page opens as its script will leave it (Version 227): the first three seconds after Make my reel, and of a made reel's page, traced before and after at 1536 x 730, with Play pressed while its play.json was held back and with it blocked | 3 | 3, until walked again |
+| 9 Dec 2026 | Sam, phone: 5. Watch | On a phone on its side, a reel's keys in full screen stand clear of the bar and the screen's edge (Version 228): an example's page in full screen at 740 x 360, 844 x 390 and 932 x 430, with the usual letters and the biggest, before and after | 3 on a phone | 3 on a phone, the end card left |

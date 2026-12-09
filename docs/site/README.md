@@ -4432,3 +4432,24 @@ they were not checked by speech-to-text this time.
 | The page Make my reel opens, at 1536 x 730, before (top) and after (bottom): as it first shows (left), and a quarter of a second later, once its script has woken (right) |
 | --- |
 | ![Four pictures of a reel's page beside My notes. Top left, before: a black screen with a gold Play over it, the name Your reel, and the buttons Back, Play (gold), Next and Sound on lit. Top right, a moment later: Reelie under a WRITING sign, the question Why is my water bill higher... as its name, and the four buttons greyed. Bottom left, after: the screen the night blue of the wait's sky, no name, and the four buttons already greyed. Bottom right: Reelie and the question come into it, and nothing else changes.](log/v227-a-reels-page-opens-as-it-stands.jpg) |
+
+### Version 228
+
+- **On a phone on its side, a reel's keys in full screen stand clear of the bar and the
+  screen's edge.** Held sideways in full screen, the words go beside the buttons under the
+  picture, and the buttons' frames stood 4 pixels under the bar's and 4 over the foot of the
+  screen, where a thumb, and on an iPhone the home bar, meets the glass; the key out of full
+  screen stood 4 from the screen's right edge and 4 over the bar (round P1 on a phone). Now
+  the keys have 12 pixels clear of the bar and of the foot, and more where a phone says its
+  home bar needs it (`env(safe-area-inset-bottom)`, which the headless browser cannot show),
+  and the key out of full screen stands 12 over the bar, its right edge in line with theirs.
+  The picture gives up 16 pixels of height for it: 512 x 288 on a 390-tall phone, from 540 x
+  304. The keys keep their 8 pixels at the right, since every pixel there is the words' when
+  Make it comfy's letters are biggest: given 4 more, the words took another line at 740 x 360
+  and the picture lost 30 pixels. Measured at 740 x 360, 844 x 390 and 932 x 430 with the
+  usual letters and the biggest. `scripts/site-fit.js` says all well on a reel's page at 844
+  and 740 wide, and `scripts/site-press.js` on the home page at 844 and 390.
+
+| Before (left) and after (right): full screen on a phone held on its side, 844 x 390 |
+| --- |
+| ![Two pictures of the Gas Meter reel filling a phone's screen held sideways, its title card and a gold Play in the middle, a key with four corners at the right, a progress bar under it, and under that the words Sound will start. Use Next and Back any time. beside four keys, Back, Play, Next and Sound on. On the left, before, the keys' cream frames almost touch the bar above them and the screen's foot below, and the key with four corners almost touches the screen's right edge. On the right, after, the picture is a little smaller, and the keys have a clear band of dark above and below them; the key with four corners stands off the edge, in line with Sound on.](log/v228-full-screen-sideways-keys-off-the-edge.jpg) |
