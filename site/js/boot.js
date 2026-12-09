@@ -11,6 +11,21 @@
   } catch {
     // nothing saved, or nowhere to save it: the page keeps its usual look
   }
+  // Letters chosen other than the usual ones: the page is shown once they are here, or after a
+  // second without them. They were asked for only as the page was first drawn, so it was drawn in
+  // the browser's own letters and jumped as theirs came, the bar's buttons by a tenth of its
+  // width (round 113). Asked for here, they are mostly here by then. (The page's head asks for
+  // Lexend, the usual ones, before anything else.)
+  const LETTERS = {
+    opendyslexic: ['400 1em OpenDyslexic', '700 1em OpenDyslexic'],
+    atkinson: ['400 1em "Atkinson Hyperlegible Next"', '700 1em "Atkinson Hyperlegible Next"']
+  };
+  if (Object.hasOwn(LETTERS, root.dataset.font ?? '') && document.fonts?.load) {
+    root.dataset.letters = 'coming';
+    const show = () => { delete root.dataset.letters; };
+    setTimeout(show, 1000);
+    Promise.all(LETTERS[root.dataset.font].map((face) => document.fonts.load(face))).then(show, show);
+  }
   // Whether this device has reels of its own that are still kept (Your reels, mine.js), so the
   // home page greets someone coming back with the way to them from the first moment, rather
   // than changing its words once the scripts have run.

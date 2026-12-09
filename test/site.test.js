@@ -2093,7 +2093,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, at = null, hearing = {} } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, at = null, hearing = {}, letters = null } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -2110,16 +2110,39 @@ describe('before the page is drawn', () => {
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
       navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator }, matchMedia: (query) => ({ matches: coarse && query === '(pointer: coarse)' }),
       ...Object.fromEntries(Object.entries(hearing).filter(([name]) => name !== 'navigator')),
-      ...(at ? { location: new URL(at, 'https://reels.example'), URLSearchParams } : {})
+      ...(at ? { location: new URL(at, 'https://reels.example'), URLSearchParams } : {}),
+      ...(letters ? { setTimeout: (run, ms) => letters.timers.push([run, ms]) } : {})
     };
     page.document = {
       documentElement: page.html, querySelector: (selector) => (selector === '.top-in' ? bar : selector === '.mynotes-try-list' ? list : null), getElementById: () => ({}),
-      fonts: { addEventListener: (name, run) => { page.heard[name] = run; } }
+      fonts: { addEventListener: (name, run) => { page.heard[name] = run; }, ...(letters ? { load: (face) => (letters.asked.push(face), letters.here) } : {}) }
     };
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
     page.watchers[0].run();   // the page has been read as far as the bar
     return { bar, page };
   };
+
+  it('shows a page in letters chosen other than the usual ones once they are here, or after a second without them', async () => {
+    // round 113: asked for only as the page was first drawn, they came after it, and it jumped from the browser's own letters to them
+    const coming = () => { const letters = { asked: [], timers: [] }; letters.here = new Promise((resolve) => { letters.come = resolve; }); return letters; };
+    const dyslexic = coming(), { page } = boot({ saved: JSON.stringify({ font: 'opendyslexic' }), letters: dyslexic });
+    assert.equal(page.html.dataset.letters, 'coming', 'not shown before they are here');
+    assert.deepEqual(dyslexic.asked, ['400 1em OpenDyslexic', '700 1em OpenDyslexic'], 'and asked for at once, both weights the page draws in');
+    dyslexic.come();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(page.html.dataset.letters, undefined, 'shown once they are here');
+    const slow = coming(), late = boot({ saved: JSON.stringify({ font: 'atkinson' }), letters: slow });
+    assert.deepEqual(slow.asked, ['400 1em "Atkinson Hyperlegible Next"', '700 1em "Atkinson Hyperlegible Next"']);
+    assert.deepEqual(slow.timers.map(([, ms]) => ms), [1000]);
+    slow.timers[0][0]();
+    assert.equal(late.page.html.dataset.letters, undefined, 'shown after a second without them, in what there is');
+    for (const saved of [null, JSON.stringify({ font: 'lexend' }), JSON.stringify({ font: 'constructor' })]) {
+      const usual = coming(), { page: shown } = boot({ saved, letters: usual });
+      assert.equal(shown.html.dataset.letters, undefined, `shown at once with ${saved}: the head asks for Lexend first`);
+      assert.deepEqual(usual.asked, []);
+    }
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nhtml\[data-letters="coming"\] body \{ opacity: 0; \}/);
+  });
 
   it('puts the things to try on the make page that a reel has been made of last, as soon as they have been read', () => {
     const words = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is yawning catching?', 'How do bees make honey?', 'Why is the sea salty?', 'How do fireflies glow?'];
