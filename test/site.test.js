@@ -1718,13 +1718,14 @@ describe('before the page is drawn', () => {
   const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false } = {}) => {
     const bar = {
       dataset: {},
+      parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
       get children() {
         const wrapped = Number(this.dataset.tight ?? 0) < fitsFrom;
         return [{ offsetWidth: 120, offsetTop: 10, offsetHeight: 30 }, { offsetWidth: 0, offsetTop: 0, offsetHeight: 0 }, { offsetWidth: 130, offsetTop: wrapped ? 58 : 4, offsetHeight: 44 }];
       }
     };
     const page = {
-      watchers: [], heard: {}, html: { dataset: {} },
+      watchers: [], heard: {}, html: { dataset: {}, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe() {} disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
@@ -1806,6 +1807,11 @@ describe('before the page is drawn', () => {
     assert.equal(boot().bar.dataset.tight, undefined, 'nothing goes when everything fits');
     for (const step of [1, 2, 3, 4, 5, 6, 7, 8, 9]) assert.equal(boot({ fitsFrom: step }).bar.dataset.tight, String(step));
     assert.equal(boot({ fitsFrom: 10 }).bar.dataset.tight, '9', 'and stops at the last step');
+  });
+
+  it('says how tall the bar is once it is fitted, for a part of the page a link leads to (site.css, section[id])', () => {
+    assert.equal(boot({ fitsFrom: 3 }).page.html.style.said['--bar'], '72.25px', 'on its one row, not as it was on two');
+    assert.equal(boot({ fitsFrom: 10 }).page.html.style.said['--bar'], '116.5px', 'or two, where nothing more can go');
   });
 
   it('fits the bar again when the room or the letters change', () => {
@@ -1964,6 +1970,31 @@ describe('the big Play over a reel\'s picture', () => {
     assert.match(big, /box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 #05080f, calc\(var\(--u\) \* -1\) 0 0 0 #05080f, var\(--u\) 0 0 0 #05080f,/);
     assert.match(big, /, 0 calc\(var\(--u\) \* 2\) 0 0 #05080f; $/, 'its edge is the last of its shadows');
     assert.doesNotMatch(css, /--big-halo/, 'and no halo for a picture to put back');
+  });
+});
+
+describe('a part of the page a link leads to', () => {
+  it('starts right under the bar, with no strip of the part before it showing', () => {
+    // the room kept over anything brought into sight (6rem) is more than the bar: 20 pixels of the part before showed
+    // under it at 1536 x 730, and 38 on a phone (round 80, Lee)
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), boot = readFileSync(root('site/js/boot.js'), 'utf8');
+    assert.match(css, /\nhtml \{[^}]*scroll-padding-top: 6rem;/, 'the room over anything else brought into sight is as it was');
+    assert.match(css, /\nsection\[id\] \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem\); \}/, 'the bar and its shadow, as boot.js measures it, or as before without it');
+    assert.match(css, /\n {2}\.top \{ position: static; \}\n {2}html \{ scroll-padding-top: 1rem; \}\n {2}section\[id\] \{ scroll-margin-top: 0; \}/, 'where the bar goes up with the page (a phone on its side), none');
+    const fit = /const fit = \(\) => \{([\s\S]*?)\n {2}\};/.exec(boot)?.[1] ?? '';
+    assert.match(fit, /root\.style\.setProperty\('--bar', `\$\{bar\.parentElement\.getBoundingClientRect\(\)\.height\}px`\);$/, 'measured each time the bar is fitted, before the page is drawn, to the part of a pixel');
+  });
+
+  it('stays there while a page opened at it settles, unless whoever opened it moves', () => {
+    // a page opened at Questions on a 320 phone ended 31 pixels too low: the home page's player over it woke after the
+    // browser had taken it there, and kept a line more for its names (round 80, Lee)
+    const menu = readFileSync(root('site/js/menu.js'), 'utf8'), main = readFileSync(root('site/js/main.js'), 'utf8');
+    const hold = /\nexport function holdPart\(page = document\) \{([\s\S]*?)\n\}/.exec(menu)?.[1] ?? '';
+    assert.match(hold, /if \(!part \|\| \(how && how !== 'navigate'\)\) return;/, 'not on a page opened again or gone back to, where the browser puts back where they were');
+    assert.match(hold, /new ResizeObserver\(\(\) => part\.scrollIntoView\(\{ block: 'start', behavior: 'instant' \}\)\)/);
+    assert.match(hold, /for \(const type of \['wheel', 'touchstart', 'pointerdown', 'keydown'\]\) addEventListener\(type, stop, \{ once: true, passive: true \}\);/, 'let go as soon as they move');
+    assert.match(hold, /addEventListener\('load', \(\) => setTimeout\(stop, 2000\), \{ once: true \}\);/, 'and once the page has settled');
+    assert.match(main, /\nstartMenu\(\);\nholdPart\(\);\n/);
   });
 });
 
