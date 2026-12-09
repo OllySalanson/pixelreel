@@ -426,8 +426,19 @@ describe('a reel kept on the device', () => {
 
   it('has a button on its page, out of sight until the reel is ready and there is somewhere to keep it', () => {
     const page = sitePage('reel', ORIGIN, { values: { reelid: ID, reeltitle: 'Tea' } });
-    assert.match(page, /<button class="btn btn-paper" type="button" id="watch-keep" hidden>Keep it on this phone<\/button>/);
+    assert.match(page, /<button class="btn btn-paper btn-two" type="button" id="watch-keep" hidden><span class="on">Keep it on this phone<\/span><span>Take it off this phone<\/span><\/button>/);
     assert.match(page, /<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
+  });
+
+  it('keeps one width as it changes from Keep it to Take it off: both are in it, the one not said unseen', () => {
+    // "Remove it from this computer" was wider than "Keep it on this computer", and pushed Make another reel to a row
+    // of its own, moving everything under it 45 pixels where the column is narrow (round 75, Jo)
+    const kept = readFileSync(root('site/js/kept.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(kept, /keepIt\.textContent = `Keep it on \$\{here\}`;\n {2}takeIt\.textContent = `Take it off \$\{here\}`;/);
+    assert.match(kept, /const show = \(\) => \{ keepIt\.classList\.toggle\('on', !kept\); takeIt\.classList\.toggle\('on', kept\); \};/);
+    assert.match(kept, /if \(button\.children\.length !== 2\) \{/, 'a page kept from before has them made');
+    assert.doesNotMatch(kept, /button\.textContent =/, 'never its words wholesale, which would take both away');
+    assert.match(css, /\n\.btn\.btn-two \{ display: inline-grid; place-items: center; \}\n\.btn-two > span \{ grid-area: 1 \/ 1; \}\n\.btn-two > span:not\(\.on\) \{ visibility: hidden; \}/);
   });
 
   it('is the only thing on its page that is called kept: the small print says the day the reel is deleted', () => {

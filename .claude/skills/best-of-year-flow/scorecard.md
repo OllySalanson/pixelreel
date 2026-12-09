@@ -34,8 +34,8 @@ where its frame does) one of step 6's; Version 185 (the end names the reel) one 
 Version 186 (a poster on paper casts a paper shadow) one of step 7's; Version 187 (a poster's
 foot lines up with its name) one of steps 2's and 7's; Version 188 (on a phone, a step's number
 keeps clear of the screen's edge) one of step 2's; and Versions 189 (on a phone, a reel's frame
-takes the room its shadow leaves) and 190 (under a reel, what Send did has its room from the
-start) two of Jo's.
+takes the room its shadow leaves), 190 (under a reel, what Send did has its room from the
+start) and 191 (Keep it keeps its width) three of Jo's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -60,14 +60,14 @@ stood 16 pixels in at its right for a shadow that is 12 on a phone, so on the da
 buttons under it ended 8 pixels short of the cream sections' buttons (Version 189 took it).
 Measured: "Now paste the link" moved Too much to take in? down, 35 pixels on a computer
 (Version 190 took it; on a phone the phone's own way of sending says nothing, and the walk's
-62 was its want of one), and so did Keep's words; pressing Keep still moves it 45 pixels where
-the column is narrow (1536 x 730, 1366 x 650), as Remove it from this computer is wider than
-Keep it on this computer and pushes Make another reel to a second row. Not yet measured or
-changed: the ready picture's Play stands on a dark box over the reel's own picture. Olly's or
-the walk's own: the first screen of a sent reel names Pixel Reel only in its logo (Land's Clear
-3), My notes and Make my next reel on a reel Jo was sent, the make page's words, the box's send
-arrow, "Claude"; Keep it white beside cream (the walk's last tap left it lit), and the page 4
-pixels higher at the end (the walk scrolled it).
+62 was its want of one), and so did Keep's words; pressing Keep moved it 45 pixels more where
+the column is narrow (1536 x 730, 1366 x 650), as Remove it from this computer was wider than
+Keep it on this computer and pushed Make another reel to a second row (Version 191 took it).
+Not yet measured or changed: the ready picture's Play stands on a dark box over the reel's own
+picture. Olly's or the walk's own: the first screen of a sent reel names Pixel Reel only in its
+logo (Land's Clear 3), My notes and Make my next reel on a reel Jo was sent, the make page's
+words, the box's send arrow, "Claude"; Keep it white beside cream (the walk's last tap left it
+lit), and the page 4 pixels higher at the end (the walk scrolled it).
 
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -322,3 +322,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | 2. Understand | On a phone, a step's number keeps clear of the screen's edge (Version 188): measured at 320, 390 and 412 on the home page and a reel's page | 3 | 3 |
 | 9 Dec 2026 | Jo: 3. Watch what they were sent | On a phone, a reel's frame takes the room its shadow leaves (Version 189): measured alone and with My notes at 320 and 412 | 4 | 4 |
 | 9 Dec 2026 | Jo: 7. Share | Under a reel, what Send did has its room from the start (Version 190): Send and Keep pressed at five sizes | 4 | 4 |
+| 9 Dec 2026 | Jo: 7. Share | Keep it keeps its width (Version 191): kept and taken off at 1536 x 730, 1366 x 650, 1280 x 800 and 390 x 844 | 4 | 4 |

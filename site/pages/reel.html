@@ -33,8 +33,9 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
         <a class="btn btn-gold" id="watch-retry" href="/make" hidden>Try something else</a>
         <button class="btn btn-gold" type="button" data-send="{{reeltitle}}" data-says="#watch-sent" hidden>Send it to someone</button>
         <a class="btn btn-paper" id="watch-video" href="/r/{{reelid}}/video.mp4" download hidden>Save the video</a>
-        <!-- keeps the reel on this device, to play with no internet: kept.js names the device, and shows it once the reel is ready -->
-        <button class="btn btn-paper" type="button" id="watch-keep" hidden>Keep it on this phone</button>
+        <!-- keeps the reel on this device, to play with no internet, or takes it off: kept.js names the device, says which, and
+             shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
+        <button class="btn btn-paper btn-two" type="button" id="watch-keep" hidden><span class="on">Keep it on this phone</span><span>Take it off this phone</span></button>
         <!-- the way back to the form, for whoever made this reel there: watch.js shows it once the reel plays -->
         <a class="btn btn-paper" id="watch-another" href="/make" hidden>Make another reel</a>
         <!-- what Send did, in room kept for it where the link is copied (send.js), so nothing under it moves when it is said -->
