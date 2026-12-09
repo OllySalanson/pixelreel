@@ -148,12 +148,15 @@ function shootingStar(px, w, h, t, { still = false, every = 11, quiet = [], top 
 /**
  * What Reelie (standing at x, y) says, in a bubble over its head, or beside its head where
  * words are in the way above: a bubble has a ground of its own, so it may stand in the room
- * kept round the words, but never on them.
+ * kept round the words, but never on them, nor less than CLEAR under them.
  */
 function says(px, words, x, y, quiet) {
-  if (!amongWords(quiet, x - 2, y - 19 + ROOM, 60)) px.bubble(words, x - 2, y - 19, 12, x + 13);
-  else if (!amongWords(quiet, x + REELIE.w + 2, y + 3 + ROOM, 60)) px.bubble(words, x + REELIE.w + 2, y + 3, 12);
+  if (!underWords(quiet, x - 2, y - 19)) px.bubble(words, x - 2, y - 19, 12, x + 13);
+  else if (!underWords(quiet, x + REELIE.w + 2, y + 3)) px.bubble(words, x + REELIE.w + 2, y + 3, 12);
 }
+
+/** Whether a bubble with its top row at x, y would stand on words, or less than CLEAR under them. */
+const underWords = (quiet, x, y) => amongWords(quiet, x, y + ROOM, 60) || amongWords(quiet, x, y + ROOM - CLEAR, 60);
 
 /**
  * Each scene: draw(px, w, h, t, { quiet, words, paper, still, met, pointer, poked, pokes }) paints it
@@ -170,6 +173,12 @@ function says(px, words, x, y, quiet) {
  * reaches 34 page pixels past its own line.
  */
 export const ROOM = 9;
+/**
+ * How far under the words a bubble keeps, in its own pixels: 12 page pixels under a line, and
+ * under a button 16 under its dark foot (its margin is in the box). Right up against them,
+ * under Watch this whole page on a laptop, it looked stuck to it (round 97, Priya).
+ */
+const CLEAR = 3;
 
 const HELLO = [0.5, 5];   // when Reelie's hello shows, in seconds after you first see it
 const SAY_S = 2.2;        // how long what Reelie says when pressed stays up, in seconds

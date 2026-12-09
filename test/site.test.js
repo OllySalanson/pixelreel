@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
 import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
-import { hopHeight, lookAt, REELIE, SAYINGS, SCENES } from '../site/js/landscape.js';
+import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { tried } from '../site/js/comfort.js';
@@ -283,6 +283,23 @@ describe('the site\'s own pictures', () => {
     assert.equal(said({ met: 2, still: true }), false, 'never when pictures are held still');
     assert.equal(said({ met: 60 }), false, 'and not for ever');
     assert.equal(said({ met: 2, quiet: [[0, 0, 360, 234]] }), false, 'nor on top of any words');
+  });
+
+  it('has Reelie\'s bubble over its head only where it stands clear under the words, and beside it where it would not', () => {
+    // right under Watch this whole page on a laptop, 4 pixels from its foot, it looked stuck to it (round 97, Priya)
+    const { reelie: [x, y] } = SCENES.hero(createKit(fakeContext()), 360, 234, 30, { paper: '#faf3e1' });
+    const where = (bottom) => {
+      const g = fakeContext();
+      // words from the top down to `bottom`, with the room scenery.js keeps round them
+      const quiet = bottom === null ? [] : [[0, -ROOM_ROUND, 360, bottom + ROOM_ROUND * 2]];
+      SCENES.hero(createKit(g), 360, 234, 30, { paper: '#faf3e1', met: 2, quiet });
+      const hello = g.texts.find((text) => text.str === 'Hello!');
+      return !hello ? 'none' : hello.x > x + REELIE.w ? 'beside' : 'over';
+    };
+    assert.equal(where(null), 'over');
+    assert.equal(where(y - 19 - 3), 'over', 'its top 3 of its pixels (12 of the page\'s) under the words');
+    assert.equal(where(y - 19 - 2), 'beside', 'not nearer');
+    assert.equal(where(y - 19 + 1), 'beside', 'nor on them');
   });
 
   it('keeps every star and twinkle off the top row of its sky, where it would touch what is above', () => {
