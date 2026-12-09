@@ -19,7 +19,8 @@ letters at 1366 x 650 the Add a note box is cut by the foot of the screen there 
 frame stays put when Make my reel is pressed), 181 (Make my reel lines up with the box over it),
 182 (Try one gives way to a question being written) and 183 (no grey scrollbar in My notes)
 four of step 3's, Version 184 (on a phone, the buttons under a reel end where its frame does)
-one of step 6's, and Version 185 (the end names the reel) one of step 5's.
+one of step 6's, Version 185 (the end names the reel) one of step 5's, and Version 186 (a
+poster on paper casts a paper shadow) one of step 7's.
 Not marked, as they are the walk's own doing or measured false: the page "jumping to the top" on
 Send at 1366 x 650 (the walk presses the Send on the reel's end card, which was off the screen,
 and the browser brings it into view, as in round 50); a clock at 0:17 four seconds after Play
@@ -99,9 +100,9 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    8 pixels out past the frame's right edge on a phone (Dev).
 7. **Come back.** Polish (Maureen): Your reels' one card sits at the left of an empty page, its
    Play small in the corner (in its foot since Version 179), and with the biggest letters at
-   1366 x 650 it is cut by the foot of the screen; its shadow is grey where cards on cream have
-   beige ones (Priya, Polish 4). The welcome back is a small tag, and the make page is as on a
-   first visit.
+   1366 x 650 it is cut by the foot of the screen. Version 186 took its shadow, grey where cards
+   on cream have beige ones (Priya, Polish 4). The welcome back is a small tag, and the make page
+   is as on a first visit.
 
 ## From a shared link: Jo (round 57)
 
@@ -185,8 +186,7 @@ Weakest first, earliest in the flow on a tie. Step 2's 3s are Olly's words but f
 faults Version 179 took or which are kept or the walk's own. Then step 3's Polish: words
 alone on a line while a long question is typed (Lee). Then step 4's: the row under the frame
 at the foot of a phone's screen (Sam), and the buttons coming 14 seconds after "Your reel is
-ready". Then step 5's: the two makes. Then step 7's: a poster's grey shadow on Your reels
-(Priya).
+ready". Then step 5's: the two makes.
 
 Olly's, not a fix of ours: his words (the chip, the teal button, My notes and Add a note,
 "Claude"), his small icon keys, who is named behind the site and the privacy page's draft (Lee),
@@ -274,3 +274,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | 3. Start a first reel | No grey scrollbar in My notes (Version 183): looked at with a long question at 1536 x 730 and 390 x 844 | 3 | 3 |
 | 9 Dec 2026 | 6. Share | On a phone, the buttons under a reel end where its frame does (Version 184): measured at 320, 390 and 412 | 3 | 3 |
 | 9 Dec 2026 | 5. Watch | The end names the reel, and Back from it is the last scene (Version 185): played to the end at 1280 x 800 and 390 x 844 | 3 | 3 |
+| 9 Dec 2026 | 7. Come back | A poster on paper casts a paper shadow (Version 186): Your reels with two reels at 1280 x 800 | 3 | 3 |

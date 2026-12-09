@@ -1113,6 +1113,18 @@ describe('what a reel offers at its end, taller than its picture', () => {
   });
 });
 
+describe('a poster\'s shadow', () => {
+  it('is a night one in the night, and on Your reels\' paper the paper one every other card there casts', () => {
+    // round 65 (Priya): on Your reels a poster cast a dark grey block beside the page's beige shadows
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.poster \{ --foot: 1\.1rem; --cast: rgba\(3, 6, 12, 0\.55\);/);
+    assert.equal((css.match(/calc\(var\(--u\) \* [46]\) 0 0 var\(--cast\)/g) ?? []).length, 2, 'standing and lifted');
+    assert.match(css, /\n\.yours \.poster \{ --cast: rgba\(20, 27, 45, 0\.16\); \}/);
+    assert.ok(css.includes('calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16)'), 'the paper cards\' own');
+    assert.match(readFileSync(root('site/pages/yours.html'), 'utf8'), /<section class="section yours"[^>]*>[\s\S]*<ul class="posters mine-list"/, 'Your reels are on paper');
+  });
+});
+
 describe('the end of a reel, under its picture', () => {
   it('names the reel and shows no scene\'s words, keeping their room', () => {
     // the last scene's name and words stayed under a picture that had given way to the end (round 65, Priya)
@@ -1245,7 +1257,7 @@ describe('posters, and the grids of cards on the home page', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
 
   it('balance a poster\'s title, and put what kind of reel it is at its foot, so a row of them lines up', () => {
-    assert.match(css, /\n\.poster \{ --foot: 1\.1rem; display: flex; flex-direction: column;/);
+    assert.match(css, /\n\.poster \{ --foot: 1\.1rem; --cast: [^;]+; display: flex; flex-direction: column;/);
     assert.match(css, /\n\.poster-title \{ [^}]*text-wrap: balance; \}/, 'no word left on a line of its own');
     assert.match(css, /\n\.poster-meta \{ [^}]*margin: auto 1\.1rem 0; padding-top: 0\.6rem;/);
     assert.match(css, /\n {2}\.poster-meta \{ margin: auto 0\.7rem 0; padding-top: 0\.45rem;/, 'on a phone too');

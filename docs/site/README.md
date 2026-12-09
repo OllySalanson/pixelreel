@@ -3605,3 +3605,16 @@ they were not checked by speech-to-text this time.
 | The end of a reel at 1280 x 800, before (left): under That is your reel., the last scene's name, 6. And sunsets?, and its words; after (right): the reel's own name, Why the sky is blue, and nothing else |
 | --- |
 | ![Two pictures of a pixel player at the end of a reel. In both, a dark picture says That is your reel. over a gold Send it to someone button, and under it a full gold bar, the time 0:42 / 0:42 and the keys Back, Again, Next and Sound on. On the left the caption reads 6. And sunsets? and At sunset the light goes the long way round, and the blue gets lost. On the right it reads only Why the sky is blue.](log/v185-the-end-names-the-reel.jpg) |
+
+### Version 186
+
+- **A poster on paper casts a paper shadow.** Posters mostly stand in the night (the home
+  page's examples, the reels after an example, the reels kept for no internet), and cast a dark
+  night shadow there. On Your reels they stand on the cream paper, where every other card casts
+  a soft one, and theirs was a dark grey block beside them (round 65's marker for Priya). Now a
+  poster on Your reels casts the paper cards' shadow colour; in the night it is as it was.
+  Looked at on Your reels with two reels at 1280 x 800.
+
+| Your reels at 1280 x 800 with two reels, before (left): a dark grey shadow behind each poster; after (right): a soft beige one, as the page's other cards have |
+| --- |
+| ![Four posters on a cream page, two before and two after: each a pixel picture (a sun with a rainbow, a house and a question mark) over a dark blue foot with its name, Made by you, Kept until 8 January and a small gold Play. Behind the two on the left lies a hard dark grey shadow; behind the two on the right, a pale beige one.](log/v186-a-paper-shadow-on-paper.jpg) |
