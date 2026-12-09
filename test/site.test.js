@@ -9,7 +9,7 @@ import { hopHeight, lookAt, REELIE, SAYINGS, SCENES } from '../site/js/landscape
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { tried } from '../site/js/comfort.js';
-import { madeBar } from '../site/js/watch.js';
+import { madeBar, waitSign } from '../site/js/watch.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, startMenu } from '../site/js/menu.js';
 import { nowPlaying, onItsSide, ReelPlayer } from '../site/js/player.js';
@@ -856,9 +856,9 @@ describe('waiting for a reel that is being made', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     // one bar: the strip under the picture, where the player's bar is once the reel can be played; none drawn in the picture too
     assert.match(watch, /made = madeBar\(root\.querySelector\('\.reel-seek'\)\);\n {2}root\.addEventListener\('reelplay', made\.gone\);/);
-    assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[^\n]*px\.sign\([^\n]*\n {4}made\.show\(part\);/);
+    assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[^\n]*waitSign\(px, [^\n]*\n {4}made\.show\(part\);/);
     assert.match(watch, /playable\(true\);\n {4}made\.done\(\);\n {4}const clips = /, 'done the moment it can be played');
-    assert.doesNotMatch(watch, /px\.window\(|px\.rect\('#ffcc4d'/);
+    assert.doesNotMatch(watch.replace(/\nexport function waitSign\([\s\S]*?\n\}\n/, ''), /px\.window\(|px\.rect\('#ffcc4d'/, 'no bar in the picture: its one box is the sign');
     // on a phone's player the strip is as tall and as long while waiting as once it plays, with the button to fill the
     // screen at its end from the start, off as the keys are (round 50: it joined the strip once ready, and the strip shrank)
     assert.match(css, /\n {2}\.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\) \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); margin-right: 2\.75rem; \}\n {2}\.reel\.is-waiting:not\(\.is-sorry\):not\(\.is-full\) \.reel-full \{ display: grid; \}/);
@@ -1979,6 +1979,26 @@ describe('the big Play over a reel\'s picture', () => {
     assert.match(big, /box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 #05080f, calc\(var\(--u\) \* -1\) 0 0 0 #05080f, var\(--u\) 0 0 0 #05080f,/);
     assert.match(big, /, 0 calc\(var\(--u\) \* 2\) 0 0 #05080f; $/, 'its edge is the last of its shadows');
     assert.doesNotMatch(css, /--big-halo/, 'and no halo for a picture to put back');
+  });
+});
+
+describe('the sign over a reel being made', () => {
+  it('keeps its width and its word\'s place while its dots come and go', () => {
+    // sized to what it said, it grew a dot wider with each, and both its edges moved (round 86, Sam)
+    const drawn = (dots) => {
+      const g = fakeContext();
+      waitSign(createKit(g), 'WRITING', dots, 160, 136, 16, '#ffcc4d');
+      return { rects: JSON.stringify(g.rects), text: g.texts.map((t) => [t.str, t.x, t.y]) };
+    };
+    const [one, two, three] = [1, 2, 3].map(drawn);
+    assert.equal(one.rects, three.rects, 'the same box with one dot as with three');
+    assert.equal(two.rects, three.rects);
+    assert.deepEqual([one.text[0][1], two.text[0][1]], [three.text[0][1], three.text[0][1]], 'the word where it stands with three');
+    assert.deepEqual([one.text[0][0], two.text[0][0], three.text[0][0]], ['WRITING.', 'WRITING..', 'WRITING...']);
+    // and with three it is the sign it was
+    const g = fakeContext();
+    createKit(g).sign('WRITING...', 160, 136, 16, '#ffcc4d');
+    assert.equal(JSON.stringify(g.rects), three.rects);
   });
 });
 

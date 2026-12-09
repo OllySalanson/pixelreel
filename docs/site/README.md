@@ -3908,3 +3908,20 @@ they were not checked by speech-to-text this time.
 | The home page on a 390 phone, under its player, with a red line down its frame's right edge and the right edges three times as big beside each: before the change (left) and after (right) |
 | --- |
 | ![Two views of the foot of the home page's player on the night blue, its cream frame round the Back, Play, Next and Sound on keys, and under it a gold Make a pixel reel now and a cream Add Pixel Reel to Claude, then the small words "Free. Nothing to sign up for." In the left view the two buttons run a little past a thin red line down the frame's right edge; in the right view they end on it.](log/v200-the-home-pages-buttons-end-with-its-player.jpg) |
+
+### Version 201
+
+- **The sign over a reel being made keeps its width.** While a reel is written and recorded,
+  its page shows Reelie over a gold sign, WRITING or RECORDING, whose dots come one at a time.
+  The sign was sized to what it said, so it grew a dot wider with each and shrank back, and
+  both its edges moved, 2 picture pixels a dot (round 86, Sam: "the WRITING tag changes width as
+  its dots animate, so its edges jiggle"). It is now as wide as it is with all three dots, and
+  its word stands where it does then, so only the dots come and go (`waitSign` in
+  site/js/watch.js); with three, and still for anyone who asks for less movement, it is the sign
+  it was. Sampled in the picture on a 390 phone while a reel was made: its gold ran 266 to 373,
+  264 to 377 and 262 to 379 canvas pixels as its dots changed, and now 262 to 379 throughout.
+  And a note left in watch.js when what it described moved to reels.js is gone.
+
+| The sign with one, two and three dots, four times as big, before the change (top) and after (bottom), with red lines at the edges it has with three |
+| --- |
+| ![Two rows of three gold signs on the night, each reading WRITING with one, two or three dots. In the top row the sign is narrower with fewer dots, well inside the red lines with one, and only fills them with three. In the bottom row every sign fills the red lines, with WRITING in the same place and the dots filling in after it.](log/v201-the-sign-over-a-reel-being-made-keeps-its-width.jpg) |
