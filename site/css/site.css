@@ -978,6 +978,15 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .mynotes-make[aria-disabled="true"]:active { transform: none; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge); }
 .mynotes-says { max-width: none; font-weight: 700; color: var(--gold); }
 .mynotes-says:empty { display: none; }
+/* Beside the player, where the panel is as tall as the player and no taller, what it says stands over the line, in
+   the room the notes leave, so the line and the button just pressed stay where they are: under the button it took
+   its room from above them, and they went up 108 pixels at 1280 x 800 with "Pixel Reel cannot watch a video", and a
+   line's height with "One moment." on every Make my reel (round 85, Priya). Under the player (a phone) the panel grows
+   downwards, so there it stays under the button, where nothing it says moves what was pressed. */
+@media (min-width: 62rem) {
+  .mynotes-says { order: 1; }
+  .mynotes-add, .mynotes-make { order: 2; }
+}
 
 /* ---------------------------------------------------------------- adding it to Claude, step by step */
 .walk { display: grid; gap: clamp(2.75rem, 5vw, 4.5rem); }

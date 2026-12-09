@@ -38,7 +38,8 @@ takes the room its shadow leaves), 190 (under a reel, what Send did has its room
 start), 191 (Keep it keeps its width) and 192 (Play without a dark box) four of Jo's; and
 Versions 193 (the frame stays put whatever was asked), 194 (a part of the page starts under the
 bar), 195 (a question's + and - alike, in the middle of their box), 196 (the row under a reel
-clear of its frame's shadow) and 197 (Rename at the card's edge) five of Lee's.
+clear of its frame's shadow) and 197 (Rename at the card's edge) five of Lee's; and Version 198
+(what My notes says moves nothing) one of Priya's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -96,6 +97,27 @@ done with once it is asked for: `settleAsked`, notes.js); the reel being about a
 stand-in writes an example); the Every scene box half drawn and a title card's words coming in
 (drawn as they come); "Sound on"; the cats on two lines; the two makes.
 
+Priya walked again 9 December 2026, round 85, after Version 197 (1280 x 800: a question of her
+own first, then a long YouTube link with Make my reel pressed twice, Back while it was made, and
+a one-page PDF), marked by a fresh agent: Land 4, Understand 4, Start 3, Wait 4, Watch 4, Share
+4, Come back 4. New, and measured: where My notes stands beside the player, whatever it said went
+under Make my reel and took its room from above, so the line and the button just pressed went up
+108 pixels at 1280 x 800 and 1536 x 730 with "Pixel Reel cannot watch a video" (125 with the
+biggest letters at 1366 x 650, where the words went under the foot of the screen), and a line's
+height with "One moment." on every Make my reel (Version 198 took it). Measured false or the
+walk's own: the page lurching 327 pixels on Send (the walk scrolled Send to the middle of the
+screen; pressing it scrolls nothing); the reel's page 31 pixels shorter after Back than at its
+end (a page opened while its reel is recorded keeps room for "This line is still being
+recorded", one opened once it is ready has no need of it, and neither moves while open); the
+bar's Make a pixel reel growing on the make page (the same box: its edge is gold on the page it
+leads to). Noted, not changed: three ways to make another reel with three names (Make my next
+reel, Make another reel, the bar's Make a pixel reel); a PDF's reel called "Your reel" while it
+is written; the end card dark where the reel's pictures were bright; the browser's blue over the
+link the box selects. Olly's, by design or on this card already: the make page's reel and its
+Play first, My notes empty beside a reel, a title card's words coming in, the cats on two lines,
+"Sound on", the room under a short caption, "deleted on" and "Kept until", "Works with every
+Claude plan".
+
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Land | 4 | 4 | 4 | 4 | 4 | 4 | 4 | **4** |
@@ -140,7 +162,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    Version 180 took the frame narrowing when Make my reel is pressed
    (Priya, Lee), Version 181 Make my reel standing 4 pixels wider at each side than the box over
    it (Priya), Version 182 the things to try squeezed into a strip that scrolled while a long
-   question is typed, and Version 183 the browser's grey scrollbar in the line (Lee).
+   question is typed, and Version 183 the browser's grey scrollbar in the line (Lee). Version 198
+   took the line and Make my reel going up 108 pixels when My notes said anything (Priya).
 4. **Wait.** Polish (Sam, Priya, Lee, Maureen): once the row under the frame comes, only its top
    shows at the foot of the screen (Sam at 390 x 844: measured on 9 December, Send it to someone
    at 822 to 878 of 844; Lee's at 1536 x 730 measured whole through the wait on 9 December,
@@ -358,3 +381,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Lee: 2. Understand | A question's + and - alike, in the middle of their box (Version 195): measured at four sizes and letter sizes | 2 | 2 |
 | 9 Dec 2026 | Lee: 6. Share | The row under a reel clear of its frame's shadow (Version 196): 20 pixels under the cream line at six sizes, on a made reel's page and an example's | 3 | 3 |
 | 9 Dec 2026 | Lee: 7. Come back | Rename at the card's edge (Version 197): Rename, Delete and their questions measured at four sizes and the biggest letters | 4 | 4 |
+| 9 Dec 2026 | Priya: 3. Start a first reel | What My notes says moves nothing (Version 198): the line and Make my reel measured still at three computer sizes and the biggest letters | 3 | 3 |
