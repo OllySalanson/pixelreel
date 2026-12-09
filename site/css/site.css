@@ -155,7 +155,10 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 .hero-go { grid-area: go; padding-top: 1.5rem; }
 .hero-go { display: flex; flex-wrap: wrap; gap: 0.6rem 0.75rem; align-content: start; }
 .hero-go .btn-big { padding-inline: 1.2rem; }   /* 1.3rem let the two miss a shared row by a third of a pixel at the widest */
-.chip { display: inline-block; max-width: none; margin: 0 var(--u) 1.25rem; padding: 0.3rem 0.8rem 0.2rem; font: 1.5rem/1.1 var(--pixel); letter-spacing: 0.02em; color: #141b2d; background: var(--teal);
+/* its capitals in its middle, a "y" or the underline under them clear of its foot: the pixel font keeps room above its
+   capitals, and with more room above than below its words they sat 3 pixels low, their foot a pixel from its edge
+   (round 86, Sam) */
+.chip { display: inline-block; max-width: none; margin: 0 var(--u) 1.25rem; padding: 0.15rem 0.8rem 0.35rem; font: 1.5rem/1.1 var(--pixel); letter-spacing: 0.02em; color: #141b2d; background: var(--teal);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--deep), 0 var(--u) 0 0 var(--deep), calc(var(--u) * -1) 0 0 0 var(--deep), var(--u) 0 0 0 var(--deep); }
 /* someone coming back to reels of their own (boot.js says so before the page is drawn) is greeted with the way to them */
 .chip-back { display: none; }

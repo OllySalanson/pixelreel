@@ -3925,3 +3925,23 @@ they were not checked by speech-to-text this time.
 | The sign with one, two and three dots, four times as big, before the change (top) and after (bottom), with red lines at the edges it has with three |
 | --- |
 | ![Two rows of three gold signs on the night, each reading WRITING with one, two or three dots. In the top row the sign is narrower with fewer dots, well inside the red lines with one, and only fills them with three. In the bottom row every sign fills the red lines, with WRITING in the same place and the dots filling in after it.](log/v201-the-sign-over-a-reel-being-made-keeps-its-width.jpg) |
+
+### Version 202
+
+- **The chip's words in its middle.** The teal chip at the top of the home page says "By
+  invitation, for now. Hello." or, to someone coming back to reels of their own, "Welcome back.
+  Your reels >", underlined. The pixel font keeps room above its capitals, and the chip kept
+  more room above its words than below, so they sat 3 pixels low: 12 rows of teal over the
+  capitals, and the "y" of By or the underline a pixel from its foot (round 86, Sam: "the
+  underline sits 1pt from the chip's bottom edge, which reads as cramped"). The same at every
+  width: the chip is one size in rem. Its padding is now 0.15rem above and 0.35rem below in
+  place of 0.3rem and 0.2rem, so the capitals stand in its middle, 9 rows from its top, with 4
+  clear under the "y" and the underline; the chip is as tall as it was, so nothing under it
+  moves. Rows counted at 1280 x 800, 1536 x 730, 1366 x 650, 1920 x 1080, 390 and 320, and the
+  headline under the chip measured where it was at each, with the biggest letters too.
+  `scripts/site-fit.js` says all well on the home page at 1536 x 730, 1366 x 650, 1280, 390
+  and 320, and `scripts/site-press.js` at 1280 and 390.
+
+| The chip at 1536 x 730, three times as big, Welcome back (top) and By invitation (bottom): before the change (left) and after (right) |
+| --- |
+| ![Four teal chips on the night blue. On the left, Welcome back. Your reels, underlined, and By invitation, for now. Hello. sit low in their chips, the underline and the tail of the y almost on the chip's bottom edge. On the right the same words stand in the middle of the same chips, with clear teal under the underline and the y.](log/v202-the-chips-words-in-its-middle.jpg) |
