@@ -188,9 +188,12 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 }
 
 /* ---------------------------------------------------------------- the player */
-/* the player is navy wherever it sits, on a night band or on paper, so the keyboard's ring in it is always white, as on a night band */
-.reel { --focus: #ffffff; position: relative; margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); background: var(--navy); color: var(--cream);
-  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(3, 6, 12, 0.55); }
+/* the player is navy wherever it sits, on a night band or on paper, so the keyboard's ring in it is always white, as on a night band.
+   Its shadow is a night one, as it mostly stands in the night; on paper (the home page's Or watch it) a paper one, as a poster
+   there casts (Version 186) and every card (round 90, Maureen: a grey block beside the letter's beige sheets) */
+.reel { --focus: #ffffff; --cast: rgba(3, 6, 12, 0.55); position: relative; margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); background: var(--navy); color: var(--cream);
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
+.ways .reel { --cast: rgba(20, 27, 45, 0.16); }
 .reel-screen { position: relative; background: #000; }
 .reel canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; }
 .reel-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1.75rem 0.7rem 1.5rem; min-height: 4.5rem;
@@ -1356,7 +1359,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-words { font-size: 1.1875rem; }
   .reel.all-words .reel-words { font-size: 1.0625rem; }
   .reel { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
-    box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(3, 6, 12, 0.55); }
+    box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 var(--cast); }
   /* on a reel's page, alone or with My notes, room at its right and foot for a shadow of 3 pixels, as the home page's
      has, not a computer's 4, which stood it 8 pixels short of the column at its right, where its shadow hardly shows on
      the night (round 75, Jo) */

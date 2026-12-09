@@ -1178,10 +1178,22 @@ describe('a poster\'s shadow', () => {
     // round 65 (Priya): on Your reels a poster cast a dark grey block beside the page's beige shadows
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.poster \{ --foot: 1\.1rem; --cast: rgba\(3, 6, 12, 0\.55\);/);
-    assert.equal((css.match(/calc\(var\(--u\) \* [46]\) 0 0 var\(--cast\)/g) ?? []).length, 2, 'standing and lifted');
+    assert.equal((css.match(/\n\.poster(?::hover, \.poster:focus-visible)? \{[^}]*calc\(var\(--u\) \* [46]\) 0 0 var\(--cast\)/g) ?? []).length, 2, 'standing and lifted');
     assert.match(css, /\n\.yours \.poster \{ --cast: rgba\(20, 27, 45, 0\.16\); \}/);
     assert.ok(css.includes('calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16)'), 'the paper cards\' own');
     assert.match(readFileSync(root('site/pages/yours.html'), 'utf8'), /<section class="section yours"[^>]*>[\s\S]*<ul class="posters mine-list"/, 'Your reels are on paper');
+  });
+});
+
+describe('the player\'s shadow', () => {
+  it('is a night one in the night, and on the home page\'s paper the paper one its cards and the posters on paper cast', () => {
+    // round 90 (Maureen): Or watch it cast a grey block on the cream, beside the letter's beige sheets
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel \{ --focus: #ffffff; --cast: rgba\(3, 6, 12, 0\.55\);[^}]*calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) 0 0 var\(--cast\); \}/);
+    const phone = /\n@media \(max-width: 40rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.match(phone, /\n {2}\.reel \{ [^}]*calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 3\) 0 0 var\(--cast\); \}/, 'and on a phone, a pixel nearer');
+    assert.match(css, /\n\.ways \.reel \{ --cast: rgba\(20, 27, 45, 0\.16\); \}/);
+    assert.match(readFileSync(root('site/pages/home.html'), 'utf8'), /<section class="section ways"[^>]*>[\s\S]*?\{\{player:pension-letter\}\}/, 'Or watch it is on paper');
   });
 });
 
@@ -2121,7 +2133,8 @@ describe('the buttons under a reel on a phone', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = /\n@media \(max-width: 40rem\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
     const room = 'margin: calc\\(var\\(--u\\) \\* 2\\) calc\\(var\\(--u\\) \\* 3\\) calc\\(var\\(--u\\) \\* 3\\) calc\\(var\\(--u\\) \\* 2\\);';
     const shadow = 'calc\\(var\\(--u\\) \\* 3\\) calc\\(var\\(--u\\) \\* 3\\) 0 0 rgba\\(3, 6, 12, 0\\.55\\)';
-    assert.match(phone, new RegExp(`\\n {2}\\.reel \\{ ${room}\\n {4}box-shadow: [^}]*${shadow}; \\}`), 'the home page\'s');
+    // the player's own shadow is its --cast, the night one but on paper (round 90)
+    assert.match(phone, new RegExp(`\\n {2}\\.reel \\{ ${room}\\n {4}box-shadow: [^}]*${shadow.replace('rgba\\(3, 6, 12, 0\\.55\\)', 'var\\(--cast\\)')}; \\}`), 'the home page\'s');
     assert.match(phone, new RegExp(`\\n {2}\\.watch \\.reel \\{ ${room} \\}`), 'a reel\'s own, alone');
     assert.match(phone, new RegExp(`\\n {2}\\.watch-pair:has\\(> \\.mynotes:not\\(\\[hidden\\]\\)\\) \\{ ${room}\\n {4}box-shadow: [^}]*${shadow}; \\}`), 'and with My notes');
   });
