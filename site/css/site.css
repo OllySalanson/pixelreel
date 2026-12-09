@@ -74,6 +74,8 @@ canvas, svg { display: block; }
 canvas { letter-spacing: 0; word-spacing: 0; }   /* a canvas's own words take their spacing from here */
 [hidden] { display: none !important; }
 html:not([data-speech]) [data-needs-speech] { display: none !important; }   /* what needs the browser's voice: boot.js says, before the page is drawn, whether there is one, so nothing appears late and pushes the page down */
+html:not([data-scripts]) button[data-send], html:not([data-scripts]) .reel-full { display: none !important; }
+html:not([data-made]) #watch-another, html[data-made] #own { display: none !important; }   /* and what a reel's page offers whoever made it, and not: boot.js says, before the page is drawn, whether that is who is looking (round 108) */   /* and what needs the scripts, Send and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
 .px { image-rendering: pixelated; flex: none; }
 button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: inherit; }
 :focus-visible { outline: var(--u) solid var(--focus); outline-offset: var(--u); }
@@ -299,7 +301,7 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
   /* (as tall and as short while a reel is still being made, when it shows how far that has got, with the button there,
      off, as the keys are: so nothing moves once it is ready. The bar was as wide as the picture until then, and grew
      shorter as the button joined it, just as it filled to its end: round 50) */
-  .reel:not(.is-full):has(> .reel-screen > .reel-full:not([hidden])) .reel-seek { height: calc(2.75rem - 2 * var(--u)); margin-right: 2.75rem; }
+  html[data-scripts] .reel:not(.is-full):has(> .reel-screen > .reel-full:not([hidden])) .reel-seek { height: calc(2.75rem - 2 * var(--u)); margin-right: 2.75rem; }
   .reel.is-waiting:not(.is-sorry):not(.is-full) .reel-full { display: grid; }
   /* what a reel offers at its end, taller than the picture, lies over it there: it goes, as the words under that do */
   .reel.end-over:not(.is-full) .reel-full { visibility: hidden; }
@@ -917,6 +919,8 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-sent[data-room]:not([data-room='']):empty { display: block; }
 .watch-sent[data-room]:empty::before { content: attr(data-room); visibility: hidden; }
 #watch-sent:empty:has(~ #watch-keep-says:not(:empty)) { display: none; }
+/* the page is drawn with that room (reel.html), as its script keeps it: none where a phone sends the link its own way (boot.js) */
+html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
 .watch-again { margin-top: 0.5rem; }
 .watch-again > p:first-child { flex-basis: 100%; font-weight: 500; color: var(--cream); }
 /* a reel made from the notes left on another: the way back to that one, over the player */
