@@ -338,7 +338,9 @@ html.reel-filling { overflow: hidden; }
 .section { padding-block: clamp(4.5rem, 9vw, 8.5rem); position: relative; }
 .section-tint { background: var(--tint); }
 .head { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 0.25rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }   /* never wider than the page: with h1 and h2 no wider than it either, a word too long for the screen (a reel's own title, in the biggest letters) breaks rather than widen it */
-.eyebrow { margin: 0 var(--u) 1.25rem; padding: 0.3rem 0.8rem 0.2rem; font: 1.5rem/1.1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); max-width: none;
+/* its capitals in its middle, as the chip's are (Version 202): the pixel font keeps room above its capitals, and with more
+   room above than below them they sat 3 pixels low, 4 with the biggest letters (round 90, Maureen) */
+.eyebrow { margin: 0 var(--u) 1.25rem; padding: 0.15rem 0.8rem 0.35rem; font: 1.5rem/1.1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); max-width: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .night .eyebrow { background: var(--teal); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--deep), 0 var(--u) 0 0 var(--deep), calc(var(--u) * -1) 0 0 0 var(--deep), var(--u) 0 0 0 var(--deep); }
 .lead { margin-top: 1rem; font-size: clamp(1.25rem, 0.5vw + 1.15rem, 1.5rem); line-height: 1.5; max-width: 28em; color: var(--ink-soft); }

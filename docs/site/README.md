@@ -3945,3 +3945,23 @@ they were not checked by speech-to-text this time.
 | The chip at 1536 x 730, three times as big, Welcome back (top) and By invitation (bottom): before the change (left) and after (right) |
 | --- |
 | ![Four teal chips on the night blue. On the left, Welcome back. Your reels, underlined, and By invitation, for now. Hello. sit low in their chips, the underline and the tail of the y almost on the chip's bottom edge. On the right the same words stand in the middle of the same chips, with clear teal under the underline and the y.](log/v202-the-chips-words-in-its-middle.jpg) |
+
+### Version 203
+
+- **The eyebrows' words in their middle.** Every section's heading has a tag over it in the
+  pixel font and in capitals, gold on cream or teal on the night: THE IDEA, HOW IT WORKS, HELP,
+  PRESS KIT, on the home page and eight other pages. It had the chip's old padding, more above its
+  words than below, and the pixel font keeps room above its capitals, so they sat low: 12 rows
+  of colour over them and 7 under at the usual size, 17 and 9 with the biggest letters (round
+  90, Maureen: "its letters are 17 px from the top but 9 px from the foot"). It now has the
+  chip's padding since Version 202, 0.15rem above and 0.35rem below, so its capitals stand in
+  its middle, within a row, and it is as tall as it was, so nothing under it moves (the
+  headings under twelve of them at the biggest letters stand within a fifth of a pixel of where
+  they did, and the page is as long). Rows counted on every tag on the home page, Add it to
+  Claude, the press kit and the phone page at 1280 x 800, and on the home page at 1366 x 650
+  with the biggest letters. `scripts/site-fit.js` says all well on the home page and Add it to
+  Claude at 1366 x 650, 1536 x 730 and 1280, and `scripts/site-press.js` at 1280.
+
+| THE IDEA at 1366 x 650 with the biggest letters, four times as big: before the change (left) and after (right) |
+| --- |
+| ![Two gold tags with a dark edge on the cream, each reading THE IDEA in pixel capitals. On the left the letters sit low, with more gold over them than under; on the right they stand in the middle of the same tag.](log/v203-the-eyebrows-words-in-their-middle.jpg) |
