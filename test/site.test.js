@@ -302,6 +302,44 @@ describe('the site\'s own pictures', () => {
     assert.equal(where(y - 19 + 1), 'beside', 'nor on them');
   });
 
+  it('keeps the cottage clear of all Reelie says over its head, on a phone\'s screen, and its smoke short of the words', () => {
+    // round P1: on a phone, Hello! stood beside Reelie, on the cottage, its two lit windows over the bubble, and a press's
+    // Press Play! ran off a 320 or 360 screen. Each saying as wide as it is in the pixel font, measured in a browser.
+    const wide = { 'Hello!': 21, 'Tea?': 20, 'Press Play!': 45, 'Oi oi.': 19, 'Ooh.': 17, 'You rang?': 40, 'Again!': 26, 'Mind out.': 35 };
+    const draw = (w, options, t = 30) => {
+      const g = fakeContext(), bubbles = [];
+      g.measureText = (str) => ({ width: wide[str] ?? str.length * 4 });
+      const px = createKit(g), bubble = px.bubble;
+      px.bubble = (...args) => { const box = bubble(...args); bubbles.push(box); return box; };
+      SCENES.hero(px, w, 300, t, { paper: '#faf3e1', ...options });
+      const house = g.rects.find((r) => r.c === '#17294a' && r.w === 14 && r.h === 9), chimney = g.rects.find((r) => r.c === '#17294a' && r.w === 2 && r.h === 5);
+      return { g, bubbles, house, chimney };
+    };
+    // a phone, a phone on its side and a tablet, in the scene's pixels (four of the page's to one)
+    for (const w of [80, 90, 98, 103, 150, 192, 211, 233]) {
+      for (const [pokes, saying] of SAYINGS.entries()) {
+        const { bubbles: [box], house, chimney } = draw(w, { poked: 0.6, pokes });
+        assert.ok(box.x + box.w <= house.x - 1, `${w}: ${saying} reaches ${box.x + box.w}, the cottage's eaves ${house.x - 1}`);
+        assert.ok(box.x >= 0 && box.x + box.w <= w, `${w}: ${saying} on the screen`);
+        assert.ok(chimney.x + chimney.w <= w, `${w}: the chimney on the screen`);
+      }
+    }
+    // words whose foot is 8 over the chimney's top: the smoke, which rises 12 from just over it, stays 3 under them
+    const { chimney } = draw(98, {});
+    const foot = chimney.y - 8, quiet = [[0, -ROOM_ROUND, 98, foot + ROOM_ROUND * 2]];
+    let puffs = 0;
+    for (let t = 0; t < 3; t += 0.1) {
+      const smoke = draw(98, { quiet }, t).g.rects.filter((r) => r.c === '#3d5378');
+      puffs += smoke.length;
+      assert.ok(smoke.every((r) => r.y >= foot + 3), `a puff at ${Math.min(...smoke.map((r) => r.y))}, the words' foot at ${foot}`);
+    }
+    assert.ok(puffs > 0, 'and there is smoke');
+    // and in one column, room under the words for a bubble over Reelie's head: with 14rem it stood 18 to 19 of the
+    // scene's pixels under them, where one needs 22 (19, and 3 clear)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n@media screen and \(max-width: 60rem\) \{ \.hero-in \{ padding-bottom: calc\(14rem \+ var\(--u\) \* 4\); \} \}\n/, 'on the screen, not on paper');
+  });
+
   it('keeps every star and twinkle off the top row of its sky, where it would touch what is above', () => {
     // a star is one pixel of cream or faint blue, or the cross of a twinkle
     const isStar = (r) => ['#fdf6e3', '#8fa3c4'].includes(r.c.toLowerCase()) && r.w * r.h <= 3;
