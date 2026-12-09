@@ -5,6 +5,7 @@
 // It is one line to write in, with a paperclip before it for a photo or a PDF, which waits
 // in the list like a note, and a microphone after it. Its markup is notesHtml in service/site.mjs.
 import { count } from './count.js';
+import { endAtWord } from './reels.js';
 import { deviceStorage, mineStorage, rememberMine, unreached } from './mine.js';
 import { base64Of, fileGiven, GivenError, givenFrom, isVideoLink, NOTE_MAX, NOTES_MAX, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
@@ -85,7 +86,7 @@ export function askedFor(storage, id) {
   const line = note.replace(/\s+/g, ' ').trim();
   if (line.length <= ASKED_MAX) return line;
   const room = line.slice(0, ASKED_MAX), space = room.lastIndexOf(' ');
-  return `${(space > ASKED_MAX / 2 ? room.slice(0, space) : room).replace(/[\s,.;:!?-]+$/, '')}…`;
+  return endAtWord(space > ASKED_MAX / 2 ? room.slice(0, space) : room);
 }
 
 /**

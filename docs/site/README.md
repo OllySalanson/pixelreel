@@ -3737,3 +3737,32 @@ they were not checked by speech-to-text this time.
 | The home page's letter at 1280 (top) and the letter's own page on a 412 phone (bottom, at 1.6 times), before (left) and after (right) |
 | --- |
 | ![Four pictures of a reel's first picture, a letter on a starry blue sky with a gold Play button over its middle and a label, ONCE A YEAR, under it. On the left, a dark box round Play greys the letter beside it, and the letter shows bright above and below the box. On the right, there is no box: the letter is bright all round Play, whose own black edge keeps it clear.](log/v192-play-without-a-dark-box.jpg) |
+
+### Version 193
+
+- **The frame stays put whatever was asked.** Version 180 made the make page's frame as wide
+  as the reel's page that Make my reel opens, but not as tall, and it still grew as the page
+  changed (round 80, Lee): a reel's page keeps room under its picture for all it may say
+  while the reel is made, and for two lines, where the make page's player kept room for its
+  own words only, so at 1280 x 800 and 1920 x 1080 the frame grew 31 pixels with any question;
+  and while it is made, a reel's page shows what was asked for under the picture, its first 60
+  letters, which on two lines took a line more than the room it keeps for a reel's name, so
+  with a long question it grew 38 pixels at 1536 x 730 and 1366 x 650 (69 at 1280 x 800). At
+  1536 x 730 that put the row under the frame, Send it to someone first, under the foot of the
+  screen. Now the make page's player keeps, out of sight, all that a reel's page may say while
+  it waits, read by any of the narrators, and two lines (only where My notes stands beside it:
+  on a narrower screen it stands over the make page's player and under a reel's, so the page
+  changes shape anyway), and what was asked for goes under the picture in the room a long
+  name keeps, cut at a word if it needs more: "My energy bill has gone up…". The page's
+  heading has it whole, to 60 letters, as before. A name cut short no longer ends on a joining
+  word or a comma ("gone up and…", "makes no sense to…"). Measured on the make page, as the
+  reel's page opened and once it could be played, with a short question and with Lee's long
+  one, at 1920 x 1080, 1536 x 730, 1366 x 650, 1280 x 800 and 1024 x 768: the frame, the
+  player's buttons and the Add a note box do not move, and at 1536 x 730 the row under the
+  frame is whole (its foot at 709 of 730). Phones and the biggest letters are as they were.
+  `scripts/site-fit.js` says all well on the make page and a reel's page at 320, 390, 1280 and
+  1536 x 730, and `scripts/site-press.js` on both at 1280.
+
+| The make page with Lee's question typed in (left) and the reel's page Make my reel opens (right), at 1536 x 730, with the make page's frame's foot drawn across both as a dashed line: before (top), the frame grows past it, and what was asked takes two lines under the picture; after (bottom), it ends on the line, and what was asked takes one |
+| --- |
+| ![Four pictures of a frame holding a pixel player and a My notes column. On the left of each row the make page: a title card, MAKE A REEL, and a long question about an energy bill typed into the box. On the right, the reel being written: Reelie and WRITING over a starry sky. Top right, the gold words under the picture take two lines, "My energy bill has gone up and the letter makes no sense to...", and the frame's foot is below the dashed line, with the switched-off buttons across it. Bottom right, the words take one line, "My energy bill has gone up...", and the frame ends on the dashed line.](log/v193-the-frame-stays-put-whatever-was-asked.jpg) |

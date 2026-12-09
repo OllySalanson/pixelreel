@@ -35,7 +35,8 @@ Version 186 (a poster on paper casts a paper shadow) one of step 7's; Version 18
 foot lines up with its name) one of steps 2's and 7's; Version 188 (on a phone, a step's number
 keeps clear of the screen's edge) one of step 2's; and Versions 189 (on a phone, a reel's frame
 takes the room its shadow leaves), 190 (under a reel, what Send did has its room from the
-start), 191 (Keep it keeps its width) and 192 (Play without a dark box) four of Jo's.
+start), 191 (Keep it keeps its width) and 192 (Play without a dark box) four of Jo's; and
+Version 193 (the frame stays put whatever was asked) one of Lee's.
 
 Maureen walked again 9 December 2026, round 74, after Version 186, marked by a fresh agent:
 Land 4, Understand 4, Start 3, Wait 4, Watch 3, Share 3, Come back 4 (her own marks; the table
@@ -69,10 +70,30 @@ logo (Land's Clear 3), My notes and Make my next reel on a reel Jo was sent, the
 words, the box's send arrow, "Claude"; Keep it white beside cream (the walk's last tap left it
 lit), and the page 4 pixels higher at the end (the walk scrolled it).
 
+Lee walked again 9 December 2026, round 80, after Version 192 (1536 x 730, from a search: the
+home page, Questions, the privacy page, then a long question of their own), marked by a fresh
+agent: Land 3, Understand 2, Start 3, Wait 3, Watch 4, Share 4, Come back 4. Understand's 2 is
+No dead ends, Olly's: the privacy page opens "Draft: not final yet." and does not say first what
+happens to words typed on the website, and no page says who is behind it or why it is free.
+New, and measured: Make my reel made the frame taller as it opened the reel's page, 38 pixels
+at 1536 x 730 and 1366 x 650 with a long question (its first 60 letters took two lines under the
+picture, where a reel's name keeps one) and 31 at 1280 x 800 and 1920 x 1080 with any, which
+put the row under the frame under the foot of Lee's screen (Version 193 took it). Not yet
+measured or changed: after Questions in the bar, a strip of the section before shows under the
+bar and the third question is cut at the foot; an opened question's minus is fainter than a
+closed one's plus; the row under a reel stands 18 pixels under its frame, near its shadow;
+Rename on Your reels 7 pixels in from its card's edge, and the card shows the reel's second
+scene; the home page's sections stand 65 pixels in from the hero's left edge. Olly's, the
+walk's own or on this card already: the chip, "Claude", "Works with every Claude plan", My
+notes and Add a note, the box's arrow, the teal button; My notes empty while the reel is made
+(its notes are done with once it is asked for: `settleAsked`, notes.js); the reel being about a
+gas meter (the stand-in writes an example); the Every scene box half drawn and a title card's
+words coming in (drawn as they come); "Sound on"; the cats on two lines; the two makes.
+
 | Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Land | 4 | 4 | 4 | 4 | 4 | 4 | 4 | **4** |
-| 2. Understand | 3 | 4 | 5 | 4 | 3 | 4 | 3 | **3** |
+| 2. Understand | 3 | 4 | 5 | 4 | 3 | 4 | 2 | **2** |
 | 3. Start a first reel | 3 | 4 | 4 | 5 | 3 | 4 | 3 | **3** |
 | 4. Wait | 4 | 5 | 4 | 4 | 3 | 4 | 4 | **3** |
 | 5. Watch | 3 | 4 | 4 | 5 | 3 | 4 | 3 | **3** |
@@ -100,7 +121,8 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    (Dev, Polish 4; Version 188 took it, and the same on a reel's Every scene, Jo). Small pixel
    labels in the pictures; the examples start on the ninth screen at 1280 (Speed 4). Version
    187 took the examples' kind and length standing in from their names with the biggest letters
-   at 1366 x 650 (Maureen, round 74).
+   at 1366 x 650 (Maureen, round 74). No dead ends 2 (Lee, round 80): the privacy page's draft
+   and nobody named behind the site, both Olly's.
 3. **Start a first reel.** Olly's words (My notes, Add a note) and his icon keys (Lee could not
    tell the box's send arrow from Make my reel); the biggest gold thing is the Play of a reel
    about making one. Polish: a thing to try on two lines where the others take one (Priya:
@@ -116,7 +138,7 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
 4. **Wait.** Polish (Sam, Priya, Lee, Maureen): once the row under the frame comes, only its top
    shows at the foot of the screen (Sam at 390 x 844: measured on 9 December, Send it to someone
    at 822 to 878 of 844; Lee's at 1536 x 730 measured whole through the wait on 9 December,
-   its foot at 709); the
+   its foot at 709, and with a long question too since Version 193); the
    length and the scene marks change after "Your reel is ready" (Priya, Dev); with the biggest
    letters at 1366 x 650 the Add a note box is cut by the foot of the screen (Maureen). My notes
    is an empty column beside a reel being made, and Reelie stands still. Found on 9 December
@@ -324,3 +346,5 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Jo: 7. Share | Under a reel, what Send did has its room from the start (Version 190): Send and Keep pressed at five sizes | 4 | 4 |
 | 9 Dec 2026 | Jo: 7. Share | Keep it keeps its width (Version 191): kept and taken off at 1536 x 730, 1366 x 650, 1280 x 800 and 390 x 844 | 4 | 4 |
 | 9 Dec 2026 | Jo: 5. Wait | Play without a dark box (Version 192): the letter's first and last pictures at 412 and 1280 | 4 | 4 |
+| 9 Dec 2026 | All, round 80 | Walked again as Lee, from a search, after Version 192, marked by a fresh agent (Understand's No dead ends 2: Olly's) | 3 | 2 |
+| 9 Dec 2026 | Lee: 4. Wait | The frame stays put whatever was asked (Version 193): make, wait and ready at five computer sizes, short and long questions | 3 | 3 |

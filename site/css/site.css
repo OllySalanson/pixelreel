@@ -273,6 +273,12 @@ html.reel-filling { overflow: hidden; }
 .reel-keys button:disabled { pointer-events: none; }
 .reel.is-waiting .reel-words, #watch:not([data-state="ready"]) > .watch-pair > .reel .reel-words { min-height: 2lh; }
 [data-state="ready"] > .watch-pair > .reel.is-waiting .reel-words { min-height: 0; }   /* a reel the page says is made only waits a moment for its first words: no room kept, as it would be taken back at once */
+/* the make page's player keeps room for all that the page Make my reel opens may say under its picture while it waits
+   (MAKING_ROOM, service/site.mjs), and for two lines, as that page does, so pressing it moves nothing (round 80, Lee). Only
+   where My notes stands beside the player: on a narrower screen it stands over the make page's player and under a reel's,
+   so the page changes shape anyway, and the room would be empty */
+@media (min-width: 62rem) { .reel-words:has(> [data-held]) { min-height: 2lh; } }
+@media (max-width: 61.99rem) { .reel-words > [data-held] { display: none; } }
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }

@@ -17,7 +17,7 @@ import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
-import { lengthWords, LONG_NAME, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { endAtWord, lengthWords, LONG_NAME, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
 import { COPIED_MS, sameSends, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -756,9 +756,9 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(words.endsWith(`<p>${READY}</p><p>${ROOM}</p><p>${STILL}</p>`), 'the wait keeps room for what the player says once it is ready, and for a scene\'s words, as for its own');
     assert.ok(ROOM.length >= 66 && ROOM.split(' ').length > 12, 'as long as the longest a scene is given (12 words at most; the longest of the reels here, 68 letters)');
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}this\.setWords\(\[reel\.intro, \.\.\.scenes\.map\(\(s\) => \(all \? s\.say \?\? s\.caption : s\.caption\)\), \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
+    assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s\) => \(all \? s\.say \?\? s\.caption : s\.caption\)\)\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.this\.held, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
     assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited \}\)\);/);
-    for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /if \(asked\) player\.keepNameRoom\(asked\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
+    for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /name\.textContent = player\.fitName\(asked\);[^\n]*\n {4}player\.keepNameRoom\(name\.textContent\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
   });
 
   it('keeps the room of a long name until Claude names the reel, so its own name moves nothing when it comes', () => {
@@ -817,6 +817,33 @@ describe('waiting for a reel that is being made', () => {
     scenes.forEach((part, i) => assert.ok(i === 0 || part >= scenes[i - 1]));
     assert.ok(scenes[0] > 0.1 && scenes[2] > 0.3 && scenes.at(-1) < 0.5, 'and still never past half way: the recording is the other half');
     assert.ok(waitingFor({ state: 'writing', written: 1 }, 600).part >= waitingFor({ state: 'writing', written: 1 }, 1).part, 'nor does it go back when the wait has been long');
+  });
+
+  it('is as tall on the make page as on the page Make my reel opens, so pressing it moves nothing', () => {
+    // the make page's player kept room for its own words only, and a reel's page while it waits for all it may say and
+    // two lines: at 1280 x 800 the frame grew 31 pixels as Make my reel opened it, and 69 with a long question, whose
+    // first 60 letters took two lines under the picture where a reel's name keeps one (round 80, Lee: 38 at 1536 x 730)
+    const make = sitePage('make', 'https://reels.example', { values: { here: 'on', mic: 'off' } });
+    const held = [...(/<div class="reel-words" aria-hidden="true">([\s\S]*?)<\/div>/.exec(make)[1]).matchAll(/<p data-held>([^<]*)<\/p>/g)].map((m) => m[1]);
+    for (const who of Object.keys(NARRATORS).map((narrator) => narrator[0].toUpperCase() + narrator.slice(1))) {
+      for (const words of [...waitingWords(who), READY, ROOM, STILL]) assert.ok(held.includes(words), `${words} (${who})`);
+    }
+    assert.equal(new Set(held).size, held.length, 'each once');
+    assert.match(readFileSync(root('site/pages/make.html'), 'utf8'), /\n {6}\{\{makeplayer:site-how-to-make\}\}\n/);
+    assert.doesNotMatch(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: 'writing', reeltitle: 'Your reel', reelwho: 'Peter', here: 'on', mic: 'off' } }), /data-held/, 'none on a reel\'s own page');
+    const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(player, /this\.held = \[\.\.\.this\.words\.children\]\.filter\(\(p\) => p\.hasAttribute\('data-held'\)\)\.map\(\(p\) => p\.textContent\);/, 'the player keeps them once it opens');
+    assert.match(player, /for \(const p of \[\.\.\.this\.words\.children\]\.slice\(own\.length, own\.length \+ this\.held\.length\)\) p\.setAttribute\('data-held', ''\);/, 'still marked');
+    assert.match(css, /\n@media \(min-width: 62rem\) \{ \.reel-words:has\(> \[data-held\]\) \{ min-height: 2lh; \} \}\n@media \(max-width: 61\.99rem\) \{ \.reel-words > \[data-held\] \{ display: none; \} \}/, 'two lines, as a reel\'s page keeps while it waits, and only where My notes stands beside the player');
+    // what was asked for goes under the picture in the room a long name keeps, cut at a word if it needs more
+    assert.match(watch, /if \(heading\.textContent === WRITING_TITLE\) player\.keepNameRoom\(LONG_NAME\);\n {2}const asked = [^\n]*\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = player\.fitName\(asked\);/, 'the page\'s heading has it whole');
+    const fit = /\n {2}fitName\(text\) \{([\s\S]*?)\n {2}\}/.exec(player)?.[1] ?? '';
+    assert.match(fit, /const cap = this\.title\.parentElement, room = parseFloat\(cap\.style\.minHeight\);/, 'the room kept for its names');
+    assert.match(fit, /for \(let n = words\.length - 1; n > 0 && cap\.getBoundingClientRect\(\)\.height > room \+ 0\.5; n--\) \{/);
+    assert.match(fit, /cap\.style\.minHeight = `\$\{room\}px`;\n {4}return fit;/, 'and keeps it');
+    assert.match(fit, /fit = endAtWord\(words\.slice\(0, n\)\.join\(' '\)\);/, 'cut where a name could end');
+    assert.equal(endAtWord('My energy bill has gone up and the'), 'My energy bill has gone up…', 'not "gone up and…"');
+    for (const [text, short] of [['The bill, and', 'The bill…'], ['Why is my', 'Why is…'], ['Explain my plant', 'Explain my plant…'], ['And', 'And…'], ['Tea and toast. Or', 'Tea and toast…']]) assert.equal(endAtWord(text), short);
   });
 
   it('keeps the room it had for words once the reel can be played, so a reel of one-line words pulls nothing up', () => {
@@ -2549,7 +2576,7 @@ describe("a reel's own QR code", () => {
     assert.match(watch, /if \(started\) player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ loadReel, ROOM, STILL \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ endAtWord, loadReel, ROOM, STILL \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 

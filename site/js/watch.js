@@ -122,8 +122,11 @@ export function startWatching() {
   // test bench, one takes more room than LONG_NAME: three lines at 320
   if (heading.textContent === WRITING_TITLE) player.keepNameRoom(LONG_NAME);
   const asked = heading.textContent === WRITING_TITLE ? askedFor(mine, id) : '';
-  if (asked) heading.textContent = name.textContent = asked;
-  if (asked) player.keepNameRoom(asked);
+  if (asked) {
+    heading.textContent = asked;
+    name.textContent = player.fitName(asked);   // under the picture, in the room kept for a long name, so Make my reel moves nothing
+    player.keepNameRoom(name.textContent);
+  }
   if (asked || stage) tab();
   const called = (title) => {
     if (!title || title === heading.textContent || (asked && title === WRITING_TITLE)) return;
