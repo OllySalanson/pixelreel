@@ -1615,6 +1615,12 @@ describe('a reel that fills the screen', () => {
     assert.match(css, /@media \(max-height: 34rem\) and \(orientation: landscape\) \{\s*:root \.reel\.is-full \{ grid-template-columns: minmax\(0, 1fr\) auto;/);
   });
 
+  it('keeps its keys, on a phone on its side, clear of the bar and of the screen\'s foot, and the key out of full screen in line with them', () => {
+    const side = /@media \(max-height: 34rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(side, /\.reel\.is-full \.reel-keys \{[^}]*padding: calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \+ max\(calc\(var\(--u\) \* 3\), env\(safe-area-inset-bottom, 0px\)\)\); \}/, '12 px clear above and below their frames, more over a home bar');
+    assert.match(side, /\.reel\.is-full \.reel-full \{ bottom: calc\(var\(--u\) \* 4\); right: calc\(var\(--u\) \* 3\); \}/, '12 px above the bar, its right edge on the keys\' right edge');
+  });
+
   it('is left with the same button, with F, or with Escape', () => {
     assert.match(code, /aria-label', on \? 'Leave full screen' : 'Fill the screen'\)/);
     assert.match(code, /e\.key\.toLowerCase\(\) === 'f' && this\.fullKey\) this\.toggleFull\(\)/);
