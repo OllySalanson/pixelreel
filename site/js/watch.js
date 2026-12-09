@@ -16,10 +16,19 @@ const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
 
-/** What a reel waited for on its page says the moment it can be played, in place of what Play does (and in no more room). */
-
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
 const GOING_MS = 600;    // and how long it takes to go (site.css)
+
+/**
+ * The sign over a reel being made, its dots coming one at a time (`dots`, 1 to 3): as wide as
+ * it is with all three, and its word where it stands then, so only the dots come and go. Sized
+ * to what it said, it grew a dot wider each time, and both its edges moved (round 86, Sam).
+ */
+export function waitSign(px, word, dots, cx, y, size, bg) {
+  const w = px.textW(`${word}...`, size) + 10, x = Math.round(cx - w / 2);
+  px.window(x, y, w, size + 5, bg);
+  px.text(`${word}${'.'.repeat(dots)}`, x + 5, y + 2, size, '#202020');
+}
 
 /**
  * How far the making has got, in gold along the bar under the picture: a layer over the player's
@@ -159,7 +168,7 @@ export function startWatching() {
     }
     const wait = waitingFor(now, (at - born) / 1000);
     if (wait.part !== null) part = Math.max(part, wait.part);   // it never goes backwards
-    px.sign(`${wait.sign}${'.'.repeat(still ? 3 : 1 + (Math.floor(t * 1.5) % 3))}`, W / 2, 136, 16, '#ffcc4d');
+    waitSign(px, wait.sign, still ? 3 : 1 + (Math.floor(t * 1.5) % 3), W / 2, 136, 16, '#ffcc4d');
     made.show(part);
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), 120);
   };
