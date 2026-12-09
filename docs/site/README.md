@@ -4695,6 +4695,7 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the home page on a phone, 390 x 844 |
 | --- |
 | ![Six pairs of pictures. The headings Real reels. Go / on, press one. become Real reels. / Go on, press one.; Same letter. Two / ways to take it in. becomes Same letter. / Two ways / to take it in.; Hard on the / eyes? Change it. becomes Hard on the eyes? / Change it. The question Can someone else read / it? becomes Can someone / else read it?. The card A photo, Of the letter on the / doormat., becomes Of the letter on / the doormat. The letter's reference, Ref: ABS/2026/00417729/DC Private and / confidential, becomes Ref: ABS/2026/00417729/DC / Private and confidential.](log/v238-sentences-kept-whole.jpg) |
+
 ### Version 239
 
 - **A reel's picture moves only while the reel plays.** Olly asked on 9 December 2026 for the
@@ -4718,3 +4719,25 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): the home page's player at 1280 x 800 (top two rows) and 390 x 844 (bottom two), three pictures a second apart and, in red, what changed in those two seconds; before Play, and paused at the second scene's start |
 | --- |
 | ![Two halves of four rows each. Each row is three pictures of a reel's screen a second apart, then a dark copy with every pixel that changed between the first and the third marked red. Rows one and three: the title PIXEL REEL with a gold Play over night hills; rows two and four: a letter on a stand with a gold sign OH NO. On the left, before, the red marks a band of hills in the title rows and the whole letter in the letter rows. On the right, after, the dark copies show no red at all.](log/v239-still-unless-playing.jpg) |
+
+### Version 240
+
+- **The strip of film has whole holes at every width, with the same room at both ends.** Its
+  holes were a pattern 10 units long, moved 2.5 units along, so the pattern's end came round
+  again at the start and the last hole fell wherever the page's width ended it (round P3 on a
+  phone). At 375 and 412, two common phone widths, a sliver of the last hole joined the first,
+  half as wide again as the rest; at 390 the last hole ran into the edge; at 1280 a sliver of
+  6 pixels stood at the left edge and a cut hole at the right. Now each hole stands in the middle
+  of its 10 units, and the strip is as many of them as fit, in the middle of the page, with its
+  left edge on a whole pixel: at 390, 9 holes and 25 pixels at each end; at 375, 17 and 18; at
+  1280 (1264 inside the scrollbar), 22 and 22. The holes are 20 pixels apart at every width, so
+  they never land part way across a pixel, as spreading them out to the edges did when tried
+  (`background-repeat: space`, 23 and 24 apart, their edges blurred). A browser without CSS's
+  `round()` keeps the strip the page's width, its first hole 10 pixels in. Measured along the top
+  strip at 360, 375, 390, 412, sideways at 844, 1280 and 1366, at 1x, 2x and 2.625x, and the
+  foot one at 375 and 1280: every hole 20 pixels wide and none part way. `scripts/site-fit.js` says all well on the home page
+  at 390 and 1280, at all 27 settings, and `scripts/site-press.js` at 390.
+
+| Before (left) and after (right): the strip at the top of Now showing, drawn at 2x, at 375 (top) and 390 (middle) on a phone, and its two ends at 1280 (bottom) |
+| --- |
+| ![Three pairs of pictures of a strip of film, a dark band with a row of cream square holes. At 375, before, the first hole is half as wide again as the rest and the last is cut by the right edge; after, all are the same, with the same room at each end. At 390, before, the first hole starts a little in and the last runs into the right edge; after, the same room at each end. At 1280, before, a thin sliver of a hole stands at the left edge and the right end cuts a hole; after, both ends have the same room before a whole hole.](log/v240-whole-holes-in-the-film.jpg) |

@@ -368,6 +368,15 @@ describe('the site\'s own pictures', () => {
     assert.ok(stars.every((r) => r.y > 9 && r.y < 100 - 10), 'no star in among the holes');
   });
 
+  it('lays whole holes along the strips of film, as many as fit, with the same room at both ends', () => {
+    // round P3 on a phone: moved 2.5 units along, the pattern's end came round again at its start, so at 375 wide the first hole
+    // was half as wide again as the rest and the last ran into the edge. Now each hole is in the middle of its 10 units, and the
+    // strip is a whole number of them, in the middle of the page: at 390, 25 pixels at each end
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.cinema::before, \.cinema::after \{[^}]*background: repeating-linear-gradient\(90deg, transparent 0 calc\(var\(--u\) \* 2\.5\), var\(--paper\) 0 calc\(var\(--u\) \* 7\.5\), transparent 0 calc\(var\(--u\) \* 10\)\); \}/);
+    assert.match(css, /\n@supports \(width: round\(down, 100%, 1px\)\) \{\n {2}\.cinema::before, \.cinema::after \{ left: round\(down, \(100% - round\(down, 100%, calc\(var\(--u\) \* 10\)\)\) \/ 2, 1px\); right: auto; width: round\(down, 100%, calc\(var\(--u\) \* 10\)\); \}\n\}/);
+  });
+
   it('keeps the stars clear of the players over a sky, and its dawn below the words alone', () => {
     // round 50: a star just over the home page's player, and two dim through its shadow, looked like specks of dust,
     // and so did stars a few pixels from the frame round the player and My notes on a phone, and round the examples'

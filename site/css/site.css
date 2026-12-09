@@ -507,8 +507,14 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 
 /* now showing: a strip of film */
 .cinema { background: linear-gradient(var(--night), var(--navy)); padding-block: clamp(6rem, 11vw, 10rem); }
+/* its holes: as many whole ones as fit, 5 units apart, with the same room at both ends. The pattern was moved 2.5 units
+   along, so its end came round again at the start: at 375 and 412 wide the first hole was half as wide again as the
+   rest, at 1280 a sliver stood at the edge, and the last hole ran into the edge (round P3 on a phone) */
 .cinema::before, .cinema::after { content: ''; position: absolute; left: 0; right: 0; height: calc(var(--u) * 5); z-index: 1;
-  background: repeating-linear-gradient(90deg, var(--paper) 0 calc(var(--u) * 5), transparent 0 calc(var(--u) * 10)) calc(var(--u) * 2.5) 0; }
+  background: repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 2.5), var(--paper) 0 calc(var(--u) * 7.5), transparent 0 calc(var(--u) * 10)); }
+@supports (width: round(down, 100%, 1px)) {
+  .cinema::before, .cinema::after { left: round(down, (100% - round(down, 100%, calc(var(--u) * 10))) / 2, 1px); right: auto; width: round(down, 100%, calc(var(--u) * 10)); }
+}
 .cinema::before { top: calc(var(--u) * 4); }
 .cinema::after { bottom: calc(var(--u) * 4); }
 .posters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
