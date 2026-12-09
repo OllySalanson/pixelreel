@@ -785,8 +785,12 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 @media (max-height: 60rem) { .watch { padding-top: 1.75rem; } }
 @media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }
 .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
-/* what to do with the reel, then the small print; room is kept for both, so nothing below jumps when they arrive */
-.watch-foot { display: grid; align-content: start; gap: 0.6rem; min-height: 6.25rem; margin-top: 1rem; font-size: 1.0625rem; color: var(--mist); }
+/* what to do with the reel, then the small print; room is kept for both, so nothing below jumps when they arrive.
+   Its buttons stand as far under the frame's cream line as they stand apart, 20 pixels from colour to colour, their
+   dark edges being the night's. The room the frame keeps under it for its shadow and this margin fall together, as
+   margins one over the other do, so at 1rem the row stood right on the foot of the shadow, and 16 pixels under the
+   line (round 80, Lee) */
+.watch-foot { display: grid; align-content: start; gap: 0.6rem; min-height: 6.25rem; margin-top: 1.25rem; font-size: 1.0625rem; color: var(--mist); }
 .watch-foot p { max-width: none; }
 /* until its script wakes it the send button is not seen, but keeps its place, so nothing moves when it is */
 .watch-foot button[data-send][hidden] { display: inline-flex !important; visibility: hidden; }
