@@ -3985,3 +3985,22 @@ they were not checked by speech-to-text this time.
 | The letter's 1 (left pair) and the first step of How it works (right pair) at 1280 x 800, four times as big, before and after the change, a red line across each square's middle |
 | --- |
 | ![Four gold squares with a dark edge, each with the pixel digit 1. In the first and third, before, the digit sits below the red line through the square's middle; in the second and fourth, after, the line crosses the digit's middle.](log/v204-the-gold-numbers-in-their-squares.jpg) |
+
+### Version 205
+
+- **My notes' button on the keys' line.** On a computer My notes stands beside the player in
+  one frame, and the foot of each is the frame's: the player's keys (Back, Play, Next, Sound
+  on) at the left, and My notes' button, Make my next reel or Make my reel, at the right. The
+  keys' cream edge stood 20 pixels over the frame's foot, and the button's dark edge 24: it
+  kept 12 pixels under it, its lip and edge taking 8, so it stood 4 higher than the keys beside
+  it (round 90, Maureen: "its foot is at y 418, the keys' foot at 422, in the same frame"). The
+  same at every computer size, and 30 against 26 with the biggest letters. Beside the player
+  it now keeps 8, so both stand 20 pixels over the frame's foot, 26 with the biggest letters;
+  under the player, on a phone, with no keys beside it, it keeps its 12. Measured on a reel's
+  page and the make page at 1024 x 768, 1280 x 800, 1366 x 650 (and with the biggest letters),
+  1536 x 730 and 1920 x 1080. `scripts/site-fit.js` says all well on both at 1366 x 650,
+  1536 x 730 and 1280, and `scripts/site-press.js` at 1280.
+
+| The foot of a reel's frame at 1366 x 650, twice as big, the player's keys at the left and My notes' button at the right, a red line under the keys: before the change (top) and after (bottom) |
+| --- |
+| ![Two views of the dark frame's foot: at the left Sound on in its cream edge, at the right Make my next reel with its dark lip, a cream line down between them. In the top view the button's foot is 4 pixels over the red line the keys end on; in the bottom view both end on it.](log/v205-my-notes-button-on-the-keys-line.jpg) |
