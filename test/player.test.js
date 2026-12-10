@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { Player } from '../src/player.js';
+import { Player, sceneNews } from '../src/player.js';
 import { GAP_MS } from '../src/timing.js';
 
 // A narrator that "speaks" each scene for a fixed time, using the mocked timers, and can
@@ -293,5 +294,32 @@ describe('Player timing', () => {
     mock.timers.tick(100);
     p.resync();
     assert.ok(p.elapsedMs >= 2000, 'not in the pause after the words');
+  });
+});
+
+describe('what a screen reader is told of each scene', () => {
+  // told each scene's words as it started, a screen reader said them over the narrator, two voices at once (round 139,
+  // Lee, with a screen reader): the narrator says them, and the reader is told only what nobody is saying
+  const scene = { heading: 'Scene 2 of 6', title: 'Find it', caption: 'Often outside, in the hall, or under the stairs.' };
+  it('is nothing as the reel plays on with the narrator saying it', () => {
+    assert.equal(sceneNews({ ...scene, saying: true }), '');
+  });
+  it('is its number and name when a key moved to it while the narrator says it', () => {
+    assert.equal(sceneNews({ ...scene, saying: true, asked: true }), 'Scene 2 of 6: Find it.');
+  });
+  it('is all of it while nobody says it: paused, or the sound off', () => {
+    assert.equal(sceneNews({ ...scene, saying: false }), 'Scene 2 of 6: Find it. Often outside, in the hall, or under the stairs.');
+    assert.equal(sceneNews({ ...scene, saying: false, asked: true }), 'Scene 2 of 6: Find it. Often outside, in the hall, or under the stairs.');
+  });
+  it('ends a name that has its own stop with that alone', () => {
+    assert.equal(sceneNews({ heading: 'Scene 6 of 6', title: 'Why bother?', caption: 'So your bill is right.', saying: false }), 'Scene 6 of 6: Why bother? So your bill is right.');
+  });
+  it('is told so by both players, with a key\'s move asked for', () => {
+    const site = readFileSync(new URL('../site/js/player.js', import.meta.url), 'utf8'), page = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+    assert.match(site, /this\.live\.textContent = sceneNews\(\{ heading: `Scene \$\{state\.index \+ 1\} of \$\{scenes\.length\}`, title: s\.title, caption: s\.caption, saying: state\.playing && !state\.muted, asked: this\.asked \}\);/);
+    assert.match(page, /\$\('cap-live'\)\.textContent = sceneNews\(\{ heading: filled\(words\.scene, \{ n: state\.index \+ 1, of: scenes\.length \}\), title: s\.title, caption: s\.caption, saying: state\.playing && !state\.muted, asked \}\);/);
+    for (const [code, moves] of [[site, ['asking(this, () => p.next())', 'asking(this, () => this.player.seek(to))', "asking(this, () => { if (p.ended) p.goTo(p.index); else p.back(); })"]], [page, ['asking(() => player.next())', 'asking(() => player.back())', 'asking(() => player.seek(to))']]]) {
+      for (const move of moves) assert.ok(code.includes(move), move);
+    }
   });
 });

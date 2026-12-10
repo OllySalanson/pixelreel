@@ -6152,6 +6152,18 @@ const { GAP_MS, locate, timeline } = __m['timing.js'];
  *   line from the top reports from: 0. With `muted`, it should stay quiet but take as long.
  */
 
+/**
+ * What a screen reader is told of a scene as it comes, for a player's polite live line: all of it while nobody says it
+ * (paused, or the sound off); its number and name when a key moved to it while the narrator says it; and nothing as the
+ * reel plays on with the narrator saying its words. Told them then too, a screen reader said them over the narrator, two
+ * voices at once (round 139, Lee, with a screen reader). `heading` is "Scene 2 of 6", in the player's own language.
+ */
+function sceneNews({ heading, title, caption, saying, asked = false }) {
+  if (saying && !asked) return '';
+  const named = `${heading}: ${title}${/[.?!]$/.test(title.trim()) ? '' : '.'}`;   // "Why bother?", not "Why bother?."
+  return saying ? named : `${named} ${caption}`;
+}
+
 class Player {
   /**
    * @param {object} o
@@ -6334,7 +6346,7 @@ class Player {
   _changed() { this.onChange(this.state); }
 }
 
-return { Player };
+return { sceneNews, Player };
 })();
 
 __m['main.js'] = (() => {
@@ -6344,7 +6356,7 @@ const { createKit, W, H } = __m['kit.js'];
 const { inlineReel, loadReel } = __m['load.js'];
 const { createNarrator } = __m['narrator.js'];
 const { noSignal } = __m['pictures.js'];
-const { Player } = __m['player.js'];
+const { Player, sceneNews } = __m['player.js'];
 const { INTRO } = __m['reel.js'];
 const { clockTime, narrationMs, typedLength } = __m['timing.js'];
 const { filled, LANG_CODES, wordsFor } = __m['words.js'];
@@ -6485,6 +6497,8 @@ async function start() {
   let shownIndex = -1, lastT = 0;
   let fade = null;                          // a transition in progress: { from, kind, start, ms, t }
   let scrubbing = null;                     // dragging the progress bar: { resume }
+  let asked = false;                        // a key has just asked for the scene that comes: said even while it is read (sceneNews)
+  const asking = (move) => { asked = true; try { move(); } finally { asked = false; } };
   let typed = 0, typedText = null;          // typewriter captions: how much of which caption is typed
   let shownCaption = null;
   const warmed = new Set(), broken = new Set();
@@ -6517,7 +6531,7 @@ async function start() {
       shownIndex = state.index;
       typedText = null;
       const s = scenes[state.index];
-      $('cap-live').textContent = `${filled(words.scene, { n: state.index + 1, of: scenes.length })}: ${s.title}. ${s.caption}`;
+      $('cap-live').textContent = sceneNews({ heading: filled(words.scene, { n: state.index + 1, of: scenes.length }), title: s.title, caption: s.caption, saying: state.playing && !state.muted, asked });
       const next = scenes[state.index + 1], nextClip = next && clipNow(next);
       if (nextClip && !warmed.has(nextClip.url)) { warmed.add(nextClip.url); new Audio().src = nextClip.url; }   // so it starts at once
     }
@@ -6663,7 +6677,7 @@ async function start() {
     e.preventDefault();
     e.stopPropagation();   // the arrow keys move a whole scene everywhere else
     leaveIntro();
-    player.seek(to);
+    asking(() => player.seek(to));
   });
 
   // the second press of a double-click is the first one's: the big Play goes as it starts the reel, and the second paused it
@@ -6671,15 +6685,15 @@ async function start() {
   playBtn.onclick = play;
   bigPlay.onclick = () => { leaveIntro(); player.play(); };
   canvas.onclick = play;
-  $('next').onclick = () => { leaveIntro(); player.next(); };
-  $('back').onclick = () => { leaveIntro(); player.back(); };
+  $('next').onclick = () => { leaveIntro(); asking(() => player.next()); };
+  $('back').onclick = () => { leaveIntro(); asking(() => player.back()); };
   muteBtn.onclick = () => player.toggleMuted();
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) return;
     if (e.key === ' ') { e.preventDefault(); play(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); leaveIntro(); player.next(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); leaveIntro(); player.back(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); leaveIntro(); asking(() => player.next()); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); leaveIntro(); asking(() => player.back()); }
     else if (e.key.toLowerCase() === 'm') player.toggleMuted();
   });
 

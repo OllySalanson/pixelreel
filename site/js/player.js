@@ -9,7 +9,7 @@ import { endAtWord, keepStarts, loadReel, ROOM, STILL } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { titleFoot } from '../../src/pictures.js';
-import { Player } from '../../src/player.js';
+import { Player, sceneNews } from '../../src/player.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
 import { transitionMs } from '../../src/transitions.js';
 
@@ -109,6 +109,12 @@ export function fitCanvas(canvas) {
 /** Whether a press is the second (or third) of a double-click, as the browser counts it; never a key's, which counts 0. */
 export const secondOfTwo = (e) => e.detail > 1;
 
+/** A move to another scene asked for with a key: told to a screen reader even while Peter talks (sceneNews). */
+function asking(site, move) {
+  site.asked = true;
+  try { move(); } finally { site.asked = false; }
+}
+
 export class ReelPlayer {
   /**
    * @param {HTMLElement} root   the .reel element playerHtml wrote
@@ -148,6 +154,7 @@ export class ReelPlayer {
     this.visible = false;
     this.ticking = false;
     this.scrubbing = null;
+    this.asked = false;   // whether a key has just asked for the scene that comes (asking)
     // What the page offers when the reel ends: a .reel-end it writes straight after the
     // player (a way to send the reel on, the next one, how to get one). It goes over the last picture.
     this.end = root.nextElementSibling?.matches('.reel-end') ? root.nextElementSibling : null;
@@ -196,7 +203,7 @@ export class ReelPlayer {
     const p = this.player;
     if (!p) return;
     this.intro = false;
-    if (p.index < p.count - 1) { p.next(); return; }
+    if (p.index < p.count - 1) { asking(this, () => p.next()); return; }
     if (this.onPast() || p.ended) return;
     p.seek(p.timeline.total);   // the very end of the last scene, where nothing is left to say
     if (!p.playing) p.play();   // and on from there, which is the end
@@ -210,8 +217,7 @@ export class ReelPlayer {
     const p = this.player;
     if (!p) return;
     this.intro = false;
-    if (p.ended) p.goTo(p.index);
-    else p.back();
+    asking(this, () => { if (p.ended) p.goTo(p.index); else p.back(); });
   }
 
   /** Whether Next has nowhere to go: at the end of a reel, with no other reel after it. */
@@ -273,7 +279,7 @@ export class ReelPlayer {
       if (to === null) return;
       e.preventDefault();
       this.intro = false;
-      this.player.seek(to);
+      asking(this, () => this.player.seek(to));
     });
   }
 
@@ -481,8 +487,10 @@ export class ReelPlayer {
   start() {
     if (!this.player) return;
     hush(this);
+    const first = this.intro;
     this.intro = false;
     this.player.play();
+    if (first) this.tellScene(this.player.state);   // the first scene, told nothing while it waited for Play: its words, with the sound off
   }
 
   toggle() {
@@ -503,14 +511,19 @@ export class ReelPlayer {
     this.changed(this.player.state);
   }
 
+  /** Tells a screen reader of the scene now showing, as sceneNews says: nothing as it plays on with Peter saying it. */
+  tellScene(state) {
+    const { scenes } = this.show.reel, s = scenes[state.index];
+    this.live.textContent = sceneNews({ heading: `Scene ${state.index + 1} of ${scenes.length}`, title: s.title, caption: s.caption, saying: state.playing && !state.muted, asked: this.asked });
+  }
+
   changed(state) {
     const now = performance.now(), { reel, clipFor } = this.show, scenes = reel.scenes;
     if (state.index !== this.shown) {
       const kind = calm() || this.scrubbing || this.shown < 0 ? 'cut' : scenes[state.index].transition;
       this.fade = transitionMs(kind) ? { from: this.shown, kind, start: now, ms: transitionMs(kind), t: this.lastT } : null;
       this.shown = state.index;
-      const s = scenes[state.index];
-      if (!this.intro) this.live.textContent = `Scene ${state.index + 1} of ${scenes.length}: ${s.title}. ${s.caption}`;
+      if (!this.intro) this.tellScene(state);
       const next = scenes[state.index + 1], clip = next && clipFor(next);
       if (clip && state.started && !this.warmed.has(clip.url)) { this.warmed.add(clip.url); new Audio().src = clip.url; }   // so it starts at once
     }

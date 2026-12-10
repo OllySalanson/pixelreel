@@ -4,7 +4,7 @@ import { createKit, W, H } from './kit.js';
 import { inlineReel, loadReel } from './load.js';
 import { createNarrator } from './narrator.js';
 import { noSignal } from './pictures.js';
-import { Player } from './player.js';
+import { Player, sceneNews } from './player.js';
 import { INTRO } from './reel.js';
 import { clockTime, narrationMs, typedLength } from './timing.js';
 import { filled, LANG_CODES, wordsFor } from './words.js';
@@ -145,6 +145,8 @@ async function start() {
   let shownIndex = -1, lastT = 0;
   let fade = null;                          // a transition in progress: { from, kind, start, ms, t }
   let scrubbing = null;                     // dragging the progress bar: { resume }
+  let asked = false;                        // a key has just asked for the scene that comes: said even while it is read (sceneNews)
+  const asking = (move) => { asked = true; try { move(); } finally { asked = false; } };
   let typed = 0, typedText = null;          // typewriter captions: how much of which caption is typed
   let shownCaption = null;
   const warmed = new Set(), broken = new Set();
@@ -177,7 +179,7 @@ async function start() {
       shownIndex = state.index;
       typedText = null;
       const s = scenes[state.index];
-      $('cap-live').textContent = `${filled(words.scene, { n: state.index + 1, of: scenes.length })}: ${s.title}. ${s.caption}`;
+      $('cap-live').textContent = sceneNews({ heading: filled(words.scene, { n: state.index + 1, of: scenes.length }), title: s.title, caption: s.caption, saying: state.playing && !state.muted, asked });
       const next = scenes[state.index + 1], nextClip = next && clipNow(next);
       if (nextClip && !warmed.has(nextClip.url)) { warmed.add(nextClip.url); new Audio().src = nextClip.url; }   // so it starts at once
     }
@@ -323,7 +325,7 @@ async function start() {
     e.preventDefault();
     e.stopPropagation();   // the arrow keys move a whole scene everywhere else
     leaveIntro();
-    player.seek(to);
+    asking(() => player.seek(to));
   });
 
   // the second press of a double-click is the first one's: the big Play goes as it starts the reel, and the second paused it
@@ -331,15 +333,15 @@ async function start() {
   playBtn.onclick = play;
   bigPlay.onclick = () => { leaveIntro(); player.play(); };
   canvas.onclick = play;
-  $('next').onclick = () => { leaveIntro(); player.next(); };
-  $('back').onclick = () => { leaveIntro(); player.back(); };
+  $('next').onclick = () => { leaveIntro(); asking(() => player.next()); };
+  $('back').onclick = () => { leaveIntro(); asking(() => player.back()); };
   muteBtn.onclick = () => player.toggleMuted();
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) return;
     if (e.key === ' ') { e.preventDefault(); play(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); leaveIntro(); player.next(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); leaveIntro(); player.back(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); leaveIntro(); asking(() => player.next()); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); leaveIntro(); asking(() => player.back()); }
     else if (e.key.toLowerCase() === 'm') player.toggleMuted();
   });
 

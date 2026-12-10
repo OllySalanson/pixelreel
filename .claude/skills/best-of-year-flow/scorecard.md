@@ -561,7 +561,7 @@ to Pause; Send and Keep say what they did. Measured: the marks the stylesheet dr
 words (Does it cost anything? +, Make one now >, ✓ Chosen, YOU ARE HERE) and Peter will read the
 reels you make was announced on every visit (Version 283 took them); each scene's caption is
 announced as it starts, while Peter says the same words, so two voices say it at once (since
-the site's first version); a poster's name runs its words together (How to read your gas meter
+the site's first version: Version 284 took it); a poster's name runs its words together (How to read your gas meter
 A chore 39 seconds, and on Your reels How to read your gas meter Made by you Kept until 9
 January); Rename and Delete do not say which reel; Add a photo or a PDF and Speak are described
 by their own names again; Your reel is ready. Press Play stays in its status line while the
@@ -1287,3 +1287,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Sam, phone: 5. Watch | The player's keys 12 pixels apart across a phone, as between their rows and on a computer (Version 281): the gaps, rows and room round their words at 320, 360, 375, 390, 412 and 844 x 390 on the home page, a reel's page and the make page | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Maureen: 7. Come back | Rename's box shows a reel's name from its start (Version 282): a reel named How to make a proper cup of tea at 1366 x 650 with the biggest letters and at 1280 x 800, and five examples' names at 390 with the biggest letters, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 1. Land | The marks the site draws are not read out, and who reads the reels is said only when it changes (Version 283): what is read and announced on the home page, the make page and the open menu at 390, before and after; the marks drawn as before; the site's layout and button-pressing checks | 3 | 3 |
+| 10 Dec 2026 | Lee, screen reader: 5. Watch | A screen reader is not told a scene's words while Peter says them (Version 284): what is announced on an example's page and in the one-page player, by keyboard, playing with the sound on, Next while playing, the sound off, and paused then Next, before and after; the site's layout and button-pressing checks | 3 | 3 |
