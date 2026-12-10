@@ -188,6 +188,10 @@ export function startWatching() {
   if (waiting) requestAnimationFrame(draw);
   onComfortChange(() => { if (waiting || sorry) requestAnimationFrame(draw); });
 
+  // once the reel plays, Press Play is done with: it stayed in the line a screen reader reads, under the playing reel, for
+  // anyone reading the page again (round 139, Lee, with a screen reader). Gone, it is not said: an emptied line says nothing
+  root.addEventListener('reelplay', () => { if (says.textContent === READY) says.textContent = ''; });
+
   // said aloud to a screen reader only when it changes, not every time the service is asked
   const say = (text) => {
     if (says.textContent !== text) says.textContent = text;

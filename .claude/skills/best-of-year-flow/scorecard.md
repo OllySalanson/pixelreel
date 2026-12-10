@@ -565,7 +565,7 @@ the site's first version: Version 284 took it); a poster's name runs its words t
 A chore 39 seconds, and on Your reels How to read your gas meter Made by you Kept until 9
 January); Rename and Delete do not say which reel (Version 285 took both); Add a photo or a PDF and Speak are described
 by their own names again (Version 286 took it); Your reel is ready. Press Play stays in its status line while the
-reel plays. Not a fault: the place in the reel is said in words (0:21 of 1:15, scene 3: its
+reel plays (Version 287 took it). Not a fault: the place in the reel is said in words (0:21 of 1:15, scene 3: its
 title), which the walk's reading of the tree did not show. Olly's own: the box called Add a
 note in My notes (on the make page a side part, where it is the main thing), Add this note
 before Make my reel, By invitation, the privacy page's Draft and its words for people in
@@ -1290,3 +1290,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee, screen reader: 5. Watch | A screen reader is not told a scene's words while Peter says them (Version 284): what is announced on an example's page and in the one-page player, by keyboard, playing with the sound on, Next while playing, the sound off, and paused then Next, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 6. Come back | A poster is called by its lines with their stops, each against its word, and Rename and Delete say which reel (Version 285): what is read on the home page, an example's page and Your reels, before and after; Rename with a new name, and Delete then No, keep the keyboard on their key; the home page's posters and Your reels' keys the same to the pixel; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 3. Start a first reel | Each small key is named once, by its title, which a mouse held over it shows too (Version 286): name and description of My notes' three keys and the one-page player's dots, before and after; the site's layout and button-pressing checks | 3 | 3 |
+| 10 Dec 2026 | Lee, screen reader: 5. Watch | Press Play is taken out of the line a screen reader reads once the reel plays (Version 287): a reel made through the make page, ready, then played, its line and what is read before and after; the site's button-pressing check | 3 | 3 |

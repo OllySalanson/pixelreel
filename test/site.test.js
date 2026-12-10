@@ -4066,6 +4066,13 @@ describe('what a screen reader says on the site', () => {
     assert.match(page, /d\.title = filled\(words\.dot, \{ n: i \+ 1, title: s\.title \}\);\n {4}d\.onclick/);
   });
 
+  it('takes Press Play out of the line a screen reader reads once the reel plays', () => {
+    // it stayed there under the playing reel, for anyone reading the page again (round 139, Lee)
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /says\.textContent = waited \? READY : '';/, 'said when the reel is ready');
+    assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ if \(says\.textContent === READY\) says\.textContent = ''; \}\);/, 'and gone once it plays');
+  });
+
   it('says none of the marks the stylesheet draws', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const drawn = [...css.matchAll(/content: '([^']+)';( content: '\1' \/ '';)?/g)];
