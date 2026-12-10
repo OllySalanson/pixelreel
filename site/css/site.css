@@ -1018,6 +1018,21 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-sent[data-room]:not([data-room='']):empty { display: block; }
 .watch-sent[data-room]:empty::before { content: attr(data-room); visibility: hidden; }
 #watch-sent:empty:has(~ #watch-keep-says:not(:empty)) { display: none; }
+/* and it is a row of its own under a made reel, whatever is said in it: as wide as its words, a short one sat beside the
+   last button where it fitted, and a long one under them, so the room moved. In OpenDyslexic at 1280 x 800 Kept on this
+   computer pushed Too much to take in? 35 pixels down; spaced widest, Taken off this computer sat on Make another reel's
+   row and pulled it 57 pixels up (round 149, Maureen). Not an example's, Send alone, where its words fit beside it and no
+   room is kept */
+.watch-foot > .row:has(> #watch-keep-says) > .watch-sent { flex-basis: 100%; }
+/* where the row's buttons go one under the other, that room is straight under Send, so what it says is under the button
+   pressed: after them all, with Chrome's letters at Very large on a laptop it came 250 pixels under Send, past the foot of
+   the screen, and Link copied said nothing of what to do next (round 149, Maureen). Keep's words have it too, over Keep.
+   Not on a phone that shares (boot.js), whose own sheet says it and where no room is kept */
+@container (width < 40rem) {
+  html:not([data-sharing='phone']) .watch-foot > .row:has(> #watch-keep-says) > * { order: 1; }
+  html:not([data-sharing='phone']) .watch-foot > .row:has(> #watch-keep-says) > :is(#watch-retry, [data-send]) { order: -1; }
+  html:not([data-sharing='phone']) .watch-foot > .row:has(> #watch-keep-says) > .watch-sent { order: 0; }
+}
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
    it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */
 .watch-foot [data-coming] { visibility: hidden; }
