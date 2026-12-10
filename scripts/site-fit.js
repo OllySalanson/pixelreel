@@ -36,6 +36,11 @@
       }
       return false;
     };
+    // words kept for a screen reader alone, clipped to a pixel (as .sr-only is), are not seen, nor is anything inside them
+    const unseen = (el, stop) => {
+      for (; el && el !== stop; el = el.parentElement) if (el.offsetWidth <= 1 && getComputedStyle(el).overflow === 'hidden') return true;
+      return false;
+    };
     for (const canvas of document.querySelectorAll('canvas.scene')) {
       const box = canvas.getBoundingClientRect(), section = canvas.parentElement;
       if (!box.width || !canvas.width) continue;
@@ -43,7 +48,7 @@
       const texts = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
       for (let text = texts.nextNode(); text; text = texts.nextNode()) {
         const el = text.parentElement;
-        if (!text.data.trim() || !el?.offsetParent || el.offsetWidth <= 1 || el.closest('dialog, [hidden]') || ownGround(el, section)) continue;
+        if (!text.data.trim() || !el?.offsetParent || unseen(el, section) || el.closest('dialog, [hidden]') || ownGround(el, section)) continue;
         range.selectNodeContents(text);
         for (const line of range.getClientRects()) {
           const x = Math.max(0, Math.ceil((line.left - box.left) * across) + 1), y = Math.max(0, Math.ceil((line.top - box.top) * down) + 1);
