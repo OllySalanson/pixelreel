@@ -174,7 +174,7 @@ ${cards.join('\n')}
   </fieldset>`;
 }
 
-/** The answer to "Can someone else read it?", for the narrators the service offers besides Peter. */
+/** The answer to "Can another voice read it?", for the narrators the service offers besides Peter. */
 export const whoReads = (narrators = []) => {
   const offered = narrators.filter((narrator) => narrator !== 'peter' && NARRATORS[narrator]).map(named);
   return offered.length
