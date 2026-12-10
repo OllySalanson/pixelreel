@@ -1227,6 +1227,19 @@ describe('passing a reel on', () => {
     assert.match(css, /\n#watch-sent:empty:has\(~ #watch-keep-says:not\(:empty\)\) \{ display: none; \}/, 'one line for both');
   });
 
+  it('gives what Send and Keep say under a made reel a row of its own, straight under Send where the buttons go one under the other', () => {
+    // round 149, Maureen, with Chrome's letters at Very large: the buttons one under the other, Now paste the link came 250
+    // pixels under Send, past the foot of the screen; and a short line sat beside the last button where it fitted, a long one
+    // under them, so Keep moved Too much to take in? 35 pixels down in OpenDyslexic at 1280 x 800, and taking it off 57 up
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), row = '\\.watch-foot > \\.row:has\\(> #watch-keep-says\\)';
+    assert.match(css, new RegExp(`\\n${row} > \\.watch-sent \\{ flex-basis: 100%; \\}`), 'its own row, whatever its length');
+    const stacked = css.match(/\n@container \(width < 40rem\) \{\n( {2}html:not\(\[data-sharing='phone'\]\) [^\n]+\n)+\}/)?.[0] ?? '';
+    assert.match(stacked, new RegExp(`${row} > \\* \\{ order: 1; \\}`), 'the buttons after');
+    assert.match(stacked, new RegExp(`${row} > :is\\(#watch-retry, \\[data-send\\]\\) \\{ order: -1; \\}`), 'Send first');
+    assert.match(stacked, new RegExp(`${row} > \\.watch-sent \\{ order: 0; \\}`), 'and what it says straight under it');
+    assert.doesNotMatch(readFileSync(root('site/pages/watch.html'), 'utf8'), /id="watch-keep-says"/, 'not an example\'s Send, alone in its row, its words beside it where they fit');
+  });
+
   it('says one thing at a time under the reel, the latest, so Keep after Send moves nothing', () => {
     // round 123, Lee: Keep pressed after Send said its words on a line of their own under Send's, and Too much to take in?
     // and the small print moved down 35 pixels at 1366 x 650 and 1536 x 730

@@ -593,6 +593,24 @@ printed a second page with nothing on it but A pixel reel, from pixelreel.pro, a
 scenes across broke words in two on narrow paper and in OpenDyslexic, in 47 of 64 sheets and
 settings (Version 292 took both).
 
+Maureen walked again 10 December 2026, round 149, after Version 294 (1366 x 650 and a mouse,
+with Chrome's own font size at Very large, 24 pixels to the usual 16, and Make it comfy never
+touched, the first walk so: every page's letters half as big again, the bar's links in its
+Menu, and the row under a reel one button under another), landing to coming back at live pace;
+marked by a fresh agent: Land 3, Understand 3, Start 3, Wait 4, Watch 2, Share 2, Come back 3.
+Watch's 2 is the fold at her size, the player, its words and its keys not on one screen
+(Olly's). Share's 2: Send it to someone said Link copied, and what to do next came after the
+other buttons, past the foot of the screen (Version 296 took it); measured after, what Send and
+Keep say sat beside the last button where it fitted and under them where it did not, so Keep
+moved Too much to take in? 35 to 57 pixels at some settings (Version 296 took it too). Not
+faults: the page moving on Play, Keep and typing (the walk's presses, which scroll the button
+to the middle of the screen); OpenDyslexic spaced out (its own letters); the length 0:40 and
+then 0:39 (the lines' real lengths coming in, round 123); the four keys of a row each as wide
+as its words. Real and small, still to take: with Chrome's letters at Very large, three stars
+in a row on the hero's top row of sky, 8 pixels under the bar, where the room kept round the
+words (9 of the scene's pixels) leaves that one row of sky over them. The rest rests on Olly's
+own (By invitation, Claude, Peter, My notes and Add a note, the many makes, the send arrow).
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -1383,3 +1401,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | Full screen held sideways leaves the words room, the keys two by two where four do not fit beside them (Version 293): a reel full screen at 740 x 360, 667 x 375 and 844 x 390 with the usual, bigger, roomy, biggest, all three and bigger with OpenDyslexic spaced widest, on main and now; the words 267 pixels, not 106, the picture 290 x 163, not 184 x 103 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 1. Land | Aa stays in the bar after Claude's plug has gone, Reelie smaller and Menu, Make and Aa a little narrower before it goes (Version 294): the home page's bar at 320, 360, 390 and 412 with seven settings, on main and now; Aa in the bar in every case but 320 with two or three raised; the layout check on the home, make, a reel's and Claude's pages at 320, 360 and 390 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | A name that would take three lines beside its time has the whole width, the time under it, where that keeps less room (Version 295): the room under the picture of a reel's page at 320, 360, 390 and 412 with seven settings, and of every player on three pages at 768, 1024 and 1280, on main and now; less in every case it changes, the same in every other |
+| 10 Dec 2026 | Maureen, Chrome's letters at Very large: 6. Share | What Send and Keep say is under the button pressed: straight under Send where the buttons go one under the other, and a row of its own whatever it says (Version 296): a made reel's page as its maker and not, Send then Keep, and Keep then Take it off, at 1366 x 650 with Chrome's letters at Very large, at 800 x 700, and with Make it comfy's settings from 1024 to 1920 wide, main and now; the site's layout and button-pressing checks | 2 | 3 |

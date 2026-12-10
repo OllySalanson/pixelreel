@@ -5843,3 +5843,33 @@ they were not checked by speech-to-text this time.
 | A reel's own page at 360 x 740 with the biggest letters in OpenDyslexic spaced widest, paused on its third scene: before (left) and now (right) |
 | --- |
 | ![Two phone screens of a reel's player paused on the gas meter. On the left, under the picture, the gold name 3. Read, left and to right on three lines, with 0:13 / 0:39 beside its first; on the right the name on two lines, 3. Read and left to right, with 0:13 / 0:39 under it in grey. The words and keys under them are the same, a little higher on the right.](log/v295-time-under-a-long-name.jpg) |
+
+### Version 296
+
+- **What Send and Keep say is under the button pressed.** Under a made reel, Send it to
+  someone and Keep it on this computer say what they did on a line kept for it (Version 190),
+  and that line came after all the buttons. Where they go one under the other, as with
+  Chrome's own letters at Very large on a laptop (a row 32rem wide at 1366 x 650), in a window
+  800 wide, or in OpenDyslexic spaced widest, it came 136 pixels under Send, and 248 for
+  whoever made the reel, with Make another reel there too: past the foot of the screen, so
+  Link copied was all that showed, and nothing said what to do next (round 149, Maureen). Now,
+  where the buttons go one under the other, the line is straight under Send, 20 to 24 pixels
+  under it, and Keep's words take the same line, just over Keep. Its room is kept there, as it
+  was, so nothing moves when it is said; at rest Keep and Make another reel stand a line lower.
+  A phone that hands the link to its own sheet keeps the order it had, as it keeps no room.
+- **And it is a row of its own, whatever it says.** As wide as its words, the line sat beside
+  the last button where they fitted and under the buttons where they did not, and it says
+  three things of three lengths. In OpenDyslexic at 1280 x 800, Kept on this computer pushed
+  Too much to take in? and the small print 35 pixels down, and Taken off this computer sat
+  beside Make another reel and let them back up; it moved them 57 pixels with the biggest
+  letters in OpenDyslexic spaced widest at 1366 x 650, 46 with the biggest letters at 1024 x
+  768, and 40 with bigger letters in OpenDyslexic at 1600 x 900. Pressed Keep and then Take it
+  off at nine settings, nothing moves now. Where the line used to fit beside the buttons, at
+  1920 x 1080 and in OpenDyslexic at 1440, its room is a line under them, so Too much to take
+  in? starts 35 to 40 pixels lower; at 1280, 1366 and 1536 nothing under the reel has moved.
+  An example's page, where Send is alone in its row and says its words beside itself, is as it
+  was.
+
+| A made reel's page, as its maker: at 1366 x 650 with Chrome's letters at Very large, after Send it to someone, before (left) and after (right); in OpenDyslexic at 1280 x 800, at rest, after Keep it on this computer and after Take it off this computer, before (middle row) and after (bottom row) |
+| --- |
+| ![Top: two pictures of the gold Link copied button under the reel's notes. On the left, Keep it on this computer and Make another reel follow it, and no words about what to do next. On the right, Now paste the link into an email or a message. in gold sits straight under Link copied, over Keep it on this computer. Below, two rows of three pictures of the buttons under a reel in OpenDyslexic. In the middle row, Too much to take in? sits right under Make another reel at rest, lower once Kept on this computer. It will play with no internet. appears under the buttons, and back up when Taken off this computer. sits beside Make another reel. In the bottom row, a line's room stays under Make another reel in all three, and Too much to take in? never moves.](log/v296-said-under-the-button.jpg) |
