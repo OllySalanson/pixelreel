@@ -1431,7 +1431,7 @@ describe('words in a night band', () => {
     // on the night a frame's or a button's dark outer edge hardly shows, and the words stood out 4 pixels past them (round 90, Maureen; round 94, Lee)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // but not in the footer, where nothing is framed: its tagline and small print start with its logo and links (round P3 on a phone)
-    assert.match(css, /\n\.night :is\(h1, h2, h3, p\):not\(:is\(\.reel, \.poster, \.mynotes, \.theatre, dialog, \.foot\) \*, \.chip, \.eyebrow, \.sr-only, \.watch-before, :has\(\.btn\)\),\n\.night \.hero-watch > span \{ padding-inline-start: var\(--u\); \}/);
+    assert.match(css, /\n\.night :is\(h1, h2, h3, p\):not\(:is\(\.reel, \.poster, \.mynotes, \.theatre, dialog, \.foot\) \*, \.chip, \.eyebrow, \.sr-only, \.watch-before, \.watch-what, :has\(\.btn\)\),\n\.night \.hero-watch > span \{ padding-inline-start: var\(--u\); \}/);
     // what is framed shows its edge there: a button's face 4 pixels in, its margin; a frame's cream line, outside its dark one
     assert.match(css, /\n\.btn \{\n[^}]*margin: var\(--u\) var\(--u\) calc\(var\(--u\) \* 3\);[^}]*box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--edge\), calc\(var\(--u\) \* -1\) 0 0 0 var\(--edge\)/);
     assert.match(css, /\n\.reel \{ [^\n]*margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\);[^}]*box-shadow: 0 0 0 var\(--u\) var\(--frame\), 0 0 0 calc\(var\(--u\) \* 2\) var\(--deep\)/);
@@ -2626,11 +2626,34 @@ describe('on a phone, posters and narrators two across', () => {
   });
 });
 
+describe('a reel\'s own page says what a reel is', () => {
+  // round P8 on a phone, Jo, sent a reel's link with no words: nothing on its first screen said what it was
+  // data-quiet: the stars keep clear of it (scenery.js)
+  const what = '<p class="watch-what" id="watch-what" data-quiet><span class="whole">A pixel reel:</span> <span class="whole">a short cartoon, read aloud.</span></p>';
+
+  it('in one line over its player, to everyone, as it cannot tell who made it', () => {
+    for (const page of [html.reel, html['watch/offside-rule']]) {
+      assert.ok(page.includes(what), 'the line');
+      assert.ok(page.indexOf('id="watch-title"') < page.indexOf(what) && page.indexOf(what) < page.indexOf('class="reel'), 'after its name for a screen reader, and over the player');
+      assert.doesNotMatch(page, /[Ss]ent to you/, 'nothing it cannot know');
+    }
+    assert.ok(!html.make.includes('watch-what'), 'not on the make page, a page about making one');
+  });
+
+  it('takes its room from the room over the player, so the player is where it was', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.watch-what \{ max-width: none; margin: 0 0 0 calc\(var\(--u\) \* 2\); color: var\(--cream\); \}\n\.watch:has\(\.watch-what\) \{ padding-top: 0\.5rem; \}/, 'lined up with the frame, as Before this is');
+    assert.match(css, /\n@media \(orientation: portrait\) \{ \.watch:has\(\.watch-what\) \{ padding-top: 1rem; \} \}/, 'more room upright, where the screen\'s height is to spare');
+    const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(side, /\n {2}\.watch-what \{ width: max-content; max-width: calc\(\(100vw - 100%\) \/ 2 \+ 100% - var\(--gutter\) - 2 \* var\(--u\)\); \}/, 'held sideways, as wide as the page lets it');
+  });
+});
+
 describe('a short laptop screen', () => {
   it('gives the player the room above it, so the whole of it is on the screen', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // the player is as narrow as it goes there (32rem, for its four buttons on one row): at 1366 x 650 it ended 9 pixels under the foot of the screen
-    assert.match(css, /\.watch-in \{ --room: 27\.5rem; width: min\(100% - 2 \* var\(--gutter\), 60rem, max\(32rem, \(100svh - var\(--room\)\) \* 16 \/ 9\)\); \}/);
+    assert.match(css, /\.watch-in \{ --room: 28\.25rem; width: min\(100% - 2 \* var\(--gutter\), 60rem, max\(32rem, \(100svh - var\(--room\)\) \* 16 \/ 9\)\); \}/);
     assert.match(css, /\n@media \(max-height: 60rem\) \{ \.watch \{ padding-top: 1\.75rem; \} \}\n@media \(max-height: 42\.5rem\) \{ \.watch \{ padding-top: 1\.25rem; \} \}/, 'less room above it where the height sizes it, and less again where it is as narrow as it goes');
     for (const page of ['reel', 'make', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night[ "]/, `the ${page} page has the player in it`);
   });
@@ -2639,7 +2662,7 @@ describe('a short laptop screen', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // at 1280 x 800 the foot of the screen cut through Send it to someone, by 36 pixels where a reel's words took two
     // lines (round 50): the page leaves room for that row, with the words on two lines, and the notes beside the player too
-    assert.match(css, /\.watch-in \{ --room: 27\.5rem;/);
+    assert.match(css, /\.watch-in \{ --room: 28\.25rem;/);
     assert.match(css, /--player: min\(60rem, max\(32rem, \(100svh - var\(--room\)\) \* 16 \/ 9\)\); \}/);
     assert.doesNotMatch(css, /100svh - 2\d/, 'one room, said once');
     for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<div class="wrap watch-in"[^>]*>[\s\S]*\n {4}<div class="watch-foot"/, `the ${page} page has the row in its own room`);
@@ -2978,8 +3001,13 @@ describe('a phone held on its side', () => {
     // biggest letters at 844 x 390, and cut Play in half; 41 at Bigger, and 15 at the usual letters at 740 x 360
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
-    assert.match(side, /\n {2}\.watch:not\(\.make-watch\) \.watch-in \{ width: min\(100% - 2 \* var\(--gutter\), \(100svh - 6\.75rem - 2 \* var\(--u\)\) \* 16 \/ 9 \+ 6 \* var\(--u\)\); \}/,
-      'the bar, the room over the picture and its frame above it, and a rem under it, in the letters chosen');
+    assert.match(side, /\n {2}\.watch:not\(\.make-watch\) \.watch-in \{ width: min\(100% - 2 \* var\(--gutter\), \(100svh - 6rem - 1lh - 2 \* var\(--u\)\) \* 16 \/ 9 \+ 6 \* var\(--u\)\); \}/,
+      'the bar, the room over the picture, the line saying what a reel is and its frame above it, and a rem under it, in the letters chosen');
+    // round P8 on a phone, Jo: that line took two lines or three at bigger settings, and pushed Play under the screen's foot
+    const bigger = 'html:is\\(\\[data-size="2"\\], \\[data-size="3"\\], \\[data-space="2"\\], \\[data-space="3"\\], \\[data-font="opendyslexic"\\]\\) ';
+    assert.match(side, new RegExp(`\\n {2}${bigger}\\.watch-what \\{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\\(50%\\); white-space: nowrap; \\}`), 'there it is left to a screen reader');
+    assert.match(side, new RegExp(`\\n {2}${bigger}\\.watch:has\\(\\.watch-what\\) \\{ padding-top: 1\\.25rem; \\}`), 'with the room over the player it had');
+    assert.match(side, new RegExp(`\\n {2}${bigger}\\.watch:not\\(\\.make-watch\\) \\.watch-in \\{ width: min\\(100% - 2 \\* var\\(--gutter\\), \\(100svh - 6\\.75rem - 2 \\* var\\(--u\\)\\) \\* 16 \\/ 9 \\+ 6 \\* var\\(--u\\)\\); \\}`), 'and the picture it had');
     assert.ok(css.indexOf(side) > css.indexOf('\n.watch-in { --room'), 'after the rule for every screen, so it is the one taken');
     assert.match(readFileSync(root('site/pages/make.html'), 'utf8'), /<section class="watch night make-watch"/, 'not the make page, whose player is under My notes');
     // and Play a phone's, as held upright: a computer's stood on the picture's foot at the biggest letters, giving way to

@@ -5453,3 +5453,32 @@ they were not checked by speech-to-text this time.
 | A double-click, before (left) and after (right): Keep it under a made reel, and a question in Questions, at 1366 x 650 with the biggest letters |
 | --- |
 | ![Two rows of before and after. Top: under a reel, on the left the words Taken off this computer and the button still says Keep it on this computer; on the right, Kept on this computer. It will play with no internet, and the button says Take it off this computer. Below: on the left, the question Does it cost anything? closed; on the right, open with its answer No. It is free.](log/v277-one-press.jpg) |
+
+### Version 278
+
+- **A reel's own page says what a reel is.** Whoever is sent a reel's link, with no words,
+  opened a page whose first screen never said what it was: on a phone the bar shows only
+  Reelie's face, and the rest is the reel and My notes (round P8 on a phone, Jo). Over the
+  player on every reel's page, made or an example's, one line now says "A pixel reel: a
+  short cartoon, read aloud." It says nothing about who sent it: the page cannot tell who
+  made a reel (its key is kept only on the device it was made on). On a phone it breaks
+  after "A pixel reel:" where it takes two lines, and the stars keep clear of it.
+- **Its room is mostly the room that was over the player.** 8 pixels between the bar and
+  the line (16 held upright, where the page's width sizes the player, not the screen's
+  height), and the line straight on the frame. Upright the player is 46 pixels lower at 360
+  wide and its keys still on the first screen; on a laptop it is 12 pixels lower, and the
+  room the page leaves round the player is 0.75rem more, so Send it to someone is where it
+  was at 1280 x 800 (791 of 800), and the make page's frame is as wide as a reel page's
+  still (round 65). Where the player is already as narrow as it goes it cannot give room
+  back: at 1536 x 730 Send now ends 1 pixel under the foot of the screen on a made reel's
+  page (9 over it before) and 10 under on an example's (at it before).
+- **Held sideways, the picture and Play stay on the first screen** (Version 272). The line
+  is one line there, as wide as the page lets it, and the picture is a line narrower. With
+  bigger letters, more space or OpenDyslexic it took two lines or three and pushed Play under
+  the foot of the screen, so held sideways at those settings it is kept for a screen reader
+  only and the player has the room it had. `scripts/site-fit.js` passes over words clipped
+  to a pixel for a screen reader, as those are.
+
+| A reel's own page on main (left) and now (right): on a 360 x 740 phone, held sideways at 740 x 360, and at 1280 x 800 |
+| --- |
+| ![Three pairs of pictures of the page for Why the sky is blue. In each left picture the player stands under the bar with nothing over it. In each right picture a line over it says A pixel reel: a short cartoon, read aloud: on the phone in two lines, breaking after the colon, with the player and its buttons lower; held sideways in one line, the picture a little smaller and Play still on the screen; on the laptop in one line over the player and My notes, the frame as wide as before.](log/v278-says-what-a-reel-is.jpg) |

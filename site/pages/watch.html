@@ -8,6 +8,9 @@ description: A pixel reel: a short cartoon with a warm voice. Press Play, and Pe
   <div class="wrap watch-in">
     <!-- the player says the reel's name, large, under its picture -->
     <h1 class="sr-only" id="watch-title">{{reeltitle}}</h1>
+    <!-- what it is, for whoever was sent its link and knows nothing else (round P8 on a phone, Jo): the page cannot tell
+         who made it (a reel's key is kept only on the device it was made on), so it says the same to everyone -->
+    <p class="watch-what" id="watch-what" data-quiet><span class="whole">A pixel reel:</span> <span class="whole">a short cartoon, read aloud.</span></p>
     {{theplayer}}
     <div class="reel-end" hidden>
       <p>The end. Another?</p>

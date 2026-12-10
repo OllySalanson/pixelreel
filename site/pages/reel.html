@@ -10,6 +10,9 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
   <div class="wrap watch-in" id="watch" data-watch="{{reelid}}" data-state="{{reelstate}}" data-here="{{here}}" data-mic="{{mic}}">
     <!-- the player says the reel's name, large, under its picture: said twice it only pushed the reel down the screen -->
     <h1 class="sr-only" id="watch-title"{{reellang}}>{{reeltitle}}</h1>
+    <!-- what it is, for whoever was sent its link and knows nothing else (round P8 on a phone, Jo): the page cannot tell
+         who made it (a reel's key is kept only on the device it was made on), so it says the same to everyone -->
+    <p class="watch-what" id="watch-what" data-quiet><span class="whole">A pixel reel:</span> <span class="whole">a short cartoon, read aloud.</span></p>
     <!-- a reel made from the notes left on another: the way back to that one. watch.js shows it -->
     <p class="watch-before" id="watch-before" data-quiet hidden><a href="/"><span aria-hidden="true">&lt;</span> Before this: <span></span></a></p>
     <div class="watch-pair">

@@ -958,10 +958,34 @@ Measured before believed:
 3. Kept as Olly made them: My notes, its one line with a paperclip and a microphone that
    gives way to an arrow, and one worded button (26 November); "Make a pixel reel about this"
    and how much Claude is named wait on his answers.
-4. Still to measure: the sound key's words ("Sound on", step 3's Everyone 3), what a sent
-   reel's page says to whoever was sent it (step 1's Clear and step 2's Clear 3), the empty
-   room under a reel's name at its end, and Your reels' Play key (38 x 42 pixels, its marker
-   says).
+4. A reel's first screen never said what it was to whoever was sent it (step 1's and 2's
+   Clear 3): asked, and Version 278 took it, saying nothing of who sent it, which the page
+   cannot know.
+5. Kept, measured: the sound key names its state, Sound on or Sound off, and says which with
+   aria-pressed; the room under a reel's name at its end is kept for its longest words; and
+   every card on Your reels is one link, so its Play mark is a picture, not a key.
+
+Round P9, walked 10 December 2026 after Version 275: Sam again, on the smallest phone in the
+bar, an iPhone at 320 x 700, landing to coming back with the phone's own share sheet, and
+the reel's page, the home page, the make page and Your reels held sideways at 700 x 320 (58
+pictures), marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 4 | 4 | 4 | 5 | 4 | 4 | 4 | **4** |
+| 2. Understand | 3 | 4 | 5 | 5 | 3 | 4 | 3 | **3** |
+| 3. Start a first reel | 3 | 5 | 4 | 5 | 4 | 4 | 3 | **3** |
+| 4. Wait | 5 | 5 | 4 | 4 | 4 | 5 | 4 | **4** |
+| 5. Watch | 5 | 5 | 4 | 5 | 4 | 4 | 4 | **4** |
+| 6. Share | 4 | 5 | 4 | 5 | 4 | 5 | 4 | **4** |
+| 7. Come back | 4 | 5 | 5 | 5 | 4 | 4 | 4 | **4** |
+
+Its 3s are what Olly is asked or made: Make a pixel reel about this and Claude named on the
+home page (step 2), and My notes with its arrow beside Make my reel (step 3, 26 November).
+Still to measure: held sideways at 844 x 390 with Lexend and more space, the bar puts Aa on a
+second row and the picture under the screen's foot (on main too, found measuring Version
+278); the four keys of a reel filling the screen sideways, said to be uneven; the Menu's room
+either side of its scroll bar; and the wait's title on two lines, then one.
 
 ## From a shared link: Jo (round 57)
 
@@ -1225,3 +1249,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Priya: 2. Understand | A double-click on a reel is one press (Version 274): the big Play, the picture before Play and the Play key double-clicked as the browser counts it, on the home page, an example's page and the one-page player, at full speed and slowed, before and after | 2 | 3 |
 | 10 Dec 2026 | Priya: 1. Land | Play stands under the title's words, the same step at every size (Version 276): the last row of the words to Play's dark edge on the home page, the make page, an example's and a made reel's at 1280 x 800, 1536 x 730, 1366 x 650, 1920 x 1080, 768 x 730 and 390, and a question on two rows swapped in at 1280, 1366 and 390, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen: 6. Share | A double-click is one press, on every button and link (Version 277): Aa, the Menu, a question, Sound, a thing to try, Keep it and Delete double-clicked at 1366 x 650 with the biggest letters, before and after; Next and Back still a scene a click; the site's layout and button-pressing checks | 2 | 3 |
+| 10 Dec 2026 | Jo, phone: 1. Land | A reel's own page says what a reel is, over its player (Version 278), as asked: the first screen at 320, 360, 390 and 412 upright, 568, 667, 740 and 844 sideways at all 27 settings, and 1280 x 800, 1366 x 650 and 1536 x 730, on a made reel's page and an example's | 3 on a phone | 3 on a phone, until marked again |

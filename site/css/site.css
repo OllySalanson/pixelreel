@@ -200,7 +200,7 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
    around them (round 90, Maureen; round 94, Lee). Not the words in a frame, nor a line holding a button, which stands on
    the column itself, nor the footer's, where nothing is framed and the logo and the links stand on the column: there the
    tagline and the small print stood 4 pixels in from them (round P3 on a phone) */
-.night :is(h1, h2, h3, p):not(:is(.reel, .poster, .mynotes, .theatre, dialog, .foot) *, .chip, .eyebrow, .sr-only, .watch-before, :has(.btn)),
+.night :is(h1, h2, h3, p):not(:is(.reel, .poster, .mynotes, .theatre, dialog, .foot) *, .chip, .eyebrow, .sr-only, .watch-before, .watch-what, :has(.btn)),
 .night .hero-watch > span { padding-inline-start: var(--u); }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .on-reelie, .on-reelie * { cursor: pointer; }   /* Reelie is pressable (scenery.js), though it is only painted */
@@ -960,8 +960,9 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    under its player, but has the same room all the same: Make my reel opens a reel's own page,
    and with less room the frame round the player and My notes was wider there, so it narrowed
    as the reel began (round 65: 931 to 860 pixels across at 1536 x 730, 1055 to 984 at 1280 x
-   800). One room, so the frame stays where it is */
-.watch-in { --room: 27.5rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - var(--room)) * 16 / 9)); }
+   800). One room, so the frame stays where it is. 0.75rem more for the line a reel's page has over its player
+   (.watch-what), which put Send 12 pixels under the screen's foot at 1280 x 800 (round P8 on a phone, Jo) */
+.watch-in { --room: 28.25rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - var(--room)) * 16 / 9)); }
 /* where the screen's height sizes the player, less room above it, which is what is left to give
    (at 1280 x 800 it was 45 pixels); on a short screen (a 1366 x 768 laptop's, less the browser's
    bars) the player is as narrow as it goes, and there its foot and its frame were under the foot
@@ -1010,6 +1011,14 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
 .watch-again > p:first-child { flex-basis: 100%; font-weight: 500; color: var(--cream); }
 /* a reel made from the notes left on another: the way back to that one, over the player */
 .watch-before { max-width: none; margin: 0 0 0.75rem calc(var(--u) * 2); font-weight: 700; color: var(--cream); }
+/* what a reel is, over its player on its own page, for whoever was sent its link and knows nothing else (round P8 on a
+   phone, Jo). Its room is most of the room over the player, which keeps 8 pixels between it and the bar (and 19 to its letters), so the player
+   is only 12 pixels lower and as big as it was, its first row of buttons still on a laptop's first screen, and the make
+   page's, with no line, as it was (one room, round 65) */
+.watch-what { max-width: none; margin: 0 0 0 calc(var(--u) * 2); color: var(--cream); }
+.watch:has(.watch-what) { padding-top: 0.5rem; }
+/* upright, where the page's width sizes the player and not the screen's height, 16 pixels: 8 were cramped under a phone's bar */
+@media (orientation: portrait) { .watch:has(.watch-what) { padding-top: 1rem; } }
 .watch-before a { text-decoration-color: var(--gold); }
 .watch-before a > span:first-child { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); }
 
@@ -1510,7 +1519,16 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
      foot at the biggest letters and cut Play in half (round P7 on a phone, Maureen), 41 at Bigger, and 15 at the usual
      letters at 740 x 360. Its keys go two by two where four do not fit a row, under the first screen either way. Not the
      make page's, under My notes there */
-  .watch:not(.make-watch) .watch-in { width: min(100% - 2 * var(--gutter), (100svh - 6.75rem - 2 * var(--u)) * 16 / 9 + 6 * var(--u)); }
+  .watch:not(.make-watch) .watch-in { width: min(100% - 2 * var(--gutter), (100svh - 6rem - 1lh - 2 * var(--u)) * 16 / 9 + 6 * var(--u)); }
+  /* the line over it (1lh of it, with 0.75rem less room over it than there was) is as wide as the page lets it, past the
+     player's right edge where it must, so it is one line: as narrow as the player, it took two at 740 x 360 */
+  .watch-what { width: max-content; max-width: calc((100vw - 100%) / 2 + 100% - var(--gutter) - 2 * var(--u)); }
+  /* with bigger letters, more space between them or OpenDyslexic, it took two lines or three even so, and pushed Play under
+     the screen's foot at 740 x 360: there it is left to the upright screen and to a screen reader, and the player has the
+     room over it it had without it (Version 272) */
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .watch:has(.watch-what) { padding-top: 1.25rem; }
+  html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .watch:not(.make-watch) .watch-in { width: min(100% - 2 * var(--gutter), (100svh - 6.75rem - 2 * var(--u)) * 16 / 9 + 6 * var(--u)); }
   /* and on a picture no taller than that, Play is a phone's, as it is held upright: a computer's stood on the picture's foot
      at the biggest letters, 3 pixels over it at 844 x 390 and 3 under it at 667 x 375. Where the player is narrower than
      19rem its Play is smaller still, so this gives way to that (:where) */
