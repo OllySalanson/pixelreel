@@ -11,6 +11,18 @@ import { GAP_MS, locate, timeline } from './timing.js';
  *   line from the top reports from: 0. With `muted`, it should stay quiet but take as long.
  */
 
+/**
+ * What a screen reader is told of a scene as it comes, for a player's polite live line: all of it while nobody says it
+ * (paused, or the sound off); its number and name when a key moved to it while the narrator says it; and nothing as the
+ * reel plays on with the narrator saying its words. Told them then too, a screen reader said them over the narrator, two
+ * voices at once (round 139, Lee, with a screen reader). `heading` is "Scene 2 of 6", in the player's own language.
+ */
+export function sceneNews({ heading, title, caption, saying, asked = false }) {
+  if (saying && !asked) return '';
+  const named = `${heading}: ${title}${/[.?!]$/.test(title.trim()) ? '' : '.'}`;   // "Why bother?", not "Why bother?."
+  return saying ? named : `${named} ${caption}`;
+}
+
 export class Player {
   /**
    * @param {object} o

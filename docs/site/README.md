@@ -5576,3 +5576,28 @@ they were not checked by speech-to-text this time.
 | What a screen reader says, before and after; the marks drawn as before |
 | --- |
 | ![A table of what a screen reader says. A question closed: before, Does it cost anything? plus, button, collapsed; after, without the plus. Open: before with a minus; after, without. A step's link: Make one now, greater than, link; after, Make one now, link. The narrator chosen: tick, Chosen: Peter; after, Chosen: Peter. The menu on the make page: Make a pixel reel YOU ARE HERE, link; after, Make a pixel reel, link, current page. Opening the home page: before, Peter will read the reels you make; after, nothing. Below, the questions as drawn, with their plus and minus.](log/v283-marks-not-said.jpg) |
+
+### Version 284
+
+- **A screen reader is not told a scene's words while Peter says them.** Every player told a
+  screen reader each scene as it started, "Scene 2 of 6: Find it. Often outside, in the hall, or
+  under the stairs.", in a line read out politely, since the site's first version: as the reel
+  played with its sound on, the screen reader said the scene's words over Peter saying the same
+  ones, two voices at once (round 139, Lee, blind, with a screen reader). Now what it is told
+  depends on whether anyone is saying the words (`sceneNews` in src/player.js, used by the
+  site's player and the one-page player in a chat and the skill): as the reel plays on with
+  Peter, nothing; when a key moves to another scene while Peter talks (Next, Back, the arrows,
+  the bar's keys), its number and name, "Scene 4 of 6: Stop at the red.", and Peter says the
+  rest; and while nobody says them, paused or with the sound off, all of it, as before, which on
+  the site now includes the first scene once Play is pressed with the sound off, before told
+  nothing (the one-page player tells it as it opens). A
+  name with its own stop keeps it alone: "Why bother? So your bill is right", not "Why bother?.".
+  Listened to on an example's page and in the one-page player, by keyboard, before and after:
+  14 seconds of playing with the sound on told two scenes before and nothing now; Next while
+  playing, the scene's name alone; with the sound off, and paused then Next, the whole scene, as
+  before; and on an example's page, Play pressed with the sound off told nothing before and the
+  first scene now.
+
+| What a screen reader is told as How to read your gas meter plays, before and after |
+| --- |
+| ![A table of what a screen reader is told, before and after. Playing with the sound on: before, each scene's number, name and words, as Peter says them; after, nothing. Next while Peter talks: before, the scene's name and words; after, Scene 4 of 6: Stop at the red. Sound off, and paused then Next: the whole scene, before and after. A name with its own stop: before, Why bother?. with a stop after the question mark; after, Why bother? alone.](log/v284-not-over-peter.jpg) |
