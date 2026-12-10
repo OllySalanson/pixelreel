@@ -5362,3 +5362,24 @@ they were not checked by speech-to-text this time.
 | How it works' first step at the biggest letters on a 390 x 844 phone, a second after it comes into view: on main (left) and now (right) |
 | --- |
 | ![Two pictures of a card numbered 1, Ask for a reel. On the left its picture is an empty dark box. On the right the same picture has a teal question mark in it, labelled A question.](log/v273-pictures-start-with-something.jpg) |
+
+### Version 274
+
+- **A double-click on a reel is one press.** The big Play goes as it starts a reel, so a
+  double-click on it, which is how many people press anything, sent its second half to the
+  picture under it, and a press on the picture plays or pauses: the reel stopped at once, at
+  0:00, on its opening sky, the big Play and the title gone and only the small Play under the
+  picture to say what had happened. The same on the home page, every reel's page and the reel
+  over a page, and in the one-page player in a chat and the skill (round 134, Priya, pressing
+  the home page's Play twice on a slow train's wifi; the marker's first pick). Now the second
+  (or third) half of a double-click, as the browser counts it, is the first one's, on the
+  picture and on the Play key under it: a double-click plays a reel or pauses it, once. A key
+  pressed from the keyboard counts none, and two presses of their own, each counted one, still
+  play and pause. Next and Back are not changed: pressed twice, they go two scenes. Checked
+  with a double-click the browser counts as one: on the big Play, on the picture before Play
+  and on the Play key, the reel stopped at 0:00 before and plays after, on the home page, an
+  example's page and the one-page player; slowed to a train's wifi, the same.
+
+| The home page's player 3 seconds after a double-click on its big Play: before (left), stopped at 0:00 with its title gone; after (right), playing |
+| --- |
+| ![Two pictures of the same player. On the left a night sky and hills with no title, the clock at 0:00 of 1:15 and the key under it saying Play; on the right the title PIXEL REEL over the hills, the bar's first mark filling, the clock at 0:03 and the key saying Pause.](log/v274-double-click-is-one-press.jpg) |
