@@ -4967,3 +4967,18 @@ they were not checked by speech-to-text this time.
 | The bar across the top at 390 x 844 (top) and 360 x 740 (bottom), drawn at 2x, with the name the gold button is given under each: before (left) and after (right) |
 | --- |
 | ![Four pictures of the dark bar across the top of the page, with Reelie, Menu, a gold button, a plug and Aa. At the top the gold button says Make a reel, at the bottom Make. Under each, on cream: on the left, Its name: Make a pixel reel now; on the right, Its name: Make a reel now.](log/v252-make-named-as-seen.jpg) |
+
+### Version 253
+
+- **Welcome back can be pressed anywhere on it, and is a finger's height.** Coming back with
+  reels of their own, someone is greeted at the top of the home page with a teal chip, Welcome
+  back. Your reels, the way to them. Only its words could be pressed: 228 x 29 pixels, inside
+  a chip 34 pixels tall, where a phone's finger wants 44 (round P5 on a phone, Dev). The whole
+  chip is pressable now, frame and all, and 45 pixels tall, reaching 5 pixels over and under
+  it into the room round it (nothing else is there): 261 x 45 at 390, 320 and 1280; with the
+  biggest letters, where its words take two lines, the chip itself and its frame. Nothing seen
+  has changed, and a press anywhere on it opens Your reels.
+
+| Welcome back at the top of the home page at 390 x 844 (top) and 1280 x 800 (bottom), drawn at 2x, with a pink dashed line round what can be pressed: before (left) and after (right) |
+| --- |
+| ![Four close pictures of a teal chip on a dark page saying Welcome back. Your reels, with an arrow. On the left, a pink dashed line runs round its words alone, inside the chip. On the right, the dashed line runs round the whole chip, a little outside its dark frame.](log/v253-welcome-back-a-fingers-height.jpg) |

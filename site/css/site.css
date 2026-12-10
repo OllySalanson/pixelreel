@@ -206,6 +206,10 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 :root[data-mine] .chip-back { display: inline-block; }
 :root[data-mine] .chip-hello { display: none; }
 .chip-back a { color: inherit; text-decoration-thickness: 0.1em; text-underline-offset: 0.15em; }
+/* the whole chip is the way to them, frame and all, and a finger's height: only its words could be pressed, 29 pixels
+   of them, where a phone's finger wants 44 (round P5 on a phone, Dev) */
+.chip-back { position: relative; }
+.chip-back a::after { content: ''; position: absolute; inset: min(calc(var(--u) * -1), (100% - 2.75rem) / 2) calc(var(--u) * -1); }
 h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; max-width: min(14em, 100%); }
 .hero h1 { font-size: clamp(2.9rem, 5.4vw + 0.75rem, 6rem); line-height: 1.04; letter-spacing: -0.03em; color: var(--cream); max-width: none; }
 .hero h1 span { display: block; color: var(--gold); }

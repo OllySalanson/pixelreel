@@ -692,8 +692,9 @@ Measured before believed:
    P4); the two Sends are round P3's; Your reels puts the last opened first, as it should.
 3. Still to measure: Your reels held sideways, where the bar and the heading take about 180 of
    390 pixels and each reel's name and Play are under the first screen (step 7's Polish 3);
-   Welcome back's chip, about 34 pixels tall; and, on a full screen held sideways, a line of
-   words level with the top of the keys rather than their middle.
+   and, on a full screen held sideways, a line of words level with the top of the keys rather
+   than their middle. Welcome back could be pressed only on its words, 228 x 29 pixels:
+   Version 253 made the whole chip pressable, 261 x 45.
 
 ## From a shared link: Jo (round 57)
 
@@ -932,3 +933,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Jo, phone: 1. Land | Round P4's walk as Jo marked; a reel's first words, its name and the line under it break where a reader would (Version 250): the first line of three reels, the made reel's name and the line under Want one of your own? at 412, 390, 360 and 320, and the height of every reel's words before and after | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Maureen: 3. Start | The line to write in shows whole lines (Version 251): My notes' line with her question and a long note at 1366 x 650 in OpenDyslexic at the biggest letters, 1280 x 800, 1536 x 730 in Atkinson and the biggest Lexend, written to its end; empty at 390, 320 and 1366 against main; in dark and light high contrast; the site's layout check at all 27 settings on the home and make pages and its button-pressing check, at 1366 and 390 | 3 | 3 |
 | 10 Dec 2026 | Dev, phone: 1. Land | Round P5's walk as Dev marked; the button that makes a reel is named with the words seen on it (Version 252): its name in the page's accessibility tree and the words seen on it at 320, 360, 390, 412, sideways at 844 and 1280, and the bar at every Make it comfy setting | 4 on a phone | 4 on a phone, until marked again |
+| 10 Dec 2026 | Dev, phone: 7. Come back | Welcome back can be pressed anywhere on it, and is a finger's height (Version 253): what a press reaches, found point by point, at 390, 320 and 1280 with the usual and the biggest letters, and a press on it opening Your reels | 3 on a phone | 3 on a phone, until marked again |
