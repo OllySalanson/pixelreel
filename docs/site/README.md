@@ -6048,3 +6048,20 @@ they were not checked by speech-to-text this time.
 | The page with no internet on a 390 x 844 phone with a reel kept: main (left), now (middle), and after Your kept reels is tapped (right) |
 | --- |
 | ![Three pictures of the You are not online page on a phone. Left, Try again and Back to the start, then a test card at the foot of the screen. Middle, a third button, Your kept reels, stands between them. Right, the page has moved to Kept on this device, Your reels still play, with the kept reel's poster whole on the screen.](log/v306-your-kept-reels-a-button-away.jpg) |
+
+### Version 307
+
+- **On Dark paper, a paper button on the paper is a dark card framed in cream.** The
+  cream paper buttons (Read this page to me at the top of every page that has it, See every
+  choice, See the code and Watch the showreel on the home page, Make it comfy's Done, the
+  Menu's Close) kept their cream (255, 252, 242) on Dark paper, where they were the
+  brightest things on the page, brighter than the gold or teal button each stands second to
+  (round 152, Maureen, with the biggest letters). Now they are the paper's own card with its
+  light words, framed in its cream line, as the bar's Menu and Aa are and the comfy choices
+  beside Done. On a night band (the top and foot of the home page, a reel's foot on its page
+  and the make page) and on the reel laid over the page, a paper button is cream on any
+  paper, as it always was, as all of those are night whatever paper is chosen.
+
+| The privacy page and Make it comfy, on Dark paper with the biggest letters at 1366 x 650: main (left), Read this page to me and Done in cream, and now (right), dark and framed |
+| --- |
+| ![Four pictures of the site on dark navy paper. Top left, the privacy page with a teal Make a pixel reel about this and a bright cream Read this page to me; top right the same with Read this page to me dark navy, framed by a cream line. Bottom left, Make it comfy open with a bright cream Done; bottom right Done dark and framed, like the choices under it.](log/v307-paper-buttons-on-dark-paper.jpg) |

@@ -640,6 +640,23 @@ plain sky and Send it to someone (as at any size); the bar full when a reel is r
 the player with My notes beside it was wider than the page where the page is over 983 pixels
 tall, 8 pixels past the bar and the foot at each side (Version 305 took it). Olly's own: the privacy page's Draft, the two makes at the end.
 
+Maureen walked again 10 December 2026, round 152, after Version 305 (1366 x 650 and a mouse,
+Make it comfy at the biggest letters and Dark paper, set on an earlier visit), the first walk
+on Dark paper, landing to coming back, full screen left by its own key; marked by a fresh
+agent: Land 4, Understand 4, Start 4, Wait 3, Watch 4, Share 4, Come back 2. Come back's 2 was
+the walk's own: its picture of Your reels showed the heading and nothing under it, but two
+more walks the same way, Keep included, had her reel in the list at one, three and eight
+seconds (a late picture from a busy browser). Measured: on Dark paper the cream paper buttons
+on the paper (Read this page to me, See every choice, See the code, Watch the showreel, Make it
+comfy's Done, the Menu's Close) were the brightest things there, brighter than the gold or
+teal button beside them (Version 307 took them). Not faults: the paper buttons on a night band
+(Add Pixel Reel to Claude in the top and foot of the home page, Keep it and Make another reel
+under a reel) are cream on any paper, as the band is night on any; the letter dimmed on Dark
+paper, which is meant to be hard to read; the star at the home page's right edge, the top's
+own sky; 0:40 then 0:39 (round 123). Still to look at: with the biggest letters at 1366 x 650,
+the line under the make page's player while a reel is written, and Your reel is ready, half
+under the window's foot.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -1474,3 +1491,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Jo, phone: 1. Land | The line over a reel ends at the inside of the frame's cream line, as it starts (Version 304): a made reel's page at twelve widths upright from 360 to 1280 and three sideways, on main and now; from 410 to 420 it takes two lines, not one ending 1 to 11 pixels past the frame, and is where it was at every other width; the site's layout and button-pressing checks on a reel's page | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Priya, 2560 x 1440: 3. Start a first reel | A player with My notes beside it is no wider than the page (Version 305): the frame's edges against the bar's and the foot's, and the picture's size, on the make page with 2560 x 1305, 1920 x 1200, 1920 x 1080 and 1536 x 730 of page and on a made reel's page with 1920 x 1080, main and now; the layout check on both at 1920 and the make page at 2560, and the button-pressing check | 4 | 4 |
 | 10 Dec 2026 | Dev, phone: 7. Come back | With no internet, Your kept reels under Try again takes the "You are not online" page to the reels kept on the phone (Version 306): kept a made reel on a 390 x 844 iPhone, cut the service off, opened a page never kept, tapped it and the reel, which played; measured at 320, 360 and 390 wide at three Make it comfy settings, and sideways at 740 x 360 | 4 on a phone | 4 on a phone, until marked again |
+| 10 Dec 2026 | Maureen, Dark paper: 2. Understand | On Dark paper, a paper button on the paper is a dark card framed in cream (Version 307): every paper button's colours, on the paper or a night band, on the privacy page and the home page with Make it comfy and the Menu open, main and now, and on a made reel's page now, at 1366 x 650 with the biggest letters; the layout check on the home and privacy pages on Dark paper, and the button-pressing check | 4 | 4, until marked again |
