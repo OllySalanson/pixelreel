@@ -1200,6 +1200,26 @@ the bar under the picture is under the first screen, the picture a rem clear of 
 fills the screen. Small, left for now: at 412 only, that line is one line wide enough to end 5
 pixels past the frame's right edge, inside its shadow.
 
+Rounds P13 to P15, walked 10 December 2026 after Versions 301 to 306, by touch, with the phone's
+own share sheet stood in for. P13: Dev, a returning maker on an iPhone at 390 x 844: a reel made
+and kept, a next reel made from My notes on its page, then Rename, Cancel and Delete on Your
+reels; nothing to fix there, and the line over a reel that ended past the frame from 410 to 420
+wide, left small in P12, was fixed (Version 304). P14: Dev again with no internet: a kept reel's
+page opens and plays, but a page never opened, Your reels too, is the "not online" page, whose
+kept reels were more than a screen down under its test card; Your kept reels under Try again now
+takes the page to them (Version 306). P15: a first visitor on an Android phone held sideways at
+915 x 412, 844 x 390 and 740 x 360, from landing to sharing: the home page's Play, a made reel's
+Play and its end fill the screen, and Send it to someone hands the phone's share sheet the reel's
+title, words and link from there. The marks stand as P12's, Come back a firmer 4.
+
+Left, as a question for Olly: on the make page held sideways, My notes is 369 pixels tall under
+the 72-pixel bar, so Make my reel is cut by the first screen's foot (377 to 433 pixels down on all
+three). A tap on a thing to try scrolls it whole into sight (288 to 344 at 740 x 360), and nobody
+types sideways without the keyboard covering most of the screen, so the flow holds. Fitting it would
+take a sideways make page of its own (My notes beside the player, or a bar that does not stay at
+the top): two rows of things to try side by side, or Add a note and Make my reel on one row, do
+not fit the panel's 452 pixels (Add a note took two lines).
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1492,3 +1512,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Priya, 2560 x 1440: 3. Start a first reel | A player with My notes beside it is no wider than the page (Version 305): the frame's edges against the bar's and the foot's, and the picture's size, on the make page with 2560 x 1305, 1920 x 1200, 1920 x 1080 and 1536 x 730 of page and on a made reel's page with 1920 x 1080, main and now; the layout check on both at 1920 and the make page at 2560, and the button-pressing check | 4 | 4 |
 | 10 Dec 2026 | Dev, phone: 7. Come back | With no internet, Your kept reels under Try again takes the "You are not online" page to the reels kept on the phone (Version 306): kept a made reel on a 390 x 844 iPhone, cut the service off, opened a page never kept, tapped it and the reel, which played; measured at 320, 360 and 390 wide at three Make it comfy settings, and sideways at 740 x 360 | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Maureen, Dark paper: 2. Understand | On Dark paper, a paper button on the paper is a dark card framed in cream (Version 307): every paper button's colours, on the paper or a night band, on the privacy page and the home page with Make it comfy and the Menu open, main and now, and on a made reel's page now, at 1366 x 650 with the biggest letters; the layout check on the home and privacy pages on Dark paper, and the button-pressing check | 4 | 4, until marked again |
+| 10 Dec 2026 | Phone rounds P13 to P15 | Rounds P13 to P15 on a phone on the card: a returning maker, a kept reel with no internet, and a first visitor held sideways from landing to sharing; one question left for Olly (Make my reel cut by the first screen on the make page held sideways) | as P12 | as P12, Come back a firmer 4 |
