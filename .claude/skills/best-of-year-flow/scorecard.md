@@ -1019,6 +1019,39 @@ scroll bar beside them is the test browser's, as a phone's lies over the page; a
 title goes from the visitor's question to the reel's own name, on one line where the question
 took two, with the keys under it where they were.
 
+Round P10, walked 10 December 2026 after Version 281: Lee, found by searching, on an Android
+phone at 360 x 740, looking around first (the home page, the Menu, four Questions opened, the
+privacy page), then asking about their energy letter in their own words with a photo of it
+through the paperclip, the wait, watching, held sideways at 740 x 360, sharing with the phone's
+own share sheet and coming back (76 pictures), marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 3 | 4 | 4 | 5 | 4 | 4 | 4 | **3** |
+| 2. Understand | 3 | 3 | 4 | 4 | 3 | 4 | 2 | **2** |
+| 3. Start a first reel | 3 | 3 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 4. Wait | 4 | 5 | 4 | 4 | 4 | 5 | 4 | **4** |
+| 5. Watch | 5 | 5 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 6. Share | 5 | 5 | 5 | 5 | 4 | 5 | 5 | **4** |
+| 7. Come back | 4 | 5 | 4 | 5 | 4 | 4 | 5 | **4** |
+
+Its 2 and most 3s are Olly's, asked again: the live privacy page opens "Draft: not final yet."
+and ends "Ask at: [contact to be added].", and no page says who runs Pixel Reel (step 2); By
+invitation (step 1); Claude, Make a pixel reel about this, and My notes with its arrow (steps 2
+and 3). Asked too, and answered: once a photo or a PDF was in My notes, Try one's room stayed
+empty, 125 pixels at 360, and nothing said what happens to the photo; Version 288 says it
+there, in the privacy page's own words. Kept, measured: with counting on, as live, the site's
+foot says "Visits are counted, never your words", not "No trackers"; held sideways the picture
+keeps 16 pixels to the screen's foot at 740 x 360, 844 x 390 and 667 x 375; the keys do not
+move when Play is pressed (the 27 pixels were between two pages, one made while waiting, which
+keeps the wait's room); the end card's empty band and the gap over Too much to take in? are
+copy mode's room for "Now paste the link...", which a phone with a share sheet does not keep;
+the clock runs true (the walk's screenshots were late, the machine being busy); the keys'
+widths follow their words, each 4.6 pixels round its word at 360; the audience cards' short
+lines are balanced four lines in a narrow column; Your reels' "Kept until" covers the copy on
+the phone too, which goes the same day. Small, left for now: a storyboard's number badge covers
+36 pixels of its scene's corner, which How it works' own pictures leave empty.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1291,3 +1324,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee, screen reader: 6. Come back | A poster is called by its lines with their stops, each against its word, and Rename and Delete say which reel (Version 285): what is read on the home page, an example's page and Your reels, before and after; Rename with a new name, and Delete then No, keep the keyboard on their key; the home page's posters and Your reels' keys the same to the pixel; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 3. Start a first reel | Each small key is named once, by its title, which a mouse held over it shows too (Version 286): name and description of My notes' three keys and the one-page player's dots, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 5. Watch | Press Play is taken out of the line a screen reader reads once the reel plays (Version 287): a reel made through the make page, ready, then played, its line and what is read before and after; the site's button-pressing check | 3 | 3 |
+| 10 Dec 2026 | Lee, phone: 3. Start a first reel | A photo or a PDF in My notes says what happens to it, in the privacy page's own words (Version 288): a photo and a PDF on the make page at 360, 390, 1280 and 320 with the biggest letters in OpenDyslexic, and on a reel's page at 360; Make my reel and the player where they were before it, at each | 3 on a phone | 3 on a phone (My notes and its arrow are Olly's), until marked again |
