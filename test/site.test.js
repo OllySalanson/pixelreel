@@ -1431,6 +1431,16 @@ describe('a short line of words', () => {
   });
 });
 
+describe("Make it comfy's choices", () => {
+  it('stand in rows as wide as the panel, not two and a third alone short of its edge', () => {
+    // round P4 on a phone: at 390 Letters, Size and Space between letters and lines each broke two and one, and Paper three,
+    // three and one, every row ending where its words did
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.pick label \{ position: relative; flex: 1 1 auto; cursor: pointer; margin: var\(--u\); \}/);
+    assert.match(css, /\n\.pick span \{ display: block; padding: 0\.55rem 1rem; text-align: center;/);
+  });
+});
+
 describe('the buttons at the top of the home page', () => {
   it('share a row where they fit, and where they do not are as wide as the widest of them, Watch this whole page too', () => {
     // one under the other they were each as wide as its words, three edges (round 97, Priya)
