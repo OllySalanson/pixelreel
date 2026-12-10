@@ -44,14 +44,20 @@ html { font-size: calc(100% * var(--size)); scroll-behavior: smooth; scroll-padd
    edges, on night, never the browser's light grey strip down a dark page (round 97, Priya). As wide as the browser's
    own, so it is as easy to take hold of, and never shorter than five times its width: on the home page at the biggest,
    roomiest letters, as long as the page is then, it was a pale square 11 pixels tall (round 113). Where colours are
-   forced, the system's own; where a browser cannot draw it so (Firefox), its colours. */
+   forced, the system's own; where a browser cannot draw it so (Firefox), its colours. The reel laid over the page, on the
+   night too, has the same. The panels laid over the page have it in their own paper's colours, whichever is chosen: Make
+   it comfy is taller than any laptop's screen, and the Menu than a window snapped to half of one, and both scrolled with
+   the browser's grey pill and its arrows on a paler strip (round 131, Lee). */
 @media (forced-colors: none) {
-  html::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }
-  html::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }
-  html::-webkit-scrollbar-thumb:hover, html::-webkit-scrollbar-thumb:active { background: var(--cream); }
-  html::-webkit-scrollbar-button { display: none; }
-  html::-webkit-scrollbar-corner { background: var(--night); }
-  @supports not selector(::-webkit-scrollbar) { html { scrollbar-color: var(--mist) var(--night); } }
+  :is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }
+  :is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }
+  :is(html, .theatre)::-webkit-scrollbar-thumb:hover, :is(html, .theatre)::-webkit-scrollbar-thumb:active { background: var(--cream); }
+  :is(html, .theatre, .comfort, .menu)::-webkit-scrollbar-button { display: none; }
+  :is(html, .theatre)::-webkit-scrollbar-corner { background: var(--night); }
+  :is(.comfort, .menu)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }
+  :is(.comfort, .menu)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }
+  :is(.comfort, .menu)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu)::-webkit-scrollbar-thumb:active { background: var(--ink); }
+  @supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--mist) var(--night); } .comfort, .menu { scrollbar-color: var(--ink-soft) var(--card); } }
 }
 /* a part of the page a link leads to (the bar's How it works, Examples and Questions) starts right under the bar and its
    shadow, as tall as boot.js measures it (--bar): with the room kept over anything brought into sight, a strip of the part
@@ -1367,7 +1373,7 @@ dialog { color: var(--ink); }
 .menu-list.words-under span:last-child { flex-basis: 100%; }
 .menu-list .px { flex: none; width: 2.25rem; height: auto; }
 .menu-list .aa { flex: none; width: 2.25rem; text-align: center; font-weight: 800; font-size: 1.5rem; letter-spacing: 0; }
-.menu .btn-big { width: calc(100% - var(--u) * 2); }
+.menu .btn-big { width: calc(100% - var(--u) * 2); padding-inline: 1rem; }   /* the menu's width whatever its room, which only says when its words break: at 1.75rem a side, Add Pixel Reel to Claude kept one line by less than a pixel beside a scrollbar 15 pixels wide, and broke beside Windows' 17 or this site's 16 (round 131, Lee) */
 
 /* ---------------------------------------------------------------- make it comfy, tried on the page */
 /* Big buttons on the home page, each of which switches one choice on, and off again. As

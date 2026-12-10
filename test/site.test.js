@@ -1543,18 +1543,31 @@ describe('the page\'s scrollbar', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const block = `${css.split('\n@media (forced-colors: none) {\n')[1]?.split('\n}\n')[0] ?? ''}\n`;   // where colours are forced, none of it
     for (const rule of [
-      'html::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }',
-      'html::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }',
-      'html::-webkit-scrollbar-button { display: none; }',
-      '@supports not selector(::-webkit-scrollbar) { html { scrollbar-color: var(--mist) var(--night); } }',
+      ':is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }',
+      ':is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }',
+      ':is(html, .theatre, .comfort, .menu)::-webkit-scrollbar-button { display: none; }',
+      '@supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--mist) var(--night); } .comfort, .menu { scrollbar-color: var(--ink-soft) var(--card); } }',
     ]) assert.ok(block.includes(`  ${rule}\n`), rule);
+  });
+
+  it('is the panels\' too, in their own paper\'s colours, as wide and as long at least as the page\'s', () => {
+    // Make it comfy, taller than any laptop's screen, and the Menu, in a window snapped to half of one, scrolled with the
+    // browser's grey pill and its arrows on a paler strip (round 131, Lee)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const block = `${css.split('\n@media (forced-colors: none) {\n')[1]?.split('\n}\n')[0] ?? ''}\n`;
+    for (const rule of [
+      ':is(.comfort, .menu)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }',
+      ':is(.comfort, .menu)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }',
+      ':is(.comfort, .menu)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu)::-webkit-scrollbar-thumb:active { background: var(--ink); }',
+    ]) assert.ok(block.includes(`  ${rule}\n`), rule);
+    for (const panel of ['comfort', 'menu']) assert.match(css, new RegExp(`\\n\\.${panel} \\{ position: fixed;[^}]*overflow: auto; \\}`), `${panel}: still the one that scrolls`);
   });
 
   it('has a bar never shorter than five times its width, so it can be seen and taken hold of on the longest page', () => {
     // round 113: on the home page at the biggest, roomiest letters it was a pale square 11 pixels tall (8 wide)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    const thumb = /\n {2}html::-webkit-scrollbar-thumb \{ min-height: calc\(var\(--u\) \* (\d+)\);[^}]*border: var\(--u\) solid var\(--night\); \}/.exec(css);
-    const track = /\n {2}html::-webkit-scrollbar \{ width: calc\(var\(--u\) \* (\d+)\);/.exec(css);
+    const thumb = /\n {2}:is\(html, \.theatre\)::-webkit-scrollbar-thumb \{ min-height: calc\(var\(--u\) \* (\d+)\);[^}]*border: var\(--u\) solid var\(--night\); \}/.exec(css);
+    const track = /\n {2}:is\(html, \.theatre\)::-webkit-scrollbar \{ width: calc\(var\(--u\) \* (\d+)\);/.exec(css);
     assert.ok(thumb && track, 'a least height for the bar, set in from the scrollbar\'s edges by its border');
     const shown = { long: Number(thumb[1]) - 2, wide: Number(track[1]) - 2 };   // less the border at each end and each side, in pixels of 4
     assert.equal(shown.long, 5 * shown.wide);

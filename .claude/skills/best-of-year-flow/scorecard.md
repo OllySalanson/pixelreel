@@ -474,6 +474,28 @@ the picture's corner on the home page and beside the bar on a reel's page; Try o
 edge, a suggestion's, gold when chosen; the page growing below the first screen while she
 waits, the scenes listed under the reel as they are written.
 
+Lee walked again 10 December 2026, round 131, after Version 266 (their 1920 x 1080 laptop at
+125% with the browser snapped to half the screen beside the letter, so the site laid out 768 x
+730, its in-between width, the first walk there; with a stand-in trackpad), looking round first
+(the home page, the Menu's Questions and "Can another voice read it?", the privacy page), then
+giving the make page a photo of the letter with the paperclip and a question in their own
+words; marked by a fresh agent: Land 3, Understand 3, Start 3, Wait 4, Watch 3, Share 4, Come
+back 4. Land's, Understand's and Start's 3s rest on Olly's own: By invitation (its first pick),
+Free small and grey, Works with every Claude plan, Claude, the privacy page's Draft, no one
+named behind the site, My notes and Add a note, the send arrow beside Make my reel; and nothing
+at the paperclip says what happens to a photo given (words for Olly). Watch's on the walk's
+reel starting again at its end (the walk pressed Play there) and Sound on (Olly's). Measured:
+Make it comfy, at every computer size, and the Menu, at this width, scrolled with the browser's
+grey pill and its arrow (Version 268 took it). Not faults: edges with a half-tone column, the
+browser's 1.25 to a pixel; the wait's bar full and then empty and its marks moving (round 123);
+a reel's page in its narrower column at this width; the full screen key in the picture's corner
+on the home page and beside the bar on a reel's page; Your reels' small Play (Olly's); the
+teal button's words beside other pages (Olly's). Not yet measured: the row under a reel ending
+5 screen pixels past the player's frame at this width; the send arrow nearer its corner than
+the paperclip is to its own; Try one's words starting left of Add a note's; the band left when
+a photo takes Try one's place; a pixel of the page over the top bar at one scroll; the home
+page's "Press Play and Peter will" breaking early.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -1092,3 +1114,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Priya: 5. Watch | Held still, a reel's picture is held still while it plays too (Version 261): sampled every half second for six seconds after Play on the home page and in the player on one page, with Reduce motion on, Still chosen and neither, before (12 different in the first scene) and after (1, and a new one at Next); the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen: 5. Watch | The playhead is drawn over the marks where scenes start (Version 264): the bar's middle row read after Play, Pause and Next at 1280 x 800 on the home page, at 100% and 150%, and in the player on one page, before (the playhead cut in two) and after (whole); the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen: 1. Land | The plug in the bar's Claude box is as far in from its edge as the word is from the other (Version 266): the room on each side read from pictures of the box at five computer sizes, 150%, the biggest letters, OpenDyslexic and between 560 and 639 wide, and its width, before and after; the site's layout check at 1280, 1366 and 390 and its button-pressing check | 3 | 3 |
+| 10 Dec 2026 | Lee: 3. Start | Make it comfy and the Menu scroll with the site's own square bar (Version 268): both panels pictured scrolled at 1280 x 800, 1920 x 1080 and 768 x 730 (125%) and on night paper, before and after; every part of the Menu measured against main; the site's layout check at 1280, 768, 390 and 320 and its button-pressing check at 1280, 768 and 390 | 3 | 3 |
