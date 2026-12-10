@@ -6029,3 +6029,22 @@ they were not checked by speech-to-text this time.
 | The make page at 1920 x 1080 of page (a browser filling a taller screen), its left edge one and a half times as big, with a red line where the bar's logo starts: main (left), the frame's cream edge 8 pixels left of it, and now (right), on it |
 | --- |
 | ![Two tall strips of the make page's left edge: the Pixel Reel logo in the bar at the top, and under it the cream frame round the player, with How to make a pixel reel and Back. On the left the frame's edge is a little left of the red line through the logo's start; on the right it lies on the line.](log/v305-the-player-on-the-pages-line.jpg) |
+
+### Version 306
+
+- **The reels kept on a phone are a button away when there is no internet.** With no
+  internet, any page the phone has not kept (Your reels too, until it has been opened once)
+  is the "You are not online" page, and the reels kept there, which still play, are listed
+  under its test card. On a phone that put the first kept reel more than a screen down: it
+  started at 1129 pixels on a 390 x 844 screen, with nothing at the top to say it was there
+  but "A reel only does if you pressed Keep it under it" (round P14 on a phone). Leaving the
+  test card out would not have been enough: the reel would still start 50 pixels under the
+  foot of the screen at 390 x 844, and 209 at 360 x 740. Now, once there is a reel to show,
+  "Your kept reels" stands under Try again, and takes the page to them: tapped, the reel's
+  poster is whole on the screen under the bar, and a tap on it plays it. The words fit one
+  line, and two with the biggest letters, as Back to the start does (Watch a reel you kept
+  took three at 320 wide). With nothing kept the page is as it was.
+
+| The page with no internet on a 390 x 844 phone with a reel kept: main (left), now (middle), and after Your kept reels is tapped (right) |
+| --- |
+| ![Three pictures of the You are not online page on a phone. Left, Try again and Back to the start, then a test card at the foot of the screen. Middle, a third button, Your kept reels, stands between them. Right, the page has moved to Kept on this device, Your reels still play, with the kept reel's poster whole on the screen.](log/v306-your-kept-reels-a-button-away.jpg) |
