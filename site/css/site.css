@@ -1118,12 +1118,14 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
    the line had the only grey scrollbar on the page). And square, as the site's pixels are, a little in from the frame,
    with no arrows at its ends: given only its colours, the browser drew a rounded pill with a loose triangle at each end,
    the lower one beside the arrow key (round 97: Priya pasted in a long article). Where a browser cannot draw it so
-   (Firefox), its colours. */
+   (Firefox), its colours. On a track of dusk blue, and never shorter than four times its width, as the page's own
+   is never shorter than three: with nothing under it, a letter pasted in whole (round 150, Lee) left a cream block
+   the size of a key's edge standing loose beside the arrow key, a stray mark, not a bar that scrolls. */
 :is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar { width: calc(var(--u) * 2); background: transparent; }
-:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-track { margin-block: var(--u); background: transparent; }
-:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-thumb { background: var(--frame); }
+:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-track { margin-block: var(--u); background: var(--dusk); }
+:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 8); background: var(--frame); }
 :is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-button { display: none; }
-@supports not selector(::-webkit-scrollbar) { .mynotes-list, .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--night); } }
+@supports not selector(::-webkit-scrollbar) { .mynotes-list, .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--dusk); } }
 .mynotes-list > :first-child { margin-top: auto; }
 .mynotes-note { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: var(--u) var(--u) var(--u) calc(var(--u) * 3); background: #1d3050; font-size: 1.125rem; line-height: 1.45; }
 .mynotes-note > p { max-width: none; padding-block: 0.25rem; }
