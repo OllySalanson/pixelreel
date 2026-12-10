@@ -1439,6 +1439,14 @@ describe("Make it comfy's choices", () => {
     assert.match(css, /\n\.pick label \{ position: relative; flex: 1 1 auto; cursor: pointer; margin: var\(--u\); \}/);
     assert.match(css, /\n\.pick span \{ display: block; padding: 0\.55rem 1rem; text-align: center;/);
   });
+
+  it('are each marked as chosen the same way, a paper too: gold, with no bar under it that the others have not', () => {
+    // round 113, Maureen: the chosen Cream had a dark gold bar under it as well as its gold, which the chosen Biggest and
+    // Roomy above it had not, since the site's first version
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.pick input:checked \+ span \{ background: var\(--gold\); color: #141b2d; font-weight: 700; \}/);
+    assert.doesNotMatch(css, /pick-paper/, 'no rule of its own for a chosen paper');
+  });
 });
 
 describe('the buttons at the top of the home page', () => {

@@ -394,8 +394,9 @@ her size, 19 at the usual letters (Version 245 took it); in Make it comfy, Done 
 the panel scrolled, at every size, and under its heading in OpenDyslexic at every size (Version 248
 took both); the player 9 pixels higher once Play was pressed was the walk's (its press puts what it
 presses in the middle of the screen). Not yet measured: the box's first line cut by its top edge
-once her question fills it; the chosen Cream with a dark gold bar under it that the chosen Biggest
-and Roomy have not.
+once her question fills it. Measured since too: the chosen Cream with a dark gold bar under it that
+the chosen Biggest and Roomy have not, on every paper chosen, since the site's first version (Version
+249 took it).
 
 ## Why each mark under 5
 
@@ -869,3 +870,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 2. Understand | Round P4 marked; on a phone, no short line of words ends on a word or two, and no list on one word (Version 246): nine of them at 390, 360 and 320, before and after; lines ending on one word on ten pages at four widths, 44 to 7 | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Sam, phone: 1. Land | Make it comfy's choices stand in rows as wide as the panel (Version 247): every row's last choice on the panel's edge at 320, 390 and 1280, with usual and with the biggest letters | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Maureen: 1. Land | Done is always in sight in Make it comfy (Version 248): the panel scrolled to a third, two thirds and its end at 1366 x 650, 1280 x 800, 1920 x 1080 and 390 x 844, at the usual and the biggest, roomy OpenDyslexic, and the menu; its head's rows in OpenDyslexic at every size and spacing; choices reached from the keyboard | 3 | 3 |
+| 10 Dec 2026 | Maureen: 1. Land | A chosen paper is marked as every other chosen choice is (Version 249): Make it comfy's Paper with Cream, Blue and Dark chosen at 1366 x 650 drawn at 2x, before and after; the site's layout check at all 27 settings and its button-pressing check at 1366 and 390 | 3 | 3 |

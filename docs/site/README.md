@@ -4895,3 +4895,18 @@ they were not checked by speech-to-text this time.
 | Make it comfy at 1366 x 650, scrolled a third of the way down: before (left) and after (right), at the usual letters (top) and at the biggest, roomy OpenDyslexic (bottom) |
 | --- |
 | ![Four pictures of the Make it comfy panel scrolled part of the way down. Left, before: its choices fill the panel to its top edge, with no heading and no Done in sight. Right, after: Make it comfy and its Done button stay across the top of the panel, with a dark line under them and the choices going under it.](log/v248-done-always-in-sight.jpg) |
+
+### Version 249
+
+- **A chosen paper is marked as every other chosen choice is.** In Make it comfy, the chosen
+  paper had a dark gold bar under it as well as its gold, which no other chosen choice had: the
+  chosen Normal or Biggest just above it is gold, and that is all (round 113, Maureen). The bar
+  was there from the site's first version, meant, it seems, to mark a chosen paper that kept its
+  own colour; but the gold every chosen choice takes has always covered that colour, so the bar
+  only doubled the mark, on Paper alone. It is gone. A chosen paper is gold with its dark frame
+  and bold words, as the rest are, and the page round it shows its colour. In high contrast, as
+  before, every chosen choice is the system's highlight.
+
+| Make it comfy's Size, Space between letters and lines, and Paper, at 1366 x 650 drawn at 2x, with Cream, Blue and Dark paper chosen (top to bottom): before (left) and after (right) |
+| --- |
+| ![Three pairs of pictures of Make it comfy's choices. On the left, the chosen paper, Cream, Blue or Dark, is gold with a thick dark gold bar under it, while the chosen Normal above it is gold alone. On the right, the chosen paper is gold alone too.](log/v249-chosen-paper-like-the-rest.jpg) |
