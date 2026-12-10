@@ -3770,6 +3770,13 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
     const rule = /\nhtml\[data-paper="night"\] \.handset \.px \{ filter: ([^}]*) \}/.exec(css)?.[1] ?? '';
     assert.equal(rule.split('var(--line))').length - 1, 4, 'an edge on each of its four sides');
   });
+
+  it('makes a paper button on the paper its dark card framed in cream, so the cream one is never the brightest thing there, and leaves one on a night band cream', () => {
+    const rule = /\nhtml\[data-paper="night"\] \.btn-paper:not\(([^)]*)\) \{ ([^}]*) \}/.exec(css);
+    assert.ok(rule, 'a rule for a paper button on Dark paper');
+    assert.deepEqual(rule[1].split(', '), ['.night .btn-paper', '.theatre .btn-paper'], 'not on a night band, nor on the reel laid over the page');
+    for (const [name, value] of [['--bg', 'var(--card)'], ['--fg', 'var(--ink)'], ['--edge', 'var(--line)'], ['--lip', 'var(--tint)']]) assert.ok(rule[2].includes(`${name}: ${value};`), name);
+  });
 });
 
 describe("a reel's own QR code", () => {

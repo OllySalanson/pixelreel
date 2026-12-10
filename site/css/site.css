@@ -131,6 +131,11 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 .btn-big { min-height: 4.25rem; padding: 0.85rem 1.75rem; font-size: 1.375rem; }
 .btn-small { min-height: 2.75rem; padding: 0.4rem 1rem; font-size: 1.0625rem; }
 .btn-paper { --bg: #fffcf2; --lip: #c9c4a3; }
+/* on Dark paper, a paper button on the paper is the paper's own card, framed in its cream line as the bar's keys are: its
+   cream, made for cream paper, was the brightest thing on the dark page, brighter than the gold button it stands second
+   to (Read this page to me, See every choice, Make it comfy's Done, the Menu's Close: round 152, Maureen). On a night
+   band, and the reel laid over the page, it is cream on any paper, as it always was */
+html[data-paper="night"] .btn-paper:not(.night .btn-paper, .theatre .btn-paper) { --bg: var(--card); --lip: var(--tint); --fg: var(--ink); --edge: var(--line); }
 .btn-teal, .btn-reel { --bg: var(--teal); --lip: var(--teal-lip); }
 .btn-reel::before { content: ''; flex: none; width: 0.7em; height: 0.8em; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
 .night .btn, .top .btn, .theatre .btn { --edge: #05080f; }
