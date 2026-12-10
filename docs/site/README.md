@@ -5253,3 +5253,29 @@ they were not checked by speech-to-text this time.
 | The right edge of Make it comfy at 1280 x 800, the Menu at 768 x 730 (125%), and Make it comfy on night paper, each scrolled a little, drawn three times as big: before (left of each pair) and after (right) |
 | --- |
 | ![Three pairs of narrow strips. In each left one, a rounded grey bar with a small grey arrow above it on a paler or darker grey strip; in each right one, a square bar in the panel's own ink, dark on cream or pale blue on night, with no arrow.](log/v268-panels-scrollbar.jpg) |
+
+### Version 269
+
+- **At the biggest letters on a phone, no card, menu row or hello ends on a word alone.** A
+  paragraph's lines are `pretty`, but at the biggest letters Chrome let "sent to a voice /
+  company.", "No cookies. No / trackers. No / adverts.", "you can take in at a / glance." and
+  "plays with no / internet." through. The teal hello at the top of the home page broke
+  inside its first sentence, "By invitation, for / now. Hello.", and the Menu's rows were
+  "Make a pixel / reel" and "Add to your / phone" (round P7 on a phone, Maureen). Now a
+  card's words are balanced, as a person's already were, and so are the Menu's, as Make it
+  comfy's are; "no internet" is kept together; and the hello keeps "for now" together and
+  breaks only between its sentences where the first fits a line, "By invitation, for now. /
+  Hello.", or else "By invitation, / for now. Hello." at 320. Hello. is a sentence of its
+  own, so it may stand alone. A sweep of the home page at 320, 360 and 390, at Bigger and
+  Biggest and the usual letters, and at 1280, finds no sentence in a card, the menu or the
+  hello ending on one word. What it still finds is kept: two-word names, which must break
+  somewhere ("Bigger / letters", "Hear / Charles"), three-word headings in two lines ("Your
+  mind / wanders"), the letter on the home page, which is meant to be hard to read, and
+  answers in Questions and headings at 320 at the biggest letters. Also kept: "Hear any /
+  words / you press" (two lines would need 10 more pixels than the button has beside its
+  picture), "The ones / people / ask most.", and the questions' balanced lines ("Does it /
+  cost anything?", Version 238).
+
+| At the biggest letters, on main (left) and now (right): the hello and Your words stay put at 390, the next three at 360, and the Menu's two rows at 390 |
+| --- |
+| ![Seven pairs. The teal hello By invitation, for / now. Hello. becomes By invitation, for now. / Hello. The voice is made by / Pixel Reel itself, not / sent to a voice / company. becomes The voice is made / by Pixel Reel / itself, not sent to / a voice company. Short captions you / can take in at a / glance. becomes Short captions / you can take / in at a glance. No cookies. No / trackers. No / adverts. becomes No cookies. / No trackers. / No adverts. The paragraph about adding Pixel Reel to a phone ends it still plays with no / internet. and now it still plays with / no internet. In the menu, Make a pixel / reel becomes Make a / pixel reel, and Add to your / phone becomes Add to / your phone.](log/v269-no-word-alone-at-the-biggest-letters.jpg) |

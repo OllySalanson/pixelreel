@@ -1474,6 +1474,22 @@ describe('a short line of words', () => {
     assert.match(html.home, /<p class="lead even"><span class="whole">Which, let's be honest,<\/span> is most of us\.<\/p>/);
     assert.match(html.home, /<p class="even">Your choices are remembered on this device only\.<\/p>/);
   });
+
+  it('leaves no card\'s words, or the hello at the top, on a word alone at the biggest letters on a phone', () => {
+    // round P7 on a phone, Maureen: pretty let "sent to a voice / company.", "No / adverts.", "at a / glance." and "plays with
+    // no / internet." through, and "By invitation, for / now. Hello." broke inside its first sentence
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.point p \{[^}]*text-wrap: balance; \}/);
+    assert.match(css, /\n\.facts p \{[^}]*text-wrap: balance; \}/);
+    assert.match(css, /\n\.person p \{[^}]*text-wrap: balance; \}/, 'as a person\'s were already');
+    assert.match(html.home, /And a reel you keep on it still plays with no&nbsp;internet\.<\/p>/);
+    // Hello. is a sentence of its own, so it may stand alone where By invitation, for now. fills the line before it
+    assert.match(html.home, /<p class="chip chip-hello">By invitation, for&nbsp;now\. Hello\.<\/p>/);
+    assert.match(css, /\n\.chip-hello \{ text-wrap: wrap; \}/);
+
+    // nor a word in the menu: "Make a pixel / reel", "Add to your / phone"
+    assert.match(css, /\n\.menu-list span:last-child \{ flex: 1 1 9ch; text-wrap: balance; \}/);
+  });
 });
 
 describe("Make it comfy's choices", () => {
@@ -2360,7 +2376,7 @@ describe('before the page is drawn', () => {
       assert.equal(boot({ mine: none }).page.html.dataset.mine, undefined, String(none));
     }
     // the home page has both greetings, and the stylesheet shows one, so nothing changes once the scripts run
-    assert.match(html.home, /<p class="chip chip-hello">By invitation, for now\. Hello\.<\/p>\s*<p class="chip chip-back"><a href="\/yours">Welcome back\. Your reels <span aria-hidden="true">&gt;<\/span><\/a><\/p>/);
+    assert.match(html.home, /<p class="chip chip-hello">By invitation, for&nbsp;now\. Hello\.<\/p>\s*<p class="chip chip-back"><a href="\/yours">Welcome back\. Your reels <span aria-hidden="true">&gt;<\/span><\/a><\/p>/);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.chip-back \{ display: none; \}\n:root\[data-mine\] \.chip-back \{ display: inline-block; \}\n:root\[data-mine\] \.chip-hello \{ display: none; \}/);
     // pressed anywhere on it, frame and all, and at least a finger's height: its words alone were 29 pixels (round P5 on a phone, Dev)
