@@ -5801,3 +5801,24 @@ they were not checked by speech-to-text this time.
 | A reel filling the screen of a phone held sideways at 740 x 360, with the biggest letters in OpenDyslexic spaced widest: before (left) and now (right) |
 | --- |
 | ![Two pictures of a phone on its side playing How to read your gas meter, full screen. On the left the meter is small at the top, and under the strip the words Write down the numbers, left to right run in a narrow column under four keys in a row, Back over the word numbers. On the right the meter is bigger, and under the strip the words sit in three lines at the left beside the keys two by two: Back and Pause, Next and Sound on.](log/v293-full-screen-sideways-words-room.jpg) |
+
+### Version 294
+
+- **Aa stays in the bar after the plug has gone.** Where the bar across the top runs out of
+  room it lets go of one thing at a time, and the comfort box, Aa, went before Claude's plug.
+  So with the biggest letters at 360 and 390, with bigger letters or OpenDyslexic at 360, and
+  with the usual letters at 320, Aa was gone from the bar, and with the biggest letters it went
+  the moment they were chosen with it: whoever had just made the letters bigger lost the box
+  that did it, and Make it comfy was the menu's eighth row, 1,180 pixels down it at 360 (round
+  P11 on a phone, Maureen). Now the plug goes first (the menu still holds it, a big gold Add
+  Pixel Reel to Claude); then Reelie gets smaller and Menu, Make and Aa a little narrower (a
+  quarter of a rem at their sides, Aa still 2.75rem square); and only then, last of all, Aa
+  goes. Measured on the home page at 320, 360, 390 and 412 with the usual letters, bigger,
+  the biggest, OpenDyslexic, the widest spacing, and the most of each: Aa is now in the bar in
+  every case but 320 wide with two of the three raised or all three, where Reelie, Menu and
+  Make alone fill it. Where both fit, as with the usual letters at 360 and wider, nothing has
+  moved. On a wider screen the bar never gets this far.
+
+| The bar across the top on a phone, main (left) and now (right): at 320 with the usual letters, at 360 in OpenDyslexic, and at 360 and 390 with the biggest letters in OpenDyslexic spaced widest |
+| --- |
+| ![Four pairs of a phone's bar. In each, Reelie, Menu and the gold Make. On the left, the first, second and fourth end with Claude's plug in a framed box and the third has no box after Make; on the right all four end with a framed box reading Aa in gold, in the third and fourth with Reelie a little smaller.](log/v294-aa-outlasts-the-plug.jpg) |

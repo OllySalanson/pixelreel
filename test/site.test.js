@@ -2507,7 +2507,7 @@ describe('before the page is drawn', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), layout = readFileSync(root('site/layout.html'), 'utf8');
     assert.match(css, /\n\.top-comfort, \.top-menu, \.top-add \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
     assert.match(css, /\n\.top \.top-make \{ margin-block: 0;/, 'Make keeps the button\'s own margin at its sides, a frame\'s width');
-    assert.match(css, /\n\.top-add \+ \.top-comfort \{ margin-left: calc\(var\(--u\) \* 2\); \}/, 'so two frames side by side have that once more');
+    assert.match(css, /\n\.top-in:not\(\[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.top-add \+ \.top-comfort \{ margin-left: calc\(var\(--u\) \* 2\); \}/, 'so two frames side by side have that once more, and only then: hidden, the plug is still Aa\'s neighbour');
     assert.match(layout, /<\/a>\n\s*<button class="top-comfort"/, 'Aa straight after the plug');
   });
 
@@ -3795,7 +3795,11 @@ describe('the menu, where the bar has no room for its links', () => {
 
   it('holds Make it comfy and Add to Claude, the last two things the bar lets go of', () => {
     assert.match(menuOf(html.home), /<button type="button" data-open="comfort"><span class="aa" aria-hidden="true">Aa<\/span><span>Make it comfy<\/span><\/button>/);
-    assert.match(css, /\[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.top-comfort, \.top-in:is\(\[data-tight="8"\], \[data-tight="9"\]\) \.top-add \{ display: none; \}/);
+    // round P11 on a phone, Maureen: Aa went before the plug, with the biggest letters at 360 and 390, bigger letters or
+    // OpenDyslexic at 360 and the usual letters at 320, just after it was used; Make it comfy was the menu's eighth row
+    assert.match(css, /\[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.top-add, \.top-in\[data-tight="9"\] \.top-comfort \{ display: none; \}/, 'the plug first, Aa last of all');
+    assert.match(css, /\n\.top-in:is\(\[data-tight="8"\], \[data-tight="9"\]\) \.logo \.px \{ width: 1\.5rem; \}/, 'Reelie a little smaller before Aa goes');
+    assert.match(css, /\n\.top-in:is\(\[data-tight="8"\], \[data-tight="9"\]\) :is\(\.top-menu, \.top-comfort, \.top-make\) \{ padding-inline: 0\.25rem; \}/, 'and Menu, Make and Aa a little narrower, so Aa stays at 360 with the most of all three');
     assert.match(css, /:where\(\.menu-list > \*\) \{ display: flex; \}/, 'a row that is no use on a home screen can still be hidden');
   });
 

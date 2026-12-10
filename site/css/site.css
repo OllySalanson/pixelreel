@@ -139,10 +139,13 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 /* When the bar would not fit on one row, boot.js lets go of one thing at a time: the "now"
    of "Make a pixel reel now", then its links (a Menu button takes their place, and opens them
    as a list), the name beside Reelie, the word Claude beside its plug, the "pixel", then the rest
-   but "Make", then the comfort box, and last the Add button (the menu holds both). Each but
-   the "pixel" and the last two is still there for a screen reader. Last of all, with the
-   biggest letters on the narrowest phone, Reelie and the Menu button take a little less room. */
-.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-nav, .top-in:is([data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-comfort, .top-in:is([data-tight="8"], [data-tight="9"]) .top-add { display: none; }
+   but "Make", then the Add button; then Reelie and the Menu button take a little less room, and
+   last of all the comfort box goes (the menu holds both). Each but the "pixel" and those two is
+   still there for a screen reader. Aa outlasts the plug, as whoever chose bigger letters with it
+   looks for it where they found it: it went first, with the biggest letters at 360 and 390, with
+   bigger letters or OpenDyslexic at 360 and with the usual letters at 320, and Make it comfy was
+   the menu's eighth row, two screens down it with the biggest letters (round P11 on a phone, Maureen) */
+.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-nav, .top-in:is([data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-add, .top-in[data-tight="9"] .top-comfort { display: none; }
 .top-in[data-tight] .top-make-now,
 .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo span,
 .top-in:is([data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-add-more,
@@ -151,9 +154,9 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
    it was named Make a pixel reel now, and someone who presses by saying what they see ("Tap Make a reel") missed it
    (round P5 on a phone). Named Make a reel now, it starts with them, and with Make, all that is left of them last of all */
 .top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-make-more { display: none; }
-.top-in[data-tight="9"] .logo { padding-right: 0; }
-.top-in[data-tight="9"] .logo .px { width: 1.5rem; }
-.top-in[data-tight="9"] .top-menu { padding-inline: 0.25rem; }
+.top-in:is([data-tight="8"], [data-tight="9"]) .logo { padding-right: 0; }
+.top-in:is([data-tight="8"], [data-tight="9"]) .logo .px { width: 1.5rem; }
+.top-in:is([data-tight="8"], [data-tight="9"]) :is(.top-menu, .top-comfort, .top-make) { padding-inline: 0.25rem; }
 .top-menu { display: none; }
 .top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-menu { display: inline-flex; }
 .top-nav { display: flex; gap: 0.25rem; }
@@ -165,7 +168,8 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 /* two framed boxes side by side as far apart as each is from Make: their frames are drawn outside them, and Make's dark edge all
    but vanishes into the bar, so the plug's and Aa's frames stood 4 pixels apart where every other gap was 8 (16 where the rest
    were 20, on a wider screen; round P6 on a phone, Sam) */
-.top-add + .top-comfort { margin-left: calc(var(--u) * 2); }
+/* (only where the plug is there: hidden, it is still Aa's neighbour) */
+.top-in:not([data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-add + .top-comfort { margin-left: calc(var(--u) * 2); }
 /* Add to Claude: a small box beside Make it comfy, with a plug and the word Claude (the word goes first when room is short) */
 /* the plug as far in from its edge as the word is from the other: pulled 0.2rem out over the room round it, it stood 6.4
    pixels in and the word 10.6 (round 129, Maureen). The box as wide as it was, with the word and without it */
