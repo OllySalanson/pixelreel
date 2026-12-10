@@ -54,7 +54,7 @@ describe('My notes', () => {
 
   it('says what a reel was asked for while it is written, on the device that asked, in a few words on one line', () => {
     const s = storage();
-    sentFirst(s, 'r1', ['How does a plane\n  stay up?', 'and a glider?']);
+    sentFirst(s, 'r1', ['How does a plane \t stay up? ', 'and a glider?']);
     assert.equal(askedFor(s, 'r1'), 'How does a plane stay up?', 'the first note, on one line');
     const long = 'Explain this letter from the council about my council tax band changing next April please';
     sentFirst(s, 'r2', [' ', long]);
@@ -64,6 +64,14 @@ describe('My notes', () => {
     sentFirst(s, 'r3', [`https://example.com/${'a'.repeat(80)}`]);
     assert.equal(askedFor(s, 'r3'), `https://example.com/${'a'.repeat(ASKED_MAX - 20)}…`, 'a link with no spaces is cut where it must be');
     assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n\.reel-title \{[^}]*overflow-wrap: anywhere;/, 'and breaks anywhere in the player, rather than widen it');
+    // nor for writing pasted in, a letter say, whose first words are its greeting and its account number (round 150, Lee):
+    // of more than one line, or longer than a request may be, as it is sent (given.js)
+    sentFirst(s, 'r5', ['Dear Customer,\n\nAccount number: 4471 2290 18\nYour annual energy statement']);
+    assert.equal(askedFor(s, 'r5'), '', 'a letter of many lines');
+    sentFirst(s, 'r6', [`My bill went up. ${'It says the standing charge changed. '.repeat(20)}`]);
+    assert.equal(askedFor(s, 'r6'), '', 'writing longer than a request may be');
+    sentFirst(s, 'r7', [`Why did my bill go up?${' '.repeat(5)}`]);
+    assert.equal(askedFor(s, 'r7'), 'Why did my bill go up?', 'a question that ends with spaces is still a question');
     // nothing to say: a photo or a PDF alone, a reel asked for elsewhere, once its page knows how it went, or a browser that keeps nothing
     sentFirst(s, 'r4', []);
     assert.equal(askedFor(s, 'r4'), '');

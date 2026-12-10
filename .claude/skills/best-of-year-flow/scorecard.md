@@ -606,10 +606,24 @@ moved Too much to take in? 35 to 57 pixels at some settings (Version 296 took it
 faults: the page moving on Play, Keep and typing (the walk's presses, which scroll the button
 to the middle of the screen); OpenDyslexic spaced out (its own letters); the length 0:40 and
 then 0:39 (the lines' real lengths coming in, round 123); the four keys of a row each as wide
-as its words. Real and small, still to take: with Chrome's letters at Very large, three stars
+as its words. Real and small: with Chrome's letters at Very large, three stars
 in a row on the hero's top row of sky, 8 pixels under the bar, where the room kept round the
-words (9 of the scene's pixels) leaves that one row of sky over them. The rest rests on Olly's
+words (9 of the scene's pixels) leaves that one row of sky over them (Version 298 took it). The rest rests on Olly's
 own (By invitation, Claude, Peter, My notes and Add a note, the many makes, the send arrow).
+
+Lee walked again 10 December 2026, round 150, after Version 298 (1536 x 730 at 125% and a mouse,
+at live pace), looking around first (the home page, Questions, the privacy page) and then, the
+first walk so, pasting the whole of their energy company's letter (322 words, a greeting and
+an account number first) into the make page's box as it came; marked by a fresh agent: Land 4,
+Understand 3, Start 3, Wait 4, Watch 3, Share 4, Come back 4. Measured: while the reel was
+written, the letter's first words stood as its name, "Dear Customer, Account number…" under
+the picture and the whole account number in the tab, and so in the browser's history
+(Version 300 took it). Not faults: the strip over the bar at the top (the imitated 125%'s part
+pixels); the page moving on a press (the walk's); My notes empty once the reel is asked for
+(the notes go with it, and come back if it fails); 0:40 and then 0:39 (round 123). Real and
+small, still to take: the box's scrollbar, a cream block with no track, reads as a stray mark
+beside the arrow when the letter is longer than the box. Olly's own: the privacy page's Draft,
+no one named behind the site, no words beside the box, and the two makes at the end.
 
 ## Why each mark under 5
 
@@ -1404,3 +1418,5 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen, Chrome's letters at Very large: 6. Share | What Send and Keep say is under the button pressed: straight under Send where the buttons go one under the other, and a row of its own whatever it says (Version 296): a made reel's page as its maker and not, Send then Keep, and Keep then Take it off, at 1366 x 650 with Chrome's letters at Very large, at 800 x 700, and with Make it comfy's settings from 1024 to 1920 wide, main and now; the site's layout and button-pressing checks | 2 | 3 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 4. Wait | On a narrow player Play is no taller than the room under the title's words leaves, 8 pixels over it and 12 under it (Version 297): Play against the words on a reel's page at 320, 360 and 390 with seven settings, and on the home and make pages at 320 and 360, on main and now; 8 or more under them in every case, where it covered Read it in a minute at 320 with the biggest letters |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 3. Start a first reel | On a phone the room inside My notes' edges stays 12 pixels whatever the letters, and the words have the rest (Version 299): the make page at 320, 360, 375, 390, 412 and 480 with nine settings, on main and now; Make my reel on the first screen at 360 x 740 with all three raised (739 of 740, it was 805), nothing taller anywhere; the site's layout and button-pressing checks on the make page and a reel's page | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Maureen, Chrome's letters at Very large: 1. Land | No row of stars along the foot of the bar: a sky thinner than the room kept round the words is left plain (Version 298): the stars on each of the hero's first rows over the words at 1366 x 650 and 1280 x 800 with Chrome's letters at Very large (3 and 2 before, none after), and the hero, cinema, finale and foot skies at 1536 x 730, 1920 x 1080 and 390 x 844, main and now | 3 | 3 |
+| 10 Dec 2026 | Lee: 4. Wait | A letter pasted in is not the reel's name while it is written: writing, more than one line or longer than a request, shows Your reel, as a photo or a PDF does (Version 300): a reel's page 2 seconds after Make my reel at 1536 x 730 (125%), with the letter pasted and with a typed question, main and now; the heading, the name under the picture and the tab read from the page | 4 | 4 |
