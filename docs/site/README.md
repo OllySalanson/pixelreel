@@ -5909,3 +5909,21 @@ they were not checked by speech-to-text this time.
 | The top of the home page at 1366 x 650 with Chrome's letters at Very large: main (top), with three stars in a line under the bar, and now (bottom), plain |
 | --- |
 | ![Two pictures of the bar of Pixel Reel, with Menu, the gold Make a pixel reel now, Claude and Aa. In the top one, three small pale stars sit in a line just under the bar, far apart; in the bottom one the dark sky under the bar is plain.](log/v298-no-stars-along-the-bar.jpg) |
+
+### Version 299
+
+- **On a phone, My notes' words have the room inside its edges.** On a screen up to 30rem
+  wide, My notes kept 0.85rem inside each edge, so the room grew with the letters chosen: 18
+  pixels with the biggest letters, where the words have none to spare. With the biggest
+  letters in OpenDyslexic spaced widest, at 360 x 740 "cats knead" needed 203 pixels and had
+  201, and "Add a note" 222 and had 221, so each took a line more, and Make my reel stood
+  under the foot of the screen, its top 20 pixels showing (round P12 on a phone, Maureen).
+  Now the room is 12 pixels whatever the letters: the first thing to try takes three lines
+  and Add a note one, and Make my reel ends at 739 of 740. Measured on the make page at 320,
+  360, 375, 390, 412 and 480 with nine settings, main and now: nothing is taller anywhere,
+  Make my reel is higher in ten cases of 54 (by 26 to 66 pixels) and where it was in the rest, and
+  at 390 with bigger letters the line has its keys beside it, as at 412.
+
+| The make page at 360 x 740 with the biggest letters in OpenDyslexic spaced widest, main (left) and now (right) |
+| --- |
+| ![Two pictures of My notes on a phone. Left, Why do cats knead blankets? takes four lines and Add a note two, and only the top edge of Make my reel shows at the foot of the screen. Right, the question takes three lines and Add a note one, and Make my reel shows whole.](log/v299-make-my-reel-on-the-first-screen.jpg) |

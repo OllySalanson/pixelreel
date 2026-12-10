@@ -1136,7 +1136,10 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
   .mynotes-note:not(.is-file) { grid-template-columns: minmax(0, 1fr); }
   .mynotes-note:not(.is-file) .mynotes-x { justify-self: end; }
 }
-@media (max-width: 30rem) { .mynotes { padding-inline: 0.85rem; } }
+/* on a phone the room inside its edges stays 12 pixels whatever the letters, and the words have the rest: grown with them, it
+   was 18 with the biggest letters, and the first thing to try and Add a note each missed one line fewer by 2 pixels, which
+   put Make my reel under the foot of a 360 x 740 screen with all three raised (round P12 on a phone, Maureen) */
+@media (max-width: 30rem) { .mynotes { padding-inline: calc(var(--u) * 3); } }
 .mynotes-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.5rem; }
 .mynotes-sure > p { flex-basis: 100%; font-weight: 700; color: var(--gold); }
 .mynotes-sure .btn { margin-block: var(--u) calc(var(--u) * 3); }
