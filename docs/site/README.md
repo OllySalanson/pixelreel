@@ -5014,3 +5014,18 @@ they were not checked by speech-to-text this time.
 | Under a reel at 1366 x 650, after Send it to someone and then Keep it on this computer: before (left), both said, one under the other, and what is under them moved down; after (right), Keep's words in the line Send's had |
 | --- |
 | ![Two pictures of the dark row under a reel: Send it to someone, Take it off this computer and Make another reel, then gold words, then Too much to take in? with two teal buttons and a grey line of small print. On the left the gold words are two lines, Now paste the link into an email or a message, and Kept on this computer, It will play with no internet, and everything under them is lower. On the right only the second line, and everything under it higher.](log/v255-one-thing-at-a-time.jpg) |
+
+### Version 256
+
+- **On a full screen held sideways, a line of words is level with the keys.** A phone on its
+  side gives a playing reel the screen, with the words beside the keys in a band under the
+  picture, and room kept for two lines so nothing moves. A scene's one line stood at the top of
+  that room, its middle 12 pixels over the keys' middle (round P5 on a phone, Dev). It stands in
+  the middle of the room now: one line and two alike are within a pixel of the keys' middle,
+  measured scene by scene through a reel at 844 x 390, 932 x 430, 740 x 360 and 667 x 375 (where
+  a scene takes three lines, they fill the room). Nothing else in the band moves, and upright,
+  or on a page, the words are as they were.
+
+| The band under a full screen at 844 x 390 drawn at 2x, paused on the scene When light hits the air, it gets bounced about.: before (top) and after (bottom) |
+| --- |
+| ![Two pictures of a dark band under a reel's yellow and blue progress bar, with a line of white words on the left and the keys Back, Play, Next and Sound on on the right. At the top the words sit high, level with the top of the keys. At the bottom they sit level with the middle of the keys.](log/v256-words-level-with-the-keys.jpg) |
