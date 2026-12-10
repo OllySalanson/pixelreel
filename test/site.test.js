@@ -2796,7 +2796,11 @@ describe('the buttons under a reel on a phone', () => {
     assert.match(phone, /\n {2}\.make-elsewhere \.btn, \.hero-go \.btn \{ width: calc\(100% - var\(--u\) \* 3\); \}\n {2}\.make-elsewhere \{ text-align: start; \}/, 'and under the player, as wide as its frame, from its left');
     // under a reel's own, wherever the row is no wider than a phone's: held on its side, a phone's row is 32rem, and its
     // buttons went one under the other, each as wide as its words (round P1 on a phone, Sam, 844 x 390)
-    assert.match(css, /\n\.watch-foot \{ container-type: inline-size; \}\n@container \(width < 40rem\) \{ \.watch-foot \.btn \{ width: calc\(100% - var\(--u\) \* 3\); \} \}\n/);
+    // There the frame keeps the room it keeps at its right, a computer's 16 pixels wherever the window is wider than a phone's
+    // though the row is not: a window snapped to half a laptop's screen, a phone on its side, an example's page at 1280 x 800.
+    // The buttons kept a phone's 12 there, and stood 4 pixels out past the frame (round 131, Lee, at 768 x 730).
+    assert.match(css, /\n\.watch-foot \{ container-type: inline-size; --frame-room: calc\(var\(--u\) \* 4\); \}[^\n]*\n@container \(width < 40rem\) \{ \.watch-foot \.btn \{ width: calc\(100% - var\(--frame-room\)\); \} \}\n/);
+    assert.match(phone, /\n {2}\.watch \.reel \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 2\); \}\n {2}\.watch-foot \{ --frame-room: calc\(var\(--u\) \* 3\); \}\n/, 'a phone\'s 12, as its frame keeps');
   });
 
   it('end where the home page\'s player does too', () => {

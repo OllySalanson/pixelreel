@@ -5279,3 +5279,22 @@ they were not checked by speech-to-text this time.
 | At the biggest letters, on main (left) and now (right): the hello and Your words stay put at 390, the next three at 360, and the Menu's two rows at 390 |
 | --- |
 | ![Seven pairs. The teal hello By invitation, for / now. Hello. becomes By invitation, for now. / Hello. The voice is made by / Pixel Reel itself, not / sent to a voice / company. becomes The voice is made / by Pixel Reel / itself, not sent to / a voice company. Short captions you / can take in at a / glance. becomes Short captions / you can take / in at a glance. No cookies. No / trackers. No / adverts. becomes No cookies. / No trackers. / No adverts. The paragraph about adding Pixel Reel to a phone ends it still plays with no / internet. and now it still plays with / no internet. In the menu, Make a pixel / reel becomes Make a / pixel reel, and Add to your / phone becomes Add to / your phone.](log/v269-no-word-alone-at-the-biggest-letters.jpg) |
+
+### Version 270
+
+- **Under a reel, the buttons end where its frame does at every width.** Where the row under a
+  reel is no wider than a phone's, its buttons are each a row wide, ending where the frame over
+  them does (round 65), and on a phone the frame keeps 12 pixels at its right for its shadow
+  (round 75), so they kept 12 too. But the frame keeps a computer's 16 wherever the window is
+  wider than a phone's, and the row can be no wider than one there: in a window snapped to half
+  a laptop's screen (768 x 730), a phone on its side (844 x 390), and on every example's page at
+  1280 x 800, where the row is a hair under 40rem. There each button stood 4 pixels out past the
+  frame at its right (round 131, Lee). Now the buttons keep the room the frame keeps, a
+  computer's 16 or a phone's 12. Measured from the frame's cream line to each button's face, on
+  a made reel's page and an example's: 4 pixels out before, 0 after, at 768 x 730 (125%), 700 x
+  800, 844 x 390, and on the example's at 1280 x 800; at 390 and 320, and on a made reel's page
+  at 1024 and 1280, where the buttons are as wide as their words, 0 before and after.
+
+| The frame's corner and the button under it, drawn four or five times as big: before (left) and after (right). Top, a made reel's page at 768 x 730 (125%); below, an example's page at 1280 x 800 |
+| --- |
+| ![Four close-ups of a dark frame's bottom right corner, its cream line, and a gold button below it. On the left, the gold runs past the cream line at the right; on the right, they end together.](log/v270-row-ends-with-the-frame.jpg) |

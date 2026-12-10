@@ -974,8 +974,11 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    out past it there (round 65, Dev). Held on its side, a phone's screen is short, so the player and this row under it are
    narrow (32rem), and its buttons went one under the other each as wide as its words, five right edges under a frame in
    the middle (round P1 on a phone, Sam, 844 x 390) */
-.watch-foot { container-type: inline-size; }
-@container (width < 40rem) { .watch-foot .btn { width: calc(100% - var(--u) * 3); } }
+/* the frame keeps a computer's room wherever the window is wider than a phone's, though the row is no wider than one there:
+   a window snapped to half a laptop's screen, or a phone on its side. Its buttons kept a phone's, and stood 4 pixels out past
+   the frame at its right (round 131, Lee, at 768 x 730) */
+.watch-foot { container-type: inline-size; --frame-room: calc(var(--u) * 4); }   /* the room the frame keeps at its right: a computer's 4, a phone's 3 */
+@container (width < 40rem) { .watch-foot .btn { width: calc(100% - var(--frame-room)); } }
 /* until its script wakes it the send button is not seen, but keeps its place, so nothing moves when it is */
 .watch-foot button[data-send][hidden] { display: inline-flex !important; visibility: hidden; }
 /* a button with two things to say, one at a time (Keep it, kept.js): both in one place, the one not said unseen, so it is
@@ -1587,6 +1590,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
      has, not a computer's 4, which stood it 8 pixels short of the column at its right, where its shadow hardly shows on
      the night (round 75, Jo) */
   .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2); }
+  .watch-foot { --frame-room: calc(var(--u) * 3); }
   .watch-pair:has(> .mynotes:not([hidden])) { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(3, 6, 12, 0.55); }
   /* the buttons under it, each a row wide, end where its frame does, as the ones under a reel's own (.watch-foot) do: the

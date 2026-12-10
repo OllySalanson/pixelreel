@@ -490,8 +490,9 @@ grey pill and its arrow (Version 268 took it). Not faults: edges with a half-ton
 browser's 1.25 to a pixel; the wait's bar full and then empty and its marks moving (round 123);
 a reel's page in its narrower column at this width; the full screen key in the picture's corner
 on the home page and beside the bar on a reel's page; Your reels' small Play (Olly's); the
-teal button's words beside other pages (Olly's). Not yet measured: the row under a reel ending
-5 screen pixels past the player's frame at this width; the send arrow nearer its corner than
+teal button's words beside other pages (Olly's). Measured after: the row under a reel ending 5
+screen pixels past the player's frame at this width, also on a phone on its side and on every
+example's page at 1280 x 800 (Version 270 took it). Not yet measured: the send arrow nearer its corner than
 the paperclip is to its own; Try one's words starting left of Add a note's; the band left when
 a photo takes Try one's place; a pixel of the page over the top bar at one scroll; the home
 page's "Press Play and Peter will" breaking early.
@@ -1119,3 +1120,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen: 5. Watch | The playhead is drawn over the marks where scenes start (Version 264): the bar's middle row read after Play, Pause and Next at 1280 x 800 on the home page, at 100% and 150%, and in the player on one page, before (the playhead cut in two) and after (whole); the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen: 1. Land | The plug in the bar's Claude box is as far in from its edge as the word is from the other (Version 266): the room on each side read from pictures of the box at five computer sizes, 150%, the biggest letters, OpenDyslexic and between 560 and 639 wide, and its width, before and after; the site's layout check at 1280, 1366 and 390 and its button-pressing check | 3 | 3 |
 | 10 Dec 2026 | Lee: 3. Start | Make it comfy and the Menu scroll with the site's own square bar (Version 268): both panels pictured scrolled at 1280 x 800, 1920 x 1080 and 768 x 730 (125%) and on night paper, before and after; every part of the Menu measured against main; the site's layout check at 1280, 768, 390 and 320 and its button-pressing check at 1280, 768 and 390 | 3 | 3 |
+| 10 Dec 2026 | Lee: 6. Share | Under a reel, the buttons end where its frame does at every width (Version 270): the frame's cream line against each button's face on a made reel's page and an example's at 768 x 730 (125%), 700 x 800, 844 x 390, 1024, 1280, 390 and 320, before and after; the site's layout and button-pressing checks | 4 | 4 |
