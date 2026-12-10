@@ -306,12 +306,18 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
   top: min(calc(var(--words) + var(--u) * 4), calc((var(--words) + 100% - var(--big-h) - var(--u)) / 2)); transform: translateX(-50%); }
 /* on a player narrower than most phones' (320 and 360 wide), Play is smaller, so it fits
    between the title's second line and the bottom of the picture; there it stands on the
-   bottom, so that with the biggest letters it stays inside the picture */
+   bottom, so that with the biggest letters it stays inside the picture. Its height is no more
+   than the room under the title's words leaves with 8 pixels over it and 12 under it (the
+   picture is 9/16 of its width): with bigger letters it grew and the picture did not, and it
+   stood 2 pixels under the words at 360 with the biggest letters, 0 at 320 with bigger ones,
+   and over them at 320 with the biggest (round P11 on a phone, Maureen). The picture plays
+   when it is pressed, too */
 .reel-screen { container-type: inline-size; }
 @container (max-width: 19rem) {
   .reel-screen .reel-big { gap: 0.6rem; --big-h: 2.75rem; padding: 0.3rem 1rem 0.3rem 0.9rem; font-size: 1.125rem; }
   .reel-screen .reel-big .ico { width: 0.85rem; height: 1rem; }
-  .reel[data-opens="title"] .reel-screen .reel-big, .reel:not([data-opens]) .reel-screen .reel-big { top: auto; bottom: calc(var(--u) * 3); }
+  .reel[data-opens="title"] .reel-screen .reel-big, .reel:not([data-opens]) .reel-screen .reel-big { top: auto; bottom: calc(var(--u) * 3);
+    --big-h: min(2.75rem, (1 - var(--words-end, 0.5667)) * 56.25cqw - var(--u) * 5); }
 }
 /* When a reel ends, what to do next goes over its last picture: a .reel-end the page writes
    after the player, which the player moves here. It is as tall as the picture, or as its

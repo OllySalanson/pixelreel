@@ -5873,3 +5873,23 @@ they were not checked by speech-to-text this time.
 | A made reel's page, as its maker: at 1366 x 650 with Chrome's letters at Very large, after Send it to someone, before (left) and after (right); in OpenDyslexic at 1280 x 800, at rest, after Keep it on this computer and after Take it off this computer, before (middle row) and after (bottom row) |
 | --- |
 | ![Top: two pictures of the gold Link copied button under the reel's notes. On the left, Keep it on this computer and Make another reel follow it, and no words about what to do next. On the right, Now paste the link into an email or a message. in gold sits straight under Link copied, over Keep it on this computer. Below, two rows of three pictures of the buttons under a reel in OpenDyslexic. In the middle row, Too much to take in? sits right under Make another reel at rest, lower once Kept on this computer. It will play with no internet. appears under the buttons, and back up when Taken off this computer. sits beside Make another reel. In the bottom row, a line's room stays under Make another reel in all three, and Too much to take in? never moves.](log/v296-said-under-the-button.jpg) |
+
+### Version 297
+
+- **On a narrow player, Play stays under the title's words.** On a player narrower than 19rem
+  (a phone's), Play stands 12 pixels over the picture's foot, under the words of the title
+  the reel opens on. It grows with the letters chosen, and the picture does not, so with the
+  biggest letters it stood 2 pixels under "Read it in a minute" at 360 and covered it at 320,
+  and with bigger letters it touched it at 320 (round P11 on a phone, Maureen). Now it is no
+  taller than the room under the words leaves with 8 pixels over it and 12 under it (the
+  picture is 9/16 of its width, and the player says where the words end): 51 pixels tall with
+  the biggest letters at 360, not 57, and 42 at 320, where the whole picture is pressed to
+  play too. Measured on a reel's page at 320, 360 and 390 with the usual letters, bigger, the
+  biggest, OpenDyslexic, the widest spacing, and the most of each, and on the home page and
+  the make page at 320 and 360: it is 8 pixels or more under the words in every case, and
+  with the usual letters, OpenDyslexic or the widest spacing it is where it was. A player
+  whose reel opens on a picture has Play in the middle, as before.
+
+| The picture of a reel that opens on its title, with the biggest letters in OpenDyslexic spaced widest, main (left) and now (right): at 320 (top) and 360 (bottom) |
+| --- |
+| ![Four pictures of the title GAS METER with a gold Play under it. Top left, at 320, Play covers the line Read it in a minute; top right it shows, Play under it, a little shorter. Bottom left, at 360, Play's dark edge touches that line; bottom right there is a gap between them.](log/v297-play-under-the-title-words.jpg) |
