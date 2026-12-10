@@ -5425,3 +5425,31 @@ they were not checked by speech-to-text this time.
 | The big Play under a title's words: before (left) and after (right). Top, a made reel's page at 1536 x 730; below, an example's title with a question on two rows at 1280 x 800 |
 | --- |
 | ![Four pictures of a night sky over hills with a gold title and a gold Play button. Top left, Play close under the words Why is it blue?; top right, a little further down. Bottom left, Play covers the end of a question's second line; bottom right, the whole question shows and Play is under it.](log/v276-play-under-the-words.jpg) |
+
+### Version 277
+
+- **A double-click is one press, on every button and link.** Many people double-click everything
+  they press, and the browser counts the second click as a press of its own (round 138, Maureen,
+  who does, at 1366 x 650 with the biggest letters). So a switch went on and off again: Keep it
+  kept the reel and took it off again, saying "Taken off this computer" (when keeping it was over
+  before the second click, which on a quick machine it was); Aa and the Menu opened and shut, so
+  Make it comfy seemed to do nothing; a question opened and closed, and its answer was left
+  highlighted; Sound came back as it was. And a press that moved the page had its second click
+  land on whatever came under the pointer: a thing to try on the make page, at her size, brings
+  Make my reel into sight and moves the list up 135 pixels, so the second click ticked the
+  suggestion two below the one she chose; Delete's question took Delete's place, and the second
+  click highlighted its word "good" a few pixels over "Yes, delete it". Version 274 made a
+  double-click on a reel one press; now it is one press anywhere: on the way down, before
+  anything else hears it, the second click of a double-click is let go when its first pressed a
+  button, a link, a question or a label, wherever it lands, and it chooses no word
+  (`site/js/onepress.js`). A double-click on words that were not pressed still chooses a word, as
+  anywhere; a key's press counts no clicks and is never stopped; and Next and Back count each
+  click, as someone clicking them quickly means a scene each time, and quick clicks go on counting
+  as one long double-click. Double-clicked at 1366 x 650 with the biggest letters, before and
+  after: Aa and the Menu stay open, a question opens with nothing highlighted, Sound goes off,
+  Keep it keeps it, the thing to try pressed is the one ticked, and Delete asks with nothing
+  highlighted.
+
+| A double-click, before (left) and after (right): Keep it under a made reel, and a question in Questions, at 1366 x 650 with the biggest letters |
+| --- |
+| ![Two rows of before and after. Top: under a reel, on the left the words Taken off this computer and the button still says Keep it on this computer; on the right, Kept on this computer. It will play with no internet, and the button says Take it off this computer. Below: on the left, the question Does it cost anything? closed; on the right, open with its answer No. It is free.](log/v277-one-press.jpg) |

@@ -528,6 +528,23 @@ the home page, the make page, an example's and the privacy page are (Olly's to w
 bar's gold button and its gaps to Claude and Aa, 20 from its face to Claude's frame as from
 Claude's to Aa's, the 16 from its dark outer edge. Not yet measured: the reel's name empty
 for the wait's first second; the stars coming a few seconds late on the slow processor.
+Measured since: the reel's name is drawn out of sight until the page's script puts what was
+asked for in its place, 0.4 seconds after Make my reel and 0.5 on the slow link, as what was
+asked is kept on the device, not sent with the page.
+
+Maureen walked again 10 December 2026, round 138, after Version 276 (1366 x 650 with the
+biggest letters and a mouse), double-clicking everything she pressed, links and buttons alike,
+as many people do, landing to coming back, with Make it comfy, Rename and Delete; marked by a
+fresh agent: Land 3, Understand 2, Start 2, Wait 3, Watch 2, Share 2, Come back 3. Its first
+picks were her double-clicks: Keep it kept the reel and took it off again; a thing to try moved
+the page and her second click ticked another; Aa opened and shut; and, measured, a question
+opened and closed and Sound came back as it was; Delete's second click highlighted a word over
+Yes, delete it (Version 277 took them all). Passed: the big Play, Pause, Make my reel (one reel)
+and Send. Next double-clicked moved two scenes, as Next and Back count each click (Version 274).
+Measured, for a later round: on Your reels, Rename then Escape scrolled the page 150 pixels and
+gave the keyboard to the poster, not to Rename. The rest rests on Olly's own (By invitation,
+Claude, My notes, the fold at her size, the many makes, the send arrow, Kept until), and on the
+walk's own scrolls (the page moving 13 pixels on Play, the clock under the bar on Send).
 
 ## Why each mark under 5
 
@@ -1207,3 +1224,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee: 3. Start | Try one stands over the line it fills (Version 271): the + against the paperclip's middle and the words against Add a note's at 1280 x 800, 1536 x 730, 1920 x 1080, 768 x 730 (125%), 390 and 320, with the biggest letters, OpenDyslexic and Atkinson, and each chip's lines and the list's height, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Priya: 2. Understand | A double-click on a reel is one press (Version 274): the big Play, the picture before Play and the Play key double-clicked as the browser counts it, on the home page, an example's page and the one-page player, at full speed and slowed, before and after | 2 | 3 |
 | 10 Dec 2026 | Priya: 1. Land | Play stands under the title's words, the same step at every size (Version 276): the last row of the words to Play's dark edge on the home page, the make page, an example's and a made reel's at 1280 x 800, 1536 x 730, 1366 x 650, 1920 x 1080, 768 x 730 and 390, and a question on two rows swapped in at 1280, 1366 and 390, before and after; the site's layout and button-pressing checks | 3 | 3 |
+| 10 Dec 2026 | Maureen: 6. Share | A double-click is one press, on every button and link (Version 277): Aa, the Menu, a question, Sound, a thing to try, Keep it and Delete double-clicked at 1366 x 650 with the biggest letters, before and after; Next and Back still a scene a click; the site's layout and button-pressing checks | 2 | 3 |

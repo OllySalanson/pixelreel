@@ -9,6 +9,7 @@ import { startKept } from './kept.js';
 import { startCopying, startHere } from './maker.js';
 import { holdPart, lineUnderHead, startMenu } from './menu.js';
 import { startMine } from './mine.js';
+import { startOnePress } from './onepress.js';
 import { startMaking } from './notes.js';
 import { ReelPlayer } from './player.js';
 import { startPosterMeta } from './posters.js';
@@ -23,6 +24,7 @@ import { startHearing, startTheatre } from './theatre.js';
 import { startVoice } from './voice.js';
 import { startWatching } from './watch.js';
 
+startOnePress();   // before anything hears a click: the second of a double-click on a button is let go
 startCounting();   // first, so that it hears every reel played
 startComfort();
 startMenu();

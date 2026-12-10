@@ -13,6 +13,7 @@ import { madeBar, waitSign } from '../site/js/watch.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows, startMenu } from '../site/js/menu.js';
+import { startOnePress } from '../site/js/onepress.js';
 import { nowPlaying, onItsSide, ReelPlayer, secondOfTwo, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
@@ -3916,5 +3917,52 @@ describe('the big Play on a reel that opens on a title', () => {
     assert.equal(at([scene({ type: 'title', text: 'TEA', sub: 'The proper way' })]), '0.5667');
     assert.equal(at([scene({ type: 'title', text: 'TEA', sub: 'The proper way to make a cup of tea, as the people who grow it make it' })]), (119 / 180).toFixed(4), 'a second line of two rows');
     assert.equal(at([scene({ type: 'big', text: '8 AM' })]), undefined, 'a reel that opens on anything else has none');
+  });
+});
+
+describe('a double-click on the site', () => {
+  // many people double-click everything they press: its second click kept a reel and took it off again, opened Aa and
+  // shut it, and ticked another thing to try once the first had moved the page (round 138, Maureen)
+  const started = () => {
+    const heard = {};
+    startOnePress({ addEventListener: (kind, fn, capture) => { assert.equal(capture, true, 'on the way down, before anything else hears it'); heard[kind] = fn; } });
+    const el = (matches) => ({ closest: (sel) => (sel.split(', ').some((s) => matches.includes(s)) ? {} : null) });
+    const send = (kind, target, detail) => {
+      const e = { target, detail, stopped: false, prevented: false, preventDefault() { this.prevented = true; }, stopImmediatePropagation() { this.stopped = true; } };
+      heard[kind](e);
+      return e;
+    };
+    const dbl = (first, second = first) => [send('mousedown', first, 1), send('click', first, 1), send('mousedown', second, 2), send('click', second, 2)];
+    return { el, send, dbl };
+  };
+
+  it('is one press on anything pressed, wherever its second click lands', () => {
+    const { el, dbl } = started();
+    for (const what of ['button', 'a[href]', 'summary', 'label', '[role="button"]']) {
+      const [down1, click1, down2, click2] = dbl(el([what]));
+      assert.ok(!down1.prevented && !click1.prevented && !click1.stopped, `${what}: its first click is a press`);
+      assert.ok(click2.prevented && click2.stopped, `${what}: its second is let go`);
+      assert.ok(down2.prevented, `${what}: and chooses no word`);
+    }
+    const [, , down2, click2] = dbl(el(['button']), el([]));
+    assert.ok(down2.prevented && click2.stopped, 'the page moved, and it landed on words: let go too');
+  });
+
+  it('chooses a word in words, counts each click on Next and Back, and never stops a key', () => {
+    const { el, send, dbl } = started();
+    const [, , down2, click2] = dbl(el([]));
+    assert.ok(!down2.prevented && !click2.stopped, 'a double-click on words chooses one, as anywhere');
+    for (const key of ['.reel-next', '.reel-back']) {
+      const [, , down, click] = dbl(el(['button', key]));
+      assert.ok(!down.prevented && !click.stopped && !click.prevented, `${key}: each click is a scene`);
+    }
+    send('click', el(['button']), 1);
+    const key = send('click', el(['button']), 0);
+    assert.ok(!key.stopped && !key.prevented, 'a key\'s press counts no clicks');
+  });
+
+  it('is let go on every page, before Counting hears it', () => {
+    const main = readFileSync(root('site/js/main.js'), 'utf8');
+    assert.ok(main.indexOf('startOnePress();') >= 0 && main.indexOf('startOnePress();') < main.indexOf('startCounting();'));
   });
 });
