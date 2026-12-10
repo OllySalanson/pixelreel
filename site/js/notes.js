@@ -153,6 +153,14 @@ export function keyAfter({ words = false, hears = false, listening = false } = {
   return words ? 'save' : null;
 }
 
+/**
+ * What a photo or a PDF in My notes says of itself, under its name: what happens to it, in the
+ * privacy page's own words, at the moment it is given, which is when someone wary of handing over
+ * a letter with their account on it wants to know (round P10 on a phone, Lee). Its two sentences
+ * are each kept whole.
+ */
+export const FILE_SAYS = ['It goes to Claude to write your reel.', 'Pixel Reel does not keep it.'];
+
 /** True when there is something to make a reel from: a note, a photo or a PDF, or words still in the line. */
 export const canMake = ({ notes = 0, clipped = false, words = false } = {}) => notes > 0 || clipped || words;
 
@@ -287,12 +295,14 @@ export function startNotes(id, { first = false } = {}) {
     return item;
   }
 
-  /** The photo or PDF, in the list where it was added. It is still in hand, so its X takes it off at once. */
+  /** The photo or PDF, in the list where it was added, and what happens to it. It is still in hand, so its X takes it off at once. */
   function clipItem() {
     const pdf = clipped.type === 'application/pdf', what = pdf ? 'PDF' : 'Photo';
     const item = el('li', 'mynotes-note is-file'), words = el('p', null, pdf ? clipped.name || what : what);
+    const told = el('p', 'mynotes-file-says');
+    told.append(el('span', 'whole', FILE_SAYS[0]), ' ', el('span', 'whole', FILE_SAYS[1]));
     const remove = cross(`Remove this ${pdf ? 'PDF' : 'photo'}`);
-    item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, remove);
+    item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, remove);   // read in that order: what it is, what happens to it, its X
     remove.addEventListener('click', () => {
       clipped = null;
       says.textContent = `${what} removed.`;

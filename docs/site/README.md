@@ -5657,3 +5657,23 @@ they were not checked by speech-to-text this time.
 | The line only a screen reader reads, before and after Play |
 | --- |
 | ![A table of the line only a screen reader reads on a reel made while its page was open. When the reel is ready: Your reel is ready. Press Play to watch it., before and after. Three seconds after Play: before, still Your reel is ready. Press Play to watch it.; after, empty, and nothing said.](log/v287-ready-goes.jpg) |
+
+### Version 288
+
+- **A photo or a PDF in My notes says what happens to it.** Someone who found the site by
+  searching, wary of handing over a letter with their account number on it, gave My notes a
+  photo of it and was told nothing at that moment: what happens to it was on the privacy
+  page, six screens down. On the make page the things to try gave way to the photo but kept
+  their room, so nothing under them moved, and that room stood empty over it, 125 pixels at
+  360 (round P10 on a phone, Lee). Now, under a photo's or a PDF's name, the whole width of
+  its box, it says in the privacy page's own words "It goes to Claude to write your reel.
+  Pixel Reel does not keep it.", each sentence whole and the first balanced over two lines,
+  in the mist the things to try are headed in (7.4 to 1 on the note's blue). It fills most
+  of that room: Make my reel and the player stand where they did before the photo at 360,
+  390, 1280 and 320 with the biggest letters in OpenDyslexic, as on main. A screen reader
+  reads it after the photo's name and before its X. On a reel's own page, where there are no
+  things to try, the panel grows with it as with any note.
+
+| My notes on the make page at 360 x 740 with a photo of a letter given to it: before (left) and now (right) |
+| --- |
+| ![Two pictures of the dark blue My notes panel. On the left, under the heading My notes, an empty band, then a box with a small picture of a letter, the word Photo and an X, then the line Add a note and the gold Make my reel. On the right the box with the photo is taller and starts just under the heading: under Photo it says, in pale blue, It goes to Claude, to write your reel, then Pixel Reel does not keep it, on three lines; Add a note and Make my reel are where they were.](log/v288-file-says-where-it-goes.jpg) |

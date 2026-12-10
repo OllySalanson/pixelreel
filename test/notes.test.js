@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
-import { ASKED_MAX, askedFor, canMake, cutShort, grownTo, keyAfter, MOST_LINES, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
+import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -123,6 +123,22 @@ describe('My notes', () => {
     assert.equal(keyAfter({ words: false, hears: false }), null);
     assert.equal(keyAfter({ words: true, hears: false }), 'save');
     assert.equal(keyAfter(), null);
+  });
+
+  it('says under a photo or a PDF what happens to it, in the privacy page\'s own words', () => {
+    // at the moment someone wary hands over a letter with their account on it (round P10 on a phone, Lee)
+    assert.deepEqual(FILE_SAYS, ['It goes to Claude to write your reel.', 'Pixel Reel does not keep it.']);
+    const privacy = readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    assert.match(privacy, /what you give it \(your notes, a link, a file or a photo\) is sent to Pixel Reel, and on to Claude, to write the reel\. Pixel Reel does not keep a file or photo you gave it\./);
+    // under its name, each sentence whole, and read before its X
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /told\.append\(el\('span', 'whole', FILE_SAYS\[0\]\), ' ', el\('span', 'whole', FILE_SAYS\[1\]\)\);/);
+    assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, remove\);/);
+    // in the room the things to try gave way to, so nothing under it moves; the whole width of its box, under its name
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 2; grid-column: 1 \/ -1;[^}]*white-space: normal;[^}]*text-wrap: balance; color: var\(--mist\); \}/);
+    assert.match(css, /@container \(max-width: 16rem\) \{[^}]*\}\n {2}\.mynotes-note\.is-file > p \{ grid-row: 2; grid-column: 1 \/ -1; \}\n {2}\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 3; \}/);
+    assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: grid !important; visibility: hidden; \}/);
   });
 
   it('can make a reel from a note, from a photo or a PDF alone, or from words still in the line', () => {
