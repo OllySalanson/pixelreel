@@ -5177,3 +5177,20 @@ they were not checked by speech-to-text this time.
 | The playhead after Play, Pause and Next, so on the mark where the second scene starts, drawn four to six times as big: before (left) and after (right). Top, the home page's reel at 1280 x 800; middle, the same at 150%; bottom, the player on one page |
 | --- |
 | ![Six close-ups of a bar, gold on the left and dark blue on the right. In the three on the left, the white or cream playhead between them has a dark grey line down its middle. In the three on the right, the playhead is whole.](log/v264-playhead-over-the-marks.jpg) |
+
+### Version 265
+
+- **The bar's keys stand evenly apart.** Menu, the plug and Aa have their frames drawn
+  outside them, a frame's width from their neighbours, and Make has a button's margin at its
+  sides, the same width, with a dark edge that all but vanishes into the bar. So from a frame
+  to Make's gold was 8 pixels on a phone, but from the plug's frame to Aa's only 4, the two
+  frames all but touching (16 where the rest were 20 on a wider screen; round P6 on a phone,
+  Sam). Aa now has a frame's width more after the plug, so every gap is 8 on a phone and 20
+  on a wider screen. Measured at twelve widths from 320 to 1536, phones upright and sideways:
+  the bar lets go of the same things at each as before, and is never wider than the screen.
+  Make's gold still starts 4 pixels under the frames' tops, its dark edge over it, as every
+  gold button on a dark band of the site has.
+
+| The bar on a phone at 360 x 740, drawn at 2x: before (top) and after (bottom) |
+| --- |
+| ![Two pictures of the dark bar at the top of the page: Reelie, then Menu, a gold Make, the plug and Aa. At the top, the plug's and Aa's blue frames almost touch while every other gap is wider; at the bottom, every key is as far from the next.](log/v265-the-bar-evenly-apart.jpg) |
