@@ -393,10 +393,11 @@ with one (Version 244 took it); the page's scrollbar a pale square 11 pixels tal
 her size, 19 at the usual letters (Version 245 took it); in Make it comfy, Done out of sight once
 the panel scrolled, at every size, and under its heading in OpenDyslexic at every size (Version 248
 took both); the player 9 pixels higher once Play was pressed was the walk's (its press puts what it
-presses in the middle of the screen). Not yet measured: the box's first line cut by its top edge
-once her question fills it. Measured since too: the chosen Cream with a dark gold bar under it that
-the chosen Biggest and Roomy have not, on every paper chosen, since the site's first version (Version
-249 took it).
+presses in the middle of the screen); the chosen Cream with a dark gold bar under it that the chosen
+Biggest and Roomy have not, on every paper chosen, since the site's first version (Version 249 took
+it); the box's first line cut by its top edge once her question filled it, at 240 pixels six lines
+and a part in her letters, and grown to its most at any size a sliver of the line above showing
+over the first (Version 251 took both).
 
 ## Why each mark under 5
 
@@ -902,3 +903,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Maureen: 1. Land | Done is always in sight in Make it comfy (Version 248): the panel scrolled to a third, two thirds and its end at 1366 x 650, 1280 x 800, 1920 x 1080 and 390 x 844, at the usual and the biggest, roomy OpenDyslexic, and the menu; its head's rows in OpenDyslexic at every size and spacing; choices reached from the keyboard | 3 | 3 |
 | 10 Dec 2026 | Maureen: 1. Land | A chosen paper is marked as every other chosen choice is (Version 249): Make it comfy's Paper with Cream, Blue and Dark chosen at 1366 x 650 drawn at 2x, before and after; the site's layout check at all 27 settings and its button-pressing check at 1366 and 390 | 3 | 3 |
 | 10 Dec 2026 | Jo, phone: 1. Land | Round P4's walk as Jo marked; a reel's first words, its name and the line under it break where a reader would (Version 250): the first line of three reels, the made reel's name and the line under Want one of your own? at 412, 390, 360 and 320, and the height of every reel's words before and after | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Maureen: 3. Start | The line to write in shows whole lines (Version 251): My notes' line with her question and a long note at 1366 x 650 in OpenDyslexic at the biggest letters, 1280 x 800, 1536 x 730 in Atkinson and the biggest Lexend, written to its end; empty at 390, 320 and 1366 against main; in dark and light high contrast; the site's layout check at all 27 settings on the home and make pages and its button-pressing check, at 1366 and 390 | 3 | 3 |

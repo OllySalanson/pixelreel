@@ -18,6 +18,18 @@ const keyOf = (id) => `pixelreel-notes:${id}`;
 const NOT_KEPT = 'This browser will not keep notes, so they go when the page is left.';
 
 /** The notes kept for reel `id`: a list of strings, oldest first. Nothing kept, or nowhere to keep it, is an empty list. */
+/** How tall My notes' line is, holding words `tall` pixels high (its scrollHeight, with its padding): its lines, up to
+ * MOST_LINES of them, what the last line's letters reach under it past its padding, its padding and its border. Counted in
+ * lines, so that grown to its most and scrolled to its end it shows whole lines, the first not cut by its top edge. */
+export const MOST_LINES = 8;
+export function grownTo(tall, { lineHeight, paddingTop, paddingBottom, borderTopWidth, borderBottomWidth }) {
+  const line = parseFloat(lineHeight), padding = parseFloat(paddingTop) + parseFloat(paddingBottom);
+  const edges = padding + parseFloat(borderTopWidth) + parseFloat(borderBottomWidth);
+  if (!(line > 0)) return tall - padding + edges;
+  const words = tall - padding, lines = Math.max(1, Math.round(words / line)), under = Math.max(0, words - lines * line);
+  return Math.min(lines, MOST_LINES) * line + under + edges;
+}
+
 export function readNotes(storage, id) {
   try {
     const kept = JSON.parse(storage?.getItem(keyOf(id)) ?? '[]');
@@ -317,17 +329,23 @@ export function startNotes(id, { first = false } = {}) {
     return true;
   }
 
-  // The line grows with what is in it, up to a few lines, then scrolls. Empty, it is as tall
-  // as the words that say what it is for, which take two lines on a small phone with the
-  // biggest letters (a browser does not count those words, so they are put in to be measured).
+  // The line grows with what is in it a whole line at a time, up to eight, then scrolls, so it
+  // shows whole lines at the usual letters and at the biggest: it grew to 240 pixels, which
+  // in the biggest letters was six lines and a part, and a question of seven sat scrolled the
+  // part, its first line cut by its top edge (round 113, Maureen). Its room above and below
+  // its words is a border, which does not scroll (site.css). Empty, it is as tall as the words
+  // that say what it is for, which take two lines on a small phone with the biggest letters
+  // (a browser does not count those words, so they are put in to be measured).
   const grow = () => {
     const empty = !box.value;
     if (empty) box.value = box.placeholder;
     box.style.height = 'auto';
-    box.style.height = `${Math.min(box.scrollHeight, 240)}px`;
+    box.style.height = `${grownTo(box.scrollHeight, getComputedStyle(box))}px`;
     if (empty) box.value = '';
   };
-  box.addEventListener('input', () => { grow(); settle(); });
+  // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than
+  // its line, and left it a pixel or two short, a sliver of the line before over the first
+  box.addEventListener('input', () => { grow(); if (box.selectionEnd === box.value.length) box.scrollTop = box.scrollHeight; settle(); });
   // and it is measured again when its width or its letters change (the screen is turned, Make it comfy, a font arriving)
   if (typeof ResizeObserver === 'function') new ResizeObserver(grow).observe(form);
   new MutationObserver(grow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
