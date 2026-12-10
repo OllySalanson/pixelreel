@@ -5976,3 +5976,24 @@ they were not checked by speech-to-text this time.
 | My notes' line at 1536 x 730 (125%) with a letter pasted in, scrolled half way, twice as big: main (left), a small cream block standing loose to the right of the words; now (right), a cream bar on a dusk blue track from the line's top to the arrow key |
 | --- |
 | ![Two close pictures of a dark box of a letter's words about unit rates and standing charges, a paperclip at the bottom left and a cream arrow key at the bottom right. On the left a small cream block stands alone to the right of the words, halfway down. On the right a thin dusk blue track runs down from the top to the arrow key, with a taller cream bar on it halfway down.](log/v302-a-scrollbar-on-its-track.jpg) |
+
+### Version 303
+
+- **The page has one width.** The bar and the top of the home page were 82rem wide, and
+  everything under them 74rem, from the site's first version. Up to a window about 1400
+  pixels wide both are the window less its edges, so they met; on a wider one (1440, 1536,
+  1920, 2560 wide) the bar and the top started 64 pixels left of every part under them and
+  of the foot, and ended 64 pixels right of them (round 151, Priya, on a 2560 x 1440
+  monitor). The top's big words need its width: at 74rem, "Don't read it." took three lines
+  at 1920 and its buttons stood one under the other. So now every part has it: the home
+  page's parts, the foot and the other pages that share them are as wide as the bar, and
+  start and end where it does. Their words keep their own measure, as before; what grows
+  is their rows of cards and pictures. At 1920, the six cards of who it is for have room for
+  "You're the one explaining" on one line, and each narrator's Hear and Choose stand side by
+  side. Up to 1400 pixels nothing has moved. Measured at 1280, 1440, 1536, 1920 and 2560:
+  the bar, the top's words, every section's heading and the foot start on one line; the
+  layout check is all well at 1536, 1920 and 2560 at all 27 settings.
+
+| The home page at 1920 x 1080, scrolled past its top, with a red line where the bar's logo starts: main (left), where The idea and everything under it start 64 pixels in from it, and now (right), where they start on it |
+| --- |
+| ![Two pictures of the foot of the home page's night scene and the start of the cream part under it, The idea, Same letter. Two ways to take it in. On the left the bar's logo and the top's words start on the red line, and The idea, its heading and its numbered steps start a little to its right; on the right all of them start on the line.](log/v303-one-width.jpg) |

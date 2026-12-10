@@ -1590,6 +1590,20 @@ describe("Make it comfy's choices", () => {
   });
 });
 
+describe('the page\'s one width', () => {
+  it('is the bar\'s, the top of the home page\'s and every part\'s under it, so they start on one line at any width', () => {
+    // the bar and the top were 82rem, which their big words need, and the rest 74rem: on a window over about 88rem they started 64 pixels left of
+    // everything under them (round 151, Priya, on a 2560 x 1440 monitor)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n {2}--page: 82rem;\n/);
+    assert.match(css, /\n\.wrap \{ width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\); margin-inline: auto; \}/);
+    assert.match(css, /\n\.top-in \{[^}]* width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\);/);
+    assert.match(css, /\n\.hero-in \{[^}]*\n {2}width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\);/);
+    // a page of reading keeps a narrower column (the make page, the privacy page), never a wider one
+    for (const [, rem] of css.matchAll(/width: min\(100% - 2 \* var\(--gutter\), (\d+(?:\.\d+)?)rem\)/g)) assert.ok(Number(rem) < 82, `${rem}rem is no wider than the page`);
+  });
+});
+
 describe('the buttons at the top of the home page', () => {
   it('share a row where they fit, and where they do not are as wide as the widest of them, Watch this whole page too', () => {
     // one under the other they were each as wide as its words, three edges (round 97, Priya)
