@@ -814,6 +814,32 @@ Measured before believed:
    while it records; "free" is not on the first screen under By invitation, for now, a
    question for Olly with that line's words.
 
+Round P7, walked 10 December 2026 after Version 265: Maureen, in her seventies and not
+technical, on an iPhone at 390 x 844, making the letters as big as they go in Make it comfy
+first, then landing to coming back at the biggest letters, and the reel, the home page, the
+make page and Your reels held sideways (63 pictures), marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 4 | 5 | 5 | 5 | 3 | 4 | 4 | **3** |
+| 2. Understand | 4 | 5 | 5 | 4 | 3 | 5 | 4 | **3** |
+| 3. Start a first reel | 4 | 5 | 5 | 5 | 5 | 5 | 4 | **4** |
+| 4. Wait | 5 | 5 | 5 | 4 | 4 | 5 | 5 | **4** |
+| 5. Watch | 4 | 5 | 4 | 5 | 3 | 5 | 5 | **3** |
+| 6. Share | 4 | 5 | 4 | 5 | 5 | 5 | 4 | **4** |
+| 7. Come back | 5 | 5 | 4 | 5 | 5 | 5 | 5 | **4** |
+
+Measured before believed:
+
+1. Pressing Biggest, Maureen's first thing, moved the key 240 pixels from under her finger and
+   Done from the top right to under the panel's name (step 1's Polish 3): Version 267 took it.
+2. Still to measure: words left alone on a line at the biggest letters (Hear any / words /
+   you press, The ones / people / ask most, not sent to a voice / company., Make a pixel /
+   reel and Add to your / phone in the menu), the questions' short first lines (Does it /
+   cost anything?), the teal By invitation, for / now. Hello., Your choices are remembered
+   kept narrow; held sideways, the reel's Play cut by the screen's foot; the end's card high
+   in its picture.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1056,6 +1082,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Sam, phone: 2. Understand | At 360 wide, every narrator's words are on one line (Version 262): the room each needs and has, the lines each card's words take, and each card's height, before and after | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Sam, phone: 7. Come back | On a phone, a poster's kind and its day stand as far apart as on a computer (Version 263): where each part of a poster's foot stood on Your reels at 360, 390 and 320, and whether the home page's posters put their length under their kind at 360 to 640, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Sam, phone: 1. Land | The bar's keys stand evenly apart (Version 265): each gap between the bar's keys, frame to frame and frame to gold, and the step at which the bar lets go of things, at twelve widths from 320 to 1536 with main's stylesheet and with this | 4 on a phone | 4 on a phone, until marked again |
+| 10 Dec 2026 | Maureen, phone: 1. Land | In Make it comfy, the choice pressed stays where it was pressed, and Done stays at the top right (Version 267): where Biggest, Done and the panel's name stood before and after Biggest and then OpenDyslexic were pressed, at 360, 390 and 1280, and the panels at 320 to 1366 at all 27 settings | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 5. Watch | On a full screen held sideways, a line of words is level with the keys (Version 256): the words' middle and the keys' scene by scene through a reel at 844 x 390, 932 x 430, 740 x 360 and 667 x 375, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Held sideways, Your reels shows each reel's name on the first screen (Version 258): where each name in the first row ends, line by line, at 844 x 390, 932 x 430, 740 x 360 and 667 x 375 before and after, Rename three across, and the kept day on one line | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |

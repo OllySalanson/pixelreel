@@ -1297,13 +1297,18 @@ dialog { color: var(--ink); }
 .comfort { position: fixed; width: min(28rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 28rem) * 100, var(--u)) solid var(--line); background: var(--card); overflow: auto; }
 .comfort::backdrop { background: rgba(4, 7, 14, 0.55); }
 .comfort-in { --pad: 1.5rem; padding: var(--pad); display: grid; gap: 1.5rem; }
+/* the panel's name takes two lines before Done (or Close) leaves its row, which it does only where not even the name's
+   longest word fits beside it (Menu in OpenDyslexic at its roomiest on the narrowest phones): at the biggest letters on a
+   phone, Done went under Make it comfy as it was pressed, from the top right to the left (round P7 on a phone, Maureen) */
 .comfort-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.comfort-head h2 { flex: 1 1 0; text-wrap: balance; }
 /* and it stays at the top of the panel as what is under it scrolls, so Done, or the menu's Close, is always in sight: the
    panel is longer than the screen at every size, three screens at the biggest, roomiest letters, and Done went with the
    first turn of the wheel (round 113, Maureen). From edge to edge of the panel, on its paper, where it was; a line under it
    once something has gone under it (lineUnderHead, menu.js). A key reached from the keyboard is brought into sight below it. */
 .comfort-head { position: sticky; top: 0; z-index: 2; margin: calc(var(--pad) * -1) calc(var(--pad) * -1) -0.75rem; padding: var(--pad) var(--pad) 0.75rem; background: var(--card); }
 .comfort, .menu { scroll-padding-top: 9rem; }
+.comfort { overflow-anchor: none; }   /* comfort.js keeps the choice pressed where it was, and the browser's own keeping would add to it */
 .comfort-head[data-under] { box-shadow: 0 var(--u) 0 0 var(--line); }
 .comfort-head h2 { font-size: 2rem; }
 /* in OpenDyslexic, whose letters are wide, Make it comfy's shares its row with Done at every size and spacing, as it does in

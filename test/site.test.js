@@ -8,7 +8,7 @@ import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
-import { tried } from '../site/js/comfort.js';
+import { startComfort, tried } from '../site/js/comfort.js';
 import { madeBar, waitSign } from '../site/js/watch.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
@@ -3678,6 +3678,46 @@ describe('the head of Make it comfy and of the menu', () => {
     assert.match(css, /\n\.comfort-head\[data-under\] \{ box-shadow: 0 var\(--u\) 0 0 var\(--line\); \}/);
     assert.match(css, /\n:root\[data-font="opendyslexic"\] \.comfort \.comfort-head h2 \{ font-size: 1\.4rem; \}/, 'one row with Done in the widest letters too');
     assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nfor \(const panel of \['comfort', 'menu'\]\) lineUnderHead\(document\.getElementById\(panel\)\);/);
+  });
+
+  it('keeps Done or Close on its row, the panel\'s name taking two lines first', () => {
+    // round P7 on a phone, Maureen: at the biggest letters Done went under Make it comfy as it was pressed, top right to left
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.comfort-head \{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; \}/,
+      'under it only where not even the name\'s longest word fits beside it, Menu in OpenDyslexic at its roomiest at 320 and 360');
+    assert.match(css, /\n\.comfort-head h2 \{ flex: 1 1 0; text-wrap: balance; \}/, 'its row taken from its longest word, not all its words on one line');
+  });
+
+  it('keeps the choice pressed where it was as the panel\'s words grow above it, and again once chosen letters come', async () => {
+    // round P7 on a phone, Maureen: Biggest went 240 pixels down the panel from under the finger that pressed it
+    const dataset = {}, heard = {};
+    let late = 0, letters;
+    const dialog = { scrollTop: 0, addEventListener: (name, run) => { heard[name] = run; }, querySelector: () => ({ addEventListener() {} }) };
+    const label = { getBoundingClientRect: () => ({ top: (dataset.size === '3' ? 748 : 508) + late - dialog.scrollTop }) };
+    const input = { name: 'size', value: '3', closest: (selector) => (selector === 'label' ? label : null) };
+    const fonts = { get ready() { return new Promise((done) => { letters = done; }); } };
+    const saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    try {
+      Object.assign(globalThis, {
+        document: { documentElement: { dataset }, getElementById: (id) => (id === 'comfort' ? dialog : null), querySelectorAll: () => [], fonts },
+        localStorage: { setItem() {}, removeItem() {} }, addEventListener() {}, dispatchEvent() {}
+      });
+      startComfort();
+      heard.change({ target: input });
+      assert.equal(dataset.size, '3');
+      assert.equal(dialog.scrollTop, 240, 'the panel goes up as far as the words above it grew');
+      assert.equal(label.getBoundingClientRect().top, 508, 'so Biggest is where it was pressed');
+      late = 30;   // the letters chosen come a moment later, and move it again
+      letters();
+      await new Promise((done) => setTimeout(done, 0));
+      assert.equal(label.getBoundingClientRect().top, 508, 'and it is put back again');
+    } finally {
+      for (const [key, was] of Object.entries(saved)) {
+        if (was) Object.defineProperty(globalThis, key, was); else delete globalThis[key];
+      }
+    }
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.comfort \{ overflow-anchor: none; \}/, 'the browser\'s own keeping would add to it');
   });
 
   it('has a line under it once anything has gone under it, and none when nothing has', () => {
