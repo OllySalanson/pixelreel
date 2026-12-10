@@ -7,7 +7,7 @@
 // service's own copy does: on the day it says it is kept until, or sooner if it is deleted.
 // The top half touches no page, so Node can test it.
 import { deviceName } from './app.js';
-import { haveReel, lengthWords, showOf } from './reels.js';
+import { haveReel, lengthWords, posterName, showOf } from './reels.js';
 import { startShots } from './shots.js';
 import { sayInRow } from './send.js';
 
@@ -140,6 +140,7 @@ function startKeeping(holder) {
 export function reelPoster(id, title, kind, words) {
   const el = (tag, className, textContent) => Object.assign(document.createElement(tag), className ? { className } : {}, textContent ? { textContent } : {});
   const poster = Object.assign(el('a', 'poster'), { href: `/r/${id}` });
+  poster.setAttribute('aria-label', posterName(title, kind, words));
   const shot = Object.assign(el('canvas', 'shot'), { width: 960, height: 540 });
   Object.assign(shot.dataset, { scene: '2', hover: '' });   // its first picture after the title, which tells one reel from another at a glance
   shot.setAttribute('aria-hidden', 'true');

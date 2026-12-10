@@ -4,7 +4,7 @@
 // the pointer or the keyboard to reach the button it sits in. When calm, all hold still.
 import { calm, onComfortChange } from './calm.js';
 import { fitCanvas } from './player.js';
-import { lengthWords, loadReel } from './reels.js';
+import { lengthWords, loadReel, posterName } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 
 const FRAME_MS = 50;
@@ -141,6 +141,10 @@ export function startShots(scope = document) {
 
   // how long each reel on show lasts, in words
   for (const el of scope.querySelectorAll('[data-length]')) {
-    loadReel(el.dataset.length).then(({ line }) => { el.textContent = lengthWords(line.total); }).catch(() => {});
+    loadReel(el.dataset.length).then(({ line }) => {
+      el.textContent = lengthWords(line.total);
+      const poster = el.closest('.poster');   // and its poster's name says so too (posterName)
+      poster?.setAttribute('aria-label', posterName(poster.querySelector('.poster-title').textContent, poster.querySelector('.poster-kind').textContent, el.textContent));
+    }).catch(() => {});
   }
 }

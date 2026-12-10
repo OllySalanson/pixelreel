@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
@@ -21,7 +21,7 @@ import { canRecord } from '../site/js/hearing.js';
 import { speechHere } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
-import { endAtWord, keepStarts, lengthWords, LONG_NAME, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { endAtWord, keepStarts, lengthWords, LONG_NAME, posterName, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
 import { COPIED_MS, sameSends, sayInRow, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -539,8 +539,10 @@ describe('a page for each example reel', () => {
   it('shows the six examples on the home page, each named by its reel and opening it over the page', () => {
     assert.equal(EXAMPLES.length, 6);
     for (const { name, scene, kind } of EXAMPLES) {
-      const poster = new RegExp(`<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing">\\s*<canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover [^>]*></canvas>\\s*<span class="poster-title">([^<]*)</span>\\s*<span class="poster-meta"><span class="poster-kind">${kind}</span>`);
-      assert.equal(poster.exec(html.home)?.[1], title(name).replace(/&/g, '&amp;'), name);
+      const poster = new RegExp(`<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing" aria-label="([^"]*)">\\s*<canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover [^>]*></canvas>\\s*<span class="poster-title">([^<]*)</span>\\s*<span class="poster-meta"><span class="poster-kind">${kind}</span>`);
+      const [, called, words] = poster.exec(html.home) ?? [];
+      assert.equal(words, title(name).replace(/&/g, '&amp;'), name);
+      assert.equal(called, posterName(title(name), kind, 'About a minute').replace(/&/g, '&amp;'), `${name}: its lines with their stops, to a screen reader`);
       assert.ok(scene <= JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).scenes.length, `${name} has a scene ${scene}`);
     }
   });
@@ -562,7 +564,7 @@ describe('a page for each example reel', () => {
       assert.doesNotMatch(page, /[?!]\. A pixel reel|[?!]: a pixel reel/, `${name}: a question for a title is not followed by a full stop or a colon`);
       assert.doesNotMatch(page, /\{\{/, `${name}: every name is filled in`);
       // the others, as links to their own pages, and never itself: six, so they fill two rows of three
-      const links = [...page.matchAll(/<a class="poster" href="\/watch\/([a-z-]+)">/g)].map((found) => found[1]);
+      const links = [...page.matchAll(/<a class="poster" href="\/watch\/([a-z-]+)" aria-label="[^"]+">/g)].map((found) => found[1]);
       assert.deepEqual(links, WATCH.filter((other) => other !== name), name);
       assert.equal(links.length, 6);
     }
@@ -2434,9 +2436,9 @@ describe('before the page is drawn', () => {
     // the reel's poster had it, and the browser scrolled up to the poster's top to show it: Rename then Escape, Cancel or
     // Save, or Delete then No, moved the reel 150 to 184 pixels down at the biggest letters (round 138, Maureen)
     const mine = readFileSync(root('site/js/mine.js'), 'utf8');
-    assert.match(mine, /const backTo = \(reel, pressed\) => \[\.\.\.list\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelectorAll\('\.mine-keys button'\) \?\? \[\]\]\n {4}\.find\(\(key\) => key\.textContent === pressed\)\?\.focus\(\{ preventScroll: true \}\);/);
-    assert.match(mine, /draw\(\);\n {10}backTo\(reel, rename\.textContent\);/, 'Rename: saved, or let be with Escape or Cancel');
-    assert.match(mine, /const keep = \(\) => \{ draw\(\); backTo\(reel, remove\.textContent\); \};/, 'Delete, or Take off my list: not after all');
+    assert.match(mine, /const backTo = \(reel, pressed\) => \[\.\.\.list\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelectorAll\('\.mine-keys button'\) \?\? \[\]\]\n {4}\.find\(\(key\) => seen\(key\) === pressed\)\?\.focus\(\{ preventScroll: true \}\);/);
+    assert.match(mine, /draw\(\);\n {10}backTo\(reel, seen\(rename\)\);/, 'Rename: saved, or let be with Escape or Cancel');
+    assert.match(mine, /const keep = \(\) => \{ draw\(\); backTo\(reel, seen\(remove\)\); \};/, 'Delete, or Take off my list: not after all');
     assert.equal((mine.match(/backTo\(reel\)/g) ?? []).length, 0);
   });
 
@@ -4031,6 +4033,28 @@ describe('a double-click on the site', () => {
 describe('what a screen reader says on the site', () => {
   // walked with a screen reader, the site's drawn marks were read out as words: "Does it cost anything? +", "Make one
   // now >", "✓ Chosen", and Who reads to you was announced on every visit before anything else (round 139, Lee)
+  it('calls a poster by its lines with their stops, each against its word', () => {
+    // its words alone ran together, "How to read your gas meter A chore 39 seconds" (round 139, Lee)
+    assert.equal(posterName('How to read your gas meter', 'A chore', '39 seconds'), 'How to read your gas meter. A chore, 39 seconds');
+    assert.equal(posterName('Why is the sky blue?', 'Homework', '1 minute 4'), 'Why is the sky blue? Homework, 1 minute 4', 'a name with its own stop keeps it alone');
+    assert.equal(posterName('Tea', 'Yours', ''), 'Tea. Yours', 'and nothing more where there is nothing more to say');
+    const kept = readFileSync(root('site/js/kept.js'), 'utf8'), shots = readFileSync(root('site/js/shots.js'), 'utf8');
+    assert.match(kept, /poster\.setAttribute\('aria-label', posterName\(title, kind, words\)\);/, 'a made reel\'s poster');
+    assert.match(shots, /poster\?\.setAttribute\('aria-label', posterName\(poster\.querySelector\('\.poster-title'\)\.textContent, poster\.querySelector\('\.poster-kind'\)\.textContent, el\.textContent\)\);/, 'an example\'s, once its length is known');
+    const pages = [html.home, postersHtml({ links: true })];
+    assert.equal(pages.join('').match(/class="poster"[^>]*aria-label=/g).length, 6 + 7, 'every poster, on the home page and on the examples\' pages');
+    for (const page of pages) for (const [, called] of page.matchAll(/class="poster"[^>]*aria-label="([^"]*)"/g)) assert.doesNotMatch(called, / [.,]/, called);
+  });
+
+  it('names the reel that Rename and Delete are for, and keeps the keyboard on the key after a rename', () => {
+    const mine = readFileSync(root('site/js/mine.js'), 'utf8');
+    assert.match(mine, /for \(const key of \[rename, remove\]\) key\.append\(el\('span', 'sr-only', ` \$\{calledMine\(reel\)\}`\)\);/);
+    // a key is found again by its own words: with the reel's name in them, a renamed reel's Rename was not found
+    assert.match(mine, /const seen = \(key\) => key\.firstChild\.textContent;/);
+    assert.match(mine, /\.find\(\(key\) => seen\(key\) === pressed\)/);
+    assert.match(mine, /backTo\(reel, seen\(rename\)\);/);
+  });
+
   it('says none of the marks the stylesheet draws', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const drawn = [...css.matchAll(/content: '([^']+)';( content: '\1' \/ '';)?/g)];
