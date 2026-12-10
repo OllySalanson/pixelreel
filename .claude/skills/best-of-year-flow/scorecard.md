@@ -740,9 +740,42 @@ Measured before believed:
    P4); the two Sends are round P3's; Your reels puts the last opened first, as it should.
 3. Your reels held sideways, two across, had every name under the first screen (step 7's
    Polish 3): Version 258 set them three across where they fit, every name in the first row
-   starting on the first screen at 667 to 932 wide. Version 253 made the whole of Welcome back pressable, 261 x 45 (only its words were, 228 x
-   29), and Version 256 set a line of words on a full screen held sideways level with the
-   keys' middle (it stood 12 pixels over it).
+   starting on the first screen at 667 to 932 wide. Version 253 made the whole of Welcome back
+   pressable, 261 x 45 (only its words were, 228 x 29), and Version 256 set a line of words on a
+   full screen held sideways level with the keys' middle (it stood 12 pixels over it).
+
+Round P6, walked 10 December 2026 after Version 258: Sam again, on an Android phone at 360 x
+740, landing to coming back, and the reel, the home page, the make page and Your reels held
+sideways at 740 x 360 (52 pictures), marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 4 | 5 | 5 | 5 | 4 | 5 | 4 | **4** |
+| 2. Understand | 3 | 4 | 5 | 5 | 3 | 4 | 3 | **3** |
+| 3. Start a first reel | 4 | 4 | 4 | 5 | 3 | 5 | 5 | **3** |
+| 4. Wait | 5 | 5 | 4 | 4 | 4 | 5 | 5 | **4** |
+| 5. Watch | 4 | 5 | 4 | 5 | 3 | 5 | 3 | **3** |
+| 6. Share | 5 | 5 | 4 | 5 | 4 | 5 | 5 | **4** |
+| 7. Come back | 5 | 5 | 4 | 5 | 4 | 5 | 5 | **4** |
+
+Measured before believed:
+
+1. Make it comfy's choices (step 2's Polish 3): two side by side split their row at 148 to 185
+   pixels across, row by row, at 360, and Normal stood 6 pixels shorter than Bigger beside it.
+   Version 260 took it.
+2. Not so, or kept: held sideways, Make my reel is under the first screen of the make page,
+   but picking a try brings it up, lit, 12 pixels over the screen's foot, and a phone's own
+   browser bar takes more than any tightening could give; the arrow 4 pixels inside the
+   line's frame is drawn as a chat's send key, and the line grows as it fills, as written; on
+   a full screen held sideways the key out of it ends where Sound on does (728 of 740), and
+   the keys' 8 pixels at the right were kept in round P1 for the words at the biggest size;
+   Hear Charles on two lines at 360 makes its neighbour as tall, on purpose; the end's words
+   stood high as the walk had no phone's share sheet when it watched (as in round P5). The
+   words of the teal keys, My notes and Make my next reel are questions for Olly.
+3. Still to measure: A woman's / voice on two lines at 360, one word alone, in two cards;
+   Homework, alone on its line in a card at 360; the room over and under the radio (60 and
+   105, the marker said); Made by you and Kept until on one line on Your reels, 10 pixels
+   apart; the wait's length going from 0:43 to 0:42 as it is made.
 
 ## From a shared link: Jo (round 57)
 
@@ -982,6 +1015,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen: 3. Start | The line to write in shows whole lines (Version 251): My notes' line with her question and a long note at 1366 x 650 in OpenDyslexic at the biggest letters, 1280 x 800, 1536 x 730 in Atkinson and the biggest Lexend, written to its end; empty at 390, 320 and 1366 against main; in dark and light high contrast; the site's layout check at all 27 settings on the home and make pages and its button-pressing check, at 1366 and 390 | 3 | 3 |
 | 10 Dec 2026 | Dev, phone: 1. Land | Round P5's walk as Dev marked; the button that makes a reel is named with the words seen on it (Version 252): its name in the page's accessibility tree and the words seen on it at 320, 360, 390, 412, sideways at 844 and 1280, and the bar at every Make it comfy setting | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Welcome back can be pressed anywhere on it, and is a finger's height (Version 253): what a press reaches, found point by point, at 390, 320 and 1280 with the usual and the biggest letters, and a press on it opening Your reels | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Sam, phone: 2. Understand | In Make it comfy, the choices in a row are as wide and as tall as each other (Version 260): where two side by side met, row by row, at 360, 390 and 1280 before and after, and each one's height and the room over and under its words | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 5. Watch | On a full screen held sideways, a line of words is level with the keys (Version 256): the words' middle and the keys' scene by scene through a reel at 844 x 390, 932 x 430, 740 x 360 and 667 x 375, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Held sideways, Your reels shows each reel's name on the first screen (Version 258): where each name in the first row ends, line by line, at 844 x 390, 932 x 430, 740 x 360 and 667 x 375 before and after, Rename three across, and the kept day on one line | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |
