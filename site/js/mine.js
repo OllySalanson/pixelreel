@@ -281,7 +281,11 @@ export function startMine() {
         form.append(box, save, cancel);
         keys.replaceWith(form);
         box.focus();
-        box.select();
+        // the whole name chosen, so what is typed takes its place, and the start of it in sight: the box showed a name
+        // longer than itself from its end, "make a proper cup of tea" with How to out of sight, at the usual letters at
+        // 1280 as at the biggest (round 138, Maureen). The keyboard's place is at its start too, where she is reading
+        box.setSelectionRange(0, box.value.length, 'backward');
+        box.scrollLeft = 0;
         const done = (words) => {
           tell(reel, words);
           draw();

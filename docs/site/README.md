@@ -5535,3 +5535,20 @@ they were not checked by speech-to-text this time.
 | The player's keys at 360 x 740 (top) and 320 x 700 (bottom): before (left) and now (right) |
 | --- |
 | ![Two pairs of pictures of the player's four keys, Back, Play, Next and Sound on, framed in cream on navy. In the left pictures the keys' frames touch side by side, making a thick cream bar between them; in the bottom left the two rows have a dark line between them but the columns do not. In the right pictures every key has its own frame with a thin dark line between it and the next, across and down alike.](log/v281-keys-apart-on-a-phone.jpg) |
+
+### Version 282
+
+- **Rename's box shows a reel's name from its start.** On Your reels, Rename puts a box under the
+  reel's poster with its name in it, all chosen, so what is typed takes its place. A name longer
+  than the box was shown from its end: "make a proper cup of tea", with How to out of sight, 90
+  pixels of it at 1366 x 650 with the biggest letters (round 138, Maureen), and the H of How cut
+  by 4 at the usual letters at 1280 x 800, as the box was a few pixels narrower than that name.
+  Now the name is still all chosen, and the box shows its start, with the keyboard's place there
+  too, where it is read from. Measured with a reel named How to make a proper cup of tea, before
+  and after: the box scrolled 90 and 4 pixels on main, none now, at both sizes; and at 390 with
+  the biggest letters, five examples' names, the longest 159 pixels wider than the box, start in
+  sight.
+
+| Rename's box with a reel called How to make a proper cup of tea, before (left) and after (right): at 1366 x 650 with the biggest letters (top), and at 1280 x 800 (below) |
+| --- |
+| ![Four boxes, each with Save and Cancel under it and the name in it chosen in blue. Top left: o make a proper cup of tea, its start cut off. Top right: How to make a proper cup, its end out of sight. Below left: How to make a proper cup of tea with the H cut at the box's edge; below right: the same with the H whole and the end of tea just out of sight.](log/v282-name-from-its-start.jpg) |

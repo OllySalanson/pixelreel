@@ -543,9 +543,9 @@ Yes, delete it (Version 277 took them all). Passed: the big Play, Pause, Make my
 and Send. Next double-clicked moved two scenes, as Next and Back count each click (Version 274).
 Measured after: on Your reels, Rename then Escape, Cancel or Save, and Delete then No, scrolled
 the page up to the poster's top, 150 to 184 pixels at her size, and gave the keyboard to the
-poster, not to the button (Version 279 took it). Measured, for a later round: at the biggest
-letters the box for a new name is narrower than the name, so it shows the end with its start
-out of sight. The rest rests on Olly's own (By invitation,
+poster, not to the button (Version 279 took it); the box for a new name, narrower than a long
+name, showing its end with its start out of sight, at the usual letters at 1280 too (Version
+282 took it). The rest rests on Olly's own (By invitation,
 Claude, My notes, the fold at her size, the many makes, the send arrow, Kept until), and on the
 walk's own scrolls (the page moving 13 pixels on Play, the clock under the bar on Send).
 
@@ -1262,3 +1262,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen: 7. Come back | Done with Rename or Delete, the keyboard is back on the button, and the page stays (Version 279): Rename then Escape, Cancel or Save, and Delete then No, at 1366 x 650 with the biggest letters and at 1280 x 800, before and after; the site's layout and button-pressing checks on Your reels | 3 | 3 |
 | 10 Dec 2026 | Sam, phone: 5. Watch | The bar fits itself again when the space between letters changes (Version 280): Roomy and Very roomy pressed in Make it comfy at 844 x 390 held sideways and 390 x 844 upright, the bar's height and the picture's foot after each | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Sam, phone: 5. Watch | The player's keys 12 pixels apart across a phone, as between their rows and on a computer (Version 281): the gaps, rows and room round their words at 320, 360, 375, 390, 412 and 844 x 390 on the home page, a reel's page and the make page | 4 on a phone | 4 on a phone, until marked again |
+| 10 Dec 2026 | Maureen: 7. Come back | Rename's box shows a reel's name from its start (Version 282): a reel named How to make a proper cup of tea at 1366 x 650 with the biggest letters and at 1280 x 800, and five examples' names at 390 with the biggest letters, before and after; the site's layout and button-pressing checks | 3 | 3 |
