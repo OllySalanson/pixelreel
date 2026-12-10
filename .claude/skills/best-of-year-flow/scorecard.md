@@ -411,11 +411,17 @@ own, the privacy page opening "Draft: not final yet." and no one named behind th
 first pick, a plain line by the box saying who reads a photo given and whether it is kept, is
 new words about what is kept, for Olly. Measured: on a reel's page, Keep pressed after Send said
 its words on a line of their own under Send's, moving Too much to take in? and the small print
-35 pixels down at 1366 x 650 and 1536 x 730 (Version 255 took it). Measured, not a fault: the end not seen (the walk's check for Play matched Play
-again, as in rounds 112 and 113); the question under the picture cut while the reel is written
-(the room kept for a long name). Not yet measured: the wait's bar full and then empty, and its
-length and scene marks changing as the reel is timed to its voice; the first thing to try on two
-lines; a photo given shown only as Photo.
+35 pixels down at 1366 x 650 and 1536 x 730 (Version 255 took it). Seen in its pictures, not
+marked: on the make page, the bar's Make a pixel reel stood 4 pixels larger on every side than
+on any other page, its foot on the bar's bottom line (Version 257 took it). Measured, not a
+fault: the end not seen (the walk's check for Play matched Play again, as in rounds 112 and
+113); the question under the picture cut while the reel is written (the room kept for a long
+name); the wait's bar full and then empty (the gold of the making fills to its end once the reel
+can be played, then lets go of the player's bar and its scene marks, `madeBar` in watch.js), and
+its length going from 0:43 to 0:42 and its marks moving a little (each line timed to its voice
+as it is recorded, so the length is a reckoning until the last); the first thing to try on two
+lines (a little too long for the panel's column at that size, and halved, as every one is); a
+photo given shown as Photo (beside the photo itself, small, which says which it is).
 
 ## Why each mark under 5
 
@@ -955,3 +961,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Dev, phone: 5. Watch | On a full screen held sideways, a line of words is level with the keys (Version 256): the words' middle and the keys' scene by scene through a reel at 844 x 390, 932 x 430, 740 x 360 and 667 x 375, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |
 | 10 Dec 2026 | Lee: 6. Share | Under a reel, one thing is said at a time (Version 255): Send, Keep, Take it off and Send again pressed under a made reel at 1536 x 730 drawn at 125%, 1366 x 650 and 1280 x 800, Too much to take in? measured after each, before and after; the site's button-pressing check on the home page at 1366 and 390 and its layout check on the home and make pages at 1366 | 4 | 4 |
+| 10 Dec 2026 | Lee: 3. Start | On the make page, Make a pixel reel is its own size (Version 257): its gold measured from pictures of the bar on the home page, the make page, Your reels and the Claude page at 1536 x 730 drawn at 125%, 1280 x 800 drawn at 100% and 200%, the biggest letters at 1366 x 650 and a 390 phone, before and after, and pressed | 3 | 3 |
