@@ -2571,6 +2571,22 @@ describe('any page on paper', () => {
     assert.match(main, /addEventListener\('afterprint', \(\) => \{\s*for \(const opened of document\.querySelectorAll\('details\[data-for-paper\]'\)\) \{ opened\.open = false;/);
   });
 
+  it('prints in the letter size the reader chose in Make it comfy, as it does their letters and spacing', () => {
+    // round 147, Maureen at the biggest letters: paper had one size for everyone, three quarters of the usual, so the
+    // sheet for her fridge came out exactly as small as anyone's
+    assert.match(css, /\nhtml \{ font-size: calc\(100% \* var\(--size\)\);/);
+    assert.match(print, /\n {2}html \{ font-size: calc\(75% \* var\(--size\)\); \}/);
+    assert.doesNotMatch(print, /html \{ font-size: [\d.]+%; \}/, 'never a size of its own');
+  });
+
+  it('takes the number of a card over to the next page with it, not the top of the number left at the foot of the last', () => {
+    // a card's number stands 4 --u over its top, outside the card that break-inside keeps whole: on A5, or when the
+    // reader's letters make the sheet longer than a page, the number's top stayed behind and the rest of it was cut
+    assert.match(css, /\n\.step \.step-n \{ position: absolute; margin: 0; top: calc\(var\(--u\) \* -4\);/);
+    assert.match(print, /\n {2}\.steps\.storyboard \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); gap: 0 1\.25rem; margin-top: -1\.25rem; \}/);
+    assert.match(print, /\n {2}\.storyboard \.step \{ margin-top: calc\(1\.25rem \+ var\(--u\)\); \}/, 'room enough for it in the margin of the card, the rows as far apart as before');
+  });
+
   it('leaves out a picture that has not been drawn yet, but never the scenes under a reel', () => {
     assert.match(print, /\n {2}canvas\.shot\[data-reel\]:not\(\[data-drawn\]\) \{ display: none !important; \}/);
     assert.match(readFileSync(root('site/js/shots.js'), 'utf8'), /if \(shot\.scene\) shot\.canvas\.dataset\.drawn = '';/, 'drawn means its scene is in it');
