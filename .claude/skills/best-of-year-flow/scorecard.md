@@ -563,7 +563,7 @@ reels you make was announced on every visit (Version 283 took them); each scene'
 announced as it starts, while Peter says the same words, so two voices say it at once (since
 the site's first version: Version 284 took it); a poster's name runs its words together (How to read your gas meter
 A chore 39 seconds, and on Your reels How to read your gas meter Made by you Kept until 9
-January); Rename and Delete do not say which reel; Add a photo or a PDF and Speak are described
+January); Rename and Delete do not say which reel (Version 285 took both); Add a photo or a PDF and Speak are described
 by their own names again; Your reel is ready. Press Play stays in its status line while the
 reel plays. Not a fault: the place in the reel is said in words (0:21 of 1:15, scene 3: its
 title), which the walk's reading of the tree did not show. Olly's own: the box called Add a
@@ -1288,3 +1288,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen: 7. Come back | Rename's box shows a reel's name from its start (Version 282): a reel named How to make a proper cup of tea at 1366 x 650 with the biggest letters and at 1280 x 800, and five examples' names at 390 with the biggest letters, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 1. Land | The marks the site draws are not read out, and who reads the reels is said only when it changes (Version 283): what is read and announced on the home page, the make page and the open menu at 390, before and after; the marks drawn as before; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 5. Watch | A screen reader is not told a scene's words while Peter says them (Version 284): what is announced on an example's page and in the one-page player, by keyboard, playing with the sound on, Next while playing, the sound off, and paused then Next, before and after; the site's layout and button-pressing checks | 3 | 3 |
+| 10 Dec 2026 | Lee, screen reader: 6. Come back | A poster is called by its lines with their stops, each against its word, and Rename and Delete say which reel (Version 285): what is read on the home page, an example's page and Your reels, before and after; Rename with a new name, and Delete then No, keep the keyboard on their key; the home page's posters and Your reels' keys the same to the pixel; the site's layout and button-pressing checks | 3 | 3 |

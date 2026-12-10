@@ -7,7 +7,7 @@ import { NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
-import { keepStarts, READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { keepStarts, posterName, READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { sentWords } from '../site/js/send.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
@@ -557,13 +557,16 @@ const reelTitle = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/re
  * the reel that explains Pixel Reel is among them, and `except` (the page they are on) is not.
  */
 export function postersHtml({ links = false, except = null } = {}) {
-  return (links ? [EXPLAINER, ...EXAMPLES] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => `      <li>
-        ${links ? `<a class="poster" href="/watch/${name}">` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing">`}
+  return (links ? [EXPLAINER, ...EXAMPLES] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => {
+    const called = ` aria-label="${escapeHtml(posterName(reelTitle(name), kind, 'About a minute'))}"`;   // shots.js says how long once it knows
+    return `      <li>
+        ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
           <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover width="960" height="540" aria-hidden="true"></canvas>
           <span class="poster-title">${escapeHtml(reelTitle(name))}</span>
           <span class="poster-meta"><span class="poster-kind">${kind}</span><span data-length="${name}">About a minute</span></span>
         ${links ? '</a>' : '</button>'}
-      </li>`).join('\n');
+      </li>`;
+  }).join('\n');
 }
 
 /**

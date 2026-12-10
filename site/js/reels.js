@@ -52,6 +52,17 @@ export function haveReel(show) {
   loading.set(show.name, Promise.resolve(show));
 }
 
+/**
+ * What a reel's poster is called, to a screen reader: its lines with the stops a reader sees where they break, "How to
+ * read your gas meter. A chore, 39 seconds". Named by its words alone, a poster ran them together, "How to read your gas
+ * meter A chore 39 seconds" (round 139, Lee, with a screen reader); and a stop drawn by the stylesheet was given a space
+ * of its own, "meter . A chore", which a screen reader may say as "dot". A name with its own stop keeps it alone.
+ */
+export function posterName(title, kind, words = '') {
+  const named = title.trim(), ends = /[.?!]$/.test(named) ? named : `${named}.`;
+  return [ends, [kind, words].map((part) => part.trim()).filter(Boolean).join(', ')].filter(Boolean).join(' ');
+}
+
 /** How long something lasts, for people: "39 seconds", "1 minute 16". */
 export function lengthWords(ms) {
   const s = Math.floor(ms / 1000);   // whole seconds, as the player's clock counts them, so a reel has one length everywhere

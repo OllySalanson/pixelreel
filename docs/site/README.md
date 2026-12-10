@@ -5601,3 +5601,25 @@ they were not checked by speech-to-text this time.
 | What a screen reader is told as How to read your gas meter plays, before and after |
 | --- |
 | ![A table of what a screen reader is told, before and after. Playing with the sound on: before, each scene's number, name and words, as Peter says them; after, nothing. Next while Peter talks: before, the scene's name and words; after, Scene 4 of 6: Stop at the red. Sound off, and paused then Next: the whole scene, before and after. A name with its own stop: before, Why bother?. with a stop after the question mark; after, Why bother? alone.](log/v284-not-over-peter.jpg) |
+
+### Version 285
+
+- **A poster is called by its lines, with their stops, and Rename and Delete say which reel.**
+  A poster is one button or link, and a screen reader called it by all its words run together:
+  "How to read your gas meter A chore 39 seconds" on the home page, "How a volcano works Made by
+  you Kept until 9 January" on Your reels, where its Rename and Delete were "Rename" and "Delete",
+  saying nothing of which reel, in a list of them (round 139, Lee, blind, with a screen reader).
+  Now a poster's name is its lines with the stops a reader sees where they break, "How to read
+  your gas meter. A chore, 39 seconds" (`posterName` in site/js/reels.js: the server writes it
+  into the page with About a minute, shots.js puts in the length once it knows it, and a made
+  reel's poster has it from the start), and Rename and Delete end with the reel's name for a
+  screen reader alone, "Rename How a volcano works", as the narrators' Choose does. The stops
+  were first tried as marks drawn by the stylesheet, which Chrome gave a space each, "meter .
+  A chore", which a screen reader may say as "dot": the name is written whole instead. A key
+  given back the keyboard after Rename or Delete is found again by its own words, not the
+  reel's name after them, which a rename changes. Nothing looks different: the home page's
+  posters, and Your reels' keys, are the same to the pixel before and after.
+
+| What a screen reader calls each poster and key, before and after |
+| --- |
+| ![A table of what a screen reader calls things, before and after. An example on the home page: before, How to read your gas meter A chore 39 seconds; after, How to read your gas meter. A chore, 39 seconds. Under an example's page and on Your reels, the same with a stop after the name and a comma after its kind. Rename and Delete: before, Rename and Delete; after, Rename How a volcano works and Delete How a volcano works. After Rename, a new name and Save, the keyboard is on Rename Power of attorney.](log/v285-posters-named.jpg) |

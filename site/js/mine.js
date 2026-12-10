@@ -250,8 +250,10 @@ export function startMine() {
   // the button that was pressed has the keyboard back, in its row drawn afresh, and the page stays where it is: the
   // reel's poster had it, and the browser scrolled the page up to the poster's top to show it, 150 pixels at the
   // biggest letters, so the reel jumped down under her (round 138, Maureen)
+  // (a key's own words, not the reel's name the screen reader is told after them, which a rename changes)
+  const seen = (key) => key.firstChild.textContent;
   const backTo = (reel, pressed) => [...list.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelectorAll('.mine-keys button') ?? []]
-    .find((key) => key.textContent === pressed)?.focus({ preventScroll: true });
+    .find((key) => seen(key) === pressed)?.focus({ preventScroll: true });
 
   function draw(reels = readMine(storage)) {
     const gone = told?.gone ? told : null;
@@ -268,6 +270,9 @@ export function startMine() {
       const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', reel.expires ? `Kept until ${keptDay(reel.expires)}` : '');
       picture(poster, reel.id);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Take off my list');
+      // which reel each is for, to a screen reader, as the narrators' Choose is: "Rename" alone, in a list of buttons, said
+      // nothing of which reel (round 139, Lee, with a screen reader)
+      for (const key of [rename, remove]) key.append(el('span', 'sr-only', ` ${calledMine(reel)}`));
       keys.append(rename, remove);
       if (told && !told.gone && told.id === reel.id) keys.append(el('span', 'mine-told', told.words));
       item.append(poster, keys);
@@ -289,7 +294,7 @@ export function startMine() {
         const done = (words) => {
           tell(reel, words);
           draw();
-          backTo(reel, rename.textContent);
+          backTo(reel, seen(rename));
         };
         form.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -303,7 +308,7 @@ export function startMine() {
       // delete it for good: asked twice, since it cannot be put back
       remove.addEventListener('click', () => {
         tell(reel, '');
-        const keep = () => { draw(); backTo(reel, remove.textContent); };
+        const keep = () => { draw(); backTo(reel, seen(remove)); };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {
           tell(reel, words, at);
