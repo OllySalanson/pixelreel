@@ -2937,6 +2937,23 @@ describe('a phone held on its side', () => {
     assert.match(side, /\n {2}\.hero-reel \.reel, \.way-watch \.reel \{ width: min\(100%, calc\(\(100svh - 2\.5rem\) \* 16 \/ 9\)\); margin-inline: auto; \}/);
     assert.match(side, /\n {2}\.top \{ position: static; \}/, 'and the bar across the top goes up with the page, not stuck over a fifth of the screen');
   });
+
+  it('has a reel\'s own page open with its whole picture, and Play, on the first screen under the bar', () => {
+    // round P7 on a phone, Maureen: as wide as the page let it, the picture ran 98 pixels under the screen's foot at the
+    // biggest letters at 844 x 390, and cut Play in half; 41 at Bigger, and 15 at the usual letters at 740 x 360
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(side, /\n {2}\.watch:not\(\.make-watch\) \.watch-in \{ width: min\(100% - 2 \* var\(--gutter\), \(100svh - 6\.75rem - 2 \* var\(--u\)\) \* 16 \/ 9 \+ 6 \* var\(--u\)\); \}/,
+      'the bar, the room over the picture and its frame above it, and a rem under it, in the letters chosen');
+    assert.ok(css.indexOf(side) > css.indexOf('\n.watch-in { --room'), 'after the rule for every screen, so it is the one taken');
+    assert.match(readFileSync(root('site/pages/make.html'), 'utf8'), /<section class="watch night make-watch"/, 'not the make page, whose player is under My notes');
+    // and Play a phone's, as held upright: a computer's stood on the picture's foot at the biggest letters, giving way to
+    // the smaller one a player under 19rem has
+    assert.match(side, /\n {2}:where\(\.watch:not\(\.make-watch\)\) \.reel-big \{ font-size: 1\.375rem; min-height: 3\.5rem; padding: 0\.5rem 1\.25rem 0\.5rem 1\.1rem; \}/);
+    assert.match(css, /\n {2}\.reel-big \{ font-size: 1\.375rem; min-height: 3\.5rem; padding: 0\.5rem 1\.25rem 0\.5rem 1\.1rem; \}/, 'the same as a phone\'s held upright');
+    assert.match(side, /\n {2}:where\(\.watch:not\(\.make-watch\)\) \.reel-big \.ico \{ width: 1\.05rem; height: 1\.2rem; \}/);
+    assert.match(css, /\n {2}\.reel-screen \.reel-big \{ gap: 0\.6rem; min-height: 2\.75rem;/, 'which stays the stronger rule');
+  });
 });
 
 describe('the foot of every page', () => {
