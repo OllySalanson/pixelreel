@@ -170,7 +170,7 @@ export function narratorsHtml(narrators = []) {
     <ul class="voices-list">
 ${cards.join('\n')}
     </ul>
-    <p class="said" id="voices-said" role="status"></p>
+    <p class="said" id="voices-said" role="status">Peter will read the reels you make.</p>
   </fieldset>`;
 }
 
