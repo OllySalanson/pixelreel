@@ -12,7 +12,7 @@ import { tried } from '../site/js/comfort.js';
 import { madeBar, waitSign } from '../site/js/watch.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
-import { leadsHere, lineUpRows, startMenu } from '../site/js/menu.js';
+import { leadsHere, lineUnderHead, lineUpRows, startMenu } from '../site/js/menu.js';
 import { nowPlaying, onItsSide, ReelPlayer, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
@@ -3509,6 +3509,35 @@ describe('the menu, where the bar has no room for its links', () => {
 
   it('does nothing on a page with no menu', () => {
     assert.doesNotThrow(() => startMenu({ getElementById: () => null, querySelectorAll: () => [] }));
+  });
+});
+
+describe('the head of Make it comfy and of the menu', () => {
+  // round 113: the panel is longer than the screen at every size, and Done went out of sight with the first turn of the wheel
+  it('stays at the top of the panel as it scrolls, where it was, so Done and Close are always in sight', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.comfort-head \{ position: sticky; top: 0; z-index: 2; margin: calc\(var\(--pad\) \* -1\) calc\(var\(--pad\) \* -1\) -0\.75rem; padding: var\(--pad\) var\(--pad\) 0\.75rem; background: var\(--card\); \}/,
+      'from edge to edge, on the panel\'s paper, its words where they were: what it takes from the panel\'s padding it gives back, and what it adds under it it takes back');
+    for (const panel of ['comfort', 'menu']) assert.match(css, new RegExp(`\\n\\.${panel}-in \\{ --pad: 1\\.5rem;[^}]*padding: var\\(--pad\\);`), `${panel}: its padding said once, for its head as well`);
+    assert.match(css, /\n {2}\.menu-in, \.comfort-in \{ --pad: 1\.125rem; \}/, 'and on a small screen');
+    assert.match(css, /\n\.comfort, \.menu \{ scroll-padding-top: 9rem; \}/, 'a key reached from the keyboard brought into sight below it');
+    assert.match(css, /\n\.comfort-head\[data-under\] \{ box-shadow: 0 var\(--u\) 0 0 var\(--line\); \}/);
+    assert.match(css, /\n:root\[data-font="opendyslexic"\] \.comfort \.comfort-head h2 \{ font-size: 1\.4rem; \}/, 'one row with Done in the widest letters too');
+    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nfor \(const panel of \['comfort', 'menu'\]\) lineUnderHead\(document\.getElementById\(panel\)\);/);
+  });
+
+  it('has a line under it once anything has gone under it, and none when nothing has', () => {
+    const marks = new Set(), heard = {};
+    const head = { toggleAttribute: (name, on) => (on ? marks.add(name) : marks.delete(name)) };
+    const dialog = { scrollTop: 0, querySelector: (selector) => (selector === '.comfort-head' ? head : null), addEventListener: (name, run, how) => { heard[name] = [run, how]; } };
+    lineUnderHead(dialog);
+    assert.deepEqual(heard.scroll[1], { passive: true });
+    dialog.scrollTop = 40; heard.scroll[0]();
+    assert.ok(marks.has('data-under'));
+    dialog.scrollTop = 0; heard.scroll[0]();
+    assert.ok(!marks.has('data-under'), 'back at the top');
+    assert.doesNotThrow(() => lineUnderHead(null), 'a page with no such panel');
+    assert.doesNotThrow(() => lineUnderHead({ querySelector: () => null }), 'or one with no head');
   });
 });
 

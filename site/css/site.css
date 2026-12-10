@@ -1265,9 +1265,20 @@ dialog { color: var(--ink); }
    where the screen is no wider than the panel, measured in the page's own letters, as the panel is */
 .comfort { position: fixed; width: min(28rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 28rem) * 100, var(--u)) solid var(--line); background: var(--card); overflow: auto; }
 .comfort::backdrop { background: rgba(4, 7, 14, 0.55); }
-.comfort-in { padding: 1.5rem; display: grid; gap: 1.5rem; }
+.comfort-in { --pad: 1.5rem; padding: var(--pad); display: grid; gap: 1.5rem; }
 .comfort-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+/* and it stays at the top of the panel as what is under it scrolls, so Done, or the menu's Close, is always in sight: the
+   panel is longer than the screen at every size, three screens at the biggest, roomiest letters, and Done went with the
+   first turn of the wheel (round 113, Maureen). From edge to edge of the panel, on its paper, where it was; a line under it
+   once something has gone under it (lineUnderHead, menu.js). A key reached from the keyboard is brought into sight below it. */
+.comfort-head { position: sticky; top: 0; z-index: 2; margin: calc(var(--pad) * -1) calc(var(--pad) * -1) -0.75rem; padding: var(--pad) var(--pad) 0.75rem; background: var(--card); }
+.comfort, .menu { scroll-padding-top: 9rem; }
+.comfort-head[data-under] { box-shadow: 0 var(--u) 0 0 var(--line); }
 .comfort-head h2 { font-size: 2rem; }
+/* in OpenDyslexic, whose letters are wide, Make it comfy's shares its row with Done at every size and spacing, as it does in
+   the others: it was two rows in it at every size, and the head that stays at the top of the panel a third of a 650 pixel
+   screen at the biggest (round 113) */
+:root[data-font="opendyslexic"] .comfort .comfort-head h2 { font-size: 1.4rem; }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
 .pick { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); min-width: 0; }
 .pick legend { padding: 0; margin-bottom: 0.75rem; font-weight: 700; font-size: 1.25rem; }
@@ -1300,7 +1311,7 @@ dialog { color: var(--ink); }
    a picture and a few words each, in a panel like Make it comfy's. */
 .menu { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 26rem) * 100, var(--u)) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
 .menu::backdrop { background: rgba(4, 7, 14, 0.55); }
-.menu-in { display: grid; gap: 1.25rem; padding: 1.5rem; }
+.menu-in { --pad: 1.5rem; display: grid; gap: 1.25rem; padding: var(--pad); }
 .menu-list { display: grid; gap: calc(var(--u) * 4); padding: var(--u); }
 /* its rows are laid out with no weight of their own, so one that is no use on a home screen (data-not-app) still goes */
 :where(.menu-list > *) { display: flex; }
@@ -1555,7 +1566,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .ask-words { font-size: 1.125rem; }
   h1 { font-size: 2.25rem; }   /* so "Credits" fits the page at the biggest, widest letters */
   .hero h1 { font-size: 2.5rem; }   /* and "Watch" the top of the home page */
-  .menu-in, .comfort-in { padding: 1.125rem; }
+  .menu-in, .comfort-in { --pad: 1.125rem; }
   .doc h2 { font-size: 1.5rem; }   /* so "Questions" fits the privacy page at the biggest, widest letters */
   .brief h2, .press-h { font-size: 1.5rem; }   /* and "paragraph" the press kit */
   /* and "Homework." a scene under a reel: a little less room at its sides, and slightly smaller letters */

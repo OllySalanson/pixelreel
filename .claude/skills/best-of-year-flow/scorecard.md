@@ -388,14 +388,14 @@ keys under the first screen), My notes and Add a note, Claude, By invitation, So
 makes, and deleted on 8 January. Measured: with letters chosen other than Lexend, every page was
 first drawn in the browser's own and jumped as hers came, 65 to 250 milliseconds later, the
 bar's Menu by 133 pixels (Version 243 took it). Measured, not a fault: the reel "starting again"
-at its end (the walk's check for Play matched Play again, as in round 112). Not yet measured:
-Make it comfy's panel changing shape as she picks (Done drops under its heading once
-OpenDyslexic is picked, and is out of sight once the panel scrolls); the box's first line cut by
-its top edge once her question fills it; the chosen Cream with a dark gold bar under it that the
-chosen Biggest and Roomy have not. Measured since: the page's scrollbar a pale square 11 pixels
-tall on the home page at her size, 19 at the usual letters (Version 245 took it); a reel's picture black for 300 to 600 milliseconds
-before it is drawn, on every page with one (Version 244 took it); the player 9 pixels higher once
-Play was pressed was the walk's (its press puts what it presses in the middle of the screen).
+at its end (the walk's check for Play matched Play again, as in round 112). Measured since: a reel's picture black for 300 to 600 milliseconds before it is drawn, on every page
+with one (Version 244 took it); the page's scrollbar a pale square 11 pixels tall on the home page at
+her size, 19 at the usual letters (Version 245 took it); in Make it comfy, Done out of sight once
+the panel scrolled, at every size, and under its heading in OpenDyslexic at every size (Version 248
+took both); the player 9 pixels higher once Play was pressed was the walk's (its press puts what it
+presses in the middle of the screen). Not yet measured: the box's first line cut by its top edge
+once her question fills it; the chosen Cream with a dark gold bar under it that the chosen Biggest
+and Roomy have not.
 
 ## Why each mark under 5
 
@@ -868,3 +868,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Maureen: 2. Understand | A scrollbar to take hold of on the longest page (Version 245): its bar measured down the home page at 1366 x 650, 1280 x 800 and 1920 x 1080, at the usual and at the biggest, roomiest letters, before and after | 3 | 3 |
 | 9 Dec 2026 | Sam, phone: 2. Understand | Round P4 marked; on a phone, no short line of words ends on a word or two, and no list on one word (Version 246): nine of them at 390, 360 and 320, before and after; lines ending on one word on ten pages at four widths, 44 to 7 | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Sam, phone: 1. Land | Make it comfy's choices stand in rows as wide as the panel (Version 247): every row's last choice on the panel's edge at 320, 390 and 1280, with usual and with the biggest letters | 3 on a phone | 3 on a phone, until marked again |
+| 9 Dec 2026 | Maureen: 1. Land | Done is always in sight in Make it comfy (Version 248): the panel scrolled to a third, two thirds and its end at 1366 x 650, 1280 x 800, 1920 x 1080 and 390 x 844, at the usual and the biggest, roomy OpenDyslexic, and the menu; its head's rows in OpenDyslexic at every size and spacing; choices reached from the keyboard | 3 | 3 |

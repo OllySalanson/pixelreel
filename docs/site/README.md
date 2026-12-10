@@ -4875,3 +4875,23 @@ they were not checked by speech-to-text this time.
 | Before (left) and after (right): Make it comfy at 390 drawn at 2x (its two halves, top), and at 1280 drawn at 2x (bottom) |
 | --- |
 | ![Three pairs of pictures of the Make it comfy panel's choices, as framed buttons on cream. Before, at 390: Lexend and Atkinson, then OpenDyslexic alone under them; Normal and Bigger, then Biggest alone; Normal and Roomy, then Very roomy alone; the papers Cream, Blue and Peach, then Mint, Rose and Lilac, then Dark alone; each row stops where its words do. After: the same choices, but each row is as wide as the panel, its buttons sharing the room, OpenDyslexic, Biggest, Very roomy and Dark each as wide as the two or three above them. At 1280 the same: Normal, Bigger and Biggest fill their row.](log/v247-comfy-choices-in-even-rows.jpg) |
+
+### Version 248
+
+- **Done is always in sight in Make it comfy.** Make it comfy is longer than the screen at every
+  size: 542 pixels more than it at 1920 x 1080, 972 at 1366 x 650, and 2,075, three screens, at
+  the biggest, roomiest OpenDyslexic. Its only way out in words, Done, is at its top, and went out
+  of sight with the first turn of the wheel; Escape and a press on the dimmed page close it too,
+  but a reader who has scrolled down to Words under the pictures has to know that, or scroll all
+  the way back (round 113, Maureen). The menu's Close the same. Now the head of each, its name and
+  Done or Close, stays at the top of the panel as what is under it scrolls, on the panel's paper
+  from edge to edge, with a line under it once anything has gone under it; where nothing has, it
+  is as it was, to the pixel. A choice reached from the keyboard is brought into sight below it.
+  In OpenDyslexic, whose letters are wide, Make it comfy's name was on a row of its own above Done
+  at every size, so the head was two rows, a third of a 650 pixel screen at the biggest: there its
+  name is a little smaller, 1.4rem, and shares the row with Done at every size and spacing, as it
+  does in the other letters.
+
+| Make it comfy at 1366 x 650, scrolled a third of the way down: before (left) and after (right), at the usual letters (top) and at the biggest, roomy OpenDyslexic (bottom) |
+| --- |
+| ![Four pictures of the Make it comfy panel scrolled part of the way down. Left, before: its choices fill the panel to its top edge, with no heading and no Done in sight. Right, after: Make it comfy and its Done button stay across the top of the panel, with a dark line under them and the choices going under it.](log/v248-done-always-in-sight.jpg) |

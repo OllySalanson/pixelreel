@@ -41,6 +41,16 @@ export function lineUpRows(list) {
   if ([...list.children].some(under)) list.classList.add('words-under');
 }
 
+/**
+ * A line under a panel's head once anything has gone under it: the head stays at the top as the panel scrolls (site.css,
+ * .comfort-head), Make it comfy's and the menu's. Said by this rather than by the scroll itself in the styles, as less
+ * motion, when asked, stops every animation there, and this is not one.
+ */
+export function lineUnderHead(dialog) {
+  const head = dialog?.querySelector?.('.comfort-head');
+  if (head) dialog.addEventListener('scroll', () => head.toggleAttribute('data-under', dialog.scrollTop > 0), { passive: true });
+}
+
 export function startMenu(page = document) {
   const dialog = page.getElementById('menu');
   if (!dialog) return;
