@@ -247,7 +247,11 @@ export function startMine() {
     told = words ? { id: reel.id, words, gone: at >= 0, at } : null;
     said.textContent = told?.gone ? '' : words;
   };
-  const backTo = (reel) => list.querySelector(`a[href="/r/${reel.id}"]`)?.focus();
+  // the button that was pressed has the keyboard back, in its row drawn afresh, and the page stays where it is: the
+  // reel's poster had it, and the browser scrolled the page up to the poster's top to show it, 150 pixels at the
+  // biggest letters, so the reel jumped down under her (round 138, Maureen)
+  const backTo = (reel, pressed) => [...list.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelectorAll('.mine-keys button') ?? []]
+    .find((key) => key.textContent === pressed)?.focus({ preventScroll: true });
 
   function draw(reels = readMine(storage)) {
     const gone = told?.gone ? told : null;
@@ -281,7 +285,7 @@ export function startMine() {
         const done = (words) => {
           tell(reel, words);
           draw();
-          backTo(reel);
+          backTo(reel, rename.textContent);
         };
         form.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -295,7 +299,7 @@ export function startMine() {
       // delete it for good: asked twice, since it cannot be put back
       remove.addEventListener('click', () => {
         tell(reel, '');
-        const keep = () => { draw(); backTo(reel); };
+        const keep = () => { draw(); backTo(reel, remove.textContent); };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {
           tell(reel, words, at);

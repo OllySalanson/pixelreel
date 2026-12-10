@@ -2422,6 +2422,16 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n\.mine-gone > p \{ display: grid; place-content: center;/);
   });
 
+  it('gives the keyboard back to Rename or Delete once done with, and leaves the page where it is', () => {
+    // the reel's poster had it, and the browser scrolled up to the poster's top to show it: Rename then Escape, Cancel or
+    // Save, or Delete then No, moved the reel 150 to 184 pixels down at the biggest letters (round 138, Maureen)
+    const mine = readFileSync(root('site/js/mine.js'), 'utf8');
+    assert.match(mine, /const backTo = \(reel, pressed\) => \[\.\.\.list\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelectorAll\('\.mine-keys button'\) \?\? \[\]\]\n {4}\.find\(\(key\) => key\.textContent === pressed\)\?\.focus\(\{ preventScroll: true \}\);/);
+    assert.match(mine, /draw\(\);\n {10}backTo\(reel, rename\.textContent\);/, 'Rename: saved, or let be with Escape or Cancel');
+    assert.match(mine, /const keep = \(\) => \{ draw\(\); backTo\(reel, remove\.textContent\); \};/, 'Delete, or Take off my list: not after all');
+    assert.equal((mine.match(/backTo\(reel\)/g) ?? []).length, 0);
+  });
+
   it('lets go of one thing at a time until the bar across the top is on one row', () => {
     assert.equal(boot().bar.dataset.tight, undefined, 'nothing goes when everything fits');
     for (const step of [1, 2, 3, 4, 5, 6, 7, 8, 9]) assert.equal(boot({ fitsFrom: step }).bar.dataset.tight, String(step));

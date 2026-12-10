@@ -5482,3 +5482,23 @@ they were not checked by speech-to-text this time.
 | A reel's own page on main (left) and now (right): on a 360 x 740 phone, held sideways at 740 x 360, and at 1280 x 800 |
 | --- |
 | ![Three pairs of pictures of the page for Why the sky is blue. In each left picture the player stands under the bar with nothing over it. In each right picture a line over it says A pixel reel: a short cartoon, read aloud: on the phone in two lines, breaking after the colon, with the player and its buttons lower; held sideways in one line, the picture a little smaller and Play still on the screen; on the laptop in one line over the player and My notes, the frame as wide as before.](log/v278-says-what-a-reel-is.jpg) |
+
+### Version 279
+
+- **Done with Rename or Delete, the keyboard is back on the button, and the page stays.** On
+  Your reels, a reel's Rename puts a box for its new name under its poster, and its Delete asks
+  whether to. Once that was done with (Rename saved, or let be with Escape or Cancel; Delete
+  answered No, keep it), the keyboard went to the reel's poster, and the browser scrolled the
+  page up to the poster's top to show it: at 1366 x 650 with the biggest letters the reel jumped
+  184 pixels down under her, and someone using the keyboard was taken from the buttons to the
+  poster above them (round 138, Maureen). Now the button that was pressed has the keyboard back,
+  in its row drawn afresh, and the page stays where it is: what was done is said under the
+  reel's buttons and read out from the page's status line, as before. Pressed at 1366 x 650 with
+  the biggest letters and at 1280 x 800, before and after: Rename then Escape, Cancel or Save,
+  and Delete then No, each leave the page and the reel where they were, with the keyboard on
+  Rename or Delete (on main the page moved 184 pixels at the biggest letters, and none at 1280,
+  where the whole poster was in sight, but the keyboard went to it there too).
+
+| On Your reels at 1366 x 650 with the biggest letters: Rename pressed (left); Escape on main, where the reel jumped down and the poster has the keyboard (middle); and now, where the page stays and Rename has it (right) |
+| --- |
+| ![Three screens of Your reels. Left: a reel's poster near the top with a box under it holding its name, chosen, and Save and Cancel. Middle: the same poster lower down, outlined in blue, with Rename and Delete under it. Right: the poster where it was on the left, with Rename and Delete under it and a blue outline round Rename.](log/v279-back-to-rename.jpg) |
