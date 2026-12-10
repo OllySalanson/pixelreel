@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calledMine, deleteMine, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from '../site/js/mine.js';
+import { readFileSync } from 'node:fs';
+import { calledMine, deleteMine, forgetMine, freshTitles, keptDay, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -150,5 +151,14 @@ describe('when the service cannot be reached', () => {
     assert.equal(unreached(false), 'You are not online. Check your internet, then try again.');
     assert.equal(unreached(true), 'Pixel Reel could not be reached. Check your internet, then try again.');
     assert.doesNotMatch(unreached(true), /minute/);
+  });
+});
+
+describe('the day a reel is kept until', () => {
+  it('keeps its number and month on one line', () => {
+    // round P5 on a phone: three across on a phone on its side, "Kept until 9 / January"
+    assert.equal(keptDay('2027-01-09T10:00:00Z'), '9\u00a0January');
+    assert.equal(keptDay(Date.UTC(2026, 11, 24, 12)), '24\u00a0December');
+    assert.match(readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8'), /reel\.expires \? `Kept until \$\{keptDay\(reel\.expires\)\}` : ''/, 'on Your reels');
   });
 });

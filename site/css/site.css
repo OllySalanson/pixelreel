@@ -1456,6 +1456,10 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   html { scroll-padding-top: 1rem; }
   section[id] { scroll-margin-top: 0; }
   .hero-reel .reel, .way-watch .reel { width: min(100%, calc((100svh - 2.5rem) * 16 / 9)); margin-inline: auto; }
+  /* your reels three across where they fit, under less room over their heading, so each one's picture and name are on the
+     first screen: two across, a picture took the rest of it and every name was under it (round P5 on a phone, Dev) */
+  .yours { padding-top: 1.25rem; }
+  .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
 }
 
 /* ---------------------------------------------------------------- smaller screens */
