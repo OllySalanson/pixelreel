@@ -288,21 +288,24 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
    its picture's own sky takes over from, not black, which no picture has (round 113); as a reel being made has had since round 108 */
 .reel-screen { position: relative; background: linear-gradient(#0b1220, #24476b); }
 .reel canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; }
-.reel-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1.75rem 0.7rem 1.5rem; min-height: 4.5rem;
+.reel-big { --big-h: 4.5rem; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1.75rem 0.7rem 1.5rem; min-height: var(--big-h);
   font: 800 1.75rem/1 var(--font); color: #141b2d; background: var(--gold); border: 0; cursor: pointer; white-space: nowrap;
   box-shadow: 0 calc(var(--u) * -1) 0 0 #05080f, calc(var(--u) * -1) 0 0 0 #05080f, var(--u) 0 0 0 #05080f, 0 var(--u) 0 0 var(--gold-lip), calc(var(--u) * -1) var(--u) 0 0 #05080f, var(--u) var(--u) 0 0 #05080f, 0 calc(var(--u) * 2) 0 0 #05080f; }
 /* its dark edge keeps it clear of any picture: the dark halo it wore round that as well (Version 88) lay over a reel's
    opening picture as a box, the picture showing above and below it (round 75, Jo) */
-/* a reel that opens on a title has its words in the middle, so Play sits below them: its top
-   just under the title's second line, which ends at about 58% of the picture's height, so on
-   a small player it does not cover it */
-.reel[data-opens="title"] .reel-big, .reel:not([data-opens]) .reel-big { top: 60%; transform: translateX(-50%); }
+/* a reel that opens on a title has its words in the middle, so Play stands under them: 12 pixels under where they end
+   (--words-end, the player's, from the title's own length and its second line's; 102 of the picture's 180 rows for most,
+   the default), or where the picture has less room than that under them (a phone's), in the middle of what there is, as
+   far from the words as from the picture's foot. Its top at 60% stood 3 to 24 pixels under them as the picture was smaller
+   or bigger, 10 on the home page beside 16 on a reel's (round 134, Priya), and over a question that took two lines */
+.reel[data-opens="title"] .reel-big, .reel:not([data-opens]) .reel-big { --words: calc(var(--words-end, 0.5667) * 100%);
+  top: min(calc(var(--words) + var(--u) * 4), calc((var(--words) + 100% - var(--big-h) - var(--u)) / 2)); transform: translateX(-50%); }
 /* on a player narrower than most phones' (320 and 360 wide), Play is smaller, so it fits
    between the title's second line and the bottom of the picture; there it stands on the
    bottom, so that with the biggest letters it stays inside the picture */
 .reel-screen { container-type: inline-size; }
 @container (max-width: 19rem) {
-  .reel-screen .reel-big { gap: 0.6rem; min-height: 2.75rem; padding: 0.3rem 1rem 0.3rem 0.9rem; font-size: 1.125rem; }
+  .reel-screen .reel-big { gap: 0.6rem; --big-h: 2.75rem; padding: 0.3rem 1rem 0.3rem 0.9rem; font-size: 1.125rem; }
   .reel-screen .reel-big .ico { width: 0.85rem; height: 1rem; }
   .reel[data-opens="title"] .reel-screen .reel-big, .reel:not([data-opens]) .reel-screen .reel-big { top: auto; bottom: calc(var(--u) * 3); }
 }
@@ -1511,7 +1514,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* and on a picture no taller than that, Play is a phone's, as it is held upright: a computer's stood on the picture's foot
      at the biggest letters, 3 pixels over it at 844 x 390 and 3 under it at 667 x 375. Where the player is narrower than
      19rem its Play is smaller still, so this gives way to that (:where) */
-  :where(.watch:not(.make-watch)) .reel-big { font-size: 1.375rem; min-height: 3.5rem; padding: 0.5rem 1.25rem 0.5rem 1.1rem; }
+  :where(.watch:not(.make-watch)) .reel-big { font-size: 1.375rem; --big-h: 3.5rem; padding: 0.5rem 1.25rem 0.5rem 1.1rem; }
   :where(.watch:not(.make-watch)) .reel-big .ico { width: 1.05rem; height: 1.2rem; }
   /* your reels three across where they fit, under less room over their heading, so each one's picture and name are on the
      first screen: two across, a picture took the rest of it and every name was under it (round P5 on a phone, Dev) */
@@ -1626,7 +1629,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-keys { gap: calc(var(--u) * 3) calc(var(--u) * 2); padding: var(--u) calc(0.9rem + var(--u)) calc(0.9rem + var(--u)); }
   .reel-keys button { padding: 0.3rem 0.35rem; font-size: 0.9375rem; min-height: 2.75rem; white-space: nowrap; }
   .reel-keys .reel-play { min-width: 3.75rem; }
-  .reel-big { font-size: 1.375rem; min-height: 3.5rem; padding: 0.5rem 1.25rem 0.5rem 1.1rem; }
+  .reel-big { font-size: 1.375rem; --big-h: 3.5rem; padding: 0.5rem 1.25rem 0.5rem 1.1rem; }
   .reel-end { padding: 0.5rem 0.75rem; }
   .reel-end p { margin-bottom: 0.15rem; font-size: 1.625rem; }
   .reel-end .btn { width: auto; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }

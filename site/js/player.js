@@ -8,6 +8,7 @@ import { pacedClock, rateOf } from './pace.js';
 import { endAtWord, keepStarts, loadReel, ROOM, STILL } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
+import { titleFoot } from '../../src/pictures.js';
 import { Player } from '../../src/player.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
 import { transitionMs } from '../../src/transitions.js';
@@ -357,6 +358,8 @@ export class ReelPlayer {
     const { reel, durations } = show;
     this.root.dataset.reel = show.name;
     this.root.dataset.opens = show.opens;
+    this.placeBig();
+    globalThis.document?.fonts?.ready.then(() => this.placeBig());   // the title is fitted in the pixel font, which may still be coming
     this.canvas.setAttribute('aria-label', `Pictures for: ${reel.title}`);
     const { timer, now } = this.clock;
     // show.lang: the reel's language, when the page knows it is not English (see watch.js), for the browser's own voice
@@ -461,6 +464,17 @@ export class ReelPlayer {
     if (this.still && !this.live.textContent.includes(STILL)) this.live.textContent = `${this.live.textContent} ${STILL}`.trim();   // told to a screen reader too, after the scene's name
     const on = this.intro ? 0 : state.ended ? -1 : this.still && this.show.coming ? this.words.children.length - 1 : state.index + 1;
     [...this.words.children].forEach((p, i) => p.classList.toggle('on', i === on));
+  }
+
+  /**
+   * Where a title's words end, as a share of the picture's height (--words-end), so the big Play
+   * stands a step under them (site.css): at a fixed 60% it stood 3 to 24 pixels under them as the
+   * picture was smaller or bigger, and over a question on two lines (round 134, Priya).
+   */
+  placeBig() {
+    const opening = this.show?.opening;
+    if (opening) this.root.style.setProperty('--words-end', (titleFoot(this.px, opening) / H).toFixed(4));
+    else this.root.style.removeProperty('--words-end');
   }
 
   /** Plays from the start, or carries on. */
