@@ -5159,3 +5159,21 @@ they were not checked by speech-to-text this time.
 | Your reels at 360 x 740, drawn at 2x: before (left) and after (right) |
 | --- |
 | ![Two pictures of Your reels with one reel, Why the sky is blue, a sun with a rainbow over its name. Under the name, Made by you in green and Kept until 9 January in grey: on the left only a little more than a word's space apart, on the right clearly apart.](log/v263-made-by-you-apart.jpg) |
+
+### Version 264
+
+- **The playhead is drawn over the marks where scenes start.** The bar under a reel's picture
+  has a dark mark where each scene after the first starts, and a white playhead at the end of
+  its gold. The marks were drawn after the gold, so over the playhead: Back and Next leave a
+  paused reel at a scene's start, with the playhead on a mark, and the mark cut its white in two
+  with a dark line (round 129, Maureen, with her browser zoomed to 150%, where it showed
+  plainly). Playing, it did the same for a moment at every mark. Now the playhead stands over
+  the marks, in the website's players and in the player on one page (`src/pixelreel.css`, in a
+  chat and the skill), whose cream playhead had a grey line through it the same way. Read from
+  the bar's middle row after Play, Pause and Next at 1280 x 800: on the home page, white at 56
+  to 58 and 61 to 63 before, 56 to 63 after; zoomed to 150%, 84 to 87 and 92 to 95 before, 84 to
+  95 after; in the player on one page, cream with grey in it before, whole after.
+
+| The playhead after Play, Pause and Next, so on the mark where the second scene starts, drawn four to six times as big: before (left) and after (right). Top, the home page's reel at 1280 x 800; middle, the same at 150%; bottom, the player on one page |
+| --- |
+| ![Six close-ups of a bar, gold on the left and dark blue on the right. In the three on the left, the white or cream playhead between them has a dark grey line down its middle. In the three on the right, the playhead is whole.](log/v264-playhead-over-the-marks.jpg) |

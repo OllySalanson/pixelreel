@@ -445,7 +445,34 @@ standing to the bar's foot (round 97); the wait's bar full and then empty, and i
 tinted section's own); the dark end card (Olly's). Not yet measured: the night band's stars
 moving whenever it changes height; the picture on Your reels' card unevenly scaled (a sun's
 edge 4 pixels on one side and 5 on the other); the question under the picture cut with 150
-pixels to spare while it is written; the paused picture empty at its top.
+pixels to spare while it is written; the paused picture empty at its top. Measured after: the
+question is cut where its next words, "the plane", would overrun its line by 2 pixels, and a
+name never ends on "the"; the paused picture's empty top was the walk's scroll, putting it under
+the bar; the stars stand at fractions of the band's height, so any change of height moves them
+all, and since Version 259 nothing on a reel's page changes it while the reel is made; every
+poster's picture is scaled by a fraction of a pixel, so its pixels are not all one size (left
+as it is).
+
+Maureen walked again 10 December 2026, round 129, after Version 261 (a 1366 x 650 laptop with
+her browser zoomed to 150% instead of Make it comfy, so the site laid out 911 x 433 at 1.5 to a
+pixel, the first walk at a browser zoom), landing to coming back; marked by a fresh agent: Land
+3, Understand 3, Start 3, Wait 4, Watch 3, Share 2, Come back 4. Its first pick, the reel filling
+the window on Play and hiding what Send and Keep said (Share's 2 and most of Watch's 3), was the
+walk's: the headless browser has no pointer at all, so the site took the short, wide window for
+a phone on its side (SKILL.md now says how to stand in for a trackpad); with one, Play leaves
+the page as it is and Send says Link copied in place. Land's, Understand's and Start's 3s rest
+on Olly's own: By invitation, Works with every Claude plan, Claude, Peter, My notes and Add a
+note, the send arrow, and at this size the fold, with Make my reel's foot under the first
+screen. Measured: Back and Next leave the playhead on the mark where a scene starts, and the
+mark was drawn through it (Version 264 took it); on the bar's Claude box, the plug stands 6.4
+pixels from its edge and the word about 10.6 from the other, as the plug is pulled 3.2 pixels
+into the box's room (next). Not faults: the waiting sign keeping its three dots' room, so the
+word stays put; the bar's marks moving and its gold going while the reel is made (its lines'
+real lengths coming in, round 123); marks 3 or 4 screen pixels wide and edges with a half-tone
+column, the browser's 1.5 to a pixel; the frame centred with its shadow; the full screen key in
+the picture's corner on the home page and beside the bar on a reel's page; Try one's thinner
+edge, a suggestion's, gold when chosen; the page growing below the first screen while she
+waits, the scenes listed under the reel as they are written.
 
 ## Why each mark under 5
 
@@ -1029,3 +1056,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee: 3. Start | On the make page, Make a pixel reel is its own size (Version 257): its gold measured from pictures of the bar on the home page, the make page, Your reels and the Claude page at 1536 x 730 drawn at 125%, 1280 x 800 drawn at 100% and 200%, the biggest letters at 1366 x 650 and a 390 phone, before and after, and pressed | 3 | 3 |
 | 10 Dec 2026 | Priya: 4. Wait | Under a reel being made, everything has its room from the first (Version 259): the night band and everything under the row logged every quarter of a second from Make my reel to the reel made, at 1280 x 800, 1536 x 730 drawn at 125% and 390 x 844, before (moved 169, 169 and 429 pixels) and after (still); the site's layout check on a reel's page while it is made and once it is, at 1280 and 390, and its button-pressing check on the home page | 3 | 3 |
 | 10 Dec 2026 | Priya: 5. Watch | Held still, a reel's picture is held still while it plays too (Version 261): sampled every half second for six seconds after Play on the home page and in the player on one page, with Reduce motion on, Still chosen and neither, before (12 different in the first scene) and after (1, and a new one at Next); the site's layout and button-pressing checks | 3 | 3 |
+| 10 Dec 2026 | Maureen: 5. Watch | The playhead is drawn over the marks where scenes start (Version 264): the bar's middle row read after Play, Pause and Next at 1280 x 800 on the home page, at 100% and 150%, and in the player on one page, before (the playhead cut in two) and after (whole); the site's layout and button-pressing checks | 3 | 3 |

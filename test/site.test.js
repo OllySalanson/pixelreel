@@ -2810,6 +2810,17 @@ describe('the bar under a reel\'s picture', () => {
     assert.doesNotMatch(css, /\.reel-seek:focus-visible \{[^}]*outline-offset/, 'not close against its cream lines, where it showed as no more than a thicker line');
     assert.match(css, /\n\.reel-seek:focus-visible \{ clip-path: inset\(calc\(var\(--u\) \* -2\) 0\); \}/);
   });
+
+  it('has its playhead over the marks where scenes start, which Back and Next leave it on, in both players', () => {
+    // The marks come after the gold, so they were drawn over its playhead: the white cut in two (round 129).
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), one = readFileSync(root('src/pixelreel.css'), 'utf8');
+    assert.match(css, /\n\.reel-seek \{[^}]*overflow: hidden; isolation: isolate; \}/, 'over them only, not over what is round the bar');
+    assert.match(css, /\n\.reel-seek-fill::after, \.reel-seek-made::after \{ content: ''; position: absolute; z-index: 1;/);
+    assert.match(css, /\n\.reel-seek \.tick \{ position: absolute;(?![^}]*z-index)[^}]*\}/, 'the marks themselves on no layer of their own');
+    assert.match(one, /\n\.seek \{[^}]*touch-action: none; isolation: isolate; \}/);
+    assert.match(one, /\n\.seek-fill::after \{ content: ''; position: absolute; z-index: 1;/);
+    assert.match(one, /\n\.seek \.tick \{ position: absolute;(?![^}]*z-index)[^}]*\}/);
+  });
 });
 
 describe('the link to skip to the main part', () => {
