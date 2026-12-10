@@ -772,10 +772,13 @@ Measured before believed:
    Hear Charles on two lines at 360 makes its neighbour as tall, on purpose; the end's words
    stood high as the walk had no phone's share sheet when it watched (as in round P5). The
    words of the teal keys, My notes and Make my next reel are questions for Olly.
-3. Still to measure: A woman's / voice on two lines at 360, one word alone, in two cards;
-   Homework, alone on its line in a card at 360; the room over and under the radio (60 and
-   105, the marker said); Made by you and Kept until on one line on Your reels, 10 pixels
-   apart; the wait's length going from 0:43 to 0:42 as it is made.
+3. At 360, A woman's voice was 2 pixels too wide for its card, "voice" alone under the rest in
+   two cards, and Hear Charles 1.3 too wide for its button (step 2's Polish 3): Version 262
+   took it. Not so: Homework, on a line of its own in a card at 360 is a short line, not a
+   word left alone at the end; the room under the radio is kept for its waves, which show
+   while Peter says hello.
+4. Still to measure: Made by you and Kept until on one line on Your reels, 10 pixels apart;
+   the wait's length going from 0:43 to 0:42 as it is made.
 
 ## From a shared link: Jo (round 57)
 
@@ -1016,6 +1019,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Dev, phone: 1. Land | Round P5's walk as Dev marked; the button that makes a reel is named with the words seen on it (Version 252): its name in the page's accessibility tree and the words seen on it at 320, 360, 390, 412, sideways at 844 and 1280, and the bar at every Make it comfy setting | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Welcome back can be pressed anywhere on it, and is a finger's height (Version 253): what a press reaches, found point by point, at 390, 320 and 1280 with the usual and the biggest letters, and a press on it opening Your reels | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Sam, phone: 2. Understand | In Make it comfy, the choices in a row are as wide and as tall as each other (Version 260): where two side by side met, row by row, at 360, 390 and 1280 before and after, and each one's height and the room over and under its words | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Sam, phone: 2. Understand | At 360 wide, every narrator's words are on one line (Version 262): the room each needs and has, the lines each card's words take, and each card's height, before and after | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 5. Watch | On a full screen held sideways, a line of words is level with the keys (Version 256): the words' middle and the keys' scene by scene through a reel at 844 x 390, 932 x 430, 740 x 360 and 667 x 375, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Held sideways, Your reels shows each reel's name on the first screen (Version 258): where each name in the first row ends, line by line, at 844 x 390, 932 x 430, 740 x 360 and 667 x 375 before and after, Rename three across, and the kept day on one line | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |
