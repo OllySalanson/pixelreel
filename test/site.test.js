@@ -2787,6 +2787,19 @@ describe('what My notes says', () => {
     // under the player, with no keys beside it, it keeps its room
     assert.match(css, /\n\.mynotes \.mynotes-make \{ width: auto; margin: var\(--u\) var\(--u\) calc\(var\(--u\) \* 3\);/);
   });
+
+  it('keeps its keys 12 pixels apart both ways on a phone, 4 of dark between their frames', () => {
+    // each key's frame stands 4 pixels out from it: 8 across on a phone stood their cream sides back to back, a bar twice
+    // as thick as the frame, with 4 of dark between the rows (round P9 on a phone)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel-keys \{ display: flex; flex-wrap: wrap; gap: calc\(var\(--u\) \* 3\);/);
+    assert.match(css, /\n\.reel-keys button \{[^}]*box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--frame\), 0 var\(--u\) 0 0 var\(--frame\), calc\(var\(--u\) \* -1\) 0 0 0 var\(--frame\), var\(--u\) 0 0 0 var\(--frame\); \}/);
+    const phone = /\n@media \(max-width: 40rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.match(phone, /\n {2}\.reel-keys \{ padding: var\(--u\) calc\(0\.9rem \+ var\(--u\)\) calc\(0\.9rem \+ var\(--u\)\); \}/);
+    assert.doesNotMatch(phone, /\.reel-keys(\.paired)? \{[^}]*gap/, 'no gap of its own');
+    // the room comes from inside each key, so all four still share one row at 360
+    assert.match(phone, /\n {2}\.reel-keys button \{ padding: 0\.3rem 0\.25rem;/);
+  });
 });
 
 describe('the keys under a reel on Your reels', () => {
