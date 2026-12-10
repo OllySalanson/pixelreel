@@ -4930,3 +4930,24 @@ they were not checked by speech-to-text this time.
 | The words under a made reel and the line under "Want one of your own?", on its page at 412 x 915 drawn at 2x: before (left) and after (right) |
 | --- |
 | ![Two pairs of pictures. At the top, a dark player's words: on the left, the gold name reads Your pension letter, in, then plain words alone below it, and the white line under it reads Sound will start. Use, then Next and Back any time. On the right, the name reads Your pension letter, then in plain words, and the line reads Sound will start. Use Next, then and Back any time. Below, on cream, under the heading Want one of your own?: on the left the line ends like this one. It, with is free. alone below it; on the right the last line reads this one. It is free.](log/v250-first-words-break-where-a-reader-would.jpg) |
+
+### Version 251
+
+- **The line to write in shows whole lines.** My notes' line grows as it fills, and grew to
+  240 pixels, then scrolled. In the biggest letters 240 pixels is six lines and a part, so a
+  question of seven, Maureen's about her council tax band in OpenDyslexic, sat scrolled the
+  part: its first line cut by the box's top edge, and a scrollbar beside it for 20 pixels
+  (round 113). And at any size, grown to its most and written to its end, the line above the
+  first in sight showed a sliver of itself in the room over it, which scrolled with the words.
+  Now the line grows a whole line at a time, up to eight (226 pixels at the usual letters, 294
+  at the biggest), and its room over its words is a clear border, which does not scroll; so a
+  question of up to eight lines is in sight whole, with no scrollbar, and a longer one scrolled
+  to its end shows eight whole lines. Being written at its end, it is at its end, where a
+  browser brought only the caret into sight and left it a pixel or two short. Under its words
+  a little of its room still scrolls, for the last line's letters that reach under it, as
+  OpenDyslexic's do by about 3 pixels, so the empty line is as tall as it was. In high
+  contrast the border is the system's background colour, unseen there too.
+
+| My notes' line at 1366 x 650 drawn at 2x, before (left) and after (right): Maureen's question in OpenDyslexic at the biggest letters, roomy (top); a long note there (second) and at the usual letters at 1280 x 800 (third), written to its end; and after, the long note in dark and light high contrast (bottom) |
+| --- |
+| ![Pairs of close pictures of a dark box of typed words with a paperclip at the bottom left and an arrow key at the bottom right. Before, the first line, Why is my, touches the box's top edge with a cream scrollbar beside the words; after, the whole question sits in the box with room over it and no scrollbar. Below, long notes scrolled to their end, eight whole lines with room over them after. At the bottom, the same box in black and white high contrast, eight whole lines.](log/v251-whole-lines-in-the-box.jpg) |

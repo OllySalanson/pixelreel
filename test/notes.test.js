@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
-import { ASKED_MAX, askedFor, canMake, cutShort, keyAfter, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
+import { ASKED_MAX, askedFor, canMake, cutShort, grownTo, keyAfter, MOST_LINES, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -210,5 +210,42 @@ describe('words pasted into the line that do not fit', () => {
   it('says only the start went in, and on a reel where the whole of it can go', () => {
     assert.equal(cutShort(), `A note here can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it on the make page.`);
     assert.equal(cutShort(true), 'That is more than 60,000 letters, so only the start of it went in.');
+  });
+});
+
+describe('the line to write in, as it fills', () => {
+  // round 113, Maureen: it grew to 240 pixels, six lines and a part in the biggest letters, and her question of seven sat
+  // scrolled the part, its first line cut by the box's top edge
+  const usual = { lineHeight: '26.1px', paddingTop: '0px', paddingBottom: '4px', borderTopWidth: '8px', borderBottomWidth: '4px' };
+  const biggest = { lineHeight: '33.93px', paddingTop: '0px', paddingBottom: '5.2px', borderTopWidth: '11px', borderBottomWidth: '6px' };
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
+
+  it('is as tall as its words and its border, up to its most, so nothing in it scrolls', () => {
+    near(grownTo(135, usual), 135 + 12, 'five lines, rounded up a part of a pixel');
+    near(grownTo(134, usual), 5 * 26.1 + 4 + 12, 'and rounded down');
+    near(grownTo(243, biggest), 243 + 17, 'Maureen\'s question in OpenDyslexic, its last line reaching 3 pixels under it, into its padding');
+    near(grownTo(250, biggest), 250 + 17, 'or, in letters that reach further, past it');
+  });
+
+  it('grown to its most is whole lines, with what the last one reaches under it, so at its end it shows them whole', () => {
+    assert.equal(MOST_LINES, 8);
+    near(grownTo(630, usual), 8 * 26.1 + 4 + 12, 'twenty-four lines, rounded down a part of a pixel');
+    const tall = 36 * 33.93 + 5.2, shown = grownTo(tall, biggest) - 17;
+    near(shown, 8 * 33.93 + 5.2);
+    near((tall - shown) / 33.93, 28, 'scrolled to its end, a whole number of lines above it');
+  });
+
+  it('is as tall as it comes where it cannot be told the height of a line', () => {
+    assert.equal(grownTo(90, { ...usual, lineHeight: 'normal' }), 102);
+  });
+
+  it('keeps its room above and below its words out of what scrolls, unseen in high contrast too, and is at its end as it is written', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.mynotes-box \{[^}]* padding: 0 0\.25rem 0\.25rem;[^}]* border: solid transparent; border-width: 0\.55rem 0 0\.3rem;/,
+      'as much room over its words and under them as it had, 0.55rem');
+    assert.match(css, /\n {2}\.mynotes-box \{ border-color: Canvas; \}/);
+    const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(js, /box\.style\.height = `\$\{grownTo\(box\.scrollHeight, getComputedStyle\(box\)\)\}px`;/);
+    assert.match(js, /box\.addEventListener\('input', \(\) => \{ grow\(\); if \(box\.selectionEnd === box\.value\.length\) box\.scrollTop = box\.scrollHeight; settle\(\); \}\);/);
   });
 });
