@@ -466,7 +466,7 @@ note, the send arrow, and at this size the fold, with Make my reel's foot under 
 screen. Measured: Back and Next leave the playhead on the mark where a scene starts, and the
 mark was drawn through it (Version 264 took it); on the bar's Claude box, the plug stands 6.4
 pixels from its edge and the word about 10.6 from the other, as the plug is pulled 3.2 pixels
-into the box's room (next). Not faults: the waiting sign keeping its three dots' room, so the
+into the box's room (Version 266 took it). Not faults: the waiting sign keeping its three dots' room, so the
 word stays put; the bar's marks moving and its gold going while the reel is made (its lines'
 real lengths coming in, round 123); marks 3 or 4 screen pixels wide and edges with a half-tone
 column, the browser's 1.5 to a pixel; the frame centred with its shadow; the full screen key in
@@ -1064,3 +1064,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Priya: 4. Wait | Under a reel being made, everything has its room from the first (Version 259): the night band and everything under the row logged every quarter of a second from Make my reel to the reel made, at 1280 x 800, 1536 x 730 drawn at 125% and 390 x 844, before (moved 169, 169 and 429 pixels) and after (still); the site's layout check on a reel's page while it is made and once it is, at 1280 and 390, and its button-pressing check on the home page | 3 | 3 |
 | 10 Dec 2026 | Priya: 5. Watch | Held still, a reel's picture is held still while it plays too (Version 261): sampled every half second for six seconds after Play on the home page and in the player on one page, with Reduce motion on, Still chosen and neither, before (12 different in the first scene) and after (1, and a new one at Next); the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen: 5. Watch | The playhead is drawn over the marks where scenes start (Version 264): the bar's middle row read after Play, Pause and Next at 1280 x 800 on the home page, at 100% and 150%, and in the player on one page, before (the playhead cut in two) and after (whole); the site's layout and button-pressing checks | 3 | 3 |
+| 10 Dec 2026 | Maureen: 1. Land | The plug in the bar's Claude box is as far in from its edge as the word is from the other (Version 266): the room on each side read from pictures of the box at five computer sizes, 150%, the biggest letters, OpenDyslexic and between 560 and 639 wide, and its width, before and after; the site's layout check at 1280, 1366 and 390 and its button-pressing check | 3 | 3 |
