@@ -1601,6 +1601,9 @@ describe('the page\'s one width', () => {
     assert.match(css, /\n\.hero-in \{[^}]*\n {2}width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\);/);
     // a page of reading keeps a narrower column (the make page, the privacy page), never a wider one
     for (const [, rem] of css.matchAll(/width: min\(100% - 2 \* var\(--gutter\), (\d+(?:\.\d+)?)rem\)/g)) assert.ok(Number(rem) < 82, `${rem}rem is no wider than the page`);
+    // and the player with its notes, sized by the screen's height, no wider either: at most 83rem, it stood 8 pixels past
+    // the bar and the foot at each side of a tall screen (round 151, Priya, at 2560 x 1305)
+    assert.match(css, /\n {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ width: min\(100% - 2 \* var\(--gutter\), var\(--page\), var\(--player, 60rem\) \+ 23rem\);/);
   });
 });
 

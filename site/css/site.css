@@ -1106,7 +1106,7 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
 .watch-pair > .mynotes { border-top: var(--u) solid var(--frame); }
 .watch-pair > .mynotes:first-child { border-top: 0; border-bottom: var(--u) solid var(--frame); }
 @media (min-width: 62rem) {
-  .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { width: min(100% - 2 * var(--gutter), var(--player, 60rem) + 23rem); --player: min(60rem, max(32rem, (100svh - var(--room)) * 16 / 9)); }
+  .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { width: min(100% - 2 * var(--gutter), var(--page), var(--player, 60rem) + 23rem); --player: min(60rem, max(32rem, (100svh - var(--room)) * 16 / 9)); }   /* no wider than the page: at its biggest the player and its notes were 83rem, 8 pixels past the bar and the foot at each side of a page over 983 pixels tall (round 151, Priya, at 2560 x 1305) */
   /* the notes' column is 23rem less the frame's room at its right (a frame alone round the player took 2 more at its left) */
   .watch-pair:has(> .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) calc(23rem - var(--u) * 4); align-items: stretch; }
   /* as tall as the player, and no taller: many notes scroll within it */

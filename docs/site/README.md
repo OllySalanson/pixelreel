@@ -6014,3 +6014,18 @@ they were not checked by speech-to-text this time.
 | A reel's page at 412 x 915, main (left) and now (right) |
 | --- |
 | ![Two pictures of the top of a reel's page on a phone. Left, the line A pixel reel: a short cartoon, read aloud. is on one line and its last word runs past the right edge of the player's frame. Right, it breaks after A pixel reel: and ends well inside the frame.](log/v304-the-line-ends-with-the-frame.jpg) |
+
+### Version 305
+
+- **A player with My notes beside it is no wider than the page.** On the make page and a
+  made reel's page, the player and My notes beside it are as wide as the screen's height
+  lets the player be, up to 83rem: a rem wider than the page (Version 303). Where the page is
+  over 983 pixels tall (a browser filling a 1920 x 1200 or 2560 x 1440 screen, say: 2560 x
+  1305 for Priya, round 151), their frame stood 8 pixels past the bar and the foot at each
+  side. Now it is never wider than the page, and starts and ends where the bar and the foot
+  do; the picture is 936 x 527, not 952 x 536. Where the page is shorter (a browser on a 1920
+  x 1080 screen is about 950 tall), the player is smaller and it is as it was, in the middle.
+
+| The make page at 1920 x 1080 of page (a browser filling a taller screen), its left edge one and a half times as big, with a red line where the bar's logo starts: main (left), the frame's cream edge 8 pixels left of it, and now (right), on it |
+| --- |
+| ![Two tall strips of the make page's left edge: the Pixel Reel logo in the bar at the top, and under it the cream frame round the player, with How to make a pixel reel and Back. On the left the frame's edge is a little left of the red line through the logo's start; on the right it lies on the line.](log/v305-the-player-on-the-pages-line.jpg) |
