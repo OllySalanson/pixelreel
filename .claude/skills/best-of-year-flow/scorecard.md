@@ -1220,6 +1220,18 @@ take a sideways make page of its own (My notes beside the player, or a bar that 
 the top): two rows of things to try side by side, or Add a note and Make my reel on one row, do
 not fit the panel's 452 pixels (Add a note took two lines).
 
+Round P16, walked 10 December 2026 after Version 306, by touch: a first reel made from a photo
+on an iPhone at 390 x 844 (the photo waits in My notes with what happens to it, in Try one's room,
+so Make my reel does not move; then the wait, and ready), a PDF with a long name at 390 x 844 and
+360 x 740, the whole home page watched as a reel at 390 x 844, and the home page, the make page and
+a made reel's page on an iPhone SE at 375 x 667 and the smallest phone at 320 x 568, where the
+home page's Play, Make my reel and a reel's Play and keys are all on the first screen. Nothing
+to fix. Kept, by design: a photo's or PDF's name is one line, cut with an ellipsis where it is
+too long ("Boiler manual - Com..." at 390), the whole of it there for a screen reader. With this
+round the phone card has nothing left of its own but Olly's questions: his words (My notes and
+Add a note for a first question, the arrow beside Make my reel, the two makes) and the make page
+held sideways (round P15).
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1513,3 +1525,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Dev, phone: 7. Come back | With no internet, Your kept reels under Try again takes the "You are not online" page to the reels kept on the phone (Version 306): kept a made reel on a 390 x 844 iPhone, cut the service off, opened a page never kept, tapped it and the reel, which played; measured at 320, 360 and 390 wide at three Make it comfy settings, and sideways at 740 x 360 | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Maureen, Dark paper: 2. Understand | On Dark paper, a paper button on the paper is a dark card framed in cream (Version 307): every paper button's colours, on the paper or a night band, on the privacy page and the home page with Make it comfy and the Menu open, main and now, and on a made reel's page now, at 1366 x 650 with the biggest letters; the layout check on the home and privacy pages on Dark paper, and the button-pressing check | 4 | 4, until marked again |
 | 10 Dec 2026 | Phone rounds P13 to P15 | Rounds P13 to P15 on a phone on the card: a returning maker, a kept reel with no internet, and a first visitor held sideways from landing to sharing; one question left for Olly (Make my reel cut by the first screen on the make page held sideways) | as P12 | as P12, Come back a firmer 4 |
+| 10 Dec 2026 | Phone round P16 | Round P16 on a phone on the card: a first reel from a photo and a PDF by touch, the whole home page as a reel, and an iPhone SE and a 320 phone from landing to watching; nothing to fix, and nothing left on the phone card but Olly's questions | as P15 | as P15 |
