@@ -661,6 +661,18 @@ Not faults: the things to try give way to words being typed (on purpose); the em
 under a reel's name at its end, full screen, kept so the keys do not move; the key out of
 full screen at the picture's corner.
 
+Lee walked again 11 December 2026, round 154, after Version 308 (1536 x 730 at 125% and a
+mouse, from a search about the energy letter), the first walk on a computer to give a PDF
+with the paperclip: the letter as its PDF, then their own question under it; marked by a fresh
+agent: 4 at every step. The PDF given reads well, its name in a box with what happens to it
+under it (Version 288). Measured: after Keep, "Kept on this computer. It will play with no
+internet." over "It is deleted on 9 January." read as two answers, kept for good or not, when
+the kept copy goes that day with the service's own (Version 310 took it). Not faults: My
+notes empty beside the reel once made (the notes go with it, round 150); Questions not marked
+in the bar, as it is part of the home page, not a page of its own; the link not shown after
+Send (it is copied, and the button and the line say so). Olly's own: no Question says what
+happens to what is given (the paperclip's own line does, and the privacy page).
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -1532,3 +1544,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Phone round P16 | Round P16 on a phone on the card: a first reel from a photo and a PDF by touch, the whole home page as a reel, and an iPhone SE and a 320 phone from landing to watching; nothing to fix, and nothing left on the phone card but Olly's questions | as P15 | as P15 |
 | 10 Dec 2026 | Maureen, biggest letters, 1366 x 650: 4. Wait | On a short laptop screen with the biggest letters, the line under a reel's name is on it (Version 308): the line's last letters and the frame's top on a reel's page just after Make my reel, ten seconds on and ready, main and now; the frame's top and the line on a reel's page and the make page at eight settings of letters and space, main and now; the layout check on a reel's page and the make page at 1366 x 650 at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
 | 10 Dec 2026 | Phone, held sideways: 3. Start a first reel | Make my reel is on the first screen of a phone on its side (Version 309), as firstmate decided: My notes as wide as the page in its own frame, things to try side by side, Make my reel beside Add a note; measured at 568 x 320, 667 x 375, 740 x 360, 844 x 390, 915 x 412 and 932 x 430 at six Make it comfy settings, upright at 390 x 844 and a computer at 1280 x 480 and 1280 x 800 unchanged | 3 on a phone | 3 on a phone, until marked again |
+| 11 Dec 2026 | Lee, a PDF: 6. Share | A kept reel says until when (Version 310): the line after Keep on a reel's page at 1536 x 730 at 125% and on a 360 phone, main and now (one line on the computer, two on the phone as before, nothing under it moved); the layout check on a reel's page at 1536 and 360, and the button-pressing check | 4 | 4, until marked again |

@@ -74,6 +74,13 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
 export const keptWords = (ms, expires) => (expires ? `${lengthWords(ms)}, until ${DAY.format(new Date(expires))}` : lengthWords(ms));
 
 /**
+ * What a reel's page says once it is kept on `here` ("this computer"), with the day it goes, as the line under it says it
+ * is deleted: "Kept on this computer. It will play with no internet." over "It is deleted on 9 January." read as two
+ * answers, kept for good or not (round 154, Lee). The kept copy goes that day with the service's own (sw.js).
+ */
+export const keptSays = (here, expires) => `Kept on ${here}${expires ? ` until ${DAY.format(new Date(expires))}` : ''}. It will play with no internet.`;
+
+/**
  * The button on a made reel's page that keeps it, or lets it go: <button id="watch-keep">,
  * which says what happened in #watch-keep-says. It is not seen until Peter has recorded the
  * reel's last line. Someone with Pixel Reel on their home screen has the reel kept without asking.
@@ -82,7 +89,7 @@ function startKeeping(holder) {
   const id = holder.dataset.watch, button = document.getElementById('watch-keep'), says = document.getElementById('watch-keep-says');
   if (!button) return;
   const here = `this ${deviceName(navigator)}`;
-  let kept = false, busy = false;
+  let kept = false, busy = false, until = null;
   // both of its labels are in the button, one unseen (site.css, .btn-two), so it keeps one width: "Remove it from this
   // computer" was wider than "Keep it on this computer", and pushed Make another reel to a row of its own (round 75, Jo)
   if (button.children.length !== 2) {   // a page kept from before it had them
@@ -94,9 +101,9 @@ function startKeeping(holder) {
   takeIt.textContent = `Take it off ${here}`;
   const show = () => { keepIt.classList.toggle('on', !kept); takeIt.classList.toggle('on', kept); };
   const keep = async () => {
-    await keepReel(id);
+    ({ expires: until } = await keepReel(id));
     kept = true;
-    sayInRow(says, `Kept on ${here}. It will play with no internet.`);
+    sayInRow(says, keptSays(here, until));
   };
   holder.addEventListener('reelready', async () => {   // once Peter has recorded every line: a reel can play before
     try {
@@ -106,7 +113,7 @@ function startKeeping(holder) {
     } catch {
       // it could not be kept just now: an older copy is still there, and so is the button, to try again
     }
-    if (kept) sayInRow(says, `Kept on ${here}. It will play with no internet.`);
+    if (kept) sayInRow(says, keptSays(here, until));
     show();
     button.hidden = false;
     delete button.dataset.coming;   // on the page of a reel that was being made, it was there out of sight, keeping its room

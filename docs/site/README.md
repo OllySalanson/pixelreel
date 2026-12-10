@@ -6108,3 +6108,17 @@ they were not checked by speech-to-text this time.
 | The make page held sideways at 740 x 360 (top) and 844 x 390 (bottom): main (left) and now (right) |
 | --- |
 | ![Four pictures of the make page on a phone on its side. Left, My notes is a narrow panel with two things to try one under the other and Add a note at the foot of the screen; Make my reel is under the screen. Right, My notes is as wide as the page, the two things to try are side by side, and Make my reel stands beside Add a note, all on the screen.](log/v309-make-my-reel-on-a-phone-on-its-side.jpg) |
+
+### Version 310
+
+- **A kept reel says until when.** Under a reel, Keep it on this computer said "Kept on this
+  computer. It will play with no internet." over the reel's own line, "Only people with this
+  link can watch. It is deleted on 9 January.", which read as two answers: kept for good, or
+  gone on 9 January (round 154, Lee). The kept copy goes that day with the service's own
+  (sw.js), so it now says so: "Kept on this computer until 9 January. It will play with no
+  internet." (`keptSays`, kept.js), the day Your reels says too. At 1536 x 730 it is still
+  one line; on a 360 phone two, as before. A reel with no day known says it as it did.
+
+| Under a reel at 1536 x 730 (125%) after Keep it on this computer: main (top) and now (bottom), with the reel's own line under them |
+| --- |
+| ![Two pictures of the dark row under a reel: a gold Send it to someone, cream Take it off this computer and Make another reel, then a gold line, Too much to take in? with two teal buttons, and a grey line, Only people with this link can watch. It is deleted on 9 January. In the top picture the gold line says Kept on this computer. It will play with no internet.; in the bottom one, Kept on this computer until 9 January. It will play with no internet.](log/v310-kept-until-the-day.jpg) |
