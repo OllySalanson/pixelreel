@@ -5997,3 +5997,20 @@ they were not checked by speech-to-text this time.
 | The home page at 1920 x 1080, scrolled past its top, with a red line where the bar's logo starts: main (left), where The idea and everything under it start 64 pixels in from it, and now (right), where they start on it |
 | --- |
 | ![Two pictures of the foot of the home page's night scene and the start of the cream part under it, The idea, Same letter. Two ways to take it in. On the left the bar's logo and the top's words start on the red line, and The idea, its heading and its numbered steps start a little to its right; on the right all of them start on the line.](log/v303-one-width.jpg) |
+
+### Version 304
+
+- **The line over a reel ends where it starts, inside the frame.** Upright, "A pixel reel: a
+  short cartoon, read aloud." over a reel's player starts at the inside of the frame's cream
+  line, but could run to the page's edge, past the player into its shadow. From 410 to 420
+  wide it fitted one line that way and ended 1 to 11 pixels past the frame, 9 at 412, a common
+  Android phone (round P13 on a phone). Now it ends at the inside of the frame's cream line on
+  the right as well: from 410 to 420 it breaks after "A pixel reel:", as from 320 to 405, and
+  the player is 29 pixels lower there, its keys still on the first screen. Measured at 360,
+  390, 405, 410, 412, 414, 420, 428, 440, 600, 768 and 1280 upright, and 844 x 390, 740 x 360
+  and 667 x 375 held sideways (where it keeps its own width, past the player's edge, on one
+  line): it is where it was at every width but 410 to 420.
+
+| A reel's page at 412 x 915, main (left) and now (right) |
+| --- |
+| ![Two pictures of the top of a reel's page on a phone. Left, the line A pixel reel: a short cartoon, read aloud. is on one line and its last word runs past the right edge of the player's frame. Right, it breaks after A pixel reel: and ends well inside the frame.](log/v304-the-line-ends-with-the-frame.jpg) |

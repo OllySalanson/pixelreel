@@ -1057,7 +1057,9 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
    phone, Jo). Its room is most of the room over the player, which keeps 8 pixels between it and the bar (and 19 to its letters), so the player
    is only 12 pixels lower and as big as it was, its first row of buttons still on a laptop's first screen, and the make
    page's, with no line, as it was (one room, round 65) */
-.watch-what { max-width: none; margin: 0 0 0 calc(var(--u) * 2); color: var(--cream); }
+/* it ends where it starts, at the inside of the frame's cream line: to the edge of the page, past the player's right edge
+   into its shadow, it stood on one line 1 to 11 pixels past the frame from 410 to 420 wide (round P13 on a phone) */
+.watch-what { max-width: none; margin: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2); color: var(--cream); }
 .watch:has(.watch-what) { padding-top: 0.5rem; }
 /* upright, where the page's width sizes the player and not the screen's height, 16 pixels: 8 were cramped under a phone's bar */
 @media (orientation: portrait) { .watch:has(.watch-what) { padding-top: 1rem; } }
