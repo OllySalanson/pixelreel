@@ -102,7 +102,9 @@ describe('putting a page together', () => {
     for (const name of pages) {
       for (const [button, inside] of html[name].matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)) {
         const words = inside.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*aria-hidden="true"[^>]*>[^<]*<\/[a-z]+>/g, '').replace(/<[^>]+>/g, '').trim();
-        assert.ok(words || /aria-label="[^"]+"/.test(button), `${name}: a button has no name: ${button.slice(0, 80)}`);
+        assert.ok(words || /(?:aria-label|title)="[^"]+"/.test(button), `${name}: a button has no name: ${button.slice(0, 80)}`);
+        // and one name only: the same words as an aria-label and a title, Chrome said as its name and its description
+        assert.ok(!/aria-label="[^"]+"/.test(button) || !/ title="/.test(button), `${name}: a button named twice: ${button.slice(0, 80)}`);
       }
     }
   });
@@ -3135,11 +3137,12 @@ describe('what the make-one box takes, on the home page', () => {
       assert.deepEqual([...form.matchAll(/<(?:button|textarea|input)[^>]* id="([a-z-]+)"/g)].map(([, id]) => id), ['mynotes-file', 'mynotes-box', 'mynotes-mic', 'mynotes-save', 'mynotes-files'], name);
       assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${most}" enterkeyhint="done" aria-label="Add a note" placeholder="Add a note"></textarea>`), name);
       // each key is a small picture with no word on it, named for a screen reader and for a mouse held over it
-      const keys = [...form.matchAll(/<button class="mynotes-key mynotes-[a-z]+" id="mynotes-([a-z]+)" aria-label="([^"]+)" title="([^"]+)" type="(button|submit)"([^>]*)><svg class="ico"[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>/g)];
-      assert.deepEqual(keys.map(([, id, label, title, type, more]) => [id, label, title, type, more.trim()]), [
-        ['file', 'Add a photo or a PDF', 'Add a photo or a PDF', 'button', ''],
-        ['mic', 'Speak', 'Speak', 'button', 'aria-pressed="false"'],   // there from the start where the microphone can hear (site.css, boot.js)
-        ['save', 'Add this note', 'Add this note', 'submit', 'hidden']        // shown by the script, once there are words to add
+      // (by its title alone: an aria-label of the same words as well made Chrome describe it by its name, said twice)
+      const keys = [...form.matchAll(/<button class="mynotes-key mynotes-[a-z]+" id="mynotes-([a-z]+)" title="([^"]+)" type="(button|submit)"([^>]*)><svg class="ico"[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>/g)];
+      assert.deepEqual(keys.map(([, id, title, type, more]) => [id, title, type, more.trim()]), [
+        ['file', 'Add a photo or a PDF', 'button', ''],
+        ['mic', 'Speak', 'button', 'aria-pressed="false"'],   // there from the start where the microphone can hear (site.css, boot.js)
+        ['save', 'Add this note', 'submit', 'hidden']        // shown by the script, once there are words to add
       ], name);
       assert.equal((box.match(/<button/g) ?? []).length, 4, `${name}: three small keys and one button with words`);
       assert.match(box, new RegExp(`</form>\\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="button" disabled>${makes}</button>\\s*<p class="mynotes-says" id="mynotes-says" role="status"></p>`), name);
@@ -4053,6 +4056,14 @@ describe('what a screen reader says on the site', () => {
     assert.match(mine, /const seen = \(key\) => key\.firstChild\.textContent;/);
     assert.match(mine, /\.find\(\(key\) => seen\(key\) === pressed\)/);
     assert.match(mine, /backTo\(reel, seen\(rename\)\);/);
+  });
+
+  it('names each small key once, by its title, which a mouse held over it shows too', () => {
+    // an aria-label and a title of the same words, Chrome gave a screen reader as its name and its description, said twice:
+    // "Add a photo or a PDF, button, Add a photo or a PDF"; the one-page player's dots, "Scene 1: Sunlight" then "1. Sunlight"
+    const notes = readFileSync(root('site/js/notes.js'), 'utf8'), page = readFileSync(root('src/main.js'), 'utf8');
+    assert.match(notes, /const nameMic = \(does\) => \{ mic\.title = does; \};/);
+    assert.match(page, /d\.title = filled\(words\.dot, \{ n: i \+ 1, title: s\.title \}\);\n {4}d\.onclick/);
   });
 
   it('says none of the marks the stylesheet draws', () => {
