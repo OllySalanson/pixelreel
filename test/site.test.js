@@ -4137,6 +4137,22 @@ describe('a double-click on a reel', () => {
   });
 });
 
+describe('the make page on a phone on its side', () => {
+  it('puts Make my reel beside Add a note, My notes as wide as the page, so the button is on the first screen', () => {
+    // round P15 on a phone: as wide as the player let it be, My notes put Make my reel 377 to 433 pixels down, under a 390 screen's foot
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const side = /\n@media \(orientation: landscape\) and \(max-height: 500px\) and \(max-width: 61\.99rem\) \{([\s\S]*?)\n\}\n/.exec(css)?.[1] ?? '';
+    assert.match(side, /\.make-watch \.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\); \}/);
+    assert.match(side, /\.make-watch \.mynotes-try-list \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/, 'the two things to try side by side');
+    assert.match(side, /@container making \(min-width: 32rem\) \{\n {4}html:not\(\[data-font="opendyslexic"\], \[data-space="3"\]\) \.make-watch/, 'beside Add a note only where the line keeps one row');
+    assert.match(side, /@container making \(min-width: 38rem\) \{\n {4}\.make-watch \.mynotes\[data-first\] \{ grid-template-columns: minmax\(0, 1fr\) auto;/);
+    assert.match(side, /\.make-watch \.mynotes\[data-first\] > \.mynotes-make \{ grid-area: 3 \/ 2; align-self: end;/);
+    assert.match(side, /\.make-watch:has\(\.mynotes:not\(\[hidden\]\)\) \{ padding-top: var\(--u\); \}/);
+    // a computer's short window keeps My notes beside the player
+    assert.ok(css.indexOf('@media (min-width: 62rem) {\n  .watch-in:has(> .watch-pair > .mynotes:not([hidden]))') > -1);
+  });
+});
+
 describe('a scene\'s number under a reel', () => {
   it('is a tab on its card\'s top, over no part of its picture, its left line going on into the card\'s', () => {
     // round P12 on a phone, Jo: over the picture's corner, as How it works has it, it stood on a sunset's bands at 412 and a

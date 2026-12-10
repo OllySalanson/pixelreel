@@ -1216,7 +1216,7 @@ takes the page to them (Version 306). P15: a first visitor on an Android phone h
 Play and its end fill the screen, and Send it to someone hands the phone's share sheet the reel's
 title, words and link from there. The marks stand as P12's, Come back a firmer 4.
 
-Left, as a question for Olly: on the make page held sideways, My notes is 369 pixels tall under
+Decided by firstmate and built in Version 309 (Make my reel beside Add a note, My notes as wide as the page); as it was: on the make page held sideways, My notes is 369 pixels tall under
 the 72-pixel bar, so Make my reel is cut by the first screen's foot (377 to 433 pixels down on all
 three). A tap on a thing to try scrolls it whole into sight (288 to 344 at 740 x 360), and nobody
 types sideways without the keyboard covering most of the screen, so the flow holds. Fitting it would
@@ -1531,3 +1531,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Phone rounds P13 to P15 | Rounds P13 to P15 on a phone on the card: a returning maker, a kept reel with no internet, and a first visitor held sideways from landing to sharing; one question left for Olly (Make my reel cut by the first screen on the make page held sideways) | as P12 | as P12, Come back a firmer 4 |
 | 10 Dec 2026 | Phone round P16 | Round P16 on a phone on the card: a first reel from a photo and a PDF by touch, the whole home page as a reel, and an iPhone SE and a 320 phone from landing to watching; nothing to fix, and nothing left on the phone card but Olly's questions | as P15 | as P15 |
 | 10 Dec 2026 | Maureen, biggest letters, 1366 x 650: 4. Wait | On a short laptop screen with the biggest letters, the line under a reel's name is on it (Version 308): the line's last letters and the frame's top on a reel's page just after Make my reel, ten seconds on and ready, main and now; the frame's top and the line on a reel's page and the make page at eight settings of letters and space, main and now; the layout check on a reel's page and the make page at 1366 x 650 at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
+| 10 Dec 2026 | Phone, held sideways: 3. Start a first reel | Make my reel is on the first screen of a phone on its side (Version 309), as firstmate decided: My notes as wide as the page in its own frame, things to try side by side, Make my reel beside Add a note; measured at 568 x 320, 667 x 375, 740 x 360, 844 x 390, 915 x 412 and 932 x 430 at six Make it comfy settings, upright at 390 x 844 and a computer at 1280 x 480 and 1280 x 800 unchanged | 3 on a phone | 3 on a phone, until marked again |

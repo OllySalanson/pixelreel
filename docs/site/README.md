@@ -6087,3 +6087,24 @@ they were not checked by speech-to-text this time.
 | A reel's page at 1366 x 650 with the biggest letters, just after Make my reel (top) and once the reel is ready (bottom): main (left), its line under the reel's name cut by the screen's foot, and now (right), whole |
 | --- |
 | ![Four pictures of a reel's page on a dark night. On the left, A pixel reel: a short cartoon, read aloud. over the player, Reelie with WRITING under it, then the reel's name, and under it Claude is writing it: about half a minute. with only the top half of its letters on the screen; under that the same with GAS METER and Play, and Your reel is ready. Press Play to watch it. cut the same. On the right there is no line over the player, which starts higher, and both lines under the name are whole.](log/v308-the-line-under-the-name-on-a-laptop.jpg) |
+
+### Version 309
+
+- **Make my reel is on the first screen of a phone on its side.** On the make page, My notes
+  comes first, and was as wide as the player under it let it be (32rem). Held sideways, under
+  the 72-pixel bar, that made it 369 pixels tall, and put Make my reel 377 to 433 pixels down:
+  half under the foot of a 915 x 412 screen, and all of it under a 390 or a 360 one (round P15
+  on a phone). Beside the player, as on a computer, the panel would be as tall as the player,
+  which is taller still. Now, on a phone on its side, My notes is as wide as the page in a
+  frame of its own. Its two things to try stand side by side, and Make my reel stands beside
+  Add a note. The reel about making one is under it in its own frame, as big as a reel's own
+  page has it. With the usual letters Make my reel ends at 309 to 326 pixels down at 667 x 375,
+  740 x 360, 844 x 390 and 915 x 412, and at 314 on a 568 x 320 phone, with the panel a line of
+  dark under the bar there. It is beside Add a note only where the line keeps its keys beside
+  its words (32rem of room, 38rem with OpenDyslexic or the widest spacing): elsewhere it is
+  under it, as before, and with all three raised it is under the first screen, as a reel's
+  keys are. Upright, and a short window on a computer, are as they were.
+
+| The make page held sideways at 740 x 360 (top) and 844 x 390 (bottom): main (left) and now (right) |
+| --- |
+| ![Four pictures of the make page on a phone on its side. Left, My notes is a narrow panel with two things to try one under the other and Add a note at the foot of the screen; Make my reel is under the screen. Right, My notes is as wide as the page, the two things to try are side by side, and Make my reel stands beside Add a note, all on the screen.](log/v309-make-my-reel-on-a-phone-on-its-side.jpg) |
