@@ -6486,8 +6486,9 @@ async function start() {
   scenes.forEach((s, i) => {
     const d = document.createElement('button');
     d.className = 'dot';
-    d.title = `${i + 1}. ${s.title}`;
-    d.setAttribute('aria-label', filled(words.dot, { n: i + 1, title: s.title }));
+    // named by its title alone, which a mouse held over it shows too: as "1. Sunlight" beside an aria-label of "Scene 1:
+    // Sunlight", Chrome gave a screen reader both, the scene named twice (round 139, Lee, with a screen reader)
+    d.title = filled(words.dot, { n: i + 1, title: s.title });
     d.onclick = () => { leaveIntro(); player.goTo(i); };
     dots.appendChild(d);
   });

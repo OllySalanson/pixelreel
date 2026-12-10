@@ -5623,3 +5623,21 @@ they were not checked by speech-to-text this time.
 | What a screen reader calls each poster and key, before and after |
 | --- |
 | ![A table of what a screen reader calls things, before and after. An example on the home page: before, How to read your gas meter A chore 39 seconds; after, How to read your gas meter. A chore, 39 seconds. Under an example's page and on Your reels, the same with a stop after the name and a comma after its kind. Rename and Delete: before, Rename and Delete; after, Rename How a volcano works and Delete How a volcano works. After Rename, a new name and Save, the keyboard is on Rename Power of attorney.](log/v285-posters-named.jpg) |
+
+### Version 286
+
+- **Each small key is named once.** My notes' keys with no word on them (Add a photo or a PDF,
+  the microphone, Add this note) each had an aria-label and a title of the same words, the
+  title for a mouse held over them. Chrome gave a screen reader the aria-label as the key's name
+  and the title as its description, so it could say it twice: "Add a photo or a PDF, button, Add
+  a photo or a PDF" (round 139, Lee, blind, with a screen reader). The one-page player's scene
+  dots, in a chat and the skill, were "Scene 1: The sky" with "1. The sky" after it. Now each is
+  named by its title alone, which names it for a screen reader too (`notesHtml` in
+  service/site.mjs, `nameMic` in site/js/notes.js, the dots in src/main.js), and a mouse held
+  over a dot shows its name in full, "Scene 1: The sky", in the reel's own language. A test now
+  fails any button in the site's pages named both ways. Read in Chrome's accessibility tree,
+  before and after: each key has its name and no description.
+
+| What a screen reader is given for each small key, before and after |
+| --- |
+| ![A table of each small key's name and description, before and after. Add a photo or a PDF: before, Add a photo or a PDF, button, Add a photo or a PDF; after, Add a photo or a PDF, button. The microphone: before, Speak, toggle button, Speak; after, Speak, toggle button. Add this note: the same. A scene's dot in the one-page player: before, Scene 1: The sky, button, 1. The sky; after, Scene 1: The sky, button.](log/v286-named-once.jpg) |

@@ -403,7 +403,9 @@ const suggestHtml = () => TRY_ONE.map((words) => `<button class="btn btn-gold bt
  * TRY_MORE wait under them, out of sight, for someone who has made a reel of one already.
  */
 export function notesHtml(first = false, { shown = false } = {}) {
-  const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" aria-label="${label}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name === 'save' ? 'up' : name])}</button>`;
+  // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
+  // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
+  const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name === 'save' ? 'up' : name])}</button>`;
   return `<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title"${first ? ' data-first' : ''}${shown ? '' : ' hidden'}>
   <h2 class="mynotes-title" id="mynotes-title">My notes</h2>
   <ol class="mynotes-list" id="mynotes-list"></ol>${first ? `

@@ -372,8 +372,9 @@ export function startNotes(id, { first = false } = {}) {
   const Speech = speechHere(), serviceHears = panel.closest('[data-mic]')?.dataset.mic === 'on' && canRecord();
   const hears = Boolean(Speech || serviceHears);
   let useService = !Speech, before = '', saveAfter = false, makeAfter = false, saidIt = false;
-  /** What the microphone does when pressed, for a screen reader and for a mouse held over it: it has no word on it. */
-  const nameMic = (does) => { mic.setAttribute('aria-label', does); mic.title = does; };
+  /** What the microphone does when pressed, for a screen reader and for a mouse held over it: it has no word on it. Its
+   * title alone, which names it too: as its aria-label as well, a screen reader could say it twice (notesHtml). */
+  const nameMic = (does) => { mic.title = does; };
   const show = (said) => {
     box.value = `${before} ${said}`.trim().slice(0, first ? TEXT_MAX : NOTE_MAX);
     grow();
