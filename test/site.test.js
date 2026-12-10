@@ -2358,6 +2358,14 @@ describe('before the page is drawn', () => {
     assert.match(layout, /class="btn btn-gold top-make" href="\/make"><span>Make<span class="top-make-what"> a<span class="top-make-more"> pixel<\/span> reel<\/span><span class="top-make-now"> now<\/span><\/span><\/a>/);
     assert.match(layout, /<button class="top-comfort"[^>]*aria-label="Make it comfy[^"]*"><span class="aa" aria-hidden="true">Aa<\/span><\/button>/, 'a small box with Aa in it, named for a screen reader');
   });
+
+  it('names the button that makes a reel with the words seen on it first, for someone who presses by saying them', () => {
+    // round P5 on a phone: seen as Make a reel at 390 and 412, it was named Make a pixel reel now, as the "pixel" was only out of sight
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.top-in:is\(\[data-tight="5"\], \[data-tight="6"\], \[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.top-make-more \{ display: none; \}/);
+    assert.doesNotMatch(css, /\.top-make-more,/, 'not only out of sight');
+    assert.match(css, /\[data-tight="9"\]\) \.top-make-what \{ position: absolute;/, 'the rest but Make is still there for a screen reader: Make a reel now');
+  });
 });
 
 describe('getting the site onto a phone with no address to type', () => {

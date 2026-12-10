@@ -4951,3 +4951,19 @@ they were not checked by speech-to-text this time.
 | My notes' line at 1366 x 650 drawn at 2x, before (left) and after (right): Maureen's question in OpenDyslexic at the biggest letters, roomy (top); a long note there (second) and at the usual letters at 1280 x 800 (third), written to its end; and after, the long note in dark and light high contrast (bottom) |
 | --- |
 | ![Pairs of close pictures of a dark box of typed words with a paperclip at the bottom left and an arrow key at the bottom right. Before, the first line, Why is my, touches the box's top edge with a cream scrollbar beside the words; after, the whole question sits in the box with room over it and no scrollbar. Below, long notes scrolled to their end, eight whole lines with room over them after. At the bottom, the same box in black and white high contrast, eight whole lines.](log/v251-whole-lines-in-the-box.jpg) |
+
+### Version 252
+
+- **The button that makes a reel is named with the words seen on it.** On a phone the bar's
+  gold button says Make a reel (at 390 and 412) or Make (at 360 and 320), but its name, for a
+  screen reader and for pressing by voice, was Make a pixel reel now: the "pixel" was only out
+  of sight. Someone who presses by saying what they see ("Tap Make a reel") missed it, as the
+  words they said were not the name's (round P5 on a phone, Dev, measured in the page's
+  accessibility tree). The "pixel" now goes for a screen reader too, once it goes from sight,
+  so the name is Make a reel now, and starts with the words on the button at every width:
+  Make a pixel reel now on a computer and held sideways, as before. Nothing seen has changed;
+  the bar is as it was at 320, 360, 390 and 1280, with every setting in Make it comfy.
+
+| The bar across the top at 390 x 844 (top) and 360 x 740 (bottom), drawn at 2x, with the name the gold button is given under each: before (left) and after (right) |
+| --- |
+| ![Four pictures of the dark bar across the top of the page, with Reelie, Menu, a gold button, a plug and Aa. At the top the gold button says Make a reel, at the bottom Make. Under each, on cream: on the left, Its name: Make a pixel reel now; on the right, Its name: Make a reel now.](log/v252-make-named-as-seen.jpg) |
