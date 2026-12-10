@@ -2798,7 +2798,8 @@ describe('a reel\'s own page says what a reel is', () => {
 
   it('takes its room from the room over the player, so the player is where it was', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.watch-what \{ max-width: none; margin: 0 0 0 calc\(var\(--u\) \* 2\); color: var\(--cream\); \}\n\.watch:has\(\.watch-what\) \{ padding-top: 0\.5rem; \}/, 'lined up with the frame, as Before this is');
+    assert.match(css, /\n\.watch-what \{ max-width: none; margin: 0 calc\(var\(--u\) \* 4\) 0 calc\(var\(--u\) \* 2\); color: var\(--cream\); \}\n\.watch:has\(\.watch-what\) \{ padding-top: 0\.5rem; \}/,
+      'lined up with the frame, as Before this is, and ending at it: as wide as the page, it fitted one line 1 to 11 pixels past the frame from 410 to 420 wide (round P13 on a phone)');
     assert.match(css, /\n@media \(orientation: portrait\) \{ \.watch:has\(\.watch-what\) \{ padding-top: 1rem; \} \}/, 'more room upright, where the screen\'s height is to spare');
     const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(side, /\n {2}\.watch-what \{ width: max-content; max-width: calc\(\(100vw - 100%\) \/ 2 \+ 100% - var\(--gutter\) - 2 \* var\(--u\)\); \}/, 'held sideways, as wide as the page lets it');
