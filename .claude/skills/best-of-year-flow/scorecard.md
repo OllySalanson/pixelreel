@@ -625,6 +625,21 @@ small: the box's scrollbar, a cream block with no track, reads as a stray mark b
 arrow when the letter is longer than the box (Version 302 took it). Olly's own: the privacy page's Draft,
 no one named behind the site, no words beside the box, and the two makes at the end.
 
+Priya walked again 10 December 2026, round 151, after Version 302 (her office monitor, 2560 x
+1440 at 100%, 2560 x 1305 of page, and a mouse, at live pace), the first walk on a screen so
+big, every step, full screen for her screenshot; marked by a fresh agent: Land 4, Understand
+3, Start 4, Wait 4, Watch 2, Share 1, Come back 4. Watch's 2 and Share's 1 were the walk's own:
+it left full screen by a typed Escape, which a real Chrome takes itself and the page never
+sees, so its pictures of Send and Keep showed the full screen still; Send at this size was not
+pictured again. Measured: the bar and the top of the home page started 64 pixels left of
+every part under them, at 1440, 1536, 1920 and 2560 (Version 303 took it, and with it the six
+cards' "You're the / one explaining" on two lines). Not faults: the end card full screen, a
+plain sky and Send it to someone (as at any size); the bar full when a reel is ready
+(Version 165); 0:43 and then 0:42 (round 123); Why do cats knead blankets? on two lines (round
+146); the page's sky's own moon at its edge. Still to look at: on the make page and a reel's,
+the player with My notes beside it is wider than the page on a tall big screen (608 against
+680 at 2560 x 1305). Olly's own: the privacy page's Draft, the two makes at the end.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -1455,3 +1470,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee: 4. Wait | A letter pasted in is not the reel's name while it is written: writing, more than one line or longer than a request, shows Your reel, as a photo or a PDF does (Version 300): a reel's page 2 seconds after Make my reel at 1536 x 730 (125%), with the letter pasted and with a typed question, main and now; the heading, the name under the picture and the tab read from the page | 4 | 4 |
 | 10 Dec 2026 | Jo, phone: 6. Share | A scene's number under a reel is a tab on its card's top, over no part of its picture (Version 301): six scenes at 360, 412 and 1280, 36 pixels of each picture under the number on main, none now; the first card as far under Print it; the site's layout and button-pressing checks on a reel's page | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Lee: 3. Start a first reel | My notes' scrollbar is on a track of dusk blue, and never shorter than four times its width (Version 302): the line with a letter pasted in at 1536 x 730 (125%) and 1280 x 800, scrolled to its start, half way and its end, and twelve notes at 1280 x 800, main and now | 3 | 3 |
+| 10 Dec 2026 | Priya, 2560 x 1440: 1. Land | The page has one width, the bar's, so the bar, the top of the home page, every part under it and the foot start and end on one line (Version 303): their left edges at 1280, 1440, 1536, 1920 and 2560, main and now, and the whole home page a screen at a time at 1920; the layout check at 1536, 1920 and 2560 at all 27 settings and the button-pressing check at 1920 | 4 | 4 |
