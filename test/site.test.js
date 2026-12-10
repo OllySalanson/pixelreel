@@ -2428,6 +2428,16 @@ describe('before the page is drawn', () => {
     assert.match(layout, /<button class="top-comfort"[^>]*aria-label="Make it comfy[^"]*"><span class="aa" aria-hidden="true">Aa<\/span><\/button>/, 'a small box with Aa in it, named for a screen reader');
   });
 
+  it('stands its two framed boxes side by side as far apart as each is from Make', () => {
+    // round P6 on a phone, Sam: their frames are drawn outside them and Make's dark edge all but vanishes into the bar, so the
+    // plug's and Aa's frames stood 4 pixels apart where every other gap was 8 (16 where the rest were 20 on a wider screen)
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), layout = readFileSync(root('site/layout.html'), 'utf8');
+    assert.match(css, /\n\.top-comfort, \.top-menu, \.top-add \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
+    assert.match(css, /\n\.top \.top-make \{ margin-block: 0;/, 'Make keeps the button\'s own margin at its sides, a frame\'s width');
+    assert.match(css, /\n\.top-add \+ \.top-comfort \{ margin-left: calc\(var\(--u\) \* 2\); \}/, 'so two frames side by side have that once more');
+    assert.match(layout, /<\/a>\n\s*<button class="top-comfort"/, 'Aa straight after the plug');
+  });
+
   it('names the button that makes a reel with the words seen on it first, for someone who presses by saying them', () => {
     // round P5 on a phone: seen as Make a reel at 390 and 412, it was named Make a pixel reel now, as the "pixel" was only out of sight
     const css = readFileSync(root('site/css/site.css'), 'utf8');

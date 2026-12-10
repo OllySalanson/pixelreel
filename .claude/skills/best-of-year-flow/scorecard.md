@@ -806,7 +806,13 @@ Measured before believed:
    while Peter says hello.
 4. Made by you and Kept until on one line on Your reels stood 8 pixels apart, and read as one
    (step 7's Polish 4): Version 263 set them 12 apart, as on a computer.
-5. Still to measure: the wait's length going from 0:43 to 0:42 as it is made.
+5. The bar's keys stood 8, 8 and 4 pixels apart, the plug's and Aa's frames all but touching
+   (step 1's Polish 4): Version 265 set every gap to 8 (20 on a wider screen). Kept: Make's
+   gold starts 4 pixels under the frames, its dark edge over it, as on every dark band.
+6. Kept: the wait's length moves by a second as each line is recorded (0:40 to 0:39 when
+   measured), each recorded line taking the place of its guess, the price of playing a reel
+   while it records; "free" is not on the first screen under By invitation, for now, a
+   question for Olly with that line's words.
 
 ## From a shared link: Jo (round 57)
 
@@ -1049,6 +1055,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Sam, phone: 2. Understand | In Make it comfy, the choices in a row are as wide and as tall as each other (Version 260): where two side by side met, row by row, at 360, 390 and 1280 before and after, and each one's height and the room over and under its words | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Sam, phone: 2. Understand | At 360 wide, every narrator's words are on one line (Version 262): the room each needs and has, the lines each card's words take, and each card's height, before and after | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Sam, phone: 7. Come back | On a phone, a poster's kind and its day stand as far apart as on a computer (Version 263): where each part of a poster's foot stood on Your reels at 360, 390 and 320, and whether the home page's posters put their length under their kind at 360 to 640, before and after | 4 on a phone | 4 on a phone, until marked again |
+| 10 Dec 2026 | Sam, phone: 1. Land | The bar's keys stand evenly apart (Version 265): each gap between the bar's keys, frame to frame and frame to gold, and the step at which the bar lets go of things, at twelve widths from 320 to 1536 with main's stylesheet and with this | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 5. Watch | On a full screen held sideways, a line of words is level with the keys (Version 256): the words' middle and the keys' scene by scene through a reel at 844 x 390, 932 x 430, 740 x 360 and 667 x 375, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Held sideways, Your reels shows each reel's name on the first screen (Version 258): where each name in the first row ends, line by line, at 844 x 390, 932 x 430, 740 x 360 and 667 x 375 before and after, Rename three across, and the kept day on one line | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |
