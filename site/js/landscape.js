@@ -27,6 +27,15 @@ function sky(px, w, y0, y1, stops) {
 /** Whether a run of pixels, `run` wide from x, y, lies where words sit. */
 const amongWords = (quiet, x, y, run = 1) => quiet.some(([qx, qy, qw, qh]) => x + run > qx && x < qx + qw && y >= qy && y < qy + qh);
 
+/**
+ * `quiet`, with any zone that comes nearer the top of the sky than the room kept round it (where
+ * stars begin, two rows down) reaching up to the top: the sky over it is too thin to be sky. At
+ * the top of the home page, under the bar, the stars in such a strip, thickest there, stood in a
+ * row along the bar's foot, the only ones over the words (round 149, Maureen, with Chrome's
+ * letters at Very large). Not where a sky goes on from the one above it, as the foot's does.
+ */
+const plainUnderTheTop = (quiet) => quiet.map(([qx, qy, qw, qh]) => (qy > 2 && qy - 2 < ROOM ? [qx, 0, qw, qy + qh] : [qx, qy, qw, qh]));
+
 function stars(px, w, h, t, seed, quiet = [], y0 = 0) {
   const n = Math.round((w * h) / 520);
   for (let i = 0; i < n; i++) {
@@ -194,7 +203,7 @@ export const SCENES = {
     const glow = Math.max(14, Math.min(44, horizon - words));
     px.rect(NIGHT, 0, 0, w, horizon - glow);
     sky(px, w, horizon - glow, horizon + 2, [[0, NIGHT], [0.26, '#152748'], [0.46, '#2c4c84'], [0.62, '#544b8d'], [0.76, '#a2587e'], [0.9, '#ee8a5f'], [1, '#ffc46b']]);
-    stars(px, w, horizon - 20, t, 3, quiet);
+    stars(px, w, horizon - 20, t, 3, plainUnderTheTop(quiet));
     shootingStar(px, w, horizon - glow, t, { still, quiet });
     const far = ridge(w, horizon + 2, 20, 4), mid = ridge(w, horizon + 12, 16, 9), near = ridge(w, horizon + 22, 13, 2);
     ground(px, far, '#25385f', h);

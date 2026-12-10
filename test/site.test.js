@@ -372,6 +372,27 @@ describe('the site\'s own pictures', () => {
     assert.ok(stars.every((r) => r.y > 9 && r.y < 100 - 10), 'no star in among the holes');
   });
 
+  it('leaves the sky over the words plain where it is thinner than the room kept round them', () => {
+    // round 149, Maureen, with Chrome's letters at Very large: the words' room began on the hero's fourth row, and the stars
+    // in the one row of sky over it, thickest there, stood in a row along the foot of the bar, the only ones over the words.
+    // Under the bar alone: the foot's sky goes on from the dusk over it
+    const isStar = (r) => ['#fdf6e3', '#8fa3c4'].includes(r.c.toLowerCase()) && r.w * r.h <= 3;
+    const over = (scene, top, t) => {
+      const g = fakeContext();
+      SCENES[scene](createKit(g), 400, 300, t, { still: true, quiet: [[0, top, 400, 150]] });
+      return g.rects.filter(isStar).filter((r) => r.y < top).length;
+    };
+    let thin = 0, deep = 0, foot = 0;
+    for (let t = 0; t < 12; t += 0.25) {
+      for (let top = 3; top < 2 + ROOM_ROUND; top++) thin += over('hero', top, t);
+      deep += over('hero', 2 + ROOM_ROUND, t);
+      foot += over('footer', 5, t);
+    }
+    assert.equal(thin, 0, 'no star over words that come nearer the top than their room');
+    assert.ok(deep > 0, 'sky as deep as the room over them keeps its stars');
+    assert.ok(foot > 0, 'the foot\'s sky goes on from the one over it, and keeps its stars there');
+  });
+
   it('lays whole holes along the strips of film, as many as fit, with the same room at both ends', () => {
     // round P3 on a phone: moved 2.5 units along, the pattern's end came round again at its start, so at 375 wide the first hole
     // was half as wide again as the rest and the last ran into the edge. Now each hole is in the middle of its 10 units, and the
