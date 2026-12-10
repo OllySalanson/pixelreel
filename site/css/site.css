@@ -959,7 +959,8 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-sent { font-weight: 700; color: var(--gold); }
 .watch-sent:empty { display: none; }
 /* what Send did keeps its room where the link is copied (send.js), as the end card's does: said, it moved Too much to
-   take in? and the small print 35 pixels down (round 75, Jo). Keep's words have that room while Send has said nothing */
+   take in? and the small print 35 pixels down (round 75, Jo). Keep's words have that room while Send has said nothing, and
+   the two say one thing at a time, the latest (sayInRow, send.js), so Keep after Send moves nothing either (round 123, Lee) */
 .watch-sent[data-room]:not([data-room='']):empty { display: block; }
 .watch-sent[data-room]:empty::before { content: attr(data-room); visibility: hidden; }
 #watch-sent:empty:has(~ #watch-keep-says:not(:empty)) { display: none; }

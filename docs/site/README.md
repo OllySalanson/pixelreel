@@ -4997,3 +4997,20 @@ they were not checked by speech-to-text this time.
 | The question opened on the home page at 1536 x 730 drawn at 125%: before (left) and after (right) |
 | --- |
 | ![Two pictures of the same question box on cream paper, between Is there an app? and Is the code open?, opened, with the answer Yes. Peter reads it unless you choose Anna, Vera, Stuart, Charles or Paul. Pixel Reel cannot copy anybody else's voice. On the left the question is Can someone else read it?; on the right, Can another voice read it?](log/v254-another-voice.jpg) |
+
+### Version 255
+
+- **Under a reel, one thing is said at a time.** Send it to someone says "Now paste the link
+  into an email or a message." in a line kept for it, so nothing moves when it does (Version
+  190). Keep it on this computer's words took that line only while Send had said nothing:
+  pressed after Send, Keep said "Kept on this computer. It will play with no internet." on a
+  line of its own under Send's, and Too much to take in?, its buttons and the small print moved
+  35 pixels down at 1366 x 650 and 1536 x 730 (round 123, Lee), or the two sat side by side at
+  1280 x 800, Send's words left over from a button that no longer said Link copied. Now the two
+  say one thing at a time, the latest (`sayInRow`, send.js): Keep's words take the place of
+  Send's, and Send's of Keep's. Pressed Send, Keep, Take it off and Send again at 1536 x 730
+  drawn at 125%, 1366 x 650 and 1280 x 800: Too much to take in? did not move.
+
+| Under a reel at 1366 x 650, after Send it to someone and then Keep it on this computer: before (left), both said, one under the other, and what is under them moved down; after (right), Keep's words in the line Send's had |
+| --- |
+| ![Two pictures of the dark row under a reel: Send it to someone, Take it off this computer and Make another reel, then gold words, then Too much to take in? with two teal buttons and a grey line of small print. On the left the gold words are two lines, Now paste the link into an email or a message, and Kept on this computer, It will play with no internet, and everything under them is lower. On the right only the second line, and everything under it higher.](log/v255-one-thing-at-a-time.jpg) |

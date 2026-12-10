@@ -411,7 +411,7 @@ own, the privacy page opening "Draft: not final yet." and no one named behind th
 first pick, a plain line by the box saying who reads a photo given and whether it is kept, is
 new words about what is kept, for Olly. Measured: on a reel's page, Keep pressed after Send said
 its words on a line of their own under Send's, moving Too much to take in? and the small print
-44 pixels down. Measured, not a fault: the end not seen (the walk's check for Play matched Play
+35 pixels down at 1366 x 650 and 1536 x 730 (Version 255 took it). Measured, not a fault: the end not seen (the walk's check for Play matched Play
 again, as in rounds 112 and 113); the question under the picture cut while the reel is written
 (the room kept for a long name). Not yet measured: the wait's bar full and then empty, and its
 length and scene marks changing as the reel is timed to its voice; the first thing to try on two
@@ -953,3 +953,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Dev, phone: 1. Land | Round P5's walk as Dev marked; the button that makes a reel is named with the words seen on it (Version 252): its name in the page's accessibility tree and the words seen on it at 320, 360, 390, 412, sideways at 844 and 1280, and the bar at every Make it comfy setting | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Welcome back can be pressed anywhere on it, and is a finger's height (Version 253): what a press reaches, found point by point, at 390, 320 and 1280 with the usual and the biggest letters, and a press on it opening Your reels | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |
+| 10 Dec 2026 | Lee: 6. Share | Under a reel, one thing is said at a time (Version 255): Send, Keep, Take it off and Send again pressed under a made reel at 1536 x 730 drawn at 125%, 1366 x 650 and 1280 x 800, Too much to take in? measured after each, before and after; the site's button-pressing check on the home page at 1366 and 390 and its layout check on the home and make pages at 1366 | 4 | 4 |
