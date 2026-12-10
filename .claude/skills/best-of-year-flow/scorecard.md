@@ -492,8 +492,10 @@ a reel's page in its narrower column at this width; the full screen key in the p
 on the home page and beside the bar on a reel's page; Your reels' small Play (Olly's); the
 teal button's words beside other pages (Olly's). Measured after: the row under a reel ending 5
 screen pixels past the player's frame at this width, also on a phone on its side and on every
-example's page at 1280 x 800 (Version 270 took it). Not yet measured: the send arrow nearer its corner than
-the paperclip is to its own; Try one's words starting left of Add a note's; the band left when
+example's page at 1280 x 800 (Version 270 took it); Try one's + left of the paperclip and its
+words left of Add a note's (Version 271 took it). Not a fault: the send arrow nearer its corner
+than the paperclip, as every key's square stands 4 pixels in from the line's frame, the
+arrow's filled and the paperclip's lit only under the mouse. Not yet measured: the band left when
 a photo takes Try one's place; a pixel of the page over the top bar at one scroll; the home
 page's "Press Play and Peter will" breaking early.
 
@@ -1121,3 +1123,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen: 1. Land | The plug in the bar's Claude box is as far in from its edge as the word is from the other (Version 266): the room on each side read from pictures of the box at five computer sizes, 150%, the biggest letters, OpenDyslexic and between 560 and 639 wide, and its width, before and after; the site's layout check at 1280, 1366 and 390 and its button-pressing check | 3 | 3 |
 | 10 Dec 2026 | Lee: 3. Start | Make it comfy and the Menu scroll with the site's own square bar (Version 268): both panels pictured scrolled at 1280 x 800, 1920 x 1080 and 768 x 730 (125%) and on night paper, before and after; every part of the Menu measured against main; the site's layout check at 1280, 768, 390 and 320 and its button-pressing check at 1280, 768 and 390 | 3 | 3 |
 | 10 Dec 2026 | Lee: 6. Share | Under a reel, the buttons end where its frame does at every width (Version 270): the frame's cream line against each button's face on a made reel's page and an example's at 768 x 730 (125%), 700 x 800, 844 x 390, 1024, 1280, 390 and 320, before and after; the site's layout and button-pressing checks | 4 | 4 |
+| 10 Dec 2026 | Lee: 3. Start | Try one stands over the line it fills (Version 271): the + against the paperclip's middle and the words against Add a note's at 1280 x 800, 1536 x 730, 1920 x 1080, 768 x 730 (125%), 390 and 320, with the biggest letters, OpenDyslexic and Atkinson, and each chip's lines and the list's height, before and after; the site's layout and button-pressing checks | 3 | 3 |

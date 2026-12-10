@@ -3077,7 +3077,14 @@ describe('what the make-one box takes, on the home page', () => {
     // they go unseen and keep their room, shared with the notes, so nothing under them moves (on a phone it all went up 100 pixels)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // ticked: a tick in the room of its +, and a gold frame for its blue one, so it is no bigger than the rest
-    assert.match(css, /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ ''; flex: none; min-inline-size: calc\(var\(--u\) \* 5\);/);
+    // its + over the line's paperclip and its words over the line's words: the + in a room as wide as the paperclip's key, and
+    // as far from the words as the line's (round 131, Lee); where the line's keys go under it, its own small room, as it was
+    assert.match(css, /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ ''; flex: none; min-inline-size: 2\.75rem;/);
+    assert.match(css, /\n\.mynotes-try-one \{ display: flex; align-items: center; gap: 0\.25rem; width: 100%; min-height: 2\.75rem; padding: var\(--u\) calc\(var\(--u\) \* 2\) var\(--u\) var\(--u\);/);
+    assert.match(css, /\n\.mynotes-key \{ display: grid; place-items: center; flex: none; width: 2\.75rem;/, 'the paperclip\'s key as wide as the + is given');
+    assert.match(css, /\n\.mynotes-box \{ grid-column: 2; grid-row: 1; width: 100%; min-height: 2\.75rem; padding: 0 0\.25rem 0\.25rem;/, 'and the line\'s words as far from it');
+    assert.match(css, /\n\.mynotes-try \{ container-type: inline-size; \}\n@container \(max-width: 16\.5rem\) \{\n {2}\.mynotes-try-one \{ gap: 0\.6rem; padding: var\(--u\) calc\(var\(--u\) \* 3\); \}\n {2}\.mynotes-try-one::before \{ min-inline-size: calc\(var\(--u\) \* 5\); \}\n\}/);
+    assert.match(css, /\n@container \(max-width: 16rem\) \{\n {2}\.mynotes-box \{ grid-column: 1 \/ -1;/, 'the line\'s own narrow width, 16rem and its frame\'s 8 pixels less than the list\'s');
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--gold\); \}/);
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{ color: transparent; background: var\(--gold\);\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
     // as wide as the panel, never as wide as a long word (1.5 pixels too wide, it scrolled sideways)

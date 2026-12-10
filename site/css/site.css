@@ -1120,11 +1120,14 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
 .mynotes-try-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 /* the first four (two on a phone): the rest wait for someone who has made a reel of one of them already, which boot.js puts last */
 .mynotes-try-list > li:nth-child(n + 5) { display: none; }
-.mynotes-try-one { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.75rem; padding: var(--u) calc(var(--u) * 3);
+/* its + over the paperclip and its words over Add a note's, a column with the line under them: the + in a room as wide as the
+   paperclip's key, and as far from the words as the line's own: the + stood 4 pixels left of the paperclip and the words 10
+   left of the line's, 22 with the biggest letters (round 131, Lee) */
+.mynotes-try-one { display: flex; align-items: center; gap: 0.25rem; width: 100%; min-height: 2.75rem; padding: var(--u) calc(var(--u) * 2) var(--u) var(--u);
   font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); text-align: left; color: var(--cream);
   background: #1d3050; border: 0; border-radius: 0; box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--dusk); cursor: pointer; -webkit-tap-highlight-color: transparent;
   text-wrap: balance; }   /* a question on two lines as two halves: "up?" stood alone under How does a plane stay on a 360 phone (round P1) */
-.mynotes-try-one::before { content: '+'; content: '+' / ''; flex: none; min-inline-size: calc(var(--u) * 5); text-align: center; font: 1.75rem/1 var(--pixel); color: var(--gold); }
+.mynotes-try-one::before { content: '+'; content: '+' / ''; flex: none; min-inline-size: 2.75rem; text-align: center; font: 1.75rem/1 var(--pixel); color: var(--gold); }
 /* the one put in: a tick in place of its +, drawn as the keys are (two pixels to one of the tick in
    src/pictures.js), and a gold frame in place of its blue one, so it is no bigger than the rest */
 .mynotes-try-one[aria-pressed='true'] { box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--gold); }
@@ -1133,6 +1136,13 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
 .mynotes-try-one:focus-visible { outline-offset: calc(var(--u) * -1); }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { display: none; } }
+/* where the line is narrow and its keys go under it (below), nothing to stand over: the + in its own small room, the words
+   with all they can have. The list is as wide as the line and its frame, so 16rem and the frame's 8 pixels */
+.mynotes-try { container-type: inline-size; }
+@container (max-width: 16.5rem) {
+  .mynotes-try-one { gap: 0.6rem; padding: var(--u) calc(var(--u) * 3); }
+  .mynotes-try-one::before { min-inline-size: calc(var(--u) * 5); }
+}
 /* the arrow that adds the note: the one key that is a block of colour, as the send key of a chat is */
 .mynotes-save .ico { width: 1.25rem; height: 1.375rem; padding: 0.4375rem 0.5rem; fill: var(--night); background: var(--cream); }
 /* only where there is a mouse to hold over a key: on a phone it would stay lit after a press */

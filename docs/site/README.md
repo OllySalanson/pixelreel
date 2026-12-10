@@ -5298,3 +5298,25 @@ they were not checked by speech-to-text this time.
 | The frame's corner and the button under it, drawn four or five times as big: before (left) and after (right). Top, a made reel's page at 768 x 730 (125%); below, an example's page at 1280 x 800 |
 | --- |
 | ![Four close-ups of a dark frame's bottom right corner, its cream line, and a gold button below it. On the left, the gold runs past the cream line at the right; on the right, they end together.](log/v270-row-ends-with-the-frame.jpg) |
+
+### Version 271
+
+- **Try one stands over the line it fills.** On the make page, My notes offers four things to
+  try just above its line, each with a gold + before it. The + stood 4 pixels left of the
+  line's paperclip under it and the words 10 left of Add a note's (22 with the biggest letters),
+  so the panel's two parts did not make one column (round 131, Lee). Now the + has a room as wide
+  as the paperclip's key, with as much between it and the words as the line keeps between its
+  key and its words, so the + stands over the paperclip and the words start where Add a note
+  does, at every size and in every letters; to keep what room the words had, the chip keeps 8
+  pixels at its right, not 12. Where the line is narrow and its keys go under it (a phone with
+  the biggest letters), there is nothing to stand over, and the chips are as they were. Measured
+  from the + to the paperclip's middle and from the words to Add a note's: 4 and 10 pixels off
+  before, 0 and 0 after, at 1280 x 800, 1536 x 730, 1920 x 1080, 768 x 730 (125%) and 390, with
+  the biggest letters and in OpenDyslexic and Atkinson; no chip on another line but one: with
+  the biggest letters on a computer, "Why do cats knead blankets?" takes two, and the list,
+  which still shows all four and does not scroll, takes 18 pixels more of the room over it,
+  the panel no taller.
+
+| My notes on the make page at 1280 x 800, Try one and the line under it, drawn twice as big: before (left) and after (right) |
+| --- |
+| ![Two pictures of a dark panel: Try one, four questions each with a gold plus, and under them a line with a paperclip, Add a note and a microphone. On the left the pluses stand left of the paperclip and the questions start left of Add a note; on the right the pluses stand over the paperclip and the questions start where Add a note does.](log/v271-try-one-over-the-line.jpg) |
