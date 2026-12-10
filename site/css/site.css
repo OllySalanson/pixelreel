@@ -470,7 +470,7 @@ html.reel-filling { overflow: hidden; }
 .head > p:not([class]) { margin-top: 1rem; color: var(--ink-soft); }
 .aside { margin-top: 2.5rem; font-size: 1.25rem; font-weight: 500; }
 .more { display: inline-block; margin-top: 0.75rem; font-weight: 700; }
-.more::after { content: '\00a0>'; font-family: var(--pixel); font-size: 1.2em; line-height: 1; }   /* kept with the last word */
+.more::after { content: '\00a0>'; content: '\00a0>' / ''; font-family: var(--pixel); font-size: 1.2em; line-height: 1; }   /* kept with the last word */
 
 /* a framed panel: an ink border with notched corners, and a hard shadow */
 .step, .person, .maker, .faq details, .specimen, .walk-step > .shot, .box, .downloads img, .open-shot {
@@ -669,7 +669,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 /* it says which it is: Choose, or once chosen, Chosen with a tick */
 .voice-pick .voice-on, .voice-pick input:checked + span .voice-off { display: none; }
 .voice-pick input:checked + span .voice-on { display: inline; }
-.voice-pick input:checked + span .voice-on::before { content: '\2713\00a0'; }
+.voice-pick input:checked + span .voice-on::before { content: '\2713\00a0'; content: '\2713\00a0' / ''; }
 .voice-pick input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
 .voices .said { margin-top: 1.25rem; }
 
@@ -856,9 +856,11 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .faq summary::-webkit-details-marker { display: none; }
 /* its + and - in the middle of their box: the pixel letters stand on their line 0.1em under the middle of their own,
    so they sat 3.5 pixels low in it, with 15 over them and 8 under (round 80, Lee) */
-.faq summary::after { content: '+'; flex: none; width: 2.25rem; height: 2.25rem; padding-bottom: 0.2em; display: grid; place-items: center; font: 2.25rem/0.5 var(--pixel); color: #141b2d; background: var(--gold);
+/* its mark is drawn, not said (` / ''`, as every mark here): a screen reader named the question "Does it cost anything? +",
+   and open or shut is said as expanded or collapsed (round 139, Lee, with a screen reader) */
+.faq summary::after { content: '+'; content: '+' / ''; flex: none; width: 2.25rem; height: 2.25rem; padding-bottom: 0.2em; display: grid; place-items: center; font: 2.25rem/0.5 var(--pixel); color: #141b2d; background: var(--gold);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-.faq details[open] summary::after { content: '\2212'; background: var(--teal); }   /* the pixel letters' minus, as wide as their + and on its line: a hyphen was a stub two thirds as wide (round 80, Lee) */
+.faq details[open] summary::after { content: '\2212'; content: '\2212' / ''; background: var(--teal); }   /* the pixel letters' minus, as wide as their + and on its line: a hyphen was a stub two thirds as wide (round 80, Lee) */
 .faq summary:focus-visible { outline-offset: calc(var(--u) * -2); }
 .faq details p { padding: 0 1.4rem 1.3rem; }
 
@@ -1399,7 +1401,7 @@ dialog { color: var(--ink); }
 @media (hover: hover) { .menu-list > *:hover { background: var(--gold); color: #141b2d; } }
 /* the page they are on: a gold edge down its side, and "You are here" after its name */
 .menu-list [aria-current="page"] { background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), inset calc(var(--u) * 2) 0 0 0 var(--gold); }
-.menu-list [aria-current="page"]::after { content: 'You are here'; flex: none; padding: 0.2rem 0.5rem 0.25rem; font: 1.25rem/1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); }
+.menu-list [aria-current="page"]::after { content: 'You are here'; content: 'You are here' / ''; flex: none; padding: 0.2rem 0.5rem 0.25rem; font: 1.25rem/1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); }
 /* the words sit beside the picture while their longest one has room there, and go under it when it has not */
 .menu-list span:last-child { flex: 1 1 9ch; text-wrap: balance; }   /* as Make it comfy's: not "Make a pixel / reel" or "Add to your / phone" at the biggest letters on a phone (round P7) */
 /* and where one row's have not, every row's go under its picture, so the rows look alike (lineUpRows, menu.js) */

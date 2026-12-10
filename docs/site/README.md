@@ -5552,3 +5552,27 @@ they were not checked by speech-to-text this time.
 | Rename's box with a reel called How to make a proper cup of tea, before (left) and after (right): at 1366 x 650 with the biggest letters (top), and at 1280 x 800 (below) |
 | --- |
 | ![Four boxes, each with Save and Cancel under it and the name in it chosen in blue. Top left: o make a proper cup of tea, its start cut off. Top right: How to make a proper cup, its end out of sight. Below left: How to make a proper cup of tea with the H cut at the box's edge; below right: the same with the H whole and the end of tea just out of sight.](log/v282-name-from-its-start.jpg) |
+
+### Version 283
+
+- **The marks the site draws are not read out, and who reads the reels is said only when it
+  changes.** Walked for the first time with a screen reader (round 139: Lee, blind, keyboard
+  only, at 1536 x 730, what a screen reader says taken from Chrome's own accessibility tree),
+  the site's drawn marks were read as words, as the stylesheet draws them as letters: each
+  question in Questions was "Does it cost anything? +" closed and "Do I need Claude? −" open (its
+  state is said anyway, collapsed or expanded); How it works' links "Make one now >"; the chosen
+  narrator "✓ Chosen"; and the menu's page "Make a pixel reel YOU ARE HERE", where the link is
+  said to be the current page anyway. Each mark is now drawn as before and given no words
+  (`content: '+' / ''`, as the sorry notice's ! and a thing to try's + already were), and
+  a test keeps every mark the stylesheet draws so. And the line under the narrators, "Peter will
+  read the reels you make.", was written by the page's script on every visit, which a screen
+  reader announces as news: the first thing Lee heard on the home page, before knowing who
+  Peter is. The page now comes with Peter's line, and the script writes it only when it says
+  something else, so it is announced when someone else is chosen (and, once, on coming back
+  with someone else chosen, as the page cannot know before), not on every visit. Read before
+  and after on the home page, the make page and the open menu at 390: each name as above
+  without its mark, and nothing announced on opening the home page but its title.
+
+| What a screen reader says, before and after; the marks drawn as before |
+| --- |
+| ![A table of what a screen reader says. A question closed: before, Does it cost anything? plus, button, collapsed; after, without the plus. Open: before with a minus; after, without. A step's link: Make one now, greater than, link; after, Make one now, link. The narrator chosen: tick, Chosen: Peter; after, Chosen: Peter. The menu on the make page: Make a pixel reel YOU ARE HERE, link; after, Make a pixel reel, link, current page. Opening the home page: before, Peter will read the reels you make; after, nothing. Below, the questions as drawn, with their plus and minus.](log/v283-marks-not-said.jpg) |

@@ -39,7 +39,12 @@ export function startVoice() {
   const group = document.getElementById('voices');
   if (!group) return;   // nobody but Peter is offered here
   const says = document.getElementById('voices-said'), picks = [...group.querySelectorAll('input[name="narrator"]')];
-  const say = () => { says.textContent = `${chosen ? narratorName(chosen) : 'Peter'} will read the reels you make.`; };
+  // said once it changes, not every time the page opens: written on each visit, a screen reader read it out before
+  // anything else, before the visitor knew who Peter was (round 139, Lee). The page comes with Peter's
+  const say = () => {
+    const words = `${chosen ? narratorName(chosen) : 'Peter'} will read the reels you make.`;
+    if (says.textContent !== words) says.textContent = words;
+  };
   const kept = readNarrator(localStorage);
   // a narrator chosen before who is no longer offered is let go: Peter reads
   chosen = picks.some((pick) => pick.value === kept) ? kept : null;

@@ -162,6 +162,15 @@ chrome-devtools-axi eval "localStorage.setItem('pixelreel-comfort', JSON.stringi
   screen on Play (`onItsSide`, `site/js/player.js`). Walking a computer there, stand in for its
   trackpad: before the page loads, make `matchMedia` answer `(pointer: fine)` and `(hover:
   hover)` true (round 129 lost its Watch and Share pictures to it).
+- To walk with a screen reader (round 139), there is none to run, so take what one would say
+  from Chrome's own accessibility tree over the browser's debugging connection: each page read
+  from the top (`Accessibility.getFullAXTree`, in order, skipping ignored nodes), where each
+  Tab lands (`Accessibility.getPartialAXTree` on `document.activeElement`), and what the page
+  announces (a `MutationObserver` added before the page loads, noting each live region's words
+  when they change). Give the marker the transcripts, with the pictures only to spot what is
+  shown but never said. Two traps: the tree shows a slider's `aria-valuetext` as empty, though
+  screen readers say it, so read the attribute; and a live region that arrives with its words
+  as the page loads is read with the page, not announced, so note only changes after it is in.
 
 ### Fresh eyes
 

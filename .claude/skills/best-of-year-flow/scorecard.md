@@ -549,6 +549,29 @@ name, showing its end with its start out of sight, at the usual letters at 1280 
 Claude, My notes, the fold at her size, the many makes, the send arrow, Kept until), and on the
 walk's own scrolls (the page moving 13 pixels on Play, the clock under the bar on Send).
 
+Lee walked again 10 December 2026, round 139, after Version 282: blind, with a screen reader and
+the keyboard only, at 1536 x 730, the first walk so (what the screen reader says at each step
+taken from Chrome's own accessibility tree: each page read from the top, its headings and
+landmarks, where each Tab lands, and what the page announces), landing, Questions, the privacy
+page, a question of their own, the wait, Play and Next, Send and Keep, and Your reels; marked
+by a fresh agent from the transcripts: Land 3, Understand 3, Start 3, Wait 4, Watch 3, Share 4,
+Come back 3. Passed: everything can be done with the keyboard; the wait is said, scene by scene
+(Claude is writing it: 3 scenes so far, Peter is recording it, ready); Play gives the keyboard
+to Pause; Send and Keep say what they did. Measured: the marks the stylesheet draws were read as
+words (Does it cost anything? +, Make one now >, ✓ Chosen, YOU ARE HERE) and Peter will read the
+reels you make was announced on every visit (Version 283 took them); each scene's caption is
+announced as it starts, while Peter says the same words, so two voices say it at once (since
+the site's first version); a poster's name runs its words together (How to read your gas meter
+A chore 39 seconds, and on Your reels How to read your gas meter Made by you Kept until 9
+January); Rename and Delete do not say which reel; Add a photo or a PDF and Speak are described
+by their own names again; Your reel is ready. Press Play stays in its status line while the
+reel plays. Not a fault: the place in the reel is said in words (0:21 of 1:15, scene 3: its
+title), which the walk's reading of the tree did not show. Olly's own: the box called Add a
+note in My notes (on the make page a side part, where it is the main thing), Add this note
+before Make my reel, By invitation, the privacy page's Draft and its words for people in
+Claude (Ask Claude, in the chat where it was made, to delete a reel, where the website's own
+reels have Delete), Make a pixel reel about this not saying what this is, and no one named.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -1263,3 +1286,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Sam, phone: 5. Watch | The bar fits itself again when the space between letters changes (Version 280): Roomy and Very roomy pressed in Make it comfy at 844 x 390 held sideways and 390 x 844 upright, the bar's height and the picture's foot after each | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Sam, phone: 5. Watch | The player's keys 12 pixels apart across a phone, as between their rows and on a computer (Version 281): the gaps, rows and room round their words at 320, 360, 375, 390, 412 and 844 x 390 on the home page, a reel's page and the make page | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Maureen: 7. Come back | Rename's box shows a reel's name from its start (Version 282): a reel named How to make a proper cup of tea at 1366 x 650 with the biggest letters and at 1280 x 800, and five examples' names at 390 with the biggest letters, before and after; the site's layout and button-pressing checks | 3 | 3 |
+| 10 Dec 2026 | Lee, screen reader: 1. Land | The marks the site draws are not read out, and who reads the reels is said only when it changes (Version 283): what is read and announced on the home page, the make page and the open menu at 390, before and after; the marks drawn as before; the site's layout and button-pressing checks | 3 | 3 |

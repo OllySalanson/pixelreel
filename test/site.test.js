@@ -2153,7 +2153,7 @@ describe('who reads', () => {
       assert.match(kind, /^A (wo)?man's voice$/);
     }
     assert.match(home, /<legend>Or choose who reads to you<\/legend>/);
-    assert.match(home, /<p class="said" id="voices-said" role="status"><\/p>/, 'somewhere to say who was chosen');
+    assert.match(home, /<p class="said" id="voices-said" role="status">Peter will read the reels you make.<\/p>/, 'somewhere to say who was chosen, with Peter from the first, so that it is said only once it changes');
   });
 
   it('has a hello recorded in their own voice for every narrator it knows', () => {
@@ -2847,8 +2847,8 @@ describe('a question\'s + and -', () => {
     // the open one's was a hyphen, a stub two thirds as wide as the +, and both sat 3.5 pixels low in their 36 pixel box,
     // 15 over them and 8 under (round 80, Lee)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.faq details\[open\] summary::after \{ content: '\\2212'; background: var\(--teal\); \}/, 'the pixel letters\' own minus, as wide as their +');
-    assert.match(css, /\n\.faq summary::after \{ content: '\+'; flex: none; width: 2\.25rem; height: 2\.25rem; padding-bottom: 0\.2em; display: grid; place-items: center; font: 2\.25rem\/0\.5 var\(--pixel\);/, 'lifted 0.1em, on a line short enough to be lifted');
+    assert.match(css, /\n\.faq details\[open\] summary::after \{ content: '\\2212'; content: '\\2212' \/ ''; background: var\(--teal\); \}/, 'the pixel letters\' own minus, as wide as their +');
+    assert.match(css, /\n\.faq summary::after \{ content: '\+'; content: '\+' \/ ''; flex: none; width: 2\.25rem; height: 2\.25rem; padding-bottom: 0\.2em; display: grid; place-items: center; font: 2\.25rem\/0\.5 var\(--pixel\);/, 'lifted 0.1em, on a line short enough to be lifted');
   });
 });
 
@@ -4025,5 +4025,22 @@ describe('a double-click on the site', () => {
   it('is let go on every page, before Counting hears it', () => {
     const main = readFileSync(root('site/js/main.js'), 'utf8');
     assert.ok(main.indexOf('startOnePress();') >= 0 && main.indexOf('startOnePress();') < main.indexOf('startCounting();'));
+  });
+});
+
+describe('what a screen reader says on the site', () => {
+  // walked with a screen reader, the site's drawn marks were read out as words: "Does it cost anything? +", "Make one
+  // now >", "✓ Chosen", and Who reads to you was announced on every visit before anything else (round 139, Lee)
+  it('says none of the marks the stylesheet draws', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const drawn = [...css.matchAll(/content: '([^']+)';( content: '\1' \/ '';)?/g)];
+    assert.ok(drawn.length >= 7, 'the marks are found');
+    for (const [, mark, silent] of drawn) assert.ok(silent, `the mark '${mark}' is drawn, and said: give it the words '' after a slash`);
+  });
+
+  it('announces who reads the reels only when someone else is chosen', () => {
+    const voice = readFileSync(root('site/js/voice.js'), 'utf8');
+    assert.match(voice, /const words = `\$\{chosen \? narratorName\(chosen\) : 'Peter'\} will read the reels you make\.`;\n {4}if \(says\.textContent !== words\) says\.textContent = words;/);
+    assert.match(narratorsHtml(['peter', 'anna']), /<p class="said" id="voices-said" role="status">Peter will read the reels you make\.<\/p>/, 'the page comes with Peter\'s');
   });
 });
