@@ -5320,3 +5320,25 @@ they were not checked by speech-to-text this time.
 | My notes on the make page at 1280 x 800, Try one and the line under it, drawn twice as big: before (left) and after (right) |
 | --- |
 | ![Two pictures of a dark panel: Try one, four questions each with a gold plus, and under them a line with a paperclip, Add a note and a microphone. On the left the pluses stand left of the paperclip and the questions start left of Add a note; on the right the pluses stand over the paperclip and the questions start where Add a note does.](log/v271-try-one-over-the-line.jpg) |
+
+### Version 272
+
+- **Held sideways, a reel's own page opens with its whole picture, and Play, on the first
+  screen.** On a phone on its side the player was as wide as the page let it be, never under
+  32rem, so its picture ran past the screen's foot as the letters grew: by 98 pixels at the
+  biggest letters at 844 x 390, cutting Play in half, by 41 at Bigger, and by 15 at the usual
+  letters at 740 x 360 (round P7 on a phone, Maureen). Now the player there is as wide as
+  leaves its picture a rem clear of the screen's foot under the bar, 16 to 21 pixels at every
+  size measured (844 x 390, 740 x 360, 667 x 375 and 932 x 430), and at the usual letters at
+  844 x 390 it is as before. On a picture that short a computer's Play stood on its foot at
+  the biggest letters, 3 pixels over it at 844 x 390 and 3 under it at 667 x 375, so Play is a
+  phone's there, as it is held upright, at least 10 pixels clear of the foot past its lip; a
+  player under 19rem keeps the smaller Play it had. Its keys go two by two where four do not
+  fit a row, one width, under the first screen either way, and the row under the player ends
+  where its frame does (Version 270). Not the make page, where the player is under My notes,
+  and full screen is as it was. `scripts/site-fit.js` says all well on a reel's page at
+  844 x 390, 740 x 360, 390 x 844 and 1280 x 800, at all 27 settings.
+
+| A reel's own page held sideways, on main (left) and now (right): at the biggest letters at 844 x 390 and 667 x 375, and at the usual letters at 740 x 360 |
+| --- |
+| ![Three pairs of a phone on its side showing a reel's page, the bar across the top and the reel's opening picture, The Sky, under it. On the left of each pair the picture runs off the foot of the screen, the gold Play button cut in half in the first two and its frame's foot cut in the third. On the right the picture is a little smaller, all of it on the screen with its frame, and Play stands inside it under the title.](log/v272-the-whole-picture-held-sideways.jpg) |
