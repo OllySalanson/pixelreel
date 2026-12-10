@@ -5089,3 +5089,21 @@ they were not checked by speech-to-text this time.
 | Under a reel at 1280 x 800, while it is written, once it can be played and once it is made (left to right): before (top), the scenes on one page right under Send, then moved down as the rest came; after (bottom), their room kept from the first, and each coming in its place |
 | --- |
 | ![Six pictures of the dark band under a reel. Top row: while written, the band ends soon after the reel with the foot of the page below; once playable, a gold Send it to someone with the cream section of the reel's scenes on one page just below it; once made, Send, Keep it on this computer and Make another reel, then Too much to take in? with two teal buttons and the small print, and the cream section much lower. Bottom row: the band as tall in all three, empty while written, Send alone once playable, and all of it once made, with the cream section in the same place in the last two.](log/v259-room-under-a-reel.jpg) |
+
+### Version 260
+
+- **In Make it comfy, the choices in a row are as wide and as tall as each other.** Each
+  choice was as wide as its words and a share of what was left over, so where two stood side
+  by side, the line between them moved from row to row: at 360 wide it stood 167 pixels
+  across in Letters, 168 in Size, 172 in Space between letters and lines, 185 in Moving
+  pictures and 148 in Words under the pictures (round P6 on a phone, Sam). And each was as tall
+  as its own letters, so in Size, Normal stood 6 pixels shorter than Bigger beside it, which is
+  drawn in Bigger's own letters. Now each choice starts from nothing and takes an equal share,
+  never narrower than its words (`flex: 1 1 0; min-width: fit-content`), so rows break where
+  they did and two side by side meet in the middle in every row (170 at 360, 185 at 390). Each
+  is as tall as its row, with its words in the middle of it. On a computer, three in a row
+  share it evenly too, unless one's words need more.
+
+| Make it comfy at 360 x 740, drawn at 2x: before (left) and after (right) |
+| --- |
+| ![Two pictures of the Make it comfy panel. On the left, the keys Lexend and Atkinson, Normal and Bigger, and Normal and Roomy each split their row at a slightly different place, and in the Size row the gold Normal key is shorter than Bigger beside it. On the right, every pair of keys meets in the middle of the row, and Normal and Bigger are the same height.](log/v260-comfy-rows-meet-in-the-middle.jpg) |

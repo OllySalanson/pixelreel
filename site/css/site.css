@@ -1307,9 +1307,14 @@ dialog { color: var(--ink); }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
 .pick { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); min-width: 0; }
 .pick legend { padding: 0; margin-bottom: 0.75rem; font-weight: 700; font-size: 1.25rem; }
-.pick label { position: relative; flex: 1 1 auto; cursor: pointer; margin: var(--u); }   /* each row as wide as the panel, its choices sharing what is over: not two and a third alone under them, short of the edge (round P4 on a phone) */
+/* each row as wide as the panel: not two and a third alone under them, short of the edge (round P4 on a phone). Its choices
+   go as wide as each other, each never narrower than its words, so two side by side meet in the middle in every row: each
+   as wide as its words and a share of what was over, the line between them moved from row to row, 148 to 185 pixels across
+   on a 360 phone (round P6 on a phone, Sam). Rows break where they did, at the choices' whole words. And as tall as each
+   other, their words in the middle: Normal stood 6 pixels shorter than Bigger beside it, in Bigger's own letters. */
+.pick label { position: relative; display: grid; flex: 1 1 0; min-width: fit-content; cursor: pointer; margin: var(--u); }
 .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.pick span { display: block; padding: 0.55rem 1rem; text-align: center; font-weight: 500; font-size: 1.125rem; line-height: 1.3; background: var(--paper);
+.pick span { display: grid; align-content: center; padding: 0.55rem 1rem; text-align: center; font-weight: 500; font-size: 1.125rem; line-height: 1.3; background: var(--paper);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .pick input:checked + span { background: var(--gold); color: #141b2d; font-weight: 700; }   /* every chosen choice, a paper too: its gold is the mark, as the page itself shows its colour. The chosen paper had a dark gold bar under it as well, which no other chosen choice had (round 113, Maureen) */
 .pick input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }

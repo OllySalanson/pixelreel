@@ -1481,8 +1481,21 @@ describe("Make it comfy's choices", () => {
     // round P4 on a phone: at 390 Letters, Size and Space between letters and lines each broke two and one, and Paper three,
     // three and one, every row ending where its words did
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.pick label \{ position: relative; flex: 1 1 auto; cursor: pointer; margin: var\(--u\); \}/);
-    assert.match(css, /\n\.pick span \{ display: block; padding: 0\.55rem 1rem; text-align: center;/);
+    assert.match(css, /\n\.pick label \{ position: relative; display: grid; flex: 1 1 0; min-width: fit-content; cursor: pointer; margin: var\(--u\); \}/);
+    assert.match(css, /\n\.pick span \{ display: grid; align-content: center; padding: 0\.55rem 1rem; text-align: center;/);
+  });
+
+  it('go as wide as each other in a row, so two side by side meet in the middle in every row', () => {
+    // round P6 on a phone, Sam: at 360 the line between two choices stood at 148 to 185 pixels across, row by row, as each
+    // was as wide as its words and a share of what was over; never narrower than its words, the rows break where they did
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const rule = /\n\.pick label \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    assert.match(rule, /flex: 1 1 0;/, 'each starts from nothing and takes an equal share');
+    assert.match(rule, /min-width: fit-content;/, 'and is never narrower than its words, while the panel has room for them');
+    assert.doesNotMatch(css.slice(css.indexOf('\n.pick label {') + 1), /\n\s*\.pick label \{[^}]*flex:/, 'not undone by a later rule');
+    // and as tall as each other, their words in the middle: Normal stood 6 pixels shorter than Bigger beside it
+    assert.match(rule, /display: grid;/, 'a row\'s choices are as tall as the row');
+    assert.match(css, /\n\.pick span \{ display: grid; align-content: center;/, 'their words in the middle of them');
   });
 
   it('are each marked as chosen the same way, a paper too: gold, with no bar under it that the others have not', () => {
