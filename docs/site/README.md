@@ -5641,3 +5641,19 @@ they were not checked by speech-to-text this time.
 | What a screen reader is given for each small key, before and after |
 | --- |
 | ![A table of each small key's name and description, before and after. Add a photo or a PDF: before, Add a photo or a PDF, button, Add a photo or a PDF; after, Add a photo or a PDF, button. The microphone: before, Speak, toggle button, Speak; after, Speak, toggle button. Add this note: the same. A scene's dot in the one-page player: before, Scene 1: The sky, button, 1. The sky; after, Scene 1: The sky, button.](log/v286-named-once.jpg) |
+
+### Version 287
+
+- **Press Play goes once the reel plays.** When a reel made while its page was open is ready,
+  the page tells a screen reader "Your reel is ready. Press Play to watch it." in a line only
+  a screen reader reads (`watch-says`). The line kept those words while the reel played, so
+  anyone reading the page again found Press Play under a reel already playing (round 139, Lee,
+  blind, with a screen reader). Now the page empties the line when the reel first plays
+  (site/js/watch.js, on the player's `reelplay`, as the tab already drops its Ready), and an
+  emptied line is not said aloud. Tried in the browser on a reel made through the make page:
+  before, the line still read Press Play three seconds into the reel; now it is empty, and
+  nothing more was announced.
+
+| The line only a screen reader reads, before and after Play |
+| --- |
+| ![A table of the line only a screen reader reads on a reel made while its page was open. When the reel is ready: Your reel is ready. Press Play to watch it., before and after. Three seconds after Play: before, still Your reel is ready. Press Play to watch it.; after, empty, and nothing said.](log/v287-ready-goes.jpg) |
