@@ -6487,9 +6487,11 @@ async function start() {
   // The picture's clock: the narration's while playing, or paused part of the way through;
   // otherwise, before Play or paused at a scene's start, the scene's finished picture, still.
   // The picture moves only while the reel plays: it looped through its scene while it waited
-  // for Play, as if it were playing (Olly, 9 Dec 2026).
+  // for Play, as if it were playing (Olly, 9 Dec 2026). For a device that asks for less motion,
+  // it is each scene's finished picture while the reel plays too, changing only from one scene
+  // to the next (round 126: its hills panned, and its stars twinkled, as it played).
   function sceneTime() {
-    if (player.playing || player.ended || player.held) return player.elapsedMs / 1000;
+    if (!calm.matches && (player.playing || player.ended || player.held)) return player.elapsedMs / 1000;
     return durations[player.index] / 1000;
   }
 

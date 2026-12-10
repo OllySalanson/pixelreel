@@ -432,7 +432,7 @@ and Add a note, the send arrow beside Make my reel; Share's on her reader offere
 the makes beside a reel they were sent (My notes beside every reel, Olly's). Measured: with
 Reduce motion on or Still chosen, a playing reel's picture moved (its hills panning, its title
 rising, its stars twinkling), only its changes of scene cut, since the site's first version
-(firstmate's call: each scene's finished picture, held, next); the words drawn in every picture
+(Version 261 took it: each scene's finished picture, held); the words drawn in every picture
 blend at their edges, 21 to 100% of their inked pixels at every size and scale (held for the
 captain); on the page Make my reel opens, Keep, Make another reel, Too much to take in? and the
 day it is deleted came only once Peter's last line was in, while the reel could already be
@@ -1022,3 +1022,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee: 6. Share | Under a reel, one thing is said at a time (Version 255): Send, Keep, Take it off and Send again pressed under a made reel at 1536 x 730 drawn at 125%, 1366 x 650 and 1280 x 800, Too much to take in? measured after each, before and after; the site's button-pressing check on the home page at 1366 and 390 and its layout check on the home and make pages at 1366 | 4 | 4 |
 | 10 Dec 2026 | Lee: 3. Start | On the make page, Make a pixel reel is its own size (Version 257): its gold measured from pictures of the bar on the home page, the make page, Your reels and the Claude page at 1536 x 730 drawn at 125%, 1280 x 800 drawn at 100% and 200%, the biggest letters at 1366 x 650 and a 390 phone, before and after, and pressed | 3 | 3 |
 | 10 Dec 2026 | Priya: 4. Wait | Under a reel being made, everything has its room from the first (Version 259): the night band and everything under the row logged every quarter of a second from Make my reel to the reel made, at 1280 x 800, 1536 x 730 drawn at 125% and 390 x 844, before (moved 169, 169 and 429 pixels) and after (still); the site's layout check on a reel's page while it is made and once it is, at 1280 and 390, and its button-pressing check on the home page | 3 | 3 |
+| 10 Dec 2026 | Priya: 5. Watch | Held still, a reel's picture is held still while it plays too (Version 261): sampled every half second for six seconds after Play on the home page and in the player on one page, with Reduce motion on, Still chosen and neither, before (12 different in the first scene) and after (1, and a new one at Next); the site's layout and button-pressing checks | 3 | 3 |
