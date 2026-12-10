@@ -22,7 +22,7 @@ import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
 import { endAtWord, keepStarts, lengthWords, LONG_NAME, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
-import { COPIED_MS, sameSends, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
+import { COPIED_MS, sameSends, sayInRow, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { keepNarrator, narratorName, readNarrator, VOICE } from '../site/js/voice.js';
@@ -1181,6 +1181,25 @@ describe('passing a reel on', () => {
     assert.match(css, /\n#watch-sent:empty:has\(~ #watch-keep-says:not\(:empty\)\) \{ display: none; \}/, 'one line for both');
   });
 
+  it('says one thing at a time under the reel, the latest, so Keep after Send moves nothing', () => {
+    // round 123, Lee: Keep pressed after Send said its words on a line of their own under Send's, and Too much to take in?
+    // and the small print moved down 35 pixels at 1366 x 650 and 1536 x 730
+    const line = (text = '', kind = 'watch-sent') => ({ textContent: text, classList: { contains: (name) => name === kind } });
+    const sent = line('Now paste the link into an email or a message.'), keep = line(), other = line('Too much to take in?', 'label');
+    const row = { children: [other, sent, keep] };
+    for (const one of [sent, keep, other]) one.parentElement = row;
+    sayInRow(keep, 'Kept on this computer. It will play with no internet.');
+    assert.deepEqual([sent.textContent, keep.textContent, other.textContent], ['', 'Kept on this computer. It will play with no internet.', 'Too much to take in?']);
+    sayInRow(sent, 'Now paste the link into an email or a message.');
+    assert.deepEqual([sent.textContent, keep.textContent], ['Now paste the link into an email or a message.', ''], 'and Send after Keep');
+    sayInRow(sent, '');
+    assert.equal(sent.textContent, '', 'nothing said, as when a phone has handed the link on: nothing else emptied');
+    assert.doesNotThrow(() => sayInRow({ textContent: '' }, 'alone'), 'a line in no row');
+    const kept = readFileSync(root('site/js/kept.js'), 'utf8');
+    assert.doesNotMatch(kept, /says\.textContent =/, 'every word Keep says, through sayInRow');
+    assert.equal(kept.match(/sayInRow\(says, /g).length, 5);
+  });
+
   it('says Link copied on the button pressed, where the eye is, as wide as it was, then its own words again', () => {
     let width = 180;
     const button = { textContent: 'Send it to someone', style: { minWidth: '' }, getBoundingClientRect: () => ({ width }) };
@@ -1195,7 +1214,7 @@ describe('passing a reel on', () => {
     assert.deepEqual([button.textContent, button.style.minWidth], ['Send it to someone', '']);
     // every Send button does it once it has copied the link, the theatre's too, and the words under it stay for whoever cannot see it change
     const send = readFileSync(root('site/js/send.js'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
-    assert.match(send, /says\.textContent = sentWords\(how, url\);\n\s+if \(how === 'copied'\) for \(const one of sameSends\(buttons, button\)\) sayOnButton\(one, 'Link copied', labels\.get\(one\)\);/);
+    assert.match(send, /sayInRow\(says, sentWords\(how, url\)\);\n\s+if \(how === 'copied'\) for \(const one of sameSends\(buttons, button\)\) sayOnButton\(one, 'Link copied', labels\.get\(one\)\);/);
     assert.match(theatre, /sent\.textContent = sentWords\(how, url\);[\s\S]*if \(how === 'copied'\) sayOnButton\(send, 'Link copied', sendLabel\);/);
   });
 

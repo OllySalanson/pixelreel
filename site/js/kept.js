@@ -9,6 +9,7 @@
 import { deviceName } from './app.js';
 import { haveReel, lengthWords, showOf } from './reels.js';
 import { startShots } from './shots.js';
+import { sayInRow } from './send.js';
 
 /** The store kept reels are in: the same name as REELS in sw.js. */
 export const KEPT = 'pixelreel-reels-1';
@@ -95,7 +96,7 @@ function startKeeping(holder) {
   const keep = async () => {
     await keepReel(id);
     kept = true;
-    says.textContent = `Kept on ${here}. It will play with no internet.`;
+    sayInRow(says, `Kept on ${here}. It will play with no internet.`);
   };
   holder.addEventListener('reelready', async () => {   // once Peter has recorded every line: a reel can play before
     try {
@@ -105,7 +106,7 @@ function startKeeping(holder) {
     } catch {
       // it could not be kept just now: an older copy is still there, and so is the button, to try again
     }
-    if (kept) says.textContent = `Kept on ${here}. It will play with no internet.`;
+    if (kept) sayInRow(says, `Kept on ${here}. It will play with no internet.`);
     show();
     button.hidden = false;
   }, { once: true });
@@ -116,13 +117,13 @@ function startKeeping(holder) {
       if (kept) {
         await forgetReel(id);
         kept = false;
-        says.textContent = `Taken off ${here}.`;
+        sayInRow(says, `Taken off ${here}.`);
       } else {
-        says.textContent = 'Keeping it. One moment.';
+        sayInRow(says, 'Keeping it. One moment.');
         await keep();
       }
     } catch {
-      says.textContent = 'That did not work. Check your internet, then try again.';
+      sayInRow(says, 'That did not work. Check your internet, then try again.');
     }
     busy = false;
     show();

@@ -63,6 +63,16 @@ export function countSent(how, path) {
  */
 export const sentWords = (how, url) => ({ copied: 'Now paste the link into an email or a message.', failed: `That did not copy. The link is ${url}` })[how] ?? '';
 
+/**
+ * Says `words` in `says`, and empties what the other lines of its row said (<p class="watch-sent">): a row says one thing,
+ * the latest. Under a reel, Keep pressed after Send said its words on a line of their own under Send's, which moved what
+ * is under them down a line (round 123, Lee); now they take the room Send's had (site.css).
+ */
+export function sayInRow(says, words) {
+  says.textContent = words;
+  if (words) for (const other of says.parentElement?.children ?? []) if (other !== says && other.classList?.contains('watch-sent')) other.textContent = '';
+}
+
 /** How long a button that has copied a link says so. */
 export const COPIED_MS = 4000;
 const saying = new WeakMap();   // a button saying something for a while: when it stops
@@ -112,7 +122,7 @@ export function startSending() {
       const path = button.dataset.path ?? location.pathname, url = location.origin + path;
       const how = await sendReel(button.dataset.send, url, { share: phoneShare(), words: button.dataset.words ?? null });
       countSent(how, path);
-      says.textContent = sentWords(how, url);
+      sayInRow(says, sentWords(how, url));
       if (how === 'copied') for (const one of sameSends(buttons, button)) sayOnButton(one, 'Link copied', labels.get(one));
     });
   }
