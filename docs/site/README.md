@@ -5145,3 +5145,17 @@ they were not checked by speech-to-text this time.
 | The narrators on a phone at 360 x 740, drawn at 2x: before (left) and after (right) |
 | --- |
 | ![Two pictures of the narrator cards, two across. On the left, Anna's and Vera's cards say A woman's, with voice alone on the next line, and their buttons stand lower than in the cards beside them. On the right, every card says its voice on one line, A woman's voice or A man's voice, and every row of cards is the same height.](log/v262-every-voice-on-one-line.jpg) |
+
+### Version 263
+
+- **On a phone, a poster's kind and its day stand as far apart as on a computer.** On Your
+  reels on a phone, a reel's poster says Made by you and Kept until 9 January on one line
+  where they fit (Version 152), but only 8 pixels apart, a word's space and a little, so the
+  two read as one ("Made by you Kept until 9 January"; round P6 on a phone, Sam). They are now
+  12 pixels apart, as on a computer. They still fit on one line at 360 and 390, and at 320
+  they still go one under the other. The examples' posters on the home page, which on a phone
+  put the length under the kind, are unchanged at every phone width.
+
+| Your reels at 360 x 740, drawn at 2x: before (left) and after (right) |
+| --- |
+| ![Two pictures of Your reels with one reel, Why the sky is blue, a sun with a rainbow over its name. Under the name, Made by you in green and Kept until 9 January in grey: on the left only a little more than a word's space apart, on the right clearly apart.](log/v263-made-by-you-apart.jpg) |

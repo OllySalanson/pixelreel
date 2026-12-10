@@ -1864,6 +1864,15 @@ describe('a list of posters', () => {
     assert.match(css, /\n\.meta-under \.poster-meta \{ flex-direction: column; align-items: flex-start; \}/);
     assert.doesNotMatch(css, /\n\s*\.poster-meta \{[^}]*flex-direction: column/, 'not on every phone: at 320, one poster to a row, they all fit side by side');
   });
+
+  it('stands a poster\'s kind and its day as far apart on a phone as on a computer', () => {
+    // round P6 on a phone, Sam: 8 pixels apart, a word's space and a little, Made by you Kept until 9 January read as one
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const apart = (rule) => / gap: [\d.]+rem ([\d.]+)rem;/.exec(rule)?.[1];
+    const computer = /\n\.poster-meta \{[^}]*\}/.exec(css)?.[0] ?? '', phone = /\n {2}\.poster-meta \{ padding-top: 0\.45rem;[^}]*\}/.exec(css)?.[0] ?? '';
+    assert.equal(apart(computer), '0.75');
+    assert.equal(apart(phone), apart(computer));
+  });
 });
 
 describe('the player\'s four buttons', () => {
