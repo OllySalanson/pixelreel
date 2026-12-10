@@ -1135,6 +1135,39 @@ are Claude, By invitation and the privacy draft, and mine to measure where they 
 Aa left the bar at the biggest letters (Version 294 keeps it there after the plug has gone), and
 the make page's Make my reel is under its first screen.
 
+Round P12, walked 10 December 2026 after Version 297: Maureen's settings first (OpenDyslexic, the
+biggest letters, very roomy) on the make page at 360 x 740, then Sam on an iPhone at 390 x 844 from
+landing to coming back with the phone's own share sheet stood in for, held sideways at 844 x 390,
+then the reel's link opened as Jo on a 412 x 915 Android phone with nothing kept, Maureen's
+settings again on the wait, a made reel's page and the make page held sideways at 740 x 360, the
+smallest phone sideways at 568 x 320, and the Add to your phone and Add to Claude pages. Sam's
+pictures marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 4 | 4 | 4 | 5 | 5 | 4 | 4 | **4** |
+| 3. Start a first reel | 3 | 4 | 4 | 5 | 4 | 4 | 3 | **3** |
+| 4. Wait | 5 | 5 | 4 | 5 | 4 | 5 | 4 | **4** |
+| 5. Watch | 5 | 4 | 4 | 5 | 3 | 4 | 4 | **3** |
+| 6. Share | 4 | 4 | 4 | 5 | 3 | 5 | 3 | **3** |
+| 7. Come back | 4 | 4 | 5 | 5 | 4 | 4 | 4 | **4** |
+
+Measured on the walk and taken: with Maureen's settings at 360 x 740 Make my reel stood under the
+make page's first screen, as round P11 found, as the room inside My notes' edges grew with the
+letters and cost the first thing to try and Add a note a line each for 2 pixels (Version 299); a
+scene's number under a reel stood on the corner of its picture, a sunset's bands at 412 and a
+volcano's smoke at 1280 (Version 301). Its 3s are Olly's words (My notes and Add a note for a
+first question, the arrow beside Make my reel, the two makes) or the walk's own: the 78 pixels
+under Send and the end card's words high in its picture were copy mode's room for "Now paste the
+link", taken before the phone's share was stood in for (with it, Send leaves no room and the end
+is 48 pixels over its words and 57 under). Measured false: "Try one" and the reel's clock are 9.1
+and 7.2 to 1 against their navy, and the small Play on Your reels is not a key of its own: the
+whole card is the button. Kept, by design: the line over a reel's player starts at the inside of
+the frame's cream line, as the line over a reel made from notes does (Version 278); held sideways
+the bar under the picture is under the first screen, the picture a rem clear of its foot, and Play
+fills the screen. Small, left for now: at 412 only, that line is one line wide enough to end 5
+pixels past the frame's right edge, inside its shadow.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
