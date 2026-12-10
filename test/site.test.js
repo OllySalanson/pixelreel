@@ -4087,6 +4087,16 @@ describe('the big Play on a reel that opens on a title', () => {
     for (const rule of css.match(/[^}]*\.reel-big[^{]*\{[^}]*\}/g)) assert.doesNotMatch(rule, /min-height: (?!var)/, `each smaller Play sets --big-h, not a height of its own: ${rule.trim().slice(0, 80)}`);
   });
 
+  it('on a narrow player, is no taller than the room under the words leaves with 8 pixels over it and 12 under it', () => {
+    // round P11 on a phone, Maureen: it grew with bigger letters and the picture did not, standing on the picture's foot it
+    // was 2 pixels under the words at 360 with the biggest letters, and over "Read it in a minute" at 320
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const narrow = /\n@container \(max-width: 19rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(narrow, /\.reel\[data-opens="title"\] \.reel-screen \.reel-big, \.reel:not\(\[data-opens\]\) \.reel-screen \.reel-big \{ top: auto; bottom: calc\(var\(--u\) \* 3\);\n {4}--big-h: min\(2\.75rem, \(1 - var\(--words-end, 0\.5667\)\) \* 56\.25cqw - var\(--u\) \* 5\); \}/,
+      'the picture is 9/16 of its width; 12 under it and 8 over it are 5 of its pixels');
+    assert.match(css, /\n\.reel-screen \{ container-type: inline-size; \}/, 'the width it is measured by');
+  });
+
   it('is told where they end by the player, from the title the reel opens on', () => {
     const props = new Map(), root = { style: { setProperty: (k, v) => props.set(k, v), removeProperty: (k) => props.delete(k) } };
     const at = (scenes) => {
