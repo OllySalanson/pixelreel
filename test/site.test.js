@@ -2283,6 +2283,8 @@ describe('before the page is drawn', () => {
     assert.match(html.home, /<p class="chip chip-hello">By invitation, for now\. Hello\.<\/p>\s*<p class="chip chip-back"><a href="\/yours">Welcome back\. Your reels <span aria-hidden="true">&gt;<\/span><\/a><\/p>/);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.chip-back \{ display: none; \}\n:root\[data-mine\] \.chip-back \{ display: inline-block; \}\n:root\[data-mine\] \.chip-hello \{ display: none; \}/);
+    // pressed anywhere on it, frame and all, and at least a finger's height: its words alone were 29 pixels (round P5 on a phone, Dev)
+    assert.match(css, /\n\.chip-back \{ position: relative; \}\n\.chip-back a::after \{ content: ''; position: absolute; inset: min\(calc\(var\(--u\) \* -1\), \(100% - 2\.75rem\) \/ 2\) calc\(var\(--u\) \* -1\); \}/);
     // each with its capitals in its middle and a "y" or the underline clear of its foot: the pixel font keeps room above its
     // capitals, and the chip's words sat 3 pixels low, the foot of either a pixel from its edge (round 86, Sam). Lifted, not
     // grown: the chip is as tall as it was, so nothing under it moves
