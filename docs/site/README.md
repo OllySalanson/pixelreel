@@ -5232,3 +5232,24 @@ they were not checked by speech-to-text this time.
 | Make it comfy on a phone at 390 x 844, drawn at 1.5x: as Biggest is pressed (left), after it on main (middle), and after it now (right) |
 | --- |
 | ![Three pictures of the Make it comfy panel. On the left, at the usual letters, Make it comfy with Done beside it, and the Biggest key a little over halfway down. In the middle, after Biggest is pressed, everything is bigger, Done is under the title on the left, and Biggest has gone far down the panel. On the right, after the same press now, Make it comfy is on two lines with Done beside it at the top right, and Biggest, now gold, is where it was pressed.](log/v267-biggest-stays-under-the-finger.jpg) |
+
+### Version 268
+
+- **Make it comfy and the Menu scroll with the site's own square bar.** Make it comfy is
+  longer than any laptop's screen (1,622 pixels at 1280 x 800), and the Menu is longer than a
+  window snapped to half of one (855 at 768 x 730), and both scrolled with the browser's own
+  grey pill, with its arrow, on a paler strip down their right edge, where the page's own (Version
+  213) and My notes' (Version 212) had long been square (round 131, Lee, with the browser beside
+  a letter on half the screen). Now they have the page's bar in their own paper's colours,
+  following the paper chosen: as wide as the page's, never shorter than five times its width,
+  set in from its edges, the soft ink on the panel's card, the ink under the mouse, and no
+  arrows; on night paper, the pale blue on night. The reel laid over the page, on the night,
+  has the page's own. One pixel wider than the browser's own here, it broke Add Pixel Reel to
+  Claude in the Menu onto two lines: as wide as the Menu whatever its room, that button had
+  kept one line by six tenths of a pixel at 1.75rem a side (and broke beside Windows' own
+  scrollbar, 17 pixels wide), so in the Menu it keeps 1rem a side, as it does on a phone, and
+  every part of the Menu is the height it was.
+
+| The right edge of Make it comfy at 1280 x 800, the Menu at 768 x 730 (125%), and Make it comfy on night paper, each scrolled a little, drawn three times as big: before (left of each pair) and after (right) |
+| --- |
+| ![Three pairs of narrow strips. In each left one, a rounded grey bar with a small grey arrow above it on a paler or darker grey strip; in each right one, a square bar in the panel's own ink, dark on cream or pale blue on night, with no arrow.](log/v268-panels-scrollbar.jpg) |
