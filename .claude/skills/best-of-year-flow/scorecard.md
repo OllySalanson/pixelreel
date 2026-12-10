@@ -541,8 +541,11 @@ the page and her second click ticked another; Aa opened and shut; and, measured,
 opened and closed and Sound came back as it was; Delete's second click highlighted a word over
 Yes, delete it (Version 277 took them all). Passed: the big Play, Pause, Make my reel (one reel)
 and Send. Next double-clicked moved two scenes, as Next and Back count each click (Version 274).
-Measured, for a later round: on Your reels, Rename then Escape scrolled the page 150 pixels and
-gave the keyboard to the poster, not to Rename. The rest rests on Olly's own (By invitation,
+Measured after: on Your reels, Rename then Escape, Cancel or Save, and Delete then No, scrolled
+the page up to the poster's top, 150 to 184 pixels at her size, and gave the keyboard to the
+poster, not to the button (Version 279 took it). Measured, for a later round: at the biggest
+letters the box for a new name is narrower than the name, so it shows the end with its start
+out of sight. The rest rests on Olly's own (By invitation,
 Claude, My notes, the fold at her size, the many makes, the send arrow, Kept until), and on the
 walk's own scrolls (the page moving 13 pixels on Play, the clock under the bar on Send).
 
@@ -1250,3 +1253,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Priya: 1. Land | Play stands under the title's words, the same step at every size (Version 276): the last row of the words to Play's dark edge on the home page, the make page, an example's and a made reel's at 1280 x 800, 1536 x 730, 1366 x 650, 1920 x 1080, 768 x 730 and 390, and a question on two rows swapped in at 1280, 1366 and 390, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen: 6. Share | A double-click is one press, on every button and link (Version 277): Aa, the Menu, a question, Sound, a thing to try, Keep it and Delete double-clicked at 1366 x 650 with the biggest letters, before and after; Next and Back still a scene a click; the site's layout and button-pressing checks | 2 | 3 |
 | 10 Dec 2026 | Jo, phone: 1. Land | A reel's own page says what a reel is, over its player (Version 278), as asked: the first screen at 320, 360, 390 and 412 upright, 568, 667, 740 and 844 sideways at all 27 settings, and 1280 x 800, 1366 x 650 and 1536 x 730, on a made reel's page and an example's | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Maureen: 7. Come back | Done with Rename or Delete, the keyboard is back on the button, and the page stays (Version 279): Rename then Escape, Cancel or Save, and Delete then No, at 1366 x 650 with the biggest letters and at 1280 x 800, before and after; the site's layout and button-pressing checks on Your reels | 3 | 3 |
