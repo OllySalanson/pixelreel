@@ -517,12 +517,17 @@ a reel, Make my next reel and Make another reel. Passed: Make my reel pressed tw
 reel; the second tab showed the same reel; coming back was up in 1.5 seconds. Not faults: the
 row's room kept for Now paste the link, so nothing moves when it shows; the reel's page in its own column beside
 the cream section's; the wait's bar full then empty and its marks moving (round 123); the page
-moving after Pause and Send, the walk's presses. Not yet measured: the player an empty sky
-for 2 to 4 seconds while its reel loads on the slow link; the reel's name empty for the
-wait's first second; Back and Forward starting the reel again from its title, its place lost;
-the big Play 10 pixels under the home player's words, 16 on other pages; the bar's gold
-button and its gaps to Claude and Aa (16 and 20); the stars coming a few seconds late on the
-slow processor.
+moving after Pause and Send, the walk's presses. Measured after: the big Play 10 pixels under
+the home player's words, 16 on other pages: 7 to 24 on a computer and 3 to 6 on a phone as
+the picture was bigger or smaller, and over a question on two rows (Version 276 took it); the
+player an empty sky for about 4.75 seconds on the slow link, as it draws once every one of
+the page's scripts is in (about 290 KB, all asked for at once), the words and fonts in 1.5;
+Back and Forward starting her reel again from its title, as a made reel's page is sent
+no-store (kept off the device unless someone keeps it) and so is never kept for Back, where
+the home page, the make page, an example's and the privacy page are (Olly's to weigh: its place could be kept in the tab). Not a fault: the
+bar's gold button and its gaps to Claude and Aa, 20 from its face to Claude's frame as from
+Claude's to Aa's, the 16 from its dark outer edge. Not yet measured: the reel's name empty
+for the wait's first second; the stars coming a few seconds late on the slow processor.
 
 ## Why each mark under 5
 
@@ -1201,3 +1206,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee: 6. Share | Under a reel, the buttons end where its frame does at every width (Version 270): the frame's cream line against each button's face on a made reel's page and an example's at 768 x 730 (125%), 700 x 800, 844 x 390, 1024, 1280, 390 and 320, before and after; the site's layout and button-pressing checks | 4 | 4 |
 | 10 Dec 2026 | Lee: 3. Start | Try one stands over the line it fills (Version 271): the + against the paperclip's middle and the words against Add a note's at 1280 x 800, 1536 x 730, 1920 x 1080, 768 x 730 (125%), 390 and 320, with the biggest letters, OpenDyslexic and Atkinson, and each chip's lines and the list's height, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Priya: 2. Understand | A double-click on a reel is one press (Version 274): the big Play, the picture before Play and the Play key double-clicked as the browser counts it, on the home page, an example's page and the one-page player, at full speed and slowed, before and after | 2 | 3 |
+| 10 Dec 2026 | Priya: 1. Land | Play stands under the title's words, the same step at every size (Version 276): the last row of the words to Play's dark edge on the home page, the make page, an example's and a made reel's at 1280 x 800, 1536 x 730, 1366 x 650, 1920 x 1080, 768 x 730 and 390, and a question on two rows swapped in at 1280, 1366 and 390, before and after; the site's layout and button-pressing checks | 3 | 3 |

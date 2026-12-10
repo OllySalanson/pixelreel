@@ -5400,3 +5400,28 @@ they were not checked by speech-to-text this time.
 | Want one of your own? on a reel's page, down to the next section's heading, on a 412 x 915 phone: on main (left) and now (right) |
 | --- |
 | ![Two pictures of a cream section headed Made with Pixel Reel, Want one of your own?, with a gold Make a pixel reel button and a white See what it is button. On the left a deep band of empty cream lies under the buttons before the next section, On one page, Why the sky is blue. On the right that band is about as deep as the room over the section's first words.](log/v275-own-section-even.jpg) |
+
+### Version 276
+
+- **Play stands under the title's words, the same step at every size.** A reel that opens on
+  its title (every made reel, and the site's own) has its big Play under the title's words: its
+  top at 60% of the picture, just under where most titles' second line ends. But the words are
+  drawn in the picture and grow and shrink with it, and Play is a button of the page's own
+  size, so the room between them was a share of the picture: on a computer 7 to 24 pixels, 10
+  on the home page beside 16 on an example's at 1280 x 800, 7 under a made reel's "Why is it
+  blue?" at 1536 x 730; on a phone 3 to 6 (round 134, Priya). And a title's second line that
+  takes two rows, a long question, ran under Play, which hid its end. Now the player works out
+  where the words end from the title the reel opens on, as the picture lays it out (its length
+  and its second line's rows, `titleFoot` in src/pictures.js, once the pixel font is in), and
+  Play stands 12 pixels under the foot of its letters, or, where the picture has less room
+  under them than that and Play (a phone's), in the middle of what there is, as far from the
+  words as from the picture's foot. Measured from the last row of the words to Play's dark
+  edge on the home page, the make page, an example's and a made reel's: on a computer 18 to 22
+  pixels under letters standing on their line and 13 to 14 under a y, at 1280 x 800, 1536 x
+  730, 1366 x 650, 1920 x 1080 and 768 x 730 (7 to 24 before); at 390, 6 to 9 (3 to 6). A
+  question on two rows, swapped into an example's title in the browser: Play over its second
+  line before at 1280, 1366 and 390, under it after, with a pixel to spare on the phone.
+
+| The big Play under a title's words: before (left) and after (right). Top, a made reel's page at 1536 x 730; below, an example's title with a question on two rows at 1280 x 800 |
+| --- |
+| ![Four pictures of a night sky over hills with a gold title and a gold Play button. Top left, Play close under the words Why is it blue?; top right, a little further down. Bottom left, Play covers the end of a question's second line; bottom right, the whole question shows and Play is under it.](log/v276-play-under-the-words.jpg) |

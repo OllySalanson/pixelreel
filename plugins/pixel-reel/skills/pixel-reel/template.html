@@ -4194,6 +4194,20 @@ function fitLines(px, lines, sizes, maxW, rowsFor, rowsNeeded) {
   return sizes.find((s) => rowsFor(s) >= rowsNeeded && lines.every((l) => px.textW(l, s) <= maxW)) ?? sizes.at(-1);
 }
 
+/** Where a title picture's words come to rest: its title's top, its size, and its second line's rows. */
+const titleAt = (px, p) => ({ y: p.sub ? 44 : 64, size: fit(px, p.text, 36, px.W - 36), subRows: p.sub ? px.wrap(p.sub, px.W - 60, 14).length : 0 });
+
+/**
+ * How far down a title picture its words end, at rest, in picture pixels: the foot of its last
+ * line's letters (as tall as its size, so the foot of a y, not of an a). The site's player
+ * stands its big Play under them (site/js/player.js, site.css), as where they end depends on
+ * the title's length and its second line's.
+ */
+function titleFoot(px, p) {
+  const { y, size, subRows } = titleAt(px, p);
+  return subRows ? y + size + 8 + (subRows - 1) * 17 + 14 : y + 2 + size;
+}
+
 function title(t, px, p) {
   const { W } = px;
   px.sky(NIGHT, '#2f5d8a');
@@ -4201,8 +4215,8 @@ function title(t, px, p) {
   px.moon(278, 28);
   px.hills('#1f3b5e', 152, 26, t * 3, 2);
   px.hills('#142a45', 170, 14, t * 8, 5);
-  const size = fit(px, p.text, 36, W - 36);
-  const y = Math.round(px.tween(t, 0.15, 1, -50, p.sub ? 44 : 64, 'bounce'));
+  const { y: rest, size } = titleAt(px, p);
+  const y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
   px.text(p.text, W / 2, y + 2, size, INK, 'center');
   px.text(p.text, W / 2, y, size, GOLD, 'center', '#7a4a24');
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
@@ -4731,7 +4745,7 @@ function noSignal(t, px) {
   px.sign('Have you tried turning it off and on again?', W / 2, 82, 12, NIGHT, CREAM);
 }
 
-return { highlight, PERSON_ICONS, SKINS, HAIRS, personLook, TABLE_MAX, stageLook, PICTURES, ICON_NAMES, SPRITE_MAX, pictureProblems, drawPicture, noSignal };
+return { titleFoot, highlight, PERSON_ICONS, SKINS, HAIRS, personLook, TABLE_MAX, stageLook, PICTURES, ICON_NAMES, SPRITE_MAX, pictureProblems, drawPicture, noSignal };
 })();
 
 __m['transitions.js'] = (() => {

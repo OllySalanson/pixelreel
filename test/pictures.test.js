@@ -6,7 +6,7 @@ import { WEARS } from '../src/library.js';
 import { PLACES } from '../src/stage.js';
 import { ICON_GROUPS, ICONS, ICON_SIZE } from '../src/icons.js';
 import { PALETTE } from '../src/palette.js';
-import { HAIRS, highlight, ICON_NAMES, noSignal, PERSON_ICONS, personLook, PICTURES, pictureProblems, SKINS } from '../src/pictures.js';
+import { HAIRS, highlight, ICON_NAMES, noSignal, PERSON_ICONS, personLook, PICTURES, pictureProblems, SKINS, titleFoot } from '../src/pictures.js';
 import { coverage, fakeContext } from './fake-canvas.js';
 
 const examples = {
@@ -287,5 +287,34 @@ describe('the icons', () => {
         assert.ok(text.includes(`**${group}:** ${names.map((n) => `\`${n}\``).join(', ')}`), `${file} lists ${group}`);
       }
     }
+  });
+});
+
+describe('where a title\'s words end', () => {
+  // the site's player stands its big Play a step under them (site/js/player.js, site.css): at a fixed 60% of the picture it
+  // stood 3 to 24 pixels under them as the player was smaller or bigger, and over a question on two lines (round 134, Priya)
+  it('is the foot of the last line the title is drawn with, however long its words', () => {
+    const long = 'Why do my wireless headphones keep cutting out every time I get on the train to work, and what can I do?';
+    for (const p of [
+      { type: 'title', text: 'TEA', sub: 'The proper way' },
+      { type: 'title', text: 'TEA' },
+      { type: 'title', text: 'A TITLE FAR TOO LONG FOR ITS ROOM', sub: 'Why is it blue?' },
+      { type: 'title', text: 'HEADPHONES', sub: long.slice(0, 70) },
+      { type: 'title', text: 'HEADPHONES', sub: long }
+    ]) {
+      const g = fakeContext(), px = createKit(g, {});
+      PICTURES.title.draw(10, px, p);   // at rest: its title has dropped in and its second line is typed
+      const words = g.texts.filter((t) => t.str.trim() && /^[A-Za-z?,. ]+$/.test(t.str));
+      const foot = Math.max(...words.map((t) => t.y + parseFloat(t.font)));
+      assert.equal(titleFoot(px, p), foot, `${p.text} / ${p.sub ?? '(no second line)'}`);
+    }
+  });
+
+  it('comes lower as the second line takes more rows', () => {
+    const px = createKit(fakeContext(), {});
+    const one = titleFoot(px, { type: 'title', text: 'TEA', sub: 'The proper way' });
+    const two = titleFoot(px, { type: 'title', text: 'TEA', sub: 'The proper way to make a cup of tea, as the people who grow it make it' });
+    assert.equal(one, 102, 'most titles\' words end at row 102 of 180, the player\'s default (site.css)');
+    assert.equal(two, one + 17);
   });
 });

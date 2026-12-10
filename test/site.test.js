@@ -2983,10 +2983,10 @@ describe('a phone held on its side', () => {
     assert.match(readFileSync(root('site/pages/make.html'), 'utf8'), /<section class="watch night make-watch"/, 'not the make page, whose player is under My notes');
     // and Play a phone's, as held upright: a computer's stood on the picture's foot at the biggest letters, giving way to
     // the smaller one a player under 19rem has
-    assert.match(side, /\n {2}:where\(\.watch:not\(\.make-watch\)\) \.reel-big \{ font-size: 1\.375rem; min-height: 3\.5rem; padding: 0\.5rem 1\.25rem 0\.5rem 1\.1rem; \}/);
-    assert.match(css, /\n {2}\.reel-big \{ font-size: 1\.375rem; min-height: 3\.5rem; padding: 0\.5rem 1\.25rem 0\.5rem 1\.1rem; \}/, 'the same as a phone\'s held upright');
+    assert.match(side, /\n {2}:where\(\.watch:not\(\.make-watch\)\) \.reel-big \{ font-size: 1\.375rem; --big-h: 3\.5rem; padding: 0\.5rem 1\.25rem 0\.5rem 1\.1rem; \}/);
+    assert.match(css, /\n {2}\.reel-big \{ font-size: 1\.375rem; --big-h: 3\.5rem; padding: 0\.5rem 1\.25rem 0\.5rem 1\.1rem; \}/, 'the same as a phone\'s held upright');
     assert.match(side, /\n {2}:where\(\.watch:not\(\.make-watch\)\) \.reel-big \.ico \{ width: 1\.05rem; height: 1\.2rem; \}/);
-    assert.match(css, /\n {2}\.reel-screen \.reel-big \{ gap: 0\.6rem; min-height: 2\.75rem;/, 'which stays the stronger rule');
+    assert.match(css, /\n {2}\.reel-screen \.reel-big \{ gap: 0\.6rem; --big-h: 2\.75rem;/, 'which stays the stronger rule');
   });
 });
 
@@ -3891,5 +3891,30 @@ describe('a double-click on a reel', () => {
 
   it('is one press in the one-page player too', () => {
     assert.match(readFileSync(root('src/main.js'), 'utf8'), /const play = \(e\) => \{ if \(e\?\.detail > 1\) return; leaveIntro\(\); player\.toggle\(\); \};\n {2}playBtn\.onclick = play;\n {2}bigPlay\.onclick = [^\n]*\n {2}canvas\.onclick = play;/);
+  });
+});
+
+describe('the big Play on a reel that opens on a title', () => {
+  // at a fixed 60% of the picture it stood 3 to 24 pixels under the title's words as the player was smaller or bigger, 10 on
+  // the home page beside 16 on a reel's, and over a question that took two lines (round 134, Priya)
+  it('stands 12 pixels under where the words end, or in the middle of what room there is under them', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel\[data-opens="title"\] \.reel-big, \.reel:not\(\[data-opens\]\) \.reel-big \{ --words: calc\(var\(--words-end, 0\.5667\) \* 100%\);\n {2}top: min\(calc\(var\(--words\) \+ var\(--u\) \* 4\), calc\(\(var\(--words\) \+ 100% - var\(--big-h\) - var\(--u\)\) \/ 2\)\); transform: translateX\(-50%\); \}/);
+    assert.equal((102 / 180).toFixed(4), '0.5667', 'the default is where most titles\' words end, row 102 of 180 (src/pictures.js)');
+    assert.match(css, /\n\.reel-big \{ --big-h: 4\.5rem; [^}]*min-height: var\(--big-h\);/, 'its height, which the rule reckons with');
+    for (const rule of css.match(/[^}]*\.reel-big[^{]*\{[^}]*\}/g)) assert.doesNotMatch(rule, /min-height: (?!var)/, `each smaller Play sets --big-h, not a height of its own: ${rule.trim().slice(0, 80)}`);
+  });
+
+  it('is told where they end by the player, from the title the reel opens on', () => {
+    const props = new Map(), root = { style: { setProperty: (k, v) => props.set(k, v), removeProperty: (k) => props.delete(k) } };
+    const at = (scenes) => {
+      const r = Object.assign(Object.create(ReelPlayer.prototype), { px: createKit(fakeContext(), {}), root, show: showOf('x', { format: 'pixelreel/1', title: 'X', scenes }, null) });
+      r.placeBig();
+      return props.get('--words-end');
+    };
+    const scene = (picture) => ({ title: 'A', caption: 'A', say: 'A.', picture });
+    assert.equal(at([scene({ type: 'title', text: 'TEA', sub: 'The proper way' })]), '0.5667');
+    assert.equal(at([scene({ type: 'title', text: 'TEA', sub: 'The proper way to make a cup of tea, as the people who grow it make it' })]), (119 / 180).toFixed(4), 'a second line of two rows');
+    assert.equal(at([scene({ type: 'big', text: '8 AM' })]), undefined, 'a reel that opens on anything else has none');
   });
 });

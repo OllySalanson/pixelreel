@@ -19,7 +19,9 @@ export function showOf(name, source, manifest, audioBase = '') {
   const durations = reel.scenes.map((s) => narrationMs(s, clipFor(s)));
   // the kind of picture the reel opens on, so the Play button can keep off a title's words
   const opens = raw.scenes[0]?.picture?.type ?? 'card';
-  return { name, reel, clipFor, durations, line: timeline(durations), opens };
+  // and the title itself, so the player can stand Play under where its words end
+  const opening = opens === 'title' ? raw.scenes[0].picture : null;
+  return { name, reel, clipFor, durations, line: timeline(durations), opens, opening };
 }
 
 async function fetchReel(name) {
