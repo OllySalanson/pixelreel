@@ -105,6 +105,9 @@ export function fitCanvas(canvas) {
   if (canvas.width !== W * scale) { canvas.width = W * scale; canvas.height = H * scale; }
 }
 
+/** Whether a press is the second (or third) of a double-click, as the browser counts it; never a key's, which counts 0. */
+export const secondOfTwo = (e) => e.detail > 1;
+
 export class ReelPlayer {
   /**
    * @param {HTMLElement} root   the .reel element playerHtml wrote
@@ -215,8 +218,10 @@ export class ReelPlayer {
 
   wire(back, next) {
     this.big.onclick = () => { this.start(); this.fillOnItsSide(); };
-    this.canvas.onclick = () => this.toggle();
-    this.playKey.onclick = () => this.toggle();
+    // the second press of a double-click is the first one's, not a press of its own: the big Play goes as it starts the
+    // reel, so the second landed on the picture and paused it at once, at 0:00 with no Play to press (round 134, Priya)
+    this.canvas.onclick = (e) => { if (!secondOfTwo(e)) this.toggle(); };
+    this.playKey.onclick = (e) => { if (!secondOfTwo(e)) this.toggle(); };
     const onward = () => this.onward();
     back.onclick = () => this.backward();
     next.onclick = onward;

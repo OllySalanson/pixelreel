@@ -13,7 +13,7 @@ import { madeBar, waitSign } from '../site/js/watch.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows, startMenu } from '../site/js/menu.js';
-import { nowPlaying, onItsSide, ReelPlayer, widestTime } from '../site/js/player.js';
+import { nowPlaying, onItsSide, ReelPlayer, secondOfTwo, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -3852,5 +3852,31 @@ describe('the words for Claude', () => {
     assert.equal(lengthWords(76000), '1 minute 16');
     assert.equal(lengthWords(75900), '1 minute 15', 'whole seconds, as the clock in the player counts them');
     assert.equal(lengthWords(125000), '2 minutes 5');
+  });
+});
+
+describe('a double-click on a reel', () => {
+  // the big Play goes as it starts the reel, so a double-click's second half landed on the picture and paused it at once,
+  // at 0:00 with no Play to press, on the home page, every reel's page and the one-page player (round 134, Priya)
+  it('is one press: its second half neither pauses a reel just started nor undoes the press before it', () => {
+    const listens = () => ({ addEventListener() {} });
+    let toggles = 0;
+    const r = Object.assign(Object.create(ReelPlayer.prototype), { big: {}, canvas: {}, playKey: {}, soundKey: {}, fullKey: null, seek: listens(), root: listens(), toggle() { toggles++; } });
+    ReelPlayer.prototype.wire.call(r, {}, {});
+    for (const [name, key] of [['the picture', r.canvas], ['the Play key', r.playKey]]) {
+      toggles = 0;
+      key.onclick({ detail: 1 }); key.onclick({ detail: 2 }); key.onclick({ detail: 3 });
+      assert.equal(toggles, 1, `${name}: a double- or triple-click plays or pauses once`);
+      key.onclick({ detail: 0 });
+      assert.equal(toggles, 2, `${name}: pressed from the keyboard, which counts 0, it always plays or pauses`);
+      key.onclick({ detail: 1 });
+      assert.equal(toggles, 3, `${name}: a press of its own, a click of one, does too`);
+    }
+    assert.equal(secondOfTwo({ detail: 2 }), true);
+    assert.equal(secondOfTwo({ detail: 1 }), false);
+  });
+
+  it('is one press in the one-page player too', () => {
+    assert.match(readFileSync(root('src/main.js'), 'utf8'), /const play = \(e\) => \{ if \(e\?\.detail > 1\) return; leaveIntro\(\); player\.toggle\(\); \};\n {2}playBtn\.onclick = play;\n {2}bigPlay\.onclick = [^\n]*\n {2}canvas\.onclick = play;/);
   });
 });

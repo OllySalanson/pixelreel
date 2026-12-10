@@ -495,9 +495,34 @@ screen pixels past the player's frame at this width, also on a phone on its side
 example's page at 1280 x 800 (Version 270 took it); Try one's + left of the paperclip and its
 words left of Add a note's (Version 271 took it). Not a fault: the send arrow nearer its corner
 than the paperclip, as every key's square stands 4 pixels in from the line's frame, the
-arrow's filled and the paperclip's lit only under the mouse. Not yet measured: the band left when
-a photo takes Try one's place; a pixel of the page over the top bar at one scroll; the home
-page's "Press Play and Peter will" breaking early.
+arrow's filled and the paperclip's lit only under the mouse. Not faults, measured after: the band
+left when a photo takes Try one's place (its room kept, so Make my reel and the player under it
+stay where they were); "Press Play and Peter will" breaking early (captions balanced, round
+P1); a line of the page over the top bar at one scroll, a test browser's: its imitated 125%
+scrolls to part screen pixels (4645 is 5806.25) and draws the sticky bar a part-pixel off, at
+150% and 175% too, which a browser under the screen's own scaling does not, keeping scroll on
+whole screen pixels; a mouse wheel's notch is whole ones even there.
+
+Priya walked again 10 December 2026, round 134, after Version 272 (1280 x 800 on a train's
+wifi with an older laptop: the network slowed to about 1.6 Mbps with 400 ms of latency and the
+processor to a quarter, nothing kept from before; the first walk slowed), pressing the home
+page's Play and Make my reel twice quickly, opening her reel's link in a second tab while it was
+written, and Back and Forward from her paused reel; marked by a fresh agent: Land 3, Understand
+2, Start 3, Wait 4, Watch 3, Share 4, Come back 4. Understand's 2 on its first pick: a
+double-click on the big Play stopped the reel at once, at 0:00 with its title and big Play gone,
+on every player, since the site's first version (Version 274 took it). Land's, Start's and
+Watch's 3s rest besides on Olly's own: By invitation, Add Pixel Reel to Claude beside the main
+button, My notes and Add a note, the send arrow beside Make my reel, the make page leading with
+a reel, Make my next reel and Make another reel. Passed: Make my reel pressed twice made one
+reel; the second tab showed the same reel; coming back was up in 1.5 seconds. Not faults: the
+row's room kept for Now paste the link, so nothing moves when it shows; the reel's page in its own column beside
+the cream section's; the wait's bar full then empty and its marks moving (round 123); the page
+moving after Pause and Send, the walk's presses. Not yet measured: the player an empty sky
+for 2 to 4 seconds while its reel loads on the slow link; the reel's name empty for the
+wait's first second; Back and Forward starting the reel again from its title, its place lost;
+the big Play 10 pixels under the home player's words, 16 on other pages; the bar's gold
+button and its gaps to Claude and Aa (16 and 20); the stars coming a few seconds late on the
+slow processor.
 
 ## Why each mark under 5
 
@@ -1134,3 +1159,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee: 3. Start | Make it comfy and the Menu scroll with the site's own square bar (Version 268): both panels pictured scrolled at 1280 x 800, 1920 x 1080 and 768 x 730 (125%) and on night paper, before and after; every part of the Menu measured against main; the site's layout check at 1280, 768, 390 and 320 and its button-pressing check at 1280, 768 and 390 | 3 | 3 |
 | 10 Dec 2026 | Lee: 6. Share | Under a reel, the buttons end where its frame does at every width (Version 270): the frame's cream line against each button's face on a made reel's page and an example's at 768 x 730 (125%), 700 x 800, 844 x 390, 1024, 1280, 390 and 320, before and after; the site's layout and button-pressing checks | 4 | 4 |
 | 10 Dec 2026 | Lee: 3. Start | Try one stands over the line it fills (Version 271): the + against the paperclip's middle and the words against Add a note's at 1280 x 800, 1536 x 730, 1920 x 1080, 768 x 730 (125%), 390 and 320, with the biggest letters, OpenDyslexic and Atkinson, and each chip's lines and the list's height, before and after; the site's layout and button-pressing checks | 3 | 3 |
+| 10 Dec 2026 | Priya: 2. Understand | A double-click on a reel is one press (Version 274): the big Play, the picture before Play and the Play key double-clicked as the browser counts it, on the home page, an example's page and the one-page player, at full speed and slowed, before and after | 2 | 3 |

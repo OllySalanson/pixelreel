@@ -6652,7 +6652,8 @@ async function start() {
     player.seek(to);
   });
 
-  const play = () => { leaveIntro(); player.toggle(); };
+  // the second press of a double-click is the first one's: the big Play goes as it starts the reel, and the second paused it
+  const play = (e) => { if (e?.detail > 1) return; leaveIntro(); player.toggle(); };
   playBtn.onclick = play;
   bigPlay.onclick = () => { leaveIntro(); player.play(); };
   canvas.onclick = play;
