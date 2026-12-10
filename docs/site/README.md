@@ -5066,3 +5066,26 @@ they were not checked by speech-to-text this time.
 | Your reels on a phone on its side at 844 x 390, drawn at 2x, the first screen: before (top) and after (bottom) |
 | --- |
 | ![Two pictures of the page Your reels under the dark bar. At the top, two large cards, a house and a question mark under WHERE IS IT?, and a pink piggy bank, fill the screen under the heading, with no names. At the bottom, three smaller cards, the house and question mark, the piggy bank and a sun with a rainbow, each with its name under it: How to read your gas meter, Your pension letter, in plain words, and Why the sky is blue.](log/v258-your-reels-named-on-their-side.jpg) |
+
+### Version 259
+
+- **Under a reel being made, everything has its room from the first.** Under a made reel,
+  Send it to someone, Keep it on this computer, Make another reel, Too much to take in? with
+  its two buttons, and the day it is deleted are drawn from the first (Version 230). On the
+  page Make my reel opens, Send came as the reel could be played, into room kept for it, but
+  the rest came only once Peter had recorded its last line, when the reel had been playable for
+  a while and was likely playing: Keep and Make another reel came beside Send, and everything
+  under them, the reel's scenes on one page included, moved down 169 pixels at 1280 x 800 and
+  at 1536 x 730 drawn at 125%, and 429 on a 390 phone (round 126, Priya). The night band's
+  stars, which stand at fractions of its height, jumped with it. Now the service draws them on
+  that page too, out of sight and keeping their room (`data-coming`), the day with the room
+  of the longest one, 30 September, until it is known, as Make my next reel keeps its room
+  until the reel can be followed. Each comes in its place when it can be used: Keep once
+  Peter's last line is in, the rest once the reel is made. Logged every quarter of a second
+  from Make my reel to the reel made, at the three sizes: the band and everything under the
+  row stood still from the first paint, where they had moved by 169, 169 and 429 pixels.
+  A reel that is not made after all takes them away, as it takes Send.
+
+| Under a reel at 1280 x 800, while it is written, once it can be played and once it is made (left to right): before (top), the scenes on one page right under Send, then moved down as the rest came; after (bottom), their room kept from the first, and each coming in its place |
+| --- |
+| ![Six pictures of the dark band under a reel. Top row: while written, the band ends soon after the reel with the foot of the page below; once playable, a gold Send it to someone with the cream section of the reel's scenes on one page just below it; once made, Send, Keep it on this computer and Make another reel, then Too much to take in? with two teal buttons and the small print, and the cream section much lower. Bottom row: the band as tall in all three, empty while written, Send alone once playable, and all of it once made, with the cream section in the same place in the last two.](log/v259-room-under-a-reel.jpg) |

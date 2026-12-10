@@ -975,6 +975,9 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-sent[data-room]:not([data-room='']):empty { display: block; }
 .watch-sent[data-room]:empty::before { content: attr(data-room); visibility: hidden; }
 #watch-sent:empty:has(~ #watch-keep-says:not(:empty)) { display: none; }
+/* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
+   it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */
+.watch-foot [data-coming] { visibility: hidden; }
 /* the page is drawn with that room (reel.html), as its script keeps it: none where a phone sends the link its own way (boot.js) */
 html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
 .watch-again { margin-top: 0.5rem; }

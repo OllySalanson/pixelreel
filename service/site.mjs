@@ -456,6 +456,7 @@ const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?
   (name ? art(key, name, scale, values) : key in values ? values[key] : all));
 
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });   // as watch.js says it: 8 January
+const LONGEST_DAY = DAY.format(new Date(2026, 8, 30));   // 30 September: the room the day a reel is deleted takes, before it is known
 
 /**
  * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard
@@ -465,14 +466,19 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
  * the day it is deleted, and Make another reel where reels are made here, for whoever made it, which only their device knows
  * (boot.js says so, for site.css). As a made reel's page opened, they came in four goes over half a second, Keep last, between
  * two that were there, and the section under them moved down 169 pixels (round 108). The script names the day again, in the
- * visitor's own time.
+ * visitor's own time. On the page of a reel still being made, those that come once it is made are there from the first too,
+ * out of sight, keeping their room (`data-coming`, site.css), with the longest day there is until the day is known: they came
+ * as Peter's last line was recorded, while the reel could already be played, and the section under them moved down 169
+ * pixels again (round 126, Priya).
  */
 function reelFoot({ reelstate = '', here = 'off', reelexpires = '', reelvideo = '', reeldevice = 'phone' }) {
-  const shown = (on) => (on ? '' : ' hidden'), made = reelstate === 'ready';
-  const expires = made && reelexpires ? new Date(reelexpires) : null, until = expires && !Number.isNaN(expires.getTime()) ? DAY.format(expires) : '';
+  const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
+  const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
+  const expires = (made || making) && reelexpires ? new Date(reelexpires) : null, day = expires && !Number.isNaN(expires.getTime()) ? DAY.format(expires) : '';
   return {
     sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), sentroom: escapeHtml(sentWords('copied')), videoshown: shown(made && reelvideo === 'ready'),
-    keepshown: shown(made), anothershown: shown(made && here === 'on'), reeldevice: escapeHtml(reeldevice), againshown: shown(made && here === 'on'), keptshown: shown(Boolean(until)), reeluntil: until
+    keepshown: shown(made, true), anothershown: shown(made && here === 'on', here === 'on'), reeldevice: escapeHtml(reeldevice),
+    againshown: shown(made && here === 'on', here === 'on'), keptshown: shown(made && Boolean(day), true), reeluntil: made ? day : making ? day || LONGEST_DAY : ''
   };
 }
 
