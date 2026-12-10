@@ -621,8 +621,8 @@ the picture and the whole account number in the tab, and so in the browser's his
 (Version 300 took it). Not faults: the strip over the bar at the top (the imitated 125%'s part
 pixels); the page moving on a press (the walk's); My notes empty once the reel is asked for
 (the notes go with it, and come back if it fails); 0:40 and then 0:39 (round 123). Real and
-small, still to take: the box's scrollbar, a cream block with no track, reads as a stray mark
-beside the arrow when the letter is longer than the box. Olly's own: the privacy page's Draft,
+small: the box's scrollbar, a cream block with no track, reads as a stray mark beside the
+arrow when the letter is longer than the box (Version 302 took it). Olly's own: the privacy page's Draft,
 no one named behind the site, no words beside the box, and the two makes at the end.
 
 ## Why each mark under 5
@@ -1421,3 +1421,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen, Chrome's letters at Very large: 1. Land | No row of stars along the foot of the bar: a sky thinner than the room kept round the words is left plain (Version 298): the stars on each of the hero's first rows over the words at 1366 x 650 and 1280 x 800 with Chrome's letters at Very large (3 and 2 before, none after), and the hero, cinema, finale and foot skies at 1536 x 730, 1920 x 1080 and 390 x 844, main and now | 3 | 3 |
 | 10 Dec 2026 | Lee: 4. Wait | A letter pasted in is not the reel's name while it is written: writing, more than one line or longer than a request, shows Your reel, as a photo or a PDF does (Version 300): a reel's page 2 seconds after Make my reel at 1536 x 730 (125%), with the letter pasted and with a typed question, main and now; the heading, the name under the picture and the tab read from the page | 4 | 4 |
 | 10 Dec 2026 | Jo, phone: 6. Share | A scene's number under a reel is a tab on its card's top, over no part of its picture (Version 301): six scenes at 360, 412 and 1280, 36 pixels of each picture under the number on main, none now; the first card as far under Print it; the site's layout and button-pressing checks on a reel's page | 4 on a phone | 4 on a phone, until marked again |
+| 10 Dec 2026 | Lee: 3. Start a first reel | My notes' scrollbar is on a track of dusk blue, and never shorter than four times its width (Version 302): the line with a letter pasted in at 1536 x 730 (125%) and 1280 x 800, scrolled to its start, half way and its end, and twelve notes at 1280 x 800, main and now | 3 | 3 |

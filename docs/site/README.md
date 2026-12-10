@@ -5960,3 +5960,19 @@ they were not checked by speech-to-text this time.
 | A reel's scenes under it, main (left) and now (right): at 412 x 915 (top) and 1280 x 800 (bottom) |
 | --- |
 | ![Pairs of pictures of a reel's scenes as cards, each with a gold number at its top left. On the left the number covers the top left corner of the picture: the volcano's smoke in scene 4 and the list in scene 6 at 1280. On the right the number sits on the card's top edge like a tab, and the whole picture shows.](log/v301-a-scenes-number-is-a-tab.jpg) |
+
+### Version 302
+
+- **My notes' scrollbar is on a track.** Whatever scrolls in My notes (a long question or a
+  letter in the line, many notes, the things to try) has a square cream bar, with no track
+  under it (Version 212). With a letter pasted in whole, ten times as long as the line shows,
+  the bar was a cream block hardly taller than it was wide, standing loose beside the arrow
+  key: a stray mark, not something that scrolls (round 150, Lee). Now it runs on a track of the dusk
+  blue the site's skies use, from the top of the line to its foot, and is never shorter than
+  four times its width (32 pixels), as the page's own is never shorter than three. Firefox,
+  which draws its own, has the same two colours. Looked at with the letter in the line at 1536
+  x 730 (125%) and 1280 x 800, and with twelve notes, main and now.
+
+| My notes' line at 1536 x 730 (125%) with a letter pasted in, scrolled half way, twice as big: main (left), a small cream block standing loose to the right of the words; now (right), a cream bar on a dusk blue track from the line's top to the arrow key |
+| --- |
+| ![Two close pictures of a dark box of a letter's words about unit rates and standing charges, a paperclip at the bottom left and a cream arrow key at the bottom right. On the left a small cream block stands alone to the right of the words, halfway down. On the right a thin dusk blue track runs down from the top to the arrow key, with a taller cream bar on it halfway down.](log/v302-a-scrollbar-on-its-track.jpg) |
