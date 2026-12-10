@@ -9,10 +9,47 @@ import { createKit, H, W } from '../../src/kit.js';
 
 const FRAME_MS = 50;
 const HOLD_MS = 1600;   // how long a looping picture rests, finished, before starting again
+const BEAT_MS = 400;    // how long a picture shows its place alone before the first thing in it appears
+const LOOK_MS = 3000;   // how far into a scene to look for that
+
+/**
+ * How long a scene opens on its place alone, in ms, before the first thing in it appears. A scene
+ * timed to Peter's words can wait two seconds for its word, and as a picture on a page, where he is
+ * not speaking, it then stood empty as it came into view, as if it had not loaded (round P7 on a
+ * phone, Maureen: How it works' first step). `look(ms)` gives the scene's pixels at `ms`, four
+ * numbers to one; a frame has something new in it once more than one in 200 of its pixels has
+ * changed from the first, more than a twinkling star or a drifting cloud change. Where the place
+ * itself moves more than that (the sea), or something is there from the start, it is 0.
+ */
+export function leadIn(look, span, step = 100) {
+  const first = look(0);
+  for (let ms = step; ms < Math.min(span, LOOK_MS); ms += step) {
+    const now = look(ms);
+    let changed = 0;
+    for (let i = 0; i < now.length; i += 4) {
+      if (Math.abs(now[i] - first[i]) + Math.abs(now[i + 1] - first[i + 1]) + Math.abs(now[i + 2] - first[i + 2]) > 48) changed += 1;
+    }
+    if (changed > now.length / 4 / 200) return ms === step ? 0 : ms;
+  }
+  return 0;
+}
+
+/** How much of `shot`'s scene to pass over at its start: all but a beat of what it shows its place alone. */
+function leadOf(shot) {
+  const sample = document.createElement('canvas');
+  sample.width = W; sample.height = H;
+  const g = sample.getContext('2d', { willReadFrequently: true }), px = createKit(g);
+  const look = (ms) => {
+    g.clearRect(0, 0, W, H);
+    try { shot.scene.draw(ms / 1000, px, shot.scene); } catch { /* draw() says so when it is drawn for real */ }
+    return g.getImageData(0, 0, W, H).data;
+  };
+  return Math.max(0, leadIn(look, shot.span) - BEAT_MS);
+}
 
 function makeShot(canvas) {
   const shot = {
-    canvas, g: canvas.getContext('2d'), scene: null, span: 0, from: null, visible: false, over: false, rested: false,
+    canvas, g: canvas.getContext('2d'), scene: null, span: 0, lead: 0, from: null, visible: false, over: false, rested: false,
     loop: 'loop' in canvas.dataset, hover: 'hover' in canvas.dataset
   };
   shot.px = createKit(shot.g);
@@ -32,10 +69,10 @@ function draw(shot, ms) {
 /** Where the shot is in its scene now, in ms, or null if it is holding its finished picture. */
 function clock(shot, now) {
   if (calm() || shot.from === null) return null;
-  const at = now - shot.from;
-  if (shot.loop) return Math.min(shot.span, at % (shot.span + HOLD_MS));
-  if (shot.hover) return shot.over ? at % (shot.span + HOLD_MS) : null;
-  return at < shot.span ? at : null;
+  const { lead } = shot, at = now - shot.from;
+  if (shot.loop) return Math.min(shot.span, lead + at % (shot.span - lead + HOLD_MS));
+  if (shot.hover) return shot.over ? lead + at % (shot.span - lead + HOLD_MS) : null;
+  return lead + at < shot.span ? lead + at : null;
 }
 
 /** Wakes the pictures in `scope`: the whole page, or a part of it that was added later. */
@@ -74,6 +111,7 @@ export function startShots(scope = document) {
           const i = Math.max(0, Math.min(reel.scenes.length - 1, (Number(shot.canvas.dataset.scene) || 1) - 1));
           shot.scene = reel.scenes[i];
           shot.span = durations[i];
+          shot.lead = leadOf(shot);
           if (!shot.hover) shot.from = performance.now();
           rest(shot);
           tick();
