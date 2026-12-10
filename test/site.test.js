@@ -2591,8 +2591,29 @@ describe('any page on paper', () => {
     // a card's number stands 4 --u over its top, outside the card that break-inside keeps whole: on A5, or when the
     // reader's letters make the sheet longer than a page, the number's top stayed behind and the rest of it was cut
     assert.match(css, /\n\.step \.step-n \{ position: absolute; margin: 0; top: calc\(var\(--u\) \* -4\);/);
-    assert.match(print, /\n {2}\.steps\.storyboard \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); gap: 0 1\.25rem; margin-top: -1\.25rem; \}/);
+    assert.match(print, /\n {2}\.steps\.storyboard \{ [^}]*gap: 0 1\.25rem; margin-top: -1\.25rem; \}/);
     assert.match(print, /\n {2}\.storyboard \.step \{ margin-top: calc\(1\.25rem \+ var\(--u\)\); \}/, 'room enough for it in the margin of the card, the rows as far apart as before');
+  });
+
+  it('puts the square beside the name of the reel, so a sheet of nine scenes fits one page of US Letter', () => {
+    // round 148: under the name it took a sixth of the page for a square no wider than a card, and a sheet of seven or
+    // nine scenes went over onto a second page of Letter with nothing on it but where it came from, or nothing at all
+    for (const page of [html.reel, html['watch/offside-rule']]) {
+      const sheet = page.slice(page.indexOf('<section class="section sheet-part" id="sheet"'));
+      const head = sheet.match(/<div class="head">(.*?)\n {4}<\/div>\n {4}<ol class="steps storyboard"/s)[1];
+      assert.match(head, /<div class="scan sheet-scan">.*<\/div>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">A pixel reel, from pixelreel\.pro<\/p>$/s, 'where it came from, under the words beside the square');
+      assert.doesNotMatch(page, /<\/ol>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">/, 'not under the scenes');
+    }
+    assert.match(print, /\n {2}\.sheet-part \.head \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto; grid-template-rows: auto auto 1fr;/);
+    assert.match(print, /\n {2}\.sheet-part \.sheet-scan:has\(\.qr\) \{ display: contents; \}/);
+    assert.match(print, /\n {2}\.sheet-part \.sheet-scan \.qr \{ grid-column: 2; grid-row: 1 \/ span 3; \}/);
+    assert.match(print, /\n {2}\.sheet-made \{ display: block; margin-top: 0\.5rem;/);
+  });
+
+  it('puts three scenes across only where each is wide enough for the longest words whole, and fewer where not', () => {
+    // round 148: three across broke words in two on A5 at every size, and in OpenDyslexic with the biggest letters on A4
+    assert.match(print, /\n {2}\.steps\.storyboard \{ --column: 12\.5rem; grid-template-columns: repeat\(auto-fill, minmax\(max\(var\(--column\), \(100% - 2\.5rem\) \/ 3\), 1fr\)\);/, 'never more than three, as two gaps of 1.25rem leave a third each');
+    assert.match(print, /\n {2}:root\[data-font="opendyslexic"\] \.steps\.storyboard \{ --column: 14\.5rem; \}/, 'whose letters are wider');
   });
 
   it('leaves out a picture that has not been drawn yet, but never the scenes under a reel', () => {

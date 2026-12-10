@@ -5747,3 +5747,36 @@ they were not checked by speech-to-text this time.
 | A reel's keys at 360 x 740 with the biggest letters in OpenDyslexic spaced widest: before (left) and now (right) |
 | --- |
 | ![Two phone screens of a reel's player, its words over four keys two by two. On the left Back and Next are narrow and Play and Sound on twice as wide, Sound on all but touching the player's right edge. On the right the four are one width, the same room at both sides, Sound on over two lines.](log/v291-paired-keys-one-width.jpg) |
+
+### Version 292
+
+- **A reel's sheet fits the paper it is printed on.** On paper the reel's square now stands
+  beside its name, with the words that go with it and where it came from (A pixel reel, from
+  pixelreel.pro) under the name, where they were under the square and under the scenes.
+  Under the name, the square took a sixth of the page, and on US Letter at the usual size a
+  sheet of seven or nine scenes went over onto a second page with nothing on it but that
+  last line (round 148, measured after round 146 printed the sheet). With that line moved
+  alone, the second page was empty, as the last card ended a few pixels from the foot of
+  the first. Now every example's sheet and a made one print on one page of Letter at the
+  usual size, the seven and nine scene ones on one page of A4 at the middle size (two
+  before), and five of them on one page of Letter at the biggest letters (two before).
+- Three scenes went across whatever the paper, and a card too narrow for its longest word
+  broke the word in two (Volcanoe s, undergroun d,). Over the seven examples and a made reel,
+  each at eight Make it comfy settings, three across broke words in 47 of the 64: on A5 from
+  the middle size, and in OpenDyslexic even at the usual size, and on A4 and Letter too in
+  OpenDyslexic with the biggest letters and widest spacing. Now three go across only where each card is
+  at least 12.5rem wide, or 14.5rem in OpenDyslexic, whose letters are wider: the examples'
+  longest words, Remember and underground, need 11.9rem at the widest spacing, and 14rem in
+  OpenDyslexic. Otherwise two go across, or one. None breaks a word now (throw-in breaks at
+  its own hyphen, at Atkinson's widest). It costs pages where the paper is narrow: on A5 two
+  go across at every size (three had room for the examples' words at the usual size, only
+  just), and in OpenDyslexic with the biggest settings on A5 one does, 7 to 10 pages for
+  these sheets. Over the 64, Letter takes 103 pages (109 before), A4 93 (100) and A5 230 (185).
+- Measured with Chrome's own PDF of each sheet on Letter, A4 and A5, and each laid out at
+  its paper's width for its words, with no scrollbar: with one the page is 15 pixels
+  narrower than paper, and the check finds words broken that print whole. On a screen the
+  sheet's part of a reel's page is the same to the pixel at 1280 and 390.
+
+| A reel's sheet printed: before (left) and now (right) |
+| --- |
+| ![Two parts. At the top, What is Pixel Reel?, nine scenes, printed on US Letter: before, two pages, the first with the title, the square under it, its words beside it and nine cards in three rows, and the second empty but for the line A pixel reel, from pixelreel.pro at its top; now, one page, the square at the top right beside the title, and under the title To hear it read out, point a phone's camera at this square. and A pixel reel, from pixelreel.pro, then the nine cards. Below, How a volcano works on A4 in OpenDyslexic with the biggest letters and widest spacing: before, three cards across, their words in narrow columns, Volcanoes broken into Volcanoe and s, and underground into undergroun and d; now, two cards across, wider, every word whole.](log/v292-the-sheet-fits-its-paper.jpg) |
