@@ -1093,7 +1093,7 @@ agent:
 Its 2 is the player at these settings, measured: on a reel's own page upright, the line over
 the player took 197 pixels at 360 x 740 and pushed the reel's words under the screen's foot
 (Version 290 leaves it to a screen reader there); the keys two by two took a column for Sound
-on twice Back's, 15 pixels into the row's room at its right; in full screen held sideways the
+on twice Back's, 16 pixels into the row's room at its right (Version 291 makes them one width); in full screen held sideways the
 four keys in a row left the words 106 pixels, a word ran out into Back, and the picture was 184
 x 103 (33 pixels of words at 667 x 375); the reel's name takes three lines beside its clock.
 Its 3s are Olly's again where they are Claude, By invitation and the privacy draft, and mine
@@ -1375,3 +1375,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee, phone: 3. Start a first reel | A photo or a PDF in My notes says what happens to it, in the privacy page's own words (Version 288): a photo and a PDF on the make page at 360, 390, 1280 and 320 with the biggest letters in OpenDyslexic, and on a reel's page at 360; Make my reel and the player where they were before it, at each | 3 on a phone | 3 on a phone (My notes and its arrow are Olly's), until marked again |
 | 10 Dec 2026 | Maureen, biggest letters: 6. Share | Paper takes the reader's letter size, and a card's number goes over to the next page with its card (Version 289): Chrome's own PDF of a reel's sheet at each size on A4, A5 and US Letter, and of every page at the biggest letters and in OpenDyslexic at the biggest settings, before and after; nothing wider than the paper, every card where it was at the usual size; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | On a phone held upright with the biggest letters, or two of the three settings raised, the line over a reel's player is left to a screen reader (Version 290): a reel's own page at 360 x 740 and 390 x 844 with each setting, each two and all three, on main and now; with all three the picture starts 128 pixels down, not 309, and the words end on the screen at 670 |
+| 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | Keys two by two are one width, the row's room the same at both sides, a key's words too wide for its half on two lines (Version 291): a reel's page at 320, 360, 390 and 412 with the usual, bigger, biggest and all three settings, and the home, make and reel pages at 768, 1024 and 1280, on main and now; a laptop's first row of keys stands where it did |

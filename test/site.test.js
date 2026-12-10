@@ -1945,6 +1945,14 @@ describe('the player\'s four buttons', () => {
     assert.match(css, /\n\.reel-keys\.paired button \{ white-space: nowrap; \}\n\.reel-keys\.paired\.wordy button \{ white-space: normal; \}/);
   });
 
+  it('are one width in a pair, the row\'s room the same at both sides, so a button too wide for its words takes two lines', () => {
+    // round P11 on a phone, Maureen: in columns of 1fr, Sound on unbroken in the biggest OpenDyslexic spaced widest took
+    // 171 pixels to Back's 81 at 360, and stood 16 pixels into the row's room at its right (7 to the frame, not 23)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel-keys\.paired \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+    assert.equal(pair(row({ tight: true })), 'paired wordy', 'its words too wide for its half, as the browser shows it');
+  });
+
   it('wrap as they will only where a single word is too wide even so', () => {
     assert.equal(pair(row({ tight: true, wordyFits: false })), 'one row, or as they will');
     const keys = row();
