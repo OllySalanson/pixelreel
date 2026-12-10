@@ -588,9 +588,10 @@ is made and the balanced captions, all by design. Measured after, round 147: pri
 Maureen's biggest letters, the sheet came out exactly as small as at the usual size, as paper
 had a size of its own; and a card's number, standing over its card, was cut in two where a
 sheet went over to a second page, on A5 at the usual size and in OpenDyslexic at the biggest
-settings on A4 (Version 289 took both). Next, measured: on US Letter at the usual size the 7
-and 9 scene sheets print a second page with nothing on it but A pixel reel, from
-pixelreel.pro.
+settings on A4 (Version 289 took both). Measured after, round 148: on US Letter at the usual size the 7 and 9 scene sheets
+printed a second page with nothing on it but A pixel reel, from pixelreel.pro, and three
+scenes across broke words in two on narrow paper and in OpenDyslexic, in 47 of 64 sheets and
+settings (Version 292 took both).
 
 ## Why each mark under 5
 
@@ -1376,3 +1377,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen, biggest letters: 6. Share | Paper takes the reader's letter size, and a card's number goes over to the next page with its card (Version 289): Chrome's own PDF of a reel's sheet at each size on A4, A5 and US Letter, and of every page at the biggest letters and in OpenDyslexic at the biggest settings, before and after; nothing wider than the paper, every card where it was at the usual size; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | On a phone held upright with the biggest letters, or two of the three settings raised, the line over a reel's player is left to a screen reader (Version 290): a reel's own page at 360 x 740 and 390 x 844 with each setting, each two and all three, on main and now; with all three the picture starts 128 pixels down, not 309, and the words end on the screen at 670 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | Keys two by two are one width, the row's room the same at both sides, a key's words too wide for its half on two lines (Version 291): a reel's page at 320, 360, 390 and 412 with the usual, bigger, biggest and all three settings, and the home, make and reel pages at 768, 1024 and 1280, on main and now; a laptop's first row of keys stands where it did |
+| 10 Dec 2026 | Priya, printing: 6. Share | A reel's sheet fits the paper it is printed on: the square beside the reel's name and the line where it came from under it, and three scenes across only where each is wide enough for its longest words whole (Version 292): Chrome's own PDF of the seven examples' sheets and a made reel on Letter, A4 and A5 at eight Make it comfy settings, pages counted and every word checked laid out at each paper's width, before and after; the sheet's part of a reel's page the same to the pixel on a screen at 1280 and 390; the site's layout and button-pressing checks | 3 | 3 |
