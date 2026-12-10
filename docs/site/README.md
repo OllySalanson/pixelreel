@@ -5213,3 +5213,22 @@ they were not checked by speech-to-text this time.
 | The bar's Claude box: before (left) and after (right); top at 1280 x 800 drawn at 2x, below at 150% |
 | --- |
 | ![Four close-ups of a box with a pixel plug and the word Claude in a blue frame. On the left, the plug's cord nearly touches the frame, with more room after the word. On the right, the room is the same on both sides.](log/v266-claude-box-even.jpg) |
+
+### Version 267
+
+- **In Make it comfy, the choice pressed stays where it was pressed, and Done stays at the
+  top right.** Making the letters as big as they go is the first thing someone who finds
+  reading hard does here. On a phone, pressing Biggest grew everything above it, so the key
+  went 240 pixels down the panel from under the finger that pressed it, and Done went from
+  beside Make it comfy to under it, from the top right to the left (round P7 on a phone,
+  Maureen). Now the panel goes up as far as the words above the pressed choice grew, so it
+  stays where it was (508 pixels down a 390 phone before and after, 507 at 360, 444 at 1280),
+  and once letters chosen have come it is put back again (comfort.js). The panel's name takes
+  two lines before Done or Close leaves its row, which it does only where not even the
+  name's longest word fits beside it: Menu in OpenDyslexic at its roomiest at 320 and 360.
+  The head stays at the top of the panel as before (round 113), with its line under it once
+  something has gone under it.
+
+| Make it comfy on a phone at 390 x 844, drawn at 1.5x: as Biggest is pressed (left), after it on main (middle), and after it now (right) |
+| --- |
+| ![Three pictures of the Make it comfy panel. On the left, at the usual letters, Make it comfy with Done beside it, and the Biggest key a little over halfway down. In the middle, after Biggest is pressed, everything is bigger, Done is under the title on the left, and Biggest has gone far down the panel. On the right, after the same press now, Make it comfy is on two lines with Done beside it at the top right, and Biggest, now gold, is where it was pressed.](log/v267-biggest-stays-under-the-finger.jpg) |
