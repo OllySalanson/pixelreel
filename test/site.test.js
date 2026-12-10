@@ -1574,11 +1574,17 @@ describe('a reel\'s picture', () => {
   });
 
   it('is still where it is not playing: where it stopped, or the scene\'s finished picture, as Still shows it', () => {
-    assert.equal(player({}).sceneTime(), 5, 'before Play, or paused at a scene\'s start: its finished picture');
-    assert.equal(player({ held: true, elapsedMs: 2500 }).sceneTime(), 2.5, 'paused part of the way through: there');
-    assert.equal(player({ playing: true, elapsedMs: 1200 }).sceneTime(), 1.2, 'playing: where the voice is');
+    assert.equal(player({}).sceneTime(false), 5, 'before Play, or paused at a scene\'s start: its finished picture');
+    assert.equal(player({ held: true, elapsedMs: 2500 }).sceneTime(false), 2.5, 'paused part of the way through: there');
+    assert.equal(player({ playing: true, elapsedMs: 1200 }).sceneTime(false), 1.2, 'playing: where the voice is');
+    // held still (less motion asked for, or Still chosen), each scene's finished picture, playing too (round 126, Priya)
+    for (const state of [{}, { held: true, elapsedMs: 2500 }, { playing: true, elapsedMs: 1200 }, { playing: true, elapsedMs: 4900 }, { ended: true, elapsedMs: 5000 }]) {
+      assert.equal(player(state).sceneTime(true), 5, JSON.stringify(state));
+    }
+    assert.equal(player({ playing: true, elapsedMs: 600, index: 0 }).sceneTime(true), 3, 'and the next scene\'s, when it comes');
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /\n {2}sceneTime\(still = calm\(\)\) \{/, 'calm.js says whether it is held still');
     const main = readFileSync(root('src/main.js'), 'utf8');
-    assert.match(main, /\n {2}function sceneTime\(\) \{\n {4}if \(player\.playing \|\| player\.ended \|\| player\.held\) return player\.elapsedMs \/ 1000;\n {4}return durations\[player\.index\] \/ 1000;\n {2}\}/, 'and so in the player on one page, in a chat or the skill');
+    assert.match(main, /\n {2}function sceneTime\(\) \{\n {4}if \(!calm\.matches && \(player\.playing \|\| player\.ended \|\| player\.held\)\) return player\.elapsedMs \/ 1000;\n {4}return durations\[player\.index\] \/ 1000;\n {2}\}/, 'and so in the player on one page, in a chat or the skill');
     assert.doesNotMatch(main + readFileSync(root('site/js/player.js'), 'utf8'), /previewStart/, 'which loops through a scene no more');
   });
 });

@@ -700,11 +700,14 @@ export class ReelPlayer {
    * The picture's clock: the narration's while playing, or paused part of the way through; otherwise, before
    * Play or paused at a scene's start, the scene's finished picture, still, as Make it comfy's Still shows it.
    * The picture moves only while the reel plays: it looped through its scene while it waited for Play, as if
-   * it were playing (Olly, 9 Dec 2026).
+   * it were playing (Olly, 9 Dec 2026). Held `still` (the device asks for less motion, or Still is chosen in Make
+   * it comfy), it is each scene's finished picture while the reel plays too, changing only from one scene to the
+   * next: playing, its hills panned, its title rose and its stars twinkled for whoever had asked for none of it
+   * (round 126, Priya).
    */
-  sceneTime() {
+  sceneTime(still = calm()) {
     const p = this.player;
-    if (p.playing || p.ended || p.held) return p.elapsedMs / 1000;
+    if (!still && (p.playing || p.ended || p.held)) return p.elapsedMs / 1000;
     return this.show.durations[p.index] / 1000;
   }
 

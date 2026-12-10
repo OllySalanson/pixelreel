@@ -5107,3 +5107,25 @@ they were not checked by speech-to-text this time.
 | Make it comfy at 360 x 740, drawn at 2x: before (left) and after (right) |
 | --- |
 | ![Two pictures of the Make it comfy panel. On the left, the keys Lexend and Atkinson, Normal and Bigger, and Normal and Roomy each split their row at a slightly different place, and in the Size row the gold Normal key is shorter than Bigger beside it. On the right, every pair of keys meets in the middle of the row, and Normal and Bigger are the same height.](log/v260-comfy-rows-meet-in-the-middle.jpg) |
+
+### Version 261
+
+- **Held still, a reel's picture is held still while it plays too.** The site's own rule is
+  that pictures hold still for anyone whose device asks for less motion, or who chooses Still
+  in Make it comfy. Before Play, paused and at the end they did (Version 239), and changes of
+  scene were cuts, but while a reel played its picture moved as for everyone: the home page's
+  reel had its title rise with its line missing, its hills pan and its stars twinkle, a picture
+  of its own every half second (round 126, Priya, with her computer's Reduce motion on: "it
+  breaks a promise the site makes"). Now, held still, a playing reel shows each scene's
+  finished picture, as it does before Play and as its scenes on one page do, and changes only
+  from one scene to the next, as Peter's voice moves on. The same in the player on one page
+  (`src/main.js`, in a chat and the skill), which asks only the device. As Olly has it for
+  everyone, pictures move only while a reel plays (Version 239); for those who ask for less
+  motion, not then either. The video keeps its moving pictures, as it has no setting to ask. Sampled every half second for six seconds after Play, on the home page and in the
+  player on one page, with Reduce motion on, with Still chosen, and with neither: held still, 12
+  different pictures in the first scene before, 1 after, and a new one when Next is pressed;
+  with neither, 12 different, as before.
+
+| The home page's reel at 1280 x 800 with Reduce motion on, 1 and 6 seconds after Play: before (top), its title still rising without its line and its hills elsewhere; after (bottom), the scene's finished picture both times |
+| --- |
+| ![Four pictures of a reel's first scene: PIXEL REEL in gold over night hills, with a moon. Top left, the title higher and no words under it; top right, the words Watch it. Don't read it. under it and the hills moved. Bottom left and right, alike: the title with Watch it. Don't read it. under it.](log/v261-still-while-playing.jpg) |
