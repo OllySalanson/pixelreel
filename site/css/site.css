@@ -1644,8 +1644,11 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
      4 pixels (round 86, Sam) */
   .make-elsewhere .btn, .hero-go .btn { width: calc(100% - var(--u) * 3); }
   .make-elsewhere { text-align: start; }
-  .reel-keys { gap: calc(var(--u) * 3) calc(var(--u) * 2); padding: var(--u) calc(0.9rem + var(--u)) calc(0.9rem + var(--u)); }
-  .reel-keys button { padding: 0.3rem 0.35rem; font-size: 0.9375rem; min-height: 2.75rem; white-space: nowrap; }
+  /* the keys 12 pixels apart both ways, 4 of dark between their frames, as on a computer: 8 across stood their cream
+     sides back to back, a bar twice as thick as the frame, notched at its ends (round P9 on a phone); the room comes
+     from inside each, so all four still share one row at 360 */
+  .reel-keys { padding: var(--u) calc(0.9rem + var(--u)) calc(0.9rem + var(--u)); }
+  .reel-keys button { padding: 0.3rem 0.25rem; font-size: 0.9375rem; min-height: 2.75rem; white-space: nowrap; }
   .reel-keys .reel-play { min-width: 3.75rem; }
   .reel-big { font-size: 1.375rem; --big-h: 3.5rem; padding: 0.5rem 1.25rem 0.5rem 1.1rem; }
   .reel-end { padding: 0.5rem 0.75rem; }

@@ -5518,3 +5518,20 @@ they were not checked by speech-to-text this time.
 | Roomy pressed held sideways at 844 x 390 (top) and Very roomy upright at 390 x 844 (bottom), Make it comfy closed: on main (left) and now (right) |
 | --- |
 | ![Two pairs of pictures of a reel's page. In each left picture the bar is on two rows, its Aa key alone on the second, pushing the reel down. In each right picture the bar is on one row, the bar's Make button a little shorter, and the reel is higher.](log/v280-bar-fits-new-spacing.jpg) |
+
+### Version 281
+
+- **On a phone, the player's keys stand apart as on a computer.** Each key's cream frame
+  stands 4 pixels out from it, and a computer keeps its keys 12 pixels apart both ways, so 4
+  of dark run between their frames. A phone kept 12 between the rows but 8 across, so side by
+  side the frames met: two cream sides back to back, a bar twice as thick as the frame,
+  notched at each end where the frames' corners are cut (round P9 on a phone, seen in its
+  pictures at 320). Now a phone keeps 12 both ways, and the room comes from inside each key,
+  0.25rem at each side instead of 0.35rem, so the four still share one row from 360 up,
+  where each word keeps 4.6 pixels to its key's edge (6.5 before); under 360 they go two and
+  two as before. Measured at 320, 360, 375, 390, 412 and 844 x 390 on the home page, a reel's
+  page and the make page: the same rows as before, 12 pixels apart.
+
+| The player's keys at 360 x 740 (top) and 320 x 700 (bottom): before (left) and now (right) |
+| --- |
+| ![Two pairs of pictures of the player's four keys, Back, Play, Next and Sound on, framed in cream on navy. In the left pictures the keys' frames touch side by side, making a thick cream bar between them; in the bottom left the two rows have a dark line between them but the columns do not. In the right pictures every key has its own frame with a thin dark line between it and the next, across and down alike.](log/v281-keys-apart-on-a-phone.jpg) |
