@@ -2422,6 +2422,14 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n\.mine-gone > p \{ display: grid; place-content: center;/);
   });
 
+  it('shows the start of a reel\'s name in the box Rename opens, all of it chosen', () => {
+    // a name longer than the box was shown from its end, "make a proper cup of tea" with How to out of sight: 90 pixels
+    // of it at the biggest letters at 1366, 4 at the usual at 1280 (round 138, Maureen)
+    const mine = readFileSync(root('site/js/mine.js'), 'utf8');
+    assert.match(mine, /box\.focus\(\);\n(?: {8}\/\/[^\n]*\n)+ {8}box\.setSelectionRange\(0, box\.value\.length, 'backward'\);\n {8}box\.scrollLeft = 0;\n/);
+    assert.doesNotMatch(mine, /box\.select\(\)/, 'which chose it all from its end');
+  });
+
   it('gives the keyboard back to Rename or Delete once done with, and leaves the page where it is', () => {
     // the reel's poster had it, and the browser scrolled up to the poster's top to show it: Rename then Escape, Cancel or
     // Save, or Delete then No, moved the reel 150 to 184 pixels down at the biggest letters (round 138, Maureen)
