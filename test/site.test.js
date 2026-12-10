@@ -24,6 +24,7 @@ import { endAtWord, keepStarts, lengthWords, LONG_NAME, READY, ROOM, showOf, STI
 import { rulerTop } from '../site/js/ruler.js';
 import { COPIED_MS, sameSends, sayInRow, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
+import { leadIn } from '../site/js/shots.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { keepNarrator, narratorName, readNarrator, VOICE } from '../site/js/voice.js';
 import { parseReelJson } from '../src/format.js';
@@ -2550,6 +2551,39 @@ describe('any page on paper', () => {
     assert.match(readFileSync(root('site/js/shots.js'), 'utf8'), /if \(shot\.scene\) shot\.canvas\.dataset\.drawn = '';/, 'drawn means its scene is in it');
     // the scenes under a reel are drawn by sheet.js with no data-reel, so the rule above cannot touch them
     assert.doesNotMatch(readFileSync(root('site/js/sheet.js'), 'utf8'), /dataset\.reel|data-reel/);
+  });
+});
+
+describe('a picture on a page', () => {
+  // round P7 on a phone, Maureen: How it works' first step is a scene timed to Peter's words, its first thing 2.1 seconds
+  // in, and as a picture on the page, where he is not speaking, it stood empty for that long as it came into view
+  const frames = (at) => (ms) => {
+    const d = new Uint8ClampedArray(320 * 180 * 4);   // the kit's 320 by 180, a pixel four numbers
+    for (const [from, count, shade] of at) if (ms >= from) d.fill(shade, 0, count * 4);
+    return d;
+  };
+
+  it('knows how long its scene shows its place alone before the first thing in it appears', () => {
+    assert.equal(leadIn(frames([[2100, 315, 200]]), 5000), 2100, 'an icon, more than one pixel in 200');
+    assert.equal(leadIn(frames([[500, 60, 90], [1500, 400, 200]]), 5000), 1500, 'past a star or two twinkling, fewer than one in 200');
+  });
+
+  it('starts at once where something is there from the start, or the place moves, or nothing comes', () => {
+    assert.equal(leadIn(frames([[100, 2000, 200]]), 5000), 0, 'from its first tenth of a second');
+    assert.equal(leadIn((ms) => new Uint8ClampedArray(320 * 180 * 4).fill(ms % 200 ? 50 : 200), 5000), 0, 'the sea, moving all the time');
+    assert.equal(leadIn(frames([]), 5000), 0, 'a picture that stays as it is');
+    assert.equal(leadIn(frames([[4000, 400, 200]]), 5000), 0, 'and it looks only so far into a scene');
+    assert.equal(leadIn(frames([[2100, 400, 200]]), 1500), 0, 'or into one shorter than that');
+  });
+
+  it('passes over all but a beat of it, each time round, and keeps to the end where it was', () => {
+    const shots = readFileSync(root('site/js/shots.js'), 'utf8');
+    assert.match(shots, /\nconst BEAT_MS = 400;/);
+    assert.match(shots, /return Math\.max\(0, leadIn\(look, shot\.span\) - BEAT_MS\);/);
+    assert.match(shots, /shot\.span = durations\[i\];\n\s*shot\.lead = leadOf\(shot\);/);
+    assert.match(shots, /if \(shot\.loop\) return Math\.min\(shot\.span, lead \+ at % \(shot\.span - lead \+ HOLD_MS\)\);/);
+    assert.match(shots, /if \(shot\.hover\) return shot\.over \? lead \+ at % \(shot\.span - lead \+ HOLD_MS\) : null;/);
+    assert.match(shots, /return lead \+ at < shot\.span \? lead \+ at : null;/);
   });
 });
 

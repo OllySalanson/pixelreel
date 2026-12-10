@@ -5342,3 +5342,23 @@ they were not checked by speech-to-text this time.
 | A reel's own page held sideways, on main (left) and now (right): at the biggest letters at 844 x 390 and 667 x 375, and at the usual letters at 740 x 360 |
 | --- |
 | ![Three pairs of a phone on its side showing a reel's page, the bar across the top and the reel's opening picture, The Sky, under it. On the left of each pair the picture runs off the foot of the screen, the gold Play button cut in half in the first two and its frame's foot cut in the third. On the right the picture is a little smaller, all of it on the screen with its frame, and Play stands inside it under the title.](log/v272-the-whole-picture-held-sideways.jpg) |
+
+### Version 273
+
+- **A moving picture on a page starts with something in it.** Each of the page's moving
+  pictures plays a scene from a reel when it comes into view, and a scene timed to Peter's
+  words can wait for its word: How it works' first step opens on its place alone until its
+  first icon, 2.1 seconds in. On the page, where he is not speaking, it stood as an empty dark
+  box for that long as it came into view, as if it had not loaded (round P7 on a phone,
+  Maureen, whose walk pictured it empty a second after it came into view). Now each picture,
+  when its scene arrives, looks for when the first thing in it appears (more than one pixel
+  in 200 changed from its first frame, more than a twinkling star or a drifting cloud change,
+  within its first three seconds) and passes over all but 0.4 seconds of the wait, each time
+  round where it loops. The first step's first icon is in 0.4 seconds after the picture
+  starts, not 2.1. A scene whose first thing comes sooner than that, a place that moves all
+  over (the sea), or a picture that stays as it is, starts as before, and with Pictures move
+  off each still holds its finished picture.
+
+| How it works' first step at the biggest letters on a 390 x 844 phone, a second after it comes into view: on main (left) and now (right) |
+| --- |
+| ![Two pictures of a card numbered 1, Ask for a reel. On the left its picture is an empty dark box. On the right the same picture has a teal question mark in it, labelled A question.](log/v273-pictures-start-with-something.jpg) |
