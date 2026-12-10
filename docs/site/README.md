@@ -6065,3 +6065,25 @@ they were not checked by speech-to-text this time.
 | The privacy page and Make it comfy, on Dark paper with the biggest letters at 1366 x 650: main (left), Read this page to me and Done in cream, and now (right), dark and framed |
 | --- |
 | ![Four pictures of the site on dark navy paper. Top left, the privacy page with a teal Make a pixel reel about this and a bright cream Read this page to me; top right the same with Read this page to me dark navy, framed by a cream line. Bottom left, Make it comfy open with a bright cream Done; bottom right Done dark and framed, like the choices under it.](log/v307-paper-buttons-on-dark-paper.jpg) |
+
+### Version 308
+
+- **On a short laptop screen with the biggest letters, the line under a reel's name is on
+  it.** A 1366 x 768 laptop leaves a page about 650 pixels tall, and there the player is as
+  narrow as it goes (32rem). With the biggest letters, the line over a reel's player (A pixel
+  reel: a short cartoon, read aloud.) pushed the line under the reel's name half under the
+  screen's foot, its letters cut through: Claude is writing it: about half a minute., then
+  Your reel is ready. Press Play to watch it., the one line that says what is happening
+  (round 152, Maureen, at 1366 x 650). On a screen wider than it is tall and under 680
+  pixels high, with the letters that hide it on a phone held upright (the biggest, or any
+  two of bigger, more space between them and OpenDyslexic), that line is now left to a
+  screen reader, as it is on the phone (round P11) and held sideways (Version 272): whoever
+  has those letters chose them on a page of the site. The player keeps its size, the line
+  under its name ends at 640 in 650, not 666, and the frame starts where the make page's
+  does (128, not 154 with the biggest letters), so it no longer drops 26 pixels as Make my
+  reel opens the reel's page. With the usual letters, or Bigger alone, and on a taller
+  screen, it is as it was.
+
+| A reel's page at 1366 x 650 with the biggest letters, just after Make my reel (top) and once the reel is ready (bottom): main (left), its line under the reel's name cut by the screen's foot, and now (right), whole |
+| --- |
+| ![Four pictures of a reel's page on a dark night. On the left, A pixel reel: a short cartoon, read aloud. over the player, Reelie with WRITING under it, then the reel's name, and under it Claude is writing it: about half a minute. with only the top half of its letters on the screen; under that the same with GAS METER and Play, and Your reel is ready. Press Play to watch it. cut the same. On the right there is no line over the player, which starts higher, and both lines under the name are whole.](log/v308-the-line-under-the-name-on-a-laptop.jpg) |

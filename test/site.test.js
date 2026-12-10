@@ -2821,6 +2821,16 @@ describe('a reel\'s own page says what a reel is', () => {
     assert.ok(css.indexOf(upright) > css.indexOf('\n@media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }'), 'after the rules for every screen, so they are the ones taken');
     assert.doesNotMatch(which, /\[data-size="2"\] |\[data-space="3"\] \.|\[data-font="opendyslexic"\] \./, 'not with one of the three alone, where it takes two lines and the player fits under it');
   });
+
+  it('is left to a screen reader with the same letters on a short laptop screen, where it pushed the line under the reel\'s name under the foot', () => {
+    // round 152, Maureen, at 1366 x 650 with the biggest letters: Claude is writing it, then Your reel is ready, cut through
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const which = 'html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) ';
+    const laptop = /\n@media \(orientation: landscape\) and \(max-height: 42\.5rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.ok(laptop.includes(`\n  ${which}.watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }`), 'hidden, but read');
+    assert.ok(laptop.includes(`\n  ${which}.watch:has(.watch-what) { padding-top: 1.25rem; }`), 'the room over the player the make page has, so the frame stays where it is as the reel\'s page opens');
+    assert.ok(css.indexOf(laptop) > css.indexOf('\n@media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }'), 'after the rules for every screen');
+  });
 });
 
 describe('a short laptop screen', () => {

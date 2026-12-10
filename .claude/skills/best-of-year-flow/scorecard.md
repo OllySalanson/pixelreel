@@ -653,9 +653,13 @@ teal button beside them (Version 307 took them). Not faults: the paper buttons o
 (Add Pixel Reel to Claude in the top and foot of the home page, Keep it and Make another reel
 under a reel) are cream on any paper, as the band is night on any; the letter dimmed on Dark
 paper, which is meant to be hard to read; the star at the home page's right edge, the top's
-own sky; 0:40 then 0:39 (round 123). Still to look at: with the biggest letters at 1366 x 650,
-the line under the make page's player while a reel is written, and Your reel is ready, half
-under the window's foot.
+own sky; 0:40 then 0:39 (round 123). Measured after: with the biggest letters at 1366 x 650, the
+line under the reel's name while it is written, and Your reel is ready, ended at 666 in 650,
+cut through its letters, pushed down by the line over the player (Version 308 took it; making
+the player narrower instead only took the picture down a quarter, the line wrapping with it).
+Not faults: the things to try give way to words being typed (on purpose); the empty room
+under a reel's name at its end, full screen, kept so the keys do not move; the key out of
+full screen at the picture's corner.
 
 ## Why each mark under 5
 
@@ -1526,3 +1530,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen, Dark paper: 2. Understand | On Dark paper, a paper button on the paper is a dark card framed in cream (Version 307): every paper button's colours, on the paper or a night band, on the privacy page and the home page with Make it comfy and the Menu open, main and now, and on a made reel's page now, at 1366 x 650 with the biggest letters; the layout check on the home and privacy pages on Dark paper, and the button-pressing check | 4 | 4, until marked again |
 | 10 Dec 2026 | Phone rounds P13 to P15 | Rounds P13 to P15 on a phone on the card: a returning maker, a kept reel with no internet, and a first visitor held sideways from landing to sharing; one question left for Olly (Make my reel cut by the first screen on the make page held sideways) | as P12 | as P12, Come back a firmer 4 |
 | 10 Dec 2026 | Phone round P16 | Round P16 on a phone on the card: a first reel from a photo and a PDF by touch, the whole home page as a reel, and an iPhone SE and a 320 phone from landing to watching; nothing to fix, and nothing left on the phone card but Olly's questions | as P15 | as P15 |
+| 10 Dec 2026 | Maureen, biggest letters, 1366 x 650: 4. Wait | On a short laptop screen with the biggest letters, the line under a reel's name is on it (Version 308): the line's last letters and the frame's top on a reel's page just after Make my reel, ten seconds on and ready, main and now; the frame's top and the line on a reel's page and the make page at eight settings of letters and space, main and now; the layout check on a reel's page and the make page at 1366 x 650 at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
