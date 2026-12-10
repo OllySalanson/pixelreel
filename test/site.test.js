@@ -3335,6 +3335,10 @@ describe('what the make-one box takes, on the home page', () => {
     assert.match(css, /\n\.mynotes-box \{ grid-column: 2; grid-row: 1; width: 100%; min-height: 2\.75rem; padding: 0 0\.25rem 0\.25rem;/, 'and the line\'s words as far from it');
     assert.match(css, /\n\.mynotes-try \{ container-type: inline-size; \}\n@container \(max-width: 16\.5rem\) \{\n {2}\.mynotes-try-one \{ gap: 0\.6rem; padding: var\(--u\) calc\(var\(--u\) \* 3\); \}\n {2}\.mynotes-try-one::before \{ min-inline-size: calc\(var\(--u\) \* 5\); \}\n\}/);
     assert.match(css, /\n@container \(max-width: 16rem\) \{\n {2}\.mynotes-box \{ grid-column: 1 \/ -1;/, 'the line\'s own narrow width, 16rem and its frame\'s 8 pixels less than the list\'s');
+    // on a phone the room inside the panel's edges does not grow with the letters: grown, with the biggest letters in
+    // OpenDyslexic spaced widest the first thing to try and Add a note each took a line more for 2 pixels, and Make my reel
+    // went under the foot of a 360 x 740 screen (round P12 on a phone, Maureen)
+    assert.match(css, /\n@media \(max-width: 30rem\) \{ \.mynotes \{ padding-inline: calc\(var\(--u\) \* 3\); \} \}/);
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--gold\); \}/);
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{ color: transparent; background: var\(--gold\);\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
     // as wide as the panel, never as wide as a long word (1.5 pixels too wide, it scrolled sideways)
