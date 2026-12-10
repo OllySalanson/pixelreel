@@ -1081,6 +1081,14 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
 @media (max-width: 40rem) and (orientation: portrait) and (max-height: 42.5rem) {
   html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) .watch:has(.watch-what) { padding-top: 1.25rem; }
 }
+/* and the same on a short screen wider than it is tall, a laptop's (a 1366 x 768 one leaves a page about 650 tall): there
+   the player is as narrow as it goes, and the line over it pushed the line under the reel's name (Claude is writing it,
+   then Your reel is ready. Press Play to watch it.) half under the screen's foot with the biggest letters, its letters cut
+   through (round 152, Maureen, at 1366 x 650). Without it the player keeps its size, 20 pixels higher */
+@media (orientation: landscape) and (max-height: 42.5rem) {
+  html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) .watch:has(.watch-what) { padding-top: 1.25rem; }
+}
 .watch-before a { text-decoration-color: var(--gold); }
 .watch-before a > span:first-child { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); }
 
