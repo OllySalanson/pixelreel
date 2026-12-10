@@ -449,8 +449,17 @@ describe('a reel kept on the device', () => {
 
   it('is offered on the page for when there is no internet, in a part of it out of sight until there is one to show', () => {
     const offline = sitePage('offline', ORIGIN);
-    assert.match(offline, /<section class="section night cinema" aria-labelledby="yours-title" hidden>/);
+    assert.match(offline, /<section class="section night cinema" id="kept" aria-labelledby="yours-title" hidden>/);
     assert.match(offline, /<ul class="posters" data-kept><\/ul>/);
+  });
+
+  it('is a button away on that page, from under Try again, once there is one to show', () => {
+    // round P14 on a phone: under the test card, the reels kept were more than a screen down on a phone, with nothing at the top to say so
+    const offline = sitePage('offline', ORIGIN);
+    assert.match(offline, /Try again<\/a>\s*(?:<!--[^>]*-->\s*)?<a class="btn btn-paper btn-big" href="#kept" data-to-kept hidden>Your kept reels<\/a>\s*<a class="btn btn-paper btn-big" href="\/">Back to the start<\/a>/);
+    const kept = readFileSync(root('site/js/kept.js'), 'utf8');
+    assert.match(kept, /list\.closest\('section'\)\.hidden = false;\n.*\n {2}for \(const way of document\.querySelectorAll\(`a\[data-to-kept\]\[href="#\$\{list\.closest\('section'\)\.id\}"\]`\)\) way\.hidden = false;/,
+      'shown with the reels it leads to, and only then');
   });
 
   it('is said to be on a phone, an iPad, a tablet or a computer, whichever it is', () => {

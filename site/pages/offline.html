@@ -13,6 +13,8 @@ description: There is no internet just now. Pages of this site you have opened b
       <div class="row">
         <!-- a link to nowhere new asks for this same page again -->
         <a class="btn btn-gold btn-big" href="">Try again</a>
+        <!-- shown by kept.js when a reel is kept here: on a phone the reels kept are more than a screen down, under the test card -->
+        <a class="btn btn-paper btn-big" href="#kept" data-to-kept hidden>Your kept reels</a>
         <a class="btn btn-paper btn-big" href="/">Back to the start</a>
       </div>
     </div>
@@ -23,7 +25,7 @@ description: There is no internet just now. Pages of this site you have opened b
 </section>
 
 <!-- the reels kept on this device, which play with no internet: kept.js fills it in, and shows it if there are any -->
-<section class="section night cinema" aria-labelledby="yours-title" hidden>
+<section class="section night cinema" id="kept" aria-labelledby="yours-title" hidden>
   <canvas class="scene" data-scene="cinema" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="head" data-quiet>

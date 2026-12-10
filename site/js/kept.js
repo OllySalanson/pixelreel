@@ -172,6 +172,8 @@ async function fillShelf(list) {
   }
   if (!list.children.length) return;
   list.closest('section').hidden = false;
+  // and the way to them from the top of the page, which on a phone is more than a screen above them
+  for (const way of document.querySelectorAll(`a[data-to-kept][href="#${list.closest('section').id}"]`)) way.hidden = false;
   startShots(list);
 }
 
