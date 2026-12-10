@@ -351,6 +351,9 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-cap { width: auto; margin: 0; padding: 0.4rem 1rem; align-content: center; }
   .reel.is-full .reel-title, .reel.is-full .reel-time { display: none; }
   .reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
+  /* a line of words in the middle of the room kept for the longest, so it is level with the keys beside it: at the top of
+     it, a scene's one line stood 12 px higher than the keys' middle (round P5 on a phone, Dev). Two lines fill the room. */
+  .reel.is-full .reel-words > p { align-self: center; }
   /* the keys have 12 px clear of the bar and of the screen's foot (more over a phone's home bar, where it says so), and the key
      out of full screen 12 above the bar, its right edge in line with theirs: they had 4, their frames all but touching the bar's
      and the screen's edge (round P1). The keys' 8 px at the right stays, as every pixel there is the words' at the biggest size. */

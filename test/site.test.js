@@ -1907,6 +1907,13 @@ describe('a reel that fills the screen', () => {
     assert.match(side, /\.reel\.is-full \.reel-full \{ bottom: calc\(var\(--u\) \* 4\); right: calc\(var\(--u\) \* 3\); \}/, '12 px above the bar, its right edge on the keys\' right edge');
   });
 
+  it('sets a line of words, on a phone on its side, level with the keys beside it', () => {
+    // round P5 on a phone: a scene's one line stood at the top of the room kept for two, 12 px over the keys' middle
+    const side = /@media \(max-height: 34rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(side, /\n {2}\.reel\.is-full \.reel-words > p \{ align-self: center; \}/);
+    assert.match(side, /\.reel\.is-full \.reel-cap \{[^}]*align-content: center; \}/, 'in the room kept, itself in the middle of the band');
+  });
+
   it('is left with the same button, with F, or with Escape', () => {
     assert.match(code, /aria-label', on \? 'Leave full screen' : 'Fill the screen'\)/);
     assert.match(code, /e\.key\.toLowerCase\(\) === 'f' && this\.fullKey\) this\.toggleFull\(\)/);
