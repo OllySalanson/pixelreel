@@ -636,9 +636,9 @@ every part under them, at 1440, 1536, 1920 and 2560 (Version 303 took it, and wi
 cards' "You're the / one explaining" on two lines). Not faults: the end card full screen, a
 plain sky and Send it to someone (as at any size); the bar full when a reel is ready
 (Version 165); 0:43 and then 0:42 (round 123); Why do cats knead blankets? on two lines (round
-146); the page's sky's own moon at its edge. Still to look at: on the make page and a reel's,
-the player with My notes beside it is wider than the page on a tall big screen (608 against
-680 at 2560 x 1305). Olly's own: the privacy page's Draft, the two makes at the end.
+146); the page's sky's own moon at its edge. Measured after: on the make page and a reel's,
+the player with My notes beside it was wider than the page where the page is over 983 pixels
+tall, 8 pixels past the bar and the foot at each side (Version 305 took it). Olly's own: the privacy page's Draft, the two makes at the end.
 
 ## Why each mark under 5
 
@@ -1472,3 +1472,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee: 3. Start a first reel | My notes' scrollbar is on a track of dusk blue, and never shorter than four times its width (Version 302): the line with a letter pasted in at 1536 x 730 (125%) and 1280 x 800, scrolled to its start, half way and its end, and twelve notes at 1280 x 800, main and now | 3 | 3 |
 | 10 Dec 2026 | Priya, 2560 x 1440: 1. Land | The page has one width, the bar's, so the bar, the top of the home page, every part under it and the foot start and end on one line (Version 303): their left edges at 1280, 1440, 1536, 1920 and 2560, main and now, and the whole home page a screen at a time at 1920; the layout check at 1536, 1920 and 2560 at all 27 settings and the button-pressing check at 1920 | 4 | 4 |
 | 10 Dec 2026 | Jo, phone: 1. Land | The line over a reel ends at the inside of the frame's cream line, as it starts (Version 304): a made reel's page at twelve widths upright from 360 to 1280 and three sideways, on main and now; from 410 to 420 it takes two lines, not one ending 1 to 11 pixels past the frame, and is where it was at every other width; the site's layout and button-pressing checks on a reel's page | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Priya, 2560 x 1440: 3. Start a first reel | A player with My notes beside it is no wider than the page (Version 305): the frame's edges against the bar's and the foot's, and the picture's size, on the make page with 2560 x 1305, 1920 x 1200, 1920 x 1080 and 1536 x 730 of page and on a made reel's page with 1920 x 1080, main and now; the layout check on both at 1920 and the make page at 2560, and the button-pressing check | 4 | 4 |
