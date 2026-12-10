@@ -191,6 +191,9 @@ export async function deleteMine(storage, reel, { ask = fetch } = {}) {
 }
 
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
+/** The day a reel is kept until, its number and month on one line: three across on a phone on its side, "Kept until 9 /
+ * January" broke between them (round P5 on a phone). */
+export const keptDay = (when) => DAY.format(new Date(when)).replace(' ', '\u00a0');
 
 /**
  * Shows the list on the page of your reels (/yours), in the block <div id="mine">, with
@@ -258,7 +261,7 @@ export function startMine() {
       // one made here is theirs, and can be deleted for good; one only opened here can be taken off the list, and its key
       // says so (round 57: "Remove" under one and "Delete" under the other, with nothing to say why they differ)
       const item = el('li', 'mine-reel');
-      const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', reel.expires ? `Kept until ${DAY.format(new Date(reel.expires))}` : '');
+      const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', reel.expires ? `Kept until ${keptDay(reel.expires)}` : '');
       picture(poster, reel.id);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Take off my list');
       keys.append(rename, remove);

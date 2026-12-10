@@ -2651,6 +2651,14 @@ describe('the keys under a reel on Your reels', () => {
     assert.ok(keys - 8 >= frame + 4, 'and the ring round them 4 pixels clear of its frame');
     assert.match(css, /\n\.mine-sure, \.mine-rename \{ align-items: baseline; \}/, 'Save and Cancel, Yes and No, their words on one line');
   });
+
+  it('go three across on a phone on its side, each name on the first screen', () => {
+    // round P5 on a phone: two across at 844 x 390, a picture took the rest of the first screen and every name was under it
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(side, /\n {2}\.yours \{ padding-top: 1\.25rem; \}\n {2}\.posters\.mine-list \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 13rem\), 1fr\)\); \}/);
+    assert.ok(css.indexOf(side) > css.indexOf('\n.posters.mine-list {'), 'after the rule for every screen, so it is the one taken');
+  });
 });
 
 describe('a question\'s + and -', () => {

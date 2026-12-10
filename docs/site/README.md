@@ -5047,3 +5047,22 @@ they were not checked by speech-to-text this time.
 | The bar at 1536 x 730 drawn at 125%: the home page (top), the make page before (middle) and after (bottom) |
 | --- |
 | ![Three pictures of the right end of the dark bar across the top of the site: a button that says Make a pixel reel now, then a Claude box and an Aa box framed in blue. At the top the button is gold. In the middle it is navy with a gold frame that stands out past where the gold button ended, above, below and on both sides. At the bottom the navy button with its gold frame takes exactly the gold button's place.](log/v257-make-page-key.jpg) |
+
+### Version 258
+
+- **Held sideways, Your reels shows each reel's name on the first screen.** On a phone on its
+  side, Your reels were two across: each picture took the rest of the first screen under the
+  bar and the heading, and every name was under it, so which reel was which had to be guessed
+  from its first scene, or scrolled to (round P5 on a phone, Dev: "WHERE IS IT? Outside /
+  Under the stairs" does not say it is the gas meter). Where a phone is on its side they go
+  three across where they fit, with less room over the heading (1.25rem, as a reel's page has
+  when this short), and every name in the first row starts on the first screen: whole at 932 x
+  430, and at 844 x 390 all but the last line of a name of three; its first line at 740 x 360
+  and at 667 x 375, where two still go across. Before, no name was on it at 844, 932 or 740,
+  and at 667 one line just touched its foot. Three across, the day a reel is kept until broke
+  as "Kept until 9 / January": its number and month now keep together (`keptDay`,
+  site/js/mine.js). Upright, and on anything taller, Your reels are as they were.
+
+| Your reels on a phone on its side at 844 x 390, drawn at 2x, the first screen: before (top) and after (bottom) |
+| --- |
+| ![Two pictures of the page Your reels under the dark bar. At the top, two large cards, a house and a question mark under WHERE IS IT?, and a pink piggy bank, fill the screen under the heading, with no names. At the bottom, three smaller cards, the house and question mark, the piggy bank and a sun with a rainbow, each with its name under it: How to read your gas meter, Your pension letter, in plain words, and Why the sky is blue.](log/v258-your-reels-named-on-their-side.jpg) |
