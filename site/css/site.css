@@ -450,6 +450,10 @@ html.reel-filling { overflow: hidden; }
 .section { padding-block: clamp(4.5rem, 9vw, 8.5rem); position: relative; }
 .section-tint { background: var(--tint); }
 .head { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 0.25rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }   /* never wider than the page: with h1 and h2 no wider than it either, a word too long for the screen (a reel's own title, in the biggest letters) breaks rather than widen it */
+/* its margin is for what comes under it in its section: where nothing does (Want one of your own? under a reel, its own
+   or an example's), it stood as room of its own, 100 pixels from its last button to the section's edge on a phone and
+   128 on a laptop, against 60 over its first words (round P8 on a phone, Jo) */
+.head:last-child { margin-bottom: 0; }
 /* its capitals in its middle, as the chip's are (Version 202): the pixel font keeps room above its capitals, and with more
    room above than below them they sat 3 pixels low, 4 with the biggest letters (round 90, Maureen) */
 .eyebrow { margin: 0 var(--u) 1.25rem; padding: 0.15rem 0.8rem 0.35rem; font: 1.5rem/1.1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); max-width: none;

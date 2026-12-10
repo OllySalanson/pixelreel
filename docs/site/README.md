@@ -5383,3 +5383,20 @@ they were not checked by speech-to-text this time.
 | The home page's player 3 seconds after a double-click on its big Play: before (left), stopped at 0:00 with its title gone; after (right), playing |
 | --- |
 | ![Two pictures of the same player. On the left a night sky and hills with no title, the clock at 0:00 of 1:15 and the key under it saying Play; on the right the title PIXEL REEL over the hills, the bar's first mark filling, the clock at 0:03 and the key saying Pause.](log/v274-double-click-is-one-press.jpg) |
+
+### Version 275
+
+- **Want one of your own? ends where its section does.** Under a reel, its own or one of the
+  examples', the section that offers one of your own ends on its heading: its words and its
+  two buttons, with nothing under them. A heading keeps room under it for what comes next in
+  its section, and here nothing did, so that room stood on its own inside the section's own:
+  100 pixels from its last button to the section's edge on a phone, against 56 over its first
+  words, and 183 against 111 on a laptop (round P8 on a phone, Jo, whose marker saw a band of
+  empty cream under See what it is). A heading that is the last thing in its section now
+  keeps no room under it, so the section ends 64 pixels under its last button on a phone,
+  as the home page's sections do, and 119 on a laptop. No other page has a section that ends
+  on its heading; the home page and the make page are as they were.
+
+| Want one of your own? on a reel's page, down to the next section's heading, on a 412 x 915 phone: on main (left) and now (right) |
+| --- |
+| ![Two pictures of a cream section headed Made with Pixel Reel, Want one of your own?, with a gold Make a pixel reel button and a white See what it is button. On the left a deep band of empty cream lies under the buttons before the next section, On one page, Why the sky is blue. On the right that band is about as deep as the room over the section's first words.](log/v275-own-section-even.jpg) |
