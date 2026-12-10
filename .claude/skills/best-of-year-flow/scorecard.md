@@ -985,10 +985,11 @@ pictures), marked by a fresh agent:
 
 Its 3s are what Olly is asked or made: Make a pixel reel about this and Claude named on the
 home page (step 2), and My notes with its arrow beside Make my reel (step 3, 26 November).
-Still to measure: held sideways at 844 x 390 with Lexend and more space, the bar puts Aa on a
-second row and the picture under the screen's foot (on main too, found measuring Version
-278); the four keys of a reel filling the screen sideways, said to be uneven; the Menu's room
-either side of its scroll bar; and the wait's title on two lines, then one.
+Pressing Roomy or Very roomy left the bar's Aa on a second row, and held sideways at 844 x 390
+the picture under the screen's foot, until the page was opened again (found measuring Version
+278): Version 280 took it. Still to measure: the four keys of a reel filling the screen
+sideways, said to be uneven; the Menu's room either side of its scroll bar; and the wait's
+title on two lines, then one.
 
 ## From a shared link: Jo (round 57)
 
@@ -1254,3 +1255,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen: 6. Share | A double-click is one press, on every button and link (Version 277): Aa, the Menu, a question, Sound, a thing to try, Keep it and Delete double-clicked at 1366 x 650 with the biggest letters, before and after; Next and Back still a scene a click; the site's layout and button-pressing checks | 2 | 3 |
 | 10 Dec 2026 | Jo, phone: 1. Land | A reel's own page says what a reel is, over its player (Version 278), as asked: the first screen at 320, 360, 390 and 412 upright, 568, 667, 740 and 844 sideways at all 27 settings, and 1280 x 800, 1366 x 650 and 1536 x 730, on a made reel's page and an example's | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Maureen: 7. Come back | Done with Rename or Delete, the keyboard is back on the button, and the page stays (Version 279): Rename then Escape, Cancel or Save, and Delete then No, at 1366 x 650 with the biggest letters and at 1280 x 800, before and after; the site's layout and button-pressing checks on Your reels | 3 | 3 |
+| 10 Dec 2026 | Sam, phone: 5. Watch | The bar fits itself again when the space between letters changes (Version 280): Roomy and Very roomy pressed in Make it comfy at 844 x 390 held sideways and 390 x 844 upright, the bar's height and the picture's foot after each | 4 on a phone | 4 on a phone, until marked again |
