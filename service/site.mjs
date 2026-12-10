@@ -7,7 +7,7 @@ import { NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
-import { READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { keepStarts, READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { sentWords } from '../site/js/send.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
@@ -283,7 +283,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
 export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting) } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
-  const intro = escapeHtml(waiting ? waitingFor({ state: waiting.state, narrator: waiting.who }).words : reel?.intro ?? 'Sound will start. Use Next and Back any time.');
+  const intro = escapeHtml(waiting ? waitingFor({ state: waiting.state, narrator: waiting.who }).words : keepStarts(reel?.intro ?? 'Sound will start. Use Next and Back any time.'));
   const keyOff = off ? ' disabled' : '';
   // with the big Play over its picture, the key under it plain (big-shown, player.js): it was gold too till the script woke
   return `<div class="reel${off ? ' is-waiting' : ' big-shown'}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>

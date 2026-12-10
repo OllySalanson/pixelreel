@@ -20,7 +20,7 @@ import { canRecord } from '../site/js/hearing.js';
 import { speechHere } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
-import { endAtWord, lengthWords, LONG_NAME, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { endAtWord, keepStarts, lengthWords, LONG_NAME, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { rulerTop } from '../site/js/ruler.js';
 import { COPIED_MS, sameSends, sayOnButton, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -825,7 +825,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(words(page('recording', 'Anna')), /^<p class="on">Anna is recording\u00a0it\. Not long now\.<\/p><p>Claude is writing\u00a0it: about half a minute\.<\/p>/);
     // a page opened once it is made has nothing to wait for, but keeps room for words as long as a scene's longest, as the player
     // keeps it (held), holding none of the reel's own: drawn with its first line alone, it grew a line as its script put them in (round 108)
-    assert.equal(words(page('ready', 'Anna')), `<p class="on">Sound will start. Use Next and Back any time.</p><p data-held>${ROOM}</p>`);
+    assert.equal(words(page('ready', 'Anna')), `<p class="on">Sound will start. Use\u00a0Next and Back any time.</p><p data-held>${ROOM}</p>`);
     assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /reelwho: status\.narrator \? languageName\(status\.narrator\) : 'Peter',/);
   });
 
@@ -843,6 +843,19 @@ describe('waiting for a reel that is being made', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), html = readFileSync(root('site/pages/reel.html'), 'utf8');
     assert.match(css, /\n\.whole \{ display: inline-block; \}/);
     assert.match(html, /<p id="watch-kept"\{\{keptshown\}\}><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until">\{\{reeluntil\}\}<\/span>\.<\/span><\/p>/);
+  });
+
+  it('never ends a line on the first word of a reel\'s next sentence, nor its name on a word left behind, on a phone', () => {
+    // round P4 on a phone, at 412: "Sound will start. Use / Next and Back any time.", "Your pension letter, in / plain words" and "...like this one. It / is free."
+    assert.equal(keepStarts('Sound will start. Use Next and Back any time.'), 'Sound will start. Use\u00a0Next and Back any time.');
+    assert.equal(keepStarts('One. Two three. Four five six.'), 'One. Two\u00a0three. Four\u00a0five six.', 'a sentence of two words ends where the next starts');
+    assert.equal(keepStarts('It costs 2.5 pounds. Then "Utilisez Suivant."'), 'It costs 2.5 pounds. Then "Utilisez Suivant."', 'a number goes on, and two words too long to share any line are left');
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /else p\.textContent = i \? text : keepStarts\(text\);/, 'the player writes it so');
+    assert.match(readFileSync(root('service/site.mjs'), 'utf8'), /: keepStarts\(reel\?\.intro \?\? 'Sound will start\. Use Next and Back any time\.'\)\);/, 'and the page before it');
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-title \{[^}]*text-wrap: balance; \}/);
+    for (const page of ['reel', 'watch']) {
+      assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one\.<\/span> <span class="whole">It is free\.<\/span><\/p>/);
+    }
   });
 
   it('says it is ready the moment it can be played, on the page and to a screen reader, where it would say what Play does', () => {
@@ -3346,7 +3359,7 @@ describe("a reel's own QR code", () => {
     assert.match(watch, /if \(started\) player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ endAtWord, loadReel, ROOM, STILL \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ endAtWord, keepStarts, loadReel, ROOM, STILL \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 

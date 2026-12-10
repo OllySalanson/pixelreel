@@ -4910,3 +4910,23 @@ they were not checked by speech-to-text this time.
 | Make it comfy's Size, Space between letters and lines, and Paper, at 1366 x 650 drawn at 2x, with Cream, Blue and Dark paper chosen (top to bottom): before (left) and after (right) |
 | --- |
 | ![Three pairs of pictures of Make it comfy's choices. On the left, the chosen paper, Cream, Blue or Dark, is gold with a thick dark gold bar under it, while the chosen Normal above it is gold alone. On the right, the chosen paper is gold alone too.](log/v249-chosen-paper-like-the-rest.jpg) |
+
+### Version 250
+
+- **A reel's first words, its name and the line under it break where a reader would.** On a
+  phone, the words under a reel before Play ended a line on the first word of their second
+  sentence ("Sound will start. Use / Next and Back any time."), a made reel's name left a small
+  word behind ("Your pension letter, in / plain words"), and so did the line under "Want one of
+  your own?" ("...like this one. It / is free."), at 412 (round P4 on a phone, Jo, sent a reel
+  with no words). A reel's own first line now keeps the first two words of each later sentence
+  together with a no-break space, as the wait's words already were (`keepStarts`,
+  site/js/reels.js), so it breaks after them: "Sound will start. Use Next / and Back any time.".
+  A reel's name is set as even lines ("Your pension letter, / in plain words"), and the line
+  under "Want one of your own?" keeps "this one." and "It is free." whole. Keeping each
+  sentence whole was tried first, but a sentence too long for one line then took lines of its
+  own: the home page's reel grew a line at 390 and the make page's at 360. As it is, nothing
+  under any reel moved, at 412, 390, 360 or 320.
+
+| The words under a made reel and the line under "Want one of your own?", on its page at 412 x 915 drawn at 2x: before (left) and after (right) |
+| --- |
+| ![Two pairs of pictures. At the top, a dark player's words: on the left, the gold name reads Your pension letter, in, then plain words alone below it, and the white line under it reads Sound will start. Use, then Next and Back any time. On the right, the name reads Your pension letter, then in plain words, and the line reads Sound will start. Use Next, then and Back any time. Below, on cream, under the heading Want one of your own?: on the left the line ends like this one. It, with is free. alone below it; on the right the last line reads this one. It is free.](log/v250-first-words-break-where-a-reader-would.jpg) |

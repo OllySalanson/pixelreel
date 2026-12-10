@@ -66,6 +66,15 @@ export function lengthWords(ms) {
 const together = (words) => (words.length <= 13 ? words.replaceAll(' ', '\u00a0') : words);
 
 /**
+ * A reel's first line under its picture, before Play, with each sentence after the first starting on two words kept
+ * together (as together), so that no line ends on a sentence's first word (round P4 on a phone: "Sound will start.
+ * Use / Next and Back any time."). The wait's own words are glued where they are written (waitingFor).
+ */
+export function keepStarts(line) {
+  return String(line).replace(/([.!?]["')\]]*\s+)(\S+) (?=(\S+))/g, (all, end, first, next) => end + together(`${first} ${next}`).slice(0, first.length + 1));
+}
+
+/**
  * What a reel's page shows while the reel is not ready: { sign, words, part }. `play` is
  * what the service says of it (its state, and how far it has got); `waited` is how many
  * seconds the page has been waiting. `sign` is a word or two for the screen, `words` a

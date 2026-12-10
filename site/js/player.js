@@ -5,7 +5,7 @@
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { endAtWord, loadReel, ROOM, STILL } from './reels.js';
+import { endAtWord, keepStarts, loadReel, ROOM, STILL } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { Player } from '../../src/player.js';
@@ -423,7 +423,7 @@ export class ReelPlayer {
     this.words.replaceChildren(...list.map((text, i) => {
       const p = document.createElement('p');
       if (sentences && i) p.append(...sentencesOf(text).map((sentence) => Object.assign(document.createElement('span'), { textContent: sentence })));
-      else p.textContent = text;
+      else p.textContent = i ? text : keepStarts(text);
       p.classList.toggle('on', i === on);
       if (i && i <= (this.show?.reel.scenes.length ?? 0) && this.show.lang) p.lang = this.show.lang;   // the reel's own lines, in its language; the player's own (the first, and STILL) are in English
       return p;
