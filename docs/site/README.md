@@ -5943,3 +5943,20 @@ they were not checked by speech-to-text this time.
 | A reel's page 2 seconds after Make my reel at 1536 x 730 (125%): a pasted letter on main (top) and now (middle), and a typed question now (bottom) |
 | --- |
 | ![Three strips of the words under a reel being made, each over Claude is writing it: about half a minute. Top, in gold, Dear Customer, Account number…; middle, Your reel; bottom, Why did my energy bill go up…](log/v300-a-letter-is-not-a-name.jpg) |
+
+### Version 301
+
+- **A scene's number is a tab on its card.** Under a reel, each scene's card has its number
+  in a gold square at its top left. It stood 16 pixels over the card and 36 into it, over the
+  corner of the scene's picture, as How it works' steps do on the home page, whose pictures
+  are drawn with that corner empty. A reel's pictures are not: on a phone it stood on a
+  sunset's bands (round P12 on a phone, Jo), and on a computer on a volcano's smoke and the
+  first line of a list. Now it is a tab on the card's top, flush with its left edge, its foot
+  the card's own top line, and over no part of the picture: measured on six scenes at 360,
+  412 and 1280, 36 pixels over each picture on main, none now. The cards stand apart by the
+  tab and the 24 pixels its corner had, and the first card's number is as far under Print it
+  as before. How it works and the printed sheet are as they were.
+
+| A reel's scenes under it, main (left) and now (right): at 412 x 915 (top) and 1280 x 800 (bottom) |
+| --- |
+| ![Pairs of pictures of a reel's scenes as cards, each with a gold number at its top left. On the left the number covers the top left corner of the picture: the volcano's smoke in scene 4 and the list in scene 6 at 1280. On the right the number sits on the card's top edge like a tab, and the whole picture shows.](log/v301-a-scenes-number-is-a-tab.jpg) |
