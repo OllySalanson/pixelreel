@@ -5780,3 +5780,24 @@ they were not checked by speech-to-text this time.
 | A reel's sheet printed: before (left) and now (right) |
 | --- |
 | ![Two parts. At the top, What is Pixel Reel?, nine scenes, printed on US Letter: before, two pages, the first with the title, the square under it, its words beside it and nine cards in three rows, and the second empty but for the line A pixel reel, from pixelreel.pro at its top; now, one page, the square at the top right beside the title, and under the title To hear it read out, point a phone's camera at this square. and A pixel reel, from pixelreel.pro, then the nine cards. Below, How a volcano works on A4 in OpenDyslexic with the biggest letters and widest spacing: before, three cards across, their words in narrow columns, Volcanoes broken into Volcanoe and s, and underground into undergroun and d; now, two cards across, wider, every word whole.](log/v292-the-sheet-fits-its-paper.jpg) |
+
+### Version 293
+
+- **Full screen held sideways leaves the words room.** On a phone on its side a reel that
+  fills the screen puts its words beside its keys, the keys on one row as wide as their words
+  make them. With the biggest letters in OpenDyslexic spaced widest the four keys took 593 of
+  740 pixels, so the words had 106, out of which "numbers," ran under Back, and the picture
+  over them was 184 x 103; at 667 x 375 the words had 33 pixels (round P11 on a phone,
+  Maureen). At its end the end card was taller than that picture and lay over the whole
+  screen, the keys gone. Now the words have at least 30 in every 100 of the width, and the
+  keys may leave their one row, so where four do not fit beside the words they go two by two,
+  one width (Version 291): at 740 x 360 the words have 267 pixels and the picture is 290 x
+  163; at 667 x 375, 194 and 263 x 148; the biggest letters alone at 667 x 375, and bigger
+  letters in OpenDyslexic spaced widest at 740 and 667, go two by two too, nothing running
+  out of the words. At its end Make a pixel reel stands over the picture with Again beside
+  it, as with the usual letters. Bigger letters alone, roomy and the usual letters keep four
+  keys on one row, every pixel where it was, measured at 740 x 360, 667 x 375 and 844 x 390.
+
+| A reel filling the screen of a phone held sideways at 740 x 360, with the biggest letters in OpenDyslexic spaced widest: before (left) and now (right) |
+| --- |
+| ![Two pictures of a phone on its side playing How to read your gas meter, full screen. On the left the meter is small at the top, and under the strip the words Write down the numbers, left to right run in a narrow column under four keys in a row, Back over the word numbers. On the right the meter is bigger, and under the strip the words sit in three lines at the left beside the keys two by two: Back and Pause, Next and Sound on.](log/v293-full-screen-sideways-words-room.jpg) |

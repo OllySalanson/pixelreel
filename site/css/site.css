@@ -373,7 +373,11 @@ html.reel-filling { overflow: hidden; }
 .reel.is-full .reel-cap, .reel.is-full .reel-keys { width: min(100%, 60rem); margin-inline: auto; }
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
 @media (max-height: 34rem) and (orientation: landscape) {
-  :root .reel.is-full { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto auto; }
+  /* the words have at least 30 in every 100 of the width, and the keys go two by two where four do not fit what is left
+     (pairKeys, player.js): in the biggest OpenDyslexic spaced widest, four in a row took 593 of 740 pixels and left the words
+     106, out of which a word ran into Back, and the picture 184 x 103; 33 at 667 x 375 (round P11 on a phone, Maureen). With
+     the usual letters, bigger or roomy, four still fit beside the words, as before */
+  :root .reel.is-full { grid-template-columns: minmax(30%, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto auto; }
   .reel.is-full .reel-screen, .reel.is-full .reel-seek { grid-column: 1 / -1; }
   .reel.is-full .reel-cap { width: auto; margin: 0; padding: 0.4rem 1rem; align-content: center; }
   .reel.is-full .reel-title, .reel.is-full .reel-time { display: none; }
@@ -384,7 +388,7 @@ html.reel-filling { overflow: hidden; }
   /* the keys have 12 px clear of the bar and of the screen's foot (more over a phone's home bar, where it says so), and the key
      out of full screen 12 above the bar, its right edge in line with theirs: they had 4, their frames all but touching the bar's
      and the screen's edge (round P1). The keys' 8 px at the right stays, as every pixel there is the words' at the biggest size. */
-  .reel.is-full .reel-keys { width: auto; margin: 0; flex-wrap: nowrap; align-items: center; padding: calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
+  .reel.is-full .reel-keys { width: auto; margin: 0; flex-wrap: wrap; align-items: center; padding: calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
   .reel.is-full .reel-full { bottom: calc(var(--u) * 4); right: calc(var(--u) * 3); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 0.9375rem; white-space: nowrap; }
 }

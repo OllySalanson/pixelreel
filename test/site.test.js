@@ -1982,7 +1982,17 @@ describe('a reel that fills the screen', () => {
   it('gives the picture all the room its words and buttons leave, and puts the words beside the buttons on a phone on its side', () => {
     assert.match(css, /:root \.reel\.is-full \{ display: grid; grid-template-rows: minmax\(0, 1fr\) auto auto auto;/);
     assert.match(css, /\.reel\.is-full canvas \{ width: min\(100cqw, 100cqh \* 16 \/ 9\); \}/);
-    assert.match(css, /@media \(max-height: 34rem\) and \(orientation: landscape\) \{\s*:root \.reel\.is-full \{ grid-template-columns: minmax\(0, 1fr\) auto;/);
+    const side = /@media \(max-height: 34rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(side, /\n {2}:root \.reel\.is-full \{ grid-template-columns: minmax\(30%, 1fr\) auto;/);
+  });
+
+  it('leaves the words beside the keys, on a phone on its side, at least 30 in every 100 of the width, the keys two by two where four do not fit what is left', () => {
+    // round P11 on a phone, Maureen: in the biggest OpenDyslexic spaced widest, four keys in a row took 593 of 740 pixels, and
+    // left the words 106, out of which a word ran into Back (33 at 667 x 375), and the picture 184 x 103
+    const side = /@media \(max-height: 34rem\) and \(orientation: landscape\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(side, /\n {2}:root \.reel\.is-full \{ grid-template-columns: minmax\(30%, 1fr\) auto; grid-template-rows: minmax\(0, 1fr\) auto auto; \}/);
+    assert.match(side, /\.reel\.is-full \.reel-keys \{ width: auto; margin: 0; flex-wrap: wrap;/, 'a row they can leave, so pairKeys sees four that do not fit and pairs them');
+    assert.doesNotMatch(side, /flex-wrap: nowrap/);
   });
 
   it('keeps its keys, on a phone on its side, clear of the bar and of the screen\'s foot, and the key out of full screen in line with them', () => {
