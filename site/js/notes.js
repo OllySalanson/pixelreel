@@ -7,7 +7,7 @@
 import { count } from './count.js';
 import { endAtWord } from './reels.js';
 import { deviceStorage, mineStorage, rememberMine, unreached } from './mine.js';
-import { base64Of, fileGiven, GivenError, givenFrom, isVideoLink, NOTE_MAX, NOTES_MAX, TEXT_MAX, VIDEO_SAYS } from './given.js';
+import { ABOUT_MAX, base64Of, fileGiven, GivenError, givenFrom, isVideoLink, NOTE_MAX, NOTES_MAX, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
@@ -89,12 +89,17 @@ export const ASKED_MAX = 60;
  * What reel `id` was asked for on the make page, on this device, while its page waits for it:
  * the first note it was asked with, on one line and cut at a word to no more than ASKED_MAX
  * letters; or '' (asked for with a photo or a PDF alone, elsewhere, or already settled).
+ *
+ * Also '' where that note is writing pasted in to explain, not a request: of more than one line
+ * or longer than a request may be, as given.js tells them apart. Its first words are no name:
+ * a letter's are its greeting and the account number under it, and they stood over the reel
+ * and in the tab, "Dear Customer, Account number…" (round 150, Lee), as a PDF's never do.
  */
 export function askedFor(storage, id) {
   let asked;
   try { asked = JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'); } catch { asked = null; }
   const note = Array.isArray(asked) ? asked.find((one) => typeof one === 'string' && one.trim()) : null;
-  if (!note) return '';
+  if (!note || note.trim().includes('\n') || note.trim().length > ABOUT_MAX) return '';
   const line = note.replace(/\s+/g, ' ').trim();
   if (line.length <= ASKED_MAX) return line;
   const room = line.slice(0, ASKED_MAX), space = room.lastIndexOf(' ');

@@ -5927,3 +5927,19 @@ they were not checked by speech-to-text this time.
 | The make page at 360 x 740 with the biggest letters in OpenDyslexic spaced widest, main (left) and now (right) |
 | --- |
 | ![Two pictures of My notes on a phone. Left, Why do cats knead blankets? takes four lines and Add a note two, and only the top edge of Make my reel shows at the foot of the screen. Right, the question takes three lines and Add a note one, and Make my reel shows whole.](log/v299-make-my-reel-on-the-first-screen.jpg) |
+
+### Version 300
+
+- **A letter pasted in is not the reel's name while it is written.** From the make page, a
+  reel's page stands what was asked for over the picture and in the tab until Claude names
+  the reel (Version 120). For writing pasted in to explain, that was its first words: a
+  letter's greeting and the account number under it, "Dear Customer, Account number…" under
+  the picture, and the whole number, 4471 2290 18, in the tab, and so in the browser's
+  history (round 150, Lee, who pasted their energy company's letter as it came). Now writing,
+  told apart from a request as it is when sent (more than one line, or longer than the 600
+  letters a request may be), shows Your reel, as a photo or a PDF always has. A question
+  typed in shows itself, as before.
+
+| A reel's page 2 seconds after Make my reel at 1536 x 730 (125%): a pasted letter on main (top) and now (middle), and a typed question now (bottom) |
+| --- |
+| ![Three strips of the words under a reel being made, each over Claude is writing it: about half a minute. Top, in gold, Dear Customer, Account number…; middle, Your reel; bottom, Why did my energy bill go up…](log/v300-a-letter-is-not-a-name.jpg) |
