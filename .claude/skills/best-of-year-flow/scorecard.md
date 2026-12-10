@@ -423,6 +423,30 @@ as it is recorded, so the length is a reckoning until the last); the first thing
 lines (a little too long for the panel's column at that size, and halved, as every one is); a
 photo given shown as Photo (beside the photo itself, small, which says which it is).
 
+Priya walked again 10 December 2026, round 126, after Version 257 (1280 x 800 with her
+computer's Reduce motion on, the first walk with it), landing to coming back, and opening her
+reel's link in a fresh private window as a reader she sends it to would; marked by a fresh
+agent: Land 3, Understand 4, Start 3, Wait 3, Watch 3, Share 3, Come back 4. Land's and Start's
+3s rest on Olly's own: By invitation, Free small and grey, Works with every Claude plan, My notes
+and Add a note, the send arrow beside Make my reel; Share's on her reader offered My notes and
+the makes beside a reel they were sent (My notes beside every reel, Olly's). Measured: with
+Reduce motion on or Still chosen, a playing reel's picture moved (its hills panning, its title
+rising, its stars twinkling), only its changes of scene cut, since the site's first version
+(firstmate's call: each scene's finished picture, held, next); the words drawn in every picture
+blend at their edges, 21 to 100% of their inked pixels at every size and scale (held for the
+captain); on the page Make my reel opens, Keep, Make another reel, Too much to take in? and the
+day it is deleted came only once Peter's last line was in, while the reel could already be
+played, moving all under them 169 pixels at 1280 x 800, and with them the night band's stars,
+which stand at fractions of its height (Version 259 took the move). Measured, not faults: the
+white line at the reel's end, the keyboard's ring round its bar, put there by the walk's End
+key; the page moving after typing, Pause and Send, the walk's presses; the bar's gold button
+standing to the bar's foot (round 97); the wait's bar full and then empty, and its length
+(round 123); the first thing to try on two lines; the reader's section a deeper cream (the
+tinted section's own); the dark end card (Olly's). Not yet measured: the night band's stars
+moving whenever it changes height; the picture on Your reels' card unevenly scaled (a sun's
+edge 4 pixels on one side and 5 on the other); the question under the picture cut with 150
+pixels to spare while it is written; the paused picture empty at its top.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -963,3 +987,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |
 | 10 Dec 2026 | Lee: 6. Share | Under a reel, one thing is said at a time (Version 255): Send, Keep, Take it off and Send again pressed under a made reel at 1536 x 730 drawn at 125%, 1366 x 650 and 1280 x 800, Too much to take in? measured after each, before and after; the site's button-pressing check on the home page at 1366 and 390 and its layout check on the home and make pages at 1366 | 4 | 4 |
 | 10 Dec 2026 | Lee: 3. Start | On the make page, Make a pixel reel is its own size (Version 257): its gold measured from pictures of the bar on the home page, the make page, Your reels and the Claude page at 1536 x 730 drawn at 125%, 1280 x 800 drawn at 100% and 200%, the biggest letters at 1366 x 650 and a 390 phone, before and after, and pressed | 3 | 3 |
+| 10 Dec 2026 | Priya: 4. Wait | Under a reel being made, everything has its room from the first (Version 259): the night band and everything under the row logged every quarter of a second from Make my reel to the reel made, at 1280 x 800, 1536 x 730 drawn at 125% and 390 x 844, before (moved 169, 169 and 429 pixels) and after (still); the site's layout check on a reel's page while it is made and once it is, at 1280 and 390, and its button-pressing check on the home page | 3 | 3 |

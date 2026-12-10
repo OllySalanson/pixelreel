@@ -920,16 +920,29 @@ describe('waiting for a reel that is being made', () => {
     assert.match(made, /<p id="watch-kept"><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until">8 January<\/span>\.<\/span><\/p>/);
     assert.match(made, /id="watch-another" href="\/make">Make another reel<\/a>/, 'for whoever made it, which only their own device knows (site.css, boot.js)');
     unseen(foot({ reelstate: 'ready', here: 'off' }), 'watch-another');
-    unseen(foot({ reelstate: 'recording' }), 'watch-another');
     assert.match(made, /id="watch-retry" href="\/make" hidden>/);
-    // a reel being written has nothing to send yet; one being recorded can be sent, and nothing else is there until it is made
-    unseen(foot({ reelstate: 'writing' }), 'watch-video', 'watch-keep', 'watch-again', 'watch-kept');
+    // a reel being written has nothing to send yet; one being recorded can be sent; what comes once it is made is there, out
+    // of sight, keeping its room (round 126, Priya: it came as Peter's last line was recorded, and moved all under it 169 pixels)
+    const coming = (html, ...ids) => { for (const id of ids) assert.match(html, new RegExp(`id="${id}"[^>]* data-coming>`), id); };
     assert.match(foot({ reelstate: 'writing' }), /data-says="#watch-sent" hidden>/);
-    for (const state of ['queued', 'recording']) {
-      assert.match(foot({ reelstate: state }), /data-says="#watch-sent">/, state);
-      unseen(foot({ reelstate: state }), 'watch-video', 'watch-keep', 'watch-again', 'watch-kept');
+    for (const state of ['queued', 'writing', 'recording']) {
+      if (state !== 'writing') assert.match(foot({ reelstate: state }), /data-says="#watch-sent">/, state);
+      unseen(foot({ reelstate: state }), 'watch-video');
+      coming(foot({ reelstate: state }), 'watch-keep', 'watch-another', 'watch-again', 'watch-kept');
+      assert.match(foot({ reelstate: state }), /<span id="watch-until">30 September<\/span>/, 'the longest day there is, until it is known');
+      coming(foot({ reelstate: state, here: 'off' }), 'watch-keep', 'watch-kept');
+      unseen(foot({ reelstate: state, here: 'off' }), 'watch-another', 'watch-again');
     }
+    assert.match(foot({ reelstate: 'recording', reelexpires: '2027-01-08T12:00:00.000Z' }), /<p id="watch-kept" data-coming>[\s\S]*<span id="watch-until">8 January<\/span>/, 'or its own day, if it is');
     assert.match(foot({ reelstate: 'failed' }), /data-says="#watch-sent" hidden>/);
+    unseen(foot({ reelstate: 'failed' }), 'watch-video', 'watch-keep', 'watch-another', 'watch-again', 'watch-kept');
+    unseen(foot({ reelstate: 'gone' }), 'watch-keep', 'watch-another', 'watch-again', 'watch-kept');
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.watch-foot \[data-coming\] \{ visibility: hidden; \}\n/);
+    // and they come in their places once it is made, Keep once Peter's last line is in; or go, if it is not made after all
+    const script = readFileSync(root('site/js/watch.js'), 'utf8'), keeping = readFileSync(root('site/js/kept.js'), 'utf8');
+    assert.match(script, /for \(const send of sends\) send\.hidden = false;\n[^\n]*\n[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]:not\(#watch-keep\)'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}\n {6}if \(play\.expires\) \{/);
+    assert.match(script, /for \(const send of sends\) send\.hidden = true;[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}/);
+    assert.match(keeping, /show\(\);\n {4}button\.hidden = false;\n {4}delete button\.dataset\.coming;/);
     // no video made, a service that does not write reels, a day it cannot read
     unseen(foot({ reelstate: 'ready', here: 'off', reelexpires: 'soon' }), 'watch-video', 'watch-again', 'watch-kept');
     assert.match(foot({ reelstate: 'ready', reeldevice: '<b>' }), /Keep it on this &lt;b&gt;/);

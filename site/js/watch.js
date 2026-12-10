@@ -263,6 +263,9 @@ export function startWatching() {
       if (started) player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
       else begin(play, false);
       for (const send of sends) send.hidden = false;
+      // what kept its room under the reel while it was made comes now, as far as it is shown below (Keep once kept.js has
+      // heard Peter's last line): the room kept for anything that is not, goes
+      for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep)')) { coming.hidden = true; delete coming.dataset.coming; }
       if (play.expires) {
         document.getElementById('watch-until').textContent = DAY.format(new Date(play.expires));
         document.getElementById('watch-kept').hidden = false;
@@ -291,6 +294,7 @@ export function startWatching() {
       notes?.gone();   // nor anything to follow
       requestAnimationFrame(draw);
       for (const send of sends) send.hidden = true;   // nothing to pass on
+      for (const coming of document.querySelectorAll('.watch-foot [data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
       say(play.state === 'gone' ? 'This reel has gone. Reels are deleted after 30 days, or sooner if whoever made one asks.' : `Sorry, this reel could not be made. ${play.error ?? ''}`.trim());
       if (play.state === 'failed') document.getElementById('watch-retry').hidden = false;
       return;

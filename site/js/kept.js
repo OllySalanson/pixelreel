@@ -75,8 +75,8 @@ export const keptWords = (ms, expires) => (expires ? `${lengthWords(ms)}, until 
 
 /**
  * The button on a made reel's page that keeps it, or lets it go: <button id="watch-keep">,
- * which says what happened in #watch-keep-says. It is not seen until the reel is ready to
- * play. Someone with Pixel Reel on their home screen has the reel kept without asking.
+ * which says what happened in #watch-keep-says. It is not seen until Peter has recorded the
+ * reel's last line. Someone with Pixel Reel on their home screen has the reel kept without asking.
  */
 function startKeeping(holder) {
   const id = holder.dataset.watch, button = document.getElementById('watch-keep'), says = document.getElementById('watch-keep-says');
@@ -109,6 +109,7 @@ function startKeeping(holder) {
     if (kept) sayInRow(says, `Kept on ${here}. It will play with no internet.`);
     show();
     button.hidden = false;
+    delete button.dataset.coming;   // on the page of a reel that was being made, it was there out of sight, keeping its room
   }, { once: true });
   button.addEventListener('click', async () => {
     if (busy) return;
