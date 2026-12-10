@@ -1286,7 +1286,7 @@ dialog { color: var(--ink); }
 .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .pick span { display: block; padding: 0.55rem 1rem; text-align: center; font-weight: 500; font-size: 1.125rem; line-height: 1.3; background: var(--paper);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-.pick input:checked + span { background: var(--gold); color: #141b2d; font-weight: 700; }
+.pick input:checked + span { background: var(--gold); color: #141b2d; font-weight: 700; }   /* every chosen choice, a paper too: its gold is the mark, as the page itself shows its colour. The chosen paper had a dark gold bar under it as well, which no other chosen choice had (round 113, Maureen) */
 .pick input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
 .f-lexend { font-family: 'Lexend', sans-serif; }
 .f-atkinson { font-family: 'Atkinson Hyperlegible Next', sans-serif; }
@@ -1302,7 +1302,6 @@ dialog { color: var(--ink); }
 .pick .p-rose { background: #fbe9ee; color: #141b2d; }
 .pick .p-lilac { background: #efe9f9; color: #141b2d; }
 .pick .p-night { background: #101a2e; color: #f4f1dc; }
-.pick-paper input:checked + span { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), 0 calc(var(--u) * 3) 0 0 var(--gold-lip); font-weight: 700; }
 .pick-note { flex-basis: 100%; margin-top: 0.25rem; font-size: 1.0625rem; color: var(--ink-soft); }
 .comfort-reset { justify-self: start; padding: 0.25rem 0; font-weight: 500; background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 
