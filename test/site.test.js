@@ -2531,6 +2531,16 @@ describe('on a phone, posters and narrators two across', () => {
     // the rows are a card's four parts, in this order
     assert.match(narratorsHtml(['anna']), /<li class="voice">\s*<p class="voice-name">[^<]+<\/p>\s*<p class="voice-kind">[^<]+<\/p>\s*<button [^>]*>[^<]+<\/button>\s*<label class="voice-pick">/);
   });
+
+  it('keeps a narrator\'s words on one line at 360, with no word alone under the rest', () => {
+    // round P6 on a phone, Sam: A woman's voice was 2 pixels short of its card at 360 and Hear Charles 1.3, so "voice" stood
+    // alone under A woman's in two cards. The narrowest phones' cards have a little less room at their sides
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const narrowest = /\n@media \(max-width: 23\.5rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(narrowest, /\n {2}\.voice \{ padding-inline: 0\.65rem; \}/);
+    assert.ok(css.indexOf(narrowest) > css.indexOf(phone), 'after the phone\'s own, so it is the one taken');
+    assert.match(narratorsHtml(['anna']), /<p class="voice-kind">A woman's voice<\/p>/, 'the words it was measured with');
+  });
 });
 
 describe('a short laptop screen', () => {

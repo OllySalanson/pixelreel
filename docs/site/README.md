@@ -5129,3 +5129,19 @@ they were not checked by speech-to-text this time.
 | The home page's reel at 1280 x 800 with Reduce motion on, 1 and 6 seconds after Play: before (top), its title still rising without its line and its hills elsewhere; after (bottom), the scene's finished picture both times |
 | --- |
 | ![Four pictures of a reel's first scene: PIXEL REEL in gold over night hills, with a moon. Top left, the title higher and no words under it; top right, the words Watch it. Don't read it. under it and the hills moved. Bottom left and right, alike: the title with Watch it. Don't read it. under it.](log/v261-still-while-playing.jpg) |
+
+### Version 262
+
+- **At 360 wide, every narrator's words are on one line.** On a 360 phone, the most common
+  Android width, "A woman's voice" was 2 pixels too wide for its card, so "voice" stood alone
+  under the rest in Anna's and Vera's cards, and "Hear Charles" was 1.3 pixels too wide for its
+  button, so it took two lines and made Hear Paul beside it as tall (round P6 on a phone, Sam).
+  On the narrowest phones (up to 376 wide) the cards have a little less room at their sides,
+  10.4 pixels where they had 12.8, so each fits with about 3 to spare. Every card is now 202
+  tall (Anna's and Vera's row was 226, and Charles's 209), and the six take 645 pixels of the
+  page instead of 700. In bigger letters, Hear Charles can still take two lines, and makes its
+  neighbour as tall, as before.
+
+| The narrators on a phone at 360 x 740, drawn at 2x: before (left) and after (right) |
+| --- |
+| ![Two pictures of the narrator cards, two across. On the left, Anna's and Vera's cards say A woman's, with voice alone on the next line, and their buttons stand lower than in the cards beside them. On the right, every card says its voice on one line, A woman's voice or A man's voice, and every row of cards is the same height.](log/v262-every-voice-on-one-line.jpg) |
