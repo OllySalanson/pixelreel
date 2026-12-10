@@ -5502,3 +5502,19 @@ they were not checked by speech-to-text this time.
 | On Your reels at 1366 x 650 with the biggest letters: Rename pressed (left); Escape on main, where the reel jumped down and the poster has the keyboard (middle); and now, where the page stays and Rename has it (right) |
 | --- |
 | ![Three screens of Your reels. Left: a reel's poster near the top with a box under it holding its name, chosen, and Save and Cancel. Middle: the same poster lower down, outlined in blue, with Rename and Delete under it. Right: the poster where it was on the left, with Rename and Delete under it and a blue outline round Rename.](log/v279-back-to-rename.jpg) |
+
+### Version 280
+
+- **The bar fits itself again when the space between letters changes.** It lets go of one
+  thing at a time until it is on one row, and did so again when the letters' typeface or
+  size changed, but not their spacing, though Roomy and Very roomy widen every word. Pressing
+  one in Make it comfy left Aa on a second row until the page was opened again: held sideways
+  at 844 x 390 the bar grew from 72 to 116 pixels and the reel's picture went under the foot
+  of the screen, and upright at 390 x 844 Very roomy did the same (round P9 on a phone, found
+  measuring Version 278). Now a change of spacing fits it again, as a change of letters does,
+  and as the posters, My notes and the player's keys already did. `scripts/site-fit.js` could
+  not see it: it changes the size with the spacing, and the bar fitted itself to the size.
+
+| Roomy pressed held sideways at 844 x 390 (top) and Very roomy upright at 390 x 844 (bottom), Make it comfy closed: on main (left) and now (right) |
+| --- |
+| ![Two pairs of pictures of a reel's page. In each left picture the bar is on two rows, its Aa key alone on the second, pushing the reel down. In each right picture the bar is on one row, the bar's Make button a little shorter, and the reel is higher.](log/v280-bar-fits-new-spacing.jpg) |

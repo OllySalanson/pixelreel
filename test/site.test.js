@@ -2261,7 +2261,7 @@ describe('before the page is drawn', () => {
     const page = {
       watchers: [], heard: {}, html: { dataset: {}, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : saved) },
-      MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe() {} disconnect() {} },
+      MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
       navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator }, matchMedia: (query) => ({ matches: coarse && query === '(pointer: coarse)' }),
@@ -2443,8 +2443,10 @@ describe('before the page is drawn', () => {
     assert.equal(boot({ fitsFrom: 10 }).page.html.style.said['--bar'], '116.5px', 'or two, where nothing more can go');
   });
 
-  it('fits the bar again when the room or the letters change', () => {
+  it('fits the bar again when the room or the letters change, or the space between them', () => {
     const { bar, page } = boot({ fitsFrom: 2 });
+    // round P9 on a phone: Roomy in Make it comfy left Aa on a second row until the page was opened again
+    assert.deepEqual([...page.watchers[1].options.attributeFilter], ['data-font', 'data-size', 'data-space']);
     for (const again of [page.heard.resize, page.heard.loadingdone, page.watchers[1].run]) {
       bar.dataset.tight = '4';
       again();

@@ -87,10 +87,12 @@
     fit();
   });
   read.observe(root, { childList: true, subtree: true });
-  // Then whenever the room or the letters change.
+  // Then whenever the room or the letters change, or the space between them: Roomy in Make it
+  // comfy left Aa on a second row, and held sideways at 844 x 390 the reel's picture under the
+  // foot of the screen, until the page was opened again (round P9 on a phone).
   addEventListener('resize', fit);
   document.fonts?.addEventListener('loadingdone', fit);
-  new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size'] });
+  new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
 
   // Things to try on the make page (Try one, in My notes) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is
