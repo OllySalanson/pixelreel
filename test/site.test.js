@@ -2833,6 +2833,16 @@ describe('the bar under a reel\'s picture', () => {
   });
 });
 
+describe('the Claude box in the bar across the top', () => {
+  it('keeps as much room on the plug\'s side as on the word\'s, and is as wide as it was', () => {
+    // The plug was pulled 0.2rem out over the room round it: 6 pixels in from the edge, the word 10 (round 129).
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.top-add \{ display: inline-flex; min-width: 2\.75rem; padding-inline: 0\.5rem; gap: 0\.25rem;/, '0.5 a side and 0.25 between, as 0.6 a side, 0.45 between and 0.2 taken back on each side of the plug');
+    assert.match(css, /\n\.top-add \.px \{ width: 1\.75rem; height: auto; \}/, 'the plug pulled over nothing');
+    assert.match(css, /\n {2}\.top-add \{ padding-inline: 0\.3rem; \}/, 'and on a narrow screen, as 0.4 with the plug pulled 0.2 in');
+  });
+});
+
 describe('the link to skip to the main part', () => {
   it('has the bar\'s white ring, as it shows over the bar, not the paper\'s blue, which barely showed on the night there', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');

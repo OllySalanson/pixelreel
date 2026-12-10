@@ -5194,3 +5194,22 @@ they were not checked by speech-to-text this time.
 | The bar on a phone at 360 x 740, drawn at 2x: before (top) and after (bottom) |
 | --- |
 | ![Two pictures of the dark bar at the top of the page: Reelie, then Menu, a gold Make, the plug and Aa. At the top, the plug's and Aa's blue frames almost touch while every other gap is wider; at the bottom, every key is as far from the next.](log/v265-the-bar-evenly-apart.jpg) |
+
+### Version 266
+
+- **The plug in the bar's Claude box is as far in from its edge as the word is from the
+  other.** The plug was pulled 0.2rem out over the room round it, so it stood 6 pixels in from
+  the box's edge and the word 10 from the other (round 129, Maureen, with her browser zoomed to
+  150%, where it showed as the cord nearly touching the frame). Now the box keeps 0.5rem at each
+  side and 0.25rem between the plug and the word, so the box is exactly as wide as before, with
+  the word and with the plug alone, and nothing else in the bar moves; on a narrow screen, where
+  it kept 0.4rem, it keeps 0.3rem, again as wide as before. Read from pictures of the box, the
+  room from its edges to the plug's ink and the word's: 6 and 10 before, 8 and 8 after at 1280 x
+  800, 1536 x 730 and 1920 x 1080; at 150%, 6.7 and 10 before, 8 and 8.7 after; with the biggest
+  letters, 9 and 12 before, 11 and 10 after; in OpenDyslexic, 7 and 13 before, 9 and 11 after,
+  the rest its letters' own room; between 560 and 639 wide, 3 and 6 before, 5 and 4 after. With
+  the plug alone (phones) it is as it was.
+
+| The bar's Claude box: before (left) and after (right); top at 1280 x 800 drawn at 2x, below at 150% |
+| --- |
+| ![Four close-ups of a box with a pixel plug and the word Claude in a blue frame. On the left, the plug's cord nearly touches the frame, with more room after the word. On the right, the room is the same on both sides.](log/v266-claude-box-even.jpg) |
