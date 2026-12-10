@@ -4982,3 +4982,18 @@ they were not checked by speech-to-text this time.
 | Welcome back at the top of the home page at 390 x 844 (top) and 1280 x 800 (bottom), drawn at 2x, with a pink dashed line round what can be pressed: before (left) and after (right) |
 | --- |
 | ![Four close pictures of a teal chip on a dark page saying Welcome back. Your reels, with an arrow. On the left, a pink dashed line runs round its words alone, inside the chip. On the right, the dashed line runs round the whole chip, a little outside its dark frame.](log/v253-welcome-back-a-fingers-height.jpg) |
+
+### Version 254
+
+- **The question about voices says it is about voices.** On the home page's Questions, "Can
+  someone else read it?" asked whether a voice other than Peter's can read a reel aloud, and
+  was answered "Yes. Peter reads it unless you choose Anna, Vera, Stuart, Charles or Paul."
+  Lee, wary, about to give the site a letter with their name and account number on it, read
+  it as whether other people could see what they gave it, and the answer as yes, and a list of
+  people (round 123: "the worst line in the walk for this visitor"). It is now "Can another
+  voice read it?", with the same answer. The Questions reel does not say it, so nothing is
+  recorded again. `scripts/site-fit.js` says all well on the home page at 1366, 390 and 320.
+
+| The question opened on the home page at 1536 x 730 drawn at 125%: before (left) and after (right) |
+| --- |
+| ![Two pictures of the same question box on cream paper, between Is there an app? and Is the code open?, opened, with the answer Yes. Peter reads it unless you choose Anna, Vera, Stuart, Charles or Paul. Pixel Reel cannot copy anybody else's voice. On the left the question is Can someone else read it?; on the right, Can another voice read it?](log/v254-another-voice.jpg) |

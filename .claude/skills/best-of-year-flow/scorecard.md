@@ -399,6 +399,24 @@ it); the box's first line cut by its top edge once her question filled it, at 24
 and a part in her letters, and grown to its most at any size a sliver of the line above showing
 over the first (Version 251 took both).
 
+Lee walked again 10 December 2026, round 123, after Version 251 (1536 x 730 drawn at 125%, as
+their 1920 x 1080 laptop), looking round first (the home page, Questions and its "Can someone
+else read it?", the privacy page), then giving the make page a photo of a direct debit letter
+with the paperclip, the first photo given on a computer, and a question in their own words;
+marked by a fresh agent: Land 3, Understand 2, Start 3, Wait 3, Watch 3, Share 4, Come back 4.
+The Understand 2: the question about voices, "Can someone else read it?", answered "Yes. Peter
+reads it unless you choose Anna, Vera, Stuart, Charles or Paul", read by someone about to give
+it a letter with their name on as whether others could see it (Version 254 took it); and Olly's
+own, the privacy page opening "Draft: not final yet." and no one named behind the site. Its
+first pick, a plain line by the box saying who reads a photo given and whether it is kept, is
+new words about what is kept, for Olly. Measured: on a reel's page, Keep pressed after Send said
+its words on a line of their own under Send's, moving Too much to take in? and the small print
+44 pixels down. Measured, not a fault: the end not seen (the walk's check for Play matched Play
+again, as in rounds 112 and 113); the question under the picture cut while the reel is written
+(the room kept for a long name). Not yet measured: the wait's bar full and then empty, and its
+length and scene marks changing as the reel is timed to its voice; the first thing to try on two
+lines; a photo given shown only as Photo.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -934,3 +952,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen: 3. Start | The line to write in shows whole lines (Version 251): My notes' line with her question and a long note at 1366 x 650 in OpenDyslexic at the biggest letters, 1280 x 800, 1536 x 730 in Atkinson and the biggest Lexend, written to its end; empty at 390, 320 and 1366 against main; in dark and light high contrast; the site's layout check at all 27 settings on the home and make pages and its button-pressing check, at 1366 and 390 | 3 | 3 |
 | 10 Dec 2026 | Dev, phone: 1. Land | Round P5's walk as Dev marked; the button that makes a reel is named with the words seen on it (Version 252): its name in the page's accessibility tree and the words seen on it at 320, 360, 390, 412, sideways at 844 and 1280, and the bar at every Make it comfy setting | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Welcome back can be pressed anywhere on it, and is a finger's height (Version 253): what a press reaches, found point by point, at 390, 320 and 1280 with the usual and the biggest letters, and a press on it opening Your reels | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |

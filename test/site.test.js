@@ -2077,9 +2077,9 @@ describe('who reads', () => {
   });
 
   it('no longer says there is only Peter, but still says Pixel Reel cannot copy anybody else', () => {
-    assert.match(home, /<summary>Can someone else read it\?<\/summary>\s*<p>Yes\. Peter reads it unless you choose Anna, Vera, Stuart, Charles or Paul\. Pixel Reel cannot copy anybody else's voice\.<\/p>/);
+    assert.match(home, /<summary>Can another voice read it\?<\/summary>\s*<p>Yes\. Peter reads it unless you choose Anna, Vera, Stuart, Charles or Paul\. Pixel Reel cannot copy anybody else's voice\.<\/p>/);
     assert.match(sitePage('home', 'https://reels.example', { narrators: ['anna'] }), /unless you choose Anna\. Pixel Reel/);
-    assert.match(plain, /<summary>Can someone else read it\?<\/summary>\s*<p>Not here, yet\. Peter reads every reel\. Pixel Reel cannot copy anybody's voice\.<\/p>/);
+    assert.match(plain, /<summary>Can another voice read it\?<\/summary>\s*<p>Not here, yet\. Peter reads every reel\. Pixel Reel cannot copy anybody's voice\.<\/p>/);
     for (const page of [home, plain, html.press, html.terms]) assert.doesNotMatch(page, /one voice|only me|always the same voice/i);
     assert.match(home, /Peter reads your pixel reel, unless you would rather hear someone else\./);
     const peter = parseReelJson(readFileSync(root('reels/site-peter/reel.json'), 'utf8'));
