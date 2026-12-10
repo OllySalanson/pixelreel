@@ -5726,3 +5726,24 @@ they were not checked by speech-to-text this time.
 | A reel's own page at 360 x 740 with the biggest letters in OpenDyslexic spaced widest: before (left) and now (right) |
 | --- |
 | ![Two phone screens of the page for How to read your gas meter. On the left, under the bar, the words A pixel reel: a short cartoon, read aloud. over four lines, then the player: the picture with Play, the clock bar, and the reel's name over three lines, and at the foot only Sound will start. On the right the line is gone and the player starts just under the bar: the picture, the reel's name, the whole of its words, Sound will start. Use Next and Back any time., and the tops of Back and Play at the foot.](log/v290-line-left-to-a-reader-upright.jpg) |
+
+### Version 291
+
+- **Keys two by two are one width.** Where a player's four keys cannot share a row they go two
+  by two in two columns, each meant to be half the row. But a column of `1fr` is never
+  narrower than its words on one line, and in a pair they keep to one line where they fit, so
+  with the biggest letters in OpenDyslexic spaced widest Sound on took 171 pixels at 360 to
+  Back's 81, and stood 16 pixels into the row's room at its right: 7 pixels to the frame
+  there, 23 at the left (round P11 on a phone, Maureen). Bigger letters in OpenDyslexic
+  spaced widest made 71 and 151 at 320, 4 pixels to the frame, and the biggest letters 130
+  and 243 on a laptop at 1024 x 768. Now the columns are always half the row each, and where
+  a key's words do not fit their half they take two lines, as Version 139's did where they
+  did not fit at all. Measured on a reel's page at 320, 360, 390 and 412 with the usual
+  letters, bigger, the biggest, and the most of all three, and on the home page, the make page
+  and a reel's page at 768, 1024 and 1280: every pair one width, the same room at both sides.
+  Where Sound on takes two lines the keys are 10 pixels taller, and a laptop's first row of
+  keys stands where it did.
+
+| A reel's keys at 360 x 740 with the biggest letters in OpenDyslexic spaced widest: before (left) and now (right) |
+| --- |
+| ![Two phone screens of a reel's player, its words over four keys two by two. On the left Back and Next are narrow and Play and Sound on twice as wide, Sound on all but touching the player's right edge. On the right the four are one width, the same room at both sides, Sound on over two lines.](log/v291-paired-keys-one-width.jpg) |

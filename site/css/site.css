@@ -434,7 +434,10 @@ html.reel-filling { overflow: hidden; }
 .reel-keys button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 1rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
 @media (hover: hover) { .reel-keys button:hover { background: #2f5d8a; } }
-.reel-keys.paired { display: grid; grid-template-columns: 1fr 1fr; }
+/* two columns of one width, however wide a button's words: in columns of 1fr, Sound on unbroken in the biggest OpenDyslexic
+   spaced widest took 171 pixels to Back's 81 at 360 and stood 16 into the row's room at its right (round P11 on a phone,
+   Maureen). Too wide for its half, a button's words take two lines (pairKeys, player.js) */
+.reel-keys.paired { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .reel-keys.paired button { white-space: nowrap; }
 .reel-keys.paired.wordy button { white-space: normal; }   /* words on two lines in a pair, where one will not fit (pairKeys, player.js); outweighs a phone's nowrap */
 .reel-keys button > span { grid-area: 1 / 1; }
