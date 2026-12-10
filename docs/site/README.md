@@ -5704,3 +5704,25 @@ they were not checked by speech-to-text this time.
 | A reel's sheet printed: before (left) and now (right) |
 | --- |
 | ![Two parts. At the top, the sheet of How a volcano works printed on A4 with the biggest letters chosen: on the left the title, the square to scan and six cards in small print, as at the usual size; on the right the same sheet with bigger words, the cards taller. Below, the same sheet of What is Pixel Reel? on A5 at the usual size, the foot of page 1 above a grey bar and the top of page 2 below it: on the left the foot of page 1 has three small open boxes, the tops of the numbers 4, 5 and 6, and on page 2 the numbers are cut at the top; on the right page 1's foot is empty and each number on page 2 is whole over its card.](log/v289-print-at-your-size.jpg) |
+
+### Version 290
+
+- **On a phone held upright with big letters, the reel's words are on its first screen.** The
+  line over a reel's player on its own page, "A pixel reel: a short cartoon, read aloud.",
+  took its room from the room over the player, which is room enough for it in one line or
+  two. With the biggest letters in OpenDyslexic spaced widest it took four lines, 197 pixels
+  at 360 x 740, so the first screen held the bar, that line and the picture, and the reel's
+  words ran under its foot after "Sound will start." (round P11 on a phone, Maureen). The
+  biggest letters, or any two of bigger letters, more space between them and OpenDyslexic,
+  made it three lines or four and pushed the keys under the foot. There, as held sideways
+  (Version 272), it is now left to a screen reader, and the player has the room over it it
+  had without the line: at 360 x 740 with the most of all three the picture starts 128
+  pixels down, not 309, and the words end at 670, on the screen; with the biggest letters and
+  one other the first row of keys, Back and Play, is on it too. With one of the three alone
+  it takes two lines and the player fits under it at 360 and 390, so it stays, as it does
+  with the usual letters. Measured at 360 x 740 and 390 x 844 with each of the three, each
+  two of them and all three.
+
+| A reel's own page at 360 x 740 with the biggest letters in OpenDyslexic spaced widest: before (left) and now (right) |
+| --- |
+| ![Two phone screens of the page for How to read your gas meter. On the left, under the bar, the words A pixel reel: a short cartoon, read aloud. over four lines, then the player: the picture with Play, the clock bar, and the reel's name over three lines, and at the foot only Sound will start. On the right the line is gone and the player starts just under the bar: the picture, the reel's name, the whole of its words, Sound will start. Use Next and Back any time., and the tops of Back and Play at the foot.](log/v290-line-left-to-a-reader-upright.jpg) |
