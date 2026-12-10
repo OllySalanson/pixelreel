@@ -987,8 +987,8 @@ describe('waiting for a reel that is being made', () => {
 
   it('keeps the room of the tallest name it has been given, before a reel opens and after', () => {
     // a pretend player: its names box is as tall as the lines of its name, each a line of 10 characters
-    const cap = { style: { minHeight: '' }, getBoundingClientRect: () => ({ height: Math.ceil(title.textContent.length / 10) * 31 }) };
-    const title = { textContent: 'Why do cats knead blankets?', offsetWidth: 300, parentElement: cap };
+    const cap = { style: { minHeight: '' }, classList: { add() {}, remove() {} }, getBoundingClientRect: () => ({ height: Math.ceil(title.textContent.length / 10) * 31 }) };
+    const title = { textContent: 'Why do cats knead blankets?', offsetWidth: 300, parentElement: cap, getBoundingClientRect: () => cap.getBoundingClientRect() };
     const reelPlayer = Object.assign(Object.create(ReelPlayer.prototype), { title, time: { textContent: '' }, show: null, names: [] });
     reelPlayer.holdCaption();
     assert.equal(cap.style.minHeight, '', 'nothing to keep room for yet');
@@ -1004,6 +1004,33 @@ describe('waiting for a reel that is being made', () => {
     title.offsetWidth = 0;
     reelPlayer.holdCaption();
     assert.equal(cap.style.minHeight, '', 'but for a full screen, which has no names under its picture');
+  });
+
+  it('gives a name that would take three lines beside its time the whole width, the time under it, where that takes less room', () => {
+    // round P11 on a phone, Maureen: with the biggest letters at 360, "3. Read / left / to right" beside "0:19 / 0:39"
+    // a pretend player: a name's lines hold 10 characters beside its time and 30 with the time under it, which takes a line of its own
+    const classes = new Set();
+    const lines = () => Math.ceil(title.textContent.length / (classes.has('time-under') ? 30 : 10));
+    const cap = { style: { minHeight: '' }, classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name) },
+      getBoundingClientRect: () => ({ height: (lines() + (classes.has('time-under') && time.textContent ? 1 : 0)) * 30 }) };
+    const title = { textContent: '', offsetWidth: 300, parentElement: cap, getBoundingClientRect: () => ({ height: lines() * 30 }) };
+    const time = { textContent: '' };
+    const player = (name, names = []) => Object.assign(Object.create(ReelPlayer.prototype), { title, time, names, show: { reel: { title: name, scenes: [] }, line: { total: 39000 } } });
+    title.textContent = 'How to read your gas meter';
+    player('How to read your gas meter').holdCaption();
+    assert.ok(classes.has('time-under'), 'three lines beside it, one under it with the time');
+    assert.equal(cap.style.minHeight, '60px', 'the room that takes, not the 90 beside it');
+    assert.equal(title.textContent, 'How to read your gas meter', 'and the name it showed shows again');
+    title.textContent = 'Why the sky is blue';
+    player('Why the sky is blue').holdCaption();
+    assert.ok(!classes.has('time-under'), 'on two lines beside it, it stays there');
+    assert.equal(cap.style.minHeight, '60px');
+    player('Why the sky is blue', ['What makes the sky look blue to us?']).holdCaption();
+    assert.ok(!classes.has('time-under'), 'a long name with no time beside it, what was asked for, is no reason to move it');
+    assert.equal(cap.style.minHeight, '120px');
+    const code = readFileSync(root('site/js/player.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(code, /if \(under < most - 0\.5\) most = under;\n {6}else cap\.classList\.remove\('time-under'\);/);
+    assert.match(css, /\n\.reel-cap\.time-under \{ grid-template-columns: minmax\(0, 1fr\); \}\n\.reel-cap\.time-under \.reel-time \{ text-align: left; \}/);
   });
 
   it('says which of the two jobs is being done, in a word for the screen and a plain sentence', () => {
@@ -1675,8 +1702,9 @@ describe('the names under a reel\'s picture', () => {
   // a narrow player: the reel's own name takes two lines, its scenes' one
   const lines = { 'How to make a proper cup of tea': 2, '1. A proper cup of tea': 1, '2. Boil the kettle': 1, '2. Boil the kettle, then let it stand a moment': 3 };
   const caption = (now, scenes) => {
-    const cap = { style: { minHeight: '' } }, title = { textContent: now, offsetWidth: 300, parentElement: cap };
+    const cap = { style: { minHeight: '' }, classList: { add() {}, remove() {} } }, title = { textContent: now, offsetWidth: 300, parentElement: cap };
     cap.getBoundingClientRect = () => ({ height: 100 + 31 * lines[title.textContent] });
+    title.getBoundingClientRect = () => ({ height: 31 * (lines[title.textContent] ?? 1) });
     return { title, time: { textContent: '' }, cap, names: [], show: { line: { total: 47000 }, reel: { title: 'How to make a proper cup of tea', scenes: scenes.map((name) => ({ title: name })) } } };
   };
   const hold = (r) => (ReelPlayer.prototype.holdCaption.call(r), r);
@@ -1684,8 +1712,9 @@ describe('the names under a reel\'s picture', () => {
   it('measure each name beside the time it is shown with, so leaving a full screen, or a reel ending, moves nothing', () => {
     // round 112, 1280 x 800: what was asked for, on one line beside no time while the reel was made, took two beside 0:05 / 0:47
     // once it played; leaving full screen measured it there, and everything under the picture moved down 37 pixels
-    const cap = { style: { minHeight: '' } }, title = { textContent: 'Why the sky is blue', offsetWidth: 300, parentElement: cap }, time = { textContent: '' };
+    const cap = { style: { minHeight: '' }, classList: { add() {}, remove() {} } }, title = { textContent: 'Why the sky is blue', offsetWidth: 300, parentElement: cap }, time = { textContent: '' };
     cap.getBoundingClientRect = () => ({ height: 100 + 31 * Math.ceil((title.textContent.length + time.textContent.length) / 45) });   // 45 letters to a line, the time's among them
+    title.getBoundingClientRect = () => ({ height: 31 * Math.ceil((title.textContent.length + time.textContent.length) / 45) });
     const r = { title, time, cap, names: ['What do the new rules on AI chatbots mean?', 'Why the sky is blue'], show: { line: { total: 47000 }, reel: { title: 'Why the sky is blue', scenes: [{ title: 'Light' }] } } };
     hold(r);
     assert.equal(r.cap.style.minHeight, '131px', 'what was asked for, beside no time as it was shown: one line');

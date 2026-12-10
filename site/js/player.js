@@ -634,21 +634,41 @@ export class ReelPlayer {
   holdCaption() {
     const cap = this.title.parentElement, reel = this.show?.reel;
     cap.style.minHeight = '';
+    cap.classList.remove('time-under');
     if ((!reel && !this.names.length) || !this.title.offsetWidth) return;   // nothing to keep room for yet, or a full screen, which has no names under its picture
     const now = this.title.textContent, time = this.time.textContent, total = this.show?.line?.total;
-    let most = cap.getBoundingClientRect().height;   // as it stands
-    const measure = (names, length) => {
-      this.time.textContent = length;
-      for (const name of names) {
-        this.title.textContent = name;
-        most = Math.max(most, cap.getBoundingClientRect().height);
+    // the room the tallest name takes, and the tallest a name beside a time is
+    const tallest = () => {
+      this.title.textContent = now;
+      this.time.textContent = time;
+      let most = cap.getBoundingClientRect().height, named = 0;   // as it stands
+      const measure = (names, length) => {
+        this.time.textContent = length;
+        for (const name of names) {
+          this.title.textContent = name;
+          most = Math.max(most, cap.getBoundingClientRect().height);
+          if (length) named = Math.max(named, this.title.getBoundingClientRect().height);
+        }
+      };
+      if (reel) {
+        measure([reel.title], clockTime(total));
+        measure(reel.scenes.map((scene, i) => `${i + 1}. ${scene.title}`), widestTime(total, widthIn(this.time)));
       }
+      measure(this.names, '');
+      return { most, named };
     };
-    if (reel) {
-      measure([reel.title], clockTime(total));
-      measure(reel.scenes.map((scene, i) => `${i + 1}. ${scene.title}`), widestTime(total, widthIn(this.time)));
+    const beside = tallest(), named = beside.named;
+    let most = beside.most;
+    // A name three lines tall beside its time has the whole width, with the time under it, where
+    // that takes less room: with the biggest letters on a phone, "3. Read / left / to right" beside
+    // "0:19 / 0:39" (round P11 on a phone, Maureen). On two lines it stays beside it, as everywhere.
+    this.title.textContent = 'x';
+    if (named > 2.5 * this.title.getBoundingClientRect().height) {
+      cap.classList.add('time-under');
+      const under = tallest().most;
+      if (under < most - 0.5) most = under;
+      else cap.classList.remove('time-under');
     }
-    measure(this.names, '');
     this.time.textContent = time;
     this.title.textContent = now;
     cap.style.minHeight = `${most}px`;

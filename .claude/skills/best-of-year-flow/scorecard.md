@@ -1097,10 +1097,11 @@ player took 197 pixels at 360 x 740 and pushed the reel's words under the screen
 Back's, 16 pixels into the row's room at its right (Version 291 makes them one width); in full
 screen held sideways the four keys in a row left the words 106 pixels, a word ran out into Back,
 and the picture was 184 x 103 (33 pixels of words at 667 x 375) (Version 293 gives the words 30
-in 100 of the width, the keys two by two); the reel's name takes three lines beside its clock.
-Its 3s are Olly's again where they are Claude, By invitation and the privacy draft, and mine to
-measure where they are the phone's: Aa left the bar at the biggest letters (Version 294 keeps it
-there after the plug has gone), and the make page's Make my reel is under its first screen.
+in 100 of the width, the keys two by two); the reel's name took three lines beside its clock
+(Version 295 puts the clock under it where that is shorter). Its 3s are Olly's again where they
+are Claude, By invitation and the privacy draft, and mine to measure where they are the phone's:
+Aa left the bar at the biggest letters (Version 294 keeps it there after the plug has gone), and
+the make page's Make my reel is under its first screen.
 
 ## From a shared link: Jo (round 57)
 
@@ -1381,3 +1382,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Priya, printing: 6. Share | A reel's sheet fits the paper it is printed on: the square beside the reel's name and the line where it came from under it, and three scenes across only where each is wide enough for its longest words whole (Version 292): Chrome's own PDF of the seven examples' sheets and a made reel on Letter, A4 and A5 at eight Make it comfy settings, pages counted and every word checked laid out at each paper's width, before and after; the sheet's part of a reel's page the same to the pixel on a screen at 1280 and 390; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | Full screen held sideways leaves the words room, the keys two by two where four do not fit beside them (Version 293): a reel full screen at 740 x 360, 667 x 375 and 844 x 390 with the usual, bigger, roomy, biggest, all three and bigger with OpenDyslexic spaced widest, on main and now; the words 267 pixels, not 106, the picture 290 x 163, not 184 x 103 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 1. Land | Aa stays in the bar after Claude's plug has gone, Reelie smaller and Menu, Make and Aa a little narrower before it goes (Version 294): the home page's bar at 320, 360, 390 and 412 with seven settings, on main and now; Aa in the bar in every case but 320 with two or three raised; the layout check on the home, make, a reel's and Claude's pages at 320, 360 and 390 |
+| 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | A name that would take three lines beside its time has the whole width, the time under it, where that keeps less room (Version 295): the room under the picture of a reel's page at 320, 360, 390 and 412 with seven settings, and of every player on three pages at 768, 1024 and 1280, on main and now; less in every case it changes, the same in every other |
