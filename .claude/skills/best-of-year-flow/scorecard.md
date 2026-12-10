@@ -855,12 +855,15 @@ Measured before believed:
 
 1. Pressing Biggest, Maureen's first thing, moved the key 240 pixels from under her finger and
    Done from the top right to under the panel's name (step 1's Polish 3): Version 267 took it.
-2. Still to measure: words left alone on a line at the biggest letters (Hear any / words /
-   you press, The ones / people / ask most, not sent to a voice / company., Make a pixel /
-   reel and Add to your / phone in the menu), the questions' short first lines (Does it /
-   cost anything?), the teal By invitation, for / now. Hello., Your choices are remembered
-   kept narrow; held sideways, the reel's Play cut by the screen's foot; the end's card high
-   in its picture.
+2. At the biggest letters, "sent to a voice / company.", "No / adverts.", "at a / glance.", "no /
+   internet.", the Menu's "Make a pixel / reel" and "Add to your / phone", and the hello's "By
+   invitation, for / now. Hello." (step 1's and 2's Polish 3): Version 269 took them. Kept:
+   "Hear any / words / you press" (two lines need 10 pixels more than the button has beside
+   its picture), "The ones / people / ask most." (three even lines), the questions' "Does it /
+   cost anything?" (balanced on purpose, Version 238), and "Your choices are remembered" in
+   three lines (two do not fit).
+3. Still to measure: held sideways, the reel's Play cut by the screen's foot; the end's card
+   high in its picture.
 
 ## From a shared link: Jo (round 57)
 
@@ -1105,6 +1108,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Sam, phone: 7. Come back | On a phone, a poster's kind and its day stand as far apart as on a computer (Version 263): where each part of a poster's foot stood on Your reels at 360, 390 and 320, and whether the home page's posters put their length under their kind at 360 to 640, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Sam, phone: 1. Land | The bar's keys stand evenly apart (Version 265): each gap between the bar's keys, frame to frame and frame to gold, and the step at which the bar lets go of things, at twelve widths from 320 to 1536 with main's stylesheet and with this | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Maureen, phone: 1. Land | In Make it comfy, the choice pressed stays where it was pressed, and Done stays at the top right (Version 267): where Biggest, Done and the panel's name stood before and after Biggest and then OpenDyslexic were pressed, at 360, 390 and 1280, and the panels at 320 to 1366 at all 27 settings | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Maureen, phone: 2. Understand | At the biggest letters on a phone, no card, menu row or hello ends on a word alone (Version 269): every line of words on the home page and in the Menu at 320, 360 and 390, at the usual, Bigger and Biggest letters, and at 1280 | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 5. Watch | On a full screen held sideways, a line of words is level with the keys (Version 256): the words' middle and the keys' scene by scene through a reel at 844 x 390, 932 x 430, 740 x 360 and 667 x 375, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Held sideways, Your reels shows each reel's name on the first screen (Version 258): where each name in the first row ends, line by line, at 844 x 390, 932 x 430, 740 x 360 and 667 x 375 before and after, Rename three across, and the kept day on one line | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |

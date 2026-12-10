@@ -225,6 +225,10 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
 .chip-back { display: none; }
 :root[data-mine] .chip-back { display: inline-block; }
 :root[data-mine] .chip-hello { display: none; }
+/* where its words take two lines, the first is the whole of "By invitation, for now." and the second "Hello.", not "By invitation,
+   for / now. Hello." (round P7 on a phone, the biggest letters), and where even that is too long, "By invitation, / for now.
+   Hello.": the page's words in a paragraph would not leave Hello. alone, but here it is a sentence of its own */
+.chip-hello { text-wrap: wrap; }
 .chip-back a { color: inherit; text-decoration-thickness: 0.1em; text-underline-offset: 0.15em; }
 /* the whole chip is the way to them, frame and all, and a finger's height: only its words could be pressed, 29 pixels
    of them, where a phone's finger wants 44 (round P5 on a phone, Dev) */
@@ -478,7 +482,7 @@ html.reel-filling { overflow: hidden; }
 .specimen-words { margin-top: 0.2rem; font-size: 1.1875rem; line-height: 1.4; }
 .points { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem 2rem; }
 .point .px { margin-bottom: 0.75rem; }
-.point p { margin-top: 0.35rem; font-size: 1.125rem; color: var(--ink-soft); }
+.point p { margin-top: 0.35rem; font-size: 1.125rem; color: var(--ink-soft); text-wrap: balance; }   /* not "you can take in at / a glance." at the biggest letters on a phone (round P7): short words, as a person's */
 
 /* how it works */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); counter-reset: step; }
@@ -812,7 +816,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 [data-px-foot="2"] { --px-foot: 2; }
 [data-px-foot="3"] { --px-foot: 3; }
 [data-px-foot="4"] { --px-foot: 4; }
-.facts p { margin-top: 0.35rem; font-size: 1.125rem; color: var(--ink-soft); }
+.facts p { margin-top: 0.35rem; font-size: 1.125rem; color: var(--ink-soft); text-wrap: balance; }   /* not "sent to a voice / company." or "No / adverts." at the biggest letters on a phone (round P7) */
 /* In a row of cards (Who it's for, the points under What is it?, Good to know), each picture,
    title and line of words starts level with its neighbours', however many lines a title takes:
    one title on two lines put the words of its card 30 to 39 pixels lower than theirs. (On a
@@ -1368,7 +1372,7 @@ dialog { color: var(--ink); }
 .menu-list [aria-current="page"] { background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), inset calc(var(--u) * 2) 0 0 0 var(--gold); }
 .menu-list [aria-current="page"]::after { content: 'You are here'; flex: none; padding: 0.2rem 0.5rem 0.25rem; font: 1.25rem/1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); }
 /* the words sit beside the picture while their longest one has room there, and go under it when it has not */
-.menu-list span:last-child { flex: 1 1 9ch; }
+.menu-list span:last-child { flex: 1 1 9ch; text-wrap: balance; }   /* as Make it comfy's: not "Make a pixel / reel" or "Add to your / phone" at the biggest letters on a phone (round P7) */
 /* and where one row's have not, every row's go under its picture, so the rows look alike (lineUpRows, menu.js) */
 .menu-list.words-under span:last-child { flex-basis: 100%; }
 .menu-list .px { flex: none; width: 2.25rem; height: auto; }
