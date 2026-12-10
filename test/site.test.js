@@ -2687,6 +2687,20 @@ describe('a reel\'s own page says what a reel is', () => {
     const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(side, /\n {2}\.watch-what \{ width: max-content; max-width: calc\(\(100vw - 100%\) \/ 2 \+ 100% - var\(--gutter\) - 2 \* var\(--u\)\); \}/, 'held sideways, as wide as the page lets it');
   });
+
+  it('is left to a screen reader on a phone held upright where it would take three lines or more', () => {
+    // round P11 on a phone, Maureen: with the biggest letters in OpenDyslexic spaced widest it took 197 pixels at 360 x 740,
+    // and pushed the reel's words under the screen's foot; the biggest letters, or any two of the three, pushed its keys there
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const which = 'html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) ';
+    const upright = /\n@media \(max-width: 40rem\) and \(orientation: portrait\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.ok(upright.includes(`\n  ${which}.watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }`), 'hidden, but read');
+    assert.ok(upright.includes(`\n  ${which}.watch:has(.watch-what) { padding-top: 1.75rem; }`), 'the room over the player it had without it');
+    const short = /\n@media \(max-width: 40rem\) and \(orientation: portrait\) and \(max-height: 42\.5rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.ok(short.includes(`\n  ${which}.watch:has(.watch-what) { padding-top: 1.25rem; }`), 'and on a short phone, as there');
+    assert.ok(css.indexOf(upright) > css.indexOf('\n@media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }'), 'after the rules for every screen, so they are the ones taken');
+    assert.doesNotMatch(which, /\[data-size="2"\] |\[data-space="3"\] \.|\[data-font="opendyslexic"\] \./, 'not with one of the three alone, where it takes two lines and the player fits under it');
+  });
 });
 
 describe('a short laptop screen', () => {

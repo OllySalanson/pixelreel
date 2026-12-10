@@ -1072,6 +1072,34 @@ lines are balanced four lines in a narrow column; Your reels' "Kept until" cover
 the phone too, which goes the same day. Small, left for now: a storyboard's number badge covers
 36 pixels of its scene's corner, which How it works' own pictures leave empty.
 
+Round P11, walked 10 December 2026 after Version 288: Maureen, in her seventies and not
+technical, on an Android phone at 360 x 740, setting Make it comfy first to the most she can
+have (OpenDyslexic, the biggest letters, very roomy) and keeping it: the home page (its first
+12 screens, then one in three of its 38,000 pixels), the Menu, the Questions, the privacy page,
+asking how to read her gas meter on the make page, the wait, watching, held sideways at 740 x
+360, sharing with the phone's own share sheet and coming back (82 pictures), marked by a fresh
+agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land | 3 | 3 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 2. Understand | 4 | 3 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 3. Start a first reel | 3 | 3 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 4. Wait | 4 | 5 | 4 | 4 | 3 | 3 | 3 | **3** |
+| 5. Watch | 4 | 4 | 4 | 5 | 2 | 4 | 3 | **2** |
+| 6. Share | 4 | 5 | 4 | 5 | 4 | 5 | 4 | **4** |
+| 7. Come back | 4 | 5 | 4 | 5 | 4 | 4 | 5 | **4** |
+
+Its 2 is the player at these settings, measured: on a reel's own page upright, the line over
+the player took 197 pixels at 360 x 740 and pushed the reel's words under the screen's foot
+(Version 290 leaves it to a screen reader there); the keys two by two took a column for Sound
+on twice Back's, 15 pixels into the row's room at its right; in full screen held sideways the
+four keys in a row left the words 106 pixels, a word ran out into Back, and the picture was 184
+x 103 (33 pixels of words at 667 x 375); the reel's name takes three lines beside its clock.
+Its 3s are Olly's again where they are Claude, By invitation and the privacy draft, and mine
+to measure where they are the phone's: Aa leaves the bar at the biggest letters, and the make
+page's Make my reel is under its first screen.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1346,3 +1374,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee, screen reader: 5. Watch | Press Play is taken out of the line a screen reader reads once the reel plays (Version 287): a reel made through the make page, ready, then played, its line and what is read before and after; the site's button-pressing check | 3 | 3 |
 | 10 Dec 2026 | Lee, phone: 3. Start a first reel | A photo or a PDF in My notes says what happens to it, in the privacy page's own words (Version 288): a photo and a PDF on the make page at 360, 390, 1280 and 320 with the biggest letters in OpenDyslexic, and on a reel's page at 360; Make my reel and the player where they were before it, at each | 3 on a phone | 3 on a phone (My notes and its arrow are Olly's), until marked again |
 | 10 Dec 2026 | Maureen, biggest letters: 6. Share | Paper takes the reader's letter size, and a card's number goes over to the next page with its card (Version 289): Chrome's own PDF of a reel's sheet at each size on A4, A5 and US Letter, and of every page at the biggest letters and in OpenDyslexic at the biggest settings, before and after; nothing wider than the paper, every card where it was at the usual size; the site's layout and button-pressing checks | 3 | 3 |
+| 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | On a phone held upright with the biggest letters, or two of the three settings raised, the line over a reel's player is left to a screen reader (Version 290): a reel's own page at 360 x 740 and 390 x 844 with each setting, each two and all three, on main and now; with all three the picture starts 128 pixels down, not 309, and the words end on the screen at 670 |
