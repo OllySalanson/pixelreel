@@ -5822,3 +5822,24 @@ they were not checked by speech-to-text this time.
 | The bar across the top on a phone, main (left) and now (right): at 320 with the usual letters, at 360 in OpenDyslexic, and at 360 and 390 with the biggest letters in OpenDyslexic spaced widest |
 | --- |
 | ![Four pairs of a phone's bar. In each, Reelie, Menu and the gold Make. On the left, the first, second and fourth end with Claude's plug in a framed box and the third has no box after Make; on the right all four end with a framed box reading Aa in gold, in the third and fourth with Reelie a little smaller.](log/v294-aa-outlasts-the-plug.jpg) |
+
+### Version 295
+
+- **A name that would take three lines beside its time has the whole width.** Under a reel's
+  picture its name, or the scene's, stands beside the time, and on a narrow player with the
+  biggest letters the room the time leaves broke it into three short lines: "3. Read / left /
+  to right" beside "0:13 / 0:39" at 360, a word alone in the middle (round P11 on a phone,
+  Maureen). Now, where any name would take three lines or more beside its time, the player
+  measures it with the time on a line of its own under it, and keeps that where the room kept
+  for the names is less: "3. Read / left to right", then the time. On two lines a name stays
+  beside its time, as everywhere. Measured at 320, 360, 390 and 412 with the usual letters,
+  bigger, the biggest, OpenDyslexic, the widest spacing, and the most of each: the room under
+  the picture is less in every case it changes (453 pixels to 361 with the most of all three
+  at 320; 337 to 325 at 360 and 390; 10 to 12 less with the biggest letters, or bigger with
+  OpenDyslexic spaced widest, at 320 and 360; 10 with bigger letters at 320), and the same in
+  every other. On a wider screen only the home page's first player at 1024 x 768, with the
+  most of all three, changes, 14 pixels less; the usual letters never do.
+
+| A reel's own page at 360 x 740 with the biggest letters in OpenDyslexic spaced widest, paused on its third scene: before (left) and now (right) |
+| --- |
+| ![Two phone screens of a reel's player paused on the gas meter. On the left, under the picture, the gold name 3. Read, left and to right on three lines, with 0:13 / 0:39 beside its first; on the right the name on two lines, 3. Read and left to right, with 0:13 / 0:39 under it in grey. The words and keys under them are the same, a little higher on the right.](log/v295-time-under-a-long-name.jpg) |
