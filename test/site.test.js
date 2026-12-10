@@ -3560,7 +3560,14 @@ describe('the menu, where the bar has no room for its links', () => {
     assert.match(css, /\n\.top-nav a\[aria-current="page"\] \{ color: var\(--cream\); text-decoration: underline; text-decoration-color: var\(--gold\);/);
     assert.match(css, /\n\.top-add\[aria-current="page"\] \{ box-shadow: [^}]*var\(--gold\)/);
     // on the make page, not a second gold thing to press beside Make my reel: the same button, in navy, framed in gold
-    assert.match(css, /\n\.top \.top-make\[aria-current="page"\] \{ --bg: var\(--navy\); --fg: var\(--gold\); --edge: var\(--gold\); --lip: var\(--gold\); \}/);
+    assert.match(css, /\n\.top \.top-make\[aria-current="page"\] \{ --bg: var\(--navy\); --fg: var\(--gold\); --lip: var\(--edge\); \}/);
+    // its frame inside it, where its gold is on every other page: as its edge, outside it, it stood 4 pixels larger on every
+    // side, its foot on the bar's bottom line (round 124)
+    const frame = css.match(/\n\.top \.top-make\[aria-current="page"\]::before \{ content: ''; position: absolute; inset: var\(--u\); pointer-events: none;\n\s+box-shadow: ([^;]*); \}/);
+    assert.ok(frame, 'a frame inside it');
+    assert.equal(frame[1].match(/var\(--gold\)/g).length, 7, 'the seven shadows of every button, so its corners are notched, all gold');
+    assert.doesNotMatch(css, /top-make\[aria-current="page"\] \{[^}]*--edge: var\(--gold\)/, 'its own edge stays dark, as on every other page');
+    assert.match(css, /\n\.top \.top-make\[aria-current="page"\]:active::before \{\n\s+box-shadow: [^;]*; \}/, 'pressed, it sinks without its lip, as every button does');
     assert.match(css, /\n {2}\.top \.top-make\[aria-current="page"\], \.top-add\[aria-current="page"\] \{ border-color: Highlight; \}/, 'and where the system picks the colours, which drops the frames, its edge in the highlight colour');
   });
 

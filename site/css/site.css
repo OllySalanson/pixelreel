@@ -165,7 +165,15 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
    second gold thing to press beside Make my reel, but the same button in navy, framed in gold */
 .top-nav a[aria-current="page"] { color: var(--cream); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: calc(var(--u) / 2); text-underline-offset: 0.3em; }
 .top-add[aria-current="page"] { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), 0 var(--u) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold); }
-.top .top-make[aria-current="page"] { --bg: var(--navy); --fg: var(--gold); --edge: var(--gold); --lip: var(--gold); }
+/* On the make page, Make a pixel reel is navy with gold words and a gold frame (Version 157). The frame is drawn inside it,
+   with the notched corners of every button, so it shows where its gold does on every other page: drawn as its edge, outside
+   it, it stood 4 pixels larger on every side than on any other page, its foot on the bar's bottom line (round 124) */
+.top .top-make[aria-current="page"] { --bg: var(--navy); --fg: var(--gold); --lip: var(--edge); }
+.top .top-make[aria-current="page"]::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
+    calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
+.top .top-make[aria-current="page"]:active::before {
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 .top-menu { text-decoration: none; }   /* it is written as a link (to the foot's links, for a page whose scripts never ran) */
 .top-comfort .aa { font-weight: 800; font-size: 1.25rem; color: var(--gold); letter-spacing: 0; }
 .top .top-make { margin-block: 0; white-space: nowrap; }   /* its lip hangs into the bar, so its words line up with Menu, Claude and Aa */

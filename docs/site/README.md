@@ -5029,3 +5029,21 @@ they were not checked by speech-to-text this time.
 | The band under a full screen at 844 x 390 drawn at 2x, paused on the scene When light hits the air, it gets bounced about.: before (top) and after (bottom) |
 | --- |
 | ![Two pictures of a dark band under a reel's yellow and blue progress bar, with a line of white words on the left and the keys Back, Play, Next and Sound on on the right. At the top the words sit high, level with the top of the keys. At the bottom they sit level with the middle of the keys.](log/v256-words-level-with-the-keys.jpg) |
+
+### Version 257
+
+- **On the make page, Make a pixel reel is its own size.** On the make page the bar's gold
+  button is navy with gold words and a gold frame (Version 157), its frame its own edge turned
+  gold. That edge is drawn outside the button, where it is dark and unseen on the bar on every
+  other page, so there the button stood 4 pixels larger on every side than anywhere else, and
+  its foot came down onto the bar's bottom line: measured from pictures of the bar, its gold
+  ran from 4 to 72 pixels down a 72-pixel bar at 1536 x 730 drawn at 125%, against 8 to 68 on
+  the home page, Your reels and the Claude page (round 123's pictures, Lee). Now the frame is
+  drawn inside it, with the notched corners and the lip of every button, and its gold shows
+  exactly where it does on every other page: at 1536 x 730 drawn at 125%, 1280 x 800 drawn at
+  100% and 200%, with the biggest letters at 1366 x 650, and on a 390 phone. Pressed, it sinks
+  without its lip, as every button does.
+
+| The bar at 1536 x 730 drawn at 125%: the home page (top), the make page before (middle) and after (bottom) |
+| --- |
+| ![Three pictures of the right end of the dark bar across the top of the site: a button that says Make a pixel reel now, then a Claude box and an Aa box framed in blue. At the top the button is gold. In the middle it is navy with a gold frame that stands out past where the gold button ended, above, below and on both sides. At the bottom the navy button with its gold frame takes exactly the gold button's place.](log/v257-make-page-key.jpg) |
