@@ -5893,3 +5893,19 @@ they were not checked by speech-to-text this time.
 | The picture of a reel that opens on its title, with the biggest letters in OpenDyslexic spaced widest, main (left) and now (right): at 320 (top) and 360 (bottom) |
 | --- |
 | ![Four pictures of the title GAS METER with a gold Play under it. Top left, at 320, Play covers the line Read it in a minute; top right it shows, Play under it, a little shorter. Bottom left, at 360, Play's dark edge touches that line; bottom right there is a gap between them.](log/v297-play-under-the-title-words.jpg) |
+
+### Version 298
+
+- **No row of stars along the foot of the bar.** The home page's first sky keeps its stars
+  9 pixels clear of the words, and they begin two rows down. Where the words come so near the
+  top that the room over them is thinner than that, as with Chrome's letters at Very large at
+  1366 x 650 or 1280 x 800, the only sky left over the words was one row, and its stars,
+  thickest there, stood in a line along the bar's foot: three at 1366, two at 1280, the only
+  stars over the words (round 149, Maureen). Now a sky that thin over the words is left
+  plain. Measured at 1366 x 650 and 1280 x 800 with Chrome's letters at Very large: no star
+  over the words. At 1536 x 730, 1920 x 1080 and 390 x 844 with the usual letters, and in the
+  foot's sky, which goes on from the dusk over it, the stars are where they were.
+
+| The top of the home page at 1366 x 650 with Chrome's letters at Very large: main (top), with three stars in a line under the bar, and now (bottom), plain |
+| --- |
+| ![Two pictures of the bar of Pixel Reel, with Menu, the gold Make a pixel reel now, Claude and Aa. In the top one, three small pale stars sit in a line just under the bar, far apart; in the bottom one the dark sky under the bar is plain.](log/v298-no-stars-along-the-bar.jpg) |
