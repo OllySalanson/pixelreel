@@ -157,6 +157,11 @@ chrome-devtools-axi eval "localStorage.setItem('pixelreel-comfort', JSON.stringi
   'instant' })`) and take one screen at a time.
 - The headless browser has no mouse, no microphone and no clipboard, and refuses speech:
   `docs/site/README.md` ("Changing it") and the project's memory say how to stand in for each.
+- It has no pointer at all (`pointer: none`), so in a short, wide window (no more than 500
+  high, as a laptop zoomed to 150% is) the site takes it for a phone on its side and fills the
+  screen on Play (`onItsSide`, `site/js/player.js`). Walking a computer there, stand in for its
+  trackpad: before the page loads, make `matchMedia` answer `(pointer: fine)` and `(hover:
+  hover)` true (round 129 lost its Watch and Share pictures to it).
 
 ### Fresh eyes
 
