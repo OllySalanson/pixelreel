@@ -1643,6 +1643,44 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .yours { padding-top: 1.25rem; }
   .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
 }
+/* the make page on a phone on its side: My notes, which comes first, as wide as the page in a frame of its own, its two
+   things to try side by side and Make my reel beside Add a note, so the button is on the first screen; the reel about
+   making one under it in its own frame, as big as a reel's own page has it, its whole picture on a screen under the bar.
+   As one thing, as wide as the player let it be (32rem), My notes was 369 pixels tall under the 72-pixel bar, and Make my
+   reel stood 377 to 433 pixels down: half under the foot of a 915 x 412 screen, and all of it under a 390 or 360 one
+   (round P15 on a phone). Side by side, as on a computer, the panel is as tall as the player, which is taller still. Not a
+   short window on a computer, which keeps them side by side (62rem, as above) */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 61.99rem) {
+  .make-watch .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { width: min(100% - 2 * var(--gutter), var(--page)); }
+  .make-watch .watch-pair:has(> .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin: 0; box-shadow: none; }
+  .make-watch .watch-pair > .mynotes:first-child { justify-self: stretch; border-bottom: 0; margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
+    box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(3, 6, 12, 0.55); }
+  .make-watch .watch-pair:has(> .mynotes:not([hidden])) > .reel { width: min(100% - 6 * var(--u), (100svh - 6rem - 2 * var(--u)) * 16 / 9); margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
+    box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
+  .make-watch .mynotes-try-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Make my reel beside Add a note only where the line keeps its keys beside its words (16rem, .mynotes-add) and the button
+     its own width: with bigger letters, more space between them or OpenDyslexic on a narrow phone, the line went to two
+     rows beside it, and the button under it is the better of the two */
+  /* (OpenDyslexic and the widest spacing make the words wider with the letters no bigger, so they want 6rem more: with 4, all three raised at 844 x 390 put the line on three rows) */
+  .make-watch .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { container: making / inline-size; }
+  @container making (min-width: 32rem) {
+    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] { grid-template-columns: minmax(0, 1fr) auto; column-gap: 0; }
+    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] > * { grid-column: 1 / -1; }
+    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] > :is(.mynotes-list, .mynotes-try) { grid-area: 2 / 1 / auto / -1; }
+    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] > .mynotes-add { grid-area: 3 / 1; }
+    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] > .mynotes-make { grid-area: 3 / 2; align-self: end; margin: 0 var(--u) 0 calc(var(--u) * 4); }
+  }
+  @container making (min-width: 38rem) {
+    .make-watch .mynotes[data-first] { grid-template-columns: minmax(0, 1fr) auto; column-gap: 0; }
+    .make-watch .mynotes[data-first] > * { grid-column: 1 / -1; }
+    .make-watch .mynotes[data-first] > :is(.mynotes-list, .mynotes-try) { grid-area: 2 / 1 / auto / -1; }
+    .make-watch .mynotes[data-first] > .mynotes-add { grid-area: 3 / 1; }
+    .make-watch .mynotes[data-first] > .mynotes-make { grid-area: 3 / 2; align-self: end; margin: 0 var(--u) 0 calc(var(--u) * 4); }
+  }
+  /* and under the bar only the room its frame keeps over it, and a line of dark (on a 568 x 320 phone, Make my reel
+     stood 10 pixels under the foot with the rem there was) */
+  .make-watch:has(.mynotes:not([hidden])) { padding-top: var(--u); }
+}
 
 /* ---------------------------------------------------------------- smaller screens */
 @media (max-width: 68rem) {
