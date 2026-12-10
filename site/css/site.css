@@ -1471,7 +1471,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .mynotes { display: none !important; }
   .watch-pair { display: none !important; }   /* the frame round the player and the notes, with nothing left in it */
   :root:root { --paper: #fff; --tint: #fff; --card: #fff; --ink: #000; --ink-soft: #222; --line: #000; color-scheme: light; }
-  html { font-size: 75%; }
+  html { font-size: calc(75% * var(--size)); }   /* the reader's own size on paper too: at the biggest letters a reel's sheet printed as small as anyone's (round 147) */
   body { background: #fff; color: #000; }
   .section { padding-block: 1.25rem; }
   .night { background: #fff; color: #000; }
@@ -1497,7 +1497,11 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .sheet-part { padding: 0; }
   .sheet-part .head { margin-bottom: 1.5rem; }
   .sheet-part .eyebrow, .sheet-part .lead { display: none; }
-  .steps.storyboard { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  /* each card's number stands over its top, so a card that went over to the next page left the top of its number behind
+     at the foot of the last one (round 147: a long reel, or the reader's own bigger letters on paper). The room it stands
+     in is the card's own, so it goes over with it, the rows as far apart as before (the room in place of the gap) */
+  .steps.storyboard { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.25rem; margin-top: -1.25rem; }
+  .storyboard .step { margin-top: calc(1.25rem + var(--u)); }   /* the gap and the card's own margin: more than the 4 --u its number stands above it */
   .storyboard .step { break-inside: avoid; background: #fff; box-shadow: 0 0 0 1px #000; }
   .storyboard .step-n { box-shadow: 0 0 0 1px #000; }
   .storyboard .step h3, .storyboard .step p { color: #000; }

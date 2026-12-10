@@ -572,6 +572,26 @@ before Make my reel, By invitation, the privacy page's Draft and its words for p
 Claude (Ask Claude, in the chat where it was made, to delete a reel, where the website's own
 reels have Delete), Make a pixel reel about this not saying what this is, and no one named.
 
+Priya walked again 10 December 2026, round 146, after Version 287 (1280 x 800, at live pace):
+the Share step as her editor would get it, the first walk to follow a reel past Send: Send it
+to someone, the square beside the reel (a barcode reader took it back to her reel's link), the
+picture a chat shows for the link, the scene list printed by Chrome on A4 (one page, all six
+scenes), and the link opened in a fresh private window; her reel was ready 30 seconds after
+Make my reel and played to its end in 43; marked by a fresh agent: Land 3, Understand 3, Start
+3, Wait 3, Watch 3, Share 3, Come back 4. Measured and not faults: the bar's label and the
+scrollbar changing in one picture (the walk's own whole-page screenshot); the printed numbers
+(whole at four times the size); the square's cream on paper (it reads); Why do cats knead
+blankets? on two lines in the things to try at every size (266 pixels of words in 248, as
+long as two others there, and the words are spoken in site-how-to-make); the room kept over
+Try one, the card's first picture (Version 11), the end card's room, the grey Play while it
+is made and the balanced captions, all by design. Measured after, round 147: printed with
+Maureen's biggest letters, the sheet came out exactly as small as at the usual size, as paper
+had a size of its own; and a card's number, standing over its card, was cut in two where a
+sheet went over to a second page, on A5 at the usual size and in OpenDyslexic at the biggest
+settings on A4 (Version 289 took both). Next, measured: on US Letter at the usual size the 7
+and 9 scene sheets print a second page with nothing on it but A pixel reel, from
+pixelreel.pro.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -1325,3 +1345,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee, screen reader: 3. Start a first reel | Each small key is named once, by its title, which a mouse held over it shows too (Version 286): name and description of My notes' three keys and the one-page player's dots, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 5. Watch | Press Play is taken out of the line a screen reader reads once the reel plays (Version 287): a reel made through the make page, ready, then played, its line and what is read before and after; the site's button-pressing check | 3 | 3 |
 | 10 Dec 2026 | Lee, phone: 3. Start a first reel | A photo or a PDF in My notes says what happens to it, in the privacy page's own words (Version 288): a photo and a PDF on the make page at 360, 390, 1280 and 320 with the biggest letters in OpenDyslexic, and on a reel's page at 360; Make my reel and the player where they were before it, at each | 3 on a phone | 3 on a phone (My notes and its arrow are Olly's), until marked again |
+| 10 Dec 2026 | Maureen, biggest letters: 6. Share | Paper takes the reader's letter size, and a card's number goes over to the next page with its card (Version 289): Chrome's own PDF of a reel's sheet at each size on A4, A5 and US Letter, and of every page at the biggest letters and in OpenDyslexic at the biggest settings, before and after; nothing wider than the paper, every card where it was at the usual size; the site's layout and button-pressing checks | 3 | 3 |

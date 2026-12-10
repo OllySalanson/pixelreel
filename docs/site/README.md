@@ -5677,3 +5677,30 @@ they were not checked by speech-to-text this time.
 | My notes on the make page at 360 x 740 with a photo of a letter given to it: before (left) and now (right) |
 | --- |
 | ![Two pictures of the dark blue My notes panel. On the left, under the heading My notes, an empty band, then a box with a small picture of a letter, the word Photo and an X, then the line Add a note and the gold Make my reel. On the right the box with the photo is taller and starts just under the heading: under Photo it says, in pale blue, It goes to Claude, to write your reel, then Pixel Reel does not keep it, on three lines; Add a note and Make my reel are where they were.](log/v288-file-says-where-it-goes.jpg) |
+
+### Version 289
+
+- **Paper takes the reader's letter size, and a card's number goes over with its card.** Make
+  it comfy's letters and spacing were on paper, but not its size: the print rules set every
+  page to three quarters of the usual size, whatever the reader chose, so the sheet of a reel
+  Maureen printed for her fridge with the biggest letters came out exactly as small as
+  anyone's (round 147, measured after round 146 printed the sheet). Now paper is three
+  quarters of the reader's own size (`calc(75% * var(--size))`): 12, 13.8 or 15.6 pixels to
+  the rem. At the usual size every page prints as before; at the bigger sizes a longer reel's
+  sheet takes a second A4 page (the 7 and 9 scene examples; the 6 scene volcano still fits
+  one at the biggest letters), as do the longer pages (the home page 8 pages at the biggest
+  letters, not 7). Printed with Chrome's own PDF of every page at each size, and in
+  OpenDyslexic with the biggest letters and widest spacing: nothing is wider than the paper,
+  and no card's words outgrow it.
+- A card's number stands 16 pixels over the card, outside what keeps a card whole on a page,
+  so when a sheet went over to the next page the top of each number in the row that moved was
+  left at the foot of the last one, and the rest of it cut at the top of the next: already on
+  A5 at the usual size, and on A4 in OpenDyslexic at the biggest settings, and at every size
+  above the usual one with the change above. Now the room the number stands in is the card's
+  own margin (the gap between rows and the card's own 4 pixels), the list pulled up by the
+  gap, so every card stands where it did (measured in print to the pixel on A4) and the number
+  goes over with its card.
+
+| A reel's sheet printed: before (left) and now (right) |
+| --- |
+| ![Two parts. At the top, the sheet of How a volcano works printed on A4 with the biggest letters chosen: on the left the title, the square to scan and six cards in small print, as at the usual size; on the right the same sheet with bigger words, the cards taller. Below, the same sheet of What is Pixel Reel? on A5 at the usual size, the foot of page 1 above a grey bar and the top of page 2 below it: on the left the foot of page 1 has three small open boxes, the tops of the numbers 4, 5 and 6, and on page 2 the numbers are cut at the top; on the right page 1's foot is empty and each number on page 2 is whole over its card.](log/v289-print-at-your-size.jpg) |
