@@ -4101,6 +4101,20 @@ describe('a double-click on a reel', () => {
   });
 });
 
+describe('a scene\'s number under a reel', () => {
+  it('is a tab on its card\'s top, over no part of its picture, its left line going on into the card\'s', () => {
+    // round P12 on a phone, Jo: over the picture's corner, as How it works has it, it stood on a sunset's bands at 412 and a
+    // volcano's smoke at 1280, where How it works' own pictures leave that corner empty
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const screen = /\n@media screen \{\n {2}\.storyboard \.step \.step-n \{([^}]*)\}\n {2}\.steps\.storyboard \{([^}]*)\}\n\}/.exec(css);
+    assert.ok(screen, 'on a screen only: the printed sheet keeps its own');
+    assert.match(screen[1], /top: calc\(-3\.25rem - var\(--u\)\); left: 0;/, 'as tall as it is, and its line, over the card');
+    assert.match(screen[1], /calc\(var\(--u\) \* -1\) 0 0 0 var\(--line\), calc\(var\(--u\) \* -1\) var\(--u\) 0 0 var\(--line\)/, 'its left line down to the card\'s');
+    assert.match(screen[2], /row-gap: calc\(3\.25rem \+ var\(--u\) \* 2 \+ 1\.5rem\); padding-top: calc\(3\.25rem - var\(--u\) \* 3\);/, 'room for it over each card');
+    assert.match(css, /\n\.step \.step-n \{ position: absolute; margin: 0; top: calc\(var\(--u\) \* -4\); left: calc\(var\(--u\) \* -4\);/, 'How it works keeps its own');
+  });
+});
+
 describe('the big Play on a reel that opens on a title', () => {
   // at a fixed 60% of the picture it stood 3 to 24 pixels under the title's words as the player was smaller or bigger, 10 on
   // the home page beside 16 on a reel's, and over a question that took two lines (round 134, Priya)
