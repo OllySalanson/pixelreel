@@ -637,6 +637,36 @@ Measured before believed:
    moves) and the length put right as lines are recorded (round P3); Play waits for recorded
    lines, as it must.
 
+Round P4 also walked Jo, 10 December 2026 after Version 247: sent a reel with no words, on an
+Android phone at 412 x 915, from its page to making, sending and coming back (23 pictures),
+marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land (the reel's page) | 4 | 5 | 4 | 5 | 4 | 4 | 3 | **3** |
+| 2. Understand | 3 | 5 | 4 | 5 | 4 | 5 | 4 | **3** |
+| 3. Watch what was sent | 5 | 5 | 4 | 5 | 4 | 4 | 5 | **4** |
+| 4. Start their own | 3 | 3 | 4 | 5 | 3 | 4 | 3 | **3** |
+| 5. Wait | 5 | 5 | 4 | 4 | 4 | 5 | 4 | **4** |
+| 6. Watch their own | 5 | 5 | 4 | 5 | 3 | 4 | 4 | **3** |
+| 7. Share | 5 | 5 | 4 | 5 | 4 | 5 | 5 | **4** |
+| 8. Come back | 4 | 5 | 5 | 5 | 4 | 5 | 4 | **4** |
+
+Measured before believed:
+
+1. "Sound will start. Use / Next and Back any time.", "Your pension letter, in / plain words"
+   and "...like this one. It / is free." at 412, 390 and 360: Version 250 took them, and
+   nothing under a reel moved.
+2. Not so: the 27 pixels the keys move from the ready poster to Play, and a reel back at its
+   start after sharing, are two pages loaded apart, as round P3's 31; the room under My notes
+   while a reel is made is kept for Make my next reel, and the room under a reel's name at
+   its end for its longest caption, so nothing jumps; Made by you and Kept until are told
+   apart by their colours and a gap; a note of many lines keeps to its own column between the
+   paperclip and the arrow, which wait at its foot, as in a chat's line (step 4's Polish 3).
+3. Olly's words, asked in round P3: My notes on a reel someone else sent, Claude and Peter
+   never introduced, and the arrow in the line beside Make my reel (his design: the arrow
+   keeps a note, the one worded button makes the reel).
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -871,3 +901,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Sam, phone: 1. Land | Make it comfy's choices stand in rows as wide as the panel (Version 247): every row's last choice on the panel's edge at 320, 390 and 1280, with usual and with the biggest letters | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Maureen: 1. Land | Done is always in sight in Make it comfy (Version 248): the panel scrolled to a third, two thirds and its end at 1366 x 650, 1280 x 800, 1920 x 1080 and 390 x 844, at the usual and the biggest, roomy OpenDyslexic, and the menu; its head's rows in OpenDyslexic at every size and spacing; choices reached from the keyboard | 3 | 3 |
 | 10 Dec 2026 | Maureen: 1. Land | A chosen paper is marked as every other chosen choice is (Version 249): Make it comfy's Paper with Cream, Blue and Dark chosen at 1366 x 650 drawn at 2x, before and after; the site's layout check at all 27 settings and its button-pressing check at 1366 and 390 | 3 | 3 |
+| 10 Dec 2026 | Jo, phone: 1. Land | Round P4's walk as Jo marked; a reel's first words, its name and the line under it break where a reader would (Version 250): the first line of three reels, the made reel's name and the line under Want one of your own? at 412, 390, 360 and 320, and the height of every reel's words before and after | 3 on a phone | 3 on a phone, until marked again |
