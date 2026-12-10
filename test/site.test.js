@@ -3609,6 +3609,19 @@ describe("a reel's own QR code", () => {
   });
 });
 
+describe('a section that ends on its heading', () => {
+  // round P8 on a phone, Jo: under a reel, Want one of your own? kept its heading's room for what comes under it, with
+  // nothing under it, 100 pixels from its last button to the section's edge against 56 over its first words
+  it('leaves no room under its heading but the section\'s own', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.head \{ display: grid;[^\n]*margin-bottom: clamp\(2\.5rem, 5vw, 4rem\); \}/, 'room for what comes under a heading');
+    assert.match(css, /\n\.head:last-child \{ margin-bottom: 0; \}/, 'none where nothing does');
+    for (const page of [html.reel, html['watch/offside-rule']]) {
+      assert.match(page, /<h2 id="own-title">Want one of your own\?<\/h2>[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/section>/, 'its heading is the last thing in it');
+    }
+  });
+});
+
 describe('the menu, where the bar has no room for its links', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
   const SVG = '<svg class="px"[^>]*>[\\s\\S]*?</svg>';

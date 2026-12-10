@@ -901,6 +901,46 @@ Measured before believed:
    machine's load, each picture taken long after its label; and Make my reel is blue until
    there is a note, gold once there is something to make, as it was made.
 
+Round P8, walked 10 December 2026 after Version 273: Jo, sent a reel with no words, on an
+Android phone at 412 x 915, from the reel's page as a relative's link opens it (and held
+sideways) to watching it, making their own about a phone contract letter, sending it on with
+the phone's own share sheet and coming back (26 pictures), marked by a fresh agent:
+
+| Step | Clear | First use | Delight | Speed | Polish | Everyone | No dead ends | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Land (the reel's page) | 4 | 5 | 4 | 5 | 4 | 4 | 3 | **3** |
+| 2. Understand | 3 | 4 | 4 | 5 | 4 | 5 | 4 | **3** |
+| 3. Watch what they were sent | 4 | 5 | 4 | 5 | 4 | 3 | 4 | **3** |
+| 4. Start their own | 3 | 3 | 4 | 5 | 4 | 4 | 3 | **3** |
+| 5. Wait | 5 | 5 | 4 | 4 | 4 | 5 | 4 | **4** |
+| 6. Watch their own | 5 | 5 | 4 | 5 | 3 | 4 | 4 | **3** |
+| 7. Share | 4 | 5 | 4 | 5 | 4 | 5 | 4 | **4** |
+| 8. Come back | 4 | 5 | 5 | 5 | 4 | 4 | 5 | **4** |
+
+Measured before believed:
+
+1. Want one of your own? ended 100 pixels under its last button against 56 over its first
+   words, under a reel and on an example's own page (step 2's Polish): Version 275 took it.
+2. Not faults, measured: Make my next reel, before there is a note, is not switched off but
+   only not gold, and a tap puts the cursor in Add a note (Version 84); the walk read it
+   switched off two seconds in, before the machine, under load, had said the reel was ready
+   (step 1's and 3's No dead ends 3). The room between Keep it on this phone and Too much
+   to take in? is for what Send says where it copies the link (round 75); a phone that
+   shares its own way has none (0 pixels, measured with a share sheet), and the walk's
+   picture missed its stand-in. Held sideways, the gold Make a pixel reel now stands 6
+   pixels over and under Menu, Claude and Aa, its lip hanging into the bar so its words line
+   up with theirs, as on every screen wider than 412; and the full screen key goes back
+   over the picture's corner once the player is wider than 31rem, as on a laptop. The words'
+   room under the picture is kept for its longest words, so the keys never move. The reel's
+   clock 0:16 three seconds after Play is the machine's load again (round P7).
+3. Kept as Olly made them: My notes, its one line with a paperclip and a microphone that
+   gives way to an arrow, and one worded button (26 November); "Make a pixel reel about this"
+   and how much Claude is named wait on his answers.
+4. Still to measure: the sound key's words ("Sound on", step 3's Everyone 3), what a sent
+   reel's page says to whoever was sent it (step 1's Clear and step 2's Clear 3), the empty
+   room under a reel's name at its end, and Your reels' Play key (38 x 42 pixels, its marker
+   says).
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1147,6 +1187,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Maureen, phone: 2. Understand | At the biggest letters on a phone, no card, menu row or hello ends on a word alone (Version 269): every line of words on the home page and in the Menu at 320, 360 and 390, at the usual, Bigger and Biggest letters, and at 1280 | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Maureen, phone: 5. Watch | Held sideways, a reel's own page opens with its whole picture, and Play, on the first screen (Version 272): the picture's foot and Play at 844 x 390, 740 x 360, 667 x 375 and 932 x 430 at the usual, Bigger and Biggest letters, upright and at 1280 unchanged | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Maureen, phone: 2. Understand | A moving picture on a page starts with something in it (Version 273): how much of each of How it works' pictures was drawn every half second after it came into view, and each scene's first change measured in the page | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Jo, phone: 2. Understand | Want one of your own? ends where its section does (Version 275): the room over and under it on a made reel's page and an example's, at 360, 412 and 1280, and every page's sections for one that ends on its heading | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 5. Watch | On a full screen held sideways, a line of words is level with the keys (Version 256): the words' middle and the keys' scene by scene through a reel at 844 x 390, 932 x 430, 740 x 360 and 667 x 375, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Held sideways, Your reels shows each reel's name on the first screen (Version 258): where each name in the first row ends, line by line, at 844 x 390, 932 x 430, 740 x 360 and 667 x 375 before and after, Rename three across, and the kept day on one line | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |
