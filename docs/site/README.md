@@ -6516,3 +6516,21 @@ they were not checked by speech-to-text this time.
 | Sound is switched off on one example, on a 390 x 844 phone (left), then another example is opened: main (middle) has the sound on again and promises it; now (right) it is still off, and says so |
 | --- |
 | ![Three pictures of a phone. On the left How a volcano works, before Play, its last key saying Sound off and the words under its name The sound is off. Use Next and Back any time. In the middle How to make a proper cup of tea, its key saying Sound on and its words Sound will start. On the right the same reel, its key saying Sound off and its words The sound is off. Use Next and Back any time., everything else where it was.](log/v328-sound-kept.jpg) |
+
+### Version 329
+
+- **A second photo or PDF given for a reel says it took the first one's place.** A reel is
+  made from one photo or one PDF, and a second one given takes the place of the first. It did
+  so without a word: someone with a letter of two pages photographed the first, then the
+  second, and the list said Photo, exactly as before. They pressed Make my reel sure that both
+  were in, and the reel was of the second page alone (overnight round 5, someone who makes a
+  reel of every letter and bill). Now the page says so under Make my reel, where it says a
+  note or a photo was removed: "One photo or PDF for a reel. This one took the place of the
+  first." It goes with the next thing given. Nothing else on the make page is changed, and
+  none of its words. It fits at all 27 settings at 320, 390 and 1280 wide, and
+  `scripts/site-fit.js` says all well on the make page at 1280 and 390. Taking every page of
+  a letter is a bigger change, for the service too, and is on the morning page.
+
+| The make page on a 390 x 844 phone, a letter's first page photographed, then its second: main (left) looks as it did with one, the first gone without a word; now (right) the page says so |
+| --- |
+| ![Two pictures of a phone's make page with one Photo in My notes over Add a note, Drawing and a gold Make my reel. On the left nothing more. On the right, under Make my reel, in gold: One photo or PDF for a reel. This one took the place of the first.](log/v329-one-file.jpg) |

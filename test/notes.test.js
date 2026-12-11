@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
-import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -147,6 +147,16 @@ describe('My notes', () => {
     assert.match(css, /\n\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 2; grid-column: 1 \/ -1;[^}]*white-space: normal;[^}]*text-wrap: balance; color: var\(--mist\); \}/);
     assert.match(css, /@container \(max-width: 16rem\) \{[^}]*\}\n {2}\.mynotes-note\.is-file > p \{ grid-row: 2; grid-column: 1 \/ -1; \}\n {2}\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 3; \}/);
     assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: grid !important; visibility: hidden; \}/);
+  });
+
+  it('says so when a second photo or PDF takes the place of the first', () => {
+    // overnight round 5, someone who makes a reel of every letter and bill: a letter's second page, photographed after its
+    // first, left the list saying Photo as before, and the reel was made from the second page alone, without a word
+    assert.equal(ONE_FILE_SAYS, 'One photo or PDF for a reel. This one took the place of the first.');
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /const second = Boolean\(clipped\);\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
+    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');
+    assert.match(notes, /async function clip\(file, \{ andMake = false \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
 
   it('can make a reel from a note, from a photo or a PDF alone, or from words still in the line', () => {
