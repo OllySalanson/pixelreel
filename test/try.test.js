@@ -10,7 +10,7 @@ import { ReelError } from '../src/reel.js';
 import { createService } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ABOUT_MAX, AGAIN, bracedIn, CHAIN_MAX, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, writtenSoFar } from '../service/try.mjs';
+import { ABOUT_MAX, AGAIN, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, writtenSoFar } from '../service/try.mjs';
 import { createWriter, PAGE_READER, PAGE_TOKENS } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-try-'));
@@ -57,6 +57,18 @@ describe('what a visitor asks for', () => {
     for (const bad of [undefined, 7, '', ' \n ']) assert.throws(() => tidyText(bad), TryError);
     assert.throws(() => tidyText('x'.repeat(TEXT_MAX + 1)), /too much for one reel/);
     assert.equal(tidyText('x'.repeat(TEXT_MAX)).length, TEXT_MAX);
+  });
+
+  it('takes how much drawing was asked for with anything sent as JSON, and settles it to one of three', () => {
+    const json = (value) => Buffer.from(JSON.stringify(value));
+    assert.deepEqual(sourceOf('application/json', json({ notes: ['why is the sea salty?'], effort: 'high' })), { kind: 'notes', notes: ['why is the sea salty?'], language: undefined, narrator: undefined, effort: 'high' });
+    assert.deepEqual(sourceOf('application/json', json({ next: 'abcdefghijklmnopqrstuv', notes: ['and Mars'], effort: 'low' })), { kind: 'follow', id: 'abcdefghijklmnopqrstuv', notes: ['and Mars'], effort: 'low' });
+    assert.deepEqual(sourceOf('application/json', json({ again: 'abcdefghijklmnopqrstuv', how: 'simpler', effort: 'low' })), { kind: 'again', id: 'abcdefghijklmnopqrstuv', how: 'simpler', effort: 'low' });
+    assert.equal(sourceOf('application/json', json({ about: 'tea', effort: 'high' })).effort, 'high');
+    assert.equal(sourceOf('application/json', json({ text: 'Dear Sam', effort: 7 })).effort, 7, 'as it came: effortOf settles it');
+    assert.ok(!('effort' in sourceOf('application/json', json({ about: 'tea' }))), 'and nothing where none was');
+    assert.deepEqual(['low', 'medium', 'high'].map(effortOf), ['low', 'medium', 'high']);
+    assert.deepEqual([undefined, null, '', 'HIGH', 'enormous', 7, ['high'], {}].map(effortOf), Array(8).fill('medium'), 'anything else is the usual, never an error');
   });
 
   it('takes the notes left on a reel, tidied, for the next reel to answer', () => {
@@ -699,6 +711,33 @@ describe('make it right here, over HTTP', () => {
     const twice = await outcome(await ask('tea'));
     assert.equal(twice.state, 'failed');
     assert.match(twice.error, /could not write that reel/);
+  });
+
+  it('gives a reel as much drawing as was asked for, and never tells the writer', async () => {
+    const asked = [], write = reels.write.bind(reels);
+    reels.write = (id, reel, more) => { asked.push(more.effort); return write(id, reel, more); };
+    try {
+      for (const body of [{ notes: ['tea'], effort: 'high' }, { notes: ['tea'], effort: 'low' }, { notes: ['tea'] }, { notes: ['tea'], effort: 'enormous' }, { about: 'tea', effort: 'low' }]) {
+        const res = await give('application/json', JSON.stringify(body));
+        assert.equal(res.status, 200);
+        assert.ok(!('effort' in calls.at(-1)[0]), 'the writer is told what to explain, not how it is drawn');
+        await server.written();
+      }
+      assert.deepEqual(asked, ['high', 'low', 'medium', 'medium', 'low']);
+      // a reel made again, and the next reel after one, are drawn as asked too
+      const first = await (await give('application/json', JSON.stringify({ about: 'tea' }))).json();
+      await server.written();
+      await reels.idle();
+      for (const body of [{ again: first.id, how: 'simpler', effort: 'low' }, { next: first.id, notes: ['and milk?'], effort: 'high' }]) {
+        assert.equal((await give('application/json', JSON.stringify(body))).status, 200);
+        assert.ok(!('effort' in calls.at(-1)[0]));
+        await server.written();
+      }
+      assert.deepEqual(asked.slice(-2), ['low', 'high']);
+    } finally {
+      reels.write = write;
+      await reels.idle();
+    }
   });
 
   it('takes writing, a PDF or a picture, and has Claude explain it', async () => {

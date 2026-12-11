@@ -119,6 +119,11 @@ export function waitingFor(play, waited = 0) {
       // the service counts the lines Peter has said, of how many: one a scene, as a rule
       const known = play.lines > 0 && Number.isInteger(play.recorded);
       const done = known ? Math.min(play.recorded, play.lines) : 0;
+      // enough is recorded to play, and it waits only for pictures nobody had, which are being drawn (drawing effort, in My notes)
+      if (play.drawing > 0) {
+        // (never the whole bar: with every scene recorded it is still not ready)
+        return { sign: 'DRAWING', words: `Drawing ${together(play.drawing === 1 ? 'one picture' : `${play.drawing} pictures`)} for it. Not long now.`, part: known ? Math.min(0.95, 0.5 + 0.5 * done / play.lines) : 0.75 };
+      }
       return known
         ? { sign: 'RECORDING', words: `${who} is recording scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, part: 0.5 + 0.5 * done / play.lines }
         : { sign: 'RECORDING', words: `${who} is ${together('recording it.')} Not long now.`, part: 0.75 };
@@ -189,7 +194,7 @@ export const LONG_NAME = 'Your pension letter, in plain words';
  */
 export function waitingWords(who = 'Peter') {
   const many = 12;
-  return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, {}]
+  return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, { state: 'recording', drawing: many }, {}]
     .map((play) => waitingFor({ ...play, narrator: who }).words);
 }
 

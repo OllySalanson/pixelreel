@@ -23,6 +23,10 @@ Pixel Reel keeps as little as it can, for as short a time as it can.
   how many scenes it has, which kinds of picture it used, and what it is about in a word or two
   (such as cooking or bills). Never what the reel says. This is how Pixel Reel learns which
   pictures are missing, and it is kept after the reel is gone.
+- **A picture it had to draw:** when a reel needs a picture of something Pixel Reel has none
+  of, such as a submarine, Claude draws one, told only the name of the thing. That picture
+  and its name are kept after the reel is gone, so the next reel that needs one has it.
+  Nothing your reel says is kept with it.
 
 ## When you use it in Claude
 
@@ -48,6 +52,9 @@ seen by whoever might get the link.
 - Claude, which writes the scenes, is run by Anthropic, under Anthropic's own privacy policy.
 - Before a reel is watched, Pixel Reel may show its pictures and words to Claude once more,
   through Anthropic's service for businesses, to check that each picture shows the right thing.
+- A picture Pixel Reel does not have is drawn by Claude, through the same service. Claude is
+  told the name of the thing. With Drawing set to High it is also told a few of the reel's
+  own words about the scene the picture is for, and that picture is used in your reel alone.
 - Pixel Reel runs on Google Cloud's computers, in Europe, which store the reels for it.
 
 ## This website
@@ -55,6 +62,9 @@ seen by whoever might get the link.
 {{website}}
 - If you change how it looks in Make it comfy, or choose who reads to you, that choice is
   kept on your own device. It is never sent to Pixel Reel.
+- If you choose how much drawing a reel gets (Drawing, beside My notes), that choice is kept
+  on your own device. When you make a reel, Low or High is sent with what you give it, as
+  that one word.
 - So that it opens with no internet, your browser keeps a copy of the pages of this site
   you have opened, and of the voice in any of its example reels you have played. The copies
   stay on your own device. They are never sent anywhere.

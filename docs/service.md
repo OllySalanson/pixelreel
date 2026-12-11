@@ -296,7 +296,8 @@ A reel used to wait for its last line before anything played. Now:
 - **`play.json` hands out what there is** while the state is `recording`: `reel` (its
   pictures timed to each line's recording, or to a guess at it for a line still to come),
   `clips` (the lines so far), `guesses` (about how long each line still to come will
-  last) and `playable`.
+  last) and `playable`. A reel that could be played but for pictures still being drawn for
+  it (docs/bank.md) has `drawing`, how many, and its page says "Drawing 2 pictures for it.".
 - **`playable` is the service's word that a player starting now will not catch Peter up**
   (`service/ahead.mjs`). It walks the scenes: the player reaches each one after the scenes
   before it; Peter has its line ready after the unrecorded lines up to it, at the pace he
@@ -591,6 +592,12 @@ thing a shared reel offers; Add to Claude is still there for anyone with their o
 - **Kept on the device.** The notes for each reel are kept in the browser
   (`pixelreel-notes:<id>`), at most 12, of up to 600 letters each, until they are sent.
   They stay there afterwards, as notes on that reel.
+- **How much drawing.** Under the line, Drawing: Low, Medium or High (docs/bank.md, "When
+  the bank has no picture"), Medium unless chosen, kept in the browser (`pixelreel-draw`).
+  Anything sent to `/try` as JSON may carry it as `effort` (`low` or `high`; anything else is
+  medium, never an error). It is the service's business, not Claude's: the writer is never
+  told. It is there only where the
+  service draws (`Reels.drawer`).
 - **The whole chain.** `POST /try` with `{ next, notes }` (and `file`, when something is
   clipped on). The new reel's status names the
   one it `follows`, and its notes are kept beside it (`notes.json`), so a reel made from
@@ -763,7 +770,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Copy link, another Send, or Share video worked | `method` (`share`, `copy`, `video` handed to a phone's sheet, or `video_saved` downloaded), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to `/make` | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, or tried: one of the things to try in an empty My notes on the make page), `mic_on`, `file_added`, `make_pressed` (`how`: button, suggestion, shared, simpler, shorter; `notes`, `file`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` on a reel, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, or tried: one of the things to try in an empty My notes on the make page), `mic_on`, `file_added`, `make_pressed` (`how`: button, suggestion, shared, simpler, shorter; `notes`, `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` on a reel, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

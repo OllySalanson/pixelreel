@@ -81,6 +81,12 @@ The service draws it (`service/drawer.mjs`), on its own Claude key, while Peter 
    Either way it waits only so long: after that a picture goes in as it was first drawn,
    and one not drawn at all keeps its card.
 
+At high effort the drawer is also told what the picture is for: the thing's label and the
+name of the scene it is first in ("Air tank, in a scene called Blowing the tanks"), so a
+valve in a reel about radiators is a radiator's. That picture is the reel's own and is never
+kept: the bank holds a thing as it is by itself, and nothing shaped by one reel's words is
+handed to another.
+
 A picture that was known without its name is kept for every later reel, in the store beside
 the reels (`bank/drawn/<name>.json`, which the 30-day delete rule on `reels/` never touches).
 Only a name and a drawing are kept, never anything of the reel it was drawn for, and only a
@@ -99,11 +105,20 @@ How much is drawn is the reel's **drawing effort** (`DRAWS` in `service/drawer.m
 | --- | --- | --- | --- |
 | `low` | Nothing: only pictures there are already. A missing thing keeps its card. | nothing | nothing |
 | `medium` (unless said) | Up to 6 missing things, each drawn again once if it was not known. | each picture's first drawing: 2 or 3 seconds (12 at most), inside the wait for Peter's first line | 1 to 3 US cents a picture |
-| `high` | Up to 10, with more thought and up to two more goes. | the last and best of each: 90 seconds at most | 5 to 10 US cents a picture |
+| `high` | Up to 10, each for the scene it is in, with more thought and up to two more goes. None is kept in the bank. | the last and best of each: 90 seconds at most | 3 to 14 US cents a picture |
+
+A visitor chooses it beside My notes: **Drawing**, Low, Medium or High, Medium unless
+chosen, kept on their device (`EFFORTS` in `site/js/given.js`, sent to `/try` as `effort`
+when it is not Medium). A reel made through the connector is drawn at medium.
 
 Tried on the real service on 11 Dec 2026: "How does a submarine dive?" had its submarine
 and its gas cylinder drawn and was played 16 seconds after it was asked for, 2 seconds after
 Peter's first line was ready; and the wind turbine drawn for one reel was there for the next.
+The same question at low could be played after 12 seconds, its submarine a plain card; at
+high after 39, once its air cylinder had been drawn a third time (it was taken for a spray
+can, then for a diver's tank), and the page said "Drawing 2 pictures for it" meanwhile.
+By the tokens logged, the submarine, known at once, cost about 3 cents and the cylinder,
+drawn three times, about 14.
 
 Two brakes bound what it costs: the most pictures a reel (above), and the most a day
 (`PIXELREEL_DRAW_PER_DAY`, 200 unless set), after which a missing thing keeps its card until

@@ -95,6 +95,7 @@ async function standInVideo(_dir, out, progress = () => {}) {
 const reels = new Reels({
   store: new DiskStore(data), record, log,
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
+  drawer: async () => null,   // nothing here lacks a picture, but the box offers Drawing (Low, Medium, High), as it does where pictures are drawn
   narrators: listed('PIXELREEL_NARRATORS', Object.keys(NARRATORS)),
   languages: listed('PIXELREEL_LANGUAGES', [])
 });

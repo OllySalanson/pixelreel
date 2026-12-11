@@ -6453,3 +6453,42 @@ they were not checked by speech-to-text this time.
 | An example's page on a 390 x 844 phone, playing its first scene (left). A finger is drawn across the picture to the left: main stays where it is; now (right) the reel is on its second scene |
 | --- |
 | ![Two pictures of a phone playing How a volcano works. On the left its first scene, the title Volcano, with 1. Volcanoes under it. On the right its second scene, a volcano cut open with its magma, 2. Deep down under it, and the bar under the picture a scene further on.](log/v326-swipe-scenes.jpg) |
+
+### Version 327
+
+- **Drawing: Low, Medium or High, beside My notes.** A reel that needs a picture nobody has
+  drawn yet gets it drawn while Peter records ([the picture bank](../bank.md)). How much is
+  now the visitor's choice (Olly, 11 Dec 2026: "a drawing effort toggle on the chat box,
+  which could be just low, medium, high, and then the higher they have it, the longer it
+  takes"). It is one line between the line to write in and the one button: its name, then
+  the three side by side in a quiet frame like the things to try have. The one chosen is
+  cream with dark letters, not a block of gold, which in this box is the button that makes
+  the reel. Medium is chosen until another is, and the choice is kept on the device, the same
+  beside every reel.
+  - **Choosing one makes nothing.** It says what it does in the box's own line, in two lines
+    at most ("High: new pictures drawn with care. Takes longer."), and that goes with the
+    next thing done in the box. Nothing else on the page moves.
+  - **Real radio buttons**, as Make it comfy's are: one stop for Tab, the arrow keys move
+    between them, and a screen reader is given a group named Drawing with three choices in
+    it (not yet heard through a real one).
+  - **It costs no room that was in use.** At 1280 x 800 the four things to try still fit
+    over the line: the row and its gap are 60 pixels, taken from the empty room above them
+    (141 pixels on main, 81 now). On a 390 phone Make my reel is 60 pixels lower and still
+    on the first screen.
+  - **Where it does not fit it goes under.** With the letters too big for one line the three
+    go under the name together, and at the very biggest (OpenDyslexic, biggest, most spaced,
+    on a 320 phone) under each other. On a phone held on its side, where the box is as wide
+    as the page, they stay as wide as they are beside a player.
+  - **Marked from the first moment.** `boot.js` says which was chosen before the page is
+    drawn, so someone who chose High never sees Medium marked first.
+  - Beside a reel that is still being made it is out of sight with Make my next reel, whose
+    reel it is about, and keeps its room. Where the service draws nothing
+    (`PIXELREEL_DRAW=0`) it is not on the page at all.
+  - While a reel waits only for its pictures, its page says so: "Drawing 2 pictures for it.
+    Not long now.", under the sign DRAWING.
+  Checked with `scripts/site-fit.js` on the make page and a made reel's page at 320, 390 and
+  1280 pixels wide, with `scripts/site-press.js`, and from the keyboard.
+
+| The make page at 1280 x 800: main (left); now (right), with Drawing between the line and Make my reel |
+| --- |
+| ![Two pictures of the make page: the player saying Make a reel beside My notes. On the left My notes has four things to try, the Add a note line and the Make my reel button. On the right there is one more line between Add a note and Make my reel: the word Drawing, then Low, Medium and High side by side, Medium picked out in cream. The four things to try are all still there, a little higher.](log/v327-drawing-choice.jpg) |

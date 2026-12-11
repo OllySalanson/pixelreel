@@ -1312,6 +1312,29 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
 /* listening: the microphone is white on red, and the frame it is writing into is red too. Nothing flashes: the words arriving show that it hears. */
 .mynotes-mic.on .ico { fill: #fff; background: var(--red); }
 :root .mynotes.is-listening .mynotes-add { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--red), 0 var(--u) 0 0 var(--red), calc(var(--u) * -1) 0 0 0 var(--red), var(--u) 0 0 0 var(--red); }
+/* Drawing: how much drawing the reel gets, one line between the line and the button (notesHtml in site.mjs): its name,
+   then Low, Medium and High side by side in one quiet frame, as the things to try have, each 44 pixels to press. The
+   one chosen is cream with dark letters, the others cream letters on the dark: told apart by light and dark, and not a
+   block of gold, which in this box is the button that makes the reel. They are real radio buttons, laid under their
+   words, as Make it comfy's are. Which is marked is what the page says (data-draw: boot.js before the page is drawn,
+   then notes.js), or the one checked. Where the letters are too big for one line, the three go under the name
+   together; where the box is as wide as the page (a phone on its side), they stay as wide as they are beside a player.
+   Its room above is the line's frame's and a pixel more, so it stands as far under the line's frame as over the button's edge. */
+.mynotes-draw { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) 0.75rem; margin-top: var(--u); font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); }
+.mynotes-draw-title { flex: none; font-weight: 700; color: var(--mist); }
+/* the frame and the lines between the three are the set's own colour showing round and between them, so they are right
+   however the three are laid: side by side, or under each other where the letters are too big for that too (OpenDyslexic,
+   biggest and most spaced, on a 320 phone: side by side they were 333 pixels in a box of 213) */
+.mynotes-draw-set { flex: 1 1 auto; min-width: 0; max-width: 16rem; display: flex; flex-wrap: wrap; gap: calc(var(--u) / 2); padding: calc(var(--u) / 2); background: var(--dusk); }
+.mynotes-draw-one { position: relative; flex: 1 1 auto; display: grid; }
+.mynotes-draw-one input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mynotes-draw-one span { display: grid; place-items: center; min-height: calc(2.75rem - var(--u)); padding: 0 0.4rem; color: var(--cream); background: #1d3050; }
+html:not([data-draw]) .mynotes-draw-one input:checked + span,
+html[data-draw='low'] .mynotes-draw-one input[value='low'] + span,
+html[data-draw='medium'] .mynotes-draw-one input[value='medium'] + span,
+html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weight: 700; color: #141b2d; background: var(--frame); }
+.mynotes-draw-one input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) / 2); position: relative; z-index: 1; }
+@media (hover: hover) { .mynotes-draw-one input:not(:checked):hover + span { background: var(--dusk); } }
 /* the one button with words: as wide as the line's frame, and readable before there is anything to make. Its dark edge
    is drawn outside it, as the line's cream frame is outside the line, so it stands in from the sides as the line does
    and the two edges are one above the other (filling the column, its edge stood out 4 pixels past the frame at each
@@ -1319,7 +1342,7 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
 /* beside a reel the page was drawn for while it was still being made, there is no reel to follow yet: Make my next reel
    is out of sight until there is (notes.js), keeping its room, so the box above it and all under it stay where they are
    when it comes; beside one drawn as made, it is there from the start */
-#watch:not([data-state="ready"]) .mynotes:not(.is-followable) .mynotes-make { visibility: hidden; }
+#watch:not([data-state="ready"]) .mynotes:not(.is-followable) :is(.mynotes-draw, .mynotes-make) { visibility: hidden; }   /* and Drawing, which is about the reel that button makes */
 .mynotes .mynotes-make { width: auto; margin: var(--u) var(--u) calc(var(--u) * 3); scroll-margin-bottom: 1rem; }   /* (.mynotes is there to outweigh the width a button has on a phone); brought into sight (a thing to try, notes.js), it has room under it for its lip */
 .mynotes-make:disabled, .mynotes-make[aria-disabled="true"] { --bg: var(--dusk); --lip: var(--deep); --fg: var(--cream); --edge: var(--deep); opacity: 1; cursor: default; filter: none; }
 .mynotes-make[aria-disabled="true"]:active { transform: none; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge); }
@@ -1332,7 +1355,7 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
    downwards, so there it stays under the button, where nothing it says moves what was pressed. */
 @media (min-width: 62rem) {
   .mynotes-says { order: 1; }
-  .mynotes-add, .mynotes-make { order: 2; }
+  .mynotes-add, .mynotes-draw, .mynotes-make { order: 2; }
 }
 /* and its button's foot is on the line the player's keys stand on beside it, 20 pixels over the frame's: with 4 pixels
    more room under it than its lip takes, it stood 4 higher (round 90, Maureen) */
@@ -1923,6 +1946,12 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .mynotes-box { border-color: Canvas; }   /* its room above and below its words, unseen as it is in the site's own colours */
   .mynotes-add:has(.mynotes-box:focus-visible), :root .mynotes.is-listening .mynotes-add { border-color: Highlight; outline: 2px solid Highlight; }
   .mynotes-mic.on .ico { forced-color-adjust: none; fill: HighlightText; background: Highlight; }
+  /* Drawing's three have a frame, and the one chosen the highlight */
+  .mynotes-draw-set { border: 2px solid ButtonText; }
+  html:not([data-draw]) .mynotes-draw-one input:checked + span,
+  html[data-draw='low'] .mynotes-draw-one input[value='low'] + span,
+  html[data-draw='medium'] .mynotes-draw-one input[value='medium'] + span,
+  html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { forced-color-adjust: none; color: HighlightText; background: Highlight; }
   /* the framed panels (steps, people, questions, boxes) keep a frame, and a question's + and - a box */
   .step, .person, .maker, .faq details, .specimen, .walk-step > .shot, .box, .downloads img, .open-shot, .letter { border: 2px solid CanvasText; }
   /* the letter's paper and sheets go, so it has a frame, and its foot still fades out, into the screen's own black */

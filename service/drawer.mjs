@@ -9,11 +9,12 @@ import Anthropic from '@anthropic-ai/sdk';
 import { THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { DRAWN_MAX } from '../src/stage.js';
+import { EFFORTS } from '../site/js/given.js';
 import { namesIt, pictureFaults, trimmed } from './bank.mjs';
 import { replyJson } from './try.mjs';
 
-/** How much drawing a reel is given: none (only pictures there are already), quick, or careful. */
-export const EFFORTS = ['low', 'medium', 'high'];
+/** How much drawing a reel is given: none (only pictures there are already), quick, or careful. The page that offers the choice reads the same list (site/js/given.js). */
+export { EFFORTS };
 
 /**
  * What each effort means: how hard Claude thinks over a drawing (`effort`), how many times
