@@ -92,7 +92,9 @@ async function start() {
     Utterance: window.SpeechSynthesisUtterance,
     ...(code && code !== 'en' ? { lang: code } : {}),   // English keeps the narrator's own choice of a British voice
     expecting: (scene) => coming && !clipNow(scene),
-    onArrive: () => player.resync()
+    onArrive: () => player.resync(),
+    onWait: () => player.stall(),
+    onSound: (ms) => player.resync(ms)   // a recording slow to come: the pictures wait for the words
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
   let total = player.timeline.total;

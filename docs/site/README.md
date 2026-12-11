@@ -6122,3 +6122,24 @@ they were not checked by speech-to-text this time.
 | Under a reel at 1536 x 730 (125%) after Keep it on this computer: main (top) and now (bottom), with the reel's own line under them |
 | --- |
 | ![Two pictures of the dark row under a reel: a gold Send it to someone, cream Take it off this computer and Make another reel, then a gold line, Too much to take in? with two teal buttons, and a grey line, Only people with this link can watch. It is deleted on 9 January. In the top picture the gold line says Kept on this computer. It will play with no internet.; in the bottom one, Kept on this computer until 9 January. It will play with no internet.](log/v310-kept-until-the-day.jpg) |
+
+### Version 311
+
+- **On a slow connection, the pictures wait for the words.** On a phone on a slow 3G
+  connection, each of Peter's recordings took about 3 seconds to come after its scene began
+  (2 seconds before the first byte, then 30 to 37 kilobytes at 50 a second). The pictures
+  did not wait: a reel's clock ran on in silence, the title came and went with nobody saying
+  it, and then the pictures stood still at the scene's end while Peter caught up, every scene
+  (round P18 on a phone, timed a second at a time on the gas meter reel). Now the recording
+  tells the player when its sound has to wait for more of it (`waiting`) and when it plays
+  (`playing`): the player holds the scene's clock while it waits (`stall`), and runs it again
+  from where the sound is (`resync`). So the first picture holds until Peter starts, and the
+  pictures run with his words. A recording that never comes lets go as before, with the
+  browser's voice from the top. On a fast connection nothing changes: the gas meter reel
+  plays its 39 seconds in 39, a second at a time as on main. The player page and the player in
+  a chat (`src/main.js`) are told the same way; the player page, timed on slow 3G and on a fast
+  connection, plays as main does there.
+
+| The gas meter reel on a 390 x 844 phone on a slow 3G connection, 2.5 seconds after Play, before Peter's first recording has come: main (left), the clock at 0:02 and the title shown with nobody saying it, and now (right), the clock at 0:00 and the opening picture held until he starts |
+| --- |
+| ![Two pictures of the same reel's player, a night sky over blue hills with a moon, a bar of six scene marks, then 1. Your gas meter, Reading it takes about a minute, and Back, Pause, Next and Sound on keys. On the left the sky says GAS METER, Read it in a minute, the first mark is part filled and the clock says 0:02 / 0:39. On the right the sky is empty, no mark is filled, and the clock says 0:00 / 0:39.](log/v311-pictures-wait-for-the-words.jpg) |

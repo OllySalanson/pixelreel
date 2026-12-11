@@ -3,6 +3,9 @@
 // does the talking and main.js draws. That keeps every timing rule testable without a browser.
 import { GAP_MS, locate, timeline } from './timing.js';
 
+/** How far a scene's clock may be from its narrator before it is set to where the narrator is, in ms. */
+export const RESYNC_MS = 150;
+
 /**
  * @typedef {object} Narrator
  * @property {(index: number, opts: { muted: boolean, from: number }, done: () => void) => ({ stop: () => void, from: number } | (() => void))} speak
@@ -53,6 +56,7 @@ export class Player {
     this._held = null;       // paused part of the way through: how far, in ms
     this._gapLeft = null;    // paused in the pause after the words: how much of it is left
     this._gapEnds = 0;
+    this._stalled = null;    // the clock held while a recording is still coming: how far, in ms
     this._stop = null;
     this._gap = null;
     this._turn = 0;
@@ -64,6 +68,7 @@ export class Player {
 
   /** How far into the current scene, in ms. It runs while playing (and on past the end) and holds while paused. */
   get elapsedMs() {
+    if (this._stalled !== null) return this._stalled;
     if (this.playing || this.ended) return Math.max(0, this.now() - this._base);
     return this._held ?? 0;
   }
@@ -138,10 +143,22 @@ export class Player {
     this._changed();
   }
 
-  /** Starts the current scene's clock again from the top, for a narrator that had to wait before it could begin. */
-  resync() {
+  /**
+   * Sets the current scene's clock to `from` ms in, where the narrator really is, and lets a held clock run again: from
+   * the top for a narrator that had to wait before it could begin, and wherever a recording's sound began or picked up
+   * again after a slow connection kept it waiting. A clock already within RESYNC_MS of it carries on as it was.
+   */
+  resync(from = 0) {
     if (!this.playing || this._gap !== null) return;
-    this._base = this.now();
+    this._letGo();
+    if (Math.abs(this.elapsedMs - from) >= RESYNC_MS) this._base = this.now() - from;
+    this._changed();
+  }
+
+  /** Holds the scene's clock where it is while the narrator's recording is still coming, so the pictures wait for the words. */
+  stall() {
+    if (!this.playing || this._gap !== null || this._stalled !== null) return;
+    this._stalled = this.elapsedMs;
     this._changed();
   }
 
@@ -154,8 +171,14 @@ export class Player {
 
   toggleMuted() { this.setMuted(!this.muted); }
 
+  /** A held clock runs again from where it was held. */
+  _letGo() {
+    if (this._stalled !== null) { this._base = this.now() - this._stalled; this._stalled = null; }
+  }
+
   _silence() {
     this._turn++;
+    this._stalled = null;
     if (this._stop) { this._stop(); this._stop = null; }
     if (this._gap !== null) { this.timer.clear(this._gap); this._gap = null; }
   }
@@ -173,6 +196,7 @@ export class Player {
       if (finished || turn !== this._turn || !this.playing) return;   // stale: the scene changed since
       finished = true;
       this._stop = null;
+      this._letGo();
       this._wait(this.gapMs, turn);
     });
     const stop = typeof said === 'function' ? said : said?.stop;

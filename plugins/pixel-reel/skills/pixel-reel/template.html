@@ -6034,9 +6034,12 @@ const WAIT_MS = 250;
  * @param {(scene: object) => boolean} [o.expecting]  true while a scene's recording is still on its way (a reel
  *   that plays while it is being recorded): the narrator waits for it rather than read the line in another voice
  * @param {() => void} [o.onArrive]           called when a recording that was waited for begins
+ * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
+ * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
+ *   connection a scene's recording took seconds to come, and its pictures ran on without it
  * @returns {import('./player.js').Narrator & { lastSource: string }}
  */
-function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {} }) {
+function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {}, onWait = () => {}, onSound = () => {} }) {
   timer ??= { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
   const narrator = { lastSource: 'none', speak };
   let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
@@ -6114,9 +6117,12 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       if (stopped || fallback) return;
       loaded = null;
       fallback = unrecorded(scene, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
+      onSound(0);
     };
     audio.onended = () => { if (!stopped && !fallback) done(); };
     audio.onerror = fail;
+    audio.onwaiting = () => { if (!stopped && !fallback) onWait(); };
+    audio.onplaying = () => { if (!stopped && !fallback) onSound(Math.round(audio.currentTime * 1000)); };
     if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
     audio.currentTime = from / 1000;
     const playing = audio.play();
@@ -6125,7 +6131,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       from,
       stop() {
         stopped = true;
-        audio.onended = audio.onerror = null;
+        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = null;
         audio.pause();
         if (fallback) fallback();
       }
@@ -6143,6 +6149,9 @@ __m['player.js'] = (() => {
 // into the scene it is, and when to move on. It knows nothing about the page; a narrator
 // does the talking and main.js draws. That keeps every timing rule testable without a browser.
 const { GAP_MS, locate, timeline } = __m['timing.js'];
+
+/** How far a scene's clock may be from its narrator before it is set to where the narrator is, in ms. */
+const RESYNC_MS = 150;
 
 /**
  * @typedef {object} Narrator
@@ -6194,6 +6203,7 @@ class Player {
     this._held = null;       // paused part of the way through: how far, in ms
     this._gapLeft = null;    // paused in the pause after the words: how much of it is left
     this._gapEnds = 0;
+    this._stalled = null;    // the clock held while a recording is still coming: how far, in ms
     this._stop = null;
     this._gap = null;
     this._turn = 0;
@@ -6205,6 +6215,7 @@ class Player {
 
   /** How far into the current scene, in ms. It runs while playing (and on past the end) and holds while paused. */
   get elapsedMs() {
+    if (this._stalled !== null) return this._stalled;
     if (this.playing || this.ended) return Math.max(0, this.now() - this._base);
     return this._held ?? 0;
   }
@@ -6279,10 +6290,22 @@ class Player {
     this._changed();
   }
 
-  /** Starts the current scene's clock again from the top, for a narrator that had to wait before it could begin. */
-  resync() {
+  /**
+   * Sets the current scene's clock to `from` ms in, where the narrator really is, and lets a held clock run again: from
+   * the top for a narrator that had to wait before it could begin, and wherever a recording's sound began or picked up
+   * again after a slow connection kept it waiting. A clock already within RESYNC_MS of it carries on as it was.
+   */
+  resync(from = 0) {
     if (!this.playing || this._gap !== null) return;
-    this._base = this.now();
+    this._letGo();
+    if (Math.abs(this.elapsedMs - from) >= RESYNC_MS) this._base = this.now() - from;
+    this._changed();
+  }
+
+  /** Holds the scene's clock where it is while the narrator's recording is still coming, so the pictures wait for the words. */
+  stall() {
+    if (!this.playing || this._gap !== null || this._stalled !== null) return;
+    this._stalled = this.elapsedMs;
     this._changed();
   }
 
@@ -6295,8 +6318,14 @@ class Player {
 
   toggleMuted() { this.setMuted(!this.muted); }
 
+  /** A held clock runs again from where it was held. */
+  _letGo() {
+    if (this._stalled !== null) { this._base = this.now() - this._stalled; this._stalled = null; }
+  }
+
   _silence() {
     this._turn++;
+    this._stalled = null;
     if (this._stop) { this._stop(); this._stop = null; }
     if (this._gap !== null) { this.timer.clear(this._gap); this._gap = null; }
   }
@@ -6314,6 +6343,7 @@ class Player {
       if (finished || turn !== this._turn || !this.playing) return;   // stale: the scene changed since
       finished = true;
       this._stop = null;
+      this._letGo();
       this._wait(this.gapMs, turn);
     });
     const stop = typeof said === 'function' ? said : said?.stop;
@@ -6346,7 +6376,7 @@ class Player {
   _changed() { this.onChange(this.state); }
 }
 
-return { sceneNews, Player };
+return { RESYNC_MS, sceneNews, Player };
 })();
 
 __m['main.js'] = (() => {
@@ -6444,7 +6474,9 @@ async function start() {
     Utterance: window.SpeechSynthesisUtterance,
     ...(code && code !== 'en' ? { lang: code } : {}),   // English keeps the narrator's own choice of a British voice
     expecting: (scene) => coming && !clipNow(scene),
-    onArrive: () => player.resync()
+    onArrive: () => player.resync(),
+    onWait: () => player.stall(),
+    onSound: (ms) => player.resync(ms)   // a recording slow to come: the pictures wait for the words
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
   let total = player.timeline.total;
