@@ -1342,6 +1342,17 @@ and the home page leave out adding it, and the phone's page says "You have it". 
 still offered Add to your phone; it has Your reels in its place (Version 318). The marks stand as
 P16's.
 
+Where the phone walks stopped, 11 December 2026 after Version 318, when Pixel Reel moved from
+fixing to improving overnight. Walked on a phone so far: upright and sideways at 390 x 844 and
+360 x 740, the smallest phones, offline, slow 3G, Dark paper and a phone set to dark, less motion,
+a photo and a PDF, a screen reader and the keyboard's focus, Safari zoomed to 150% and 200%, a
+gone reel's link, and the home screen. Not yet walked: typing with the phone's own keyboard up
+(whether it hides Make my reel and what is said under the box), a reel's link opened inside a
+message app's own browser, Android's own font size, and a real Samsung phone in dark mode
+(Version 317 was seen only in Chromium's forced dark). Left from round P20, small: the menu at
+Safari's 150% in OpenDyslexic is 4 pixels wider than itself, from "Questions"; at 200% the pretend
+letter's longest words and "pixel reel" in the theatre panel's name are cut in two.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1648,3 +1659,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Olly's words: 6. Share | Copy link and Save (Version 316): every Send it to someone is Copy link, which copies on a phone too and says Link copied under it (beside it in the theatre), and Keep it on this computer is Save, with Saved in Your reels on this computer until 10 January under it; both reels that said Keep it re-recorded and heard back by speech-to-text; measured on main and now at 1280 x 800 and 390 x 844 on a made reel's page, and the theatre's height and player at eight sizes; the layout check on the home page, a made reel's and an example's at 390, 1280 and 1366 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
 | 11 Dec 2026 | Phone, set to dark: 1. Land | A phone set to dark has Dark paper, and no browser repaints the site (Version 317): a 390 x 844 phone set to dark with Chromium's forced dark on, the home page's top, its letter, an example's page and Cream chosen, main and now; the phone going light and dark with the page open, a paper chosen winning, Put it all back giving the phone's back, and a phone set to light the same as main; round P21 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Phone, home screen: 7. Come back | On the home screen, the foot has Your reels, not Add to your phone (Version 318): the home page's foot on a 390 x 844 iPhone opened from its home screen, main and now; the foot in a browser the same to the pixel as main's at 390 x 844 and 1280 x 800 on three pages; a gone reel's link upright, sideways and at 360, links with stray ends, and a reel deleted while open; round P22 on the card | as P16 | as P16 |
+| 11 Dec 2026 | Phone, where it stopped | The phone walks paused for overnight improving: what has been walked on a phone, what has not (the phone's keyboard up, a message app's own browser, Android's font size, a real Samsung phone in dark mode) and what round P20 left, on the card | as P16 | as P16 |
