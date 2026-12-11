@@ -12,6 +12,7 @@ import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
+import { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
 import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
@@ -113,38 +114,8 @@ export function fitCanvas(canvas) {
 /** Whether a press is the second (or third) of a double-click, as the browser counts it; never a key's, which counts 0. */
 export const secondOfTwo = (e) => e.detail > 1;
 
-/** The two marks a reel shows on its picture for a moment when it is paused or played on by a press there (pulse). */
-const PULSE_ICONS = {
-  pause: 'M0 0h2v8H0zM5 0h2v8H5z',
-  play: 'M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z'   // the big Play's own (PLAY_ICON, service/site.mjs)
-};
-/** How long the mark is there (site.css fades it over the same time). */
-export const PULSE_MS = 600;
-
-/**
- * Which mark a press that pauses a reel or plays it on shows on the picture: 'pause' or
- * 'play', what the press did, as a video's page shows it; or null where the press started the
- * reel (the big Play it pressed is the sign) or started it again from its end, and where
- * pictures are held still (`still`).
- */
-export function pulseFor({ intro = false, ended = false, still = false } = {}, playingNow) {
-  if (intro || ended || still) return null;
-  return playingNow ? 'play' : 'pause';
-}
-
-/** How far a finger must be drawn across the picture, in pixels, to ask for another scene, and within how long. */
-export const SWIPE_PX = 40, SWIPE_MS = 800;
-
-/**
- * What a finger drawn across a reel's picture asks: 'next' drawn to the left, as a page is
- * turned on, 'back' drawn to the right, or null. It must go `SWIPE_PX` sideways, more than
- * half as far again as it goes up or down (a finger moving the page is not asking), in under
- * `SWIPE_MS` (a finger resting on the picture is not either).
- */
-export function swipeAsks({ dx = 0, dy = 0, ms = 0 } = {}) {
-  if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5 || ms > SWIPE_MS) return null;
-  return dx < 0 ? 'next' : 'back';
-}
+// what a press or a finger on the picture asks is the same in the one-page player (src/touch.js)
+export { PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../../src/touch.js';
 
 /** What Space presses, so the reel leaves it alone there. */
 const PRESSED_BY_SPACE = 'button, summary, [role="button"]';

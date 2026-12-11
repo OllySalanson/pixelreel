@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { Player, sceneNews } from '../src/player.js';
 import { GAP_MS } from '../src/timing.js';
+import { PULSE_ICONS, PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../src/touch.js';
 
 // A narrator that "speaks" each scene for a fixed time, using the mocked timers, and can
 // start part of the way in (or, with fromTop, only ever from the top, like the browser voice).
@@ -359,5 +360,43 @@ describe('what a screen reader is told of each scene', () => {
     for (const [code, moves] of [[site, ['asking(this, () => p.next())', 'asking(this, () => this.player.seek(to))', "asking(this, () => { if (p.ended) p.goTo(p.index); else p.back(); })"]], [page, ['asking(() => player.next())', 'asking(() => player.back())', 'asking(() => player.seek(to))']]]) {
       for (const move of moves) assert.ok(code.includes(move), move);
     }
+  });
+});
+
+describe('a press or a finger on a reel\'s picture', () => {
+  // overnight round 6, someone who has Claude make a reel of every answer: in a chat a press on the picture stopped it
+  // with nothing there to say why, and a finger drawn across it did nothing, where the website's reel does both
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+  it('asks the same of every player: a scene on or back for a finger drawn across, a mark for a press that pauses or plays on', () => {
+    assert.equal(swipeAsks({ dx: -SWIPE_PX, dy: 0, ms: 100 }), 'next');
+    assert.equal(swipeAsks({ dx: 90, dy: 20, ms: SWIPE_MS }), 'back');
+    assert.equal(swipeAsks({ dx: -30, dy: 0, ms: 100 }), null, 'a tap that slid');
+    assert.equal(swipeAsks({ dx: -60, dy: 50, ms: 100 }), null, 'a finger moving the page');
+    assert.equal(swipeAsks({ dx: -200, dy: 0, ms: SWIPE_MS + 1 }), null, 'a finger that rested');
+    assert.equal(pulseFor({}, false), 'pause');
+    assert.equal(pulseFor({}, true), 'play');
+    for (const none of [{ intro: true }, { ended: true }, { still: true }]) assert.equal(pulseFor(none, true), null);
+    assert.deepEqual(Object.keys(PULSE_ICONS), ['pause', 'play']);
+    assert.equal(PULSE_MS, 600);
+    const site = read('../site/js/player.js'), page = read('../src/main.js');
+    assert.match(site, /\nimport \{ PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\.\/\.\.\/src\/touch\.js';\n/);
+    assert.match(page, /\nimport \{ PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\/touch\.js';\n/);
+    assert.doesNotMatch(site, /function (swipeAsks|pulseFor)\(/, 'one rule, not two');
+  });
+
+  it('is taken by the one-page player as the website\'s takes it', () => {
+    const page = read('../src/main.js'), html = read('../index.html'), css = read('../src/pixelreel.css');
+    assert.match(page, /canvas\.onclick = playShown;/);
+    assert.match(page, /if \(e\.key === ' '\) \{ e\.preventDefault\(\); playShown\(\); \}/, 'Space shows it too');
+    assert.match(page, /playBtn\.onclick = play;/, 'the Play key says what it did itself');
+    assert.match(page, /const before = \{ intro, ended: player\.ended, still: calm\.matches \};\n {4}play\(\);\n {4}const mark = pulseFor\(before, player\.playing\);/);
+    assert.match(page, /drawn = e\.pointerType === 'mouse' \? null : \{ x: e\.clientX, y: e\.clientY, at: e\.timeStamp, id: e\.pointerId \};/, 'a mouse is not a finger');
+    assert.match(page, /asking\(\(\) => \(asks === 'next' \? player\.next\(\) : player\.back\(\)\)\);/, 'as Next and Back do, told to a screen reader as a key\'s move is');
+    assert.match(page, /if \(e\?\.detail > 1 \|\| swiped\) return;/, 'the finger\'s lift is no press');
+    assert.match(html, /<span id="pulse" class="pulse" aria-hidden="true"><svg viewBox="0 0 7 8"><path d=""\/><\/svg><\/span>/);
+    assert.match(css, /\ncanvas \{[^}]*touch-action: pan-y; -webkit-tap-highlight-color: transparent; \}/, 'up and down still moves the page, and a press washes no colour over the picture');
+    assert.match(css, /\n\.pulse \{[^}]*pointer-events: none; opacity: 0; \}/);
+    assert.match(css, /\n\.pulse\.on \{ animation: pulse 0\.6s steps\(6, end\) both; \}\n@keyframes pulse \{ 0%, 50% \{ opacity: 1; \} 100% \{ opacity: 0; \} \}/);
   });
 });

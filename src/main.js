@@ -7,6 +7,7 @@ import { noSignal } from './pictures.js';
 import { Player, sceneNews } from './player.js';
 import { INTRO } from './reel.js';
 import { clockTime, narrationMs, typedLength } from './timing.js';
+import { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from './touch.js';
 import { filled, LANG_CODES, wordsFor } from './words.js';
 import { transitionMs } from './transitions.js';
 
@@ -333,16 +334,51 @@ async function start() {
 
   // the second press of a double-click is the first one's: the big Play goes as it starts the reel, and the second paused it
   const play = (e) => { if (e?.detail > 1) return; leaveIntro(); player.toggle(); };
+  // A press on the picture itself, or Space, shows what it did in the middle of the picture for a moment, as on the
+  // website and as a video's page does: paused so, the picture simply stopped, with nothing on it to say why
+  // (pulseFor, touch.js). The Play key under the picture says what it did where it is pressed.
+  const pulse = $('pulse');
+  let pulseOff = 0;
+  const playShown = (e) => {
+    if (e?.detail > 1 || swiped) return;
+    const before = { intro, ended: player.ended, still: calm.matches };
+    play();
+    const mark = pulseFor(before, player.playing);
+    if (!mark || !pulse) return;
+    pulse.querySelector('path').setAttribute('d', PULSE_ICONS[mark]);
+    pulse.classList.remove('on');
+    void pulse.offsetWidth;   // so a second press, a moment after the first, starts it afresh
+    pulse.classList.add('on');
+    clearTimeout(pulseOff);
+    pulseOff = setTimeout(() => pulse.classList.remove('on'), PULSE_MS);
+  };
   playBtn.onclick = play;
   bigPlay.onclick = () => { leaveIntro(); player.play(); };
-  canvas.onclick = play;
+  canvas.onclick = playShown;
+  // A finger drawn across the picture goes on a scene, or back one, as on the website and as stories and pictures in a row
+  // do on a phone (swipeAsks, touch.js). Up and down still moves the page (pixelreel.css); a mouse is not a finger.
+  let drawn = null, swiped = false;
+  canvas.addEventListener('pointerdown', (e) => { drawn = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, at: e.timeStamp, id: e.pointerId }; });
+  canvas.addEventListener('pointercancel', () => { drawn = null; });
+  canvas.addEventListener('pointerup', (e) => {
+    const from = drawn;
+    drawn = null;
+    if (!from || from.id !== e.pointerId) return;
+    const asks = swipeAsks({ dx: e.clientX - from.x, dy: e.clientY - from.y, ms: e.timeStamp - from.at });
+    if (!asks) return;
+    // should the browser count the finger's lift as a press as well, it is not one: the reel is not paused by it
+    swiped = true;
+    setTimeout(() => { swiped = false; }, 400);
+    leaveIntro();
+    asking(() => (asks === 'next' ? player.next() : player.back()));
+  });
   $('next').onclick = () => { leaveIntro(); asking(() => player.next()); };
   $('back').onclick = () => { leaveIntro(); asking(() => player.back()); };
   muteBtn.onclick = () => player.toggleMuted();
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) return;
-    if (e.key === ' ') { e.preventDefault(); play(); }
+    if (e.key === ' ') { e.preventDefault(); playShown(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); leaveIntro(); asking(() => player.next()); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); leaveIntro(); asking(() => player.back()); }
     else if (e.key.toLowerCase() === 'm') player.toggleMuted();
