@@ -168,6 +168,9 @@ export function keyAfter({ words = false, hears = false, listening = false } = {
  */
 export const FILE_SAYS = ['It goes to Claude to write your reel.', 'Pixel Reel does not keep it.'];
 
+/** What the page says when a second photo or PDF takes the place of the first: a reel is made from one. */
+export const ONE_FILE_SAYS = 'One photo or PDF for a reel. This one took the place of the first.';
+
 /** True when there is something to make a reel from: a note, a photo or a PDF, or words still in the line. */
 export const canMake = ({ notes = 0, clipped = false, words = false } = {}) => notes > 0 || clipped || words;
 
@@ -592,9 +595,14 @@ export function startNotes(id, { first = false } = {}) {
       return;
     }
     if (held.file) {
+      const second = Boolean(clipped);
       clipped = { file: held.file, type: held.type, name: file.name ?? '', thumb: held.type === 'application/pdf' ? null : await thumbOf(held.file), after: clipped?.after ?? notes.length };
       stepOnce('file_added', { file: held.type === 'application/pdf' ? 'pdf' : 'picture' });
       draw();
+      // A second one took the first one's place without a word: a letter's second page, photographed after its first,
+      // left the list saying Photo as before, and the reel was made from the second page alone (overnight round 5,
+      // someone who makes a reel of every letter and bill). The page says so, as it says a note or a photo is removed.
+      if (second) says.textContent = ONE_FILE_SAYS;
       list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
       // something shared from a phone is a reel of its own: notes already on the page are not mixed into it
       if (andMake) makeFrom([], clipped, 'shared');
