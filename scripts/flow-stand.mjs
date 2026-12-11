@@ -12,7 +12,10 @@
 // offered as live offers them (PIXELREEL_NARRATORS, default all), and languages if
 // PIXELREEL_LANGUAGES names them. Each reel's video is "drawn" in about ten seconds, saying how
 // far it has got, as an empty file; PIXELREEL_FLOW_VIDEO=real draws the real MP4 (npm run video,
-// about a processor-minute a reel), to try Share video with a file that plays. Reels are kept in
+// about a processor-minute a reel), to try Share video with a file that plays. The things to
+// try on the make page are kept ready, as they are live (service/saved.mjs), so a press of one
+// plays at once and anything typed is waited for: PIXELREEL_FLOW_READY=0 has them made when
+// pressed, as anything else is (and so does a real video, unless it is 1). Reels are kept in
 // a fresh folder that goes when it stops.
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -28,7 +31,8 @@ const pace = Number(process.env.PIXELREEL_FLOW_PACE ?? 1);
 const baseUrl = `http://localhost:${port}`;
 const data = await mkdtemp(join(tmpdir(), 'pixelreel-flow-'));
 const log = (line) => console.log(`${new Date().toISOString().slice(11, 19)} ${line}`);
-const wait = (ms) => new Promise((done) => setTimeout(done, ms * pace));
+let hurry = false;   // while the stand makes its own reels before it opens, nothing waits
+const wait = (ms) => new Promise((done) => setTimeout(done, hurry ? 0 : ms * pace));
 const listed = (name, all) => (process.env[name] === undefined ? all : process.env[name].split(',').map((n) => n.trim()).filter(Boolean));
 
 /** The examples it can hand back, and words that pick each one. */
@@ -106,6 +110,13 @@ const limits = {
   hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
 };
 const server = createService({ reels, baseUrl, writer, limits, log, fresh: true });
+// the things to try, made before the stand opens and without its waits, so that a press of one plays at once
+if ((process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1')) === '1') {
+  hurry = true;
+  const made = await server.prebuild();
+  hurry = false;
+  log(`${made} things to try are kept ready: a press of one plays at once`);
+}
 server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data})`));
 const stop = async () => { server.close(); await rm(data, { recursive: true, force: true }); process.exit(0); };
 process.on('SIGINT', stop);

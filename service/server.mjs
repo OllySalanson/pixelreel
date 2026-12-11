@@ -13,7 +13,8 @@ import { languageFor } from '../site/js/given.js';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
-import { addressMeant, addToClaudeLink, appManifest, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, WATCH, watchPage } from './site.mjs';
+import { printOf, Saved } from './saved.mjs';
+import { addressMeant, addToClaudeLink, appManifest, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
 
@@ -286,6 +287,12 @@ async function handleTry(req, res, context) {
   const caller = callerOf(req, trustProxy);
   const refused = limits?.tries.hit(caller);
   if (refused) { sendJson(res, 429, { error: `No more reels just now. ${refused}` }); return; }
+  // One of the things to try, in English with Peter reading: a reel of it is kept ready (saved.mjs), and the visitor
+  // is given one of their own from it here and now. Nothing is written, drawn or recorded, so it plays at once.
+  if (source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language && !source.narrator) {
+    const kept = await context.saved?.give(source.notes[0]);
+    if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, expires: kept.expires, key: kept.key }); return; }
+  }
   let begun;
   try {
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
@@ -388,6 +395,24 @@ async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy })
 
 /** What a reel is called on its page until Claude has given it a title. */
 export { WRITING_TITLE };
+
+/**
+ * Has the service's own writer make a reel of `question` to be kept ready (Saved.prebuild):
+ * written as a visitor's is, from the one note, with the most drawing there is. The reel's
+ * id once it is written, or has failed to be; null if too much is waiting. It is nobody's:
+ * it has no key, is on nobody's list, and waits its turn behind every visitor's reel.
+ */
+async function makeKept(context, question) {
+  let begun;
+  try {
+    begun = await context.reels.begin(WRITING_TITLE, { notes: [question], quiet: true });
+  } catch (err) {
+    if (!(err instanceof BusyError)) throw err;
+    return null;
+  }
+  await writeReel({ ...context, limits: null }, begun.id, { kind: 'notes', notes: [question], language: null, narrator: null }, null, 'high');
+  return begun.id;
+}
 
 /**
  * Has the writer write the scenes of reel `id` from what the visitor gave, and starts
@@ -498,12 +523,19 @@ const DEPLOYED = (() => {
  * `extensions` are the IDs of the Pixel Reel buttons for browsers (extension/, docs/extension.md) that may ask
  * Make it right here for a reel about the page they are on, as the website's own pages may.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [] }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {} }) {
   const context = {
     reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pages: new Map(), cards: new Map(), writing: new Set(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
+  // The things to try on the make page, each kept ready so that a press plays at once (saved.mjs): made by this
+  // service's own writer, and again when what decides a reel changes (what the writer, the drawer and the critic say of
+  // themselves). `kept` is for a test to hurry it.
+  context.saved = writer ? new Saved({
+    reels, examples: [...TRY_ONE, ...TRY_MORE], print: printOf(writer.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null),
+    make: (question) => makeKept(context, question), log, ...kept
+  }) : null;
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches
   const bottles = createBottle({
     home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',
@@ -522,7 +554,12 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === '/try') { await handleTry(req, res, context); return; }
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
-      if (path === '/version') { res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(DEPLOYED)); return; }
+      if (path === '/version') {
+        // and how many of the things to try are kept ready, made by the reel maker as it is now (saved.mjs)
+        const kept = context.saved ? { kept: await context.saved.state() } : {};
+        res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ ...DEPLOYED, ...kept }));
+        return;
+      }
       // a short address to say, type on a phone or print: straight to Claude's own box for adding a connector, with Pixel Reel filled in
       if (path === '/add') { res.writeHead(302, { ...SAFE, ...UNLISTED, location: addToClaudeLink(context.baseUrl), 'cache-control': 'no-store' }).end(); return; }
       const reading = req.method === 'GET' || req.method === 'HEAD';
@@ -579,5 +616,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   });
   /** Resolves once every reel that Make it right here has begun is written, or given up on. */
   server.written = async () => { while (context.writing.size) await Promise.all(context.writing); };
+  /** Makes ready each thing to try that is not (Saved.prebuild): how many were made. Nothing where the service has no writer. */
+  server.prebuild = () => context.saved?.prebuild() ?? Promise.resolve(0);
+  server.saved = context.saved;
   return server;
 }

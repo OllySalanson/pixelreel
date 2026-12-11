@@ -264,17 +264,75 @@ export class Reels {
    * Starts a reel whose scenes are still being written: it has an id, and so a page to wait
    * on, at once. write() gives it its scenes, or fail() gives up on it. With `owned`, what
    * comes back has a `key` too, which is kept nowhere: whoever holds it may delete the reel
-   * (owns()). Throws a BusyError if too many jobs are waiting.
+   * (owns()). With `quiet` it is the service's own, made with nobody waiting for it (a reel
+   * to keep ready, saved.mjs): every visitor's reel is recorded before it. Throws a BusyError
+   * if too many jobs are waiting.
    */
-  async begin(title, { owned = false, follows = null, notes = null } = {}) {
+  async begin(title, { owned = false, follows = null, notes = null, quiet = false } = {}) {
     if (this.queue.length >= this.maxQueue) throw new BusyError();
     const status = this.blank(title, 'writing');
+    if (quiet) status.quiet = true;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
     // kept only as far as chain() will ever give them: a first reel's notes may be a whole letter or transcript, which is not kept
     if (notes) await this.store.put(`reels/${status.id}/${NOTES}`, JSON.stringify(notes.map(cutNote)));
     await this.save(status);
     return owned ? { ...status, key: await this.keyFor(status.id) } : status;
+  }
+
+  /**
+   * Keeps a copy of ready reel `id` under `to` in the store, for adopt() to make reels of: what
+   * it plays (its reel.json, recordings, picture and video) and nothing that is its own (its
+   * status, its key, the notes it was made from). Gives what its status says of it, for whoever
+   * keeps the copy to hand back to adopt(): { title, scenes, seconds, topic, missing }. Null
+   * if it is not ready.
+   */
+  async lend(id, to) {
+    const status = await this.status(id);
+    if (status?.state !== 'ready') return null;
+    await this.card(id);   // its picture for a link, drawn now if nobody has asked for it yet
+    for (const key of await this.store.list(`reels/${id}`)) {
+      const name = key.slice(`reels/${id}/`.length);
+      if (name === 'status.json' || name === OWNER || name === NOTES || (name === 'video.mp4' && status.video !== 'ready')) continue;
+      const bytes = await this.store.get(key);
+      if (bytes) await this.store.put(`${to}/${name}`, bytes);
+    }
+    return { title: status.title, scenes: status.scenes, seconds: status.seconds, ...(status.topic ? { topic: status.topic } : {}), ...(status.missing ? { missing: status.missing } : {}) };
+  }
+
+  /**
+   * A reel of somebody's own from a copy kept under `from` (lend()): ready at once, with
+   * nothing written, drawn or recorded. `of` is what lend() said of the copy. `notes` are
+   * what was asked for, kept for the reels after it to be told (chain()), and with `owned`
+   * what comes back has a `key`, as begin() gives one. It has its own line in the day book,
+   * as made from a kept copy. Null if no whole reel is kept there.
+   */
+  async adopt(from, of, { notes = null, owned = false } = {}) {
+    const names = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
+    if (!names.includes('reel.json') || !names.includes('audio/manifest.json')) return null;
+    const status = { ...this.blank(String(of?.title ?? ''), 'ready'), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
+    const id = status.id;
+    let raw = null;
+    try {
+      await Promise.all(names.map(async (name) => {
+        const bytes = await this.store.get(`${from}/${name}`);
+        if (!bytes) throw new Error(`${from}/${name} has gone`);   // the copy was being taken away: nothing of it is handed out
+        if (name === 'reel.json') raw = JSON.parse(bytes);
+        await this.store.put(`reels/${id}/${name}`, bytes);
+      }));
+    } catch (err) {
+      this.log(`${id}: could not be made from the copy kept at ${from}: ${err.message}`);
+      await this.store.remove(`reels/${id}`);
+      return null;
+    }
+    if (names.includes('video.mp4')) status.video = 'ready';
+    if (notes) await this.store.put(`reels/${id}/${NOTES}`, JSON.stringify(notes.map(cutNote)));
+    const noted = this.noted(status, raw, { how: 'a kept copy', topic: of?.topic ?? null });
+    if (of?.missing?.length) status.missing = of.missing;
+    await this.save(status);
+    const key = owned ? await this.keyFor(id) : null;
+    await this.book(id, noted);
+    return key ? { ...status, key } : status;
   }
 
   /**
@@ -351,7 +409,7 @@ export class Reels {
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic });
     await this.save(written);
     await this.book(id, noted);
-    this.enqueue({ id, kind: 'voice' });
+    this.enqueue({ id, kind: 'voice', ...(written.quiet ? { quiet: true } : {}) });
     return written;
   }
 
@@ -540,6 +598,8 @@ export class Reels {
     for (const id of await this.store.folders('reels')) {
       const status = await this.status(id);
       if (!status) continue;
+      // one the service was making for itself: whatever was waiting to keep it has gone with the restart, and will make it again
+      if (status.quiet) { await this.remove(id); continue; }
       if (status.state === 'writing') await this.fail(id, 'Pixel Reel was restarted while it was being written. Make it again.');
       else if (status.state === 'queued' || status.state === 'recording') this.enqueue({ id, kind: 'voice' });
       else if (status.video === 'queued' || status.video === 'making') this.enqueue({ id, kind: 'video' });
@@ -567,12 +627,16 @@ export class Reels {
     if (bytes) await this.save({ ...JSON.parse(bytes), ...changes });
   }
 
-  /** Puts a job in the queue: a voice before every video waiting, as someone is waiting to watch it, and a video only makes a file of what plays already. */
+  /**
+   * Puts a job in the queue: a voice before every video waiting, as someone is waiting to watch it, and a video only
+   * makes a file of what plays already; and a visitor's voice before any the service is making for itself (`quiet`),
+   * which nobody is waiting for.
+   */
   enqueue(job) {
     if (this.queue.some((j) => j.id === job.id && j.kind === job.kind)) return;
-    const video = job.kind === 'voice' ? this.queue.findIndex((j) => j.kind === 'video') : -1;
-    if (video < 0) this.queue.push(job);
-    else this.queue.splice(video, 0, job);
+    const before = job.kind === 'voice' ? this.queue.findIndex((j) => j.kind === 'video' || (j.quiet && !job.quiet)) : -1;
+    if (before < 0) this.queue.push(job);
+    else this.queue.splice(before, 0, job);
     if (!this.running) this.next();
   }
 

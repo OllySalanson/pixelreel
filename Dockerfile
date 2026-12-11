@@ -38,6 +38,8 @@ RUN mkdir -p /data && chown node:node /data
 ENV NODE_ENV=production PORT=8787 PIXELREEL_DATA=/data PIXELREEL_TRUST_PROXY=1 THREADS=2
 # what the image can read, and in whose voice, is what it offers: the models and voices built in above
 ENV PIXELREEL_LANGUAGES=french,german,spanish,italian,portuguese,dutch PIXELREEL_NARRATORS=anna,vera,stuart,charles,paul PIXELREEL_HEAR=1
+# the things to try on the make page are kept ready, so a press plays at once: only where PIXELREEL_TRY=1 gives it a writer (service/saved.mjs)
+ENV PIXELREEL_READY=1
 USER node
 EXPOSE 8787
 VOLUME /data

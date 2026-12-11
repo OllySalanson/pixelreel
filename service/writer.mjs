@@ -234,5 +234,7 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
     log(`try: a pdf of ${size} tokens was turned away (the most is ${maxInputTokens})`);
     throw new TryError('That is too long for one reel. Give it a shorter one, or only the pages that matter.', { free: true });
   };
+  // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
+  write.made = { told: instructions(null, null, { pictures }), model, effort };
   return write;
 }
