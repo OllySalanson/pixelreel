@@ -845,7 +845,7 @@ describe('waiting for a reel that is being made', () => {
     const said = waitingWords('Charles');
     assert.deepEqual(said, [
       'Claude is writing\u00a0it: about half a minute.', 'Claude is writing\u00a0it: 12\u00a0scenes so far.', 'It is written. Charles records it next.', 'It is written. 12\u00a0reels to record first.',
-      'Charles is recording scene 12 of 12.', 'Charles is recording\u00a0it. Not long now.', 'Trying to reach Pixel\u00a0Reel. One moment.'
+      'Charles is recording scene 12 of 12.', 'Charles is recording\u00a0it. Not long now.', 'Drawing 12\u00a0pictures for it. Not long now.', 'Trying to reach Pixel\u00a0Reel. One moment.'
     ]);
     assert.ok(said.every((words) => words.length <= 42), 'each about as long as "It is written. Peter records it next."');
     assert.equal(waitingWords()[2], 'It is written. Peter\u00a0records it next.', 'Peter, when nobody else is named');
@@ -861,9 +861,9 @@ describe('waiting for a reel that is being made', () => {
 
   it('breaks the words under a reel between sentences, and never after It nor before "it:", on a phone', () => {
     // round P2 on a phone, at 390: "Claude is writing / it: 3 scenes so far.", and under the made reel "...can watch. It / is deleted on 8 January."
-    const glued = [...waitingWords('Charles'), waitingFor({ state: 'writing', written: 1 }).words, waitingFor({ state: 'queued', ahead: 1 }).words, READY, ROOM, STILL]
+    const glued = [...waitingWords('Charles'), waitingFor({ state: 'writing', written: 1 }).words, waitingFor({ state: 'queued', ahead: 1 }).words, waitingFor({ state: 'recording', drawing: 1 }).words, READY, ROOM, STILL]
       .flatMap((words) => words.match(/\S*\u00a0\S*(?:\u00a0\S*)*/g) ?? []);
-    assert.deepEqual([...new Set(glued)].sort(), ['12\u00a0reels', '12\u00a0scenes', 'One\u00a0reel', 'It\u00a0plays', 'Pixel\u00a0Reel.', 'one\u00a0scene', 'recording\u00a0it.', 'writing\u00a0it:'].sort());
+    assert.deepEqual([...new Set(glued)].sort(), ['12\u00a0pictures', '12\u00a0reels', '12\u00a0scenes', 'One\u00a0reel', 'It\u00a0plays', 'Pixel\u00a0Reel.', 'one\u00a0picture', 'one\u00a0scene', 'recording\u00a0it.', 'writing\u00a0it:'].sort());
     // each short enough for a line at the biggest letters on the narrowest phone: a reader's name with "records" only while it is,
     // as a name may be a language's
     assert.ok(glued.every((words) => words.length <= 13), glued.join(', '));
@@ -1066,6 +1066,10 @@ describe('waiting for a reel that is being made', () => {
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 3 }), { sign: 'RECORDING', words: 'Peter is recording scene 4 of 6.', part: 0.75 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 9 }), { sign: 'RECORDING', words: 'Peter is recording scene 6 of 6.', part: 1 }, 'never past the last scene');
     assert.deepEqual(waitingFor({ state: 'recording' }), { sign: 'RECORDING', words: 'Peter is recording\u00a0it. Not long now.', part: 0.75 }, 'a recorder that does not say how far it has got');
+    // enough is recorded to play, and it waits only for pictures nobody had, which are being drawn (Drawing, in My notes)
+    assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 2, drawing: 2 }), { sign: 'DRAWING', words: 'Drawing 2\u00a0pictures for it. Not long now.', part: 0.5 + 0.5 * 2 / 6 });
+    assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 6, drawing: 1 }), { sign: 'DRAWING', words: 'Drawing one\u00a0picture for it. Not long now.', part: 0.95 }, 'never the whole bar while it is not ready');
+    assert.equal(waitingFor({ state: 'recording', lines: 6, recorded: 2, drawing: 0 }).sign, 'RECORDING');
     assert.deepEqual(waitingFor({ state: 'unreachable' }), { sign: 'ONE MOMENT', words: 'Trying to reach Pixel\u00a0Reel. One moment.', part: null });
   });
 
@@ -3006,12 +3010,58 @@ describe('the full screen key at the end of a small player\'s bar', () => {
   });
 });
 
+describe('Drawing, beside My notes', () => {
+  const css = readFileSync(root('site/css/site.css'), 'utf8');
+
+  it('is one line of three between the line and the button, only where the service draws, with Medium chosen', () => {
+    for (const first of [true, false]) {
+      const box = notesHtml(first, { shown: true, draws: true });
+      assert.match(box, /<\/form>\n {2}<div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">\n {4}<span class="mynotes-draw-title" id="mynotes-draw-title">Drawing<\/span>\n {4}<span class="mynotes-draw-set">/);
+      assert.deepEqual([...box.matchAll(/<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="([a-z]+)"( checked)?><span>([A-Za-z]+)<\/span><\/label>/g)].map((m) => m.slice(1)),
+        [['low', undefined, 'Low'], ['medium', ' checked', 'Medium'], ['high', undefined, 'High']]);
+      assert.match(box, /<\/span>\n {2}<\/div>\n {2}<button class="btn btn-gold mynotes-make"/, 'just over the one button, whose reel it is about');
+      assert.doesNotMatch(notesHtml(first, { shown: true }), /mynotes-draw/, 'not where nothing is drawn');
+    }
+    // the page says so where the service has a drawer, on the make page and beside a made reel
+    const page = (draws) => sitePage('make', 'https://reels.example', { values: { here: 'on', mic: 'off', draws } });
+    assert.match(page('on'), /id="mynotes-draw"/);
+    assert.doesNotMatch(page('off'), /id="mynotes-draw"/);
+    assert.doesNotMatch(sitePage('make', 'https://reels.example', { values: { here: 'on', mic: 'off' } }), /id="mynotes-draw"/, 'nor unless it is said');
+    const server = readFileSync(root('service/server.mjs'), 'utf8');
+    assert.equal(server.match(/draws: (?:context\.)?reels\.drawer \? 'on' : 'off'/g)?.length, 2);
+    assert.match(readFileSync(root('scripts/flow-stand.mjs'), 'utf8'), /\n {2}drawer: async \(\) => null,/, 'the stand a walker meets has it too');
+  });
+
+  it('marks the one chosen in cream by what the page says, from before it is drawn, and never in gold', () => {
+    const chosen = /\nhtml:not\(\[data-draw\]\) \.mynotes-draw-one input:checked \+ span,\nhtml\[data-draw='low'\] \.mynotes-draw-one input\[value='low'\] \+ span,\nhtml\[data-draw='medium'\] \.mynotes-draw-one input\[value='medium'\] \+ span,\nhtml\[data-draw='high'\] \.mynotes-draw-one input\[value='high'\] \+ span \{ ([^}]*) \}/.exec(css)?.[1];
+    assert.equal(chosen, 'font-weight: 700; color: #141b2d; background: var(--frame);');
+    assert.doesNotMatch(css.slice(css.indexOf('\n.mynotes-draw {'), css.indexOf('\n/* the one button with words')), /--gold/);
+    assert.match(css, /\n\.mynotes-draw-one input \{ position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; \}/, 'real radio buttons, laid under their words');
+    assert.match(css, /\n\.mynotes-draw-one input:focus-visible \+ span \{ outline: var\(--u\) solid var\(--focus\);/);
+    // 44 pixels to press: the words' room and the frame's two pixels above and below
+    assert.match(css, /\n\.mynotes-draw-set \{ [^}]*flex-wrap: wrap; gap: calc\(var\(--u\) \/ 2\); padding: calc\(var\(--u\) \/ 2\); background: var\(--dusk\); \}/);
+    assert.match(css, /\n\.mynotes-draw-one span \{ [^}]*min-height: calc\(2\.75rem - var\(--u\)\);/);
+    // where the screen's own colours are forced, a frame and the highlight
+    const forced = css.slice(css.indexOf('@media (forced-colors: active) {'));
+    assert.match(forced, /\.mynotes-draw-set \{ border: 2px solid ButtonText; \}\n {2}html:not\(\[data-draw\]\) \.mynotes-draw-one input:checked \+ span,[\s\S]*?\{ forced-color-adjust: none; color: HighlightText; background: Highlight; \}/);
+  });
+
+  it('is out of sight with Make my next reel beside a reel still being made, keeping its room', () => {
+    assert.match(css, /\n#watch:not\(\[data-state="ready"\]\) \.mynotes:not\(\.is-followable\) :is\(\.mynotes-draw, \.mynotes-make\) \{ visibility: hidden; \}/);
+  });
+
+  it('goes with a reel made again from its page, simpler or shorter', () => {
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /const drawn = document\.querySelector\('#mynotes-draw input:checked'\)\?\.value;\n\s+const res = await fetch\('\/try', \{[^\n]*body: JSON\.stringify\(\{ again: id, how: button\.dataset\.remake, \.\.\.\(drawn === 'low' \|\| drawn === 'high' \? \{ effort: drawn \} : \{\}\) \}\) \}\);/);
+  });
+});
+
 describe('what My notes says', () => {
   it('stands over the line beside the player, so the line and Make my reel stay where they were', () => {
     // under the button, in a panel as tall as the player, it took its room from above: the line and the button just
     // pressed went up 108 pixels with "Pixel Reel cannot watch a video" at 1280 x 800 (round 85, Priya)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.mynotes-says \{ order: 1; \}\n {2}\.mynotes-add, \.mynotes-make \{ order: 2; \}\n\}/);
+    assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.mynotes-says \{ order: 1; \}\n {2}\.mynotes-add, \.mynotes-draw, \.mynotes-make \{ order: 2; \}\n\}/);
     assert.match(css, /\.watch-pair > \.mynotes, \.watch-pair > \.mynotes:first-child \{ contain: size;/, 'where the panel is as tall as the player (the same width)');
     // under the player (a phone) it is still said under the button: the panel grows downwards there, and the words are read in that order
     assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make my reel<\/button>\s*<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);

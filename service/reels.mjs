@@ -22,6 +22,26 @@ import { frameLayout } from '../scripts/video.mjs';
 /** How long a reel is kept before it is deleted, unless someone deletes it sooner. */
 export const KEEP_DAYS = 30;
 
+/**
+ * A few words on the scene each of `names` is first in, in a reel that has been handed its
+ * pictures (fill in bank.mjs): its label there and the scene's title ("Fanning bee, in a
+ * scene called Drying the nectar"), for the drawer to draw it for at high effort. A name on
+ * no stage has none.
+ */
+function scenesOf(raw, names) {
+  const about = {};
+  for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
+    const things = scene?.picture?.type === 'stage' && Array.isArray(scene.picture.things) ? scene.picture.things : [];
+    for (const thing of things) {
+      if (!names.includes(thing?.is) || Object.hasOwn(about, thing.is)) continue;
+      const label = typeof thing.label === 'string' ? thing.label.trim() : '', title = typeof scene.title === 'string' ? scene.title.trim() : '';
+      const words = [label, title && `in a scene called ${title}`].filter(Boolean).join(', ');
+      if (words) about[thing.is] = words.slice(0, 120);
+    }
+  }
+  return about;
+}
+
 /** Resolves after `ms`, and never keeps the service awake for it. */
 const waitFor = (ms) => new Promise((done) => { setTimeout(done, ms).unref(); });
 
@@ -196,13 +216,16 @@ export class Reels {
    * the names the bank had no picture of, each with a plain card to stand for it; `drawing`
    * says which of them will be drawn while the reel is recorded, as { names, effort }, or is
    * null when none will: `effort` is 'low' (only pictures there are already), 'medium' or
-   * 'high' (DRAWS in drawer.mjs), and nothing is drawn where the service has no drawer.
+   * 'high' (DRAWS in drawer.mjs), and nothing is drawn where the service has no drawer. At
+   * high effort it has `about` too: for each name, a few words on the scene it is first in,
+   * for the drawer to draw it for.
    */
   async pictured(raw, effort = 'medium') {
     if (!this.bank || this.pictures === 'cards') return { raw, missing: [], drawing: null };
     const { raw: filled, missing } = await this.bank.fill(raw);
     const how = this.drawer ? DRAWS[effort] : null, names = how ? missing.slice(0, how.most) : [];
-    return { raw: filled, missing, drawing: names.length ? { names, effort } : null };
+    if (!names.length) return { raw: filled, missing, drawing: null };
+    return { raw: filled, missing, drawing: { names, effort, ...(effort === 'high' ? { about: scenesOf(filled, names) } : {}) } };
   }
 
   /**
@@ -451,8 +474,9 @@ export class Reels {
    * for the last line: the reel with its pictures timed (to each line's recording, or to a
    * guess at it), the recordings so far, a guess at how long each line still to come will
    * last (`guesses`), and `playable`: whether a player that starts now would stay behind
-   * the recorder (ahead.mjs), with every picture it is waiting for drawn (drawMissing). Null
-   * until there is a recording to play.
+   * the recorder (ahead.mjs), with every picture it is waiting for drawn (drawMissing). A
+   * reel that could be played but for its pictures has `drawing`: how many it is waiting
+   * for. Null until there is a recording to play.
    */
   async early(id) {
     const status = await this.status(id);
@@ -469,7 +493,8 @@ export class Reels {
     const timed = paceReel(raw, { clips: lines.map((line) => ({ text: line.text, file: 'guess', seconds: line.seconds })) });
     const guesses = lines.filter((line) => !line.ready).map(({ text, seconds }) => ({ text, seconds: Math.round(seconds * 100) / 100 }));
     // a reel whose pictures are still being drawn is not played yet: it would open on the cards that stand for them
-    return { reel: timed, clips: manifest.clips, guesses, playable: !status.drawing && staysAhead(lines, pace, { spent }) };
+    const ahead = staysAhead(lines, pace, { spent }), waits = ahead ? status.drawing?.names?.length ?? 0 : 0;
+    return { reel: timed, clips: manifest.clips, guesses, playable: ahead && !status.drawing, ...(waits ? { drawing: waits } : {}) };
   }
 
   /** Asks for a reel's MP4. Does nothing if it is made, being made, or the voice is not ready yet. */
@@ -572,8 +597,9 @@ export class Reels {
   /**
    * Draws the pictures reel `id` is waiting for (`drawing`, as pictured() gave it) while it is
    * recorded. Each takes the place of the card that stood for it; one that is known without
-   * its name is kept in the bank for every later reel; and a name that turns out to be a
-   * person becomes the outline of one. Gives { inTime, pictures }: `inTime` resolves once
+   * its name is kept in the bank for every later reel, unless it was drawn for its scene
+   * (`drawing.about`, at high effort), which makes it this reel's own; and a name that turns
+   * out to be a person becomes the outline of one. Gives { inTime, pictures }: `inTime` resolves once
    * the reel has what its effort waits for (DRAWS in drawer.mjs: each picture as it is first
    * drawn, or the last and best of each), or has waited as long as its effort allows, after
    * which it may be played: a picture that is still being looked at or drawn again by then
@@ -590,11 +616,14 @@ export class Reels {
       let first;
       firsts.push(new Promise((done) => { first = done; }));
       try {
-        const made = await this.drawer(name, { effort: drawing.effort, onDraft: (picture) => { pictures[name] = picture; first(); } });
+        const about = drawing.about?.[name] ?? '';
+        const made = await this.drawer(name, { effort: drawing.effort, about, onDraft: (picture) => { pictures[name] = picture; first(); } });
         if (made?.person) pictures[name] = 'person';
         if (!made?.picture) return;
         pictures[name] = made.picture;
-        if (made.known) await this.bank.keep({ ...made.picture, name, seen: made.seen });
+        // one drawn for a scene (high effort) is this reel's own: the bank keeps a thing as it is by itself, and nothing
+        // shaped by one reel's words is handed to another
+        if (made.known && !about) await this.bank.keep({ ...made.picture, name, seen: made.seen });
       } catch (err) {
         this.log(`${id}: ${name} could not be drawn: ${err.stack ?? err}`);
       } finally {

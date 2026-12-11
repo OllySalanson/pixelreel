@@ -7,7 +7,7 @@
 import { count } from './count.js';
 import { endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, base64Of, fileGiven, GivenError, givenFrom, isVideoLink, NOTE_MAX, NOTES_MAX, TEXT_MAX, VIDEO_SAYS } from './given.js';
+import { ABOUT_MAX, base64Of, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, GivenError, givenFrom, isVideoLink, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
@@ -137,14 +137,16 @@ const LANGUAGE = 'pixelreel-language';
  * What to send to make a reel from `notes`: the next reel after reel `id`, or with `first`, a
  * first reel from the make page, read by whoever was chosen on this device, in the language
  * chosen last (the service keeps a reel it follows in that reel's own). `data` is the photo
- * or PDF clipped to the notes, if there is one: its bytes in base64.
+ * or PDF clipped to the notes, if there is one: its bytes in base64. `effort` is how much
+ * drawing was chosen (EFFORTS in given.js): it is sent only when it is not Medium.
  */
-export function noteRequest(id, notes, { first = false, storage = null, data = null } = {}) {
+export function noteRequest(id, notes, { first = false, storage = null, data = null, effort = 'medium' } = {}) {
   const clipped = data ? { file: { data } } : {};
-  if (!first) return { next: id, notes, ...clipped };
+  const drawn = effort === 'low' || effort === 'high' ? { effort } : {};   // how much drawing, where it is not the usual (Drawing, in My notes)
+  if (!first) return { next: id, notes, ...clipped, ...drawn };
   let language = null;
   try { language = storage?.getItem(LANGUAGE) || null; } catch { /* nothing kept */ }
-  return { notes, ...clipped, ...(language && language !== 'english' ? { language } : {}), ...(storage && readNarrator(storage) ? { narrator: readNarrator(storage) } : {}) };
+  return { notes, ...clipped, ...(language && language !== 'english' ? { language } : {}), ...(storage && readNarrator(storage) ? { narrator: readNarrator(storage) } : {}), ...drawn };
 }
 
 /**
@@ -241,11 +243,14 @@ export function startNotes(id, { first = false } = {}) {
   const trying = document.getElementById('mynotes-try');   // things to try, on the make page while it is empty
   const tries = [...trying?.querySelectorAll('button[data-try-note]') ?? []];
   const paper = document.getElementById('mynotes-paper'), crossed = document.getElementById('mynotes-cross');
+  const draws = [...document.querySelectorAll('#mynotes-draw input')];   // Drawing: Low, Medium, High, where the service draws
   const storage = deviceStorage();
   let notes = readNotes(storage, id), followable = false, busy = false;
   let clipped = null;     // the photo or PDF waiting with the notes: { file, type, name, thumb, after }, `after` being how many notes are above it
   let listening = null;   // the microphone, while it is on
   let micBusy = false;    // while the browser asks whether it may be used, and while the last words said are written down
+  let chosen = 'medium';      // Drawing: how much the next reel gets (EFFORTS in given.js)
+  let toldDrawing = false;    // while what the box says is what the choice of Drawing said
   panel.hidden = false;
   // each step towards a reel is counted (count.js), from the make page or from the notes on a reel, never what was written
   const from = first ? 'make' : 'notes', counted = new Set();
@@ -278,6 +283,9 @@ export function startNotes(id, { first = false } = {}) {
     const video = words && isVideoLink(box.value);
     if (video) says.textContent = VIDEO_SAYS;
     else if (says.textContent === VIDEO_SAYS) says.textContent = '';
+    // what a choice of Drawing said goes with the next thing done in the box: it was about the choice, and is read by then
+    if (toldDrawing && says.textContent === EFFORT_SAYS[chosen]) says.textContent = '';
+    toldDrawing = false;
     // What is still in the line goes with the rest; so does a note being said, once its last
     // words are written down. With nothing to make a reel from yet, the button is not gold,
     // but it can still be pressed: that puts the cursor in the line, which is what is wanted next.
@@ -515,10 +523,10 @@ export function startNotes(id, { first = false } = {}) {
     busy = true;
     settle();
     says.textContent = 'One moment.';
-    step('make_pressed', { how, notes: given.length, file: clip ? (clip.type === 'application/pdf' ? 'pdf' : 'picture') : 'none' });
+    step('make_pressed', { how, notes: given.length, file: clip ? (clip.type === 'application/pdf' ? 'pdf' : 'picture') : 'none', ...(draws.length ? { drawing: drawing() } : {}) });
     try {
       const data = clip ? await base64Of(clip.file) : null;
-      const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(noteRequest(id, given, { first, storage, data })) });
+      const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(noteRequest(id, given, { first, storage, data, effort: drawing() })) });
       const answer = await res.json().catch(() => ({}));
       if (!res.ok || !answer.watch) throw new Error(answer.error || 'That did not work. Try again in a minute.');
       rememberMine(mineStorage(), answer);
@@ -539,6 +547,28 @@ export function startNotes(id, { first = false } = {}) {
       settle();
     }
   }
+  // Drawing: how much the next reel gets, kept on this device and the same beside every reel. The one chosen is marked
+  // by what the page itself says (data-draw, site.css), which boot.js has said already before the page was drawn, so
+  // someone who chose High does not see Medium first. Choosing one says what it does, and makes nothing.
+  chosen = draws.length ? readEffort(storage) : 'medium';
+  const drawing = () => chosen;
+  const showDrawing = () => {
+    document.documentElement.dataset.draw = chosen;
+    for (const one of draws) one.checked = one.value === chosen;
+  };
+  if (draws.length) showDrawing();
+  for (const one of draws) {
+    one.addEventListener('change', () => {
+      if (!one.checked || !EFFORTS.includes(one.value)) return;
+      chosen = one.value;
+      try { storage?.setItem(EFFORT_KEPT, chosen); } catch { /* nowhere to keep it: it holds for this page */ }
+      showDrawing();
+      says.textContent = EFFORT_SAYS[chosen];
+      toldDrawing = true;
+      step('drawing_chosen', { drawing: chosen });
+    });
+  }
+
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at: the reel waits for it
   make.addEventListener('click', async () => {
     await clipping;

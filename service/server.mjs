@@ -15,7 +15,7 @@ import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
 import { addressMeant, addToClaudeLink, appManifest, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, WATCH, watchPage } from './site.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
-import { CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
+import { CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -135,7 +135,7 @@ async function handleReel(req, res, id, rest, context) {
     // watcher while the voice is still being recorded. It names the reel and points at
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : 'Peter', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelexpires: status.expires ?? '' }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : 'Peter', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', draws: context.reels.drawer ? 'on' : 'off', reelexpires: status.expires ?? '' }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
       image: `${baseUrl}/r/${id}/card.png`, imagealt: reelPictureAlt(status.title),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
@@ -161,6 +161,7 @@ async function handleReel(req, res, id, rest, context) {
     // and what there is to play already: a player may start before the last line is recorded, once `playable` says it would stay behind the recorder
     const early = status.state === 'recording' ? await reels.early(id) : null;
     if (early) Object.assign(play, { reel: early.reel, clips: early.clips.map(clipAt), guesses: early.guesses, playable: early.playable });
+    if (early?.drawing) play.drawing = early.drawing;   // it could be played but for the pictures still being drawn for it: how many
     // while it is written, how many scenes so far, and its name once it has one; while it waits its turn, how many jobs are before it
     if (status.state === 'writing' || status.state === 'queued') Object.assign(play, reels.progress(id));
     // a reel made from the notes left on another: the one before it, while it is there to go back to
@@ -246,6 +247,7 @@ async function handleTry(req, res, context) {
     // the language and the narrator asked for come in the JSON, or beside a file; a reel written again keeps its own
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);
     source.narrator = narratorOf(source.narrator ?? req.headers['x-reel-narrator'], reels.narrators);   // who reads it, chosen on the home page
+
     // notes from the make page, where there is no choice of language to make: the one the browser says its reader prefers, if Peter reads it here
     if (source.kind === 'notes' && !source.language) {
       const preferred = String(req.headers['accept-language'] ?? '').split(',').map((tag) => tag.split(';')[0].trim()).filter(Boolean);
@@ -256,6 +258,9 @@ async function handleTry(req, res, context) {
     sendJson(res, 400, { error: err.message });
     return;
   }
+  // how much drawing the reel is to have, chosen in My notes: the service's business, not the writer's
+  const effort = effortOf(source.effort);
+  delete source.effort;
   if (source.kind === 'again') {
     // A reel to write again, simpler or shorter: Claude is given the reel itself, as it was
     // written (what it was made from was never kept), without the timings its recording gave it.
@@ -297,7 +302,7 @@ async function handleTry(req, res, context) {
   // watch. Claude writes the scenes after this request has been answered.
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, expires: begun.expires, key: begun.key });
-  const job = writeReel(context, begun.id, source, caller).finally(() => context.writing.delete(job));
+  const job = writeReel(context, begun.id, source, caller, effort).finally(() => context.writing.delete(job));
   context.writing.add(job);
 }
 
@@ -386,19 +391,19 @@ export { WRITING_TITLE };
 
 /**
  * Has the writer write the scenes of reel `id` from what the visitor gave, and starts
- * recording them; or gives up on the reel, saying why in words for whoever is waiting on
- * its page. Never throws.
+ * recording them, with as much drawing as `effort` says (Reels.pictured); or gives up on
+ * the reel, saying why in words for whoever is waiting on its page. Never throws.
  */
-async function writeReel({ reels, writer, limits, log }, id, source, caller) {
+async function writeReel({ reels, writer, limits, log }, id, source, caller, effort = 'medium') {
   const onProgress = (so) => reels.note(id, so);   // for the reel's page to show while it waits
   try {
     let reel = await writer(source, { onProgress });
     try {
-      await reels.write(id, reel, { language: source.language, narrator: source.narrator });
+      await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       reel = await writer(source, { before: reel, problems: err.problems, onProgress });   // one chance to put it right
-      await reels.write(id, reel, { language: source.language, narrator: source.narrator });
+      await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
     }
   } catch (err) {
     if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
@@ -427,7 +432,7 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
   let page = fresh ? null : pages.get(name);
   if (!page) {
     // "watch/<reel>" is the page of one of the site's own reels
-    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for My notes on the make page in a browser that cannot (Brave, Firefox)
+    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', draws: reels.drawer ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for My notes on the make page in a browser that cannot (Brave, Firefox)
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
     if (!fresh) pages.set(name, page);

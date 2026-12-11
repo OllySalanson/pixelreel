@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF or a picture.
-import { ABOUT_MAX, CHAIN_MAX, fileKind, isVideoLink, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX, VIDEO_SAYS } from '../site/js/given.js';
+import { ABOUT_MAX, CHAIN_MAX, EFFORTS, fileKind, isVideoLink, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX, VIDEO_SAYS } from '../site/js/given.js';
 
 export { ABOUT_MAX, CHAIN_MAX, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX };
 
@@ -126,32 +126,36 @@ function fileIn(file) {
  * is a file's own bytes (fileOf: { kind: 'pdf', data } or { kind: 'picture', type, data }).
  * Notes may come with one file, a PDF or a picture clipped to them: { file: { data } }, its
  * bytes in base64. It goes with them as `file` (as fileOf gives it), and then there need be
- * no notes at all; a file with no notes and no reel before it is the file alone.
+ * no notes at all; a file with no notes and no reel before it is the file alone. Any of the
+ * JSON ones may say how much drawing the reel is to have (`effort`), which is not Claude's
+ * business: the service takes it off before the writer is asked (handleTry in server.mjs).
  */
 export function sourceOf(type, bytes) {
   if (/^application\/json\b/i.test(type ?? '')) {
     let body;
     try { body = JSON.parse(bytes.toString('utf8')); } catch { body = null; }
     const file = body?.file === undefined ? null : fileIn(body.file), withFile = file ? { file } : {};
+    // how much drawing was asked for, where any was (`effort`, as it came: effortOf settles it)
+    const drawn = body?.effort === undefined ? {} : { effort: body.effort };
     if (body?.next !== undefined) {
       // the next reel, made from the notes left on this one (the service finds the chain of reels before it, in service/server.mjs)
       if (typeof body.next !== 'string' || !/^[A-Za-z0-9_-]{22}$/.test(body.next)) throw new TryError('That reel cannot be followed.');
-      return { kind: 'follow', id: body.next, notes: tidyNotes(body.notes, { orNone: Boolean(file) }), ...withFile };
+      return { kind: 'follow', id: body.next, notes: tidyNotes(body.notes, { orNone: Boolean(file) }), ...withFile, ...drawn };
     }
     if (body?.notes !== undefined || file) {
       // a first reel, from the notes left on the make page: there is no reel before it
       const notes = tidyFirstNotes(body.notes, { orNone: Boolean(file) });
-      if (!notes.length) return { ...file, language: body.language, narrator: body.narrator };   // the file alone, as if its own bytes had been sent
-      return { kind: 'notes', notes, ...withFile, language: body.language, narrator: body.narrator };
+      if (!notes.length) return { ...file, language: body.language, narrator: body.narrator, ...drawn };   // the file alone, as if its own bytes had been sent
+      return { kind: 'notes', notes, ...withFile, language: body.language, narrator: body.narrator, ...drawn };
     }
     if (body?.again !== undefined) {
       // a reel to write again: which one, and how (the service finds the reel itself, in service/server.mjs)
       if (typeof body.again !== 'string' || !/^[A-Za-z0-9_-]{22}$/.test(body.again) || !Object.hasOwn(AGAIN, body.how)) throw new TryError('That reel cannot be made again.');
-      return { kind: 'again', id: body.again, how: body.how };
+      return { kind: 'again', id: body.again, how: body.how, ...drawn };
     }
-    // `language` and `narrator` are what was asked for, as they came: the service knows which it offers (languageOf, narratorOf)
-    if (typeof body?.text === 'string') return { kind: 'text', text: tidyText(body.text), language: body.language, narrator: body.narrator };
-    return { kind: 'words', about: tidyAbout(body?.about), language: body?.language, narrator: body?.narrator };
+    // `language`, `narrator` and `effort` are what was asked for, as they came: the service knows which it offers (languageOf, narratorOf, effortOf)
+    if (typeof body?.text === 'string') return { kind: 'text', text: tidyText(body.text), language: body.language, narrator: body.narrator, ...drawn };
+    return { kind: 'words', about: tidyAbout(body?.about), language: body?.language, narrator: body?.narrator, ...drawn };
   }
   return fileOf(bytes);
 }
@@ -188,6 +192,14 @@ export function languageOf(asked, offered = []) {
   if (typeof asked !== 'string' || !offered.includes(asked)) throw new TryError('Peter cannot read that language here. Choose another.');
   return asked;
 }
+
+/**
+ * How much drawing a visitor asked for their reel (EFFORTS in site/js/given.js): 'low' is
+ * only pictures there are already, 'high' has new ones drawn with more care, and anything
+ * else, or nothing, is 'medium'. Never an error: it is a choice of how long to wait, and a
+ * reel is not turned away over it.
+ */
+export const effortOf = (asked) => (EFFORTS.includes(asked) ? asked : 'medium');
 
 /**
  * Who a visitor asked to have read their reel, by first name: null for Peter, or for nobody

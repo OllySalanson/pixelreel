@@ -3,7 +3,7 @@
 // page shares, and a page each in site/pages/, written as HTML or, for the plain ones, as
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
-import { NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
@@ -401,8 +401,12 @@ const suggestHtml = () => TRY_ONE.map((words) => `<button class="btn btn-gold bt
  * ticked where it is, for the one button to make. They go once there is a note of the
  * visitor's own, and the box is as everywhere else.
  * TRY_MORE wait under them, out of sight, for someone who has made a reel of one already.
+ * Where the service draws the pictures it lacks (`draws`), a line of three between the line
+ * and the button says how much drawing the reel gets: Low, Medium or High (EFFORTS in
+ * given.js), Medium unless chosen. They are radio buttons, so the arrow keys move between
+ * them and a screen reader says "Drawing, Medium, 2 of 3", and choosing one makes nothing.
  */
-export function notesHtml(first = false, { shown = false } = {}) {
+export function notesHtml(first = false, { shown = false, draws = false } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name === 'save' ? 'up' : name])}</button>`;
@@ -421,7 +425,13 @@ export function notesHtml(first = false, { shown = false } = {}) {
     ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}
     ${key('save', 'save', 'Add this note', ' type="submit" hidden')}
     <input id="mynotes-files" type="file" accept="application/pdf,image/*" hidden>
-  </form>
+  </form>${draws ? `
+  <div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">
+    <span class="mynotes-draw-title" id="mynotes-draw-title">Drawing</span>
+    <span class="mynotes-draw-set">
+      ${EFFORTS.map((effort) => `<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="${effort}"${effort === 'medium' ? ' checked' : ''}><span>${EFFORT_WORDS[effort]}</span></label>`).join('\n      ')}
+    </span>
+  </div>` : ''}
   <button class="btn btn-gold mynotes-make" id="mynotes-make" type="button" disabled>${first ? 'Make my reel' : 'Make my next reel'}</button>
   <p class="mynotes-says" id="mynotes-says" role="status"></p>
   <template id="mynotes-paper">${spriteSvg(ICONS.document, { scale: 2 })}</template>
@@ -442,7 +452,7 @@ function art(kind, name, scale, values = {}) {
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
   // {{makeplayer:reel-name}}: the make page's player, as tall as the page Make my reel opens (MAKING_ROOM)
   if (kind === 'makeplayer') return playerHtml(name, { held: MAKING_ROOM });
-  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on' });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', draws: values.draws === 'on' });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
   return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4 });
@@ -601,7 +611,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', posters: postersHtml(), suggest: suggestHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...quiet, ...values };
+  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', draws: 'off', languages: '', reellang: '', reelstate: '', posters: postersHtml(), suggest: suggestHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   Object.assign(links, links.here === 'on' ? { ownhref: '/make', owndo: 'Make a pixel reel' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude' });

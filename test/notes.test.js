@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
-import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
+import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
@@ -93,7 +93,7 @@ describe('My notes', () => {
     // out of sight from the first moment, by the state the page was drawn with, which the script never changes, and keeping its
     // room, so nothing moves when it comes (out of the page's flow, the box above it jumped a button's height once the reel was made)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n#watch:not\(\[data-state="ready"\]\) \.mynotes:not\(\.is-followable\) \.mynotes-make \{ visibility: hidden; \}/);
+    assert.match(css, /\n#watch:not\(\[data-state="ready"\]\) \.mynotes:not\(\.is-followable\) :is\(\.mynotes-draw, \.mynotes-make\) \{ visibility: hidden; \}/);
     const reel = (state) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Tea', here: 'on' } });
     for (const state of ['writing', 'ready']) assert.match(reel(state), new RegExp(`<div class="wrap watch-in" id="watch" data-watch="abc" data-state="${state}"[^>]*>[\\s\\S]*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="button"`));
     assert.doesNotMatch(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /dataset\.state =(?!=)/);   // it is read, never set
@@ -169,6 +169,39 @@ describe('My notes', () => {
     s.setItem('pixelreel-language', 'english');
     assert.deepEqual(noteRequest('make', ['tea'], { first: true, storage: s }), { notes: ['tea'] });
     assert.deepEqual(noteRequest('make', ['tea'], { first: true }), { notes: ['tea'] }, 'with nowhere to keep a choice');
+  });
+
+  it('sends how much drawing was chosen with the notes, only when it is not Medium', () => {
+    assert.deepEqual(noteRequest('abc', ['why red?'], { effort: 'medium' }), { next: 'abc', notes: ['why red?'] }, 'the usual is not said');
+    assert.deepEqual(noteRequest('abc', ['why red?'], { effort: 'low' }), { next: 'abc', notes: ['why red?'], effort: 'low' });
+    assert.deepEqual(noteRequest('abc', [], { data: 'JVBERi0=', effort: 'high' }), { next: 'abc', notes: [], file: { data: 'JVBERi0=' }, effort: 'high' });
+    assert.deepEqual(noteRequest('make', ['tea'], { first: true, storage: storage(), effort: 'high' }), { notes: ['tea'], effort: 'high' });
+    assert.deepEqual(noteRequest('make', ['tea'], { first: true, effort: 'enormous' }), { notes: ['tea'] }, 'nor anything that is not one of the three');
+  });
+
+  it('keeps the drawing chosen on the device, Medium until one is, and has a few plain words for each', () => {
+    const s = storage();
+    assert.deepEqual(EFFORTS, ['low', 'medium', 'high']);
+    assert.equal(readEffort(s), 'medium');
+    for (const effort of EFFORTS) { s.setItem(EFFORT_KEPT, effort); assert.equal(readEffort(s), effort); }
+    s.setItem(EFFORT_KEPT, 'enormous');
+    assert.equal(readEffort(s), 'medium', 'only one of the three');
+    assert.equal(readEffort(null), 'medium');
+    assert.equal(readEffort({ getItem() { throw new Error('no storage here'); } }), 'medium');
+    assert.equal(EFFORT_KEPT, 'pixelreel-draw');
+    assert.deepEqual(EFFORT_WORDS, { low: 'Low', medium: 'Medium', high: 'High' });
+    // what choosing one says: it starts with its name, so it stands alone when a screen reader says it, and is two lines at most beside a player
+    for (const effort of EFFORTS) {
+      assert.ok(EFFORT_SAYS[effort].startsWith(`${EFFORT_WORDS[effort]}: `), effort);
+      assert.ok(EFFORT_SAYS[effort].length <= 50, `${effort}: ${EFFORT_SAYS[effort].length} letters`);
+    }
+    // boot.js reads the same key before the page is drawn, and notes.js marks the one chosen and says what it does
+    const boot = readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(boot, /const draw = localStorage\.getItem\('pixelreel-draw'\);\n {4}if \(draw === 'low' \|\| draw === 'high'\) root\.dataset\.draw = draw;/);
+    assert.match(notes, /document\.documentElement\.dataset\.draw = chosen;\n {4}for \(const one of draws\) one\.checked = one\.value === chosen;/);
+    assert.match(notes, /says\.textContent = EFFORT_SAYS\[chosen\];/);
+    assert.match(notes, /body: JSON\.stringify\(noteRequest\(id, given, \{ first, storage, data, effort: drawing\(\) \}\)\)/);
+    assert.doesNotMatch(/one\.addEventListener\('change', \(\) => \{[\s\S]*?\n {4}\}\);/.exec(notes)[0], /makeFrom|make\.click/, 'choosing one makes nothing');
   });
 
   it('hears a note through the browser\'s own speech recognition, but not in Brave, where it never works', () => {
