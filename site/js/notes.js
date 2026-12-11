@@ -4,6 +4,7 @@
 // from (service/writer.mjs), so the next reel answers them in context.
 // It is one line to write in, with a paperclip before it for a photo or a PDF, which waits
 // in the list like a note, and a microphone after it. Its markup is notesHtml in service/site.mjs.
+import { calm } from './calm.js';
 import { count } from './count.js';
 import { endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, unreached, WRITING_TITLE } from './mine.js';
@@ -200,6 +201,9 @@ async function thumbOf(file) {
   }
 }
 
+/** The least a phone's keyboard takes of the screen, in pixels: less than this missing is a browser's own bar coming or going. */
+export const KEYBOARD_LEAST = 150;
+
 /**
  * Whether a key pressed on the make page starts a note, wherever on the page the keyboard is:
  * a letter, a figure or a mark by itself. Not Space, which moves the page down, nor a key held
@@ -214,6 +218,19 @@ export const startsNote = ({ key = '', ctrlKey = false, altKey = false, metaKey 
  */
 export const makesReel = ({ key = '', ctrlKey = false, metaKey = false, altKey = false, shiftKey = false, isComposing = false, repeat = false } = {}) =>
   key === 'Enter' && (ctrlKey || metaKey) && !altKey && !shiftKey && !isComposing && !repeat;
+
+/**
+ * How many pixels the page goes up so that the button that makes the reel is in sight above a
+ * phone's keyboard: the button's foot (`makeBottom`) to the foot of what the keyboard leaves
+ * showing (`viewTop`, `viewHeight`: the visual viewport), and never so far that the line being
+ * written in (`boxTop`) goes under the top bar (`head` pixels of it showing). 0 when the
+ * button is in sight already. All from the top of the page as it is laid out on the screen.
+ */
+export const clearOfKeyboard = ({ boxTop = 0, makeBottom = 0, viewTop = 0, viewHeight = 0, head = 0, gap = 8 } = {}) => {
+  const under = makeBottom + gap - (viewTop + viewHeight);
+  if (!(under > 0)) return 0;
+  return Math.max(0, Math.round(Math.min(under, boxTop - gap - (viewTop + head))));
+};
 
 /**
  * Whether what has the keyboard (`el`) takes typing or a paste itself, so the page leaves it
@@ -389,8 +406,23 @@ export function startNotes(id, { first = false } = {}) {
     says.textContent = keep() ? '' : NOT_KEPT;
     draw();
     list.lastElementChild?.scrollIntoView({ block: 'nearest' });
+    aboveKeyboard();
     return true;
   }
+
+  // A phone's keyboard lies over the foot of the page, and the page does not know: the line is kept in sight by the
+  // browser, and the button that makes the reel, under the line, was left behind the keyboard, more so with every note
+  // saved (overnight round 8, a teenager in a hurry). While the line has the keyboard, the page goes up just far enough
+  // to show the button too: when the keyboard comes, when a note is saved, and when the line grows.
+  const view = globalThis.visualViewport;
+  function aboveKeyboard() {
+    if (!view || document.activeElement !== box || view.height > innerHeight - KEYBOARD_LEAST) return;
+    if (getComputedStyle(make).visibility === 'hidden') return;   // beside a reel still being made
+    const top = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
+    const by = clearOfKeyboard({ boxTop: box.getBoundingClientRect().top, makeBottom: make.getBoundingClientRect().bottom, viewTop: view.offsetTop, viewHeight: view.height, head: Math.max(0, top - view.offsetTop) });
+    if (by) scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
+  }
+  view?.addEventListener('resize', aboveKeyboard);
 
   // The line grows with what is in it a whole line at a time, up to eight, then scrolls, so it
   // shows whole lines at the usual letters and at the biggest: it grew to 240 pixels, which
@@ -409,6 +441,8 @@ export function startNotes(id, { first = false } = {}) {
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than
   // its line, and left it a pixel or two short, a sliver of the line before over the first
   box.addEventListener('input', () => { grow(); if (box.selectionEnd === box.value.length) box.scrollTop = box.scrollHeight; settle(); });
+  let tall = 0;
+  box.addEventListener('input', () => { if (box.offsetHeight > tall) aboveKeyboard(); tall = box.offsetHeight; });   // once it has grown: the button under it has gone down
   // and it is measured again when its width or its letters change (the screen is turned, Make it comfy, a font arriving)
   if (typeof ResizeObserver === 'function') new ResizeObserver(grow).observe(form);
   new MutationObserver(grow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });

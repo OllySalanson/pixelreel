@@ -6575,3 +6575,23 @@ they were not checked by speech-to-text this time.
 | The make page at 1280 wide with one note and more words still in the line (left); Ctrl and Enter pressed, and the reel is being written from both (right) |
 | --- |
 | ![Two pictures. On the left the make page, My notes holding the note "how a volcano erupts" and the line saying "for a seven year old", Make my reel gold under it. On the right the page of the new reel, How a volcano works, with Reelie over the word Writing.](log/v331-ctrl-enter.jpg) |
+
+### Version 332
+
+- **On a phone, Make my reel stays in sight above the keyboard.** A phone's keyboard lies over
+  the foot of the page, and the page is not told. The browser keeps the line being written in
+  where it can be seen, and the button that makes the reel, under the line, was left behind
+  the keyboard: on a small phone wholly, on a tall one by half, and further with every line
+  written (overnight round 8, a teenager with homework and no time, who wrote the question,
+  pressed the keyboard's own key to save it, and then had to put the keyboard away to find the
+  button). A chat keeps its send key above the keyboard. While the line has the keyboard, the
+  page now goes up just far enough to show the button with a little air under it: when the
+  keyboard comes, when a note is saved, and when the line grows by a line. Never so far that
+  the line goes under the top bar, and at once, not gliding, where less motion is asked for.
+  Nothing happens on a computer, or where the browser already makes the page shorter for its
+  keyboard. Tried with a stand-in for the keyboard at 390 by 667 and 390 by 844; headless
+  Chromium has no keyboard of its own, so this is not yet proven on a real phone.
+
+| The make page on a small phone (390 by 667) with two notes saved and the keyboard up, drawn in: main (left) leaves Make my reel behind the keyboard; now (right) the page has gone up to show it |
+| --- |
+| ![Two pictures of the make page on a phone above a grey keyboard. On the left My notes with two notes and the line to add another, and nothing under it but the keyboard. On the right the same, moved up, with Drawing and the gold button Make my reel showing above the keyboard.](log/v332-above-keyboard.jpg) |
