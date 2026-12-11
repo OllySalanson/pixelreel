@@ -14,7 +14,7 @@ import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows, startMenu } from '../site/js/menu.js';
 import { startOnePress } from '../site/js/onepress.js';
-import { nowPlaying, onItsSide, ReelPlayer, secondOfTwo, widestTime } from '../site/js/player.js';
+import { keyAsks, nowPlaying, onItsSide, ReelPlayer, secondOfTwo, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -1748,7 +1748,7 @@ describe('the end of a reel, under its picture', () => {
     // the Back key, the left arrow and a phone's own back button alike
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /\n {4}back\.onclick = \(\) => this\.backward\(\);/);
-    assert.match(player, /e\.key === 'ArrowLeft'\) \{ e\.preventDefault\(\); this\.backward\(\); \}/);
+    assert.match(player, /else if \(asks === 'back'\) this\.backward\(\);/);
     assert.match(player, /button\('previoustrack', \(\) => this\.backward\(\)\);/);
     assert.doesNotMatch(player, /this\.player\.back\(\)/);
   });
@@ -1895,7 +1895,7 @@ describe('Next on the last scene of a reel', () => {
     // the keys, the arrow key and a phone's own next button all go this one way
     const code = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(code, /next\.onclick = onward;/);
-    assert.match(code, /e\.key === 'ArrowRight'\) \{ e\.preventDefault\(\); onward\(\); \}/);
+    assert.match(code, /else if \(asks === 'next'\) this\.onward\(\);/);
     assert.match(code, /button\('nexttrack', \(\) => this\.onward\(\)\);/);
   });
 });
@@ -2095,8 +2095,9 @@ describe('a reel that fills the screen', () => {
 
   it('is left with the same button, with F, or with Escape', () => {
     assert.match(code, /aria-label', on \? 'Leave full screen' : 'Fill the screen'\)/);
-    assert.match(code, /e\.key\.toLowerCase\(\) === 'f' && this\.fullKey\) this\.toggleFull\(\)/);
-    assert.match(code, /e\.key === 'Escape' && this\.root\.classList\.contains\('is-filling'\)/);
+    assert.match(code, /else if \(asks === 'full'\) \{ if \(this\.fullKey\) this\.toggleFull\(\); \}/);
+    assert.match(code, /filling: this\.root\.classList\.contains\('is-filling'\)/);
+    assert.match(code, /if \(key === 'Escape'\) return filling \? 'leave' : null;/);
   });
 });
 
@@ -4219,6 +4220,92 @@ describe('the words for Claude', () => {
     assert.equal(lengthWords(76000), '1 minute 16');
     assert.equal(lengthWords(75900), '1 minute 15', 'whole seconds, as the clock in the player counts them');
     assert.equal(lengthWords(125000), '2 minutes 5');
+  });
+});
+
+describe('the keys of a reel', () => {
+  it('are a video page\'s: Space or K plays and pauses, the arrows move a scene, M the sound, F the screen', () => {
+    assert.equal(keyAsks({ key: ' ' }), 'toggle');
+    assert.equal(keyAsks({ key: 'k' }), 'toggle');
+    assert.equal(keyAsks({ key: 'K' }), 'toggle');
+    assert.equal(keyAsks({ key: 'ArrowRight' }), 'next');
+    assert.equal(keyAsks({ key: 'ArrowLeft' }), 'back');
+    assert.equal(keyAsks({ key: 'm' }), 'sound');
+    assert.equal(keyAsks({ key: 'F' }), 'full');
+    assert.equal(keyAsks({ key: 'Escape' }), null, 'Escape is the page\'s, unless the reel is laid over it');
+    assert.equal(keyAsks({ key: 'Escape' }, { filling: true }), 'leave');
+    assert.equal(keyAsks({ key: ' ' }, { onButton: true }), null, 'Space on a button presses the button');
+    assert.equal(keyAsks({ key: 'k' }, { onButton: true }), 'toggle');
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) assert.equal(keyAsks({ key: 'f', [held]: true }), null, `${held} is the browser's`);
+    for (const key of ['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'x', '']) assert.equal(keyAsks({ key }), null, key);
+    assert.equal(keyAsks(), null);
+  });
+
+  /** A player with nothing behind it but what a key reaches, and a note of what each key did. */
+  const keyed = ({ playing = true, filling = false, full = true } = {}) => {
+    const did = [];
+    const r = Object.assign(Object.create(ReelPlayer.prototype), {
+      did, seek: {}, fullKey: full ? {} : null, player: playing === null ? null : { toggleMuted: () => did.push('sound') },
+      root: { classList: { contains: (cls) => cls === 'is-filling' && filling }, contains: (el) => el?.inside === true },
+      toggle: () => did.push('toggle'), onward: () => did.push('next'), backward: () => did.push('back'), toggleFull: () => did.push('full')
+    });
+    return r;
+  };
+  const press = (r, key, target = {}, more = {}) => {
+    const e = { key, target, prevented: false, stopped: false, preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; }, ...more };
+    r.keyed(e);
+    return e;
+  };
+
+  it('do what they say, and Space moves the page no further', () => {
+    const r = keyed();
+    assert.equal(press(r, ' ').prevented, true);
+    press(r, 'k'); press(r, 'ArrowRight'); press(r, 'ArrowLeft'); press(r, 'm'); press(r, 'f');
+    assert.deepEqual(r.did, ['toggle', 'toggle', 'next', 'back', 'sound', 'full']);
+    assert.equal(press(r, 'm').prevented, false);
+    assert.equal(press(r, 'x').prevented, false, 'any other key is left as it was');
+  });
+
+  it('leave Space to a button it is on, the bar to its own arrows, and a reel that has not come alone', () => {
+    const r = keyed();
+    const onButton = { closest: (selector) => (/\bbutton\b/.test(selector) ? {} : null) };
+    assert.equal(press(r, ' ', onButton).prevented, false);
+    press(r, 'ArrowRight', r.seek);
+    assert.deepEqual(r.did, []);
+    const none = keyed({ playing: null });
+    assert.equal(press(none, ' ').prevented, false, 'Space still moves the page while the reel is made');
+    assert.deepEqual(none.did, []);
+    const plain = keyed({ full: false });
+    press(plain, 'f');
+    assert.deepEqual(plain.did, [], 'no key to fill the screen, no F');
+    const over = keyed({ filling: true }), escape = press(over, 'Escape');
+    assert.deepEqual([over.did, escape.prevented, escape.stopped], [['full'], true, true], 'Escape leaves a reel laid over the page, and goes no further');
+  });
+
+  // overnight round 1, a first visit on a laptop: on a made reel's page Space, K, the arrows, M and F did nothing until
+  // the player had been clicked, where a video's page plays on Space wherever the keyboard is
+  it('work wherever on a reel\'s own page the keyboard is, but not while someone writes, in a panel, or handled already', () => {
+    const was = globalThis.document;
+    let heard = null;
+    globalThis.document = { addEventListener: (type, fn) => { assert.equal(type, 'keydown'); heard = fn; } };
+    const r = keyed();
+    try { r.takePageKeys(); } finally { globalThis.document = was; }
+    const key = (target, more) => heard({ key: 'k', target, defaultPrevented: false, preventDefault() {}, stopPropagation() {}, ...more });
+    key({ closest: () => null });
+    assert.deepEqual(r.did, ['toggle'], 'on the page itself, a link, a heading');
+    key({ inside: true, closest: () => null });
+    assert.deepEqual(r.did, ['toggle'], 'in the player, its own listener has it: not twice');
+    key({ closest: (selector) => { assert.match(selector, /textarea.*dialog/); return {}; } });
+    assert.deepEqual(r.did, ['toggle'], 'a K written in My notes is a K');
+    key({ closest: () => null }, { defaultPrevented: true });
+    assert.deepEqual(r.did, ['toggle']);
+  });
+
+  it('are taken from the whole page on a made reel\'s page and an example\'s, and nowhere else', () => {
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /const player = new ReelPlayer\(root\)[^\n]*\n {2}player\.takePageKeys\(\);/);
+    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /if \(root\.closest\('section\.watch'\)\) player\.takePageKeys\(\);/);
+    assert.doesNotMatch(readFileSync(root('site/js/theatre.js'), 'utf8'), /takePageKeys/);
+    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night"/, page);
   });
 });
 
