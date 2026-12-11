@@ -674,8 +674,8 @@ describe('adding Pixel Reel to a phone', () => {
     assert.match(app, /<button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link to send to it<\/button>\s*<p class="said" id="app-sent" role="status"><\/p>/);
   });
 
-  it('can be reached from the foot of every page', () => {
-    for (const name of ['home', 'claude', 'privacy', 'not-found']) assert.match(sitePage(name, ORIGIN), /<a href="\/app">Add to your phone<\/a>/, name);
+  it('can be reached from the foot of every page, but on the home screen, where it is there already', () => {
+    for (const name of ['home', 'claude', 'privacy', 'not-found']) assert.match(sitePage(name, ORIGIN), /<a href="\/app" data-not-app>Add to your phone<\/a>/, name);
   });
 
   it('finds the pages a page leads to, for keeping, and nothing else', () => {

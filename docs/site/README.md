@@ -6267,3 +6267,20 @@ they were not checked by speech-to-text this time.
 | A 390 x 844 phone set to dark, with Chromium's forced dark on: the home page's top, its letter, an example's page, and the letter with Cream chosen in Make it comfy. Main (top): the browser's own dark, the paper brown, the buttons' letters pale, the logo and plug turned, and even Cream chosen made brown; now (below): the site's own Dark paper, and Cream as chosen |
 | --- |
 | ![Two rows of four phone screens. In the top row the gold buttons Make a reel and Send it to someone have pale yellow letters, the paper behind the letter and the headings is a dark brown, the letter is nearly black, and in the fourth, where Cream was chosen, the paper is brown too. In the bottom row the same screens are navy with dark letters on the gold buttons, the letter is a dim grey sheet, the logo's face is yellow, and the fourth is cream paper with a white letter.](log/v317-dark-phone.jpg) |
+
+### Version 318
+
+- **On the home screen, the foot has Your reels, not Add to your phone.** Opened from a phone's
+  home screen (round P22 on a phone), the menu had long left out Add to your phone, but the
+  foot of every page still offered it, and it led to "You have it. This is Pixel Reel, on your
+  home screen." There the foot now has Your reels in its place (`data-in-app`), the reels made
+  on that phone, so it still has nine links, three to a row where there is room. In a browser
+  the foot is the same to the pixel as main's at 390 x 844 and 1280 x 800 on the home page, the
+  phone's page and a made reel's page. Walked in the same round, nothing to fix: a reel's link
+  that has expired or been deleted ("No reel here", upright, sideways and at 360), a link with a
+  full stop, a bracket or a quote stuck to its end by a message app (sent on to the reel), and a
+  reel deleted while it is open (it plays on what it has; a reload says No reel here).
+
+| The foot of the home page on a 390 x 844 iPhone, opened from its home screen: main (left), Add to your phone; now (right), Your reels in its place |
+| --- |
+| ![Two pictures of the night-blue foot of the page, Pixel Reel and Watch it. Don't read it. above a column of links: Add to Claude, Make a pixel reel, Examples, then on the left Add to your phone and on the right Your reels, then Press kit, Privacy, Terms, Credits and The code, with the sleeping reel at the bottom.](log/v318-app-foot.jpg) |
