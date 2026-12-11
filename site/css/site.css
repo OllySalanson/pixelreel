@@ -363,6 +363,15 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 .reel-full .ico { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .reel-full .ico:not(.on) { display: none; }
 .reel.is-waiting .reel-full, .reel.is-sorry .reel-full { display: none; }
+/* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,
+   pulse): a square of night with the mark in cream, as the key that fills the screen is drawn, there and gone in
+   steps. It takes no press, so a second press reaches the picture under it; held still (Make it comfy, or the device)
+   it is never shown. */
+.reel-pulse { position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; place-items: center; width: 4rem; height: 4rem; margin: -2rem 0 0 -2rem; color: var(--cream); background: var(--night); pointer-events: none; opacity: 0;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
+.reel-pulse .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
+.reel-pulse.is-on { animation: reel-pulse 0.6s steps(6, end) both; }
+@keyframes reel-pulse { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
 /* On a small player (a phone's) the picture is so small that the button covered a quarter of
    its height, and the corner is not always plain: a table's last amounts, a bill's total, were
    under it. There it goes under the picture instead, at the end of the bar that shows where you

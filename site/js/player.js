@@ -109,6 +109,25 @@ export function fitCanvas(canvas) {
 /** Whether a press is the second (or third) of a double-click, as the browser counts it; never a key's, which counts 0. */
 export const secondOfTwo = (e) => e.detail > 1;
 
+/** The two marks a reel shows on its picture for a moment when it is paused or played on by a press there (pulse). */
+const PULSE_ICONS = {
+  pause: 'M0 0h2v8H0zM5 0h2v8H5z',
+  play: 'M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z'   // the big Play's own (PLAY_ICON, service/site.mjs)
+};
+/** How long the mark is there (site.css fades it over the same time). */
+export const PULSE_MS = 600;
+
+/**
+ * Which mark a press that pauses a reel or plays it on shows on the picture: 'pause' or
+ * 'play', what the press did, as a video's page shows it; or null where the press started the
+ * reel (the big Play it pressed is the sign) or started it again from its end, and where
+ * pictures are held still (`still`).
+ */
+export function pulseFor({ intro = false, ended = false, still = false } = {}, playingNow) {
+  if (intro || ended || still) return null;
+  return playingNow ? 'play' : 'pause';
+}
+
 /** What Space presses, so the reel leaves it alone there. */
 const PRESSED_BY_SPACE = 'button, summary, [role="button"]';
 /** Where a key is somebody writing or choosing, or in a panel over the page: never the reel's. */
@@ -247,7 +266,7 @@ export class ReelPlayer {
     this.big.onclick = () => { this.start(); this.fillOnItsSide(); };
     // the second press of a double-click is the first one's, not a press of its own: the big Play goes as it starts the
     // reel, so the second landed on the picture and paused it at once, at 0:00 with no Play to press (round 134, Priya)
-    this.canvas.onclick = (e) => { if (!secondOfTwo(e)) this.toggle(); };
+    this.canvas.onclick = (e) => { if (!secondOfTwo(e)) this.toggleShown(); };
     this.playKey.onclick = (e) => { if (!secondOfTwo(e)) this.toggle(); };
     const onward = () => this.onward();
     back.onclick = () => this.backward();
@@ -303,7 +322,7 @@ export class ReelPlayer {
     const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
     if (!asks) return;
     if (asks !== 'sound' && asks !== 'full') e.preventDefault();   // Space moves the page no further
-    if (asks === 'toggle') this.toggle();
+    if (asks === 'toggle') this.toggleShown();
     else if (asks === 'next') this.onward();
     else if (asks === 'back') this.backward();
     else if (asks === 'sound') this.player.toggleMuted();
@@ -554,6 +573,43 @@ export class ReelPlayer {
   toggle() {
     if (!this.player) return;
     if (this.player.playing) this.player.pause(); else this.start();
+  }
+
+  /**
+   * Plays or pauses for a press on the picture itself, or a key, and shows which on the
+   * picture for a moment. A press on the picture stopped it with nothing there to say why:
+   * the only sign was the Play key under it turning gold, out of sight of someone looking at
+   * the picture, or with the reel filling the screen (overnight round 3, a child of eight who
+   * taps things). The Play key itself says what it did where it is pressed.
+   */
+  toggleShown() {
+    if (!this.player) return;
+    const before = { intro: this.intro, ended: this.player.ended, still: calm() };
+    this.toggle();
+    const mark = pulseFor(before, this.player.playing);
+    if (mark) this.pulse(mark);
+  }
+
+  /** Shows the mark for paused or played on in the middle of the picture, for a moment: over it, taking no press, said to no screen reader (the Play key says it). */
+  pulse(mark) {
+    const screen = this.root.querySelector('.reel-screen');
+    if (!screen) return;
+    if (!this.pulseMark) {
+      this.pulseMark = document.createElement('span');
+      this.pulseMark.className = 'reel-pulse';
+      this.pulseMark.setAttribute('aria-hidden', 'true');
+      const NS = 'http://www.w3.org/2000/svg', ico = document.createElementNS(NS, 'svg');
+      for (const [name, value] of [['class', 'ico'], ['viewBox', '0 0 7 8'], ['shape-rendering', 'crispEdges'], ['focusable', 'false']]) ico.setAttribute(name, value);
+      ico.append(document.createElementNS(NS, 'path'));
+      this.pulseMark.append(ico);
+      screen.append(this.pulseMark);
+    }
+    this.pulseMark.querySelector('path').setAttribute('d', PULSE_ICONS[mark]);
+    this.pulseMark.classList.remove('is-on');
+    void this.pulseMark.offsetWidth;   // so a second press, a moment after the first, starts it afresh
+    this.pulseMark.classList.add('is-on');
+    clearTimeout(this.pulseOff);
+    this.pulseOff = setTimeout(() => this.pulseMark.classList.remove('is-on'), PULSE_MS);
   }
 
   pause() { this.player?.pause(); }

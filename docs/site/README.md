@@ -6412,3 +6412,25 @@ they were not checked by speech-to-text this time.
 | Your reels with fourteen reels at 1280 x 800: main (left), three of them in sight; now (right), "gas" written in Find a reel leaves the three about the gas meter (reels the stand-in is still recording show Reelie) |
 | --- |
 | ![Two pictures of Your reels on cream paper. On the left a grid of posters three across runs off the foot of the screen. On the right a box under the heading has gas written in it, and under it are three posters, each called How to read your gas meter, with Make another reel in gold below them.](log/v324-find-a-reel.jpg) |
+
+### Version 325
+
+- **A press on the picture that pauses a reel shows it on the picture.** A press on a reel's
+  picture pauses it, and another plays it on. Paused so, the picture simply stopped: nothing
+  on it said why, and the only sign was the Play key under it turning gold, out of the sight
+  of someone looking at the picture, and not there at all with the reel filling the screen
+  (overnight round 3, a child of eight who cannot read much and taps things: the cartoon
+  "broke"). Now the press shows what it did in the middle of the picture for a little over
+  half a second, as a video's page does: two bars for paused, the triangle for playing on, in
+  cream on a square of night, as the key that fills the screen is drawn. Space and K show it
+  too. It goes by itself, so nothing covers a picture someone paused to look at; it takes no
+  press, so a second press reaches the picture under it; and it is said to no screen reader,
+  as the Play key says it. The press that starts a reel, or starts it again from its end,
+  shows no mark (the big Play it pressed is the sign), nor does the Play key under the
+  picture, and where pictures are held still (Still in Make it comfy, or a device that asks
+  for less motion) it is never shown. `scripts/site-fit.js` and `scripts/site-press.js` say
+  all well on the home page and an example's page at 1280 and 390.
+
+| An example's page on a 390 x 844 phone, the reel paused by a press on its picture: main (left), the picture has stopped and says nothing; now (middle), two bars over it for a moment; and pressed again (right), the triangle as it plays on |
+| --- |
+| ![Three pictures of a phone playing How a volcano works, at its second scene, a volcano cut open. On the left the picture alone, the key under it saying Play in gold. In the middle a dark square with two upright cream bars lies over the volcano. On the right the square has a cream triangle, and the key under the picture says Pause.](log/v325-pause-mark.jpg) |

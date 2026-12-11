@@ -14,7 +14,7 @@ import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows, startMenu } from '../site/js/menu.js';
 import { startOnePress } from '../site/js/onepress.js';
-import { keyAsks, nowPlaying, onItsSide, ReelPlayer, secondOfTwo, widestTime } from '../site/js/player.js';
+import { keyAsks, nowPlaying, onItsSide, PULSE_MS, pulseFor, ReelPlayer, secondOfTwo, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -4374,7 +4374,7 @@ describe('the keys of a reel', () => {
     const r = Object.assign(Object.create(ReelPlayer.prototype), {
       did, seek: {}, fullKey: full ? {} : null, player: playing === null ? null : { toggleMuted: () => did.push('sound') },
       root: { classList: { contains: (cls) => cls === 'is-filling' && filling }, contains: (el) => el?.inside === true },
-      toggle: () => did.push('toggle'), onward: () => did.push('next'), backward: () => did.push('back'), toggleFull: () => did.push('full')
+      toggleShown: () => did.push('toggle'), onward: () => did.push('next'), backward: () => did.push('back'), toggleFull: () => did.push('full')
     });
     return r;
   };
@@ -4436,13 +4436,69 @@ describe('the keys of a reel', () => {
   });
 });
 
+describe('a press on the picture that pauses a reel or plays it on', () => {
+  // overnight round 3, a child of eight who taps things: a tap on the picture stopped it with nothing there to say why,
+  // the only sign the Play key under it turning gold, out of sight with the reel filling the screen
+  it('shows which it did on the picture, as a video\'s page does', () => {
+    assert.equal(pulseFor({}, false), 'pause');
+    assert.equal(pulseFor({}, true), 'play');
+  });
+
+  it('shows nothing for the press that starts the reel, or starts it again, or where pictures are held still', () => {
+    assert.equal(pulseFor({ intro: true }, true), null, 'the big Play it pressed is the sign');
+    assert.equal(pulseFor({ ended: true }, true), null);
+    assert.equal(pulseFor({ still: true }, false), null, 'Still, in Make it comfy, or a device that asks for less motion');
+    assert.equal(pulseFor(undefined, true), 'play');
+  });
+
+  /** A player with a reel part-way through, and a note of the marks it showed. */
+  const part = ({ playing = true, intro = false, ended = false, still = false } = {}) => {
+    const was = [globalThis.matchMedia, globalThis.document];
+    globalThis.matchMedia = () => ({ matches: still });
+    globalThis.document = { documentElement: { dataset: {} } };
+    const r = Object.assign(Object.create(ReelPlayer.prototype), {
+      shown: [], intro, player: { playing, ended, pause() { this.playing = false; } },
+      start() { this.intro = false; this.player.playing = true; this.player.ended = false; }, pulse(mark) { this.shown.push(mark); }
+    });
+    return { r, done: () => { [globalThis.matchMedia, globalThis.document] = was; } };
+  };
+
+  it('is shown by a press on the picture and by Space or K, each time', () => {
+    const { r, done } = part();
+    try {
+      r.toggleShown(); r.toggleShown(); r.toggleShown();
+      assert.deepEqual(r.shown, ['pause', 'play', 'pause']);
+      const first = part({ playing: false, intro: true });
+      first.r.toggleShown();
+      assert.deepEqual([first.r.shown, first.r.player.playing], [[], true], 'the first press plays, with no mark');
+      const over = part({ playing: false, ended: true });
+      over.r.toggleShown();
+      assert.deepEqual(over.r.shown, []);
+      const none = Object.assign(Object.create(ReelPlayer.prototype), { player: null });
+      assert.doesNotThrow(() => none.toggleShown(), 'a reel that has not come');
+    } finally { done(); }
+    const code = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(code, /this\.canvas\.onclick = \(e\) => \{ if \(!secondOfTwo\(e\)\) this\.toggleShown\(\); \};/);
+    assert.match(code, /if \(asks === 'toggle'\) this\.toggleShown\(\);/);
+    assert.match(code, /this\.playKey\.onclick = \(e\) => \{ if \(!secondOfTwo\(e\)\) this\.toggle\(\); \};/, 'the Play key says what it did itself');
+  });
+
+  it('is a square of night with its mark in cream, there for a moment and gone, taking no press and said to no screen reader', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), code = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(css, /\n\.reel-pulse \{ position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; place-items: center; width: 4rem; height: 4rem; margin: -2rem 0 0 -2rem; color: var\(--cream\); background: var\(--night\); pointer-events: none; opacity: 0;\n/);
+    assert.match(css, /\n\.reel-pulse\.is-on \{ animation: reel-pulse 0\.6s steps\(6, end\) both; \}\n@keyframes reel-pulse \{ 0%, 50% \{ opacity: 1; \} 100% \{ opacity: 0; \} \}/);
+    assert.equal(PULSE_MS, 600, 'as long as site.css takes over it');
+    assert.match(code, /this\.pulseMark\.setAttribute\('aria-hidden', 'true'\);/);
+  });
+});
+
 describe('a double-click on a reel', () => {
   // the big Play goes as it starts the reel, so a double-click's second half landed on the picture and paused it at once,
   // at 0:00 with no Play to press, on the home page, every reel's page and the one-page player (round 134, Priya)
   it('is one press: its second half neither pauses a reel just started nor undoes the press before it', () => {
     const listens = () => ({ addEventListener() {} });
     let toggles = 0;
-    const r = Object.assign(Object.create(ReelPlayer.prototype), { big: {}, canvas: {}, playKey: {}, soundKey: {}, fullKey: null, seek: listens(), root: listens(), toggle() { toggles++; } });
+    const r = Object.assign(Object.create(ReelPlayer.prototype), { big: {}, canvas: {}, playKey: {}, soundKey: {}, fullKey: null, seek: listens(), root: listens(), toggle() { toggles++; }, toggleShown() { toggles++; } });
     ReelPlayer.prototype.wire.call(r, {}, {});
     for (const [name, key] of [['the picture', r.canvas], ['the Play key', r.playKey]]) {
       toggles = 0;
