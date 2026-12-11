@@ -28,6 +28,24 @@ export const CHECK_REEL = {
   ]
 };
 
+/**
+ * `fetch`, tried again up to twice, `gap` ms apart, when the request does not get through at
+ * all (a revision that has just taken the traffic can drop a connection: seen 11 Dec 2026). An
+ * answer, even an error status, is never asked again.
+ */
+export function steady(fetch, { gap = 10_000, out = () => {} } = {}) {
+  return async (url, options) => {
+    for (let tries = 1; ; tries++) {
+      try { return await fetch(url, options); } catch (err) {
+        const why = err.cause?.code ?? err.cause?.message ?? err.message;
+        if (tries >= 3) throw new Error(`${err.message} (${why}) at ${url}, three times`, { cause: err });
+        out(`  ${url} did not answer (${why}); asking again`);
+        await pause(gap);
+      }
+    }
+  };
+}
+
 /** One tool call through /mcp, as a connector makes it: the result, whether it came as JSON or as a stream. */
 export async function callTool(site, name, args, { fetch = globalThis.fetch } = {}) {
   const res = await fetch(`${site}/mcp`, {
@@ -52,7 +70,8 @@ export function logErrors({ since, run = (args) => execFileSync('gcloud', args, 
 }
 
 /** Runs every check; gives back whether all passed. `commit` null skips the version check. */
-export async function liveCheck({ site = SITE, commit = null, since = new Date(Date.now() - 600_000).toISOString(), out = (line) => console.log(line), fetch = globalThis.fetch, logs = logErrors, wait = 300_000 } = {}) {
+export async function liveCheck({ site = SITE, commit = null, since = new Date(Date.now() - 600_000).toISOString(), out = (line) => console.log(line), fetch: plain = globalThis.fetch, logs = logErrors, wait = 300_000, gap = 10_000 } = {}) {
+  const fetch = steady(plain, { gap, out });
   let ok = true;
   const fail = (line) => { ok = false; out(`FAIL: ${line}`); };
   const pass = (line) => out(`ok: ${line}`);

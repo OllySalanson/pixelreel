@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { changedSettings, settingsOf } from '../scripts/deploy.mjs';
-import { liveCheck } from '../scripts/live-check.mjs';
+import { liveCheck, steady } from '../scripts/live-check.mjs';
 import { createService } from '../service/server.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -85,5 +85,29 @@ describe('the live check', () => {
     assert.ok(said.includes('FAIL: serves commit unknown, not abc123'), said.join('\n'));
     assert.ok(said.some((line) => line.includes('boom')));
     assert.equal(said.at(-1), 'LIVE CHECK FAILED');
+  });
+});
+
+describe('a request that does not get through', () => {
+  const dropped = () => Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } });
+
+  it('is asked again, as a new revision can drop a connection as it takes the traffic', async () => {
+    let asked = 0; const said = [];
+    const fetch = steady(async () => { if (++asked < 3) throw dropped(); return { ok: true, status: 200 }; }, { gap: 0, out: (line) => said.push(line) });
+    assert.equal((await fetch('https://pixelreel.example/mcp')).status, 200);
+    assert.equal(asked, 3);
+    assert.deepEqual(said, Array(2).fill('  https://pixelreel.example/mcp did not answer (ECONNRESET); asking again'));
+  });
+
+  it('fails after three tries, saying why', async () => {
+    const fetch = steady(async () => { throw dropped(); }, { gap: 0 });
+    await assert.rejects(fetch('https://pixelreel.example/mcp'), { message: 'fetch failed (ECONNRESET) at https://pixelreel.example/mcp, three times' });
+  });
+
+  it('never asks again once there is an answer, even an error', async () => {
+    let asked = 0;
+    const fetch = steady(async () => { asked++; return { ok: false, status: 500 }; }, { gap: 0 });
+    assert.equal((await fetch('https://pixelreel.example/mcp')).status, 500);
+    assert.equal(asked, 1);
   });
 });
