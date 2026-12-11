@@ -1,0 +1,220 @@
+{
+ "topic": "q-yawning",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 8.5,
+ "written": 8.5,
+ "rounds": 1,
+ "firstProblems": [],
+ "tokens": {
+  "in": 7550,
+  "out": 1154
+ },
+ "wishes": [],
+ "filed": "science",
+ "cents": 2.7,
+ "problems": [],
+ "bank": {
+  "found": [],
+  "missing": [],
+  "draw": "medium",
+  "drawn": {
+   "names": [],
+   "seconds": 0,
+   "cents": 0,
+   "log": []
+  }
+ },
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Why yawning is catching",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Catching yawns",
+    "caption": "Why does one yawn set off another?",
+    "say": "You see someone yawn, and suddenly you're yawning too. Why does that happen? Here's what we know, and what we don't.",
+    "picture": {
+     "type": "title",
+     "text": "YAWNING",
+     "sub": "Why is it catching?"
+    }
+   },
+   {
+    "title": "One yawns",
+    "caption": "A yawn spreads from person to person.",
+    "say": "One person yawns. Another sees it, and a moment later, there they go as well.",
+    "picture": {
+     "type": "stage",
+     "place": "park",
+     "things": [
+      {
+       "id": "a",
+       "is": "woman",
+       "spot": "left",
+       "label": "Yawner"
+      },
+      {
+       "id": "b",
+       "is": "man",
+       "spot": "right",
+       "label": "Watcher"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "say",
+       "who": "a",
+       "text": "Yaaawn!",
+       "cue": "One person yawns"
+      },
+      {
+       "do": "mark",
+       "on": "b",
+       "with": "star",
+       "cue": "Another sees it"
+      },
+      {
+       "do": "say",
+       "who": "b",
+       "text": "Yaaawn!",
+       "cue": "there they go"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Even a thought",
+    "caption": "Seeing, hearing or reading about it can do it.",
+    "say": "It doesn't even need a sight. Hearing a yawn, or just reading about one, can set you off. Perhaps it has already.",
+    "picture": {
+     "type": "icons",
+     "items": [
+      {
+       "icon": "eye",
+       "label": "Seeing"
+      },
+      {
+       "icon": "speech",
+       "label": "Hearing"
+      },
+      {
+       "icon": "book",
+       "label": "Reading"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Following along",
+    "caption": "Scientists link it to empathy and copying.",
+    "say": "One idea is that it's a kind of social copying, tied to how much we pick up on other people's feelings.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "a",
+       "is": "girl",
+       "spot": "left",
+       "label": "Friend"
+      },
+      {
+       "id": "b",
+       "is": "boy",
+       "spot": "middle",
+       "label": "Friend"
+      },
+      {
+       "id": "h",
+       "is": "heart",
+       "spot": "right",
+       "up": true
+      }
+     ],
+     "moves": [
+      {
+       "do": "wave",
+       "from": "a",
+       "to": "b",
+       "cue": "social copying"
+      },
+      {
+       "do": "pulse",
+       "on": "h",
+       "cue": "other people's feelings"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Not settled",
+    "caption": "Nobody knows for certain why we yawn.",
+    "say": "The honest answer is that scientists still argue about it. Nobody is quite sure why we yawn at all.",
+    "picture": {
+     "type": "stage",
+     "place": "school",
+     "things": [
+      {
+       "id": "t",
+       "is": "man",
+       "wears": "doctor-coat",
+       "spot": "left",
+       "label": "Scientist"
+      },
+      {
+       "id": "r",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "t",
+       "with": "question",
+       "cue": "still argue about it"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Remember",
+    "caption": "Yawning is catching, and it's perfectly normal.",
+    "say": "So if you yawned while reading this, that's normal. It's just you, being sociable. Pass it on.",
+    "picture": {
+     "type": "stage",
+     "place": "bedroom",
+     "things": [
+      {
+       "id": "you",
+       "is": "person",
+       "spot": "middle",
+       "label": "You"
+      }
+     ],
+     "moves": [
+      {
+       "do": "say",
+       "who": "you",
+       "text": "Yaaawn!",
+       "cue": "you yawned"
+      },
+      {
+       "do": "mark",
+       "on": "you",
+       "with": "heart",
+       "cue": "just you, being sociable"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,425 @@
+{
+ "topic": "q-bees-honey",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 48.5,
+ "written": 21.2,
+ "rounds": 2,
+ "firstProblems": [
+  "scene 2: picture.moves[0]: \"bee\" walks to right, where \"flower\" stands; walk it to a free spot, or have \"flower\" leave first"
+ ],
+ "tokens": {
+  "in": 16544,
+  "out": 3490
+ },
+ "wishes": [],
+ "filed": "nature",
+ "cents": 16.7,
+ "problems": [],
+ "bank": {
+  "found": [
+   "beehive",
+   "bee",
+   "honeycomb",
+   "honey-jar"
+  ],
+  "missing": [
+   "nectar-drop"
+  ],
+  "draw": "medium",
+  "drawn": {
+   "names": [
+    "nectar-drop (taken for \"Drooping pink flower\")"
+   ],
+   "seconds": 27.3,
+   "cents": 9.9,
+   "log": [
+    "drawer: nectar-drop, 2193 tokens in, 297 out (claude-fable-5-2), 2165 of them read back and 0 newly kept to hand",
+    "drawer: a look at nectar-drop, 81 tokens in, 9 out (claude-sonnet-5-5)",
+    "drawer: nectar-drop was taken for \"Red flower with flame\", so it is drawn again",
+    "drawer: nectar-drop, 2569 tokens in, 1609 out (claude-fable-5-2), 2165 of them read back and 0 newly kept to hand",
+    "drawer: nectar-drop, 2918 tokens in, 293 out (claude-fable-5-2), 2165 of them read back and 0 newly kept to hand",
+    "drawer: a look at nectar-drop, 75 tokens in, 11 out (claude-sonnet-5-5)",
+    "drawer: nectar-drop was taken for \"Drooping pink flower\""
+   ]
+  }
+ },
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "How bees make honey",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Honey bees",
+    "caption": "How bees turn nectar into honey.",
+    "say": "How do bees make honey? It takes a lot of flowers, a lot of teamwork, and a bit of patience.",
+    "picture": {
+     "type": "title",
+     "text": "HONEY",
+     "sub": "How bees make it"
+    }
+   },
+   {
+    "title": "Finding nectar",
+    "caption": "A worker bee visits flowers for nectar.",
+    "say": "A worker bee flies out to the flowers and sips a sugary juice called nectar.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "hive",
+       "is": "beehive",
+       "spot": "far-left",
+       "label": "Hive"
+      },
+      {
+       "id": "bee",
+       "is": "bee",
+       "spot": "left",
+       "label": "Worker bee"
+      },
+      {
+       "id": "flower",
+       "is": "flowers",
+       "spot": "right"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "bee",
+       "to": "middle",
+       "cue": "flies out to the flowers"
+      },
+      {
+       "do": "send",
+       "what": "nectar-drop",
+       "from": "flower",
+       "to": "bee",
+       "cue": "sips a sugary juice"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Home again",
+    "caption": "She carries it back in her honey stomach.",
+    "say": "She stores the nectar in a special stomach and carries it home to the hive.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "bee",
+       "is": "bee",
+       "spot": "right",
+       "label": "Worker bee"
+      },
+      {
+       "id": "hive",
+       "is": "beehive",
+       "spot": "left",
+       "label": "Hive"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "bee",
+       "to": "middle",
+       "cue": "carries it home"
+      },
+      {
+       "do": "send",
+       "what": "nectar-drop",
+       "from": "bee",
+       "to": "hive",
+       "cue": "to the hive"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Passing it on",
+    "caption": "Hive bees chew the nectar and pass it along.",
+    "say": "Inside, house bees take the nectar and chew it, passing it mouth to mouth. This changes the sugars.",
+    "picture": {
+     "type": "stage",
+     "place": "plain",
+     "things": [
+      {
+       "id": "a",
+       "is": "bee",
+       "spot": "left",
+       "label": "Worker bee"
+      },
+      {
+       "id": "b",
+       "is": "bee",
+       "spot": "middle",
+       "label": "House bee"
+      },
+      {
+       "id": "c",
+       "is": "bee",
+       "spot": "right",
+       "label": "House bee"
+      }
+     ],
+     "moves": [
+      {
+       "do": "send",
+       "what": "nectar-drop",
+       "from": "a",
+       "to": "b",
+       "cue": "chew it"
+      },
+      {
+       "do": "send",
+       "what": "nectar-drop",
+       "from": "b",
+       "to": "c",
+       "cue": "mouth to mouth"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Drying out",
+    "caption": "Wings fan the nectar until it thickens.",
+    "say": "Then the bees fan their wings over it. The air dries the nectar, until it turns thick and sticky.",
+    "picture": {
+     "type": "stage",
+     "place": "plain",
+     "things": [
+      {
+       "id": "bee",
+       "is": "bee",
+       "spot": "left",
+       "label": "Fanning bee"
+      },
+      {
+       "id": "comb",
+       "is": "honeycomb",
+       "spot": "middle",
+       "label": "Honeycomb"
+      }
+     ],
+     "moves": [
+      {
+       "do": "flow",
+       "from": "bee",
+       "to": "comb",
+       "cue": "fan their wings"
+      },
+      {
+       "do": "meter",
+       "on": "comb",
+       "to": 1,
+       "cue": "thick and sticky"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Sealed",
+    "caption": "The comb is capped with wax to keep it.",
+    "say": "Once it is thick enough, the bees seal each cell with wax. That is honey, stored for winter.",
+    "picture": {
+     "type": "stage",
+     "place": "plain",
+     "things": [
+      {
+       "id": "comb",
+       "is": "honeycomb",
+       "spot": "left",
+       "label": "Wax cap"
+      },
+      {
+       "id": "jar",
+       "is": "honey-jar",
+       "spot": "right",
+       "label": "Honey"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "comb",
+       "with": "lock",
+       "cue": "seal each cell"
+      },
+      {
+       "do": "mark",
+       "on": "jar",
+       "with": "heart",
+       "cue": "stored for winter"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Remember",
+    "caption": "One bee makes very little honey in her life.",
+    "say": "One bee makes only a small spoonful in her whole life. So every jar is a lot of work.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "bee",
+       "is": "bee",
+       "spot": "left",
+       "label": "One bee"
+      },
+      {
+       "id": "jar",
+       "is": "honey-jar",
+       "spot": "middle",
+       "label": "Honey jar"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pile",
+       "on": "jar",
+       "count": 10,
+       "cue": "every jar"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Thanks, bees!",
+       "cue": "a lot of work"
+      }
+     ]
+    }
+   }
+  ],
+  "drawings": {
+   "beehive": {
+    "rows": [
+     "......kkkk......",
+     "....kkyyyykk....",
+     "...kyyyyyyyyk...",
+     "...kOOOOOOOOk...",
+     "..kyyyyyyyyyyk..",
+     "..kyyyyyyyyyyk..",
+     "..kOOOOOOOOOOk..",
+     ".kyyyyyyyyyyyyk.",
+     ".kyyyyyyyyyyyyk.",
+     ".kOOOOOOOOOOOOk.",
+     ".kyyyyykkyyyyyk.",
+     ".kyyyykkkkyyyyk.",
+     ".kOOOOkkkkOOOOk.",
+     ".kkkkkkkkkkkkkk.",
+     "kNNNNNNNNNNNNNNk",
+     "kkkkkkkkkkkkkkkk"
+    ],
+    "colours": {
+     "O": "#d99a1c"
+    }
+   },
+   "bee": {
+    "rows": [
+     "........kkk..kkk....",
+     "......kkwwwkkwwwk...",
+     ".....kwwwwwkwwwwk...",
+     ".....kwwwwekwwwek...",
+     "......kwwwekwwek....",
+     "...kkkkkkkkkkkk..k.k",
+     "..kyykkyykkyykkk..k.",
+     ".kyyykkyykkyykkkkk..",
+     "kkyyykkyykkyykkkkk..",
+     ".kyyykkyykkyykkkkk..",
+     "..kyykkyykkyykkk....",
+     "...kkkkkkkkkkkk.....",
+     ".....k..k..k........",
+     "....k..k....k......."
+    ]
+   },
+   "nectar-drop": {
+    "rows": [
+     "......kkkkkkk.....",
+     ".....kgggggggk....",
+     "....kggkkkkkggk...",
+     "...kkggkk...kggk..",
+     "..kffffffk..kggk..",
+     ".kffffffffk.kggk..",
+     ".kfwfffffPk.kggk..",
+     "kffwffffffPkkggk..",
+     "kfffffffffPkkggkkk",
+     "kfffffffffPkkggggk",
+     "kkfkkyykkfkkkggkk.",
+     ".kk.kyyk.kk.kggk..",
+     "....kyyk....kggk..",
+     "...kywyyk...kggk..",
+     "...kywyok...kggk..",
+     "...kyyook...kggk..",
+     "....kkkk....kggk..",
+     "............kggk..",
+     "............kkkk.."
+    ],
+    "colours": {
+     "f": "#ff9fc4",
+     "P": "#d66a9a"
+    }
+   },
+   "honeycomb": {
+    "rows": [
+     "...kkkk....kkkk...",
+     "..kyyyykkkkyyyyk..",
+     ".kyyooyykkyyooyyk.",
+     "kyyooooyyyyooooyyk",
+     "kyyooooykkyooooyyk",
+     ".kyyooykyykyooyyk.",
+     "..kyyykyyyykyyyk..",
+     "...kkkyyooyykkk...",
+     ".....kyooooyk.....",
+     ".....kyooooyk.....",
+     ".....kyyooyyk.....",
+     "......kyyyyk......",
+     ".......kkkk......."
+    ]
+   },
+   "honey-jar": {
+    "rows": [
+     "...kkkkkkkkkk...",
+     "...krrrrrrrrk...",
+     "...kRRRRRRRRk...",
+     "...kkkkkkkkkk...",
+     "..kwwwwwwwwwwk..",
+     ".kyyyyyyyyyyyyk.",
+     "kyywyyyyyyyyyyOk",
+     "kyywyyyyyyyyyyOk",
+     "kyykkkkkkkkkkyOk",
+     "kyykccccccccky0k",
+     "kyykccyyyyccky0k",
+     "kyykccyyyyccky0k",
+     "kyykccccccccky0k",
+     "kyykkkkkkkkkkyOk",
+     "kyyyyyyyyyyyyyOk",
+     "kyyyyyyyyyyyOOOk",
+     ".kOOOOOOOOOOOOk.",
+     "..kkkkkkkkkkkk.."
+    ],
+    "colours": {
+     "0": "#d99a1e",
+     "O": "#d99a1e"
+    }
+   }
+  }
+ }
+}

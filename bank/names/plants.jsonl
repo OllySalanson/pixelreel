@@ -1,1 +1,134 @@
 {"name":"flower","says":"a flower","words":["bloom"]}
+{"name":"leaf","says":"a green leaf","words":["leaves"]}
+{"name":"seed","says":"a seed","words":["seeds"]}
+{"name":"seedling","says":"a seedling with its first leaves","words":["shoot","young plant"]}
+{"name":"root","says":"a plant's roots","words":["roots"]}
+{"name":"oak-tree","says":"an oak tree","words":["oak"]}
+{"name":"pine-tree","says":"a pine tree","words":["fir tree","conifer","evergreen","fir"]}
+{"name":"palm-tree","says":"a palm tree","words":["coconut tree","coconut palm"]}
+{"name":"apple-tree","says":"an apple tree with apples","words":[]}
+{"name":"mushroom","says":"a mushroom","words":["mushrooms"]}
+{"name":"cactus","says":"a cactus","words":["cacti"]}
+{"name":"rose","says":"a rose","words":["red rose"]}
+{"name":"daisy","says":"a daisy","words":["daisies"]}
+{"name":"sunflower","says":"a sunflower","words":[]}
+{"name":"tulip","says":"a tulip","words":[]}
+{"name":"daffodil","says":"a daffodil","words":[]}
+{"name":"grass","says":"a tuft of grass","words":["lawn","turf","blades of grass"]}
+{"name":"bush","says":"a bush","words":["shrub"]}
+{"name":"hedge","says":"a hedge","words":["hedgerow"]}
+{"name":"branch","says":"a branch with leaves","words":["bough","tree branch"]}
+{"name":"twig","says":"a bare twig","words":["stick"]}
+{"name":"log","says":"a log","words":["logs","tree log"]}
+{"name":"tree-stump","says":"a tree stump","words":["stump"]}
+{"name":"tree-trunk","says":"a tree trunk","words":[]}
+{"name":"tree-rings","says":"a slice of tree trunk showing its rings","words":["growth rings","annual rings"]}
+{"name":"acorn","says":"an acorn","words":[]}
+{"name":"pine-cone","says":"a pine cone","words":["fir cone"]}
+{"name":"conker","says":"a conker in its spiky case","words":["horse chestnut"]}
+{"name":"sycamore-seed","says":"a sycamore seed with its wing","words":["helicopter seed","winged seed","maple seed"]}
+{"name":"dandelion","says":"a dandelion flower","words":[]}
+{"name":"dandelion-clock","says":"a dandelion clock of fluffy seeds","words":["dandelion seed head","dandelion seeds"]}
+{"name":"flower-bulb","says":"a flower bulb","words":["plant bulb"]}
+{"name":"sprouting-seed","says":"a bean seed sprouting","words":["germinating seed","sprouting bean","germination"]}
+{"name":"sapling","says":"a sapling tied to a stake","words":["young tree","newly planted tree"]}
+{"name":"bud","says":"a flower bud","words":["flower bud"]}
+{"name":"petal","says":"a petal","words":["petals"]}
+{"name":"stem","says":"a plant stem","words":["stalk"]}
+{"name":"pollen","says":"a few grains of pollen","words":["pollen grains"]}
+{"name":"flower-parts","says":"a flower cut open to show its parts","words":["parts of a flower","inside a flower"]}
+{"name":"moss","says":"a cushion of moss","words":[]}
+{"name":"seaweed","says":"a frond of seaweed","words":["kelp"]}
+{"name":"vine","says":"a climbing vine","words":["creeper","climbing plant","liana"]}
+{"name":"hay-bale","says":"a bale of hay","words":["straw bale","bale","round bale"]}
+{"name":"willow-tree","says":"a weeping willow","words":["weeping willow","willow"]}
+{"name":"silver-birch","says":"a silver birch tree","words":["birch","birch tree"]}
+{"name":"cherry-blossom-tree","says":"a cherry tree in blossom","words":["cherry tree","blossom tree"]}
+{"name":"bare-tree","says":"a bare winter tree","words":["winter tree","leafless tree"]}
+{"name":"autumn-tree","says":"a tree in autumn colours","words":["fall tree"]}
+{"name":"forest","says":"a clump of forest trees","words":["wood","woodland","woods"]}
+{"name":"rainforest","says":"a thick patch of rainforest","words":["jungle","tropical forest"]}
+{"name":"fallen-tree","says":"a fallen tree","words":["felled tree","blown down tree"]}
+{"name":"oak-leaf","says":"an oak leaf","words":[]}
+{"name":"maple-leaf","says":"a maple leaf","words":[]}
+{"name":"leaf-pile","says":"a pile of autumn leaves","words":["autumn leaves","fallen leaves","leaf litter"]}
+{"name":"pine-needles","says":"a sprig of pine needles","words":["pine sprig","fir needles"]}
+{"name":"fern","says":"a fern","words":["fern frond","bracken"]}
+{"name":"lichen","says":"a patch of lichen on a stone","words":[]}
+{"name":"ivy","says":"a trail of ivy","words":[]}
+{"name":"holly","says":"a sprig of holly with berries","words":[]}
+{"name":"mistletoe","says":"a sprig of mistletoe","words":[]}
+{"name":"nettle","says":"a stinging nettle","words":["stinging nettle","nettles"]}
+{"name":"thistle","says":"a thistle","words":[]}
+{"name":"bramble","says":"a bramble with blackberries","words":["blackberry bush","brambles"]}
+{"name":"clover","says":"a clover leaf","words":["shamrock"]}
+{"name":"weed","says":"a weed growing through a crack","words":["weeds"]}
+{"name":"bulrush","says":"a bulrush","words":["reed","reedmace","cattail","bulrushes"]}
+{"name":"water-lily","says":"a water lily on its pad","words":["lily pad"]}
+{"name":"lotus-flower","says":"a lotus flower","words":["lotus"]}
+{"name":"algae","says":"a green film of algae on water","words":["pond scum","green algae"]}
+{"name":"bamboo","says":"a clump of bamboo","words":[]}
+{"name":"poppy","says":"a red poppy","words":[]}
+{"name":"buttercup","says":"a buttercup","words":[]}
+{"name":"bluebell","says":"a bluebell","words":[]}
+{"name":"snowdrop","says":"a snowdrop","words":[]}
+{"name":"lavender","says":"a sprig of lavender","words":[]}
+{"name":"lily","says":"a lily","words":[]}
+{"name":"orchid","says":"an orchid","words":[]}
+{"name":"foxglove","says":"a foxglove","words":[]}
+{"name":"marigold","says":"a marigold","words":[]}
+{"name":"hibiscus","says":"a hibiscus flower","words":[]}
+{"name":"cherry-blossom","says":"a sprig of cherry blossom","words":["blossom","sakura"]}
+{"name":"toadstool","says":"a red toadstool with white spots","words":["fly agaric"]}
+{"name":"bracket-fungus","says":"a bracket fungus on a tree trunk","words":["shelf fungus","tree fungus"]}
+{"name":"mould","says":"a patch of fuzzy mould","words":["mold","mildew"]}
+{"name":"mycelium","says":"a web of fine fungus threads underground","words":["fungus threads","fungal network"]}
+{"name":"plant-cell","says":"a plant cell","words":[]}
+{"name":"chloroplast","says":"a chloroplast, the green part of a plant cell","words":[]}
+{"name":"wheat-sheaf","says":"a sheaf of wheat","words":["sheaf","bundle of wheat"]}
+{"name":"maize-plant","says":"a maize plant with its cobs","words":["corn plant","corn stalk","sweetcorn plant"]}
+{"name":"rice-plant","says":"a rice plant in water","words":["rice paddy","paddy rice","rice stalk"]}
+{"name":"potato-plant","says":"a potato plant with potatoes underground","words":[]}
+{"name":"tomato-plant","says":"a tomato plant","words":["tomato vine"]}
+{"name":"bean-plant","says":"a bean plant climbing its canes","words":["beanstalk","bean poles"]}
+{"name":"strawberry-plant","says":"a strawberry plant","words":[]}
+{"name":"grapevine","says":"a grapevine","words":[]}
+{"name":"sugar-cane","says":"a clump of sugar cane","words":[]}
+{"name":"cotton-plant","says":"a cotton plant with its fluffy bolls","words":["cotton boll","cotton bush"]}
+{"name":"tea-plant","says":"a tea bush","words":["tea bush"]}
+{"name":"coffee-plant","says":"a coffee plant with its red berries","words":["coffee bush","coffee tree"]}
+{"name":"cocoa-tree","says":"a cocoa tree with its pods","words":["cacao tree"]}
+{"name":"banana-plant","says":"a banana plant","words":["banana tree"]}
+{"name":"rubber-tree","says":"a rubber tree being tapped","words":[]}
+{"name":"crop-field","says":"a field of young crops in rows","words":["field","ploughed field","farm field"]}
+{"name":"haystack","says":"a haystack","words":["hayrick"]}
+{"name":"baobab","says":"a baobab tree","words":["baobab tree"]}
+{"name":"acacia-tree","says":"a flat-topped acacia tree","words":["acacia","savanna tree","thorn tree"]}
+{"name":"redwood","says":"a giant redwood tree","words":["giant sequoia","sequoia"]}
+{"name":"cypress-tree","says":"a tall thin cypress tree","words":["cypress"]}
+{"name":"olive-tree","says":"an olive tree","words":[]}
+{"name":"orange-tree","says":"an orange tree with oranges","words":[]}
+{"name":"eucalyptus","says":"a eucalyptus tree","words":["gum tree"]}
+{"name":"mangrove","says":"a mangrove tree on stilt roots","words":["mangrove tree"]}
+{"name":"bonsai","says":"a bonsai tree in its tray","words":["bonsai tree"]}
+{"name":"prickly-pear","says":"a prickly pear cactus","words":["paddle cactus"]}
+{"name":"aloe-vera","says":"an aloe vera plant","words":["aloe"]}
+{"name":"venus-flytrap","says":"a Venus flytrap","words":["flytrap"]}
+{"name":"compost-heap","says":"a compost heap","words":["compost","compost pile"]}
+{"name":"seed-packet","says":"a packet of seeds","words":["packet of seeds","seeds packet"]}
+{"name":"seed-tray","says":"a seed tray of seedlings","words":["seedling tray","plug tray"]}
+{"name":"plant-cutting","says":"a plant cutting rooting in a glass of water","words":["cutting"]}
+{"name":"olive-branch","says":"an olive branch","words":[]}
+{"name":"nectar-drop","says":"a drop of nectar on a flower","words":["drop of nectar","nectar"]}
+{"name":"bark","says":"a piece of tree bark","words":["tree bark"]}
+{"name":"wheat-field","says":"a field of golden wheat","words":["field of wheat","cornfield"]}
+{"name":"meadow","says":"a patch of wild flower meadow","words":["wildflower meadow","wild flowers","hay meadow"]}
+{"name":"orchard","says":"a row of fruit trees in an orchard","words":["fruit trees"]}
+{"name":"felled-forest","says":"a patch of tree stumps where forest was cut down","words":["deforestation","cleared forest","logged forest"]}
+{"name":"oil-palm","says":"an oil palm with its bunches of fruit","words":["palm oil tree","palm oil"]}
+{"name":"japanese-knotweed","says":"a clump of Japanese knotweed","words":["knotweed"]}
+{"name":"monstera","says":"a house plant with big holey leaves","words":["swiss cheese plant","cheese plant"]}
+{"name":"cress","says":"a tray of cress seedlings","words":["mustard and cress","cress seedlings"]}
+{"name":"catkin","says":"a twig of hazel catkins","words":["catkins","lambs tails"]}
+{"name":"stoma","says":"a stoma, a tiny breathing pore in a leaf","words":["stomata","leaf pore"]}
+{"name":"puffball","says":"a puffball puffing out its spores","words":["puffball mushroom"]}

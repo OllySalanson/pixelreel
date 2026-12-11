@@ -38,6 +38,7 @@
 // an email bounced (docs/deploy.md).
 import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
+import { createBank, keptBank } from './bank.mjs';
 import { Hearing } from './hear.mjs';
 import { CLAUDE_ADDRESSES, RateLimit } from './limits.mjs';
 import { NARRATORS, recordWith, Reels } from './reels.mjs';
@@ -90,7 +91,30 @@ if (pictures === 'stage' && process.env.PIXELREEL_CRITIC !== '0') {
     log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely
   }
 }
-const reels = new Reels({ store, log, languages, narrators, pictures, critic, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
+// The picture bank hands every reel the pictures its stages name that the player lacks (bank.mjs):
+// the ones in bank/, and the ones drawn here, which are kept in the store beside the reels.
+const bank = pictures === 'stage' ? keptBank(store, createBank(), { log }) : null;
+if (bank) {
+  const seed = bank.size;
+  await bank.ready();
+  log(`the picture bank has ${bank.size} pictures${bank.size > seed ? `, ${bank.size - seed} of them drawn here and kept` : ''}`);
+}
+// A thing the bank lacks is drawn while Peter records (drawer.mjs). It needs a credential for the
+// Claude API; PIXELREEL_DRAW=0 turns it off, so a missing thing keeps its plain card, and
+// PIXELREEL_DRAW_PER_DAY (default 200) bounds what it costs.
+let drawer = null;
+if (bank && process.env.PIXELREEL_DRAW !== '0') {
+  try {
+    const { createDrawer } = await import('./drawer.mjs');
+    const perDay = Number(process.env.PIXELREEL_DRAW_PER_DAY) || 200;
+    // what the bank's lists say of a thing (what it is, and the words that name it) tells the drawer what to draw, and whether it was known
+    drawer = createDrawer({ model: process.env.PIXELREEL_DRAW_MODEL || undefined, perDay, listed: bank.named, log });
+    log(`a picture the bank lacks is drawn while Peter records, at most ${perDay} a day`);
+  } catch (err) {
+    log(`nothing is drawn here: ${err.message}`);   // no credential for the Claude API, most likely
+  }
+}
+const reels = new Reels({ store, log, languages, narrators, pictures, critic, bank, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
 await reels.resume();
 const sweep = async () => {
   const gone = await reels.sweep().catch((err) => { log(`sweep failed: ${err.message}`); return []; });

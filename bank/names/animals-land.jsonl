@@ -1,1 +1,200 @@
 {"name":"elephant","says":"an elephant","words":[]}
+{"name":"rabbit","says":"a rabbit","words":["bunny","bunny rabbit"]}
+{"name":"mouse","says":"a mouse","words":["mice"]}
+{"name":"cow","says":"a cow","words":["dairy cow"]}
+{"name":"pig","says":"a pig","words":["hog","swine"]}
+{"name":"sheep","says":"a sheep","words":[]}
+{"name":"horse","says":"a horse","words":[]}
+{"name":"chicken","says":"a chicken","words":["hen"]}
+{"name":"frog","says":"a frog","words":[]}
+{"name":"fox","says":"a fox","words":["red fox"]}
+{"name":"hedgehog","says":"a hedgehog","words":[]}
+{"name":"squirrel","says":"a squirrel","words":[]}
+{"name":"lion","says":"a lion with a mane","words":["male lion"]}
+{"name":"tiger","says":"a tiger","words":[]}
+{"name":"bear","says":"a brown bear","words":["brown bear","grizzly bear","grizzly"]}
+{"name":"monkey","says":"a monkey","words":[]}
+{"name":"giraffe","says":"a giraffe","words":[]}
+{"name":"zebra","says":"a zebra","words":[]}
+{"name":"snake","says":"a snake","words":["serpent"]}
+{"name":"tortoise","says":"a tortoise","words":[]}
+{"name":"puppy","says":"a puppy","words":["pup","young dog"]}
+{"name":"kitten","says":"a kitten","words":["kitty","young cat"]}
+{"name":"goat","says":"a goat","words":["billy goat","nanny goat"]}
+{"name":"donkey","says":"a donkey","words":["burro"]}
+{"name":"cockerel","says":"a cockerel","words":["rooster"]}
+{"name":"chick","says":"a fluffy yellow chick","words":["baby chicken"]}
+{"name":"lamb","says":"a lamb","words":["baby sheep"]}
+{"name":"calf","says":"a calf","words":["calves","baby cow"]}
+{"name":"piglet","says":"a piglet","words":["baby pig"]}
+{"name":"foal","says":"a foal","words":["baby horse"]}
+{"name":"bull","says":"a bull with horns","words":[]}
+{"name":"pony","says":"a pony","words":[]}
+{"name":"hamster","says":"a hamster","words":[]}
+{"name":"guinea-pig","says":"a guinea pig","words":["cavy"]}
+{"name":"rat","says":"a rat","words":[]}
+{"name":"bat","says":"a bat with its wings out","words":[]}
+{"name":"deer","says":"a deer","words":[]}
+{"name":"badger","says":"a badger","words":[]}
+{"name":"mole","says":"a mole, the digging animal","words":[]}
+{"name":"wolf","says":"a wolf","words":["wolves"]}
+{"name":"polar-bear","says":"a polar bear","words":[]}
+{"name":"panda","says":"a giant panda","words":["giant panda","panda bear"]}
+{"name":"kangaroo","says":"a kangaroo","words":["roo"]}
+{"name":"koala","says":"a koala","words":["koala bear"]}
+{"name":"gorilla","says":"a gorilla","words":[]}
+{"name":"chimpanzee","says":"a chimpanzee","words":["chimp"]}
+{"name":"rhino","says":"a rhino","words":["rhinoceros"]}
+{"name":"hippo","says":"a hippo","words":["hippopotamus"]}
+{"name":"camel","says":"a camel with one hump","words":["dromedary"]}
+{"name":"crocodile","says":"a crocodile","words":["croc"]}
+{"name":"lizard","says":"a lizard","words":[]}
+{"name":"toad","says":"a toad","words":[]}
+{"name":"tadpole","says":"a tadpole","words":["pollywog"]}
+{"name":"frogspawn","says":"a clump of frogspawn","words":["frog eggs"]}
+{"name":"paw-print","says":"an animal's paw print","words":["paw mark","animal track"]}
+{"name":"nest","says":"a bird's nest of twigs","words":["bird nest","birds nest"]}
+{"name":"nest-with-eggs","says":"a nest with eggs in it","words":["eggs in a nest","egg in a nest","nest of eggs"]}
+{"name":"bone","says":"a bone","words":["dog bone"]}
+{"name":"kennel","says":"a dog's kennel","words":["dog house","dog kennel"]}
+{"name":"horseshoe","says":"a horseshoe","words":[]}
+{"name":"otter","says":"an otter","words":[]}
+{"name":"hare","says":"a hare","words":[]}
+{"name":"stag","says":"a stag with antlers","words":["buck","male deer"]}
+{"name":"reindeer","says":"a reindeer","words":["caribou"]}
+{"name":"cheetah","says":"a cheetah","words":[]}
+{"name":"leopard","says":"a leopard","words":[]}
+{"name":"sloth","says":"a sloth hanging from a branch","words":[]}
+{"name":"meerkat","says":"a meerkat standing up","words":[]}
+{"name":"beaver","says":"a beaver","words":[]}
+{"name":"raccoon","says":"a raccoon","words":["racoon"]}
+{"name":"skunk","says":"a skunk","words":[]}
+{"name":"llama","says":"a llama","words":[]}
+{"name":"alpaca","says":"an alpaca","words":[]}
+{"name":"turkey","says":"a turkey, the bird","words":[]}
+{"name":"sheepdog","says":"a sheepdog","words":["collie","border collie"]}
+{"name":"guide-dog","says":"a guide dog in its harness","words":["seeing eye dog","assistance dog"]}
+{"name":"gerbil","says":"a gerbil","words":[]}
+{"name":"ferret","says":"a ferret","words":[]}
+{"name":"chameleon","says":"a chameleon","words":[]}
+{"name":"gecko","says":"a gecko","words":[]}
+{"name":"newt","says":"a newt","words":[]}
+{"name":"alligator","says":"an alligator","words":["gator"]}
+{"name":"cobra","says":"a cobra with its hood up","words":[]}
+{"name":"hatching-chick","says":"a chick hatching from an egg","words":["hatching egg","chick hatching","egg hatching"]}
+{"name":"antler","says":"a deer's antler","words":["antlers","deer antler"]}
+{"name":"tusk","says":"an elephant's tusk","words":["elephant tusk","ivory tusk"]}
+{"name":"hoof","says":"an animal's hoof","words":["hooves","horse hoof"]}
+{"name":"paw","says":"an animal's paw","words":["dog paw","cat paw"]}
+{"name":"burrow","says":"a burrow in the ground","words":["rabbit hole","animal burrow"]}
+{"name":"molehill","says":"a molehill","words":[]}
+{"name":"fleece","says":"a sheep's fleece","words":["sheep fleece","wool fleece"]}
+{"name":"lioness","says":"a lioness","words":["female lion"]}
+{"name":"lion-cub","says":"a lion cub","words":["baby lion"]}
+{"name":"bear-cub","says":"a bear cub","words":["baby bear"]}
+{"name":"fawn","says":"a fawn","words":["baby deer"]}
+{"name":"froglet","says":"a froglet, a young frog with a tail","words":["young frog"]}
+{"name":"orangutan","says":"an orangutan","words":[]}
+{"name":"baboon","says":"a baboon","words":[]}
+{"name":"lemur","says":"a ring-tailed lemur","words":[]}
+{"name":"hyena","says":"a hyena","words":[]}
+{"name":"warthog","says":"a warthog","words":[]}
+{"name":"wildebeest","says":"a wildebeest","words":["gnu"]}
+{"name":"antelope","says":"an antelope","words":[]}
+{"name":"moose","says":"a moose","words":["elk"]}
+{"name":"bison","says":"a bison","words":["american buffalo"]}
+{"name":"water-buffalo","says":"a water buffalo","words":["buffalo"]}
+{"name":"yak","says":"a yak","words":[]}
+{"name":"ox","says":"an ox","words":["oxen","bullock"]}
+{"name":"highland-cow","says":"a shaggy highland cow","words":["highland cattle","hairy cow"]}
+{"name":"ram","says":"a ram with curled horns","words":[]}
+{"name":"wild-boar","says":"a wild boar","words":["boar"]}
+{"name":"weasel","says":"a weasel","words":[]}
+{"name":"dormouse","says":"a dormouse","words":["dormice"]}
+{"name":"porcupine","says":"a porcupine","words":[]}
+{"name":"chipmunk","says":"a chipmunk","words":[]}
+{"name":"armadillo","says":"an armadillo","words":[]}
+{"name":"anteater","says":"an anteater","words":[]}
+{"name":"aardvark","says":"an aardvark","words":[]}
+{"name":"pangolin","says":"a pangolin","words":[]}
+{"name":"platypus","says":"a platypus","words":[]}
+{"name":"wombat","says":"a wombat","words":[]}
+{"name":"echidna","says":"an echidna","words":["spiny anteater"]}
+{"name":"tasmanian-devil","says":"a Tasmanian devil, the animal","words":[]}
+{"name":"red-panda","says":"a red panda","words":[]}
+{"name":"snow-leopard","says":"a snow leopard","words":[]}
+{"name":"panther","says":"a black panther, the big cat","words":["black panther"]}
+{"name":"lynx","says":"a lynx","words":[]}
+{"name":"puma","says":"a puma","words":["cougar","mountain lion"]}
+{"name":"arctic-fox","says":"a white arctic fox","words":[]}
+{"name":"fennec-fox","says":"a fennec fox with big ears","words":["desert fox"]}
+{"name":"capybara","says":"a capybara","words":[]}
+{"name":"tapir","says":"a tapir","words":[]}
+{"name":"opossum","says":"an opossum","words":["possum"]}
+{"name":"groundhog","says":"a groundhog","words":["woodchuck"]}
+{"name":"gibbon","says":"a gibbon swinging by its arms","words":[]}
+{"name":"mandrill","says":"a mandrill","words":[]}
+{"name":"ibex","says":"an ibex, a wild goat with long horns","words":[]}
+{"name":"okapi","says":"an okapi","words":[]}
+{"name":"python","says":"a python, coiled up","words":[]}
+{"name":"rattlesnake","says":"a rattlesnake","words":["rattler"]}
+{"name":"adder","says":"an adder with a zigzag back","words":["viper"]}
+{"name":"iguana","says":"an iguana","words":[]}
+{"name":"komodo-dragon","says":"a Komodo dragon","words":["komodo"]}
+{"name":"bearded-dragon","says":"a bearded dragon, the pet lizard","words":["beardie"]}
+{"name":"slow-worm","says":"a slow-worm, a lizard with no legs","words":[]}
+{"name":"salamander","says":"a salamander","words":[]}
+{"name":"axolotl","says":"an axolotl","words":[]}
+{"name":"tree-frog","says":"a tree frog","words":[]}
+{"name":"poison-dart-frog","says":"a poison dart frog","words":["poison frog","dart frog","poison arrow frog"]}
+{"name":"bullfrog","says":"a bullfrog with its throat puffed out","words":[]}
+{"name":"snakeskin","says":"a snake's shed skin","words":["shed snake skin"]}
+{"name":"animal-horn","says":"an animal's horn","words":["horn","cow horn"]}
+{"name":"claw","says":"an animal's claw","words":["animal claw"]}
+{"name":"hoof-print","says":"a hoof print","words":["hoof mark"]}
+{"name":"warren","says":"a rabbit warren of tunnels","words":["rabbit warren"]}
+{"name":"den","says":"an animal's den","words":["fox den","animal den","lair"]}
+{"name":"beaver-dam","says":"a beaver's dam of sticks","words":[]}
+{"name":"dung","says":"a pile of animal dung","words":["manure","cowpat","droppings","animal poo"]}
+{"name":"trough","says":"a feeding trough","words":["feeding trough","water trough"]}
+{"name":"udder","says":"a cow's udder","words":["cow udder"]}
+{"name":"flock-of-sheep","says":"a flock of sheep","words":["sheep flock"]}
+{"name":"herd-of-cows","says":"a herd of cows","words":["cattle","herd of cattle"]}
+{"name":"dachshund","says":"a dachshund","words":["sausage dog","wiener dog"]}
+{"name":"poodle","says":"a poodle","words":[]}
+{"name":"greyhound","says":"a greyhound","words":[]}
+{"name":"husky","says":"a husky","words":["siberian husky","sled dog"]}
+{"name":"bulldog","says":"a bulldog","words":[]}
+{"name":"dalmatian","says":"a dalmatian","words":["spotty dog"]}
+{"name":"pug","says":"a pug","words":[]}
+{"name":"german-shepherd","says":"a German shepherd dog","words":["alsatian"]}
+{"name":"terrier","says":"a terrier","words":[]}
+{"name":"chihuahua","says":"a chihuahua","words":[]}
+{"name":"corgi","says":"a corgi","words":[]}
+{"name":"shire-horse","says":"a shire horse","words":["cart horse","heavy horse","draught horse"]}
+{"name":"flying-squirrel","says":"a flying squirrel, gliding","words":[]}
+{"name":"chinchilla","says":"a chinchilla","words":[]}
+{"name":"mongoose","says":"a mongoose","words":[]}
+{"name":"coyote","says":"a coyote","words":[]}
+{"name":"elephant-calf","says":"a baby elephant","words":["baby elephant"]}
+{"name":"joey","says":"a joey, a baby kangaroo","words":["baby kangaroo"]}
+{"name":"goat-kid","says":"a young goat","words":["baby goat","kid goat"]}
+{"name":"mule","says":"a mule","words":[]}
+{"name":"zebu","says":"a zebu, a cow with a hump","words":["humped cattle","brahman cow"]}
+{"name":"giant-tortoise","says":"a giant tortoise","words":["galapagos tortoise"]}
+{"name":"terrapin","says":"a terrapin","words":["pond turtle","freshwater turtle"]}
+{"name":"wallaby","says":"a wallaby","words":[]}
+{"name":"gazelle","says":"a gazelle","words":[]}
+{"name":"prairie-dog","says":"a prairie dog","words":[]}
+{"name":"vole","says":"a vole","words":[]}
+{"name":"shrew","says":"a shrew","words":[]}
+{"name":"naked-mole-rat","says":"a naked mole rat","words":[]}
+{"name":"mountain-goat","says":"a white mountain goat","words":[]}
+{"name":"bactrian-camel","says":"a camel with two humps","words":[]}
+{"name":"shorn-sheep","says":"a sheep just after shearing","words":["sheared sheep","shaved sheep"]}
+{"name":"eggshell","says":"a broken eggshell","words":["cracked eggshell"]}
+{"name":"drey","says":"a squirrel's drey","words":["squirrel nest"]}
+{"name":"mouse-hole","says":"a mouse hole in a wall","words":[]}
+{"name":"fang","says":"a snake's fang","words":["snake fang","fangs"]}
+{"name":"curled-hedgehog","says":"a hedgehog curled into a ball","words":["hedgehog ball","rolled up hedgehog"]}
+{"name":"hanging-bat","says":"a bat hanging upside down","words":["roosting bat","sleeping bat"]}

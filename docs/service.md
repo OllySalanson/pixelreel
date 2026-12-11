@@ -62,6 +62,9 @@ npm run service
 | `PIXELREEL_CRITIC` | on, with the stage and a credential for the Claude API | `0` turns the critic off: nobody looks at a reel's pictures before it is watched. See [The critic](#the-critic). |
 | `PIXELREEL_CRITIC_PER_DAY` | `100` | How many reels the critic looks at in a day, which bounds what it costs: about 5 US cents a look. |
 | `PIXELREEL_CRITIC_MODEL` | `claude-sonnet-5-5` | The model that looks. |
+| `PIXELREEL_DRAW` | on, with the stage and a credential for the Claude API | `0` turns the drawer off: a thing the picture bank has no picture of keeps the plain card that stands for it. See [bank.md](bank.md). |
+| `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: 2 to 3 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
+| `PIXELREEL_DRAW_MODEL` | `claude-fable-5-2` | The model that draws. |
 
 It records one reel at a time, and carries on with any waiting after a restart. Stopping it
 (Ctrl+C) finishes the job in hand first. To put it online, see [deploy.md](deploy.md).
@@ -141,6 +144,11 @@ Read what it wrote, how many tries it took, and what it said to the person after
   keep checking: the player and the page wait by themselves.
 - **Private things stay private.** A reel of someone's letter leaves out names, addresses and
   account numbers unless they ask, since anyone with the link can watch.
+- **Things are named, never drawn.** On a stage Claude says what a thing is in a word or two
+  ("bee", "tea bag") and what is special about it in its label. The service hands the reel
+  the picture, from the picture bank or drawn then and there ([bank.md](bank.md)). Before the
+  bank Claude was told to draw what the library lacked by hand, which took it longer and
+  looked worse, and more often it stood a near thing in: a person labelled "Worker bee".
 - **No timing to guess.** `make_reel` does not offer the pictures' `start` and `every`: see below.
 - **A change records only what changed.** Asked to change a reel ("make the last scene
   funnier"), Claude sends the whole reel again with `improves` set to the earlier reel's
@@ -763,8 +771,10 @@ Most pictures Claude makes here are a **stage** (`src/stage.js`): a place, the p
 things in it from the library (`src/library.js`, docs/library.md), and moves between them,
 each timed to the words Peter says (`paceStage` in `service/pacing.mjs`). Claude is told to ask
 of every scene "what is happening here?" and to use a card only for what a card is for
-(`STAGE_GUIDE` in `service/mcp.mjs`). A reel may say which things it wished the library had
-(`wishes`); they are kept under `wishes/` in the store, names only, for the weekly sheet.
+(`STAGE_GUIDE` in `service/mcp.mjs`). A thing the library does not have is named all the
+same, and the service hands the reel its picture from the picture bank, or draws it while
+Peter records ([bank.md](bank.md)). The names the bank lacked are noted in the day book
+(`wishes`), names only.
 
 To switch back to the cards alone, with no new build and nothing to move:
 

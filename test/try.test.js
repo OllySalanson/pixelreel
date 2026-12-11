@@ -799,7 +799,8 @@ describe('make it right here, over HTTP', () => {
     const list = { ...tea, title: 'Tea, properly', scenes: [{ title: 'Steps', caption: 'Three steps.', say: 'Boil, pour, wait.', picture: { type: 'list', items: ['Boil', 'Pour', 'Wait'] } }] };
     const first = await reels.create(list);
     await reels.idle();
-    await reels.store.put(`reels/${first.id}/reel.json`, JSON.stringify({ ...list, scenes: [{ ...list.scenes[0], picture: { ...list.scenes[0].picture, every: 1.1, start: 0.4 } }] }));
+    // and with a picture the service handed it from the picture bank, which is the service's to hand over again
+    await reels.store.put(`reels/${first.id}/reel.json`, JSON.stringify({ ...list, drawings: { bee: { rows: ['kk', 'kk'] } }, scenes: [{ ...list.scenes[0], picture: { ...list.scenes[0].picture, every: 1.1, start: 0.4 } }] }));
     let release;
     answers = [new Promise((ok) => { release = ok; }).then(() => tea)];
     holding.push(release);
@@ -807,7 +808,7 @@ describe('make it right here, over HTTP', () => {
     assert.equal(res.status, 200);
     const { id } = await res.json();
     assert.notEqual(id, first.id, 'it is a new reel: the first stays as it is');
-    assert.deepEqual(calls.at(-1)[0], { kind: 'reel', how: 'simpler', reel: list, language: null, narrator: null }, 'Claude is given the reel as it was written, without the timings of its recording');
+    assert.deepEqual(calls.at(-1)[0], { kind: 'reel', how: 'simpler', reel: list, language: null, narrator: null }, 'Claude is given the reel as it was written, without the timings of its recording or the pictures it was handed');
     assert.equal((await reels.status(id)).title, 'Tea, properly', 'and it keeps its name while it is written');
     release();
     await server.written();

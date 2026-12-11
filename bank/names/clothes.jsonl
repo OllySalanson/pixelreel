@@ -1,0 +1,125 @@
+{"name":"coat","says":"a warm winter coat","words":["overcoat","winter coat","long coat"]}
+{"name":"jacket","says":"a zip-up jacket","words":["casual jacket","zip jacket","bomber jacket"]}
+{"name":"raincoat","says":"a yellow raincoat with a hood","words":["mac","waterproof coat","rain jacket","anorak","cagoule"]}
+{"name":"jumper","says":"a woolly jumper","words":["sweater","pullover","jersey","woolly jumper","sweatshirt"]}
+{"name":"hoodie","says":"a hoodie with a front pocket","words":["hooded top","hooded sweatshirt","hoody"]}
+{"name":"dress","says":"a dress","words":["frock","summer dress"]}
+{"name":"skirt","says":"a skirt","words":["pleated skirt"]}
+{"name":"trousers","says":"a pair of trousers","words":["pants","slacks","long trousers"]}
+{"name":"jeans","says":"a pair of blue jeans","words":["denim jeans","denims","blue jeans"]}
+{"name":"shorts","says":"a pair of shorts","words":["short trousers","summer shorts"]}
+{"name":"socks","says":"a pair of socks","words":["sock","pair of socks","ankle socks"]}
+{"name":"shoe","says":"a lace-up shoe","words":["shoes","leather shoe","school shoe","lace up shoe"]}
+{"name":"trainers","says":"a pair of trainers","words":["sneakers","running shoes","trainer","gym shoes","sports shoes"]}
+{"name":"wellies","says":"a pair of wellington boots","words":["wellington boots","wellingtons","rain boots","gumboots","welly boots"]}
+{"name":"boot","says":"a sturdy leather boot","words":["boots","leather boot","ankle boot","walking boot","work boot"]}
+{"name":"sandal","says":"an open sandal with straps","words":["sandals","strappy sandal","open toed shoe"]}
+{"name":"slippers","says":"a pair of cosy slippers","words":["slipper","house shoes","carpet slippers"]}
+{"name":"scarf","says":"a striped woolly scarf","words":["woolly scarf","winter scarf","muffler"]}
+{"name":"gloves","says":"a pair of gloves","words":["glove","woolly gloves","winter gloves"]}
+{"name":"mittens","says":"a pair of mittens","words":["mitten","mitts","woolly mittens"]}
+{"name":"woolly-hat","says":"a woolly hat with a bobble","words":["bobble hat","beanie","winter hat","knitted hat"]}
+{"name":"cap","says":"a peaked cap","words":["baseball cap","peaked cap","sports cap"]}
+{"name":"sun-hat","says":"a wide-brimmed sun hat","words":["straw hat","summer hat","wide brimmed hat"]}
+{"name":"collared-shirt","says":"a smart shirt with a collar and buttons","words":["button up shirt","dress shirt","smart shirt","work shirt","blouse"]}
+{"name":"cardigan","says":"a buttoned cardigan","words":["cardi","knitted cardigan","button up jumper"]}
+{"name":"belt","says":"a leather belt with a buckle","words":["leather belt","waist belt","trouser belt"]}
+{"name":"tie","says":"a necktie","words":["necktie","school tie"]}
+{"name":"suit","says":"a suit jacket and trousers","words":["business suit","two piece suit","suit and tie"]}
+{"name":"pyjamas","says":"a pair of striped pyjamas","words":["pajamas","pjs","nightwear","jim jams"]}
+{"name":"dressing-gown","says":"a dressing gown with a tied belt","words":["bathrobe","robe","housecoat"]}
+{"name":"underpants","says":"a pair of underpants","words":["knickers","boxers","briefs","underwear","undies"]}
+{"name":"vest","says":"a sleeveless vest","words":["undershirt","singlet","under vest","tank top"]}
+{"name":"bra","says":"a bra","words":["brassiere","sports bra"]}
+{"name":"tights","says":"a pair of tights","words":["pantyhose","stockings","woolly tights"]}
+{"name":"leggings","says":"a pair of leggings","words":["stretch trousers","footless tights","jeggings"]}
+{"name":"swimsuit","says":"a one-piece swimsuit","words":["swimming costume","bathing suit","cossie"]}
+{"name":"swimming-trunks","says":"a pair of swimming trunks","words":["swim shorts","swimming shorts","swim trunks"]}
+{"name":"flip-flops","says":"a pair of flip-flops","words":["flip flop","thongs","beach sandals"]}
+{"name":"sunglasses","says":"a pair of sunglasses","words":["shades","sunnies","dark glasses"]}
+{"name":"watch","says":"a wristwatch","words":["wristwatch","analogue watch"]}
+{"name":"ring","says":"a gold ring","words":["gold ring","wedding ring","finger ring","wedding band"]}
+{"name":"necklace","says":"a necklace with a pendant","words":["pendant","gold chain","pendant necklace"]}
+{"name":"bracelet","says":"a bracelet","words":["bangle","wrist chain","charm bracelet"]}
+{"name":"earrings","says":"a pair of earrings","words":["earring","ear studs","hoop earrings"]}
+{"name":"crown","says":"a gold crown with jewels","words":["royal crown","kings crown","queens crown","gold crown"]}
+{"name":"apron","says":"an apron with a front pocket","words":["pinny","kitchen apron","cooking apron"]}
+{"name":"button","says":"a round button with four holes","words":["shirt button","coat button","sewing button"]}
+{"name":"zip","says":"a zip half done up","words":["zipper","zip fastener","zip fastening"]}
+{"name":"ball-of-wool","says":"a ball of wool","words":["ball of yarn","yarn","knitting wool","yarn ball"]}
+{"name":"needle-and-thread","says":"a needle with a length of thread","words":["sewing needle","threaded needle","needle and cotton"]}
+{"name":"cotton-reel","says":"a reel of sewing thread","words":["spool of thread","reel of cotton","thread spool","bobbin","cotton spool"]}
+{"name":"sewing-machine","says":"a sewing machine","words":["electric sewing machine","stitching machine"]}
+{"name":"clothes-label","says":"a clothes care label with washing symbols","words":["care label","washing label","garment label","clothing tag","laundry label"]}
+{"name":"shoelace","says":"a shoelace tied in a bow","words":["bootlace","shoe string","laces"]}
+{"name":"handbag","says":"a handbag with a shoulder strap","words":["shoulder bag","pocketbook"]}
+{"name":"duffel-bag","says":"a duffel bag with two handles","words":["holdall","sports bag","gym bag","kit bag","duffle bag"]}
+{"name":"bum-bag","says":"a bum bag on a waist strap","words":["fanny pack","waist bag","belt bag"]}
+{"name":"cycle-helmet","says":"a cycle helmet with air vents","words":["bike helmet","bicycle helmet","cycling helmet"]}
+{"name":"motorbike-helmet","says":"a motorbike helmet with a visor","words":["crash helmet","motorcycle helmet","full face helmet"]}
+{"name":"firefighter-helmet","says":"a firefighter's helmet","words":["fire helmet","firefighters helmet","firemans helmet"]}
+{"name":"police-hat","says":"a police officer's peaked hat","words":["police cap","officers cap","peaked police cap"]}
+{"name":"chef-hat","says":"a tall white chef's hat","words":["chefs hat","toque","cooks hat"]}
+{"name":"lab-coat","says":"a white lab coat","words":["white coat","laboratory coat","doctors coat","science coat"]}
+{"name":"scrubs","says":"a set of hospital scrubs","words":["hospital scrubs","surgical scrubs","nurses scrubs","medical scrubs"]}
+{"name":"boiler-suit","says":"a boiler suit for dirty work","words":["coveralls","work overalls","jumpsuit","overall"]}
+{"name":"dungarees","says":"a pair of dungarees","words":["bib overalls","overalls","dungaree"]}
+{"name":"blazer","says":"a school blazer with a badge on the pocket","words":["school blazer","uniform jacket","school jacket"]}
+{"name":"waistcoat","says":"a waistcoat","words":["suit vest","formal waistcoat"]}
+{"name":"bow-tie","says":"a bow tie","words":["dickie bow","dicky bow"]}
+{"name":"high-heel","says":"a high-heeled shoe","words":["high heels","stiletto","high heeled shoe","court shoe","heels"]}
+{"name":"puffer-jacket","says":"a padded puffer jacket","words":["padded jacket","down jacket","quilted jacket","puffa jacket","ski jacket"]}
+{"name":"tracksuit","says":"a tracksuit with a stripe down the side","words":["jogging suit","sweatsuit","joggers"]}
+{"name":"football-shirt","says":"a striped football shirt","words":["football top","soccer jersey","team shirt","football kit","football strip"]}
+{"name":"wetsuit","says":"a black wetsuit","words":["diving suit","surfing suit"]}
+{"name":"karate-suit","says":"a white karate suit with a belt","words":["gi","judo suit","martial arts suit","karate kit"]}
+{"name":"leotard","says":"a gymnastics leotard","words":["gym leotard","dance leotard","bodysuit"]}
+{"name":"tutu","says":"a ballet tutu","words":["ballet skirt","ballet dress","ballerina skirt"]}
+{"name":"babygrow","says":"a babygrow with poppers","words":["sleepsuit","baby onesie","romper","baby suit"]}
+{"name":"sari","says":"a sari draped over one shoulder","words":["saree","indian sari"]}
+{"name":"kilt","says":"a tartan kilt","words":["tartan kilt","scottish kilt"]}
+{"name":"kimono","says":"a kimono with a wide sash","words":["japanese kimono","yukata"]}
+{"name":"hijab","says":"a hijab: a headscarf","words":["headscarf","head covering"]}
+{"name":"turban","says":"a turban","words":["dastar","pagri","sikh turban"]}
+{"name":"kippah","says":"a kippah: a small round cap","words":["skullcap","yarmulke","kippa"]}
+{"name":"salwar-kameez","says":"a salwar kameez: a long tunic and loose trousers","words":["shalwar kameez","tunic and trousers","punjabi suit","kurta"]}
+{"name":"thobe","says":"a thobe: a long white robe","words":["thawb","dishdasha","kandura","long robe"]}
+{"name":"hanbok","says":"a hanbok: a short jacket and a full skirt","words":["korean dress","korean hanbok"]}
+{"name":"cheongsam","says":"a cheongsam: a fitted dress with a high collar","words":["qipao","chinese dress"]}
+{"name":"dashiki","says":"a dashiki: a bright patterned loose shirt","words":["african print shirt","patterned tunic"]}
+{"name":"head-wrap","says":"a tall wrapped head tie","words":["gele","head tie"]}
+{"name":"kufi","says":"a kufi: a round brimless cap","words":["kufi cap","prayer cap","taqiyah","topi"]}
+{"name":"keffiyeh","says":"a keffiyeh: a checked headdress held by a cord","words":["shemagh","ghutra","kufiya","arab headdress"]}
+{"name":"prayer-shawl","says":"a prayer shawl with stripes and tassels","words":["tallit","tallis","jewish prayer shawl"]}
+{"name":"shawl","says":"a fringed shawl","words":["stole","pashmina","dupatta"]}
+{"name":"sarong","says":"a sarong: a cloth wrapped as a skirt","words":["wrap skirt","lungi","pareo","wraparound"]}
+{"name":"poncho","says":"a striped poncho","words":["woven poncho","blanket cape","serape"]}
+{"name":"sombrero","says":"a sombrero with a very wide brim","words":["mexican hat","wide brimmed mexican hat"]}
+{"name":"conical-hat","says":"a conical straw hat","words":["rice hat","straw cone hat","asian conical hat","paddy hat"]}
+{"name":"fez","says":"a red fez with a tassel","words":["tarboosh","fez hat"]}
+{"name":"parka","says":"a parka with a fur-trimmed hood","words":["fur hooded coat","arctic coat","snow coat"]}
+{"name":"moccasins","says":"a pair of soft leather moccasins","words":["moccasin","soft leather shoes","deerskin shoes"]}
+{"name":"clogs","says":"a pair of wooden clogs","words":["clog","wooden shoes","dutch clogs","klompen"]}
+{"name":"lederhosen","says":"a pair of lederhosen: leather shorts with braces","words":["leather shorts","bavarian shorts","alpine leather breeches"]}
+{"name":"flower-garland","says":"a garland of flowers to wear round the neck","words":["lei","flower necklace","mala","garland of flowers"]}
+{"name":"beret","says":"a beret","words":["french beret","flat round hat"]}
+{"name":"flat-cap","says":"a flat cap","words":["cloth cap","newsboy cap","tweed cap"]}
+{"name":"top-hat","says":"a tall top hat","words":["stovepipe hat","tall hat"]}
+{"name":"bowler-hat","says":"a bowler hat","words":["derby hat","bowler"]}
+{"name":"cowboy-hat","says":"a cowboy hat","words":["western hat","ten gallon hat","cowgirl hat"]}
+{"name":"santa-hat","says":"a red Santa hat with a white bobble","words":["father christmas hat","christmas hat","santa claus hat"]}
+{"name":"ear-muffs","says":"a pair of fluffy ear muffs","words":["ear warmers"]}
+{"name":"judge-wig","says":"a judge's curly white wig","words":["barristers wig","court wig","lawyers wig","judges wig"]}
+{"name":"wig","says":"a wig on a stand","words":["hairpiece","false hair"]}
+{"name":"cape","says":"a cape that fastens at the neck","words":["cloak","superhero cape","mantle"]}
+{"name":"wedding-dress","says":"a white wedding dress","words":["bridal gown","wedding gown","brides dress","bridal dress"]}
+{"name":"tiara","says":"a sparkling tiara","words":["diadem","princess crown","jewelled headband"]}
+{"name":"diamond-ring","says":"a ring with a diamond","words":["engagement ring","jewelled ring","gem ring"]}
+{"name":"bead-necklace","says":"a necklace of coloured beads","words":["beads","string of beads","beaded necklace","bead string"]}
+{"name":"badge","says":"a round pin badge","words":["pin badge","button badge","lapel badge"]}
+{"name":"safety-pin","says":"a safety pin","words":["nappy pin","safety pins"]}
+{"name":"thimble","says":"a thimble","words":["sewing thimble","finger guard"]}
+{"name":"fabric-roll","says":"a roll of patterned fabric","words":["roll of cloth","bolt of cloth","roll of fabric","fabric"]}
+{"name":"mannequin","says":"a dressmaker's dummy on a stand","words":["tailors dummy","dressmakers dummy","dress form","shop dummy"]}
+{"name":"jewellery-box","says":"a jewellery box with its lid open","words":["jewelry box","trinket box","jewel box"]}
+{"name":"pin-cushion","says":"a pin cushion stuck with pins","words":["sewing pins","pins"]}

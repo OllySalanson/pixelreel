@@ -1,0 +1,225 @@
+{
+ "topic": "q-moon-shape",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 17.1,
+ "rounds": 2,
+ "firstProblems": [
+  "scene 5: picture.moves[0].with must be one of: tick, cross, question, warning, lock, clock, heart, star"
+ ],
+ "tokens": {
+  "in": 16164,
+  "out": 2712
+ },
+ "wishes": [],
+ "cents": 5.9,
+ "problems": [],
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Why the moon changes shape",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Moon phases",
+    "caption": "Why the moon seems to change shape.",
+    "say": "The moon looks different from night to night. Here's why, and it's not what many people think.",
+    "picture": {
+     "type": "title",
+     "text": "THE MOON",
+     "sub": "Why it changes shape"
+    }
+   },
+   {
+    "title": "It's always round",
+    "caption": "The moon is always a ball.",
+    "say": "First, the moon never really changes. It's always a round ball, whatever shape we see in the sky.",
+    "picture": {
+     "type": "stage",
+     "place": "night",
+     "things": [
+      {
+       "id": "moon",
+       "is": "moon",
+       "spot": "middle",
+       "size": "big",
+       "label": "Always round"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "arrive",
+       "who": "moon",
+       "cue": "never really changes"
+      },
+      {
+       "do": "mark",
+       "on": "moon",
+       "with": "tick",
+       "cue": "round ball"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Honestly!",
+       "cue": "whatever shape"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Sunlight",
+    "caption": "The sun lights one half of the moon.",
+    "say": "The moon makes no light of its own. The sun always shines on one half of it, like a torch.",
+    "picture": {
+     "type": "stage",
+     "place": "plain",
+     "things": [
+      {
+       "id": "sun",
+       "is": "sun",
+       "spot": "far-left",
+       "label": "Sun"
+      },
+      {
+       "id": "moon",
+       "is": "moon",
+       "spot": "right",
+       "label": "Moon"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "sun",
+       "cue": "The sun always shines"
+      },
+      {
+       "do": "flow",
+       "from": "sun",
+       "to": "moon",
+       "cue": "one half of it"
+      }
+     ]
+    }
+   },
+   {
+    "title": "It goes round",
+    "caption": "The moon circles the Earth in about a month.",
+    "say": "The moon travels round the Earth, taking about a month for one trip.",
+    "picture": {
+     "type": "stage",
+     "place": "plain",
+     "things": [
+      {
+       "id": "earth",
+       "is": "world",
+       "spot": "middle",
+       "label": "Earth"
+      },
+      {
+       "id": "moon",
+       "is": "moon",
+       "spot": "right",
+       "label": "Moon"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "moon",
+       "to": "left",
+       "cue": "travels round the Earth"
+      },
+      {
+       "do": "count",
+       "on": "earth",
+       "to": 30,
+       "after": " days",
+       "cue": "about a month"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Our view",
+    "caption": "We see different amounts of the lit half.",
+    "say": "As it goes round, we see more or less of the lit half. That's the shape we see.",
+    "picture": {
+     "type": "stage",
+     "place": "night",
+     "things": [
+      {
+       "id": "you",
+       "is": "person",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "moon",
+       "is": "moon",
+       "spot": "right",
+       "label": "Lit half"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "you",
+       "with": "star",
+       "cue": "we see more or less"
+      },
+      {
+       "do": "pulse",
+       "on": "moon",
+       "cue": "lit half"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Not a shadow",
+    "caption": "It is not the Earth's shadow.",
+    "say": "A common mix-up: the Earth's shadow does not cause the phases. That only happens in an eclipse.",
+    "picture": {
+     "type": "compare",
+     "bad": {
+      "icon": "cross",
+      "label": "Earth's shadow"
+     },
+     "good": {
+      "icon": "tick",
+      "label": "Our viewing angle"
+     }
+    }
+   },
+   {
+    "title": "Remember",
+    "caption": "Same moon, different view of its lit half.",
+    "say": "So, same round moon, lit by the sun, and we just see a different slice each night. That's it.",
+    "picture": {
+     "type": "flow",
+     "items": [
+      {
+       "icon": "sun",
+       "label": "Sun lights it"
+      },
+      {
+       "icon": "moon",
+       "label": "Moon circles"
+      },
+      {
+       "icon": "eye",
+       "label": "We see a slice"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

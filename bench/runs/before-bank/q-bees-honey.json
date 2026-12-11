@@ -1,0 +1,212 @@
+{
+ "topic": "q-bees-honey",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 17.7,
+ "rounds": 2,
+ "firstProblems": [
+  "scene 3: picture.moves[0]: \"bee\" walks to right, where \"hive\" stands; walk it to a free spot, or have \"hive\" leave first"
+ ],
+ "tokens": {
+  "in": 16108,
+  "out": 2755
+ },
+ "wishes": [],
+ "cents": 6,
+ "problems": [],
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "How bees make honey",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Honey bees",
+    "caption": "How bees make honey.",
+    "say": "Honey looks like magic, but it's just bees doing a very clever job. Here's how they do it.",
+    "picture": {
+     "type": "title",
+     "text": "HONEY",
+     "sub": "How bees make it"
+    }
+   },
+   {
+    "title": "Finding nectar",
+    "caption": "A bee visits flowers for nectar.",
+    "say": "A worker bee flies out to the flowers and sips nectar, a sugary juice, with her long tongue.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "flowers",
+       "is": "flowers",
+       "spot": "left",
+       "label": "Flowers"
+      },
+      {
+       "id": "bee",
+       "is": "reelie",
+       "spot": "middle"
+      },
+      {
+       "id": "hive",
+       "is": "house",
+       "spot": "right",
+       "label": "Hive"
+      }
+     ],
+     "moves": [
+      {
+       "do": "send",
+       "what": "gift",
+       "from": "flowers",
+       "to": "bee",
+       "cue": "sips nectar"
+      },
+      {
+       "do": "pulse",
+       "on": "flowers",
+       "cue": "sugary juice"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Back home",
+    "caption": "She carries it to the hive.",
+    "say": "She stores the nectar in a special honey stomach, then flies it back to the hive.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "flowers",
+       "is": "flowers",
+       "spot": "left",
+       "label": "Flowers"
+      },
+      {
+       "id": "bee",
+       "is": "reelie",
+       "spot": "middle"
+      },
+      {
+       "id": "hive",
+       "is": "house",
+       "spot": "far-right",
+       "label": "Hive"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "bee",
+       "to": "right",
+       "cue": "flies it back"
+      },
+      {
+       "do": "pulse",
+       "on": "hive",
+       "cue": "to the hive"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Passing it on",
+    "caption": "House bees chew the nectar.",
+    "say": "Inside, house bees take the nectar and chew it, passing it mouth to mouth. This turns the sugars into simpler ones.",
+    "picture": {
+     "type": "flow",
+     "heading": "Mouth to mouth",
+     "items": [
+      {
+       "icon": "cup",
+       "label": "Nectar"
+      },
+      {
+       "icon": "people",
+       "label": "House bees"
+      },
+      {
+       "icon": "bowl",
+       "label": "Thick syrup"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Drying it out",
+    "caption": "Wings fan the nectar dry.",
+    "say": "Nectar is watery, so the bees fan it with their wings. The water dries off and it thickens.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "hive",
+       "is": "house",
+       "spot": "middle",
+       "label": "Hive"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "hive",
+       "cue": "fan it with their wings"
+      },
+      {
+       "do": "meter",
+       "on": "hive",
+       "to": 1,
+       "cue": "it thickens"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Sealed with wax",
+    "caption": "Ripe honey is capped with wax.",
+    "say": "When it's thick enough, the bees seal each cell with wax. Now it keeps for a very long time.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "hive",
+       "is": "house",
+       "spot": "middle",
+       "label": "Honey"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "hive",
+       "with": "lock",
+       "cue": "seal each cell"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Sweet!",
+       "cue": "keeps for a very long time"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

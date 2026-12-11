@@ -1,0 +1,345 @@
+{
+ "topic": "q-bleed-radiator",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 18,
+ "written": 18,
+ "rounds": 2,
+ "firstProblems": [
+  "scene 2: picture.moves[1]: \"you\" walks to middle, where \"rad\" stands; walk it to a free spot, or have \"rad\" leave first",
+  "scene 4: picture.moves[0]: \"you\" walks to right, where \"key\" stands; walk it to a free spot, or have \"key\" leave first"
+ ],
+ "tokens": {
+  "in": 16640,
+  "out": 3224
+ },
+ "wishes": [],
+ "filed": "home",
+ "cents": 6.6,
+ "problems": [],
+ "bank": {
+  "found": [
+   "radiator-key",
+   "water-drop"
+  ],
+  "missing": [],
+  "draw": "medium",
+  "drawn": {
+   "names": [],
+   "seconds": 0,
+   "cents": 0,
+   "log": []
+  }
+ },
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Bleeding a radiator",
+  "transition": "wipe",
+  "scenes": [
+   {
+    "title": "Bleed a radiator",
+    "caption": "Let the trapped air out, in a few steps.",
+    "say": "Radiator cold at the top and warm at the bottom? Trapped air is the usual cause. Here's how to let it out.",
+    "picture": {
+     "type": "title",
+     "text": "BLEED IT",
+     "sub": "Radiator, step by step"
+    }
+   },
+   {
+    "title": "Heating on",
+    "caption": "Heat up first, to find the cold spot.",
+    "say": "First, switch the heating on and wait. Feel which radiators are cold at the top. Those are the ones to bleed.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle",
+       "label": "Cold at top"
+      },
+      {
+       "id": "boiler",
+       "is": "boiler",
+       "spot": "right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "boiler",
+       "cue": "switch the heating on"
+      },
+      {
+       "do": "walk",
+       "who": "you",
+       "to": "far-left",
+       "cue": "Feel which radiators"
+      },
+      {
+       "do": "mark",
+       "on": "rad",
+       "with": "question",
+       "cue": "cold at the top"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Heating off",
+    "caption": "Turn the heating off again.",
+    "say": "Now switch the heating off and let everything cool down. Bleeding a hot radiator can spray hot water, so don't skip this.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle"
+      },
+      {
+       "id": "boiler",
+       "is": "boiler",
+       "spot": "right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "boiler",
+       "with": "cross",
+       "cue": "switch the heating off"
+      },
+      {
+       "do": "meter",
+       "on": "rad",
+       "to": 1,
+       "cue": "cool down"
+      },
+      {
+       "do": "mark",
+       "on": "rad",
+       "with": "warning",
+       "cue": "hot water"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Find the valve",
+    "caption": "The valve is at the top corner.",
+    "say": "Find the small valve at the top corner of the radiator. Fit your radiator key onto it, with a cloth underneath.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "you",
+       "is": "man",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle",
+       "label": "Top valve"
+      },
+      {
+       "id": "key",
+       "is": "radiator-key",
+       "spot": "right",
+       "label": "Radiator key"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "you",
+       "to": "far-right",
+       "cue": "radiator key"
+      },
+      {
+       "do": "mark",
+       "on": "rad",
+       "with": "star",
+       "cue": "top corner"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Turn slowly",
+    "caption": "A quarter turn, anticlockwise. Hiss means air.",
+    "say": "Turn the key slowly, a quarter turn anticlockwise. You'll hear a hiss. That's the air escaping, so just wait.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle",
+       "label": "Hissing"
+      }
+     ],
+     "moves": [
+      {
+       "do": "say",
+       "who": "you",
+       "text": "Slowly now",
+       "cue": "Turn the key slowly"
+      },
+      {
+       "do": "pulse",
+       "on": "rad",
+       "cue": "hiss"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Close at water",
+    "caption": "When water appears, close the valve.",
+    "say": "When the hissing stops and a little water dribbles out, tighten the valve again. Don't wait long, and don't overtighten.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle"
+      },
+      {
+       "id": "drip",
+       "is": "water-drop",
+       "spot": "right",
+       "label": "Water"
+      }
+     ],
+     "moves": [
+      {
+       "do": "arrive",
+       "who": "drip",
+       "cue": "water dribbles out"
+      },
+      {
+       "do": "mark",
+       "on": "rad",
+       "with": "lock",
+       "cue": "tighten the valve"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Check pressure",
+    "caption": "Check the boiler pressure afterwards.",
+    "say": "Last, check your boiler's pressure gauge. Bleeding can lower it, so top it up if needed. If unsure, ask a heating engineer.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "boiler",
+       "is": "boiler",
+       "spot": "middle",
+       "label": "Pressure"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "meter",
+       "on": "boiler",
+       "to": 0.5,
+       "cue": "pressure gauge"
+      },
+      {
+       "do": "mark",
+       "on": "boiler",
+       "with": "tick",
+       "cue": "top it up"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Ask an engineer",
+       "cue": "ask a heating engineer"
+      }
+     ]
+    }
+   }
+  ],
+  "drawings": {
+   "radiator-key": {
+    "rows": [
+     ".kkk......kkk.",
+     "kyyykkkkkkyyyk",
+     "kywyyyyyyyyyOk",
+     "kyyyyyyyyyyyOk",
+     "kyyykkyOkkyyOk",
+     ".kkk.kyOk.kkk.",
+     ".....kyOk.....",
+     ".....kyOk.....",
+     ".....kyOk.....",
+     ".....kyOk.....",
+     ".....kyOk.....",
+     ".....kyOk.....",
+     "....kkyOkk....",
+     "....kyyyOk....",
+     "....kyyyOk....",
+     "....kyNNOk....",
+     "....kkkkkk...."
+    ],
+    "colours": {
+     "O": "#e0a82e"
+    }
+   },
+   "water-drop": {
+    "rows": [
+     ".....kk.....",
+     "....kllk....",
+     "....kllk....",
+     "...kllllk...",
+     "...kllllk...",
+     "..kllllllk..",
+     "..kllllllk..",
+     ".kllllllllk.",
+     ".klwlllllbk.",
+     "kllwllllllbk",
+     "klwwlllllbbk",
+     "klwllllllbbk",
+     "kllllllllbbk",
+     ".kllllllbbk.",
+     "..kkbbbbkk..",
+     "....kkkk...."
+    ],
+    "colours": {
+     "l": "#4fa8e8"
+    }
+   }
+  }
+ }
+}

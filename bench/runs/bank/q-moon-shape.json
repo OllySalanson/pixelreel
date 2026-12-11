@@ -1,0 +1,255 @@
+{
+ "topic": "q-moon-shape",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 8.6,
+ "written": 8.6,
+ "rounds": 1,
+ "firstProblems": [],
+ "tokens": {
+  "in": 7551,
+  "out": 1304
+ },
+ "wishes": [],
+ "filed": "science",
+ "cents": 2.8,
+ "problems": [],
+ "bank": {
+  "found": [],
+  "missing": [],
+  "draw": "medium",
+  "drawn": {
+   "names": [],
+   "seconds": 0,
+   "cents": 0,
+   "log": []
+  }
+ },
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Why the moon changes shape",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Moon phases",
+    "caption": "Why does the moon change shape?",
+    "say": "The moon looks like it changes shape every night. Here's the surprise: it doesn't change at all.",
+    "picture": {
+     "type": "title",
+     "text": "MOON PHASES",
+     "sub": "Why it changes shape"
+    }
+   },
+   {
+    "title": "Always half lit",
+    "caption": "The sun always lights half the moon.",
+    "say": "The sun always lights up one half of the moon, just as it lights up one half of the Earth.",
+    "picture": {
+     "type": "stage",
+     "place": "night",
+     "things": [
+      {
+       "id": "sun",
+       "is": "sun",
+       "spot": "far-left",
+       "label": "Sun"
+      },
+      {
+       "id": "moon",
+       "is": "moon",
+       "spot": "middle",
+       "label": "Moon",
+       "size": "big"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "flow",
+       "from": "sun",
+       "to": "moon",
+       "cue": "lights up one half"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Always half lit",
+       "cue": "just as it lights"
+      }
+     ]
+    }
+   },
+   {
+    "title": "It goes round",
+    "caption": "The moon circles the Earth about once a month.",
+    "say": "The moon travels all the way round the Earth, and takes about a month to do it.",
+    "picture": {
+     "type": "stage",
+     "place": "night",
+     "things": [
+      {
+       "id": "earth",
+       "is": "world",
+       "spot": "middle",
+       "label": "Earth"
+      },
+      {
+       "id": "moon",
+       "is": "moon",
+       "spot": "left",
+       "label": "Moon"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "moon",
+       "to": "right",
+       "cue": "all the way round"
+      },
+      {
+       "do": "count",
+       "on": "earth",
+       "to": 30,
+       "after": " days",
+       "cue": "about a month"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Our view",
+    "caption": "From Earth, we see different amounts of the lit half.",
+    "say": "As it goes round, we look at the lit half from changing angles. So we see more, or less, of it.",
+    "picture": {
+     "type": "stage",
+     "place": "night",
+     "things": [
+      {
+       "id": "you",
+       "is": "person",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "moon",
+       "is": "moon",
+       "spot": "right",
+       "label": "Moon"
+      },
+      {
+       "id": "sun",
+       "is": "sun",
+       "spot": "far-right",
+       "label": "Sun"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "you",
+       "with": "question",
+       "cue": "changing angles"
+      },
+      {
+       "do": "flow",
+       "from": "sun",
+       "to": "moon",
+       "cue": "lit half"
+      },
+      {
+       "do": "mark",
+       "on": "moon",
+       "with": "star",
+       "cue": "more, or less"
+      }
+     ]
+    }
+   },
+   {
+    "title": "The phases",
+    "caption": "New, crescent, full, then back again.",
+    "say": "When the moon is between us and the sun, we see none of it. That's a new moon.",
+    "picture": {
+     "type": "table",
+     "columns": [
+      "Phase",
+      "What we see"
+     ],
+     "rows": [
+      [
+       "New moon",
+       "None"
+      ],
+      [
+       "Half moon",
+       "Half"
+      ],
+      [
+       "Full moon",
+       "All of it"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Not a shadow",
+    "caption": "It's not the Earth's shadow.",
+    "say": "People often think the Earth's shadow does this. It doesn't. That only happens in an eclipse, which is rare.",
+    "picture": {
+     "type": "compare",
+     "heading": "The usual mistake",
+     "bad": {
+      "icon": "world",
+      "label": "Earth's shadow"
+     },
+     "good": {
+      "icon": "moon",
+      "label": "Our changing view"
+     }
+    }
+   },
+   {
+    "title": "Remember",
+    "caption": "The moon stays the same. Our view changes.",
+    "say": "So that's it. The moon never changes. Only the way we see its sunlit side does.",
+    "picture": {
+     "type": "stage",
+     "place": "night",
+     "things": [
+      {
+       "id": "moon",
+       "is": "moon",
+       "spot": "middle",
+       "label": "Same moon",
+       "size": "big"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "moon",
+       "cue": "never changes"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Just our view!",
+       "cue": "the way we see"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

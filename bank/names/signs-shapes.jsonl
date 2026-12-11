@@ -1,0 +1,95 @@
+{"name":"up-arrow","says":"an arrow pointing up","words":["arrow up","upward arrow"]}
+{"name":"down-arrow","says":"an arrow pointing down","words":["arrow down","downward arrow"]}
+{"name":"left-arrow","says":"an arrow pointing left","words":["arrow left","back arrow"]}
+{"name":"right-arrow","says":"an arrow pointing right","words":["arrow right","forward arrow"]}
+{"name":"plus-sign","says":"a plus sign","words":["plus","add sign","addition sign"]}
+{"name":"minus-sign","says":"a minus sign","words":["minus","subtract sign","take away sign"]}
+{"name":"equals-sign","says":"an equals sign","words":["equals","equal sign"]}
+{"name":"percent-sign","says":"a percent sign","words":["percent","percentage sign"]}
+{"name":"pie-chart","says":"a pie chart","words":["pie graph"]}
+{"name":"rising-line","says":"a graph line going up","words":["line going up","line graph","upward trend","rising graph"]}
+{"name":"falling-line","says":"a graph line going down","words":["line going down","downward trend","falling graph"]}
+{"name":"recycling-sign","says":"the recycling sign of three arrows","words":["recycle sign","recycling symbol","recycling arrows"]}
+{"name":"no-entry-sign","says":"a no entry sign","words":["no entry"]}
+{"name":"target","says":"a target with a bullseye","words":["bullseye","archery target"]}
+{"name":"thought-bubble","says":"a thought bubble","words":["thinking bubble","thought cloud"]}
+{"name":"thumbs-up","says":"a thumbs up","words":["thumb up"]}
+{"name":"thumbs-down","says":"a thumbs down","words":["thumb down"]}
+{"name":"handshake","says":"a handshake","words":["shaking hands"]}
+{"name":"peace-dove","says":"a dove with an olive branch","words":["dove of peace"]}
+{"name":"rosette","says":"a prize rosette","words":["award ribbon","medal ribbon","prize ribbon"]}
+{"name":"footprint","says":"a bare footprint","words":["footprints"]}
+{"name":"fingerprint","says":"a fingerprint","words":["thumbprint"]}
+{"name":"jigsaw","says":"a jigsaw of four pieces fitted together","words":["jigsaw puzzle"]}
+{"name":"globe-grid","says":"a globe of grid lines, the sign for the internet","words":["internet sign","internet globe","web globe","wireframe globe"]}
+{"name":"snowflake","says":"a snowflake","words":["snow crystal"]}
+{"name":"spiral","says":"a spiral","words":["swirl"]}
+{"name":"wave-line","says":"a wavy line","words":["wavy line","squiggle"]}
+{"name":"cube","says":"a cube","words":[]}
+{"name":"pyramid-shape","says":"a pyramid shape","words":["square based pyramid"]}
+{"name":"circle","says":"a circle","words":[]}
+{"name":"square","says":"a square","words":[]}
+{"name":"triangle","says":"a triangle","words":[]}
+{"name":"rectangle","says":"a rectangle","words":["oblong"]}
+{"name":"two-way-arrow","says":"an arrow pointing both ways","words":["double arrow","double headed arrow","both ways arrow"]}
+{"name":"circular-arrows","says":"a pair of arrows chasing round in a circle","words":["cycle arrows","loop arrows","refresh sign"]}
+{"name":"curved-arrow","says":"an arrow curving round to go back","words":["u turn arrow","return arrow","turn arrow"]}
+{"name":"split-arrow","says":"an arrow splitting two ways","words":["forked arrow","branching arrow"]}
+{"name":"divide-sign","says":"a divide sign","words":["divide","division sign"]}
+{"name":"exclamation-mark","says":"an exclamation mark","words":["exclamation point"]}
+{"name":"pound-sign","says":"a pound sign","words":["pound symbol","pounds"]}
+{"name":"dollar-sign","says":"a dollar sign","words":["dollar symbol","dollars"]}
+{"name":"euro-sign","says":"a euro sign","words":["euro symbol","euros"]}
+{"name":"stop-sign","says":"a stop sign","words":[]}
+{"name":"not-allowed-sign","says":"a red circle with a line through it","words":["no sign","banned sign","prohibited sign","forbidden sign"]}
+{"name":"checklist","says":"a checklist with ticks","words":["tick list","to do list"]}
+{"name":"tick-box","says":"a ticked box","words":["ticked box","checkbox"]}
+{"name":"five-stars","says":"a row of five stars","words":["star rating","five star rating"]}
+{"name":"timeline","says":"a timeline with dots along it","words":[]}
+{"name":"flow-chart","says":"a flow chart of boxes and arrows","words":["flow diagram"]}
+{"name":"venn-diagram","says":"a Venn diagram of two circles","words":["overlapping circles"]}
+{"name":"family-tree","says":"a family tree of boxes","words":["tree diagram"]}
+{"name":"network","says":"a network of dots joined by lines","words":["network diagram","nodes and links"]}
+{"name":"happy-face","says":"a happy face","words":["smiley","smiley face"]}
+{"name":"sad-face","says":"a sad face","words":["unhappy face"]}
+{"name":"angry-face","says":"an angry face","words":["cross face"]}
+{"name":"worried-face","says":"a worried face","words":["anxious face","nervous face"]}
+{"name":"broken-heart","says":"a broken heart","words":["heartbreak"]}
+{"name":"zzz","says":"a string of Zs, the sign for sleep","words":["sleep sign","sleeping sign"]}
+{"name":"heartbeat-line","says":"a heartbeat line","words":["pulse line","heart monitor line","ecg line"]}
+{"name":"sound-waves","says":"a set of curved lines for sound","words":["sound lines"]}
+{"name":"pointing-hand","says":"a hand with one finger pointing","words":[]}
+{"name":"oval","says":"an oval","words":["ellipse"]}
+{"name":"diamond-shape","says":"a diamond shape","words":["rhombus"]}
+{"name":"pentagon","says":"a pentagon","words":[]}
+{"name":"hexagon","says":"a hexagon","words":[]}
+{"name":"sphere","says":"a sphere","words":["ball shape"]}
+{"name":"cylinder","says":"a cylinder","words":[]}
+{"name":"cone-shape","says":"a cone","words":[]}
+{"name":"zigzag","says":"a zigzag line","words":[]}
+{"name":"infinity-sign","says":"an infinity sign","words":["infinity","infinity symbol"]}
+{"name":"hashtag","says":"a hash sign","words":["hash","hash sign","number sign"]}
+{"name":"at-sign","says":"an at sign","words":["at symbol"]}
+{"name":"fire-exit-sign","says":"a green fire exit sign","words":["exit sign","emergency exit sign","fire exit"]}
+{"name":"toilet-sign","says":"a toilets sign","words":["toilets sign","restroom sign","wc sign","loo sign"]}
+{"name":"wheelchair-sign","says":"a wheelchair access sign","words":["disabled sign","accessibility sign","access sign"]}
+{"name":"info-sign","says":"an information sign, an i in a circle","words":["information sign","info"]}
+{"name":"first-aid-sign","says":"a first aid sign, a white cross on green","words":["first aid cross"]}
+{"name":"radiation-sign","says":"a radiation warning sign","words":["radioactive sign","nuclear sign","radiation symbol"]}
+{"name":"skull-and-crossbones","says":"a skull and crossbones","words":["poison sign","toxic sign"]}
+{"name":"no-smoking-sign","says":"a no smoking sign","words":["no smoking"]}
+{"name":"placard","says":"a protest placard on a stick","words":["protest sign","picket sign","protest banner"]}
+{"name":"peace-sign","says":"a peace sign","words":["peace symbol"]}
+{"name":"scales-of-justice","says":"the scales of justice","words":["justice scales"]}
+{"name":"female-sign","says":"the sign for female","words":["female symbol","venus sign"]}
+{"name":"male-sign","says":"the sign for male","words":["male symbol","mars sign"]}
+{"name":"rainbow-flag","says":"a rainbow flag","words":["pride flag"]}
+{"name":"broken-chain","says":"a broken chain","words":["snapped chain"]}
+{"name":"qr-code","says":"a QR code","words":["qr"]}
+{"name":"compass-rose","says":"a compass rose showing north, south, east and west","words":["north arrow","compass points"]}
+{"name":"christian-cross","says":"a Christian cross","words":["latin cross"]}
+{"name":"crescent-and-star","says":"a crescent moon and star","words":["star and crescent","islamic crescent"]}
+{"name":"star-of-david","says":"a Star of David","words":["jewish star","magen david"]}
+{"name":"om-symbol","says":"an Om symbol","words":["om","aum","om sign"]}
+{"name":"dharma-wheel","says":"a dharma wheel with eight spokes","words":["wheel of dharma","dharmachakra","buddhist wheel"]}
+{"name":"khanda","says":"a Khanda, the Sikh symbol","words":["sikh symbol"]}

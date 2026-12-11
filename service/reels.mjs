@@ -10,6 +10,8 @@ import { reelFromData } from '../src/format.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { staysAhead } from './ahead.mjs';
+import { withPictures } from './bank.mjs';
+import { DRAWS } from './drawer.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, plainName } from './daybook.mjs';
@@ -18,6 +20,9 @@ import { NOTE_MAX } from '../site/js/given.js';
 
 /** How long a reel is kept before it is deleted, unless someone deletes it sooner. */
 export const KEEP_DAYS = 30;
+
+/** Resolves after `ms`, and never keeps the service awake for it. */
+const waitFor = (ms) => new Promise((done) => { setTimeout(done, ms).unref(); });
 
 const ID = /^[A-Za-z0-9_-]{22}$/;
 
@@ -90,10 +95,13 @@ export class Reels {
    * @param {string[]} [options.languages]   the languages besides English the narrator can read here (those whose voice models are to hand)
    * @param {string[]} [options.narrators]   the narrators besides Peter that may be asked for here, by first name (see NARRATORS)
    * @param {Function} [options.critic]   looks at a reel's pictures while it is recorded, and may mend them (createCritic in critic.mjs)
+   * @param {object} [options.bank]   the picture bank: hands a reel the pictures its stages name that the player lacks, and keeps the ones drawn here (keptBank in bank.mjs)
+   * @param {Function} [options.drawer]   draws a picture the bank lacks, while the reel is recorded (createDrawer in drawer.mjs)
+   * @param {(ms: number) => Promise<void>} [options.wait]   resolves after so long: how long a reel waits for its drawings
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), keepDays = KEEP_DAYS, maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, log = () => {} }) {
-    Object.assign(this, { store, record, video, picture, now, keepDays, maxQueue, languages, narrators, pictures, critic, log });
+  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), keepDays = KEEP_DAYS, maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, bank = null, drawer = null, wait = waitFor, log = () => {} }) {
+    Object.assign(this, { store, record, video, picture, now, keepDays, maxQueue, languages, narrators, pictures, critic, bank, drawer, wait, log });
     this.queue = [];
     this.running = null;
     this.notes = new Map();   // how far each reel that is still being written has got: note()
@@ -143,9 +151,11 @@ export class Reels {
    * `narrator` is who reads it, by first name: one of `narrators`, or Peter.
    * `wishes` are the things it wished the library had, and `topic` what it is about (one of
    * TOPICS in daybook.mjs): both are kept in the day book, and in its status for counting.
+   * `effort` is how much drawing it is given (EFFORTS in drawer.mjs): see pictured().
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
-  async create(raw, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
+  async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false, effort = 'medium' } = {}) {
+    const { raw, missing, drawing } = await this.pictured(given, effort);
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend it and send it again, at no cost
     const who = narrator && narrator !== 'peter' ? narrator : null;
     if (who && !(this.narrators.includes(who) && NARRATORS[who])) {
@@ -162,7 +172,8 @@ export class Reels {
     if (kept) Object.assign(status, { improves, kept });   // its recordings are fetched when this one's turn comes (run)
     if (spoken) status.language = spoken;
     if (who) status.narrator = who;
-    const noted = this.noted(status, raw, { how: 'connector', wishes, topic });
+    if (drawing) status.drawing = drawing;
+    const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic });
     await this.save(status);
     const key = owned ? await this.keyFor(status.id) : null;
     await this.book(status.id, noted);
@@ -170,6 +181,21 @@ export class Reels {
     // with nothing else in hand its recording has begun already, and whoever asked is told so
     const made = this.running?.id === status.id ? { ...status, state: 'recording' } : status;
     return key ? { ...made, key } : made;
+  }
+
+  /**
+   * A reel (reel.json, parsed) with the pictures its stages name that the player does not draw
+   * itself, from the picture bank (fill in bank.mjs): { raw, missing, drawing }. `missing` are
+   * the names the bank had no picture of, each with a plain card to stand for it; `drawing`
+   * says which of them will be drawn while the reel is recorded, as { names, effort }, or is
+   * null when none will: `effort` is 'low' (only pictures there are already), 'medium' or
+   * 'high' (DRAWS in drawer.mjs), and nothing is drawn where the service has no drawer.
+   */
+  async pictured(raw, effort = 'medium') {
+    if (!this.bank || this.pictures === 'cards') return { raw, missing: [], drawing: null };
+    const { raw: filled, missing } = await this.bank.fill(raw);
+    const how = this.drawer ? DRAWS[effort] : null, names = how ? missing.slice(0, how.most) : [];
+    return { raw: filled, missing, drawing: names.length ? { names, effort } : null };
   }
 
   /**
@@ -270,16 +296,19 @@ export class Reels {
    * Gives a reel started with begin() its scenes (parsed reel.json) and starts recording it.
    * Throws a ReelError, leaving the reel still waiting to be written, if they have problems.
    * `language` is the language its words are in, for the narrator to read it in: one of
-   * `languages`, or English; `narrator` is who reads it: one of `narrators`, or Peter. Null
-   * if the reel has gone, or is no longer waiting for its scenes.
+   * `languages`, or English; `narrator` is who reads it: one of `narrators`, or Peter;
+   * `effort` is how much drawing it is given (pictured()). Null if the reel has gone, or is
+   * no longer waiting for its scenes.
    */
-  async write(id, given, { language = null, narrator = null } = {}) {
+  async write(id, given, { language = null, narrator = null, effort = 'medium' } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
-    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
+    // nor is "improves", which is the connector's: the writer reads of it in the guide, and now and then says it of a reel it is putting right
+    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'improves') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
     const { wishes = null, topic = null, ...rest } = takes ? given : {};
+    delete rest.improves;
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
-    const raw = takes ? rest : given;
+    const { raw, missing, drawing } = await this.pictured(takes ? rest : given, effort);
     const reel = this.check(raw);
     const status = await this.status(id);
     if (status?.state !== 'writing') return null;
@@ -287,8 +316,9 @@ export class Reels {
     const written = { ...status, ...this.measure(reel), state: 'queued' };
     if (language && language !== 'english' && this.languages.includes(language)) written.language = language;
     if (narrator && narrator !== 'peter' && this.narrators.includes(narrator) && NARRATORS[narrator]) written.narrator = narrator;
+    if (drawing) written.drawing = drawing;
     await this.store.put(`reels/${id}/reel.json`, JSON.stringify(raw));
-    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : wishes, topic });
+    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic });
     await this.save(written);
     await this.book(id, noted);
     this.enqueue({ id, kind: 'voice' });
@@ -414,7 +444,8 @@ export class Reels {
    * for the last line: the reel with its pictures timed (to each line's recording, or to a
    * guess at it), the recordings so far, a guess at how long each line still to come will
    * last (`guesses`), and `playable`: whether a player that starts now would stay behind
-   * the recorder (ahead.mjs). Null until there is a recording to play.
+   * the recorder (ahead.mjs), with every picture it is waiting for drawn (drawMissing). Null
+   * until there is a recording to play.
    */
   async early(id) {
     const status = await this.status(id);
@@ -430,7 +461,8 @@ export class Reels {
     const spent = (this.now() - (status.spokenAt ?? status.since ?? this.now())) / 1000;
     const timed = paceReel(raw, { clips: lines.map((line) => ({ text: line.text, file: 'guess', seconds: line.seconds })) });
     const guesses = lines.filter((line) => !line.ready).map(({ text, seconds }) => ({ text, seconds: Math.round(seconds * 100) / 100 }));
-    return { reel: timed, clips: manifest.clips, guesses, playable: staysAhead(lines, pace, { spent }) };
+    // a reel whose pictures are still being drawn is not played yet: it would open on the cards that stand for them
+    return { reel: timed, clips: manifest.clips, guesses, playable: !status.drawing && staysAhead(lines, pace, { spent }) };
   }
 
   /** Asks for a reel's MP4. Does nothing if it is made, being made, or the voice is not ready yet. */
@@ -527,6 +559,49 @@ export class Reels {
     return dir;
   }
 
+  /**
+   * Draws the pictures reel `id` is waiting for (`drawing`, as pictured() gave it) while it is
+   * recorded. Each takes the place of the card that stood for it; one that is known without
+   * its name is kept in the bank for every later reel; and a name that turns out to be a
+   * person becomes the outline of one. Gives { inTime, pictures }: `inTime` resolves once
+   * the reel has what its effort waits for (DRAWS in drawer.mjs: each picture as it is first
+   * drawn, or the last and best of each), or has waited as long as its effort allows, after
+   * which it may be played: a picture that is still being looked at or drawn again by then
+   * goes in as it was first drawn, and one not drawn at all keeps its card. `pictures` are
+   * the best there are so far, by name, late ones too: the finished reel has those. Never
+   * throws. `inTurn(work, what)` runs work that changes the reel after whatever else is
+   * changing it.
+   */
+  drawMissing(id, drawing, inTurn) {
+    const pictures = {}, how = DRAWS[drawing?.effort];
+    if (!how || !this.drawer || !drawing.names?.length) return { inTime: Promise.resolve(), pictures };
+    const firsts = [];
+    const all = Promise.all(drawing.names.map(async (name) => {
+      let first;
+      firsts.push(new Promise((done) => { first = done; }));
+      try {
+        const made = await this.drawer(name, { effort: drawing.effort, onDraft: (picture) => { pictures[name] = picture; first(); } });
+        if (made?.person) pictures[name] = 'person';
+        if (!made?.picture) return;
+        pictures[name] = made.picture;
+        if (made.known) await this.bank.keep({ ...made.picture, name, seen: made.seen });
+      } catch (err) {
+        this.log(`${id}: ${name} could not be drawn: ${err.stack ?? err}`);
+      } finally {
+        first();   // drawn or not, there is nothing more to wait for
+      }
+    }));
+    const inTime = Promise.race([how.waits === 'first' ? Promise.all(firsts) : all, this.wait(how.wait * 1000)]).then(() => inTurn(async () => {
+      const raw = await this.reel(id);
+      if (!raw || !(await this.status(id))) return;   // deleted meanwhile
+      if (Object.keys(pictures).length) await this.store.put(`reels/${id}/reel.json`, JSON.stringify(withPictures(raw, pictures)));
+      const late = drawing.names.filter((name) => !Object.hasOwn(pictures, name));
+      if (late.length) this.log(`${id}: not drawn in time, or not at all: ${late.join(', ')}`);
+      await this.update(id, { drawing: undefined });
+    }, 'put its drawn pictures in'));
+    return { inTime, pictures };
+  }
+
   async run({ id, kind }) {
     const status = await this.status(id);
     if (!status) return;
@@ -544,13 +619,20 @@ export class Reels {
         // as it is made, with how fast they are coming, so a player can start before the last one
         // (early). Kept one after another, so none lands after "ready".
         let progress = Promise.resolve();
+        const inTurn = (work, what) => (progress = progress.then(work).catch((err) => this.log(`${id}: could not ${what}: ${err.stack ?? err}`)));
         const since = this.now(), sofar = [...((await this.manifest(id))?.clips ?? [])];   // a change to an earlier reel starts with the lines it kept
         let spoken = 0;
-        // the critic looks at the pictures while Peter records: pictures only, so the recording stands (critic.mjs)
-        const written = this.critic && this.pictures !== 'cards' ? await this.reel(id) : null;
-        const looking = written ? this.critic(written, { id }).catch(() => null) : null;
+        // the pictures the bank lacked are drawn while Peter records (drawMissing)
+        const drawn = this.drawMissing(id, status.drawing, inTurn);
+        // and then the critic looks at the pictures, still while Peter records: pictures only, so the recording stands (critic.mjs)
+        const looking = this.critic && this.pictures !== 'cards'
+          ? drawn.inTime.then(async () => {
+            const written = await this.reel(id);
+            return written ? { written, looked: await this.critic(written, { id }) } : null;
+          }).catch(() => null)
+          : null;
         const onLine = (done, of, clip = null) => {
-          progress = progress.then(async () => {
+          inTurn(async () => {
             if (!(await this.status(id))) return;   // deleted meanwhile: nothing of it is put back
             if (clip?.file && clip.seconds > 0) {
               await this.store.put(`reels/${id}/audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
@@ -559,7 +641,7 @@ export class Reels {
               await this.store.put(`reels/${id}/audio/manifest.json`, JSON.stringify({ clips: sofar }));
             }
             await this.update(id, { recorded: done, lines: of, since, spoken, spokenAt: this.now() });
-          }).catch((err) => this.log(`${id}: could not note line ${done}: ${err.stack ?? err}`));
+          }, `note line ${done}`);
         };
         try {
           try {
@@ -571,19 +653,22 @@ export class Reels {
           for (const name of await readdir(join(dir, 'audio'))) {
             await this.store.put(`reels/${id}/audio/${name}`, await readFile(join(dir, 'audio', name)));
           }
-          const looked = await looking;
+          await drawn.inTime;
+          await progress;
+          const { written = null, looked = null } = (await looking) ?? {};
           if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
           if (looked && looked.raw !== written && (await this.status(id))) await this.store.put(`reels/${id}/reel.json`, JSON.stringify(looked.raw));
           if (looked) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== written, wishes: looked.wishes });
-          // now the voice has a length, the pictures are timed to it: the page, the player in the chat and the video all play this
-          const manifest = await this.manifest(id), raw = paceReel(await this.reel(id), manifest);
+          // now the voice has a length, the pictures are timed to it: the page, the player in the chat and the video all play this.
+          // A picture that was drawn too late to wait for is in by now, more often than not: it goes in too.
+          const manifest = await this.manifest(id), raw = paceReel(withPictures(await this.reel(id), drawn.pictures), manifest);
           await this.store.put(`reels/${id}/reel.json`, JSON.stringify(raw));
           const reel = reelFromData(raw), clipFor = clipLookup(manifest);
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);
-          await this.update(id, { state: 'ready', seconds, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined });
+          await this.update(id, { state: 'ready', seconds, drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined });
         } catch (err) {
           this.log(`${id}: recording failed: ${err.stack ?? err}`);
-          await this.update(id, { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined });
+          await this.update(id, { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined });
         }
       } else {
         await this.update(id, { video: 'making' });

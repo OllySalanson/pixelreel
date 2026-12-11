@@ -64,7 +64,9 @@ Give the bucket a rule that deletes objects under `reels/` 30 days old. The serv
 expired reels itself every hour, but only while it is awake; the rule makes sure of it when
 nobody calls. Keep the rule to `reels/`: Message in a Bottle keeps its sites, the people on
 their lists and their keys under `bottles/`, and a rule for the whole bucket would delete
-those, and every client's link with them, after 30 days.
+those, and every client's link with them, after 30 days. The pictures the service has drawn
+for the picture bank are kept for good under `bank/drawn/` too ([bank.md](bank.md)): a few
+hundred bytes each, a name and a drawing, nothing of anybody's reel.
 Moving to R2 is a change of these settings (and copying any reels still wanted across).
 
 ## On Google Cloud Run

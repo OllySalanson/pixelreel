@@ -1,0 +1,101 @@
+{"name":"piano","says":"an upright piano","words":["upright piano"]}
+{"name":"violin","says":"a violin and bow","words":["fiddle"]}
+{"name":"trumpet","says":"a trumpet","words":[]}
+{"name":"flute","says":"a flute","words":[]}
+{"name":"recorder","says":"a recorder","words":["descant recorder"]}
+{"name":"saxophone","says":"a saxophone","words":["sax"]}
+{"name":"electric-guitar","says":"an electric guitar","words":[]}
+{"name":"cello","says":"a cello","words":["violoncello"]}
+{"name":"harp","says":"a harp","words":[]}
+{"name":"clarinet","says":"a clarinet","words":[]}
+{"name":"trombone","says":"a trombone","words":[]}
+{"name":"tambourine","says":"a tambourine","words":[]}
+{"name":"xylophone","says":"a xylophone with beaters","words":[]}
+{"name":"musical-triangle","says":"a musical triangle and beater","words":["triangle instrument"]}
+{"name":"maracas","says":"a pair of maracas","words":["maraca"]}
+{"name":"cymbals","says":"a pair of cymbals","words":["cymbal"]}
+{"name":"metronome","says":"a metronome","words":[]}
+{"name":"music-stand","says":"a music stand","words":[]}
+{"name":"record","says":"a vinyl record","words":["vinyl","vinyl record","lp","gramophone record"]}
+{"name":"sheet-music","says":"a sheet of music","words":["music score","music sheet"]}
+{"name":"treble-clef","says":"a treble clef","words":["g clef"]}
+{"name":"crotchet","says":"a crotchet, a single music note","words":["quarter note","music note","single note"]}
+{"name":"spotlight","says":"a stage spotlight","words":["stage light","theatre light"]}
+{"name":"film-camera","says":"a film camera with two reels on top","words":["movie camera","cine camera"]}
+{"name":"clapperboard","says":"a clapperboard","words":["film slate","clapper"]}
+{"name":"theatre-masks","says":"a pair of theatre masks, happy and sad","words":["comedy and tragedy masks","drama masks","theater masks"]}
+{"name":"stage-curtain","says":"a pair of red stage curtains","words":["theatre curtain","stage curtains","theater curtain"]}
+{"name":"puppet","says":"a glove puppet","words":["glove puppet","hand puppet"]}
+{"name":"string-puppet","says":"a puppet on strings","words":["marionette"]}
+{"name":"ticket-booth","says":"a ticket booth","words":["box office","ticket office","ticket kiosk"]}
+{"name":"film-reel","says":"a reel of film","words":["movie reel","film spool"]}
+{"name":"film-strip","says":"a strip of film","words":["film frames"]}
+{"name":"film-projector","says":"a film projector","words":["movie projector","cinema projector"]}
+{"name":"cinema-screen","says":"a cinema screen","words":["movie screen","big screen"]}
+{"name":"megaphone","says":"a megaphone","words":["loudhailer","bullhorn"]}
+{"name":"firework","says":"a firework bursting","words":["fireworks","firework rocket"]}
+{"name":"grand-piano","says":"a grand piano","words":[]}
+{"name":"double-bass","says":"a double bass","words":["upright bass","contrabass"]}
+{"name":"french-horn","says":"a French horn","words":[]}
+{"name":"tuba","says":"a tuba","words":[]}
+{"name":"bassoon","says":"a bassoon","words":[]}
+{"name":"ukulele","says":"a ukulele","words":["uke"]}
+{"name":"banjo","says":"a banjo","words":[]}
+{"name":"lute","says":"a lute","words":[]}
+{"name":"sitar","says":"a sitar","words":[]}
+{"name":"harmonica","says":"a harmonica","words":["mouth organ"]}
+{"name":"accordion","says":"an accordion","words":["squeezebox"]}
+{"name":"bagpipes","says":"a set of bagpipes","words":["bagpipe"]}
+{"name":"snare-drum","says":"a snare drum with sticks","words":["side drum","marching drum"]}
+{"name":"bass-drum","says":"a big bass drum","words":["kick drum"]}
+{"name":"bongo-drums","says":"a pair of bongo drums","words":["bongos"]}
+{"name":"djembe","says":"a djembe, a West African hand drum","words":["djembe drum"]}
+{"name":"tabla","says":"a pair of tabla drums","words":["tabla drums"]}
+{"name":"steel-drum","says":"a steel pan drum","words":["steel pan"]}
+{"name":"kettledrum","says":"a kettledrum","words":["timpani","timpano"]}
+{"name":"gong","says":"a gong on its stand","words":[]}
+{"name":"castanets","says":"a pair of castanets","words":[]}
+{"name":"didgeridoo","says":"a didgeridoo","words":["didjeridu"]}
+{"name":"panpipes","says":"a set of panpipes","words":["pan flute"]}
+{"name":"erhu","says":"an erhu, a Chinese two-stringed fiddle","words":["chinese fiddle"]}
+{"name":"koto","says":"a koto, a long Japanese string instrument","words":["japanese zither"]}
+{"name":"balalaika","says":"a balalaika","words":[]}
+{"name":"kora","says":"a kora, a West African harp","words":[]}
+{"name":"thumb-piano","says":"a thumb piano","words":["kalimba","mbira"]}
+{"name":"taiko-drum","says":"a Japanese taiko drum on its stand","words":["taiko","japanese drum"]}
+{"name":"dhol","says":"a dhol, a two-headed drum on a strap","words":["dhol drum","bhangra drum"]}
+{"name":"singing-bowl","says":"a singing bowl with its striker","words":["tibetan bowl","himalayan bowl"]}
+{"name":"pipe-organ","says":"a pipe organ","words":["church organ"]}
+{"name":"drumsticks","says":"a pair of drumsticks","words":[]}
+{"name":"violin-bow","says":"a violin bow","words":[]}
+{"name":"guitar-pick","says":"a guitar pick","words":["plectrum"]}
+{"name":"conductors-baton","says":"a conductor's baton","words":["conducting baton"]}
+{"name":"tuning-fork","says":"a tuning fork","words":[]}
+{"name":"bass-clef","says":"a bass clef","words":["f clef"]}
+{"name":"compact-disc","says":"a compact disc","words":["cd"]}
+{"name":"cassette-tape","says":"a cassette tape","words":["cassette","audio cassette"]}
+{"name":"jukebox","says":"a jukebox","words":[]}
+{"name":"mixing-desk","says":"a sound mixing desk","words":["sound desk","mixing console"]}
+{"name":"dj-decks","says":"a set of DJ decks","words":["turntables","dj turntables"]}
+{"name":"music-box","says":"a music box with its handle","words":["musical box"]}
+{"name":"guitar-amp","says":"a guitar amplifier","words":["amplifier","amp"]}
+{"name":"puppet-theatre","says":"a puppet theatre booth","words":["puppet show","puppet booth","puppet theater"]}
+{"name":"shadow-puppet","says":"a shadow puppet on a stick","words":[]}
+{"name":"cinema-3d-glasses","says":"a pair of red and blue 3D glasses","words":["red and blue glasses","three d glasses"]}
+{"name":"directors-chair","says":"a director's chair","words":["director chair"]}
+{"name":"disco-ball","says":"a disco ball","words":["mirror ball","glitter ball"]}
+{"name":"theatre-seat","says":"a folding theatre seat","words":["cinema seat","theater seat"]}
+{"name":"red-carpet","says":"a red carpet between rope posts","words":[]}
+{"name":"opera-glasses","says":"a pair of opera glasses","words":["theatre binoculars"]}
+{"name":"ballet-shoes","says":"a pair of ballet shoes","words":["ballet slippers","pointe shoes"]}
+{"name":"magic-wand","says":"a magic wand","words":["wand","magicians wand"]}
+{"name":"rabbit-in-hat","says":"a rabbit in a magician's top hat","words":["magicians hat","magic hat"]}
+{"name":"trapeze","says":"a circus trapeze","words":[]}
+{"name":"dressing-room-mirror","says":"a dressing room mirror ringed with bulbs","words":["make up mirror","vanity mirror"]}
+{"name":"carnival-mask","says":"a carnival mask for the eyes","words":["masquerade mask","venetian mask"]}
+{"name":"green-screen","says":"a green screen for filming","words":["chroma key screen"]}
+{"name":"boom-microphone","says":"a boom microphone on a pole","words":["boom mic"]}
+{"name":"storyboard","says":"a storyboard of sketched scenes","words":[]}
+{"name":"lighting-rig","says":"a stage lighting rig","words":["stage lights","lighting truss"]}
+{"name":"sparkler","says":"a lit sparkler","words":[]}
+{"name":"dragon-puppet","says":"a dancing dragon puppet carried on poles","words":["dancing dragon","dragon dance puppet"]}

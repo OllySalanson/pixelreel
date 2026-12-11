@@ -1,19 +1,27 @@
 # The test bench
 
-Ten fixed topics in `topics/`, of the kinds people bring: a gas bill, a hospital letter, a
-council tax reminder, a how-to, a web page, a school letter, a bank's warning, a phone
-contract, and two of firstmate's technical reels. After every change to the pictures or to
-what Claude is told, they are written again and drawn beside the last run, so better is seen,
-not guessed.
+Sixteen fixed topics in `topics/`. Ten are documents of the kinds people bring: a gas bill, a
+hospital letter, a council tax reminder, a how-to, a web page, a school letter, a bank's
+warning, a phone contract, and two of firstmate's technical reels. Six are questions somebody
+types (their names begin `q-`): how bees make honey, why cats knead, how a plane stays up,
+why yawning is catching, why the moon changes shape, how to bleed a radiator. After every
+change to the pictures or to what Claude is told, they are written again and drawn beside the
+last run, so better is seen, not guessed.
 
-    ANTHROPIC_API_KEY=... npm run bench -- write <run>      # about 25 US cents with Sonnet
+    ANTHROPIC_API_KEY=... npm run bench -- write <run>      # about 35 US cents with Sonnet
     npm run bench -- sheet <before> <after>                 # bench/runs/<before>-vs-<after>.png
 
 `write` uses the website's own writer (`service/writer.mjs`) with the service's checks and its
-one round of putting a reel right, and keeps each reel with its time and cost in
-`runs/<run>/`. `--model`, `--effort` and `--only gas-bill,school-trip` change what is run.
+one round of putting a reel right, hands each reel its pictures from the picture bank as the
+service does (docs/bank.md), and keeps each reel with its time and cost in `runs/<run>/`.
+`--model`, `--effort` and `--only gas-bill,q-bees-honey` change what is run. A thing the bank
+has no picture of is shown as the plain card that stands for it; `--draw medium` (or `high`)
+has it drawn as the service draws it, at 2 to 3 US cents more a picture.
 `sheet` draws each scene as it stands near the end of its line, at the picture's own size.
 
 Keep the topics as they are: a run is only worth comparing with another on the same words.
 `runs/cards` is the site as it was on 26 Nov 2026, before the stage: every picture a card.
 `runs/stage` is the first run with the stage and its library (`--pictures stage`, the default).
+`runs/before-bank` and `runs/bank` are the six questions on 11 Dec 2026, before the picture
+bank and with it (`--draw medium`, 115 pictures in the bank): before, the bees reel had no bee
+in it and a cat was the outline of a person.

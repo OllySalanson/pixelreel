@@ -1,0 +1,118 @@
+{"name":"coin","says":"a gold coin","words":["gold coin","pound coin","coins"]}
+{"name":"stack-of-coins","says":"a stack of coins","words":["pile of coins","coin stack","coin pile","stacked coins"]}
+{"name":"money-bag","says":"a bag of money tied at the neck","words":["bag of money","sack of money","swag bag","bag of cash"]}
+{"name":"bundle-of-notes","says":"a bundle of banknotes in a paper band","words":["wad of cash","wad of notes","stack of banknotes","bundle of cash","stack of cash"]}
+{"name":"safe","says":"a safe with a dial on its door","words":["strongbox","money safe","combination safe"]}
+{"name":"till","says":"a shop till with its cash drawer open","words":["cash register","checkout till","cash till","cash drawer"]}
+{"name":"card-machine","says":"a card machine for paying by card","words":["card reader","chip and pin machine","payment terminal","card terminal","contactless reader"]}
+{"name":"shopping-trolley","says":"a supermarket shopping trolley","words":["shopping cart","supermarket trolley","grocery cart"]}
+{"name":"carrier-bag","says":"a carrier bag full of shopping","words":["shopping bag","plastic bag","bag for life","grocery bag","bag of shopping"]}
+{"name":"shopping-list","says":"a shopping list on a torn-off sheet","words":["grocery list","list of shopping","food shopping list"]}
+{"name":"price-tag","says":"a price tag on a string","words":["price label","swing tag","sale tag","tag","price ticket"]}
+{"name":"contract","says":"a contract with a signature and a seal","words":["agreement","signed contract","legal agreement","legal document"]}
+{"name":"postage-stamp","says":"a postage stamp with a wavy edge","words":["stamp","first class stamp","post stamp","letter stamp"]}
+{"name":"rubber-stamp","says":"a rubber stamp with a wooden handle","words":["ink stamp","office stamp","approval stamp","date stamp"]}
+{"name":"filing-cabinet","says":"a filing cabinet with a drawer open","words":["file cabinet","filing drawers","office cabinet"]}
+{"name":"clipboard","says":"a clipboard holding a sheet of paper","words":["clipboard and paper"]}
+{"name":"whiteboard","says":"a whiteboard on a stand with pens on its ledge","words":["dry wipe board","marker board","dry erase board"]}
+{"name":"stapler","says":"a stapler","words":["office stapler","paper stapler"]}
+{"name":"paperclip","says":"a paperclip","words":["paperclips"]}
+{"name":"bin-bag","says":"a full black bin bag tied at the top","words":["rubbish bag","bin liner","black bag","garbage bag","trash bag"]}
+{"name":"id-badge","says":"an ID badge on a lanyard","words":["staff pass","lanyard","name badge","security pass","work pass"]}
+{"name":"gavel","says":"a judge's wooden gavel and its block","words":["judges hammer","auction hammer","court hammer","auctioneers hammer"]}
+{"name":"ballot-box","says":"a ballot box with a voting paper going in","words":["voting box","vote box","election box"]}
+{"name":"trophy-cabinet","says":"a glass cabinet of trophies","words":["trophy case","display cabinet","cabinet of cups","awards cabinet"]}
+{"name":"conveyor-belt","says":"a conveyor belt carrying boxes","words":["conveyor","production line","assembly line","moving belt"]}
+{"name":"crate","says":"a wooden crate","words":["wooden crate","packing crate","wooden box"]}
+{"name":"pallet","says":"a wooden pallet stacked with boxes","words":["wooden pallet","shipping pallet"]}
+{"name":"forklift","says":"a forklift truck","words":["forklift truck","lift truck"]}
+{"name":"cardboard-box","says":"an open cardboard box","words":["box","packing box","moving box","carton","cardboard carton"]}
+{"name":"payslip","says":"a payslip showing pay and what was taken off","words":["wage slip","pay stub","salary slip"]}
+{"name":"bank-statement","says":"a bank statement listing money in and out","words":["statement","account statement","bank account statement"]}
+{"name":"cheque","says":"a cheque","words":["bank cheque","paper cheque","bank check"]}
+{"name":"coin-jar","says":"a glass jar of coins","words":["savings jar","jar of coins","money jar","penny jar"]}
+{"name":"loose-change","says":"a handful of loose change","words":["small change","change","loose coins","coppers","pocket money"]}
+{"name":"coin-stacks","says":"a row of coin stacks, each taller than the last","words":["growing savings","rising coin stacks","coin piles growing","stacks of coins"]}
+{"name":"gold-bar","says":"a shiny gold bar","words":["gold ingot","bullion","bar of gold","gold bullion"]}
+{"name":"vault","says":"a bank vault door with a big wheel","words":["bank vault","vault door","strongroom"]}
+{"name":"cash-box","says":"a metal cash box with a lock and a handle","words":["money box","cash tin","petty cash tin","petty cash box"]}
+{"name":"pay-packet","says":"a pay packet: an envelope of wages","words":["wage packet","pay envelope","wages envelope"]}
+{"name":"phone-payment","says":"a phone tapped on a card machine to pay","words":["contactless payment","tap to pay","mobile payment","paying by phone","contactless"]}
+{"name":"self-checkout","says":"a self-service checkout with a screen and a bagging shelf","words":["self service till","self scan checkout","self service checkout","self scan till"]}
+{"name":"checkout","says":"a supermarket checkout with shopping on the belt","words":["supermarket checkout","checkout belt","checkout counter"]}
+{"name":"shop-shelf","says":"a shop shelf stocked with tins and packets","words":["supermarket shelf","store shelf","shelves of goods","shop shelves"]}
+{"name":"shop-counter","says":"a shop counter with a glass front","words":["counter","service counter","sales counter","display counter"]}
+{"name":"vending-machine","says":"a vending machine full of snacks and drinks","words":["snack machine","drinks machine","vending"]}
+{"name":"coupon","says":"a money-off coupon with a dotted cutting line","words":["voucher","discount voucher","money off coupon","discount coupon"]}
+{"name":"gift-card","says":"a gift card with a bow on it","words":["gift voucher","gift token","store gift card","gift certificate"]}
+{"name":"shipping-label","says":"an address label for a parcel","words":["address label","postage label","parcel label","returns label","delivery label"]}
+{"name":"padded-envelope","says":"a padded envelope for posting small things","words":["padded bag","bubble mailer","mailing bag","padded mailer"]}
+{"name":"parcel-locker","says":"a wall of parcel lockers with one door open","words":["collection locker","pickup locker","parcel collection point","delivery locker"]}
+{"name":"clothes-rail","says":"a rail of clothes on hangers in a shop","words":["clothes rack","garment rail","clothing rack","rail of clothes"]}
+{"name":"collection-tin","says":"a charity collection tin with a slot","words":["charity tin","donation tin","charity box","collecting tin","donation box"]}
+{"name":"food-parcel","says":"a box of food from a food bank","words":["food bank box","food box","food donation box","food bank parcel","food hamper"]}
+{"name":"folder","says":"a card folder for papers","words":["file folder","manila folder","document folder","paper folder"]}
+{"name":"ring-binder","says":"a ring binder","words":["binder","lever arch file","ring file","folder with rings"]}
+{"name":"in-tray","says":"an in-tray piled with papers","words":["letter tray","paper tray","inbox tray","desk tray"]}
+{"name":"pile-of-papers","says":"a tall pile of paperwork","words":["stack of papers","paperwork","pile of paperwork","heap of documents","stack of documents"]}
+{"name":"sticky-note","says":"a yellow sticky note","words":["sticky memo","sticky notes","memo note"]}
+{"name":"desk-tidy","says":"a desk tidy full of pens and pencils","words":["pen pot","pencil pot","desk organiser","pen holder","pot of pens"]}
+{"name":"hole-punch","says":"a hole punch","words":["hole puncher","paper punch","two hole punch"]}
+{"name":"drawing-pin","says":"a drawing pin","words":["thumbtack","push pin"]}
+{"name":"elastic-band","says":"an elastic band","words":["rubber band","lacky band"]}
+{"name":"bulldog-clip","says":"a bulldog clip","words":["binder clip","foldback clip","paper clamp","bull clip"]}
+{"name":"box-file","says":"a box file for storing papers","words":["archive box","file box","document box"]}
+{"name":"ream-of-paper","says":"a wrapped pack of printer paper","words":["pack of paper","printer paper","paper ream","copier paper"]}
+{"name":"photocopier","says":"an office photocopier","words":["copier","copy machine","photocopy machine","office copier"]}
+{"name":"shredder","says":"a paper shredder with strips coming out","words":["paper shredder","document shredder","shredding machine"]}
+{"name":"office-chair","says":"a swivel office chair on wheels","words":["swivel chair","desk chair","computer chair","wheeled chair"]}
+{"name":"water-cooler","says":"an office water cooler with a big bottle on top","words":["water dispenser","office water cooler","water machine"]}
+{"name":"flip-chart","says":"a flip chart on an easel","words":["easel pad","presentation pad","paper chart stand"]}
+{"name":"meeting-table","says":"a long meeting table with chairs round it","words":["conference table","boardroom table","meeting room table"]}
+{"name":"lectern","says":"a lectern with a microphone","words":["speakers stand","speaking stand","reading stand"]}
+{"name":"reception-desk","says":"a reception desk with a bell","words":["front desk","reception counter","reception","welcome desk"]}
+{"name":"diary","says":"a desk diary with a ribbon marker","words":["planner","appointment book","desk diary","organiser","day planner"]}
+{"name":"business-card","says":"a business card","words":["calling card","visiting card","contact card"]}
+{"name":"cv","says":"a CV with a small photo at the top","words":["resume","curriculum vitae","job application"]}
+{"name":"id-card","says":"a photo ID card","words":["identity card","photo id","photo identification","voter id","proof of identity"]}
+{"name":"house-keys","says":"a set of house keys on a house-shaped key ring","words":["bunch of keys","set of keys","door keys","keys to a new home","front door keys"]}
+{"name":"job-advert","says":"a job advert pinned up, with tear-off strips","words":["job ad","vacancy notice","job posting","help wanted sign","job vacancy"]}
+{"name":"timesheet","says":"a timesheet of hours worked","words":["hours sheet","rota","work rota","shift rota"]}
+{"name":"time-clock","says":"a clocking-in machine with a card going in","words":["clocking in machine","punch clock","clock in machine","time recorder"]}
+{"name":"spreadsheet","says":"a spreadsheet: a grid of rows and columns","words":["data table","budget sheet","table of figures","worksheet grid"]}
+{"name":"ledger","says":"an accounts ledger book with columns","words":["account book","accounts book","cash book","bookkeeping book"]}
+{"name":"bank-book","says":"a savings account book","words":["passbook","savings book","building society book"]}
+{"name":"signature","says":"a signature on a dotted line","words":["autograph","signed line","sign here line","signing"]}
+{"name":"ballot-paper","says":"a ballot paper with a cross in one box","words":["voting slip","ballot","voting paper","vote","voting form"]}
+{"name":"polling-booth","says":"a polling booth with a pencil on a string","words":["voting booth","polling station booth","election booth"]}
+{"name":"petition","says":"a petition with a long list of signatures","words":["signed petition","list of signatures","petition sheet","signatures"]}
+{"name":"handcuffs","says":"a pair of handcuffs","words":["cuffs","police handcuffs"]}
+{"name":"prison-bars","says":"a barred prison cell window","words":["jail bars","cell window","cell bars","behind bars","prison cell"]}
+{"name":"law-book","says":"a thick law book","words":["book of law","statute book","legal book","rule book"]}
+{"name":"warehouse-shelving","says":"a tall warehouse rack stacked with boxes","words":["warehouse racking","pallet racking","storage racks","warehouse shelves"]}
+{"name":"sack-truck","says":"a sack truck carrying boxes","words":["hand truck","sack barrow","hand trolley"]}
+{"name":"barrel","says":"a wooden barrel with metal hoops","words":["wooden barrel","cask"]}
+{"name":"courier-bag","says":"a big square delivery backpack","words":["delivery bag","food delivery bag","delivery backpack","insulated delivery bag"]}
+{"name":"postbag","says":"a sack of post","words":["mailbag","mail sack","post sack","sack of letters"]}
+{"name":"leaflet","says":"a folded leaflet","words":["flyer","pamphlet","brochure","handbill","flier"]}
+{"name":"sandwich-board","says":"a sandwich board standing on the pavement","words":["a board","pavement sign","a frame sign","pavement board"]}
+{"name":"menu","says":"a restaurant menu","words":["restaurant menu","cafe menu","bill of fare","price list"]}
+{"name":"wet-floor-sign","says":"a yellow wet floor sign","words":["caution sign","slippery floor sign","cleaning sign","wet floor cone"]}
+{"name":"barber-pole","says":"a striped barber's pole","words":["barbers pole","barber shop pole"]}
+{"name":"shop-shutter","says":"a shop front with its metal shutter pulled down","words":["roller shutter","security shutter","closed shop","shuttered shop"]}
+{"name":"score-dial","says":"a score dial with a needle, from red to green","words":["credit score dial","rating dial","score meter","credit score","rating gauge"]}
+{"name":"trading-screen","says":"a trading screen with a zigzag price line","words":["stock market screen","share prices screen","stock ticker","stock market"]}
+{"name":"crypto-coin","says":"a digital coin marked with a circuit pattern","words":["cryptocurrency","crypto","digital coin","crypto token","digital currency"]}
+{"name":"money-printer","says":"a printing press with banknotes coming out","words":["banknote press","money printing press","money press","printing money"]}
+{"name":"golden-egg","says":"a golden egg in a nest","words":["nest egg","gold egg"]}
+{"name":"lottery-ticket","says":"a lottery ticket","words":["lotto ticket","lottery slip","lottery"]}
+{"name":"scratchcard","says":"a scratchcard being scratched with a coin","words":["lottery scratchcard","scratch off ticket","scratcher"]}
+{"name":"bank-counter","says":"a bank counter with a glass screen","words":["cashiers window","teller window","bank teller desk","cashier desk"]}
+{"name":"organisation-chart","says":"an organisation chart: boxes in a tree","words":["org chart","organization chart","company structure","hierarchy chart","staff structure"]}
+{"name":"red-envelope","says":"a red envelope of lucky money","words":["lucky money envelope","hongbao","lai see","red packet"]}
+{"name":"box-of-belongings","says":"a cardboard box of desk things, carried out on a last day at work","words":["leaving box","desk belongings","last day box","box of desk things"]}
+{"name":"open-sign","says":"a sign hanging in a shop door to say open or closed","words":["closed sign","shop door sign","open closed sign","door sign"]}
+{"name":"wrapping-paper","says":"a roll of wrapping paper","words":["gift wrap","roll of gift wrap","wrapping roll","christmas wrapping paper"]}
+{"name":"bubble-wrap","says":"a sheet of bubble wrap","words":["bubble packing","packing bubbles"]}
+{"name":"queue-barrier","says":"a rope barrier on two posts, for a queue","words":["queue rope","rope barrier","stanchion","velvet rope","queue post"]}
+{"name":"pallet-truck","says":"a hand pallet truck","words":["pallet jack","pump truck","hand pallet truck"]}

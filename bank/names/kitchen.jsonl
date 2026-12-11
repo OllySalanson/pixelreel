@@ -1,0 +1,116 @@
+{"name":"toaster","says":"a toaster","words":[]}
+{"name":"microwave","says":"a microwave","words":["microwave oven"]}
+{"name":"dishwasher","says":"a dishwasher","words":[]}
+{"name":"blender","says":"a blender","words":["liquidiser","smoothie maker"]}
+{"name":"whisk","says":"a whisk","words":["balloon whisk"]}
+{"name":"chopping-board","says":"a chopping board","words":["cutting board"]}
+{"name":"sieve","says":"a sieve","words":["strainer","sifter"]}
+{"name":"frying-pan","says":"a frying pan","words":["skillet","frypan"]}
+{"name":"saucepan","says":"a saucepan with a lid","words":["pot","cooking pan"]}
+{"name":"fork","says":"a fork","words":[]}
+{"name":"knife","says":"a table knife","words":["table knife"]}
+{"name":"spoon","says":"a spoon","words":[]}
+{"name":"knife-and-fork","says":"a knife and fork","words":["cutlery","silverware"]}
+{"name":"glass","says":"an empty drinking glass","words":["drinking glass","tumbler"]}
+{"name":"jug","says":"a jug","words":["pitcher","water jug","milk jug"]}
+{"name":"teacup","says":"a teacup on a saucer","words":["cup and saucer","china cup"]}
+{"name":"wooden-spoon","says":"a wooden spoon","words":[]}
+{"name":"spatula","says":"a spatula","words":["fish slice","turner"]}
+{"name":"ladle","says":"a ladle","words":[]}
+{"name":"kitchen-knife","says":"a sharp kitchen knife","words":["chefs knife","cooks knife","sharp knife"]}
+{"name":"grater","says":"a grater","words":["cheese grater"]}
+{"name":"peeler","says":"a peeler","words":["potato peeler","vegetable peeler"]}
+{"name":"rolling-pin","says":"a rolling pin","words":[]}
+{"name":"colander","says":"a colander","words":[]}
+{"name":"tin-opener","says":"a tin opener","words":["can opener"]}
+{"name":"measuring-jug","says":"a measuring jug","words":["measuring cup"]}
+{"name":"kitchen-scales","says":"a set of kitchen scales","words":["food scales"]}
+{"name":"kitchen-timer","says":"a kitchen timer","words":["timer","egg timer","oven timer"]}
+{"name":"oven-glove","says":"an oven glove","words":["oven mitt","oven gloves"]}
+{"name":"tea-towel","says":"a tea towel","words":["dish towel"]}
+{"name":"oven","says":"an oven with its door open","words":["fan oven"]}
+{"name":"freezer","says":"a chest freezer","words":["chest freezer","deep freeze"]}
+{"name":"open-fridge","says":"a fridge with its door open","words":["fridge with door open","inside of a fridge"]}
+{"name":"kitchen-sink","says":"a kitchen sink","words":["sink","sink and drainer"]}
+{"name":"kitchen-cupboard","says":"a kitchen cupboard","words":["kitchen cabinet"]}
+{"name":"kitchen-counter","says":"a kitchen counter","words":["worktop","countertop","work surface"]}
+{"name":"wok","says":"a wok","words":[]}
+{"name":"stockpot","says":"a big cooking pot","words":["cooking pot","large pot","stew pot"]}
+{"name":"baking-tray","says":"a baking tray","words":["baking sheet","oven tray","cookie sheet"]}
+{"name":"cake-tin","says":"a cake tin","words":["baking tin","cake pan"]}
+{"name":"roasting-tin","says":"a roasting tin","words":["roasting tray","roasting pan"]}
+{"name":"casserole-dish","says":"a casserole dish with a lid","words":["dutch oven","casserole pot"]}
+{"name":"mixing-bowl","says":"a mixing bowl with a spoon","words":["baking bowl"]}
+{"name":"boiling-pan","says":"a pan of boiling water","words":["pan of boiling water","boiling water","boiling pot"]}
+{"name":"air-fryer","says":"an air fryer","words":[]}
+{"name":"slow-cooker","says":"a slow cooker","words":[]}
+{"name":"pressure-cooker","says":"a pressure cooker","words":[]}
+{"name":"rice-cooker","says":"a rice cooker","words":[]}
+{"name":"coffee-machine","says":"a coffee machine","words":["coffee maker","espresso machine"]}
+{"name":"food-processor","says":"a food processor","words":[]}
+{"name":"stand-mixer","says":"a stand mixer","words":["food mixer","cake mixer","electric mixer"]}
+{"name":"cafetiere","says":"a cafetiere","words":["french press","coffee plunger","coffee press"]}
+{"name":"chopsticks","says":"a pair of chopsticks","words":[]}
+{"name":"teaspoon","says":"a teaspoon","words":[]}
+{"name":"egg-cup","says":"an egg cup","words":[]}
+{"name":"stack-of-plates","says":"a stack of plates","words":["pile of plates","crockery"]}
+{"name":"dish-rack","says":"a dish rack","words":["draining rack","dish drainer"]}
+{"name":"washing-up-liquid","says":"a bottle of washing-up liquid","words":["dish soap","dishwashing liquid"]}
+{"name":"kitchen-roll","says":"a roll of kitchen roll","words":["paper towel","kitchen towel","kitchen paper"]}
+{"name":"kitchen-foil","says":"a roll of kitchen foil","words":["tin foil","foil","aluminium foil","aluminum foil"]}
+{"name":"cling-film","says":"a roll of cling film","words":["plastic wrap","food wrap"]}
+{"name":"food-container","says":"a plastic food tub with a lid","words":["food tub","plastic tub","leftovers tub"]}
+{"name":"glass-jar","says":"an empty glass jar","words":["jar","empty jar","storage jar"]}
+{"name":"biscuit-tin","says":"a biscuit tin","words":["cookie jar","biscuit barrel"]}
+{"name":"bread-bin","says":"a bread bin","words":["bread box"]}
+{"name":"food-waste-caddy","says":"a food waste caddy","words":["food bin","food waste bin","compost caddy","kitchen caddy"]}
+{"name":"bottle-opener","says":"a bottle opener","words":[]}
+{"name":"corkscrew","says":"a corkscrew","words":[]}
+{"name":"potato-masher","says":"a potato masher","words":["masher"]}
+{"name":"garlic-press","says":"a garlic press","words":["garlic crusher"]}
+{"name":"pestle-and-mortar","says":"a pestle and mortar","words":["mortar and pestle"]}
+{"name":"funnel","says":"a funnel","words":[]}
+{"name":"tongs","says":"a pair of kitchen tongs","words":["kitchen tongs"]}
+{"name":"lemon-squeezer","says":"a lemon squeezer","words":["juicer","citrus juicer","lemon juicer"]}
+{"name":"cookie-cutter","says":"a cookie cutter","words":["biscuit cutter","pastry cutter"]}
+{"name":"meat-thermometer","says":"a meat thermometer","words":["food thermometer","cooking thermometer","probe thermometer"]}
+{"name":"pepper-mill","says":"a pepper mill","words":["pepper grinder","salt mill"]}
+{"name":"drinking-straw","says":"a drinking straw","words":["straw","plastic straw","paper straw"]}
+{"name":"napkin","says":"a napkin","words":["serviette"]}
+{"name":"tray","says":"a serving tray","words":["serving tray","tea tray"]}
+{"name":"induction-hob","says":"an induction hob","words":["induction cooktop"]}
+{"name":"cooker-hood","says":"a cooker hood","words":["extractor hood","range hood"]}
+{"name":"larder","says":"a larder with shelves of food","words":["pantry","food cupboard"]}
+{"name":"steamer","says":"a bamboo steamer","words":["bamboo steamer","steamer basket"]}
+{"name":"pan-lid","says":"a pan lid","words":["saucepan lid","lid"]}
+{"name":"pan-fire","says":"a pan on fire","words":["chip pan fire","pan on fire"]}
+{"name":"dirty-dishes","says":"a pile of dirty dishes","words":["washing up","dirty plates"]}
+{"name":"ice-cube-tray","says":"an ice cube tray","words":["ice tray"]}
+{"name":"knife-block","says":"a knife block","words":[]}
+{"name":"spice-rack","says":"a spice rack","words":[]}
+{"name":"dishwasher-tablet","says":"a dishwasher tablet","words":["dishwasher tab","dishwasher pod"]}
+{"name":"washing-up-brush","says":"a washing-up brush","words":["dish brush"]}
+{"name":"water-filter-jug","says":"a water filter jug","words":["filter jug"]}
+{"name":"coffee-pot","says":"a stovetop coffee pot","words":["moka pot","espresso pot","stovetop coffee maker"]}
+{"name":"hand-blender","says":"a hand blender","words":["stick blender","immersion blender"]}
+{"name":"hand-mixer","says":"an electric hand mixer","words":["electric whisk","electric hand whisk"]}
+{"name":"sandwich-toaster","says":"a sandwich toaster","words":["toastie maker","panini press"]}
+{"name":"bread-maker","says":"a bread maker","words":["bread machine"]}
+{"name":"deep-fat-fryer","says":"a deep fat fryer","words":["deep fryer","fryer"]}
+{"name":"waffle-iron","says":"a waffle iron","words":["waffle maker"]}
+{"name":"bread-knife","says":"a bread knife","words":[]}
+{"name":"pizza-cutter","says":"a pizza cutter","words":["pizza wheel"]}
+{"name":"ice-cream-scoop","says":"an ice cream scoop","words":["scoop"]}
+{"name":"pastry-brush","says":"a pastry brush","words":[]}
+{"name":"piping-bag","says":"a piping bag","words":["icing bag"]}
+{"name":"nutcracker","says":"a nutcracker for cracking nuts","words":[]}
+{"name":"skewer","says":"a metal skewer","words":["kebab stick"]}
+{"name":"muffin-tray","says":"a muffin tray","words":["muffin tin","bun tin","cupcake tray"]}
+{"name":"loaf-tin","says":"a loaf tin","words":["bread tin","loaf pan"]}
+{"name":"gravy-boat","says":"a gravy boat","words":["sauce boat","gravy jug"]}
+{"name":"butter-dish","says":"a butter dish","words":[]}
+{"name":"toast-rack","says":"a toast rack","words":[]}
+{"name":"serving-dish","says":"a serving dish","words":["platter","serving plate"]}
+{"name":"tiffin","says":"a stack of tiffin tins","words":["tiffin tin","tiffin carrier","dabba"]}
+{"name":"measuring-spoons","says":"a set of measuring spoons","words":[]}
+{"name":"cleaver","says":"a cleaver","words":["meat cleaver"]}

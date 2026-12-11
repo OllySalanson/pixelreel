@@ -1,0 +1,223 @@
+{
+ "topic": "q-plane-up",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 7.5,
+ "written": 7.5,
+ "rounds": 1,
+ "firstProblems": [],
+ "tokens": {
+  "in": 7550,
+  "out": 1151
+ },
+ "wishes": [],
+ "filed": "science",
+ "cents": 2.7,
+ "problems": [],
+ "bank": {
+  "found": [],
+  "missing": [],
+  "draw": "medium",
+  "drawn": {
+   "names": [],
+   "seconds": 0,
+   "cents": 0,
+   "log": []
+  }
+ },
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "How a plane stays up",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Staying up",
+    "caption": "How does a plane stay up?",
+    "say": "A plane weighs as much as a hundred cars, yet it floats in the sky. Here's how it manages that.",
+    "picture": {
+     "type": "title",
+     "text": "HOW PLANES FLY",
+     "sub": "Four forces, one wing"
+    }
+   },
+   {
+    "title": "Moving air",
+    "caption": "The wing is pushed through the air.",
+    "say": "First, the engines push the plane forward, fast. The wings slice through the air, and the air flows over and under them.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "plane",
+       "is": "plane",
+       "spot": "middle",
+       "up": true,
+       "label": "Plane"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-left"
+      }
+     ],
+     "moves": [
+      {
+       "do": "arrive",
+       "who": "plane",
+       "cue": "the engines push the plane forward"
+      },
+      {
+       "do": "flow",
+       "from": "reelie",
+       "to": "plane",
+       "cue": "the air flows over and under them"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Tilted wing",
+    "caption": "The wing is tilted and curved.",
+    "say": "The wing is tilted a little, and curved on top. So it shoves the air downwards as it passes.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "wing",
+       "is": "plane",
+       "spot": "left",
+       "up": true,
+       "label": "Tilted wing"
+      },
+      {
+       "id": "air",
+       "is": "cloud",
+       "spot": "middle",
+       "label": "Air"
+      },
+      {
+       "id": "ground",
+       "is": "tree",
+       "spot": "right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "flow",
+       "from": "wing",
+       "to": "air",
+       "cue": "shoves the air downwards"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Push back",
+    "caption": "Air pushed down pushes the wing up.",
+    "say": "Push air down, and the air pushes back up. That upward push is called lift, and it holds the plane up.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "plane",
+       "is": "plane",
+       "spot": "middle",
+       "up": true,
+       "label": "Lift"
+      },
+      {
+       "id": "hill",
+       "is": "tree",
+       "spot": "middle"
+      }
+     ],
+     "moves": [
+      {
+       "do": "flow",
+       "from": "hill",
+       "to": "plane",
+       "cue": "pushes back up"
+      },
+      {
+       "do": "pulse",
+       "on": "plane",
+       "cue": "called lift"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Lift wins",
+    "caption": "Lift has to beat the weight.",
+    "say": "Lift fights the plane's weight, which pulls it down. Go fast enough, and lift wins, so the plane climbs.",
+    "picture": {
+     "type": "table",
+     "heading": "Forces",
+     "columns": [
+      "Force",
+      "Direction"
+     ],
+     "rows": [
+      [
+       "Lift",
+       "Up"
+      ],
+      [
+       "Weight",
+       "Down"
+      ],
+      [
+       "Thrust",
+       "Forward"
+      ],
+      [
+       "Drag",
+       "Back"
+      ]
+     ]
+    }
+   },
+   {
+    "title": "Remember",
+    "caption": "Wings push air down, so air pushes the plane up.",
+    "say": "So that's it. Speed sends air over the wings, the wings push it down, and the plane goes up.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "plane",
+       "is": "plane",
+       "spot": "middle",
+       "up": true,
+       "label": "Flying"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "plane",
+       "with": "tick",
+       "cue": "the plane goes up"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Fast wings, lift!",
+       "cue": "Speed sends air"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

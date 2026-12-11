@@ -55,7 +55,13 @@ describe('the pictures switch', () => {
       for (const name of Object.keys(THINGS)) assert.ok(text.includes(name), `offers ${name}`);
       assert.ok(text.includes(JSON.stringify(EXAMPLE_STAGE_REEL.scenes[1].picture.things[0])), 'shows the stage example');
     }
-    assert.match(website, /"wishes"/);
+    // a thing the library lacks is named, never drawn by whoever writes: the service hands the reel its picture (bank.mjs)
+    for (const text of [guide, website]) {
+      assert.match(text, /name the thing itself: Pixel Reel has thousands more pictures by name, and draws any it lacks/);
+      assert.match(text, /- Anything else, by its plain name: "is": "bee"/);
+      assert.ok(!text.includes('wishes'), 'nobody is asked what was missing: the service knows');
+      assert.ok(!/instead of "is", "rows"/.test(text), 'nor told to draw a thing by hand');
+    }
     assert.match(website, /Add "topic" to the reel: .*"bills", "money", "health"/);
     assert.ok(!instructions(null, null, { pictures: 'cards' }).includes('wishes'));
     assert.ok(!instructions(null, null, { pictures: 'cards' }).includes('"topic"'));
@@ -63,7 +69,13 @@ describe('the pictures switch', () => {
     const stage = make.$defs.picture.oneOf.find((p) => p.title === 'stage');
     assert.ok(stage, 'make_reel takes a stage');
     assert.equal(stage.properties.moves.items.properties.at, undefined, 'the service times the moves itself');
-    assert.ok(make.properties.wishes);
+    assert.equal(make.properties.wishes, undefined);
+    assert.equal(make.properties.drawings, undefined, 'the reel\'s drawings are the service\'s to fill in');
+    const thing = stage.properties.things.items.properties;
+    assert.deepEqual([thing.is.type, thing.is.maxLength, thing.is.enum], ['string', 40, undefined], 'a thing is anything that can be named');
+    assert.match(thing.is.description, /any other everyday thing by its plain name/);
+    assert.deepEqual([thing.rows, thing.colours], [undefined, undefined]);
+    assert.equal(stage.properties.moves.items.properties.what.type, 'string');
     assert.deepEqual(make.properties.topic.enum, TOPICS);
     assert.deepEqual(reelFromData(EXAMPLE_STAGE_REEL).scenes.length, EXAMPLE_STAGE_REEL.scenes.length, 'the example is a reel');
     assert.ok(reelFromData(EXAMPLE_REEL));

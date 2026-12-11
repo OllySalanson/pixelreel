@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems } from '../src/stage.js';
-import { bankName, builtIn, createBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, trimmed } from '../service/bank.mjs';
+import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, STAND_IN, trimmed, withPictures } from '../service/bank.mjs';
+import { DiskStore } from '../service/store.mjs';
 import { bankFaults, brief, listNames, readTray, sheetPng, take } from '../scripts/bank.mjs';
 
 const realCanvas = await import('@napi-rs/canvas').catch(() => null);
@@ -140,6 +141,182 @@ describe('what somebody saw, shown a picture without its name', () => {
   });
 });
 
+describe('a reel and the bank', () => {
+  const bank = () => createBank([
+    { ...bee(), says: 'a bee', words: ['honeybee'] },
+    { ...jar(), says: 'a jar of honey', words: ['honey pot'] },
+    { name: 'beehive', says: 'a beehive', words: ['hive'], rows: jar().rows }
+  ]);
+  const stage = (things, moves = [{ do: 'pulse', on: things[0].id, cue: 'bee' }]) => ({ type: 'stage', place: 'park', things, moves });
+  const reel = (...pictures) => ({ format: 'pixelreel/1', title: 'Bees', scenes: pictures.map((picture, i) => ({ title: `Scene ${i + 1}`, caption: 'A bee.', say: 'The bee makes honey.', picture })) });
+
+  it('hands a reel the pictures its stages name, however it wrote the names', () => {
+    const given = reel(
+      stage([{ id: 'b', is: 'Bees', spot: 'left', label: 'Worker bee' }, { id: 'h', is: 'hive', spot: 'right' }, { id: 'k', is: 'kettle', spot: 'middle' }, { id: 'you', is: 'woman', spot: 'far-left' }],
+        [{ do: 'send', what: 'honey pot', from: 'b', to: 'h', cue: 'honey' }]),
+      stage([{ id: 'b', is: 'honeybee', spot: 'left' }]),
+      { type: 'big', text: 'HONEY' });
+    const before = structuredClone(given), { raw, found, missing } = fill(given, bank());
+    assert.deepEqual(given, before, 'the reel given is not changed');
+    assert.deepEqual([found, missing], [['bee', 'beehive', 'honey-jar'], []]);
+    assert.deepEqual(raw.scenes[0].picture.things.map((th) => th.is), ['bee', 'beehive', 'kettle', 'woman'], 'the library\'s own and the people are left alone');
+    assert.equal(raw.scenes[0].picture.moves[0].what, 'honey-jar');
+    assert.equal(raw.scenes[1].picture.things[0].is, 'bee', 'one picture for one thing, whatever it was called each time');
+    assert.deepEqual(raw.drawings, { bee: { rows: BEE, colours: { W: '#dff3ff' } }, beehive: { rows: jar().rows }, 'honey-jar': { rows: jar().rows } }, 'and nothing but the drawings');
+    assert.equal(raw.scenes[0].picture.things[0].label, 'Worker bee');
+    assert.ok(reelFromData(raw), 'the reel plays, with no bank to hand');
+  });
+
+  it('gives a thing nobody has a picture of a plain card that says what it is', () => {
+    const { raw, found, missing } = fill(reel(stage(
+      [{ id: 't', is: 'Tea bags', spot: 'left' }, { id: 'r', is: 'radiator bleed key', spot: 'right', label: 'The key' }, { id: 'w', is: 'north atlantic right whale', spot: 'middle' }],
+      [{ do: 'send', what: 'tea bag', from: 't', to: 'r', cue: 'honey' }])), bank());
+    assert.deepEqual([found, missing], [[], ['tea-bags', 'radiator-bleed-key', 'north-atlantic-right-whale']]);
+    assert.deepEqual(raw.scenes[0].picture.things.map((th) => [th.is, th.label]), [['tea-bags', 'Tea bags'], ['radiator-bleed-key', 'The key'], ['north-atlantic-right-whale', undefined]],
+      'a label is given only where there was none, and only one short enough to stand under a thing');
+    assert.equal(raw.scenes[0].picture.moves[0].what, 'tea-bags', 'one thing, however it is written each time');
+    assert.deepEqual(Object.values(raw.drawings), [STAND_IN, STAND_IN, STAND_IN]);
+    assert.deepEqual(drawingsProblems({ card: STAND_IN }), []);
+    assert.ok(reelFromData(raw));
+  });
+
+  it('leaves alone a reel with nothing to hand it, a drawing the reel brings, and what is not a plain name', () => {
+    const plain = reel(stage([{ id: 'k', is: 'kettle', spot: 'left' }]), { type: 'big', text: 'TEA' });
+    assert.deepEqual(fill(plain, bank()), { raw: plain, found: [], missing: [] });
+    const own = { ...reel(stage([{ id: 'b', is: 'bee', spot: 'left' }, { id: 'x', is: 'What is this?!', spot: 'right' }, { id: 'o', rows: BEE, spot: 'middle' }, { id: 'n', is: 7, spot: 'far-left' }])), drawings: { bee: { rows: ['kk', 'kk'] } } };
+    const { raw, found, missing } = fill(own, bank());
+    assert.deepEqual([found, missing], [[], ['what-is-this']], 'a name is made plain where it can be');
+    assert.deepEqual(raw.drawings.bee, { rows: ['kk', 'kk'] }, 'the reel\'s own bee, not the bank\'s');
+    assert.deepEqual(raw.scenes[0].picture.things.map((th) => th.is), ['bee', 'what-is-this', undefined, 7]);
+    for (const odd of [null, 'a reel', [], { scenes: 'none' }, { scenes: [null, { picture: { type: 'stage', things: 'none' } }] }]) assert.deepEqual(fill(odd, bank()), { raw: odd, found: [], missing: [] });
+    assert.equal(fill(reel(stage([{ id: 'k', is: 'Kettles', spot: 'left' }])), bank()).raw.scenes[0].picture.things[0].is, 'kettle', 'the player\'s own kettle, however it was written');
+  });
+
+  it('hands over no more pictures than a reel may carry', () => {
+    const many = Array.from({ length: DRAWN_MAX.count + 3 }, (_, i) => `gadget ${100 + i}`);
+    const scenes = [];
+    for (let i = 0; i < many.length; i += 4) scenes.push(stage(many.slice(i, i + 4).map((is, n) => ({ id: `t${n}`, is, spot: ['far-left', 'left', 'right', 'far-right'][n] })), [{ do: 'pulse', on: 't0', cue: 'bee' }]));
+    const { raw, missing } = fill(reel(...scenes), bank());
+    assert.equal(missing.length, DRAWN_MAX.count);
+    assert.equal(Object.keys(raw.drawings).length, DRAWN_MAX.count);
+    assert.equal(raw.scenes.at(-1).picture.things.at(-1).is, many.at(-1), 'the rest are left as written, for the checks to answer');
+  });
+
+  it('puts a drawn picture in place of its card, and the outline of a person in place of a person', () => {
+    const { raw } = fill(reel(stage(
+      [{ id: 't', is: 'tea bag', spot: 'left' }, { id: 'f', is: 'farmer', spot: 'right' }, { id: 'p', is: 'postie', spot: 'middle' }, { id: 'c', is: 'cloth', spot: 'far-left' }],
+      [{ do: 'send', what: 'postie', from: 't', to: 'f', cue: 'honey' }])), bank());
+    const before = structuredClone(raw), drawn = withPictures(raw, { 'tea-bag': { name: 'tea-bag', says: 'a tea bag', rows: BEE, colours: { W: '#ffffff' } }, farmer: 'person', postie: 'person', 'no-such': { rows: BEE } });
+    assert.deepEqual(raw, before, 'the reel given is not changed');
+    assert.deepEqual(drawn.drawings, { 'tea-bag': { rows: BEE, colours: { W: '#ffffff' } }, postie: STAND_IN, cloth: STAND_IN }, 'what is sent keeps its card: a person cannot be sent');
+    assert.deepEqual(drawn.scenes[0].picture.things.map((th) => [th.is, th.label]), [['tea-bag', 'Tea bag'], ['person', 'Farmer'], ['person', 'Postie'], ['cloth', 'Cloth']]);
+    assert.ok(reelFromData(drawn));
+    const alone = withPictures(fill(reel(stage([{ id: 'f', is: 'farmer', spot: 'left' }])), bank()).raw, { farmer: 'person' });
+    assert.equal(alone.drawings, undefined, 'a reel with no drawings left carries none');
+    assert.deepEqual(withPictures(alone, {}), alone);
+  });
+});
+
+describe('the bank that grows', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pixelreel-kept-'));
+  after(() => rmSync(dir, { recursive: true, force: true }));
+  const teaBag = { name: 'tea-bag', says: 'a tea bag', rows: BEE, colours: { W: '#ffffff' }, seen: 'a tea bag' };
+  const now = () => Date.parse('2026-12-11T09:00:00Z');
+
+  it('keeps a picture the service drew, for the next reel and the next copy of the service', async () => {
+    const store = new DiskStore(join(dir, 'a')), kept = keptBank(store, createBank([{ ...bee(), says: 'a bee' }]), { now });
+    assert.equal(await kept.find('tea bags'), null);
+    assert.equal(await kept.keep(teaBag), true);
+    assert.equal(kept.size, 2);
+    assert.deepEqual(await kept.find('Tea bags'), { name: 'tea-bag', says: 'a tea bag', rows: BEE, colours: { W: '#ffffff' } });
+    assert.deepEqual(JSON.parse(await store.get('bank/drawn/tea-bag.json')), { ...teaBag, day: '2026-12-11' }, 'a name and a drawing, and nothing of the reel it was drawn for');
+    assert.equal(await kept.keep({ ...teaBag, rows: ['kk', 'kk'] }), false, 'the one it has is kept');
+    assert.equal(await kept.keep({ ...bee(), says: 'another bee' }), false);
+    assert.equal(await kept.keep({ name: 'kettle', says: 'a kettle', rows: BEE, colours: { W: '#ffffff' } }), false, 'nor one the player draws itself');
+    assert.equal(await kept.keep({ name: 'smudge', says: 'a smudge', rows: ['k'] }), false, 'nor one with a fault');
+
+    let clock = now();
+    const another = keptBank(store, createBank([]), { now: () => clock });
+    assert.equal(another.size, 0);
+    const started = keptBank(store, createBank([]), { now });
+    await started.ready();
+    assert.equal(started.size, 1, 'a service that starts can say how many it has kept');
+    const { raw, found, missing } = await another.fill({ format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Tea', caption: 'Tea.', picture: { type: 'stage', place: 'kitchen', things: [{ id: 't', is: 'teabag', spot: 'left' }, { id: 'c', is: 'cloth', spot: 'right' }], moves: [{ do: 'pulse', on: 't' }] } }] });
+    assert.deepEqual([found, missing], [['tea-bag'], ['cloth']], 'it looks in the store for what it lacks');
+    assert.deepEqual(raw.drawings['tea-bag'], { rows: BEE, colours: { W: '#ffffff' } });
+    assert.equal(another.size, 1);
+
+    // the first copy draws one more: the other finds it once it looks again, which is not at every reel
+    assert.equal(await kept.keep({ name: 'cloth', says: 'a cloth', rows: jar().rows, seen: 'a cloth' }), true);
+    assert.equal(await another.find('cloth'), null, 'it looked a moment ago');
+    clock += 61_000;
+    assert.equal((await another.find('cloths')).name, 'cloth');
+  });
+
+  it('reads a list of what is kept when it wakes, and a picture only when a reel names it, however many are kept', async () => {
+    const disk = new DiskStore(join(dir, 'many')), asked = { list: 0, get: [] };
+    for (let i = 0; i < 30; i++) await disk.put(`bank/drawn/gadget-${i}.json`, JSON.stringify({ name: `gadget-${i}`, says: `gadget ${i}`, rows: jar().rows, seen: `gadget ${i}`, day: '2026-12-11' }));
+    await disk.put('bank/drawn/bee.json', JSON.stringify({ ...teaBag, name: 'bee' }));
+    const store = { list: (prefix) => { asked.list++; return disk.list(prefix); }, get: (key) => { asked.get.push(key); return disk.get(key); }, put: (key, body) => disk.put(key, body) };
+    const kept = keptBank(store, createBank([{ ...bee(), says: 'a bee' }]), { now });
+    await kept.ready();
+    assert.deepEqual([asked.list, asked.get, kept.size], [1, [], 31], 'it knows what is kept, and has read none of it; the bee it has already is its own');
+    const stage = (things) => ({ format: 'pixelreel/1', title: 'Gadgets', scenes: [{ title: 'Gadgets', caption: 'Gadgets.', picture: { type: 'stage', place: 'home', things, moves: [{ do: 'pulse', on: 'a' }] } }] });
+    const both = await Promise.all([kept.fill(stage([{ id: 'a', is: 'Gadget 7', spot: 'left' }, { id: 'b', is: 'bees', spot: 'right' }])), kept.fill(stage([{ id: 'a', is: 'gadget-7', spot: 'left' }]))]);
+    assert.deepEqual(both.map((one) => [one.found, one.missing]), [[['gadget-7', 'bee'], []], [['gadget-7'], []]]);
+    assert.deepEqual(asked.get, ['bank/drawn/gadget-7.json'], 'one picture read, once, for two reels that asked at the same moment');
+    assert.equal((await kept.find('gadget 12')).name, 'gadget-12');
+    assert.equal(await kept.find('gadget 99'), null);
+    assert.deepEqual([asked.list, asked.get.length, kept.size], [1, 2, 31]);
+    assert.equal(await kept.keep({ name: 'gadget-3', says: 'another gadget 3', rows: jar().rows, seen: 'a gadget' }), false, 'one that is kept already is not drawn over, read or not');
+    assert.equal(JSON.parse(await disk.get('bank/drawn/gadget-3.json')).says, 'gadget 3');
+  });
+
+  it('calls a thing with no picture yet by what the lists call it, so one drawn for a reel is found by all its words', async () => {
+    const names = [
+      { group: 'energy', name: 'pylon', says: 'an electricity pylon', words: ['power pylon', 'transmission tower'] },
+      { group: 'energy', name: 'fuse', says: 'a fuse', words: ['pylon'] },   // a word another name has as its name: the name keeps it
+      { group: 'energy', name: 'Not A Name', says: 'nothing' }
+    ];
+    const bank = createBank([{ ...bee(), says: 'a bee' }], names);
+    assert.deepEqual(bank.named('Transmission towers'), { name: 'pylon', says: 'an electricity pylon', words: ['power pylon', 'transmission tower'] });
+    assert.equal(bank.named('pylons').name, 'pylon');
+    assert.equal(bank.named('lamp post'), null);
+    assert.equal(createBank([bee()]).named('pylon'), null, 'pictures given alone come with no lists');
+    assert.equal(bank.find('transmission tower'), null, 'a name is not a picture');
+
+    const stage = (things) => ({ format: 'pixelreel/1', title: 'Power', scenes: [{ title: 'Power', caption: 'Power.', picture: { type: 'stage', place: 'outside', things, moves: [{ do: 'pulse', on: 'a' }] } }] });
+    const { raw, missing } = fill(stage([{ id: 'a', is: 'Power pylons', spot: 'left' }, { id: 'b', is: 'transmission tower', spot: 'right' }, { id: 'c', is: 'lamp post', spot: 'middle' }]), bank);
+    assert.deepEqual(missing, ['pylon', 'lamp-post'], 'one thing, by the name the lists give it; and a thing on no list by its own');
+    assert.deepEqual(raw.scenes[0].picture.things.map((thing) => [thing.is, thing.label]), [['pylon', 'Pylon'], ['pylon', 'Pylon'], ['lamp-post', 'Lamp post']]);
+
+    const kept = keptBank(new DiskStore(join(dir, 'named')), bank, { now });
+    assert.deepEqual(kept.named('power pylon').name, 'pylon');
+    assert.equal(await kept.keep({ name: 'pylon', says: 'an electricity pylon', rows: jar().rows, seen: 'a transmission tower' }), true);
+    assert.equal((await kept.find('Transmission towers')).name, 'pylon', 'drawn once, it is found by every word the lists have for it');
+    assert.deepEqual((await kept.fill(stage([{ id: 'a', is: 'power pylon', spot: 'left' }]))).found, ['pylon']);
+    assert.equal(createBank().named('honeybees').name, 'bee', 'the bank in this repository reads its own lists');
+  });
+
+  it('carries on when the store cannot be read or written, and never takes a kept file that is not a picture', async () => {
+    const fails = async () => { throw new Error('no bucket'); }, said = [], broken = { get: fails, put: fails, list: fails };
+    const kept = keptBank(broken, createBank([]), { log: (line) => said.push(line) });
+    assert.equal(await kept.find('tea bag'), null);
+    assert.equal(await kept.keep(teaBag), true, 'it is still found until the service restarts');
+    assert.ok(await kept.find('tea bag'));
+    assert.deepEqual(said, ['bank: the pictures kept in the store could not be listed: no bucket', 'bank: tea-bag could not be kept: no bucket']);
+    const store = new DiskStore(join(dir, 'b'));
+    await store.put('bank/drawn/cloth.json', JSON.stringify({ name: 'cloth', says: 'a cloth', rows: ['k'] }));
+    await store.put('bank/drawn/soap.json', 'not json');
+    await store.put('bank/drawn/notes.txt', 'not a picture');
+    const odd = keptBank(store, createBank([]), { log: (line) => said.push(line) });
+    assert.equal(await odd.find('cloth'), null);
+    assert.equal(await odd.find('soap'), null);
+    assert.match(said.at(-1), /^bank: bank\/drawn\/soap.json could not be read: /);
+    assert.equal(odd.size, 0);
+  });
+});
+
 describe('npm run bank', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-bank-'));
   after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -193,7 +370,10 @@ describe('npm run bank', () => {
     const { taken, left } = take(tray, { dir, seen: { 1: 'a striped fly' }, pass: ['bee', 'wasp'], by });
     assert.deepEqual(taken, ['bee']);
     assert.deepEqual(left, [{ name: 'wasp', why: 'its name is not on a list of names (bank/names)' }]);
-    assert.equal(readPictures(dir)[0].seen, 'a striped fly', 'what it was taken for is kept beside it');
+    assert.equal(readPictures(dir)[0].seen, 'a striped fly (passed by eye)', 'what it was taken for is kept beside it, and that somebody passed it all the same');
+    const unseen = fresh('unseen');
+    take(trayOf(unseen, [bee()]), { dir: unseen, pass: ['bee'], by });
+    assert.equal(readPictures(unseen)[0].seen, 'passed by eye');
   });
 
   it('keeps a picture the bank has unless told to take it again, and keeps each group in the order of its names', () => {
@@ -214,8 +394,9 @@ describe('npm run bank', () => {
     }, { dir });
     assert.equal(added, 3);
     assert.deepEqual(left, [
-      { name: 'bee', why: 'it is listed already' }, { name: 'dog', why: 'the player has a dog built in already' }, { name: 'honeybee', why: 'bee is found by that name' },
-      { name: 'not json', why: 'this line is not JSON' }, { name: 'Moth', why: '"name" must be small letters, numbers and dashes, such as honey-jar' }
+      { name: 'dog', why: 'the player has a dog built in already' }, { name: 'honeybee', why: 'bee is found by that name' },
+      { name: 'not json', why: 'this line is not JSON' }, { name: 'Moth', why: '"name" must be small letters, numbers and dashes, such as honey-jar' },
+      { name: 'bee', why: 'it is listed already' }
     ]);
     assert.deepEqual(dropped, [
       { name: 'wasp', word: 'bee', why: 'bee is found by it' }, { name: 'wasp', word: 'Wasp!', why: 'it is not a plain word in small letters' },
@@ -227,7 +408,21 @@ describe('npm run bank', () => {
       ['insects', 'hornet', 'a hornet', ['giant hornet']], ['insects', 'ladybird', 'a ladybird', ['ladybug']]   // "lady bird" finds it already
     ]);
     assert.deepEqual(bankFaults(dir), []);
-    assert.deepEqual(listNames({ animals: [{ name: 'wasp', says: 'a wasp' }] }, { dir }), { added: 0, left: [{ name: 'wasp', why: 'it is listed already' }], dropped: [] });
+    assert.deepEqual(listNames({ animals: [{ name: 'wasp', says: 'a wasp' }] }, { dir }), { added: 0, widened: 0, left: [{ name: 'wasp', why: 'it is listed already' }], dropped: [] });
+  });
+
+  it('gives a name the lists have already any new word for it, wherever it is proposed, and its picture is found by that word at once', () => {
+    const dir = fresh('widened');
+    take(trayOf(dir, [bee()]), { dir, seen: { 1: 'a bee' }, by });
+    assert.equal(createBank(readPictures(dir)).find('worker bee'), null);
+    const again = listNames({ insects: [{ name: 'bee', says: 'a busy bee', words: ['honeybee', 'worker bee', 'honey pot', 'bumble bee'] }, { name: 'ant', says: 'an ant', words: ['pismire'] }] }, { dir });
+    assert.deepEqual(again, { added: 0, widened: 2, left: [], dropped: [{ name: 'bee', word: 'honey pot', why: 'honey-jar is found by it' }] });
+    assert.deepEqual(readNames(dir).filter((e) => e.name === 'bee').map((e) => [e.group, e.says, e.words]), [['animals', 'a bee', ['honeybee', 'worker bee', 'bumble bee']]], 'it stays where it was, as what it was');
+    assert.equal(createBank(readPictures(dir)).find('Worker bees').name, 'bee');
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(dir, 'pictures', 'animals.jsonl'), 'utf8').trim())), ['name', 'rows', 'colours', 'by', 'day', 'seen'], 'a picture\'s line holds its drawing: what finds it is its name\'s on the lists');
+    const many = listNames({ animals: [{ name: 'ant', says: 'an ant', words: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((l) => `emmet ${l}`) }] }, { dir });
+    assert.deepEqual([many.widened, many.dropped], [1, [{ name: 'ant', word: 'emmet h', why: 'a name is found by 8 other words at most' }, { name: 'ant', word: 'emmet i', why: 'a name is found by 8 other words at most' }]]);
+    assert.deepEqual(bankFaults(dir), []);
   });
 
   it('says everything that is wrong with a bank', () => {

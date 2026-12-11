@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { createBank, keptBank, STAND_IN } from '../service/bank.mjs';
 import { CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
@@ -482,6 +483,282 @@ describe('the reels service', () => {
     await after.resume();
     await after.idle();
     assert.equal((await after.status(id)).state, 'ready');
+  });
+});
+
+describe('a reel\'s pictures from the picture bank', () => {
+  const BEE = ['..WW....', '.WWWkk..', 'kykykyk.', 'kykykykk', '.kkkkk..', '..k.k...'];
+  const TEA_BAG = ['...kk...', '...kk...', '..kkkk..', '.kwwwwk.', 'kwwnnwwk', 'kwnnnnwk', 'kwwnnwwk', 'kkkkkkkk'];
+  const bee = { name: 'bee', says: 'a bee', words: ['honeybee'], rows: BEE, colours: { W: '#dff3ff' } };
+  const bees = (things, moves = [{ do: 'pulse', on: things[0].id, cue: 'bee' }]) => ({
+    format: 'pixelreel/1',
+    title: 'Bees',
+    scenes: [
+      { title: 'A bee', caption: 'A bee at work.', say: 'The bee is busy today.', picture: { type: 'stage', place: 'park', things, moves } },
+      { title: 'Honey', caption: 'It makes honey.', picture: { type: 'big', text: 'HONEY' } }
+    ]
+  });
+  /** A service with a bank that has a bee, and a drawer that draws as `draws` says: { name: what the drawer gives, or a function that resolves to it }. */
+  const service = (draws = null, more = {}) => {
+    const store = freshStore(), asked = [];
+    const drawer = draws && (async (name, { effort, onDraft }) => { asked.push([name, effort]); const made = draws[name]; return typeof made === 'function' ? made(onDraft) : made ?? null; });
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank([bee])), drawer, ...more });
+    return { store, reels, asked };
+  };
+  const teaBag = { picture: { name: 'tea-bag', says: 'a tea bag', rows: TEA_BAG }, known: true, seen: 'a tea bag' };
+
+  it('hands a reel the bank\'s picture for a thing it names, and draws nothing', async () => {
+    const { reels, asked } = service({});
+    const made = await reels.create(bees([{ id: 'b', is: 'Honeybees', spot: 'left', label: 'Worker bee' }, { id: 'k', is: 'kettle', spot: 'right' }]));
+    assert.equal(made.drawing, undefined);
+    const kept = await reels.reel(made.id);
+    assert.deepEqual(kept.drawings, { bee: { rows: BEE, colours: { W: '#dff3ff' } } });
+    assert.deepEqual(kept.scenes[0].picture.things.map((th) => th.is), ['bee', 'kettle']);
+    await reels.idle();
+    const ready = await reels.status(made.id);
+    assert.deepEqual([ready.state, ready.drawing, ready.missing], ['ready', undefined, undefined]);
+    assert.deepEqual((await reels.reel(made.id)).drawings, kept.drawings, 'the finished reel carries its bee, so it plays anywhere');
+    assert.deepEqual(asked, []);
+  });
+
+  it('draws a thing the bank lacks while the reel is recorded, and keeps it for the next reel', async () => {
+    const { record, letGo } = steppedRecord(6);
+    let drawn;
+    const { store, reels, asked } = service({ 'tea-bag': () => new Promise((ok) => { drawn = () => ok(teaBag); }) }, { record });
+    const until = async (id, check) => {
+      for (;;) {
+        const status = await reels.status(id);
+        if (!status || check(status)) return status;
+        await new Promise((ok) => setImmediate(ok));
+      }
+    };
+    const made = await reels.create(bees([{ id: 't', is: 'Tea bag', spot: 'left' }, { id: 'b', is: 'bee', spot: 'right' }], [{ do: 'send', what: 'tea bag', from: 't', to: 'b', cue: 'busy' }]));
+    assert.deepEqual(made.drawing, { names: ['tea-bag'], effort: 'medium' });
+    assert.deepEqual(made.missing, ['tea bag'], 'what the bank lacked is counted, and noted in the day book');
+    const written = await reels.reel(made.id);
+    assert.deepEqual(written.drawings['tea-bag'], STAND_IN, 'a plain card stands for it until it is drawn');
+    assert.deepEqual(written.scenes[0].picture.things[0], { id: 't', is: 'tea-bag', spot: 'left', label: 'Tea bag' });
+
+    await letGo();
+    await until(made.id, (s) => s.recorded === 1);
+    assert.equal((await reels.early(made.id)).playable, false, 'a reel whose pictures are still being drawn is not played yet');
+    assert.deepEqual(asked, [['tea-bag', 'medium']]);
+    drawn();
+    await until(made.id, (s) => !s.drawing);
+    await letGo();
+    await until(made.id, (s) => s.recorded === 2);
+    const early = await reels.early(made.id);
+    assert.deepEqual(early.reel.drawings['tea-bag'], { rows: TEA_BAG }, 'drawn, it is in the reel a player is handed');
+    assert.equal(early.playable, true);
+    await letGo();
+    await reels.idle();
+    assert.equal((await reels.status(made.id)).state, 'ready');
+    assert.deepEqual((await reels.reel(made.id)).drawings, { 'tea-bag': { rows: TEA_BAG }, bee: { rows: BEE, colours: { W: '#dff3ff' } } });
+    assert.equal(JSON.parse(await store.get('bank/drawn/tea-bag.json')).seen, 'a tea bag');
+
+    const next = await reels.create(bees([{ id: 't', is: 'teabags', spot: 'left' }]));
+    assert.equal(next.drawing, undefined, 'the next reel that names it has it at once');
+    assert.deepEqual((await reels.reel(next.id)).drawings, { 'tea-bag': { rows: TEA_BAG } });
+    assert.equal(asked.length, 1);
+    for (let line = 0; line < 3; line++) await letGo();
+    await reels.idle();
+  });
+
+  it('uses a drawing nobody knew without its name in that reel, and keeps it out of the bank', async () => {
+    const { store, reels } = service({ 'radiator-key': { picture: { name: 'radiator-key', says: 'a radiator key', rows: TEA_BAG }, known: false, seen: 'a small house' } });
+    const made = await reels.create(bees([{ id: 'r', is: 'radiator key', spot: 'left' }]));
+    await reels.idle();
+    assert.deepEqual((await reels.reel(made.id)).drawings, { 'radiator-key': { rows: TEA_BAG } });
+    assert.deepEqual(await store.list('bank/drawn'), []);
+    const next = await reels.create(bees([{ id: 'r', is: 'radiator key', spot: 'left' }]));
+    assert.deepEqual(next.drawing, { names: ['radiator-key'], effort: 'medium' }, 'so the next reel has it drawn again');
+    await reels.idle();
+  });
+
+  it('shows a person nobody can draw as the outline of a person, and leaves a card where nothing could be drawn', async () => {
+    const said = [];
+    const { reels } = service({ farmer: { person: true }, 'famous-cola': null, cloth: () => { throw new Error('the drawer fell over'); } }, { log: (line) => said.push(line) });
+    const made = await reels.create(bees([{ id: 'f', is: 'farmer', spot: 'left' }, { id: 'c', is: 'famous cola', spot: 'right' }, { id: 'x', is: 'cloth', spot: 'middle' }]));
+    await reels.idle();
+    const kept = await reels.reel(made.id);
+    assert.deepEqual(kept.scenes[0].picture.things.map((th) => [th.is, th.label]), [['person', 'Farmer'], ['famous-cola', 'Famous cola'], ['cloth', 'Cloth']]);
+    assert.deepEqual(kept.drawings, { 'famous-cola': STAND_IN, cloth: STAND_IN });
+    assert.equal((await reels.status(made.id)).state, 'ready', 'a picture that could not be drawn never fails a reel');
+    assert.ok(said.some((line) => line.includes('cloth could not be drawn: Error: the drawer fell over')));
+    assert.ok(said.some((line) => line.endsWith('not drawn in time, or not at all: famous-cola, cloth')));
+  });
+
+  it('draws nothing at low effort, or where there is no drawer, and only so many pictures a reel', async () => {
+    const { reels, asked } = service({ 'tea-bag': teaBag });
+    const low = await reels.create(bees([{ id: 't', is: 'tea bag', spot: 'left' }]), { effort: 'low' });
+    assert.deepEqual([low.drawing, low.missing], [undefined, ['tea bag']]);
+    await reels.idle();
+    assert.deepEqual((await reels.reel(low.id)).drawings, { 'tea-bag': STAND_IN });
+    assert.deepEqual(asked, []);
+
+    const none = service(null);
+    const made = await none.reels.create(bees([{ id: 't', is: 'tea bag', spot: 'left' }, { id: 'b', is: 'bee', spot: 'right' }]));
+    assert.equal(made.drawing, undefined);
+    assert.deepEqual(Object.keys((await none.reels.reel(made.id)).drawings), ['tea-bag', 'bee'], 'the bank is still used');
+    await none.reels.idle();
+
+    const things = (from) => ['far-left', 'left', 'middle', 'right'].map((spot, i) => ({ id: `t${i}`, is: `gadget ${from + i}`, spot }));
+    const big = bees(things(100));
+    big.scenes.push({ title: 'More', caption: 'More gadgets.', picture: { type: 'stage', place: 'park', things: things(104), moves: [{ do: 'pulse', on: 't0' }] } });
+    const many = await reels.create(big), high = await reels.create(big, { effort: 'high' });
+    assert.deepEqual([many.drawing.names.length, many.missing.length], [6, 5], 'six pictures a reel at medium (and the day book keeps five names)');
+    assert.deepEqual([high.drawing.names.length, high.drawing.effort], [8, 'high']);
+    await reels.idle();
+    assert.deepEqual(asked.filter(([, effort]) => effort === 'high').length, 8);
+  });
+
+  it('lets a reel be played once it has waited long enough, and still puts in a picture that comes late', async () => {
+    const { record, letGo } = steppedRecord(6);
+    let drawn, waited;
+    const { reels } = service({ 'tea-bag': () => new Promise((ok) => { drawn = () => ok(teaBag); }) }, { record, wait: (ms) => new Promise((ok) => { waited = () => ok(ms); }) });
+    const until = async (id, check) => {
+      for (;;) {
+        const status = await reels.status(id);
+        if (!status || check(status)) return status;
+        await new Promise((ok) => setImmediate(ok));
+      }
+    };
+    const made = await reels.create(bees([{ id: 't', is: 'tea bag', spot: 'left' }]));
+    await letGo();
+    await letGo();
+    await until(made.id, (s) => s.recorded === 2);
+    assert.equal((await reels.early(made.id)).playable, false);
+    waited();
+    await until(made.id, (s) => !s.drawing);
+    const early = await reels.early(made.id);
+    assert.equal(early.playable, true, 'it has waited as long as its effort allows');
+    assert.deepEqual(early.reel.drawings['tea-bag'], STAND_IN, 'with the card still standing for what is not drawn yet');
+    drawn();
+    await letGo();
+    await reels.idle();
+    assert.deepEqual((await reels.reel(made.id)).drawings, { 'tea-bag': { rows: TEA_BAG } }, 'the finished reel has it');
+  });
+
+  it('plays a reel at medium effort as soon as each picture is first drawn, and puts the better one in the finished reel', async () => {
+    const { record, letGo } = steppedRecord(6);
+    const ROUGH = ['kkkk', 'kwwk', 'kwwk', 'kkkk'];
+    let better;
+    // the drawer hands over its first drawing at once, and is still having it looked at and drawn again
+    const { store, reels } = service({ 'tea-bag': (onDraft) => { onDraft({ name: 'tea-bag', says: 'a tea bag', rows: ROUGH }); return new Promise((ok) => { better = () => ok(teaBag); }); } },
+      { record, wait: () => new Promise(() => {}) });
+    const until = async (id, check) => {
+      for (;;) {
+        const status = await reels.status(id);
+        if (!status || check(status)) return status;
+        await new Promise((ok) => setImmediate(ok));
+      }
+    };
+    const made = await reels.create(bees([{ id: 't', is: 'tea bag', spot: 'left' }]));
+    await letGo();
+    await letGo();
+    await until(made.id, (s) => s.recorded === 2 && !s.drawing);
+    const early = await reels.early(made.id);
+    assert.equal(early.playable, true, 'nobody waits for a drawing to be looked at or drawn again');
+    assert.deepEqual(early.reel.drawings['tea-bag'], { rows: ROUGH }, 'the first drawing, not a blank card');
+    assert.equal(await store.get('bank/drawn/tea-bag.json'), null, 'which nobody has looked at yet, so it is not kept');
+    better();
+    await letGo();
+    await reels.idle();
+    assert.deepEqual((await reels.reel(made.id)).drawings, { 'tea-bag': { rows: TEA_BAG } }, 'the finished reel has the one that was known');
+    assert.ok(await store.get('bank/drawn/tea-bag.json'), 'and so has the bank');
+  });
+
+  it('waits at high effort for the last and best of each picture, and plays the first if that takes too long', async () => {
+    const { record, letGo } = steppedRecord(6);
+    const ROUGH = ['kkkk', 'kwwk', 'kwwk', 'kkkk'];
+    let better, waited;
+    const { reels } = service({ 'tea-bag': (onDraft) => { onDraft({ name: 'tea-bag', says: 'a tea bag', rows: ROUGH }); return new Promise((ok) => { better = () => ok(teaBag); }); } },
+      { record, wait: (ms) => new Promise((ok) => { waited = () => ok(ms); }) });
+    const until = async (id, check) => {
+      for (;;) {
+        const status = await reels.status(id);
+        if (!status || check(status)) return status;
+        await new Promise((ok) => setImmediate(ok));
+      }
+    };
+    const made = await reels.create(bees([{ id: 't', is: 'tea bag', spot: 'left' }]), { effort: 'high' });
+    await letGo();
+    await letGo();
+    await until(made.id, (s) => s.recorded === 2);
+    for (let i = 0; i < 20; i++) await new Promise((ok) => setImmediate(ok));
+    assert.equal((await reels.early(made.id)).playable, false, 'it waits for the better one');
+    waited();
+    await until(made.id, (s) => !s.drawing);
+    const early = await reels.early(made.id);
+    assert.deepEqual([early.playable, early.reel.drawings['tea-bag']], [true, { rows: ROUGH }], 'the first drawing, when the wait is up');
+    better();
+    await letGo();
+    await reels.idle();
+    assert.deepEqual((await reels.reel(made.id)).drawings, { 'tea-bag': { rows: TEA_BAG } });
+  });
+
+  it('has the critic look at the reel once its pictures are drawn, and keeps them in what it mends', async () => {
+    const looked = [];
+    const critic = async (raw) => {
+      looked.push(structuredClone(raw));
+      return { raw: { ...raw, scenes: raw.scenes.map((scene, i) => (i ? scene : { ...scene, picture: { ...scene.picture, place: 'kitchen' } })) }, faults: ['scene 1: a tea bag belongs in a kitchen'], wishes: [] };
+    };
+    const { reels } = service({ 'tea-bag': teaBag }, { critic });
+    const made = await reels.create(bees([{ id: 't', is: 'tea bag', spot: 'left' }]));
+    await reels.idle();
+    assert.deepEqual(looked[0].drawings, { 'tea-bag': { rows: TEA_BAG } }, 'the critic sees the tea bag, not the card');
+    const kept = await reels.reel(made.id);
+    assert.equal(kept.scenes[0].picture.place, 'kitchen');
+    assert.deepEqual(kept.drawings, { 'tea-bag': { rows: TEA_BAG } });
+  });
+
+  it('gives a reel written on the website its pictures too, and leaves the cards alone', async () => {
+    const { reels, asked } = service({ 'tea-bag': teaBag });
+    const begun = await reels.begin('Bees');
+    const written = await reels.write(begun.id, { ...bees([{ id: 't', is: 'tea bag', spot: 'left' }, { id: 'b', is: 'bees', spot: 'right' }]), topic: 'nature', wishes: ['teapot'] });
+    assert.deepEqual(written.drawing, { names: ['tea-bag'], effort: 'medium' });
+    assert.deepEqual(written.missing, ['tea bag', 'teapot']);
+    await reels.idle();
+    assert.deepEqual((await reels.reel(begun.id)).drawings, { 'tea-bag': { rows: TEA_BAG }, bee: { rows: BEE, colours: { W: '#dff3ff' } } });
+    const quiet = await reels.begin('Bees');
+    // "improves" is the connector's: said of a reel written here, it is dropped and the reel is taken (the writer said it of one reel in twelve it put right, 11 Dec 2026)
+    assert.equal((await reels.write(quiet.id, { ...bees([{ id: 't', is: 'cloth', spot: 'left' }]), improves: 'abcdefghijklmnopqrstuv' }, { effort: 'low' })).drawing, undefined);
+    assert.equal((await reels.reel(quiet.id)).improves, undefined);
+    assert.equal((await reels.status(quiet.id)).improves, undefined);
+    await reels.idle();
+    assert.deepEqual(asked, [['tea-bag', 'medium']]);
+
+    const store = freshStore();
+    const cards = new Reels({ store, record: fakeRecord, video: fakeVideo, pictures: 'cards', bank: keptBank(store, createBank([bee])), drawer: async () => teaBag });
+    const plain = await cards.create(tea);
+    assert.deepEqual(await cards.reel(plain.id), tea);
+    await cards.idle();
+  });
+
+  it('takes a thing by any plain name from Claude in a chat, and hands the reel back as it was written', async () => {
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const { reels } = service({ 'tea-bag': teaBag });
+    const server = createMcpServer({ reels, baseUrl: 'https://reels.example' });
+    const [ours, theirs] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'test', version: '1' });
+    await Promise.all([server.connect(theirs), client.connect(ours)]);
+    const written = bees([{ id: 'b', is: 'bee', spot: 'left', label: 'Worker bee' }, { id: 't', is: 'tea bag', spot: 'right' }]);
+    delete written.format;
+    const made = await client.callTool({ name: 'make_reel', arguments: written });
+    assert.equal(made.isError, undefined, made.content[0].text);
+    const { id } = made.structuredContent;
+    await reels.idle();
+    assert.deepEqual(Object.keys((await reels.reel(id)).drawings), ['bee', 'tea-bag'], 'the kept reel carries its pictures');
+    const got = await client.callTool({ name: 'get_reel', arguments: { id } });
+    assert.equal(got.structuredContent.reel.drawings, undefined, 'Claude is handed the names, not the pictures');
+    assert.ok(!got.content[0].text.includes('"drawings"'));
+    assert.deepEqual(got.structuredContent.reel.scenes[0].picture.things.map((th) => th.is), ['bee', 'tea-bag']);
+    const again = await client.callTool({ name: 'make_reel', arguments: { ...got.structuredContent.reel, improves: id } });
+    assert.equal(again.isError, undefined, again.content[0].text);
+    assert.deepEqual(Object.keys((await reels.reel(again.structuredContent.id)).drawings), ['bee', 'tea-bag'], 'sent again, it is handed them afresh');
+    await reels.idle();
+    await client.close();
   });
 });
 

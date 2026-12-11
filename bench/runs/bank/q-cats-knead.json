@@ -1,0 +1,285 @@
+{
+ "topic": "q-cats-knead",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 33,
+ "written": 15.7,
+ "rounds": 2,
+ "firstProblems": [
+  "scene 3: picture.moves[0]: \"cat\" walks to right, where \"blanket\" stands; walk it to a free spot, or have \"blanket\" leave first",
+  "scene 5: picture.moves[0]: \"cat\" walks to right, where \"grass\" stands; walk it to a free spot, or have \"grass\" leave first"
+ ],
+ "tokens": {
+  "in": 16355,
+  "out": 2649
+ },
+ "wishes": [],
+ "filed": "hobbies",
+ "cents": 11.4,
+ "problems": [],
+ "bank": {
+  "found": [],
+  "missing": [
+   "kitten"
+  ],
+  "draw": "medium",
+  "drawn": {
+   "names": [
+    "kitten (taken for \"Orange pixel-art cat\")"
+   ],
+   "seconds": 17.3,
+   "cents": 5.5,
+   "log": [
+    "drawer: kitten, 2179 tokens in, 221 out (claude-fable-5-2), 2165 of them read back and 0 newly kept to hand",
+    "drawer: a look at kitten, 69 tokens in, 11 out (claude-sonnet-5-5)",
+    "drawer: kitten was taken for \"Orange cat, side view\", so it is drawn again",
+    "drawer: kitten, 2478 tokens in, 1074 out (claude-fable-5-2), 2165 of them read back and 0 newly kept to hand",
+    "drawer: a look at kitten, 69 tokens in, 12 out (claude-sonnet-5-5)",
+    "drawer: kitten was taken for \"Orange pixel-art cat\""
+   ]
+  }
+ },
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Why cats knead",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Why cats knead",
+    "caption": "That odd paddling on your blanket.",
+    "say": "Why does your cat push at the blanket with its paws? Let's have a look.",
+    "picture": {
+     "type": "title",
+     "text": "CAT KNEADING",
+     "sub": "Why they do it"
+    }
+   },
+   {
+    "title": "Kitten days",
+    "caption": "Kittens knead to get milk.",
+    "say": "It starts in kittenhood. Kittens push on their mother's tummy, and that helps the milk to flow.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "mum",
+       "is": "cat",
+       "spot": "left",
+       "label": "Mother cat"
+      },
+      {
+       "id": "kit",
+       "is": "kitten",
+       "spot": "middle",
+       "label": "Kitten"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "arrive",
+       "who": "kit",
+       "cue": "It starts in kittenhood"
+      },
+      {
+       "do": "flow",
+       "from": "mum",
+       "to": "kit",
+       "cue": "milk to flow"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Comfort",
+    "caption": "Grown cats keep the habit.",
+    "say": "Grown cats keep the habit. Kneading is linked with feeling safe, warm and content, so a soft blanket is perfect.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "cat",
+       "is": "cat",
+       "spot": "middle",
+       "label": "Happy cat"
+      },
+      {
+       "id": "blanket",
+       "is": "sofa",
+       "spot": "right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "cat",
+       "to": "far-right",
+       "cue": "soft blanket"
+      },
+      {
+       "do": "mark",
+       "on": "cat",
+       "with": "heart",
+       "cue": "safe, warm and content"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Scent",
+    "caption": "Paws leave a scent mark.",
+    "say": "Cats also have scent glands in their paws, so kneading may leave a little mark that says, this is mine.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "cat",
+       "is": "cat",
+       "spot": "left",
+       "label": "Cat"
+      },
+      {
+       "id": "blanket",
+       "is": "sofa",
+       "spot": "middle",
+       "label": "Blanket"
+      }
+     ],
+     "moves": [
+      {
+       "do": "send",
+       "what": "star",
+       "from": "cat",
+       "to": "blanket",
+       "cue": "leave a little mark"
+      },
+      {
+       "do": "say",
+       "who": "cat",
+       "text": "This is mine",
+       "cue": "this is mine"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Nesting",
+    "caption": "It may also be a nest-making habit.",
+    "say": "Some think it comes from wild cats, who pressed down grass to make a bed. Nobody knows for certain.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "cat",
+       "is": "cat",
+       "spot": "middle",
+       "label": "Wild cat"
+      },
+      {
+       "id": "grass",
+       "is": "plant-pot",
+       "spot": "right",
+       "label": "Long grass"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "cat",
+       "to": "far-right",
+       "cue": "pressed down grass"
+      },
+      {
+       "do": "mark",
+       "on": "cat",
+       "with": "question",
+       "cue": "Nobody knows for certain"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Is it fine?",
+    "caption": "It's normal. Trim claws if it hurts.",
+    "say": "It's perfectly normal, and a sign of a happy cat. If the claws hurt, trim them or put a blanket on your lap.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-left"
+      },
+      {
+       "id": "you",
+       "is": "person",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "cat",
+       "is": "cat",
+       "spot": "middle",
+       "label": "Happy cat"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "cat",
+       "with": "tick",
+       "cue": "perfectly normal"
+      },
+      {
+       "do": "mark",
+       "on": "cat",
+       "with": "heart",
+       "cue": "happy cat"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Trim those claws",
+       "cue": "trim them"
+      }
+     ]
+    }
+   }
+  ],
+  "drawings": {
+   "kitten": {
+    "rows": [
+     ".kk.....kk........",
+     "koPk...kPok.......",
+     "kooPkkkPook.......",
+     "kooooooooook......",
+     "kooooooooook...kk.",
+     "kokkoookkook..kook",
+     "kokkoookkook..kook",
+     "kwwwwPwwwook..kok.",
+     ".kwwwwwwookkkkkok.",
+     "..kkkkkkoooooooOk.",
+     "...kowwooooooooOk.",
+     "...kowwooooooOOk..",
+     "...kokokkkkokok...",
+     "...kwkwk..kwkwk...",
+     "...kkkkk..kkkkk..."
+    ],
+    "colours": {
+     "O": "#d96a12",
+     "P": "#ff9fc4"
+    }
+   }
+  }
+ }
+}
