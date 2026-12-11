@@ -11,7 +11,9 @@
 //   npm run bank -- brief [--group animals-land] [--most 40] [--skip 40]
 //       what whoever draws is told: the palette, the house style, the library's own drawings
 //       to match, and the next names to draw (after the first --skip of them, for handing a
-//       group out in several lots). Made from the code, so it is never out of step.
+//       group out in several lots). Made from the code, so it is never out of step. A name whose
+//       drawings were twice taken for something else is left out (bank/tried.jsonl, which take
+//       keeps): --again asks for those too.
 //   npm run bank -- faults tray.jsonl
 //       what is wrong with each drawing in a tray (a file of drawings, one a line).
 //   npm run bank -- sheet tray.jsonl --out sheet.png [--blind]
@@ -22,12 +24,14 @@
 //       puts a tray's drawings in the bank: each must be free of faults and on a list of names,
 //       and must have been known without its name (seen.jsonl: { "n": 3, "seen": "a cow" }, n
 //       being its number on the blind sheet) or passed by eye (--pass). The rest are named, to
-//       be drawn again. --again replaces a picture the bank has.
+//       be drawn again. --again replaces a picture the bank has. A drawing taken for something
+//       else is noted in bank/tried.jsonl: after two such drawings of a name, brief leaves it out.
 //   npm run bank -- check
 //       everything wrong with the bank as it stands: its lists and its pictures.
 //   npm run bank -- find "tea bags" honeybee
 //       what the bank finds for a name as someone might write it.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -71,6 +75,10 @@ export function bankFaults(dir = BANK_DIR) {
     if (!entry) faults.push(`${where}: is not on a list of names`);
     else if (entry.group !== picture.group) faults.push(`${where}: its name is listed in ${entry.group}`);
     for (const key of ['by', 'day', 'seen']) if (typeof picture[key] !== 'string' || !picture[key].trim()) faults.push(`${where}: "${key}" is missing: who drew it, the day, and what it was taken for unnamed`);
+  }
+  for (const name of readTried(dir).keys()) {
+    if (!listed.has(name)) faults.push(`tried: ${name}: is not on a list of names`);
+    else if (drawn.has(name)) faults.push(`tried: ${name}: is in the bank, so what it was once taken for should be gone`);
   }
   const sound = pictures.filter((picture) => picture.broken === undefined && Array.isArray(picture.rows));
   for (const clash of createBank(sound).clashes) faults.push(`pictures: ${clash}`);
@@ -243,6 +251,23 @@ export async function sheetPng(drawn, { number = null, perRow = 6, scale = 5 } =
   return c.toBuffer('image/png');
 }
 
+/** How many drawings of a name may be taken for something else before brief stops asking for it. */
+export const TRIES = 2;
+
+/**
+ * The names whose drawings were taken for something else, in the bank in `dir`: a Map of
+ * name to [{ seen, drawing }], `drawing` being a short print of the drawing that was shown,
+ * so the same one looked at twice counts once. Kept by take() in tried.jsonl, one name a line.
+ */
+export function readTried(dir = BANK_DIR) {
+  const file = join(dir, 'tried.jsonl');
+  if (!existsSync(file)) return new Map();
+  return new Map(readLines(file).filter((line) => typeof line.name === 'string' && Array.isArray(line.tries)).map((line) => [line.name, line.tries]));
+}
+
+/** The names that brief no longer asks for: each has had TRIES drawings taken for something else. */
+export const leftOut = (dir = BANK_DIR) => new Set([...readTried(dir)].filter(([, tries]) => tries.length >= TRIES).map(([name]) => name));
+
 /** A tray's drawings, each with its number (its line, from 1) and its faults, trimmed of empty edges. */
 export function readTray(file) {
   return readLines(file).map((line, i) => {
@@ -261,6 +286,7 @@ export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false
   const groups = new Map(), taken = [], left = [], inTray = new Set();
   for (const picture of readPictures(dir)) groups.set(picture.group, [...(groups.get(picture.group) ?? []), picture]);
   const has = (name) => [...groups.values()].some((pictures) => pictures.some((picture) => picture.name === name));
+  const tried = readTried(dir), before = JSON.stringify([...tried]);
   for (const drawing of tray) {
     const entry = listed.get(drawing.name), said = String(seen[drawing.n] ?? '').trim().slice(0, 60);
     const why = drawing.faults.length ? drawing.faults.join('; ')
@@ -271,7 +297,13 @@ export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false
       : said && !namesIt(entry, said) && !pass.includes(drawing.name) ? `it was taken for "${said}"`
       : null;
     inTray.add(drawing.name);
+    if (why?.startsWith('it was taken for')) {
+      // noted, so that a name nobody can draw to be known stops being asked for (TRIES); the same drawing shown again is not another try
+      const print = createHash('sha256').update(JSON.stringify([drawing.rows, drawing.colours ?? {}])).digest('hex').slice(0, 8), tries = tried.get(entry.name) ?? [];
+      if (!tries.some((one) => one.drawing === print)) tried.set(entry.name, [...tries, { seen: said, drawing: print }]);
+    }
     if (why) { left.push({ name: drawing.name, why }); continue; }
+    tried.delete(entry.name);   // known at last: what it was once taken for no longer matters
     const picture = { name: entry.name, rows: drawing.rows, colours: drawing.colours, by, day, seen: !said ? 'passed by eye' : namesIt(entry, said) ? said : `${said} (passed by eye)` };
     groups.set(entry.group, [...(groups.get(entry.group) ?? []).filter((p) => p.name !== entry.name), picture]);
     taken.push(entry.name);
@@ -282,6 +314,10 @@ export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false
       if (!pictures.some((picture) => taken.includes(picture.name))) continue;
       writeFileSync(join(dir, 'pictures', `${group}.jsonl`), `${pictures.sort((a, b) => (a.name < b.name ? -1 : 1)).map(lineOf).join('\n')}\n`);
     }
+  }
+  if (JSON.stringify([...tried]) !== before) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'tried.jsonl'), [...tried].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, tries]) => `${JSON.stringify({ name, tries })}\n`).join(''));
   }
   return { taken, left };
 }
@@ -306,18 +342,20 @@ async function main() {
   } else if (command === 'todo') {
     const drawn = new Set(pictures().map((picture) => picture.name)), groups = new Map();
     for (const entry of names()) groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry.name]);
-    let all = 0, done = 0;
+    let all = 0, done = 0, out = 0;
+    const not = leftOut(dir), line = (what, listed, have, gone) => console.log(`${what.padEnd(20)} ${String(listed).padStart(4)} listed ${String(have).padStart(5)} drawn ${String(listed - have - gone).padStart(5)} left ${String(gone).padStart(4)} not known twice`);
     for (const [group, listed] of groups) {
-      const have = listed.filter((name) => drawn.has(name)).length;
+      const have = listed.filter((name) => drawn.has(name)).length, gone = listed.filter((name) => !drawn.has(name) && not.has(name)).length;
       all += listed.length;
       done += have;
-      console.log(`${group.padEnd(20)} ${String(listed.length).padStart(4)} listed ${String(have).padStart(5)} drawn ${String(listed.length - have).padStart(5)} left`);
+      out += gone;
+      line(group, listed.length, have, gone);
     }
-    console.log(`${'the whole bank'.padEnd(20)} ${String(all).padStart(4)} listed ${String(done).padStart(5)} drawn ${String(all - done).padStart(5)} left`);
+    line('the whole bank', all, done, out);
   } else if (command === 'brief') {
     const drawn = new Set(pictures().map((picture) => picture.name));
-    const skip = Number(values.skip) || 0;
-    const next = values.group ? names().filter((entry) => entry.group === values.group && !drawn.has(entry.name)).slice(skip, skip + (Number(values.most) || 40)) : [];
+    const skip = Number(values.skip) || 0, not = values.again ? new Set() : leftOut(dir);
+    const next = values.group ? names().filter((entry) => entry.group === values.group && !drawn.has(entry.name) && !not.has(entry.name)).slice(skip, skip + (Number(values.most) || 40)) : [];
     process.stdout.write(brief(next));
   } else if (command === 'faults') {
     const tray = readTray(rest[0]), bad = tray.filter((drawing) => drawing.faults.length);

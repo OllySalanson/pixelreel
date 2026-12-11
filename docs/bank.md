@@ -15,9 +15,10 @@ a phone with no signal all draw the same bee.
 | | |
 | --- | --- |
 | `bank/names/<group>.jsonl` | What the bank should hold: each thing's `name` (`honey-jar`), what it `says` it is ("a jar of honey"), and the other `words` that find it ("honey pot"). One thing a line. |
+| `bank/tried.jsonl` | The names whose drawings were taken for something else by whoever looked without the name, with what each was taken for. After two such drawings `brief` stops asking for the name (`todo` counts them as "not known twice"), so the bank only holds pictures people know, and nobody draws a substation a third time. |
 | `bank/pictures/<group>.jsonl` | What it holds: each picture by its name, as it passed its checks, one a line, with who drew it (`by`), the `day`, and what it was taken for by someone who was not told its name (`seen`). What finds a picture is its name's words on the list, so a word added to a name finds the picture it already has. |
 
-Both are written only by `npm run bank` (`scripts/bank.mjs`), never by hand, and
+All three are written only by `npm run bank` (`scripts/bank.mjs`), never by hand, and
 `test/bank.test.js` holds the whole bank to its checks: a picture with a fault, a name on no
 list, or two pictures claiming one word fails the tests.
 
@@ -144,7 +145,12 @@ Every picture, whoever draws it, goes the same way:
    for the outdoor box of a heat pump); its line then says what it was taken for, and that
    it was passed by eye.
 4. **Taken** (`npm run bank -- take tray.jsonl --seen seen.jsonl --by "who drew them"`), with
-   what it is and its words from the list of names.
+   what it is and its words from the list of names. A drawing that was taken for something
+   else is noted in `bank/tried.jsonl` (the same drawing shown twice counts once). A name
+   with two of those is left out of every later brief: it is a thing that cannot be known at
+   this size without its label, such as a transformer or a vein, and wants a different kind
+   of picture, not another go. `brief --again` asks for them all the same, and a name that
+   is taken at last leaves the file.
 
 The starter bank was drawn this way in December 2026 by Claude in Claude Code sessions, on
 Olly's Claude subscription (his ruling, 11 Dec 2026: the starter bank is not drawn on the
