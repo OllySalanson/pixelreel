@@ -7,7 +7,7 @@ import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems } from '../src/stage.js';
 import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, STAND_IN, trimmed, withPictures } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { bankFaults, brief, gaveUp, listNames, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
+import { bankFaults, brief, gaveUp, home, listNames, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
 const realCanvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -346,6 +346,21 @@ describe('npm run bank', () => {
     assert.deepEqual(bankFaults(dir), []);
     assert.equal(createBank(readPictures(dir)).find('honeybees').name, 'bee');
     assert.equal(readFileSync(join(dir, 'pictures', 'animals.jsonl'), 'utf8').split('\n').length, 2, 'one picture a line');
+  });
+
+  it('brings home what the service drew: a tray of the listed ones the bank lacks, and the names on no list', () => {
+    const dir = fresh('home'), kept = join(dir, 'kept');
+    mkdirSync(kept);
+    take(trayOf(dir, [jar()]), { dir, seen: { 1: 'a jar of honey' }, by });
+    writeFileSync(join(kept, 'honeybee.json'), JSON.stringify({ ...bee(), name: 'honeybee', says: 'a honeybee', seen: 'a bee', day: '2026-12-11' }));
+    writeFileSync(join(kept, 'honey-jar.json'), JSON.stringify({ ...jar(), says: 'a jar of honey', seen: 'a jar' }));
+    writeFileSync(join(kept, 'air-tank.json'), JSON.stringify({ ...jar(), name: 'air-tank', says: 'a diver\'s air tank', seen: 'an air tank' }));
+    writeFileSync(join(kept, 'torn.json'), '{"name":');
+    const { tray, unlisted, had, broken } = home(kept, { dir });
+    assert.deepEqual(tray, [{ name: 'bee', rows: BEE, colours: { W: '#dff3ff' } }], 'under the list\'s own name, with nothing of the reel it was drawn for');
+    assert.deepEqual(unlisted, [{ name: 'air-tank', says: 'a diver\'s air tank', words: [] }]);
+    assert.deepEqual([had, broken], [['honey-jar'], ['torn.json']]);
+    assert.deepEqual(take(trayOf(dir, tray), { dir, seen: { 1: 'a bee' }, by }).taken, ['bee'], 'and goes in like any tray, looked at again');
   });
 
   it('leaves out what was taken for something else, what nobody looked at, and what has faults, and says why', () => {

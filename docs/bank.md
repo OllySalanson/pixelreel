@@ -157,11 +157,31 @@ Olly's Claude subscription (his ruling, 11 Dec 2026: the starter bank is not dra
 website's Claude key): one session draws a group and looks at its own sheet, another is shown
 the numbered pages and says what it sees.
 
+It stopped at 1,497 pictures of the 3,482 names (firstmate, 11 Dec 2026): by then fewer than
+half of the names asked for in a round came back known, so another round cost more than it
+added. 267 names are left out for good (`bank/tried.jsonl`), and the other 1,718 are drawn
+when a visitor's reel first needs one, by the service ("When the bank has no picture").
+
     npm run bank -- list proposed/animals-land.jsonl  # add names to the lists, or words to a listed name
     npm run bank -- todo                              # each group: listed, drawn, left
     npm run bank -- brief --group animals-land        # the brief, and the next names to draw
     npm run bank -- sheet --group animals-land --out animals.png
+    npm run bank -- gave-up engine dish-rack          # names whoever drew could not make look like themselves
     npm run bank -- check                             # everything wrong with the bank
+
+### Bringing them home
+
+What the service draws for visitors' reels is kept in the store (`bank/drawn/`), not in the
+repository. From time to time it is brought home, so the committed bank grows where people
+actually ask, and each picture is looked at once more on the way:
+
+    gcloud storage cp 'gs://pixelreel-515501-reels/bank/drawn/*.json' kept/
+    npm run bank -- home kept/ --out home/
+
+`home/tray.jsonl` holds the ones whose name (or a word it is found by) is on a list and that
+the bank lacks: look at them blind and `take` them like any tray. `home/unlisted.jsonl` holds
+the names on no list: sort them into files named by group, add them with `list`, and run
+`home` again. A file holds a name and a drawing and nothing of the reel it was drawn for.
 
 ## The bank and the library
 
