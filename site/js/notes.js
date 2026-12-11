@@ -196,6 +196,31 @@ async function thumbOf(file) {
 }
 
 /**
+ * Whether a key pressed on the make page starts a note, wherever on the page the keyboard is:
+ * a letter, a figure or a mark by itself. Not Space, which moves the page down, nor a key held
+ * with Ctrl, Alt or the command key, which is the browser's.
+ */
+export const startsNote = ({ key = '', ctrlKey = false, altKey = false, metaKey = false, isComposing = false } = {}) =>
+  [...key].length === 1 && key !== ' ' && !ctrlKey && !altKey && !metaKey && !isComposing;
+
+/**
+ * Whether what has the keyboard (`el`) takes typing or a paste itself, so the page leaves it
+ * alone: somewhere to write, a list to choose from, a player (whose keys are its own), or
+ * anything in a panel laid over the page.
+ */
+export const takesKeys = (el) => Boolean(el?.closest?.('input, textarea, select, [contenteditable], .reel, dialog'));
+
+/**
+ * `words` put into a line that says `value`, in place of what is chosen in it (`start` to
+ * `end`), as far as the `most` letters it holds allow: { value, caret, cut }, `cut` when some
+ * were left out.
+ */
+export function writtenIn(value, words, { start = value.length, end = start, most = NOTE_MAX } = {}) {
+  const fits = words.slice(0, Math.max(0, most - value.length + (end - start)));
+  return { value: value.slice(0, start) + fits + value.slice(end), caret: start + fits.length, cut: fits.length < words.length };
+}
+
+/**
  * What My notes says when more words are pasted into its line than it holds: on a reel, a
  * note is a question or a thought, so a whole letter has a better place.
  */
@@ -576,6 +601,33 @@ export function startNotes(id, { first = false } = {}) {
     }
     e.preventDefault();
     clipOn(given.file);
+  });
+  // Typed or pasted with the keyboard anywhere on the page, not in the line: it goes to the line
+  // all the same, as a search page's box takes what is typed at it. On a laptop the make page
+  // opened with the keyboard nowhere, so a question typed straight away, or a copied link
+  // pasted, went nowhere, without a word (overnight round 1, a first visit). The keyboard is
+  // not put in the line as the page opens: a phone would cover half the page with its keys, and
+  // a screen reader would start in the middle of it. Typing is taken on the make page only;
+  // beside a reel the keys are the player's.
+  const usable = () => !panel.hidden && !box.disabled && !busy;
+  if (first) {
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || !usable() || !startsNote(e) || takesKeys(e.target)) return;
+      box.focus();   // the letter itself is written by the browser, into what now has the keyboard
+    });
+  }
+  document.addEventListener('paste', (e) => {
+    if (e.defaultPrevented || !usable() || takesKeys(e.target)) return;
+    const given = givenFrom(e.clipboardData, { words: true });
+    if (!given) return;
+    e.preventDefault();
+    if (given.file) { clipOn(given.file); return; }
+    const wrote = writtenIn(box.value, given.words, { start: box.selectionStart, end: box.selectionEnd, most: first ? TEXT_MAX : NOTE_MAX });
+    box.value = wrote.value;
+    box.focus();
+    box.setSelectionRange(wrote.caret, wrote.caret);
+    box.dispatchEvent(new Event('input', { bubbles: true }));   // it grows to fit, and Make my reel turns gold
+    if (wrote.cut) says.textContent = cutShort(first);
   });
   // things to try, on the make page when its reel ends: one press makes a reel of that, and nothing else
   for (const suggestion of document.querySelectorAll('button[data-suggest]')) {
