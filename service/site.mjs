@@ -436,7 +436,7 @@ export function notesHtml(first = false, { shown = false, draws = false } = {}) 
       ${EFFORTS.map((effort) => `<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="${effort}"${effort === 'medium' ? ' checked' : ''}><span>${EFFORT_WORDS[effort]}</span></label>`).join('\n      ')}
     </span>
   </div>` : ''}
-  <button class="btn btn-gold mynotes-make" id="mynotes-make" type="button" disabled>${first ? 'Make my reel' : 'Make my next reel'}</button>
+  <button class="btn btn-gold mynotes-make" id="mynotes-make" type="button" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>${first ? 'Make my reel' : 'Make my next reel'}</button>
   <p class="mynotes-says" id="mynotes-says" role="status"></p>
   <template id="mynotes-paper">${spriteSvg(ICONS.document, { scale: 2 })}</template>
   <template id="mynotes-cross">${keyIcon(NOTE_KEYS.x)}</template>

@@ -209,6 +209,13 @@ export const startsNote = ({ key = '', ctrlKey = false, altKey = false, metaKey 
   [...key].length === 1 && key !== ' ' && !ctrlKey && !altKey && !metaKey && !isComposing;
 
 /**
+ * Whether a key pressed asks for the reel to be made: Enter with Ctrl held, or a Mac's Command,
+ * as it sends what is written wherever people write to a machine. Enter alone saves a note.
+ */
+export const makesReel = ({ key = '', ctrlKey = false, metaKey = false, altKey = false, shiftKey = false, isComposing = false, repeat = false } = {}) =>
+  key === 'Enter' && (ctrlKey || metaKey) && !altKey && !shiftKey && !isComposing && !repeat;
+
+/**
  * Whether what has the keyboard (`el`) takes typing or a paste itself, so the page leaves it
  * alone: somewhere to write, a list to choose from, a player (whose keys are its own), or
  * anything in a panel laid over the page.
@@ -409,7 +416,7 @@ export function startNotes(id, { first = false } = {}) {
 
   // Enter saves the note; Shift and Enter starts a new line in it
   box.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.ctrlKey || e.metaKey) return;   // with Ctrl or Command it makes the reel, below
     e.preventDefault();
     if (listening) stopListening({ thenSave: true });
     else save();
@@ -654,6 +661,12 @@ export function startNotes(id, { first = false } = {}) {
       box.focus();   // the letter itself is written by the browser, into what now has the keyboard
     });
   }
+  // Ctrl and Enter (a Mac's Command and Enter) is Make my reel, from the line or from anywhere on the page that takes no keys itself
+  document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || !makesReel(e) || !usable() || make.disabled || (e.target !== box && takesKeys(e.target))) return;
+    e.preventDefault();
+    make.click();
+  });
   document.addEventListener('paste', (e) => {
     if (e.defaultPrevented || !usable() || takesKeys(e.target)) return;
     const given = givenFrom(e.clipboardData, { words: true });
