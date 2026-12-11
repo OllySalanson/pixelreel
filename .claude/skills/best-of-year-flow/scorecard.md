@@ -684,9 +684,24 @@ made reel, came to the make page with no word of the reel, as if it had gone, an
 reel ready to make it again (Version 312 took it). Not faults: the reel's 0:43 when ready and
 0:42 once its page is opened again (round 123), and its row under it growing once Peter has
 recorded every line (Keep comes then, and holds its room: kept.js); the link not shown after
-Send (it is copied, and the button and the line say so). Still to look at: Make my reel bright
-while the box holds the video link it has just refused; the link broken mid-word in the box,
-youtube.c / om.
+Send (it is copied, and the button and the line say so). Measured after: Make my reel gold
+while the box held the video link it had just refused, and the refusal left up once her
+question was typed over the link (Version 313 took both). Not a fault: a long link breaks
+where the box's edge comes, youtube.c / om, as any word too long for a line does.
+
+Maureen walked again 11 December 2026, round 156, after Version 312 (1366 x 650 and a mouse,
+Make it comfy at the biggest letters with the reading ruler on and the slower voice, set on an
+earlier visit), the first walk with either, landing to coming back; marked by a fresh agent:
+Land 3, Understand 3, Start 3, Wait 5, Watch 3, Share 4, Come back 3. Those 3s rest on where
+the ruler stood, and it stood where the walk's pointer was left: the pointer moves only to what
+the walk presses (on landing, the walk put it on the chip, not the line under the headline), so
+the ruler sat beside what she read where a reader's hand takes it along the lines. Where the
+pointer was put on what she read (the wait), the marker gave 5. Not faults: the ruler out of
+the way while a reel plays (ruler.js, on purpose) and in full screen; under the bar, the
+bar's own. Measured: back from full screen the page is where it was, at the biggest letters
+and the usual ones (scroll 0 and 120, the frame and My notes unmoved): the walk's press, which
+brings what it presses to the middle, moved it, in round 152 too. To mark again with the
+pointer on what she reads.
 
 ## Why each mark under 5
 
@@ -1562,3 +1577,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Lee, a PDF: 6. Share | A kept reel says until when (Version 310): the line after Keep on a reel's page at 1536 x 730 at 125% and on a 360 phone, main and now (one line on the computer, two on the phone as before, nothing under it moved); the layout check on a reel's page at 1536 and 360, and the button-pressing check | 4 | 4, until marked again |
 | 11 Dec 2026 | Phone, slow 3G: 5. Watch | On a slow connection, the pictures wait for the words (Version 311): the gas meter reel on a 390 x 844 phone on a slow 3G connection (2 seconds' latency, 50 kilobytes a second), its scene and clock a second at a time from Play to its fifth scene, main and now (on main the clock ran up to 3 seconds ahead of Peter at the start of each scene, then stood still at its end; now it holds at the start until he speaks); a fast connection, a second a second on both; the player page on slow 3G and fast, the same on both | as P16 | as P16 |
 | 11 Dec 2026 | Priya, Back and Forward: 4. Wait | The make page has a way back to the newest reel made there (Version 312): Back 3 seconds into the wait and from the made reel, at 1280 x 800 and on a 390 phone, Make my reel pressed where it stands, main and now; where the line stands and Try one's room at 1280 x 800, 1366 x 650, 1536 x 730, 1920 x 1080, the biggest letters at 1366 x 650, 390 and 360; the frame's top against a reel's page; the layout check on the make page at 390, 1280 and 1366 with the line there, at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
+| 11 Dec 2026 | Priya, a video link: 3. Start a first reel | A link to a video is said to be one as it is put in the box (Version 313): the line and Make my reel with the link pasted in, after pressing it, and with a question typed over it, at 1280 x 800, main and now; the layout check on the make page at 1280 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
