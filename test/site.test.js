@@ -21,7 +21,7 @@ import { canRecord } from '../site/js/hearing.js';
 import { speechHere } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
-import { endAtWord, keepStarts, lengthWords, LONG_NAME, posterName, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, keepStarts, lengthWords, LONG_NAME, posterName, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -890,7 +890,7 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
-    assert.match(watch, /import \{ LONG_NAME, READY, showOf, waitingFor \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ askedToPlay, LONG_NAME, READY, showOf, waitingFor \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     assert.match(begin, /says\.textContent = waited \? READY : '';/);
@@ -2361,7 +2361,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -2381,6 +2381,7 @@ describe('before the page is drawn', () => {
       Event: class { constructor(type) { this.type = type; } }, dispatchEvent: (event) => page.heard[event.type]?.(),
       ...Object.fromEntries(Object.entries(hearing).filter(([name]) => name !== 'navigator')),
       ...(at ? { location: new URL(at, 'https://reels.example'), URLSearchParams } : {}),
+      ...(asked ? { sessionStorage: { getItem: (key) => (key === 'pixelreel-play' ? asked.note : null) }, setTimeout: (run, ms) => asked.timers.push([run, ms]) } : {}),
       ...(letters ? { setTimeout: (run, ms) => letters.timers.push([run, ms]) } : {})
     };
     page.document = {
@@ -2391,6 +2392,22 @@ describe('before the page is drawn', () => {
     page.watchers[0].run();   // the page has been read as far as the bar
     return { bar, page };
   };
+
+  it('marks a reel\'s page whose poster was pressed a moment ago, so its big Play is not drawn before it starts', () => {
+    const id = 'abcdefghijklmnopqrstuv', now = Date.now();
+    const pressed = (note, at = `/r/${id}`) => { const asked = { note, timers: [] }; return { asked, html: boot({ at, asked }).page.html }; };
+    const marked = pressed(JSON.stringify({ id, at: now - 400 }));
+    assert.equal(marked.html.dataset.asked, 'play');
+    assert.deepEqual(marked.asked.timers.map(([, ms]) => ms), [3000], 'and unmarked by itself, should the page\'s script never come');
+    marked.asked.timers[0][0]();
+    assert.equal(marked.html.dataset.asked, undefined);
+    assert.equal(pressed(JSON.stringify({ id, at: now - 16000 })).html.dataset.asked, undefined, 'pressed too long ago');
+    assert.equal(pressed(JSON.stringify({ id: 'ABCDEFGHIJKLMNOPQRSTUV', at: now })).html.dataset.asked, undefined, 'another reel');
+    assert.equal(pressed(JSON.stringify({ id, at: now }), '/yours').html.dataset.asked, undefined, 'not a reel\'s page');
+    assert.equal(pressed('{').html.dataset.asked, undefined);
+    assert.equal(pressed(null).html.dataset.asked, undefined);
+    assert.equal(boot({ at: `/r/${id}` }).page.html.dataset.asked, undefined, 'a browser with nowhere to keep the note');
+  });
 
   it('shows a page in letters chosen other than the usual ones once they are here, or after a second without them', async () => {
     // round 113: asked for only as the page was first drawn, they came after it, and it jumped from the browser's own letters to them
@@ -4224,6 +4241,75 @@ describe('the words for Claude', () => {
     assert.equal(lengthWords(76000), '1 minute 16');
     assert.equal(lengthWords(75900), '1 minute 15', 'whole seconds, as the clock in the player counts them');
     assert.equal(lengthWords(125000), '2 minutes 5');
+  });
+});
+
+describe('a poster pressed in Your reels', () => {
+  // overnight round 2, someone with a dozen reels: a poster has a Play in its foot, but pressing it opened the reel's page
+  // with another Play to press, two presses for every reel watched, where an example's poster on the home page plays at one
+  const session = () => {
+    const kept = new Map();
+    return { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k), kept };
+  };
+  const ID = 'abcdefghijklmnopqrstuv', OTHER = 'ABCDEFGHIJKLMNOPQRSTUV';
+
+  it('is noted for the move to the reel\'s page, and asked of once', () => {
+    const s = session();
+    assert.equal(askedToPlay(s, ID, 1000), false, 'nothing pressed');
+    askToPlay(s, ID, 1000);
+    assert.deepEqual(JSON.parse(s.kept.get(ASKED_TO_PLAY)), { id: ID, at: 1000 });
+    assert.equal(askedToPlay(s, ID, 1400), true);
+    assert.equal(s.kept.has(ASKED_TO_PLAY), false, 'the note is gone once read');
+    assert.equal(askedToPlay(s, ID, 1500), false, 'so the page loaded again waits for Play');
+  });
+
+  it('is for that reel only, and only for the moment its page takes to come', () => {
+    const s = session();
+    askToPlay(s, ID, 1000);
+    assert.equal(askedToPlay(s, OTHER, 1100), false, 'another reel\'s page');
+    assert.equal(s.kept.has(ASKED_TO_PLAY), false, 'and the note does not wait for the right one');
+    askToPlay(s, ID, 1000);
+    assert.equal(askedToPlay(s, ID, 1000 + ASKED_MS), false, 'too long ago');
+    askToPlay(s, ID, 5000);
+    assert.equal(askedToPlay(s, ID, 4000), false, 'a clock put back');
+    assert.equal(ASKED_MS, 15000);
+  });
+
+  it('asks nothing of a browser that keeps nothing, or keeps something else there', () => {
+    const refuses = { getItem() { throw new Error('no'); }, setItem() { throw new Error('no'); }, removeItem() {} };
+    assert.doesNotThrow(() => askToPlay(refuses, ID));
+    assert.equal(askedToPlay(refuses, ID), false);
+    assert.doesNotThrow(() => askToPlay(null, ID));
+    assert.equal(askedToPlay(null, ID), false);
+    for (const junk of ['{', '"yes"', '{"id":7}', `{"id":"${ID}"}`, `{"id":"${ID}","at":"now"}`]) {
+      const s = session();
+      s.setItem(ASKED_TO_PLAY, junk);
+      assert.equal(askedToPlay(s, ID, 1000), false, junk);
+    }
+  });
+
+  it('plays only where the browser lets a sound start with no press on the page itself', async () => {
+    const player = (play) => Object.assign(Object.create(ReelPlayer.prototype), { audio: { src: '', play } });
+    const yes = player(() => Promise.resolve());
+    assert.equal(await yes.soundAllowed(), true);
+    assert.equal(yes.audio.src, '/site/art/silence.mp3', 'asked with a sound that is none');
+    assert.equal(await player(() => Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' }))).soundAllowed(), false, 'a page opened cold from a link');
+    assert.equal(await player(() => { throw new Error('no'); }).soundAllowed(), false);
+    assert.equal(await player(() => undefined).soundAllowed(), true, 'an old browser, whose play() promises nothing, plays');
+  });
+
+  it('plays the reel as its page comes, unless Play was pressed first or the reel was still being made', () => {
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /try \{ pressed = askedToPlay\(sessionStorage, id\); \}/);
+    assert.match(watch, /const mayPlay = pressed \? player\.soundAllowed\(\) : Promise\.resolve\(false\);/, 'asked while the reel is fetched');
+    assert.match(watch, /if \(early\) player\.start\(\);\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(may\) => \{ if \(may && player\.intro && !player\.player\?\.playing\) player\.start\(\); \}\);/);
+  });
+
+  it('shows no Play for the moment before it starts: the page is marked before it is drawn, and unmarked as soon as it is known', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(css, /html\[data-asked\] \.watch \.reel-big \{ visibility: hidden; \}/);
+    assert.match(watch, /mayPlay\.then\(\(may\) => \{ if \(!may\) unasked\(\); \}\);/, 'the browser will not: Play is back at once');
+    assert.match(watch, /mayPlay\.then\(unasked\);/, 'started, or waiting after all');
   });
 });
 

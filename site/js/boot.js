@@ -61,6 +61,20 @@
   } catch {
     // nothing kept: a first visit
   }
+  // Whether this page's reel (/r/<id>) had its poster pressed a moment ago, to play it (askToPlay,
+  // reels.js): its big Play is kept out of sight from the first, rather than drawn for a third of
+  // a second and gone as the reel starts. watch.js takes the mark off as soon as the reel starts,
+  // or cannot start by itself; so does this, in case that script never comes.
+  try {
+    const id = /^\/r\/([A-Za-z0-9_-]{22})$/.exec(globalThis.location?.pathname ?? '')?.[1];
+    const asked = JSON.parse(sessionStorage.getItem('pixelreel-play') || 'null');
+    if (id && asked?.id === id && Date.now() - asked.at < 15000) {
+      root.dataset.asked = 'play';
+      setTimeout(() => { delete root.dataset.asked; }, 3000);
+    }
+  } catch {
+    // nothing asked
+  }
   // Whether the browser has a voice, for what reads the page aloud (aloud.js): said here, before
   // the page is drawn, so that "Read this page to me" is there from the start, rather than
   // appearing once the scripts have run and pushing everything under it down. Without the

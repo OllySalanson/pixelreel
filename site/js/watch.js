@@ -7,7 +7,7 @@ import { aboutReel, count, firstTime } from './count.js';
 import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, settleAsked, startNotes } from './notes.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { LONG_NAME, READY, showOf, waitingFor } from './reels.js';
+import { askedToPlay, LONG_NAME, READY, showOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -66,6 +66,16 @@ export function startWatching() {
   const big = root.querySelector('.reel-big'), words = root.querySelector('.reel-words p');
   const heading = document.getElementById('watch-title'), name = root.querySelector('.reel-title');
   const mine = mineStorage();
+  // Its poster was pressed a moment ago, on the page before (Your reels): that press asked for the reel, as a press on
+  // an example's poster plays it over the home page, so it plays as it comes, with no second Play to find, where the
+  // browser lets a sound start so (it is asked now, while the reel is fetched). Where it does not, or the page was
+  // opened any other way, it waits for Play as ever: nothing makes a sound that was not asked for.
+  let pressed = false;
+  try { pressed = askedToPlay(sessionStorage, id); } catch { /* a browser that keeps nothing */ }
+  const mayPlay = pressed ? player.soundAllowed() : Promise.resolve(false);
+  // boot.js kept the big Play out of sight for that moment: it is back as soon as the reel will not start by itself
+  const unasked = () => { delete document.documentElement.dataset.asked; };
+  mayPlay.then((may) => { if (!may) unasked(); });
   // a reel the Pixel Reel button began comes with its key after the "#": kept with the list, and gone from the address, which may be shared
   if (/(^#|&)key=/.test(location.hash)) {
     if (takeKey(mine, { id, title: heading.textContent }, location.hash)) count('make_step', { step: 'reel_begun', from: 'button' });
@@ -241,6 +251,8 @@ export function startWatching() {
     if (coming) player.takeClips(clips, true, play.guesses);
     begun = true;
     if (early) player.start();
+    else if (pressed && !waited) mayPlay.then((may) => { if (may && player.intro && !player.player?.playing) player.start(); });
+    mayPlay.then(unasked);   // started, or waiting for Play after all
   };
 
   async function look() {

@@ -128,6 +128,34 @@ export function waitingFor(play, waited = 0) {
   }
 }
 
+/** Where the browser keeps, for the move to a reel's page, that its poster was pressed there to play it. */
+export const ASKED_TO_PLAY = 'pixelreel-play';
+/** How long that lasts: the time it takes a page to come, not a visit a minute later by some other way. */
+export const ASKED_MS = 15000;
+
+/**
+ * Notes that reel `id` was pressed to be played, on a page that leads to its own (a poster in
+ * Your reels): `storage` is the browser's sessionStorage, which lasts no longer than the tab.
+ */
+export function askToPlay(storage, id, now = Date.now()) {
+  try { storage?.setItem(ASKED_TO_PLAY, JSON.stringify({ id, at: now })); } catch { /* it waits for Play, as ever */ }
+}
+
+/**
+ * Whether reel `id` was pressed to be played a moment ago, on the page before. Asked once:
+ * the note is gone when it has been read, so loading the page again, or coming back to it,
+ * waits for Play.
+ */
+export function askedToPlay(storage, id, now = Date.now()) {
+  try {
+    const kept = JSON.parse(storage?.getItem(ASKED_TO_PLAY) ?? 'null');
+    storage?.removeItem(ASKED_TO_PLAY);
+    return Boolean(kept) && kept.id === id && Number.isFinite(kept.at) && kept.at <= now && now - kept.at < ASKED_MS;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * What a reel's page says the moment a reel made while it was open can be played (watch.js): under the picture, and to a
  * screen reader. Watch, not hear: it was said to someone on a bus with the sound off (round 57), and the site says "Watch it."
