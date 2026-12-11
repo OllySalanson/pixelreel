@@ -6143,3 +6143,24 @@ they were not checked by speech-to-text this time.
 | The gas meter reel on a 390 x 844 phone on a slow 3G connection, 2.5 seconds after Play, before Peter's first recording has come: main (left), the clock at 0:02 and the title shown with nobody saying it, and now (right), the clock at 0:00 and the opening picture held until he starts |
 | --- |
 | ![Two pictures of the same reel's player, a night sky over blue hills with a moon, a bar of six scene marks, then 1. Your gas meter, Reading it takes about a minute, and Back, Pause, Next and Sound on keys. On the left the sky says GAS METER, Read it in a minute, the first mark is part filled and the clock says 0:02 / 0:39. On the right the sky is empty, no mark is filled, and the clock says 0:00 / 0:39.](log/v311-pictures-wait-for-the-words.jpg) |
+
+### Version 312
+
+- **The make page has a way back to the newest reel made there.** The browser's Back,
+  pressed while a reel was written, came back to the make page as if it had never been
+  asked for: My notes empty, Try one back, Make my reel ready to make it again, and no word
+  of it, so it read as lost, or as one to make twice (round 155, Priya); Back from the made
+  reel did the same. Now, for an hour after a reel is asked for on this device, the make
+  page says "Your newest reel: Why do airlines sell more seats than the plane has? >" over
+  the player and My notes, a link to it, called by its name, or while it is written and has
+  none, by what was asked; the reel's own page says how far it has got. It is worked out from
+  what the device keeps, so it is there as the page is drawn, and again when Back brings the
+  page from the browser's own copy. It stands where a reel's page has its line over the
+  player, with the same margins and room, so the frame starts where that page's will (121
+  and 120 at 1280 x 800), and the night's stars keep clear of it. In My notes it took two
+  lines and squeezed Try one into a strip that scrolled at 1280 x 800, 1366 x 650 and 1536 x
+  730. With no reel made here in the last hour the page is as it was.
+
+| The make page after the browser's Back: 3 seconds into the wait at 1280 x 800, main (top) and now (under it); and once the reel is made, on a 390 phone, main (left) and now (right) |
+| --- |
+| ![Four pictures of the make page on a dark night. In the first, the top of the player, Make a reel, beside My notes and Try one, with nothing over them. In the second the same, with a gold-underlined line over them: Your newest reel: Why do airlines sell more seats than the plane has? and a gold arrow. Under them, two phone pictures: on the left My notes with Try one, the line Add a note and Make my reel under the bar; on the right the same with Your newest reel: Why the sky is blue and a gold arrow over it, on two lines.](log/v312-the-way-back-to-the-newest-reel.jpg) |

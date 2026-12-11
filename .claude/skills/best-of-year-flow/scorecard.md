@@ -673,6 +673,21 @@ in the bar, as it is part of the home page, not a page of its own; the link not 
 Send (it is copied, and the button and the line say so). Olly's own: no Question says what
 happens to what is given (the paperclip's own line does, and the privacy page).
 
+Priya walked again 11 December 2026, round 155, after Version 310 (1280 x 800 and a mouse),
+trying to break it as a judge would: a YouTube link on the make page, then her question typed
+over it; the browser's Back three seconds into the wait, Forward, a reload; Play, Back and
+Forward from the made reel; Send, and coming back. Marked by a fresh agent: Land 5,
+Understand 4, Start 4, Wait 3, Watch 4, Share 4, Come back 5. Passed: the YouTube link is
+refused in plain words, and left chosen so what is typed takes its place; Forward and a
+reload come back to the reel as it is being written. Measured: Back, in the wait or from the
+made reel, came to the make page with no word of the reel, as if it had gone, and Make my
+reel ready to make it again (Version 312 took it). Not faults: the reel's 0:43 when ready and
+0:42 once its page is opened again (round 123), and its row under it growing once Peter has
+recorded every line (Keep comes then, and holds its room: kept.js); the link not shown after
+Send (it is copied, and the button and the line say so). Still to look at: Make my reel bright
+while the box holds the video link it has just refused; the link broken mid-word in the box,
+youtube.c / om.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -1546,3 +1561,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Phone, held sideways: 3. Start a first reel | Make my reel is on the first screen of a phone on its side (Version 309), as firstmate decided: My notes as wide as the page in its own frame, things to try side by side, Make my reel beside Add a note; measured at 568 x 320, 667 x 375, 740 x 360, 844 x 390, 915 x 412 and 932 x 430 at six Make it comfy settings, upright at 390 x 844 and a computer at 1280 x 480 and 1280 x 800 unchanged | 3 on a phone | 3 on a phone, until marked again |
 | 11 Dec 2026 | Lee, a PDF: 6. Share | A kept reel says until when (Version 310): the line after Keep on a reel's page at 1536 x 730 at 125% and on a 360 phone, main and now (one line on the computer, two on the phone as before, nothing under it moved); the layout check on a reel's page at 1536 and 360, and the button-pressing check | 4 | 4, until marked again |
 | 11 Dec 2026 | Phone, slow 3G: 5. Watch | On a slow connection, the pictures wait for the words (Version 311): the gas meter reel on a 390 x 844 phone on a slow 3G connection (2 seconds' latency, 50 kilobytes a second), its scene and clock a second at a time from Play to its fifth scene, main and now (on main the clock ran up to 3 seconds ahead of Peter at the start of each scene, then stood still at its end; now it holds at the start until he speaks); a fast connection, a second a second on both; the player page on slow 3G and fast, the same on both | as P16 | as P16 |
+| 11 Dec 2026 | Priya, Back and Forward: 4. Wait | The make page has a way back to the newest reel made there (Version 312): Back 3 seconds into the wait and from the made reel, at 1280 x 800 and on a 390 phone, Make my reel pressed where it stands, main and now; where the line stands and Try one's room at 1280 x 800, 1366 x 650, 1536 x 730, 1920 x 1080, the biggest letters at 1366 x 650, 390 and 360; the frame's top against a reel's page; the layout check on the make page at 390, 1280 and 1366 with the line there, at all 27 settings, and the button-pressing check | 3 | 4, until marked again |

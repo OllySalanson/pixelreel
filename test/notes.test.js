@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
-import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
+import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -271,5 +271,37 @@ describe('the line to write in, as it fills', () => {
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(js, /box\.style\.height = `\$\{grownTo\(box\.scrollHeight, getComputedStyle\(box\)\)\}px`;/);
     assert.match(js, /box\.addEventListener\('input', \(\) => \{ grow\(\); if \(box\.selectionEnd === box\.value\.length\) box\.scrollTop = box\.scrollHeight; settle\(\); \}\);/);
+  });
+});
+
+describe('the way back to the newest reel made here, on the make page', () => {
+  const now = Date.parse('2026-12-11T10:00:00Z'), id = 'a'.repeat(22), other = 'b'.repeat(22);
+  const asked = (which) => (which === id ? 'Why do airlines sell more seats than the plane has?' : '');
+
+  it('is the newest reel made on this device in the last hour, by its name', () => {
+    const reels = [{ id, title: 'Why the sky is blue', name: '', key: 'k', made: now - 60_000 }, { id: other, title: 'Older', name: '', key: 'k', made: now - 120_000 }];
+    assert.deepEqual(newestMade(reels, asked, now), { id, called: 'Why the sky is blue' });
+    assert.deepEqual(newestMade([{ ...reels[0], name: 'For Mum' }], asked, now), { id, called: 'For Mum' }, 'or what its maker has called it');
+  });
+
+  it('is called by what was asked for while it is written and has no name yet, or by nothing', () => {
+    assert.deepEqual(newestMade([{ id, title: 'Your reel', name: '', key: 'k', made: now - 3000 }], asked, now), { id, called: 'Why do airlines sell more seats than the plane has?' });
+    assert.deepEqual(newestMade([{ id: other, title: 'Your reel', name: '', key: 'k', made: now - 3000 }], asked, now), { id: other, called: '' });
+  });
+
+  it('is none for a reel only opened here, or made more than an hour ago', () => {
+    assert.equal(newestMade([{ id, title: 'Sent to me', name: '', key: '', made: 0 }], asked, now), null);
+    assert.equal(newestMade([{ id, title: 'Old', name: '', key: 'k', made: now - NEWEST_MS - 1 }], asked, now), null);
+    assert.equal(newestMade([], asked, now), null);
+  });
+
+  it("stands where a reel's page has its line over the player, so the frame does not move as that page opens", () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.make-newest \{ max-width: none; margin: 0 calc\(var\(--u\) \* 4\) 0 calc\(var\(--u\) \* 2\);/);
+    assert.match(css, /\n\.watch-what \{ max-width: none; margin: 0 calc\(var\(--u\) \* 4\) 0 calc\(var\(--u\) \* 2\);/, 'the same margins as that line');
+    assert.match(css, /\n\.watch:has\(\.make-newest\) \{ padding-top: 0\.5rem; \}\n@media \(orientation: portrait\) \{ \.watch:has\(\.make-newest\) \{ padding-top: 1rem; \} \}/, 'and the same room over it');
+    const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(js, /addEventListener\('pageshow', \(e\) => \{ if \(e\.persisted\) showNewest\(\); \}\);/, 'and comes back with Back, which brings the page as it was left');
+    assert.match(js, /line\.dataset\.quiet = '';/, 'with the night\'s stars kept clear of its words');
   });
 });
