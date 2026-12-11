@@ -93,12 +93,8 @@ if (pictures === 'stage' && process.env.PIXELREEL_CRITIC !== '0') {
 }
 // The picture bank hands every reel the pictures its stages name that the player lacks (bank.mjs):
 // the ones in bank/, and the ones drawn here, which are kept in the store beside the reels.
+// It asks the store which pictures are kept once the service answers: every reel that needs it waits for that, nobody else.
 const bank = pictures === 'stage' ? keptBank(store, createBank(), { log }) : null;
-if (bank) {
-  const seed = bank.size;
-  await bank.ready();
-  log(`the picture bank has ${bank.size} pictures${bank.size > seed ? `, ${bank.size - seed} of them drawn here and kept` : ''}`);
-}
 // A thing the bank lacks is drawn while Peter records (drawer.mjs). It needs a credential for the
 // Claude API; PIXELREEL_DRAW=0 turns it off, so a missing thing keeps its plain card, and
 // PIXELREEL_DRAW_PER_DAY (default 200) bounds what it costs.
@@ -115,13 +111,6 @@ if (bank && process.env.PIXELREEL_DRAW !== '0') {
   }
 }
 const reels = new Reels({ store, log, languages, narrators, pictures, critic, bank, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
-await reels.resume();
-const sweep = async () => {
-  const gone = await reels.sweep().catch((err) => { log(`sweep failed: ${err.message}`); return []; });
-  if (gone.length) log(`deleted ${gone.length} expired reel${gone.length === 1 ? '' : 's'}`);
-};
-await sweep();
-setInterval(sweep, 3600_000).unref();
 
 const setting = (name, fallback) => Number(process.env[name]) || fallback;
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
@@ -184,7 +173,23 @@ const extensions = (process.env.PIXELREEL_EXTENSIONS ?? '').split(',').map((id) 
 for (const id of extensions.filter((each) => !/^[a-p]{32}$/.test(each))) log(`PIXELREEL_EXTENSIONS: "${id}" is not an extension's ID (32 letters from a to p); it is ignored`);
 if (extensions.length && writer) log(`the Pixel Reel button may ask for reels from ${extensions.length === 1 ? 'one browser extension' : `${extensions.length} browser extensions`}`);
 const server = createService({ reels, baseUrl, log, limits, writer, kept: { typed: process.env.PIXELREEL_READY === '1' }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
-server.listen(port, () => log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}`));
+// It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
+// What it does on waking that reads every reel in the store (picking up the jobs a restart cut short, deleting
+// expired reels) comes after, while it answers, and so does the voice, loading all the while (voice.mjs).
+const answering = performance.now();
+server.listen(port, () => log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}; answering ${(performance.now() / 1000).toFixed(1)} seconds after starting`));
+if (bank) {
+  const seed = bank.size;
+  bank.ready().then(() => log(`the picture bank has ${bank.size} pictures${bank.size > seed ? `, ${bank.size - seed} of them drawn here and kept` : ''}`));
+}
+await reels.resume().catch((err) => log(`the jobs a restart cut short could not be picked up: ${err.message}`));
+const sweep = async () => {
+  const gone = await reels.sweep().catch((err) => { log(`sweep failed: ${err.message}`); return []; });
+  if (gone.length) log(`deleted ${gone.length} expired reel${gone.length === 1 ? '' : 's'}`);
+};
+await sweep();
+setInterval(sweep, 3600_000).unref();
+log(`awake: picked up what a restart cut short, ${((performance.now() - answering) / 1000).toFixed(1)} seconds after answering`);
 
 // The things to try on the make page, kept ready so that a press plays at once (saved.mjs). The service makes each
 // of them itself when it first starts, and again after a change to what decides a reel. Each costs what a visitor's
