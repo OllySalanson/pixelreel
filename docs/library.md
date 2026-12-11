@@ -12,8 +12,9 @@ pictures from: [bank.md](bank.md).
 
 Every reel made, by the connector or the website, gets a line in the day book
 (`service/daybook.mjs`, kept under `daybook/` in the reels' store): its title cut to a few
-words, how many scenes and of what kind, which drawings it used, what it wished the library had,
-and what the critic made of it. Never what was said, nor anything the visitor gave.
+words, how many scenes and of what kind, which drawings it used, which things it named that
+neither the library nor the picture bank had a picture of, and what the critic made of it.
+Never what was said, nor anything the visitor gave.
 
 The day's summary says how many reels were made, which had the right drawings (nothing wished
 for, nothing drawn by hand, nothing the critic could not mend), and the drawings to make, most

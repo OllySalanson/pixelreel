@@ -331,8 +331,13 @@ async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, log 
   }
 }
 
-/** A reel as it was before its recording timed its pictures (paceReel in service/pacing.mjs): the timings are the recording's, not the reel's. */
-const unpaced = (reel) => ({
+/**
+ * A reel as it was written: before its recording timed its pictures (paceReel in
+ * service/pacing.mjs: the timings are the recording's, not the reel's), and without the
+ * pictures the service handed it (Reels.pictured): its stages name them, and whoever writes
+ * it again names them too, and draws none.
+ */
+const unpaced = ({ drawings: _handed, ...reel }) => ({
   ...reel,
   scenes: reel.scenes.map((scene) => (scene.picture ? { ...scene, picture: Object.fromEntries(Object.entries(scene.picture).filter(([key]) => key !== 'every' && key !== 'start')) } : scene))
 });

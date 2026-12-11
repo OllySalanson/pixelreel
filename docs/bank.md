@@ -10,15 +10,12 @@ player. A reel that needs a bee is handed the bee to carry as one of its own dra
 `"drawings"`, [scenes.md](scenes.md)), so the reel's page, the player in a chat, the video and
 a phone with no signal all draw the same bee.
 
-**Where it stands (11 Dec 2026):** the bank, its checks and its tool are here, with the first
-pictures. The service does not fill reels from it yet; that is the next change.
-
 ## What is in it
 
 | | |
 | --- | --- |
 | `bank/names/<group>.jsonl` | What the bank should hold: each thing's `name` (`honey-jar`), what it `says` it is ("a jar of honey"), and the other `words` that find it ("honey pot"). One thing a line. |
-| `bank/pictures/<group>.jsonl` | What it holds: each picture as it passed its checks, one a line, with who drew it (`by`), the `day`, and what it was taken for by someone who was not told its name (`seen`). |
+| `bank/pictures/<group>.jsonl` | What it holds: each picture by its name, as it passed its checks, one a line, with who drew it (`by`), the `day`, and what it was taken for by someone who was not told its name (`seen`). What finds a picture is its name's words on the list, so a word added to a name finds the picture it already has. |
 
 Both are written only by `npm run bank` (`scripts/bank.mjs`), never by hand, and
 `test/bank.test.js` holds the whole bank to its checks: a picture with a fault, a name on no
@@ -27,6 +24,12 @@ list, or two pictures claiming one word fails the tests.
 A name is in one group only, and is never one the player has built in. Where the everyday
 word is taken (`heart` is the love heart, `bolt` is lightning), the bank's thing has a name
 that says which it is: `human-heart`, `metal-bolt`.
+
+Nobody in the bank is a person. Pixel Reel draws people its own way, each as who they are
+(`personLook` in `src/pictures.js`), so the bank holds no farmer and no king. A figure that
+is not a person (a statue, a scarecrow, an astronaut in a suit) is drawn so that no skin
+shows, and a part of the body drawn alone (a hand, an ear) is an outline in pale cream, so
+that it is nobody's in particular.
 
 ## Finding a picture
 
@@ -37,6 +40,76 @@ It never answers with a near thing. A bee or nothing: standing something in is w
 is there to stop.
 
     npm run bank -- find "tea bags" honeybee wasp
+
+## How a reel gets its pictures
+
+Whoever writes a reel (Claude in a chat through `make_reel`, or the website's writer) names
+what stands on its stages and draws none of it: `"is": "bee"`, `"is": "tea bag"`. The guide
+tells it to name a thing plainly, in one to three words, as a child would, and to put what
+is special about it in its label ("Worker bee").
+
+When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill` in
+`service/bank.mjs`), every name the player does not draw itself is looked up in the bank:
+
+- **The bank has it**: the picture goes into the reel's `"drawings"` under the bank's name
+  for it, and the name on the stage is written that way too ("Honeybees" becomes `bee`).
+- **Nobody has it**: a plain card stands for it, with a label that says what it is ("Tea
+  bag"), and it is drawn while Peter records (below). A card is honest where a near thing
+  is not: a shopping bag labelled "Tea bag" is the mistake the bank is there to stop. If
+  the lists of names have the thing, it goes by the name they give it ("power pylons" and
+  "transmission tower" are both `pylon`), so the picture drawn for it is found by every
+  word the lists have for it from then on.
+
+`get_reel` hands a reel back without these pictures, as it was written, so a reel that is
+changed and sent again gets them afresh.
+
+## When the bank has no picture
+
+The service draws it (`service/drawer.mjs`), on its own Claude key, while Peter records:
+
+1. Claude (`claude-fable-5-2`, thinking as little as it can) is told the palette, the house
+   style and a few of the library's drawings, and draws the thing by name, with what the
+   lists say it is where they have it ("a pylon: an electricity pylon carrying power lines").
+2. The drawing is checked for faults, and sent back once to be mended if it has any.
+3. A second Claude (`claude-sonnet-5-5`) is shown the drawing without its name and says what
+   it is. If it does not name the thing (by its name, or a word the lists find it by), the
+   drawing is made again, told what it was taken for, and looked at again.
+4. The picture takes its card's place in the reel. At medium effort the reel may be played
+   as soon as each picture has been drawn once, which is two or three seconds, about when
+   Peter's first line is ready: the looking and any drawing again go on behind it, and the
+   finished reel has the last and best of each. At high effort the reel waits for those.
+   Either way it waits only so long: after that a picture goes in as it was first drawn,
+   and one not drawn at all keeps its card.
+
+A picture that was known without its name is kept for every later reel, in the store beside
+the reels (`bank/drawn/<name>.json`, which the 30-day delete rule on `reels/` never touches).
+Only a name and a drawing are kept, never anything of the reel it was drawn for, and only a
+name that somebody who was not told it said by themselves: a name that was somebody's own
+(a person, a pet, a place) is never said that way, so it is never kept. A drawing nobody
+knew is used in that reel and goes no further. However many are kept, a service that has
+just woken asks only which names there are, and reads a picture when a reel names it.
+
+The drawer never draws a brand, a logo, a character or anything unfit for a child, and never
+a person: a name that turns out to be one ("farmer") becomes the outline of a person, who
+can be anyone. Whatever it will not or cannot draw keeps its card.
+
+How much is drawn is the reel's **drawing effort** (`DRAWS` in `service/drawer.mjs`):
+
+| Effort | What is drawn | The reel waits for | Costs about |
+| --- | --- | --- | --- |
+| `low` | Nothing: only pictures there are already. A missing thing keeps its card. | nothing | nothing |
+| `medium` (unless said) | Up to 6 missing things, each drawn again once if it was not known. | each picture's first drawing: 2 or 3 seconds (12 at most), inside the wait for Peter's first line | 1 to 3 US cents a picture |
+| `high` | Up to 10, with more thought and up to two more goes. | the last and best of each: 90 seconds at most | 5 to 10 US cents a picture |
+
+Tried on the real service on 11 Dec 2026: "How does a submarine dive?" had its submarine
+and its gas cylinder drawn and was played 16 seconds after it was asked for, 2 seconds after
+Peter's first line was ready; and the wind turbine drawn for one reel was there for the next.
+
+Two brakes bound what it costs: the most pictures a reel (above), and the most a day
+(`PIXELREEL_DRAW_PER_DAY`, 200 unless set), after which a missing thing keeps its card until
+tomorrow. `PIXELREEL_DRAW=0` turns the drawer off, and so does having no credential for the
+Claude API; the bank is used all the same. The day book notes what each reel was missing
+(its `wishes`), so the lists of names can follow what people really ask about.
 
 ## How a picture gets in
 
@@ -53,7 +126,8 @@ Every picture, whoever draws it, goes the same way:
    draws numbered pages. Somebody who has not been told what the drawings are says what each
    one is. A drawing they did not know is not taken: it is drawn again, or looked at by eye
    and passed by name (`--pass`) when their answer was as good as right ("air conditioner"
-   for the outdoor box of a heat pump).
+   for the outdoor box of a heat pump); its line then says what it was taken for, and that
+   it was passed by eye.
 4. **Taken** (`npm run bank -- take tray.jsonl --seen seen.jsonl --by "who drew them"`), with
    what it is and its words from the list of names.
 
@@ -62,6 +136,7 @@ Olly's Claude subscription (his ruling, 11 Dec 2026: the starter bank is not dra
 website's Claude key): one session draws a group and looks at its own sheet, another is shown
 the numbered pages and says what it sees.
 
+    npm run bank -- list proposed/animals-land.jsonl  # add names to the lists, or words to a listed name
     npm run bank -- todo                              # each group: listed, drawn, left
     npm run bank -- brief --group animals-land        # the brief, and the next names to draw
     npm run bank -- sheet --group animals-land --out animals.png

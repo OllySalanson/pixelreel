@@ -1,0 +1,239 @@
+{
+ "topic": "q-cats-knead",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 16,
+ "rounds": 2,
+ "firstProblems": [
+  "scene 2: picture.moves[0]: \"kit\" walks to left, where \"mum\" stands; walk it to a free spot, or have \"mum\" leave first",
+  "scene 4: picture.moves[0]: \"cat\" walks to middle, where \"bed\" stands; walk it to a free spot, or have \"bed\" leave first"
+ ],
+ "tokens": {
+  "in": 16315,
+  "out": 2644
+ },
+ "wishes": [],
+ "cents": 5.9,
+ "problems": [],
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Why cats knead",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Why cats knead",
+    "caption": "That odd pushing and paddling, explained.",
+    "say": "Your cat pushes at the blanket with both paws. It looks odd, so here's what is going on.",
+    "picture": {
+     "type": "title",
+     "text": "KNEADING",
+     "sub": "Why cats do it"
+    }
+   },
+   {
+    "title": "Kitten habit",
+    "caption": "Kittens knead to get milk.",
+    "say": "Kittens push against their mother to get the milk flowing. It's one of the first things they learn.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "mum",
+       "is": "person",
+       "spot": "left",
+       "label": "Mum cat"
+      },
+      {
+       "id": "kit",
+       "is": "baby",
+       "spot": "right",
+       "label": "Kitten"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "kit",
+       "to": "middle",
+       "cue": "push against their mother"
+      },
+      {
+       "do": "pulse",
+       "on": "mum",
+       "cue": "milk flowing"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Comfort",
+    "caption": "Grown cats keep the habit when happy.",
+    "say": "Grown cats keep it. Kneading seems to bring back that warm, safe feeling, so a cosy cat often does it.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "cat",
+       "is": "person",
+       "spot": "left",
+       "label": "Cat"
+      },
+      {
+       "id": "sofa",
+       "is": "sofa",
+       "spot": "middle"
+      },
+      {
+       "id": "heart",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "cat",
+       "with": "heart",
+       "cue": "warm, safe feeling"
+      },
+      {
+       "do": "pulse",
+       "on": "sofa",
+       "cue": "cosy cat"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Making a bed",
+    "caption": "Wild cats may have pressed down grass.",
+    "say": "It may also come from the wild, where cats pressed down grass and leaves to make a soft place to rest.",
+    "picture": {
+     "type": "stage",
+     "place": "park",
+     "things": [
+      {
+       "id": "cat",
+       "is": "person",
+       "spot": "left",
+       "label": "Cat"
+      },
+      {
+       "id": "tree",
+       "is": "tree",
+       "spot": "far-right"
+      },
+      {
+       "id": "bed",
+       "is": "bed",
+       "spot": "right",
+       "label": "Soft spot"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "cat",
+       "to": "middle",
+       "cue": "pressed down grass"
+      },
+      {
+       "do": "mark",
+       "on": "bed",
+       "with": "tick",
+       "cue": "soft place to rest"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Scent",
+    "caption": "Paws leave a scent to say mine.",
+    "say": "Cats also have scent glands in their paws. Kneading leaves a smell that says, this spot is mine.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "cat",
+       "is": "person",
+       "spot": "left",
+       "label": "Cat"
+      },
+      {
+       "id": "blanket",
+       "is": "sofa",
+       "spot": "middle",
+       "label": "Blanket"
+      }
+     ],
+     "moves": [
+      {
+       "do": "flow",
+       "from": "cat",
+       "to": "blanket",
+       "cue": "leaves a smell"
+      },
+      {
+       "do": "say",
+       "who": "cat",
+       "text": "Mine!",
+       "cue": "this spot is mine"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Remember",
+    "caption": "It is normal. Ask a vet if it seems painful.",
+    "say": "So it's normal, and usually a sign of a happy cat. If it ever seems to hurt, ask your vet.",
+    "picture": {
+     "type": "stage",
+     "place": "surgery",
+     "things": [
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-left"
+      },
+      {
+       "id": "cat",
+       "is": "person",
+       "spot": "middle",
+       "label": "Happy cat"
+      },
+      {
+       "id": "vet",
+       "is": "woman",
+       "wears": "scrubs",
+       "spot": "right",
+       "label": "Vet"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "cat",
+       "with": "heart",
+       "cue": "happy cat"
+      },
+      {
+       "do": "say",
+       "who": "vet",
+       "text": "Ask me",
+       "cue": "ask your vet"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

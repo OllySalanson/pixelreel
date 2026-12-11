@@ -1,0 +1,202 @@
+{
+ "topic": "q-plane-up",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 7.1,
+ "rounds": 1,
+ "firstProblems": [],
+ "tokens": {
+  "in": 7529,
+  "out": 1154
+ },
+ "wishes": [],
+ "cents": 2.7,
+ "problems": [],
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "How a plane stays up",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "How planes fly",
+    "caption": "Why a heavy plane stays in the air.",
+    "say": "A plane weighs as much as a hundred cars. So how does it stay up? Let's have a look.",
+    "picture": {
+     "type": "title",
+     "text": "FLYING",
+     "sub": "How a plane stays up"
+    }
+   },
+   {
+    "title": "Four forces",
+    "caption": "Four pushes act on a plane.",
+    "say": "Four pushes act on every plane: weight pulling down, lift pushing up, thrust pushing forward, and drag holding it back.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "plane",
+       "is": "plane",
+       "spot": "middle",
+       "up": true,
+       "label": "Plane"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-left"
+      }
+     ],
+     "moves": [
+      {
+       "do": "arrive",
+       "who": "plane",
+       "cue": "Four pushes"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Lift beats weight",
+       "cue": "lift pushing up"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Thrust",
+    "caption": "The engines push the plane forward.",
+    "say": "First, the engines. They push the plane forward, fast, so air rushes past the wings.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "plane",
+       "is": "plane",
+       "spot": "left",
+       "up": true,
+       "label": "Plane"
+      },
+      {
+       "id": "air",
+       "is": "cloud",
+       "spot": "right",
+       "up": true,
+       "label": "Air"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "plane",
+       "to": "middle",
+       "cue": "push the plane forward"
+      },
+      {
+       "do": "flow",
+       "from": "air",
+       "to": "plane",
+       "cue": "air rushes past"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Wing shape",
+    "caption": "Wings are tilted and curved to steer air down.",
+    "say": "The wings are curved and tilted a little. As air rushes past, they steer it downwards.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "air",
+       "is": "cloud",
+       "spot": "left",
+       "up": true,
+       "label": "Air"
+      },
+      {
+       "id": "plane",
+       "is": "plane",
+       "spot": "middle",
+       "up": true,
+       "label": "Wing"
+      },
+      {
+       "id": "ground",
+       "is": "tree",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "flow",
+       "from": "air",
+       "to": "plane",
+       "cue": "air rushes past"
+      },
+      {
+       "do": "pulse",
+       "on": "plane",
+       "cue": "steer it downwards"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Lift",
+    "caption": "Air pushed down pushes the wing up.",
+    "say": "Push air down, and the air pushes back up. That push is lift, and the faster the plane goes, the more there is.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "plane",
+       "is": "plane",
+       "spot": "middle",
+       "up": true,
+       "label": "Plane"
+      },
+      {
+       "id": "hill",
+       "is": "tree",
+       "spot": "right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "plane",
+       "cue": "pushes back up"
+      },
+      {
+       "do": "mark",
+       "on": "plane",
+       "with": "star",
+       "cue": "That push is lift"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Remember",
+    "caption": "Speed makes lift. Lift beats weight.",
+    "say": "So that's it. Engines make speed, wings turn speed into lift, and when lift beats weight, the plane climbs.",
+    "picture": {
+     "type": "list",
+     "heading": "Staying up",
+     "numbered": true,
+     "items": [
+      "Engines make speed",
+      "Wings turn speed into lift",
+      "Lift beats weight"
+     ]
+    }
+   }
+  ]
+ }
+}

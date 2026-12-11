@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// The test bench: ten fixed topics (bench/topics), written into reels by the website's own
-// writer and drawn side by side, so a change to the pictures, or to what Claude is told, is
-// seen and not guessed. See bench/README.md.
+// The test bench: fixed topics (bench/topics: ten documents, and six questions whose names
+// begin q-), written into reels by the website's own writer and drawn side by side, so a
+// change to the pictures, or to what Claude is told, is seen and not guessed. See bench/README.md.
 //
-//   npm run bench -- write <run> [--pictures stage|cards] [--model m] [--effort e] [--only topic,topic]
+//   npm run bench -- write <run> [--pictures stage|cards] [--model m] [--effort e] [--draw low|medium|high] [--only topic,topic]
 //       has the writer (service/writer.mjs) write every topic, with the service's own checks
-//       and its one round of putting a reel right, and keeps each reel, its time and its
-//       cost in bench/runs/<run>/. It costs money: about 2 to 10 US cents a topic. It needs
-//       ANTHROPIC_API_KEY.
+//       and its one round of putting a reel right, hands each reel its pictures from the
+//       picture bank as the service does, and keeps each reel, its time and its cost in
+//       bench/runs/<run>/. With --draw medium or high, a thing the bank lacks is drawn as
+//       the service draws it (service/drawer.mjs); unless said, nothing is drawn and a card
+//       stands for it. It costs money: about 2 to 10 US cents a topic, and 2 to 3 more for
+//       each picture drawn. It needs ANTHROPIC_API_KEY.
 //   npm run bench -- look <run>
 //       has the critic (service/critic.mjs) look at every reel of a run, as the service does
 //       while Peter records, and keeps what it made of them in bench/runs/<run>-looked/.
@@ -23,6 +26,7 @@ import { parseArgs } from 'node:util';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
 import { H, W } from '../src/kit.js';
+import { createBank, fill, withPictures } from '../service/bank.mjs';
 import { drawScenes } from '../service/frames.mjs';
 import { limitProblems } from '../service/limits.mjs';
 
@@ -31,7 +35,7 @@ export const TOPICS = join(ROOT, 'bench', 'topics');
 export const RUNS = join(ROOT, 'bench', 'runs');
 
 /** List prices in US dollars for a million tokens in and out, as firstmate had them on 3 Nov 2026. */
-export const PRICES = { 'claude-sonnet-5-5': [2, 10], 'claude-opus-5-5': [4, 20], 'claude-haiku-5-5': [0.1, 0.5] };
+export const PRICES = { 'claude-sonnet-5-5': [2, 10], 'claude-opus-5-5': [4, 20], 'claude-haiku-5-5': [0.1, 0.5], 'claude-fable-5-2': [8, 40] };
 
 /** The topics, by name, in a steady order. */
 export function topicNames() {
@@ -46,6 +50,25 @@ export function tokensFrom(lines) {
     if (m) { inTokens += Number(m[1]); outTokens += Number(m[2]); }
   }
   return { in: inTokens, out: outTokens };
+}
+
+/** What a token the API kept to hand costs to read back, and to keep, beside a token read afresh (Claude Fable 5.2's prices, 11 Dec 2026). */
+const KEPT = { read: 0.025, keep: 1.25 };
+
+/**
+ * What the drawer's log lines cost in US cents, each priced on the model it names
+ * ("drawer: bee, 2900 tokens in, 640 out (claude-fable-5-2), 2165 of them read back and 0
+ * newly kept to hand").
+ */
+export function drawerCents(lines) {
+  let total = 0;
+  for (const line of lines) {
+    const m = /^drawer: .*?(\d+) tokens in, (\d+) out \(([^)]+)\)(?:, (\d+) of them read back and (\d+) newly kept to hand)?/.exec(line);
+    if (!m) continue;
+    const read = Number(m[4] ?? 0), kept = Number(m[5] ?? 0);
+    total += cents(m[3], { in: Number(m[1]) - read - kept + read * KEPT.read + kept * KEPT.keep, out: Number(m[2]) });
+  }
+  return Math.round(total * 10) / 10;
 }
 
 /** What `tokens` cost on `model`, in US cents. */
@@ -65,40 +88,70 @@ export function benchProblems(raw) {
   }
 }
 
-/** A reel the writer gave, and the things it wished the library had, apart. */
-const apart = ({ wishes = [], ...reel }) => ({ reel, wishes });
+/** A reel the writer gave, apart from what it says beside it, as the service takes them apart (Reels.write): the things it wished for, the topic it files the reel under, and an "improves" that is not its to say. */
+export const apart = ({ wishes = [], topic = null, improves: _connectors, ...reel }) => ({ reel, wishes, filed: topic });
+
+/**
+ * A topic as the website would hand it to the writer: a document is writing a visitor gave,
+ * and a question (a topic whose name begins q-) is a note left on the make page.
+ */
+export const sourceOf = (topic, text) => (topic.startsWith('q-') ? { kind: 'notes', notes: [text.trim()] } : { kind: 'text', text });
 
 /** The kinds of picture a reel chose, a scene at a time. */
 export const kindsOf = (reel) => (reel?.scenes ?? []).map((scene) => scene.picture?.type ?? 'card');
 
-async function write(run, { model, effort, only, pictures }) {
+async function write(run, { model, effort, only, pictures, draw }) {
   const { createWriter } = await import('../service/writer.mjs');
   const dir = join(RUNS, run);
   mkdirSync(dir, { recursive: true });
+  // as the service does: a reel is handed the pictures its stages name, from the bank, before it is checked
+  const bank = pictures === 'stage' ? createBank() : null;
+  const drawLogs = [];
+  const drawer = bank && draw !== 'low' ? (await import('../service/drawer.mjs')).createDrawer({ listed: bank.named, log: (line) => drawLogs.push(line) }) : null;
   for (const topic of only ?? topicNames()) {
     const text = readFileSync(join(TOPICS, `${topic}.txt`), 'utf8');
     const logs = [];
     const writer = createWriter({ model, effort, pictures, log: (line) => logs.push(line) });
-    const source = { kind: 'text', text };
+    const source = sourceOf(topic, text);
     const started = Date.now();
-    let reel = null, problems = [], rounds = 1, error = null, wishes = [], firstProblems = [];
+    let reel = null, given, problems = [], rounds = 1, error = null, wishes = [], filed = null, firstProblems = [], found = [], missing = [], written = 0;
+    const pictured = (given) => {
+      const filled = bank ? fill({ format: 'pixelreel/1', ...given }, bank) : { raw: { format: 'pixelreel/1', ...given }, found: [], missing: [] };
+      ({ found, missing } = filled);
+      return filled.raw;
+    };
     try {
-      reel = await writer(source);
-      ({ reel, wishes } = apart(reel));
-      problems = benchProblems({ format: 'pixelreel/1', ...reel });
+      ({ reel: given, wishes, filed } = apart(await writer(source)));
+      reel = pictured(given);
+      problems = benchProblems(reel);
       if (problems.length) {
-        rounds = 2;   // as the service does: one chance to put it right
+        rounds = 2;   // as the service does: one chance to put it right, from the reel as it was written
         firstProblems = problems;
-        ({ reel, wishes } = apart(await writer(source, { before: reel, problems })));
-        problems = benchProblems({ format: 'pixelreel/1', ...reel });
+        ({ reel: given, wishes, filed } = apart(await writer(source, { before: given, problems })));
+        reel = pictured(given);
+        problems = benchProblems(reel);
       }
+      written = Math.round((Date.now() - started) / 100) / 10;
     } catch (err) {
       error = err.message;
     }
+    // and a thing the bank lacks is drawn, as it is while Peter records
+    const drawn = { names: [], seconds: 0, cents: 0, log: [] };
+    if (reel && drawer && missing.length && !problems.length) {
+      const from = drawLogs.length, began = Date.now(), made = {};
+      await Promise.all(missing.map(async (name) => {
+        const one = await drawer(name, { effort: draw });
+        if (one?.person) made[name] = 'person';
+        if (one?.picture) { made[name] = one.picture; drawn.names.push(`${name}${one.known ? '' : ` (taken for "${one.seen}")`}`); }
+      }));
+      reel = withPictures(reel, made);
+      Object.assign(drawn, { seconds: Math.round((Date.now() - began) / 100) / 10, log: drawLogs.slice(from), cents: drawerCents(drawLogs.slice(from)) });
+    }
     const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs);
-    const kept = { topic, model, effort, pictures, seconds, rounds, firstProblems, tokens, wishes, cents: cents(model, tokens), problems, ...(error ? { error } : {}), reel: reel && { format: 'pixelreel/1', ...reel } };
+    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, tokens, wishes, filed, cents: Math.round((cents(model, tokens) + drawn.cents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, draw, drawn } } : {}), ...(error ? { error } : {}), reel };
     writeFileSync(join(dir, `${topic}.json`), `${JSON.stringify(kept, null, 1)}\n`);
-    console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(kept.cents).padStart(5)} c  ${error ? `FAILED: ${error}` : `${kindsOf(reel).join(' ')}${problems.length ? `  (${problems.length} problems left)` : ''}`}`);
+    const banked = found.length || missing.length ? `  [bank: ${found.join(', ') || 'none'}; ${drawn.names.length ? `drawn: ${drawn.names.join(', ')}` : `missing: ${missing.join(', ') || 'none'}`}]` : '';
+    console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(kept.cents).padStart(5)} c  ${error ? `FAILED: ${error}` : `${kindsOf(reel).join(' ')}${problems.length ? `  (${problems.length} problems left)` : ''}${banked}`}`);
   }
 }
 
@@ -181,7 +234,7 @@ async function sheet(runs, { out, only }) {
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string', default: 'claude-sonnet-5-5' }, effort: { type: 'string', default: 'low' }, only: { type: 'string' }, out: { type: 'string' } }
+    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string', default: 'claude-sonnet-5-5' }, effort: { type: 'string', default: 'low' }, draw: { type: 'string', default: 'low' }, only: { type: 'string' }, out: { type: 'string' } }
   });
   const [command, ...names] = positionals, only = values.only?.split(',').map((t) => t.trim()).filter(Boolean);
   for (const topic of only ?? []) if (!topicNames().includes(topic)) throw new Error(`there is no topic called ${topic}; there are ${topicNames().join(', ')}`);

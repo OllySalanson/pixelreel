@@ -1,0 +1,196 @@
+{
+ "topic": "q-yawning",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 7,
+ "rounds": 1,
+ "firstProblems": [],
+ "tokens": {
+  "in": 7529,
+  "out": 1062
+ },
+ "wishes": [],
+ "cents": 2.6,
+ "problems": [],
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Why yawning is catching",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Catching yawns",
+    "caption": "Why does one yawn set off another?",
+    "say": "You see someone yawn, and suddenly you're yawning too. Why is that? Let's have a look.",
+    "picture": {
+     "type": "title",
+     "text": "YAWN",
+     "sub": "Why is it catching?"
+    }
+   },
+   {
+    "title": "It spreads",
+    "caption": "Seeing a yawn can start your own.",
+    "say": "Watch someone yawn, and you often yawn a moment later. Hearing one, or even reading about one, can do it.",
+    "picture": {
+     "type": "stage",
+     "place": "park",
+     "things": [
+      {
+       "id": "a",
+       "is": "woman",
+       "spot": "left",
+       "label": "Yawning"
+      },
+      {
+       "id": "b",
+       "is": "man",
+       "spot": "middle"
+      },
+      {
+       "id": "c",
+       "is": "girl",
+       "spot": "right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "say",
+       "who": "a",
+       "text": "Yaaawn!",
+       "cue": "someone yawn"
+      },
+      {
+       "do": "wave",
+       "from": "a",
+       "to": "b",
+       "cue": "you often yawn"
+      },
+      {
+       "do": "say",
+       "who": "b",
+       "text": "Yaaawn!",
+       "cue": "a moment later"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Copying",
+    "caption": "One idea: we copy each other without noticing.",
+    "say": "One idea is that we copy the people around us without thinking. It may be part of how we tune in to each other.",
+    "picture": {
+     "type": "stage",
+     "place": "park",
+     "things": [
+      {
+       "id": "a",
+       "is": "woman",
+       "spot": "left"
+      },
+      {
+       "id": "b",
+       "is": "man",
+       "spot": "middle"
+      },
+      {
+       "id": "c",
+       "is": "girl",
+       "spot": "right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "say",
+       "who": "a",
+       "text": "Yaaawn!",
+       "cue": "copy the people"
+      },
+      {
+       "do": "mark",
+       "on": "b",
+       "with": "heart",
+       "cue": "tune in"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Closer people",
+    "caption": "It seems to spread more between people who are close.",
+    "say": "Studies suggest it spreads more between friends and family than between strangers. But scientists still argue about exactly why.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "a",
+       "is": "older-woman",
+       "spot": "left"
+      },
+      {
+       "id": "b",
+       "is": "girl",
+       "spot": "middle"
+      },
+      {
+       "id": "c",
+       "is": "man",
+       "spot": "far-right",
+       "label": "Stranger"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "b",
+       "with": "heart",
+       "cue": "friends and family"
+      },
+      {
+       "do": "mark",
+       "on": "c",
+       "with": "question",
+       "cue": "scientists still argue"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Not rude",
+    "caption": "Yawning is not always about being tired.",
+    "say": "And it isn't always tiredness or boredom. Nobody has one tidy answer yet, so don't feel bad if it gets you.",
+    "picture": {
+     "type": "stage",
+     "place": "bedroom",
+     "things": [
+      {
+       "id": "a",
+       "is": "person",
+       "spot": "left"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "a",
+       "with": "clock",
+       "cue": "tiredness or boredom"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Yaaawn! Sorry!",
+       "cue": "gets you"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

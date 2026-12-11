@@ -1,0 +1,99 @@
+{"name":"map","says":"a folded map","words":["road map","paper map"]}
+{"name":"signpost","says":"a signpost with pointing arms","words":["fingerpost"]}
+{"name":"torch","says":"an electric torch","words":["flashlight"]}
+{"name":"binoculars","says":"a pair of binoculars","words":["field glasses"]}
+{"name":"campfire","says":"a campfire","words":[]}
+{"name":"kindling","says":"a bundle of kindling sticks","words":["bundle of sticks","firewood sticks","twigs"]}
+{"name":"sleeping-bag","says":"a sleeping bag","words":[]}
+{"name":"lantern","says":"a camping lantern","words":["camp lantern","storm lantern"]}
+{"name":"bench","says":"a park bench","words":["park bench"]}
+{"name":"street-lamp","says":"a street lamp","words":["streetlight","lamp post"]}
+{"name":"fountain","says":"a fountain","words":["ornamental fountain"]}
+{"name":"postcard","says":"a postcard","words":[]}
+{"name":"anchor","says":"an anchor","words":["ships anchor"]}
+{"name":"lifebuoy","says":"a lifebuoy","words":["life ring","lifebelt","life preserver"]}
+{"name":"buoy","says":"a buoy floating at sea","words":[]}
+{"name":"passport-stamp","says":"a passport stamp","words":["visa stamp","entry stamp"]}
+{"name":"luggage-trolley","says":"a trolley of suitcases","words":["suitcase trolley","baggage trolley","luggage cart","airport trolley"]}
+{"name":"wheeled-suitcase","says":"a suitcase on wheels with a pull handle","words":["cabin bag","trolley case","roller bag","carry on"]}
+{"name":"beach-umbrella","says":"a beach umbrella","words":["parasol","sunshade","beach parasol"]}
+{"name":"deckchair","says":"a deckchair","words":["beach chair"]}
+{"name":"sandcastle","says":"a sandcastle","words":[]}
+{"name":"bucket-and-spade","says":"a bucket and spade","words":["beach bucket","seaside bucket","pail and shovel"]}
+{"name":"boarding-pass","says":"a boarding pass","words":["plane ticket","flight ticket","boarding card"]}
+{"name":"luggage-tag","says":"a luggage tag","words":["luggage label","baggage tag"]}
+{"name":"departure-board","says":"a departure board","words":["departures board","arrivals board","flight board"]}
+{"name":"world-map","says":"a flat map of the world","words":["map of the world"]}
+{"name":"route-map","says":"a map of coloured lines and stops","words":["metro map","underground map","subway map","tube map"]}
+{"name":"guidebook","says":"a travel guidebook","words":["travel guide"]}
+{"name":"phrasebook","says":"a phrasebook for another language","words":["language guide"]}
+{"name":"bus-stop","says":"a bus stop with its shelter","words":[]}
+{"name":"ticket-machine","says":"a ticket machine","words":[]}
+{"name":"ticket-barrier","says":"a station ticket barrier","words":["ticket gate"]}
+{"name":"timetable","says":"a timetable on a board","words":["schedule"]}
+{"name":"sun-lounger","says":"a sun lounger","words":["sunbed","lounger"]}
+{"name":"rubber-ring","says":"an inflatable rubber ring","words":["swim ring","swimming ring","pool ring","inflatable ring"]}
+{"name":"life-jacket","says":"a life jacket","words":["life vest","buoyancy aid"]}
+{"name":"head-torch","says":"a head torch","words":["headlamp"]}
+{"name":"camping-stove","says":"a camping stove","words":["camp stove"]}
+{"name":"camping-chair","says":"a folding camping chair","words":["camp chair"]}
+{"name":"vacuum-flask","says":"a flask for hot drinks","words":["drinks flask","flask of tea"]}
+{"name":"cool-box","says":"a cool box","words":["cooler","ice box"]}
+{"name":"picnic-basket","says":"a picnic basket","words":["picnic hamper","hamper"]}
+{"name":"picnic-blanket","says":"a checked picnic blanket","words":["picnic rug"]}
+{"name":"picnic-table","says":"a picnic table with benches","words":["picnic bench"]}
+{"name":"hammock","says":"a hammock","words":[]}
+{"name":"drinking-fountain","says":"a drinking fountain","words":["water fountain","bubbler"]}
+{"name":"ships-wheel","says":"a ship's wheel","words":["ship wheel","helm"]}
+{"name":"knot","says":"a knot in a rope","words":["rope knot"]}
+{"name":"message-bottle","says":"a bottle with a message inside","words":["message in a bottle","bottle with a note"]}
+{"name":"ship-in-bottle","says":"a model ship in a bottle","words":["ship in a bottle","bottle ship"]}
+{"name":"travel-pillow","says":"a neck pillow for travelling","words":["neck pillow"]}
+{"name":"travel-adaptor","says":"a travel plug adaptor","words":["plug adaptor","travel adapter","plug adapter"]}
+{"name":"sleep-mask","says":"a sleep mask","words":["eye mask"]}
+{"name":"wash-bag","says":"a wash bag","words":["toiletry bag","sponge bag","toilet bag"]}
+{"name":"hotel-key","says":"a hotel room key on a fob","words":["room key"]}
+{"name":"door-hanger","says":"a do not disturb sign on a door handle","words":["do not disturb sign"]}
+{"name":"reception-bell","says":"a bell on a reception desk","words":["desk bell","service bell","hotel bell"]}
+{"name":"baggage-carousel","says":"an airport baggage carousel","words":["luggage carousel","baggage belt","baggage reclaim"]}
+{"name":"bag-scanner","says":"an airport bag scanner with a case on its belt","words":["luggage scanner","baggage scanner","security scanner"]}
+{"name":"world-clocks","says":"a row of clocks showing different times","words":["time zone clocks","time zones"]}
+{"name":"selfie-stick","says":"a phone on a selfie stick","words":[]}
+{"name":"windbreak","says":"a striped beach windbreak","words":[]}
+{"name":"air-bed","says":"an inflatable air bed","words":["air mattress","inflatable mattress"]}
+{"name":"roll-mat","says":"a rolled camping mat","words":["sleeping mat","camping mat","foam mat"]}
+{"name":"camp-bed","says":"a folding camp bed","words":["camping bed","folding bed"]}
+{"name":"lifeguard-chair","says":"a lifeguard's tall chair","words":["lifeguard station"]}
+{"name":"mooring-post","says":"a mooring post with a rope","words":["mooring bollard"]}
+{"name":"lobster-pot","says":"a lobster pot","words":["crab pot","creel"]}
+{"name":"distress-flare","says":"a distress flare","words":["flare","signal flare"]}
+{"name":"groyne","says":"a wooden groyne on a beach","words":["groin"]}
+{"name":"tent-peg","says":"a tent peg","words":["tent stake"]}
+{"name":"water-canteen","says":"a water canteen on a strap","words":["canteen"]}
+{"name":"water-carrier","says":"a water carrier with a tap","words":["water container","water jerrycan"]}
+{"name":"toasted-marshmallow","says":"a marshmallow toasting on a stick","words":["marshmallow on a stick","roasted marshmallow"]}
+{"name":"walking-pole","says":"a walking pole","words":["trekking pole","hiking pole","hiking stick"]}
+{"name":"insect-repellent","says":"a can of insect repellent","words":["bug spray","mosquito spray","insect spray"]}
+{"name":"mosquito-net","says":"a mosquito net over a bed","words":["bed net"]}
+{"name":"snowshoes","says":"a pair of snowshoes","words":[]}
+{"name":"ice-axe","says":"an ice axe","words":[]}
+{"name":"cairn","says":"a cairn, a pile of stones marking a path","words":["stone pile","pile of stones","stone stack"]}
+{"name":"stile","says":"a wooden stile over a fence","words":[]}
+{"name":"trig-point","says":"a trig point, a stone pillar on a hilltop","words":["trig pillar","triangulation pillar"]}
+{"name":"waymarker","says":"a short post with an arrow marking a path","words":["waymark","trail marker","footpath marker"]}
+{"name":"milestone","says":"a milestone at the roadside","words":["mile marker"]}
+{"name":"stepping-stones","says":"a row of stepping stones","words":[]}
+{"name":"dry-stone-wall","says":"a dry stone wall","words":["stone wall"]}
+{"name":"woodland-den","says":"a den built of branches","words":["stick den","branch shelter"]}
+{"name":"zip-wire","says":"a zip wire","words":["zip line","flying fox"]}
+{"name":"contour-lines","says":"a set of contour lines from a map","words":["contours","map contours","contour map"]}
+{"name":"seaside-telescope","says":"a coin telescope on a stand at a viewpoint","words":["viewpoint telescope","tower viewer","coin telescope"]}
+{"name":"travel-trunk","says":"an old travel trunk","words":["steamer trunk"]}
+{"name":"bollard","says":"a street bollard","words":[]}
+{"name":"fire-hydrant","says":"a fire hydrant","words":["hydrant"]}
+{"name":"parking-meter","says":"a parking meter","words":[]}
+{"name":"bike-rack","says":"a bike rack","words":["cycle rack","bike stand","bicycle rack"]}
+{"name":"notice-board","says":"a notice board","words":["bulletin board"]}
+{"name":"information-board","says":"a map board that shows where you are","words":["you are here board","map board"]}
+{"name":"street-sign","says":"a street name sign","words":["street name","road name sign"]}
+{"name":"litter","says":"a few bits of dropped litter","words":["dropped rubbish"]}

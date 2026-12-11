@@ -4,13 +4,14 @@
 //
 //   npm run bank -- list proposed/animals-land.jsonl proposed/food.jsonl
 //       adds proposed names to the lists (a file's name is its group): each { "name", "says",
-//       "words" }. A name the player or the bank has is left out, and so is a word that
-//       another thing is found by; it says which, and why.
+//       "words" }. A name the player has is left out, and so is a word that another thing is
+//       found by; it says which, and why. A name the lists have already gains any new word.
 //   npm run bank -- todo
 //       each group: how many names it lists, how many are drawn, how many are left.
-//   npm run bank -- brief [--group animals-land] [--most 40]
+//   npm run bank -- brief [--group animals-land] [--most 40] [--skip 40]
 //       what whoever draws is told: the palette, the house style, the library's own drawings
-//       to match, and the next names to draw. Made from the code, so it is never out of step.
+//       to match, and the next names to draw (after the first --skip of them, for handing a
+//       group out in several lots). Made from the code, so it is never out of step.
 //   npm run bank -- faults tray.jsonl
 //       what is wrong with each drawing in a tray (a file of drawings, one a line).
 //   npm run bank -- sheet tray.jsonl --out sheet.png [--blind]
@@ -33,7 +34,7 @@ import { parseArgs } from 'node:util';
 import { THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { DRAWN_MAX } from '../src/stage.js';
-import { BANK_DIR, createBank, filedUnder, namesIt, nameFaults, pictureFaults, readLines, readNames, readPictures, trimmed } from '../service/bank.mjs';
+import { BANK_DIR, createBank, filedUnder, namesIt, nameFaults, pictureFaults, readLines, readNames, readPictures, trimmed, WORDS_MAX } from '../service/bank.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -47,7 +48,7 @@ const LETTERS = {
 const EXAMPLES = ['letter', 'kettle', 'guitar', 'gas-meter', 'laptop', 'tree', 'piggy-bank'];
 
 /** A picture as its line in the bank: its fields in one order, so a change shows as one line. */
-const lineOf = ({ name, says, words, rows, colours, by, day, seen }) => JSON.stringify({ name, says, words: words ?? [], rows, ...(colours && Object.keys(colours).length ? { colours } : {}), by, day, seen });
+const lineOf = ({ name, rows, colours, by, day, seen }) => JSON.stringify({ name, rows, ...(colours && Object.keys(colours).length ? { colours } : {}), by, day, seen });
 
 /** Everything wrong with the bank in `dir`, as messages: [] when it is sound. */
 export function bankFaults(dir = BANK_DIR) {
@@ -79,48 +80,65 @@ export function bankFaults(dir = BANK_DIR) {
 
 /**
  * Adds proposed names to the bank's lists in `dir`: `proposed` is { group: [{ name, says, words }] }.
- * What is listed already stays as it is. Resolves to { added, left: [{ name, why }], dropped: [{ name, word, why }] }:
- * a name left out (it has a fault, or the player or a list has it), and a word dropped from a
- * name that was added (another thing is found by it).
+ * A name listed already stays where it is, as what it is, and gains any new word proposed for
+ * it. Gives { added, widened, left: [{ name, why }], dropped: [{ name, word, why }] }: how
+ * many names were added and how many gained a word, each name left out (it has a fault, or
+ * the player or a list has it), and each word dropped (another thing is found by it).
  */
 export function listNames(proposed, { dir = BANK_DIR } = {}) {
-  const lists = new Map(), claimed = new Map(), left = [], dropped = [];
-  let added = 0;
+  const lists = new Map(), listed = new Map(), claimed = new Map(), left = [], dropped = [];
+  let added = 0, widened = 0;
   const claim = (text, name) => { for (const key of filedUnder(text)) claimed.set(key, name); };
   const holder = (text) => filedUnder(text).map((key) => claimed.get(key)).find(Boolean);
   for (const entry of readNames(dir).filter((e) => e.broken === undefined)) {
+    entry.words = [...(entry.words ?? [])];
     lists.set(entry.group, [...(lists.get(entry.group) ?? []), entry]);
+    listed.set(entry.name, entry);
     claim(entry.name, entry.name);
     for (const word of entry.words ?? []) claim(word, entry.name);
   }
   // every proposed name is claimed before any word, so a thing keeps its own name over another's word for it
-  const fresh = [];
+  const fresh = [], again = [];
   for (const [group, entries] of Object.entries(proposed)) {
     for (const entry of entries) {
       const name = entry?.name ?? entry?.broken ?? '?', faults = entry?.broken !== undefined ? ['this line is not JSON'] : nameFaults({ ...entry, words: [] });
-      const why = faults.length ? faults.join('; ') : holder(entry.name) ? `${holder(entry.name) === entry.name ? 'it is listed already' : `${holder(entry.name)} is found by that name`}` : null;
+      if (!faults.length && listed.has(entry.name)) { again.push(entry); continue; }   // listed already: it may still gain a word
+      const why = faults.length ? faults.join('; ') : holder(entry.name) ? `${holder(entry.name)} is found by that name` : null;
       if (why) { left.push({ name, why }); continue; }
       claim(entry.name, entry.name);
-      fresh.push({ group, entry });
+      const taken = { group, name: entry.name, says: entry.says.trim(), words: [] };
+      listed.set(entry.name, taken);
+      fresh.push({ entry, taken });
     }
   }
-  for (const { group, entry } of fresh) {
-    const words = [];
-    for (const word of Array.isArray(entry.words) ? entry.words : []) {
-      const fault = nameFaults({ name: entry.name, says: entry.says, words: [word] }).length ? 'it is not a plain word in small letters' : null;
+  /** Gives a listed name the proposed words that are sound and nobody else's, up to the most a name may have. How many it gained. */
+  const gain = (taken, words) => {
+    let gained = 0;
+    for (const word of Array.isArray(words) ? words : []) {
+      const fault = nameFaults({ name: taken.name, says: taken.says, words: [word] }).length ? 'it is not a plain word in small letters' : null;
       const other = fault ? null : holder(word);
-      if (fault || other) { if (other !== entry.name) dropped.push({ name: entry.name, word: String(word), why: fault ?? `${other} is found by it` }); continue; }
-      claim(word, entry.name);
-      words.push(word);
+      if (fault || other) { if (other !== taken.name) dropped.push({ name: taken.name, word: String(word), why: fault ?? `${other} is found by it` }); continue; }
+      if (taken.words.length >= WORDS_MAX) { dropped.push({ name: taken.name, word, why: `a name is found by ${WORDS_MAX} other words at most` }); continue; }
+      claim(word, taken.name);
+      taken.words.push(word);
+      gained++;
     }
-    lists.set(group, [...(lists.get(group) ?? []), { group, name: entry.name, says: entry.says.trim(), words: words.slice(0, 8) }]);
+    return gained;
+  };
+  for (const { entry, taken } of fresh) {
+    gain(taken, entry.words);
+    lists.set(taken.group, [...(lists.get(taken.group) ?? []), taken]);
     added++;
   }
-  if (added) {
+  for (const entry of again) {
+    if (gain(listed.get(entry.name), entry.words)) widened++;
+    else left.push({ name: entry.name, why: 'it is listed already' });
+  }
+  if (added || widened) {
     mkdirSync(join(dir, 'names'), { recursive: true });
     for (const [group, entries] of lists) writeFileSync(join(dir, 'names', `${group}.jsonl`), `${entries.map(({ name, says, words }) => JSON.stringify({ name, says, words: words ?? [] })).join('\n')}\n`);
   }
-  return { added, left, dropped };
+  return { added, widened, left, dropped };
 }
 
 /** What whoever draws is told, with the `names` to draw ([{ name, says }]). */
@@ -160,6 +178,9 @@ own at most, and only when the thing needs them.
   (one k pixel, or w with a k dot), looks friendly, and faces left.
 - Never a brand, a logo, a character from a film, game, book or cartoon, or a real person.
   Draw the plain, generic thing.
+- Never a human being: Pixel Reel draws people its own way, each as who they are. Where a
+  name is a figure (a statue, a scarecrow, a snowman, an astronaut in a suit), draw it so
+  that no skin shows and nobody could take it for a particular kind of person.
 - Symmetrical things are drawn symmetrical. Curves are stepped evenly (2, 1, 1, 2), not jagged.
 
 ## The library's own drawings, to match
@@ -251,7 +272,7 @@ export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false
       : null;
     inTray.add(drawing.name);
     if (why) { left.push({ name: drawing.name, why }); continue; }
-    const picture = { name: entry.name, says: entry.says, words: entry.words ?? [], rows: drawing.rows, colours: drawing.colours, by, day, seen: said || 'passed by eye' };
+    const picture = { name: entry.name, rows: drawing.rows, colours: drawing.colours, by, day, seen: !said ? 'passed by eye' : namesIt(entry, said) ? said : `${said} (passed by eye)` };
     groups.set(entry.group, [...(groups.get(entry.group) ?? []).filter((p) => p.name !== entry.name), picture]);
     taken.push(entry.name);
   }
@@ -268,17 +289,17 @@ export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { group: { type: 'string' }, most: { type: 'string' }, out: { type: 'string' }, blind: { type: 'boolean' }, seen: { type: 'string' }, pass: { type: 'string' }, again: { type: 'boolean' }, by: { type: 'string' }, dir: { type: 'string' } }
+    options: { group: { type: 'string' }, most: { type: 'string' }, skip: { type: 'string' }, out: { type: 'string' }, blind: { type: 'boolean' }, seen: { type: 'string' }, pass: { type: 'string' }, again: { type: 'boolean' }, by: { type: 'string' }, dir: { type: 'string' } }
   });
   const [command, ...rest] = positionals, dir = values.dir ?? BANK_DIR;
   const names = () => readNames(dir).filter((entry) => entry.broken === undefined), pictures = () => readPictures(dir).filter((picture) => picture.broken === undefined);
 
   if (command === 'list') {
     const proposed = Object.fromEntries(rest.map((file) => [basename(file).replace(/\.jsonl$/, ''), readLines(file)]));
-    const { added, left, dropped } = listNames(proposed, { dir });
+    const { added, widened, left, dropped } = listNames(proposed, { dir });
     for (const { name, why } of left) console.log(`left out: ${name}: ${why}`);
     for (const { name, word, why } of dropped) console.log(`${name}: without "${word}": ${why}`);
-    console.log(`${added} names added to the lists, ${left.length} left out, ${dropped.length} words dropped`);
+    console.log(`${added} names added to the lists, ${widened} given more words, ${left.length} left out, ${dropped.length} words dropped`);
     const faults = bankFaults(dir);
     for (const fault of faults) console.log(`the bank: ${fault}`);
     process.exitCode = faults.length ? 1 : 0;
@@ -295,7 +316,8 @@ async function main() {
     console.log(`${'the whole bank'.padEnd(20)} ${String(all).padStart(4)} listed ${String(done).padStart(5)} drawn ${String(all - done).padStart(5)} left`);
   } else if (command === 'brief') {
     const drawn = new Set(pictures().map((picture) => picture.name));
-    const next = values.group ? names().filter((entry) => entry.group === values.group && !drawn.has(entry.name)).slice(0, Number(values.most) || 40) : [];
+    const skip = Number(values.skip) || 0;
+    const next = values.group ? names().filter((entry) => entry.group === values.group && !drawn.has(entry.name)).slice(skip, skip + (Number(values.most) || 40)) : [];
     process.stdout.write(brief(next));
   } else if (command === 'faults') {
     const tray = readTray(rest[0]), bad = tray.filter((drawing) => drawing.faults.length);

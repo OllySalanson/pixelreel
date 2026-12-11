@@ -1,0 +1,145 @@
+{"name":"tablet","says":"a tablet computer with a touch screen","words":["tablet computer","touchscreen tablet"]}
+{"name":"smart-watch","says":"a smart watch with a square screen","words":["fitness watch","digital smart watch"]}
+{"name":"smart-speaker","says":"a smart speaker that listens and answers","words":["voice assistant","talking speaker","home assistant speaker"]}
+{"name":"games-console","says":"a games console with its controller","words":["game console","video game console","console","gaming console"]}
+{"name":"drone","says":"a small flying drone with four propellers","words":["quadcopter","camera drone","flying drone"]}
+{"name":"robot","says":"a friendly boxy robot","words":["bot","humanoid robot","robots"]}
+{"name":"monitor","says":"a computer monitor on its stand","words":["computer screen","computer monitor","display","screen"]}
+{"name":"computer-keyboard","says":"a computer keyboard with rows of keys","words":["typing keyboard","pc keyboard","qwerty keyboard"]}
+{"name":"computer-mouse","says":"a computer mouse with its wire","words":["pc mouse","mouse for a computer","wireless mouse"]}
+{"name":"usb-stick","says":"a USB memory stick","words":["memory stick","flash drive","usb drive","thumb drive","pen drive"]}
+{"name":"usb-cable","says":"a USB cable with a plug at each end","words":["usb lead","charging cable","charger cable","usb wire","phone cable"]}
+{"name":"phone-charger","says":"a phone charger plug with its cable","words":["charger","wall charger","charging plug","mobile charger"]}
+{"name":"earbuds","says":"a pair of wireless earbuds in their case","words":["wireless earphones","earphones","in ear headphones"]}
+{"name":"remote-control","says":"a TV remote control","words":["remote","tv remote","zapper","clicker"]}
+{"name":"radio","says":"a portable radio with an aerial","words":["radio set","transistor radio","fm radio","portable radio"]}
+{"name":"webcam","says":"a webcam clipped on top of a screen","words":["web camera","computer camera","video call camera"]}
+{"name":"microchip","says":"a black microchip with metal legs","words":["chip","computer chip","silicon chip","integrated circuit"]}
+{"name":"circuit-board","says":"a green circuit board with tracks and parts","words":["printed circuit board","pcb","electronics board"]}
+{"name":"hard-drive","says":"a hard drive opened to show its spinning disk","words":["hard disk","hard disk drive","hdd","disk drive"]}
+{"name":"cable","says":"a coiled cable","words":["cord","coil of cable"]}
+{"name":"satellite-dish","says":"a satellite dish on a wall bracket","words":["tv dish","dish aerial","satellite tv dish"]}
+{"name":"tv-aerial","says":"a rooftop TV aerial","words":["aerial","antenna","tv antenna","television aerial"]}
+{"name":"vr-headset","says":"a virtual reality headset","words":["virtual reality headset","vr goggles","virtual reality goggles"]}
+{"name":"three-d-printer","says":"a 3D printer building a small model","words":["model printer"]}
+{"name":"barcode-scanner","says":"a handheld barcode scanner with a red beam","words":["barcode reader","scanner gun","price scanner","handheld scanner"]}
+{"name":"barcode","says":"a barcode of black and white stripes","words":["product code","stripe code"]}
+{"name":"record-player","says":"a record player with a record on it","words":["turntable","vinyl player","record deck"]}
+{"name":"security-camera","says":"a security camera on a wall bracket","words":["cctv camera","cctv","surveillance camera","security cam"]}
+{"name":"e-reader","says":"an e-reader showing a page of a book","words":["ebook reader","electronic book","ebook"]}
+{"name":"power-bank","says":"a portable power bank for charging on the go","words":["portable charger","battery pack","portable battery"]}
+{"name":"sim-card","says":"a SIM card with its gold chip","words":["sim","phone sim","mobile sim"]}
+{"name":"memory-card","says":"a small memory card for a camera or a phone","words":["sd card","micro sd card","camera card","storage card"]}
+{"name":"computer-tower","says":"a computer tower case","words":["pc tower","tower pc","desktop tower","computer case","tower computer"]}
+{"name":"processor","says":"a computer processor: a square chip with gold pins","words":["cpu","central processing unit","computer processor","processor chip"]}
+{"name":"motherboard","says":"a computer motherboard with slots and sockets","words":["mainboard","system board"]}
+{"name":"ram-stick","says":"a stick of computer memory","words":["memory module","computer memory","stick of ram","ram module"]}
+{"name":"graphics-card","says":"a graphics card with two cooling fans","words":["gpu","video card","graphics processor"]}
+{"name":"computer-fan","says":"a square cooling fan from inside a computer","words":["pc fan","case fan","fan inside a computer"]}
+{"name":"solid-state-drive","says":"a solid state drive: a slim storage box with no moving parts","words":["ssd","solid state disk","flash storage drive"]}
+{"name":"ethernet-cable","says":"a network cable with a clip-in plug","words":["network cable","lan cable","internet cable","broadband cable"]}
+{"name":"fibre-optic-cable","says":"a fibre optic cable with glowing tips","words":["fibre cable","optical fibre","fiber optic cable","fibre broadband cable","fibre optics"]}
+{"name":"undersea-cable","says":"a thick undersea internet cable cut to show its layers","words":["submarine cable","subsea cable","seabed cable","ocean cable"]}
+{"name":"server-rack","says":"a tall rack of servers with blinking lights","words":["rack of servers","data centre rack","server cabinet","server tower"]}
+{"name":"broadband-cabinet","says":"a green broadband cabinet from the street","words":["street cabinet","telecoms cabinet","green cabinet","fibre cabinet"]}
+{"name":"telegraph-pole","says":"a wooden telegraph pole with wires","words":["telephone pole","utility pole","phone pole"]}
+{"name":"signal-bars","says":"a set of phone signal bars, short to tall","words":["phone signal","mobile signal","reception bars","signal strength"]}
+{"name":"browser-window","says":"a web page open in a browser window","words":["web page","website","web browser","browser"]}
+{"name":"app-icon","says":"an app icon: a rounded square","words":["app","phone app","application","mobile app"]}
+{"name":"email","says":"an email: an envelope on a screen","words":["electronic mail","email message","inbox message"]}
+{"name":"phishing-email","says":"a fishing hook through an envelope: a scam email","words":["phishing","scam email","email scam","phishing scam","fake email"]}
+{"name":"address-bar","says":"a web address bar with a small padlock","words":["url bar","web address","browser bar","website address","url"]}
+{"name":"notification","says":"a notification banner with a red dot","words":["alert","push notification","phone alert","notification badge"]}
+{"name":"cloud-storage","says":"a cloud with an arrow going up into it: files kept online","words":["the cloud","cloud upload","online storage","cloud backup","cloud computing"]}
+{"name":"cursor","says":"a mouse pointer arrow","words":["mouse pointer","arrow cursor","mouse cursor","pointer arrow"]}
+{"name":"password-box","says":"a password box filled with dots","words":["password field","login box","password","sign in box"]}
+{"name":"text-message","says":"a text message: chat bubbles on a phone","words":["text","sms","chat message","instant message","phone message"]}
+{"name":"home-screen","says":"a phone home screen with a grid of apps","words":["phone home screen","app grid","apps on a phone","app screen"]}
+{"name":"video-call","says":"a video call: faces in boxes on a screen","words":["video chat","video meeting","online meeting","video conference"]}
+{"name":"video-player","says":"a video on a screen with a play button","words":["online video","video clip","streaming video","video"]}
+{"name":"computer-code","says":"a window of computer code in coloured lines","words":["code","source code","lines of code","program","programming"]}
+{"name":"loading-bar","says":"a loading bar part filled","words":["progress bar","download bar","loading progress"]}
+{"name":"loading-spinner","says":"a loading spinner: a ring of fading dots","words":["loading wheel","buffering circle","loading circle","buffering wheel"]}
+{"name":"pixels","says":"a few big square pixels in a grid","words":["pixel grid","pixel","screen pixels","picture dots"]}
+{"name":"web-link","says":"a web link: two chain links joined","words":["hyperlink","link","chain link icon","url link"]}
+{"name":"pop-up","says":"a pop-up window over a web page, with a close button","words":["pop up window","popup ad","pop up advert"]}
+{"name":"social-media-post","says":"a social media post: a picture with a heart under it","words":["social post","photo post","online post","social media"]}
+{"name":"profile-picture","says":"a profile picture: a head and shoulders in a circle","words":["avatar","profile photo","user icon","account icon","profile pic"]}
+{"name":"toggle-switch","says":"an on-off toggle from a settings screen","words":["toggle","settings switch","on off toggle","slider switch"]}
+{"name":"error-screen","says":"a computer screen showing an error warning","words":["crash screen","blue screen","computer crash","frozen screen"]}
+{"name":"computer-virus","says":"a computer virus: a spiky bug on a screen","words":["malware","virus on a computer","computer infection","trojan"]}
+{"name":"database","says":"a database: a stack of three discs","words":["data store","data cylinder","stored data","data bank"]}
+{"name":"neural-network","says":"a neural network: layers of dots joined by lines","words":["neural net","artificial neural network","ai model","machine learning model"]}
+{"name":"chatbot","says":"a chatbot: a little robot face in a speech bubble","words":["ai chatbot","ai assistant","chat assistant","virtual assistant"]}
+{"name":"circuit-brain","says":"a brain made of circuit lines: artificial intelligence","words":["artificial intelligence","ai","ai brain","machine brain","electronic brain"]}
+{"name":"firewall","says":"a firewall: a brick wall with a flame on it","words":["network firewall","security wall","internet firewall"]}
+{"name":"blockchain","says":"a blockchain: blocks joined in a chain","words":["chain of blocks","crypto ledger"]}
+{"name":"face-scan","says":"a face inside a scanning frame","words":["face recognition","facial recognition","face unlock","face scanner"]}
+{"name":"fingerprint-scanner","says":"a finger on a fingerprint scanner","words":["fingerprint reader","fingerprint sensor","fingerprint unlock","touch sensor"]}
+{"name":"keypad","says":"a door keypad with number buttons","words":["number pad","pin pad","entry keypad","numeric keypad","code pad"]}
+{"name":"smart-doorbell","says":"a video doorbell with a camera and a button","words":["video doorbell","doorbell camera","camera doorbell"]}
+{"name":"walkie-talkie","says":"a walkie-talkie with a stubby aerial","words":["two way radio","handheld radio","walkie talkies","handheld transceiver"]}
+{"name":"headset","says":"a headset with a microphone arm","words":["gaming headset","call headset","headphones with a microphone","call centre headset"]}
+{"name":"handheld-console","says":"a handheld games console","words":["portable console","handheld game console","pocket games console","handheld games machine"]}
+{"name":"joystick","says":"a joystick with a red ball top","words":["game joystick","control stick","arcade stick"]}
+{"name":"game-cartridge","says":"a video game cartridge","words":["games cartridge","game cart","video game cartridge"]}
+{"name":"camcorder","says":"a handheld video camera","words":["video camera","home video camera","handheld video camera"]}
+{"name":"action-camera","says":"a tiny tough action camera","words":["sports camera","helmet camera","adventure camera"]}
+{"name":"dashcam","says":"a dashcam stuck to a windscreen","words":["dashboard camera","car camera"]}
+{"name":"projector","says":"a projector throwing a beam of light","words":["digital projector","video projector","data projector"]}
+{"name":"document-scanner","says":"a flatbed scanner with its lid up","words":["scanner","flatbed scanner","paper scanner"]}
+{"name":"ink-cartridge","says":"a printer ink cartridge","words":["printer cartridge","printer ink","toner cartridge"]}
+{"name":"laptop-charger","says":"a laptop charger with its power brick","words":["power brick","power adapter","laptop power supply","ac adapter"]}
+{"name":"external-drive","says":"an external hard drive with its cable","words":["backup drive","portable hard drive","external hard drive","usb hard drive"]}
+{"name":"wireless-charger","says":"a wireless charging pad with a phone on it","words":["charging pad","wireless charging pad","charging mat"]}
+{"name":"button-battery","says":"a small round button battery","words":["coin cell","watch battery","button cell","coin battery"]}
+{"name":"landline-phone","says":"a home phone with a handset and buttons","words":["landline","home phone","desk phone","house phone"]}
+{"name":"flip-phone","says":"a flip phone opened up","words":["clamshell phone","folding phone","flip mobile"]}
+{"name":"brick-phone","says":"an early mobile phone, big as a brick","words":["early mobile phone","old mobile phone","first mobile phone","old cell phone"]}
+{"name":"cracked-phone","says":"a phone with a cracked screen","words":["broken phone","smashed screen","cracked screen","smashed phone"]}
+{"name":"pager","says":"a pager with a small screen","words":["bleeper","beeper","bleep"]}
+{"name":"fax-machine","says":"a fax machine with a page coming out","words":["fax","facsimile machine"]}
+{"name":"floppy-disk","says":"a floppy disk","words":["floppy","diskette","floppy disc","save disk"]}
+{"name":"cassette-player","says":"a portable cassette player with headphones","words":["personal stereo","tape player","portable tape player"]}
+{"name":"video-tape","says":"a video tape","words":["video cassette","vhs tape","vhs"]}
+{"name":"video-recorder","says":"a video recorder with a tape going in","words":["vcr","video player machine","video cassette recorder"]}
+{"name":"dvd-player","says":"a DVD player with its tray open","words":["disc player","dvd machine"]}
+{"name":"cd-player","says":"a portable CD player with its lid open","words":["compact disc player","portable cd player","personal cd player"]}
+{"name":"streaming-stick","says":"a streaming stick that plugs into the back of a television","words":["tv stick","streaming dongle","hdmi stick","smart tv stick"]}
+{"name":"set-top-box","says":"a set-top box that sits under a television","words":["tv box","streaming box","digital box","cable box"]}
+{"name":"boombox","says":"a boombox with two big speakers and a handle","words":["portable stereo","radio cassette player"]}
+{"name":"mp3-player","says":"a pocket music player with earphones","words":["music player","digital music player","portable music player"]}
+{"name":"stereo-system","says":"a stereo system with a speaker each side","words":["hi fi","stereo","sound system","music centre"]}
+{"name":"old-tv","says":"an old box television with dials and an aerial","words":["old television","box television","retro tv","tube tv","vintage television"]}
+{"name":"old-computer","says":"an early home computer with a chunky screen","words":["retro computer","early home computer","vintage computer","old pc"]}
+{"name":"mainframe-computer","says":"an early room-sized computer with tape reels","words":["mainframe","early computer","first computer","room sized computer"]}
+{"name":"punch-card","says":"a punched card full of holes","words":["punched card","computer card"]}
+{"name":"vacuum-tube","says":"a glowing glass vacuum tube","words":["radio valve","thermionic valve","electron tube"]}
+{"name":"transistor","says":"a transistor with three legs","words":[]}
+{"name":"breadboard","says":"a breadboard with wires and parts plugged in","words":["prototyping board","electronics breadboard","solderless board"]}
+{"name":"switchboard","says":"an old telephone switchboard with plugs and cords","words":["telephone switchboard","telephone exchange","operator switchboard"]}
+{"name":"radar-dish","says":"a turning radar dish","words":["radar antenna","radar scanner","radar aerial"]}
+{"name":"quantum-computer","says":"a quantum computer: a golden chandelier of tubes","words":["quantum processor","quantum machine"]}
+{"name":"touchscreen-kiosk","says":"a self-service touch screen on a stand","words":["self service screen","information kiosk","ordering screen"]}
+{"name":"keyboard-key","says":"a single key from a computer keyboard","words":["key cap","computer key","enter key"]}
+{"name":"heat-sink","says":"a heat sink with metal fins","words":["cooling fins","cpu cooler"]}
+{"name":"hdmi-cable","says":"a screen cable with a flat plug","words":["hdmi lead","tv cable","monitor cable","display cable"]}
+{"name":"stylus","says":"a stylus pen for a touch screen","words":["tablet pen","digital pen","touchscreen pen"]}
+{"name":"graphics-tablet","says":"a drawing tablet with its pen","words":["drawing tablet","pen tablet","digital drawing pad"]}
+{"name":"wifi-booster","says":"a wifi booster plugged into a socket","words":["wifi extender","range extender","wifi repeater","signal booster"]}
+{"name":"phone-socket","says":"a phone line socket on a wall","words":["master socket","telephone socket","broadband socket","phone point"]}
+{"name":"usb-port","says":"a USB port to plug into","words":["usb socket","usb slot","charging port"]}
+{"name":"headphone-jack","says":"a headphone plug on its lead","words":["audio jack","jack plug","aux plug","aux cable"]}
+{"name":"smart-glasses","says":"a pair of smart glasses with a tiny screen","words":["ar glasses","augmented reality glasses","computer glasses"]}
+{"name":"fitness-tracker","says":"a slim fitness band for the wrist","words":["fitness band","activity tracker","step counter","activity band"]}
+{"name":"robot-dog","says":"a four-legged robot dog","words":["robotic dog","four legged robot","walking robot"]}
+{"name":"delivery-robot","says":"a little six-wheeled delivery robot","words":["pavement robot","robot courier","delivery bot"]}
+{"name":"tracker-tag","says":"a small tracker tag on a key ring","words":["key finder","luggage tracker","item tracker"]}
+{"name":"intercom","says":"a door entry intercom with a speaker and buttons","words":["door entry phone","entry buzzer","door buzzer","entryphone"]}
+{"name":"dongle","says":"a mobile broadband dongle","words":["wifi dongle","usb dongle","mobile broadband stick","internet dongle"]}
+{"name":"ring-light","says":"a ring light on a stand with a phone in the middle","words":["selfie light","video light","selfie ring light"]}
+{"name":"pet-microchip","says":"a pet microchip, as small as a grain of rice","words":["pet chip","microchip implant","animal microchip","dog microchip"]}
+{"name":"silicon-wafer","says":"a round silicon wafer covered in tiny chips","words":["chip wafer","semiconductor wafer","wafer of chips"]}
+{"name":"cipher-machine","says":"a wartime cipher machine with keys and rotors","words":["code machine","cypher machine","coding machine","encryption machine"]}
+{"name":"warehouse-robot","says":"a low warehouse robot carrying a shelf of goods","words":["picking robot","shelf carrying robot","warehouse bot"]}
+{"name":"subtitles","says":"a screen with subtitles along the bottom","words":["captions","closed captions","subtitle bar"]}

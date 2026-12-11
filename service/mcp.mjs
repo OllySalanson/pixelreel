@@ -10,7 +10,7 @@ import { PICTURE_NOTES, REEL_FORMAT, reelSchema } from '../src/format.js';
 import { ICON_GROUPS } from '../src/icons.js';
 import { HAIRS, PICTURES, SKINS, TABLE_MAX } from '../src/pictures.js';
 import { PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
-import { CAST, MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
+import { CAST, MARKS, MOVES, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
 import { ReelError } from '../src/reel.js';
 import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
@@ -78,8 +78,10 @@ function exampleReel(name) {
   return JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
 }
 
-/** A kept reel as make_reel takes it: without the timings the service gave its pictures. */
-function asWritten(raw) {
+/** A kept reel as make_reel takes it: without the timings the service gave its pictures, or the pictures it handed it. */
+function asWritten(given) {
+  const raw = { ...given };
+  delete raw.drawings;   // nor the pictures the service handed it: its stages name them, and they are handed over again (Reels.pictured)
   return {
     ...raw,
     scenes: raw.scenes.map((scene) => {
@@ -134,13 +136,16 @@ function reelInput(languages = [], narrators = [], pictures = 'stage') {
   for (const picture of reel.$defs.picture.oneOf) for (const key of TIMING) delete picture.properties[key];
   const stage = reel.$defs.picture.oneOf.find((picture) => picture.title === 'stage');
   if (stage) delete stage.properties.moves.items.properties.at;   // the service times every move to the voice
-  // A reel may carry drawings of its own by name (src/format.js), but Claude is not told of them here yet:
-  // what it may put on a stage is still what it was told before, word for word.
+  // Claude names what stands on a stage, and draws none of it: the service hands the reel a picture for
+  // every name the player lacks, from the picture bank or drawn then and there (bank.mjs, drawer.mjs).
+  // So the reel's own drawings (src/format.js) are the service's to fill in, and are not told here.
   delete reel.properties.drawings;
   if (stage) {
     const thing = stage.properties.things.items.properties, move = stage.properties.moves.items.properties;
-    thing.is = { enum: thing.is.anyOf[0].enum, description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, or an icon.` };
-    move.what = { enum: move.what.anyOf[0].enum, description: 'The thing that is sent.' };
+    thing.is = { type: 'string', maxLength: NAME_MAX, description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or any other everyday thing by its plain name, one to three words ("bee", "honey jar", "wind turbine").` };
+    move.what = { type: 'string', maxLength: NAME_MAX, description: 'The thing that is sent, named as "is" names a thing: never a person.' };
+    delete thing.rows;
+    delete thing.colours;
   }
   // where Claude picks an icon, what an icon is for: left to itself it made an apple stand for cracking an egg
   for (const picture of reel.$defs.picture.oneOf) {
@@ -166,7 +171,7 @@ function reelInput(languages = [], narrators = [], pictures = 'stage') {
       description: 'Who reads the reel aloud. Leave it out for Peter; set it only when the person asks for another voice.'
     };
   }
-  if (pictures !== 'cards') Object.assign(reel.properties, { wishes: WISHES_INPUT, topic: TOPIC_INPUT });
+  if (pictures !== 'cards') Object.assign(reel.properties, { topic: TOPIC_INPUT });
   reel.properties.improves = {
     type: 'string',
     description: 'To change a reel: the id of that reel, or its link. Send the whole reel again with the changes; the lines you leave word for word as they were keep their recordings, so it is ready sooner. If you do not have its scenes (it was made in another chat), get_reel gives them.'
@@ -298,13 +303,8 @@ function exampleJson(example = EXAMPLE_REEL) {
   return `${JSON.stringify(rest).slice(0, -1)},"scenes":[\n  ${scenes.map(line).join(',\n  ')}\n]}`;
 }
 
-/** What Claude may say it wished the library had: a few short names. */
-const WISHES_INPUT = {
-  type: 'array',
-  maxItems: 5,
-  items: { type: 'string', maxLength: 40 },
-  description: 'Things you wanted on a stage that the library does not have (you drew your own, or used something near it), such as "gas meter" or "wheelchair": they are drawn for later reels. Leave it out when the library had all you needed.'
-};
+/** The most letters in the name of a thing on a stage. */
+const NAME_MAX = 40;
 
 /** What Claude says the reel is about, broadly: one of TOPICS, so Olly can see what reels are made about, and never anything the person wrote. */
 const TOPIC_INPUT = {
@@ -326,7 +326,7 @@ function STAGE_GUIDE() {
     'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
     'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
-    'Use a thing only for what it really is: a house is a home, never a computer; a music note is music, never an answer. If the library has nothing that is the thing, draw a small one yourself (a thing with "rows" instead of "is"), and put its name in "wishes", so it is drawn for later reels.',
+    'Use a thing only for what it really is: a house is a home, never a computer; a music note is music, never an answer. If the library has nothing that is the thing, name the thing itself: Pixel Reel has thousands more pictures by name, and draws any it lacks. Name it plainly, in one to three words, as a child would ("bee", "honey jar", "wind turbine"), and say what is special about it in its label ("Worker bee"). Never a brand or a character, and never a person that way: people are below.',
     'Give every move a "cue": the words Peter says as it happens, copied from "say". The service times the move to them, so the letter flies as Peter says "sends a letter".',
     '',
     `A stage is { "type": "stage", "place", "things", "moves" }:`,
@@ -334,10 +334,10 @@ function STAGE_GUIDE() {
     `- things: 1 to ${STAGE_MAX.things}, each { "id": a short name of its own, "is": what it is, "spot": ${Object.keys(SPOTS).join(', ')} }, one thing to a spot on the ground, and one more in the air above it with "up": true (a cloud, a letter on its way, a plane). Optional: "label" (${STAGE_MAX.label} words at most), "size": "big" (needs the spots either side clear, and not at either end), "flip": true to face the other way.`,
     `- People are ${Object.keys(PEOPLE).join(', ')} (person is an outline: anyone at all). A person takes "skin" (${Object.keys(SKINS).join(', ')}), "hair" (${Object.keys(HAIRS).join(', ')}) and "wears", which says what they do: ${Object.entries(WEARS).filter(([, w]) => w).map(([name, w]) => `${name} (${w.says})`).join(', ')}. Show people as who they are: a woman as woman, a man as man, an older person as older-woman or older-man. Set skin and hair only from what you were told; left out, each gets a look of their own, the same in every scene for the same label. When you do not know who someone is, use person, never a man by default.`,
     `- The library, by what things are about: ${Object.entries(THING_GROUPS).map(([group, names]) => `${group}: ${names.join(', ')}`).join('. ')}. Any icon (below) can stand on a stage too. And reelie.`,
-    `- A thing of your own: instead of "is", "rows" (and "colours" for letters of your own), as a sprite's, at most ${OWN_MAX.cols} across and ${OWN_MAX.rows} down, outlined in k.`,
+    '- Anything else, by its plain name: "is": "bee", "is": "tea bag", "is": "volcano". One thing a name, not a scene ("bee", not "bees round a hive").',
     `- moves: 1 to ${STAGE_MAX.moves}, in the order they happen, each { "do", "cue", ... }:`,
     ...Object.entries(MOVES).map(([name, m]) => `  - ${name} (${m.needs.join(', ')}): ${m.says}.`),
-    `  "who", "on" and "from" are a thing's id; "to" is a thing's id (a spot for walk, a number for count, 0 to 1 for meter); "what" is a thing from the library or an icon; "with" is ${MARKS.join(', ')}.`,
+    `  "who", "on" and "from" are a thing's id; "to" is a thing's id (a spot for walk, a number for count, 0 to 1 for meter); "what" is a thing, named as "is" names one; "with" is ${MARKS.join(', ')}.`,
     ''
   ];
 }

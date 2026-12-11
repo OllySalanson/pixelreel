@@ -4,16 +4,18 @@
 // person with "bee" written under it.
 //
 // bank/names/<group>.jsonl      what the bank should hold: a name, what it is, the words that find it
-// bank/pictures/<group>.jsonl   what it holds: each picture, one a line, as it passed its checks
+// bank/pictures/<group>.jsonl   what it holds: each picture by its name, one a line, as it passed its checks
 //
-// Nothing here draws: `npm run bank` (scripts/bank.mjs) takes pictures in, and this reads them.
+// Nothing here draws: `npm run bank` (scripts/bank.mjs) takes pictures in, and this reads them
+// and hands a reel the ones its stages name (fill). A thing nobody has a picture of is drawn
+// by the service's drawer (drawer.mjs), and kept beside the reels for the next one (keptBank).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ICONS } from '../src/icons.js';
 import { PEOPLE, THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
-import { CAST, DRAWN_MAX } from '../src/stage.js';
+import { CAST, DRAWN_MAX, isThingName, STAGE_MAX } from '../src/stage.js';
 
 /** The bank kept in this repository: its lists of names, and its pictures. */
 export const BANK_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'bank');
@@ -157,19 +159,36 @@ function readGroups(dir) {
 /** What the bank should hold, from bank/names: [{ group, name, says, words }]. */
 export const readNames = (dir = BANK_DIR) => Object.entries(readGroups(join(dir, 'names'))).flatMap(([group, lines]) => lines.map((entry) => ({ group, ...entry })));
 
-/** What the bank holds, from bank/pictures: [{ group, name, says, words, rows, colours?, by, day, seen }]. */
-export const readPictures = (dir = BANK_DIR) => Object.entries(readGroups(join(dir, 'pictures'))).flatMap(([group, lines]) => lines.map((picture) => ({ group, ...picture })));
+/**
+ * What the bank holds, from bank/pictures: [{ group, name, says, words, rows, colours?, by, day, seen }].
+ * What a picture is and the words that find it are its name's on the lists (bank/names), so a
+ * word added to a name finds the picture it has already.
+ */
+export function readPictures(dir = BANK_DIR) {
+  const listed = new Map(readNames(dir).filter((entry) => typeof entry.name === 'string').map((entry) => [entry.name, entry]));
+  return Object.entries(readGroups(join(dir, 'pictures'))).flatMap(([group, lines]) => lines.map((picture) => {
+    const entry = listed.get(picture.name);
+    return { group, ...picture, ...(entry ? { says: entry.says, words: entry.words ?? [] } : {}) };
+  }));
+}
 
 /**
- * A bank of `pictures` to look things up in.
+ * A bank of `pictures` to look things up in, with the lists of `names` it should hold (both
+ * read from bank/ unless given; pictures given alone come with no lists).
  *   find(wanted)   the picture for a name as someone wrote it ("Honey jar", "tea bags", "teabag"),
  *                  as { name, says, rows, colours? }, or null. Never a near thing: a bee or nothing.
  *                  It is for names the player does not draw itself (builtIn): ask the player first.
+ *   named(wanted)  what the lists call a thing as someone wrote it, whether or not it has a
+ *                  picture yet: { name, says, words }, or null. "Transmission towers" is the
+ *                  pylon, so a picture drawn for one is the pylon's, and found by all its words.
+ *   add(picture)   takes one more picture, found by its name and its name's words on the
+ *                  lists: one the service drew (keptBank)
  *   size           how many pictures it has
  *   clashes        names and words that two pictures both claim, as messages ([] in a sound bank)
  */
-export function createBank(pictures = readPictures()) {
-  const byKey = new Map(), clashes = [];
+export function createBank(pictures, names) {
+  if (pictures === undefined) { pictures = readPictures(); names ??= readNames(); }
+  const byKey = new Map(), listed = new Map(), clashes = [];
   const file = (key, picture, what) => {
     const there = byKey.get(key);
     if (there && there !== picture) clashes.push(`${what} is both ${there.name} and ${picture.name}`);
@@ -178,15 +197,38 @@ export function createBank(pictures = readPictures()) {
   // every name first, so a picture's own name is never lost to another's word for it
   for (const picture of pictures) for (const key of filedUnder(picture.name)) file(key, picture, `"${picture.name}"`);
   for (const picture of pictures) for (const word of picture.words ?? []) for (const key of filedUnder(word)) file(key, picture, `"${word}"`);
+  // the lists the same way; two names that claim one word are the lists' fault to mend (bankFaults), and the first keeps it here
+  const entries = (names ?? []).filter((entry) => !nameFaults(entry).length);
+  for (const entry of entries) for (const key of filedUnder(entry.name)) if (!listed.has(key)) listed.set(key, entry);
+  for (const entry of entries) for (const word of entry.words ?? []) for (const key of filedUnder(word)) if (!listed.has(key)) listed.set(key, entry);
+  const named = (wanted) => {
+    for (const key of keysOf(wanted)) {
+      const entry = listed.get(key);
+      if (entry) return { name: entry.name, says: entry.says, words: [...(entry.words ?? [])] };
+    }
+    return null;
+  };
+  const handed = (picture) => ({ name: picture.name, says: picture.says, rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) });
+  let size = pictures.length;
   return {
-    size: pictures.length,
+    get size() { return size; },
     clashes: [...new Set(clashes)],
+    named,
+    /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already. True if it was taken. */
+    add(picture) {
+      if (filedUnder(picture.name).some((key) => byKey.has(key))) return false;
+      for (const key of filedUnder(picture.name)) byKey.set(key, picture);
+      size++;
+      return true;
+    },
     find(wanted) {
       for (const key of keysOf(wanted)) {
         const picture = byKey.get(key);
-        if (picture) return { name: picture.name, says: picture.says, rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) };
+        if (picture) return handed(picture);
       }
-      return null;
+      // by what the lists call it: a picture taken in by its name alone (add) is found by its name's words too
+      const entry = named(wanted), picture = entry && byKey.get(filedUnder(entry.name)[0]);
+      return picture?.name === entry?.name && picture ? handed(picture) : null;
     }
   };
 }
@@ -208,4 +250,202 @@ export function namesIt(picture, seen) {
     // each word said, or the whole of it said as one word ("teabag"), or one word said as two ("bumble bee")
     return want.length > 0 && (want.every(among) || among(want.join('')) || (want.length === 1 && sameWord(said.join(''), want[0])));
   });
+}
+
+/**
+ * What stands on a stage for a thing nobody has a picture of yet: a plain card, which the
+ * thing's label names. It is never a near thing: a card that says "Tea bag" is honest, and a
+ * shopping bag that says it is not.
+ */
+export const STAND_IN = {
+  rows: [
+    '.kkkkkkkkkkkk.',
+    'kwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwck',
+    'kwwwwwwwwwwcck',
+    '.kkkkkkkkkkkk.'
+  ]
+};
+
+/** A name as a label: "tea-bag" is "Tea bag". */
+const asLabel = (name) => { const words = name.replace(/-/g, ' '); return words[0].toUpperCase() + words.slice(1); };
+
+/** Each stage of a reel, as { things, moves }: only what is a list, so a reel that is wrong elsewhere is left for the checks to name. */
+const stagesOf = (raw) => (Array.isArray(raw?.scenes) ? raw.scenes : []).map((scene) => scene?.picture).filter((p) => p?.type === 'stage')
+  .map((p) => ({ things: Array.isArray(p.things) ? p.things : [], moves: Array.isArray(p.moves) ? p.moves : [] }));
+
+/**
+ * Hands a reel (reel.json, parsed) the pictures its stages name that the player does not draw
+ * itself: { raw, found, missing }.
+ *   raw       the reel with "drawings" for every such name, each name written as the bank
+ *             writes it ("Honey jars" is honey-jar). The reel given is not changed.
+ *   found     the names `bank` had a picture for
+ *   missing   the names nobody has a picture of: each has STAND_IN to stand for it, and a
+ *             label that says what it is, until it is drawn (withPictures)
+ * A name the reel brings a drawing for is the reel's own business, and a name that is not a
+ * plain name is left as it is, for the checks to answer.
+ */
+export function fill(given, bank) {
+  if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [] };
+  const raw = structuredClone(given), own = raw.drawings !== null && typeof raw.drawings === 'object' && !Array.isArray(raw.drawings) ? raw.drawings : {};
+  const drawings = { ...own }, found = [], missing = [], cards = new Map();
+  const named = (value) => {
+    if (typeof value !== 'string' || isThingName(value, drawings)) return value;
+    const keys = keysOf(value);
+    // "Kettles" is the player's kettle
+    const built = keys.map((key) => key.replace(/ /g, '-')).find(builtIn);
+    if (built) return built;
+    const picture = bank.find(value);
+    // a thing with no picture goes by what the lists call it ("power pylon" is the pylon), and is one thing however it is written each time: "Tea bags", then "tea bag"
+    const name = picture?.name ?? bank.named?.(value)?.name ?? cards.get(keys.find((key) => cards.has(key))) ?? bankName(value);
+    if (!name) return value;
+    if (!Object.hasOwn(drawings, name)) {
+      if (Object.keys(drawings).length >= DRAWN_MAX.count) return value;   // more than a reel may carry: the checks say so
+      drawings[name] = picture ? { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) } : STAND_IN;
+      (picture ? found : missing).push(name);
+      if (!picture) for (const key of filedUnder(name)) cards.set(key, name);
+    }
+    return name;
+  };
+  for (const { things, moves } of stagesOf(raw)) {
+    for (const thing of things) {
+      if (thing === null || typeof thing !== 'object' || thing.rows !== undefined) continue;
+      thing.is = named(thing.is);
+      // a card says nothing by itself: its label does
+      if (missing.includes(thing.is) && thing.label === undefined && thing.is.split('-').length <= STAGE_MAX.label) thing.label = asLabel(thing.is);
+    }
+    for (const move of moves) if (move !== null && typeof move === 'object' && move.what !== undefined) move.what = named(move.what);
+  }
+  if (found.length || missing.length) raw.drawings = drawings;
+  return { raw, found, missing };
+}
+
+/**
+ * A reel with `pictures` ({ name: { rows, colours? } }) in place of what stood for them
+ * (fill). A name given as 'person' is nobody's drawing: whoever stood there becomes the
+ * outline of a person, who can be anyone, as Pixel Reel draws people its own way. The reel
+ * given is not changed.
+ */
+export function withPictures(given, pictures) {
+  const raw = structuredClone(given), drawings = { ...(raw.drawings ?? {}) };
+  for (const [name, picture] of Object.entries(pictures)) {
+    if (!Object.hasOwn(drawings, name)) continue;
+    if (picture !== 'person') { drawings[name] = { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) }; continue; }
+    let sent = false;
+    for (const { things, moves } of stagesOf(raw)) {
+      for (const thing of things) if (thing?.is === name) thing.is = 'person';
+      sent ||= moves.some((move) => move?.what === name);   // a person cannot be sent: what is sent keeps its card
+    }
+    if (!sent) delete drawings[name];
+  }
+  if (Object.keys(drawings).length) raw.drawings = drawings; else delete raw.drawings;
+  return raw;
+}
+
+/** Where the service keeps the pictures it drew, beside the reels and never among them, so nothing deletes them after a month. */
+const KEPT = 'bank/drawn';
+
+/** How long the service goes without looking in the store for pictures another copy of it has drawn, in ms. */
+const FRESH_MS = 60_000;
+
+/**
+ * A bank that grows: `bank` (createBank) with the pictures the service has drawn, kept in
+ * `store` (store.mjs), one file a picture, named by the thing. Only a name and a drawing are
+ * kept, never anything of the reel it was drawn for. It asks the store which names are kept
+ * (once when it starts, and after that at most once in FRESH_MS, for what another copy of
+ * the service has drawn since), and reads a picture only when a reel names it: however many
+ * are kept, a service that has just woken reads a list and the few pictures its reel needs.
+ *   find(wanted)    as the bank's, with the kept pictures too
+ *   keep(picture)   keeps a picture the service drew ({ name, says, rows, colours?, seen }), for every later reel
+ *   fill(raw)       as fill(), with the kept pictures too
+ *   named(wanted)   as the bank's
+ *   ready()         resolves once it knows which pictures are kept
+ *   size            how many pictures there are, kept ones included
+ */
+export function keptBank(store, bank = createBank(), { now = () => Date.now(), log = () => {} } = {}) {
+  const keptAs = new Map(), waiting = new Set(), reading = new Map();   // the key a kept name is found by; the kept names not read yet; and those being read
+  let looked = -Infinity, looking = null;
+  const fileOf = (name) => `${KEPT}/${name}.json`;
+  /** Asks the store which pictures are kept, at most once in FRESH_MS however many reels ask. */
+  function refresh() {
+    if (now() - looked < FRESH_MS) return looking ?? Promise.resolve();
+    looked = now();
+    looking = (async () => {
+      try {
+        for (const key of await store.list(KEPT)) {
+          const name = /^([a-z][a-z0-9-]*)\.json$/.exec(key.slice(KEPT.length + 1))?.[1];
+          if (!name || keptAs.has(filedUnder(name)[0]) || bank.find(name)?.name === name) continue;
+          for (const under of filedUnder(name)) keptAs.set(under, name);
+          waiting.add(name);
+        }
+      } catch (err) {
+        log(`bank: the pictures kept in the store could not be listed: ${err.message}`);
+      }
+    })();
+    return looking;
+  }
+  /** The kept picture a name as someone wrote it would be, if it is not in the bank yet (not read, or being read): by its own keys, or by what the lists call it. */
+  const keptName = (wanted) => {
+    const name = keptAs.get(keysOf(wanted).find((key) => keptAs.has(key))) ?? bank.named?.(wanted)?.name;
+    return name && (waiting.has(name) || reading.has(name)) ? name : null;
+  };
+  /** Reads a kept picture into the bank, once; one that is not a sound picture is said and never asked for again. */
+  function read(name) {
+    if (!waiting.has(name)) return reading.get(name) ?? Promise.resolve();
+    waiting.delete(name);
+    const done = (async () => {
+      try {
+        const picture = JSON.parse(await store.get(fileOf(name)));
+        if (picture?.name !== name || pictureFaults(picture).length) throw new Error('it is not a sound picture of that name');
+        bank.add(picture);
+      } catch (err) {
+        log(`bank: ${fileOf(name)} could not be read: ${err.message}`);
+      }
+      reading.delete(name);
+    })();
+    reading.set(name, done);
+    return done;
+  }
+  const ready = () => looking ?? refresh();
+  return {
+    get size() { return bank.size + waiting.size + reading.size; },
+    ready,
+    named: (wanted) => bank.named?.(wanted) ?? null,
+    async find(wanted) {
+      await ready();
+      if (!bank.find(wanted) && !keptName(wanted)) await refresh();
+      const name = keptName(wanted);
+      if (name) await read(name);
+      return bank.find(wanted);
+    },
+    async keep(picture) {
+      const kept = { name: picture.name, says: picture.says, rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}), seen: picture.seen, day: new Date(now()).toISOString().slice(0, 10) };
+      await ready();
+      if (pictureFaults(kept).length || waiting.has(kept.name) || reading.has(kept.name) || !bank.add(kept)) return false;   // the one it has is kept
+      for (const under of filedUnder(kept.name)) keptAs.set(under, kept.name);
+      try {
+        await store.put(fileOf(kept.name), JSON.stringify(kept));
+      } catch (err) {
+        log(`bank: ${kept.name} could not be kept: ${err.message}`);   // it is still found until the service restarts
+      }
+      return true;
+    },
+    async fill(raw) {
+      await ready();
+      const first = fill(raw, bank);
+      if (!first.missing.length) return first;
+      if (!first.missing.some(keptName)) await refresh();
+      const names = [...new Set(first.missing.map(keptName).filter(Boolean))];
+      if (!names.length) return first;
+      await Promise.all(names.map(read));
+      return fill(raw, bank);
+    }
+  };
 }

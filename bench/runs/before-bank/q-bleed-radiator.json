@@ -1,0 +1,243 @@
+{
+ "topic": "q-bleed-radiator",
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "pictures": "stage",
+ "seconds": 8.4,
+ "rounds": 1,
+ "firstProblems": [],
+ "tokens": {
+  "in": 7531,
+  "out": 1370
+ },
+ "wishes": [],
+ "cents": 2.9,
+ "problems": [],
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Bleeding a radiator",
+  "transition": "wipe",
+  "scenes": [
+   {
+    "title": "Bleeding a radiator",
+    "caption": "Let the trapped air out, in a few steps.",
+    "say": "Radiator cold at the top, warm at the bottom? Trapped air is the likely culprit. Here's how to let it out.",
+    "picture": {
+     "type": "title",
+     "text": "BLEED IT",
+     "sub": "A radiator, step by step"
+    }
+   },
+   {
+    "title": "Heating off",
+    "caption": "Turn the heating off first.",
+    "say": "First, turn the heating off and let the radiators cool down. Hot water spraying about is no fun at all.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "boiler",
+       "is": "boiler",
+       "spot": "left",
+       "label": "Boiler"
+      },
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle",
+       "label": "Radiator"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "boiler",
+       "cue": "turn the heating off"
+      },
+      {
+       "do": "mark",
+       "on": "boiler",
+       "with": "cross",
+       "cue": "turn the heating off"
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Wait till cool",
+       "cue": "cool down"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Find the valve",
+    "caption": "The bleed valve is at the top corner.",
+    "say": "Find the small valve at the top corner of the radiator. It has a little square or slotted centre.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle",
+       "label": "Top corner"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "you",
+       "to": "right",
+       "cue": "Find the small valve"
+      },
+      {
+       "do": "mark",
+       "on": "rad",
+       "with": "question",
+       "cue": "little square or slotted centre"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Open it",
+    "caption": "Hold a cloth underneath, turn the key slowly.",
+    "say": "Hold a cloth under the valve. Turn the radiator key a quarter turn, slowly, and listen for the hiss.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle"
+      },
+      {
+       "id": "spanner",
+       "is": "spanner",
+       "spot": "right",
+       "label": "Key"
+      }
+     ],
+     "moves": [
+      {
+       "do": "arrive",
+       "who": "spanner",
+       "cue": "radiator key"
+      },
+      {
+       "do": "pulse",
+       "on": "rad",
+       "cue": "hiss"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Close it",
+    "caption": "When water appears, close the valve.",
+    "say": "When the hiss stops and a little water dribbles out, turn the key back. Close it firmly, but don't force it.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "rad",
+       "cue": "water dribbles out"
+      },
+      {
+       "do": "mark",
+       "on": "rad",
+       "with": "lock",
+       "cue": "Close it firmly"
+      }
+     ]
+    }
+   },
+   {
+    "title": "Check pressure",
+    "caption": "Check the boiler pressure afterwards.",
+    "say": "Switch the heating back on and check the boiler pressure. If it has dropped, top it up as your boiler's manual says.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "boiler",
+       "is": "boiler",
+       "spot": "left",
+       "label": "Boiler"
+      },
+      {
+       "id": "rad",
+       "is": "radiator",
+       "spot": "middle"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "boiler",
+       "cue": "Switch the heating back on"
+      },
+      {
+       "do": "meter",
+       "on": "boiler",
+       "to": 0.6,
+       "cue": "boiler pressure"
+      },
+      {
+       "do": "mark",
+       "on": "rad",
+       "with": "tick",
+       "cue": "top it up"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
