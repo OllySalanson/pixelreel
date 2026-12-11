@@ -7,7 +7,7 @@ import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems } from '../src/stage.js';
 import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, STAND_IN, trimmed, withPictures } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { bankFaults, brief, listNames, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
+import { bankFaults, brief, gaveUp, listNames, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
 const realCanvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -381,6 +381,16 @@ describe('npm run bank', () => {
     // one known at last is taken, and is no longer on the list of the tried
     assert.deepEqual(take(trayOf(dir, [other('r')]), { dir, seen: { 1: 'a bee' }, by }).taken, ['bee']);
     assert.deepEqual([...readTried(dir)], []);
+    assert.deepEqual(bankFaults(dir), []);
+  });
+
+  it('counts a name whoever drew gave up on as a drawing nobody knew', () => {
+    const dir = fresh('gave-up');
+    assert.deepEqual(gaveUp(['bee', 'wasp'], { dir }), { noted: ['bee'], left: [{ name: 'wasp', why: 'its name is not on a list of names (bank/names)' }] });
+    assert.deepEqual([...leftOut(dir)], []);
+    take(trayOf(dir, [bee(), jar()]), { dir, seen: { 1: 'a striped bun', 2: 'jar of honey' }, by });
+    assert.deepEqual([...leftOut(dir)], ['bee'], 'given up on once and not known once');
+    assert.deepEqual(gaveUp(['honey-jar'], { dir }), { noted: [], left: [{ name: 'honey-jar', why: 'the bank has it' }] });
     assert.deepEqual(bankFaults(dir), []);
   });
 

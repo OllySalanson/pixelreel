@@ -26,6 +26,9 @@
 //       being its number on the blind sheet) or passed by eye (--pass). The rest are named, to
 //       be drawn again. --again replaces a picture the bank has. A drawing taken for something
 //       else is noted in bank/tried.jsonl: after two such drawings of a name, brief leaves it out.
+//   npm run bank -- gave-up engine dish-rack
+//       notes that whoever drew a tray left these names out, as they could not make them look
+//       like themselves: it counts as a drawing nobody knew, so two of those and brief stops asking.
 //   npm run bank -- check
 //       everything wrong with the bank as it stands: its lists and its pictures.
 //   npm run bank -- find "tea bags" honeybee
@@ -315,11 +318,32 @@ export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false
       writeFileSync(join(dir, 'pictures', `${group}.jsonl`), `${pictures.sort((a, b) => (a.name < b.name ? -1 : 1)).map(lineOf).join('\n')}\n`);
     }
   }
-  if (JSON.stringify([...tried]) !== before) {
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'tried.jsonl'), [...tried].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, tries]) => `${JSON.stringify({ name, tries })}\n`).join(''));
-  }
+  if (JSON.stringify([...tried]) !== before) writeTried(dir, tried);
   return { taken, left };
+}
+
+const writeTried = (dir, tried) => {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'tried.jsonl'), [...tried].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, tries]) => `${JSON.stringify({ name, tries })}\n`).join(''));
+};
+
+/**
+ * Notes that whoever drew gave up on each of `names` in the bank in `dir`: a try at it that
+ * nobody knew (readTried). Gives { noted: [names], left: [{ name, why }] }: a name on no list,
+ * or one the bank has, is not noted.
+ */
+export function gaveUp(names, { dir = BANK_DIR } = {}) {
+  const listed = new Set(readNames(dir).filter((entry) => entry.broken === undefined).map((entry) => entry.name)), drawn = new Set(readPictures(dir).map((picture) => picture.name));
+  const tried = readTried(dir), noted = [], left = [];
+  for (const name of names) {
+    if (!listed.has(name)) { left.push({ name, why: 'its name is not on a list of names (bank/names)' }); continue; }
+    if (drawn.has(name)) { left.push({ name, why: 'the bank has it' }); continue; }
+    const tries = tried.get(name) ?? [];
+    tried.set(name, [...tries, { seen: 'not drawn: it could not be made to look like itself', drawing: `none-${tries.length + 1}` }]);
+    noted.push(name);
+  }
+  if (noted.length) writeTried(dir, tried);
+  return { noted, left };
 }
 
 async function main() {
@@ -357,7 +381,8 @@ async function main() {
     const skip = Number(values.skip) || 0, not = values.again ? new Set() : leftOut(dir);
     const next = values.group ? names().filter((entry) => entry.group === values.group && !drawn.has(entry.name) && !not.has(entry.name)).slice(skip, skip + (Number(values.most) || 40)) : [];
     // whoever draws a name again is told what the last drawing of it was taken for
-    const tried = readTried(dir), told = (entry) => (tried.has(entry.name) ? { ...entry, says: `${entry.says} (a drawing of it was taken for "${tried.get(entry.name).at(-1).seen}": make this one plainly not that)` } : entry);
+    const tried = readTried(dir), last = (entry) => tried.get(entry.name)?.findLast((one) => !one.drawing.startsWith('none-'))?.seen;
+    const told = (entry) => (last(entry) ? { ...entry, says: `${entry.says} (a drawing of it was taken for "${last(entry)}": make this one plainly not that)` } : entry);
     process.stdout.write(brief(next.map(told)));
   } else if (command === 'faults') {
     const tray = readTray(rest[0]), bad = tray.filter((drawing) => drawing.faults.length);
@@ -386,6 +411,11 @@ async function main() {
     const faults = bankFaults(dir);
     for (const fault of faults) console.log(`the bank: ${fault}`);
     process.exitCode = faults.length ? 1 : 0;
+  } else if (command === 'gave-up') {
+    const { noted, left } = gaveUp(rest.flatMap((names) => names.split(',')).map((name) => name.trim()).filter(Boolean), { dir });
+    for (const { name, why } of left) console.log(`not noted: ${name}: ${why}`);
+    const out = leftOut(dir);
+    console.log(`${noted.length} noted as given up on, ${noted.filter((name) => out.has(name)).length} of them now left out of the briefs`);
   } else if (command === 'check') {
     const faults = bankFaults(dir);
     for (const fault of faults) console.log(fault);
@@ -395,7 +425,7 @@ async function main() {
     const bank = createBank(pictures());
     for (const wanted of rest) console.log(`${wanted}: ${bank.find(wanted)?.name ?? 'not in the bank'}`);
   } else {
-    console.log('npm run bank -- list | todo | brief | faults | sheet | take | check | find (see the top of scripts/bank.mjs)');
+    console.log('npm run bank -- list | todo | brief | faults | sheet | take | gave-up | check | find (see the top of scripts/bank.mjs)');
     process.exitCode = command ? 2 : 0;
   }
 }
