@@ -1291,6 +1291,24 @@ the styles were sent with their notes, more than half their weight, before anyth
 picture on slow 3G is the fonts (68 kilobytes) and the scripts sent ahead (about 170) sharing the
 line with the styles. The marks stand as P16's.
 
+Round P19, walked 11 December 2026 after Version 314, on a 390 x 844 phone: what a screen reader
+is told and in what order, and where a keyboard's focus goes, on the home page, the make page, an
+example's page and a made reel's page, read from the browser's accessibility tree as a screen
+reader walks it, and a first reel made by touch with every live line logged. Each page reads in
+the order it is seen: the skip link, the bar, one heading of the first level, the reel or My
+notes, then the foot. Every button and link has a name, the reel's slider says its time, total
+and scene, the pages are in British English, and the menu and Make it comfy are modal dialogs that
+shut the page behind them off. The reel's words are kept from a screen reader (`aria-hidden`), as
+its polite line says each scene instead, by design (round 139, Lee). Making a first reel, the
+wait is said as it changes ("Claude is writing it: about half a minute.", then the scenes so far,
+"Peter is recording it. Not long now.", and "Your reel is ready. Press Play to watch it."), and
+the page's title with it; a thing to try takes the focus on to Make my reel. Pressing Tab on the
+make page goes through 22 stops in the order they are seen, each with a 4-pixel white ring, the
+note line's frame turning white for it. Nothing to fix. Small, left: on a reel's page the reel and
+its written-out version are two regions with the same name, as their headings are (its eyebrow,
+"On one page", is read before the second); the narrators' "Chosen" for Peter is named "Chosen :
+Peter", a space no screen reader says. The marks stand as P16's.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1592,3 +1610,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Priya, Back and Forward: 4. Wait | The make page has a way back to the newest reel made there (Version 312): Back 3 seconds into the wait and from the made reel, at 1280 x 800 and on a 390 phone, Make my reel pressed where it stands, main and now; where the line stands and Try one's room at 1280 x 800, 1366 x 650, 1536 x 730, 1920 x 1080, the biggest letters at 1366 x 650, 390 and 360; the frame's top against a reel's page; the layout check on the make page at 390, 1280 and 1366 with the line there, at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
 | 11 Dec 2026 | Priya, a video link: 3. Start a first reel | A link to a video is said to be one as it is put in the box (Version 313): the line and Make my reel with the link pasted in, after pressing it, and with a question typed over it, at 1280 x 800, main and now; the layout check on the make page at 1280 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
 | 11 Dec 2026 | Phone, slow 3G: 1. Land | The styles are sent without their notes (Version 314): the make page's first visit on a 390 x 844 phone on slow 3G over HTTP/2, three runs each, main and now (drawn at 10.6 and 9.6 seconds, working at 10.9 and 10.0); the home page, the make page, a reel's page and the privacy page at 390 x 844 the same to the pixel as main's; the layout check on the home and make pages at all 27 settings; round P18 on the card | as P16 | as P16 |
+| 11 Dec 2026 | Phone round P19 | Round P19 on a phone on the card: what a screen reader is told and in what order, and where a keyboard's focus goes, on the home page, the make page, an example's page and a made reel's page at 390 x 844, and a first reel made by touch with every live line logged; nothing to fix | as P16 | as P16 |
