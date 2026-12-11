@@ -4,6 +4,10 @@ The stage (`src/stage.js`) draws its people, things and places from the library
 (`src/library.js`): people who take any skin and hair and wear what says what they do, about
 ninety things, and sixteen places. `npm run library -- sheet` draws all of it on one page.
 
+The library is what the player can draw with nothing handed to it. Everything else a question
+might need (a bee, a tea bag, a wind turbine) is in the picture bank, which a reel carries its
+pictures from: [bank.md](bank.md).
+
 ## Every day: the day book
 
 Every reel made, by the connector or the website, gets a line in the day book
