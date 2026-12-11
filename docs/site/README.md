@@ -6201,3 +6201,26 @@ they were not checked by speech-to-text this time.
 | The make page on a slow 3G connection, a first visit: when it is drawn and when it works, main and now |
 | --- |
 | ![A timeline from 0 to 12 seconds with two bars. Main: nothing on the screen while 41.5 KB of styles come, until 10.6 seconds, then a short gold stretch to 10.9 when it works. Now: nothing on the screen while 18.1 KB of styles come, until 9.6 seconds, then gold to 10.0.](log/v314-styles-without-their-notes.png) |
+
+### Version 315
+
+- **Make it comfy fits a phone zoomed in.** Safari's text size zooms a whole page, so a 390
+  phone at 150% lays the site out 260 wide, and at 200% 195 (round P20 on a phone). There, with
+  the biggest letters, Make it comfy was 7 to 29 pixels wider than itself, with a scrollbar
+  sideways along its foot, and at 200% it was already 23 wider with Roomy spacing. It was the
+  same word every time: "OpenDyslexic", the third choice of letters, written in its own wide
+  letters, one word that cannot wrap. At 200% with the biggest letters, the panel's name held it
+  wide too: "comfy" at 2rem was wider than the panel's room. Now the panel's room is a container
+  (`.comfort-in`), "OpenDyslexic" is drawn no bigger than its card has room for, and the name no
+  bigger than its room has for "comfy", measured in each kind of letters at each spacing (9.2 to
+  10.3 of them across for the one, 3.2 to 4.7 for the other). Where there is room, nothing
+  changes: the panel at 390 x 844, 360 x 740, 1280 x 800 and 844 x 390, at four settings each,
+  is the same to the pixel as main's. At 260 the panel fits at 25 of the 27 settings (main, 18);
+  at 195, at 10 (main, 1). Left, where three things are made bigger at once: at 260 in
+  OpenDyslexic with the biggest letters and more room between them the panel's longest words
+  ("remembered") are wider than it, and at 195 the bigger sizes are; the menu at 260 in
+  OpenDyslexic is 4 pixels wider than itself from "Questions".
+
+| Make it comfy on a 390 phone at Safari's 150% (260 x 563) with the biggest letters, at its choice of letters: main (left), "OpenDyslexic" past the panel's edge and a scrollbar sideways along its foot, and now (right), as big as its card has room for |
+| --- |
+| ![Two pictures of the Make it comfy panel: Make it comfy and Done at the top, then the choices of letters Atkinson and OpenDyslexic, then Size and Normal. On the left the OpenDyslexic card runs out of the panel's right edge and a grey scrollbar runs along the bottom; on the right the card ends inside the panel like the others, its word a little smaller, and there is no scrollbar.](log/v315-comfy-on-a-zoomed-phone.jpg) |

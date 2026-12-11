@@ -4023,7 +4023,10 @@ describe('the head of Make it comfy and of the menu', () => {
     assert.match(css, /\n {2}\.menu-in, \.comfort-in \{ --pad: 1\.125rem; \}/, 'and on a small screen');
     assert.match(css, /\n\.comfort, \.menu \{ scroll-padding-top: 9rem; \}/, 'a key reached from the keyboard brought into sight below it');
     assert.match(css, /\n\.comfort-head\[data-under\] \{ box-shadow: 0 var\(--u\) 0 0 var\(--line\); \}/);
-    assert.match(css, /\n:root\[data-font="opendyslexic"\] \.comfort \.comfort-head h2 \{ font-size: 1\.4rem; \}/, 'one row with Done in the widest letters too');
+    assert.match(css, /\n:root\[data-font="opendyslexic"\] \.comfort \.comfort-head h2 \{ font-size: min\(1\.4rem, 100cqi \/ 4\.9\); \}/, 'one row with Done in the widest letters too');
+    assert.match(css, /\n\.comfort-head h2 \{ font-size: min\(2rem, 100cqi \/ 4\); \}/, 'and no bigger than the panel has room for "comfy" in, on a phone zoomed in');
+    assert.match(css, /\n\.comfort-in \{[^}]*container-type: inline-size; \}/, 'that room the panel\'s own');
+    assert.match(css, /\n {2}\.comfort \.pick \.f-opendyslexic \{ font-size: min\(1rem, \(100cqi - 2 \* var\(--u\) - 1\.5rem\) \/ 10\.4\); \}/, 'and "OpenDyslexic", one word in its own wide letters, as big as its card has room for');
     assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nfor \(const panel of \['comfort', 'menu'\]\) lineUnderHead\(document\.getElementById\(panel\)\);/);
   });
 

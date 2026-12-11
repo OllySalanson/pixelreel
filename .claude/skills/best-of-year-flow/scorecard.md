@@ -1309,6 +1309,17 @@ its written-out version are two regions with the same name, as their headings ar
 "On one page", is read before the second); the narrators' "Chosen" for Peter is named "Chosen :
 Peter", a space no screen reader says. The marks stand as P16's.
 
+Round P20, walked 11 December 2026 after Version 314, as an iPhone with Safari's text size at 150%
+and 200%, which zooms the whole page: a 390 x 844 phone laid out at 260 x 563 and 195 x 422. The
+home page, the make page and a reel's page passed the layout check at 260 with the usual letters,
+the bar keeping Menu, Make and Aa, and at 195 Menu and Make, with Make it comfy in the menu.
+Fixed: Make it comfy ran wider than itself with the biggest letters at 260, and with more room
+between letters at 195, from "OpenDyslexic" in its own letters and the panel's name (Version 315).
+Left: at 195, which is narrower than the 320 WCAG asks pages to reflow to, the pretend letter's
+long words ("STATEMENT") and "pixel reel" in the theatre panel's name are cut in two with the usual
+letters; and where zoom, the biggest letters and OpenDyslexic all come together, the longest words
+are wider than the page, the menu and Make it comfy. The marks stand as P16's.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1611,3 +1622,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Priya, a video link: 3. Start a first reel | A link to a video is said to be one as it is put in the box (Version 313): the line and Make my reel with the link pasted in, after pressing it, and with a question typed over it, at 1280 x 800, main and now; the layout check on the make page at 1280 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
 | 11 Dec 2026 | Phone, slow 3G: 1. Land | The styles are sent without their notes (Version 314): the make page's first visit on a 390 x 844 phone on slow 3G over HTTP/2, three runs each, main and now (drawn at 10.6 and 9.6 seconds, working at 10.9 and 10.0); the home page, the make page, a reel's page and the privacy page at 390 x 844 the same to the pixel as main's; the layout check on the home and make pages at all 27 settings; round P18 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Phone round P19 | Round P19 on a phone on the card: what a screen reader is told and in what order, and where a keyboard's focus goes, on the home page, the make page, an example's page and a made reel's page at 390 x 844, and a first reel made by touch with every live line logged; nothing to fix | as P16 | as P16 |
+| 11 Dec 2026 | Phone, Safari zoomed: 2. Understand | Make it comfy fits a phone zoomed in (Version 315): the panel at 260 x 563 and 195 x 422 at all 27 settings, main and now (at 260 it ran over at 9 settings, now 2; at 195 at 26, now 17, the biggest and widest), its letters choice at 260 with the biggest letters, main and now; the panel at 390 x 844, 360 x 740, 1280 x 800 and 844 x 390 at four settings each the same to the pixel as main's; the layout check on the make page at 390, 360 and 1280; round P20 on the card | as P16 | as P16 |
