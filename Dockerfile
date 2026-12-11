@@ -1,5 +1,5 @@
 # The Pixel Reel service in one image: Node for the connector, the player and the videos,
-# Python with Pocket TTS for the voice (model included, so nothing downloads at run time),
+# Python with Pocket TTS for the voice (models included, and Hugging Face never asked at run time),
 # and ffmpeg for sound and video. See docs/deploy.md.
 #   docker build -t pixelreel .
 #   docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data:/data pixelreel
@@ -36,6 +36,10 @@ COPY . .
 RUN mkdir -p /data && chown node:node /data
 
 ENV NODE_ENV=production PORT=8787 PIXELREEL_DATA=/data PIXELREEL_TRUST_PROXY=1 THREADS=2
+# Every model and voice is built in above, so at run time nothing is asked of Hugging Face: without these
+# Pocket TTS asks it whether the model has changed each time the service wakes, and when it is rate limited
+# the voice waits minutes to load (11 Dec 2026). A model that is not built in fails at once instead.
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
 # what the image can read, and in whose voice, is what it offers: the models and voices built in above
 ENV PIXELREEL_LANGUAGES=french,german,spanish,italian,portuguese,dutch PIXELREEL_NARRATORS=anna,vera,stuart,charles,paul PIXELREEL_HEAR=1
 # the things to try on the make page are kept ready, so a press plays at once: only where PIXELREEL_TRY=1 gives it a writer (service/saved.mjs)

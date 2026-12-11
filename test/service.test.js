@@ -523,6 +523,27 @@ describe('the reels service', () => {
     await after.idle();
     assert.equal((await after.status(id)).state, 'ready');
   });
+
+  it('leaves alone the reels begun since it started, as it answers while it picks up the rest', async () => {
+    const store = freshStore();
+    const after = new Reels({ store, record: fakeRecord, video: fakeVideo });
+    const writing = await after.begin('Being written');   // a visitor's, begun before resume() reached it
+    const quiet = await after.begin('Kept ready', { quiet: true });
+    await after.resume();
+    assert.equal((await after.status(writing.id)).state, 'writing', 'not failed as one a restart cut short');
+    assert.equal((await after.status(quiet.id)).state, 'writing', 'nor removed as one the service was making before it stopped');
+    const later = new Reels({ store, record: fakeRecord, video: fakeVideo });
+    await later.resume();
+    assert.equal((await later.status(writing.id)).state, 'failed', 'after another restart it is one that was cut short');
+  });
+
+  it('never asks Hugging Face for anything at run time: the image has every model built in', () => {
+    const docker = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
+    const offline = docker.search(/^ENV HF_HUB_OFFLINE=1 /m);
+    assert.ok(offline > 0, 'the image sets HF_HUB_OFFLINE=1');
+    assert.ok(offline > docker.lastIndexOf('\nRUN '), 'after the last step that runs, so the builds that download still can');
+    assert.match(docker.slice(offline), /^ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 /m);
+  });
 });
 
 describe('a reel\'s pictures from the picture bank', () => {

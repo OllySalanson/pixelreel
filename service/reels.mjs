@@ -132,6 +132,7 @@ export class Reels {
     this.queue = [];
     this.running = null;
     this.notes = new Map();   // how far each reel that is still being written has got: note()
+    this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
   }
 
   /**
@@ -150,9 +151,10 @@ export class Reels {
 
   /** What a reel's status begins as: an id nobody can guess, and the day it will be deleted. */
   blank(title, state) {
-    const created = this.now();
+    const created = this.now(), id = newId();
+    this.made.add(id);
     return {
-      id: newId(),
+      id,
       title,
       scenes: 0,
       state,
@@ -594,10 +596,12 @@ export class Reels {
 
   /**
    * After a restart: queues again every job that was waiting or under way. A reel that was
-   * still being written cannot be picked up, so whoever is waiting on it is told.
+   * still being written cannot be picked up, so whoever is waiting on it is told. The service
+   * answers while this runs, so a reel begun since it started is its own, and left alone.
    */
   async resume() {
     for (const id of await this.store.folders('reels')) {
+      if (this.made.has(id)) continue;
       const status = await this.status(id);
       if (!status) continue;
       // one the service was making for itself: whatever was waiting to keep it has gone with the restart, and will make it again

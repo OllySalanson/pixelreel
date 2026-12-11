@@ -2,6 +2,10 @@
 
 The [service](service.md) runs anywhere a container runs. The `Dockerfile` holds all of it:
 Node, ffmpeg, Python with Pocket TTS, and the voice model, so nothing downloads when it starts.
+It never asks Hugging Face anything at run time either (`HF_HUB_OFFLINE=1` in the image): left
+to itself Pocket TTS asks whether the model has changed every time the service wakes, and on
+11 Dec 2026, rate limited there, the voice took nearly three minutes to load instead of
+seconds. A model or voice the image was not built with fails at once instead of downloading.
 
 ```sh
 docker build -t pixelreel .
@@ -18,7 +22,9 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   the log has a line starting `callers:` that says how many addresses arrived and whether
   that matches. If it does not, fix the setting: with it too low everyone looks like one
   caller and shares one allowance.
-- `GET /health` answers `ok` once it is up.
+- `GET /health` answers `ok` once it is up. It is up within a second or so of starting: the
+  voice loads (a few seconds) and the jobs a restart cut short are picked up while it
+  already answers, and the log's `answering ... seconds after starting` line says how soon.
 - `PIXELREEL_LISTED=1` lets search engines list the website, for once Pixel Reel is open to
   everyone. Until then leave it off: every page asks them to keep out, which also keeps
   their robots from waking a sleeping copy.
