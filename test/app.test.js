@@ -481,7 +481,27 @@ describe('a reel kept on the device', () => {
 describe('Your reels, each with its picture', () => {
   // just enough of a page to build a poster in
   const page = () => ({
-    createElement: (tagName) => ({ tagName, dataset: {}, attributes: {}, children: [], append(...more) { this.children.push(...more); }, setAttribute(name, value) { this.attributes[name] = value; } })
+    createElement: (tagName) => ({ tagName, dataset: {}, attributes: {}, children: [], heard: {}, append(...more) { this.children.push(...more); }, setAttribute(name, value) { this.attributes[name] = value; }, addEventListener(type, run) { this.heard[type] = run; } })
+  });
+
+  // overnight round 2: a poster has a Play in its foot, and its page had another to press. Pressed, it now says so to the
+  // reel's page (watch.js), which plays it as it comes where the browser lets a sound start
+  it('notes that it was pressed to play its reel, but not when the press opens another tab', () => {
+    const was = [globalThis.document, globalThis.sessionStorage], kept = new Map();
+    globalThis.document = page();
+    globalThis.sessionStorage = { setItem: (k, v) => kept.set(k, v) };
+    try {
+      const poster = reelPoster('abcdefghijklmnopqrstuv', 'Tea, for Mum', 'Made by you', '');
+      for (const other of [{ button: 1 }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }]) poster.heard.click({ button: 0, ...other });
+      assert.equal(kept.size, 0);
+      poster.heard.click({ button: 0 });
+      assert.equal(JSON.parse(kept.get('pixelreel-play')).id, 'abcdefghijklmnopqrstuv');
+      delete globalThis.sessionStorage;
+      assert.doesNotThrow(() => poster.heard.click({ button: 0 }), 'a browser that keeps nothing still follows the link');
+    } finally {
+      [globalThis.document, globalThis.sessionStorage] = was;
+      if (was[1] === undefined) delete globalThis.sessionStorage;
+    }
   });
 
   it('is a poster like the examples\' and the kept reels\', drawn once the reel is had, a link to its page', () => {

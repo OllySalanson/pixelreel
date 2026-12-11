@@ -341,6 +341,20 @@ export class ReelPlayer {
   }
 
   /**
+   * Whether the browser will let this player make a sound without a press on this page, found
+   * by starting it (silently): it will after a press on the page before that led here, in
+   * most browsers, and not on a page opened cold from a link. Gives a promise of true or false.
+   */
+  soundAllowed() {
+    this.audio.src = SILENCE;
+    try {
+      return Promise.resolve(this.audio.play()).then(() => true, () => false);
+    } catch {
+      return Promise.resolve(false);
+    }
+  }
+
+  /**
    * On a phone held on its side there is no room for a reel with its words under it, so the
    * press that plays it also fills the screen with it, as the button in the corner would.
    * Call it in that press: a browser fills the screen only when asked by one.

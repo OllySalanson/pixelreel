@@ -7,7 +7,7 @@
 // service's own copy does: on the day it says it is kept until, or sooner if it is deleted.
 // The top half touches no page, so Node can test it.
 import { deviceName } from './app.js';
-import { haveReel, lengthWords, posterName, showOf } from './reels.js';
+import { askToPlay, haveReel, lengthWords, posterName, showOf } from './reels.js';
 import { startShots } from './shots.js';
 import { sayInRow } from './send.js';
 
@@ -155,6 +155,12 @@ export function reelPoster(id, title, kind, words) {
   const meta = el('span', 'poster-meta');
   meta.append(el('span', 'poster-kind', kind), el('span', null, words));
   poster.append(shot, el('span', 'poster-title', title), meta);
+  // a poster has a Play in its foot: pressed, its reel plays as its page comes, where the browser lets a sound start
+  // after a press on the page before (watch.js). Not when it is opened in another tab, which this one's note cannot reach.
+  poster.addEventListener('click', (e) => {
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    try { askToPlay(sessionStorage, id); } catch { /* a browser that keeps nothing: it waits for Play */ }
+  });
   return poster;
 }
 

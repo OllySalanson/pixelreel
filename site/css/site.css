@@ -352,6 +352,7 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel-end-sent[data-room=""]:empty { display: none; }
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
 .reel-big[hidden] { display: none; }
+html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pressed on the page before, to play it: no Play is drawn for the moment before it starts (boot.js, watch.js) */
 /* in the bottom corner of the picture, where pictures are plain (a title has its moon in the top one): fills the whole screen with the reel, and puts it back.
    Its night is solid: a little see-through, the picture showed through it in half tones no picture has, a card's
    cream corner a grey band in its own, its shadow a darker one, and the stars faint squares round its mark (round 112) */

@@ -6371,3 +6371,24 @@ they were not checked by speech-to-text this time.
 | On a computer at 1280 x 800: main (top), Copy link and Save; now (bottom), Copy link, Download video and Save, with Done. It is in your downloads. under them |
 | --- |
 | ![Two pictures of a reel's page on a computer, the player and My notes above a row of buttons. Top: a gold Copy link and a cream Save. Bottom: a gold Copy link, a cream Download video and a cream Save, and under them in gold Done. It is in your downloads.](log/v322-share-video-computer.jpg) |
+
+### Version 323
+
+- **A poster pressed in Your reels plays its reel.** A poster has a Play in its foot, and an
+  example's poster on the home page plays its reel at one press. In Your reels the same
+  press opened the reel's page with another Play to press: two presses for every reel watched,
+  by someone with a dozen of them who watches several a day (overnight round 2, someone who
+  has Pixel Reel open all day). Now the poster notes that it was pressed, for the moment its
+  page takes to come, and the page plays the reel as it comes, with Peter's voice, where the
+  browser lets a sound start after a press on the page before (Chrome, Edge and Brave do, on a
+  computer and on a phone, checked in a real browser). No Play is drawn for the third of a
+  second before it starts: the page is marked before it is drawn. Where the browser will not
+  (the page asks it first, with a sound that is none), Play is there at once, as ever. Nothing
+  else starts a reel: a page opened from its link, loaded again, come back to, opened in
+  another tab, or whose reel is still being made, waits for Play. The posters of reels kept
+  for when there is no internet do the same. `scripts/site-fit.js` and `scripts/site-press.js`
+  say all well on the home page and Your reels at 1280 and 390.
+
+| On a 390 x 844 phone: a poster in Your reels (left) is pressed. Main (middle) opens the reel's page with Play to press again; now (right) the reel is playing, two seconds in |
+| --- |
+| ![Three pictures of a phone. Left, Your reels with one poster, How to read your gas meter, a small gold Play in its foot. Middle, that reel's page with a big gold Play over its title picture and Sound will start under it. Right, the same page with the reel playing: 1. Your gas meter, 0:02 of 0:39, and the key under it saying Pause.](log/v323-poster-plays.jpg) |
