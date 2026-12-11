@@ -1,0 +1,343 @@
+#!/usr/bin/env node
+// The picture bank's tool (docs/bank.md): how pictures get into bank/pictures, checked the
+// same way every time, never written there by hand.
+//
+//   npm run bank -- list proposed/animals-land.jsonl proposed/food.jsonl
+//       adds proposed names to the lists (a file's name is its group): each { "name", "says",
+//       "words" }. A name the player or the bank has is left out, and so is a word that
+//       another thing is found by; it says which, and why.
+//   npm run bank -- todo
+//       each group: how many names it lists, how many are drawn, how many are left.
+//   npm run bank -- brief [--group animals-land] [--most 40]
+//       what whoever draws is told: the palette, the house style, the library's own drawings
+//       to match, and the next names to draw. Made from the code, so it is never out of step.
+//   npm run bank -- faults tray.jsonl
+//       what is wrong with each drawing in a tray (a file of drawings, one a line).
+//   npm run bank -- sheet tray.jsonl --out sheet.png [--blind]
+//   npm run bank -- sheet --group animals-land --out sheet.png
+//       the drawings on one page, to look at. --blind writes numbered pages without names
+//       (sheet-01.png, sheet-02.png), for somebody who has not been told what they are.
+//   npm run bank -- take tray.jsonl --seen seen.jsonl [--pass cow,pig] [--again] [--by "who drew them"]
+//       puts a tray's drawings in the bank: each must be free of faults and on a list of names,
+//       and must have been known without its name (seen.jsonl: { "n": 3, "seen": "a cow" }, n
+//       being its number on the blind sheet) or passed by eye (--pass). The rest are named, to
+//       be drawn again. --again replaces a picture the bank has.
+//   npm run bank -- check
+//       everything wrong with the bank as it stands: its lists and its pictures.
+//   npm run bank -- find "tea bags" honeybee
+//       what the bank finds for a name as someone might write it.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { THINGS } from '../src/library.js';
+import { PALETTE } from '../src/palette.js';
+import { DRAWN_MAX } from '../src/stage.js';
+import { BANK_DIR, createBank, filedUnder, namesIt, nameFaults, pictureFaults, readLines, readNames, readPictures, trimmed } from '../service/bank.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** What each palette letter is, in words, for whoever draws. */
+const LETTERS = {
+  k: 'black (the outline)', w: 'cream white', c: 'pale cream', e: 'grey-blue (metal, glass, stone)', y: 'yellow', o: 'orange', r: 'red', R: 'dark red',
+  b: 'blue', B: 'dark blue', g: 'green', G: 'dark green', t: 'teal', p: 'purple', n: 'brown', N: 'dark brown', S: 'tan', d: 'mid brown', s: 'pale peach'
+};
+
+/** The library's drawings whoever draws is shown, to match. */
+const EXAMPLES = ['letter', 'kettle', 'guitar', 'gas-meter', 'laptop', 'tree', 'piggy-bank'];
+
+/** A picture as its line in the bank: its fields in one order, so a change shows as one line. */
+const lineOf = ({ name, says, words, rows, colours, by, day, seen }) => JSON.stringify({ name, says, words: words ?? [], rows, ...(colours && Object.keys(colours).length ? { colours } : {}), by, day, seen });
+
+/** Everything wrong with the bank in `dir`, as messages: [] when it is sound. */
+export function bankFaults(dir = BANK_DIR) {
+  const faults = [], names = readNames(dir), pictures = readPictures(dir), listed = new Map();
+  for (const entry of names) {
+    const where = `names/${entry.group}: ${entry.name ?? entry.broken ?? '?'}`;
+    if (entry.broken !== undefined) { faults.push(`names/${entry.group}: a line is not JSON: ${entry.broken}`); continue; }
+    for (const fault of nameFaults(entry)) faults.push(`${where}: ${fault}`);
+    if (listed.has(entry.name)) faults.push(`${where}: is listed in ${listed.get(entry.name).group} too`);
+    else listed.set(entry.name, entry);
+  }
+  const drawn = new Set();
+  for (const picture of pictures) {
+    const where = `pictures/${picture.group}: ${picture.name ?? picture.broken ?? '?'}`;
+    if (picture.broken !== undefined) { faults.push(`pictures/${picture.group}: a line is not JSON: ${picture.broken}`); continue; }
+    for (const fault of [...pictureFaults(picture), ...nameFaults(picture)]) faults.push(`${where}: ${fault}`);
+    if (drawn.has(picture.name)) faults.push(`${where}: is in the bank twice`);
+    drawn.add(picture.name);
+    const entry = listed.get(picture.name);
+    if (!entry) faults.push(`${where}: is not on a list of names`);
+    else if (entry.group !== picture.group) faults.push(`${where}: its name is listed in ${entry.group}`);
+    for (const key of ['by', 'day', 'seen']) if (typeof picture[key] !== 'string' || !picture[key].trim()) faults.push(`${where}: "${key}" is missing: who drew it, the day, and what it was taken for unnamed`);
+  }
+  const sound = pictures.filter((picture) => picture.broken === undefined && Array.isArray(picture.rows));
+  for (const clash of createBank(sound).clashes) faults.push(`pictures: ${clash}`);
+  for (const clash of createBank(names.filter((entry) => entry.broken === undefined && typeof entry.name === 'string').map((entry) => ({ ...entry, words: Array.isArray(entry.words) ? entry.words : [] }))).clashes) faults.push(`names: ${clash}`);
+  return [...new Set(faults)];
+}
+
+/**
+ * Adds proposed names to the bank's lists in `dir`: `proposed` is { group: [{ name, says, words }] }.
+ * What is listed already stays as it is. Resolves to { added, left: [{ name, why }], dropped: [{ name, word, why }] }:
+ * a name left out (it has a fault, or the player or a list has it), and a word dropped from a
+ * name that was added (another thing is found by it).
+ */
+export function listNames(proposed, { dir = BANK_DIR } = {}) {
+  const lists = new Map(), claimed = new Map(), left = [], dropped = [];
+  let added = 0;
+  const claim = (text, name) => { for (const key of filedUnder(text)) claimed.set(key, name); };
+  const holder = (text) => filedUnder(text).map((key) => claimed.get(key)).find(Boolean);
+  for (const entry of readNames(dir).filter((e) => e.broken === undefined)) {
+    lists.set(entry.group, [...(lists.get(entry.group) ?? []), entry]);
+    claim(entry.name, entry.name);
+    for (const word of entry.words ?? []) claim(word, entry.name);
+  }
+  // every proposed name is claimed before any word, so a thing keeps its own name over another's word for it
+  const fresh = [];
+  for (const [group, entries] of Object.entries(proposed)) {
+    for (const entry of entries) {
+      const name = entry?.name ?? entry?.broken ?? '?', faults = entry?.broken !== undefined ? ['this line is not JSON'] : nameFaults({ ...entry, words: [] });
+      const why = faults.length ? faults.join('; ') : holder(entry.name) ? `${holder(entry.name) === entry.name ? 'it is listed already' : `${holder(entry.name)} is found by that name`}` : null;
+      if (why) { left.push({ name, why }); continue; }
+      claim(entry.name, entry.name);
+      fresh.push({ group, entry });
+    }
+  }
+  for (const { group, entry } of fresh) {
+    const words = [];
+    for (const word of Array.isArray(entry.words) ? entry.words : []) {
+      const fault = nameFaults({ name: entry.name, says: entry.says, words: [word] }).length ? 'it is not a plain word in small letters' : null;
+      const other = fault ? null : holder(word);
+      if (fault || other) { if (other !== entry.name) dropped.push({ name: entry.name, word: String(word), why: fault ?? `${other} is found by it` }); continue; }
+      claim(word, entry.name);
+      words.push(word);
+    }
+    lists.set(group, [...(lists.get(group) ?? []), { group, name: entry.name, says: entry.says.trim(), words: words.slice(0, 8) }]);
+    added++;
+  }
+  if (added) {
+    mkdirSync(join(dir, 'names'), { recursive: true });
+    for (const [group, entries] of lists) writeFileSync(join(dir, 'names', `${group}.jsonl`), `${entries.map(({ name, says, words }) => JSON.stringify({ name, says, words: words ?? [] })).join('\n')}\n`);
+  }
+  return { added, left, dropped };
+}
+
+/** What whoever draws is told, with the `names` to draw ([{ name, says }]). */
+export function brief(names = []) {
+  const examples = EXAMPLES.map((name) => JSON.stringify({ name, rows: THINGS[name].rows, ...(THINGS[name].colours ? { colours: THINGS[name].colours } : {}) }));
+  return `# Drawing pictures for Pixel Reel's picture bank
+
+Pixel Reel makes short narrated pixel-art explainers ("How do bees make honey?"). Things stand
+on a little stage: a bee, a hive, a jar. You are drawing those things, so that when a question
+needs a bee there is a bee, not a person with "bee" written under it.
+
+Each picture is rows of letters, one letter a pixel. It is shown three screen pixels to one of
+its own, about a fifth of the screen wide, with a short label under it.
+
+## The letters
+
+"." is see-through. The palette: ${Object.entries(PALETTE).map(([letter, colour]) => `${letter} ${colour} ${LETTERS[letter] ?? ''}`.trim()).join(', ')}.
+
+For a colour the palette lacks (pink, grey, a darker yellow), add it to "colours" under a
+letter the palette does not use: "colours": { "P": "#f29ac0", "h": "#6f7c8a" }. Four of your
+own at most, and only when the thing needs them.
+
+## The style (every picture, no exceptions)
+
+- Outlined in k, one pixel thick, all the way round. Flat colours inside. A little shading in
+  the darker shade of the same colour (r and R, g and G, b and B, n and N), and one or two w
+  pixels of shine on anything glossy.
+- Known at a glance from its shape alone. Draw it from the side or the front, the way a
+  child's picture book would: the one view everybody knows. A giraffe is its neck; a kettle is
+  its spout and handle. If the shape is not enough, it is the wrong view.
+- Big and simple. 14 to 24 letters across and 10 to 22 down for most things; up to ${DRAWN_MAX.cols} by
+  ${DRAWN_MAX.rows} for something long or tall (a whale, a giraffe, a lighthouse). Never smaller than 8 by 8.
+  Few, clear parts beat fine detail: at this size a detail is one pixel.
+- It stands on its bottom row and fills its box: no empty row or column at any edge.
+- Every row the same length. Count them. This is the fault made most often.
+- No words, letters or numbers in it. No face on a thing that has none. An animal has an eye
+  (one k pixel, or w with a k dot), looks friendly, and faces left.
+- Never a brand, a logo, a character from a film, game, book or cartoon, or a real person.
+  Draw the plain, generic thing.
+- Symmetrical things are drawn symmetrical. Curves are stepped evenly (2, 1, 1, 2), not jagged.
+
+## The library's own drawings, to match
+
+${examples.join('\n')}
+
+## What to write
+
+A tray: a file with one JSON object a line (JSON Lines), nothing else in it:
+
+{"name":"bee","rows":["...kk...","..kyyk.."],"colours":{"w":"#dff3ff"}}
+
+"name" is the name you were given, unchanged; "colours" only if you added letters.
+
+## How to work
+
+Draw about twelve, then:
+
+1. npm run bank -- faults your-tray.jsonl          and mend every fault it names.
+2. npm run bank -- sheet your-tray.jsonl --out your-sheet.png          and look at the PNG.
+   Be hard on your own drawings: would a child know each one without its label? Is anything
+   lopsided, a blob, too small, missing its outline? Draw again whatever falls short (replace
+   its line: one line a name), and look again.
+
+A thing you cannot make recognisable at this size, leave out, and say so.
+${names.length ? `\n## The names to draw\n\n${names.map((entry) => `- ${entry.name}: ${entry.says}`).join('\n')}\n` : ''}`;
+}
+
+let canvasModule = null;
+async function canvas() {
+  if (!canvasModule) {
+    canvasModule = await import('@napi-rs/canvas');
+    canvasModule.GlobalFonts.registerFromPath(join(ROOT, 'fonts', 'orange-kid.woff2'), 'Orange Kid');
+  }
+  return canvasModule;
+}
+
+/** Drawings on one page as a PNG: each on a pale card, standing on one line, with its name, or with `number(i)` when it is given. */
+export async function sheetPng(drawn, { number = null, perRow = 6, scale = 5 } = {}) {
+  const { createCanvas } = await canvas();
+  const cw = DRAWN_MAX.cols * scale + 30, ch = DRAWN_MAX.rows * scale + 46;
+  const c = createCanvas(perRow * cw + 10, Math.ceil(drawn.length / perRow) * ch + 10), g = c.getContext('2d');
+  g.fillStyle = '#b9c6d2';
+  g.fillRect(0, 0, c.width, c.height);
+  drawn.forEach((d, n) => {
+    const x = 10 + (n % perRow) * cw, y = 10 + Math.floor(n / perRow) * ch, left = x + Math.round((cw - 10 - d.rows[0].length * scale) / 2), top = y + 8 + (DRAWN_MAX.rows - d.rows.length) * scale;
+    g.fillStyle = '#dfe7ee';
+    g.fillRect(x, y, cw - 10, ch - 10);
+    d.rows.forEach((row, j) => [...row].forEach((letter, i) => {
+      if (letter === '.') return;
+      g.fillStyle = d.colours?.[letter] ?? PALETTE[letter];
+      g.fillRect(left + i * scale, top + j * scale, scale, scale);
+    }));
+    g.fillStyle = '#1a1a1a';
+    g.font = '20px "Orange Kid"';
+    g.textBaseline = 'top';
+    g.textAlign = 'center';
+    g.fillText(number ? String(number(n)) : d.name, x + (cw - 10) / 2, y + DRAWN_MAX.rows * scale + 12);
+  });
+  return c.toBuffer('image/png');
+}
+
+/** A tray's drawings, each with its number (its line, from 1) and its faults, trimmed of empty edges. */
+export function readTray(file) {
+  return readLines(file).map((line, i) => {
+    if (line.broken !== undefined) return { n: i + 1, name: `line ${i + 1}`, faults: ['this line is not JSON'] };
+    const picture = Array.isArray(line.rows) && line.rows.every((row) => typeof row === 'string') && line.rows.length ? trimmed(line) : line;
+    return { ...picture, n: i + 1, faults: pictureFaults(picture) };
+  });
+}
+
+/**
+ * Puts a tray's drawings in the bank in `dir`. Resolves to { taken: [names], left: [{ name, why }] }.
+ * `seen` is what each was taken for without its name ({ n: seen }), `pass` the names passed by eye.
+ */
+export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false, by, day = new Date().toISOString().slice(0, 10) }) {
+  const listed = new Map(readNames(dir).filter((entry) => entry.broken === undefined).map((entry) => [entry.name, entry]));
+  const groups = new Map(), taken = [], left = [], inTray = new Set();
+  for (const picture of readPictures(dir)) groups.set(picture.group, [...(groups.get(picture.group) ?? []), picture]);
+  const has = (name) => [...groups.values()].some((pictures) => pictures.some((picture) => picture.name === name));
+  for (const drawing of tray) {
+    const entry = listed.get(drawing.name), said = String(seen[drawing.n] ?? '').trim().slice(0, 60);
+    const why = drawing.faults.length ? drawing.faults.join('; ')
+      : inTray.has(drawing.name) ? 'it is in the tray twice'
+      : !entry ? 'its name is not on a list of names (bank/names)'
+      : has(drawing.name) && !again ? 'the bank has it already (--again replaces it)'
+      : !said && !pass.includes(drawing.name) ? 'nobody has looked at it without its name'
+      : said && !namesIt(entry, said) && !pass.includes(drawing.name) ? `it was taken for "${said}"`
+      : null;
+    inTray.add(drawing.name);
+    if (why) { left.push({ name: drawing.name, why }); continue; }
+    const picture = { name: entry.name, says: entry.says, words: entry.words ?? [], rows: drawing.rows, colours: drawing.colours, by, day, seen: said || 'passed by eye' };
+    groups.set(entry.group, [...(groups.get(entry.group) ?? []).filter((p) => p.name !== entry.name), picture]);
+    taken.push(entry.name);
+  }
+  if (taken.length) {
+    mkdirSync(join(dir, 'pictures'), { recursive: true });
+    for (const [group, pictures] of groups) {
+      if (!pictures.some((picture) => taken.includes(picture.name))) continue;
+      writeFileSync(join(dir, 'pictures', `${group}.jsonl`), `${pictures.sort((a, b) => (a.name < b.name ? -1 : 1)).map(lineOf).join('\n')}\n`);
+    }
+  }
+  return { taken, left };
+}
+
+async function main() {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { group: { type: 'string' }, most: { type: 'string' }, out: { type: 'string' }, blind: { type: 'boolean' }, seen: { type: 'string' }, pass: { type: 'string' }, again: { type: 'boolean' }, by: { type: 'string' }, dir: { type: 'string' } }
+  });
+  const [command, ...rest] = positionals, dir = values.dir ?? BANK_DIR;
+  const names = () => readNames(dir).filter((entry) => entry.broken === undefined), pictures = () => readPictures(dir).filter((picture) => picture.broken === undefined);
+
+  if (command === 'list') {
+    const proposed = Object.fromEntries(rest.map((file) => [basename(file).replace(/\.jsonl$/, ''), readLines(file)]));
+    const { added, left, dropped } = listNames(proposed, { dir });
+    for (const { name, why } of left) console.log(`left out: ${name}: ${why}`);
+    for (const { name, word, why } of dropped) console.log(`${name}: without "${word}": ${why}`);
+    console.log(`${added} names added to the lists, ${left.length} left out, ${dropped.length} words dropped`);
+    const faults = bankFaults(dir);
+    for (const fault of faults) console.log(`the bank: ${fault}`);
+    process.exitCode = faults.length ? 1 : 0;
+  } else if (command === 'todo') {
+    const drawn = new Set(pictures().map((picture) => picture.name)), groups = new Map();
+    for (const entry of names()) groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry.name]);
+    let all = 0, done = 0;
+    for (const [group, listed] of groups) {
+      const have = listed.filter((name) => drawn.has(name)).length;
+      all += listed.length;
+      done += have;
+      console.log(`${group.padEnd(20)} ${String(listed.length).padStart(4)} listed ${String(have).padStart(5)} drawn ${String(listed.length - have).padStart(5)} left`);
+    }
+    console.log(`${'the whole bank'.padEnd(20)} ${String(all).padStart(4)} listed ${String(done).padStart(5)} drawn ${String(all - done).padStart(5)} left`);
+  } else if (command === 'brief') {
+    const drawn = new Set(pictures().map((picture) => picture.name));
+    const next = values.group ? names().filter((entry) => entry.group === values.group && !drawn.has(entry.name)).slice(0, Number(values.most) || 40) : [];
+    process.stdout.write(brief(next));
+  } else if (command === 'faults') {
+    const tray = readTray(rest[0]), bad = tray.filter((drawing) => drawing.faults.length);
+    for (const drawing of bad) console.log(`${drawing.name}: ${drawing.faults.join('; ')}`);
+    console.log(`${tray.length} drawings, ${bad.length} with faults`);
+    process.exitCode = bad.length ? 1 : 0;
+  } else if (command === 'sheet') {
+    if (!values.out) throw new Error('say where the sheet goes: --out sheet.png');
+    const drawn = (rest[0] ? readTray(rest[0]) : pictures().filter((picture) => !values.group || picture.group === values.group).map((picture, i) => ({ ...picture, n: i + 1, faults: [] }))).filter((drawing) => !drawing.faults.length);
+    if (!values.blind) {
+      writeFileSync(values.out, await sheetPng(drawn));
+      console.log(`${values.out}: ${drawn.length} drawings`);
+    } else {
+      for (let at = 0; at < drawn.length; at += 24) {
+        const page = drawn.slice(at, at + 24), file = values.out.replace(/(\.png)?$/, `-${String(at / 24 + 1).padStart(2, '0')}.png`);
+        writeFileSync(file, await sheetPng(page, { number: (i) => page[i].n }));
+        console.log(`${file}: numbers ${page.map((drawing) => drawing.n).join(', ')}`);
+      }
+    }
+  } else if (command === 'take') {
+    if (!values.by) throw new Error('say who drew them: --by "Claude Fable 5.2, in a Claude Code session"');
+    const seen = Object.fromEntries((values.seen ? readLines(values.seen) : []).filter((line) => Number.isInteger(line.n) && typeof line.seen === 'string').map((line) => [line.n, line.seen]));
+    const { taken, left } = take(readTray(rest[0]), { dir, seen, pass: (values.pass ?? '').split(',').map((name) => name.trim()).filter(Boolean), again: values.again, by: values.by });
+    for (const { name, why } of left) console.log(`not taken: ${name}: ${why}`);
+    console.log(`${taken.length} taken into the bank, ${left.length} not`);
+    const faults = bankFaults(dir);
+    for (const fault of faults) console.log(`the bank: ${fault}`);
+    process.exitCode = faults.length ? 1 : 0;
+  } else if (command === 'check') {
+    const faults = bankFaults(dir);
+    for (const fault of faults) console.log(fault);
+    console.log(`${names().length} names listed, ${pictures().length} pictures, ${faults.length} faults`);
+    process.exitCode = faults.length ? 1 : 0;
+  } else if (command === 'find') {
+    const bank = createBank(pictures());
+    for (const wanted of rest) console.log(`${wanted}: ${bank.find(wanted)?.name ?? 'not in the bank'}`);
+  } else {
+    console.log('npm run bank -- list | todo | brief | faults | sheet | take | check | find (see the top of scripts/bank.mjs)');
+    process.exitCode = command ? 2 : 0;
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((err) => { console.error(err.message); process.exitCode = 1; });
+}

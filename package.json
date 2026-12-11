@@ -30,7 +30,8 @@
     "bottles-safe": "node scripts/bottles-safe.mjs",
     "deploy": "node scripts/deploy.mjs",
     "bench": "node scripts/bench.mjs",
-    "library": "node scripts/library.mjs"
+    "library": "node scripts/library.mjs",
+    "bank": "node scripts/bank.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
