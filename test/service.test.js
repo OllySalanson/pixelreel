@@ -406,11 +406,50 @@ describe('the reels service', () => {
     assert.deepEqual(await store.folders('reels'), []);
   });
 
-  it('makes the video once the voice is ready, once', async () => {
+  it('makes the video as soon as the voice is ready, once, saying how much is drawn as it goes', async () => {
     let made = 0;
-    const reels = new Reels({ store: freshStore(), record: fakeRecord, video: async (dir, out) => { made++; await fakeVideo(dir, out); } });
+    const store = freshStore(), parts = [], put = store.put.bind(store);
+    store.put = async (key, bytes) => {   // every part of the video the status ever said was drawn
+      const part = key.endsWith('/status.json') ? JSON.parse(bytes).videoPart : undefined;
+      if (part !== undefined) parts.push(part);
+      return put(key, bytes);
+    };
+    const reels = new Reels({ store, record: fakeRecord, video: async (dir, out, progress) => {
+      made++;
+      for (const part of [0, 0.05, 0.25, 0.5, 0.95, 1]) progress(part);
+      await fakeVideo(dir, out);
+    } });
     const { id } = await reels.create(tea);
     await reels.idle();
+    assert.equal(made, 1, 'nobody asked: it is made with the voice');
+    assert.deepEqual(parts, [0, 0.2, 0.5, 0.9], 'a tenth at a time, never more, and all of them kept before it says it is made');
+    const status = await reels.status(id);
+    assert.equal(status.video, 'ready');
+    assert.equal(status.videoPart, undefined, 'and once made, no part');
+    assert.equal(String(await reels.store.get(`reels/${id}/video.mp4`)), 'video of Tea');
+    assert.equal((await reels.requestVideo(id)).video, 'ready', 'asked for, it is there');
+    await reels.idle();
+    assert.equal(made, 1, 'a made video is not made again');
+  });
+
+  it('puts a reel being recorded before every video waiting', async () => {
+    const order = [];
+    let open;
+    const gate = new Promise((ok) => { open = ok; });
+    const reels = new Reels({ store: freshStore(), record: async (dir) => { order.push('voice'); await gate; await fakeRecord(dir); }, video: async (dir, out) => { order.push('video'); await fakeVideo(dir, out); } });
+    await reels.create(tea);
+    await reels.create(tea);
+    open();
+    await reels.idle();
+    assert.deepEqual(order, ['voice', 'voice', 'video', 'video'], 'the second reel\'s voice did not wait for the first one\'s video');
+  });
+
+  it('makes the video only when asked, where it is not made with the voice', async () => {
+    let made = 0;
+    const reels = new Reels({ store: freshStore(), record: fakeRecord, video: async (dir, out) => { made++; await fakeVideo(dir, out); }, videoAfterVoice: false });
+    const { id } = await reels.create(tea);
+    await reels.idle();
+    assert.equal(made, 0);
     assert.equal((await reels.requestVideo(id)).video, 'queued');
     assert.equal((await reels.requestVideo(id)).video, 'queued', 'asking twice queues it once');
     await reels.idle();
@@ -1095,9 +1134,7 @@ describe('the service over HTTP', async () => {
     assert.equal(audio.status, 206);
     assert.equal(await audio.text(), 'D3');
 
-    assert.match(words(await client.callTool({ name: 'get_reel_video', arguments: { id } })), /being made/);
-    await reels.idle();
-    const video = await client.callTool({ name: 'get_reel_video', arguments: { id } });
+    const video = await client.callTool({ name: 'get_reel_video', arguments: { id } });   // made with the voice, which reels.idle() waited for
     assert.equal(video.structuredContent.video, `https://reels.example/r/${id}/video.mp4`);
     assert.equal(await (await fetch(`${local}/r/${id}/video.mp4`)).text(), 'video of Tea');
 
@@ -1366,7 +1403,7 @@ describe('the service over HTTP', async () => {
       assert.equal(second.structuredContent.kept, 1, 'and the change keeps the line that was left alone, found by the link');
       await mine.idle();
 
-      assert.match(words(await client.callTool({ name: 'get_reel_video', arguments: { id: `${first.watch}/video.mp4` } })), /being made/);
+      assert.match(words(await client.callTool({ name: 'get_reel_video', arguments: { id: `${first.watch}/video.mp4` } })), /is ready: https:/);
       await mine.idle();
       assert.equal(got.structuredContent.key, undefined, 'a reel\'s delete key is given once, when it is made, and never again');
       assert.doesNotMatch(words(got), new RegExp(first.key));
@@ -1610,13 +1647,50 @@ describe('the service over HTTP', async () => {
     assert.equal(ready.reel.scenes[1].picture.start, 0.6);
     assert.deepEqual(ready.clips.map((c) => c.file), [`https://reels.example/r/${id}/audio/clip0.mp3`, `https://reels.example/r/${id}/audio/clip1.mp3`]);
     assert.ok(Date.parse(ready.expires) > Date.now(), 'it says how long the reel is kept');
-    assert.equal(ready.video, undefined, 'no video has been asked for');
-    await reels.requestVideo(id);
-    await reels.idle();
-    assert.equal((await (await fetch(`${local}/r/${id}/play.json`)).json()).video, `https://reels.example/r/${id}/video.mp4`);
+    assert.equal(ready.video, `https://reels.example/r/${id}/video.mp4`, 'its video is made with the voice');
+    assert.equal(ready.videoState, undefined);
     const gone = await fetch(`${local}/r/${newId()}/play.json`);
     assert.equal(gone.status, 404);
     assert.deepEqual(await gone.json(), { state: 'gone' });
+  });
+
+  it('makes the video of a reel made before videos came with the voice, when its page asks, and says how it is getting on', async () => {
+    let open;
+    const gate = new Promise((ok) => { open = ok; });
+    const older = new Reels({ store: freshStore(), record: fakeRecord, video: async (dir, out, progress) => { progress(0.45); await gate; await fakeVideo(dir, out); }, videoAfterVoice: false });
+    const videos = new RateLimit({ perHour: 1, perDay: 10 });
+    const service = createService({ reels: older, baseUrl: 'https://reels.example', limits: { reels: videos, videos } });
+    await new Promise((ok) => service.listen(0, '127.0.0.1', ok));
+    try {
+      const at = `http://127.0.0.1:${service.address().port}`, origin = 'https://reels.example';
+      const ask = (id, from = origin) => fetch(`${at}/r/${id}/video`, { method: 'POST', headers: { origin: from } });
+      const { id } = await older.create(tea);
+      assert.equal((await ask(id)).status, 409, 'not before the voice is made');
+      await older.idle();
+      const play = async () => (await fetch(`${at}/r/${id}/play.json`)).json();
+      assert.equal((await play()).videoState, 'none');
+      assert.equal((await ask(id, 'https://elsewhere.example')).status, 403, 'only the website\'s own page may ask');
+      const asked = await ask(id);
+      assert.equal(asked.status, 200);
+      assert.deepEqual(await asked.json(), { videoState: 'queued' });
+      for (let i = 0; i < 50 && (await play()).videoPart !== 0.4; i++) await new Promise((ok) => setTimeout(ok, 10));
+      assert.deepEqual([(await play()).videoState, (await play()).videoPart], ['making', 0.4], 'how much is drawn, a tenth at a time');
+      assert.deepEqual(await (await ask(id)).json(), { videoState: 'making' }, 'asked again, it is made once, and counted once');
+      open();
+      await older.idle();
+      assert.equal((await play()).video, `https://reels.example/r/${id}/video.mp4`);
+      assert.deepEqual(await (await ask(id)).json(), { video: `https://reels.example/r/${id}/video.mp4` });
+      const other = (await older.create(tea)).id;
+      await older.idle();
+      const refused = await ask(other);
+      assert.equal(refused.status, 429, 'a new one counts against the caller, as one asked for through Claude does');
+      assert.match((await refused.json()).error, /^No more videos for now\./);
+      assert.equal((await ask(newId())).status, 404);
+    } finally {
+      open();
+      service.close();
+      service.closeAllConnections();
+    }
   });
 
   it('stops a caller who asks for too many, as a tool error Claude can pass on', async () => {

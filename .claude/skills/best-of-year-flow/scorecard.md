@@ -778,7 +778,9 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    get, and the link itself is never shown (Priya, Sam, Lee); "paste" is taken as known. Since
    Version 316 (Olly's words) the button says Copy link and Link copied is said under it, not on
    it, and Keep it on this computer is Save, with "Saved in Your reels on this computer until 9
-   January" under it. Version 184 took the buttons under the player standing
+   January" under it. Since Version 322 (Olly's ask) Share video, gold, over Copy link on a phone,
+   sends the reel itself as an MP4 that plays inside WhatsApp or Telegram, and is Download video
+   on a computer; not yet walked by the visitors. Version 184 took the buttons under the player standing
    8 pixels out past the frame's right edge on a phone (Dev).
 7. **Come back.** Polish (Maureen): Your reels' one card sits at the left of an empty page, its
    Play small in the corner (in its foot since Version 179), and with the biggest letters at
@@ -1681,3 +1683,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Phone, home screen: 7. Come back | On the home screen, the foot has Your reels, not Add to your phone (Version 318): the home page's foot on a 390 x 844 iPhone opened from its home screen, main and now; the foot in a browser the same to the pixel as main's at 390 x 844 and 1280 x 800 on three pages; a gone reel's link upright, sideways and at 360, links with stray ends, and a reel deleted while open; round P22 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Phone, where it stopped | The phone walks paused for overnight improving: what has been walked on a phone, what has not (the phone's keyboard up, a message app's own browser, Android's font size, a real Samsung phone in dark mode) and what round P20 left, on the card | as P16 | as P16 |
 | 11 Dec 2026 | Maureen, the ruler: 2. Understand | The ruler's edges go between lines (Version 319): the pointer on lines of words across four pages, main and now, at 1366 x 650 with the biggest letters (581 lines cut to 15), 1280 x 800 (252 to 18) and 390 wide (311 to 21), the line read whole every time; the home page's first screen and the pension letter with the pointer on a line, main and now; the layout check on the home and make pages at 390 and 1366 at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
+| 11 Dec 2026 | Olly's ask: 6. Share | Share video (Version 322): a made reel's MP4, made with its voice, to a phone's own way of sending things, or downloaded on a computer; on `scripts/flow-stand.mjs` with real videos, a 390 x 844 Android phone whose sheet recorded the file it was handed (How to make a proper cup of tea.mp4, video/mp4, 1,071,294 bytes, an MP4 from its first bytes) with the video ready and while it was made (its progress, then Press Share video again, then sent), and a 1280 x 800 computer whose download played as H.264 and AAC; nothing under the buttons moves as they speak, measured; main and now at both | 4 | 4, until marked again |

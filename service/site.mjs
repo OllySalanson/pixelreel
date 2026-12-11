@@ -463,7 +463,7 @@ const LONGEST_DAY = DAY.format(new Date(2026, 8, 30));   // 30 September: the ro
 /**
  * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard
  * how the reel stands, which the service knows already: Copy link once it is written, with room for what it says when it has
- * copied the link; once it is made, Save, to keep it on this device, the video if there is one, Too much to take in? where reels are made here, and
+ * copied the link; once it is made, Share video, Save, to keep it on this device, Too much to take in? where reels are made here, and
  * the day it is deleted, and Make another reel where reels are made here, for whoever made it, which only their device knows
  * (boot.js says so, for site.css). As a made reel's page opened, they came in four goes over half a second, Keep last, between
  * two that were there, and the section under them moved down 169 pixels (round 108). The script names the day again, in the
@@ -472,12 +472,12 @@ const LONGEST_DAY = DAY.format(new Date(2026, 8, 30));   // 30 September: the ro
  * as Peter's last line was recorded, while the reel could already be played, and the section under them moved down 169
  * pixels again (round 126, Priya).
  */
-function reelFoot({ reelstate = '', here = 'off', reelexpires = '', reelvideo = '' }) {
+function reelFoot({ reelstate = '', here = 'off', reelexpires = '' }) {
   const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
   const expires = (made || making) && reelexpires ? new Date(reelexpires) : null, day = expires && !Number.isNaN(expires.getTime()) ? DAY.format(expires) : '';
   return {
-    sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), sentroom: escapeHtml(sentWords('copied')), videoshown: shown(made && reelvideo === 'ready'),
+    sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), sentroom: escapeHtml(sentWords('copied')), videoshown: made || making ? ' data-coming' : ' hidden',
     keepshown: shown(made, true), anothershown: shown(made && here === 'on', here === 'on'),
     againshown: shown(made && here === 'on', here === 'on'), keptshown: shown(made && Boolean(day), true), reeluntil: made ? day : making ? day || LONGEST_DAY : ''
   };

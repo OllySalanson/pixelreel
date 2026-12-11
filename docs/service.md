@@ -6,7 +6,7 @@ code or install on their side. It is a small Node server with two faces:
 - **A Claude connector** (an MCP server) at `/mcp`. Claude writes the reel's scenes, and the
   service records the voice and gives back a link to watch it.
 - **A page for each reel** at `/r/<id>`, which plays it with its recordings in the website's
-  own player, and `/r/<id>/video.mp4` once a video has been asked for. The page is there at
+  own player, and `/r/<id>/video.mp4`, made as soon as its voice is. The page is there at
   once, and waits with the watcher while the voice is still being recorded. When its link
   is sent in a message, the message shows the reel's own picture (`/r/<id>/card.png`: its
   first picture, its name and a play button, drawn by `service/card.mjs` the first time it
@@ -314,6 +314,31 @@ it opens the player once `play.json` says `playable`, hands it each line as it c
 (`takeClips` in `site/js/player.js`), and says "This line is still being recorded" under the
 picture while a scene waits. Save (`site/js/kept.js`) waits for the last
 line (the player's `reelready` event), as a reel kept with lines missing would not play offline.
+
+## Share video
+
+A link sent in WhatsApp shows only a picture, so whoever is sent it has to leave the chat to
+watch. Share video, under every made reel (`site/js/video.js`), sends the reel itself instead:
+its MP4, with its sound, which plays inside WhatsApp, Telegram or anything else.
+
+- **Every reel's MP4 is made as soon as its voice is** (`videoAfterVoice` in
+  `service/reels.mjs`, on by default): about a processor-minute for a minute of reel, and
+  about 1 MB for 40 seconds, kept with the reel and deleted with it. A reel waiting to be
+  recorded goes before every video waiting, as someone is waiting to watch it. While it is
+  drawn, its status says how much is done (`videoPart`, a tenth at a time), and `play.json`
+  gives `videoState` (`none`, `queued`, `making` with `videoPart`, or `failed`) until it is
+  made, then `video`, its address.
+- **On a phone that can share files** (`navigator.canShare` with a file, and a finger for a
+  pointer), the gold Share video fetches the MP4 and hands it to the phone's own way of
+  sending things, named after the reel. A phone does that only straight after a press, so if
+  the video had to be waited for, the line under the button says how far it has got, then "The
+  video is ready. Press Share video again.", and the next press sends it at once.
+- **Anywhere else**, a computer above all, the same button is Download video, a paper one like
+  Save beside it, and downloads the file.
+- **A reel made before this**, or one whose video could not be made, has none: the button asks
+  for it (`POST /r/<id>/video`, from the website's own page only), and it is made once and
+  counted against the caller's videos for the hour, as `get_reel_video` is.
+- The site's own examples (`/watch/<name>`) have no MP4, so their pages have no Share video.
 
 ## Make it right here
 
@@ -681,7 +706,7 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
 
 ## What it keeps, and for how long
 
-- The reel as it was sent (with its pictures timed to the voice), its recordings and, if asked for, its video. Nothing else: no
+- The reel as it was sent (with its pictures timed to the voice), its recordings and its video. Nothing else: no
   accounts, no names, no addresses.
 - Each reel has a random 22-character id, so only people with its link can watch it.
 - Reels are deleted after 30 days, or at once with `delete_reel` by whoever made them.
@@ -727,7 +752,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | --- | --- | --- |
 | `reel_played`, `reel_completed` | A reel starts, or plays to its end (each play again counts again) | `reel` (a site reel's name, or `made`), `scenes`, and for a made reel `topic` and `missing` |
 | `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device | `reel: made`, `topic`, `scenes`, `missing` |
-| `reel_shared` | Copy link, or another Send, worked | `method` (`share` or `copy`), `reel` |
+| `reel_shared` | Copy link, another Send, or Share video worked | `method` (`share`, `copy`, `video` handed to a phone's sheet, or `video_saved` downloaded), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to `/make` | `where` |
 | `make_step` | The make funnel: `note_added` (`how`: typed, said, or tried: one of the things to try in an empty My notes on the make page), `mic_on`, `file_added`, `make_pressed` (`how`: button, suggestion, shared, simpler, shorter; `notes`, `file`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` on a reel, or `again`) |
