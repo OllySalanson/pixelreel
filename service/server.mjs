@@ -12,7 +12,7 @@ import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { languageFor } from '../site/js/given.js';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
-import { BusyError, isId, languageName } from './reels.mjs';
+import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
 import { addressMeant, addToClaudeLink, appManifest, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, WATCH, watchPage } from './site.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
@@ -137,6 +137,9 @@ async function handleReel(req, res, id, rest, context) {
     const page = sitePage('reel', baseUrl, {
       values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : 'Peter', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelexpires: status.expires ?? '' }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
       image: `${baseUrl}/r/${id}/card.png`, imagealt: reelPictureAlt(status.title),
+      // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
+      // preview it first draws, and one drawn from a video still being made would point at nothing
+      ...(status.video === 'ready' ? { video: { url: `${baseUrl}/r/${id}/video.mp4`, ...VIDEO_SIZE } } : {}),
       // what a link sent in a message says under its picture: who reads it, when it is not Peter
       ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
     });

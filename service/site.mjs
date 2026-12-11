@@ -592,9 +592,10 @@ function scanCode(body, name, address, label) {
  * service can write a reel for a visitor itself) and `languages` (the choices of language it
  * can write one in, as HTML); `title`, `description`, `path`, `image` (a
  * whole address), `imagealt` and `fetch` (files to ask for early) replace the page's own,
- * for a page that stands for many, such as a reel's.
+ * for a page that stands for many, such as a reel's. `video` ({ url, width, height }) names
+ * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, fetch = null, narrators = [], counting = null } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], counting = null } = {}) {
   const quiet = QUIET[counting ? 'on' : 'off'];
   path ??= Object.keys(SITE_PAGES).find((p) => SITE_PAGES[p] === name) ?? '/';
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
@@ -636,12 +637,31 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     description: escapeHtml(description ?? facts.description ?? 'Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. Free, and made for anyone who would rather watch than read.'),
     image: escapeHtml(image ?? `${baseUrl}/site/art/${facts.image ?? 'share.png'}`),
     imagealt: escapeHtml(imagealt ?? facts.imagealt ?? "Pixel Reel. Watch it. Don't read it. A pixel-art film reel with a smiling face stands under a night sky."),
+    ogtype: video ? 'video.other' : 'website',
+    ogvideo: ogVideo(video),
     page: escapeHtml(name),
     watchable: WATCH.join(' '),
     canonical: escapeHtml(`${baseUrl}${path}`),
     robots: listed && !UNLISTED_PAGES.has(path) ? 'index, follow' : 'noindex, nofollow',
     main
   });
+}
+
+/**
+ * The tags that name a made reel's MP4 for a link's preview, its picture (og:image) the poster: where a message app plays
+ * a video in a link's preview (Apple's Messages and Discord do, from these; Telegram may; WhatsApp shows the picture
+ * alone), the reel plays there. None for a page with no video.
+ */
+export function ogVideo(video) {
+  if (!video) return '';
+  const url = escapeHtml(video.url);
+  return [
+    `<meta property="og:video" content="${url}">`,
+    `<meta property="og:video:secure_url" content="${url}">`,
+    '<meta property="og:video:type" content="video/mp4">',
+    `<meta property="og:video:width" content="${video.width}">`,
+    `<meta property="og:video:height" content="${video.height}">`
+  ].map((tag) => `${tag}\n`).join('');
 }
 
 /**
