@@ -287,10 +287,11 @@ async function handleTry(req, res, context) {
   const caller = callerOf(req, trustProxy);
   const refused = limits?.tries.hit(caller);
   if (refused) { sendJson(res, 429, { error: `No more reels just now. ${refused}` }); return; }
-  // One of the things to try, in English with Peter reading: a reel of it is kept ready (saved.mjs), and the visitor
-  // is given one of their own from it here and now. Nothing is written, drawn or recorded, so it plays at once.
-  if (source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language && !source.narrator) {
-    const kept = await context.saved?.give(source.notes[0]);
+  // One of the things to try, or a question somebody typed before that is nobody's own, in English with Peter reading:
+  // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
+  // written, drawn or recorded, so it plays at once.
+  if (oneQuestion(source)) {
+    const kept = await context.saved?.give(source.notes[0], { effort });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, expires: kept.expires, key: kept.key }); return; }
   }
   let begun;
@@ -402,6 +403,9 @@ export { WRITING_TITLE };
  * id once it is written, or has failed to be; null if too much is waiting. It is nobody's:
  * it has no key, is on nobody's list, and waits its turn behind every visitor's reel.
  */
+/** True if what a visitor gave is one note and nothing else, for Peter to read in English: all that a kept reel can answer (saved.mjs). */
+const oneQuestion = (source) => source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language && !source.narrator;
+
 async function makeKept(context, question) {
   let begun;
   try {
@@ -410,7 +414,7 @@ async function makeKept(context, question) {
     if (!(err instanceof BusyError)) throw err;
     return null;
   }
-  await writeReel({ ...context, limits: null }, begun.id, { kind: 'notes', notes: [question], language: null, narrator: null }, null, 'high');
+  await writeReel({ ...context, limits: null, saved: null }, begun.id, { kind: 'notes', notes: [question], language: null, narrator: null }, null, 'high');
   return begun.id;
 }
 
@@ -419,17 +423,19 @@ async function makeKept(context, question) {
  * recording them, with as much drawing as `effort` says (Reels.pictured); or gives up on
  * the reel, saying why in words for whoever is waiting on its page. Never throws.
  */
-async function writeReel({ reels, writer, limits, log }, id, source, caller, effort = 'medium') {
+async function writeReel({ reels, writer, limits, log, saved = null }, id, source, caller, effort = 'medium') {
   const onProgress = (so) => reels.note(id, so);   // for the reel's page to show while it waits
   try {
-    let reel = await writer(source, { onProgress });
+    let reel = await writer(source, { onProgress }), written;
     try {
-      await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
+      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       reel = await writer(source, { before: reel, problems: err.problems, onProgress });   // one chance to put it right
-      await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
+      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
     }
+    // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
+    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true, effort });
   } catch (err) {
     if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
     const known = err instanceof TryError || err instanceof ReelError;
@@ -616,6 +622,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   });
   /** Resolves once every reel that Make it right here has begun is written, or given up on. */
   server.written = async () => { while (context.writing.size) await Promise.all(context.writing); };
+  /** Resolves once every typed question's reel that is to be kept is kept, or not (Saved.later). */
+  server.kept = async () => { await server.written(); await context.saved?.settled(); };
   /** Makes ready each thing to try that is not (Saved.prebuild): how many were made. Nothing where the service has no writer. */
   server.prebuild = () => context.saved?.prebuild() ?? Promise.resolve(0);
   server.saved = context.saved;

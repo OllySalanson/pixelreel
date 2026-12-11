@@ -391,9 +391,10 @@ export class Reels {
   async write(id, given, { language = null, narrator = null, effort = 'medium' } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
+    // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
     // nor is "improves", which is the connector's: the writer reads of it in the guide, and now and then says it of a reel it is putting right
-    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'improves') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
-    const { wishes = null, topic = null, ...rest } = takes ? given : {};
+    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'improves') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
+    const { wishes = null, topic = null, general = null, ...rest } = takes ? given : {};
     delete rest.improves;
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
     const { raw, missing, drawing } = await this.pictured(takes ? rest : given, effort);
@@ -405,6 +406,7 @@ export class Reels {
     if (language && language !== 'english' && this.languages.includes(language)) written.language = language;
     if (narrator && narrator !== 'peter' && this.narrators.includes(narrator) && NARRATORS[narrator]) written.narrator = narrator;
     if (drawing) written.drawing = drawing;
+    if (general === true) written.general = true;
     await this.store.put(`reels/${id}/reel.json`, JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic });
     await this.save(written);
