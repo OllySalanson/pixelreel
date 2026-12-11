@@ -6284,3 +6284,23 @@ they were not checked by speech-to-text this time.
 | The foot of the home page on a 390 x 844 iPhone, opened from its home screen: main (left), Add to your phone; now (right), Your reels in its place |
 | --- |
 | ![Two pictures of the night-blue foot of the page, Pixel Reel and Watch it. Don't read it. above a column of links: Add to Claude, Make a pixel reel, Examples, then on the left Add to your phone and on the right Your reels, then Press kit, Privacy, Terms, Credits and The code, with the sleeping reel at the bottom.](log/v318-app-foot.jpg) |
+
+### Version 319
+
+- **The reading ruler's edges go between lines, not through them.** With the pointer on the
+  words she read, the ruler's gold edges ran through the lines above and below, the sentence
+  under the headline among them, so they looked struck out (round 157, Maureen, the biggest
+  letters, the ruler on): a band of one depth centred on the pointer puts its edges three
+  quarters of the way down the lines either side. Now, on a line of words, the band holds an
+  odd number of that text's lines, as near its usual depth as that goes, with the line read in
+  the middle; then each edge moves, up to a line and a half, to where it runs through no words
+  across the page, or the fewest, those in the column read counting double, never into the line
+  read and never over the bar at the top. Off the words, and for the keyboard, it is as it was;
+  and once the page has scrolled under a pointer held still, it lines up again. With the pointer
+  on lines across the home page, the make page, the privacy page and the questions, its edges
+  ran through 581 lines at 1366 x 650 with the biggest letters, 252 at 1280 x 800 and 311 at
+  390 wide; now 15, 18 and 21, and the line read is whole every time.
+
+| The ruler with the pointer on a line at 1366 x 650 with the biggest letters, main (left) and now (right): the home page's first screen, and the pension letter |
+| --- |
+| ![Four pictures. Top left: the gold lines run through Don't read it. and through a short cartoon, read to you in a. Top right: the top line runs just under Don't read it., the lower one between a short cartoon, read to you in a and warm voice. Bottom left: the lower line runs through Pension Schemes (Disclosure of Information). Bottom right: the band runs from just above Dear Member, to just under that line.](log/v319-the-ruler-between-lines.jpg) |
