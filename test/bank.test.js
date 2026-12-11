@@ -7,7 +7,7 @@ import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems } from '../src/stage.js';
 import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, STAND_IN, trimmed, withPictures } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { bankFaults, brief, listNames, readTray, sheetPng, take } from '../scripts/bank.mjs';
+import { bankFaults, brief, gaveUp, listNames, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
 const realCanvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -362,6 +362,36 @@ describe('npm run bank', () => {
       { name: 'bee', why: 'it is in the tray twice' }
     ]);
     assert.deepEqual(readPictures(dir), []);
+  });
+
+  it('notes what a drawing was taken for, and after two drawings nobody knew stops asking for the name', () => {
+    const dir = fresh('tried');
+    const other = (letter) => bee({ rows: BEE.map((row) => row.replace(/y/g, letter)) });
+    take(trayOf(dir, [bee(), jar()]), { dir, seen: { 1: 'a striped bun', 2: 'jar of honey' }, by });
+    assert.deepEqual([...readTried(dir)].map(([name, tries]) => [name, tries.map((one) => one.seen)]), [['bee', ['a striped bun']]]);
+    assert.deepEqual([...leftOut(dir)], [], 'once is not enough');
+    take(trayOf(dir, [bee()]), { dir, seen: { 1: 'a bun again' }, by });
+    assert.equal(readTried(dir).get('bee').length, 1, 'the same drawing shown again is not another try');
+    take(trayOf(dir, [other('o')]), { dir, seen: { 1: 'a tiger' }, by });
+    assert.deepEqual(readTried(dir).get('bee').map((one) => one.seen), ['a striped bun', 'a tiger']);
+    assert.deepEqual([...leftOut(dir)], ['bee']);
+    assert.equal(TRIES, 2);
+    assert.deepEqual(bankFaults(dir), []);
+    assert.match(readFileSync(join(dir, 'tried.jsonl'), 'utf8'), /^\{"name":"bee","tries":\[.*\]\}\n$/, 'one name a line');
+    // one known at last is taken, and is no longer on the list of the tried
+    assert.deepEqual(take(trayOf(dir, [other('r')]), { dir, seen: { 1: 'a bee' }, by }).taken, ['bee']);
+    assert.deepEqual([...readTried(dir)], []);
+    assert.deepEqual(bankFaults(dir), []);
+  });
+
+  it('counts a name whoever drew gave up on as a drawing nobody knew', () => {
+    const dir = fresh('gave-up');
+    assert.deepEqual(gaveUp(['bee', 'wasp'], { dir }), { noted: ['bee'], left: [{ name: 'wasp', why: 'its name is not on a list of names (bank/names)' }] });
+    assert.deepEqual([...leftOut(dir)], []);
+    take(trayOf(dir, [bee(), jar()]), { dir, seen: { 1: 'a striped bun', 2: 'jar of honey' }, by });
+    assert.deepEqual([...leftOut(dir)], ['bee'], 'given up on once and not known once');
+    assert.deepEqual(gaveUp(['honey-jar'], { dir }), { noted: [], left: [{ name: 'honey-jar', why: 'the bank has it' }] });
+    assert.deepEqual(bankFaults(dir), []);
   });
 
   it('takes one passed by eye, and never one whose name is on no list', () => {
