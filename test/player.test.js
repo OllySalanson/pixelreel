@@ -295,6 +295,44 @@ describe('Player timing', () => {
     p.resync();
     assert.ok(p.elapsedMs >= 2000, 'not in the pause after the words');
   });
+
+  it('holds the pictures while a recording is still coming, and carries on with the words when it plays', () => {
+    const n = fakeNarrator(20000);
+    const p = new Player({ count: 2, narrator: n, now: clock });
+    p.stall();
+    assert.equal(p.elapsedMs, 0, 'nothing to hold while it is not playing');
+    p.play();
+    p.stall();   // a slow connection: the scene's recording has not come yet
+    mock.timers.tick(2600);
+    assert.equal(p.elapsedMs, 0, 'the pictures wait for the words');
+    assert.equal(p.positionMs, 0);
+    p.resync(0);   // it came, and plays from the top
+    mock.timers.tick(1000);
+    assert.equal(p.elapsedMs, 1000, 'and run with them');
+    p.resync(1100);   // the sound says where it is, near enough where the pictures are
+    assert.equal(p.elapsedMs, 1000, 'a clock already with its narrator is left as it was');
+    p.stall();   // it ran out part of the way through
+    mock.timers.tick(1500);
+    assert.equal(p.elapsedMs, 1000);
+    p.resync(1000);
+    mock.timers.tick(500);
+    assert.equal(p.elapsedMs, 1500);
+    p.stall();
+    p.pause();
+    assert.equal(p.elapsedMs, 1500, 'paused while held: Play carries on from there');
+    p.play();
+    mock.timers.tick(500);
+    assert.equal(p.elapsedMs, 2000, 'a held clock is let go by anything that narrates afresh');
+    p.stall();
+    p.next();
+    mock.timers.tick(300);
+    assert.deepEqual([p.index, p.elapsedMs], [1, 300]);
+    p.stall();
+    mock.timers.tick(19700);   // its words end while the clock is held
+    assert.equal(p.elapsedMs, 300, 'held to the end of the words');
+    mock.timers.tick(GAP_MS / 2);
+    assert.equal(p.elapsedMs, 300 + GAP_MS / 2, 'and let go for the pause after them');
+  });
 });
 
 describe('what a screen reader is told of each scene', () => {

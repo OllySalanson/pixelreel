@@ -19,9 +19,12 @@ const WAIT_MS = 250;
  * @param {(scene: object) => boolean} [o.expecting]  true while a scene's recording is still on its way (a reel
  *   that plays while it is being recorded): the narrator waits for it rather than read the line in another voice
  * @param {() => void} [o.onArrive]           called when a recording that was waited for begins
+ * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
+ * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
+ *   connection a scene's recording took seconds to come, and its pictures ran on without it
  * @returns {import('./player.js').Narrator & { lastSource: string }}
  */
-export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {} }) {
+export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {}, onWait = () => {}, onSound = () => {} }) {
   timer ??= { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
   const narrator = { lastSource: 'none', speak };
   let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
@@ -99,9 +102,12 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       if (stopped || fallback) return;
       loaded = null;
       fallback = unrecorded(scene, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
+      onSound(0);
     };
     audio.onended = () => { if (!stopped && !fallback) done(); };
     audio.onerror = fail;
+    audio.onwaiting = () => { if (!stopped && !fallback) onWait(); };
+    audio.onplaying = () => { if (!stopped && !fallback) onSound(Math.round(audio.currentTime * 1000)); };
     if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
     audio.currentTime = from / 1000;
     const playing = audio.play();
@@ -110,7 +116,7 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       from,
       stop() {
         stopped = true;
-        audio.onended = audio.onerror = null;
+        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = null;
         audio.pause();
         if (fallback) fallback();
       }

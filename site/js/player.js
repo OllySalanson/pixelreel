@@ -372,7 +372,8 @@ export class ReelPlayer {
     this.narrator = createNarrator({
       scenes: reel.scenes, clipFor, audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now,
       expecting: (scene) => this.coming && !clipFor(scene),   // still being recorded: waited for, not read in the browser's voice
-      onArrive: () => this.player?.resync()
+      onArrive: () => this.player?.resync(),
+      onWait: () => this.player?.stall(), onSound: (ms) => this.player?.resync(ms)   // a recording slow to come: the pictures wait for the words
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
     this.intro = true;

@@ -184,6 +184,30 @@ describe('createNarrator', () => {
     assert.equal(done, 1);
   });
 
+  it('tells the player when a recording has to wait for more of it to come, and where it is when its sound begins', () => {
+    const audio = fakeAudio(), heard = [];
+    const n = createNarrator({ scenes, clipFor, audio, speech: fakeSpeech(), Utterance, onWait: () => heard.push('wait'), onSound: (ms) => heard.push(ms) });
+    const said = n.speak(0, { muted: false }, () => {});
+    audio.onwaiting();
+    audio.currentTime = 0;
+    audio.onplaying();
+    audio.onwaiting();
+    audio.currentTime = 2.5;
+    audio.onplaying();
+    assert.deepEqual(heard, ['wait', 0, 'wait', 2500]);
+    said.stop();
+    assert.deepEqual([audio.onwaiting, audio.onplaying], [null, null], 'nothing more once it is stopped');
+
+    heard.length = 0;
+    const broken = fakeAudio();
+    const m = createNarrator({ scenes, clipFor, audio: broken, speech: fakeSpeech(), Utterance, onWait: () => heard.push('wait'), onSound: (ms) => heard.push(ms) });
+    m.speak(0, { muted: false }, () => {});
+    broken.onwaiting();
+    broken.onerror();   // it never came: the browser's voice reads the line from the top instead
+    broken.onplaying?.();
+    assert.deepEqual(heard, ['wait', 0]);
+  });
+
   it('stops waiting when told to, and reads the line itself if the recording is not coming after all', () => {
     const audio = fakeAudio(), speech = fakeSpeech();
     let more = true, done = 0;
