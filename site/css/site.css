@@ -363,6 +363,8 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 .reel-full .ico { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .reel-full .ico:not(.on) { display: none; }
 .reel.is-waiting .reel-full, .reel.is-sorry .reel-full { display: none; }
+/* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page */
+.reel canvas { touch-action: pan-y; }
 /* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,
    pulse): a square of night with the mark in cream, as the key that fills the screen is drawn, there and gone in
    steps. It takes no press, so a second press reaches the picture under it; held still (Make it comfy, or the device)

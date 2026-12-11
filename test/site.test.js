@@ -14,7 +14,7 @@ import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows, startMenu } from '../site/js/menu.js';
 import { startOnePress } from '../site/js/onepress.js';
-import { keyAsks, nowPlaying, onItsSide, PULSE_MS, pulseFor, ReelPlayer, secondOfTwo, widestTime } from '../site/js/player.js';
+import { keyAsks, nowPlaying, onItsSide, PULSE_MS, pulseFor, ReelPlayer, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -4478,7 +4478,7 @@ describe('a press on the picture that pauses a reel or plays it on', () => {
       assert.doesNotThrow(() => none.toggleShown(), 'a reel that has not come');
     } finally { done(); }
     const code = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(code, /this\.canvas\.onclick = \(e\) => \{ if \(!secondOfTwo\(e\)\) this\.toggleShown\(\); \};/);
+    assert.match(code, /this\.canvas\.onclick = \(e\) => \{ if \(!secondOfTwo\(e\) && !this\.swiped\) this\.toggleShown\(\); \};/);
     assert.match(code, /if \(asks === 'toggle'\) this\.toggleShown\(\);/);
     assert.match(code, /this\.playKey\.onclick = \(e\) => \{ if \(!secondOfTwo\(e\)\) this\.toggle\(\); \};/, 'the Play key says what it did itself');
   });
@@ -4492,13 +4492,84 @@ describe('a press on the picture that pauses a reel or plays it on', () => {
   });
 });
 
+describe('a finger drawn across a reel\'s picture', () => {
+  // overnight rounds 1 and 4, a teenager on a phone: it did nothing, where stories and pictures in a row go on at a swipe
+  it('goes on a scene drawn to the left, as a page is turned, and back one drawn to the right', () => {
+    assert.equal(swipeAsks({ dx: -120, dy: 0, ms: 200 }), 'next');
+    assert.equal(swipeAsks({ dx: 120, dy: 0, ms: 200 }), 'back');
+    assert.equal(swipeAsks({ dx: -SWIPE_PX, dy: 10, ms: 150 }), 'next', 'a short flick is enough');
+    assert.equal(swipeAsks({ dx: -120, dy: -40, ms: 300 }), 'next', 'a thumb never moves dead level');
+  });
+
+  it('is not a finger that taps, rests, or moves the page up and down', () => {
+    assert.equal(swipeAsks({ dx: -SWIPE_PX + 1, dy: 0, ms: 100 }), null, 'a tap that slid a little');
+    assert.equal(swipeAsks({ dx: 0, dy: 0, ms: 80 }), null);
+    assert.equal(swipeAsks({ dx: -60, dy: -160, ms: 250 }), null, 'moving the page, with a slant');
+    assert.equal(swipeAsks({ dx: -90, dy: 61, ms: 250 }), null, 'more down than across counts for the page');
+    assert.equal(swipeAsks({ dx: -200, dy: 0, ms: SWIPE_MS + 1 }), null, 'a finger resting on the picture, then let go further along');
+    assert.equal(swipeAsks(), null);
+    assert.deepEqual([SWIPE_PX, SWIPE_MS], [40, 800]);
+  });
+
+  /** A player wired to a pretend picture, and what each finger drawn over it did. */
+  const wired = ({ player = {} } = {}) => {
+    const heard = {}, did = [];
+    const canvas = { addEventListener: (type, run) => { heard[type] = run; } };
+    const r = Object.assign(Object.create(ReelPlayer.prototype), {
+      big: {}, canvas, playKey: {}, soundKey: {}, fullKey: null, seek: { addEventListener() {} }, root: { addEventListener() {} }, player,
+      onward: () => did.push('next'), backward: () => did.push('back'), toggleShown: () => did.push('toggle')
+    });
+    ReelPlayer.prototype.wire.call(r, {}, {});
+    const draw = (dx, { dy = 0, ms = 200, type = 'touch', up = 1 } = {}) => {
+      heard.pointerdown({ pointerType: type, pointerId: 1, clientX: 200, clientY: 100, timeStamp: 1000 });
+      heard.pointerup({ pointerType: type, pointerId: up, clientX: 200 + dx, clientY: 100 + dy, timeStamp: 1000 + ms });
+    };
+    return { r, heard, did, draw, canvas };
+  };
+
+  it('moves the reel, and its lifting is not a press that pauses it', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { r, did, draw, canvas } = wired();
+    draw(-150);
+    assert.deepEqual(did, ['next']);
+    canvas.onclick({ detail: 1 });
+    assert.deepEqual(did, ['next'], 'a press counted by the browser as the finger lifts is let go');
+    t.mock.timers.tick(400);
+    canvas.onclick({ detail: 1 });
+    assert.deepEqual(did, ['next', 'toggle'], 'a press of its own, a moment later, pauses as ever');
+    draw(150);
+    assert.deepEqual(did, ['next', 'toggle', 'back']);
+    assert.equal(r.swiped, true);
+  });
+
+  it('leaves a mouse, a tap, a finger the browser took for the page, and a reel that has not come', () => {
+    const { did, draw, heard, canvas } = wired();
+    draw(-150, { type: 'mouse' });
+    draw(-10);
+    draw(-150, { up: 2 });   // another finger's lift
+    heard.pointerdown({ pointerType: 'touch', pointerId: 1, clientX: 200, clientY: 100, timeStamp: 0 });
+    heard.pointercancel({});   // the browser is moving the page with it
+    heard.pointerup({ pointerType: 'touch', pointerId: 1, clientX: 20, clientY: 100, timeStamp: 100 });
+    assert.deepEqual(did, []);
+    canvas.onclick({ detail: 1 });
+    assert.deepEqual(did, ['toggle'], 'and a tap still pauses');
+    const none = wired({ player: null });
+    none.draw(-150);
+    assert.deepEqual(none.did, []);
+  });
+
+  it('leaves up and down to the browser, which moves the page', () => {
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel canvas \{ touch-action: pan-y; \}/);
+  });
+});
+
 describe('a double-click on a reel', () => {
   // the big Play goes as it starts the reel, so a double-click's second half landed on the picture and paused it at once,
   // at 0:00 with no Play to press, on the home page, every reel's page and the one-page player (round 134, Priya)
   it('is one press: its second half neither pauses a reel just started nor undoes the press before it', () => {
     const listens = () => ({ addEventListener() {} });
     let toggles = 0;
-    const r = Object.assign(Object.create(ReelPlayer.prototype), { big: {}, canvas: {}, playKey: {}, soundKey: {}, fullKey: null, seek: listens(), root: listens(), toggle() { toggles++; }, toggleShown() { toggles++; } });
+    const r = Object.assign(Object.create(ReelPlayer.prototype), { big: {}, canvas: listens(), playKey: {}, soundKey: {}, fullKey: null, seek: listens(), root: listens(), toggle() { toggles++; }, toggleShown() { toggles++; } });
     ReelPlayer.prototype.wire.call(r, {}, {});
     for (const [name, key] of [['the picture', r.canvas], ['the Play key', r.playKey]]) {
       toggles = 0;

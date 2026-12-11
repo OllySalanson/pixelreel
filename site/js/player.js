@@ -128,6 +128,20 @@ export function pulseFor({ intro = false, ended = false, still = false } = {}, p
   return playingNow ? 'play' : 'pause';
 }
 
+/** How far a finger must be drawn across the picture, in pixels, to ask for another scene, and within how long. */
+export const SWIPE_PX = 40, SWIPE_MS = 800;
+
+/**
+ * What a finger drawn across a reel's picture asks: 'next' drawn to the left, as a page is
+ * turned on, 'back' drawn to the right, or null. It must go `SWIPE_PX` sideways, more than
+ * half as far again as it goes up or down (a finger moving the page is not asking), in under
+ * `SWIPE_MS` (a finger resting on the picture is not either).
+ */
+export function swipeAsks({ dx = 0, dy = 0, ms = 0 } = {}) {
+  if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5 || ms > SWIPE_MS) return null;
+  return dx < 0 ? 'next' : 'back';
+}
+
 /** What Space presses, so the reel leaves it alone there. */
 const PRESSED_BY_SPACE = 'button, summary, [role="button"]';
 /** Where a key is somebody writing or choosing, or in a panel over the page: never the reel's. */
@@ -266,7 +280,24 @@ export class ReelPlayer {
     this.big.onclick = () => { this.start(); this.fillOnItsSide(); };
     // the second press of a double-click is the first one's, not a press of its own: the big Play goes as it starts the
     // reel, so the second landed on the picture and paused it at once, at 0:00 with no Play to press (round 134, Priya)
-    this.canvas.onclick = (e) => { if (!secondOfTwo(e)) this.toggleShown(); };
+    this.canvas.onclick = (e) => { if (!secondOfTwo(e) && !this.swiped) this.toggleShown(); };
+    // A finger drawn across the picture goes on a scene, or back one, as stories and pictures in a row do on a phone:
+    // it did nothing, and the scenes could be moved only with Next and Back under the picture (overnight rounds 1 and 4, a
+    // teenager on a phone). Up and down still moves the page (site.css leaves that to the browser); a mouse is not a finger.
+    let drawn = null;
+    this.canvas.addEventListener('pointerdown', (e) => { drawn = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, at: e.timeStamp, id: e.pointerId }; });
+    this.canvas.addEventListener('pointercancel', () => { drawn = null; });
+    this.canvas.addEventListener('pointerup', (e) => {
+      const from = drawn;
+      drawn = null;
+      if (!from || from.id !== e.pointerId || !this.player) return;
+      const asks = swipeAsks({ dx: e.clientX - from.x, dy: e.clientY - from.y, ms: e.timeStamp - from.at });
+      if (!asks) return;
+      // should the browser count the finger's lift as a press as well, it is not one: the reel is not paused by it
+      this.swiped = true;
+      setTimeout(() => { this.swiped = false; }, 400);
+      if (asks === 'next') this.onward(); else this.backward();
+    });
     this.playKey.onclick = (e) => { if (!secondOfTwo(e)) this.toggle(); };
     const onward = () => this.onward();
     back.onclick = () => this.backward();

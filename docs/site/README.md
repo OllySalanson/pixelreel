@@ -6434,3 +6434,22 @@ they were not checked by speech-to-text this time.
 | An example's page on a 390 x 844 phone, the reel paused by a press on its picture: main (left), the picture has stopped and says nothing; now (middle), two bars over it for a moment; and pressed again (right), the triangle as it plays on |
 | --- |
 | ![Three pictures of a phone playing How a volcano works, at its second scene, a volcano cut open. On the left the picture alone, the key under it saying Play in gold. In the middle a dark square with two upright cream bars lies over the volcano. On the right the square has a cream triangle, and the key under the picture says Pause.](log/v325-pause-mark.jpg) |
+
+### Version 326
+
+- **A finger drawn across a reel's picture moves a scene.** On a phone the scenes of a reel
+  could be moved only with Next and Back under the picture. A finger drawn across the picture
+  itself, which goes on in stories, in pictures in a row and in every photo album, did nothing
+  (overnight rounds 1 and 4, a first visit on a phone and a teenager in a hurry, who swiped
+  twice and gave up). Now drawn to the left it goes on a scene, as a page is turned, and drawn
+  to the right it goes back one, exactly as Next and Back do, on every player on the site
+  and with the reel filling the screen. It must go 40 pixels across, more across than up or
+  down, in under a second, so a tap is still a tap (it pauses, as ever), and a finger moving
+  the page up or down over the picture still moves the page (checked with real touches: 139
+  pixels of the page for a finger drawn 120 up the picture, and no scene moved). A mouse is
+  not a finger: dragging with one does nothing, as before. `scripts/site-fit.js` and
+  `scripts/site-press.js` say all well on the home page and an example's page at 1280 and 390.
+
+| An example's page on a 390 x 844 phone, playing its first scene (left). A finger is drawn across the picture to the left: main stays where it is; now (right) the reel is on its second scene |
+| --- |
+| ![Two pictures of a phone playing How a volcano works. On the left its first scene, the title Volcano, with 1. Volcanoes under it. On the right its second scene, a volcano cut open with its magma, 2. Deep down under it, and the bar under the picture a scene further on.](log/v326-swipe-scenes.jpg) |
