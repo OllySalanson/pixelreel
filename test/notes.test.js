@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { NOTE_MAX, NOTES_MAX, TEXT_MAX } from '../site/js/given.js';
-import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, tidyNote, writeNotes } from '../site/js/notes.js';
+import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -234,6 +234,44 @@ describe('words pasted into the line that do not fit', () => {
   it('says only the start went in, and on a reel where the whole of it can go', () => {
     assert.equal(cutShort(), `A note here can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it on the make page.`);
     assert.equal(cutShort(true), 'That is more than 60,000 letters, so only the start of it went in.');
+  });
+});
+
+describe('typing and pasting anywhere on the page', () => {
+  // overnight round 1, a first visit on a laptop: the make page opens with the keyboard nowhere, and a question typed
+  // straight away, or a copied link pasted, went nowhere without a word
+  it('takes a letter, a figure or a mark as the start of a note, and leaves the browser its own keys', () => {
+    for (const key of ['w', 'W', '7', '?', 'é', '😀']) assert.equal(startsNote({ key }), true, key);
+    for (const key of [' ', 'Enter', 'Tab', 'Escape', 'ArrowDown', 'F5', 'Backspace', 'Shift', '']) assert.equal(startsNote({ key }), false, key);
+    assert.equal(startsNote({ key: 'v', ctrlKey: true }), false, 'Ctrl and V is a paste');
+    assert.equal(startsNote({ key: 'l', metaKey: true }), false);
+    assert.equal(startsNote({ key: 'd', altKey: true }), false);
+    assert.equal(startsNote({ key: 'a', isComposing: true }), false, 'a letter still being put together');
+    assert.equal(startsNote(), false);
+  });
+
+  it('leaves alone whatever takes the keyboard itself: somewhere to write, a player, a panel over the page', () => {
+    const inside = (found) => ({ closest: (selector) => { assert.match(selector, /textarea.*\.reel.*dialog/); return found ? {} : null; } });
+    assert.equal(takesKeys(inside(true)), true);
+    assert.equal(takesKeys(inside(false)), false, 'the page itself, a button, a link');
+    assert.equal(takesKeys(null), false);
+    assert.equal(takesKeys({}), false, 'the page as a whole, which has no closest');
+  });
+
+  it('writes what was pasted where the caret is, in place of what was chosen, as far as the line holds', () => {
+    assert.deepEqual(writtenIn('', 'https://www.gov.uk/tax-codes'), { value: 'https://www.gov.uk/tax-codes', caret: 28, cut: false });
+    assert.deepEqual(writtenIn('why is  blue', 'the sky', { start: 7, end: 7 }), { value: 'why is the sky blue', caret: 14, cut: false });
+    assert.deepEqual(writtenIn('why is it blue', 'the sky', { start: 7, end: 9 }), { value: 'why is the sky blue', caret: 14, cut: false });
+    assert.deepEqual(writtenIn('abc', 'defgh', { most: 5 }), { value: 'abcde', caret: 5, cut: true }, 'only what fits, and it says so');
+    assert.deepEqual(writtenIn('abcde', 'f', { most: 5 }), { value: 'abcde', caret: 5, cut: true });
+    assert.deepEqual(writtenIn('abcde', 'xy', { start: 0, end: 5, most: 5 }), { value: 'xy', caret: 2, cut: false }, 'what is chosen makes room');
+    assert.equal(writtenIn('', 'x'.repeat(NOTE_MAX + 1)).value.length, NOTE_MAX);
+  });
+
+  it('is wired to the whole page, typing on the make page only', () => {
+    const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(js, /if \(first\) \{\s+document\.addEventListener\('keydown'/);
+    assert.match(js, /document\.addEventListener\('paste'/);
   });
 });
 

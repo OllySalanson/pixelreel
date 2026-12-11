@@ -6304,3 +6304,24 @@ they were not checked by speech-to-text this time.
 | The ruler with the pointer on a line at 1366 x 650 with the biggest letters, main (left) and now (right): the home page's first screen, and the pension letter |
 | --- |
 | ![Four pictures. Top left: the gold lines run through Don't read it. and through a short cartoon, read to you in a. Top right: the top line runs just under Don't read it., the lower one between a short cartoon, read to you in a and warm voice. Bottom left: the lower line runs through Pension Schemes (Disclosure of Information). Bottom right: the band runs from just above Dear Member, to just under that line.](log/v319-the-ruler-between-lines.jpg) |
+
+### Version 320
+
+- **On the make page, what is typed or pasted anywhere goes into the line.** On a laptop the
+  make page opens with the keyboard nowhere, so a first visitor who typed their question
+  straight away, or pasted a link they had copied, saw nothing happen and no word why
+  (overnight round 1, a first visit at 1280 x 800): the line had to be clicked first, which a
+  search page, a chat box and a page of notes never ask. Now a letter, a figure or a mark typed
+  with the keyboard anywhere on the page puts the keyboard in the line and is written there, and
+  a paste anywhere goes into it where its caret is (a copied picture or PDF is clipped on, as
+  when it is pasted into the line), so Make my reel turns gold. Space still moves the page,
+  the keys held with Ctrl, Alt or the command key are still the browser's, and anything that
+  takes the keyboard itself is left alone: the player, whose keys are its own, the menu and
+  Make it comfy. The keyboard is not put in the line as the page opens: a phone would cover
+  half the page with its keys, and a screen reader would start in the middle of it. Beside a
+  made reel a paste goes to My notes the same way, but typing does not, as the keys there are
+  the player's.
+
+| The make page at 1280 x 800 after "why is the sea salty" is typed without clicking anything: main (left), nothing; now (right), in the line, with Make my reel gold |
+| --- |
+| ![Two pictures of the make page: the player saying Make a reel beside My notes. On the left My notes shows four things to try, an empty Add a note line and a dark Make my reel button. On the right the line says why is the sea salty with its caret after it, and Make my reel is gold.](log/v320-type-anywhere.jpg) |
