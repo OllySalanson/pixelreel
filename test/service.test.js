@@ -1482,6 +1482,10 @@ describe('the service over HTTP', async () => {
       assert.equal((await fetch(`${local}/r/${id}/${bad}`)).status, 404, bad);
     }
     assert.equal(await (await fetch(`${local}/health`)).text(), 'ok');
+    // which commit it was made from, for the live check after a deploy: none from a checkout, which has no deployed.json
+    const version = await fetch(`${local}/version`);
+    assert.equal(version.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await version.json(), { commit: null });
   });
 
   it('serves its own pages, with the connector address filled in', async () => {

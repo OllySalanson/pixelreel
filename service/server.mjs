@@ -440,6 +440,11 @@ async function sendWatchCard(req, res, name, { reels, cards, fresh, log }) {
   sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': fresh ? 'no-cache' : 'public, max-age=3600' });
 }
 
+/** Which commit this copy was made from: deployed.json, written into the folder by scripts/deploy.mjs, so a live check can see what is served (docs/deploy.md, "Deploying main"). */
+const DEPLOYED = (() => {
+  try { const { commit } = JSON.parse(readFileSync(new URL('../deployed.json', import.meta.url), 'utf8')); return { commit: typeof commit === 'string' ? commit : null }; } catch { return { commit: null }; }
+})();
+
 /**
  * The service as an HTTP server (not yet listening). `baseUrl` is the address people reach it
  * at; `limits` ({ reels, videos }, RateLimits) cap what each caller asks for; `trustProxy`
@@ -483,6 +488,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === '/try') { await handleTry(req, res, context); return; }
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
+      if (path === '/version') { res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(DEPLOYED)); return; }
       // a short address to say, type on a phone or print: straight to Claude's own box for adding a connector, with Pixel Reel filled in
       if (path === '/add') { res.writeHead(302, { ...SAFE, ...UNLISTED, location: addToClaudeLink(context.baseUrl), 'cache-control': 'no-store' }).end(); return; }
       const reading = req.method === 'GET' || req.method === 'HEAD';

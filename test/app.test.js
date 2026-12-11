@@ -218,11 +218,11 @@ describe('the service worker', () => {
     const { ask, visit } = worker();
     assert.equal(ask('/try', { method: 'POST' }), null, 'something being sent');
     assert.equal(ask('https://elsewhere.example/site/js/main.js'), null, 'another site');
-    for (const path of ['/mcp', '/health', '/r/abcdefghijklmnopqrstuv/card.png', '/r/abcdefghijklmnopqrstuv/video.mp4', '/r/short/play.json',
+    for (const path of ['/mcp', '/health', '/version', '/r/abcdefghijklmnopqrstuv/card.png', '/r/abcdefghijklmnopqrstuv/video.mp4', '/r/short/play.json',
       '/site/art/what-is-pixel-reel.mp4', '/reels/volcano/reel.js', '/package.json']) {
       assert.equal(ask(path), null, path);
     }
-    for (const path of ['/mcp', '/try', '/health', '/r/abcdefghijklmnopqrstuv/video.mp4', '/site/art/logo-on-night.png']) {
+    for (const path of ['/mcp', '/try', '/health', '/version', '/r/abcdefghijklmnopqrstuv/video.mp4', '/site/art/logo-on-night.png']) {
       assert.equal(visit(path), null, `${path} is not a page`);
     }
   });

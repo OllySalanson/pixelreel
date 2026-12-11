@@ -73,18 +73,67 @@ Pixel Reel runs as the Cloud Run service `pixelreel` in project `pixelreel-51550
 `europe-west1` (the nearest that maps custom domains). Reels are in the bucket
 `pixelreel-515501-reels` (30-day delete rule for `reels/`, no public access), reached with an HMAC key of
 the service account `pixelreel-run`, whose secret is the Secret Manager secret
-`pixelreel-s3-secret`. To deploy a new version, from a clean checkout:
+`pixelreel-s3-secret`. `pixelreel.pro` and `www.pixelreel.pro` are domain mappings to that
+service ("The address", below), so what it serves is what the site serves.
+
+### Deploying main
+
+Every change merged to main goes live this way, one deploy at a time, from a clean checkout of
+main itself:
 
 ```sh
+git fetch origin && git worktree add --detach ../pixelreel-deploy origin/main   # or any clean checkout at origin/main
+cd ../pixelreel-deploy && npm ci
 npm run deploy                      # or: npm run deploy -- --update-env-vars X=1
 ```
 
-That backs up Message in a Bottle's notes first, runs
-`gcloud run deploy pixelreel --source . --region europe-west1 --project pixelreel-515501 --quiet`
-(and any settings given after `--`), and checks afterwards that the new version still lists every
-note (see "Keeping the notes safe", below). Deploy that way, not with `gcloud run deploy` on its
-own. It builds the `Dockerfile` with Cloud Build and keeps every other setting. The settings it
-was first made with:
+`npm run deploy` (`scripts/deploy.mjs`) does it all, and stops before deploying if anything is
+wrong:
+
+1. The checkout must be clean and exactly `origin/main`, and main's CI (`test`) must have
+   passed on that commit (it waits up to 20 minutes for CI still running). An unmerged or red
+   commit is never deployed.
+2. It waits for any other build of the service to finish, so two deploys never overlap.
+3. It backs up Message in a Bottle's notes and stops if one is already lost ("Keeping the notes
+   safe", below).
+4. It writes `deployed.json` (the commit; git-ignored, so the checkout stays clean) and runs
+   `gcloud run deploy pixelreel --source . --region europe-west1 --project pixelreel-515501 --quiet`,
+   with any settings given after `--`. That keeps every setting, secret and env var. The
+   service serves the commit at `/version`. A build takes about 10 minutes, and the new
+   revision a few more to take the traffic.
+5. It checks the new version lists every note the old one did.
+6. It compares the service's settings (account, processor, memory, limits, every env var and
+   secret, by name and value, never printed) before and after, and fails if any changed when
+   none were given; then runs the live check (`scripts/live-check.mjs`): `/health`, the home
+   and make pages, `/version` naming the commit deployed, a one-scene reel made through `/mcp`,
+   recorded, played and deleted, and no error in the service's log since the deploy began.
+
+It ends with `DEPLOYED <commit> (<revision>)`, or says what needs a look. The live check can be
+run on its own at any time: `npm run live-check -- --commit <sha>` (`--commit none` skips the
+version check; `--since <ISO time>` sets how far back the log is read, ten minutes by default).
+It makes and deletes one short reel, which needs no Claude call.
+
+When something goes wrong:
+
+- **gcloud dies mid-build** ("gcloud crashed (ConnectionError)"): the build usually still
+  finishes in the cloud but makes no revision. Do not build again. Find it with
+  `gcloud builds list --region europe-west1 --limit 3`, read its image with
+  `gcloud builds describe <id> --region europe-west1 --format="value(results.images[0].name,results.images[0].digest)"`,
+  then `gcloud run deploy pixelreel --image <name>@<digest> --region europe-west1 --project pixelreel-515501 --quiet`
+  and `npm run live-check -- --commit <sha>`. That keeps every setting too.
+- **The live check fails**: the earlier revision is still there. To put it back,
+  `gcloud run revisions list --service pixelreel --region europe-west1 --limit 3`, then
+  `gcloud run services update-traffic pixelreel --to-revisions <earlier revision>=100 --region europe-west1`
+  (and `--to-latest` once fixed and deployed again).
+- The Windows gcloud resets the folder it is run from, and each call takes about a minute.
+
+Never deploy with `gcloud run deploy` on its own, and never change a setting with
+`--set-env-vars` or `--set-secrets` (they replace the whole list): add or change one with
+`--update-env-vars` or `--update-secrets`.
+
+### How it was first made
+
+The settings the service was first made with:
 
 ```sh
 gcloud run deploy pixelreel --source . --region europe-west1 --project pixelreel-515501 \

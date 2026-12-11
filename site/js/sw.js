@@ -29,7 +29,7 @@ const isFile = (path) => /^\/(?:site|src|fonts)\/[A-Za-z0-9._/-]+\.(?:css|js|wof
   /^\/reels\/[a-z0-9-]+\/(?:reel|audio\/manifest)\.json$/.test(path) || path === '/favicon.ico';
 
 /** An address that is a page: not a file, and not one of the service's own doors. */
-const isPage = (path) => path.startsWith('/') && !path.startsWith('//') && !/\.[a-z0-9]+$/i.test(path) && !/^\/(?:mcp|try|health)(?:\/|$)/.test(path);
+const isPage = (path) => path.startsWith('/') && !path.startsWith('//') && !/\.[a-z0-9]+$/i.test(path) && !/^\/(?:mcp|try|health|version)(?:\/|$)/.test(path);
 
 /** Whether an answer may be kept: a whole, good one that the service has not said to forget. */
 const keepable = (res) => res.status === 200 && !/no-store/.test(res.headers.get('cache-control') ?? '');

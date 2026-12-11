@@ -29,6 +29,7 @@
     "bottle-update": "node scripts/bottle-update.mjs",
     "bottles-safe": "node scripts/bottles-safe.mjs",
     "deploy": "node scripts/deploy.mjs",
+    "live-check": "node scripts/live-check.mjs",
     "bench": "node scripts/bench.mjs",
     "library": "node scripts/library.mjs",
     "bank": "node scripts/bank.mjs"
