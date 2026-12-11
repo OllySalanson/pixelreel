@@ -1332,6 +1332,16 @@ Less motion: the home page, the make page, an example's page, Your reels and Add
 are still from one second to the next, and a playing reel's picture holds still while its scene
 bar and clock go on. Nothing to fix there. The marks stand as P16's.
 
+Round P22, walked 11 December 2026 after Version 317, on a 390 x 844 phone: a reel's link that
+has gone, then Pixel Reel opened from the home screen. A reel expired or deleted says No reel
+here, why, and See what Pixel Reel is, upright, sideways and at 360 x 740; a link with a full stop,
+a bracket or a quote a message app stuck to its end is sent on to the reel; a reel deleted while
+it is open plays on, and a reload says No reel here. On the home screen (as an iPhone says it,
+`navigator.standalone`; a headless browser cannot be put in display-mode standalone), the menu
+and the home page leave out adding it, and the phone's page says "You have it". Fixed: the foot
+still offered Add to your phone; it has Your reels in its place (Version 318). The marks stand as
+P16's.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1637,3 +1647,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Phone, Safari zoomed: 2. Understand | Make it comfy fits a phone zoomed in (Version 315): the panel at 260 x 563 and 195 x 422 at all 27 settings, main and now (at 260 it ran over at 9 settings, now 2; at 195 at 26, now 17, the biggest and widest), its letters choice at 260 with the biggest letters, main and now; the panel at 390 x 844, 360 x 740, 1280 x 800 and 844 x 390 at four settings each the same to the pixel as main's; the layout check on the make page at 390, 360 and 1280; round P20 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Olly's words: 6. Share | Copy link and Save (Version 316): every Send it to someone is Copy link, which copies on a phone too and says Link copied under it (beside it in the theatre), and Keep it on this computer is Save, with Saved in Your reels on this computer until 10 January under it; both reels that said Keep it re-recorded and heard back by speech-to-text; measured on main and now at 1280 x 800 and 390 x 844 on a made reel's page, and the theatre's height and player at eight sizes; the layout check on the home page, a made reel's and an example's at 390, 1280 and 1366 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
 | 11 Dec 2026 | Phone, set to dark: 1. Land | A phone set to dark has Dark paper, and no browser repaints the site (Version 317): a 390 x 844 phone set to dark with Chromium's forced dark on, the home page's top, its letter, an example's page and Cream chosen, main and now; the phone going light and dark with the page open, a paper chosen winning, Put it all back giving the phone's back, and a phone set to light the same as main; round P21 on the card | as P16 | as P16 |
+| 11 Dec 2026 | Phone, home screen: 7. Come back | On the home screen, the foot has Your reels, not Add to your phone (Version 318): the home page's foot on a 390 x 844 iPhone opened from its home screen, main and now; the foot in a browser the same to the pixel as main's at 390 x 844 and 1280 x 800 on three pages; a gone reel's link upright, sideways and at 360, links with stray ends, and a reel deleted while open; round P22 on the card | as P16 | as P16 |

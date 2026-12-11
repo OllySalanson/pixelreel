@@ -3228,9 +3228,14 @@ describe('a phone held on its side', () => {
 });
 
 describe('the foot of every page', () => {
-  it('has nine links, three across where there is room, so that none is left over', () => {
-    const links = [.../<nav class="foot-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html.home)[1].matchAll(/<a href="[^"]+">([^<]+)<\/a>/g)];
-    assert.equal(links.length % 3, 0, `${links.length} links: a number that makes whole rows of three`);
+  it('has nine links, three across where there is room, so that none is left over, on the home screen too', () => {
+    const links = [.../<nav class="foot-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html.home)[1].matchAll(/<a href="([^"]+)"( data-(?:not-)?in-app| data-not-app)?>([^<]+)<\/a>/g)];
+    for (const [shown, hidden] of [['data-not-app', 'data-in-app'], ['data-in-app', 'data-not-app']]) {
+      const seen = links.filter(([, , only]) => only?.trim() !== hidden);
+      assert.equal(seen.length % 3, 0, `${seen.length} links where ${shown} is shown: a number that makes whole rows of three`);
+    }
+    // round P22 on a phone: opened from the home screen, the foot offered Add to your phone, which leads to "You have it"
+    assert.deepEqual(links.filter(([, , only]) => only).map(([, href, only, words]) => [href, only.trim(), words]), [['/app', 'data-not-app', 'Add to your phone'], ['/yours', 'data-in-app', 'Your reels']]);
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.foot-nav \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(13rem, 1fr\)\);/);
   });
 });
