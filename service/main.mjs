@@ -186,6 +186,14 @@ if (extensions.length && writer) log(`the Pixel Reel button may ask for reels fr
 const server = createService({ reels, baseUrl, log, limits, writer, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 server.listen(port, () => log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}`));
 
+// The things to try on the make page, kept ready so that a press plays at once (saved.mjs). The service makes each
+// of them itself when it first starts, and again after a change to what decides a reel. Each costs what a visitor's
+// reel does, so it is only where it is asked for (PIXELREEL_READY=1, which the image has), and never more than
+// sixteen in a day. A kept one is handed out wherever there is one, asked for or not.
+if (writer && process.env.PIXELREEL_READY === '1') {
+  server.prebuild().then((made) => { if (made) log(`${made} of the things to try ${made === 1 ? 'was' : 'were'} made ready`); });
+}
+
 const stop = () => {
   log('stopping: finishing the job in hand first');
   server.close();

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { changedSettings, settingsOf } from '../scripts/deploy.mjs';
-import { liveCheck, steady } from '../scripts/live-check.mjs';
+import { keptNote, liveCheck, steady } from '../scripts/live-check.mjs';
 import { createService } from '../service/server.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -76,6 +76,14 @@ describe('the live check', () => {
     assert.deepEqual(asked, ['2026-12-11T00:00:00Z']);
     const made = /made reel ([A-Za-z0-9_-]+)/.exec(said.join('\n'))[1];
     assert.equal(await reels.status(made), null, 'the check leaves no reel behind');
+  });
+
+  it('says how many of the things to try are kept ready, where any are, and never fails for it', () => {
+    assert.equal(keptNote({ commit: 'abc', kept: { ready: 8, of: 8 } }), 'note: all 8 things to try are kept ready');
+    assert.equal(keptNote({ commit: 'abc', kept: { ready: 3, of: 8 } }), 'note: 3 of the 8 things to try are kept ready by this reel maker; the rest are being made, and play as they were until then');
+    assert.equal(keptNote({ commit: 'abc' }), null, 'a service that keeps none says nothing');
+    assert.equal(keptNote(null), null);
+    assert.equal(keptNote({ kept: { ready: 'many' } }), null);
   });
 
   it('fails when the commit served is not the one deployed, or the log has errors', async () => {

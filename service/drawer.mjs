@@ -118,7 +118,7 @@ export function createDrawer({ client = new Anthropic({ timeout: 60_000, maxRetr
     return text(response).trim().replace(/[.\n]+$/, '').slice(0, 60);
   }
 
-  return async function draw(name, { effort = 'medium', about = '', onDraft = () => {} } = {}) {
+  async function draw(name, { effort = 'medium', about = '', onDraft = () => {} } = {}) {
     const how = DRAWS[effort];
     if (!how) return null;
     const day = new Date(now()).toISOString().slice(0, 10);
@@ -153,5 +153,8 @@ export function createDrawer({ client = new Anthropic({ timeout: 60_000, maxRetr
       log(`drawer: ${name} could not be drawn: ${err.message}`);
       return null;
     }
-  };
+  }
+  // what decides how a picture it draws comes out (saved.mjs)
+  draw.made = { told: drawerSystem(), model, looker, how: DRAWS };
+  return draw;
 }

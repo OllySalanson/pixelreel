@@ -271,11 +271,10 @@ export function startWatching() {
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
     // the notes it was asked for with on the make page are done with once it is made, and go back there if it was not
     if (play.state === 'ready' || play.state === 'failed' || play.state === 'gone') settleAsked(mine, id, play.state === 'ready');
-    else if (play.state !== 'unreachable' && play.state !== 'writing') {
-      updateMine(mine, id, { title: play.title, expires: play.expires });
-      // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says
-      if (readMine(mine).some((reel) => reel.id === id && reel.key) && firstTime(id)) count('reel_made', aboutReel({ name: id, ...play.about }));
-    }
+    else if (play.state !== 'unreachable' && play.state !== 'writing') updateMine(mine, id, { title: play.title, expires: play.expires });
+    // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
+    // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.
+    if (play.about && readMine(mine).some((reel) => reel.id === id && reel.key) && firstTime(id)) count('reel_made', aboutReel({ name: id, ...play.about }));
     if (play.state === 'ready') {
       waiting = false;
       openedMine(mine, { id, title: play.title, expires: play.expires });   // to the top of Your reels, made here or not

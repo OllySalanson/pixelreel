@@ -327,6 +327,9 @@ export function fill(given, bank) {
   return { raw, found, missing };
 }
 
+/** The names in a reel (reel.json, parsed) that still have the plain card for a picture (fill): nobody drew them. */
+export const plainCards = (raw) => Object.entries(raw?.drawings ?? {}).filter(([, drawing]) => JSON.stringify(drawing?.rows) === JSON.stringify(STAND_IN.rows)).map(([name]) => name);
+
 /**
  * A reel with `pictures` ({ name: { rows, colours? } }) in place of what stood for them
  * (fill). A name given as 'person' is nobody's drawing: whoever stood there becomes the

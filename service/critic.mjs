@@ -107,7 +107,7 @@ export function mendedReel(raw, reply, { partly = false } = {}) {
  */
 export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', effort = 'low', perDay = 100, now = () => Date.now(), log = () => {} } = {}) {
   const used = { day: '', count: 0 };
-  return async function look(raw, { id = '' } = {}) {
+  async function look(raw, { id = '' } = {}) {
     const day = new Date(now()).toISOString().slice(0, 10);
     if (used.day !== day) Object.assign(used, { day, count: 0 });
     const checks = freeChecks(raw);
@@ -145,5 +145,8 @@ export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRet
       log(`critic: ${id} could not look: ${err.message}`);
       return { raw, faults: checks };
     }
-  };
+  }
+  // what decides what it makes of a reel's pictures (saved.mjs)
+  look.made = { told: CRITIC, model, effort };
+  return look;
 }

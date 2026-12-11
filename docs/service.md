@@ -65,6 +65,7 @@ npm run service
 | `PIXELREEL_DRAW` | on, with the stage and a credential for the Claude API | `0` turns the drawer off: a thing the picture bank has no picture of keeps the plain card that stands for it. See [bank.md](bank.md). |
 | `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: 2 to 3 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
 | `PIXELREEL_DRAW_MODEL` | `claude-fable-5-2` | The model that draws. |
+| `PIXELREEL_READY` | off (`1` in the image) | `1` has the service make each of the make page's things to try itself and keep it ready, so a press of one plays at once. Each costs what a visitor's reel does, once, and again when what decides a reel changes. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
 It records one reel at a time, and carries on with any waiting after a restart. Stopping it
 (Ctrl+C) finishes the job in hand first. To put it online, see [deploy.md](deploy.md).
@@ -686,6 +687,50 @@ policy limits `connect-src` must allow `https://pixelreel.pro`, and the AudioWor
 must be served from the site itself (or the worklet written as a `blob:` URL, if its policy
 allows that).
 
+## Things to try, kept ready
+
+The make page offers eight things to try (`TRY_ONE` and `TRY_MORE` in `service/site.mjs`).
+Pressing one used to cost what anything typed costs: Claude wrote it and Peter recorded it,
+half a minute's wait and a few cents, the same reel for every visitor. Now
+(`service/saved.mjs`):
+
+- **The service makes each of them once itself**, when it first starts with
+  `PIXELREEL_READY=1` (the image has it): written by the same writer from the one note, with
+  the most drawing there is (High, [bank.md](bank.md)), looked at by the critic, recorded,
+  and its video made. Each is kept under `saved/` in the store, which the bucket's 30-day
+  rule does not reach.
+- **A press gives the visitor a reel of their own, copied from the kept one**: their own
+  address, their own key to delete it with, kept 30 days from that day like any reel.
+  Nothing is written, drawn or recorded, so `/try` answers with a reel that is ready and its
+  page opens on Play, with its video there to share. It still counts as one of the visitor's
+  reels for the hour and the day, as a copy takes room.
+- **Only what a kept reel answers.** One note that is the question, whatever its capitals,
+  spaces or last question mark (`tidy`), in English with Peter reading. Another language,
+  another narrator, a file with it, a second note, or a reel that follows another is written
+  afresh, as before. So is one whose kept reel is not made yet.
+- **They are made again when the reel maker changes.** The writer, the drawer and the critic
+  each say what decides their work (`made`: what Claude is told, the model, how much it
+  thinks), and a print of the three (`printOf`) is kept with each reel. At every start, a
+  reel kept under another print is made again. The old one goes on being handed out until
+  the new one is ready, so there is never a gap; the copy before the newest is kept too, as
+  somebody may be being given it at that moment.
+- **Never over and over.** At most sixteen are made in a day, counted in the store
+  (`saved/made/<day>.json`): two whole sets. Past that the ones kept go on playing.
+- **Visitors go first.** A reel the service is making for itself is `quiet`: every
+  visitor's recording goes before it in the queue, and one left half made by a restart is
+  cleared away and made again. One of its own that Peter is already reading is finished
+  first, though, so for the few minutes after a start that has some to make, a visitor's
+  reel may wait up to one reel's recording longer. They are made one at a time for that
+  reason.
+- **A host that sleeps makes them a few at a time.** On Cloud Run the service is only awake
+  for about 15 minutes after its last request, and eight take longer than that. Each is kept
+  as soon as it is done, so whatever is left is made the next time somebody wakes it; one
+  cut short counts towards the day's sixteen.
+
+`/version` says how many are ready: `"kept": { "ready": 8, "of": 8 }`. A thing a kept reel
+could find no picture for and nobody could draw is named in the log when it is kept ("with a
+plain card for ..."), which is the cue to draw it for the bank.
+
 ## Limits
 
 So a reel stays short enough to watch, and nobody (or no runaway agent) can use the service up:
@@ -725,6 +770,10 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
   accounts, no names, no addresses.
 - Each reel has a random 22-character id, so only people with its link can watch it.
 - Reels are deleted after 30 days, or at once with `delete_reel` by whoever made them.
+- The make page's things to try are reels of the service's own, kept under `saved/` for as
+  long as they are offered ([Things to try, kept ready](#things-to-try-kept-ready)). They
+  were asked for by nobody, so they hold nothing of anybody's. A visitor who presses one is
+  given a copy, which is theirs like any reel.
 - The voice is recorded on the service's own machine. The words are never sent to another
   company.
 - A reel's page loads nothing from anywhere else (but Google Analytics, where visits are

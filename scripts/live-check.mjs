@@ -8,6 +8,9 @@
 // 3. a reel can be made end to end: make_reel through /mcp as Claude would, waits until it is
 //    recorded, plays its page and first recording, then deletes it with its key;
 // 4. nothing in the service's log since --since (default: ten minutes ago) is an error.
+// It also says how many of the make page's things to try are kept ready (/version): a note,
+// never a failure, as a deploy that changes the reel maker has them made again over the next
+// while and the ones kept before go on playing until then.
 // Prints what it saw, and ends with "LIVE CHECK PASSED" or "LIVE CHECK FAILED".
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -69,6 +72,15 @@ export function logErrors({ since, run = (args) => execFileSync('gcloud', args, 
   return entries.map((entry) => `${entry.timestamp} ${entry.severity ?? ''} ${entry.resource?.labels?.revision_name ?? ''}: ${(entry.textPayload ?? JSON.stringify(entry.jsonPayload ?? entry.protoPayload ?? '')).trim().slice(0, 300)}`);
 }
 
+/** What to say of the things to try kept ready, from what /version answered: a line, or null where none are kept. */
+export function keptNote(version) {
+  const kept = version?.kept;
+  if (!kept || !Number.isInteger(kept.ready) || !Number.isInteger(kept.of)) return null;
+  return kept.ready >= kept.of
+    ? `note: all ${kept.of} things to try are kept ready`
+    : `note: ${kept.ready} of the ${kept.of} things to try are kept ready by this reel maker; the rest are being made, and play as they were until then`;
+}
+
 /** Runs every check; gives back whether all passed. `commit` null skips the version check. */
 export async function liveCheck({ site = SITE, commit = null, since = new Date(Date.now() - 600_000).toISOString(), out = (line) => console.log(line), fetch: plain = globalThis.fetch, logs = logErrors, wait = 300_000, gap = 10_000 } = {}) {
   const fetch = steady(plain, { gap, out });
@@ -96,6 +108,10 @@ export async function liveCheck({ site = SITE, commit = null, since = new Date(D
     }
     if (served === commit) pass(`serves commit ${commit}`); else fail(`serves commit ${served ?? 'unknown'}, not ${commit}`);
   }
+  try {
+    const note = keptNote(await (await fetch(`${site}/version`, { cache: 'no-store' })).json());
+    if (note) out(note);
+  } catch { /* a note only */ }
 
   // 3. a reel, end to end
   try {

@@ -66,7 +66,9 @@ nobody calls. Keep the rule to `reels/`: Message in a Bottle keeps its sites, th
 their lists and their keys under `bottles/`, and a rule for the whole bucket would delete
 those, and every client's link with them, after 30 days. The pictures the service has drawn
 for the picture bank are kept for good under `bank/drawn/` too ([bank.md](bank.md)): a few
-hundred bytes each, a name and a drawing, nothing of anybody's reel.
+hundred bytes each, a name and a drawing, nothing of anybody's reel. And the make page's
+things to try are kept ready under `saved/` ([service.md](service.md#things-to-try-kept-ready)):
+eight reels of the service's own, with the copy before each.
 Moving to R2 is a change of these settings (and copying any reels still wanted across).
 
 ## On Google Cloud Run
@@ -110,7 +112,10 @@ wrong:
    and make pages, `/version` naming the commit deployed, a one-scene reel made through `/mcp`,
    recorded, played and deleted, and no error in the service's log since the deploy began. A request
    that does not get through at all is asked again twice, ten seconds apart, as a revision that
-   has just taken the traffic can drop a connection.
+   has just taken the traffic can drop a connection. It also notes how many of the make
+   page's things to try are kept ready (`/version`): after a deploy that changes the reel
+   maker the service makes them again by itself, which is never a failure, as the ones kept
+   before play until then.
 
 It ends with `DEPLOYED <commit> (<revision>)`, or says what needs a look. The live check can be
 run on its own at any time: `npm run live-check -- --commit <sha>` (`--commit none` skips the
@@ -466,3 +471,10 @@ vCPU-seconds and 450,000 GiB-seconds a month) covers about a hundred visits; eac
 that is about 4 US cents. The bucket, the image repository (about 25p) and the rest come to
 well under a pound. A copy kept awake all month by steady traffic would cost about $110,
 so watch the budget alert if it ever becomes popular: `--max-instances 1` caps it there.
+
+The make page's things to try are made by the service itself and kept ready
+([service.md](service.md#things-to-try-kept-ready); `PIXELREEL_READY=1` in the image). Each
+costs the Claude key what a visitor's reel with the most drawing does, once, and again after
+a deploy that changes what Claude is told or a model: at most sixteen in a day. They are
+made while the copy is awake anyway, so they add nothing to Cloud Run's bill, and every
+press of one after that costs the key nothing.
