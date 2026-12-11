@@ -183,7 +183,7 @@ else if (counting) log(`visits are counted with Google Analytics (${counting})`)
 const extensions = (process.env.PIXELREEL_EXTENSIONS ?? '').split(',').map((id) => id.trim()).filter(Boolean);
 for (const id of extensions.filter((each) => !/^[a-p]{32}$/.test(each))) log(`PIXELREEL_EXTENSIONS: "${id}" is not an extension's ID (32 letters from a to p); it is ignored`);
 if (extensions.length && writer) log(`the Pixel Reel button may ask for reels from ${extensions.length === 1 ? 'one browser extension' : `${extensions.length} browser extensions`}`);
-const server = createService({ reels, baseUrl, log, limits, writer, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+const server = createService({ reels, baseUrl, log, limits, writer, kept: { typed: process.env.PIXELREEL_READY === '1' }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 server.listen(port, () => log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}`));
 
 // The things to try on the make page, kept ready so that a press plays at once (saved.mjs). The service makes each

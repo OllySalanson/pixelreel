@@ -27,6 +27,13 @@ Pixel Reel keeps as little as it can, for as short a time as it can.
   of, such as a submarine, Claude draws one, told only the name of the thing. That picture
   and its name are kept after the reel is gone, so the next reel that needs one has it.
   Nothing your reel says is kept with it.
+- **A reel anybody could have asked for:** when you type one short question that says
+  nothing about you, such as "Why is the sky blue?", a copy of its reel is kept for 30 days.
+  The next person who types the same question is given a reel of their own from that copy,
+  at once. The question itself is not kept, nor who asked it, and deleting your reel does
+  not delete the copy. A question with "I", "my", "we" or "our" in it, a long number, a
+  link, a photo or a file is never kept this way, and Claude must agree that nothing in the
+  reel is about you or anyone else.
 
 ## When you use it in Claude
 
@@ -36,7 +43,8 @@ files, or what Claude remembers about you.
 
 ## How long
 
-Reels are deleted after 30 days. Ask Claude, in the chat where it was made, to delete a reel
+Reels are deleted after 30 days. So is the copy kept of a reel anybody could have asked for.
+Ask Claude, in the chat where it was made, to delete a reel
 and it is gone at once, with its recordings and video. Nobody else can delete it.
 
 ## Who can see a reel

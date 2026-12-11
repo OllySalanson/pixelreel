@@ -14,6 +14,14 @@
 // each start, any made under another is made again. The kept one goes on being handed out
 // until the one that replaces it is ready, so there is never a gap. And at most so many are
 // made in a day, counted in the store, so no fault can make them over and over.
+//
+// A question a visitor types is kept the same way, once its reel is made, if nothing in it
+// is anybody's own: the rule here says so of the question (impersonal) and Claude, who wrote
+// the reel, says so of the reel (its "general", writer.mjs). Both must. The next visitor who
+// types the same question, capitals, spaces and the last question mark aside, is given a reel
+// of their own from it at once. All that is kept is the reel, under a hash of the question:
+// never the question, nor who asked it. It is kept for as long as a reel is (30 days), and
+// goes sooner if the reel maker changes. Only where the service is asked to (`typed`).
 import { createHash } from 'node:crypto';
 import { plainCards } from './bank.mjs';
 
@@ -28,7 +36,24 @@ export const keyOf = (question) => hex(tidy(question)).slice(0, 32);
 /** A print of what decides how a reel comes out: the same parts give the same print, and any change another. */
 export const printOf = (...parts) => hex(JSON.stringify(parts)).slice(0, 16);
 
+/**
+ * True if a typed question says nothing of whoever asks it, by rule: short, one line, no "I",
+ * "my", "we" or "our", no address of a page or of a person, and no number that could be a
+ * phone, an account or a postcode (five figures or more, or figures and letters in one word).
+ * It errs towards false: a question it is wrong about is only made afresh, as it would have been.
+ */
+export function impersonal(question) {
+  const words = tidy(question);
+  if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;
+  if (/(^|[^\p{L}\p{N}])(i|i'm|i’m|i've|i’ve|i'd|i’d|i'll|i’ll|me|my|mine|myself|we|we're|we’re|we've|we’ve|us|our|ours|ourselves)(?![\p{L}\p{N}])/u.test(words)) return false;
+  if (/@|:\/\/|www\.|\p{L}\.\p{L}/u.test(words)) return false;
+  if (/\d{5,}|\d[\s-]\d|\p{L}\d|\d\p{L}/u.test(words)) return false;
+  return true;
+}
+
 const SAVED = 'saved';
+const DAY = 86_400_000;
+const RANK = { low: 0, medium: 1, high: 2 };
 const waitFor = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 export class Saved {
@@ -40,12 +65,21 @@ export class Saved {
    * @param {(question: string) => Promise<string | null>} [o.make]   has the service's own writer make a
    *   reel of a question with the most drawing, and gives its id once it is written (or has failed to be)
    * @param {number} [o.perDay]       the most reels made to be kept in one day
+   * @param {boolean} [o.typed]       whether a visitor's own general question is kept too (later())
+   * @param {number} [o.typedPerDay]  the most of those kept in one day
+   * @param {number} [o.keepDays]     how long one of those is kept
    * @param {number} [o.patience]     how long to wait for one to be recorded and its video made, in ms
    * @param {number} [o.every]        how often to look whether it is, in ms
    */
-  constructor({ reels, examples = [], print = '', make = null, perDay = 16, patience = 600_000, every = 1000, now = () => Date.now(), wait = waitFor, log = () => {} }) {
-    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, patience, every, now, wait, log });
+  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, keepDays = reels.keepDays ?? 30, patience = 600_000, every = 1000, now = () => Date.now(), wait = waitFor, log = () => {} }) {
+    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, keepDays, patience, every, now, wait, log });
     this.making = null;
+    this.keeping = new Set();
+  }
+
+  /** True if what is kept (kept()) may still be handed out: a thing to try always, a typed question while it is new enough and the reel maker is as it was. */
+  fresh(entry) {
+    return Boolean(entry) && (entry.example || (entry.print === this.print && this.now() - Number(entry.at) < this.keepDays * DAY));
   }
 
   /** What is kept for a question, or null: { key, at, print, made, title, scenes, seconds, cards } (keep()). */
@@ -58,11 +92,14 @@ export class Saved {
   /**
    * A reel of the asker's own from the one kept for `question`, ready at once: its status,
    * with the `key` to delete it with. `notes` are what they asked, as they wrote it. Null if
-   * none is kept, so it is made the usual way. Never throws.
+   * none is kept, so it is made the usual way: nor is one given that had less drawing than
+   * `effort` asks for, or a typed question's that is past its time (which goes). Never throws.
    */
-  async give(question, { notes = [question] } = {}) {
+  async give(question, { notes = [question], effort = 'medium' } = {}) {
     try {
       const entry = await this.kept(question);
+      if (entry && !this.fresh(entry)) { await this.store.remove(`${SAVED}/${entry.key}`); return null; }
+      if (entry && (RANK[entry.effort ?? 'high'] ?? 2) < (RANK[effort] ?? 1)) return null;
       return entry ? await this.reels.adopt(`${SAVED}/${entry.key}/${entry.at}`, entry, { notes, owned: true }) : null;
     } catch (err) {
       this.log(`saved: the reel kept for a question could not be given: ${err.stack ?? err}`);
@@ -77,13 +114,13 @@ export class Saved {
    * nobody had a picture of and nobody could draw, which stand as plain cards. Null if the
    * reel is not ready.
    */
-  async keep(question, id, { example = false } = {}) {
+  async keep(question, id, { example = false, effort = 'high' } = {}) {
     const key = keyOf(question), at = String(this.now()), before = await this.kept(question);
     const of = await this.reels.lend(id, `${SAVED}/${key}/${at}`);
     if (!of) return null;
     const cards = plainCards(await this.reels.reel(id));
     // a thing to try is the site's own words, so it may be kept beside its reel; anything else is known by its hash alone
-    const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : {}), ...of, ...(cards.length ? { cards } : {}) };
+    const entry = { key, at, print: this.print, effort, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : {}), ...of, ...(cards.length ? { cards } : {}) };
     await this.store.put(`${SAVED}/${key}/entry.json`, JSON.stringify(entry));
     for (const old of await this.store.folders(`${SAVED}/${key}`)) {
       if (old !== at && old !== before?.at) await this.store.remove(`${SAVED}/${key}/${old}`);
@@ -98,14 +135,59 @@ export class Saved {
     return { ready, of: this.examples.length };
   }
 
-  /** True if another reel may be made to be kept today, which counts it: at most `perDay` in a day. */
-  async allowed() {
+  /** True if another reel may be made to be kept today, which counts it: at most `perDay` in a day (`most` of the `what` there are counted). */
+  async allowed(what = 'made', most = this.perDay) {
     const key = `${SAVED}/made/${new Date(this.now()).toISOString().slice(0, 10)}.json`;
-    let made = 0;
-    try { made = Number(JSON.parse(await this.store.get(key) ?? '{}').made) || 0; } catch { /* counted afresh */ }
-    if (made >= this.perDay) return false;
-    await this.store.put(key, JSON.stringify({ made: made + 1 }));
+    let count = {};
+    try { count = JSON.parse(await this.store.get(key) ?? '{}') ?? {}; } catch { /* counted afresh */ }
+    const made = Number(count[what]) || 0;
+    if (made >= most) return false;
+    await this.store.put(key, JSON.stringify({ ...count, [what]: made + 1 }));
     return true;
+  }
+
+  /**
+   * Keeps a visitor's reel `id` as the one for the `question` they typed, once it is recorded,
+   * if the question is nobody's own (impersonal) and Claude said the same of the reel it
+   * wrote (`general`); and only where typed questions are kept, none is kept for it already
+   * with as much drawing, and not too many have been today. `effort` is the drawing it was
+   * made with. Their reel stays their own: what is kept is a copy. Does its work after
+   * returning (settled() waits for it), and never throws.
+   */
+  later(question, id, { general = false, effort = 'medium' } = {}) {
+    if (!this.typed || !general || !impersonal(question)) return;
+    const job = (async () => {
+      const before = await this.kept(question);
+      if (before?.example || (this.fresh(before) && (RANK[before.effort ?? 'high'] ?? 2) >= (RANK[effort] ?? 1))) return;
+      const status = await this.finished(id);
+      if (status?.state !== 'ready' || !(await this.allowed('typed', this.typedPerDay))) return;
+      if (await this.keep(question, id, { effort })) this.log(`saved: a typed question's reel is kept for the next to ask it (${status.scenes} scenes, ${status.seconds} seconds)`);
+    })().catch((err) => { this.log(`saved: a typed question's reel could not be kept: ${err.stack ?? err}`); }).finally(() => { this.keeping.delete(job); });
+    this.keeping.add(job);
+  }
+
+  /** Resolves once every reel that later() was asked to keep is kept, or not. */
+  async settled() { while (this.keeping.size) await Promise.all(this.keeping); }
+
+  /** Takes away every typed question's reel that is past its time, or was made by the reel maker as it was, and the counts of days gone by: how many reels went. Never throws. */
+  async sweep() {
+    let gone = 0;
+    try {
+      const today = new Date(this.now()).toISOString().slice(0, 10);
+      for (const key of await this.store.list(`${SAVED}/made`)) if (!key.endsWith(`/${today}.json`)) await this.store.remove(key);
+      for (const key of await this.store.folders(SAVED)) {
+        if (key === 'made') continue;
+        let entry = null;
+        try { entry = JSON.parse(await this.store.get(`${SAVED}/${key}/entry.json`) ?? 'null'); } catch { /* not one that can be handed out */ }
+        if (this.fresh(entry)) continue;
+        await this.store.remove(`${SAVED}/${key}`);
+        gone += 1;
+      }
+      if (gone) this.log(`saved: ${gone} typed ${gone === 1 ? "question's reel" : "questions' reels"} past ${gone === 1 ? 'its' : 'their'} time ${gone === 1 ? 'was' : 'were'} taken away`);
+    } catch (err) {
+      this.log(`saved: the reels past their time could not all be taken away: ${err.stack ?? err}`);
+    }
+    return gone;
   }
 
   /** Reel `id` once it is recorded and its video is made, or has failed, or has gone: its status, or null. */
@@ -135,6 +217,7 @@ export class Saved {
 
   async build() {
     let made = 0;
+    await this.sweep();
     if (!this.make) return made;
     for (const question of this.examples) {
       if ((await this.kept(question))?.print === this.print) continue;

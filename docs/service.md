@@ -65,7 +65,7 @@ npm run service
 | `PIXELREEL_DRAW` | on, with the stage and a credential for the Claude API | `0` turns the drawer off: a thing the picture bank has no picture of keeps the plain card that stands for it. See [bank.md](bank.md). |
 | `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: 2 to 3 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
 | `PIXELREEL_DRAW_MODEL` | `claude-fable-5-2` | The model that draws. |
-| `PIXELREEL_READY` | off (`1` in the image) | `1` has the service make each of the make page's things to try itself and keep it ready, so a press of one plays at once. Each costs what a visitor's reel does, once, and again when what decides a reel changes. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
+| `PIXELREEL_READY` | off (`1` in the image) | `1` has the service make each of the make page's things to try itself and keep it ready, so a press of one plays at once, and keep the reel of a typed question that is nobody's own for the next to ask it. Each costs what a visitor's reel does, once, and again when what decides a reel changes. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
 It records one reel at a time, and carries on with any waiting after a restart. Stopping it
 (Ctrl+C) finishes the job in hand first. To put it online, see [deploy.md](deploy.md).
@@ -730,6 +730,34 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
 `/version` says how many are ready: `"kept": { "ready": 8, "of": 8 }`. A thing a kept reel
 could find no picture for and nobody could draw is named in the log when it is kept ("with a
 plain card for ..."), which is the cue to draw it for the bank.
+
+### A question somebody typed
+
+Where `PIXELREEL_READY=1`, a visitor's own question is kept the same way once its reel is
+made, so the next to type it does not wait (`Saved.later`):
+
+- **Only if nothing in it is anybody's own, said twice.** By rule (`impersonal`): one line of
+  8 to 120 letters, no "I", "my", "we" or "our", no address of a page or a person, no number
+  of five figures or more and no word of figures and letters (a phone, an account, a
+  postcode). And by Claude: the website's writer adds `"general": true` to a reel only when
+  neither what it was given nor the reel is about the visitor or any private person
+  (`instructions` in `service/writer.mjs`; it is taken out of the reel and kept in its
+  status, as `topic` is). Both must say so, and each errs towards no.
+- **What is kept** is a copy of the reel under a hash of the tidied question
+  (`saved/<hash>/`): never the question, the notes, the key or who asked. The asker's reel
+  stays their own, and deleting it leaves the copy.
+- **How long.** 30 days from the day it was made, as a reel is. One past its time is not
+  given and goes when it is next asked for; every start clears the rest (`sweep`), with any
+  made by the reel maker as it was before (another print). The bucket's own 30-day rule is
+  on `reels/`, so this is the only thing that removes them.
+- **Drawing.** A kept reel says how much drawing it was made with. It is not given to
+  somebody who asked for more (High, of one made at Medium): theirs is made, and takes its
+  place. A thing to try is made at High, so it answers everybody.
+- **A brake.** At most 200 are kept in a day (`typedPerDay`, counted in
+  `saved/made/<day>.json`).
+
+It is off from a checkout and in `scripts/flow-stand.mjs`, where the same words typed twice
+should be waited for twice.
 
 ## Limits
 
