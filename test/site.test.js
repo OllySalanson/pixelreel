@@ -2332,7 +2332,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, at = null, hearing = {}, letters = null } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -2347,7 +2347,9 @@ describe('before the page is drawn', () => {
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
-      navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator }, matchMedia: (query) => ({ matches: coarse && query === '(pointer: coarse)' }),
+      navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator },
+      matchMedia: (query) => (query === '(prefers-color-scheme: dark)' && dark ? dark : { matches: coarse && query === '(pointer: coarse)' }),
+      Event: class { constructor(type) { this.type = type; } }, dispatchEvent: (event) => page.heard[event.type]?.(),
       ...Object.fromEntries(Object.entries(hearing).filter(([name]) => name !== 'navigator')),
       ...(at ? { location: new URL(at, 'https://reels.example'), URLSearchParams } : {}),
       ...(letters ? { setTimeout: (run, ms) => letters.timers.push([run, ms]) } : {})
@@ -2404,6 +2406,35 @@ describe('before the page is drawn', () => {
   it('puts back the comfort settings chosen last time, and nothing odd', () => {
     assert.deepEqual(boot({ saved: '{"font":"opendyslexic","size":"3","paper":"<b>","colour":"red","pace":"slow","words":"all","ruler":"on"}' }).page.html.dataset, { font: 'opendyslexic', size: '3', pace: 'slow', words: 'all', ruler: 'on', scripts: 'on' });
     assert.deepEqual(boot({ saved: 'not json' }).page.html.dataset, { scripts: 'on' });
+  });
+
+  it('gives a phone set to dark Dark paper while no paper is chosen, and follows it as it changes', () => {
+    // round P21 on a phone: left cream, the page was the brightest thing on a dark phone, and a browser that darkens pages itself
+    // turned the gold buttons' letters pale and the pictures' colours inside out
+    const phone = () => ({ matches: true, addEventListener(name, run) { this.changed = run; } });
+    const night = phone(), { page } = boot({ dark: night });
+    assert.equal(page.html.dataset.paper, 'night');
+    assert.equal(page.html.dataset.paperFrom, 'phone', 'marked as the phone\'s, so Make it comfy never keeps it as chosen');
+    night.matches = false;
+    night.changed();
+    assert.equal(page.html.dataset.paper, undefined, 'the phone gone light, the page is the usual cream at once');
+    assert.equal(page.html.dataset.paperFrom, undefined);
+    night.matches = true;
+    night.changed();
+    assert.equal(page.html.dataset.paper, 'night', 'and dark again');
+    for (const saved of ['{"paper":"cream"}', '{"paper":"blue","size":"2"}']) {
+      const chosen = boot({ saved, dark: phone() }).page.html.dataset;
+      assert.equal(chosen.paper, JSON.parse(saved).paper, `a paper chosen in Make it comfy always wins: ${saved}`);
+      assert.equal(chosen.paperFrom, undefined);
+    }
+    for (const saved of ['{"size":"2"}', '{"paper":"<b>"}', 'not json']) {
+      assert.equal(boot({ saved, dark: phone() }).page.html.dataset.paper, 'night', `no paper chosen: ${saved}`);
+    }
+    assert.equal(boot({ dark: { matches: false } }).page.html.dataset.paper, undefined, 'a light phone has the usual cream');
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), layout = readFileSync(root('site/layout.html'), 'utf8');
+    assert.match(css, /\n:root \{ color-scheme: only light; \}/, 'every light paper is light only, so a browser that darkens pages leaves it be');
+    assert.match(css, /\nhtml\[data-paper="night"\] \{[^}]* color-scheme: dark; \}/, 'and Dark paper says it is dark');
+    assert.match(layout, /<meta name="color-scheme" content="light dark">/, 'told before the styles come: the site does dark itself');
   });
 
   it('says whether the browser has a voice, so what needs one is there from the first moment', () => {
@@ -4016,6 +4047,74 @@ describe('the head of Make it comfy and of the menu', () => {
     assert.match(css, /\n\.comfort-head \{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; \}/,
       'under it only where not even the name\'s longest word fits beside it, Menu in OpenDyslexic at its roomiest at 320 and 360');
     assert.match(css, /\n\.comfort-head h2 \{ flex: 1 1 0; text-wrap: balance; \}/, 'its row taken from its longest word, not all its words on one line');
+  });
+
+  it('never keeps the phone\'s Dark paper as chosen, and keeps a paper chosen on a dark phone, Cream too', () => {
+    // round P21 on a phone: with nothing kept, a phone set to dark has Dark paper (boot.js); a choice made here always wins
+    const dataset = { paper: 'night', paperFrom: 'phone' }, heard = {}, kept = [];
+    let reset;
+    const label = { getBoundingClientRect: () => ({ top: 0 }) };
+    const dialog = {
+      scrollTop: 0, addEventListener: (name, run) => { heard[name] = run; },
+      querySelector: (selector) => (selector === '[data-comfort-reset]' ? { addEventListener: (name, run) => { reset = run; } } : null)
+    };
+    const pick = (name, value) => heard.change({ target: { name, value, closest: () => label } });
+    const saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    try {
+      Object.assign(globalThis, {
+        document: { documentElement: { dataset }, getElementById: (id) => (id === 'comfort' ? dialog : null), querySelectorAll: () => [] },
+        localStorage: { setItem: (key, value) => kept.push(JSON.parse(value)), removeItem: () => kept.push(null) }, addEventListener() {}, dispatchEvent() {}
+      });
+      startComfort();
+      pick('size', '2');
+      assert.deepEqual(kept.at(-1), { size: '2' }, 'the bigger letters kept, the phone\'s paper not');
+      pick('paper', 'cream');
+      assert.deepEqual(kept.at(-1), { size: '2', paper: 'cream' }, 'Cream, chosen, is kept, though it is the usual paper');
+      assert.equal(dataset.paper, 'cream');
+      assert.equal(dataset.paperFrom, undefined);
+      reset();
+      assert.equal(kept.at(-1), null, 'Put it all back keeps nothing, so the phone\'s dark is followed again');
+      assert.deepEqual(dataset, {});
+    } finally {
+      for (const [key, was] of Object.entries(saved)) {
+        if (was) Object.defineProperty(globalThis, key, was); else delete globalThis[key];
+      }
+    }
+  });
+
+  it('has Dark paper\'s second press undo its first, so a phone set to dark is followed again, and on a dark phone choose Cream', () => {
+    // round P21 on a phone: a second press kept Cream as chosen, so a phone that went dark later had cream paper still
+    const press = (dark, dataset) => {
+      const kept = [];
+      let pressed;
+      const button = { dataset: { comfyTry: 'paper:night' }, setAttribute() {}, addEventListener: (name, run) => { pressed = run; } };
+      const dialog = { addEventListener() {}, querySelector: () => ({ addEventListener() {} }) };
+      const saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent', 'matchMedia'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+      try {
+        Object.assign(globalThis, {
+          document: { documentElement: { dataset }, getElementById: (id) => (id === 'comfort' ? dialog : null), querySelectorAll: (selector) => (selector === 'button[data-comfy-try]' ? [button] : []) },
+          localStorage: { setItem: (key, value) => kept.push(JSON.parse(value)), removeItem: () => kept.push(null) }, addEventListener() {}, dispatchEvent() {},
+          matchMedia: (query) => ({ matches: dark && query === '(prefers-color-scheme: dark)' })
+        });
+        startComfort();
+        pressed();
+        const first = { ...dataset };
+        pressed();
+        return { first, kept };
+      } finally {
+        for (const [key, was] of Object.entries(saved)) {
+          if (was) Object.defineProperty(globalThis, key, was); else delete globalThis[key];
+        }
+      }
+    };
+    const light = {}, onLight = press(false, light);
+    assert.deepEqual(onLight.first, { paper: 'night' });
+    assert.deepEqual(light, {}, 'a light phone: pressed twice, nothing chosen, as before it');
+    assert.deepEqual(onLight.kept, [{ paper: 'night' }, null]);
+    const dark = { paper: 'night', paperFrom: 'phone' }, onDark = press(true, dark);
+    assert.deepEqual(onDark.first, { paper: 'cream' }, 'a dark phone: Dark paper is on, so the first press takes it off');
+    assert.deepEqual(dark, { paper: 'night' }, 'and the second puts it on, chosen');
+    assert.deepEqual(onDark.kept, [{ paper: 'cream' }, { paper: 'night' }]);
   });
 
   it('keeps the choice pressed where it was as the panel\'s words grow above it, and again once chosen letters come', async () => {

@@ -11,6 +11,26 @@
   } catch {
     // nothing saved, or nowhere to save it: the page keeps its usual look
   }
+  // A phone (or computer) set to dark gets Dark paper, wherever no paper has been chosen in Make it comfy: a choice made
+  // there always wins. Left cream, the page was the brightest thing on a dark phone, and a browser that darkens pages
+  // itself turned the gold buttons' letters pale and the pictures' colours inside out (round P21 on a phone). Dark paper
+  // followed is marked as followed, so comfort.js never keeps it as chosen, and it changes as the phone does.
+  const dark = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
+  const follow = () => {
+    let chosen = false;
+    try {
+      const { paper } = JSON.parse(localStorage.getItem('pixelreel-comfort') || '{}');
+      chosen = typeof paper === 'string' && /^[a-z0-9]{1,16}$/.test(paper);   // as put back above
+    } catch {
+      // none kept
+    }
+    if (chosen) delete root.dataset.paperFrom;
+    else if (dark?.matches) Object.assign(root.dataset, { paper: 'night', paperFrom: 'phone' });
+    else if (root.dataset.paperFrom) { delete root.dataset.paper; delete root.dataset.paperFrom; }
+  };
+  follow();
+  dark?.addEventListener?.('change', () => { follow(); dispatchEvent(new Event('comfort')); });   // the pictures drawn again on it
+  addEventListener('comfort', follow);   // a choice put back with Put it all back: the phone's again
   // Letters chosen other than the usual ones: the page is shown once they are here, or after a
   // second without them. They were asked for only as the page was first drawn, so it was drawn in
   // the browser's own letters and jumped as theirs came, the bar's buttons by a tenth of its

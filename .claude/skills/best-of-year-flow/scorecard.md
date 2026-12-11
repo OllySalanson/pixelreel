@@ -1322,6 +1322,16 @@ long words ("STATEMENT") and "pixel reel" in the theatre panel's name are cut in
 letters; and where zoom, the biggest letters and OpenDyslexic all come together, the longest words
 are wider than the page, the menu and Make it comfy. The marks stand as P16's.
 
+Round P21, walked 11 December 2026 after Version 315, as a 390 x 844 phone set to dark, then
+with less motion asked for. Dark: the site kept its cream paper, and a browser that darkens pages
+itself (Samsung Internet's dark mode, Chrome's forced dark) repainted it, gold buttons with pale
+letters, the logo and the bar's plug turned, even with Cream chosen. Fixed: a phone set to dark
+has the site's own Dark paper wherever no paper is chosen in Make it comfy, and no browser
+repaints the site (Version 317); seen in Chromium's own forced dark, not yet on a Samsung phone.
+Less motion: the home page, the make page, an example's page, Your reels and Add to your phone
+are still from one second to the next, and a playing reel's picture holds still while its scene
+bar and clock go on. Nothing to fix there. The marks stand as P16's.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1626,3 +1636,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Phone round P19 | Round P19 on a phone on the card: what a screen reader is told and in what order, and where a keyboard's focus goes, on the home page, the make page, an example's page and a made reel's page at 390 x 844, and a first reel made by touch with every live line logged; nothing to fix | as P16 | as P16 |
 | 11 Dec 2026 | Phone, Safari zoomed: 2. Understand | Make it comfy fits a phone zoomed in (Version 315): the panel at 260 x 563 and 195 x 422 at all 27 settings, main and now (at 260 it ran over at 9 settings, now 2; at 195 at 26, now 17, the biggest and widest), its letters choice at 260 with the biggest letters, main and now; the panel at 390 x 844, 360 x 740, 1280 x 800 and 844 x 390 at four settings each the same to the pixel as main's; the layout check on the make page at 390, 360 and 1280; round P20 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Olly's words: 6. Share | Copy link and Save (Version 316): every Send it to someone is Copy link, which copies on a phone too and says Link copied under it (beside it in the theatre), and Keep it on this computer is Save, with Saved in Your reels on this computer until 10 January under it; both reels that said Keep it re-recorded and heard back by speech-to-text; measured on main and now at 1280 x 800 and 390 x 844 on a made reel's page, and the theatre's height and player at eight sizes; the layout check on the home page, a made reel's and an example's at 390, 1280 and 1366 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
+| 11 Dec 2026 | Phone, set to dark: 1. Land | A phone set to dark has Dark paper, and no browser repaints the site (Version 317): a 390 x 844 phone set to dark with Chromium's forced dark on, the home page's top, its letter, an example's page and Cream chosen, main and now; the phone going light and dark with the page open, a paper chosen winning, Put it all back giving the phone's back, and a phone set to light the same as main; round P21 on the card | as P16 | as P16 |

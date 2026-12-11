@@ -4,7 +4,7 @@
 // reads them aloud (aloud.js). Each choice is an attribute on
 // <html> that site.css answers to (or the players, for Peter's pace and his words: see
 // pace.js and player.js; or ruler.js). Choices are kept on this device only (boot.js puts them back before the page
-// is drawn), and nothing is ever sent anywhere.
+// is drawn, and gives a phone set to dark Dark paper while no paper is chosen), and nothing is ever sent anywhere.
 const DEFAULTS = { font: 'lexend', size: '1', space: '1', paper: 'cream', motion: 'on', pace: 'usual', words: 'few', ruler: 'off', aloud: 'off' };
 const KEYS = Object.keys(DEFAULTS);
 const root = () => document.documentElement;   // asked for when needed, so that Node can load this to test it
@@ -17,8 +17,19 @@ export const tried = (chosen, key, value) => (chosen[key] === value ? DEFAULTS[k
 
 const chosen = () => Object.fromEntries(KEYS.map((key) => [key, root().dataset[key] ?? DEFAULTS[key]]));
 
+/**
+ * Whether `key` was chosen here, so is kept. A paper is kept whenever one is chosen, Cream too: with nothing kept, a
+ * phone set to dark has Dark paper (boot.js), which is marked as the phone's and never kept as chosen.
+ */
+const isChosen = (key, value) => (key === 'paper' ? root().dataset.paper !== undefined && root().dataset.paperFrom !== 'phone' : value !== DEFAULTS[key]);
+
+/** Puts choice `key` in force, as chosen here: a paper always, so that it wins over the phone's dark. */
+function choose(key, value) {
+  if (key === 'paper') { root().dataset.paper = value; delete root().dataset.paperFrom; } else if (value === DEFAULTS[key]) delete root().dataset[key]; else root().dataset[key] = value;
+}
+
 function keep() {
-  const changed = Object.fromEntries(Object.entries(chosen()).filter(([key, value]) => value !== DEFAULTS[key]));
+  const changed = Object.fromEntries(Object.entries(chosen()).filter(([key, value]) => isChosen(key, value)));
   try {
     if (Object.keys(changed).length) localStorage.setItem('pixelreel-comfort', JSON.stringify(changed));
     else localStorage.removeItem('pixelreel-comfort');
@@ -45,15 +56,15 @@ export function startComfort() {
     // thing someone who finds reading hard does here (round P7 on a phone, Maureen)
     const held = e.target.closest('label') ?? e.target, was = held.getBoundingClientRect().top;
     const hold = () => { dialog.scrollTop += held.getBoundingClientRect().top - was; };
-    if (value === DEFAULTS[name]) delete root().dataset[name]; else root().dataset[name] = value;
+    choose(name, value);
     hold();
     keep();
     document.fonts?.ready.then(hold);
   });
   dialog.querySelector('[data-comfort-reset]').addEventListener('click', () => {
-    for (const key of KEYS) delete root().dataset[key];
+    for (const key of [...KEYS, 'paperFrom']) delete root().dataset[key];
+    keep();   // and with nothing kept, a phone set to dark has Dark paper again (boot.js)
     tick();
-    keep();
   });
   // a press on the dimmed page beside the panel closes it
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
@@ -71,7 +82,10 @@ export function startComfort() {
   for (const [button, key, value] of tries) {
     button.addEventListener('click', () => {
       const next = tried(chosen(), key, value);
-      if (next === DEFAULTS[key]) delete root().dataset[key]; else root().dataset[key] = next;
+      // a second press undoes the button's own choice, so the page follows the phone again: but on a phone set to dark that
+      // is Dark paper still, so there Dark paper's second press chooses Cream
+      if (key === 'paper' && next === DEFAULTS.paper && !matchMedia('(prefers-color-scheme: dark)').matches) delete root().dataset.paper;
+      else choose(key, next);
       keep();
     });
   }

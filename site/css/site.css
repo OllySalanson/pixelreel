@@ -36,6 +36,10 @@ html[data-size="2"] { --size: 1.15; }
 html[data-size="3"] { --size: 1.3; }
 html[data-space="2"] { --leading: 1.85; --tracking: 0.05em; --wording: 0.18em; }
 html[data-space="3"] { --leading: 2.1; --tracking: 0.09em; --wording: 0.32em; }
+/* The site does its own dark: Dark paper, chosen or the phone's (boot.js). On any other paper it is light only, so a browser
+   that darkens pages itself leaves it be: it turned the gold buttons' letters pale and the pictures' colours inside out (round
+   P21 on a phone). Dark paper says it is dark, below, and is left be for that. */
+:root { color-scheme: only light; }
 html[data-paper="blue"] { --paper: #e7f0f8; --tint: #d8e6f2; --card: #f6fafd; }
 html[data-paper="peach"] { --paper: #fcebdc; --tint: #f8dcc6; --card: #fff7f0; }
 html[data-paper="mint"] { --paper: #e6f4ea; --tint: #d5ecdc; --card: #f5fbf7; }
