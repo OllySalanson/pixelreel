@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { AIR, GROUND, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
+import { AIR, DRAWN_MAX, drawingsProblems, GROUND, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
 
@@ -184,6 +184,102 @@ describe('the stage', () => {
   it('is in the format\'s schema', () => {
     const pictures = reelSchema().$defs.picture.oneOf.map((p) => p.title);
     assert.ok(pictures.includes('stage'));
+  });
+});
+
+describe('a reel\'s own drawings', () => {
+  // a small bee: black outline, yellow and black stripes, pale wings in a colour of its own
+  const bee = { rows: ['..ww....', '.wwwkk..', 'kykykyk.', 'kykykykk', '.kkkkk..', '..k.k...'], colours: { w: '#dff3ff' } };
+  const hive = (more = {}) => ({
+    type: 'stage',
+    place: 'park',
+    things: [{ id: 'bee', is: 'bee', spot: 'left', up: true, label: 'Bee' }, { id: 'flower', is: 'flowers', spot: 'right', label: 'Flower' }],
+    moves: [{ do: 'pulse', on: 'bee' }],
+    ...more
+  });
+  const told = (picture, drawings) => ({ format: 'pixelreel/1', title: 'Bees', ...(drawings ? { drawings } : {}), scenes: [{ title: 'A bee', caption: 'A bee.', say: 'A bee visits a flower.', picture }] });
+  const problemsOf = (raw) => { try { reelFromData(raw); return []; } catch (err) { return err.problems; } };
+
+  it('lets a stage name a drawing the reel brings, which the library does not have', () => {
+    assert.match(pictureProblems(hive())[0], /"bee" is not something the stage can draw/, 'the library has no bee');
+    assert.deepEqual(pictureProblems(hive(), [], { bee }), []);
+    assert.equal(reelFromData(told(hive(), { bee })).scenes.length, 1);
+    assert.match(problemsOf(told(hive()))[0], /scene 1: picture\.things\[0\]: "bee" is not something the stage can draw/, 'a reel without the drawing is told so');
+  });
+
+  it('draws it from the reel\'s rows, in the reel\'s colours, wherever a scene names it', () => {
+    const g = fakeContext(), px = createKit(g);
+    reelFromData(told(hive(), { bee })).scenes[0].draw(6, px);
+    assert.ok(g.rects.some((r) => r.c === '#dff3ff'), 'the wings are in the colour the drawing gives them');
+    const plain = fakeContext();
+    reelFromData(told(hive({ things: [{ id: 'bee', is: 'flowers', spot: 'left' }, { id: 'flower', is: 'flowers', spot: 'right' }] }))).scenes[0].draw(6, createKit(plain));
+    assert.ok(!plain.rects.some((r) => r.c === '#dff3ff'), 'and nothing else is');
+    const direct = fakeContext();
+    createKit(direct).picture(hive(), 6, { bee });
+    assert.ok(direct.rects.some((r) => r.c === '#dff3ff'), 'the kit draws it too, handed the drawings');
+  });
+
+  it('can be sent from one thing to another', () => {
+    const p = hive({ moves: [{ do: 'send', what: 'bee', from: 'bee', to: 'flower', cue: 'visits' }] });
+    assert.deepEqual(pictureProblems(p, [], { bee }), []);
+    const g = fakeContext();
+    reelFromData(told(p, { bee })).scenes[0].draw(1.4, createKit(g));
+    assert.ok(g.rects.filter((r) => r.c === '#dff3ff').length > 3, 'the bee on its way is drawn as well as the bee at home');
+    assert.match(pictureProblems(hive({ moves: [{ do: 'send', what: 'wasp', from: 'bee', to: 'flower' }] }), [], { bee })[0], /what must be a thing in the library or an icon, such as letter or money, or one of this reel's own drawings \(bee\)/);
+  });
+
+  it('names the reel\'s own drawings when a name is not one, and offers the nearest', () => {
+    const [problem] = pictureProblems(hive({ things: [{ id: 'bee', is: 'bees', spot: 'left' }] }), [], { bee });
+    assert.match(problem, /"bees" is not something the stage can draw \(did you mean "bee"\?\)/);
+    assert.match(problem, /and this reel's own drawings \(bee\)$/);
+    assert.equal(nearestThing('bees'), null, 'the library alone has nothing near');
+  });
+
+  it('is the reel\'s own where the library has a thing of the same name, as a reel that brings a drawing means it', () => {
+    const g = fakeContext();
+    createKit(g).picture(hive({ things: [{ id: 'bee', is: 'flowers', spot: 'left' }] }), 6, { flowers: bee });
+    assert.ok(g.rects.some((r) => r.c === '#dff3ff'));
+  });
+
+  it('keeps a thing made from one clear of its neighbours by its own width', () => {
+    const wide = { rows: Array(8).fill('k'.repeat(DRAWN_MAX.cols)) };
+    const crowded = hive({ things: [{ id: 'a', is: 'wide', spot: 'left', size: 'large' }, { id: 'b', is: 'wide', spot: 'middle', size: 'large' }] , moves: [{ do: 'pulse', on: 'a' }] });
+    assert.notDeepEqual(pictureProblems(crowded, [], { wide }), [], 'two wide drawings side by side are told they overlap');
+  });
+
+  it('says what is wrong with a drawing: its name, its size, its rows and its letters', () => {
+    assert.deepEqual(drawingsProblems({ bee }), []);
+    assert.deepEqual(drawingsProblems({ 'honey-jar': { rows: ['kk', 'kk'] }, cog2: { rows: ['k'] } }), []);
+    assert.match(drawingsProblems([bee])[0], /^drawings must be drawings by name/);
+    assert.match(drawingsProblems({ Bee: bee })[0], /"Bee" cannot be a drawing's name/);
+    assert.match(drawingsProblems({ 'a bee': bee })[0], /cannot be a drawing's name/);
+    assert.match(drawingsProblems({ woman: bee })[0], /woman is one of the cast or the people/);
+    assert.match(drawingsProblems({ reelie: bee })[0], /reelie is one of the cast or the people/);
+    assert.match(drawingsProblems({ bee: ['kk'] })[0], /drawings\.bee must be \{ "rows"/);
+    assert.match(drawingsProblems({ bee: { ...bee, size: 'large' } })[0], /a drawing takes rows and colours, not size/);
+    assert.match(drawingsProblems({ bee: { rows: [] } })[0], new RegExp(`drawings\\.bee\\.rows must be 1 to ${DRAWN_MAX.rows} rows of 1 to ${DRAWN_MAX.cols} letters`));
+    assert.match(drawingsProblems({ bee: { rows: ['k'.repeat(DRAWN_MAX.cols + 1)] } })[0], /rows must be 1 to/);
+    assert.deepEqual(drawingsProblems({ bee: { rows: Array(DRAWN_MAX.rows).fill('k'.repeat(DRAWN_MAX.cols)) } }), [], 'as big as the library draws');
+    assert.match(drawingsProblems({ bee: { rows: ['kk', 'k'] } })[0], /rows must all be the same length/);
+    assert.match(drawingsProblems({ bee: { rows: ['kQ'] } })[0], /uses "Q", which is not a palette letter/);
+    assert.match(drawingsProblems({ bee: { rows: ['kw'], colours: { w: 'white' } } })[0], /colours must be letters and the colours they stand for/);
+    const many = Object.fromEntries(Array.from({ length: DRAWN_MAX.count + 1 }, (_, i) => [`thing${i}`, { rows: ['k'] }]));
+    assert.match(drawingsProblems(many)[0], new RegExp(`a reel carries ${DRAWN_MAX.count} drawings at most`));
+  });
+
+  it('is checked with the reel, every fault said at once and by name', () => {
+    const problems = problemsOf(told(hive(), { bee: { rows: ['kk', 'k'] }, Hive: { rows: ['k'] } }));
+    assert.ok(problems.some((p) => /drawings\.bee\.rows must all be the same length/.test(p)), problems.join('\n'));
+    assert.ok(problems.some((p) => /"Hive" cannot be a drawing's name/.test(p)), problems.join('\n'));
+  });
+
+  it('is in the format\'s schema, where a thing may be one by name', () => {
+    const schema = reelSchema(), stageOf = schema.$defs.picture.oneOf.find((p) => p.title === 'stage');
+    assert.equal(schema.properties.drawings.type, 'object');
+    assert.equal(schema.properties.drawings.maxProperties, DRAWN_MAX.count);
+    const is = stageOf.properties.things.items.properties.is, what = stageOf.properties.moves.items.properties.what;
+    assert.ok(is.anyOf[0].enum.includes('house') && what.anyOf[0].enum.includes('letter'), 'what the player has built in is still named');
+    for (const field of [is, what]) assert.ok(new RegExp(field.anyOf[1].pattern).test('honey-jar') && !new RegExp(field.anyOf[1].pattern).test('Honey jar'));
   });
 });
 

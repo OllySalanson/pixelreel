@@ -57,6 +57,8 @@ The library, by what things are about:
 
 If nothing there is the thing, draw your own: `rows` (and `colours`) instead of `is`, as a sprite's, at most 24 across and 24 down, outlined in `k`.
 
+A drawing of your own that more than one scene needs, or that a move sends, is drawn once: put it in the reel's `"drawings"`, beside `"scenes"`, as `{ "bee": { "rows": [...], "colours": { ... } } }` (a name in small letters, numbers and dashes; at most 30 across and 26 down), then name it in `is` or `what`.
+
 ## moves
 
 1 to 6, in the order they happen, each `{ "do", ... }`:
@@ -75,6 +77,6 @@ If nothing there is the thing, draw your own: `rows` (and `colours`) instead of 
 - `walk` (`who`, `to`): a thing walks to a free spot (or one whose thing has left).
 - `leave` (`who`): a thing fades away.
 
-`who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library or an icon; `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
+`who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library, an icon or one of the reel's `drawings`; `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
 
 The moves come one after another. To land one on the words, give it `at`: the seconds into the scene when it happens.

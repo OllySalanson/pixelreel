@@ -115,11 +115,12 @@ function schemaErrors(schema, value, root = schema, path = '') {
     const fits = schema.oneOf.filter((s) => schemaErrors(s, value, root, path).length === 0).length;
     return fits === 1 ? [] : [`${path}: fits ${fits} of the choices, not one`];
   }
+  if (schema.anyOf) return schema.anyOf.some((s) => schemaErrors(s, value, root, path).length === 0) ? [] : [`${path}: fits none of the choices`];
   const errors = [];
   const type = Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
   if ('const' in schema && value !== schema.const) errors.push(`${path}: must be ${schema.const}`);
   if (schema.enum && !schema.enum.includes(value)) errors.push(`${path}: must be one of the list`);
-  if (schema.type && schema.type !== type) return [...errors, `${path}: must be ${schema.type}`];
+  if (schema.type && ![schema.type].flat().includes(type)) return [...errors, `${path}: must be ${schema.type}`];
   if (type === 'string' && schema.pattern && !new RegExp(schema.pattern).test(value)) errors.push(`${path}: is empty`);
   if (type === 'string' && schema.minLength && value.length < schema.minLength) errors.push(`${path}: is too short`);
   if (type === 'string' && schema.maxLength && value.length > schema.maxLength) errors.push(`${path}: is too long`);
@@ -131,6 +132,7 @@ function schemaErrors(schema, value, root = schema, path = '') {
   }
   if (type === 'object') {
     for (const key of schema.required ?? []) if (!(key in value)) errors.push(`${path}.${key}: is needed`);
+    if (schema.maxProperties && Object.keys(value).length > schema.maxProperties) errors.push(`${path}: has too many`);
     if (schema.propertyNames) for (const key of Object.keys(value)) errors.push(...schemaErrors({ type: 'string', ...schema.propertyNames }, key, root, `${path}[${key}]`));
     for (const [key, v] of Object.entries(value)) {
       const sub = schema.properties?.[key] ?? (typeof schema.additionalProperties === 'object' ? schema.additionalProperties : null);
@@ -149,6 +151,14 @@ describe('reelSchema', () => {
     assert.equal(schema.properties.format.const, REEL_FORMAT);
     assert.deepEqual(schema.properties.transition.enum, TRANSITIONS);
     assert.deepEqual(schema.properties.captions.enum, CAPTION_STYLES);
+  });
+
+  it('is a copy of its own each time, so whoever changes theirs changes nobody else\'s', () => {
+    const mine = reelSchema(), stage = mine.$defs.picture.oneOf.find((p) => p.title === 'stage');
+    delete stage.properties.moves.items.properties.at;
+    delete mine.$defs.picture.oneOf[0].properties.text;
+    stage.properties.things.items.properties.is = { type: 'string' };
+    assert.deepEqual(reelSchema(), schema);
   });
 
   it('has every ready-made picture, with its fields and what it shows', () => {
@@ -176,9 +186,11 @@ describe('reelSchema', () => {
       { title: 'J', caption: 'j', picture: { type: 'flow', items: [{ icon: 'person' }, { icon: 'heart', label: 'Love' }] } },
       { title: 'K', caption: 'k', picture: { type: 'compare', bad: { icon: 'car', label: 'Drive' }, good: { icon: 'phone', label: 'Ring' } } },
       { title: 'L', caption: 'l', picture: { type: 'sprite', rows: ['.hh.', 'hyyh'], colours: { h: '#6b3e2e' }, label: 'Hi' } },
-      { title: 'M', caption: 'm', picture: { type: 'table', heading: 'BUSES', columns: ['Stop', 'Time'], rows: [['High Street', '9:05'], ['Station', '9:20']], every: 2, start: 1 } }
+      { title: 'M', caption: 'm', picture: { type: 'table', heading: 'BUSES', columns: ['Stop', 'Time'], rows: [['High Street', '9:05'], ['Station', '9:20']], every: 2, start: 1 } },
+      { title: 'N', caption: 'n', picture: { type: 'stage', place: 'kitchen', things: [{ id: 'pot', is: 'tea-pot', spot: 'left', label: 'Pot' }, { id: 'you', is: 'woman', spot: 'right' }], moves: [{ do: 'send', what: 'tea-pot', from: 'pot', to: 'you' }] } }
     ];
-    const good = { format: REEL_FORMAT, title: 'Tea', intro: 'Hi.', note: 'Made with tea.', transition: 'fade', captions: 'plain', images: { garden: 'garden.png' }, scenes };
+    const drawings = { 'tea-pot': { rows: ['.kkk.', 'kwwwk', '.kkk.'], colours: { w: '#f4efe4' } } };
+    const good = { format: REEL_FORMAT, title: 'Tea', intro: 'Hi.', note: 'Made with tea.', transition: 'fade', captions: 'plain', images: { garden: 'garden.png' }, drawings, scenes };
     assert.doesNotThrow(() => reelFromData(good));
     assert.deepEqual(schemaErrors(schema, good), []);
   });
@@ -205,7 +217,14 @@ describe('reelSchema', () => {
       reel({ scenes: [{ title: 'A', caption: 'a', picture: { type: 'table', rows: [['Only one cell']] } }] }),
       reel({ scenes: [{ title: 'A', caption: 'a', picture: { type: 'table', rows: Array(6).fill(['Stop', '9:05']) } }] }),
       reel({ scenes: [{ title: 'A', caption: 'a', picture: { type: 'table', rows: [['A cell that goes on for far too long', '9:05']] } }] }),
-      reel({ scenes: [{ title: 'A', caption: 'a', picture: { type: 'table', rows: [['Stop', '9:05']], columns: ['Stop'] } }] })
+      reel({ scenes: [{ title: 'A', caption: 'a', picture: { type: 'table', rows: [['Stop', '9:05']], columns: ['Stop'] } }] }),
+      reel({ drawings: [{ rows: ['k'] }] }),
+      reel({ drawings: { 'Tea pot': { rows: ['k'] } } }),
+      reel({ drawings: { pot: { rows: [] } } }),
+      reel({ drawings: { pot: { rows: ['k'.repeat(31)] } } }),
+      reel({ drawings: { pot: { rows: ['k'], size: 'large' } } }),
+      reel({ drawings: { pot: { rows: ['kw'], colours: { w: 'white' } } } }),
+      reel({ drawings: Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`pot${i}`, { rows: ['k'] }])) })
     ];
     for (const raw of bad) {
       assert.throws(() => reelFromData(raw), ReelError, JSON.stringify(raw));

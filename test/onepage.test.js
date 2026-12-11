@@ -177,7 +177,7 @@ describe('the Claude skill', () => {
     const bad = spawnSync(process.execPath, [join(dir, 'make-page.mjs'), join(dir, 'bad.json')], { encoding: 'utf8', cwd: dir });
     assert.equal(bad.status, 1);
     assert.equal(bad.stderr, 'This reel has problems. Fix them all, then run this again:\n' +
-      '- colour: a reel has format, title, intro, note, transition, captions, language, images, scenes, not colour\n' +
+      '- colour: a reel has format, title, intro, note, transition, captions, language, images, drawings, scenes, not colour\n' +
       '- scene 1: needs a caption\n- scene 1: picture.text is needed for a big picture\n');
 
     // a reel that is not there, or a folder that is not, is said plainly, not as a stack trace
@@ -185,6 +185,17 @@ describe('the Claude skill', () => {
     assert.deepEqual([missing.status, missing.stderr], [1, `There is no file at ${join(dir, 'nothere.json')}. Write the reel there first, or give its path.\n`]);
     const nowhere = spawnSync(process.execPath, [join(dir, 'make-page.mjs'), join(dir, 'example.json'), join(dir, 'no', 'such', 'tea.html')], { encoding: 'utf8', cwd: dir });
     assert.deepEqual([nowhere.status, nowhere.stderr], [1, `There is no folder for ${join(dir, 'no', 'such', 'tea.html')}. Make the folder first, or write the page somewhere that is there.\n`]);
+
+    // a reel may bring drawings of its own by name, and the page it makes carries them with it
+    const bees = { format: REEL_FORMAT, title: 'Bees', drawings: { bee: { rows: ['.kk.', 'kyyk', '.kk.'] } },
+      scenes: [{ title: 'A bee', caption: 'A bee.', picture: { type: 'stage', place: 'park', things: [{ id: 'b', is: 'bee', spot: 'middle' }], moves: [{ do: 'pulse', on: 'b' }] } }] };
+    writeFileSync(join(dir, 'bees.json'), JSON.stringify(bees));
+    const drew = spawnSync(process.execPath, [join(dir, 'make-page.mjs'), join(dir, 'bees.json'), join(dir, 'bees.html')], { encoding: 'utf8', cwd: dir });
+    assert.equal(drew.status, 0, drew.stderr);
+    assert.deepEqual(pageJson(readFileSync(join(dir, 'bees.html'), 'utf8'), 'reel-data').drawings, bees.drawings);
+    writeFileSync(join(dir, 'wasps.json'), JSON.stringify({ ...bees, drawings: {} }));
+    const undrawn = spawnSync(process.execPath, [join(dir, 'make-page.mjs'), join(dir, 'wasps.json')], { encoding: 'utf8', cwd: dir });
+    assert.match(undrawn.stderr, /scene 1: picture\.things\[0\]: "bee" is not something the stage can draw/);
 
     // and a reel of one scene is "1 scene"
     const example = JSON.parse(files['pixel-reel/example.json']);

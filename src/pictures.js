@@ -474,11 +474,11 @@ export function stageLook(th) {
   return { S: SKINS[skin], H: HAIRS[th.hair ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
-/** A place, a few things standing in it, and moves between them (stage.js). */
-function stage(t, px, p) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : personLook({ icon: th.is, label: th.label ?? th.id }, i))); }
+/** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name. */
+function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn); }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
-function stageCheck(p) {
+function stageCheck(p, drawn) {
   return stageProblems(p, (th, where) => {
     const wrong = [];
     for (const key of ['skin', 'hair']) {
@@ -488,7 +488,7 @@ function stageCheck(p) {
       else if (!Object.hasOwn(LOOKS[key], th[key])) wrong.push(`${where}.${key} must be one of: ${Object.keys(LOOKS[key]).join(', ')}`);
     }
     return wrong;
-  });
+  }, drawn);
 }
 
 /**
@@ -558,8 +558,11 @@ const KINDS = {
     'must be letters and the colours they stand for, such as { "h": "#6b3e2e" }']
 };
 
-/** Everything wrong with a scene's `picture`, as a list of messages (empty when it is fine). */
-export function pictureProblems(picture, imageNames = []) {
+/**
+ * Everything wrong with a scene's `picture`, as a list of messages (empty when it is fine).
+ * `imageNames` are the reel's images, and `drawn` its own drawings by name (a stage may use them).
+ */
+export function pictureProblems(picture, imageNames = [], drawn = {}) {
   const types = Object.keys(PICTURES);
   if (!picture || typeof picture !== 'object' || Array.isArray(picture)) return [`picture must be an object such as { type: 'title', text: 'Hello' }`];
   const spec = PICTURES[picture.type];
@@ -579,15 +582,15 @@ export function pictureProblems(picture, imageNames = []) {
     const [ok, says] = KINDS[kind];
     if (!ok(value)) problems.push(`picture.${key} ${says}`);
   }
-  if (spec.check && !problems.length) problems.push(...spec.check(picture));
+  if (spec.check && !problems.length) problems.push(...spec.check(picture, drawn));
   return problems;
 }
 
-/** Draws ready-made picture `spec` at time `t` with pixel kit `px`. */
-export function drawPicture(spec, t, px) {
+/** Draws ready-made picture `spec` at time `t` with pixel kit `px`; `drawn` is the reel's own drawings by name. */
+export function drawPicture(spec, t, px, drawn = {}) {
   const kind = PICTURES[spec?.type];
   if (!kind) throw new Error(`there is no ready-made picture called "${spec?.type}"`);
-  kind.draw(t, px, spec);
+  kind.draw(t, px, spec, drawn);
 }
 
 const BARS = [CREAM, GOLD, TEAL, '#3fa34d', '#8e5bd6', '#d63a3a', BLUE];
