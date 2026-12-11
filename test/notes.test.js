@@ -305,3 +305,13 @@ describe('the way back to the newest reel made here, on the make page', () => {
     assert.match(js, /line\.dataset\.quiet = '';/, 'with the night\'s stars kept clear of its words');
   });
 });
+
+describe('a link to a video in the line', () => {
+  it('is said to be one as it is put there, with Make my reel not gold for it, and the words go once it is not', () => {
+    // round 155, Priya: said only once Make my reel was pressed, and left gold over the link it had just turned away
+    const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(js, /const video = words && isVideoLink\(box\.value\);\n {4}if \(video\) says\.textContent = VIDEO_SAYS;\n {4}else if \(says\.textContent === VIDEO_SAYS\) says\.textContent = '';/);
+    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ notes: notes\.length, clipped: Boolean\(clipped\), words: words && !video \}\)\)\);/);
+    assert.equal(canMake({ notes: 1, words: false }), true, 'notes given before it still make a reel');
+  });
+});

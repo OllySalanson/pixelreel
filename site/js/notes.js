@@ -248,13 +248,18 @@ export function startNotes(id, { first = false } = {}) {
   const picked = () => (notes.length === 1 && !clipped ? tries.find((one) => tidyNote(one.textContent, { first }) === notes[0] && one.getClientRects().length) ?? null : null);
   function settle() {
     const words = Boolean(box.value.trim());
+    // a link to a video in the line is said to be one as it is put there, and Make my reel is not gold for it: said only once
+    // it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
+    const video = words && isVideoLink(box.value);
+    if (video) says.textContent = VIDEO_SAYS;
+    else if (says.textContent === VIDEO_SAYS) says.textContent = '';
     // What is still in the line goes with the rest; so does a note being said, once its last
     // words are written down. With nothing to make a reel from yet, the button is not gold,
     // but it can still be pressed: that puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable || micBusy;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make my next reel out of sight until it is
     panel.classList.toggle('is-writing', words);   // beside the player, site.css has the things to try give way to words being written
-    make.setAttribute('aria-disabled', String(!canMake({ notes: notes.length, clipped: Boolean(clipped), words })));
+    make.setAttribute('aria-disabled', String(!canMake({ notes: notes.length, clipped: Boolean(clipped), words: words && !video })));
     box.disabled = full();
     box.placeholder = full() ? `${NOTES_MAX} notes is the most` : 'Add a note';
     const after = keyAfter({ words, hears, listening: Boolean(listening) || micBusy });

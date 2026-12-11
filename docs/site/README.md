@@ -6164,3 +6164,18 @@ they were not checked by speech-to-text this time.
 | The make page after the browser's Back: 3 seconds into the wait at 1280 x 800, main (top) and now (under it); and once the reel is made, on a 390 phone, main (left) and now (right) |
 | --- |
 | ![Four pictures of the make page on a dark night. In the first, the top of the player, Make a reel, beside My notes and Try one, with nothing over them. In the second the same, with a gold-underlined line over them: Your newest reel: Why do airlines sell more seats than the plane has? and a gold arrow. Under them, two phone pictures: on the left My notes with Try one, the line Add a note and Make my reel under the bar; on the right the same with Your newest reel: Why the sky is blue and a gold arrow over it, on two lines.](log/v312-the-way-back-to-the-newest-reel.jpg) |
+
+### Version 313
+
+- **A link to a video is said to be one as it is put in the box.** On the make page, a
+  YouTube link in the box left Make my reel gold, and only once it was pressed did the page
+  say "Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here.";
+  Make my reel stayed gold over the link it had just turned away, asking to be pressed again,
+  and once a question was typed over the link the refusal stayed up over it (round 155,
+  Priya). Now the line says so as the link is put there, Make my reel is not gold for it, and
+  both go as soon as the box holds anything else. Pressed all the same, it says so and chooses
+  the link, as before. Notes already given still make a reel.
+
+| My notes on the make page at 1280 x 800: a YouTube link pasted in, on main (first) and now (second); a question typed over it after pressing Make my reel, on main (third) and now (fourth) |
+| --- |
+| ![Four pictures of My notes. In the first, a YouTube link in the box over a gold Make my reel, nothing else. In the second, the same link under the gold words Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here., and Make my reel in dark blue. In the third, a question in the box with those words still over it; in the fourth, the question alone and Make my reel gold.](log/v313-a-video-link-said-at-once.jpg) |
