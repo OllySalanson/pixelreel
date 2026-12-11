@@ -703,6 +703,20 @@ and the usual ones (scroll 0 and 120, the frame and My notes unmoved): the walk'
 brings what it presses to the middle, moved it, in round 152 too. To mark again with the
 pointer on what she reads.
 
+Maureen walked again 11 December 2026, round 157, after Version 314 (1366 x 650 and a mouse,
+the biggest letters, the reading ruler and the slower voice, as in round 156), with the pointer
+put on the words she read before every picture, as a reader's hand takes the ruler along; marked
+by a fresh agent: Land 4, Understand 3, Start 3, Wait 4, Watch 4, Share 4, Come back 4. Its
+fault at every step: the ruler's gold edges ran through lines of words, the sentence she read
+on landing among them, as a band of one depth centred on the pointer puts its edges three
+quarters down the lines above and below. Measured, the pointer on lines of words across the
+home page, the make page, the privacy page and the questions: on main its edges ran through
+581 lines at 216 of 284 places at 1366 x 650 with the biggest letters, 252 at 1280 x 800 and
+311 at 390 wide (Version 319 took it, to 15, 18 and 21). Still to look at, from the marker:
+the ruler stays where it was, behind the Menu and Make it comfy panels, rather than going over
+them; on cream the dimming turns most of the screen grey; with the biggest letters at 1366 x
+650 the make page's box and Make my reel are under the foot of the first screen.
+
 ## Why each mark under 5
 
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
@@ -1431,6 +1445,12 @@ who is behind it and what happens to what they type.
 
 ## Next
 
+Where the flow work stopped, 11 December 2026 (round 157, Olly switching Pixel Reel to an
+overnight improvement worker): the last fix was the reading ruler's edges (Version 319). Not
+yet taken, in order: the ruler behind the panels laid over the page, and its grey on cream
+(round 157); the make page's box under the first screen's foot with the biggest letters at
+1366 x 650 (rounds 156 and 157); then the list below.
+
 Weakest first, earliest in the flow on a tie. Step 2's 3s are Olly's words but for Polish, whose
 faults Version 179 took or which are kept or the walk's own. Then step 3's Polish: words
 alone on a line while a long question is typed (Lee). Then step 4's: the row under the frame
@@ -1660,3 +1680,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Phone, set to dark: 1. Land | A phone set to dark has Dark paper, and no browser repaints the site (Version 317): a 390 x 844 phone set to dark with Chromium's forced dark on, the home page's top, its letter, an example's page and Cream chosen, main and now; the phone going light and dark with the page open, a paper chosen winning, Put it all back giving the phone's back, and a phone set to light the same as main; round P21 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Phone, home screen: 7. Come back | On the home screen, the foot has Your reels, not Add to your phone (Version 318): the home page's foot on a 390 x 844 iPhone opened from its home screen, main and now; the foot in a browser the same to the pixel as main's at 390 x 844 and 1280 x 800 on three pages; a gone reel's link upright, sideways and at 360, links with stray ends, and a reel deleted while open; round P22 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Phone, where it stopped | The phone walks paused for overnight improving: what has been walked on a phone, what has not (the phone's keyboard up, a message app's own browser, Android's font size, a real Samsung phone in dark mode) and what round P20 left, on the card | as P16 | as P16 |
+| 11 Dec 2026 | Maureen, the ruler: 2. Understand | The ruler's edges go between lines (Version 319): the pointer on lines of words across four pages, main and now, at 1366 x 650 with the biggest letters (581 lines cut to 15), 1280 x 800 (252 to 18) and 390 wide (311 to 21), the line read whole every time; the home page's first screen and the pension letter with the pointer on a line, main and now; the layout check on the home and make pages at 390 and 1366 at all 27 settings, and the button-pressing check | 3 | 4, until marked again |

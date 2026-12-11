@@ -22,7 +22,7 @@ import { speechHere } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
 import { endAtWord, keepStarts, lengthWords, LONG_NAME, posterName, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
-import { rulerTop } from '../site/js/ruler.js';
+import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
 import { leadIn } from '../site/js/shots.js';
@@ -1311,6 +1311,30 @@ describe('the reading ruler', () => {
     assert.equal(rulerTop(400, 80, 800), 360);
     assert.equal(rulerTop(5, 80, 800), 0, 'at the top');
     assert.equal(rulerTop(799, 80, 800), 720, 'at the foot');
+  });
+
+  it('on a line of words, holds whole lines with the one read in the middle, and its edges between lines', () => {
+    // round 157, Maureen: one depth for every size of words put its edges through the lines above and below
+    const lines = { middle: 387, step: 41.6 }, { top, height } = rulerBand(400, 104, 800, lines, 3);
+    assert.deepEqual({ top, height }, { top: 323, height: 128 }, 'three lines of the usual words, as near its depth as goes');
+    const between = (at) => Math.abs(Math.round((at - lines.middle) / lines.step - 0.5) - ((at - lines.middle) / lines.step - 0.5)) * lines.step;
+    for (const edge of [top + 1.5, top + height - 1.5]) assert.ok(between(edge) < 1, `the edge at ${edge} is where one line meets the next`);
+    assert.deepEqual(rulerBand(300, 104, 800, { middle: 300, step: 96 }), { top: 252, height: 96 }, 'one line of a headline');
+    assert.deepEqual(rulerBand(300, 104, 800, { middle: 300, step: 28 }), { top: 258, height: 84 }, 'three of small words');
+    assert.deepEqual(rulerBand(10, 104, 800, { middle: 20, step: 41.6 }), { top: 0, height: 125 }, 'never off the screen');
+    assert.deepEqual(rulerBand(400, 104, 800), { top: 348, height: 104 }, 'off the words, the usual band on the pointer');
+  });
+
+  it('puts each edge where it cuts no words across the page, near where it was, never past its limits', () => {
+    // round 157, Maureen: lines of whole words still had the column beside them, and the next paragraph, cut through
+    const words = [[100, 130], [142, 172], [120, 150]];   // two lines on the left, one on the right between them
+    assert.equal(edgeBetween(200, words, { edge: 3, reach: 40 }), 200, 'where it cuts nothing, it stays');
+    assert.equal(edgeBetween(128, words, { edge: 3, reach: 40 }), 98.5, 'clear of all three, the nearest way: over the top of the highest');
+    assert.equal(edgeBetween(128, words, { edge: 3, reach: 50, low: 110 }), 173.5, 'or under them all, where it may not go higher');
+    assert.equal(edgeBetween(128, words, { edge: 3, reach: 10 }), 131.5, 'and where nowhere near is clear, the nearest that cuts fewest');
+    assert.equal(edgeBetween(128, words, { edge: 3, reach: 2 }), 128, 'staying where it was when nothing near cuts fewer');
+    // the home page: between the headline and the line read, Play in the player beside them; either way it cuts one
+    assert.equal(edgeBetween(320, [[256, 352, 2], [336, 372]], { edge: 3, reach: 60, high: 368 }), 353.5, 'rather beside what is read than in its column');
   });
 
   it('is on every page, out of sight and off until it is chosen in Make it comfy', () => {
