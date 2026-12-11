@@ -6244,3 +6244,26 @@ they were not checked by speech-to-text this time.
 | A made reel's page at 1280 x 800 after Copy link (top) and Save (under it), main (left) and now (right); and on a 390 phone, after Copy link on main, after Copy link now, and after Save now |
 | --- |
 | ![Under a reel on main: a gold Link copied button, Keep it on this computer and Make another reel, the words Now paste the link into an email or a message; then Take it off this computer with Kept on this computer until 10 January. It will play with no internet. Now: a gold Copy link, Save and Make another reel, with Link copied. Now paste it into an email or a message.; then Copy link, Take it off and Make another reel with Saved in Your reels on this computer until 10 January. Under them the same on a phone, the buttons one under the other, the words straight under the button pressed.](log/v316-copy-link-and-save.jpg) |
+
+### Version 317
+
+- **A phone set to dark has Dark paper, and no browser repaints the site.** On a phone set to
+  dark (round P21 on a phone) the site kept its cream paper, the brightest thing on the screen
+  at night. Worse, browsers that darken pages themselves (Samsung Internet's dark mode does, and
+  Chrome's when it is switched on) repainted it their own way: the paper a muddy brown, the gold
+  buttons' letters pale, the logo's colours and the bar's plug turned inside out, and the pretend
+  letter black. They did so even to Cream chosen in Make it comfy. Now, wherever no paper has been
+  chosen in Make it comfy, a phone or computer set to dark has the site's own Dark paper, before
+  the page is drawn (`boot.js`), and it changes with the phone while the page is open. A paper
+  chosen in Make it comfy always wins, Cream too, and is kept; the phone's Dark paper never is,
+  and Put it all back gives the phone's back. The home page's Dark paper button, pressed twice,
+  undoes itself, so the phone is followed again; on a phone set to dark it is on already, and
+  its first press chooses Cream (`scripts/site-press.js` knows). Every light paper says it is light only
+  (`color-scheme: only light`), and Dark paper that it is dark, so a browser that darkens pages
+  leaves both alone; the page's head says the site does both. Seen in Chromium with its own
+  forced dark switched on, the feature Samsung Internet's is built on; nobody has looked on a
+  Samsung phone yet. A phone set to light sees nothing new.
+
+| A 390 x 844 phone set to dark, with Chromium's forced dark on: the home page's top, its letter, an example's page, and the letter with Cream chosen in Make it comfy. Main (top): the browser's own dark, the paper brown, the buttons' letters pale, the logo and plug turned, and even Cream chosen made brown; now (below): the site's own Dark paper, and Cream as chosen |
+| --- |
+| ![Two rows of four phone screens. In the top row the gold buttons Make a reel and Send it to someone have pale yellow letters, the paper behind the letter and the headings is a dark brown, the letter is nearly black, and in the fourth, where Cream was chosen, the paper is brown too. In the bottom row the same screens are navy with dark letters on the gold buttons, the letter is a dim grey sheet, the logo's face is yellow, and the fourth is cream paper with a white letter.](log/v317-dark-phone.jpg) |

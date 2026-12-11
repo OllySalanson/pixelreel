@@ -41,9 +41,11 @@
   for (const tile of tiles) {
     if (!tile.offsetWidth) continue;   // the one that needs a voice, in a browser with none
     const [key, value] = tile.dataset.comfyTry.split(':'), words = tile.querySelector('.comfy-words').textContent;
+    const on = tile.getAttribute('aria-pressed') === 'true';   // on already, chosen by nobody: Dark paper on a phone set to dark (boot.js)
     tile.click();
     await wait(60);
-    check(`"${words}" did not switch ${key} to ${value}`, root.dataset[key] === value && tile.getAttribute('aria-pressed') === 'true');
+    if (on) check(`"${words}" did not switch ${key} off`, root.dataset[key] !== value && tile.getAttribute('aria-pressed') === 'false');
+    else check(`"${words}" did not switch ${key} to ${value}`, root.dataset[key] === value && tile.getAttribute('aria-pressed') === 'true');
     if (key === 'aloud') {
       did.push('words read aloud');
       check('choosing to hear words did not say so aloud', said.splice(0).join(' ') === 'On. Press any words to hear them.');
@@ -57,7 +59,13 @@
     }
     tile.click();
     await wait(60);
-    check(`a second press on "${words}" did not put ${key} back`, root.dataset[key] === undefined && tile.getAttribute('aria-pressed') === 'false');
+    if (!on) check(`a second press on "${words}" did not put ${key} back`, root.dataset[key] === undefined && tile.getAttribute('aria-pressed') === 'false');
+    else {
+      check(`a second press on "${words}" did not switch ${key} on again`, root.dataset[key] === value && tile.getAttribute('aria-pressed') === 'true');
+      // now chosen, and kept: put back as it was, the phone's own again
+      if (kept === null) localStorage.removeItem('pixelreel-comfort'); else localStorage.setItem('pixelreel-comfort', kept);
+      dispatchEvent(new Event('comfort'));
+    }
   }
   check('trying Make it comfy left something changed on this device', localStorage.getItem('pixelreel-comfort') === kept);
 
