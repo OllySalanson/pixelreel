@@ -181,9 +181,9 @@ describe('POST /hear', () => {
     assert.equal((await send(new Uint8Array(100), 'https://reels.example', localOff)).status, 404, 'and is not there at all without a Hearing');
   });
 
-  it('tells the make page whether it hears, so that My notes there has its microphone in Brave and Firefox', async () => {
-    assert.match(await (await fetch(`${local}/make`)).text(), /<div class="wrap watch-in" id="making" data-mic="on">/);
-    assert.match(await (await fetch(`${localOff}/make`)).text(), /<div class="wrap watch-in" id="making" data-mic="off">/);
+  it('tells the home page whether it hears, so that the box there has its microphone in Brave and Firefox', async () => {
+    assert.match(await (await fetch(`${local}/`)).text(), /<div class="wrap hero-in" id="make" data-here="(on|off)" data-mic="on">/);
+    assert.match(await (await fetch(`${localOff}/`)).text(), /<div class="wrap hero-in" id="make" data-here="(on|off)" data-mic="off">/);
   });
 
   it('tells a reel\'s page whether it hears', async () => {

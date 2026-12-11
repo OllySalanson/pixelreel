@@ -109,12 +109,12 @@ The seven steps, in order. Every persona walks every step that applies to them.
 | Step | Where | Top marks looks like |
 | --- | --- | --- |
 | 1. Land | `/`, the first screen | What it is, that it is free, and the one thing to press, all seen without scrolling. |
-| 2. Understand | The home page below the top, the reels about each part | Nothing contradicts what this site does: if reels are made right here, nobody is told they need something else first. |
-| 3. Start a first reel | `/make` | It is obvious what to put in and there is something to press straight away; nothing needs watching or reading first. |
+| 2. Understand | The home page under the box (the reel to watch first, the examples), and How it works (`/how`) | Nothing contradicts what this site does: if reels are made right here, nobody is told they need something else first. |
+| 3. Start a first reel | `/` (the box) | It is obvious what to put in and there is something to press straight away; nothing needs watching or reading first. |
 | 4. Wait | A made reel's page while it is written and recorded | It says how long, shows it moving, and plays as soon as it can. Nothing to do but wait, and nothing on screen asks for more. |
 | 5. Watch | The player on the reel's page | Plays on the first press, captions readable, controls obvious, a clear end with what next. |
 | 6. Share | Copy link, Save, the link's preview, the QR code, Print it | One press to pass it on; the link looks good where it lands; whoever opens it knows what to do. |
-| 7. Come back | `/`, `/yours`, `/make` on a later visit | Their reels are easy to find from where they land, and making another is one press away. |
+| 7. Come back | `/`, `/yours` on a later visit | Their reels are easy to find from where they land, and making another is one press away. |
 
 ## Walking it
 

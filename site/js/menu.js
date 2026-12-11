@@ -1,10 +1,11 @@
 // The menu: where the bar across the top has no room for its links (a phone, or big letters),
 // boot.js lets go of them and a Menu button takes their place. It opens them as a list of big
-// rows, with Make it comfy and the way to add Pixel Reel to Claude.
+// rows, with Make it comfy and, last, the way to add Pixel Reel to Claude.
 /**
  * Whether a link leads to the page someone is on: the same page, and not to a part of it (a
- * link to "/#how" leads somewhere on the home page, which is not where they are). The service
- * marks such links where it draws the page (markHere in service/site.mjs), the menu's rows among them.
+ * link to "/#examples" or to the box, "/#make", leads somewhere on the home page, which is not
+ * where they are: in the menu, Home says You are here, once). The service marks such links where
+ * it draws the page (markHere in service/site.mjs), the menu's rows among them.
  */
 export const leadsHere = (href, path) => !href.includes('#') && href.replace(/\/$/, '') === path.replace(/\/$/, '');
 

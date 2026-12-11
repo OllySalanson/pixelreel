@@ -9,12 +9,6 @@ const DEFAULTS = { font: 'lexend', size: '1', space: '1', paper: 'cream', motion
 const KEYS = Object.keys(DEFAULTS);
 const root = () => document.documentElement;   // asked for when needed, so that Node can load this to test it
 
-/**
- * What a "try it" button for `key` and `value` leaves that setting at, given what is
- * `chosen` now: its value, or the usual one if it was already that (a second press puts it back).
- */
-export const tried = (chosen, key, value) => (chosen[key] === value ? DEFAULTS[key] : value);
-
 const chosen = () => Object.fromEntries(KEYS.map((key) => [key, root().dataset[key] ?? DEFAULTS[key]]));
 
 /**
@@ -71,25 +65,4 @@ export function startComfort() {
   for (const opener of document.querySelectorAll('[data-open="comfort"]')) {
     opener.addEventListener('click', () => { tick(); dialog.showModal(); });
   }
-  // The buttons on a page that switch one choice on, and off again: <button data-comfy-try="size:2">.
-  // Each shows whether its choice is the one in force, however that came about. (The name is
-  // its own: the make page's "Or try one of these" buttons are data-try, and are maker.js's.)
-  const tries = [...document.querySelectorAll('button[data-comfy-try]')].map((button) => [button, ...button.dataset.comfyTry.split(':')]);
-  const show = () => {
-    const now = chosen();
-    for (const [button, key, value] of tries) button.setAttribute('aria-pressed', String(now[key] === value));
-  };
-  for (const [button, key, value] of tries) {
-    button.addEventListener('click', () => {
-      const next = tried(chosen(), key, value);
-      // a second press undoes the button's own choice, so the page follows the phone again: but on a phone set to dark that
-      // is Dark paper still, so there Dark paper's second press chooses Cream
-      if (key === 'paper' && next === DEFAULTS.paper && !matchMedia('(prefers-color-scheme: dark)').matches) delete root().dataset.paper;
-      else choose(key, next);
-      keep();
-    });
-  }
-  addEventListener('comfort', show);
-  show();
-  for (const part of document.querySelectorAll('[data-comfy]')) part.hidden = false;
 }

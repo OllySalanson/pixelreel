@@ -6,9 +6,9 @@ import { startApp } from './app.js';
 import { startComfort } from './comfort.js';
 import { startCounting } from './count.js';
 import { startKept } from './kept.js';
-import { startCopying, startHere } from './maker.js';
+import { startCopying } from './maker.js';
 import { holdPart, lineUnderHead, startMenu } from './menu.js';
-import { startMine } from './mine.js';
+import { startMine, startMineHere } from './mine.js';
 import { startOnePress } from './onepress.js';
 import { startMaking } from './notes.js';
 import { ReelPlayer } from './player.js';
@@ -39,10 +39,10 @@ startShots();
 startPosterMeta();
 startTheatre();
 startHearing();
-startVoice();   // before the make-one box, so that its first words say who was chosen
-startHere();
-startShared(startMaking());   // The box on the make page, then what a phone shared to it
+startVoice();   // before the box, so that its first words say who was chosen
+startShared(startMaking());   // The box on the home page, then what a phone shared to it
 startMine();
+startMineHere();
 startCopying();
 startSending();
 startSheet();   // before the players load their reels, so it hears when one is ready

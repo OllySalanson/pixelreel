@@ -1,4 +1,4 @@
-// The box: one place to put what a reel is to explain, on the make page and beside every shared reel, as the chat
+// The box: one place to put what a reel is to explain, on the home page and beside every shared reel, as the chat
 // boxes people know are. A line to write in, which grows as it fills; a link pasted in shows as one short line of its
 // own, the site and its page, never the address in full; a photo or a PDF (the paperclip) the same; a microphone; and
 // one button, Make it, which Enter presses too. Beside a reel, the service tells Claude the whole chain of reels that
@@ -13,7 +13,7 @@ import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
 
-/** Where what is in a reel's box is kept (`make` for the make page's). */
+/** Where what is in a reel's box is kept (`make` for the home page's). */
 const keyOf = (id) => `pixelreel-notes:${id}`;
 
 /** How tall the box's line is, holding words `tall` pixels high (its scrollHeight, with its padding): its lines, up to
@@ -49,10 +49,10 @@ export function writeNotes(storage, id, notes) {
   }
 }
 
-/** Which things to try on the make page this device has made a reel of, oldest first: boot.js puts them last there. */
+/** Which things to try on the home page this device has made a reel of, oldest first: boot.js puts them last there. */
 const TRIED = 'pixelreel-tried';
 
-/** Notes that of `offered` (the make page's things to try) a reel has been made from `made`. Only the site's own words are kept. */
+/** Notes that of `offered` (the home page's things to try) a reel has been made from `made`. Only the site's own words are kept. */
 export function rememberTried(storage, made, offered) {
   const fresh = made.filter((words) => offered.includes(words));
   if (!fresh.length) return;
@@ -66,11 +66,11 @@ export function rememberTried(storage, made, offered) {
   }
 }
 
-/** Where what the make page's box held waits, once its reel is asked for, until it is made. */
+/** Where what the home page's box held waits, once its reel is asked for, until it is made. */
 const askedKey = (id) => `pixelreel-asked:${id}`;
 
 /**
- * The make page's box is for one reel: once it is asked for (`id`), what it was made from
+ * The home page's box is for one reel: once it is asked for (`id`), what it was made from
  * (`sent`) leaves the box, so the next reel made there is not about the last one too. It
  * waits to one side until the reel's page knows how it went (see settleAsked). Anything it
  * was not made from (`left`: something was shared from a phone into a box with words in it)
@@ -114,7 +114,7 @@ export function linkName(link) {
 }
 
 /**
- * What reel `id` was asked for on the make page, on this device, while its page waits for it:
+ * What reel `id` was asked for on the home page, on this device, while its page waits for it:
  * the first thing it was asked with, on one line and cut at a word to no more than ASKED_MAX
  * letters; a link by its page and site (linkName), never its address; or '' (asked for with a
  * photo or a PDF alone, elsewhere, or already settled).
@@ -137,8 +137,8 @@ export function askedFor(storage, id) {
 
 /**
  * Reel `id`'s page says how it went: made, and what it was asked with is done with; or not,
- * and it goes back in the make page's box (before anything written since), for "Try something
- * else" to start from. Nothing happens for a reel that was not asked for on the make page.
+ * and it goes back in the home page's box (before anything written since), for "Try something
+ * else" to start from. Nothing happens for a reel that was not asked for on the home page.
  */
 export function settleAsked(storage, id, made) {
   let asked;
@@ -152,7 +152,7 @@ export function settleAsked(storage, id, made) {
 
 /**
  * Words as they are sent: one line, no longer than they may be beside a reel. Empty for nothing worth
- * sending. With `first` (the make page, where they may be a pasted transcript), their lines are kept,
+ * sending. With `first` (the home page, where they may be a pasted transcript), their lines are kept,
  * and they may be as long as a piece of writing.
  */
 export const tidyNote = (words, { first = false } = {}) => (first
@@ -179,7 +179,7 @@ const LANGUAGE = 'pixelreel-language';
 
 /**
  * What to send to make a reel from `notes` (notesOf): the next reel after reel `id`, or with
- * `first`, a first reel from the make page, read by whoever was chosen on this device, in the
+ * `first`, a first reel from the home page, read by whoever was chosen on this device, in the
  * language chosen last (the service keeps a reel it follows in that reel's own). `data` is the
  * photo or PDF given with them, if there is one: its bytes in base64. `effort` is how much
  * drawing was chosen (EFFORTS in given.js): it is sent only when it is not Medium.
@@ -205,7 +205,7 @@ export const FILE_SAYS = ['It goes to Claude to write your reel.', 'Pixel Reel d
 export const ONE_FILE_SAYS = 'One photo or PDF for a reel. This one took the place of the first.';
 
 /** True when there is something to make a reel from: a link, a photo or a PDF, or words in the line. */
-/** What the line is for beside a reel, and on the make page once a link, a photo or a PDF is given with it (the line's hint in notesHtml, service/site.mjs). */
+/** What the line is for beside a reel, and on the home page once a link, a photo or a PDF is given with it (the line's hint in notesHtml, service/site.mjs). */
 export const ABOUT_HINT = 'A question about it';
 
 export const canMake = ({ link = false, clipped = false, words = false } = {}) => link || clipped || words;
@@ -240,7 +240,7 @@ async function thumbOf(file) {
 export const KEYBOARD_LEAST = 150;
 
 /**
- * Whether a key pressed on the make page starts writing in the box, wherever on the page the keyboard is:
+ * Whether a key pressed on the home page starts writing in the box, wherever on the page the keyboard is:
  * a letter, a figure or a mark by itself. Not Space, which moves the page down, nor a key held
  * with Ctrl, Alt or the command key, which is the browser's.
  */
@@ -291,10 +291,10 @@ export function writtenIn(value, words, { start = value.length, end = start, mos
  */
 export const cutShort = (first = false) => (first
   ? `That is more than ${TEXT_MAX.toLocaleString('en-GB')} letters, so only the start of it went in.`
-  : `Here it can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it on the make page.`);
+  : `Here it can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it in the box on the home page.`);
 
 /**
- * Wakes the box on a reel's page, for reel `id` (`make` on the make page, with `first`). Gives back
+ * Wakes the box on a reel's page, for reel `id` (`make` on the home page, with `first`). Gives back
  * { ready(), gone(), add(), file() }: the page says when the reel can be followed (it is ready to play),
  * or has gone or failed.
  */
@@ -304,7 +304,7 @@ export function startNotes(id, { first = false } = {}) {
   const list = document.getElementById('mynotes-list'), form = document.getElementById('mynotes-add'), box = document.getElementById('mynotes-box');
   const mic = document.getElementById('mynotes-mic'), make = document.getElementById('mynotes-make'), says = document.getElementById('mynotes-says');
   const filer = document.getElementById('mynotes-file'), files = document.getElementById('mynotes-files');
-  const trying = document.getElementById('mynotes-try');   // things to try, on the make page while nothing of the visitor's own is in the box
+  const trying = document.getElementById('mynotes-try');   // things to try, on the home page while nothing of the visitor's own is in the box
   const tries = [...trying?.querySelectorAll('button[data-try-note]') ?? []];
   const paper = document.getElementById('mynotes-paper'), globe = document.getElementById('mynotes-link'), crossed = document.getElementById('mynotes-cross');
   const draws = [...document.querySelectorAll('#mynotes-draw input')];   // Drawing: Low, Medium, High, where the service draws
@@ -320,7 +320,7 @@ export function startNotes(id, { first = false } = {}) {
   let chosen = 'medium';      // Drawing: how much the next reel gets (EFFORTS in given.js)
   let toldDrawing = false;    // while what the box says is what the choice of Drawing said
   panel.hidden = false;
-  // each step towards a reel is counted (count.js), from the make page or from the box beside a reel, never what was written
+  // each step towards a reel is counted (count.js), from the home page or from the box beside a reel, never what was written
   const from = first ? 'make' : 'notes', counted = new Set();
   const step = (name, more = {}) => count('make_step', { step: name, from, ...more });
   const stepOnce = (name, more) => { if (!counted.has(name)) { counted.add(name); step(name, more); } };
@@ -582,7 +582,7 @@ export function startNotes(id, { first = false } = {}) {
     else listenInBrowser();
   });
 
-  // the reel: made from what is in the box, and the photo or PDF with it, with the chain that led here (on the make page, the visitor's first)
+  // the reel: made from what is in the box, and the photo or PDF with it, with the chain that led here (on the home page, the visitor's first)
   async function makeFrom(notes, clip = null, how = 'button') {
     busy = true;
     settle();
@@ -595,7 +595,7 @@ export function startNotes(id, { first = false } = {}) {
       if (!res.ok || !answer.watch) throw new Error(answer.error || 'That did not work. Try again in a minute.');
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
-      // what it was made from leaves the box, and is not there if this page is come back to; on the make page it waits
+      // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
       const left = notesOf({ link, words: box.value }, { first }).filter((note) => !notes.includes(note));
       if (first) sentFirst(storage, answer.id, notes, left);
@@ -705,11 +705,11 @@ export function startNotes(id, { first = false } = {}) {
     if (pasted?.words && pasted.words.length > room) says.textContent = cutShort(first);
   });
   // Typed or pasted with the keyboard anywhere on the page, not in the line: it goes to the line
-  // all the same, as a search page's box takes what is typed at it. On a laptop the make page
+  // all the same, as a search page's box takes what is typed at it. On a laptop the home page
   // opened with the keyboard nowhere, so a question typed straight away, or a copied link
   // pasted, went nowhere, without a word (overnight round 1, a first visit). The keyboard is
   // not put in the line as the page opens: a phone would cover half the page with its keys, and
-  // a screen reader would start in the middle of it. Typing is taken on the make page only;
+  // a screen reader would start in the middle of it. Typing is taken on the home page only;
   // beside a reel the keys are the player's.
   const usable = () => !panel.hidden && !box.disabled && !busy;
   if (first) {
@@ -733,11 +733,7 @@ export function startNotes(id, { first = false } = {}) {
     box.focus();
     put(pasted.words);
   });
-  // things to try, on the make page when its reel ends: one press makes a reel of that, and nothing else
-  for (const suggestion of document.querySelectorAll('button[data-suggest]')) {
-    suggestion.addEventListener('click', () => { if (!busy) makeFrom([suggestion.dataset.suggest], null, 'suggestion'); });
-  }
-  // things to try, over the box on the make page while nothing of the visitor's own is in it: one press puts its words
+  // things to try, under the box on the home page while nothing of the visitor's own is in it: one press puts its words
   // in the box, and it stays where it is, ticked; Make it, now gold, makes the reel. Nothing is made until it is pressed
   // (Olly, 26 Nov 2026). Another press puts that one in instead; the same one again takes it out.
   for (const one of tries) {
@@ -782,6 +778,8 @@ export function startNotes(id, { first = false } = {}) {
   return {
     ready() { followable = true; settle(); },
     gone() { stopListening(); panel.hidden = true; },
+    /** Gives the box the keyboard, in sight. */
+    focus() { box.focus(); },
     add,
     /** Clips a photo or a PDF to the box; with `andMake`, makes the reel at once (something shared from a phone). */
     file: clipOn
@@ -789,33 +787,43 @@ export function startNotes(id, { first = false } = {}) {
 }
 
 /**
- * The make page: a reel about how to make one, with the box beside it. Where the service
- * cannot write a reel itself, the way to make one is through Claude instead. Gives back the
- * box (see startNotes), or null.
+ * The box on the home page, for a first reel. Where the service cannot write a reel itself,
+ * the way to make one is through Claude instead. Gives back the box (see startNotes), or null.
  */
 export function startMaking() {
   const panel = document.getElementById('mynotes');
   if (!panel?.hasAttribute('data-first')) return null;
-  if (panel.closest('[data-here]')?.dataset.here !== 'on') {
-    // the way through Claude instead is shown by site.css, from the start
-    for (const suggestion of document.querySelectorAll('.suggest')) suggestion.hidden = true;
-    return null;
-  }
+  // where it cannot, the way through Claude instead is shown by site.css, from the start
+  if (panel.closest('[data-here]')?.dataset.here !== 'on') return null;
   const notes = startNotes('make', { first: true });
   notes.ready();
   showNewest();
   addEventListener('pageshow', (e) => { if (e.persisted) showNewest(); });   // Back brings the page as it was left, from before the reel
+  // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
+  // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to
+  // its place alone, the theatre stayed open over it, and the keyboard was wherever it had been
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const to = new URL(link.href, location.href);
+    if (to.origin !== location.origin || to.pathname !== location.pathname || to.hash !== '#make') return;
+    e.preventDefault();
+    const reel = link.closest('.reel');
+    if (reel?.classList.contains('is-full')) reel.pixelreel?.toggleFull();
+    link.closest('dialog')?.close();
+    notes.focus();
+  });
   return notes;
 }
 
-/** How long after it was asked for a reel made on this device is offered at the top of the make page. */
+/** How long after it was asked for a reel made on this device is offered over the box on the home page. */
 export const NEWEST_MS = 60 * 60 * 1000;
 
 /**
- * The reel made on this device that the make page offers a way back to: the newest of `reels` (readMine's list) asked for
+ * The reel made on this device that the home page offers a way back to, over the box: the newest of `reels` (readMine's list) asked for
  * here in the last hour, as { id, called }, called by its name, or while it is written and has none, by what it was asked
  * for (`asked`, askedFor); or null. The browser's Back, pressed while a reel was written or once it was made, came back
- * to this page with nothing in the box and no word of it, as if it had gone, and Make it ready to make it again
+ * to the page with nothing in the box and no word of it, as if it had gone, and Make it ready to make it again
  * (round 155, Priya). Its own page says how far it has got.
  */
 export function newestMade(reels, asked = () => '', now = Date.now()) {
@@ -825,17 +833,17 @@ export function newestMade(reels, asked = () => '', now = Date.now()) {
   return { id: reel.id, called: called === WRITING_TITLE || called === 'A pixel reel' ? asked(reel.id) : called };
 }
 
-/** Puts the way back to the newest reel made here (newestMade) over the make page's player and the box, or takes it away. */
+/** Puts the way back to the newest reel made here (newestMade) over the box on the home page, or takes it away. */
 function showNewest() {
-  const pair = document.querySelector('#making > .watch-pair');
-  if (!pair) return;
+  const panel = document.querySelector('#make > .mynotes');
+  if (!panel) return;
   const storage = mineStorage(), newest = newestMade(readMine(storage), (id) => askedFor(storage, id));
   let line = document.querySelector('.make-newest');
   if (!newest) { line?.remove(); return; }
   if (!line) {
     line = Object.assign(document.createElement('p'), { className: 'make-newest' });
     line.dataset.quiet = '';   // the night's stars keep clear of its words, as of the line a reel's page has there (scenery.js)
-    pair.before(line);
+    panel.before(line);
   }
   const link = Object.assign(document.createElement('a'), { href: `/r/${newest.id}` });
   const mark = Object.assign(document.createElement('span'), { className: 'make-newest-mark', textContent: '>' });

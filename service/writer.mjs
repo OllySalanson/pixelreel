@@ -120,7 +120,7 @@ Make the next reel in the chain: one that explains what the ${called(file)} show
 }
 
 /**
- * What Claude is told to make a first reel from the notes left on the make page: whatever
+ * What Claude is told to make a first reel from the notes left in the box on the home page: whatever
  * the visitor typed, said aloud or pasted, each a note of its own. A `file` clipped to them
  * (a PDF or a picture) is shown to Claude before these words.
  */

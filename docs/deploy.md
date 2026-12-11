@@ -72,7 +72,7 @@ nobody calls. Keep the rule to `reels/`: Message in a Bottle keeps its sites, th
 their lists and their keys under `bottles/`, and a rule for the whole bucket would delete
 those, and every client's link with them, after 30 days. The pictures the service has drawn
 for the picture bank are kept for good under `bank/drawn/` too ([bank.md](bank.md)): a few
-hundred bytes each, a name and a drawing, nothing of anybody's reel. And the make page's
+hundred bytes each, a name and a drawing, nothing of anybody's reel. And the home page's
 things to try are kept ready under `saved/` ([service.md](service.md#things-to-try-kept-ready)):
 eight reels of the service's own, with the copy before each.
 Moving to R2 is a change of these settings (and copying any reels still wanted across).
@@ -115,7 +115,7 @@ wrong:
 6. It compares the service's settings (account, processor, memory, limits, every env var and
    secret, by name and value, never printed) before and after, and fails if any changed when
    none were given; then runs the live check (`scripts/live-check.mjs`): `/health`, the home
-   and make pages, `/version` naming the commit deployed, a one-scene reel made through `/mcp`,
+   page and How it works, `/version` naming the commit deployed, a one-scene reel made through `/mcp`,
    recorded, played and deleted, and no error in the service's log since the deploy began. A request
    that does not get through at all is asked again twice, ten seconds apart, as a revision that
    has just taken the traffic can drop a connection. It also notes how many of the make
@@ -478,7 +478,7 @@ that is about 4 US cents. The bucket, the image repository (about 25p) and the r
 well under a pound. A copy kept awake all month by steady traffic would cost about $110,
 so watch the budget alert if it ever becomes popular: `--max-instances 1` caps it there.
 
-The make page's things to try are made by the service itself and kept ready
+The home page's things to try are made by the service itself and kept ready
 ([service.md](service.md#things-to-try-kept-ready); `PIXELREEL_READY=1` in the image). Each
 costs the Claude key what a visitor's reel with the most drawing does, once, and again after
 a deploy that changes what Claude is told or a model: at most sixteen in a day. They are

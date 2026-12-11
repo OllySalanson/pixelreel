@@ -920,7 +920,8 @@ describe('the service limits', () => {
         lines++;
       }
     }
-    assert.ok(lines > 80, `${lines} lines of his to go by`);
+    // enough to go by: 80 since the home page's own reels went with its sections (11 December 2026), over 120 before
+    assert.ok(lines >= 75, `${lines} lines of his to go by`);
     assert.ok(off / lines < 0.7, `on average ${(off / lines).toFixed(2)} seconds out a line`);
     assert.ok(Math.abs(over / lines) < 0.25, `and neither long nor short overall: ${(over / lines).toFixed(2)} seconds a line`);
     assert.equal(peterMs('  Boil the kettle.  '), 920 + 53 * 16, 'spaces round a line are not said');
@@ -1016,7 +1017,7 @@ describe('the site pages', () => {
   });
 
   it('has a page for each address', () => {
-    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/make', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/offline']);
+    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/offline']);
   });
 });
 
@@ -1987,12 +1988,12 @@ describe('the service over HTTP', async () => {
     }
   });
 
-  it('offers the narrators it has on the home page, each to hear and to choose, and none where it has only Peter', async () => {
-    assert.doesNotMatch(await (await fetch(`${local}/`)).text(), /id="voices"/);
+  it('offers the narrators it has on How it works, each to hear and to choose, and none where it has only Peter', async () => {
+    assert.doesNotMatch(await (await fetch(`${local}/how`)).text(), /id="voices"/);
     const voiced = createService({ reels: new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, picture: fakePicture, narrators: ['anna', 'stuart'] }), baseUrl: 'https://reels.example' });
     await new Promise((ok) => voiced.listen(0, '127.0.0.1', ok));
     try {
-      const page = await (await fetch(`http://127.0.0.1:${voiced.address().port}/`)).text();
+      const page = await (await fetch(`http://127.0.0.1:${voiced.address().port}/how`)).text();
       assert.deepEqual([...page.matchAll(/name="narrator" value="([a-z]+)"/g)].map(([, value]) => value), ['peter', 'anna', 'stuart']);
       assert.match(page, /unless you choose Anna or Stuart\./);
     } finally {
@@ -2006,8 +2007,16 @@ describe('the service over HTTP', async () => {
     form.set('text', 'my gas bill');
     form.set('file', new File(['x'.repeat(300_000)], 'bill.pdf', { type: 'application/pdf' }));
     const res = await fetch(`${local}/share`, { method: 'POST', body: form, redirect: 'manual' });
-    assert.deepEqual([res.status, res.headers.get('location'), res.headers.get('cache-control')], [303, '/make', 'no-store']);
+    assert.deepEqual([res.status, res.headers.get('location'), res.headers.get('cache-control')], [303, '/#make', 'no-store']);
     assert.equal((await fetch(`${local}/share`, { redirect: 'manual' })).status, 303, 'and the same for anyone who simply goes there');
+  });
+
+  it('sends a link to the old make page to the box on the home page, with what it asked for', async () => {
+    // the box came back to the home page (11 December 2026): a link to /make, kept, printed or sent, still works
+    const res = await fetch(`${local}/make`, { redirect: 'manual' });
+    assert.deepEqual([res.status, res.headers.get('location'), res.headers.get('cache-control')], [301, '/#make', 'public, max-age=86400'], 'for a day, so it can change');
+    assert.equal((await fetch(`${local}/make?shared`, { redirect: 'manual' })).headers.get('location'), '/?shared#make', 'what a phone shared, from a service worker that still sends it there');
+    assert.equal((await fetch(`${local}/make`)).status, 200, 'and the box is there');
   });
 
   it('keeps search engines out, and never lets them near a reel', async () => {

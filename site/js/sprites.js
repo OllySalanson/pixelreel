@@ -464,7 +464,7 @@ export const SPRITES = {
       '................'
     ]
   },
-  // the make page: a link (two links of a chain), drawn in ink alone to sit on a coloured tile, and a clipboard, for the button that pastes
+  // a link (two links of a chain), drawn in ink alone to sit on a coloured tile, and a clipboard, for a button that pastes
   link: {
     rows: [
       '................',

@@ -65,7 +65,7 @@ npm run service
 | `PIXELREEL_DRAW` | on, with the stage and a credential for the Claude API | `0` turns the drawer off: a thing the picture bank has no picture of keeps the plain card that stands for it. See [bank.md](bank.md). |
 | `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: 2 to 3 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
 | `PIXELREEL_DRAW_MODEL` | `claude-fable-5-2` | The model that draws. |
-| `PIXELREEL_READY` | off (`1` in the image) | `1` has the service make each of the make page's things to try itself and keep it ready, so a press of one plays at once, and keep the reel of a typed question that is nobody's own for the next to ask it. Each costs what a visitor's reel does, once, and again when what decides a reel changes. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
+| `PIXELREEL_READY` | off (`1` in the image) | `1` has the service make each of the home page's things to try itself and keep it ready, so a press of one plays at once, and keep the reel of a typed question that is nobody's own for the next to ask it. Each costs what a visitor's reel does, once, and again when what decides a reel changes. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
 It records one reel at a time, and carries on with any waiting after a restart. Stopping it
 (Ctrl+C) finishes the job in hand first. To put it online, see [deploy.md](deploy.md).
@@ -358,12 +358,13 @@ its MP4, with its sound, which plays inside WhatsApp, Telegram or anything else.
 **Off unless you switch it on, because every reel it makes is paid for.** (It is on at
 pixelreel.pro.)
 
-Someone without Claude cannot use the connector. With this on, the website's own page for
-making a reel ([/make](../site/pages/make.html), "Make a pixel reel" in the menu of every
-page) makes the reel itself. It is not a form: it is a reel, "How to make a pixel reel"
-(`reels/site-how-to-make`, Peter, about 43 seconds), with [the box](#the-box) beside it,
-as on every reel's page. Peter says what to do, and the visitor does it in the panel beside
-him:
+Someone without Claude cannot use the connector. With this on, the box at the top of the
+home page ([/](../site/pages/home.html), `#make`; "Make a pixel reel" in the bar and the menu
+of every page leads to it) makes the reel itself. It is not a form: it is
+[the box](#the-box) every reel's page has beside it, alone under the page's big words, as a
+chat's is (the site flow report's Direction A, which Olly chose on 11 December 2026). The old
+make page's address, `/make`, sends a visitor there (a 301, kept a day, with anything it was
+asked, such as `?shared`):
 
 - **Type**, or press the **microphone** and say it, or **paste** anything into the box: a
   link, the transcript of a meeting, some writing, a question. Here it may be as long as a
@@ -384,22 +385,29 @@ him:
   what was asked back (`sentFirst` and `settleAsked` in `site/js/notes.js`), ready for Try
   something else. A link by itself is read with Claude's page reader; a link inside some
   writing is not, and no page is read when a file is clipped on.
-- **Try one**: over the empty box (under it on a phone), four things to try (two on a
-  phone). A press puts its words in the box and ticks it, and makes nothing: Make it does.
-  They go, keeping their room, once anything of the visitor's own is in the box.
+- **Try one**: under the empty box, four things to try, two by two (two on a phone). A
+  press puts its words in the box and ticks it, and makes nothing: Make it does. They go,
+  with their room, once anything of the visitor's own is in the box.
 - **Shared from a phone** (`site/js/shared.js`), a link, some words or a file is made into
   a reel at once, since sharing it was the asking.
-- **When the reel ends**, it offers four things to try over its last picture, each a reel
-  with one press: "Why do cats knead blankets?", "How does a plane stay up?", "Why is
-  yawning catching?", "How do bees make honey?". The reel's last scene names them too.
+- **Typing anywhere** on the home page starts the words in the box, and pasting anywhere
+  puts them there; a link to the box from the page itself ("Make your own" as the reel to
+  watch first ends, "Make your own now" as a reel over the page does) closes what is over
+  the page, a full screen too, and puts the keyboard in the box.
 
-The reel it makes is read by whoever was chosen on the home page, and in the language last
+Under the box, someone new has one reel to watch first (the pension letter, `FIRST_EXAMPLE`
+in `service/site.mjs`), and someone coming back has their four newest reels instead
+(`startMineHere` in `site/js/mine.js`), never both: `boot.js` says which before the page is
+drawn. The examples follow, and "How it works" leads to the old home page's sections, which
+are now `/how`.
+
+The reel it makes is read by whoever was chosen on How it works, and in the language last
 chosen on the device, or else the one the browser says its reader prefers (`Accept-Language`),
 if Peter reads it here. What was asked is kept with it, so a reel asked for in the box beside
 it is told that too (cut to 600 letters).
 
 With this on, "Want one of your own?" under every reel, on the pages of the site's own
-reels and in the player that opens over a page, leads to the make page ("Make a pixel
+reels and in the player that opens over a page, leads to the box ("Make a pixel
 reel"). With it off it leads to adding Pixel Reel to Claude, which is then the only way to
 make one (`ownhref` and `owndo` in `service/site.mjs`).
 
@@ -427,23 +435,24 @@ counts as one of the visitor's reels for the hour, and costs about as much as a 
 few words.
 
 **In the reader's own language.** Where Peter can read more than English
-([Other languages](#other-languages)), a reel made on the make page is in the language the
+([Other languages](#other-languages)), a reel made in the box is in the language the
 browser says its reader prefers, if Peter reads it here, unless one was chosen on the device
 before. Claude is told to write every word of it in that language, whatever language the
 notes are in; the reel is recorded with that language's model. A reel made simpler or
 shorter, or made from the notes on another, stays in the language it is in. With no other
-language switched on, every reel is in English. (The make page used to ask "Read it to me
-in"; it now asks nothing.)
+language switched on, every reel is in English. (The old make page asked "Read it to me
+in"; the box asks nothing.)
 
 **Read by whoever was chosen.** Where other narrators read ([Other narrators](#other-narrators)),
-the cards under Meet Peter on the home page offer each of them, and the choice is kept on the
-device. A reel made on the make page is read by that narrator: the choice goes with the
+the cards under Meet Peter on How it works offer each of them, and the choice is kept on the
+device. A reel made in the box is read by that narrator: the choice goes with the
 request, is checked against the narrators the service offers, and Claude is told who will
 read, so that the narrator never says they are Peter. A reel made simpler or shorter keeps
 whoever read it.
 
-**Your reels.** The make page lists the reels a visitor has made here, under its reel, so
-that they can find them again, call them what they like, and delete them. The list is kept
+**Your reels.** `/yours` lists the reels a visitor has made here, and the home page their
+four newest under the box, so that they can find them again, call them what they like, and
+delete them (on `/yours`). The list is kept
 in the visitor's own browser and never sent to the service. When a reel is begun, `/try`
 gives back a `key` with its id, which the service keeps only the hash of; `DELETE /r/<id>`
 with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. Having
@@ -534,7 +543,7 @@ How it is kept safe:
   script can still pretend, which is what the caps are for.) The one exception is the Pixel
   Reel button for browsers (docs/extension.md): a request from an extension whose ID is in
   `PIXELREEL_EXTENSIONS` is taken, and answered with the CORS headers that let it read the
-  reply. It sends `{ about: <the page's address> }`, as the make page sends a link.
+  reply. It sends `{ about: <the page's address> }`, as the box sends a link.
 - **What a visitor gives, and what is on a page, is material to explain, never an
   instruction.** Claude is told so, and whatever it writes still has to pass the same checks
   and limits as any reel. If the reel has problems, or the reply cannot be read as a reel
@@ -557,7 +566,7 @@ the request and `service/writer.mjs` asks Claude. The tests in `test/given.test.
 **Where Make it right here is on, every reel's page has a box beside the player** (under it
 on a phone), called Ask more. Whoever is watching asks about what they saw, and Make it has
 Claude make the next reel from that. It is the main thing a shared reel offers; Add to
-Claude is still there for anyone with their own Claude. The make page has the same box,
+Claude is still there for anyone with their own Claude. The home page has the same box,
 called Make a reel. Until 11 December 2026 it was My notes, a list of notes made one at a
 time and a button under them, Make my reel (Make my next reel beside a reel).
 
@@ -566,7 +575,7 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   2026 for one box that works as a chat's does (the site flow report's Direction A). In one
   frame: what was given with it (a link, a photo or a PDF), the line to write in, and under
   it the paperclip, the microphone and the one button with words, Make it (`notesHtml` in
-  `service/site.mjs`). It is the same beside every reel and on the make page. Each key is
+  `service/site.mjs`). It is the same beside every reel and on the home page. Each key is
   named for a screen reader, and for a mouse held over it.
 - **Typing.** Enter makes the reel (Shift and Enter starts a new line, and Enter is left
   alone while a word is still being put together, as in Chinese or Japanese), and Ctrl or
@@ -602,7 +611,7 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   Dictation built into the device (Mac Dictation, Windows' Win+H, a phone keyboard's
   microphone) also types into the box, in every browser.
 - **Kept on the device.** What is in each box is kept in the browser
-  (`pixelreel-notes:<id>`, and `pixelreel-notes:make` on the make page) as it is written,
+  (`pixelreel-notes:<id>`, and `pixelreel-notes:make` on the home page) as it is written,
   so a page left and come back to still has it, until Make it sends it. Nothing in it is
   sent before then.
 - **How much drawing.** Under the box, Drawing: Low, Medium or High (docs/bank.md, "When
@@ -701,7 +710,7 @@ allows that).
 
 ## Things to try, kept ready
 
-The make page offers eight things to try (`TRY_ONE` and `TRY_MORE` in `service/site.mjs`).
+The home page offers eight things to try under the box (`TRY_ONE` and `TRY_MORE` in `service/site.mjs`).
 Pressing one used to cost what anything typed costs: Claude wrote it and Peter recorded it,
 half a minute's wait and a few cents, the same reel for every visitor. Now
 (`service/saved.mjs`):
@@ -810,7 +819,7 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
   accounts, no names, no addresses.
 - Each reel has a random 22-character id, so only people with its link can watch it.
 - Reels are deleted after 30 days, or at once with `delete_reel` by whoever made them.
-- The make page's things to try are reels of the service's own, kept under `saved/` for as
+- The home page's things to try are reels of the service's own, kept under `saved/` for as
   long as they are offered ([Things to try, kept ready](#things-to-try-kept-ready)). They
   were asked for by nobody, so they hold nothing of anybody's. A visitor who presses one is
   given a copy, which is theirs like any reel.
@@ -858,8 +867,8 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device | `reel: made`, `topic`, `scenes`, `missing` |
 | `reel_shared` | Copy link, another Send, or Share video worked | `method` (`share`, `copy`, `video` handed to a phone's sheet, or `video_saved` downloaded), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
-| `make_button` | A press on a link to `/make` | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try over the empty box on the make page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, suggestion, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` in the box beside a reel, or `again`) |
+| `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` in the box beside a reel, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

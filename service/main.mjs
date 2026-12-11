@@ -191,7 +191,7 @@ await sweep();
 setInterval(sweep, 3600_000).unref();
 log(`awake: picked up what a restart cut short, ${((performance.now() - answering) / 1000).toFixed(1)} seconds after answering`);
 
-// The things to try on the make page, kept ready so that a press plays at once (saved.mjs). The service makes each
+// The things to try under the box on the home page, kept ready so that a press plays at once (saved.mjs). The service makes each
 // of them itself when it first starts, and again after a change to what decides a reel. Each costs what a visitor's
 // reel does, so it is only where it is asked for (PIXELREEL_READY=1, which the image has), and never more than
 // sixteen in a day. A kept one is handed out wherever there is one, asked for or not.

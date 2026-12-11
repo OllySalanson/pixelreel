@@ -269,7 +269,7 @@ export function startWatching() {
     speaks(play.language ?? play.reel?.language);
     // if whoever is watching made this reel, their list of reels learns its name and how long it is kept; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
-    // the notes it was asked for with on the make page are done with once it is made, and go back there if it was not
+    // the notes it was asked for with on the home page are done with once it is made, and go back there if it was not
     if (play.state === 'ready' || play.state === 'failed' || play.state === 'gone') settleAsked(mine, id, play.state === 'ready');
     else if (play.state !== 'unreachable' && play.state !== 'writing') updateMine(mine, id, { title: play.title, expires: play.expires });
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
@@ -297,7 +297,7 @@ export function startWatching() {
       if (holder.dataset.here === 'on') {
         notes?.ready();
         document.getElementById('watch-again').hidden = false;
-        // whoever made it on the make page has just seen what one press does: the way back to make another is beside it
+        // whoever made it in the box on the home page has just seen what one press does: the way back to make another is beside it
         if (readMine(mine).some((reel) => reel.id === id && reel.key)) document.getElementById('watch-another').hidden = false;
       }
       return;

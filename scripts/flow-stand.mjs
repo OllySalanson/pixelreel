@@ -13,7 +13,7 @@
 // PIXELREEL_LANGUAGES names them. Each reel's video is "drawn" in about ten seconds, saying how
 // far it has got, as an empty file; PIXELREEL_FLOW_VIDEO=real draws the real MP4 (npm run video,
 // about a processor-minute a reel), to try Share video with a file that plays. The things to
-// try on the make page are kept ready, as they are live (service/saved.mjs), so a press of one
+// try under the box on the home page are kept ready, as they are live (service/saved.mjs), so a press of one
 // plays at once and anything typed is waited for: PIXELREEL_FLOW_READY=0 has them made when
 // pressed, as anything else is (and so does a real video, unless it is 1). Reels are kept in
 // a fresh folder that goes when it stops.

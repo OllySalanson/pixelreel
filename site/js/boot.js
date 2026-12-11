@@ -104,7 +104,7 @@
   // The bar across the top. Bigger letters and wider typefaces need more room than a fixed
   // rule can know, so this measures: it lets go of one thing at a time (site.css says what
   // goes at each step, under "the bar across the top") until what is left sits on one row.
-  const STEPS = 9;
+  const STEPS = 7;
   const fit = () => {
     const bar = document.querySelector('.top-in');
     if (!bar) return;
@@ -143,7 +143,7 @@
     if (draw === 'low' || draw === 'high') root.dataset.draw = draw;
   } catch { /* nothing kept */ }
 
-  // Things to try on the make page (Try one, in the box) that this device has made a reel of
+  // Things to try on the home page (Try one, with the box) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is
   // offered ones they have not had, as soon as the list has been read and so before it is drawn.
   let tried = [];

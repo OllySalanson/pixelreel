@@ -616,19 +616,16 @@ describe('make it right here, over HTTP', () => {
   it('is not there at all unless the service was given a writer', async () => {
     const res = await fetch(`${localOff}/try`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"about":"tea"}' });
     assert.equal(res.status, 404);
-    assert.match(await (await fetch(`${localOff}/make`)).text(), /<section class="watch night make-watch" aria-labelledby="make-title" data-here="off">/, 'and its page does not offer it');
-    assert.match(await (await fetch(`${local}/make`)).text(), /<section class="watch night make-watch" aria-labelledby="make-title" data-here="on">/);
-    // the home page has no form: it says what the form does, and has a button that goes to it
+    assert.match(await (await fetch(`${localOff}/`)).text(), /<div class="wrap hero-in" id="make" data-here="off"/, 'and its page does not offer it');
     const home = await (await fetch(`${local}/`)).text();
-    assert.doesNotMatch(home, /id="maker"/);
-    assert.match(home, /<section class="section section-tint" id="make" aria-labelledby="make-title" data-here="on">/);
-    assert.match(home, /<a class="btn btn-gold btn-big" href="\/make">Make a pixel reel<\/a>/);
-    // and "Want one of your own?" leads to the form on the pages the service sends out: in the theatre, and under one of the site's own reels
+    assert.match(home, /<div class="wrap hero-in" id="make" data-here="on"/);
+    assert.doesNotMatch(home, /id="maker"/, 'nor the old form');
+    // and "Want one of your own?" leads to the box on the pages the service sends out: in the theatre, and under one of the site's own reels
     const own = /<p id="theatre-own">Want one of your own\?<\/p>[\s\S]*?<a class="btn btn-gold" href="([^"]*)">([^<]*)<\/a>/;
-    assert.deepEqual(own.exec(home).slice(1), ['/make', 'Make a pixel reel']);
+    assert.deepEqual(own.exec(home).slice(1), ['/#make', 'Make a pixel reel']);
     assert.deepEqual(own.exec(await (await fetch(`${localOff}/`)).text()).slice(1), ['/claude', 'Add Pixel Reel to Claude']);
     const under = /<h2 id="own-title">Want one of your own\?<\/h2>[\s\S]*?<a class="btn btn-gold btn-big" href="([^"]*)">([^<]*)<\/a>/;
-    assert.deepEqual(under.exec(await (await fetch(`${local}/watch/offside-rule`)).text()).slice(1), ['/make', 'Make a pixel reel']);
+    assert.deepEqual(under.exec(await (await fetch(`${local}/watch/offside-rule`)).text()).slice(1), ['/#make', 'Make a pixel reel']);
     assert.deepEqual(under.exec(await (await fetch(`${localOff}/watch/offside-rule`)).text()).slice(1), ['/claude', 'Add Pixel Reel to Claude']);
   });
 
@@ -641,13 +638,13 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual({ ...told, share_target: plain.share_target }, plain, 'and it is the same in every other way');
   });
 
-  it('sends My notes on the make page showing, where the service writes reels itself, so nothing under it jumps when the script wakes it', async () => {
-    const page = await (await fetch(`${local}/make`)).text();
-    assert.match(page, /<section class="watch night make-watch" aria-labelledby="make-title" data-here="on">/);
+  it('sends the box on the home page showing, where the service writes reels itself, so nothing under it jumps when the script wakes it', async () => {
+    const page = await (await fetch(`${local}/`)).text();
+    assert.match(page, /<div class="wrap hero-in" id="make" data-here="on"/);
     assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
     // the way to Claude is sent too, unhidden, so where reels are not made here it never arrives late; here, site.css hides it (#236)
     assert.match(page, /<p class="make-elsewhere" id="make-elsewhere">/);
-    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /^\.make-watch\[data-here="on"\] \.make-elsewhere \{ display: none; \}$/m);
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /^#make\[data-here="on"\] \.make-elsewhere \{ display: none; \}$/m);
   });
 
   /** Where the reel a request began has ended up, once it is written (or given up on) and recorded. */
@@ -672,8 +669,8 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(calls.at(-1)[0], { ...words('my gas bill'), language: null, narrator: null });
     // Claude has not answered yet, and the reel already has a page to wait on
     assert.deepEqual(await reels.status(id).then((s) => [s.state, s.title]), ['writing', 'Your reel']);
-    // and that page shows whoever is sent the reel the form that made it, not how to add a connector
-    assert.match(await (await fetch(`${local}/r/${id}`)).text(), /<h2 id="own-title">Want one of your own\?<\/h2>[\s\S]*?<a class="btn btn-gold btn-big" href="\/make">Make a pixel reel<\/a>/);
+    // and that page shows whoever is sent the reel the box that made it, not how to add a connector
+    assert.match(await (await fetch(`${local}/r/${id}`)).text(), /<h2 id="own-title">Want one of your own\?<\/h2>[\s\S]*?<a class="btn btn-gold btn-big" href="\/#make">Make a pixel reel<\/a>/);
     calls.at(-1)[1].onProgress({ title: 'Tea', scenes: 3 });
     assert.deepEqual(await playOf(id).then((p) => [p.state, p.title, p.written]), ['writing', 'Tea', 3], 'which is told its name and how many scenes are written, as Claude writes them');
     const page = await fetch(`${local}${watch}`);

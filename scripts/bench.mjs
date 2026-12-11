@@ -93,7 +93,7 @@ export const apart = ({ wishes = [], topic = null, improves: _connectors, ...ree
 
 /**
  * A topic as the website would hand it to the writer: a document is writing a visitor gave,
- * and a question (a topic whose name begins q-) is a note left on the make page.
+ * and a question (a topic whose name begins q-) is a note left in the box on the home page.
  */
 export const sourceOf = (topic, text) => (topic.startsWith('q-') ? { kind: 'notes', notes: [text.trim()] } : { kind: 'text', text });
 

@@ -65,8 +65,7 @@ export function tidyNotes(notes, { orNone = false } = {}) {
 }
 
 /**
- * The notes someone left on the make page for their first reel (the box beside the reel
- * about making one), tidied, each with its lines kept, or a TryError saying why they will not
+ * The notes someone left in the box on the home page for their first reel, tidied, each with its lines kept, or a TryError saying why they will not
  * do: there is no reel before it, so a note may be a link, a question, or a long piece of
  * writing such as a meeting's transcript, so long as all of them together are no more than
  * one piece of writing may be (TEXT_MAX). With `orNone` there may be none: a file was given
@@ -122,7 +121,7 @@ function fileIn(file) {
  * { text } (writing: { kind: 'text', text }), { again, how } (a reel made earlier, to be
  * written again simpler or shorter: { kind: 'again', id, how }) or { next, notes } (the notes
  * left on a reel, for the next reel to answer: { kind: 'follow', id, notes }), or { notes }
- * alone (the notes left on the make page, for a first reel: { kind: 'notes', notes }); anything else
+ * alone (the notes left in the box on the home page, for a first reel: { kind: 'notes', notes }); anything else
  * is a file's own bytes (fileOf: { kind: 'pdf', data } or { kind: 'picture', type, data }).
  * Notes may come with one file, a PDF or a picture clipped to them: { file: { data } }, its
  * bytes in base64. It goes with them as `file` (as fileOf gives it), and then there need be
@@ -143,7 +142,7 @@ export function sourceOf(type, bytes) {
       return { kind: 'follow', id: body.next, notes: tidyNotes(body.notes, { orNone: Boolean(file) }), ...withFile, ...drawn };
     }
     if (body?.notes !== undefined || file) {
-      // a first reel, from the notes left on the make page: there is no reel before it
+      // a first reel, from the notes left in the box on the home page: there is no reel before it
       const notes = tidyFirstNotes(body.notes, { orNone: Boolean(file) });
       if (!notes.length) return { ...file, language: body.language, narrator: body.narrator, ...drawn };   // the file alone, as if its own bytes had been sent
       return { kind: 'notes', notes, ...withFile, language: body.language, narrator: body.narrator, ...drawn };
