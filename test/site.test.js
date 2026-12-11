@@ -4723,6 +4723,10 @@ describe('a finger drawn across a reel\'s picture', () => {
 
   it('leaves up and down to the browser, which moves the page', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel canvas \{ touch-action: pan-y; \}/);
+    // overnight round 11: two quick presses on Next made an iPhone zoom the page; pinching and moving the page are left alone
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nbutton, \.btn, summary, label, input, select, textarea \{ touch-action: manipulation; \}/);
+    assert.doesNotMatch(readFileSync(root('site/css/site.css'), 'utf8'), /user-scalable|maximum-scale/, 'the page can always be made bigger with two fingers');
+    assert.doesNotMatch(readFileSync(root('site/layout.html'), 'utf8'), /user-scalable|maximum-scale/);
   });
 });
 
