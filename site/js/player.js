@@ -5,11 +5,12 @@
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { endAtWord, keepStarts, loadReel, ROOM, STILL } from './reels.js';
+import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
+import { INTRO } from '../../src/reel.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
 import { transitionMs } from '../../src/transitions.js';
 
@@ -17,6 +18,9 @@ import { transitionMs } from '../../src/transitions.js';
 const FRAME_MS = 50;                          // about 20 frames a second, as in the player itself
 const SILENCE = '/site/art/silence.mp3';
 const talkers = new Set();                    // everything on the page that can make a sound
+
+/** Where the browser keeps a choice, or nothing where it keeps none (a private window may refuse). */
+const kept = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 let onPhone = null;   // the player whose reel the phone shows on its lock screen: the one that played last
 
@@ -216,6 +220,7 @@ export class ReelPlayer {
       this.end.querySelector('[data-again]')?.addEventListener('click', () => this.start());
     }
     talkers.add(this);
+    if (soundKeptOff(kept())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
     this.nextKey = find('reel-next');
     this.wire(find('reel-back'), this.nextKey);
@@ -302,7 +307,7 @@ export class ReelPlayer {
     const onward = () => this.onward();
     back.onclick = () => this.backward();
     next.onclick = onward;
-    this.soundKey.onclick = () => this.player?.toggleMuted();
+    this.soundKey.onclick = () => this.toggleSound();
     if (this.fullKey) {
       this.fullKey.hidden = false;   // it needs this script, so it is not seen without it (site.css), nor on a page kept from before that said so itself
       this.fullKey.onclick = () => this.toggleFull();
@@ -356,7 +361,7 @@ export class ReelPlayer {
     if (asks === 'toggle') this.toggleShown();
     else if (asks === 'next') this.onward();
     else if (asks === 'back') this.backward();
-    else if (asks === 'sound') this.player.toggleMuted();
+    else if (asks === 'sound') this.toggleSound();
     else if (asks === 'full') { if (this.fullKey) this.toggleFull(); }
     else if (asks === 'leave') { e.stopPropagation(); this.toggleFull(); }   // not the dialog it may be in
   }
@@ -483,6 +488,7 @@ export class ReelPlayer {
       onWait: () => this.player?.stall(), onSound: (ms) => this.player?.resync(ms)   // a recording slow to come: the pictures wait for the words
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
+    this.player.muted = soundKeptOff(kept());   // as it was left, on the reel before or the visit before
     this.intro = true;
     this.played = false;
     this.wasEnded = false;
@@ -550,7 +556,21 @@ export class ReelPlayer {
       if (i && i <= (this.show?.reel.scenes.length ?? 0) && this.show.lang) p.lang = this.show.lang;   // the reel's own lines, in its language; the player's own (the first, and STILL) are in English
       return p;
     }));
+    // Words that promise sound have the quiet ones with them, shown in their place while the sound is off
+    // (site.css, by the page's mark): they would be untrue. A reel's own words before Play stay as they are.
+    // The quiet ones come last and are no line of the reel's (lines), so every other keeps its place.
+    const first = this.words.firstElementChild;
+    if (first && list[0] === INTRO) {
+      first.setAttribute('data-loud', '');
+      const quiet = document.createElement('p');
+      quiet.textContent = keepStarts(HUSHED);
+      quiet.setAttribute('data-hush', '');
+      this.words.append(quiet);
+    }
   }
+
+  /** The lines under the picture, in the order setWords was given them: all but the quiet words, which stand in for the first. */
+  get lines() { return [...this.words.children].filter((p) => !p.hasAttribute('data-hush')); }
 
   /**
    * Marks the sentence being said, when every word the narrator says is written under the
@@ -560,7 +580,7 @@ export class ReelPlayer {
   follow() {
     if (!this.allWords) return;
     const { index, elapsedMs, ended } = this.player, scene = this.show.reel.scenes[index];
-    const line = this.words.children[index + 1], seconds = this.show.clipFor(scene)?.seconds ?? this.show.durations[index] / 1000;
+    const line = this.lines[index + 1], seconds = this.show.clipFor(scene)?.seconds ?? this.show.durations[index] / 1000;
     const now = this.intro || ended || !line?.children.length ? null : line.children[sentenceAt([...line.children].map((span) => span.textContent), seconds, elapsedMs / 1000)];
     if (now === this.saying) return;
     this.saying?.classList.remove('now');
@@ -576,8 +596,8 @@ export class ReelPlayer {
   showWords(state = this.player.state) {
     this.still = Boolean(state.playing && this.narrator.lastSource === 'waiting');
     if (this.still && !this.live.textContent.includes(STILL)) this.live.textContent = `${this.live.textContent} ${STILL}`.trim();   // told to a screen reader too, after the scene's name
-    const on = this.intro ? 0 : state.ended ? -1 : this.still && this.show.coming ? this.words.children.length - 1 : state.index + 1;
-    [...this.words.children].forEach((p, i) => p.classList.toggle('on', i === on));
+    const on = this.intro ? 0 : state.ended ? -1 : this.still && this.show.coming ? this.lines.length - 1 : state.index + 1;
+    this.lines.forEach((p, i) => p.classList.toggle('on', i === on));
   }
 
   /**
@@ -604,6 +624,30 @@ export class ReelPlayer {
   toggle() {
     if (!this.player) return;
     if (this.player.playing) this.player.pause(); else this.start();
+  }
+
+  /** What the Sound key says, and whether it is pressed. */
+  showSound(muted) {
+    for (const span of this.soundKey.children) span.classList.toggle('on', span.textContent === (muted ? 'Sound off' : 'Sound on'));
+    this.soundKey.setAttribute('aria-pressed', String(!muted));
+  }
+
+  /**
+   * Switches the sound off, or on again, for this reel and every other on the page, and keeps
+   * it so for the next reel and the next visit (keepSound, reels.js; boot.js marks the page with
+   * it before anything is drawn, so the key and the words before Play are right from the start).
+   */
+  toggleSound() {
+    if (!this.player) return;
+    const muted = !this.player.muted;
+    keepSound(kept(), muted);
+    if (muted) document.documentElement.dataset.sound = 'off'; else delete document.documentElement.dataset.sound;
+    for (const talker of talkers) talker.hearSound?.(muted);
+  }
+
+  /** Takes the sound switched off or on, here or on another reel of the page. */
+  hearSound(muted) {
+    if (this.player) { if (this.player.muted !== muted) this.player.setMuted(muted); } else this.showSound(muted);
   }
 
   /**
@@ -676,8 +720,7 @@ export class ReelPlayer {
     if (state.playing && !this.played) { this.played = true; this.tell('reelplay'); }
     const label = (key, text) => { for (const span of key.children) span.classList.toggle('on', span.textContent === text); };
     label(this.playKey, state.playing ? 'Pause' : state.ended ? 'Again' : 'Play');
-    label(this.soundKey, state.muted ? 'Sound off' : 'Sound on');
-    this.soundKey.setAttribute('aria-pressed', String(!state.muted));
+    this.showSound(state.muted);
     // at the end Next rests, as it does nothing there; still where the keyboard is, it says so rather than going
     if (this.nextRests(state)) this.nextKey.setAttribute('aria-disabled', 'true');
     else this.nextKey.removeAttribute('aria-disabled');
@@ -706,7 +749,7 @@ export class ReelPlayer {
       const kept = this.show.waited ? [ROOM, STILL] : this.show.coming ? [STILL] : [];
       const own = [reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption))];
       this.setWords([...own, ...this.held, ...kept], 0, all);
-      for (const p of [...this.words.children].slice(own.length, own.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
+      for (const p of this.lines.slice(own.length, own.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
       this.holdCaption();
     }
     this.showWords(state);

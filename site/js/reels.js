@@ -167,6 +167,27 @@ export function askedToPlay(storage, id, now = Date.now()) {
  */
 export const READY = 'Your reel is ready. Press Play to watch it.';
 
+/**
+ * Where the browser keeps that the sound was switched off, so the next reel starts quiet too,
+ * on this visit and the next: it was on again with every reel, and someone who watches with no
+ * sound (in an office, on a bus) switched it off before each one (overnight rounds 2 and 4).
+ * Only 'off' is kept; with the sound on, nothing is.
+ */
+export const SOUND_KEPT = 'pixelreel-sound';
+
+/** What a reel says before Play while the sound is off, in place of the words that promise sound (INTRO): as long, so it takes the same room. */
+export const HUSHED = 'The sound is off. Use Next and Back any time.';
+
+/** Whether the sound was switched off, the last time it was switched. */
+export function soundKeptOff(storage) {
+  try { return storage?.getItem(SOUND_KEPT) === 'off'; } catch { return false; }
+}
+
+/** Keeps that the sound is off (`muted`), or forgets it. Where the browser keeps nothing, it lasts as long as the page. */
+export function keepSound(storage, muted) {
+  try { if (muted) storage?.setItem(SOUND_KEPT, 'off'); else storage?.removeItem(SOUND_KEPT); } catch { /* until the page is left */ }
+}
+
 /** What the player says under the picture while a scene waits for a line Peter is still recording (player.js). */
 export const STILL = `This line is still being recorded. ${together('It plays')} in a moment.`;
 

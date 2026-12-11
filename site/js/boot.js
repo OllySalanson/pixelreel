@@ -46,6 +46,13 @@
     setTimeout(show, 1000);
     Promise.all(LETTERS[root.dataset.font].map((face) => document.fonts.load(face))).then(show, show);
   }
+  // Whether the sound was switched off, the last time it was switched (keepSound, reels.js): the Sound key says so and
+  // the words before Play promise none, from the first moment (site.css), and the reel starts quiet (player.js).
+  try {
+    if (localStorage.getItem('pixelreel-sound') === 'off') root.dataset.sound = 'off';
+  } catch {
+    // nothing kept: the sound is on
+  }
   // Whether this device has reels of its own that are still kept (Your reels, mine.js), so the
   // home page greets someone coming back with the way to them from the first moment, rather
   // than changing its words once the scripts have run.
