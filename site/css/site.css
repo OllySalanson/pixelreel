@@ -1066,6 +1066,15 @@ html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
    into its shadow, it stood on one line 1 to 11 pixels past the frame from 410 to 420 wide (round P13 on a phone) */
 .watch-what { max-width: none; margin: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2); color: var(--cream); }
 .watch:has(.watch-what) { padding-top: 0.5rem; }
+/* on the make page, the way back to the newest reel made here (notes.js), where a reel's page has the line above: Back,
+   pressed while it was written or once it was made, came to an empty My notes with no word of it, as if it had gone, and
+   Make my reel ready to make it again (round 155, Priya). In the line's room, so the frame stands where it will on the
+   reel's page; in My notes it squeezed Try one into a strip that scrolled. As Before this, the other way */
+.make-newest { max-width: none; margin: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2); font-weight: 700; color: var(--cream); text-wrap: balance; }
+.make-newest a { text-decoration-color: var(--gold); }
+.make-newest-mark { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); }
+.watch:has(.make-newest) { padding-top: 0.5rem; }
+@media (orientation: portrait) { .watch:has(.make-newest) { padding-top: 1rem; } }
 /* upright, where the page's width sizes the player and not the screen's height, 16 pixels: 8 were cramped under a phone's bar */
 @media (orientation: portrait) { .watch:has(.watch-what) { padding-top: 1rem; } }
 /* on a phone held upright with the biggest letters, or two of bigger letters, more space between them and OpenDyslexic,

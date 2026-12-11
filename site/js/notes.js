@@ -6,7 +6,7 @@
 // in the list like a note, and a microphone after it. Its markup is notesHtml in service/site.mjs.
 import { count } from './count.js';
 import { endAtWord } from './reels.js';
-import { deviceStorage, mineStorage, rememberMine, unreached } from './mine.js';
+import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, base64Of, fileGiven, GivenError, givenFrom, isVideoLink, NOTE_MAX, NOTES_MAX, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
@@ -641,5 +641,43 @@ export function startMaking() {
   }
   const notes = startNotes('make', { first: true });
   notes.ready();
+  showNewest();
+  addEventListener('pageshow', (e) => { if (e.persisted) showNewest(); });   // Back brings the page as it was left, from before the reel
   return notes;
+}
+
+/** How long after it was asked for a reel made on this device is offered at the top of the make page. */
+export const NEWEST_MS = 60 * 60 * 1000;
+
+/**
+ * The reel made on this device that the make page offers a way back to: the newest of `reels` (readMine's list) asked for
+ * here in the last hour, as { id, called }, called by its name, or while it is written and has none, by what it was asked
+ * for (`asked`, askedFor); or null. The browser's Back, pressed while a reel was written or once it was made, came back
+ * to this page with nothing in My notes and no word of it, as if it had gone, and Make my reel ready to make it again
+ * (round 155, Priya). Its own page says how far it has got.
+ */
+export function newestMade(reels, asked = () => '', now = Date.now()) {
+  const reel = reels.find((one) => one.key && one.made > now - NEWEST_MS && one.made <= now);
+  if (!reel) return null;
+  const called = calledMine(reel);
+  return { id: reel.id, called: called === WRITING_TITLE || called === 'A pixel reel' ? asked(reel.id) : called };
+}
+
+/** Puts the way back to the newest reel made here (newestMade) over the make page's player and My notes, or takes it away. */
+function showNewest() {
+  const pair = document.querySelector('#making > .watch-pair');
+  if (!pair) return;
+  const storage = mineStorage(), newest = newestMade(readMine(storage), (id) => askedFor(storage, id));
+  let line = document.querySelector('.make-newest');
+  if (!newest) { line?.remove(); return; }
+  if (!line) {
+    line = Object.assign(document.createElement('p'), { className: 'make-newest' });
+    line.dataset.quiet = '';   // the night's stars keep clear of its words, as of the line a reel's page has there (scenery.js)
+    pair.before(line);
+  }
+  const link = Object.assign(document.createElement('a'), { href: `/r/${newest.id}` });
+  const mark = Object.assign(document.createElement('span'), { className: 'make-newest-mark', textContent: '>' });
+  mark.setAttribute('aria-hidden', 'true');
+  link.append(newest.called ? `Your newest reel: ${newest.called} ` : 'Your newest reel ', mark);
+  line.replaceChildren(link);
 }
