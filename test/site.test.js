@@ -769,6 +769,17 @@ describe('making a reel has a page of its own', () => {
     for (const page of [reel('on'), reel('off'), html.home]) assert.doesNotMatch(page, /\{\{own/, 'nothing left unfilled');
   });
 
+  it('has the theatre say Make your own now under Play again as its reel ends, where its foot is left out of a full screen', () => {
+    // straight after its player, for the player to move under its Play again (Olly, 11 December 2026)
+    const then = (page) => /<\/noscript>\n<\/div>\s*<a class="btn btn-gold reel-then" href="([^"]*)" hidden>([^<]*)<\/a>\s*<div class="theatre-foot">/.exec(page)?.slice(1);
+    assert.deepEqual(then(sitePage('home', 'https://reels.example', { values: { here: 'on' } })), ['/make', 'Make your own now']);
+    assert.deepEqual(then(html.home), ['/claude', 'Add Pixel Reel to Claude'], 'and where reels are made only in Claude, the way to that');
+    const player = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(player, /this\.then = !this\.end && root\.nextElementSibling\?\.matches\('\.reel-then'\)/, 'only where the page offers nothing of its own at the end');
+    assert.match(player, /if \(this\.then\) this\.then\.hidden = !\(big && state\.ended\);/, 'shown with Play again, and only at the end');
+    assert.match(player, /if \(this\.root\.classList\.contains\('is-full'\)\) this\.toggleFull\(\);/, 'pressed in a full screen, it leaves it');
+  });
+
   it('leaves the home page its words about it, and a big button that goes there', () => {
     assert.doesNotMatch(html.home, /id="maker"|id="mine"|id="drop-over"/);
     assert.match(html.home, /<a class="btn btn-gold btn-big" href="\/make">Make a pixel reel<\/a>/);
@@ -1469,8 +1480,8 @@ describe('what a reel offers at its end, taller than its picture', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel:not\(\.keys-under\) \.reel-end \[data-again\] \{ display: none; \}/);
     // measured again when the letters change, as the words over the end take more room or less in a picture as it was
     const player = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(player, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); \}\)/);
-    assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.wake\(\); \}\)/);
+    assert.match(player, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); \}\)/);
+    assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); this\.wake\(\); \}\)/);
   });
 });
 
@@ -1836,8 +1847,8 @@ describe('the names under a reel\'s picture', () => {
     assert.equal(hold(none).cap.style.minHeight, '');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-cap \{ display: grid; grid-template-columns: 1fr auto; align-content: start;/, 'what is spare goes after the words');
     const code = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(code, /this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size, before the end\'s reach is');
-    assert.match(code, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); \}\)/, 'or the letters do');
+    assert.match(code, /this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size, before the end\'s reach is');
+    assert.match(code, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); \}\)/, 'or the letters do');
   });
 });
 

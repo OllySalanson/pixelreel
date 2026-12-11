@@ -192,6 +192,14 @@ export class ReelPlayer {
       find('reel-screen').append(this.end);
       this.end.querySelector('[data-again]')?.addEventListener('click', () => this.start());
     }
+    // Or, where it offers none, a .reel-then it writes there: a way to make one's own, under
+    // Play again on the last picture (the theatre's), as its offer under the player is left out
+    // of a full screen. Pressed there, it leaves the full screen as it goes (placeThen).
+    this.then = !this.end && root.nextElementSibling?.matches('.reel-then') ? root.nextElementSibling : null;
+    if (this.then) {
+      this.big.after(this.then);   // next after Play again, for the keyboard
+      this.then.addEventListener('click', () => { if (this.root.classList.contains('is-full')) this.toggleFull(); });
+    }
     talkers.add(this);
     if (soundKeptOff(kept())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
@@ -200,10 +208,10 @@ export class ReelPlayer {
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.wake(); }).observe(root);
     this.keys = find('reel-keys');
     // the end's reach is measured last, once the buttons and the names under the picture have settled
-    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.markEndOver(); }).observe(this.canvas);
+    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); }).observe(this.canvas);
     // letters changed, the words over the end may reach further, or less far, though the picture is as it was
-    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.wake(); });   // a still picture is drawn again in its own letters
-    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.markEndOver(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); this.wake(); });   // a still picture is drawn again in its own letters
+    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
@@ -703,7 +711,9 @@ export class ReelPlayer {
     this.root.classList.toggle('big-shown', !this.big.hidden);   // the Play key under the picture is plain then: one gold Play at a time
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;
+    if (this.then) this.then.hidden = !(big && state.ended);
     this.markEndOver();
+    this.placeThen();
     this.root.classList.toggle('is-playing', state.playing);
     const scene = scenes[state.index];
     // the reel's name before it starts and once it has ended, as a player names what it plays; the scene's in between
@@ -748,7 +758,30 @@ export class ReelPlayer {
    */
   keepKeys(bigStays, endStays) {
     const at = document.activeElement, going = (el, stays) => !stays && el?.contains(at);
-    if (going(this.big, bigStays) || going(this.end, endStays)) this.playKey.focus({ preventScroll: true });
+    if (going(this.big, bigStays) || going(this.end, endStays) || going(this.then, endStays)) this.playKey.focus({ preventScroll: true });
+  }
+
+  /**
+   * Stands Play again and the .reel-then under it together in the middle of the last picture,
+   * as one: Play again where it always stands left too little room under it on a phone. Where
+   * the two will not fit in the picture (the biggest letters on a small phone, beside the
+   * player and not filling the screen) the .reel-then is not shown, and Play again stands
+   * where it always does: the page's own offer is there under the player.
+   */
+  placeThen() {
+    if (!this.then) return;
+    this.big.style.top = this.then.style.top = '';
+    this.root.classList.remove('then-shown');
+    if (this.then.hidden) return;
+    const screen = this.big.parentElement, room = screen.clientHeight;
+    const u = parseFloat(getComputedStyle(this.root).getPropertyValue('--u')) || 4;
+    // each button's dark edge and lip lie outside its box, a u above and two below: 12 pixels of the picture between them
+    const big = this.big.offsetHeight, then = this.then.offsetHeight, gap = u * 6;
+    if (big + gap + then + u * 3 > room || this.then.offsetWidth > screen.clientWidth - u * 2) return;
+    this.root.classList.add('then-shown');
+    const top = Math.max(u, (room - (big + gap + then)) / 2);
+    this.big.style.top = `${top}px`;
+    this.then.style.top = `${top + big + gap}px`;
   }
 
   /**

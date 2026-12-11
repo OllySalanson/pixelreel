@@ -6632,3 +6632,23 @@ they were not checked by speech-to-text this time.
 | The home page's reel on a 390 wide phone after Next was pressed twice, quickly: two scenes on, and the page its own size |
 | --- |
 | ![A reel on a phone at its third scene, The idea, with the keys Back, Pause, Next and Sound on under it, all in view at their usual size.](log/v334-two-taps.jpg) |
+
+### Version 335
+
+- **A reel over the page ends with Make your own now under Play again, in full screen too.**
+  The home page's reels about each part of it, and Watch this whole page, play in the theatre,
+  a reel laid over the page. Its own way to make one, Want one of your own? and Make a pixel
+  reel, sits under the player, so a full screen leaves it out, and the reel ended on Play again
+  alone (Olly, 11 December 2026: "There should also below that ... a make your own now
+  button"). Now, as it ends, Make your own now stands under Play again on its last picture,
+  the two together in its middle, beside the page and in a full screen alike; pressed in a full
+  screen, it leaves it and goes to the make page. Where the two will not fit in the picture
+  (the biggest letters, spaced widest, on a 320 phone, beside the page) it is not shown, and
+  the button under the player is there as before. The home page's own reel at the top already
+  ends on That is Pixel Reel. and Make a pixel reel now, and is as it was. Looked at in
+  Chromium at 1280 by 800 and 390 by 844, beside the page and in a full screen, and on a phone
+  on its side.
+
+| What is a pixel reel?, opened from the home page, at its end in a full screen: main (left) has Play again alone; now (right) Make your own now under it. Below, on a 390 phone: main in a full screen, now in a full screen, and now beside the page |
+| --- |
+| ![Five pictures of a reel's last scene, three big keys drawn on it. Top left, a full screen on a computer with one gold button, Play again. Top right, the same with Play again and, under it, Make your own now. Below, a phone in a full screen with Play again alone; the same with Make your own now under it; and the phone with the reel in its box over the page, the two buttons on its picture and Make a pixel reel under the player.](log/v335-theatre-make-own.jpg) |

@@ -353,6 +353,13 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel-end .reel-end-sent { max-width: 30em; margin: 0 0 var(--u); font: 700 1.125rem/var(--leading) var(--font); color: var(--cream); }
 .reel-end-sent:empty::before { content: attr(data-room); visibility: hidden; }
 .reel-end-sent[data-room=""]:empty { display: none; }
+/* Or, where the page writes no .reel-end, a .reel-then under Play again: a way to make one's own (the theatre's). The two
+   stand together in the middle of the picture, where the player puts them (placeThen); it is centred by its margins, as a
+   transform of its own would undo the sink a button takes when pressed. Where they will not fit in the picture it is not seen */
+.reel.then-shown .reel-screen .reel-big { bottom: auto; transform: translateX(-50%); }
+.reel-then { position: absolute; left: 0; right: 0; z-index: 1; width: max-content; margin: 0 auto; white-space: nowrap; }
+.reel-then[hidden] { display: none; }
+.reel:not(.then-shown) .reel-then { visibility: hidden; }
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
 .reel-big[hidden] { display: none; }
 html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pressed on the page before, to play it: no Play is drawn for the moment before it starts (boot.js, watch.js) */
@@ -1873,6 +1880,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-end { padding: 0.5rem 0.75rem; }
   .reel-end p { margin-bottom: 0.15rem; font-size: 1.625rem; }
   .reel-end .btn { width: auto; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
+  .reel-then { width: max-content; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
   .reel-big .ico { width: 1.05rem; height: 1.2rem; }
   .specimen-cap { padding-inline: 0.9rem; }
   .theatre-in { padding: 1rem; }
