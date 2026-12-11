@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
-import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, makesReel, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -277,6 +277,35 @@ describe('words pasted into the line that do not fit', () => {
   it('says only the start went in, and on a reel where the whole of it can go', () => {
     assert.equal(cutShort(), `A note here can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it on the make page.`);
     assert.equal(cutShort(true), 'That is more than 60,000 letters, so only the start of it went in.');
+  });
+});
+
+describe('the button that makes the reel, above a phone\'s keyboard', () => {
+  // overnight round 8, a teenager in a hurry on a phone: the keyboard lay over Make my reel, and each note saved pushed
+  // it further under; a chat keeps its send key above the keyboard
+  const phone = { viewTop: 0, viewHeight: 367, head: 64 };   // 667 tall, 300 of it keyboard
+  it('says how far the page goes up to show it, and no further', () => {
+    assert.equal(clearOfKeyboard({ ...phone, boxTop: 322, makeBottom: 498 }), 139, 'its foot, and a little air, above the keyboard');
+    assert.equal(clearOfKeyboard({ ...phone, boxTop: 176, makeBottom: 352 }), 0, 'in sight already: nothing moves');
+    assert.equal(clearOfKeyboard({ ...phone, boxTop: 176, makeBottom: 359 }), 0, 'touching the air above the keyboard is in sight');
+    assert.equal(clearOfKeyboard({ ...phone, boxTop: 176, makeBottom: 360 }), 1);
+  });
+  it('never sends the line being written in under the top bar', () => {
+    assert.equal(clearOfKeyboard({ ...phone, boxTop: 120, makeBottom: 700 }), 48, 'as far as the line allows, with the same air under the bar');
+    assert.equal(clearOfKeyboard({ ...phone, boxTop: 70, makeBottom: 700 }), 0, 'the line is at the bar already');
+    assert.equal(clearOfKeyboard({ ...phone, head: 0, viewTop: 40, boxTop: 300, makeBottom: 500 }), 101, 'a view the browser has moved down the page counts from where it is');
+    assert.equal(clearOfKeyboard(), 0);
+  });
+  it('is asked for only while the line has the keyboard and a keyboard is up: when it comes, when a note is saved, when the line grows', () => {
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.ok(KEYBOARD_LEAST >= 100 && KEYBOARD_LEAST <= 200, 'more than a browser\'s own bar, less than any keyboard');
+    assert.match(notes, /if \(!view \|\| document\.activeElement !== box \|\| view\.height > innerHeight - KEYBOARD_LEAST\) return;/);
+    assert.match(notes, /if \(getComputedStyle\(make\)\.visibility === 'hidden'\) return;/, 'not for a button kept out of sight');
+    assert.match(notes, /if \(by\) scrollBy\(\{ top: by, behavior: calm\(\) \? 'auto' : 'smooth' \}\);/, 'at once where less motion is asked for');
+    assert.match(notes, /view\?\.addEventListener\('resize', aboveKeyboard\);/);
+    assert.match(notes, /list\.lastElementChild\?\.scrollIntoView\(\{ block: 'nearest' \}\);\n {4}aboveKeyboard\(\);/);
+    assert.match(notes, /box\.addEventListener\('input', \(\) => \{ if \(box\.offsetHeight > tall\) aboveKeyboard\(\); tall = box\.offsetHeight; \}\);/);
+    assert.ok(notes.indexOf('settle(); });') < notes.indexOf('if (box.offsetHeight > tall) aboveKeyboard();'), 'asked after the line has grown');
   });
 });
 
