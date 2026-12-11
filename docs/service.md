@@ -304,7 +304,7 @@ A reel used to wait for its last line before anything played. Now:
 The player in the chat does this, and so does the reel's own page (`/r/<id>`, `site/js/watch.js`):
 it opens the player once `play.json` says `playable`, hands it each line as it comes
 (`takeClips` in `site/js/player.js`), and says "This line is still being recorded" under the
-picture while a scene waits. Keep it on this phone (`site/js/kept.js`) waits for the last
+picture while a scene waits. Save (`site/js/kept.js`) waits for the last
 line (the player's `reelready` event), as a reel kept with lines missing would not play offline.
 
 ## Make it right here
@@ -719,7 +719,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | --- | --- | --- |
 | `reel_played`, `reel_completed` | A reel starts, or plays to its end (each play again counts again) | `reel` (a site reel's name, or `made`), `scenes`, and for a made reel `topic` and `missing` |
 | `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device | `reel: made`, `topic`, `scenes`, `missing` |
-| `reel_shared` | Send it to someone worked | `method` (`share` or `copy`), `reel` |
+| `reel_shared` | Copy link, or another Send, worked | `method` (`share` or `copy`), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to `/make` | `where` |
 | `make_step` | The make funnel: `note_added` (`how`: typed, said, or tried: one of the things to try in an empty My notes on the make page), `mic_on`, `file_added`, `make_pressed` (`how`: button, suggestion, shared, simpler, shorter; `notes`, `file`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` on a reel, or `again`) |

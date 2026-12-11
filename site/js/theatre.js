@@ -4,7 +4,7 @@
 import { rateOf } from './pace.js';
 import { addTalker, hush, ReelPlayer } from './player.js';
 import { loadReel } from './reels.js';
-import { countSent, phoneShare, sayOnButton, sendReel, sentWords } from './send.js';
+import { countSent, sendReel, sentWords } from './send.js';
 
 export function startTheatre() {
   const dialog = document.getElementById('theatre');
@@ -12,7 +12,7 @@ export function startTheatre() {
   const title = document.getElementById('theatre-title'), kicker = document.getElementById('theatre-kicker');
   // the reels with a page of their own (/watch/<name>) can be sent to someone from here
   const send = document.getElementById('theatre-send'), sent = document.getElementById('theatre-sent'), own = document.getElementById('theatre-own');
-  const pages = (dialog.dataset.pages ?? '').split(' '), sendLabel = send.textContent;
+  const pages = (dialog.dataset.pages ?? '').split(' ');
   let run = null;   // what is showing: { queue: [reel names], at }
   const more = () => dialog.open && run && run.at < run.queue.length - 1;
   const player = new ReelPlayer(dialog.querySelector('.reel'), {
@@ -32,6 +32,7 @@ export function startTheatre() {
     const name = mine.queue[at];
     title.textContent = 'One moment';
     send.hidden = !pages.includes(name);
+    sent.textContent = '';   // Link copied was said of the reel before
     own.hidden = !send.hidden;   // there is room for one or the other beside the button to add it
     try {
       await player.load(name);
@@ -68,11 +69,11 @@ export function startTheatre() {
   }
   send.addEventListener('click', async () => {
     const path = `/watch/${run.queue[run.at]}`, url = location.origin + path;
-    const how = await sendReel(player.show?.reel.title ?? 'A pixel reel', url, { share: phoneShare() });
+    const how = await sendReel(player.show?.reel.title ?? 'A pixel reel', url);   // Copy link: it copies, on a phone too
     countSent(how, path);
-    sent.textContent = sentWords(how, url);
+    // beside the button, in what room the theatre has: no more than that it worked (a reel's own page says what next)
+    sent.textContent = how === 'copied' ? 'Link copied.' : sentWords(how, url);
     if (how === 'failed') { location.assign(path); return; }   // its own page, where the address can be copied by hand
-    if (how === 'copied') sayOnButton(send, 'Link copied', sendLabel);
   });
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });

@@ -94,8 +94,8 @@
     },
     {
       "title": "Can I keep it?",
-      "caption": "Yes. Keep it on your phone.",
-      "say": "Can I keep it? Yes. Under your reel, press Keep it, and it plays with no internet.",
+      "caption": "Yes. Save it on your phone.",
+      "say": "Can I keep it? Yes. Under your reel, press Save, and it plays with no internet.",
       "picture": {
         "type": "sprite",
         "label": "KEEP IT",

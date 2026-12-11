@@ -143,8 +143,8 @@ any other app (an installable web app). Three things make it one:
   button leads to the steps, and the page opens with the ones for the device in hand first.
 
 - **Reels kept to play with no internet** (`site/js/kept.js`). A made reel belongs to
-  whoever has its link, so nothing of it is kept unless someone asks: with "Keep it on this
-  phone" on its page, or by having Pixel Reel on their home screen, where each reel they
+  whoever has its link, so nothing of it is kept unless someone asks: with Save on its
+  page (which says "Saved in Your reels on this phone until 9 January"), or by having Pixel Reel on their home screen, where each reel they
   open is kept for them. A kept reel is its page, its `play.json` and its recordings, in a
   store of its own (`KEPT` there, `REELS` in the worker: the same name). The worker still
   asks the service first, and answers from the kept copy only when the service cannot be
@@ -254,7 +254,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `site-what`, `site-how`, `site-who`, `site-comfy`, `site-peter`, `site-make`, `site-good`, `site-phone`, `site-questions` | "Make a pixel reel about this", one for each part of the home page. With `site-open`, they are also "Watch this whole page". |
 | `site-make-here` | "Make a pixel reel about this" beside the make-one box where the box makes the reel itself (Make it right here): it takes `site-make`'s place there, and in "Watch this whole page". |
 | `site-how-here`, `site-good-here` | How it works and Good to know where the service makes reels itself: the first step is asking right here, not adding it to Claude, and a reel is deleted sooner under Your reels. Each takes the place of `site-how` or `site-good`, as `site-make-here` does, and the page's own words say the same (`howStepsHtml` and `deletereel` in `service/site.mjs`). |
-| `site-questions-here` | The questions where the service makes reels itself: "Do I need Claude?" is answered "No. You can make one right here", and "Can I keep it?" with Keep it on this phone. It takes `site-questions`' place there, as `site-make-here` does, and the page's own answers say the same (`needclaude`, `keepreel` in `service/site.mjs`). |
+| `site-questions-here` | The questions where the service makes reels itself: "Do I need Claude?" is answered "No. You can make one right here", and "Can I keep it?" with Save under the reel. It takes `site-questions`' place there, as `site-make-here` does, and the page's own answers say the same (`needclaude`, `keepreel` in `service/site.mjs`). |
 | `site-open` | The reel for "It is all open", and the code typing out beside it. |
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
@@ -6224,3 +6224,23 @@ they were not checked by speech-to-text this time.
 | Make it comfy on a 390 phone at Safari's 150% (260 x 563) with the biggest letters, at its choice of letters: main (left), "OpenDyslexic" past the panel's edge and a scrollbar sideways along its foot, and now (right), as big as its card has room for |
 | --- |
 | ![Two pictures of the Make it comfy panel: Make it comfy and Done at the top, then the choices of letters Atkinson and OpenDyslexic, then Size and Normal. On the left the OpenDyslexic card runs out of the panel's right edge and a grey scrollbar runs along the bottom; on the right the card ends inside the panel like the others, its word a little smaller, and there is no scrollbar.](log/v315-comfy-on-a-zoomed-phone.jpg) |
+
+### Version 316
+
+- **Copy link and Save, in Olly's words.** Under a reel, Send it to someone did not say what
+  it did, and Keep it on this computer was a puzzle (Olly, 11 December 2026). Now every Send
+  it to someone, under a reel, at its end, on an example's page and in the player over the
+  home page, is **Copy link**, and copies the link, on a phone too, where it handed the link to
+  the phone's own way of sending; the button keeps its words, and "Link copied. Now paste it
+  into an email or a message." is said under it, in the room kept for it (in the player over
+  the home page, "Link copied." beside it, where it fits without the player growing: under it,
+  that player grew taller than the screen at 1280 x 800, and its own room is kept on a phone).
+  Keep it on this computer is **Save**, and "Saved in Your reels on this computer until 10
+  January." is said under it; saved, it is Take it off, beside that line. The questions, the
+  page about the app, the offline page and the privacy page say Save, and the two reels that
+  said Keep it aloud were recorded again. The other ways to send, which do not say copy (Send
+  it to them, Send it to my computer), still use a phone's own way.
+
+| A made reel's page at 1280 x 800 after Copy link (top) and Save (under it), main (left) and now (right); and on a 390 phone, after Copy link on main, after Copy link now, and after Save now |
+| --- |
+| ![Under a reel on main: a gold Link copied button, Keep it on this computer and Make another reel, the words Now paste the link into an email or a message; then Take it off this computer with Kept on this computer until 10 January. It will play with no internet. Now: a gold Copy link, Save and Make another reel, with Link copied. Now paste it into an email or a message.; then Copy link, Take it off and Make another reel with Saved in Your reels on this computer until 10 January. Under them the same on a phone, the buttons one under the other, the words straight under the button pressed.](log/v316-copy-link-and-save.jpg) |

@@ -57,73 +57,43 @@ export function countSent(how, path) {
 }
 
 /**
- * What to say after sendReel: nothing when a phone took over, or when they changed their mind.
- * Copied, what to do next, as the button pressed says Link copied itself (sayOnButton): the two
- * said it twice, one over the other (round 50).
+ * What to say after sendReel, on the line under the button pressed: nothing when a phone took over, or when they changed
+ * their mind. Copied, that it was and what to do next: a button saying Link copied over a line saying what next said
+ * it in two places, and Send it to someone did not say it copied at all, so it is Copy link (Olly, 11 December 2026).
  */
-export const sentWords = (how, url) => ({ copied: 'Now paste the link into an email or a message.', failed: `That did not copy. The link is ${url}` })[how] ?? '';
+export const sentWords = (how, url) => ({ copied: 'Link copied. Now paste it into an email or a message.', failed: `That did not copy. The link is ${url}` })[how] ?? '';
 
 /**
  * Says `words` in `says`, and empties what the other lines of its row said (<p class="watch-sent">): a row says one thing,
- * the latest. Under a reel, Keep pressed after Send said its words on a line of their own under Send's, which moved what
- * is under them down a line (round 123, Lee); now they take the room Send's had (site.css).
+ * the latest. Under a reel, Save pressed after Copy link said its words on a line of their own under Copy link's, which
+ * moved what is under them down a line (round 123, Lee); now they take the room Copy link's had (site.css).
  */
 export function sayInRow(says, words) {
   says.textContent = words;
   if (words) for (const other of says.parentElement?.children ?? []) if (other !== says && other.classList?.contains('watch-sent')) other.textContent = '';
 }
 
-/** How long a button that has copied a link says so. */
-export const COPIED_MS = 4000;
-const saying = new WeakMap();   // a button saying something for a while: when it stops
-
-/**
- * Has `button` say `words` for `ms`, then its own `label` again: an answer where the eye is
- * when it is pressed, as the words saying it elsewhere may be off the screen (a Send under a
- * reel's last picture says it under the reel). It keeps its width while it does, so nothing
- * beside it moves; pressed again, it says it for longer.
- */
-export function sayOnButton(button, words, label, ms = COPIED_MS, { set = setTimeout, clear = clearTimeout } = {}) {
-  if (saying.has(button)) clear(saying.get(button));
-  else button.style.minWidth = `${button.getBoundingClientRect().width}px`;
-  button.textContent = words;
-  saying.set(button, set(() => {
-    saying.delete(button);
-    button.textContent = label;
-    button.style.minWidth = '';
-  }, ms));
-}
-
 /** A phone's own way of sending things (to WhatsApp, to a message), or null on a computer, which copies the link. */
 export const phoneShare = () => (navigator.share && matchMedia('(pointer: coarse)').matches ? (what) => navigator.share(what) : null);
 
 /**
- * The Send buttons of `buttons` that send what `button` does: the same name, page and words.
- * A reel's page has two, one over the end of the reel and one under it.
- */
-export const sameSends = (buttons, button) => buttons.filter(({ dataset: one }) =>
-  one.send === button.dataset.send && one.path === button.dataset.path && one.words === button.dataset.words);
-
-/**
  * Wakes every <button data-send="A reel's name" data-says="#where-to-say-so">: pressed, it
  * passes on the page it is on, or the page at data-path, with the words in data-words if it
- * has any. Once it has copied the link, it says so itself, and so does any other button
- * that sends the same thing, so that no Send still offers to do what has been done.
+ * has any, and says how that went. One with data-copy-link (Copy link, under a reel) always
+ * copies the link, as it says, where the others hand it to a phone's own way of sending.
  */
 export function startSending() {
-  const buttons = [...document.querySelectorAll('button[data-send]')], labels = new Map(buttons.map((button) => [button, button.textContent]));
-  for (const button of buttons) {
-    const says = document.querySelector(button.dataset.says);
+  for (const button of document.querySelectorAll('button[data-send]')) {
+    const says = document.querySelector(button.dataset.says), share = () => (button.hasAttribute('data-copy-link') ? null : phoneShare());
     // <p data-room> keeps room for what it will say where the link is copied, so nothing moves when it does (a
-    // reel's end); a phone hands the link to its own way of sending, and says nothing, so there it keeps none
-    if (says?.hasAttribute('data-room')) says.dataset.room = phoneShare() ? '' : sentWords('copied');
+    // reel's end); a phone that hands the link to its own way of sending says nothing, so there it keeps none
+    if (says?.hasAttribute('data-room')) says.dataset.room = share() ? '' : sentWords('copied');
     button.hidden = false;
     button.addEventListener('click', async () => {
       const path = button.dataset.path ?? location.pathname, url = location.origin + path;
-      const how = await sendReel(button.dataset.send, url, { share: phoneShare(), words: button.dataset.words ?? null });
+      const how = await sendReel(button.dataset.send, url, { share: share(), words: button.dataset.words ?? null });
       countSent(how, path);
       sayInRow(says, sentWords(how, url));
-      if (how === 'copied') for (const one of sameSends(buttons, button)) sayOnButton(one, 'Link copied', labels.get(one));
     });
   }
 }

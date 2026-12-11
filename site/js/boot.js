@@ -47,12 +47,9 @@
   // scripts, or a voice, site.css keeps it out of sight.
   if (globalThis.speechSynthesis && globalThis.SpeechSynthesisUtterance) root.dataset.speech = 'yes';
   // That the scripts are on, so what needs them is there from the start, the button to fill the
-  // screen and Send, rather than appearing once they have run and pushing what is under them
-  // down (round 108); without them, site.css keeps those out of sight. And how Send passes a link
-  // on (send.js, phoneShare): to a phone's own way of sending, which says nothing on the page, or
-  // by copying it, which says so under the button, in room kept for it where it will say it.
+  // screen and Copy link, rather than appearing once they have run and pushing what is under them
+  // down (round 108); without them, site.css keeps those out of sight.
   root.dataset.scripts = 'on';
-  root.dataset.sharing = globalThis.navigator?.share && globalThis.matchMedia?.('(pointer: coarse)').matches ? 'phone' : 'copy';
   // And how My notes' microphone can hear here, as notes.js will find (speechHere, and canRecord
   // in hearing.js): the browser's own speech recognition, but in Brave, or by recording for the
   // service to write down, where its page says the service can (data-mic, site.css). So the

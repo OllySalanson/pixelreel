@@ -89,8 +89,8 @@
     },
     {
       "title": "No internet? No bother",
-      "caption": "Kept reels still play.",
-      "say": "It works with no internet, too. Press Keep it under a reel, and it stays on your phone. So it still plays on the train.",
+      "caption": "Saved reels still play.",
+      "say": "It works with no internet, too. Press Save under a reel, and it stays on your phone. So it still plays on the train.",
       "picture": {
         "type": "icons",
         "items": [

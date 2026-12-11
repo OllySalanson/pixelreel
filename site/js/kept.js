@@ -74,11 +74,12 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
 export const keptWords = (ms, expires) => (expires ? `${lengthWords(ms)}, until ${DAY.format(new Date(expires))}` : lengthWords(ms));
 
 /**
- * What a reel's page says once it is kept on `here` ("this computer"), with the day it goes, as the line under it says it
- * is deleted: "Kept on this computer. It will play with no internet." over "It is deleted on 9 January." read as two
- * answers, kept for good or not (round 154, Lee). The kept copy goes that day with the service's own (sw.js).
+ * What a reel's page says once Save has kept it on `here` ("this computer"): where it went, and until when, as the line under
+ * it says it is deleted: "Kept on this computer. It will play with no internet." over "It is deleted on 9 January." read as
+ * two answers, kept for good or not (round 154, Lee). The copy goes that day with the service's own (sw.js). Keep it on this
+ * computer was a puzzle, so it is Save, and this says where to find it again (Olly, 11 December 2026).
  */
-export const keptSays = (here, expires) => `Kept on ${here}${expires ? ` until ${DAY.format(new Date(expires))}` : ''}. It will play with no internet.`;
+export const keptSays = (here, expires) => `Saved in Your reels on ${here}${expires ? ` until ${DAY.format(new Date(expires))}` : ''}.`;
 
 /**
  * The button on a made reel's page that keeps it, or lets it go: <button id="watch-keep">,
@@ -91,14 +92,14 @@ function startKeeping(holder) {
   const here = `this ${deviceName(navigator)}`;
   let kept = false, busy = false, until = null;
   // both of its labels are in the button, one unseen (site.css, .btn-two), so it keeps one width: "Remove it from this
-  // computer" was wider than "Keep it on this computer", and pushed Make another reel to a row of its own (round 75, Jo)
+  // computer" was wider than the one it took the place of, and pushed Make another reel to a row of its own (round 75, Jo)
   if (button.children.length !== 2) {   // a page kept from before it had them
     button.replaceChildren(document.createElement('span'), document.createElement('span'));
     button.classList.add('btn-two');
   }
   const [keepIt, takeIt] = button.children;
-  keepIt.textContent = `Keep it on ${here}`;
-  takeIt.textContent = `Take it off ${here}`;
+  keepIt.textContent = 'Save';
+  takeIt.textContent = 'Take it off';   // beside the line that says where: Saved in Your reels on this computer
   const show = () => { keepIt.classList.toggle('on', !kept); takeIt.classList.toggle('on', kept); };
   const keep = async () => {
     ({ expires: until } = await keepReel(id));
@@ -127,7 +128,7 @@ function startKeeping(holder) {
         kept = false;
         sayInRow(says, `Taken off ${here}.`);
       } else {
-        sayInRow(says, 'Keeping it. One moment.');
+        sayInRow(says, 'Saving it. One moment.');
         await keep();
       }
     } catch {
