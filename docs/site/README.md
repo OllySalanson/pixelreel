@@ -6615,3 +6615,20 @@ they were not checked by speech-to-text this time.
 | A reel on a phone thirty seconds in, untouched: main (left), the phone has dimmed its screen and will lock; now (right) the screen stays on until the reel is paused or ends |
 | --- |
 | ![Two pictures of the home page's reel on a phone. The left one is almost black. The right one shows the reel playing its first scene, Hello, with its keys under it.](log/v333-screen-awake.jpg) |
+
+### Version 334
+
+- **Two quick presses on a key are two presses, never a zoom.** A phone's browser takes two
+  quick taps in one place as "make this bigger", and an iPhone does so even on a button: Next
+  pressed twice to skip a scene could jump the whole page to twice its size, the reel half off
+  the screen, with nothing to say how to get back (overnight round 11, a child who presses
+  everything twice, and a teenager skipping on). No app does that to its own keys. Every key,
+  button and thing to write in now tells the phone that two taps on it are two presses. Two
+  fingers still make the page as big as anyone needs, one finger still moves it, and two taps
+  on words still bring them closer where the phone does that: only the keys changed. In
+  Chromium at 390 wide Next pressed twice goes on two scenes and the page stays its size; the
+  zoom itself is an iPhone's, and has not been watched on one, before or after.
+
+| The home page's reel on a 390 wide phone after Next was pressed twice, quickly: two scenes on, and the page its own size |
+| --- |
+| ![A reel on a phone at its third scene, The idea, with the keys Back, Pause, Next and Sound on under it, all in view at their usual size.](log/v334-two-taps.jpg) |
