@@ -983,7 +983,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 /* ---------------------------------------------------------------- the page a shared reel is watched on */
 .watch { padding-block: clamp(1.75rem, 3.5vw, 3rem) clamp(2.5rem, 5vw, 4rem); overflow: hidden; }
 /* as big as will leave the whole player on the screen: its picture, its words and its buttons,
-   and on a reel's own page the first row of buttons under it, Send it to someone first, with its
+   and on a reel's own page the first row of buttons under it, Copy link first, with its
    words on two lines (--room is all of the screen's height its picture does not take); never
    under 32rem, the narrowest that keeps its four buttons on one row (under it, Sound on went
    down a row and the player grew taller than the narrowing saved). Round 50: on a laptop the
@@ -1021,39 +1021,37 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 @container (width < 40rem) { .watch-foot .btn { width: calc(100% - var(--frame-room)); } }
 /* until its script wakes it the send button is not seen, but keeps its place, so nothing moves when it is */
 .watch-foot button[data-send][hidden] { display: inline-flex !important; visibility: hidden; }
-/* a button with two things to say, one at a time (Keep it, kept.js): both in one place, the one not said unseen, so it is
+/* a button with two things to say, one at a time (Save, kept.js): both in one place, the one not said unseen, so it is
    as wide as the wider and nothing beside or under it moves when it changes */
 .btn.btn-two { display: inline-grid; place-items: center; }
 .btn-two > span { grid-area: 1 / 1; }
 .btn-two > span:not(.on) { visibility: hidden; }
 .watch-sent { font-weight: 700; color: var(--gold); }
 .watch-sent:empty { display: none; }
-/* what Send did keeps its room where the link is copied (send.js), as the end card's does: said, it moved Too much to
-   take in? and the small print 35 pixels down (round 75, Jo). Keep's words have that room while Send has said nothing, and
-   the two say one thing at a time, the latest (sayInRow, send.js), so Keep after Send moves nothing either (round 123, Lee) */
+/* what Copy link did keeps its room (send.js), as the end card's does: said, it moved Too much to take in? and the small
+   print 35 pixels down (round 75, Jo). Save's words have that room while Copy link has said nothing, and the two say one
+   thing at a time, the latest (sayInRow, send.js), so Save after Copy link moves nothing either (round 123, Lee) */
 .watch-sent[data-room]:not([data-room='']):empty { display: block; }
 .watch-sent[data-room]:empty::before { content: attr(data-room); visibility: hidden; }
 #watch-sent:empty:has(~ #watch-keep-says:not(:empty)) { display: none; }
 /* and it is a row of its own under a made reel, whatever is said in it: as wide as its words, a short one sat beside the
    last button where it fitted, and a long one under them, so the room moved. In OpenDyslexic at 1280 x 800 Kept on this
-   computer pushed Too much to take in? 35 pixels down; spaced widest, Taken off this computer sat on Make another reel's
+   computer (Save's words then) pushed Too much to take in? 35 pixels down; spaced widest, Taken off this computer sat on Make another reel's
    row and pulled it 57 pixels up (round 149, Maureen). Not an example's, Send alone, where its words fit beside it and no
    room is kept */
 .watch-foot > .row:has(> #watch-keep-says) > .watch-sent { flex-basis: 100%; }
-/* where the row's buttons go one under the other, that room is straight under Send, so what it says is under the button
-   pressed: after them all, with Chrome's letters at Very large on a laptop it came 250 pixels under Send, past the foot of
-   the screen, and Link copied said nothing of what to do next (round 149, Maureen). Keep's words have it too, over Keep.
-   Not on a phone that shares (boot.js), whose own sheet says it and where no room is kept */
+/* where the row's buttons go one under the other, that room is straight under Copy link, so what it says is under the
+   button pressed: after them all, with Chrome's letters at Very large on a laptop it came 250 pixels under it, past the foot
+   of the screen, and Link copied said nothing of what to do next (round 149, Maureen). Save's words have it too, over Save.
+   On a phone too, now that Copy link copies there rather than handing the link to the phone's own sheet */
 @container (width < 40rem) {
-  html:not([data-sharing='phone']) .watch-foot > .row:has(> #watch-keep-says) > * { order: 1; }
-  html:not([data-sharing='phone']) .watch-foot > .row:has(> #watch-keep-says) > :is(#watch-retry, [data-send]) { order: -1; }
-  html:not([data-sharing='phone']) .watch-foot > .row:has(> #watch-keep-says) > .watch-sent { order: 0; }
+  .watch-foot > .row:has(> #watch-keep-says) > * { order: 1; }
+  .watch-foot > .row:has(> #watch-keep-says) > :is(#watch-retry, [data-send]) { order: -1; }
+  .watch-foot > .row:has(> #watch-keep-says) > .watch-sent { order: 0; }
 }
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
    it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */
 .watch-foot [data-coming] { visibility: hidden; }
-/* the page is drawn with that room (reel.html), as its script keeps it: none where a phone sends the link its own way (boot.js) */
-html[data-sharing='phone'] .watch-sent[data-room]:empty { display: none; }
 .watch-again { margin-top: 0.5rem; }
 .watch-again > p:first-child { flex-basis: 100%; font-weight: 500; color: var(--cream); }
 /* a reel made from the notes left on another: the way back to that one, over the player */
@@ -1399,6 +1397,11 @@ dialog { color: var(--ink); }
 .theatre .reel { margin: calc(var(--u) * 2); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
 .theatre-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 1.1rem; }
 .theatre-foot p { color: var(--cream); font-weight: 500; }
+/* what Copy link did, Link copied, beside it where Want one of your own? stands for a reel with no page to copy, no
+   taller than the button: said only on the button, it was gone in four seconds; on a row of its own under it, the theatre grew
+   taller than the screen at 1280 x 800, and its player went up under its top */
+.theatre-foot .theatre-sent { flex: 1 1 0; min-width: min-content; margin: 0; font-size: 1rem; line-height: 1.3; font-weight: 700; color: var(--gold); }
+.theatre-foot .theatre-sent:empty { display: none; }
 /* A window under 60rem tall and wider than a phone (a laptop: 1280 x 720, 1366 x 768, 1536 x 864): the theatre is made tighter,
    so all of it, the foot too, is on the screen without scrolling inside it. Its picture is a
    little smaller (never so narrow that its buttons cannot share a row), the reel's name keeps
@@ -1809,6 +1812,9 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .specimen-cap { padding-inline: 0.9rem; }
   .theatre-in { padding: 1rem; }
   .theatre-foot .btn { width: calc(100% - var(--u) * 2); }
+  /* there Link copied is a row of its own, between the buttons: its room is kept while Copy link is there, or saying it made
+     the theatre 28 pixels taller and moved its player up 15 at 390 x 844 */
+  .theatre-foot #theatre-send:not([hidden]) + .theatre-sent:empty { display: block; min-height: 1lh; }
   /* a step's number stands over its card's top, flush with its left edge: hung out to the left as well, as on a
      computer, it stood 2 pixels from the screen's edge (round 65, Dev; round 75, Jo) */
   .step .step-n { left: 0; }

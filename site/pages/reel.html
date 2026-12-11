@@ -19,10 +19,10 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
       {{player:named}}
       <div class="reel-end" hidden>
         <p>The end.</p>
-        <button class="btn btn-gold" type="button" data-send="{{reeltitle}}" data-says="#end-sent">Send it to someone</button>
-        <!-- what Send did, where the eye is: on a computer, which copies the link, send.js keeps room for the words from the start -->
+        <button class="btn btn-gold" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#end-sent">Copy link</button>
+        <!-- what Copy link did, where the eye is: send.js keeps room for the words from the start -->
         <p class="reel-end-sent" id="end-sent" role="status" data-room></p>
-        <!-- for whoever was sent it, in place of Send and what it says (watch.js keeps one or the other): one of their own -->
+        <!-- for whoever was sent it, in place of Copy link and what it says (watch.js keeps one or the other): one of their own -->
         <a class="btn btn-gold" href="{{ownhref}}" data-own>{{owndo}}</a>
         <button class="btn btn-paper" type="button" data-again>Watch it again</button>
       </div>
@@ -36,14 +36,14 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <div class="watch-foot" data-quiet>
       <div class="row">
         <a class="btn btn-gold" id="watch-retry" href="/make" hidden>Try something else</a>
-        <button class="btn btn-gold" type="button" data-send="{{reeltitle}}" data-says="#watch-sent"{{sendshown}}>Send it to someone</button>
+        <button class="btn btn-gold" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#watch-sent"{{sendshown}}>Copy link</button>
         <a class="btn btn-paper" id="watch-video" href="/r/{{reelid}}/video.mp4" download{{videoshown}}>Save the video</a>
-        <!-- keeps the reel on this device, to play with no internet, or takes it off: kept.js names the device, says which, and
-             shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
-        <button class="btn btn-paper btn-two" type="button" id="watch-keep"{{keepshown}}><span class="on">Keep it on this {{reeldevice}}</span><span>Take it off this {{reeldevice}}</span></button>
+        <!-- saves the reel on this device, in Your reels, to play with no internet, or takes it off: kept.js says which, names the
+             device in what it says, and shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
+        <button class="btn btn-paper btn-two" type="button" id="watch-keep"{{keepshown}}><span class="on">Save</span><span>Take it off</span></button>
         <!-- the way back to the form, for whoever made this reel there, once it is made (site.css: boot.js says who is looking) -->
         <a class="btn btn-paper" id="watch-another" href="/make"{{anothershown}}>Make another reel</a>
-        <!-- what Send did, in room kept for it where the link is copied (send.js), so nothing under it moves when it is said -->
+        <!-- what Copy link did, in room kept for it (send.js), so nothing under it moves when it is said -->
         <p class="watch-sent" id="watch-sent" role="status" data-room="{{sentroom}}"></p>
         <p class="watch-sent" id="watch-keep-says" role="status"></p>
       </div>
@@ -55,7 +55,7 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
         <button class="btn btn-teal" type="button" data-remake="shorter">Make a shorter one</button>
         <p class="watch-sent" id="watch-again-says" role="status"></p>
       </div>
-      <!-- "kept" is left for the copy on the device (Keep it on this phone), so this says what the service does on the day: deletes it -->
+      <!-- "kept" and "saved" are left for the copy on the device (Save), so this says what the service does on the day: deletes it -->
       <p id="watch-kept"{{keptshown}}><span class="whole">Only people with this link can watch.</span> <span class="whole">It is deleted on <span id="watch-until">{{reeluntil}}</span>.</span></p>
     </div>
   </div>

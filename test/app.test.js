@@ -362,9 +362,9 @@ describe('a reel kept on the device', () => {
     assert.equal(keptWords(41_500, null), '41 seconds');
   });
 
-  it('says, once a reel is kept, until when, the day the line under it says it is deleted', () => {
-    assert.equal(keptSays('this computer', '2027-01-09T09:00:00.000Z'), 'Kept on this computer until 9 January. It will play with no internet.');
-    assert.equal(keptSays('this phone', null), 'Kept on this phone. It will play with no internet.', 'and nothing of a day where none is known');
+  it('says, once a reel is saved, where to find it and until when, the day the line under it says it is deleted', () => {
+    assert.equal(keptSays('this computer', '2027-01-09T09:00:00.000Z'), 'Saved in Your reels on this computer until 9 January.');
+    assert.equal(keptSays('this phone', null), 'Saved in Your reels on this phone.', 'and nothing of a day where none is known');
   });
 
   it('plays with no internet: its page, what its player asks for, and its recordings a part at a time', async () => {
@@ -431,15 +431,15 @@ describe('a reel kept on the device', () => {
 
   it('has a button on its page, out of sight until the reel is ready and there is somewhere to keep it', () => {
     const page = sitePage('reel', ORIGIN, { values: { reelid: ID, reeltitle: 'Tea' } });
-    assert.match(page, /<button class="btn btn-paper btn-two" type="button" id="watch-keep" hidden><span class="on">Keep it on this phone<\/span><span>Take it off this phone<\/span><\/button>/);
+    assert.match(page, /<button class="btn btn-paper btn-two" type="button" id="watch-keep" hidden><span class="on">Save<\/span><span>Take it off<\/span><\/button>/);
     assert.match(page, /<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
   });
 
-  it('keeps one width as it changes from Keep it to Take it off: both are in it, the one not said unseen', () => {
+  it('keeps one width as it changes from Save to Take it off: both are in it, the one not said unseen', () => {
     // "Remove it from this computer" was wider than "Keep it on this computer", and pushed Make another reel to a row
     // of its own, moving everything under it 45 pixels where the column is narrow (round 75, Jo)
     const kept = readFileSync(root('site/js/kept.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(kept, /keepIt\.textContent = `Keep it on \$\{here\}`;\n {2}takeIt\.textContent = `Take it off \$\{here\}`;/);
+    assert.match(kept, /keepIt\.textContent = 'Save';\n {2}takeIt\.textContent = 'Take it off';/);
     assert.match(kept, /const show = \(\) => \{ keepIt\.classList\.toggle\('on', !kept\); takeIt\.classList\.toggle\('on', kept\); \};/);
     assert.match(kept, /if \(button\.children\.length !== 2\) \{/, 'a page kept from before has them made');
     assert.doesNotMatch(kept, /button\.textContent =/, 'never its words wholesale, which would take both away');

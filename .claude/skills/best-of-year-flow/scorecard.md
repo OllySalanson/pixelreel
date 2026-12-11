@@ -747,22 +747,24 @@ as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down
    letters at 1366 x 650 the Add a note box is cut by the foot of the screen (Maureen). My notes
    is an empty column beside a reel being made, and Reelie stands still. Found on 9 December
    (not yet marked): the player says "Your reel is ready. Press Play to watch it." as soon as it
-   can play, while Peter is still recording, but Send it to someone, Keep it, Make another reel,
+   can play, while Peter is still recording, but Copy link, Save, Make another reel,
    Make a simpler one and Make my next reel come only once he has finished, 14 seconds later on
    `scripts/flow-stand.mjs` at live's pace (the service passes the chain on to a next reel only
    from one that is ready, so Make my next reel cannot come sooner as it stands).
 5. **Watch.** Clear and No dead ends: seven ways on at the end, two of them gold (Maureen),
    among them Make my next reel (Olly's) and Make another reel. Polish: with the biggest letters
-   at 1366 x 650 the player's keys are under the foot of the screen (Maureen); "Send it to
-   someone" over the picture and under it (Priya, Lee; Version 141 has them say Link copied
-   together). Version 185 took the last scene's words staying under the picture at the end
+   at 1366 x 650 the player's keys are under the foot of the screen (Maureen); Copy link (Send
+   it to someone until Version 316) over the picture and under it (Priya, Lee; each says Link
+   copied under it since Version 316). Version 185 took the last scene's words staying under the picture at the end
    (Priya): the end names the reel there. "Sound
    on" may read as a state (Sam, Lee). Kept: the end card's plain dark ground (a picture behind
    its words was tried in round 65, and the words lost their plain sky).
 6. **Share.** Polish 3 (Maureen): with the biggest letters at 1366 x 650 the Add a note box is
    cut by the foot of the screen, as in steps 3 to 5. At 4: nothing shows what the friend will
-   get, and the link itself is never shown (Priya, Sam, Lee); "paste" is taken as known; Link
-   copied stays on a raised gold button. Version 184 took the buttons under the player standing
+   get, and the link itself is never shown (Priya, Sam, Lee); "paste" is taken as known. Since
+   Version 316 (Olly's words) the button says Copy link and Link copied is said under it, not on
+   it, and Keep it on this computer is Save, with "Saved in Your reels on this computer until 9
+   January" under it. Version 184 took the buttons under the player standing
    8 pixels out past the frame's right edge on a phone (Dev).
 7. **Come back.** Polish (Maureen): Your reels' one card sits at the left of an empty page, its
    Play small in the corner (in its foot since Version 179), and with the biggest letters at
@@ -1623,3 +1625,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Phone, slow 3G: 1. Land | The styles are sent without their notes (Version 314): the make page's first visit on a 390 x 844 phone on slow 3G over HTTP/2, three runs each, main and now (drawn at 10.6 and 9.6 seconds, working at 10.9 and 10.0); the home page, the make page, a reel's page and the privacy page at 390 x 844 the same to the pixel as main's; the layout check on the home and make pages at all 27 settings; round P18 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Phone round P19 | Round P19 on a phone on the card: what a screen reader is told and in what order, and where a keyboard's focus goes, on the home page, the make page, an example's page and a made reel's page at 390 x 844, and a first reel made by touch with every live line logged; nothing to fix | as P16 | as P16 |
 | 11 Dec 2026 | Phone, Safari zoomed: 2. Understand | Make it comfy fits a phone zoomed in (Version 315): the panel at 260 x 563 and 195 x 422 at all 27 settings, main and now (at 260 it ran over at 9 settings, now 2; at 195 at 26, now 17, the biggest and widest), its letters choice at 260 with the biggest letters, main and now; the panel at 390 x 844, 360 x 740, 1280 x 800 and 844 x 390 at four settings each the same to the pixel as main's; the layout check on the make page at 390, 360 and 1280; round P20 on the card | as P16 | as P16 |
+| 11 Dec 2026 | Olly's words: 6. Share | Copy link and Save (Version 316): every Send it to someone is Copy link, which copies on a phone too and says Link copied under it (beside it in the theatre), and Keep it on this computer is Save, with Saved in Your reels on this computer until 10 January under it; both reels that said Keep it re-recorded and heard back by speech-to-text; measured on main and now at 1280 x 800 and 390 x 844 on a made reel's page, and the theatre's height and player at eight sizes; the layout check on the home page, a made reel's and an example's at 390, 1280 and 1366 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |

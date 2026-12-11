@@ -58,7 +58,7 @@ seen by whoever might get the link.
 - So that it opens with no internet, your browser keeps a copy of the pages of this site
   you have opened, and of the voice in any of its example reels you have played. The copies
   stay on your own device. They are never sent anywhere.
-- A reel someone made is kept on your device only if you ask, with the Keep button on its
+- A reel someone made is kept on your device only if you ask, with the Save button on its
   page. The copy goes on the day the reel is deleted. The same button removes it sooner.
 - If you share something to Pixel Reel from your phone's Share menu, it goes into the box
   on your phone. The sharing itself sends nothing to Pixel Reel.

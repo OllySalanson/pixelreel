@@ -462,9 +462,8 @@ const LONGEST_DAY = DAY.format(new Date(2026, 8, 30));   // 30 September: the ro
 
 /**
  * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard
- * how the reel stands, which the service knows already: Send once it is written, with room for what it says when it has
- * copied the link (none on a phone: site.css, boot.js); once it is made, Keep it on this device
- * (`reeldevice`, named as kept.js names it), the video if there is one, Too much to take in? where reels are made here, and
+ * how the reel stands, which the service knows already: Copy link once it is written, with room for what it says when it has
+ * copied the link; once it is made, Save, to keep it on this device, the video if there is one, Too much to take in? where reels are made here, and
  * the day it is deleted, and Make another reel where reels are made here, for whoever made it, which only their device knows
  * (boot.js says so, for site.css). As a made reel's page opened, they came in four goes over half a second, Keep last, between
  * two that were there, and the section under them moved down 169 pixels (round 108). The script names the day again, in the
@@ -473,13 +472,13 @@ const LONGEST_DAY = DAY.format(new Date(2026, 8, 30));   // 30 September: the ro
  * as Peter's last line was recorded, while the reel could already be played, and the section under them moved down 169
  * pixels again (round 126, Priya).
  */
-function reelFoot({ reelstate = '', here = 'off', reelexpires = '', reelvideo = '', reeldevice = 'phone' }) {
+function reelFoot({ reelstate = '', here = 'off', reelexpires = '', reelvideo = '' }) {
   const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
   const expires = (made || making) && reelexpires ? new Date(reelexpires) : null, day = expires && !Number.isNaN(expires.getTime()) ? DAY.format(expires) : '';
   return {
     sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), sentroom: escapeHtml(sentWords('copied')), videoshown: shown(made && reelvideo === 'ready'),
-    keepshown: shown(made, true), anothershown: shown(made && here === 'on', here === 'on'), reeldevice: escapeHtml(reeldevice),
+    keepshown: shown(made, true), anothershown: shown(made && here === 'on', here === 'on'),
     againshown: shown(made && here === 'on', here === 'on'), keptshown: shown(made && Boolean(day), true), reeluntil: made ? day : making ? day || LONGEST_DAY : ''
   };
 }
@@ -615,7 +614,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), deletereel: links.here === 'on' ? 'Or delete it now, under Your reels.' : 'Or ask Claude to delete it now.' });
   // the home page's questions, as they are answered by its reel of them (site-questions, or site-questions-here where reels are made here)
   Object.assign(links, links.here === 'on'
-    ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Keep it on this phone, and it plays with no internet.' }
+    ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save, and it plays with no internet.' }
     : { needclaude: 'Yes. Claude writes the scenes, so you need a Claude account. The free plan works.', keepreel: 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.' });
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
