@@ -1278,6 +1278,19 @@ round the phone card has nothing left of its own but Olly's questions: his words
 Add a note for a first question, the arrow beside Make my reel, the two makes) and the make page
 held sideways (round P15).
 
+Round P18, walked 11 December 2026 after Version 310, by touch on a 390 x 844 phone on a slow 3G
+connection (2 seconds' latency, 50 kilobytes a second, the processor slowed 4 times), over HTTP/2
+as the service is served, from landing to watching. A first visit draws the home page and the make
+page at about 10.6 seconds, and they work a third of a second later, so a tap is hardly ever lost
+(over HTTP/1.1 the page came at 7 seconds, and a tap on a thing to try then was lost). Make my reel, the wait
+("Claude is writing it") and the ready reel all came through. Fixed: the pictures ran on in silence
+while each of Peter's recordings came, then stood still at each scene's end (Version 311); and
+the styles were sent with their notes, more than half their weight, before anything could be drawn
+(Version 314: drawn at 9.6 seconds). Tried and not taken: sending no scripts ahead drew the page at
+6.8 seconds but left it taking no taps until 14.8. Still slow, and left: 10 seconds to a first
+picture on slow 3G is the fonts (68 kilobytes) and the scripts sent ahead (about 170) sharing the
+line with the styles. The marks stand as P16's.
+
 ## From a shared link: Jo (round 57)
 
 Walked 6 December 2026 on `scripts/flow-stand.mjs` after Version 170, as the fifth visitor
@@ -1578,3 +1591,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Phone, slow 3G: 5. Watch | On a slow connection, the pictures wait for the words (Version 311): the gas meter reel on a 390 x 844 phone on a slow 3G connection (2 seconds' latency, 50 kilobytes a second), its scene and clock a second at a time from Play to its fifth scene, main and now (on main the clock ran up to 3 seconds ahead of Peter at the start of each scene, then stood still at its end; now it holds at the start until he speaks); a fast connection, a second a second on both; the player page on slow 3G and fast, the same on both | as P16 | as P16 |
 | 11 Dec 2026 | Priya, Back and Forward: 4. Wait | The make page has a way back to the newest reel made there (Version 312): Back 3 seconds into the wait and from the made reel, at 1280 x 800 and on a 390 phone, Make my reel pressed where it stands, main and now; where the line stands and Try one's room at 1280 x 800, 1366 x 650, 1536 x 730, 1920 x 1080, the biggest letters at 1366 x 650, 390 and 360; the frame's top against a reel's page; the layout check on the make page at 390, 1280 and 1366 with the line there, at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
 | 11 Dec 2026 | Priya, a video link: 3. Start a first reel | A link to a video is said to be one as it is put in the box (Version 313): the line and Make my reel with the link pasted in, after pressing it, and with a question typed over it, at 1280 x 800, main and now; the layout check on the make page at 1280 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
+| 11 Dec 2026 | Phone, slow 3G: 1. Land | The styles are sent without their notes (Version 314): the make page's first visit on a 390 x 844 phone on slow 3G over HTTP/2, three runs each, main and now (drawn at 10.6 and 9.6 seconds, working at 10.9 and 10.0); the home page, the make page, a reel's page and the privacy page at 390 x 844 the same to the pixel as main's; the layout check on the home and make pages at all 27 settings; round P18 on the card | as P16 | as P16 |

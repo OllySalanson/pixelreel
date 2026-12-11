@@ -62,9 +62,37 @@ export function staticFile(path) {
   const kept = files.get(path);
   if (kept && kept.mtimeMs === stat.mtimeMs && kept.size === stat.size) return kept;
   const bytes = readFileSync(file), ext = extname(file);
-  const entry = { ...(TEXT.has(ext) ? squeezed(bytes) : { bytes }), type: TYPES[ext], keep: rule[1], mtimeMs: stat.mtimeMs, size: stat.size, tag: tagOf(bytes) };
+  const sent = ext === '.css' ? bareCss(bytes.toString('utf8')) : bytes;   // the styles' notes are for whoever changes them
+  const entry = { ...(TEXT.has(ext) ? squeezed(sent) : { bytes }), type: TYPES[ext], keep: rule[1], mtimeMs: stat.mtimeMs, size: stat.size, tag: tagOf(bytes) };
   files.set(path, entry);
   return entry;
+}
+
+/**
+ * Styles as a browser needs them: without their notes (comments), which were more than half
+ * of site.css even compressed (41 kilobytes with them, 18 without), all sent before a page can be drawn. On
+ * a phone on a slow connection that drew the make page a second later (round P18 on a phone).
+ * A note between two words leaves a space, so they stay two; quoted text is left as it is.
+ */
+export function bareCss(css) {
+  let out = '', i = 0;
+  while (i < css.length) {
+    const c = css[i];
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < css.length && css[j] !== c && css[j] !== '\n') j += css[j] === '\\' ? 2 : 1;
+      out += css.slice(i, j + 1);
+      i = j + 1;
+    } else if (c === '/' && css[i + 1] === '*') {
+      const end = css.indexOf('*/', i + 2);
+      i = end < 0 ? css.length : end + 2;
+      if (out && !/\s$/.test(out) && i < css.length && !/\s/.test(css[i])) out += ' ';
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out.replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n');
 }
 
 /** A tag that changes when the bytes do, for a browser to say which copy it has. */
