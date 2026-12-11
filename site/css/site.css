@@ -825,6 +825,15 @@ html[data-paper="night"] .letter-title { color: #25272c; }
    posters in a row are as tall as each other, and a box to rename one grows only the row under them */
 .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.25rem; }
 .mine-reel { grid-row: span 2; grid-template-rows: subgrid; }
+.mine-reel[hidden] { display: none; }
+/* with many reels (boot.js and mine.js say so), a line to find one by its name: over the list, as wide as a poster and a
+   half at most, drawn as the box a reel is renamed in. Out of sight with few reels, which are all in sight anyway */
+.mine-find { display: none; margin-top: 1.25rem; max-width: 28rem; }
+:root[data-many] .mine-find { display: block; }
+.mine-find-box { display: block; width: 100%; min-height: 3.25rem; padding: 0.6rem 0.8rem; font: 500 1.25rem/1.4 var(--font); letter-spacing: var(--tracking); color: var(--ink); background: var(--card); border: var(--u) solid var(--line); border-radius: 0; }
+.mine-find-box::placeholder { color: var(--ink-soft); opacity: 1; }
+.mine-found { margin-top: 1.25rem; font-weight: 600; }
+.mine-found[hidden] { display: none; }
 /* under a reel's card, from the card's left edge as it is seen, its frame's dark line, where the heading starts
    and Make another reel's edge: at the card's own edge, inside its frame, Rename stood 8 pixels in from all three
    (round 80, Lee). And 20 pixels under the card, clear of its shadow, as the row under a reel stands under its

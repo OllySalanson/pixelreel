@@ -21,6 +21,7 @@ import { canRecord } from '../site/js/hearing.js';
 import { speechHere } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
+import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, keepStarts, lengthWords, LONG_NAME, posterName, READY, ROOM, showOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
@@ -2394,6 +2395,15 @@ describe('before the page is drawn', () => {
     return { bar, page };
   };
 
+  it('says when a device has so many reels that Your reels has a line to find one by', () => {
+    const reels = (n) => JSON.stringify(Array.from({ length: n }, (_, i) => ({ id: `reel-${i}`, expires: i === 0 ? '2000-01-01T00:00:00Z' : null })));
+    assert.equal(boot({ mine: reels(8) }).page.html.dataset.many, 'yes', 'seven still kept, and one long gone');
+    assert.equal(boot({ mine: reels(7) }).page.html.dataset.many, undefined, 'six kept');
+    assert.equal(boot({ mine: reels(7) }).page.html.dataset.mine, 'yes');
+    assert.equal(boot({ mine: reels(1) }).page.html.dataset.mine, undefined, 'the one it had has gone');
+    assert.equal(boot().page.html.dataset.many, undefined);
+  });
+
   it('marks a reel\'s page whose poster was pressed a moment ago, so its big Play is not drawn before it starts', () => {
     const id = 'abcdefghijklmnopqrstuv', now = Date.now();
     const pressed = (note, at = `/r/${id}`) => { const asked = { note, timers: [] }; return { asked, html: boot({ at, asked }).page.html }; };
@@ -4242,6 +4252,32 @@ describe('the words for Claude', () => {
     assert.equal(lengthWords(76000), '1 minute 16');
     assert.equal(lengthWords(75900), '1 minute 15', 'whole seconds, as the clock in the player counts them');
     assert.equal(lengthWords(125000), '2 minutes 5');
+  });
+});
+
+describe('Find a reel, on Your reels', () => {
+  const page = readFileSync(root('site/pages/yours.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
+
+  it('is one line to write in, over the list, named for a screen reader', () => {
+    assert.match(page, /<div class="mine" id="mine" hidden>\s*<!--[\s\S]*?-->\s*<form class="mine-find" id="mine-find" role="search">\s*<input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">\s*<\/form>\s*<p class="mine-found" id="mine-found" hidden>None of your reels is called that\.<\/p>\s*<ul class="posters mine-list"/);
+    assert.equal(page.match(/<p class="mine-found" id="mine-found" hidden>([^<]+)</)[1], foundWords(0), 'the page and the screen reader are told the same');
+  });
+
+  it('is there only with many reels, from before the page is drawn', () => {
+    assert.match(css, /\n\.mine-find \{ display: none; [^}]*\}\n:root\[data-many\] \.mine-find \{ display: block; \}/);
+    assert.match(readFileSync(root('site/js/boot.js'), 'utf8'), /if \(kept\.length >= 7\) root\.dataset\.many = 'yes';/);
+    assert.equal(FIND_FROM, 7, 'boot.js counts as mine.js does');
+    assert.match(mine, /if \(many\) document\.documentElement\.dataset\.many = 'yes';\n {4}else \{ delete document\.documentElement\.dataset\.many; findBox\.value = ''; \}/, 'and goes, emptied, once reels are deleted down to few');
+  });
+
+  it('puts the others out of sight without drawing the list again, and a reel out of sight takes no room', () => {
+    assert.match(mine, /item\.hidden = !findsReel\(item\.called, findBox\.value\);/);
+    assert.match(css, /\n\.mine-reel\[hidden\] \{ display: none; \}/);
+    assert.match(mine, /list\.replaceChildren\(\.\.\.items\);\n {4}narrow\(\);/, 'a list drawn again (a rename, a delete) is still narrowed');
+  });
+
+  it('is drawn as the box a reel is renamed in, its hint in the soft ink that can be read', () => {
+    assert.match(css, /\n\.mine-find-box \{ display: block; width: 100%; min-height: 3\.25rem; padding: 0\.6rem 0\.8rem; font: 500 1\.25rem\/1\.4 var\(--font\); letter-spacing: var\(--tracking\); color: var\(--ink\); background: var\(--card\); border: var\(--u\) solid var\(--line\); border-radius: 0; \}\n\.mine-find-box::placeholder \{ color: var\(--ink-soft\); opacity: 1; \}/);
   });
 });
 

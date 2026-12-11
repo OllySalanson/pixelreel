@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { calledMine, deleteMine, forgetMine, freshTitles, keptDay, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from '../site/js/mine.js';
+import { calledMine, deleteMine, forgetMine, freshTitles, keptDay, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -160,5 +160,40 @@ describe('the day a reel is kept until', () => {
     assert.equal(keptDay('2027-01-09T10:00:00Z'), '9\u00a0January');
     assert.equal(keptDay(Date.UTC(2026, 11, 24, 12)), '24\u00a0December');
     assert.match(readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8'), /reel\.expires \? `Kept until \$\{keptDay\(reel\.expires\)\}` : ''/, 'on Your reels');
+  });
+});
+
+describe('finding a reel among many', () => {
+  // overnight round 2, someone with Pixel Reel open all day: fourteen reels were 3,000 pixels of posters on a computer
+  // and 6,000 on a phone, with nothing to find one by but looking at each
+  it('finds a reel by any part of its name, whatever the size of the letters', () => {
+    assert.equal(findsReel('How to read your gas meter', 'gas'), true);
+    assert.equal(findsReel('How to read your gas meter', 'GAS Meter'), true);
+    assert.equal(findsReel('How to read your gas meter', 'met'), true, 'part of a word, as it is being written');
+    assert.equal(findsReel('How to read your gas meter', 'tea'), false);
+  });
+
+  it('wants every word written, in any order, and minds no spaces or accents', () => {
+    assert.equal(findsReel('How to make a proper cup of tea', 'tea  proper'), true);
+    assert.equal(findsReel('How to make a proper cup of tea', 'tea volcano'), false);
+    assert.equal(findsReel('Café opening hours', 'cafe'), true);
+    assert.equal(findsReel('Cafe opening hours', 'café'), true);
+    assert.equal(findsReel('  Tea,   for Mum ', ' tea, for'), true);
+  });
+
+  it('finds every reel while nothing is written', () => {
+    for (const nothing of ['', '   ', null, undefined]) assert.equal(findsReel('Why the sky is blue', nothing), true);
+    assert.equal(findsReel('', 'sky'), false);
+    assert.equal(findsReel(undefined, ''), true);
+  });
+
+  it('says how many it found, for a screen reader', () => {
+    assert.equal(foundWords(0), 'None of your reels is called that.');
+    assert.equal(foundWords(1), '1 reel found.');
+    assert.equal(foundWords(3), '3 reels found.');
+  });
+
+  it('is offered from seven reels, which is more than a computer shows at once', () => {
+    assert.equal(FIND_FROM, 7);
   });
 });
