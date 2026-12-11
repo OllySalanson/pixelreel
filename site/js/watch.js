@@ -62,6 +62,7 @@ export function startWatching() {
   if (!holder) return;
   const id = holder.dataset.watch, root = holder.querySelector('.reel');
   const player = new ReelPlayer(root), says = document.getElementById('watch-says');
+  player.takePageKeys();   // the page is this reel's: Space plays it wherever the keyboard is
   const big = root.querySelector('.reel-big'), words = root.querySelector('.reel-words p');
   const heading = document.getElementById('watch-title'), name = root.querySelector('.reel-title');
   const mine = mineStorage();

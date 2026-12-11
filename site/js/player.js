@@ -109,6 +109,26 @@ export function fitCanvas(canvas) {
 /** Whether a press is the second (or third) of a double-click, as the browser counts it; never a key's, which counts 0. */
 export const secondOfTwo = (e) => e.detail > 1;
 
+/** What Space presses, so the reel leaves it alone there. */
+const PRESSED_BY_SPACE = 'button, summary, [role="button"]';
+/** Where a key is somebody writing or choosing, or in a panel over the page: never the reel's. */
+const KEYS_ITS_OWN = 'input, textarea, select, [contenteditable], dialog';
+
+/**
+ * What a key asks of a reel: 'toggle' (Space, or K as on a video's page), 'next' and 'back'
+ * (the arrows), 'sound' (M), 'full' (F), 'leave' (Escape, from a screen it fills where the
+ * browser could not), or null. Never with Ctrl, Alt or the command key, which are the
+ * browser's; nor Space on a button (`onButton`), which presses the button.
+ */
+export function keyAsks({ key = '', altKey = false, ctrlKey = false, metaKey = false } = {}, { onButton = false, filling = false } = {}) {
+  if (altKey || ctrlKey || metaKey) return null;
+  if (key === ' ') return onButton ? null : 'toggle';
+  if (key === 'ArrowRight') return 'next';
+  if (key === 'ArrowLeft') return 'back';
+  if (key === 'Escape') return filling ? 'leave' : null;
+  return { k: 'toggle', m: 'sound', f: 'full' }[key.toLowerCase()] ?? null;
+}
+
 /** A move to another scene asked for with a key: told to a screen reader even while Peter talks (sceneNews). */
 function asking(site, move) {
   site.asked = true;
@@ -238,16 +258,7 @@ export class ReelPlayer {
       this.fullKey.onclick = () => this.toggleFull();
       this.root.addEventListener('fullscreenchange', () => this.filled(document.fullscreenElement === this.root));
     }
-    this.root.addEventListener('keydown', (e) => {
-      if (!this.player || e.altKey || e.ctrlKey || e.metaKey || e.target === this.seek) return;
-      const onButton = e.target instanceof HTMLButtonElement;
-      if (e.key === ' ' && !onButton) { e.preventDefault(); this.toggle(); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); onward(); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); this.backward(); }
-      else if (e.key.toLowerCase() === 'm') this.player.toggleMuted();
-      else if (e.key.toLowerCase() === 'f' && this.fullKey) this.toggleFull();
-      else if (e.key === 'Escape' && this.root.classList.contains('is-filling')) { e.preventDefault(); e.stopPropagation(); this.toggleFull(); }   // not the dialog it may be in
-    });
+    this.root.addEventListener('keydown', (e) => this.keyed(e));
 
     const toPointer = (e) => {
       const box = this.seek.getBoundingClientRect();
@@ -280,6 +291,38 @@ export class ReelPlayer {
       e.preventDefault();
       this.intro = false;
       asking(this, () => this.player.seek(to));
+    });
+  }
+
+  /**
+   * A key pressed for the reel: Space or K plays and pauses it, the arrows go on and back a
+   * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills.
+   */
+  keyed(e) {
+    if (!this.player || e.target === this.seek) return;
+    const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
+    if (!asks) return;
+    if (asks !== 'sound' && asks !== 'full') e.preventDefault();   // Space moves the page no further
+    if (asks === 'toggle') this.toggle();
+    else if (asks === 'next') this.onward();
+    else if (asks === 'back') this.backward();
+    else if (asks === 'sound') this.player.toggleMuted();
+    else if (asks === 'full') { if (this.fullKey) this.toggleFull(); }
+    else if (asks === 'leave') { e.stopPropagation(); this.toggleFull(); }   // not the dialog it may be in
+  }
+
+  /**
+   * Has the reel take its keys wherever on the page the keyboard is, not only once it is in
+   * the player: for a page that is one reel's, as a video's page does and as the player in a
+   * chat does (src/main.js). On a made reel's page at 1280 x 800, Space, K, the arrows, M and F
+   * did nothing until the player had been clicked (overnight round 1, a first visit). Not while
+   * someone is writing (My notes), nor in a panel over the page, nor Space on a button, which
+   * presses it.
+   */
+  takePageKeys() {
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || this.root.contains(e.target) || e.target?.closest?.(KEYS_ITS_OWN)) return;
+      this.keyed(e);
     });
   }
 

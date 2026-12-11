@@ -49,7 +49,9 @@ startKept();   // before the page a reel is watched on asks for its reel, so it 
 startWatching();
 startSignal();
 for (const root of document.querySelectorAll('main .reel[data-reel]')) {
-  new ReelPlayer(root).load(root.dataset.reel).catch((err) => console.error(err));
+  const player = new ReelPlayer(root);
+  if (root.closest('section.watch')) player.takePageKeys();   // an example's own page is that reel's, as a made reel's is
+  player.load(root.dataset.reel).catch((err) => console.error(err));
 }
 // On paper a closed question has no answer: open them all for the printing, and close again the ones that were.
 addEventListener('beforeprint', () => {

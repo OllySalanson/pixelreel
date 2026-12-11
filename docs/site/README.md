@@ -6325,3 +6325,21 @@ they were not checked by speech-to-text this time.
 | The make page at 1280 x 800 after "why is the sea salty" is typed without clicking anything: main (left), nothing; now (right), in the line, with Make my reel gold |
 | --- |
 | ![Two pictures of the make page: the player saying Make a reel beside My notes. On the left My notes shows four things to try, an empty Add a note line and a dark Make my reel button. On the right the line says why is the sea salty with its caret after it, and Make my reel is gold.](log/v320-type-anywhere.jpg) |
+
+### Version 321
+
+- **A reel's keys work wherever on its page the keyboard is.** Space plays and pauses a reel,
+  the arrows move a scene, M switches the sound and F fills the screen, but only once the
+  keyboard was in the player. On a made reel's page opened from its link at 1280 x 800, with
+  nothing clicked yet, Space moved the page 616 pixels down, the reel out of sight and not
+  playing, and the other keys did nothing (overnight round 1, a first visit on a laptop): a
+  video's page plays on Space from the moment it opens. Now a made reel's page and an example's
+  own page, each of which is one reel's, take the reel's keys from the whole page, as the player
+  in a chat always has, and K plays and pauses too, as it does on a video's page. A key written
+  in My notes is still a letter, Space on a button still presses that button, the menu and
+  Make it comfy keep their own keys, and while a reel is still being made Space moves the page
+  as before. The home page and the make page, which are not one reel's, are as they were.
+
+| A made reel's page at 1280 x 800, opened from its link, after Space is pressed with nothing clicked: main (left), the page has moved down and the reel is not playing; now (right), the reel plays |
+| --- |
+| ![Two pictures of a made reel's page. On the left the page has scrolled down past the top of the player to the buttons under it and the start of the printed sheet. On the right the page is where it opened, the reel's first scene playing, its bar begun and its Play key saying Pause.](log/v321-keys-anywhere.jpg) |
