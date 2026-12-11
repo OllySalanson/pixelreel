@@ -6,6 +6,9 @@
 // chat-stand-in.html) that frames the player and speaks the chat's side of the MCP Apps
 // protocol: it answers ui/initialize, hands over make_reel's result, and sizes the frame as
 // the player asks. Open the page in a browser to watch the reel being recorded and played.
+// Like Claude, it frames the player in a sandbox under the content security policy the
+// MCP Apps spec builds from the player's `_meta.ui.csp`, so a recording or a request the
+// policy would stop in a chat is stopped here too.
 // No test can see this page, so look at it after any change to src/main.js or service/app-bridge.js.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { EXAMPLE_REEL } from '../service/mcp.mjs';
@@ -25,7 +28,16 @@ async function rpc(method, params) {
 }
 
 const inPage = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
-const player = (await rpc('resources/read', { uri: 'ui://pixelreel/player.html' })).contents[0].text;
+const resource = (await rpc('resources/read', { uri: 'ui://pixelreel/player.html' })).contents[0];
+// the policy the MCP Apps spec (2026-01-26) has a host build from what the page asks for
+const csp = resource._meta?.ui?.csp ?? {};
+const resources = (csp.resourceDomains ?? []).join(' '), connects = (csp.connectDomains ?? []).join(' ');
+const policy = [
+  "default-src 'none'", `script-src 'self' 'unsafe-inline' ${resources}`, `style-src 'self' 'unsafe-inline' ${resources}`,
+  `img-src 'self' data: ${resources}`, `font-src 'self' data: ${resources}`, `media-src 'self' data: ${resources}`,
+  `connect-src ${connects || "'none'"}`, "frame-src 'none'", "object-src 'none'", "base-uri 'self'"
+].join('; ');
+const player = resource.text.replace(/<head>/i, `<head>\n<meta http-equiv="Content-Security-Policy" content="${policy.replace(/"/g, '&quot;')}">`);
 const reel = reelPath ? JSON.parse(readFileSync(reelPath, 'utf8')) : EXAMPLE_REEL;
 const result = await rpc('tools/call', { name: 'make_reel', arguments: reel });
 if (result.isError) throw new Error(result.content[0].text);
@@ -36,7 +48,7 @@ writeFileSync(out, `<!doctype html>
 <body style="margin:0;background:#f4f1ea;font:16px sans-serif;color:#333">
 <div style="max-width:720px;margin:24px auto;padding:0 16px">
 <p>Make me a pixel reel: ${reel.title.replace(/[<&]/g, '')}</p>
-<iframe id="app" style="width:100%;height:120px;border:0;border-radius:12px;background:#0b1220"></iframe>
+<iframe id="app" sandbox="allow-scripts allow-same-origin allow-forms" style="width:100%;height:120px;border:0;border-radius:12px;background:#0b1220"></iframe>
 <p>Your reel is made. It plays here once Peter has started reading.</p>
 </div>
 <script>

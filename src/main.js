@@ -11,7 +11,9 @@ import { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from './touch.js';
 import { filled, LANG_CODES, wordsFor } from './words.js';
 import { transitionMs } from './transitions.js';
 
-const FRAME_MS = 50;   // about 20 frames a second: plenty for pixel art, and easy on the machine
+const FRAME_MS = 50;
+/** Where someone finds Peter's recorded voice: the website's page for adding Pixel Reel to Claude. */
+const CLAUDE_PAGE = 'https://pixelreel.pro/claude';   // about 20 frames a second: plenty for pixel art, and easy on the machine
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -83,6 +85,16 @@ async function start() {
   document.body.dataset.opens = reel.opens;
   $('heading').textContent = reel.title;
   $('note').textContent = reel.note;
+  // A page with no recordings (a one-file page the Claude skill made, say) reads in the device's own
+  // voice, which can sound flat: it says so, and where Peter's recorded voice is (Olly, 11 Dec 2026).
+  // Its own line, under any note the reel has.
+  if (document.body.dataset.sound === 'off') {
+    const [before, after = ''] = words.device.split('{link}');
+    const link = Object.assign(document.createElement('a'), { href: CLAUDE_PAGE, textContent: CLAUDE_PAGE.replace(/^https:\/\//, ''), target: '_blank', rel: 'noopener' });
+    const line = Object.assign(document.createElement('p'), { className: 'note device-voice' });
+    line.append(before, link, after);
+    $('note').after(line);
+  }
   canvas.setAttribute('aria-label', filled(words.pictures, { title: reel.title }));
 
   const narrator = createNarrator({

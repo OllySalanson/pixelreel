@@ -12,7 +12,8 @@ export const WORDS = {
     pictures: 'Pictures for: {title}', dot: 'Scene {n}: {title}', position: 'Position in the reel', where: '{at} of {total}, scene {n}: {title}',
     intro: 'Sound will start. Use Next and Back any time.',
     quiet: 'The sound is off. Press Sound to have it read aloud. Use Next and Back any time.',
-    still: 'This line is still being recorded. It plays in a moment.'
+    still: 'This line is still being recorded. It plays in a moment.',
+    device: "Read in this device's own voice. For Peter's warm recorded voice, add Pixel Reel to Claude: {link}"
   },
   french: {
     play: 'Lire', pause: 'Pause', replay: 'Revoir', again: 'Revoir', back: 'Retour', next: 'Suivant',
@@ -20,7 +21,8 @@ export const WORDS = {
     pictures: 'Images pour : {title}', dot: 'Scène {n} : {title}', position: 'Position dans le reel', where: '{at} sur {total}, scène {n} : {title}',
     intro: 'Le son va démarrer. Utilisez Suivant et Retour à tout moment.',
     quiet: "Le son est coupé. Appuyez sur Son pour l'entendre à voix haute. Utilisez Suivant et Retour à tout moment.",
-    still: "Cette phrase est encore en cours d'enregistrement. Elle arrive dans un instant."
+    still: "Cette phrase est encore en cours d'enregistrement. Elle arrive dans un instant.",
+    device: 'Lu avec la voix de cet appareil. Pour la voix enregistrée de Peter, ajoutez Pixel Reel à Claude : {link}'
   },
   german: {
     play: 'Start', pause: 'Pause', replay: 'Nochmal', again: 'Nochmal', back: 'Zurück', next: 'Weiter',
@@ -28,7 +30,8 @@ export const WORDS = {
     pictures: 'Bilder zu: {title}', dot: 'Szene {n}: {title}', position: 'Position im Reel', where: '{at} von {total}, Szene {n}: {title}',
     intro: 'Der Ton startet gleich. Weiter und Zurück gehen jederzeit.',
     quiet: 'Der Ton ist aus. Drücken Sie Ton, dann wird vorgelesen. Weiter und Zurück gehen jederzeit.',
-    still: 'Dieser Satz wird noch aufgenommen. Er kommt gleich.'
+    still: 'Dieser Satz wird noch aufgenommen. Er kommt gleich.',
+    device: 'Mit der Stimme dieses Geräts vorgelesen. Für Peters aufgenommene Stimme fügen Sie Pixel Reel zu Claude hinzu: {link}'
   },
   spanish: {
     play: 'Reproducir', pause: 'Pausa', replay: 'Repetir', again: 'Repetir', back: 'Atrás', next: 'Siguiente',
@@ -36,7 +39,8 @@ export const WORDS = {
     pictures: 'Imágenes de: {title}', dot: 'Escena {n}: {title}', position: 'Posición en el reel', where: '{at} de {total}, escena {n}: {title}',
     intro: 'El sonido va a empezar. Usa Siguiente y Atrás cuando quieras.',
     quiet: 'El sonido está apagado. Pulsa Sonido para oírlo en voz alta. Usa Siguiente y Atrás cuando quieras.',
-    still: 'Esta frase todavía se está grabando. Llega en un momento.'
+    still: 'Esta frase todavía se está grabando. Llega en un momento.',
+    device: 'Leído con la voz de este dispositivo. Para la voz grabada de Peter, añade Pixel Reel a Claude: {link}'
   },
   italian: {
     play: 'Riproduci', pause: 'Pausa', replay: 'Rivedi', again: 'Rivedi', back: 'Indietro', next: 'Avanti',
@@ -44,7 +48,8 @@ export const WORDS = {
     pictures: 'Immagini per: {title}', dot: 'Scena {n}: {title}', position: 'Posizione nel reel', where: '{at} di {total}, scena {n}: {title}',
     intro: "L'audio sta per partire. Usa Avanti e Indietro quando vuoi.",
     quiet: "L'audio è spento. Premi Audio per sentirlo ad alta voce. Usa Avanti e Indietro quando vuoi.",
-    still: 'Questa frase è ancora in registrazione. Arriva tra un attimo.'
+    still: 'Questa frase è ancora in registrazione. Arriva tra un attimo.',
+    device: 'Letto con la voce di questo dispositivo. Per la voce registrata di Peter, aggiungi Pixel Reel a Claude: {link}'
   },
   portuguese: {
     play: 'Iniciar', pause: 'Pausa', replay: 'Rever', again: 'Rever', back: 'Voltar', next: 'Seguinte',
@@ -52,7 +57,8 @@ export const WORDS = {
     pictures: 'Imagens de: {title}', dot: 'Cena {n}: {title}', position: 'Posição no reel', where: '{at} de {total}, cena {n}: {title}',
     intro: 'O som vai começar. Use Seguinte e Voltar quando quiser.',
     quiet: 'O som está desligado. Toque em Som para ouvir em voz alta. Use Seguinte e Voltar quando quiser.',
-    still: 'Esta frase ainda não foi gravada. Chega num instante.'
+    still: 'Esta frase ainda não foi gravada. Chega num instante.',
+    device: 'Lido com a voz deste aparelho. Para a voz gravada de Peter, adicione o Pixel Reel ao Claude: {link}'
   },
   dutch: {
     play: 'Afspelen', pause: 'Pauze', replay: 'Opnieuw', again: 'Opnieuw', back: 'Terug', next: 'Volgende',
@@ -60,7 +66,8 @@ export const WORDS = {
     pictures: 'Beelden bij: {title}', dot: 'Scène {n}: {title}', position: 'Positie in de reel', where: '{at} van {total}, scène {n}: {title}',
     intro: 'Het geluid gaat beginnen. Gebruik Volgende en Terug wanneer je wilt.',
     quiet: 'Het geluid staat uit. Druk op Geluid om het te laten voorlezen. Gebruik Volgende en Terug wanneer je wilt.',
-    still: 'Deze zin wordt nog opgenomen. Hij komt zo.'
+    still: 'Deze zin wordt nog opgenomen. Hij komt zo.',
+    device: 'Voorgelezen met de stem van dit apparaat. Voor de opgenomen stem van Peter voegt u Pixel Reel toe aan Claude: {link}'
   }
 };
 
