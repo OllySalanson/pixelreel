@@ -60,8 +60,8 @@ seen by whoever might get the link.
 ## This website
 
 {{website}}
-- If you change how it looks in Make it comfy, or choose who reads to you, that choice is
-  kept on your own device. It is never sent to Pixel Reel.
+- If you change how it looks in Make it comfy, choose who reads to you, or switch a reel's
+  sound off, that choice is kept on your own device. It is never sent to Pixel Reel.
 - If you choose how much drawing a reel gets (Drawing, beside My notes), that choice is kept
   on your own device. When you make a reel, Low or High is sent with what you give it, as
   that one word.

@@ -7,10 +7,11 @@ import { EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
-import { keepStarts, posterName, READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { HUSHED, keepStarts, posterName, READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { sentWords } from '../site/js/send.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
+import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
@@ -283,7 +284,10 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
 export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting) } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
-  const intro = escapeHtml(waiting ? waitingFor({ state: waiting.state, narrator: waiting.who }).words : keepStarts(reel?.intro ?? 'Sound will start. Use Next and Back any time.'));
+  const own = waiting ? null : reel?.intro ?? INTRO;
+  const intro = escapeHtml(waiting ? waitingFor({ state: waiting.state, narrator: waiting.who }).words : keepStarts(own));
+  // words that promise sound have the quiet ones with them, last, shown in their place while the sound is off (site.css; setWords, player.js)
+  const loud = own === INTRO;
   const keyOff = off ? ' disabled' : '';
   // with the big Play over its picture, the key under it plain (big-shown, player.js): it was gold too till the script woke
   return `<div class="reel${off ? ' is-waiting' : ' big-shown'}"${name ? ` data-reel="${escapeHtml(name)}"` : ''}>
@@ -296,7 +300,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   <div class="reel-cap">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on">${intro}</p>${[...(reel?.scenes ?? []).map((scene) => scene.caption ?? ''), ...(waiting ? waitRoom(waiting.who) : [])].map((words) => `<p>${escapeHtml(words)}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}</div>
+    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${[...(reel?.scenes ?? []).map((scene) => scene.caption ?? ''), ...(waiting ? waitRoom(waiting.who) : [])].map((words) => `<p>${escapeHtml(words)}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(keepStarts(HUSHED))}</p>` : ''}</div>
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">

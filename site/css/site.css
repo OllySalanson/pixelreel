@@ -485,6 +485,14 @@ html.reel-filling { overflow: hidden; }
 .reel-keys.paired.wordy button { white-space: normal; }   /* words on two lines in a pair, where one will not fit (pairKeys, player.js); outweighs a phone's nowrap */
 .reel-keys button > span { grid-area: 1 / 1; }
 .reel-keys button > span:not(.on) { visibility: hidden; }
+/* The sound switched off is kept for the next reel and the next visit (keepSound, reels.js), and boot.js marks the
+   page with it before anything is drawn: the Sound key says Sound off from the first, not Sound on until the script
+   wakes, and words before Play that promise sound ("Sound will start.") give way to ones that do not, as long and
+   in the same room (HUSHED). Switched on again, the mark goes, with every reel of the page (toggleSound, player.js). */
+html[data-sound="off"] .reel-sound > span:first-child { visibility: hidden; }
+html[data-sound="off"] .reel-sound > span:last-child { visibility: visible; }
+html[data-sound="off"] .reel-words > p.on[data-loud] { visibility: hidden; }
+html[data-sound="off"] .reel-words:has(> p.on[data-loud]) > p[data-hush] { visibility: visible; }
 .reel-keys .reel-play { color: #141b2d; background: var(--gold); min-width: 6.5rem; }
 @media (hover: hover) { .reel-keys .reel-play:hover { background: #ffd970; } }
 /* while the big Play is over the picture (before a reel is first played, and at its end on a page

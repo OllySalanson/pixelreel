@@ -6492,3 +6492,27 @@ they were not checked by speech-to-text this time.
 | The make page at 1280 x 800: main (left); now (right), with Drawing between the line and Make my reel |
 | --- |
 | ![Two pictures of the make page: the player saying Make a reel beside My notes. On the left My notes has four things to try, the Add a note line and the Make my reel button. On the right there is one more line between Add a note and Make my reel: the word Drawing, then Low, Medium and High side by side, Medium picked out in cream. The four things to try are all still there, a little higher.](log/v327-drawing-choice.jpg) |
+
+### Version 328
+
+- **Sound switched off on a reel stays off for the next reel, and the next visit.** The Sound
+  key was on again with every reel and every visit. Someone who watches with no sound (in an
+  office, on a bus, late at night) switched it off before every Play, and a reel they forgot it
+  on spoke out loud (overnight rounds 2 and 4: someone who makes dozens a day, and a teenager on
+  a phone). A video's page remembers. Now the choice is kept on the device, as Make it comfy's
+  are, and the privacy page says so: the next reel opens with its key saying Sound off, and
+  plays with its words under the picture and no voice, until Sound is pressed again, which
+  forgets it. The page is marked before anything is drawn, so the key says Sound off from the
+  first moment, not Sound on until its script wakes. The words before Play, "Sound will start.
+  Use Next and Back any time.", would be untrue, so with the sound off they are "The sound is
+  off. Use Next and Back any time.": as many letters, in the same room (never a line taller, at
+  all 27 settings and at 320, 390, 760 and 1280 wide), so nothing under them moves as Sound is
+  pressed. A reel's own words before Play stay as they are, and so does "Your reel is ready.
+  Press Play to watch it." Every reel on a page is switched together: Sound off on the home
+  page's reel is Sound off on the example opened over it. Before, pressing Sound before Play
+  left "Sound will start." standing over a key that said Sound off. `scripts/site-fit.js` and
+  `scripts/site-press.js` say all well on the home page and an example's page at 1280 and 390.
+
+| Sound is switched off on one example, on a 390 x 844 phone (left), then another example is opened: main (middle) has the sound on again and promises it; now (right) it is still off, and says so |
+| --- |
+| ![Three pictures of a phone. On the left How a volcano works, before Play, its last key saying Sound off and the words under its name The sound is off. Use Next and Back any time. In the middle How to make a proper cup of tea, its key saying Sound on and its words Sound will start. On the right the same reel, its key saying Sound off and its words The sound is off. Use Next and Back any time., everything else where it was.](log/v328-sound-kept.jpg) |
