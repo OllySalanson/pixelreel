@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
-import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keyAfter, MOST_LINES, NEWEST_MS, newestMade, noteRequest, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, makesReel, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -291,6 +291,29 @@ describe('typing and pasting anywhere on the page', () => {
     assert.equal(startsNote({ key: 'd', altKey: true }), false);
     assert.equal(startsNote({ key: 'a', isComposing: true }), false, 'a letter still being put together');
     assert.equal(startsNote(), false);
+  });
+
+  // overnight round 7, someone who explains everything: a question typed, then a reach for the mouse to press Make my reel,
+  // dozens of times a day; wherever people write to a machine, Ctrl and Enter sends it
+  it('takes Ctrl and Enter, or a Mac\'s Command and Enter, as Make my reel, and Enter alone as a note', () => {
+    assert.equal(makesReel({ key: 'Enter', ctrlKey: true }), true);
+    assert.equal(makesReel({ key: 'Enter', metaKey: true }), true);
+    assert.equal(makesReel({ key: 'Enter' }), false, 'a note is saved');
+    assert.equal(makesReel({ key: 'Enter', shiftKey: true }), false, 'a new line in the note');
+    assert.equal(makesReel({ key: 'Enter', ctrlKey: true, shiftKey: true }), false);
+    assert.equal(makesReel({ key: 'Enter', ctrlKey: true, altKey: true }), false);
+    assert.equal(makesReel({ key: 'Enter', ctrlKey: true, isComposing: true }), false, 'a letter still being put together');
+    assert.equal(makesReel({ key: 'Enter', ctrlKey: true, repeat: true }), false, 'a key held down asks once');
+    assert.equal(makesReel({ key: 'm', ctrlKey: true }), false);
+    assert.equal(makesReel(), false);
+  });
+
+  it('presses Make my reel for it, from the line or the page, and leaves Enter with Ctrl out of saving a note', () => {
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.isComposing \|\| e\.ctrlKey \|\| e\.metaKey\) return;/, 'the line does not save it as a note');
+    assert.match(notes, /if \(e\.defaultPrevented \|\| !makesReel\(e\) \|\| !usable\(\) \|\| make\.disabled \|\| \(e\.target !== box && takesKeys\(e\.target\)\)\) return;\n {4}e\.preventDefault\(\);\n {4}make\.click\(\);/, 'the button itself is pressed, so what is in the line goes too');
+    const site = readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8');
+    assert.match(site, /id="mynotes-make" type="button" aria-keyshortcuts="Control\+Enter Meta\+Enter" disabled>/, 'and the button says so to a screen reader');
   });
 
   it('leaves alone whatever takes the keyboard itself: somewhere to write, a player, a panel over the page', () => {

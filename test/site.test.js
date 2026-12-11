@@ -3437,7 +3437,7 @@ describe('what the make-one box takes, on the home page', () => {
         ['save', 'Add this note', 'submit', 'hidden']        // shown by the script, once there are words to add
       ], name);
       assert.equal((box.match(/<button/g) ?? []).length, 4, `${name}: three small keys and one button with words`);
-      assert.match(box, new RegExp(`</form>\\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="button" disabled>${makes}</button>\\s*<p class="mynotes-says" id="mynotes-says" role="status"></p>`), name);
+      assert.match(box, new RegExp(`</form>\\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="button" aria-keyshortcuts="Control\\+Enter Meta\\+Enter" disabled>${makes}</button>\\s*<p class="mynotes-says" id="mynotes-says" role="status"></p>`), name);
       // no words of instruction: its name, what the line is for, and the one button
       assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), `My notes ${makes}`, name);
       // and Peter calls it what it says, in the reel that plays beside it on the make page

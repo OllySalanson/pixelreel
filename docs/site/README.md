@@ -6557,3 +6557,21 @@ they were not checked by speech-to-text this time.
 | A reel in a stand-in for a chat on a 390 wide phone, paused by a press on its picture: main (left) says nothing on the picture; now (middle) two bars for a moment; and a finger drawn across it (right) has gone on to the second scene |
 | --- |
 | ![Three pictures of a chat on a phone with a reel, How a volcano works, in it. On the left its first scene, paused, the key under it saying Play. In the middle the same with a dark square and two cream bars over the picture. On the right its second scene, a volcano cut open, playing, the key saying Pause.](log/v330-chat-touch.jpg) |
+
+### Version 331
+
+- **Ctrl and Enter makes the reel, from the make page and beside any reel.** Someone who
+  explains everything with a reel writes a question, then takes a hand off the keyboard and
+  finds the mouse to press Make my reel, dozens of times a day (overnight round 7). Wherever
+  people write to a machine, a chat or a search or a message, Ctrl and Enter sends it, and a
+  Mac's Command and Enter. Here it now presses Make my reel, or Make my next reel beside a
+  reel: what is still in the line goes too, as a note, just as when the button is pressed, and
+  with nothing to make a reel from it only puts the cursor in the line. Enter alone still saves
+  a note, and Shift and Enter still starts a new line in one. It works from the line and from
+  anywhere on the page that takes no keys of its own. No new words on the page: the button
+  tells a screen reader its keys. Tried on the stand at 1280 wide: nothing written, a note and
+  a line, and a follow-up beside a finished reel.
+
+| The make page at 1280 wide with one note and more words still in the line (left); Ctrl and Enter pressed, and the reel is being written from both (right) |
+| --- |
+| ![Two pictures. On the left the make page, My notes holding the note "how a volcano erupts" and the line saying "for a seven year old", Make my reel gold under it. On the right the page of the new reel, How a volcano works, with Reelie over the word Writing.](log/v331-ctrl-enter.jpg) |
