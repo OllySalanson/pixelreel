@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, KEPT, keepReel, keptReels, keptWords, reelPoster } from '../site/js/kept.js';
+import { forgetReel, isKept, KEPT, keepReel, keptReels, keptSays, keptWords, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -360,6 +360,11 @@ describe('a reel kept on the device', () => {
   it('says on its poster how long it runs and the day it goes', () => {
     assert.equal(keptWords(64_000, '2026-12-22T09:00:00.000Z'), '1 minute 4, until 22 December');
     assert.equal(keptWords(41_500, null), '41 seconds');
+  });
+
+  it('says, once a reel is kept, until when, the day the line under it says it is deleted', () => {
+    assert.equal(keptSays('this computer', '2027-01-09T09:00:00.000Z'), 'Kept on this computer until 9 January. It will play with no internet.');
+    assert.equal(keptSays('this phone', null), 'Kept on this phone. It will play with no internet.', 'and nothing of a day where none is known');
   });
 
   it('plays with no internet: its page, what its player asks for, and its recordings a part at a time', async () => {
