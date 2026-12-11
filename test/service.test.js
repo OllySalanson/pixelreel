@@ -1120,6 +1120,10 @@ describe('the service over HTTP', async () => {
     assert.match(waitingHtml, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-state="(writing|queued|recording)"/, 'which one still being made does');
     assert.match(html, new RegExp(`<meta property="og:image" content="https://reels\\.example/r/${id}/card\\.png">`), 'a link sent in a message shows the reel\'s own picture');
     assert.match(html, /<meta property="og:image:alt" content="Tea: a pixel reel\. Press Play\.">/);
+    // and its MP4, made with the voice, which reels.idle() waited for: an app that plays a video in a link's preview plays the reel there
+    assert.match(html, new RegExp(`<meta property="og:type" content="video\\.other">\\n[\\s\\S]*<meta property="og:image:alt" [^>]+>\\n<meta property="og:video" content="https://reels\\.example/r/${id}/video\\.mp4">\\n<meta property="og:video:secure_url" content="https://reels\\.example/r/${id}/video\\.mp4">\\n<meta property="og:video:type" content="video/mp4">\\n<meta property="og:video:width" content="1280">\\n<meta property="og:video:height" content="1080">\\n<meta name="twitter:card"`));
+    assert.doesNotMatch(waitingHtml, /og:video/, 'never before it is made: an app keeps the first preview it draws');
+    assert.match(waitingHtml, /<meta property="og:type" content="website">/);
     assert.match(html, /<meta property="og:description" content="A pixel reel: a short cartoon with a warm voice\. Press Play, and Peter will read it to you\.">/);
     const card = await fetch(`${local}/r/${id}/card.png`);
     assert.equal(card.status, 200);

@@ -339,6 +339,14 @@ its MP4, with its sound, which plays inside WhatsApp, Telegram or anything else.
   for it (`POST /r/<id>/video`, from the website's own page only), and it is made once and
   counted against the caller's videos for the hour, as `get_reel_video` is.
 - The site's own examples (`/watch/<name>`) have no MP4, so their pages have no Share video.
+- **A reel's link names its MP4 for previews** once it is made (`ogVideo` in
+  `service/site.mjs`): `og:type` `video.other`, and `og:video` (with `secure_url`, `type`
+  `video/mp4`, `width` 1280 and `height` 1080), the reel's picture (`og:image`) its poster.
+  Never before it is made, as an app keeps the first preview it draws. Apple's Messages
+  and Discord play such a video in the preview (Apple's
+  [link preview note](https://developer.apple.com/library/archive/technotes/tn2444/_index.html)
+  asks for exactly this, a direct link to the file). WhatsApp reads only the picture. Telegram
+  documents nothing about it: whether it plays has to be seen with a real link in the app.
 
 ## Make it right here
 

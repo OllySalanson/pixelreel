@@ -586,6 +586,7 @@ describe('a page for each example reel', () => {
       assert.ok(page.includes(`data-send="${title(name)}" data-says="#watch-sent"`), `${name}: it can be sent on`);
       assert.doesNotMatch(page, /[?!]\. A pixel reel|[?!]: a pixel reel/, `${name}: a question for a title is not followed by a full stop or a colon`);
       assert.doesNotMatch(page, /\{\{/, `${name}: every name is filled in`);
+      assert.ok(page.includes('<meta property="og:type" content="website">') && !page.includes('og:video'), `${name}: no video for a link's preview, as an example has no MP4`);
       // the others, as links to their own pages, and never itself: six, so they fill two rows of three
       const links = [...page.matchAll(/<a class="poster" href="\/watch\/([a-z-]+)" aria-label="[^"]+">/g)].map((found) => found[1]);
       assert.deepEqual(links, WATCH.filter((other) => other !== name), name);

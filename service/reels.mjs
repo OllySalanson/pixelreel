@@ -17,6 +17,7 @@ import { paceReel } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, plainName } from './daybook.mjs';
 import { narrationMs, timeline } from '../src/timing.js';
 import { NOTE_MAX } from '../site/js/given.js';
+import { frameLayout } from '../scripts/video.mjs';
 
 /** How long a reel is kept before it is deleted, unless someone deletes it sooner. */
 export const KEEP_DAYS = 30;
@@ -79,10 +80,14 @@ async function drawPicture(raw) {
   return drawCard(raw);
 }
 
+/** How big a reel's MP4 is drawn: four times the picture's size, the caption under it (1280 x 1080). */
+const VIDEO_SCALE = 4;
+export const VIDEO_SIZE = (({ width, height }) => ({ width, height }))(frameLayout(VIDEO_SCALE));
+
 /** Draws the reel in folder `dir` into the MP4 `out`, with npm run video, telling `progress` how much is drawn (0 to 1). */
 async function drawVideo(dir, out, progress = () => {}) {
   const { renderVideo } = await import('../scripts/video.mjs');
-  await renderVideo(dir, out, { fps: 20, scale: 4, progress });
+  await renderVideo(dir, out, { fps: 20, scale: VIDEO_SCALE, progress });
 }
 
 export class Reels {
