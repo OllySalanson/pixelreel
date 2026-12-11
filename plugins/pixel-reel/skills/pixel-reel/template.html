@@ -20,7 +20,9 @@ body { margin: 0; background: var(--page); color: var(--cream-lit); font-family:
 main { max-width: max(360px, min(980px, calc((100vh - 392px - var(--caption-extra, 0px)) * 16 / 9 + 32px))); margin: 0 auto; padding: 16px; }
 h1 { font: 34px 'Orange Kid', monospace; margin: 2px 0 10px; color: var(--accent); letter-spacing: 1px; }
 .stage { position: relative; background: #000; border: 4px solid var(--cream); border-radius: 4px 4px 0 0; overflow: hidden; }
-canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* (a finger drawn across the picture moves a scene, main.js, and up and down still moves the page; and a press on it washes
+   no colour over the whole picture, as a phone does over what can be pressed: the mark in its middle says what the press did) */
 
 /* the big Play button over the picture, before the reel starts and after it ends */
 .bigplay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 14px;
@@ -33,6 +35,13 @@ body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; 
 .bigplay svg { width: 28px; height: 32px; fill: currentColor; shape-rendering: crispEdges; }
 .bigplay:hover { background: var(--go-hi); }
 .bigplay[hidden] { display: none; }
+/* a press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (main.js): there and
+   gone in steps, taking no press, and never shown where pictures are held still */
+.pulse { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  color: var(--cream); background: var(--page); border: 4px solid var(--cream); pointer-events: none; opacity: 0; }
+.pulse svg { width: 21px; height: 24px; fill: currentColor; shape-rendering: crispEdges; }
+.pulse.on { animation: pulse 0.6s steps(6, end) both; }
+@keyframes pulse { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
 
 /* the progress bar: click or drag to move through the reel; the ticks are scene starts */
 .seek { position: relative; height: 16px; background: var(--track); border: solid var(--cream); border-width: 0 4px; cursor: pointer; touch-action: none; isolation: isolate; }
@@ -6455,6 +6464,51 @@ class Player {
 return { RESYNC_MS, sceneNews, Player };
 })();
 
+__m['touch.js'] = (() => {
+// What a press or a finger on a reel's picture asks, the same in every player: the website's
+// (site/js/player.js) and the one-page player's, in a chat or a file (main.js). DOM-free, so
+// test/ can drive it.
+
+/** How far a finger must be drawn across the picture, in pixels, to ask for another scene. */
+const SWIPE_PX = 40;
+
+/** And within how long, in milliseconds. */
+const SWIPE_MS = 800;
+
+/**
+ * What a finger drawn across a reel's picture asks: 'next' drawn to the left, as a page is
+ * turned on, 'back' drawn to the right, or null. It must go `SWIPE_PX` sideways, more than
+ * half as far again as it goes up or down (a finger moving the page is not asking), in under
+ * `SWIPE_MS` (a finger resting on the picture is not either).
+ */
+function swipeAsks({ dx = 0, dy = 0, ms = 0 } = {}) {
+  if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5 || ms > SWIPE_MS) return null;
+  return dx < 0 ? 'next' : 'back';
+}
+
+/** The two marks a reel shows on its picture for a moment when it is paused or played on by a press there, drawn 7 by 8. */
+const PULSE_ICONS = {
+  pause: 'M0 0h2v8H0zM5 0h2v8H5z',
+  play: 'M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z'   // the big Play's own
+};
+
+/** How long the mark is there (each player's styles fade it over the same time). */
+const PULSE_MS = 600;
+
+/**
+ * Which mark a press that pauses a reel or plays it on shows on the picture: 'pause' or
+ * 'play', what the press did, as a video's page shows it; or null where the press started the
+ * reel (the big Play it pressed is the sign) or started it again from its end, and where
+ * pictures are held still (`still`).
+ */
+function pulseFor({ intro = false, ended = false, still = false } = {}, playingNow) {
+  if (intro || ended || still) return null;
+  return playingNow ? 'play' : 'pause';
+}
+
+return { SWIPE_PX, SWIPE_MS, swipeAsks, PULSE_ICONS, PULSE_MS, pulseFor };
+})();
+
 __m['main.js'] = (() => {
 // Wires a reel to the page: loads it, then draws scenes on the canvas and keeps the
 // caption, progress bar, buttons and dots in step with the player.
@@ -6465,6 +6519,7 @@ const { noSignal } = __m['pictures.js'];
 const { Player, sceneNews } = __m['player.js'];
 const { INTRO } = __m['reel.js'];
 const { clockTime, narrationMs, typedLength } = __m['timing.js'];
+const { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } = __m['touch.js'];
 const { filled, LANG_CODES, wordsFor } = __m['words.js'];
 const { transitionMs } = __m['transitions.js'];
 
@@ -6791,16 +6846,51 @@ async function start() {
 
   // the second press of a double-click is the first one's: the big Play goes as it starts the reel, and the second paused it
   const play = (e) => { if (e?.detail > 1) return; leaveIntro(); player.toggle(); };
+  // A press on the picture itself, or Space, shows what it did in the middle of the picture for a moment, as on the
+  // website and as a video's page does: paused so, the picture simply stopped, with nothing on it to say why
+  // (pulseFor, touch.js). The Play key under the picture says what it did where it is pressed.
+  const pulse = $('pulse');
+  let pulseOff = 0;
+  const playShown = (e) => {
+    if (e?.detail > 1 || swiped) return;
+    const before = { intro, ended: player.ended, still: calm.matches };
+    play();
+    const mark = pulseFor(before, player.playing);
+    if (!mark || !pulse) return;
+    pulse.querySelector('path').setAttribute('d', PULSE_ICONS[mark]);
+    pulse.classList.remove('on');
+    void pulse.offsetWidth;   // so a second press, a moment after the first, starts it afresh
+    pulse.classList.add('on');
+    clearTimeout(pulseOff);
+    pulseOff = setTimeout(() => pulse.classList.remove('on'), PULSE_MS);
+  };
   playBtn.onclick = play;
   bigPlay.onclick = () => { leaveIntro(); player.play(); };
-  canvas.onclick = play;
+  canvas.onclick = playShown;
+  // A finger drawn across the picture goes on a scene, or back one, as on the website and as stories and pictures in a row
+  // do on a phone (swipeAsks, touch.js). Up and down still moves the page (pixelreel.css); a mouse is not a finger.
+  let drawn = null, swiped = false;
+  canvas.addEventListener('pointerdown', (e) => { drawn = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, at: e.timeStamp, id: e.pointerId }; });
+  canvas.addEventListener('pointercancel', () => { drawn = null; });
+  canvas.addEventListener('pointerup', (e) => {
+    const from = drawn;
+    drawn = null;
+    if (!from || from.id !== e.pointerId) return;
+    const asks = swipeAsks({ dx: e.clientX - from.x, dy: e.clientY - from.y, ms: e.timeStamp - from.at });
+    if (!asks) return;
+    // should the browser count the finger's lift as a press as well, it is not one: the reel is not paused by it
+    swiped = true;
+    setTimeout(() => { swiped = false; }, 400);
+    leaveIntro();
+    asking(() => (asks === 'next' ? player.next() : player.back()));
+  });
   $('next').onclick = () => { leaveIntro(); asking(() => player.next()); };
   $('back').onclick = () => { leaveIntro(); asking(() => player.back()); };
   muteBtn.onclick = () => player.toggleMuted();
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) return;
-    if (e.key === ' ') { e.preventDefault(); play(); }
+    if (e.key === ' ') { e.preventDefault(); playShown(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); leaveIntro(); asking(() => player.next()); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); leaveIntro(); asking(() => player.back()); }
     else if (e.key.toLowerCase() === 'm') player.toggleMuted();
@@ -6870,6 +6960,7 @@ return {  };
     <button id="bigplay" class="bigplay" type="button" hidden>
       <svg viewBox="0 0 7 8" aria-hidden="true"><path d="M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z"/></svg><span id="bigplay-label">Play</span>
     </button>
+    <span id="pulse" class="pulse" aria-hidden="true"><svg viewBox="0 0 7 8"><path d=""/></svg></span>
   </div>
   <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Position in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
     <div class="seek-fill" id="seek-fill"></div>

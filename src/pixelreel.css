@@ -11,7 +11,9 @@ body { margin: 0; background: var(--page); color: var(--cream-lit); font-family:
 main { max-width: max(360px, min(980px, calc((100vh - 392px - var(--caption-extra, 0px)) * 16 / 9 + 32px))); margin: 0 auto; padding: 16px; }
 h1 { font: 34px 'Orange Kid', monospace; margin: 2px 0 10px; color: var(--accent); letter-spacing: 1px; }
 .stage { position: relative; background: #000; border: 4px solid var(--cream); border-radius: 4px 4px 0 0; overflow: hidden; }
-canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* (a finger drawn across the picture moves a scene, main.js, and up and down still moves the page; and a press on it washes
+   no colour over the whole picture, as a phone does over what can be pressed: the mark in its middle says what the press did) */
 
 /* the big Play button over the picture, before the reel starts and after it ends */
 .bigplay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 14px;
@@ -24,6 +26,13 @@ body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; 
 .bigplay svg { width: 28px; height: 32px; fill: currentColor; shape-rendering: crispEdges; }
 .bigplay:hover { background: var(--go-hi); }
 .bigplay[hidden] { display: none; }
+/* a press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (main.js): there and
+   gone in steps, taking no press, and never shown where pictures are held still */
+.pulse { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  color: var(--cream); background: var(--page); border: 4px solid var(--cream); pointer-events: none; opacity: 0; }
+.pulse svg { width: 21px; height: 24px; fill: currentColor; shape-rendering: crispEdges; }
+.pulse.on { animation: pulse 0.6s steps(6, end) both; }
+@keyframes pulse { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
 
 /* the progress bar: click or drag to move through the reel; the ticks are scene starts */
 .seek { position: relative; height: 16px; background: var(--track); border: solid var(--cream); border-width: 0 4px; cursor: pointer; touch-action: none; isolation: isolate; }

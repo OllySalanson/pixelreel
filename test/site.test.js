@@ -4748,7 +4748,10 @@ describe('a double-click on a reel', () => {
   });
 
   it('is one press in the one-page player too', () => {
-    assert.match(readFileSync(root('src/main.js'), 'utf8'), /const play = \(e\) => \{ if \(e\?\.detail > 1\) return; leaveIntro\(\); player\.toggle\(\); \};\n {2}playBtn\.onclick = play;\n {2}bigPlay\.onclick = [^\n]*\n {2}canvas\.onclick = play;/);
+    const page = readFileSync(root('src/main.js'), 'utf8');
+    assert.match(page, /const play = \(e\) => \{ if \(e\?\.detail > 1\) return; leaveIntro\(\); player\.toggle\(\); \};\n/);
+    assert.match(page, /const playShown = \(e\) => \{\n {4}if \(e\?\.detail > 1 \|\| swiped\) return;\n/, 'on the picture, where the press also shows what it did');
+    assert.match(page, /\n {2}playBtn\.onclick = play;\n {2}bigPlay\.onclick = [^\n]*\n {2}canvas\.onclick = playShown;/);
   });
 });
 

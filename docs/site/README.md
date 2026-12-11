@@ -6534,3 +6534,26 @@ they were not checked by speech-to-text this time.
 | The make page on a 390 x 844 phone, a letter's first page photographed, then its second: main (left) looks as it did with one, the first gone without a word; now (right) the page says so |
 | --- |
 | ![Two pictures of a phone's make page with one Photo in My notes over Add a note, Drawing and a gold Make my reel. On the left nothing more. On the right, under Make my reel, in gold: One photo or PDF for a reel. This one took the place of the first.](log/v329-one-file.jpg) |
+
+### Version 330
+
+- **A reel in a chat shows a press that pauses it, and a finger drawn across it moves a
+  scene, as on the website.** The website's reel had learnt both (versions 325 and 326), and
+  the reel Claude shows in a chat, and the one-file reel a skill makes, had not: pressed on its
+  picture it simply stopped, with nothing on the picture to say why, and a finger drawn across
+  it did nothing (overnight round 6, someone who has Claude make a reel of every answer, on a
+  phone as often as not). The same reel now behaves the same wherever it plays. The rules are
+  written once, for both players: what a finger drawn across the picture asks, and which mark
+  a press shows. In a chat the press shows two bars or the triangle in the middle of the
+  picture for a little over half a second, in the player's own cream on its own night, and
+  Space shows it too; a finger drawn to the left goes on a scene and to the right back one;
+  up and down still moves the chat. Never where the device asks for less motion, nor for the
+  press that starts a reel. Along the way: a phone washed a pale blue over the whole picture
+  for a moment at every press on it (the colour a phone lays over what can be pressed); the
+  mark says what the press did, so the picture is left its own colours. Watched in the stand-in
+  for a chat (`scripts/chat-stand-in.mjs`) at 1100 wide with a mouse and 390 with a finger,
+  and the website's reel checked again after the rules moved.
+
+| A reel in a stand-in for a chat on a 390 wide phone, paused by a press on its picture: main (left) says nothing on the picture; now (middle) two bars for a moment; and a finger drawn across it (right) has gone on to the second scene |
+| --- |
+| ![Three pictures of a chat on a phone with a reel, How a volcano works, in it. On the left its first scene, paused, the key under it saying Play. In the middle the same with a dark square and two cream bars over the picture. On the right its second scene, a volcano cut open, playing, the key saying Pause.](log/v330-chat-touch.jpg) |
