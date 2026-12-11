@@ -228,7 +228,10 @@ video and the picture for link previews all play the same thing.
   25 to 28. See [Playing while it records](#playing-while-it-records).
 - To see it without Claude, run the service and `node scripts/chat-stand-in.mjs`: it makes
   a reel and writes a page that frames the player and speaks the chat's side of the
-  protocol. No test can see the player in a page, so look at this after any change to
+  protocol. Like Claude, it frames the player in a sandbox under the content security policy
+  the MCP Apps spec builds from the player's `_meta.ui.csp`, so a recording the policy would
+  stop in a chat is stopped there too (`window.pixelreel.source` in the frame says `clip` while
+  Peter is heard). No test can see the player in a page, so look at this after any change to
   `src/main.js` or `service/app-bridge.js`.
 - Its content security policy lets it reach the service's own address and nothing else.
 - Where a host does not show apps, nothing changes: Claude passes on the link.

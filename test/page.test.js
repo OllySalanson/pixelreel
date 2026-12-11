@@ -28,6 +28,18 @@ describe('the player page', () => {
   }
 });
 
+describe('a page with no recordings', () => {
+  // A reel the Claude skill made plays in the device's own voice, which Olly found flat in a chat
+  // (11 Dec 2026): under the player it says so, in the reel's language, with a link to Peter's.
+  it('says, in every language, that it reads in the device\'s voice and where Peter\'s is', () => {
+    for (const [language, words] of Object.entries(WORDS)) {
+      assert.equal(words.device?.split('{link}').length, 2, `${language} has the words, with one {link} in them`);
+    }
+    assert.match(main, /dataset\.sound === 'off'/, 'main.js shows them only on a page with no recordings');
+    assert.match(main, /'https:\/\/pixelreel\.pro\/claude'/, 'and links to the page that adds Pixel Reel to Claude');
+  });
+});
+
 describe('the banner maker page', () => {
   const maker = read('export.html');
 

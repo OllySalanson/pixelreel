@@ -136,9 +136,11 @@ No install, no code: Claude writes the reel for you and hands you the page.
 
 Claude writes the scenes, checks them with the player's own checks, and gives you one HTML file
 to open and press Play. That page has no recorded voice: it starts with the sound off and moves
-on by itself, and the Sound button reads it with your device's voice. For the warm recorded
-narrator, put the same `reel.json` in `reels/<name>/` here, then run `npm run voices <name>`
-and `npm run page <name>`.
+on by itself, and the Sound button reads it with your device's voice (the page says so under
+the player, with a link to Peter's). For the warm recorded narrator, add the Pixel Reel
+connector to Claude instead ([pixelreel.pro/claude](https://pixelreel.pro/claude)): where both
+are added, the skill sends Claude to the connector. Or put the same `reel.json` in
+`reels/<name>/` here, then run `npm run voices <name>` and `npm run page <name>`.
 
 In Claude Code, the same skill comes as a plugin from this repository:
 

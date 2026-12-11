@@ -39,7 +39,8 @@ npm run page my-reel -- --out tea.html
 
 Email it, send it in a chat, or put it on a USB stick: it opens in any browser, from a
 download or straight from the disk, with nothing to host and no internet. A minute of
-narration adds about half a megabyte. A page with no recordings starts with the sound off.
+narration adds about half a megabyte. A page with no recordings starts with the sound off, and says under the player that it
+reads in the device's own voice, with a link to where Peter's is (pixelreel.pro/claude).
 A reel with code (a scene that draws its own picture) cannot be packed, because the page
 runs no code but the player's own: make a video of it instead.
 
