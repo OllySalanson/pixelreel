@@ -7,3 +7,4 @@ chat-stand-in.html
 .bottles/
 bench/runs/*.png
 .extension/
+deployed.json
