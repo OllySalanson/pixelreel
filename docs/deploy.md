@@ -108,7 +108,9 @@ wrong:
    secret, by name and value, never printed) before and after, and fails if any changed when
    none were given; then runs the live check (`scripts/live-check.mjs`): `/health`, the home
    and make pages, `/version` naming the commit deployed, a one-scene reel made through `/mcp`,
-   recorded, played and deleted, and no error in the service's log since the deploy began.
+   recorded, played and deleted, and no error in the service's log since the deploy began. A request
+   that does not get through at all is asked again twice, ten seconds apart, as a revision that
+   has just taken the traffic can drop a connection.
 
 It ends with `DEPLOYED <commit> (<revision>)`, or says what needs a look. The live check can be
 run on its own at any time: `npm run live-check -- --commit <sha>` (`--commit none` skips the
