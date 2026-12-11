@@ -3030,16 +3030,16 @@ describe('the full screen key at the end of a small player\'s bar', () => {
   });
 });
 
-describe('Drawing, beside My notes', () => {
+describe('Drawing, under the box', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
 
-  it('is one line of three between the line and the button, only where the service draws, with Medium chosen', () => {
+  it('is one line of three under the box, only where the service draws, with Medium chosen', () => {
     for (const first of [true, false]) {
       const box = notesHtml(first, { shown: true, draws: true });
       assert.match(box, /<\/form>\n {2}<div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">\n {4}<span class="mynotes-draw-title" id="mynotes-draw-title">Drawing<\/span>\n {4}<span class="mynotes-draw-set">/);
       assert.deepEqual([...box.matchAll(/<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="([a-z]+)"( checked)?><span>([A-Za-z]+)<\/span><\/label>/g)].map((m) => m.slice(1)),
         [['low', undefined, 'Low'], ['medium', ' checked', 'Medium'], ['high', undefined, 'High']]);
-      assert.match(box, /<\/span>\n {2}<\/div>\n {2}<button class="btn btn-gold mynotes-make"/, 'just over the one button, whose reel it is about');
+      assert.match(box, /<\/span>\n {2}<\/div>\n {2}<p class="mynotes-says"/, 'just under the box, whose reel it is about');
       assert.doesNotMatch(notesHtml(first, { shown: true }), /mynotes-draw/, 'not where nothing is drawn');
     }
     // the page says so where the service has a drawer, on the make page and beside a made reel
@@ -3055,7 +3055,7 @@ describe('Drawing, beside My notes', () => {
   it('marks the one chosen in cream by what the page says, from before it is drawn, and never in gold', () => {
     const chosen = /\nhtml:not\(\[data-draw\]\) \.mynotes-draw-one input:checked \+ span,\nhtml\[data-draw='low'\] \.mynotes-draw-one input\[value='low'\] \+ span,\nhtml\[data-draw='medium'\] \.mynotes-draw-one input\[value='medium'\] \+ span,\nhtml\[data-draw='high'\] \.mynotes-draw-one input\[value='high'\] \+ span \{ ([^}]*) \}/.exec(css)?.[1];
     assert.equal(chosen, 'font-weight: 700; color: #141b2d; background: var(--frame);');
-    assert.doesNotMatch(css.slice(css.indexOf('\n.mynotes-draw {'), css.indexOf('\n/* the one button with words')), /--gold/);
+    assert.doesNotMatch(css.slice(css.indexOf('\n.mynotes-draw {'), css.indexOf('\n/* Make it, at the end of the box')), /--gold/);
     assert.match(css, /\n\.mynotes-draw-one input \{ position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; \}/, 'real radio buttons, laid under their words');
     assert.match(css, /\n\.mynotes-draw-one input:focus-visible \+ span \{ outline: var\(--u\) solid var\(--focus\);/);
     // 44 pixels to press: the words' room and the frame's two pixels above and below
@@ -3066,7 +3066,7 @@ describe('Drawing, beside My notes', () => {
     assert.match(forced, /\.mynotes-draw-set \{ border: 2px solid ButtonText; \}\n {2}html:not\(\[data-draw\]\) \.mynotes-draw-one input:checked \+ span,[\s\S]*?\{ forced-color-adjust: none; color: HighlightText; background: Highlight; \}/);
   });
 
-  it('is out of sight with Make my next reel beside a reel still being made, keeping its room', () => {
+  it('is out of sight with Make it beside a reel still being made, keeping its room', () => {
     assert.match(css, /\n#watch:not\(\[data-state="ready"\]\) \.mynotes:not\(\.is-followable\) :is\(\.mynotes-draw, \.mynotes-make\) \{ visibility: hidden; \}/);
   });
 
@@ -3076,26 +3076,22 @@ describe('Drawing, beside My notes', () => {
   });
 });
 
-describe('what My notes says', () => {
-  it('stands over the line beside the player, so the line and Make my reel stay where they were', () => {
+describe('what the box says', () => {
+  it('stands over the box beside the player, so the line and Make it stay where they were', () => {
     // under the button, in a panel as tall as the player, it took its room from above: the line and the button just
     // pressed went up 108 pixels with "Pixel Reel cannot watch a video" at 1280 x 800 (round 85, Priya)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.mynotes-says \{ order: 1; \}\n {2}\.mynotes-add, \.mynotes-draw, \.mynotes-make \{ order: 2; \}\n\}/);
+    assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.mynotes-says \{ order: 1; \}\n {2}\.mynotes-add, \.mynotes-draw \{ order: 2; \}\n\}/);
     assert.match(css, /\.watch-pair > \.mynotes, \.watch-pair > \.mynotes:first-child \{ contain: size;/, 'where the panel is as tall as the player (the same width)');
-    // under the player (a phone) it is still said under the button: the panel grows downwards there, and the words are read in that order
-    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make my reel<\/button>\s*<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
+    // under the player (a phone) it is still said under the box: the panel grows downwards there, and the words are read in that order
+    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make it<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
   });
 
-  it('has its button\'s foot on the line of the player\'s keys beside it', () => {
-    // the keys' cream edge stands 20 pixels over the frame's foot (their row keeps 1.25rem and 4 under them, and the edge takes 4);
-    // the button kept 12 under it, its lip and edge taking 8, so it stood 24 over it, 4 higher (round 90, Maureen)
+  it('has its button at the end of the box\'s row of keys, small, with room for its edge and lip inside the frame', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.reel-keys \{ [^\n]*padding: var\(--u\) calc\(1\.25rem \+ var\(--u\)\) calc\(1\.25rem \+ var\(--u\)\); \}/);
-    assert.match(css, /\n\.mynotes \{ [^\n]*padding: 1rem 1\.25rem 1\.25rem;/);
-    assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.mynotes \.mynotes-make \{ margin-bottom: calc\(var\(--u\) \* 2\); \}\n\}/);
-    // under the player, with no keys beside it, it keeps its room
-    assert.match(css, /\n\.mynotes \.mynotes-make \{ width: auto; margin: var\(--u\) var\(--u\) calc\(var\(--u\) \* 3\);/);
+    assert.match(css, /\n\.mynotes-keys \{ display: flex; flex-wrap: wrap; align-items: center;/);
+    assert.match(css, /\n\.mynotes \.mynotes-make \{ width: auto; min-height: 2\.75rem; padding: 0\.4rem 1\.1rem; margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 3\) auto;/);
+    assert.match(css, /\n\.mynotes \.mynotes-make:focus-visible \{ outline-offset: calc\(var\(--u\) \/ 2\); \}/, 'its ring inside the frame');
   });
 
   it('keeps its keys 12 pixels apart both ways on a phone, 4 of dark between their frames', () => {
@@ -3430,40 +3426,43 @@ describe('what the make-one box takes, on the home page', () => {
     assert.match(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /id="make" aria-labelledby="make-title" data-here="on">/);
   });
 
-  it('has one line to write in, with a paperclip and a microphone, and one button that makes the reel: the same beside every reel', () => {
+  it('is one box, as a chat\'s is: what was given with it, the line, and under them a paperclip, a microphone and Make it, the same beside every reel', () => {
     const panel = (page) => /<aside class="mynotes"[\s\S]*?<\/aside>/.exec(page)[0];
-    // the button says what it makes: a first reel on the make page, the next one beside a reel
-    for (const [name, page, most, makes] of [['the make page', html.make, 60000, 'Make my reel'], ['a reel\'s page', html.reel, 600, 'Make my next reel']]) {
-      // the make page's things to try, there only while it is empty, are its own test below
+    // its name says what it is for: making a first reel on the make page, asking more beside a reel
+    for (const [name, page, most, called, hint] of [['the make page', html.make, 60000, 'Make a reel', 'A link, a question, anything'], ['a reel\'s page', html.reel, 600, 'Ask more', 'A question about it']]) {
+      // the make page's things to try, there only while nothing of the visitor's own is in it, are its own test below
       const box = panel(page).replace(/\n {2}<div class="mynotes-try" id="mynotes-try">[\s\S]*?\n {2}<\/div>/, ''), form = /<form class="mynotes-add" id="mynotes-add">([\s\S]*?)<\/form>/.exec(box)[1];
-      // in the order they are seen: the paperclip, the line, then the microphone or the arrow that takes its place
-      assert.deepEqual([...form.matchAll(/<(?:button|textarea|input)[^>]* id="([a-z-]+)"/g)].map(([, id]) => id), ['mynotes-file', 'mynotes-box', 'mynotes-mic', 'mynotes-save', 'mynotes-files'], name);
-      assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${most}" enterkeyhint="done" aria-label="Add a note" placeholder="Add a note"></textarea>`), name);
+      // in the order they are seen: what was given with it, the line, then the paperclip, the microphone and the one button
+      assert.deepEqual([...form.matchAll(/<(?:ul|button|textarea|input)[^>]* id="([a-z-]+)"/g)].map(([, id]) => id), ['mynotes-list', 'mynotes-box', 'mynotes-file', 'mynotes-mic', 'mynotes-make', 'mynotes-files'], name);
+      assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${most}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${hint}"></textarea>`), name);
       // each key is a small picture with no word on it, named for a screen reader and for a mouse held over it
       // (by its title alone: an aria-label of the same words as well made Chrome describe it by its name, said twice)
       const keys = [...form.matchAll(/<button class="mynotes-key mynotes-[a-z]+" id="mynotes-([a-z]+)" title="([^"]+)" type="(button|submit)"([^>]*)><svg class="ico"[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>/g)];
       assert.deepEqual(keys.map(([, id, title, type, more]) => [id, title, type, more.trim()]), [
         ['file', 'Add a photo or a PDF', 'button', ''],
-        ['mic', 'Speak', 'button', 'aria-pressed="false"'],   // there from the start where the microphone can hear (site.css, boot.js)
-        ['save', 'Add this note', 'submit', 'hidden']        // shown by the script, once there are words to add
+        ['mic', 'Speak', 'button', 'aria-pressed="false"']   // there from the start where the microphone can hear (site.css, boot.js)
       ], name);
-      assert.equal((box.match(/<button/g) ?? []).length, 4, `${name}: three small keys and one button with words`);
-      assert.match(box, new RegExp(`</form>\\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="button" aria-keyshortcuts="Control\\+Enter Meta\\+Enter" disabled>${makes}</button>\\s*<p class="mynotes-says" id="mynotes-says" role="status"></p>`), name);
-      // no words of instruction: its name, what the line is for, and the one button
-      assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), `My notes ${makes}`, name);
+      assert.equal((box.match(/<button/g) ?? []).length, 3, `${name}: two small keys and one button with words`);
+      assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>Make it<\/button>\s*<\/div>/, name);
+      // no words of instruction: its name, and the one button (what the line is for is its placeholder, which goes as it is written in)
+      assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), `${called} Make it`, name);
       // and Peter calls it what it says, in the reel that plays beside it on the make page
-      if (name === 'the make page') assert.ok(JSON.parse(readFileSync(root('reels/site-how-to-make/reel.json'), 'utf8')).scenes.some((scene) => scene.say.includes(`press ${makes}.`)), 'the reel about making one names the button as it is');
-      // the pictures the script puts in the list: a PDF's, and a note's X
-      assert.match(box, /<template id="mynotes-paper"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-cross"><svg class="ico"[^>]*><path d="[^"]+"\/><\/svg><\/template>/, name);
+      if (name === 'the make page') assert.ok(JSON.parse(readFileSync(root('reels/site-how-to-make/reel.json'), 'utf8')).scenes.some((scene) => scene.say.includes('press Make it')), 'the reel about making one names the button as it is');
+      // the pictures the script puts in it: a PDF's, a link's, and the X
+      assert.match(box, /<template id="mynotes-paper"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-link"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-cross"><svg class="ico"[^>]*><path d="[^"]+"\/><\/svg><\/template>/, name);
     }
     assert.match(panel(html.make), /^<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/);
     assert.match(panel(html.reel), /^<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" hidden>/);
     // where the service writes reels itself the script always wakes it: sent showing, it holds its room, so the page's foot does not jump down
     assert.match(sitePage('make', 'https://reels.example', { values: { here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
     assert.match(sitePage('reel', 'https://reels.example', { ...forReel, values: { ...forReel.values, here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title">/);
+    // one frame round all of it, not a stack of blocks (Olly: "too blocky"); what was given with it out of the way while there is none
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.mynotes-add \{ display: flex; flex-direction: column;[^}]*\n {2}box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--frame\),/);
+    assert.match(css, /\n\.mynotes-list:empty \{ display: none; \}/, 'so a screen reader is not told of an empty list');
   });
 
-  it('has things to try in My notes on the make page, the same as when its reel ends, each put in as a note, ticked where it is, and not made', () => {
+  it('has things to try over the box on the make page, the same as when its reel ends, each put in the box with a press, ticked where it is, and not made', () => {
     const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.make)?.[1];
     assert.ok(tries, 'the make page has them');
     assert.match(tries, /^\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/);
@@ -3477,38 +3476,24 @@ describe('what the make-one box takes, on the home page', () => {
     assert.deepEqual([...end.matchAll(/data-suggest="([^"]+)"/g)].map(([, words]) => words), TRY_ONE);
     const last = JSON.parse(readFileSync(root('reels/site-how-to-make/reel.json'), 'utf8')).scenes.at(-1).say;
     for (const words of TRY_ONE.slice(0, 2)) assert.ok(last.toLowerCase().includes(words.toLowerCase()), `Peter names "${words}"`);
-    // above the line, and only on the make page: beside a reel, notes are about that reel
-    assert.ok(html.make.indexOf('id="mynotes-try"') > html.make.indexOf('id="mynotes-list"') && html.make.indexOf('id="mynotes-try"') < html.make.indexOf('id="mynotes-add"'));
+    // before the box, and only on the make page: beside a reel, the box is about that reel
+    assert.ok(html.make.indexOf('id="mynotes-try"') < html.make.indexOf('id="mynotes-add"'));
     assert.doesNotMatch(html.reel, /mynotes-try|data-try-note/);
-    // one press puts the words in as the note and makes nothing: the one button with words makes the reel
+    // one press puts its words in the box and makes nothing: Make it makes the reel (Olly, 26 Nov 2026)
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
     const press = /\n {2}for \(const one of tries\) \{[\s\S]*?\n {2}\}/.exec(notes)?.[0] ?? '';
-    assert.match(press, /if \(busy \|\| trying\.hidden\) return;/, 'never from a list given way to notes of the visitor\'s own');
-    assert.match(press, /const again = picked\(\) === one;\s*notes = again \? \[\] : \[tidyNote\(one\.textContent, \{ first \}\)\];/, 'another press puts that one in instead, the same one again takes it out');
-    assert.doesNotMatch(press, /box\.value|add\(/, 'and words being written in the line stay there (they were lost)');
+    assert.match(press, /if \(busy \|\| trying\.hidden\) return;/, 'never from a list given way to something of the visitor\'s own');
+    assert.match(press, /const again = picked\(\) === one;\s*box\.value = again \? '' : tidyNote\(one\.textContent, \{ first \}\);/, 'another press puts that one in instead, the same one again takes it out');
     assert.match(press, /if \(again\) return;(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
-    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes \.mynotes-make \{ width: auto; margin: var\(--u\) var\(--u\) calc\(var\(--u\) \* 3\); scroll-margin-bottom: 1rem; \}/, 'with room under it for its lip, and its edge over the line\'s frame, not past it');
-    assert.doesNotMatch(press, /makeFrom/);
-    // the one put in stays where it was pressed, ticked, and not in the list as well: it went to the list, and the
-    // things to try went from under the finger, leaving their room empty above it (97 pixels on a 390 phone, round 40)
-    assert.match(notes, /const picked = \(\) => \(notes\.length === 1 && !clipped \? tries\.find\(\(one\) => tidyNote\(one\.textContent, \{ first \}\) === notes\[0\] && one\.getClientRects\(\)\.length\) \?\? null : null\);/, 'only while it is all there is, and only one this screen shows');
-    assert.match(notes, /const chosen = picked\(\);\s*trying\.hidden = !chosen && \(notes\.length > 0 \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === chosen\)\);/, 'and they go once there is a note of the visitor\'s own, or a photo or a PDF');
-    assert.match(notes, /ticked = picked\(\);\s*const items = ticked \? \[\] : notes\.map\(noteItem\);/);
-    assert.match(notes, /new ResizeObserver\(\(\) => \{ if \(picked\(\) !== ticked\) draw\(\); \}\)\.observe\(trying\);/, 'a ticked one put out of sight (a phone turned) is a note in the list');
-    // they go unseen and keep their room, shared with the notes, so nothing under them moves (on a phone it all went up 100 pixels)
+    assert.doesNotMatch(press, /makeFrom|make\.click/);
+    // the one pressed stays where it was, ticked, while its words are all there is in the box
+    assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && one\.textContent\.trim\(\) === box\.value\.trim\(\) && one\.getClientRects\(\)\.length\) \?\? null : null\);/, 'only one this screen shows');
+    assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it');
+    // beside the player they go unseen and keep their room, so nothing moves (on a phone, when they stood over the box, it all went up 100 pixels)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    // ticked: a tick in the room of its +, and a gold frame for its blue one, so it is no bigger than the rest
-    // its + over the line's paperclip and its words over the line's words: the + in a room as wide as the paperclip's key, and
-    // as far from the words as the line's (round 131, Lee); where the line's keys go under it, its own small room, as it was
     assert.match(css, /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ ''; flex: none; min-inline-size: 2\.75rem;/);
-    assert.match(css, /\n\.mynotes-try-one \{ display: flex; align-items: center; gap: 0\.25rem; width: 100%; min-height: 2\.75rem; padding: var\(--u\) calc\(var\(--u\) \* 2\) var\(--u\) var\(--u\);/);
-    assert.match(css, /\n\.mynotes-key \{ display: grid; place-items: center; flex: none; width: 2\.75rem;/, 'the paperclip\'s key as wide as the + is given');
-    assert.match(css, /\n\.mynotes-box \{ grid-column: 2; grid-row: 1; width: 100%; min-height: 2\.75rem; padding: 0 0\.25rem 0\.25rem;/, 'and the line\'s words as far from it');
     assert.match(css, /\n\.mynotes-try \{ container-type: inline-size; \}\n@container \(max-width: 16\.5rem\) \{\n {2}\.mynotes-try-one \{ gap: 0\.6rem; padding: var\(--u\) calc\(var\(--u\) \* 3\); \}\n {2}\.mynotes-try-one::before \{ min-inline-size: calc\(var\(--u\) \* 5\); \}\n\}/);
-    assert.match(css, /\n@container \(max-width: 16rem\) \{\n {2}\.mynotes-box \{ grid-column: 1 \/ -1;/, 'the line\'s own narrow width, 16rem and its frame\'s 8 pixels less than the list\'s');
-    // on a phone the room inside the panel's edges does not grow with the letters: grown, with the biggest letters in
-    // OpenDyslexic spaced widest the first thing to try and Add a note each took a line more for 2 pixels, and Make my reel
-    // went under the foot of a 360 x 740 screen (round P12 on a phone, Maureen)
+    // on a phone the room inside the panel's edges does not grow with the letters (round P12 on a phone, Maureen)
     assert.match(css, /\n@media \(max-width: 30rem\) \{ \.mynotes \{ padding-inline: calc\(var\(--u\) \* 3\); \} \}/);
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--gold\); \}/);
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{ color: transparent; background: var\(--gold\);\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
@@ -3516,36 +3501,35 @@ describe('what the make-one box takes, on the home page', () => {
     assert.match(css, /\n\.mynotes-try \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes-try-list \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes\[data-first\] \{ display: grid; grid-template-columns: minmax\(0, 1fr\); grid-template-rows: auto minmax\(0, 1fr\); \}/);
-    assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-list, \.mynotes\[data-first\] > \.mynotes-try \{ grid-area: 2 \/ 1; \}/, 'one room for both');
     assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: grid !important; visibility: hidden; \}/, 'unseen, so no key in them can be reached, but still taking their room');
-    // beside the player a long question squeezed them into a strip that scrolled (round 65): there they give way to
-    // words being written in the line too, unless one is ticked; under the player the panel grows, and they stay
-    assert.match(readFileSync(root('site/js/notes.js'), 'utf8'), /\n {4}panel\.classList\.toggle\('is-writing', words\);/, 'the panel says while words are being written in its line');
-    // and anything in My notes that scrolls has a cream scrollbar, never the browser's grey (round 65, Lee), square and with no
+    // over the player (a phone) the box comes first, and they under it, so they go with their room: nothing over them moves
+    assert.match(css, /@media \(max-width: 61\.99rem\) \{\n {2}\.mynotes\[data-first\] \{ grid-template-rows: none; \}\n {2}\.mynotes\[data-first\] > \.mynotes-try \{ grid-area: auto; order: 3; \}\n {2}\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: none !important; \}\n {2}\.mynotes\[data-first\] > :is\(\.mynotes-add, \.mynotes-draw, \.mynotes-says\) \{ order: 2; \}\n\}/);
+    // and anything in the box that scrolls has a cream scrollbar, never the browser's grey (round 65, Lee), square and with no
     // arrows where the browser can draw it so, not a rounded pill with a triangle at each end (round 97, Priya), on a track
     // and four times as tall as wide at least, not a loose cream block beside the arrow key (round 150, Lee, a letter pasted in)
-    const bar = ':is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar';
+    const bar = ':is(.mynotes-try, .mynotes-box)::-webkit-scrollbar';
     for (const rule of [
       `${bar} { width: calc(var(--u) * 2); background: transparent; }`,
       `${bar}-track { margin-block: var(--u); background: var(--dusk); }`,
       `${bar}-thumb { min-height: calc(var(--u) * 8); background: var(--frame); }`,
       `${bar}-button { display: none; }`,
-      '@supports not selector(::-webkit-scrollbar) { .mynotes-list, .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--dusk); } }',
+      '@supports not selector(::-webkit-scrollbar) { .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--dusk); } }',
     ]) assert.ok(css.includes(`\n${rule}\n`), rule);
     // given scrollbar-color, a browser that can draw the square one draws its own instead, so it is only for one that cannot
-    assert.doesNotMatch(css.replace(/@supports not selector\(::-webkit-scrollbar\) \{[^\n]*\n/g, ''), /\.mynotes-(?:list|try|box)[^{\n]*\{[^}]*scrollbar-color/);
-    assert.match(css, /\n@media \(min-width: 62rem\) \{ \.mynotes\[data-first\]\.is-writing > \.mynotes-try:not\(:has\(\[aria-pressed='true'\]\)\) \{ visibility: hidden; \} \}/, 'beside the player, where the panel is no taller than it');
+    assert.doesNotMatch(css.replace(/@supports not selector\(::-webkit-scrollbar\) \{[^\n]*\n/g, ''), /\.mynotes-(?:try|box)[^{\n]*\{[^}]*scrollbar-color/);
     assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\)/, 'which is where the panel stands beside it');
     assert.match(html.make, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first/);
-    // the + is a picture, not a word a screen reader says
-    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ '';/);
   });
 
-  it('keeps a note\'s X beside its words with the usual letters on a 320 phone, and under them only where the panel is narrower', () => {
-    // at 320 the list is 15.1rem wide with the usual letters (12.6 and 10.7 with bigger ones): at 16rem the X went
-    // under every note there, and "How does a plane stay up?" stood 120 pixels tall where its words need 68
+  it('shows a link given with it as one line of its site and one of its page, each cut short, with its X', () => {
+    // Olly: a long link "comes out all weird"; pasted in, it broke over eight lines of letters, slashes and tracking codes
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n@container \(max-width: 14rem\) \{\n {2}\.mynotes-note:not\(\.is-file\) \{ grid-template-columns: minmax\(0, 1fr\); \}\n {2}\.mynotes-note:not\(\.is-file\) \.mynotes-x \{ justify-self: end; \}\n\}/);
+    assert.match(css, /\n\.mynotes-note > p \{ max-width: none; padding-block: 0\.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; \}/);
+    assert.match(css, /\n\.mynotes-link-words > span \{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
+    const notes = readFileSync(root('site/js/notes.js'), 'utf8');
+    assert.match(notes, /words\.append\(el\('span', 'mynotes-link-site', site\), \.\.\.\(page \? \[el\('span', 'mynotes-link-page', page\)\] : \[\]\)\);/);
+    assert.match(notes, /item\.title = link;/, 'the whole address for a mouse held over it');
+    assert.match(notes, /if \(pasted\?\.words && loneLink\(pasted\.words\) && !link && !box\.value\.trim\(\)\) \{ e\.preventDefault\(\); put\(pasted\.words\); return; \}/, 'a link alone pasted into an empty box');
   });
 
   it('promises nothing the make page does not take', () => {
@@ -4771,17 +4755,15 @@ describe('a double-click on a reel', () => {
 });
 
 describe('the make page on a phone on its side', () => {
-  it('puts Make my reel beside Add a note, My notes as wide as the page, so the button is on the first screen', () => {
-    // round P15 on a phone: as wide as the player let it be, My notes put Make my reel 377 to 433 pixels down, under a 390 screen's foot
+  it('puts the box first, as wide as the page, with Make it in it, so the button is on the first screen', () => {
+    // round P15 on a phone: as wide as the player let it be, the box it took the place of put its button 377 to 433 pixels down, under a 390 screen's foot
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const side = /\n@media \(orientation: landscape\) and \(max-height: 500px\) and \(max-width: 61\.99rem\) \{([\s\S]*?)\n\}\n/.exec(css)?.[1] ?? '';
     assert.match(side, /\.make-watch \.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\); \}/);
     assert.match(side, /\.make-watch \.mynotes-try-list \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/, 'the two things to try side by side');
-    assert.match(side, /@container making \(min-width: 32rem\) \{\n {4}html:not\(\[data-font="opendyslexic"\], \[data-space="3"\]\) \.make-watch/, 'beside Add a note only where the line keeps one row');
-    assert.match(side, /@container making \(min-width: 38rem\) \{\n {4}\.make-watch \.mynotes\[data-first\] \{ grid-template-columns: minmax\(0, 1fr\) auto;/);
-    assert.match(side, /\.make-watch \.mynotes\[data-first\] > \.mynotes-make \{ grid-area: 3 \/ 2; align-self: end;/);
+    assert.doesNotMatch(side, /mynotes-make/, 'Make it is in the box, at the end of its keys, wherever it is');
     assert.match(side, /\.make-watch:has\(\.mynotes:not\(\[hidden\]\)\) \{ padding-top: var\(--u\); \}/);
-    // a computer's short window keeps My notes beside the player
+    // a computer's short window keeps the box beside the player
     assert.ok(css.indexOf('@media (min-width: 62rem) {\n  .watch-in:has(> .watch-pair > .mynotes:not([hidden]))') > -1);
   });
 });

@@ -48,24 +48,24 @@ export function tidyText(text) {
 }
 
 /**
- * The notes someone left on a reel (My notes), tidied, each to one line, or a TryError
+ * What someone gave in the box beside a reel (a link, their words), tidied, each to one line, or a TryError
  * saying why they will not do: at least one, at most NOTES_MAX, none longer than NOTE_MAX.
  * With `orNone` there may be none: a file was given with them, and is enough by itself.
  */
 export function tidyNotes(notes, { orNone = false } = {}) {
   if (orNone && notes === undefined) return [];
-  if (!Array.isArray(notes)) throw new TryError('Add a note first.');
+  if (!Array.isArray(notes)) throw new TryError('Say what you want explained.');
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   const tidied = notes.map((note) => (typeof note === 'string' ? plain(note).replace(/\s+/g, ' ').trim() : ''));
   if (tidied.some((note) => note.length > NOTE_MAX)) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   const kept = tidied.filter(Boolean);
-  if (!kept.length && !orNone) throw new TryError('Add a note first.');
+  if (!kept.length && !orNone) throw new TryError('Say what you want explained.');
   if (kept.some(isVideoLink)) throw new TryError(VIDEO_SAYS);   // as for a link given by itself: said now, it costs nothing
   return kept;
 }
 
 /**
- * The notes someone left on the make page for their first reel (My notes beside the reel
+ * The notes someone left on the make page for their first reel (the box beside the reel
  * about making one), tidied, each with its lines kept, or a TryError saying why they will not
  * do: there is no reel before it, so a note may be a link, a question, or a long piece of
  * writing such as a meeting's transcript, so long as all of them together are no more than
@@ -74,10 +74,10 @@ export function tidyNotes(notes, { orNone = false } = {}) {
  */
 export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (orNone && notes === undefined) return [];
-  if (!Array.isArray(notes)) throw new TryError('Add a note first.');
+  if (!Array.isArray(notes)) throw new TryError('Say what you want explained.');
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   const kept = notes.filter((note) => typeof note === 'string' && note.trim()).map((note) => tidyText(note));
-  if (!kept.length && !orNone) throw new TryError('Add a note first.');
+  if (!kept.length && !orNone) throw new TryError('Say what you want explained.');
   if (kept.some(isVideoLink)) throw new TryError(VIDEO_SAYS);
   if (kept.join('\n').length > TEXT_MAX) throw new TryError('That is too much for one reel. Give it less: a few pages at most.');
   return kept;

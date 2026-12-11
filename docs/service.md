@@ -32,7 +32,7 @@ pages are drafts, still to be approved, and the privacy page still needs a conta
 - [Other narrators](#other-narrators)
 - [Playing while it records](#playing-while-it-records)
 - [Make it right here](#make-it-right-here)
-- [My notes](#my-notes)
+- [The box](#the-box)
 - [Limits](#limits)
 - [What it keeps, and for how long](#what-it-keeps-and-for-how-long)
 - [How it fits together](#how-it-fits-together)
@@ -361,29 +361,32 @@ pixelreel.pro.)
 Someone without Claude cannot use the connector. With this on, the website's own page for
 making a reel ([/make](../site/pages/make.html), "Make a pixel reel" in the menu of every
 page) makes the reel itself. It is not a form: it is a reel, "How to make a pixel reel"
-(`reels/site-how-to-make`, Peter, about 43 seconds), with [My notes](#my-notes) beside it,
+(`reels/site-how-to-make`, Peter, about 43 seconds), with [the box](#the-box) beside it,
 as on every reel's page. Peter says what to do, and the visitor does it in the panel beside
 him:
 
-- **Type**, or press the **microphone** and say it, or **paste** anything into the line: a
-  link, the transcript of a meeting, some writing, a question. Enter (or the arrow that
-  appears beside the words) makes it a note. A note here may be as long as a piece of
-  writing (60,000 letters for all of them together), and a long one shows its first six
-  lines.
+- **Type**, or press the **microphone** and say it, or **paste** anything into the box: a
+  link, the transcript of a meeting, some writing, a question. Here it may be as long as a
+  piece of writing (60,000 letters). Enter makes the reel (Shift and Enter starts a new
+  line), as does **Make it**.
+- **A link** pasted alone into the empty box shows as one line of its site and its page's
+  name, not as an address broken over many lines (see [The box](#the-box)). Words written
+  after it go with it, as what to ask about it.
 - **The paperclip** clips on a photo or a PDF: a letter or a bill, chosen (or taken, on a
-  phone). It waits in the list with the notes, and nothing is made until the button is
+  phone). It waits in the box over the line, and nothing is made until Make it is
   pressed. One at a time: another takes its place.
-- **Drop** a link or some writing anywhere on the page and it becomes a note; drop a PDF or
-  a picture, or paste a picture into the line, and it is clipped on.
-- **Make my reel** (the button says Make my next reel beside a reel, where there is one
-  before it) makes one reel from all the notes together, with whatever is still in the
-  line and the photo or PDF clipped to them (`POST /try` with `{ notes }`, or
-  `{ notes, file }`; `firstAsk` in `service/writer.mjs`). Once the reel is asked for,
-  its notes leave the make page, so the next reel made there is not about this one too;
-  if the reel then cannot be made, its page puts them back (`sentFirst` and `settleAsked`
-  in `site/js/notes.js`), ready for Try something else. A note that is a web address and
-  nothing else is read with Claude's page reader; a link inside some writing is not, and
-  no page is read when a file is clipped on.
+- **Drop** a link or some writing anywhere on the page and it goes in the box; drop a PDF
+  or a picture, or paste a picture into the line, and it is clipped on.
+- **Make it** makes one reel from what is in the box: the link, the words and the photo or
+  PDF (`POST /try` with `{ notes }`, or `{ notes, file }`; `firstAsk` in
+  `service/writer.mjs`). Once the reel is asked for, the box is emptied, so the next reel
+  made there is not about this one too; if the reel then cannot be made, its page puts
+  what was asked back (`sentFirst` and `settleAsked` in `site/js/notes.js`), ready for Try
+  something else. A link by itself is read with Claude's page reader; a link inside some
+  writing is not, and no page is read when a file is clipped on.
+- **Try one**: over the empty box (under it on a phone), four things to try (two on a
+  phone). A press puts its words in the box and ticks it, and makes nothing: Make it does.
+  They go, keeping their room, once anything of the visitor's own is in the box.
 - **Shared from a phone** (`site/js/shared.js`), a link, some words or a file is made into
   a reel at once, since sharing it was the asking.
 - **When the reel ends**, it offers four things to try over its last picture, each a reel
@@ -392,8 +395,8 @@ him:
 
 The reel it makes is read by whoever was chosen on the home page, and in the language last
 chosen on the device, or else the one the browser says its reader prefers (`Accept-Language`),
-if Peter reads it here. Its notes are kept with it, so a reel made from its own My notes is
-told them too (cut to a note's length each).
+if Peter reads it here. What was asked is kept with it, so a reel asked for in the box beside
+it is told that too (cut to 600 letters).
 
 With this on, "Want one of your own?" under every reel, on the pages of the site's own
 reels and in the player that opens over a page, leads to the make page ("Make a pixel
@@ -507,10 +510,10 @@ At 30 a day, the most it can cost is about $3.60 a day if every one is a long PD
 $1.05 if every one is a link, plus the recording (see [deploy.md](deploy.md#what-it-costs)).
 
 **A YouTube link is turned away before it costs anything.** Claude's page reader cannot
-load a YouTube page (tried, on the live site), and Pixel Reel cannot watch a video. So My notes
+load a YouTube page (tried, on the live site), and Pixel Reel cannot watch a video. So the box
 says so at once, with what to do instead ("If it has a transcript, copy that and paste it
 here."), whether the link is typed, said, dropped or shared from a phone, and keeps it in the
-line rather than as a note. The service turns away a note that is a video link too
+line rather than as a link of its own. The service turns away a note that is a video link too
 (`tidyNotes`, `tidyFirstNotes` in `service/try.mjs`), as it does one given by itself.
 
 The service logs what each reel was made from and every kind of token it took (`try: words,
@@ -549,40 +552,45 @@ which the service reads from there); `site/js/maker.js` is the box; `service/try
 the request and `service/writer.mjs` asks Claude. The tests in `test/given.test.js` and
 `test/try.test.js` use a stand-in for Claude, so they cost nothing.
 
-## My notes
+## The box
 
-**Where Make it right here is on, every reel's page has My notes beside the player** (under
-it on a phone). Whoever is watching writes down questions and thoughts as they come, then
-one button, **Make my next reel**, has Claude make the next reel from them. It is the main
-thing a shared reel offers; Add to Claude is still there for anyone with their own Claude.
+**Where Make it right here is on, every reel's page has a box beside the player** (under it
+on a phone), called Ask more. Whoever is watching asks about what they saw, and Make it has
+Claude make the next reel from that. It is the main thing a shared reel offers; Add to
+Claude is still there for anyone with their own Claude. The make page has the same box,
+called Make a reel. Until 11 December 2026 it was My notes, a list of notes made one at a
+time and a button under them, Make my reel (Make my next reel beside a reel).
 
-- **One line, and small keys with no words on them.** Olly asked for it on 26 November
-  2026: "just a paperclip for adding things ... really simple as possible". The panel is
-  its name, the list, one line that says "Add a note" with a paperclip before it and a
-  microphone after it, and the one button with words, Make my next reel. It is the same
-  beside every reel and on the make page (`notesHtml` in `service/site.mjs`). As in the
-  chat boxes people already know, the microphone gives way to an arrow once there are
-  words in the line (`keyAfter` in `site/js/notes.js`), so there is only ever one key
-  after it. Each key is named for a screen reader, and for a mouse held over it.
-- **Typing.** Enter saves the note (Shift and Enter starts a new line); so does the arrow.
-  The line grows as it fills. Each note has an X; pressed, it asks "Remove this note?"
-  with "Yes, remove it" and "No, keep it".
+- **One box, as in the chats people already know.** Olly asked on 26 November 2026 for
+  "just a paperclip for adding things ... really simple as possible", and on 11 December
+  2026 for one box that works as a chat's does (the site flow report's Direction A). In one
+  frame: what was given with it (a link, a photo or a PDF), the line to write in, and under
+  it the paperclip, the microphone and the one button with words, Make it (`notesHtml` in
+  `service/site.mjs`). It is the same beside every reel and on the make page. Each key is
+  named for a screen reader, and for a mouse held over it.
+- **Typing.** Enter makes the reel (Shift and Enter starts a new line, and Enter is left
+  alone while a word is still being put together, as in Chinese or Japanese), and Ctrl or
+  Cmd and Enter does anywhere on the page (`makesReel` in `site/js/notes.js`). On a phone
+  the keyboard's own key says Send. The line grows as it fills.
+- **A link.** One pasted, dropped or shared alone into the empty box is shown over the line
+  as one line: its site in bold, then its page's name (the wordiest part of its address,
+  `linkLook`), each cut short, with the whole address for a mouse held over it and an X to
+  take it out. A long link pasted as it was broke over eight lines of letters, slashes and
+  tracking codes (Olly: it "comes out all weird"). Words written after it go with it.
 - **A photo or a PDF.** The paperclip opens the device's own chooser (on a phone, the
-  camera too). What is chosen waits in the list like a note: a photo as a small picture
-  of itself and the word Photo, a PDF by its name. Its X takes it off at once, since it
-  is still in hand. It is not kept when the page is left, as notes are.
-- **Make my next reel takes what is there**: the notes, the photo or PDF, and any words
-  still in the line, so someone who types a question and presses the button gets their
-  reel without having to add the note first. Pressed while a note is being said, it
-  finishes and saves the note first, then makes the reel. It waits for a photo that is
-  still being made smaller.
+  camera too). What is chosen waits over the line: a photo as a small picture of itself and
+  the word Photo, a PDF by its name. Its X takes it off at once. It is not kept when the
+  page is left.
+- **Make it takes what is there**: the link, the words in the line, and the photo or PDF.
+  Pressed while words are being said, it finishes hearing them first, then makes the reel.
+  It waits for a photo that is still being made smaller.
 - **Pressed with nothing to make a reel from**, the button puts the cursor in the line
   (it is `aria-disabled` then, not switched off). It is switched off only while a reel is
   being asked for, and beside a reel that is not ready to follow.
-- **Saying it.** The microphone turns white on red, and the line's frame red: the words are written
-  into the line as they are heard, and pressing it again (named Done then, and One moment
-  while the last words are written down) or Enter saves the note. Two ways of hearing, one
-  key:
+- **Saying it.** The microphone turns white on red, and the line's frame red: the words are
+  written into the line as they are heard, and pressing it again (named Done then, and One
+  moment while the last words are written down) stops; Enter or Make it then makes the
+  reel. Two ways of hearing, one key:
   - **The browser's own speech recognition** where it works: Chrome, Edge and Safari, on a
     computer and a phone. It hears in the speaker's own English (`navigator.language`, so
     en-IE for someone in Ireland).
@@ -593,10 +601,11 @@ thing a shared reel offers; Add to Claude is still there for anyone with their o
     switches to the service on the spot.
   Dictation built into the device (Mac Dictation, Windows' Win+H, a phone keyboard's
   microphone) also types into the box, in every browser.
-- **Kept on the device.** The notes for each reel are kept in the browser
-  (`pixelreel-notes:<id>`), at most 12, of up to 600 letters each, until they are sent.
-  They stay there afterwards, as notes on that reel.
-- **How much drawing.** Under the line, Drawing: Low, Medium or High (docs/bank.md, "When
+- **Kept on the device.** What is in each box is kept in the browser
+  (`pixelreel-notes:<id>`, and `pixelreel-notes:make` on the make page) as it is written,
+  so a page left and come back to still has it, until Make it sends it. Nothing in it is
+  sent before then.
+- **How much drawing.** Under the box, Drawing: Low, Medium or High (docs/bank.md, "When
   the bank has no picture"), Medium unless chosen, kept in the browser (`pixelreel-draw`).
   Anything sent to `/try` as JSON may carry it as `effort` (`low` or `high`; anything else is
   medium, never an error). It is the service's business, not Claude's: the writer is never
@@ -850,7 +859,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Copy link, another Send, or Share video worked | `method` (`share`, `copy`, `video` handed to a phone's sheet, or `video_saved` downloaded), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to `/make` | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, or tried: one of the things to try in an empty My notes on the make page), `mic_on`, `file_added`, `make_pressed` (`how`: button, suggestion, shared, simpler, shorter; `notes`, `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` on a reel, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try over the empty box on the make page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, suggestion, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` in the box beside a reel, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

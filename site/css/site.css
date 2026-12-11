@@ -195,7 +195,7 @@ html[data-paper="night"] .btn-paper:not(.night .btn-paper, .theatre .btn-paper) 
 @media (hover: hover) { .top-comfort:hover, .top-menu:hover, .top-add:hover { background: var(--navy); } }
 /* the page someone is on, marked where the page is drawn (markHere in service/site.mjs): Your reels
    underlined in gold, the Claude box framed in it, and on the make page Make a pixel reel is not a
-   second gold thing to press beside Make my reel, but the same button in navy, framed in gold */
+   second gold thing to press beside Make it, but the same button in navy, framed in gold */
 .top-nav a[aria-current="page"] { color: var(--cream); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: calc(var(--u) / 2); text-underline-offset: 0.3em; }
 .top-add[aria-current="page"] { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), 0 var(--u) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold); }
 /* On the make page, Make a pixel reel is navy with gold words and a gold frame (Version 157). The frame is drawn inside it,
@@ -447,9 +447,9 @@ html.reel-filling { overflow: hidden; }
 /* the name a reel being made has while Claude writes it, unseen, as its script puts what was asked for there (watch.js), in the
    room the title keeps */
 .reel-title[data-naming] { visibility: hidden; }
-/* the make page's player keeps room for all that the page Make my reel opens may say under its picture while it waits
+/* the make page's player keeps room for all that the page Make it opens may say under its picture while it waits
    (MAKING_ROOM, service/site.mjs), and for two lines, as that page does, so pressing it moves nothing (round 80, Lee). Only
-   where My notes stands beside the player: on a narrower screen it stands over the make page's player and under a reel's,
+   where the box stands beside the player: on a narrower screen it stands over the make page's player and under a reel's,
    so the page changes shape anyway, and the room would be empty */
 @media (min-width: 62rem) { .reel-words:has(> [data-held]) { min-height: 2lh; } }
 @media (max-width: 61.99rem) { .reel-words > [data-held] { display: none; } }
@@ -1032,8 +1032,8 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    down a row and the player grew taller than the narrowing saved). Round 50: on a laptop the
    foot of the screen cut through that row, by 4 to 8 pixels, and by 36 at 1280 x 800 where a
    reel's words took two lines, so the room grew from 25rem to 27.5rem. The make page has no row
-   under its player, but has the same room all the same: Make my reel opens a reel's own page,
-   and with less room the frame round the player and My notes was wider there, so it narrowed
+   under its player, but has the same room all the same: Make it opens a reel's own page,
+   and with less room the frame round the player and the box was wider there, so it narrowed
    as the reel began (round 65: 931 to 860 pixels across at 1536 x 730, 1055 to 984 at 1280 x
    800). One room, so the frame stays where it is. 0.75rem more for the line a reel's page has over its player
    (.watch-what), which put Send 12 pixels under the screen's foot at 1280 x 800 (round P8 on a phone, Jo) */
@@ -1114,9 +1114,9 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-what { max-width: none; margin: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2); color: var(--cream); }
 .watch:has(.watch-what) { padding-top: 0.5rem; }
 /* on the make page, the way back to the newest reel made here (notes.js), where a reel's page has the line above: Back,
-   pressed while it was written or once it was made, came to an empty My notes with no word of it, as if it had gone, and
-   Make my reel ready to make it again (round 155, Priya). In the line's room, so the frame stands where it will on the
-   reel's page; in My notes it squeezed Try one into a strip that scrolled. As Before this, the other way */
+   pressed while it was written or once it was made, came to an empty box with no word of it, as if it had gone, and
+   Make it ready to make it again (round 155, Priya). In the line's room, so the frame stands where it will on the
+   reel's page; in the box it squeezed Try one into a strip that scrolled. As Before this, the other way */
 .make-newest { max-width: none; margin: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2); font-weight: 700; color: var(--cream); text-wrap: balance; }
 .make-newest a { text-decoration-color: var(--gold); }
 .make-newest-mark { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); }
@@ -1148,7 +1148,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-before a { text-decoration-color: var(--gold); }
 .watch-before a > span:first-child { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); }
 
-/* The make page: the reel about making one, with My notes beside it. When it ends, things
+/* The make page: the reel about making one, with the box beside it. When it ends, things
    to try, each one press from a reel of its own. */
 .make-watch .reel-end > p { margin-bottom: 0.2rem; }
 .suggest { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; max-width: 36rem; }
@@ -1160,10 +1160,8 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .yours .mine > .btn { margin-top: 1rem; }   /* under the last reel's row gap: as near the list as a reel is to the next */
 .mine-none { display: grid; justify-items: start; gap: 1rem; margin-top: 1.5rem; }
 .mine-none[hidden] { display: none; }
-/* a long note (a pasted transcript, say) shows its first few lines; all of it is kept, and sent */
-.mynotes-note > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; white-space: pre-line; }
 
-/* My notes: beside the player where there is room, as tall as it is, under it on a phone (over
+/* The box: beside the player where there is room, as tall as it is, under it on a phone (over
    it on the make page, where it comes first, so the box is on the first screen). The two read as
    one thing: one frame round both, as the player has on its own, and one line between them (two
    frames, each drawn over the other's edge, left a dark line through the cream where they met).
@@ -1180,62 +1178,53 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
   .watch-pair:has(> .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) calc(23rem - var(--u) * 4); align-items: stretch; }
   /* as tall as the player, and no taller: many notes scroll within it */
   .watch-pair > .mynotes, .watch-pair > .mynotes:first-child { contain: size; border: 0; border-left: var(--u) solid var(--frame); }
-  /* the make page has My notes first: the reel still stands on the left */
+  /* the make page has the box first: the reel still stands on the left */
   .watch-pair > .mynotes:first-child { grid-area: 1 / 2; }
   .watch-pair > .mynotes:first-child + .reel { grid-area: 1 / 1; }
 }
 .mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--gold); }
-/* The notes fill the room between the name and the line, as in a chat: the newest sits just
-   above the line it was written in, and they scroll when there are many. (The first one's
-   margin, not an alignment, pushes them down, so that the top of a long list can still be reached.) */
-.mynotes-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--u) * 2); margin-inline: calc(var(--u) * -1); padding: var(--u); }
-/* whatever scrolls in My notes has its scrollbar in the panel's own colours, cream on night as its frames are, never the
-   browser's grey on white: the notes, the things to try, and a long question in the line (round 65: Lee typed one, and
-   the line had the only grey scrollbar on the page). And square, as the site's pixels are, a little in from the frame,
-   with no arrows at its ends: given only its colours, the browser drew a rounded pill with a loose triangle at each end,
-   the lower one beside the arrow key (round 97: Priya pasted in a long article). Where a browser cannot draw it so
-   (Firefox), its colours. On a track of dusk blue, and never shorter than four times its width, as the page's own
-   is never shorter than three: with nothing under it, a letter pasted in whole (round 150, Lee) left a cream block
-   the size of a key's edge standing loose beside the arrow key, a stray mark, not a bar that scrolls. */
-:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar { width: calc(var(--u) * 2); background: transparent; }
-:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-track { margin-block: var(--u); background: var(--dusk); }
-:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 8); background: var(--frame); }
-:is(.mynotes-list, .mynotes-try, .mynotes-box)::-webkit-scrollbar-button { display: none; }
-@supports not selector(::-webkit-scrollbar) { .mynotes-list, .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--dusk); } }
-.mynotes-list > :first-child { margin-top: auto; }
-.mynotes-note { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: var(--u) var(--u) var(--u) calc(var(--u) * 3); background: #1d3050; font-size: 1.125rem; line-height: 1.45; }
-.mynotes-note > p { max-width: none; padding-block: 0.25rem; }
-.mynotes-note.is-asking { grid-template-columns: minmax(0, 1fr); }
-/* in a narrow panel, with big letters, a note has the whole width and its X goes under it, so no word is cut in two
-   (not with the usual letters on a 320 phone, where the X beside it leaves room enough, and under it made a note twice
-   as tall as its words) */
-.mynotes-list { container-type: inline-size; }
-@container (max-width: 14rem) {
-  .mynotes-note:not(.is-file) { grid-template-columns: minmax(0, 1fr); }
-  .mynotes-note:not(.is-file) .mynotes-x { justify-self: end; }
-}
+/* Beside a reel the box sits at the foot of the room, as a chat's does, with its name at the top */
+.mynotes:not([data-first]) > .mynotes-title { margin-bottom: auto; }
+/* whatever scrolls in the box has its scrollbar in the panel's own colours, cream on night as its frames are, never the
+   browser's grey on white: the things to try, and a long question in the line (round 65: Lee typed one, and the line had
+   the only grey scrollbar on the page). And square, as the site's pixels are, a little in from the frame, with no arrows
+   at its ends: given only its colours, the browser drew a rounded pill with a loose triangle at each end (round 97: Priya
+   pasted in a long article). Where a browser cannot draw it so (Firefox), its colours. On a track of dusk blue, and never
+   shorter than four times its width, as the page's own is never shorter than three: with nothing under it, a letter pasted
+   in whole (round 150, Lee) left a cream block the size of a key's edge standing loose, a stray mark, not a bar that scrolls. */
+:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar { width: calc(var(--u) * 2); background: transparent; }
+:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-track { margin-block: var(--u); background: var(--dusk); }
+:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 8); background: var(--frame); }
+:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-button { display: none; }
+@supports not selector(::-webkit-scrollbar) { .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--dusk); } }
 /* on a phone the room inside its edges stays 12 pixels whatever the letters, and the words have the rest: grown with them, it
-   was 18 with the biggest letters, and the first thing to try and Add a note each missed one line fewer by 2 pixels, which
-   put Make my reel under the foot of a 360 x 740 screen with all three raised (round P12 on a phone, Maureen) */
+   was 18 with the biggest letters, and the first thing to try and the line each missed one line fewer by 2 pixels, which
+   put the button under the foot of a 360 x 740 screen with all three raised (round P12 on a phone, Maureen) */
 @media (max-width: 30rem) { .mynotes { padding-inline: calc(var(--u) * 3); } }
-.mynotes-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.5rem; }
-.mynotes-sure > p { flex-basis: 100%; font-weight: 700; color: var(--gold); }
-.mynotes-sure .btn { margin-block: var(--u) calc(var(--u) * 3); }
-/* a photo or a PDF waiting with the notes: a small picture of it, what it is, and its X */
-.mynotes-note.is-file { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: calc(var(--u) * 2); }
-.mynotes-note.is-file > p { white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: none; line-clamp: none; display: block; }
+/* What was given with it, at the top of the box, over the line: a link, a photo or a PDF, each on a quiet block of its own
+   with its picture, what it is on one line, and its X. Never the address of a link in full: its site, and its page under
+   it (linkLook, notes.js), each one line, cut short with "..." where they are long (Olly: a long link "comes out all weird") */
+.mynotes-list { display: grid; gap: var(--u); margin: 0; padding: var(--u) var(--u) 0; list-style: none; container-type: inline-size; }
+.mynotes-list:empty { display: none; }
+.mynotes-note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: var(--u) var(--u) var(--u) calc(var(--u) * 2); background: #1d3050; font-size: 1.125rem; line-height: 1.45; }
+.mynotes-note > p { max-width: none; padding-block: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mynotes-note > .px { width: 2rem; height: auto; margin-block: 0.375rem; }
+.mynotes-link-words { display: grid; }
+.mynotes-link-words > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mynotes-link-site { font-weight: 700; }
+.mynotes-link-page { color: var(--mist); }
+/* a photo or a PDF: a small picture of it, what it is, and its X */
+.mynotes-note.is-file { padding-block: calc(var(--u) * 2); }
 .mynotes-thumb { width: 2.25rem; height: 2.25rem; margin: var(--u); box-shadow: 0 0 0 var(--u) var(--frame); }
-.mynotes-note.is-file > .px { width: 2rem; height: auto; margin-block: 0.375rem; }
-/* under it, the whole width of its box, what happens to it (FILE_SAYS, notes.js): in Try one's room on the make page,
-   which it gave way to, so nothing under it moves (round P10 on a phone, Lee) */
+/* under it, the whole width of its block, what happens to it (FILE_SAYS, notes.js), at the moment it is given (round P10 on a phone, Lee) */
 .mynotes-note.is-file > .mynotes-file-says { grid-row: 2; grid-column: 1 / -1; padding-block: 0 0.25rem; font-size: 1rem; white-space: normal; text-overflow: clip; text-wrap: balance; color: var(--mist); }
-/* in that narrow panel, what a photo or a PDF is called goes under its picture */
+/* in a narrow box, what a photo or a PDF is called goes under its picture */
 @container (max-width: 16rem) {
   .mynotes-note.is-file { grid-template-columns: minmax(0, 1fr) auto; }
   .mynotes-note.is-file > p { grid-row: 2; grid-column: 1 / -1; }
   .mynotes-note.is-file > .mynotes-file-says { grid-row: 3; }
 }
-/* The keys of My notes are small and plain: a picture each, no frame, a finger's width to press. */
+/* The keys of the box are small and plain: a picture each, no frame, a finger's width to press. */
 .mynotes-key { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--cream); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mynotes-key:focus-visible { outline-offset: calc(var(--u) * -1); }
 .mynotes-key:disabled { opacity: 0.4; pointer-events: none; }
@@ -1243,37 +1232,34 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .mynotes-key .ico { box-sizing: content-box; fill: currentColor; }
 .mynotes-x .ico { width: 1.25rem; height: 1.25rem; padding: 0.5rem; }
 .mynotes-file .ico, .mynotes-mic .ico { width: 1.25rem; height: 1.75rem; padding: 0.25rem 0.5rem; }
-/* On the make page, while My notes is empty: things to try, just above the line. Each looks
-   like a note waiting to go in, and one press puts it in. Under the player (a phone), where
-   each takes a row of its own, the first two, which Peter names in the reel. */
+/* On the make page, while nothing of the visitor's own is in the box: things to try, just above it.
+   One press puts its words in the box. Under the player (a phone), where each takes a row of its
+   own, the first two, which Peter names in the reel. */
 /* as wide as the panel lets it be, never as wide as its longest word: with the biggest letters made for
    dyslexia, most spaced, on a 320 phone, "blankets?" took the list 1.5 pixels wider, and it scrolled sideways */
 .mynotes-try { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin-inline: calc(var(--u) * -1); padding: var(--u); }
 .mynotes-try[hidden] { display: none; }
-/* On the make page the things to try and the notes share one room. One pressed stays where it
-   is, ticked (notes.js): it went to the list, and the things to try went from under the finger,
-   leaving the room they kept empty above it, 97 pixels of it on a 390 phone. Once a note of the
-   visitor's own is in, or a photo or a PDF, they give way to it unseen but keep their room, so
-   Make my reel and everything under it stay where they were (on a phone they went up 100
-   pixels). As in a chat, the notes sit just above the line they were written in. Where the panel
-   is as tall as the player, the room is whatever the rest leaves. */
+/* On the make page the things to try have the room between the name and the box. One pressed stays where it is, ticked,
+   with its words in the box (notes.js). Once something of the visitor's own is in the box, they give way to it unseen but
+   keep their room, so the box and everything under it stay where they are (on a phone they went up 100 pixels). Where the
+   panel is as tall as the player, the room is whatever the rest leaves. */
 .mynotes[data-first] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-.mynotes[data-first] > .mynotes-list, .mynotes[data-first] > .mynotes-try { grid-area: 2 / 1; }
-.mynotes[data-first] > .mynotes-try { align-self: end; max-height: 100%; }
+.mynotes[data-first] > .mynotes-try { grid-area: 2 / 1; align-self: end; max-height: 100%; }
 .mynotes[data-first] > .mynotes-try[hidden] { display: grid !important; visibility: hidden; }
-/* Beside the player, where the panel is as tall as the player and no taller, they give way in
-   the same way to words being written in the line, which grows up into their room: left there,
-   a long question squeezed them into a strip that scrolled (round 65, Lee). With the line
-   emptied, or one of them ticked, they are back. Under the player (a phone) the panel grows
-   with the line, squeezing nothing, and they stay where they are. */
-@media (min-width: 62rem) { .mynotes[data-first].is-writing > .mynotes-try:not(:has([aria-pressed='true'])) { visibility: hidden; } }
+/* Over the player (a phone), the box comes first, straight under its name, and the things to try under it: the first
+   thing on the screen is where to put something. Once something is in it they go, and their room with them: nothing
+   over them moves, and kept, it was 200 empty pixels between Drawing and the player on a 390 phone */
+@media (max-width: 61.99rem) {
+  .mynotes[data-first] { grid-template-rows: none; }
+  .mynotes[data-first] > .mynotes-try { grid-area: auto; order: 3; }
+  .mynotes[data-first] > .mynotes-try[hidden] { display: none !important; }
+  .mynotes[data-first] > :is(.mynotes-add, .mynotes-draw, .mynotes-says) { order: 2; }
+}
 .mynotes-try-title { max-width: none; font-weight: 700; color: var(--mist); }
 .mynotes-try-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 /* the first four (two on a phone): the rest wait for someone who has made a reel of one of them already, which boot.js puts last */
 .mynotes-try-list > li:nth-child(n + 5) { display: none; }
-/* its + over the paperclip and its words over Add a note's, a column with the line under them: the + in a room as wide as the
-   paperclip's key, and as far from the words as the line's own: the + stood 4 pixels left of the paperclip and the words 10
-   left of the line's, 22 with the biggest letters (round 131, Lee) */
+/* its + in a room as wide as a key, gold, and its words beside it */
 .mynotes-try-one { display: flex; align-items: center; gap: 0.25rem; width: 100%; min-height: 2.75rem; padding: var(--u) calc(var(--u) * 2) var(--u) var(--u);
   font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); text-align: left; color: var(--cream);
   background: #1d3050; border: 0; border-radius: 0; box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--dusk); cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -1287,57 +1273,49 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .mynotes-try-one:focus-visible { outline-offset: calc(var(--u) * -1); }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { display: none; } }
-/* where the line is narrow and its keys go under it (below), nothing to stand over: the + in its own small room, the words
-   with all they can have. The list is as wide as the line and its frame, so 16rem and the frame's 8 pixels */
+/* where the box is narrow, the + in its own small room, the words with all they can have. The list is as wide as the box and its frame */
 .mynotes-try { container-type: inline-size; }
 @container (max-width: 16.5rem) {
   .mynotes-try-one { gap: 0.6rem; padding: var(--u) calc(var(--u) * 3); }
   .mynotes-try-one::before { min-inline-size: calc(var(--u) * 5); }
 }
-/* the arrow that adds the note: the one key that is a block of colour, as the send key of a chat is */
-.mynotes-save .ico { width: 1.25rem; height: 1.375rem; padding: 0.4375rem 0.5rem; fill: var(--night); background: var(--cream); }
 /* only where there is a mouse to hold over a key: on a phone it would stay lit after a press */
 @media (hover: hover) {
   .mynotes-key:hover .ico { background: var(--dusk); }
-  .mynotes-save:hover .ico { background: #fff; }
   .mynotes-try-one:hover { background: var(--dusk); }
 }
-/* One line to write in, in a frame with its keys: a paperclip before it, and after it the
-   microphone, or the arrow once there are words. The line grows as it fills. */
-.mynotes-add { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; margin: calc(var(--u) * -1) var(--u) 0; background: var(--night); container-type: inline-size;
+/* One box, as the chat boxes people know are: what was given with it at the top, the line to write in under it, and
+   under that its keys, a paperclip and the microphone, and at the end of their row the one button, Make it, all in one
+   frame. The line grows as it fills (notes.js). Not a stack of blocks: Olly found the boxes it took the place of "too
+   blocky", like a form at school. */
+.mynotes-add { display: flex; flex-direction: column; margin: calc(var(--u) * -1) var(--u) 0; background: var(--night); container-type: inline-size;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
 /* its room over its words is a clear border, not padding, so what scrolls starts with a line: grown to its most (notes.js)
    and scrolled to its end, its first line is whole, not cut by its edge (round 113, Maureen). Under them, a little of its
    room scrolls with them, for the last line's letters that reach under it (OpenDyslexic's, about 3 pixels) */
-.mynotes-box { grid-column: 2; grid-row: 1; width: 100%; min-height: 2.75rem; padding: 0 0.25rem 0.25rem; font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); color: var(--cream); background: none; border: solid transparent; border-width: 0.55rem 0 0.3rem; border-radius: 0; resize: none; }
-.mynotes-file { grid-column: 1; grid-row: 1; }
-.mynotes-mic, .mynotes-save { grid-column: 3; grid-row: 1; }
+.mynotes-box { display: block; width: 100%; min-height: 2.75rem; padding: 0 0.7rem 0.25rem; font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); color: var(--cream); background: none; border: solid transparent; border-width: 0.55rem 0 0.3rem; border-radius: 0; resize: none; }
+/* the paperclip and the microphone at the start of the row, Make it at its end */
+.mynotes-keys { display: flex; flex-wrap: wrap; align-items: center; padding-left: calc(var(--u) / 2); }
 /* the microphone, where it can hear: boot.js says how, before the page is drawn, as notes.js will find, so it is there from the
    start; out of sight where it cannot, and where it would record for a service that cannot write it down (round 108) */
 html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynotes-mic:not([data-mic='on'] .mynotes-mic) { display: none !important; }
 .mynotes-box::placeholder { color: var(--mist); opacity: 1; }
-.mynotes-box:disabled::placeholder { color: var(--gold); }
-/* the line being written in: its own frame turns white, so that nothing round it moves or is crowded */
+/* the line being written in: the box's own frame turns white, so that nothing round it moves or is crowded */
 @supports selector(:has(*)) {
   .mynotes-add:has(.mynotes-box:focus-visible) { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--focus), 0 var(--u) 0 0 var(--focus), calc(var(--u) * -1) 0 0 0 var(--focus), var(--u) 0 0 0 var(--focus); }
   .mynotes-box:focus-visible { outline: none; }
 }
-/* where the frame is narrow and the letters big, the line has the whole width and the keys go under it */
-@container (max-width: 16rem) {
-  .mynotes-box { grid-column: 1 / -1; padding-inline: 0.7rem; }
-  .mynotes-file, .mynotes-mic, .mynotes-save { grid-row: 2; }
-}
 /* listening: the microphone is white on red, and the frame it is writing into is red too. Nothing flashes: the words arriving show that it hears. */
 .mynotes-mic.on .ico { fill: #fff; background: var(--red); }
 :root .mynotes.is-listening .mynotes-add { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--red), 0 var(--u) 0 0 var(--red), calc(var(--u) * -1) 0 0 0 var(--red), var(--u) 0 0 0 var(--red); }
-/* Drawing: how much drawing the reel gets, one line between the line and the button (notesHtml in site.mjs): its name,
+/* Drawing: how much drawing the reel gets, one line under the box (notesHtml in site.mjs): its name,
    then Low, Medium and High side by side in one quiet frame, as the things to try have, each 44 pixels to press. The
    one chosen is cream with dark letters, the others cream letters on the dark: told apart by light and dark, and not a
    block of gold, which in this box is the button that makes the reel. They are real radio buttons, laid under their
    words, as Make it comfy's are. Which is marked is what the page says (data-draw: boot.js before the page is drawn,
    then notes.js), or the one checked. Where the letters are too big for one line, the three go under the name
    together; where the box is as wide as the page (a phone on its side), they stay as wide as they are beside a player.
-   Its room above is the line's frame's and a pixel more, so it stands as far under the line's frame as over the button's edge. */
+   Its room above is the box's frame's and a pixel more. */
 .mynotes-draw { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) 0.75rem; margin-top: var(--u); font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); }
 .mynotes-draw-title { flex: none; font-weight: 700; color: var(--mist); }
 /* the frame and the lines between the three are the set's own colour showing round and between them, so they are right
@@ -1353,32 +1331,27 @@ html[data-draw='medium'] .mynotes-draw-one input[value='medium'] + span,
 html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weight: 700; color: #141b2d; background: var(--frame); }
 .mynotes-draw-one input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) / 2); position: relative; z-index: 1; }
 @media (hover: hover) { .mynotes-draw-one input:not(:checked):hover + span { background: var(--dusk); } }
-/* the one button with words: as wide as the line's frame, and readable before there is anything to make. Its dark edge
-   is drawn outside it, as the line's cream frame is outside the line, so it stands in from the sides as the line does
-   and the two edges are one above the other (filling the column, its edge stood out 4 pixels past the frame at each
-   side, round 65) */
-/* beside a reel the page was drawn for while it was still being made, there is no reel to follow yet: Make my next reel
-   is out of sight until there is (notes.js), keeping its room, so the box above it and all under it stay where they are
-   when it comes; beside one drawn as made, it is there from the start */
+/* Make it, at the end of the box's row of keys: as small as a gold button with words is anywhere (btn-small), with room
+   round it for its dark edge and its lip inside the frame. Readable before there is anything to make: not gold, but it can
+   still be pressed, and puts the cursor in the line. */
+/* beside a reel the page was drawn for while it was still being made, there is no reel to follow yet: Make it is out of
+   sight until there is (notes.js), keeping its room, so the box and all under it stay where they are when it comes;
+   beside one drawn as made, it is there from the start */
 #watch:not([data-state="ready"]) .mynotes:not(.is-followable) :is(.mynotes-draw, .mynotes-make) { visibility: hidden; }   /* and Drawing, which is about the reel that button makes */
-.mynotes .mynotes-make { width: auto; margin: var(--u) var(--u) calc(var(--u) * 3); scroll-margin-bottom: 1rem; }   /* (.mynotes is there to outweigh the width a button has on a phone); brought into sight (a thing to try, notes.js), it has room under it for its lip */
+.mynotes .mynotes-make { width: auto; min-height: 2.75rem; padding: 0.4rem 1.1rem; margin: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 3) auto; font-size: 1.125rem; scroll-margin-bottom: 1rem; }   /* (.mynotes is there to outweigh the width a button has on a phone); brought into sight (a thing to try, notes.js), it has room under it for its lip */
+.mynotes .mynotes-make:focus-visible { outline-offset: calc(var(--u) / 2); }   /* its ring inside the box's frame, not over it */
 .mynotes-make:disabled, .mynotes-make[aria-disabled="true"] { --bg: var(--dusk); --lip: var(--deep); --fg: var(--cream); --edge: var(--deep); opacity: 1; cursor: default; filter: none; }
 .mynotes-make[aria-disabled="true"]:active { transform: none; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge); }
 .mynotes-says { max-width: none; font-weight: 700; color: var(--gold); }
 .mynotes-says:empty { display: none; }
-/* Beside the player, where the panel is as tall as the player and no taller, what it says stands over the line, in
-   the room the notes leave, so the line and the button just pressed stay where they are: under the button it took
+/* Beside the player, where the panel is as tall as the player and no taller, what it says stands over the box, in
+   the room left above it, so the line and the button just pressed stay where they are: under the button it took
    its room from above them, and they went up 108 pixels at 1280 x 800 with "Pixel Reel cannot watch a video", and a
-   line's height with "One moment." on every Make my reel (round 85, Priya). Under the player (a phone) the panel grows
+   line's height with "One moment." on every Make it (round 85, Priya). Under the player (a phone) the panel grows
    downwards, so there it stays under the button, where nothing it says moves what was pressed. */
 @media (min-width: 62rem) {
   .mynotes-says { order: 1; }
-  .mynotes-add, .mynotes-draw, .mynotes-make { order: 2; }
-}
-/* and its button's foot is on the line the player's keys stand on beside it, 20 pixels over the frame's: with 4 pixels
-   more room under it than its lip takes, it stood 4 higher (round 90, Maureen) */
-@media (min-width: 62rem) {
-  .mynotes .mynotes-make { margin-bottom: calc(var(--u) * 2); }
+  .mynotes-add, .mynotes-draw { order: 2; }
 }
 
 /* ---------------------------------------------------------------- adding it to Claude, step by step */
@@ -1706,7 +1679,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
      2u over the picture), a rem clear of the screen's foot. As wide as the page let it, the picture ran 98 pixels under the
      foot at the biggest letters and cut Play in half (round P7 on a phone, Maureen), 41 at Bigger, and 15 at the usual
      letters at 740 x 360. Its keys go two by two where four do not fit a row, under the first screen either way. Not the
-     make page's, under My notes there */
+     make page's, under the box there */
   .watch:not(.make-watch) .watch-in { width: min(100% - 2 * var(--gutter), (100svh - 6rem - 1lh - 2 * var(--u)) * 16 / 9 + 6 * var(--u)); }
   /* the line over it (1lh of it, with 0.75rem less room over it than there was) is as wide as the page lets it, past the
      player's right edge where it must, so it is one line: as narrow as the player, it took two at 740 x 360 */
@@ -1727,10 +1700,10 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .yours { padding-top: 1.25rem; }
   .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
 }
-/* the make page on a phone on its side: My notes, which comes first, as wide as the page in a frame of its own, its two
-   things to try side by side and Make my reel beside Add a note, so the button is on the first screen; the reel about
+/* the make page on a phone on its side: the box, which comes first, as wide as the page in a frame of its own, its two
+   things to try side by side, so the button is on the first screen; the reel about
    making one under it in its own frame, as big as a reel's own page has it, its whole picture on a screen under the bar.
-   As one thing, as wide as the player let it be (32rem), My notes was 369 pixels tall under the 72-pixel bar, and Make my
+   As one thing, as wide as the player let it be (32rem), the box was 369 pixels tall under the 72-pixel bar, and Make my
    reel stood 377 to 433 pixels down: half under the foot of a 915 x 412 screen, and all of it under a 390 or 360 one
    (round P15 on a phone). Side by side, as on a computer, the panel is as tall as the player, which is taller still. Not a
    short window on a computer, which keeps them side by side (62rem, as above) */
@@ -1742,26 +1715,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .make-watch .watch-pair:has(> .mynotes:not([hidden])) > .reel { width: min(100% - 6 * var(--u), (100svh - 6rem - 2 * var(--u)) * 16 / 9); margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
   .make-watch .mynotes-try-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Make my reel beside Add a note only where the line keeps its keys beside its words (16rem, .mynotes-add) and the button
-     its own width: with bigger letters, more space between them or OpenDyslexic on a narrow phone, the line went to two
-     rows beside it, and the button under it is the better of the two */
-  /* (OpenDyslexic and the widest spacing make the words wider with the letters no bigger, so they want 6rem more: with 4, all three raised at 844 x 390 put the line on three rows) */
-  .make-watch .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { container: making / inline-size; }
-  @container making (min-width: 32rem) {
-    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] { grid-template-columns: minmax(0, 1fr) auto; column-gap: 0; }
-    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] > * { grid-column: 1 / -1; }
-    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] > :is(.mynotes-list, .mynotes-try) { grid-area: 2 / 1 / auto / -1; }
-    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] > .mynotes-add { grid-area: 3 / 1; }
-    html:not([data-font="opendyslexic"], [data-space="3"]) .make-watch .mynotes[data-first] > .mynotes-make { grid-area: 3 / 2; align-self: end; margin: 0 var(--u) 0 calc(var(--u) * 4); }
-  }
-  @container making (min-width: 38rem) {
-    .make-watch .mynotes[data-first] { grid-template-columns: minmax(0, 1fr) auto; column-gap: 0; }
-    .make-watch .mynotes[data-first] > * { grid-column: 1 / -1; }
-    .make-watch .mynotes[data-first] > :is(.mynotes-list, .mynotes-try) { grid-area: 2 / 1 / auto / -1; }
-    .make-watch .mynotes[data-first] > .mynotes-add { grid-area: 3 / 1; }
-    .make-watch .mynotes[data-first] > .mynotes-make { grid-area: 3 / 2; align-self: end; margin: 0 var(--u) 0 calc(var(--u) * 4); }
-  }
-  /* and under the bar only the room its frame keeps over it, and a line of dark (on a 568 x 320 phone, Make my reel
+  /* and under the bar only the room its frame keeps over it, and a line of dark (on a 568 x 320 phone, Make it
      stood 10 pixels under the foot with the rem there was) */
   .make-watch:has(.mynotes:not([hidden])) { padding-top: var(--u); }
 }
@@ -1858,7 +1812,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel.all-words .reel-words { font-size: 1.0625rem; }
   .reel { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 var(--cast); }
-  /* on a reel's page, alone or with My notes, room at its right and foot for a shadow of 3 pixels, as the home page's
+  /* on a reel's page, alone or with the box, room at its right and foot for a shadow of 3 pixels, as the home page's
      has, not a computer's 4, which stood it 8 pixels short of the column at its right, where its shadow hardly shows on
      the night (round 75, Jo) */
   .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2); }
@@ -1959,7 +1913,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   /* what Send will say, kept unseen for its room under a reel: the screen's black behind it stood out on the night's
      drawn sky as an empty strip */
   .watch-sent[data-room]:empty { forced-color-adjust: none; }
-  /* My notes' line to write in, and the theatre over the page, have an edge too; the line shows
+  /* The box, and the theatre over the page, have an edge too; the line shows
      where the keyboard is, and that it is listening, in the highlight colour (its red is gone) */
   .mynotes-add, .theatre { border: 2px solid CanvasText; }
   .mynotes-box { border-color: Canvas; }   /* its room above and below its words, unseen as it is in the site's own colours */

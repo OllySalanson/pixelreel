@@ -154,9 +154,9 @@ any other app (an installable web app). Three things make it one:
 - **Sharing to it** (`site/js/shared.js`). On Android, an app on the home screen is offered
   in the phone's Share menu. The manifest's `share_target` has the phone send what was shared
   to `/share`, where the worker puts it by, on the phone, and brings up the make page.
-  `shared.js` then hands it to My notes there: a link or some words become a note, a file
+  `shared.js` then hands it to the box there: a link or some words go in it, a file
   is clipped on, and the reel is made at once, since sharing it was the asking. (Chosen
-  with the paperclip or dropped on the page, a file only waits with the notes.) Only where
+  with the paperclip or dropped on the page, a file only waits in the box.) Only where
   the service makes reels itself does the manifest say a file may be shared (the service
   writes it then, `appManifest({ files: true })`), or a phone would offer Pixel Reel for a
   photo it cannot take. Nothing shared is sent to the service by the sharing
@@ -6652,3 +6652,31 @@ they were not checked by speech-to-text this time.
 | What is a pixel reel?, opened from the home page, at its end in a full screen: main (left) has Play again alone; now (right) Make your own now under it. Below, on a 390 phone: main in a full screen, now in a full screen, and now beside the page |
 | --- |
 | ![Five pictures of a reel's last scene, three big keys drawn on it. Top left, a full screen on a computer with one gold button, Play again. Top right, the same with Play again and, under it, Make your own now. Below, a phone in a full screen with Play again alone; the same with Make your own now under it; and the phone with the reel in its box over the page, the two buttons on its picture and Make a pixel reel under the player.](log/v335-theatre-make-own.jpg) |
+
+### Version 336
+
+- **One box, as in a chat: Enter makes the reel, a link shows as one line, and a thing to try
+  fills the box.** The first step of the site flow report's Direction A, One box, which Olly
+  chose on 11 December 2026 ("do all your picks for pixel reel"). My notes was a list: each
+  note was saved with Enter or an arrow key, one at a time, and a button under the panel,
+  Make my reel, made the reel from the list. Someone who typed a question and pressed Enter
+  saved a note and was left waiting for something to happen; a long link pasted in broke
+  over eight lines of letters, slashes and tracking codes (Olly: it "comes out all weird").
+  Now the panel is one box in one frame, called Make a reel on the make page and Ask more
+  beside a reel: what was given with it over the line, the line, and under it the
+  paperclip, the microphone and Make it. Enter makes the reel (Shift and Enter starts a new
+  line; on a phone the keyboard's key says Send). A link pasted alone into the empty box
+  shows as one line of its site and its page's name, each cut short, with an X, and the
+  line under it then says A question about it. A thing to try puts its words in the box and
+  ticks itself; Make it makes it, and a second press takes it out. On a phone the things to
+  try stand under the box and go, with their room, once anything is in it. Drawing, Low,
+  Medium or High, stays under the box: the report said to take it away, but Olly asked for
+  a drawing choice on the chat box the same day (Version 327). The make page's reel, the
+  home page's reel about making one, and How it works call it the box and Make it, and were
+  recorded again. Looked at in Chromium at 390 by 844, 320 by 700, 1280 by 800 and 1366 by
+  650: `scripts/site-fit.js` (all 27 settings) and `scripts/site-press.js` on the make page
+  and a reel's page.
+
+| Top: the make page on a computer with a long gov.uk link pasted in, before (left: the link broken over eight lines in My notes, Make my reel under it) and now (right: one line, gov.uk and the page's name, in the box with Make it). Below, on a 390 phone: before, now, the empty box with its things to try under it, and Ask more under a reel |
+| --- |
+| ![Six pictures of Pixel Reel's make page and a reel's page at night. Top left, a computer: beside the player, a panel called My notes, its line filled with a gov.uk address broken over eight lines, Drawing under it and a gold Make my reel button. Top right, the same page now: a panel called Make a reel, and in one framed box a globe, gov.uk in bold, check if you need t... under it and an X, then a line saying A question about it, a paperclip, a microphone and a small gold Make it button, with Drawing under the box. Below, four phones: My notes with Try one over the long address and Make my reel under it; Make a reel with the link as one line and Make it, the player straight under Drawing; the empty box saying A link, a question, anything, with Drawing and then Try one under it; and a reel's page with Ask more under the player, its box saying A question about it.](log/v336-the-box.jpg) |

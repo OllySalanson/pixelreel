@@ -93,7 +93,7 @@ export function startWatching() {
   // and its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel
   // Jo made, nothing said it was theirs)
   if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren('That is your reel.');
-  // My notes, beside the reel, where the service can write the next reel from them
+  // the box, beside the reel, where the service can write the next reel from them
   const notes = holder.dataset.here === 'on' ? startNotes(id) : null;
   // a reel made from the notes left on another leads back to that one
   const before = document.getElementById('watch-before');
@@ -153,7 +153,7 @@ export function startWatching() {
   const asked = heading.textContent === WRITING_TITLE ? askedFor(mine, id) : '';
   if (asked) {
     heading.textContent = asked;
-    name.textContent = player.fitName(asked);   // under the picture, in the room kept for a long name, so Make my reel moves nothing
+    name.textContent = player.fitName(asked);   // under the picture, in the room kept for a long name, so Make it moves nothing
     player.keepNameRoom(name.textContent);
   }
   name.removeAttribute('data-naming');   // its name, or what was asked for, is in place: the service drew it out of sight till now
@@ -218,7 +218,7 @@ export function startWatching() {
       remakeSays.textContent = 'One moment.';
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
-        // with as much drawing as is chosen in My notes beside it (Drawing), where that is not the usual
+        // with as much drawing as is chosen in the box beside it (Drawing), where that is not the usual
         const drawn = document.querySelector('#mynotes-draw input:checked')?.value;
         const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ again: id, how: button.dataset.remake, ...(drawn === 'low' || drawn === 'high' ? { effort: drawn } : {}) }) });
         const answer = await res.json().catch(() => ({}));

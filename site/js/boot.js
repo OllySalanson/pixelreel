@@ -94,7 +94,7 @@
   // screen and Copy link, rather than appearing once they have run and pushing what is under them
   // down (round 108); without them, site.css keeps those out of sight.
   root.dataset.scripts = 'on';
-  // And how My notes' microphone can hear here, as notes.js will find (speechHere, and canRecord
+  // And how the box's microphone can hear here, as notes.js will find (speechHere, and canRecord
   // in hearing.js): the browser's own speech recognition, but in Brave, or by recording for the
   // service to write down, where its page says the service can (data-mic, site.css). So the
   // microphone is in the line from the start, rather than coming once the scripts have run.
@@ -135,7 +135,7 @@
   document.fonts?.addEventListener('loadingdone', fit);
   new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
 
-  // How much drawing was chosen last (Drawing, in My notes: Low, Medium or High), said before the
+  // How much drawing was chosen last (Drawing, in the box: Low, Medium or High), said before the
   // page is drawn, so the one chosen is marked from the start: site.css marks it by this, and
   // notes.js keeps it. With none chosen it says nothing, and Medium is marked as the page has it.
   try {
@@ -143,7 +143,7 @@
     if (draw === 'low' || draw === 'high') root.dataset.draw = draw;
   } catch { /* nothing kept */ }
 
-  // Things to try on the make page (Try one, in My notes) that this device has made a reel of
+  // Things to try on the make page (Try one, in the box) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is
   // offered ones they have not had, as soon as the list has been read and so before it is drawn.
   let tried = [];

@@ -352,7 +352,7 @@ export class ReelPlayer {
    * the player: for a page that is one reel's, as a video's page does and as the player in a
    * chat does (src/main.js). On a made reel's page at 1280 x 800, Space, K, the arrows, M and F
    * did nothing until the player had been clicked (overnight round 1, a first visit). Not while
-   * someone is writing (My notes), nor in a panel over the page, nor Space on a button, which
+   * someone is writing (the box), nor in a panel over the page, nor Space on a button, which
    * presses it.
    */
   takePageKeys() {
@@ -872,7 +872,7 @@ export class ReelPlayer {
   /**
    * `text` as it may go under the picture in the room already kept for a name: whole if it fits, or else cut at a
    * word, and marked so. What was asked for may be a long question: on a line more than the room a reel's name keeps
-   * (LONG_NAME, watch.js), it moved everything under the picture down the moment Make my reel opened its page, 38
+   * (LONG_NAME, watch.js), it moved everything under the picture down the moment Make it opened its page, 38
    * pixels at 1536 x 730 (round 80, Lee).
    */
   fitName(text) {

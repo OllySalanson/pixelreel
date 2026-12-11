@@ -1,4 +1,4 @@
-// My notes' microphone, where the browser's own speech recognition does not work (Brave has
+// the box's microphone, where the browser's own speech recognition does not work (Brave has
 // the name with nothing behind it; Firefox has none): the page records what is said and sends
 // it to the service a few seconds at a time (POST /hear, service/hear.mjs), which writes it
 // down. The words so far are shown as they come back, and put right as more is heard. Only

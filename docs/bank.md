@@ -108,7 +108,7 @@ How much is drawn is the reel's **drawing effort** (`DRAWS` in `service/drawer.m
 | `medium` (unless said) | Up to 6 missing things, each drawn again once if it was not known. | each picture's first drawing: 2 or 3 seconds (12 at most), inside the wait for Peter's first line | 1 to 3 US cents a picture |
 | `high` | Up to 10, each for the scene it is in, with more thought and up to two more goes. None is kept in the bank. | the last and best of each: 90 seconds at most | 3 to 14 US cents a picture |
 
-A visitor chooses it beside My notes: **Drawing**, Low, Medium or High, Medium unless
+A visitor chooses it beside the box: **Drawing**, Low, Medium or High, Medium unless
 chosen, kept on their device (`EFFORTS` in `site/js/given.js`, sent to `/try` as `effort`
 when it is not Medium). A reel made through the connector is drawn at medium.
 

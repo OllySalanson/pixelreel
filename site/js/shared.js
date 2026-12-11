@@ -1,7 +1,7 @@
 // Things shared to Pixel Reel from a phone's Share menu: Android offers it there once Pixel
 // Reel is on the home screen. The phone sends what was shared to /share, where the service
 // worker (sw.js) puts it by, on the device, and brings up the page with the make-one box
-// (/make). This hands it to My notes there: a link or some words become a note, a file is
+// (/make). This hands it to the box there: a link or some words go in it, a file is
 // made into a reel, and either way the reel is started at once.
 // Nothing that was shared leaves the device unless the box sends it.
 
@@ -33,8 +33,8 @@ export async function takeShared({ store = caches } = {}) {
 }
 
 /**
- * Call with My notes on the make page (startMaking in notes.js), once it is woken: a link or
- * some words become a note, and the reel is made at once, as if Make my reel were
+ * Call with the box on the make page (startMaking in notes.js), once it is woken: a link or
+ * some words go in it, and the reel is made at once, as if Make it were
  * pressed; a file is made into a reel at once.
  */
 export async function startShared(notes = null) {

@@ -78,7 +78,7 @@ describe('what a visitor asks for', () => {
     assert.deepEqual(tidyNotes(Array(NOTES_MAX).fill('a')), Array(NOTES_MAX).fill('a'));
     assert.throws(() => tidyNotes(Array(NOTES_MAX + 1).fill('a')), /too many notes/);
     assert.throws(() => tidyNotes(['x'.repeat(NOTE_MAX + 1)]), new RegExp(`${NOTE_MAX} letters at most`));
-    for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyNotes(bad), /Add a note first/);
+    for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyNotes(bad), /Say what you want explained/);
     for (const bad of [{ next: '../etc', notes: ['a'] }, { next: 7, notes: ['a'] }]) {
       assert.throws(() => sourceOf('application/json', json(bad)), /cannot be followed/);
     }
@@ -96,7 +96,7 @@ describe('what a visitor asks for', () => {
       assert.throws(() => tidy(['Why do owls hoot?', 'https://www.youtube.com/watch?v=jNQXAC9IVRw']), (err) => err instanceof TryError && /cannot watch a video.*transcript.*paste it here/.test(err.message));
       assert.deepEqual(tidy(['what is youtube.com/watch about']), ['what is youtube.com/watch about'], 'words about a video are still words');
     }
-    for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyFirstNotes(bad), /Add a note first/);
+    for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyFirstNotes(bad), /Say what you want explained/);
   });
 
   it('takes a PDF or a picture clipped to the notes, by what it is, and then needs no notes', () => {
@@ -121,7 +121,7 @@ describe('what a visitor asks for', () => {
     assert.throws(() => sourceOf('application/json', json({ notes: ['a'], file: clip(Buffer.concat([PDF, Buffer.alloc(PDF_MAX)])) })), /file is too big/);
     assert.ok(MAX_JSON_BODY > PDF_MAX * 4 / 3 + TEXT_MAX, 'a request may carry the biggest file, written as base64, and the most words');
     // the notes with it are held to the same rules
-    assert.throws(() => sourceOf('application/json', json({ notes: 'why', file: clip(PDF) })), /Add a note first/);
+    assert.throws(() => sourceOf('application/json', json({ notes: 'why', file: clip(PDF) })), /Say what you want explained/);
     assert.throws(() => sourceOf('application/json', json({ next: id, notes: ['x'.repeat(NOTE_MAX + 1)], file: clip(PDF) })), /letters at most/);
   });
 

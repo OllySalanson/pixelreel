@@ -1,4 +1,4 @@
-"""Writes down what is said: My notes' microphone, where the browser cannot (service/hear.mjs).
+"""Writes down what is said: the box's microphone, where the browser cannot (service/hear.mjs).
 
 Run with --serve, it loads a Whisper model once (faster-whisper, on the processor) and then
 reads one request a line on stdin, {"id": ..., "pcm": base64}, where pcm is mono 16-bit

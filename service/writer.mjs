@@ -94,7 +94,7 @@ function ask(source) {
 }
 
 /**
- * What Claude is told to make the next reel in a chain (My notes): every reel so far, oldest
+ * What Claude is told to make the next reel in a chain (the box beside a reel): every reel so far, oldest
  * first, with the notes each was made from, then the notes left on the newest, to answer now.
  * A `file` clipped to the notes (a PDF or a picture) is shown to Claude before these words;
  * with one, there may be no notes at all.

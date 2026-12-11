@@ -40,7 +40,7 @@
     {
       "title": "Wait a minute",
       "caption": "Claude writes it. Peter reads it.",
-      "say": "Then press Make my reel. Claude writes the scenes, and I read them out. It takes about a minute.",
+      "say": "Then press Make it. Claude writes the scenes, and I read them out. It takes about a minute.",
       "picture": {
         "type": "flow",
         "items": [

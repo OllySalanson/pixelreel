@@ -42,12 +42,12 @@
       }
     },
     {
-      "title": "My notes",
+      "title": "The box",
       "caption": "Type it, say it, or paste it in.",
-      "say": "Press Make a pixel reel now. Beside me there is My notes. Type it in, say it out loud, or paste it in.",
+      "say": "Press Make a pixel reel now. Beside me there is the box. Type it in, say it out loud, or paste it in.",
       "picture": {
         "type": "chat",
-        "title": "My notes",
+        "title": "Make a reel",
         "messages": [
           {
             "from": "You",
@@ -59,12 +59,12 @@
       }
     },
     {
-      "title": "Make my reel",
-      "caption": "Press Make my reel.",
-      "say": "Then press Make my reel. Claude writes the scenes, I read them out, and it plays in about a minute.",
+      "title": "Make it",
+      "caption": "Press Make it, or Enter.",
+      "say": "Then press Make it, or Enter. Claude writes the scenes, I read them out, and it plays in about a minute.",
       "picture": {
         "type": "sprite",
-        "label": "MAKE MY REEL",
+        "label": "MAKE IT",
         "rows": [
           ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
           "kcccccccccccccccccccccccccccccccck",
@@ -100,7 +100,7 @@
     {
       "title": "Keep asking",
       "caption": "Ask more. Find them all in Your reels.",
-      "say": "Every reel has My notes beside it too, so you can keep asking. And all your reels are under Your reels.",
+      "say": "Every reel has a box of its own too, so you can keep asking. And all your reels are under Your reels.",
       "picture": {
         "type": "icons",
         "items": [

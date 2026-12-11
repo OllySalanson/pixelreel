@@ -14,9 +14,9 @@
       }
     },
     {
-      "title": "My notes",
-      "caption": "Type in My notes. Or press the microphone, and talk.",
-      "say": "See My notes, right beside me? Type in it. Or press the microphone, and just say it out loud.",
+      "title": "The box",
+      "caption": "Type in the box. Or press the microphone, and talk.",
+      "say": "See the box, right beside me? Type in it. Or press the microphone, and just say it out loud.",
       "picture": {
         "type": "icons",
         "items": [
@@ -39,7 +39,7 @@
       "say": "Put in anything. Paste a link to a page. The transcript of a meeting. A question you have always wondered about. Or press the paperclip, and add a photo of a letter.",
       "picture": {
         "type": "chat",
-        "title": "My notes",
+        "title": "Make a reel",
         "messages": [
           {
             "from": "You",
@@ -64,17 +64,17 @@
     },
     {
       "title": "Make it",
-      "caption": "Press Make my reel.",
-      "say": "Then press Make my reel. Claude writes it, I read it out, and it plays in about a minute.",
+      "caption": "Press Make it, or Enter.",
+      "say": "Then press Make it, or Enter. Claude writes it, I read it out, and it plays in about a minute.",
       "picture": {
         "type": "big",
-        "text": "MAKE MY REEL"
+        "text": "MAKE IT"
       }
     },
     {
       "title": "Keep asking",
-      "caption": "Every reel has My notes too.",
-      "say": "Every reel you make has My notes beside it too. Ask more, and your next reel carries on from there.",
+      "caption": "Every reel has a box of its own too.",
+      "say": "Every reel you make has a box of its own too. Ask more, and your next reel carries on from there.",
       "picture": {
         "type": "icons",
         "items": [

@@ -1447,9 +1447,12 @@ who is behind it and what happens to what they type.
 
 ## Next
 
-Where the flow work stopped, 11 December 2026 (round 157, Olly switching Pixel Reel to an
-overnight improvement worker): the last fix was the reading ruler's edges (Version 319). Not
-yet taken, in order: the ruler behind the panels laid over the page, and its grey on cream
+Being built from 11 December 2026: the site flow report's Direction A, which Olly chose, one
+pull request a step: the box (Version 336, done), the home page rebuilt with /make sent to /,
+the wait in place, the reel's page reordered, the share, the daily limit, the colours. Where
+the flow work stopped before that (round 157, Olly switching Pixel Reel to an overnight
+improvement worker): the last fix was the reading ruler's edges (Version 319). Not yet
+taken, in order: the ruler behind the panels laid over the page, and its grey on cream
 (round 157); the make page's box under the first screen's foot with the biggest letters at
 1366 x 650 (rounds 156 and 157); then the list below.
 
@@ -1459,7 +1462,7 @@ alone on a line while a long question is typed (Lee). Then step 4's: the row und
 at the foot of a phone's screen (Sam), and the buttons coming 14 seconds after "Your reel is
 ready". Then step 5's: the two makes.
 
-Olly's, not a fix of ours: his words (the chip, the teal button, My notes and Add a note,
+Olly's, not a fix of ours: his words (the chip, the teal button, the box and Make it,
 "Claude"), his small icon keys, who is named behind the site and the privacy page's draft (Lee),
 and the fold with the biggest letters at 1366 x 650 (whether the player may go under 32rem
 there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to 7).
@@ -1685,3 +1688,4 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Maureen, the ruler: 2. Understand | The ruler's edges go between lines (Version 319): the pointer on lines of words across four pages, main and now, at 1366 x 650 with the biggest letters (581 lines cut to 15), 1280 x 800 (252 to 18) and 390 wide (311 to 21), the line read whole every time; the home page's first screen and the pension letter with the pointer on a line, main and now; the layout check on the home and make pages at 390 and 1366 at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
 | 11 Dec 2026 | Olly's ask: 6. Share | Share video (Version 322): a made reel's MP4, made with its voice, to a phone's own way of sending things, or downloaded on a computer; on `scripts/flow-stand.mjs` with real videos, a 390 x 844 Android phone whose sheet recorded the file it was handed (How to make a proper cup of tea.mp4, video/mp4, 1,071,294 bytes, an MP4 from its first bytes) with the video ready and while it was made (its progress, then Press Share video again, then sent), and a 1280 x 800 computer whose download played as H.264 and AAC; nothing under the buttons moves as they speak, measured; main and now at both | 4 | 4, until marked again |
 | 11 Dec 2026 | Olly's ask: 5. Watch | A reel over the page ends with Make your own now under Play again, in a full screen too (Version 335): What is a pixel reel? opened from the home page, at its end, at 1280 x 800 and on a 390 x 844 phone, beside the page and in a full screen, main and now, and on an 844 x 390 phone in a full screen; pressed in a full screen it left it and opened the make page; at 320 with the biggest letters, spaced widest, in OpenDyslexic it is not shown and the button under the player is there as before; the layout check on the home page at 390 and 1280 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
+| 11 Dec 2026 | Olly's ask: 3. Start a first reel | One box, as in a chat (Version 336, the first step of the site flow report's Direction A): Enter makes the reel, a link pasted alone shows as one line of its site and page, and a thing to try fills the box; on `scripts/flow-stand.mjs`, the make page and a reel's page at 390 x 844, 320 x 700, 1280 x 800 and 1366 x 650, a long gov.uk link pasted, a thing to try pressed and Enter pressed to make the reel, before and now; `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Takes what the visitors kept finding and were told was Olly's: "Add a note" and My notes for a first question, and Enter putting it in as a note rather than making the reel | 3 | 3, until marked again |
