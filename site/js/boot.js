@@ -51,7 +51,10 @@
   // than changing its words once the scripts have run.
   try {
     const mine = JSON.parse(localStorage.getItem('pixelreel-mine') || '[]');
-    if (Array.isArray(mine) && mine.some((reel) => typeof reel?.id === 'string' && !(typeof reel.expires === 'string' && Date.parse(reel.expires) <= Date.now()))) root.dataset.mine = 'yes';
+    const kept = Array.isArray(mine) ? mine.filter((reel) => typeof reel?.id === 'string' && !(typeof reel.expires === 'string' && Date.parse(reel.expires) <= Date.now())) : [];
+    if (kept.length) root.dataset.mine = 'yes';
+    // and whether there are so many that Your reels has a line to find one by (FIND_FROM, mine.js): there from the first too
+    if (kept.length >= 7) root.dataset.many = 'yes';
     // And whether the reel this page is for (/r/<id>) was made here: its maker has its key, kept,
     // or in the address the page was opened at, which its script keeps (takeKey, mine.js). Its
     // page offers them Make another reel beside it from the first moment, and not Want one of

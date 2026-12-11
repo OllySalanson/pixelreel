@@ -29,6 +29,25 @@ function trim(reels) {
   return reels.filter((_, at) => !dropped.has(at)).slice(0, MOST);
 }
 
+/** From how many reels Your reels has a line to find one by its name: fewer are all in sight (boot.js counts the same). */
+export const FIND_FROM = 7;
+
+/** Words as they are looked for: small letters, no accents, one space between them. */
+const plain = (words) => String(words ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * Whether a reel called `name` is one being looked for with `words`: every word written is
+ * somewhere in its name, in any order, whole or in part, in large letters or small. Nothing
+ * written finds every reel.
+ */
+export function findsReel(name, words) {
+  const called = plain(name);
+  return plain(words).split(' ').every((word) => called.includes(word));
+}
+
+/** What a screen reader is told as the list is narrowed to `found` of its reels. */
+export const foundWords = (found) => (found === 0 ? 'None of your reels is called that.' : found === 1 ? '1 reel found.' : `${found} reels found.`);
+
 const isId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{22}$/.test(id);
 const words = (value, most) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '');
 
@@ -205,6 +224,7 @@ export function startMine() {
   const block = document.getElementById('mine');
   if (!block) return;
   const list = document.getElementById('mine-list'), said = document.getElementById('mine-said'), storage = mineStorage();
+  const finder = document.getElementById('mine-find'), findBox = document.getElementById('mine-find-box'), found = document.getElementById('mine-found');
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text ? { textContent: text } : {});
   const button = (text, cls = 'plain-btn') => Object.assign(el('button', cls, text), { type: 'button' });
 
@@ -255,6 +275,28 @@ export function startMine() {
   const backTo = (reel, pressed) => [...list.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelectorAll('.mine-keys button') ?? []]
     .find((key) => seen(key) === pressed)?.focus({ preventScroll: true });
 
+  // With many reels, one is found by its name: each letter written leaves in the list only the reels whose names have
+  // every word of it, and the rest are out of sight, not gone (overnight round 2: fourteen reels were 3,000 pixels of
+  // posters on a computer and 6,000 on a phone, with nothing to find one by but looking at each). The list is not drawn
+  // again for it, so no picture is. `tells` when someone has just written in the line, for a screen reader.
+  function narrow(tells = false) {
+    if (!finder) return;
+    const reels = [...list.children].filter((item) => !item.classList.contains('mine-gone'));
+    const many = reels.length >= FIND_FROM;
+    if (many) document.documentElement.dataset.many = 'yes';
+    else { delete document.documentElement.dataset.many; findBox.value = ''; }
+    let shown = 0;
+    for (const item of reels) {
+      item.hidden = !findsReel(item.called, findBox.value);
+      if (!item.hidden) shown++;
+    }
+    found.hidden = shown > 0 || reels.length === 0;
+    if (tells) said.textContent = findBox.value.trim() ? foundWords(shown) : '';
+  }
+  findBox?.addEventListener('input', () => narrow(true));
+  finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel:not([hidden]) a')?.focus(); });   // Enter goes to the first one found
+  findBox?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && findBox.value) { findBox.value = ''; narrow(true); } });
+
   function draw(reels = readMine(storage)) {
     const gone = told?.gone ? told : null;
     block.hidden = reels.length === 0 && !gone;
@@ -267,6 +309,7 @@ export function startMine() {
       // one made here is theirs, and can be deleted for good; one only opened here can be taken off the list, and its key
       // says so (round 57: "Remove" under one and "Delete" under the other, with nothing to say why they differ)
       const item = el('li', 'mine-reel');
+      item.called = calledMine(reel);   // what it is found by (narrow)
       const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', reel.expires ? `Kept until ${keptDay(reel.expires)}` : '');
       picture(poster, reel.id);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Take off my list');
@@ -349,6 +392,7 @@ export function startMine() {
       items.splice(Math.min(gone.at, items.length), 0, place);
     }
     list.replaceChildren(...items);
+    narrow();
   }
   draw();
   // reels whose page was left before Claude named them, from what the service said of them for their pictures

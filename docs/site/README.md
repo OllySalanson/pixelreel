@@ -6392,3 +6392,23 @@ they were not checked by speech-to-text this time.
 | On a 390 x 844 phone: a poster in Your reels (left) is pressed. Main (middle) opens the reel's page with Play to press again; now (right) the reel is playing, two seconds in |
 | --- |
 | ![Three pictures of a phone. Left, Your reels with one poster, How to read your gas meter, a small gold Play in its foot. Middle, that reel's page with a big gold Play over its title picture and Sound will start under it. Right, the same page with the reel playing: 1. Your gas meter, 0:02 of 0:39, and the key under it saying Pause.](log/v323-poster-plays.jpg) |
+
+### Version 324
+
+- **With many reels, Your reels has a line to find one by.** Someone who has Pixel Reel open
+  all day soon has a dozen reels, and the list keeps thirty. Fourteen were 3,000 pixels of
+  posters on a computer and 6,000 on a phone, with nothing to find one by but looking at each
+  (overnight round 2). From seven reels, which is more than a computer shows at once, the page
+  now has one line over the list, Find a reel, drawn as the box a reel is renamed in. Each
+  letter written leaves only the reels whose names have every word of it, in any order, whole
+  or in part, whatever the size of the letters; the rest are out of sight, not gone, and no
+  picture is drawn again. A screen reader is told how many were found. Nothing found says
+  "None of your reels is called that." over Make another reel. Escape empties the line, and
+  Enter goes to the first reel found. With six reels or fewer the page is as it was, and
+  `boot.js` says before the page is drawn whether the line is there, so the list never moves
+  down to make room for it. `scripts/site-fit.js` says all well on Your reels with eight reels
+  at 1280 and 390, at all 27 settings.
+
+| Your reels with fourteen reels at 1280 x 800: main (left), three of them in sight; now (right), "gas" written in Find a reel leaves the three about the gas meter (reels the stand-in is still recording show Reelie) |
+| --- |
+| ![Two pictures of Your reels on cream paper. On the left a grid of posters three across runs off the foot of the screen. On the right a box under the heading has gas written in it, and under it are three posters, each called How to read your gas meter, with Make another reel in gold below them.](log/v324-find-a-reel.jpg) |
