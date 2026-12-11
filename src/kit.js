@@ -384,8 +384,8 @@ export function createKit(g, images = {}) {
       else if (f.cover) px.dither(f.cover.colour, box.x, box.y, box.w, box.h, f.cover.level);
     },
 
-    /** Draws a ready-made picture (the same `picture` objects a scene can have) at time t. */
-    picture(spec, t) { drawPicture(spec, t, px); }
+    /** Draws a ready-made picture (the same `picture` objects a scene can have) at time t; `drawn` is its reel's own drawings by name, if a stage uses any. */
+    picture(spec, t, drawn) { drawPicture(spec, t, px, drawn); }
   };
   return px;
 }

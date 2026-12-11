@@ -86,7 +86,7 @@ export function mendedReel(raw, reply, { partly = false } = {}) {
   const pictures = Array.isArray(reply?.pictures) ? reply.pictures : [];
   if (pictures.length !== raw.scenes.length) return { problems: [`"pictures" must have one picture for each of the ${raw.scenes.length} scenes, in order`] };
   // with `partly`, each scene takes its mended picture only if that picture plays, and keeps its own otherwise
-  const fits = (picture) => picture && typeof picture === 'object' && (!partly || !pictureProblems(picture).length);
+  const fits = (picture) => picture && typeof picture === 'object' && (!partly || !pictureProblems(picture, Object.keys(raw.images ?? {}), raw.drawings ?? {}).length);
   const mended = { ...raw, scenes: raw.scenes.map((scene, i) => (fits(pictures[i]) ? { ...scene, picture: pictures[i] } : scene)) };
   if (partly && mended.scenes.every((scene, i) => scene === raw.scenes[i])) return { problems: ['no mended picture would play'] };
   try {

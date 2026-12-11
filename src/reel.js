@@ -1,6 +1,7 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 import { drawPicture, pictureProblems } from './pictures.js';
+import { drawingsProblems } from './stage.js';
 import { TRANSITIONS } from './transitions.js';
 import { LANG_CODES, languageNamed } from './words.js';
 
@@ -28,6 +29,8 @@ const oneOf = (list) => list.map((v) => `'${v}'`).join(', ');
  * Returns a clean copy of `raw`:
  *   { title, intro, note, transition, captions, language, images: { name: url },
  *     scenes: [{ title, caption, say, draw, transition, captions }] }
+ * `raw.drawings` are drawings of the reel's own by name ({ bee: { rows, colours } }), for its
+ * stages to use where the library has none: each scene's draw has them to hand.
  * `base` is put in front of relative image paths (the reel's folder, for example
  * "reels/my-reel/"). Throws a ReelError listing every problem found, not just the first.
  */
@@ -57,6 +60,14 @@ export function normalizeReel(raw, { base = '' } = {}) {
     }
   }
 
+  // the reel's own drawings: a stage may name only those that can be drawn
+  const drawn = {};
+  if (raw.drawings !== undefined) {
+    const wrong = drawingsProblems(raw.drawings);
+    problems.push(...wrong);
+    if (!wrong.length) Object.assign(drawn, raw.drawings);
+  }
+
   const scenes = [];
   if (!Array.isArray(raw.scenes) || raw.scenes.length === 0) {
     problems.push('scenes: give the reel at least one scene');
@@ -72,9 +83,9 @@ export function normalizeReel(raw, { base = '' } = {}) {
       if (s.captions !== undefined && !CAPTION_STYLES.includes(s.captions)) problems.push(`${where}: captions must be one of ${oneOf(CAPTION_STYLES)}`);
       let draw = typeof s.draw === 'function' ? s.draw : defaultDraw;
       if (s.picture !== undefined) {
-        const wrong = s.draw !== undefined ? ['give it draw or picture, not both'] : pictureProblems(s.picture, Object.keys(images));
+        const wrong = s.draw !== undefined ? ['give it draw or picture, not both'] : pictureProblems(s.picture, Object.keys(images), drawn);
         for (const p of wrong) problems.push(`${where}: ${p}`);
-        if (!wrong.length) draw = (t, px) => drawPicture(s.picture, t, px);
+        if (!wrong.length) draw = (t, px) => drawPicture(s.picture, t, px, drawn);
       }
       scenes.push({
         title: s.title,

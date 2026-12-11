@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
 import { HAIRS, SKINS } from '../src/pictures.js';
-import { MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
+import { DRAWN_MAX, MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
 import { bundle } from './bundle.mjs';
 import { pageHtml } from './page.mjs';
 import { zip } from './zip.mjs';
@@ -106,13 +106,15 @@ export function stageGuide() {
     '',
     `If nothing there is the thing, draw your own: \`rows\` (and \`colours\`) instead of \`is\`, as a sprite's, at most ${OWN_MAX.cols} across and ${OWN_MAX.rows} down, outlined in \`k\`.`,
     '',
+    `A drawing of your own that more than one scene needs, or that a move sends, is drawn once: put it in the reel's \`"drawings"\`, beside \`"scenes"\`, as \`{ "bee": { "rows": [...], "colours": { ... } } }\` (a name in small letters, numbers and dashes; at most ${DRAWN_MAX.cols} across and ${DRAWN_MAX.rows} down), then name it in \`is\` or \`what\`.`,
+    '',
     '## moves',
     '',
     `1 to ${STAGE_MAX.moves}, in the order they happen, each \`{ "do", ... }\`:`,
     '',
     ...Object.entries(MOVES).map(([name, m]) => `- \`${name}\` (${code(m.needs)}): ${m.says}.`),
     '',
-    `\`who\`, \`on\` and \`from\` are a thing's \`id\`; \`to\` is a thing's \`id\` (a spot for \`walk\`, a number for \`count\`, 0 to 1 for \`meter\`); \`what\` is a thing from the library or an icon; \`with\` is ${code(MARKS)}.`,
+    `\`who\`, \`on\` and \`from\` are a thing's \`id\`; \`to\` is a thing's \`id\` (a spot for \`walk\`, a number for \`count\`, 0 to 1 for \`meter\`); \`what\` is a thing from the library, an icon or one of the reel's \`drawings\`; \`with\` is ${code(MARKS)}.`,
     '',
     'The moves come one after another. To land one on the words, give it `at`: the seconds into the scene when it happens.',
     ''

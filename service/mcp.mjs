@@ -10,7 +10,7 @@ import { PICTURE_NOTES, REEL_FORMAT, reelSchema } from '../src/format.js';
 import { ICON_GROUPS } from '../src/icons.js';
 import { HAIRS, PICTURES, SKINS, TABLE_MAX } from '../src/pictures.js';
 import { PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
-import { MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
+import { CAST, MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
 import { ReelError } from '../src/reel.js';
 import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
@@ -134,6 +134,14 @@ function reelInput(languages = [], narrators = [], pictures = 'stage') {
   for (const picture of reel.$defs.picture.oneOf) for (const key of TIMING) delete picture.properties[key];
   const stage = reel.$defs.picture.oneOf.find((picture) => picture.title === 'stage');
   if (stage) delete stage.properties.moves.items.properties.at;   // the service times every move to the voice
+  // A reel may carry drawings of its own by name (src/format.js), but Claude is not told of them here yet:
+  // what it may put on a stage is still what it was told before, word for word.
+  delete reel.properties.drawings;
+  if (stage) {
+    const thing = stage.properties.things.items.properties, move = stage.properties.moves.items.properties;
+    thing.is = { enum: thing.is.anyOf[0].enum, description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, or an icon.` };
+    move.what = { enum: move.what.anyOf[0].enum, description: 'The thing that is sent.' };
+  }
   // where Claude picks an icon, what an icon is for: left to itself it made an apple stand for cracking an egg
   for (const picture of reel.$defs.picture.oneOf) {
     if (picture.title === 'icons' || picture.title === 'flow') picture.description += ' Only for things that each have an icon of their own: for anything else (ingredients, steps in words) a list is the better picture.';

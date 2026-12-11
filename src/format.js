@@ -5,14 +5,14 @@
 import { HAIRS, ICON_NAMES, PERSON_ICONS, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } from './pictures.js';
 import { PALETTE } from './palette.js';
 import { PEOPLE, THINGS, WEARS } from './library.js';
-import { CAST, MARKS, MOVES, OWN_MAX, PLACES, SIZES, SPOTS, STAGE_MAX } from './stage.js';
+import { CAST, DRAWN_MAX, MARKS, MOVES, OWN_MAX, PLACES, SIZES, SPOTS, STAGE_MAX } from './stage.js';
 import { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } from './reel.js';
 import { TRANSITIONS } from './transitions.js';
 
 /** The format a reel.json names in its "format" field. A new number means a change old readers cannot play. */
 export const REEL_FORMAT = 'pixelreel/1';
 
-const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'images', 'scenes'];
+const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'images', 'drawings', 'scenes'];
 const SCENE_KEYS = ['title', 'caption', 'say', 'picture', 'transition', 'captions'];
 
 /** What each ready-made picture shows, for people and agents choosing one. */
@@ -160,6 +160,9 @@ const KIND_SCHEMAS = {
   }
 };
 
+/** The name of one of the reel's own drawings, as a schema: what a thing may be, or a move send, besides what the player has built in. */
+const DRAWN = { type: 'string', pattern: '^[a-z][a-z0-9-]{0,39}$', description: 'The name of one of the reel\'s own drawings (its "drawings").' };
+
 /** The fields of a stage picture, as a schema: stage.js is the final word. */
 const STAGE_SCHEMAS = {
   place: { enum: Object.keys(PLACES), description: Object.entries(PLACES).map(([name, says]) => `${name}: ${says}`).join(' ') },
@@ -176,7 +179,7 @@ const STAGE_SCHEMAS = {
         id: { ...TEXT, description: 'A short name of its own, for the moves to use.' },
         rows: { type: 'array', minItems: 1, maxItems: OWN_MAX.rows, items: { type: 'string', maxLength: OWN_MAX.cols }, description: `Instead of "is", for a thing the library does not have: your own drawing, rows of palette letters (as a sprite's), up to ${OWN_MAX.cols} by ${OWN_MAX.rows}, every row the same length.` },
         colours: KIND_SCHEMAS.colours,
-        is: { enum: [...new Set([...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...ICON_NAMES])], description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, or an icon.` },
+        is: { anyOf: [{ enum: [...new Set([...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...ICON_NAMES])] }, DRAWN], description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or one of the reel's own drawings.` },
         spot: { enum: Object.keys(SPOTS), description: 'Where it stands, left to right.' },
         up: { type: 'boolean', description: 'True to have it in the air (a cloud, the sun, a plane), not on the ground.' },
         size: { enum: Object.keys(SIZES), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
@@ -205,7 +208,7 @@ const STAGE_SCHEMAS = {
         on: { type: 'string', description: 'The id of the thing it happens on.' },
         from: { type: 'string', description: 'The id of the thing it starts from.' },
         to: { type: ['string', 'number'], description: 'The id of the thing it goes to; a spot for walk; a number for count, or 0 to 1 for meter.' },
-        what: { enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES])], description: 'The thing that is sent.' },
+        what: { anyOf: [{ enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES])] }, DRAWN], description: 'The thing that is sent: a thing in the library, an icon, or one of the reel\'s own drawings.' },
         count: { type: 'integer', minimum: 1, maximum: STAGE_MAX.coins, description: 'How many coins.' },
         with: { enum: MARKS, description: 'The badge.' },
         text: { ...TEXT, description: `What is said, ${STAGE_MAX.say} words at most.` },
@@ -221,9 +224,9 @@ const STAGE_SCHEMAS = {
  * The reel.json format as a JSON Schema (draft 2020-12), built from the ready-made pictures,
  * so it can never drift from what the player draws. Tools can hand it to an AI agent as the
  * shape to write. A few rules are beyond a schema (an image picture must name one of the
- * reel's images, a sprite's letters must be in the palette or its colours, and a table's
- * rows must be as long as each other and not too wide to read), so reelFromData stays the
- * final word.
+ * reel's images, a sprite's letters must be in the palette or its colours, a table's
+ * rows must be as long as each other and not too wide to read, and a thing on a stage must
+ * be built in or one of the reel's own drawings), so reelFromData stays the final word.
  */
 export function reelSchema() {
   const pictures = Object.entries(PICTURES).map(([type, { fields }]) => {
@@ -234,7 +237,8 @@ export function reelSchema() {
     }
     return { title: type, description: PICTURE_NOTES[type], type: 'object', additionalProperties: false, required, properties };
   });
-  return {
+  // a copy of its own each time: whoever asks may change theirs (the connector does, service/mcp.mjs) without changing anyone else's
+  return structuredClone({
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     title: 'pixelreel reel',
     description: 'A narrated pixel-art explainer: a list of scenes, each with a title, a caption, words to say and a ready-made picture.',
@@ -254,6 +258,21 @@ export function reelSchema() {
         description: 'Pictures the scenes can show, as name: path or URL.',
         additionalProperties: { type: 'string', minLength: 1 }
       },
+      drawings: {
+        type: 'object',
+        description: 'Drawings of the reel\'s own, by name, for things the library does not have: a thing on a stage is one by naming it in "is", and a move sends one by naming it in "what". Draw each once here, and use it in every scene that needs it.',
+        maxProperties: DRAWN_MAX.count,
+        propertyNames: { pattern: DRAWN.pattern },
+        additionalProperties: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['rows'],
+          properties: {
+            rows: { type: 'array', minItems: 1, maxItems: DRAWN_MAX.rows, items: { type: 'string', minLength: 1, maxLength: DRAWN_MAX.cols }, description: `Rows of palette letters (as a sprite's), up to ${DRAWN_MAX.cols} by ${DRAWN_MAX.rows}, every row the same length, outlined in k.` },
+            colours: KIND_SCHEMAS.colours
+          }
+        }
+      },
       scenes: { type: 'array', minItems: 1, items: { $ref: '#/$defs/scene' } }
     },
     $defs: {
@@ -272,5 +291,5 @@ export function reelSchema() {
       },
       picture: { description: 'A ready-made picture. Leave it out for a plain title card.', oneOf: pictures }
     }
-  };
+  });
 }

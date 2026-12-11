@@ -3463,8 +3463,11 @@ const words = (s) => String(s ?? '').trim().split(/\s+/).filter(Boolean).length;
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-/** True for a name a thing can be: one of the cast, a person or a thing in the library, or an icon. */
-const isThingName = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name) || Object.hasOwn(THINGS, name) || Object.hasOwn(ICONS, name);
+/**
+ * True for a name a thing can be: one of the cast, a person or a thing in the library, an icon,
+ * or one of the reel's own drawings (`drawn`, the reel's "drawings" by name).
+ */
+const isThingName = (name, drawn = {}) => CAST.includes(name) || Object.hasOwn(PEOPLE, name) || Object.hasOwn(THINGS, name) || Object.hasOwn(ICONS, name) || Object.hasOwn(drawn, name);
 
 /** How many letters must be added, dropped, changed or swapped with the next to make one word the other. */
 function editDistance(a, b) {
@@ -3483,9 +3486,9 @@ function editDistance(a, b) {
  * The name the stage knows that `name` was most likely meant to be ("Kettles", "piggy bank",
  * "kettel": kettle, piggy-bank), or null when none is close.
  */
-function nearestThing(name) {
+function nearestThing(name, drawn = {}) {
   if (typeof name !== 'string') return null;
-  const names = [...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...Object.keys(ICONS)];
+  const names = [...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...Object.keys(ICONS), ...Object.keys(drawn)];
   const plain = name.trim().toLowerCase().replace(/[\s_]+/g, '-');
   for (const tried of [plain, plain.replace(/e?s$/, ''), plain.replace(/s$/, '')]) if (names.includes(tried)) return tried;
   if (plain.length < 4) return null;
@@ -3497,19 +3500,23 @@ function nearestThing(name) {
   return best;
 }
 
-/** The rows a thing is drawn from: the library's own drawing, or the icon of that name. */
-function drawingOf(name) {
+/**
+ * The rows a thing is drawn from: the reel's own drawing of that name (`drawn`), or else the
+ * library's, or the icon of that name. A reel that brings a drawing means it, so its own comes first.
+ */
+function drawingOf(name, drawn = {}) {
+  if (Object.hasOwn(drawn, name)) return drawn[name];
   return PEOPLE[name] ?? THINGS[name] ?? (Object.hasOwn(ICONS, name) ? { rows: ICONS[name] } : null);
 }
 
-/** What a thing on a stage is drawn from: a person dressed as they are, or the library's drawing, or an icon's. */
-const drawingFor = (th) => (Object.hasOwn(PEOPLE, th.is) ? { rows: personRows(th.is, th.wears ?? null) } : drawingOf(th.is));
+/** What a thing on a stage is drawn from: a person dressed as they are, or the reel's own drawing, the library's, or an icon's. */
+const drawingFor = (th, drawn) => (Object.hasOwn(PEOPLE, th.is) ? { rows: personRows(th.is, th.wears ?? null) } : drawingOf(th.is, drawn));
 
 /** How wide a thing is drawn, in picture pixels: 0 for one that cannot be drawn. */
-function thingWidth(th) {
+function thingWidth(th, drawn = {}) {
   const sc = SIZES[th.size] ?? SIZES.medium;
   if (CAST.includes(th.is)) return 14 * sc;
-  const drawing = Array.isArray(th.rows) ? { rows: th.rows } : isThingName(th.is) ? drawingFor(th) : null;
+  const drawing = Array.isArray(th.rows) ? { rows: th.rows } : isThingName(th.is, drawn) ? drawingFor(th, drawn) : null;
   return drawing ? Math.max(0, ...drawing.rows.map((r) => String(r).length)) * sc : 0;
 }
 
@@ -3519,15 +3526,26 @@ const THING_KEYS = ['id', 'is', 'rows', 'colours', 'spot', 'up', 'size', 'label'
 /** The most rows, and letters in a row, of a thing a reel draws itself. */
 const OWN_MAX = { rows: 24, cols: 24 };
 
-/** What a thing on a stage is drawn from: the reel's own rows, or the library's or an icon's. */
-const thingDrawing = (th) => (Array.isArray(th.rows) ? { rows: th.rows, colours: th.colours ?? null } : drawingFor(th));
+/**
+ * A reel's own named drawings (its "drawings"): the most rows and letters in a row of one, which
+ * is as big as the library's own are drawn, and how many a reel may carry.
+ */
+const DRAWN_MAX = { rows: 26, cols: 30, count: 24 };
+
+/** A name one of a reel's own drawings can have: as the library's are, small letters, numbers and dashes. */
+const DRAWN_NAME = /^[a-z][a-z0-9-]{0,39}$/;
+
+/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's. */
+const thingDrawing = (th, drawn) => (Array.isArray(th.rows) ? { rows: th.rows, colours: th.colours ?? null } : drawingFor(th, drawn));
 const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again'];
 
 /**
  * Everything wrong with a stage picture, as messages for whoever wrote it, beyond its being an
- * object: [] when it can be played. `looks` checks a person's skin and hair (pictures.js).
+ * object: [] when it can be played. `looks` checks a person's skin and hair (pictures.js), and
+ * `drawn` is the reel's own drawings by name, which a thing may be and a move may send.
  */
-function stageProblems(p, looks = () => []) {
+function stageProblems(p, looks = () => [], drawn = {}) {
+  const own = Object.keys(drawn);
   const problems = [];
   if (!Object.hasOwn(PLACES, p.place)) problems.push(`picture.place must be one of: ${Object.keys(PLACES).join(', ')}`);
   if (!Array.isArray(p.things) || p.things.length < 1 || p.things.length > STAGE_MAX.things) {
@@ -3543,7 +3561,7 @@ function stageProblems(p, looks = () => []) {
     ids.add(th.id);
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));
-    } else if (!isThingName(th.is)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is) ? ` (did you mean "${nearestThing(th.is)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons`);
+    } else if (!isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is, drawn) ? ` (did you mean "${nearestThing(th.is, drawn)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
     if (!Object.hasOwn(SPOTS, th.spot)) { problems.push(`${where}.spot must be one of: ${SPOT_NAMES.join(', ')}`); return; }
     if (th.up !== undefined && typeof th.up !== 'boolean') problems.push(`${where}.up must be true or false`);
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);
@@ -3558,7 +3576,7 @@ function stageProblems(p, looks = () => []) {
     else taken.set(key, th);
   });
   // things side by side may be wide (a house, a bus), so long as they do not run into each other
-  const placed = [...taken.entries()].map(([key, th]) => ({ layer: key.split(' ')[0], x: SPOTS[th.spot], w: thingWidth(th), th }));
+  const placed = [...taken.entries()].map(([key, th]) => ({ layer: key.split(' ')[0], x: SPOTS[th.spot], w: thingWidth(th, drawn), th }));
   for (const a of placed) {
     for (const b of placed) {
       if (a.layer !== b.layer || a.x >= b.x || (a.w + b.w) / 2 <= b.x - a.x + OVERLAP) continue;
@@ -3583,7 +3601,7 @@ function stageProblems(p, looks = () => []) {
       else if (!ids.has(m.to)) problems.push(`${where}.to must be the id of one of the things (${[...ids].join(', ')})`);
     }
     if (m.from !== undefined && m.from === m.to) problems.push(`${where}: a ${m.do} goes from one thing to another, not to itself`);
-    if (m.what !== undefined && (!drawingOf(m.what) || Object.hasOwn(PEOPLE, m.what))) problems.push(`${where}.what must be a thing in the library or an icon, such as letter or money`);
+    if (m.what !== undefined && (typeof m.what !== 'string' || !drawingOf(m.what, drawn) || Object.hasOwn(PEOPLE, m.what))) problems.push(`${where}.what must be a thing in the library or an icon, such as letter or money${own.length ? `, or one of this reel's own drawings (${own.join(', ')})` : ''}`);
     if (m.with !== undefined && !MARKS.includes(m.with)) problems.push(`${where}.with must be one of: ${MARKS.join(', ')}`);
     if (m.count !== undefined && (!Number.isInteger(m.count) || m.count < 1 || m.count > STAGE_MAX.coins)) problems.push(`${where}.count must be a whole number from 1 to ${STAGE_MAX.coins}`);
     if (m.text !== undefined && (!isText(m.text) || words(m.text) > STAGE_MAX.say)) problems.push(`${where}.text must be ${STAGE_MAX.say} words at most`);
@@ -3615,11 +3633,11 @@ function walkProblems(moves, taken) {
   return problems;
 }
 
-/** What is wrong with a thing the reel draws itself: its rows and their letters. */
-function ownProblems(th, where) {
+/** What is wrong with a drawing a reel brings (a thing's own, or one of its named drawings): its rows and their letters, `max` at most. */
+function ownProblems(th, where, max = OWN_MAX) {
   const rows = th.rows, own = isPlain(th.colours) ? Object.keys(th.colours) : [];
-  if (!Array.isArray(rows) || !rows.length || rows.length > OWN_MAX.rows || !rows.every((r) => typeof r === 'string' && r.length > 0 && r.length <= OWN_MAX.cols)) {
-    return [`${where}.rows must be 1 to ${OWN_MAX.rows} rows of 1 to ${OWN_MAX.cols} letters, such as ["..kk..", ".kyyk."]`];
+  if (!Array.isArray(rows) || !rows.length || rows.length > max.rows || !rows.every((r) => typeof r === 'string' && r.length > 0 && r.length <= max.cols)) {
+    return [`${where}.rows must be 1 to ${max.rows} rows of 1 to ${max.cols} letters, such as ["..kk..", ".kyyk."]`];
   }
   const problems = [];
   if (new Set(rows.map((r) => r.length)).size > 1) problems.push(`${where}.rows must all be the same length, or the drawing breaks where one is not`);
@@ -3628,6 +3646,28 @@ function ownProblems(th, where) {
   }
   const odd = rows.join('').split('').find((ch) => ch !== '.' && !Object.hasOwn(PALETTE, ch) && !own.includes(ch));
   if (odd) problems.push(`${where}.rows uses "${odd}", which is not a palette letter: add it to colours`);
+  return problems;
+}
+
+/**
+ * Everything wrong with a reel's own named drawings (its "drawings": { name: { rows, colours } }),
+ * as messages for whoever wrote it: [] when every one can be drawn. A reel brings a drawing
+ * for a thing the library does not have, once, and names it wherever a scene needs it.
+ */
+function drawingsProblems(drawn) {
+  if (!isPlain(drawn)) return ['drawings must be drawings by name, such as { "bee": { "rows": ["..kk..", ".kyyk."] } }'];
+  const names = Object.keys(drawn), problems = [];
+  if (names.length > DRAWN_MAX.count) problems.push(`drawings: a reel carries ${DRAWN_MAX.count} drawings at most, and this has ${names.length}`);
+  for (const name of names) {
+    const where = `drawings.${name}`, d = drawn[name];
+    if (!DRAWN_NAME.test(name)) problems.push(`drawings: "${name}" cannot be a drawing's name; use small letters, numbers and dashes, such as "honey-jar"`);
+    else if (CAST.includes(name) || Object.hasOwn(PEOPLE, name)) problems.push(`${where}: ${name} is one of the cast or the people, who are drawn as who they are; give the drawing a name of its own`);
+    else if (!isPlain(d)) problems.push(`${where} must be { "rows": [...] }, with "colours" for any letters of its own`);
+    else {
+      for (const key of Object.keys(d)) if (key !== 'rows' && key !== 'colours') problems.push(`${where}: a drawing takes rows and colours, not ${key}`);
+      problems.push(...ownProblems(d, where, DRAWN_MAX));
+    }
+  }
   return problems;
 }
 
@@ -3811,12 +3851,12 @@ function reelie(px, cx, feet, r, t, talking) {
 // Drawing a stage
 
 /** Where every thing is at time t: its middle, its box, whether it is there yet, and how far it has faded. */
-function layout(t, p, times) {
+function layout(t, p, times, drawn) {
   const things = new Map();
   for (const th of p.things) {
-    const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), rows = cast ? null : thingDrawing(th).rows;
+    const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
     const w = cast ? 14 * sc : Math.max(...rows.map((r) => r.length)) * sc, h = cast ? 15 * sc + 2 : rows.length * sc;
-    things.set(th.id, { ...th, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: 0, gone: Infinity, walking: false });
+    things.set(th.id, { ...th, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: 0, gone: Infinity, walking: false });
   }
   p.moves.forEach((m, i) => {
     const th = things.get(m.who), at = times[i];
@@ -3868,26 +3908,29 @@ function drawThing(t, px, th, look, index) {
   if (!th.up && drop === 0) px.rect('rgba(0,0,0,0.25)', x + 4, th.feet - 1, th.w - 8, 2);   // a shadow, so it stands on the ground
   if (th.is === 'reelie') reelie(px, Math.round(th.x), th.feet + drop + bob, Math.round(th.w / 2) - 1, t, true);
   else {
-    const drawing = thingDrawing(th), own = th.rows ? null : look(th, index);
+    const drawing = th.drawing, own = th.rows ? null : look(th, index);
     px.sprite(drawing.rows, x, y, th.sc, th.flip === true || th.facing === -1, own || drawing.colours ? { ...drawing.colours, ...own } : null);
   }
   if (fade > 0) px.dither('#13203a', x - 2, y - 2, th.w + 4, th.h + 4, fade);
 }
 
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
-function flying(t, px, m, a, b, at, wall) {
+function flying(t, px, m, a, b, at, wall, drawn) {
   const takes = 1.4, since = t - at, k0 = m.again ? (since % (takes + 0.4)) / takes : since / takes;
   if (k0 < 0 || k0 > 1) return;
   let k = k0;
   if (wall) k = k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
-  const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * 30, drawing = drawingOf(m.what);
+  const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * 30, drawing = drawingOf(m.what, drawn);
   const w = Math.max(...drawing.rows.map((r) => r.length)) * 2, h = drawing.rows.length * 2;
   px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
 }
 
-/** Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in pictures.js). */
-function drawStage(t, px, p, look = () => null) {
-  const times = moveTimes(p.moves), things = layout(t, p, times);
+/**
+ * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
+ * pictures.js) and `drawn` the reel's own drawings by name.
+ */
+function drawStage(t, px, p, look = () => null, drawn = {}) {
+  const times = moveTimes(p.moves), things = layout(t, p, times, drawn);
   const live = (i) => t >= times[i];
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
@@ -3948,7 +3991,7 @@ function drawStage(t, px, p, look = () => null) {
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
-    if (m.do === 'send' && a && b) flying(t, px, m, a, b, at, blocked(m));
+    if (m.do === 'send' && a && b) flying(t, px, m, a, b, at, blocked(m), drawn);
     if (m.do === 'block' && a && b) {
       const x = Math.round((a.x + b.x) / 2), h = Math.round(px.tween(t, at, 0.4, 0, 54, 'back')), top = GROUND - h;
       px.rect(INK, x - 5, top - 1, 10, h + 1); px.rect(RED, x - 4, top, 8, h);
@@ -3990,7 +4033,7 @@ function drawStage(t, px, p, look = () => null) {
   });
 }
 
-return { GROUND, AIR, PLACES, SPOTS, SIZES, CAST, MOVES, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, OWN_MAX, stageProblems, moveTimes, PALE_BEHIND, drawStage };
+return { GROUND, AIR, PLACES, SPOTS, SIZES, CAST, MOVES, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
@@ -4470,11 +4513,11 @@ function stageLook(th) {
   return { S: SKINS[skin], H: HAIRS[th.hair ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
-/** A place, a few things standing in it, and moves between them (stage.js). */
-function stage(t, px, p) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : personLook({ icon: th.is, label: th.label ?? th.id }, i))); }
+/** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name. */
+function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn); }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
-function stageCheck(p) {
+function stageCheck(p, drawn) {
   return stageProblems(p, (th, where) => {
     const wrong = [];
     for (const key of ['skin', 'hair']) {
@@ -4484,7 +4527,7 @@ function stageCheck(p) {
       else if (!Object.hasOwn(LOOKS[key], th[key])) wrong.push(`${where}.${key} must be one of: ${Object.keys(LOOKS[key]).join(', ')}`);
     }
     return wrong;
-  });
+  }, drawn);
 }
 
 /**
@@ -4554,8 +4597,11 @@ const KINDS = {
     'must be letters and the colours they stand for, such as { "h": "#6b3e2e" }']
 };
 
-/** Everything wrong with a scene's `picture`, as a list of messages (empty when it is fine). */
-function pictureProblems(picture, imageNames = []) {
+/**
+ * Everything wrong with a scene's `picture`, as a list of messages (empty when it is fine).
+ * `imageNames` are the reel's images, and `drawn` its own drawings by name (a stage may use them).
+ */
+function pictureProblems(picture, imageNames = [], drawn = {}) {
   const types = Object.keys(PICTURES);
   if (!picture || typeof picture !== 'object' || Array.isArray(picture)) return [`picture must be an object such as { type: 'title', text: 'Hello' }`];
   const spec = PICTURES[picture.type];
@@ -4575,15 +4621,15 @@ function pictureProblems(picture, imageNames = []) {
     const [ok, says] = KINDS[kind];
     if (!ok(value)) problems.push(`picture.${key} ${says}`);
   }
-  if (spec.check && !problems.length) problems.push(...spec.check(picture));
+  if (spec.check && !problems.length) problems.push(...spec.check(picture, drawn));
   return problems;
 }
 
-/** Draws ready-made picture `spec` at time `t` with pixel kit `px`. */
-function drawPicture(spec, t, px) {
+/** Draws ready-made picture `spec` at time `t` with pixel kit `px`; `drawn` is the reel's own drawings by name. */
+function drawPicture(spec, t, px, drawn = {}) {
   const kind = PICTURES[spec?.type];
   if (!kind) throw new Error(`there is no ready-made picture called "${spec?.type}"`);
-  kind.draw(t, px, spec);
+  kind.draw(t, px, spec, drawn);
 }
 
 const BARS = [CREAM, GOLD, TEAL, '#3fa34d', '#8e5bd6', '#d63a3a', BLUE];
@@ -4902,6 +4948,7 @@ __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 const { drawPicture, pictureProblems } = __m['pictures.js'];
+const { drawingsProblems } = __m['stage.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 const { LANG_CODES, languageNamed } = __m['words.js'];
 
@@ -4929,6 +4976,8 @@ const oneOf = (list) => list.map((v) => `'${v}'`).join(', ');
  * Returns a clean copy of `raw`:
  *   { title, intro, note, transition, captions, language, images: { name: url },
  *     scenes: [{ title, caption, say, draw, transition, captions }] }
+ * `raw.drawings` are drawings of the reel's own by name ({ bee: { rows, colours } }), for its
+ * stages to use where the library has none: each scene's draw has them to hand.
  * `base` is put in front of relative image paths (the reel's folder, for example
  * "reels/my-reel/"). Throws a ReelError listing every problem found, not just the first.
  */
@@ -4958,6 +5007,14 @@ function normalizeReel(raw, { base = '' } = {}) {
     }
   }
 
+  // the reel's own drawings: a stage may name only those that can be drawn
+  const drawn = {};
+  if (raw.drawings !== undefined) {
+    const wrong = drawingsProblems(raw.drawings);
+    problems.push(...wrong);
+    if (!wrong.length) Object.assign(drawn, raw.drawings);
+  }
+
   const scenes = [];
   if (!Array.isArray(raw.scenes) || raw.scenes.length === 0) {
     problems.push('scenes: give the reel at least one scene');
@@ -4973,9 +5030,9 @@ function normalizeReel(raw, { base = '' } = {}) {
       if (s.captions !== undefined && !CAPTION_STYLES.includes(s.captions)) problems.push(`${where}: captions must be one of ${oneOf(CAPTION_STYLES)}`);
       let draw = typeof s.draw === 'function' ? s.draw : defaultDraw;
       if (s.picture !== undefined) {
-        const wrong = s.draw !== undefined ? ['give it draw or picture, not both'] : pictureProblems(s.picture, Object.keys(images));
+        const wrong = s.draw !== undefined ? ['give it draw or picture, not both'] : pictureProblems(s.picture, Object.keys(images), drawn);
         for (const p of wrong) problems.push(`${where}: ${p}`);
-        if (!wrong.length) draw = (t, px) => drawPicture(s.picture, t, px);
+        if (!wrong.length) draw = (t, px) => drawPicture(s.picture, t, px, drawn);
       }
       scenes.push({
         title: s.title,
@@ -5040,14 +5097,14 @@ __m['format.js'] = (() => {
 const { HAIRS, ICON_NAMES, PERSON_ICONS, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } = __m['pictures.js'];
 const { PALETTE } = __m['palette.js'];
 const { PEOPLE, THINGS, WEARS } = __m['library.js'];
-const { CAST, MARKS, MOVES, OWN_MAX, PLACES, SIZES, SPOTS, STAGE_MAX } = __m['stage.js'];
+const { CAST, DRAWN_MAX, MARKS, MOVES, OWN_MAX, PLACES, SIZES, SPOTS, STAGE_MAX } = __m['stage.js'];
 const { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } = __m['reel.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 
 /** The format a reel.json names in its "format" field. A new number means a change old readers cannot play. */
 const REEL_FORMAT = 'pixelreel/1';
 
-const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'images', 'scenes'];
+const REEL_KEYS = ['format', 'title', 'intro', 'note', 'transition', 'captions', 'language', 'images', 'drawings', 'scenes'];
 const SCENE_KEYS = ['title', 'caption', 'say', 'picture', 'transition', 'captions'];
 
 /** What each ready-made picture shows, for people and agents choosing one. */
@@ -5195,6 +5252,9 @@ const KIND_SCHEMAS = {
   }
 };
 
+/** The name of one of the reel's own drawings, as a schema: what a thing may be, or a move send, besides what the player has built in. */
+const DRAWN = { type: 'string', pattern: '^[a-z][a-z0-9-]{0,39}$', description: 'The name of one of the reel\'s own drawings (its "drawings").' };
+
 /** The fields of a stage picture, as a schema: stage.js is the final word. */
 const STAGE_SCHEMAS = {
   place: { enum: Object.keys(PLACES), description: Object.entries(PLACES).map(([name, says]) => `${name}: ${says}`).join(' ') },
@@ -5211,7 +5271,7 @@ const STAGE_SCHEMAS = {
         id: { ...TEXT, description: 'A short name of its own, for the moves to use.' },
         rows: { type: 'array', minItems: 1, maxItems: OWN_MAX.rows, items: { type: 'string', maxLength: OWN_MAX.cols }, description: `Instead of "is", for a thing the library does not have: your own drawing, rows of palette letters (as a sprite's), up to ${OWN_MAX.cols} by ${OWN_MAX.rows}, every row the same length.` },
         colours: KIND_SCHEMAS.colours,
-        is: { enum: [...new Set([...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...ICON_NAMES])], description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, or an icon.` },
+        is: { anyOf: [{ enum: [...new Set([...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...ICON_NAMES])] }, DRAWN], description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or one of the reel's own drawings.` },
         spot: { enum: Object.keys(SPOTS), description: 'Where it stands, left to right.' },
         up: { type: 'boolean', description: 'True to have it in the air (a cloud, the sun, a plane), not on the ground.' },
         size: { enum: Object.keys(SIZES), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
@@ -5240,7 +5300,7 @@ const STAGE_SCHEMAS = {
         on: { type: 'string', description: 'The id of the thing it happens on.' },
         from: { type: 'string', description: 'The id of the thing it starts from.' },
         to: { type: ['string', 'number'], description: 'The id of the thing it goes to; a spot for walk; a number for count, or 0 to 1 for meter.' },
-        what: { enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES])], description: 'The thing that is sent.' },
+        what: { anyOf: [{ enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES])] }, DRAWN], description: 'The thing that is sent: a thing in the library, an icon, or one of the reel\'s own drawings.' },
         count: { type: 'integer', minimum: 1, maximum: STAGE_MAX.coins, description: 'How many coins.' },
         with: { enum: MARKS, description: 'The badge.' },
         text: { ...TEXT, description: `What is said, ${STAGE_MAX.say} words at most.` },
@@ -5256,9 +5316,9 @@ const STAGE_SCHEMAS = {
  * The reel.json format as a JSON Schema (draft 2020-12), built from the ready-made pictures,
  * so it can never drift from what the player draws. Tools can hand it to an AI agent as the
  * shape to write. A few rules are beyond a schema (an image picture must name one of the
- * reel's images, a sprite's letters must be in the palette or its colours, and a table's
- * rows must be as long as each other and not too wide to read), so reelFromData stays the
- * final word.
+ * reel's images, a sprite's letters must be in the palette or its colours, a table's
+ * rows must be as long as each other and not too wide to read, and a thing on a stage must
+ * be built in or one of the reel's own drawings), so reelFromData stays the final word.
  */
 function reelSchema() {
   const pictures = Object.entries(PICTURES).map(([type, { fields }]) => {
@@ -5269,7 +5329,8 @@ function reelSchema() {
     }
     return { title: type, description: PICTURE_NOTES[type], type: 'object', additionalProperties: false, required, properties };
   });
-  return {
+  // a copy of its own each time: whoever asks may change theirs (the connector does, service/mcp.mjs) without changing anyone else's
+  return structuredClone({
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     title: 'pixelreel reel',
     description: 'A narrated pixel-art explainer: a list of scenes, each with a title, a caption, words to say and a ready-made picture.',
@@ -5289,6 +5350,21 @@ function reelSchema() {
         description: 'Pictures the scenes can show, as name: path or URL.',
         additionalProperties: { type: 'string', minLength: 1 }
       },
+      drawings: {
+        type: 'object',
+        description: 'Drawings of the reel\'s own, by name, for things the library does not have: a thing on a stage is one by naming it in "is", and a move sends one by naming it in "what". Draw each once here, and use it in every scene that needs it.',
+        maxProperties: DRAWN_MAX.count,
+        propertyNames: { pattern: DRAWN.pattern },
+        additionalProperties: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['rows'],
+          properties: {
+            rows: { type: 'array', minItems: 1, maxItems: DRAWN_MAX.rows, items: { type: 'string', minLength: 1, maxLength: DRAWN_MAX.cols }, description: `Rows of palette letters (as a sprite's), up to ${DRAWN_MAX.cols} by ${DRAWN_MAX.rows}, every row the same length, outlined in k.` },
+            colours: KIND_SCHEMAS.colours
+          }
+        }
+      },
       scenes: { type: 'array', minItems: 1, items: { $ref: '#/$defs/scene' } }
     },
     $defs: {
@@ -5307,7 +5383,7 @@ function reelSchema() {
       },
       picture: { description: 'A ready-made picture. Leave it out for a plain title card.', oneOf: pictures }
     }
-  };
+  });
 }
 
 return { REEL_FORMAT, PICTURE_NOTES, reelFromData, parseReelJson, reelSchema };

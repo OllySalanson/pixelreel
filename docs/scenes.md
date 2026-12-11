@@ -38,6 +38,7 @@ export default {
 | `captions` | no | `'plain'` (the default) or `'typewriter'`. See [Typewriter captions](#typewriter-captions). |
 | `language` | no | The language the reel's words are in: `'english'` (the default), `'french'`, `'german'`, `'spanish'`, `'italian'`, `'portuguese'` or `'dutch'` (in any case, or its code such as `'fr'`). The player's own buttons and words are then in it too, and a browser reads it aloud in a voice of that language. Leave it out for any other language. |
 | `images` | no | Pictures the scenes can show, as `name: 'path'`, relative to the reel's folder. |
+| `drawings` | no | Drawings of the reel's own for its [stages](#ready-made-pictures), by name, for things the library does not have: `{ bee: { rows: [...], colours: { ... } } }`. See **stage**. |
 
 `npm run new my-reel` writes a starter file; `npm run new my-reel -- --from notes.md` writes
 one [from a script](sharing.md#make-a-reel-from-a-script).
@@ -246,6 +247,13 @@ it, and up to six `moves` between them, each landing on the words the narrator s
 - Each move's `cue` is the words the narrator says as it happens. The service times the move
   to them once the voice is recorded; `at` (seconds) sets it by hand. With neither, the
   moves come one after another.
+- A thing the library does not have can be drawn by the reel. For one thing, give it `rows`
+  (and `colours`) in place of `is`, as a sprite's, up to 24 by 24. For a thing used in more
+  than one scene, or sent by a move, draw it once in the reel's `drawings` and name it:
+  `drawings: { bee: { rows: [...], colours: { w: '#dff3ff' } } }`, then `is: 'bee'` or
+  `what: 'bee'`. A drawing's name is small letters, numbers and dashes; it is up to 30 letters
+  across and 26 rows down, every row the same length, as the library's own are; a reel
+  carries 24 at most; and where it has the name of a library thing, the reel's own is drawn.
 
 ```js
 picture: { type: 'stage', place: 'street',
@@ -351,7 +359,7 @@ worked out from `t` moves in time with the narration and holds still when paused
 | `px.zoom(k, cx, cy, fn)` | Draws whatever `fn()` draws magnified around `cx, cy`. Whole numbers keep pixels square. | `px.zoom(2, 160, 90, () => px.sprite(HERO, 150, 80))` |
 | `px.clip(rects, fn)` | Draws whatever `fn()` draws only inside a list of `[x, y, w, h]`. | `px.clip([[20, 20, 100, 60]], () => px.stars(t))` |
 | `px.transition(kind, p, drawOld, drawNew, box)` | Frame `p` (0 to 1) of a [transition](#transitions), inside your own picture. | `px.transition('iris', t % 1, () => dayTime(), () => nightTime(), { x: 20, y: 20, w: 120, h: 70 })` |
-| `px.picture(spec, t)` | A [ready-made picture](#ready-made-pictures), inside your own `draw`. | `px.picture({ type: 'big', text: 'WOW' }, t)` |
+| `px.picture(spec, t, drawings)` | A [ready-made picture](#ready-made-pictures), inside your own `draw`. `drawings` is for a stage that names drawings of your own. | `px.picture({ type: 'big', text: 'WOW' }, t)` |
 
 `px.W` and `px.H` are the picture size, `px.PAL` the sprite palette and `px.EASE` the
 easing curves.
