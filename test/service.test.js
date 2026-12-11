@@ -11,7 +11,7 @@ import { BusyError, isId, KEEP_DAYS, languageName, NARRATORS, newId, Reels } fro
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { markdownHtml, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
-import { staticFile } from '../service/static.mjs';
+import { bareCss, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
 import { fakeS3 } from './fake-s3.js';
 import { INTRO, QUIET_INTRO, ReelError } from '../src/reel.js';
@@ -1526,6 +1526,13 @@ describe('the service over HTTP', async () => {
     assert.match(await res.text(), /<h1 id="lost-title">Nothing on this channel<\/h1>/);
   });
 
+  it("sends the site's styles without their notes, and nothing else changed", () => {
+    assert.equal(bareCss('a { color: red; }   /* a note */\n\n/* another,\n   over lines */\nb { margin: 0; }\n'), 'a { color: red; }\nb { margin: 0; }\n');
+    assert.equal(bareCss('.a/* x */.b { }'), '.a .b { }', 'a note between two words leaves them two');
+    assert.equal(bareCss('.a { content: "/* not a note */"; } .b::after { content: \'it\\\'s /* still */\'; }'), '.a { content: "/* not a note */"; } .b::after { content: \'it\\\'s /* still */\'; }', 'quoted words are left as they are');
+    assert.equal(bareCss('a { b: c; } /* never closed'), 'a { b: c; }');
+  });
+
   it("serves the site's files, and nothing else in the project", async () => {
     const css = await fetch(`${local}/site/css/site.css`, { headers: { 'accept-encoding': 'gzip' } });
     assert.equal(css.status, 200);
@@ -1533,6 +1540,9 @@ describe('the service over HTTP', async () => {
     assert.equal(css.headers.get('content-encoding'), 'gzip');
     assert.equal(css.headers.get('cache-control'), 'public, max-age=3600');
     assert.equal((await fetch(`${local}/site/css/site.css`, { headers: { 'if-none-match': css.headers.get('etag') } })).status, 304);
+    const styles = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), sent = await css.text();
+    assert.equal(sent, bareCss(styles), 'the styles are sent without their notes');
+    assert.ok(sent.length < styles.length * 0.7 && !sent.includes('/*'));
     for (const [path, type] of [['/site/js/main.js', 'text/javascript; charset=utf-8'], ['/src/kit.js', 'text/javascript; charset=utf-8'],
       ['/reels/pixel-reel/reel.json', 'application/json; charset=utf-8'], ['/reels/pixel-reel/audio/manifest.json', 'application/json; charset=utf-8'],
       ['/site/art/favicon.svg', 'image/svg+xml'], ['/favicon.ico', 'image/x-icon'], ['/site/art/site.webmanifest', 'application/manifest+json']]) {

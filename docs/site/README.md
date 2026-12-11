@@ -6179,3 +6179,25 @@ they were not checked by speech-to-text this time.
 | My notes on the make page at 1280 x 800: a YouTube link pasted in, on main (first) and now (second); a question typed over it after pressing Make my reel, on main (third) and now (fourth) |
 | --- |
 | ![Four pictures of My notes. In the first, a YouTube link in the box over a gold Make my reel, nothing else. In the second, the same link under the gold words Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here., and Make my reel in dark blue. In the third, a question in the box with those words still over it; in the fourth, the question alone and Make my reel gold.](log/v313-a-video-link-said-at-once.jpg) |
+
+### Version 314
+
+- **The styles are sent without their notes.** On a phone on a slow 3G connection, a first visit
+  to the make page showed nothing for 10.6 seconds (round P18 on a phone). The page cannot be
+  drawn before `site.css` has come, and it was 41.5 kilobytes compressed, coming down the same
+  line as the fonts and the scripts the page asks for ahead. More than half of it was the notes
+  that say why each rule is as it is. Those are for whoever changes the styles, never for a
+  browser, so the service now sends styles without them (`bareCss`, `service/static.mjs`): 18.1
+  kilobytes. A note between two words leaves a space, so they stay two words, and quoted text is
+  left as it is. The make page is now drawn at 9.6 seconds and works at 10.0, against main's 10.6
+  and 10.9 (three runs each, the processor slowed 4 times, over HTTP/2 as the service is served).
+  Every first visit on any connection takes 23 kilobytes less. The home page, the make page, a
+  reel's page and the privacy page at 390 x 844 are the same to the pixel as main's, and the
+  file in the project keeps its notes.
+
+  Not done, and why: sending no scripts ahead drew the page at 6.8 seconds, but it then took
+  taps for 8 seconds without answering them (working at 14.8), so they are still sent ahead.
+
+| The make page on a slow 3G connection, a first visit: when it is drawn and when it works, main and now |
+| --- |
+| ![A timeline from 0 to 12 seconds with two bars. Main: nothing on the screen while 41.5 KB of styles come, until 10.6 seconds, then a short gold stretch to 10.9 when it works. Now: nothing on the screen while 18.1 KB of styles come, until 9.6 seconds, then gold to 10.0.](log/v314-styles-without-their-notes.png) |
