@@ -318,7 +318,7 @@ const waitRoom = (who) => [...waitingWords(who), READY, ROOM, STILL];
 
 /**
  * What the make page's player keeps room for, out of sight, as well as its own words: all a made reel's page may
- * say while it waits, read by anyone, so that Make my reel, which opens that page, moves nothing under the picture.
+ * say while it waits, read by anyone, so that Make it, which opens that page, moves nothing under the picture.
  * The player keeps them once it opens (`held`, player.js).
  */
 const MAKING_ROOM = [...new Set(Object.keys(NARRATORS).flatMap((narrator) => waitRoom(named(narrator))))];
@@ -330,21 +330,20 @@ function keyIcon(rows) {
   return `<svg class="ico" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 }
 
-/** The keys of My notes: a paperclip, a microphone, an arrow that sends a note up into the list, and the X that takes one off it. */
+/** The keys of the box: a paperclip, a microphone, and the X that takes what was given with it (a link, a photo or a PDF) out of it again. */
 const NOTE_KEYS = {
   clip: ['..XXXXXX..', '.XXXXXXXX.', 'XX......XX', 'XX......XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', '....XX..XX', '....XXXXXX', '.....XXXX.'],
   x: ['XX......XX', 'XXX....XXX', '.XXX..XXX.', '..XXXXXX..', '...XXXX...', '...XXXX...', '..XXXXXX..', '.XXX..XXX.', 'XXX....XXX', 'XX......XX'],
-  mic: ['...XXXX...', '...XXXX...', '...XXXX...', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX..XX..XX', 'XXX....XXX', '.XXXXXXXX.', '....XX....', '....XX....', '..XXXXXX..', '..XXXXXX..'],
-  up: ['....XX....', '...XXXX...', '..XXXXXX..', '.XXXXXXXX.', 'XXXXXXXXXX', '...XXXX...', '...XXXX...', '...XXXX...', '...XXXX...', '...XXXX...', '...XXXX...']
+  mic: ['...XXXX...', '...XXXX...', '...XXXX...', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX..XX..XX', 'XXX....XXX', '.XXXXXXXX.', '....XX....', '....XX....', '..XXXXXX..', '..XXXXXX..']
 };
 
 /**
  * Things to try on the make page, each a first reel: two cute, two "how does that happen?".
  * They are offered over the end of its reel ("Try one of these", which Peter says naming the
- * first two), and in My notes there while it is empty, where one press makes it a note.
+ * first two), and over the box there while nothing of the visitor's own is in it, where one press puts it in the box.
  */
 export const TRY_ONE = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is yawning catching?', 'How do bees make honey?'];
-/** More things to try, in My notes on the make page only: they come up in place of any of TRY_ONE this device has made a reel of (boot.js). */
+/** More things to try, over the box on the make page only: they come up in place of any of TRY_ONE this device has made a reel of (boot.js). */
 export const TRY_MORE = ['Why is the sea salty?', 'How do fireflies glow?', 'Why do onions make you cry?', 'How does a fridge keep cold?'];
 
 /**
@@ -390,33 +389,31 @@ export function howStepsHtml(here = false) {
 const suggestHtml = () => TRY_ONE.map((words) => `<button class="btn btn-gold btn-small" type="button" data-suggest="${escapeHtml(words)}">${escapeHtml(words)}</button>`).join('\n          ');
 
 /**
- * My notes, as it stands before its script wakes it (site/js/notes.js): its name, the list,
- * and one line to write in, with a paperclip before it (a photo or a PDF) and a microphone
- * after it where it can hear (site.css, as boot.js says), which gives way to an arrow once there are words to add. Then the one button
- * that makes the reel: Make my reel on the make page, Make my next reel beside a reel. Every key is drawn ten pixels wide, half the size of the page's
- * pixel art, with strokes two of them wide (one --u). The two templates are pictures the script puts in the list: a PDF's, and a
- * note's X. The same on every page that has it: `first` is the make page, where
- * there is no reel before this one and a note may be as long as a piece of writing. It is
- * hidden until the script wakes it, except with `shown`, where the service writes reels itself
- * (`here`): there the script always wakes it, and sent showing it holds its room from the
+ * The box, as it stands before its script wakes it (site/js/notes.js): one box, as the chat boxes people know are. Its
+ * name over it ("Make a reel" on the make page, "Ask more" beside a reel), then the box itself: what was given with it
+ * (a link, a photo or a PDF, each one line with its X), the line to write in, which grows as it fills, and under them
+ * its keys, a paperclip (a photo or a PDF) and a microphone where it can hear (site.css, as boot.js says), and the one
+ * button, Make it. Enter makes the reel too; Shift and Enter is a new line. Every key is drawn ten pixels wide, half
+ * the size of the page's pixel art, with strokes two of them wide (one --u). The three templates are pictures the
+ * script puts in it: a PDF's, a link's, and the X.
+ * The same on every page that has it: `first` is the make page, where there is no reel before this one and what is
+ * written may be as long as a piece of writing. It is hidden until the script wakes it, except with `shown`, where the
+ * service writes reels itself (`here`): there the script always wakes it, and sent showing it holds its room from the
  * start, so nothing under it (the page's foot, on a phone) jumps down when it does.
- * On the make page, while there is nothing in it yet, it has things to try (TRY_ONE) above
- * the line: a first-timer sees at once what can go in, and one press puts one in as a note,
- * ticked where it is, for the one button to make. They go once there is a note of the
- * visitor's own, and the box is as everywhere else.
- * TRY_MORE wait under them, out of sight, for someone who has made a reel of one already.
- * Where the service draws the pictures it lacks (`draws`), a line of three between the line
- * and the button says how much drawing the reel gets: Low, Medium or High (EFFORTS in
- * given.js), Medium unless chosen. They are radio buttons, so the arrow keys move between
- * them and a screen reader says "Drawing, Medium, 2 of 3", and choosing one makes nothing.
+ * On the make page, while there is nothing of the visitor's own in it, it has things to try (TRY_ONE) above it: a
+ * first-timer sees at once what can go in, and one press puts it in the box, ticked where it is, for Make it to make
+ * (nothing a visitor picks makes a reel by itself: Olly, 26 Nov 2026). TRY_MORE wait under them, out of sight, for
+ * someone who has made a reel of one already.
+ * Where the service draws the pictures it lacks (`draws`), a line of three under the box says how much drawing the reel
+ * gets: Low, Medium or High (EFFORTS in given.js), Medium unless chosen (Olly, 11 Dec 2026). They are radio buttons, so
+ * the arrow keys move between them and a screen reader says "Drawing, Medium, 2 of 3", and choosing one makes nothing.
  */
 export function notesHtml(first = false, { shown = false, draws = false } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
-  const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name === 'save' ? 'up' : name])}</button>`;
+  const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name])}</button>`;
   return `<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title"${first ? ' data-first' : ''}${shown ? '' : ' hidden'}>
-  <h2 class="mynotes-title" id="mynotes-title">My notes</h2>
-  <ol class="mynotes-list" id="mynotes-list"></ol>${first ? `
+  <h2 class="mynotes-title" id="mynotes-title">${first ? 'Make a reel' : 'Ask more'}</h2>${first ? `
   <div class="mynotes-try" id="mynotes-try">
     <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
@@ -424,10 +421,13 @@ export function notesHtml(first = false, { shown = false, draws = false } = {}) 
     </ul>
   </div>` : ''}
   <form class="mynotes-add" id="mynotes-add">
-    ${key('file', 'file', 'Add a photo or a PDF', ' type="button"')}
-    <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="done" aria-label="Add a note" placeholder="Add a note"></textarea>
-    ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}
-    ${key('save', 'save', 'Add this note', ' type="submit" hidden')}
+    <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
+    <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? 'A link, a question, anything' : 'A question about it'}"></textarea>
+    <div class="mynotes-keys">
+      ${key('file', 'file', 'Add a photo or a PDF', ' type="button"')}
+      ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}
+      <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
+    </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*" hidden>
   </form>${draws ? `
   <div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">
@@ -436,9 +436,9 @@ export function notesHtml(first = false, { shown = false, draws = false } = {}) 
       ${EFFORTS.map((effort) => `<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="${effort}"${effort === 'medium' ? ' checked' : ''}><span>${EFFORT_WORDS[effort]}</span></label>`).join('\n      ')}
     </span>
   </div>` : ''}
-  <button class="btn btn-gold mynotes-make" id="mynotes-make" type="button" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>${first ? 'Make my reel' : 'Make my next reel'}</button>
   <p class="mynotes-says" id="mynotes-says" role="status"></p>
   <template id="mynotes-paper">${spriteSvg(ICONS.document, { scale: 2 })}</template>
+  <template id="mynotes-link">${spriteSvg(ICONS.world, { scale: 2 })}</template>
   <template id="mynotes-cross">${keyIcon(NOTE_KEYS.x)}</template>
 </aside>`;
 }
@@ -454,7 +454,7 @@ function art(kind, name, scale, values = {}) {
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
-  // {{makeplayer:reel-name}}: the make page's player, as tall as the page Make my reel opens (MAKING_ROOM)
+  // {{makeplayer:reel-name}}: the make page's player, as tall as the page Make it opens (MAKING_ROOM)
   if (kind === 'makeplayer') return playerHtml(name, { held: MAKING_ROOM });
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', draws: values.draws === 'on' });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
@@ -465,7 +465,7 @@ function art(kind, name, scale, values = {}) {
 /**
  * Puts `values` where `text` says {{name}}, pixel art where it says {{icon:name:scale}} or
  * {{sprite:name:scale}}, a player where it says {{player:reel-name}} ({{makeplayer:reel-name}}
- * on the make page), and My notes where it says {{mynotes:next}} ({{mynotes:first}} on the
+ * on the make page), and the box where it says {{mynotes:next}} ({{mynotes:first}} on the
  * make page). A name with no value is left as it is, to be noticed.
  */
 const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>

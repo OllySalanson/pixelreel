@@ -8,13 +8,13 @@ export const ABOUT_MAX = 600;
 /** The most writing that may be pasted or dropped in: about 10,000 words, which is a long article. */
 export const TEXT_MAX = 60_000;
 
-/** My notes, on a reel's page: the longest one note may be, in letters (about a minute of speaking). */
+/** The box beside a reel: the most it takes, in letters (about a minute of speaking), and the most kept of each thing asked. */
 export const NOTE_MAX = 600;
 
-/** My notes: how many may be kept on one reel, and sent for the next. */
+/** The most things one reel may be asked with (a link and words are two), and kept beside it for the reels after it. */
 export const NOTES_MAX = 12;
 
-/** My notes: how many reels back the next reel is told about, the newest first. Older ones are left out, which bounds what one reel costs. */
+/** How many reels back the next reel is told about, the newest first. Older ones are left out, which bounds what one reel costs. */
 export const CHAIN_MAX = 8;
 
 /**
@@ -24,11 +24,11 @@ export const CHAIN_MAX = 8;
  */
 export const EFFORTS = ['low', 'medium', 'high'];
 
-/** What each is called where it is chosen (Drawing, in My notes: notesHtml in service/site.mjs). */
+/** What each is called where it is chosen (Drawing, in the box: notesHtml in service/site.mjs). */
 export const EFFORT_WORDS = { low: 'Low', medium: 'Medium', high: 'High' };
 
 /**
- * What My notes says when one is chosen (notes.js): what the choice does and what it costs in
+ * What the box says when one is chosen (notes.js): what the choice does and what it costs in
  * waiting, said at the moment it is made and nowhere else, so the box has no standing words
  * to read past. Two lines at most beside a player, where what the box says takes its room
  * from the notes and the things to try.

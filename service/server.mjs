@@ -259,7 +259,7 @@ async function handleTry(req, res, context) {
     sendJson(res, 400, { error: err.message });
     return;
   }
-  // how much drawing the reel is to have, chosen in My notes: the service's business, not the writer's
+  // how much drawing the reel is to have, chosen under the box: the service's business, not the writer's
   const effort = effortOf(source.effort);
   delete source.effort;
   if (source.kind === 'again') {
@@ -317,7 +317,7 @@ async function handleTry(req, res, context) {
 /**
  * POST /hear: a few seconds of something said aloud (mono 16-bit samples at 16,000 a second,
  * as site/js/hearing.js records them), written down: { text }. For browsers whose own speech
- * recognition does not work (Brave, Firefox): My notes on a reel's page, and Message in a
+ * recognition does not work (Brave, Firefox): the box on a reel's page, and Message in a
  * Bottle's Speak on any site it is on (`welcome` says which sites those are). Only where the
  * service was given a Hearing, and each caller only so often.
  */
@@ -463,7 +463,7 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
   let page = fresh ? null : pages.get(name);
   if (!page) {
     // "watch/<reel>" is the page of one of the site's own reels
-    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', draws: reels.drawer ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for My notes on the make page in a browser that cannot (Brave, Firefox)
+    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', draws: reels.drawer ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for The box on the make page in a browser that cannot (Brave, Firefox)
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
     if (!fresh) pages.set(name, page);
@@ -545,7 +545,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches
   const bottles = createBottle({
     home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',
-    // Speak where the browser cannot hear (Brave, Firefox): the button sends it to /hear, as My notes does
+    // Speak where the browser cannot hear (Brave, Firefox): the button sends it to /hear, as the box does
     ...(hearing ? { hear: '/hear' } : {}),
     ...bottle, store: reels.store, origins: [context.baseUrl], caller: (req) => callerOf(req, context.trustProxy), log
   });

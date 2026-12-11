@@ -41,7 +41,7 @@ startTheatre();
 startHearing();
 startVoice();   // before the make-one box, so that its first words say who was chosen
 startHere();
-startShared(startMaking());   // My notes on the make page, then what a phone shared to it
+startShared(startMaking());   // The box on the make page, then what a phone shared to it
 startMine();
 startCopying();
 startSending();

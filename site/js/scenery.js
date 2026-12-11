@@ -7,7 +7,7 @@ import { ROOM, SCENES } from './landscape.js';
 import { createKit } from '../../src/kit.js';
 
 const UNIT = 4;         // page pixels to one pixel of scenery, the same as --u in site.css
-// what stands framed over a scene: its players, My notes beside one, and the examples' posters (a star in the narrow
+// what stands framed over a scene: its players, the box beside one, and the examples' posters (a star in the narrow
 // strip between a poster's frame and the screen's edge, or in the gap between two, looked like a speck of dust: round P1)
 export const FRAMED = '.reel, .mynotes, .poster';
 const FRAME_MS = 125;   // 8 frames a second: slow, calm movement
@@ -48,7 +48,7 @@ export function startScenes() {
   const paint = (scene, now) => {
     if (!scene.w) return;
     // where the words are now: they move when the letters change, without the scene changing size;
-    // and where the players are, with My notes beside them, as the stars keep clear of those too
+    // and where the players are, with the box beside them, as the stars keep clear of those too
     // (one just over a frame, or dim through its shadow, looked like a speck of dust: round 50)
     const box = scene.canvas.getBoundingClientRect();
     scene.words = quietZones(scene, box, '[data-quiet]');

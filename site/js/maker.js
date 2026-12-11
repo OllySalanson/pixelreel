@@ -1,4 +1,4 @@
-// What is left of the old make-one form, now that the make page is a reel with My notes beside
+// What is left of the old make-one form, now that the make page is a reel with the box beside
 // it (notes.js): the words to give to Claude for something (askFor), the buttons that copy
 // words, the words a page says where the service makes reels itself, and the photo made
 // smaller before it is sent.

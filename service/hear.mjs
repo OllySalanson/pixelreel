@@ -1,4 +1,4 @@
-// Writes down what is said into My notes' microphone, for browsers whose own speech
+// Writes down what is said into the box's microphone, for browsers whose own speech
 // recognition does not work (Brave has the name with nothing behind it; Firefox has none).
 // The page records the microphone and sends it a few seconds at a time (site/js/hearing.js);
 // this hands each piece to one Python with a Whisper model loaded (scripts/hear.py --serve),

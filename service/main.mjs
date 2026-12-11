@@ -136,14 +136,14 @@ if (process.env.PIXELREEL_TRY === '1') {
   }
 }
 
-// My notes' microphone where the browser cannot hear (Brave, Firefox): a Whisper model on this
+// The box's microphone where the browser cannot hear (Brave, Firefox): a Whisper model on this
 // machine writes it down, loaded the first time someone speaks. Only where there are notes to
 // write it into (Make it right here), and only with PIXELREEL_HEAR=1, as it needs faster-whisper
 // and its model (about 150 MB; the image has them). PIXELREEL_HEAR_MODEL chooses another.
 const hearing = writer && process.env.PIXELREEL_HEAR === '1'
   ? new Hearing({ model: process.env.PIXELREEL_HEAR_MODEL || undefined, threads: Number(process.env.THREADS) || 2, log })
   : null;
-if (hearing) log(`My notes can hear in every browser, with ${hearing.model}`);
+if (hearing) log(`The box can hear in every browser, with ${hearing.model}`);
 // other sites whose pages may use /hear too (a Message in a Bottle service of their own's sites), comma-separated origins
 const hearFor = (process.env.PIXELREEL_HEAR_FOR ?? '').split(',').map((o) => o.trim()).filter(Boolean);
 
