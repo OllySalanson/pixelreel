@@ -6595,3 +6595,23 @@ they were not checked by speech-to-text this time.
 | The make page on a small phone (390 by 667) with two notes saved and the keyboard up, drawn in: main (left) leaves Make my reel behind the keyboard; now (right) the page has gone up to show it |
 | --- |
 | ![Two pictures of the make page on a phone above a grey keyboard. On the left My notes with two notes and the line to add another, and nothing under it but the keyboard. On the right the same, moved up, with Drawing and the gold button Make my reel showing above the keyboard.](log/v332-above-keyboard.jpg) |
+
+### Version 333
+
+- **A phone's screen stays on while a reel plays.** A phone dims and then locks when it has
+  not been touched for a while, half a minute on many, and a reel is 40 seconds to two minutes
+  of watching with nothing to touch. The phone was never told anything was being watched (a
+  reel is a cartoon drawn on the page, not a video file), so the picture went dark in the
+  middle while Peter read on (overnight round 9, anyone watching on a phone). Places that play
+  video hold the screen on while it plays. A reel now asks the phone to keep its screen on
+  when it starts playing, and lets it go the moment it is paused or ends, so a phone left on
+  a finished reel sleeps as it always did. The browser takes the screen back by itself when
+  the page is left for another app, and it is asked for again on coming back if the reel is
+  still playing. Where a browser has no such thing, or a phone saving its battery says no,
+  nothing happens and nothing is said. Watched in Chromium at 390 wide: asked for at Play,
+  let go at Pause, asked for again, let go at the end. Not yet watched for a full minute on
+  a real phone with its lock set to 30 seconds.
+
+| A reel on a phone thirty seconds in, untouched: main (left), the phone has dimmed its screen and will lock; now (right) the screen stays on until the reel is paused or ends |
+| --- |
+| ![Two pictures of the home page's reel on a phone. The left one is almost black. The right one shows the reel playing its first scene, Hello, with its keys under it.](log/v333-screen-awake.jpg) |

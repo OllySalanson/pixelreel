@@ -2,6 +2,7 @@
 // (playerHtml). It is the real player underneath (the same timing, narrator, kit and
 // transitions as src/main.js), with the site's own buttons round it, and any number can sit
 // on one page. Only one talks at a time, and none makes a sound until it is pressed.
+import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
@@ -24,6 +25,7 @@ const talkers = new Set();                    // everything on the page that can
 const kept = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 let onPhone = null;   // the player whose reel the phone shows on its lock screen: the one that played last
+let awake = null, awakeFor = null;   // what keeps the phone's screen on (awake.js), and the player it is kept on for: the one playing
 
 /**
  * What a phone shows on its lock screen, and a car or a watch beside it, while scene `index`
@@ -732,6 +734,7 @@ export class ReelPlayer {
     }
     this.wasEnded = state.ended;
     this.tellPhone(state);
+    this.keepAwake(state);
     this.paintProgress();
     this.wake();
   }
@@ -862,6 +865,17 @@ export class ReelPlayer {
   }
 
   pairKeys() { if (this.keys) pairKeys(this.keys); }
+
+  /** Keeps the phone's screen on while this reel plays, and lets it go when it is paused or ends (awake.js). */
+  keepAwake(state) {
+    if (state.playing && !state.ended) {
+      awakeFor = this;
+      (awake ??= screenKeeper()).keep(true);
+    } else if (awakeFor === this) {
+      awakeFor = null;
+      awake?.keep(false);
+    }
+  }
 
   /**
    * Tells the phone what is playing, for its lock screen and for the buttons on headphones:
