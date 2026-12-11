@@ -29,12 +29,18 @@
 //   npm run bank -- gave-up engine dish-rack
 //       notes that whoever drew a tray left these names out, as they could not make them look
 //       like themselves: it counts as a drawing nobody knew, so two of those and brief stops asking.
+//   npm run bank -- home kept/ --out home/
+//       brings home the pictures the service drew for visitors' reels (docs/bank.md, "Bringing
+//       them home"): kept/ holds its bank/drawn/*.json, copied down from the store. Writes
+//       home/tray.jsonl, the ones whose name is on a list and the bank lacks, to be looked at
+//       blind and taken like any tray, and home/unlisted.jsonl, the names on no list, to be
+//       sorted into groups and added with list first.
 //   npm run bank -- check
 //       everything wrong with the bank as it stands: its lists and its pictures.
 //   npm run bank -- find "tea bags" honeybee
 //       what the bank finds for a name as someone might write it.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -346,6 +352,32 @@ export function gaveUp(names, { dir = BANK_DIR } = {}) {
   return { noted, left };
 }
 
+/**
+ * Sorts the pictures the service kept (`kept`: a folder of its bank/drawn/*.json) for the bank in
+ * `dir`. Resolves to { tray, unlisted, had, broken }: `tray` the drawings whose name, or a word
+ * it is found by, is on a list and that the bank lacks, each under the list's name; `unlisted`
+ * the names on no list, as { name, says, words: [] } for a proposed list; `had` the names the
+ * bank has already; `broken` the files that are not a picture.
+ */
+export function home(kept, { dir = BANK_DIR } = {}) {
+  const listed = new Map();
+  for (const entry of readNames(dir).filter((entry) => entry.broken === undefined)) {
+    for (const text of [entry.name, ...(entry.words ?? [])]) for (const under of filedUnder(text)) if (!listed.has(under)) listed.set(under, entry.name);
+  }
+  const has = new Set(readPictures(dir).filter((picture) => picture.broken === undefined).map((picture) => picture.name));
+  const tray = [], unlisted = [], had = [], broken = [], inTray = new Set();
+  for (const file of readdirSync(kept).filter((file) => file.endsWith('.json')).sort()) {
+    let picture;
+    try { picture = JSON.parse(readFileSync(join(kept, file), 'utf8')); } catch { picture = null; }
+    if (!picture || typeof picture.name !== 'string' || !Array.isArray(picture.rows)) { broken.push(file); continue; }
+    const name = filedUnder(picture.name).map((under) => listed.get(under)).find(Boolean);
+    if (!name) unlisted.push({ name: picture.name, says: picture.says ?? picture.name, words: [] });
+    else if (has.has(name) || inTray.has(name)) had.push(picture.name);
+    else { inTray.add(name); tray.push({ name, rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) }); }
+  }
+  return { tray, unlisted, had, broken };
+}
+
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -416,6 +448,15 @@ async function main() {
     for (const { name, why } of left) console.log(`not noted: ${name}: ${why}`);
     const out = leftOut(dir);
     console.log(`${noted.length} noted as given up on, ${noted.filter((name) => out.has(name)).length} of them now left out of the briefs`);
+  } else if (command === 'home') {
+    if (!rest[0] || !values.out) throw new Error('npm run bank -- home kept/ --out home/');
+    const { tray, unlisted, had, broken } = home(rest[0], { dir });
+    const lines = (list) => list.map((line) => `${JSON.stringify(line)}\n`).join('');
+    mkdirSync(values.out, { recursive: true });
+    writeFileSync(join(values.out, 'tray.jsonl'), lines(tray));
+    writeFileSync(join(values.out, 'unlisted.jsonl'), lines(unlisted));
+    for (const file of broken) console.log(`not a picture: ${file}`);
+    console.log(`${tray.length} to look at (${join(values.out, 'tray.jsonl')}), ${unlisted.length} on no list (${join(values.out, 'unlisted.jsonl')}), ${had.length} the bank has already`);
   } else if (command === 'check') {
     const faults = bankFaults(dir);
     for (const fault of faults) console.log(fault);
@@ -425,7 +466,7 @@ async function main() {
     const bank = createBank(pictures());
     for (const wanted of rest) console.log(`${wanted}: ${bank.find(wanted)?.name ?? 'not in the bank'}`);
   } else {
-    console.log('npm run bank -- list | todo | brief | faults | sheet | take | gave-up | check | find (see the top of scripts/bank.mjs)');
+    console.log('npm run bank -- list | todo | brief | faults | sheet | take | gave-up | home | check | find (see the top of scripts/bank.mjs)');
     process.exitCode = command ? 2 : 0;
   }
 }
