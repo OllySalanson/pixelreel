@@ -112,8 +112,9 @@ function soundtrack(ffmpeg, clips, starts, totalMs, tmp) {
 /**
  * Renders the reel in folder `dir` to the MP4 `out`. Returns { frames, seconds, silent }:
  * how many frames, how long, and which scenes (numbered from 1) had no recording.
+ * `progress` is told how much of it is drawn (0 to 1) after every two seconds of the reel.
  */
-export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {} } = {}) {
+export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {}, progress = () => {} } = {}) {
   const canvasLib = await import('@napi-rs/canvas').catch(() => null);
   if (!canvasLib) throw new Error('npm run video needs @napi-rs/canvas: run npm install first.');
   const { createCanvas, GlobalFonts, loadImage } = canvasLib;
@@ -185,6 +186,7 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {
       drawCaption(g, layout, reel.scenes, index, shown);
       await write(Buffer.from(g.getImageData(0, 0, layout.width, layout.height).data.buffer));
       if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
+      if (n % (fps * 2) === 0) progress(n / frames);
     }
     encoder.stdin.end();
     await finished;

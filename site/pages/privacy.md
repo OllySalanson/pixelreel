@@ -13,7 +13,7 @@ Pixel Reel keeps as little as it can, for as short a time as it can.
 ## What it keeps
 
 - **Your reel:** the scenes Claude sends to make it (titles, captions, the words to say and
-  the pictures), the recordings of the voice, and the video if you ask for one.
+  the pictures), the recordings of the voice, and a video of it, to send as a file.
 - **Nothing about you:** there are no accounts, so no names or email addresses.
 - **For a short while, where requests come from:** each caller's internet address is counted
   in the computer's memory for up to a day, to stop anyone making too many reels. It is not

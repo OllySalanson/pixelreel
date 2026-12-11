@@ -101,8 +101,8 @@ canvas, svg { display: block; }
 canvas { letter-spacing: 0; word-spacing: 0; }   /* a canvas's own words take their spacing from here */
 [hidden] { display: none !important; }
 html:not([data-speech]) [data-needs-speech] { display: none !important; }   /* what needs the browser's voice: boot.js says, before the page is drawn, whether there is one, so nothing appears late and pushes the page down */
-html:not([data-scripts]) button[data-send], html:not([data-scripts]) .reel-full { display: none !important; }
-html:not([data-made]) #watch-another, html[data-made] #own { display: none !important; }   /* and what a reel's page offers whoever made it, and not: boot.js says, before the page is drawn, whether that is who is looking (round 108) */   /* and what needs the scripts, Send and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
+html:not([data-scripts]) :is(button[data-send], #watch-video), html:not([data-scripts]) .reel-full { display: none !important; }
+html:not([data-made]) #watch-another, html[data-made] #own { display: none !important; }   /* and what a reel's page offers whoever made it, and not: boot.js says, before the page is drawn, whether that is who is looking (round 108) */   /* and what needs the scripts, Send, Share video and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
 .px { image-rendering: pixelated; flex: none; }
 button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: inherit; }
 :focus-visible { outline: var(--u) solid var(--focus); outline-offset: var(--u); }
@@ -1033,25 +1033,31 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-sent { font-weight: 700; color: var(--gold); }
 .watch-sent:empty { display: none; }
 /* what Copy link did keeps its room (send.js), as the end card's does: said, it moved Too much to take in? and the small
-   print 35 pixels down (round 75, Jo). Save's words have that room while Copy link has said nothing, and the two say one
-   thing at a time, the latest (sayInRow, send.js), so Save after Copy link moves nothing either (round 123, Lee) */
+   print 35 pixels down (round 75, Jo) */
 .watch-sent[data-room]:not([data-room='']):empty { display: block; }
 .watch-sent[data-room]:empty::before { content: attr(data-room); visibility: hidden; }
-#watch-sent:empty:has(~ #watch-keep-says:not(:empty)) { display: none; }
+/* under a made reel what Save and Share video say goes in that room too: the lines lie one over another, and say one thing at
+   a time, the latest (sayInRow, send.js), so the room is as tall as the tallest. Said in place of the room, a line of Making
+   the video where it kept two pulled everything under it 54 pixels up on a phone, and Save's words did the same */
+.foot-says { display: grid; }
+.foot-says > .watch-sent { grid-area: 1 / 1; }
 /* and it is a row of its own under a made reel, whatever is said in it: as wide as its words, a short one sat beside the
    last button where it fitted, and a long one under them, so the room moved. In OpenDyslexic at 1280 x 800 Kept on this
    computer (Save's words then) pushed Too much to take in? 35 pixels down; spaced widest, Taken off this computer sat on Make another reel's
    row and pulled it 57 pixels up (round 149, Maureen). Not an example's, Send alone, where its words fit beside it and no
    room is kept */
-.watch-foot > .row:has(> #watch-keep-says) > .watch-sent { flex-basis: 100%; }
+.watch-foot > .row > .foot-says { flex-basis: 100%; }
 /* where the row's buttons go one under the other, that room is straight under Copy link, so what it says is under the
    button pressed: after them all, with Chrome's letters at Very large on a laptop it came 250 pixels under it, past the foot
    of the screen, and Link copied said nothing of what to do next (round 149, Maureen). Save's words have it too, over Save.
-   On a phone too, now that Copy link copies there rather than handing the link to the phone's own sheet */
+   On a phone too, now that Copy link copies there rather than handing the link to the phone's own sheet. Share video goes over
+   Copy link, as the way to send a reel that plays inside the message: under it, the room kept for what Copy link says left a
+   gap of two lines between them on a phone, and what Copy link said came under Share video */
 @container (width < 40rem) {
-  .watch-foot > .row:has(> #watch-keep-says) > * { order: 1; }
-  .watch-foot > .row:has(> #watch-keep-says) > :is(#watch-retry, [data-send]) { order: -1; }
-  .watch-foot > .row:has(> #watch-keep-says) > .watch-sent { order: 0; }
+  .watch-foot > .row:has(> .foot-says) > * { order: 1; }
+  .watch-foot > .row:has(> .foot-says) > :is(#watch-retry, [data-send]) { order: -1; }
+  .watch-foot > .row:has(> .foot-says) > #watch-video { order: -2; }
+  .watch-foot > .row:has(> .foot-says) > .foot-says { order: 0; }
 }
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
    it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */

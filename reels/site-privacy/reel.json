@@ -15,8 +15,8 @@
     },
     {
       "title": "Your reel",
-      "caption": "The scenes, the recordings, and the video if you ask.",
-      "say": "It keeps your reel. That is the scenes Claude sends, the recordings of my voice, and the video, if you ask for one.",
+      "caption": "The scenes, the recordings, and a video to send.",
+      "say": "It keeps your reel. That is the scenes Claude sends, the recordings of my voice, and a video of it, to send as a file.",
       "picture": {
         "type": "icons",
         "items": [

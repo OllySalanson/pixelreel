@@ -10,7 +10,10 @@
 // was asked for. PIXELREEL_FLOW_PACE scales the waits (1 is about as long as live takes for a
 // few words: some 15 seconds to write and 3 a line to record; 0.2 is quick). Narrators are
 // offered as live offers them (PIXELREEL_NARRATORS, default all), and languages if
-// PIXELREEL_LANGUAGES names them. Reels are kept in a fresh folder that goes when it stops.
+// PIXELREEL_LANGUAGES names them. Each reel's video is "drawn" in about ten seconds, saying how
+// far it has got, as an empty file; PIXELREEL_FLOW_VIDEO=real draws the real MP4 (npm run video,
+// about a processor-minute a reel), to try Share video with a file that plays. Reels are kept in
+// a fresh folder that goes when it stops.
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -80,9 +83,18 @@ async function whichExample(reel) {
   throw new Error('not one of the examples');
 }
 
+/** Stands in for drawing the video: ten steps of a second, saying how far it has got, then an empty file. */
+async function standInVideo(_dir, out, progress = () => {}) {
+  for (let i = 0; i < 10; i++) {
+    progress(i / 10);
+    await wait(1000);
+  }
+  await writeFile(out, '');
+}
+
 const reels = new Reels({
   store: new DiskStore(data), record, log,
-  video: async (_dir, out) => writeFile(out, ''),
+  ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', Object.keys(NARRATORS)),
   languages: listed('PIXELREEL_LANGUAGES', [])
 });

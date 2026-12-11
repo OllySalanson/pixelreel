@@ -135,7 +135,7 @@ async function handleReel(req, res, id, rest, context) {
     // watcher while the voice is still being recorded. It names the reel and points at
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : 'Peter', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelexpires: status.expires ?? '', reelvideo: status.video ?? '' }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : 'Peter', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelexpires: status.expires ?? '' }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
       image: `${baseUrl}/r/${id}/card.png`, imagealt: reelPictureAlt(status.title),
       // what a link sent in a message says under its picture: who reads it, when it is not Peter
       ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
@@ -167,6 +167,8 @@ async function handleReel(req, res, id, rest, context) {
       play.reel = await reels.reel(id);
       play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
       if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4`;
+      // or how its MP4 is getting on, for the page waiting to share it (Share video): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
+      else Object.assign(play, { videoState: status.video ?? 'none' }, status.video === 'making' ? { videoPart: status.videoPart ?? 0 } : {});
     }
     res.writeHead(200, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }).end(JSON.stringify(play));
     return;
@@ -357,6 +359,25 @@ async function handleForget(req, res, id, { reels, baseUrl, log }) {
   sendJson(res, 200, { deleted: true });
 }
 
+/**
+ * POST /r/<id>/video: the reel's page asks for its MP4, to share as a file (site/js/video.js). Every reel's is made once
+ * its voice is, so this is for a reel made before that, or one whose video could not be made: asked for again, it is made
+ * once, and counted against the caller as a video asked for through Claude is. Only the website's own page may ask.
+ * Answers { videoState }, or { video } if it is made.
+ */
+async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy }) {
+  if (req.headers.origin !== new URL(baseUrl).origin) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+  const before = await reels.status(id);
+  if (!before) { sendJson(res, 404, { error: 'That reel has gone.' }); return; }
+  if (before.state !== 'ready') { sendJson(res, 409, { error: 'The reel is not made yet.' }); return; }
+  if (before.video === 'none' || before.video === 'failed') {
+    const refused = limits?.videos.hit(callerOf(req, trustProxy));
+    if (refused) { sendJson(res, 429, { error: `No more videos for now. ${refused}` }); return; }
+  }
+  const status = await reels.requestVideo(id);
+  sendJson(res, 200, status.video === 'ready' ? { video: `${baseUrl}/r/${id}/video.mp4` } : { videoState: status.video });
+}
+
 /** What a reel is called on its page until Claude has given it a title. */
 export { WRITING_TITLE };
 
@@ -539,6 +560,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       const reel = /^\/r\/([^/]+)(?:\/(.*))?$/.exec(path);
       if (reel && isId(reel[1]) && reading) { await handleReel(req, res, reel[1], reel[2] ?? '', context); return; }
       if (reel && isId(reel[1]) && !reel[2] && req.method === 'DELETE') { await handleForget(req, res, reel[1], context); return; }
+      if (reel && isId(reel[1]) && reel[2] === 'video' && req.method === 'POST') { req.resume(); await handleVideo(req, res, reel[1], context); return; }
       // anything else that was meant for a reel is told so: its link is not quite right
       if (reading && /^\/r(?:\/|$)/i.test(path)) { sendSitePage(req, res, 404, 'reel-gone', context, UNLISTED); return; }
       sendSitePage(req, res, 404, 'not-found', context);

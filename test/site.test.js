@@ -940,9 +940,10 @@ describe('waiting for a reel that is being made', () => {
     // section under them moved down 169 pixels
     const foot = (values) => /<div class="watch-foot" data-quiet>[\s\S]*?\n {4}<\/div>\n/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea', reelwho: 'Peter', here: 'on', ...values } }))[0];
     const unseen = (html, ...ids) => { for (const id of ids) assert.match(html, new RegExp(`id="${id}"[^>]* hidden>`), id); };
-    const made = foot({ reelstate: 'ready', reelexpires: '2027-01-08T12:00:00.000Z', reelvideo: 'ready' });
+    const made = foot({ reelstate: 'ready', reelexpires: '2027-01-08T12:00:00.000Z' });
     assert.match(made, /data-says="#watch-sent">Copy link<\/button>/);
-    assert.match(made, /id="watch-video" href="\/r\/abc\/video\.mp4" download>Save the video<\/a>/);
+    // Share video keeps its room, unseen, till video.js has chosen its words (Share video, or Download video on a computer)
+    assert.match(made, /id="watch-video" data-coming><span class="on">Share video<\/span><span>Download video<\/span><\/button>/);
     assert.match(made, /id="watch-keep"><span class="on">Save<\/span><span>Take it off<\/span><\/button>/, 'as kept.js names them');
     assert.match(made, /<div class="row watch-again" id="watch-again">/);
     assert.match(made, /<p id="watch-kept"><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until">8 January<\/span>\.<\/span><\/p>/);
@@ -955,8 +956,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(foot({ reelstate: 'writing' }), /data-says="#watch-sent" hidden>/);
     for (const state of ['queued', 'writing', 'recording']) {
       if (state !== 'writing') assert.match(foot({ reelstate: state }), /data-says="#watch-sent">/, state);
-      unseen(foot({ reelstate: state }), 'watch-video');
-      coming(foot({ reelstate: state }), 'watch-keep', 'watch-another', 'watch-again', 'watch-kept');
+      coming(foot({ reelstate: state }), 'watch-video', 'watch-keep', 'watch-another', 'watch-again', 'watch-kept');
       assert.match(foot({ reelstate: state }), /<span id="watch-until">30 September<\/span>/, 'the longest day there is, until it is known');
       coming(foot({ reelstate: state, here: 'off' }), 'watch-keep', 'watch-kept');
       unseen(foot({ reelstate: state, here: 'off' }), 'watch-another', 'watch-again');
@@ -968,11 +968,12 @@ describe('waiting for a reel that is being made', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.watch-foot \[data-coming\] \{ visibility: hidden; \}\n/);
     // and they come in their places once it is made, Keep once Peter's last line is in; or go, if it is not made after all
     const script = readFileSync(root('site/js/watch.js'), 'utf8'), keeping = readFileSync(root('site/js/kept.js'), 'utf8');
-    assert.match(script, /for \(const send of sends\) send\.hidden = false;\n[^\n]*\n[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]:not\(#watch-keep\)'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}\n {6}if \(play\.expires\) \{/);
+    assert.match(script, /for \(const send of sends\) send\.hidden = false;\n[^\n]*\n[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]:not\(#watch-keep, #watch-video\)'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}\n {6}if \(play\.expires\) \{/);
     assert.match(script, /for \(const send of sends\) send\.hidden = true;[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}/);
     assert.match(keeping, /show\(\);\n {4}button\.hidden = false;\n {4}delete button\.dataset\.coming;/);
-    // no video made, a service that does not write reels, a day it cannot read
-    unseen(foot({ reelstate: 'ready', here: 'off', reelexpires: 'soon' }), 'watch-video', 'watch-again', 'watch-kept');
+    assert.match(readFileSync(root('site/js/video.js'), 'utf8'), /holder\.addEventListener\('reelready', \(\) => \{\n {4}button\.hidden = false;\n {4}delete button\.dataset\.coming;/, 'and Share video');
+    // a service that does not write reels, a day it cannot read
+    unseen(foot({ reelstate: 'ready', here: 'off', reelexpires: 'soon' }), 'watch-again', 'watch-kept');
     // and Make another reel is there from the first too, for whoever made it, with Want one of your own? not: boot.js says who is looking
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nhtml:not\(\[data-made\]\) #watch-another, html\[data-made\] #own \{ display: none !important; \}/);
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
@@ -1234,27 +1235,30 @@ describe('passing a reel on', () => {
     assert.match(css, /\n\.reel-end-sent\[data-room=""\]:empty \{ display: none; \}/);
   });
 
-  it('keeps room under the reel for what Copy link did, which Save\'s words have while Copy link has said nothing', () => {
+  it('keeps room under the reel for what Copy link did, which what Save and Share video say lie over', () => {
     // said, Now paste the link moved Too much to take in? and the small print 35 pixels down on a computer (round 75, Jo)
     const reel = readFileSync(root('site/pages/reel.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(reel, /data-says="#watch-sent"\{\{sendshown\}\}>Copy link<\/button>/);
-    assert.match(reel, /<p class="watch-sent" id="watch-sent" role="status" data-room="\{\{sentroom\}\}"><\/p>\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/, 'Keep\'s words just after');
+    assert.match(reel, /<div class="foot-says">\s*<p class="watch-sent" id="watch-sent" role="status" data-room="\{\{sentroom\}\}"><\/p>\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>\s*<p class="watch-sent" id="watch-video-says" role="status"><\/p>\s*<\/div>/, 'Save\'s and Share video\'s words with it');
     assert.match(css, /\n\.watch-sent:empty \{ display: none; \}\n/, 'no room otherwise: a phone hands the link on, and says nothing');
     assert.match(css, /\n\.watch-sent\[data-room\]:not\(\[data-room=''\]\):empty \{ display: block; \}/);
     assert.match(css, /\n\.watch-sent\[data-room\]:empty::before \{ content: attr\(data-room\); visibility: hidden; \}/, 'the words themselves, unseen');
-    assert.match(css, /\n#watch-sent:empty:has\(~ #watch-keep-says:not\(:empty\)\) \{ display: none; \}/, 'one line for both');
+    // one over another, so the room is as tall as the tallest: said in place of the room, one line of Making the video where
+    // the room took two pulled all under it 54 pixels up on a phone
+    assert.match(css, /\n\.foot-says \{ display: grid; \}\n\.foot-says > \.watch-sent \{ grid-area: 1 \/ 1; \}\n/, 'one place for them all');
   });
 
   it('gives what Send and Keep say under a made reel a row of its own, straight under Send where the buttons go one under the other', () => {
     // round 149, Maureen, with Chrome's letters at Very large: the buttons one under the other, Now paste the link came 250
     // pixels under Send, past the foot of the screen; and a short line sat beside the last button where it fitted, a long one
     // under them, so Keep moved Too much to take in? 35 pixels down in OpenDyslexic at 1280 x 800, and taking it off 57 up
-    const css = readFileSync(root('site/css/site.css'), 'utf8'), row = '\\.watch-foot > \\.row:has\\(> #watch-keep-says\\)';
-    assert.match(css, new RegExp(`\\n${row} > \\.watch-sent \\{ flex-basis: 100%; \\}`), 'its own row, whatever its length');
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), row = '\\.watch-foot > \\.row:has\\(> \\.foot-says\\)';
+    assert.match(css, /\n\.watch-foot > \.row > \.foot-says \{ flex-basis: 100%; \}/, 'its own row, whatever its length');
     const stacked = css.match(/\n@container \(width < 40rem\) \{\n( {2}\.watch-foot > [^\n]+\n)+\}/)?.[0] ?? '';
     assert.match(stacked, new RegExp(`${row} > \\* \\{ order: 1; \\}`), 'the buttons after');
     assert.match(stacked, new RegExp(`${row} > :is\\(#watch-retry, \\[data-send\\]\\) \\{ order: -1; \\}`), 'Send first');
-    assert.match(stacked, new RegExp(`${row} > \\.watch-sent \\{ order: 0; \\}`), 'and what it says straight under it');
+    assert.match(stacked, new RegExp(`${row} > #watch-video \\{ order: -2; \\}`), 'Share video over it, as the way to send a reel that plays in the message');
+    assert.match(stacked, new RegExp(`${row} > \\.foot-says \\{ order: 0; \\}`), 'and what it says straight under it');
     assert.doesNotMatch(readFileSync(root('site/pages/watch.html'), 'utf8'), /id="watch-keep-says"/, 'not an example\'s Send, alone in its row, its words beside it where they fit');
   });
 
@@ -1300,7 +1304,7 @@ describe('passing a reel on', () => {
     for (const page of Object.values(html)) assert.doesNotMatch(page, /Send it to someone|Keep it on this/, 'the old words nowhere');
     for (const page of Object.values(html)) assert.doesNotMatch(page, /<button [^>]*data-send="[^"]*"[^>]* hidden>/, 'none waits for the scripts to be seen');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\nhtml:not\(\[data-scripts\]\) button\[data-send\], html:not\(\[data-scripts\]\) \.reel-full \{ display: none !important; \}/, 'without the scripts it could not send');
+    assert.match(css, /\nhtml:not\(\[data-scripts\]\) :is\(button\[data-send\], #watch-video\), html:not\(\[data-scripts\]\) \.reel-full \{ display: none !important; \}/, 'without the scripts it could not send, nor Share video');
     // and a reel's page being written, or that could not be made, keeps its Send out of sight as it wakes
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {2}if \(holder\.dataset\.state === 'writing' \|\| holder\.dataset\.state === 'failed'\) for \(const send of sends\) send\.hidden = true;/);
   });

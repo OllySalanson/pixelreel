@@ -79,10 +79,10 @@ async function drawPicture(raw) {
   return drawCard(raw);
 }
 
-/** Draws the reel in folder `dir` into the MP4 `out`, with npm run video. */
-async function drawVideo(dir, out) {
+/** Draws the reel in folder `dir` into the MP4 `out`, with npm run video, telling `progress` how much is drawn (0 to 1). */
+async function drawVideo(dir, out, progress = () => {}) {
   const { renderVideo } = await import('../scripts/video.mjs');
-  await renderVideo(dir, out, { fps: 20, scale: 4 });
+  await renderVideo(dir, out, { fps: 20, scale: 4, progress });
 }
 
 export class Reels {
@@ -90,7 +90,9 @@ export class Reels {
    * @param {object} options
    * @param {import('./store.mjs').DiskStore} options.store   where reels are kept
    * @param {(dir: string, log: Function, onLine: (done: number, of: number, clip?: object) => void) => Promise<void>} [options.record]   records a folder's voices, saying as each line is done
-   * @param {(dir: string, out: string) => Promise<void>} [options.video]   draws a folder's reel as an MP4
+   * @param {(dir: string, out: string, progress?: (part: number) => void) => Promise<void>} [options.video]   draws a folder's reel as an MP4, saying how much is drawn
+   * @param {boolean} [options.videoAfterVoice]   makes each reel's MP4 as soon as its voice is recorded, not only when it is asked for: the
+   *   reel's page shares it as a file (Share video, site/js/video.js) and names it for a link's preview (og:video)
    * @param {(raw: object) => Promise<Uint8Array>} [options.picture]   draws a reel's picture for link previews, as a PNG
    * @param {string[]} [options.languages]   the languages besides English the narrator can read here (those whose voice models are to hand)
    * @param {string[]} [options.narrators]   the narrators besides Peter that may be asked for here, by first name (see NARRATORS)
@@ -100,8 +102,8 @@ export class Reels {
    * @param {(ms: number) => Promise<void>} [options.wait]   resolves after so long: how long a reel waits for its drawings
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), keepDays = KEEP_DAYS, maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, bank = null, drawer = null, wait = waitFor, log = () => {} }) {
-    Object.assign(this, { store, record, video, picture, now, keepDays, maxQueue, languages, narrators, pictures, critic, bank, drawer, wait, log });
+  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), keepDays = KEEP_DAYS, maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, bank = null, drawer = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
+    Object.assign(this, { store, record, video, picture, now, keepDays, maxQueue, languages, narrators, pictures, critic, bank, drawer, wait, videoAfterVoice, log });
     this.queue = [];
     this.running = null;
     this.notes = new Map();   // how far each reel that is still being written has got: note()
@@ -535,9 +537,12 @@ export class Reels {
     if (bytes) await this.save({ ...JSON.parse(bytes), ...changes });
   }
 
+  /** Puts a job in the queue: a voice before every video waiting, as someone is waiting to watch it, and a video only makes a file of what plays already. */
   enqueue(job) {
     if (this.queue.some((j) => j.id === job.id && j.kind === job.kind)) return;
-    this.queue.push(job);
+    const video = job.kind === 'voice' ? this.queue.findIndex((j) => j.kind === 'video') : -1;
+    if (video < 0) this.queue.push(job);
+    else this.queue.splice(video, 0, job);
     if (!this.running) this.next();
   }
 
@@ -665,21 +670,35 @@ export class Reels {
           await this.store.put(`reels/${id}/reel.json`, JSON.stringify(raw));
           const reel = reelFromData(raw), clipFor = clipLookup(manifest);
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);
-          await this.update(id, { state: 'ready', seconds, drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined });
+          // and its video straight after, for whoever wants to send it as a file, or paste its link where a video is shown
+          const video = this.videoAfterVoice && ['none', 'failed', undefined].includes((await this.status(id))?.video);
+          await this.update(id, { state: 'ready', seconds, drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined, ...(video ? { video: 'queued' } : {}) });
+          if (video) this.enqueue({ id, kind: 'video' });
         } catch (err) {
           this.log(`${id}: recording failed: ${err.stack ?? err}`);
           await this.update(id, { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined });
         }
       } else {
-        await this.update(id, { video: 'making' });
+        await this.update(id, { video: 'making', videoPart: 0 });
+        // how much of it is drawn, for the page waiting to share it: kept a tenth at a time, one after another, so none lands after "ready"
+        let progress = Promise.resolve(), told = 0;
+        const onPart = (part) => {
+          if (!(part >= told + 0.1) || part >= 1) return;
+          const now = told = Math.floor(part * 10) / 10;
+          progress = progress.then(() => this.update(id, { videoPart: now })).catch((err) => this.log(`${id}: could not note the video's progress: ${err.stack ?? err}`));
+        };
         try {
           const out = join(dir, 'video.mp4');
-          await this.video(dir, out);
+          try {
+            await this.video(dir, out, onPart);
+          } finally {
+            await progress;
+          }
           if (await this.status(id)) await this.store.put(`reels/${id}/video.mp4`, await readFile(out));
-          await this.update(id, { video: 'ready' });
+          await this.update(id, { video: 'ready', videoPart: undefined });
         } catch (err) {
           this.log(`${id}: video failed: ${err.stack ?? err}`);
-          await this.update(id, { video: 'failed' });
+          await this.update(id, { video: 'failed', videoPart: undefined });
         }
       }
     } finally {

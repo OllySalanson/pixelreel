@@ -268,9 +268,9 @@ export function startWatching() {
       if (started) player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
       else begin(play, false);
       for (const send of sends) send.hidden = false;
-      // what kept its room under the reel while it was made comes now, as far as it is shown below (Keep once kept.js has
-      // heard Peter's last line): the room kept for anything that is not, goes
-      for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep)')) { coming.hidden = true; delete coming.dataset.coming; }
+      // what kept its room under the reel while it was made comes now, as far as it is shown below (Keep and Share video once
+      // kept.js and video.js have heard Peter's last line): the room kept for anything that is not, goes
+      for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep, #watch-video)')) { coming.hidden = true; delete coming.dataset.coming; }
       if (play.expires) {
         document.getElementById('watch-until').textContent = DAY.format(new Date(play.expires));
         document.getElementById('watch-kept').hidden = false;
@@ -281,7 +281,6 @@ export function startWatching() {
           until.hidden = false;
         }
       }
-      if (play.video) document.getElementById('watch-video').hidden = false;
       if (holder.dataset.here === 'on') {
         notes?.ready();
         document.getElementById('watch-again').hidden = false;

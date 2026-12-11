@@ -37,15 +37,22 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
       <div class="row">
         <a class="btn btn-gold" id="watch-retry" href="/make" hidden>Try something else</a>
         <button class="btn btn-gold" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#watch-sent"{{sendshown}}>Copy link</button>
-        <a class="btn btn-paper" id="watch-video" href="/r/{{reelid}}/video.mp4" download{{videoshown}}>Save the video</a>
+        <!-- the reel itself as an MP4 with its sound, to a phone's own way of sending things, so it plays inside WhatsApp or Telegram;
+             on a computer, which has none, it downloads the file. video.js picks which and shows it, out of sight till then, keeping
+             its room. Both are in it, one unseen, so it is as wide as the wider -->
+        <button class="btn btn-gold btn-two" type="button" id="watch-video"{{videoshown}}><span class="on">Share video</span><span>Download video</span></button>
         <!-- saves the reel on this device, in Your reels, to play with no internet, or takes it off: kept.js says which, names the
              device in what it says, and shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
         <button class="btn btn-paper btn-two" type="button" id="watch-keep"{{keepshown}}><span class="on">Save</span><span>Take it off</span></button>
         <!-- the way back to the form, for whoever made this reel there, once it is made (site.css: boot.js says who is looking) -->
         <a class="btn btn-paper" id="watch-another" href="/make"{{anothershown}}>Make another reel</a>
-        <!-- what Copy link did, in room kept for it (send.js), so nothing under it moves when it is said -->
-        <p class="watch-sent" id="watch-sent" role="status" data-room="{{sentroom}}"></p>
-        <p class="watch-sent" id="watch-keep-says" role="status"></p>
+        <!-- what Copy link, Save and Share video did, one at a time, all in one place (site.css), in room kept for what Copy link
+             says (send.js), so nothing under them moves when one is said -->
+        <div class="foot-says">
+          <p class="watch-sent" id="watch-sent" role="status" data-room="{{sentroom}}"></p>
+          <p class="watch-sent" id="watch-keep-says" role="status"></p>
+          <p class="watch-sent" id="watch-video-says" role="status"></p>
+        </div>
       </div>
       <!-- the same reel written again: shown by watch.js once it plays, and only where the service can write a reel itself -->
       <div class="row watch-again" id="watch-again"{{againshown}}>

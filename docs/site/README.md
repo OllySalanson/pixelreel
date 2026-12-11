@@ -6343,3 +6343,31 @@ they were not checked by speech-to-text this time.
 | A made reel's page at 1280 x 800, opened from its link, after Space is pressed with nothing clicked: main (left), the page has moved down and the reel is not playing; now (right), the reel plays |
 | --- |
 | ![Two pictures of a made reel's page. On the left the page has scrolled down past the top of the player to the buttons under it and the start of the printed sheet. On the right the page is where it opened, the reel's first scene playing, its bar begun and its Play key saying Pause.](log/v321-keys-anywhere.jpg) |
+
+### Version 322
+
+- **Share video sends the reel itself, so it plays inside the chat.** A reel's link sent in
+  WhatsApp shows only its picture, and whoever is sent it has to leave the chat to watch
+  (Olly, 11 Dec 2026: "they can just watch it within Telegram like how YouTube shorts").
+  Under every made reel there is now Share video, gold, over Copy link on a phone: it hands
+  the reel's MP4, with Peter's voice, named after the reel, to the phone's own way of
+  sending things, so it can go to WhatsApp, Telegram or anything else and play there. The
+  service makes every reel's video as soon as its voice is recorded, so it is usually there
+  already; while it is not, the line under the buttons says how far it has got ("Making the
+  video: 40% done."), then "The video is ready. Press Share video again.", as a phone opens
+  its way of sending only straight after a press. On a computer, which has none, the same
+  button is Download video, a paper button like Save beside it, and says "Done. It is in your
+  downloads." Save the video, shown before only to whoever made the reel, is gone into it.
+- **What the buttons under a reel say lies in one place.** Copy link, Save and Share video
+  say what they did in the room kept for Copy link's words, one at a time; said in place of
+  that room, a line of Making the video where the room took two lines pulled everything under
+  it 54 pixels up on a phone, and Save's words did the same. Now the lines lie one over another,
+  and the room is as tall as the tallest of them.
+
+| On a phone at 390 wide: main (left), Copy link with its room under it; now, Share video over Copy link while the video is made (middle), and once it is (right) |
+| --- |
+| ![Three pictures of the buttons under a reel on a phone. Left: a gold Copy link, a gap of two lines, then Save, Too much to take in? and two teal buttons. Middle: a gold Share video, a gold Copy link, the words Making the video: 20% done., then Save and the rest, lower by the same room. Right: the same with The video is ready. Press Share video again. in place of those words, and Save where it was.](log/v322-share-video-phone.jpg) |
+
+| On a computer at 1280 x 800: main (top), Copy link and Save; now (bottom), Copy link, Download video and Save, with Done. It is in your downloads. under them |
+| --- |
+| ![Two pictures of a reel's page on a computer, the player and My notes above a row of buttons. Top: a gold Copy link and a cream Save. Bottom: a gold Copy link, a cream Download video and a cream Save, and under them in gold Done. It is in your downloads.](log/v322-share-video-computer.jpg) |
