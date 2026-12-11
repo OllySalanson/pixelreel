@@ -356,7 +356,9 @@ async function main() {
     const drawn = new Set(pictures().map((picture) => picture.name));
     const skip = Number(values.skip) || 0, not = values.again ? new Set() : leftOut(dir);
     const next = values.group ? names().filter((entry) => entry.group === values.group && !drawn.has(entry.name) && !not.has(entry.name)).slice(skip, skip + (Number(values.most) || 40)) : [];
-    process.stdout.write(brief(next));
+    // whoever draws a name again is told what the last drawing of it was taken for
+    const tried = readTried(dir), told = (entry) => (tried.has(entry.name) ? { ...entry, says: `${entry.says} (a drawing of it was taken for "${tried.get(entry.name).at(-1).seen}": make this one plainly not that)` } : entry);
+    process.stdout.write(brief(next.map(told)));
   } else if (command === 'faults') {
     const tray = readTray(rest[0]), bad = tray.filter((drawing) => drawing.faults.length);
     for (const drawing of bad) console.log(`${drawing.name}: ${drawing.faults.join('; ')}`);
