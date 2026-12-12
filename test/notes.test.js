@@ -570,6 +570,41 @@ describe('a link to a video in the line', () => {
   });
 });
 
+describe('words typed before the page\'s scripts arrive', () => {
+  // phones and looks bug hunt, 12 Dec 2026 (F2): on a slow phone's first visit the box shows some seconds before its
+  // scripts; what was typed into it then was wiped when they arrived, as what was kept last time (nothing) was put back.
+  it('are still in the box when it wakes, and Make it is ready for them', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const parts = {}, said = {};
+    const part = (id) => ({
+      id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
+      classList: { toggle() {} }, setAttribute(name, value) { said[`${id}:${name}`] = value; }, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, addEventListener() {}
+    });
+    for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files']) parts[id] = part(id);
+    parts['mynotes-box'].value = 'Why do cats purr?';
+    const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver', 'localStorage'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    Object.defineProperty(globalThis, 'localStorage', { value: storage(), configurable: true, writable: true });
+    Object.assign(globalThis, {
+      document: { getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElement: (tag) => part(tag), documentElement: { dataset: {} }, addEventListener() {} },
+      getComputedStyle: () => ({ visibility: 'visible' }),
+      addEventListener() {},
+      MutationObserver: class { observe() {} }
+    });
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      assert.equal(parts['mynotes-box'].value, 'Why do cats purr?', 'the words typed are still there');
+      assert.equal(said['mynotes-make:aria-disabled'], 'false', 'and Make it is ready to make a reel of them');
+    } finally {
+      for (const [name, had] of was) {
+        if (had) Object.defineProperty(globalThis, name, had);
+        else delete globalThis[name];
+      }
+    }
+  });
+});
+
 describe('the box beside a reel still being made', () => {
   /** Just enough of a reel's page for the box (notesHtml) to wake in, in Node: each part keeps what is said to it. */
   function page() {

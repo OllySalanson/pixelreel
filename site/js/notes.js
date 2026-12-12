@@ -356,7 +356,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const most = first ? TEXT_MAX : NOTE_MAX;
   const kept = keptAs(readNotes(storage, id), { first });   // what was left in it last time
   let link = kept.link;   // the link given, shown as one (linkLook)
-  box.value = kept.words.slice(0, most);
+  // words typed while the page's scripts were still on their way (a slow phone's first visit) stay where they are:
+  // what was kept last time goes back only into an empty line (bug hunt F2, 12 Dec 2026)
+  box.value = (box.value.trim() ? box.value : kept.words).slice(0, most);
   let followable = false, busy = false;
   let clipped = null;     // the photo or PDF given with it: { file, type, name, thumb }
   let listening = null;   // the microphone, while it is on
