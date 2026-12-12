@@ -665,8 +665,9 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, links.here === 'on'
     ? { pressabout: `Pixel Reel is free. Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
-  // How it works, as its reel says (site-how, or site-how-here where reels are made here), and how a reel is deleted sooner
-  Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), deletereel: links.here === 'on' ? 'Or delete it now, under Your reels.' : 'Or ask Claude to delete it now.' });
+  // How it works, as its reel says (site-how, or site-how-here where reels are made here), and how a reel is deleted sooner;
+  // the whole page as a reel is that reel of its steps, then site-how-more of the rest (Olly, 12 Dec 2026)
+  Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), howreels: `${HOW[links.here === 'on' ? 'on' : 'off'].reel} site-how-more`, deletereel: links.here === 'on' ? 'Or delete it now, under Your reels.' : 'Or ask Claude to delete it now.' });
   // the questions on How it works, answered for a service that makes reels itself or not
   Object.assign(links, links.here === 'on'
     ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save, and it plays with no internet.' }

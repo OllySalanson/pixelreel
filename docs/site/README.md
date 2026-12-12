@@ -258,6 +258,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | --- | --- |
 | `pixel-reel` | "Start here", the first poster among the examples under a reel, and a picture on How it works. |
 | `site-how`, `site-how-here` | The pictures of How it works' three steps: `site-how-here` where the service makes reels itself (the first step is asking right here, not adding it to Claude), and the page's own words say the same (`howStepsHtml` in `service/site.mjs`). `site-how` is also "Make a pixel reel about this" on Add to Claude. |
+| `site-how-more` | The rest of How it works, after its steps: "Explain this page as a pixel reel" under its heading plays `site-how` or `site-how-here`, then this, one after the other in the theatre over the page (`howreels` in `service/site.mjs`). Change a part of that page, and change this reel to match. |
 | `site-peter` | Peter's hello on How it works ("Hear Peter say hello"). |
 | `site-phone` | "Make a pixel reel about this" on the phone page. |
 | `site-open` | The picture for "It is all open" on How it works, and the code typing out beside it. |
@@ -7063,3 +7064,28 @@ they were not checked by speech-to-text this time.
 | Top, on a computer: before (left), now (middle) with the arrow round at the end of Try one's row, and after a press (right), the other four. Below, on a 390 phone: before, now, and after a press, the next two. |
 | --- |
 | ![Six pictures of the home page's box. Top left, before: Try one and four questions, Why do cats knead blankets?, How does a plane stay up?, Why is yawning catching? and How do bees make honey?. Top middle: the same, with a small round arrow at the right end of the Try one row. Top right, after it is pressed: Why is the sea salty?, How do fireflies glow?, Why do onions make you cry? and How does a fridge keep cold?. Bottom, three phones: before, two questions under Try one; now, with the round arrow at the end of its row; after a press, Why is yawning catching? and How do bees make honey?.](log/v352-try-others.jpg) |
+
+### Version 353
+
+- **How it works explains itself as a pixel reel again.** The old home page had "Watch this
+  whole page", a run of reels one for each part, played in the theatre over the page; it went
+  with those parts when the home page became the box (Version 337), and most of their reels
+  with it. Olly asked for it back on How it works (12 Dec 2026). Under the page's heading,
+  "Explain this page as a pixel reel" opens the theatre ("This page, as a reel") and plays
+  the reel of the three steps the page shows (`site-how-here`, or `site-how` where reels are
+  not made here), then `site-how-more`, ten scenes of the rest in the page's order (what it
+  is, the letter two ways, who it is for, Peter, good to know, checking the big things, the
+  phone, the open code), each "1 of 2" and "2 of 2" over it; Next on the last scene of the
+  first goes on to the second. Both were written by hand and recorded here, so a press costs
+  nothing. The theatre is the dialog it always was: the page dimmed behind, Close, Escape and
+  a press beside it close it, and the keyboard stays in it while it is open. Looked at on the
+  flow stand at 1280 by 800 and 390 by 844: `scripts/site-fit.js` all well at 1264, 374 and
+  304 wide, at all 27 settings, the theatre included.
+
+| On a computer: before (left), now (middle, the teal button under the heading) and the reel playing over the page (right). |
+| --- |
+| ![Three pictures of How it works at 1280 by 800. Left, before: the heading Three steps. One of them is pressing play, and the three step cards under it. Middle, now: the same with a teal button, Explain this page as a pixel reel, between the heading and the cards. Right: the page dimmed behind a dark panel, This page, as a reel, 2 of 2: The rest of How it works, with Close, the reel on scene 2, You're in charge, and Make a pixel reel under it.](log/v353-how-reel.jpg) |
+
+| On a 390 phone: before, now, and the reel over the page. |
+| --- |
+| ![Three pictures of How it works on a phone. Left, before: the heading and the first step card. Middle, now: the teal button Explain this page as a pixel reel, on two lines, under the heading. Right: the panel over the dimmed page, 2 of 2: The rest of How it works, scene 9, On your phone, with a phone and a wifi sign, and Back, Play, Next and Sound on under it.](log/v353-how-reel-phone.jpg) |
