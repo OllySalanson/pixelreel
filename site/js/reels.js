@@ -90,19 +90,21 @@ export function keepStarts(line) {
 /**
  * What a reel's page shows while the reel is not ready: { sign, words, part }. `play` is
  * what the service says of it (its state, and how far it has got); `waited` is how many
- * seconds the page has been waiting. `sign` is a word or two for the screen, `words` a
+ * seconds the page has been waiting, and `shown` how many scenes' pictures it already shows (which
+ * may be more than Claude has finished writing: usability test, 12 Dec, "One scene so far" under five
+ * pictures). `sign` is a word or two for the screen, `words` a
  * plain sentence, and `part` how much of the making is done, from 0 to 1 (null when it
  * cannot be known). Making a reel is two jobs, each about half of the wait: Claude writes
  * it, which gives no sign of how far along it is, then Peter records it, a scene at a time.
  */
-export function waitingFor(play, waited = 0) {
+export function waitingFor(play, waited = 0, shown = 0) {
   // who is reading it: the service names anyone but Peter
   const who = typeof play.narrator === 'string' && /^[A-Z][a-z]{1,15}$/.test(play.narrator) ? play.narrator : 'Peter';
   switch (play.state) {
     case 'writing': {
       // with no news the bar creeps towards half way, quickly at first, and never gets there by itself;
       // each scene Claude has written moves it on for certain (a reel has six or so)
-      const creep = 0.45 * (1 - Math.exp(-Math.max(0, waited) / 14)), scenes = play.written > 0 ? play.written : 0;
+      const creep = 0.45 * (1 - Math.exp(-Math.max(0, waited) / 14)), scenes = Math.max(play.written > 0 ? play.written : 0, shown > 0 ? shown : 0);
       return {
         sign: 'WRITING',
         words: `Claude is ${together('writing it:')} ${scenes ? `${together(scenes === 1 ? 'one scene' : `${scenes} scenes`)} so far` : 'about half a minute'}.`,

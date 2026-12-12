@@ -1151,6 +1151,13 @@ describe('waiting for a reel that is being made', () => {
     assert.deepEqual(waitingFor({ state: 'writing', written: 0 }), waitingFor({ state: 'writing' }));
     assert.equal(waitingFor({ state: 'writing', written: 1 }).words, 'Claude is writing\u00a0it: one\u00a0scene so far.');
     assert.equal(waitingFor({ state: 'writing', written: 4 }).words, 'Claude is writing\u00a0it: 4\u00a0scenes so far.');
+    // it counts what the page shows: five pictures drawn from scenes not yet finished are five scenes, not "one" (usability test, 12 Dec, N3)
+    assert.equal(waitingFor({ state: 'writing', written: 1 }, 0, 5).words, 'Claude is writing\u00a0it: 5\u00a0scenes so far.');
+    assert.equal(waitingFor({ state: 'writing', written: 4 }, 0, 2).words, 'Claude is writing\u00a0it: 4\u00a0scenes so far.');
+    assert.equal(waitingFor({ state: 'writing' }, 0, 1).words, 'Claude is writing\u00a0it: one\u00a0scene so far.');
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /const wait = waitingFor\(now, \(at - born\) \/ 1000, draws\.length\);/);
+    assert.match(watch, /: waitingFor\(play, 0, draws\.length\)\.words\);/);
     assert.deepEqual(waitingFor({ state: 'queued', ahead: 0 }), { sign: 'WRITTEN', words: 'It is written. Peter\u00a0records it next.', part: 0.5 });
     assert.equal(waitingFor({ state: 'queued', ahead: 1 }).words, 'It is written. One\u00a0reel to record first.');
     assert.equal(waitingFor({ state: 'queued', ahead: 3 }).words, 'It is written. 3\u00a0reels to record first.');
