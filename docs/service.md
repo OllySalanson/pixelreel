@@ -1024,7 +1024,7 @@ reel already made, stage or not, still plays. `--update-env-vars PIXELREEL_PICTU
 
 While Peter records a reel, the critic (`service/critic.mjs`) looks at its pictures. First the
 free checks: a move whose cue Peter never says, a label too long for its place, the cast moving
-spots between scenes. Then one look: Claude is shown every scene drawn twice as it will play,
+spots between scenes, a second sun under the sky's own, an alarm's rings through its label. Then one look: Claude is shown every scene drawn twice as it will play,
 with what Peter says, and mends the pictures that show the wrong thing or are hard to read. It
 changes pictures only, never a word, so the recording stands; a mended picture that would not
 play is dropped, and the scene keeps its own. Whatever goes wrong, the reel goes on as it was.

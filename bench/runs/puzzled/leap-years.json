@@ -1,0 +1,293 @@
+{
+ "topic": "leap-years",
+ "from": "https://pixelreel.pro/r/93W2ztrU2eTZ1QSd28lotw",
+ "made": "2026-12-12",
+ "puzzled": "Sam and Ruby, 8: two suns, one on the grass beside an Earth the same size; Reelie saying \"Happy birthday!\" though nobody has a birthday",
+ "seconds": 0,
+ "cents": 0,
+ "problems": [],
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Why leap years?",
+  "transition": "wipe",
+  "scenes": [
+   {
+    "title": "Leap years",
+    "caption": "Why we add a day every four years.",
+    "say": "Why do we have leap years? It's all down to a year being a little longer than it looks.",
+    "picture": {
+     "type": "title",
+     "text": "LEAP YEARS",
+     "sub": "Why we add a day"
+    }
+   },
+   {
+    "title": "One orbit",
+    "caption": "A year is one trip round the sun.",
+    "say": "A year is the time the Earth takes to go once round the sun.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "sun",
+       "is": "sun",
+       "spot": "middle",
+       "label": "Sun"
+      },
+      {
+       "id": "earth",
+       "is": "world",
+       "spot": "left",
+       "label": "Earth"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "earth",
+       "to": "far-left",
+       "cue": "takes to go",
+       "at": 1.1
+      },
+      {
+       "do": "walk",
+       "who": "earth",
+       "to": "right",
+       "cue": "once round",
+       "at": 1.5
+      },
+      {
+       "do": "walk",
+       "who": "earth",
+       "to": "left",
+       "cue": "the sun",
+       "at": 2.2
+      }
+     ]
+    }
+   },
+   {
+    "title": "A bit extra",
+    "caption": "It takes about 365 and a quarter days.",
+    "say": "But that trip takes about three hundred and sixty five days, and a quarter. Not a neat three sixty five.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "cal",
+       "is": "calendar",
+       "spot": "left",
+       "label": "Neat year"
+      },
+      {
+       "id": "earth",
+       "is": "world",
+       "spot": "right",
+       "label": "Real year"
+      }
+     ],
+     "moves": [
+      {
+       "do": "count",
+       "on": "cal",
+       "to": 365,
+       "after": " days",
+       "cue": "three sixty five",
+       "at": 1.1
+      },
+      {
+       "do": "count",
+       "on": "earth",
+       "to": 365.25,
+       "after": " d",
+       "cue": "days, and a quarter",
+       "at": 2.5
+      },
+      {
+       "do": "mark",
+       "on": "earth",
+       "with": "question",
+       "cue": "Not a neat",
+       "at": 4.2
+      }
+     ]
+    }
+   },
+   {
+    "title": "Drifting",
+    "caption": "Without a fix, the calendar slips behind.",
+    "say": "Leave that spare quarter day alone, and the calendar slips behind the seasons, by about a day every four years.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "cal",
+       "is": "calendar",
+       "spot": "left",
+       "label": "Calendar"
+      },
+      {
+       "id": "flowers",
+       "is": "flowers",
+       "spot": "right",
+       "label": "Spring"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "cal",
+       "to": "middle",
+       "cue": "slips behind",
+       "at": 2.3
+      },
+      {
+       "do": "mark",
+       "on": "cal",
+       "with": "clock",
+       "cue": "every four years",
+       "at": 4.2
+      },
+      {
+       "do": "mark",
+       "on": "flowers",
+       "with": "warning",
+       "cue": "seasons",
+       "at": 4.6
+      }
+     ]
+    }
+   },
+   {
+    "title": "The fix",
+    "caption": "Every four years, February gets a 29th.",
+    "say": "So every four years, we add one extra day to February. The twenty ninth.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "cal",
+       "is": "calendar",
+       "spot": "left",
+       "label": "February"
+      },
+      {
+       "id": "cal2",
+       "is": "calendar",
+       "spot": "right",
+       "label": "Leap February"
+      }
+     ],
+     "moves": [
+      {
+       "do": "arrive",
+       "who": "cal2",
+       "cue": "every four years",
+       "at": 0.3
+      },
+      {
+       "do": "count",
+       "on": "cal2",
+       "to": 29,
+       "cue": "The twenty ninth",
+       "at": 3
+      },
+      {
+       "do": "mark",
+       "on": "cal2",
+       "with": "star",
+       "cue": "twenty ninth",
+       "at": 3.4
+      }
+     ]
+    }
+   },
+   {
+    "title": "Not quite",
+    "caption": "Century years skip it, unless divisible by 400.",
+    "say": "The quarter is really a little less, so most century years skip it. Unless they divide by four hundred, like two thousand.",
+    "picture": {
+     "type": "table",
+     "columns": [
+      "Year",
+      "Leap?"
+     ],
+     "rows": [
+      [
+       "1900",
+       "No"
+      ],
+      [
+       "2000",
+       "Yes"
+      ],
+      [
+       "2024",
+       "Yes"
+      ],
+      [
+       "2100",
+       "No"
+      ]
+     ],
+     "start": 0.6,
+     "every": 1.4
+    }
+   },
+   {
+    "title": "Remember",
+    "caption": "Leap years keep the calendar in step with the sun.",
+    "say": "That's it. A leap year keeps our calendar in step with the seasons. Happy birthday, if it's the twenty ninth.",
+    "picture": {
+     "type": "stage",
+     "place": "outside",
+     "things": [
+      {
+       "id": "cal",
+       "is": "calendar",
+       "spot": "left",
+       "label": "Calendar"
+      },
+      {
+       "id": "cake",
+       "is": "cake",
+       "spot": "middle",
+       "label": "29th birthday"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "cal",
+       "with": "tick",
+       "cue": "in step with the seasons",
+       "at": 2.2
+      },
+      {
+       "do": "arrive",
+       "who": "cake",
+       "cue": "Happy birthday",
+       "at": 3.5
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Happy birthday!",
+       "cue": "if it's the twenty ninth",
+       "at": 4.8
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
