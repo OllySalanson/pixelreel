@@ -1,7 +1,8 @@
 // The page a shared reel is watched on (/r/<id>): asks the service for the reel, waits with
 // Reelie while Claude is still writing it or Peter is still recording it, saying which and
 // how far along, Reelie drawing its pictures as they come (making.js), then hands it to the
-// player, which plays it by itself if it was asked for here or on the page before.
+// player, which plays it by itself if it was asked for here or on the page before and someone
+// is at the page (otherwise it waits with its Play, and a soft chime).
 import { calm, onComfortChange } from './calm.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
@@ -60,6 +61,39 @@ function whenSeen(fn) {
   document.addEventListener('visibilitychange', seen);
 }
 
+/** How long since the page was last pressed, scrolled or typed in, for a reel to start by itself: no longer, and nobody is watching. */
+export const WATCHED_MS = 20000;
+
+/** Whether someone was at the page lately: pressed, scrolled or typed in it in the last WATCHED_MS (or opened it then). */
+export function watched(touched, now) {
+  return now - touched < WATCHED_MS;
+}
+
+/**
+ * A soft chime, two quiet notes going up, for a reel that is ready while nobody is at the page: it waits with its Play
+ * instead of talking to an empty room (Sam was at the sink and came back to two thirds of it gone), and the chime says so.
+ * Heard only where the browser lets the page make a sound by now, as the reel itself would have.
+ */
+export function chime(Context = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
+  if (!Context) return;
+  try {
+    const sound = new Context(), at = sound.currentTime + 0.05;
+    sound.resume?.()?.catch?.(() => {});
+    for (const [hz, after] of [[660, 0], [990, 0.18]]) {
+      const note = sound.createOscillator(), loud = sound.createGain();
+      note.type = 'sine';
+      note.frequency.value = hz;
+      loud.gain.setValueAtTime(0.0001, at + after);
+      loud.gain.exponentialRampToValueAtTime(0.12, at + after + 0.02);
+      loud.gain.exponentialRampToValueAtTime(0.0001, at + after + 0.9);
+      note.connect(loud).connect(sound.destination);
+      note.start(at + after);
+      note.stop(at + after + 1);
+    }
+    setTimeout(() => sound.close?.()?.catch?.(() => {}), 1500);
+  } catch { /* no chime: the page says Ready, and the tab does */ }
+}
+
 export function startWatching() {
   const holder = document.getElementById('watch');
   if (!holder) return;
@@ -87,6 +121,10 @@ export function startWatching() {
     may = true;
   };
   for (const kind of ['click', 'keydown']) addEventListener(kind, woken, true);
+  // when the page was last pressed, scrolled or typed in, or opened: a reel made while nobody is at it does not start by itself
+  let touched = performance.now();
+  const touch = () => { touched = performance.now(); };
+  for (const kind of ['pointerdown', 'keydown', 'wheel', 'scroll', 'input']) addEventListener(kind, touch, { capture: true, passive: true });
   // boot.js kept the big Play out of sight for that moment: it is back as soon as the reel will not start by itself
   const unasked = () => { delete document.documentElement.dataset.asked; };
   mayPlay.then((may) => { if (!may) unasked(); });
@@ -314,8 +352,10 @@ export function startWatching() {
   const begin = (play, coming) => {
     waiting = false;
     const waited = Boolean(stage);   // made while this page was open: the tab says Ready, and so does the page
-    // asked for, and the browser lets it make a sound by now: it plays by itself, and says nothing of Play
-    const itself = waited && pressed && may;
+    // asked for, and the browser lets it make a sound by now: it plays by itself, and says nothing of Play. But only to
+    // someone at the page: pressed, scrolled or typed in lately, or coming back to its tab. Otherwise it waits with its
+    // Play, and a soft chime says it is ready (Sam missed two thirds of one draining pasta, and Maureen was startled)
+    const asked = waited && pressed && may, itself = asked && (document.hidden || watched(touched, performance.now()));
     says.textContent = waited && !itself ? readySaid : '';
     if (stage) tab('Ready: ');
     playable(true);
@@ -328,6 +368,7 @@ export function startWatching() {
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };
     if (early) player.start();
     else if (itself) whenSeen(go);   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
+    else if (asked) chime();
     else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
     mayPlay.then(unasked);   // started, or waiting for Play after all
   };
