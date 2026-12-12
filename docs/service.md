@@ -432,10 +432,15 @@ chosen on the device, or else the one the browser says its reader prefers (`Acce
 if Peter reads it here. What was asked is kept with it, so a reel asked for in the box beside
 it is told that too (cut to 600 letters).
 
-With this on, "Want one of your own?" under every reel, on the pages of the site's own
-reels and in the player that opens over a page, leads to the box ("Make a pixel
-reel"). With it off it leads to adding Pixel Reel to Claude, which is then the only way to
-make one (`ownhref` and `owndo` in `service/site.mjs`).
+With this on, "Want one of your own?" on the pages of the site's own reels and in the
+player that opens over a page leads to the box ("Make a pixel reel"). Beside a made reel the
+box is there already: for whoever made it, it asks more about it ("Ask more about it", with
+Make a simpler one and Make a shorter one under it); for whoever was sent it, it makes one of
+their own ("Make your own", as the home page's box does), and the reel's end leads to it. Which
+is which, only the device knows (it has the reel's key), so `boot.js` says before the page is
+drawn and `site.css` shows the one. With it off, "Want one of your own?" is under every reel
+too, and leads to adding Pixel Reel to Claude, which is then the only way to make one
+(`ownhref` and `owndo` in `service/site.mjs`).
 
 Many apps copy a link with its headline over it ("Share", then "Copy"). The page takes
 that as the link (`linkWithTitle` in `site/js/given.js`), so that Claude reads the page:
@@ -894,7 +899,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Copy link, another Send, or Share video worked | `method` (`share`, `copy`, `video` handed to a phone's sheet, or `video_saved` downloaded), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` in the box beside a reel, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

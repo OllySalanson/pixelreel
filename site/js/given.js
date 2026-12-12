@@ -24,6 +24,12 @@ export const CHAIN_MAX = 8;
  */
 export const EFFORTS = ['low', 'medium', 'high'];
 
+/**
+ * What the box's line says while nothing is in it: for a first reel (the home page, and beside a
+ * reel for whoever was sent it), anything at all; beside a reel for whoever made it, more about it.
+ */
+export const BOX_ASKS = { first: 'A link, a question, anything', next: 'A question about it' };
+
 /** What each is called where it is chosen (Drawing, in the box: notesHtml in service/site.mjs). */
 export const EFFORT_WORDS = { low: 'Low', medium: 'Medium', high: 'High' };
 

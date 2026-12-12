@@ -763,7 +763,7 @@ export class ReelPlayer {
   }
 
   /**
-   * The big Play, and the end's own Watch it again, go as the reel starts. Pressed from the
+   * The big Play, and the end's own Play again, go as the reel starts. Pressed from the
    * keyboard, they would take it with them to the top of the page, where the next Space
    * scrolls the reel away as it plays: it goes on to the Play key under the picture instead,
    * so Space pauses (round 103). Pressed with a mouse or a finger, it goes there too, and no
@@ -803,7 +803,7 @@ export class ReelPlayer {
    * hidden rather than cut through by its edge. Those it does not reach stay where they are,
    * rather than leave an empty block under it.
    *
-   * Its Watch it again is there only where it lies over the buttons ("keys-under"): elsewhere
+   * Its Play again is there only where it lies over the buttons ("keys-under"): elsewhere
    * the button that played the reel says Again just under it, and the two did the same.
    */
   markEndOver() {
