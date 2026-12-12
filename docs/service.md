@@ -476,7 +476,11 @@ Once a reel plays, its page offers it again: **Make a simpler one** and **Make a
 (wherever the service can write a reel itself, for anyone who has the reel's link). Claude is
 given the reel as it was written, since what it was made from was never kept, and writes a
 new one: simpler words and smaller ideas, or about half as long. It is a new reel with a
-page of its own, under the same name while it is written, and the first stays as it is. It
+page of its own, and the first stays as it is. The service names it for what it is, from the
+first's title, whatever Claude calls it ("Why leap years? Simpler", "Tea: Shorter", "Tea:
+Simpler and shorter"; `againTitle` in `service/try.mjs`), so the two are told apart in Your
+reels, and its page leads back to the first as a next reel's does (`play.json`'s `follows`,
+from its status's `again`, which is never part of a chain of notes). It
 counts as one of the visitor's reels for the hour, and costs about as much as a reel from a
 few words.
 

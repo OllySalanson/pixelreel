@@ -291,12 +291,14 @@ export class Reels {
    * to keep ready, saved.mjs): every visitor's reel is recorded before it. Throws a BusyError
    * if too many jobs are waiting.
    */
-  async begin(title, { owned = false, follows = null, notes = null, quiet = false } = {}) {
+  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false } = {}) {
     if (this.queue.length >= this.maxQueue) throw new BusyError();
     const status = this.blank(title, 'writing');
     if (quiet) status.quiet = true;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
+    // a reel made again, simpler or shorter: the one it was made from, for its page to lead back to (never part of a chain)
+    if (again) status.again = again;
     // kept only as far as chain() will ever give them: a first reel's notes may be a whole letter or transcript, which is not kept
     if (notes) await this.store.put(`reels/${status.id}/${NOTES}`, JSON.stringify(notes.map(cutNote)));
     await this.save(status);

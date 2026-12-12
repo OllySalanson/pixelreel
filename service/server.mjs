@@ -16,7 +16,7 @@ import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
-import { CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
+import { againTitle, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -170,8 +170,8 @@ async function handleReel(req, res, id, rest, context) {
     const seen = new URL(req.url, baseUrl).searchParams.get('seen');
     const pictures = seen === null ? null : await reels.sketches(id, status.state);
     if (pictures) play.pictures = pictures.mark === seen ? { mark: pictures.mark } : pictures;
-    // a reel made from the notes left on another: the one before it, while it is there to go back to
-    const before = status.follows ? await reels.status(status.follows) : null;
+    // a reel made from the notes left on another, or made again from another: the one before it, while it is there to go back to
+    const before = status.follows || status.again ? await reels.status(status.follows ?? status.again) : null;
     if (before) play.follows = { id: before.id, title: before.title, watch: `${baseUrl}/r/${before.id}` };
     if (status.state === 'ready') {
       play.reel = await reels.reel(id);
@@ -273,7 +273,9 @@ async function handleTry(req, res, context) {
     const first = await reels.status(source.id), reel = first?.state === 'ready' ? await reels.reel(source.id) : null;
     if (!reel) { sendJson(res, 404, { error: 'That reel has gone, so it cannot be made again.' }); return; }
     source = {
-      kind: 'reel', how: source.how, reel: unpaced(reel),
+      kind: 'reel', how: source.how, reel: unpaced(reel), again: source.id,
+      // named for what it is, beside the one it was made from (Your reels): "Why leap years? Simpler"
+      title: againTitle(reel.title ?? first.title, source.how, { remade: Boolean(first.again) }),
       // it stays in the language it is in, and with whoever read it
       language: reels.languages.includes(first.language) ? first.language : null, narrator: reels.narrators.includes(first.narrator) ? first.narrator : null
     };
@@ -314,8 +316,8 @@ async function handleTry(req, res, context) {
   let begun;
   try {
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
-    begun = await reels.begin(source.kind === 'reel' ? String(source.reel.title) : WRITING_TITLE, {   // one made again keeps its name while it waits
-      owned: true, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : {})
+    begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
+      owned: true, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
     limits?.tries.undo(caller);   // nothing has reached Claude yet
@@ -454,15 +456,17 @@ export function problemsInShort(problems, most = 6) {
  * the reel, saying why in words for whoever is waiting on its page. Never throws.
  */
 async function writeReel({ reels, writer, limits, log, saved = null }, id, source, caller, effort = 'medium') {
-  const onProgress = (so) => reels.note(id, so);   // for the reel's page to show while it waits
+  // a reel made again keeps the name the service gave it (againTitle), whatever Claude calls it
+  const named = source.kind === 'reel' ? (reel) => ({ ...reel, title: source.title }) : (reel) => reel;
+  const onProgress = (so) => reels.note(id, source.kind === 'reel' ? { ...so, title: source.title } : so);   // for the reel's page to show while it waits
   try {
-    let reel = await writer(source, { onProgress }), written;
+    let reel = named(await writer(source, { onProgress })), written;
     try {
       written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       log(`try: ${id} written again: ${problemsInShort(err.problems)}`);   // which checks Claude keeps failing, so what it is told can be mended
-      reel = await writer(source, { before: reel, problems: err.problems, onProgress });   // one chance to put it right
+      reel = named(await writer(source, { before: reel, problems: err.problems, onProgress }));   // one chance to put it right
       written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
     }
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
