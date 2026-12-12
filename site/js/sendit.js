@@ -10,6 +10,7 @@ import { copyText, countSent, phoneShare, sendWords } from './send.js';
 import { madeVideo, sharesFiles, videoName, videoWords } from './video.js';
 
 const AGAIN_MS = 15000;   // how long before asking again for a video that was not made yet
+const TRIES = 40;         // and how many times to ask, at most: ten minutes of the page in view
 
 /** The panel's other ways on, for a reel called `title` at `url`: a message in WhatsApp, and an email, each with the reel's words and its link. */
 export function sendLinks(title, url) {
@@ -50,26 +51,40 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
   const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
   const share = phoneShare();
-  let ready = holder.dataset.state === 'ready', file = null, asked = 0, busy = false;
+  let ready = holder.dataset.state === 'ready', file = null, busy = false;
 
   // The video, had before Send it is pressed: a phone opens its way of sending things only straight after a press, too
-  // soon to fetch a file then. Only on a phone that can send one, and once its visitor has pressed something on the page.
+  // soon to fetch a file then. Only on a phone that can send one, and once its visitor is watching: has pressed something
+  // on the page, or the reel has begun to play (a made reel plays by itself, with no press on its page). It is asked for
+  // as soon as the reel is ready, again every AGAIN_MS while the page is in view until it is had (it is made after the
+  // voice), and once more as the reel ends, where Send it is.
   if (share && sharesFiles()) {
-    let pressed = false;
-    const fetchVideo = async () => {
-      if (!pressed || !ready || file || Date.now() - asked < AGAIN_MS) return;
+    let watching = false, asking = false, tries = 0, asked = -Infinity, again = 0;
+    const fetchVideo = async (now = false) => {
+      if (!watching || !ready || file || asking || tries >= TRIES || (!now && Date.now() - asked < AGAIN_MS)) return;
+      clearTimeout(again);
+      asking = true;
       asked = Date.now();
+      tries += 1;
       try {
         const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
-        if (!play.video) return;   // not made yet: asked again at a later press
-        const res = await fetch(new URL(play.video, location.href).pathname);
-        if (res.ok) file = new File([await res.blob()], videoName(title()), { type: 'video/mp4' });
+        if (play.video) {
+          const res = await fetch(new URL(play.video, location.href).pathname);
+          if (res.ok) file = new File([await res.blob()], videoName(title()), { type: 'video/mp4' });
+        }
       } catch {
-        // no internet for now: the link goes instead
+        // no internet for now: asked again, and the link goes until then
+      } finally {
+        asking = false;
       }
+      if (!file && tries < TRIES) again = setTimeout(() => { if (!document.hidden) fetchVideo(); }, AGAIN_MS);
     };
-    addEventListener('pointerdown', () => { pressed = true; fetchVideo(); }, { passive: true });
+    const watch = () => { watching = true; fetchVideo(); };
+    addEventListener('pointerdown', watch, { passive: true });
+    holder.addEventListener('reelplay', watch);
     holder.addEventListener('reelready', () => { ready = true; fetchVideo(); });
+    holder.addEventListener('reelend', () => { watching = true; fetchVideo(true); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchVideo(); });   // asked for again when back
   } else {
     holder.addEventListener('reelready', () => { ready = true; });
   }

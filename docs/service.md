@@ -364,9 +364,11 @@ and its link in the words with it.
   pointer), Send it hands the MP4 to the phone's own way of sending things, named after the
   reel, with "<title>, as a pixel reel. Press Play." and the link. A phone opens that only
   straight after a press, too soon to fetch a file then, so the page fetches the MP4 before:
-  once the reel is made and its visitor has pressed anything on the page (Play, most often),
-  and again at a later press if it was not made yet. Until the page has it, Send it hands
-  over the link alone, as it does on a phone that can share a link but not a file.
+  once the reel is made and its visitor is watching (has pressed anything on the page, or
+  the reel has begun to play, as a just-made reel does by itself), then every 15 seconds
+  while the page is in view until it is made (ten minutes at most), and once more as the
+  reel ends. Until the page has it, Send it hands over the link alone, as it does on a phone
+  that can share a link but not a file.
 - **On a computer**, which has no such way, Send it copies the link at once and opens its
   panel (`#send`, the menu's from the same side), headed "Link copied", with the other ways
   on: WhatsApp (`wa.me`, in a tab of its own) and Email, each with the same words and link,
