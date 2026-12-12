@@ -7,7 +7,7 @@
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
-import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, TITLES_LEARNT, unreached, WRITING_TITLE } from './mine.js';
+import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, base64Of, BOX_ASKS, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, isLink, isVideoLink, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
@@ -967,12 +967,12 @@ export function newestMade(reels, asked = () => '', now = Date.now()) {
  * Puts the way back to the newest reel made here over the box on the home page (showNewest), and keeps it right: Back
  * brings the page as it was left, from before the reel, and a reel left while it was written is named once Your reels
  * has learnt its title (freshTitles), which it did after this line was drawn, so the two called one reel by two names
- * (the whole-jobs bug hunt, 12 Dec 2026, F7).
+ * (the whole-jobs bug hunt, 12 Dec 2026, F7), and one the service says has gone comes off it (dropGone).
  */
 export function keepNewest() {
   showNewest();
   addEventListener('pageshow', (e) => { if (e.persisted) showNewest(); });
-  document.addEventListener(TITLES_LEARNT, showNewest);
+  document.addEventListener(MINE_LEARNT, showNewest);
 }
 
 /** Puts the way back to the newest reel made here (newestMade) over the box on the home page, or takes it away. */

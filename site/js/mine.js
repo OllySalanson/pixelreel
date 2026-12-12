@@ -149,13 +149,13 @@ export function forgetMine(storage, id, now = Date.now()) {
 /** What a reel made on this website is called while Claude writes it, before it has a title of its own (the service's too). */
 export const WRITING_TITLE = 'Your reel';
 
-/** What the page hears when freshTitles has learnt a reel's title, for whatever else on it names that reel (the newest-reel line over the home page's box). */
-export const TITLES_LEARNT = 'pixelreel-titles-learnt';
+/** What the page hears when the list has learnt something from the service (a reel's title, freshTitles; a reel gone, dropGone), for whatever else on it names a reel in it (the newest-reel line over the home page's box). */
+export const MINE_LEARNT = 'pixelreel-mine-learnt';
 
 /**
  * Asks the service for the titles of reels still listed as WRITING_TITLE and not renamed:
  * ones whose page was left before Claude had named them. Each written one takes its own
- * title, and the page hears TITLES_LEARNT. `get` is fetch, or a stand-in. Resolves to whether any changed.
+ * title, and the page hears MINE_LEARNT. `get` is fetch, or a stand-in. Resolves to whether any changed.
  */
 export async function freshTitles(storage, { get = fetch, now = Date.now() } = {}) {
   let changed = false;
@@ -167,7 +167,7 @@ export async function freshTitles(storage, { get = fetch, now = Date.now() } = {
       if (typeof title === 'string' && title.trim() && title !== WRITING_TITLE) { updateMine(storage, reel.id, { title }, now); changed = true; }
     } catch { /* not online, or the service is busy: it is asked again next time */ }
   }
-  if (changed) globalThis.document?.dispatchEvent(new Event(TITLES_LEARNT));
+  if (changed) globalThis.document?.dispatchEvent(new Event(MINE_LEARNT));
   return changed;
 }
 
@@ -256,6 +256,28 @@ const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'M
 export const HOME_MOST = 4;
 
 /**
+ * Takes off the list kept on this device every reel among the home page's newest (HOME_MOST) that the service says has
+ * gone, as its own page does (watch.js), so a gone reel never holds one of those places: each one taken off brings an
+ * older one up, which is asked about in its turn. `ask` gives what the service says of a reel by its id (askPlay).
+ * Resolves to whether any was taken off, when the page hears MINE_LEARNT (the bug hunt on phones, F4: two "THIS REEL HAS
+ * GONE" posters led the list).
+ */
+export async function dropGone(storage, ask, now = Date.now()) {
+  let dropped = false;
+  for (;;) {
+    const reels = readMine(storage, now).slice(0, HOME_MOST);
+    const plays = await Promise.all(reels.map((reel) => ask(reel.id)));
+    const gone = reels.filter((_, at) => plays[at]?.state === 'gone');
+    if (!gone.length) {
+      if (dropped) globalThis.document?.dispatchEvent(new Event(MINE_LEARNT));
+      return dropped;
+    }
+    for (const reel of gone) forgetMine(storage, reel.id, now);
+    dropped = true;
+  }
+}
+
+/**
  * Shows the newest of someone's reels on the home page, under the box (<section id="mine-here">), for whoever comes back:
  * the way to them from the first moment, as it was a page away (the site flow report, 11 Dec 2026). boot.js has shown the
  * section, and taken the reel to watch first away, before the page is drawn, where the device has reels of its own; with
@@ -276,12 +298,16 @@ export function startMineHere() {
       return item;
     }));
   };
+  // reels the service says have gone come off the list, and the next ones take their places; with none left, the reel
+  // to watch first comes back as for someone new (draw)
+  const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) draw(); });
   draw();
+  tidy();
   // reels whose page was left before Claude named them, from what the service said of them for their pictures
   const asked = (url) => askPlay(plays, url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
   freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
   // coming back with Back finds the reel just made, and asks afresh how each one is
-  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); draw(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); draw(); tidy(); } });
 }
 
 /**
