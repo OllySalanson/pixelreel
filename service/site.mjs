@@ -411,9 +411,12 @@ export function howStepsHtml(here = false) {
  * first-timer sees at once what can go in, and one press puts it in the box, ticked where it is, for Make it to make
  * (nothing a visitor picks makes a reel by itself: Olly, 26 Nov 2026). TRY_MORE wait under them, out of sight, for
  * someone who has made a reel of one already.
- * Where the service draws the pictures it lacks (`draws`), a line of three under the box says how much drawing the reel
- * gets: Low, Medium or High (EFFORTS in given.js), Medium unless chosen (Olly, 11 Dec 2026). They are radio buttons, so
- * the arrow keys move between them and a screen reader says "Drawing, Medium, 2 of 3", and choosing one makes nothing.
+ * Where the service draws the pictures it lacks (`draws`), a line of three under the box beside a reel says how much
+ * drawing the next reel gets: Low, Medium or High (EFFORTS in given.js), Medium unless chosen (Olly, 11 Dec 2026). They
+ * are radio buttons, so the arrow keys move between them and a screen reader says "Drawing, Medium, 2 of 3", and
+ * choosing one makes nothing. The home page's box has none, so a first reel is drawn at Medium: all five visitors of a
+ * usability test stopped on it before their first reel, and four asked whether High cost money (12 Dec 2026). Beside a
+ * reel, someone has seen what Medium draws.
  */
 export function notesHtml(first = false, { shown = false, draws = false, again = ' hidden' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
@@ -430,7 +433,7 @@ export function notesHtml(first = false, { shown = false, draws = false, again =
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*" hidden>
-  </form>${draws ? `
+  </form>${draws && !first ? `
   <div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">
     <span class="mynotes-draw-title" id="mynotes-draw-title">Drawing</span>
     <span class="mynotes-draw-set">

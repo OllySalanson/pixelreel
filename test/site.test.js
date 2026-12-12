@@ -3186,20 +3186,22 @@ describe('the full screen key at the end of a small player\'s bar', () => {
 describe('Drawing, under the box', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
 
-  it('is one line of three under the box, only where the service draws, with Medium chosen', () => {
-    for (const first of [true, false]) {
-      const box = notesHtml(first, { shown: true, draws: true });
-      assert.match(box, /<\/form>\n {2}<div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">\n {4}<span class="mynotes-draw-title" id="mynotes-draw-title">Drawing<\/span>\n {4}<span class="mynotes-draw-set">/);
-      assert.deepEqual([...box.matchAll(/<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="([a-z]+)"( checked)?><span>([A-Za-z]+)<\/span><\/label>/g)].map((m) => m.slice(1)),
-        [['low', undefined, 'Low'], ['medium', ' checked', 'Medium'], ['high', undefined, 'High']]);
-      assert.match(box, /<\/span>\n {2}<\/div>\n {2}<p class="mynotes-says"/, 'just under the box, whose reel it is about');
-      assert.doesNotMatch(notesHtml(first, { shown: true }), /mynotes-draw/, 'not where nothing is drawn');
-    }
-    // the page says so where the service has a drawer, on the home page and beside a made reel
-    const page = (draws) => sitePage('home', 'https://reels.example', { values: { here: 'on', mic: 'off', draws } });
+  it('is one line of three under the box beside a reel, only where the service draws, with Medium chosen', () => {
+    const box = notesHtml(false, { shown: true, draws: true });
+    assert.match(box, /<\/form>\n {2}<div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">\n {4}<span class="mynotes-draw-title" id="mynotes-draw-title">Drawing<\/span>\n {4}<span class="mynotes-draw-set">/);
+    assert.deepEqual([...box.matchAll(/<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="([a-z]+)"( checked)?><span>([A-Za-z]+)<\/span><\/label>/g)].map((m) => m.slice(1)),
+      [['low', undefined, 'Low'], ['medium', ' checked', 'Medium'], ['high', undefined, 'High']]);
+    assert.match(box, /<\/span>\n {2}<\/div>\n {2}<p class="mynotes-says"/, 'just under the box, whose reel it is about');
+    assert.doesNotMatch(notesHtml(false, { shown: true }), /mynotes-draw/, 'not where nothing is drawn');
+    // the page says so where the service has a drawer, beside a made reel
+    const page = (draws) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: 'ready', reeltitle: 'Tea', here: 'on', mic: 'off', draws } });
     assert.match(page('on'), /id="mynotes-draw"/);
     assert.doesNotMatch(page('off'), /id="mynotes-draw"/);
-    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on', mic: 'off' } }), /id="mynotes-draw"/, 'nor unless it is said');
+    assert.doesNotMatch(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: 'ready', reeltitle: 'Tea', here: 'on', mic: 'off' } }), /id="mynotes-draw"/, 'nor unless it is said');
+    // never on the home page's box, so a first reel is drawn at Medium: in a usability test all five visitors stopped on
+    // it before their first reel, and four asked whether High cost money (12 Dec 2026)
+    assert.doesNotMatch(notesHtml(true, { shown: true, draws: true }), /mynotes-draw/);
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on', mic: 'off', draws: 'on' } }), /id="mynotes-draw"/);
     const server = readFileSync(root('service/server.mjs'), 'utf8');
     assert.equal(server.match(/draws: (?:context\.)?reels\.drawer \? 'on' : 'off'/g)?.length, 2);
     assert.match(readFileSync(root('scripts/flow-stand.mjs'), 'utf8'), /\n {2}drawer: async \(\) => null,/, 'the stand a walker meets has it too');
