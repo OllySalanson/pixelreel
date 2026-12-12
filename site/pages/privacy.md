@@ -32,8 +32,8 @@ Pixel Reel keeps as little as it can, for as short a time as it can.
   The next person who types the same question is given a reel of their own from that copy,
   at once. The question itself is not kept, nor who asked it, and deleting your reel does
   not delete the copy. A question with "I", "my", "we" or "our" in it, a long number, a
-  link, a photo or a file is never kept this way, and Claude must agree that nothing in the
-  reel is about you or anyone else.
+  link, a photo or a file is never kept this way, nor is one whose reel looked something up
+  on the web, and Claude must agree that nothing in the reel is about you or anyone else.
 
 ## When you use it in Claude
 
@@ -58,6 +58,11 @@ seen by whoever might get the link.
 - The voice is recorded on Pixel Reel's own computer, with an open speech model. Your words
   are not sent to a voice company or any other outside service.
 - Claude, which writes the scenes, is run by Anthropic, under Anthropic's own privacy policy.
+- When you ask about something happening now, such as today's football scores, Claude may
+  look it up on the web. Then a few words of your question go, as a search, to the search
+  company Anthropic uses. Claude is told never to put anything about you or anyone else in a
+  search. Nothing is looked up when a file or photo comes with your words. The reel says
+  which websites it used, and the day, at its end and under it.
 - Before a reel is watched, Pixel Reel may show its pictures and words to Claude once more,
   through Anthropic's service for businesses, to check that each picture shows the right thing.
 - A picture Pixel Reel does not have is drawn by Claude, through the same service. Claude is

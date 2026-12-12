@@ -7,6 +7,7 @@
 // page that tool cannot read, a GitHub repository's, the service reads from GitHub's API at
 // an address of its own making (service/github.mjs).
 import Anthropic from '@anthropic-ai/sdk';
+import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
 import { isLink } from '../site/js/given.js';
 import { TOPICS } from './daybook.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
@@ -31,7 +32,9 @@ export const SEARCHES_PER_REEL = 2;
 /** What Claude is told of searching the web, by whether it may (`on`), may not today because the day's searches are used up (`spent`), or is not offered it at all (null). */
 function searchRules(search) {
   if (search === 'on') return `- You may look things up with web_search, at most ${SEARCHES_PER_REEL} times, but only when the visitor asks about something that changes and that you cannot know: what is happening now or lately, such as today's football scores, the news, the weather or prices. For anything else (how something works, history, science, advice) answer from what you know, and do not search.
-- When you have searched, take the facts from what you found, say what day they are for, and add none of your own. If what you found does not answer it, say so plainly. Say where the facts came from, briefly: in the caption of the last scene, name the website or two you took them from, such as "From BBC Sport.", with no web address.
+- What you search for is sent to a search company. Never put anything about the visitor or any other private person in a search: no names, addresses, numbers or plans of theirs. Search only for the public thing asked about, such as the match or the news story.
+- When you have searched, take the facts from what you found, say what day they are for, and add none of your own. If what you found does not answer it, say so plainly.
+- When you have searched, add "sources" to the reel: the one to three pages you took the facts from, most used first, each as {"site": "the website's own short name, such as BBC Sport", "url": "the page's web address, exactly as your search gave it"}. Name only pages your search gave you. Pixel Reel says the day and the sources in the last scene's caption, in place of what you write there, and links them under the reel: so name no website and no web address in the scenes.
 `;
   if (search === 'spent') return `- Today's live web search allowance is used up, so nothing can be looked up. If the visitor asks about something happening now or lately that you cannot know (today's scores, the news, the weather, prices), say plainly in the first scene that today's live search allowance is used up, so this reel cannot give the latest; then explain what you can from what you know, and make up nothing recent.
 `;
@@ -96,6 +99,45 @@ function searchable(source) {
   if (source.kind === 'notes' || source.kind === 'next') return source.notes.some((note) => !isLink(note));
   return false;
 }
+
+/** The pages a search found (the web_search_result blocks of what Claude was given back), from the blocks of a reply. */
+const foundIn = (content) => content.filter((block) => block.type === 'web_search_tool_result' && Array.isArray(block.content))
+  .flatMap((block) => block.content.filter((result) => result?.type === 'web_search_result' && typeof result.url === 'string'));
+
+/** A web address as two that mean the same page share it: no "www.", no fragment, and no slash at the end of its path. Null if it is not a web address. */
+function samePage(url) {
+  try {
+    const page = new URL(url);
+    if (page.protocol !== 'https:' && page.protocol !== 'http:') return null;
+    return `${page.hostname.replace(/^www\./, '')}${page.pathname.replace(/\/+$/, '')}${page.search}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The sources Claude named for a reel ("sources": [{ site, url }], or bare addresses), kept
+ * only where the search really gave it that page (`found`, foundIn()), each page once and no
+ * more than SOURCES_MOST: the address the search gave, and the name Claude gave the site, tidied
+ * and no longer than SITE_MOST, or the site's own address where it gave none that will do.
+ */
+export function sourcesOf(named, found) {
+  const pages = new Map(found.map((result) => [samePage(result.url), result.url]).filter(([page]) => page));
+  const kept = new Map();
+  for (const source of Array.isArray(named) ? named : []) {
+    const asked = typeof source === 'string' ? source : source?.url;
+    const page = typeof asked === 'string' ? samePage(asked.trim()) : null;
+    if (!page || !pages.has(page) || kept.has(page)) continue;
+    const url = pages.get(page);
+    const name = typeof source?.site === 'string' ? source.site.replace(/\s+/g, ' ').replace(/[\s.,;:]+$/, '').trim() : '';
+    const site = name && name.length <= SITE_MOST && !/[/<>]|https?:|www\./i.test(name) ? name : new URL(url).hostname.replace(/^www\./, '');
+    kept.set(page, { site: site.slice(0, SITE_MOST), url });
+  }
+  return [...kept.values()].slice(0, SOURCES_MOST);
+}
+
+/** The day in Britain, as a reel's `checked` keeps it: YYYY-MM-DD. */
+const dayIn = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 
 /** What Claude is told of a reply that could not be read as a reel. */
 const UNREADABLE = 'Your reply could not be read as one JSON object. Reply with the reel as one JSON object and nothing else: no words before or after it, and only once';
@@ -240,7 +282,9 @@ const askAgain = (source) => (source.kind === 'words' ? ask(source)
  * SEARCHES_PER_REEL a reel, and no more in a day than the allowance has. `onSearch({ searches,
  * spent })` is told, for a reel that could have searched, how many searches it made, and
  * whether it could make none because the day's were used up: either way it is about the day
- * it was made. Without an allowance, nothing is ever searched.
+ * it was made. Without an allowance, nothing is ever searched. A reel whose search found pages
+ * comes back with `checked` (site/js/checked.js): the day in Britain, and those of the pages Claude
+ * named as its sources that the search really gave (sourcesOf); a reel mended keeps the one it had.
  */
 export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now() } = {}) {
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
@@ -263,7 +307,10 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
     }
   };
 
-  async function write(source, { before = null, problems = null, onProgress = () => {}, fetched = [], onSearch = () => {} } = {}) {
+  async function write(source, { before = null, problems = null, onProgress = () => {}, fetched = [], found = [], onSearch = () => {} } = {}) {
+    // a reel being mended keeps the sources its search gave it: the mend never searches, and Claude is not shown them
+    let carried = null;
+    if (before && typeof before === 'object' && Object.hasOwn(before, 'checked')) ({ checked: carried, ...before } = before);
     // a question about now may be looked up, while the day's searches last: those it may make are held for it until it is written.
     // Mending a reel needs no search: what was wrong was its shape, not what it said.
     const asking = Boolean(searches) && !before && searchable(source);
@@ -327,6 +374,7 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
         made += searchesIn(response.usage);
         log(`try: ${source.kind}${source.file ? ` with a ${source.file.kind}` : ''}${source.language ? ` in ${source.language}` : ''}${read.length ? `, ${read.length} GitHub ${read.length === 1 ? 'repository' : 'repositories'} read` : ''}${search === 'spent' ? ", with today's web searches used up" : ''}, ${took(response.usage)} (${response.model})`);
         fetched = [...fetched, ...response.content.filter((block) => block.type === 'web_fetch_tool_result')];
+        found = [...found, ...foundIn(response.content)];
         // the page fetch or a search can pause a turn part of the way through: send it back and it carries on
         if (response.stop_reason !== 'pause_turn' || turn >= 3) break;
         messages.push({ role: 'assistant', content: response.content });
@@ -348,7 +396,7 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
       log(`try: a reply that could not be read: ${texts.length} pieces of text, ${text.length} characters, ${bracedIn(text).length} of them in braces`);
       if (before || !text.trim()) throw err;
       // one chance to put it right, from what it wrote: the page is not read again
-      return write(source, { before: text, problems: [UNREADABLE], onProgress, fetched });
+      return write(source, { before: text, problems: [UNREADABLE], onProgress, fetched, found });
     }
     if (typeof reply.cannot === 'string') {
       // a page that could not be read is said so in the service's own words, which say what to do instead
@@ -364,6 +412,12 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
     const reel = { ...reply };
     delete reel.language;
     delete reel.narrator;
+    // nor are the sources Claude named, nor anything it says was checked: the service says that, of the pages its search
+    // really gave it, and of the day it was looked up (site/js/checked.js), never of what Claude says alone
+    delete reel.sources;
+    delete reel.checked;
+    if (found.length) reel.checked = { on: dayIn(now()), from: sourcesOf(reply.sources, found) };
+    else if (carried) reel.checked = carried;
     return reel;
   }
 

@@ -14,7 +14,7 @@ import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called w
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
-import { addressMeant, addToClaudeLink, appManifest, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { addressMeant, addToClaudeLink, appManifest, checkedHtml, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
 
@@ -136,7 +136,7 @@ async function handleReel(req, res, id, rest, context) {
     // watcher while the voice is still being recorded. It names the reel and points at
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : 'Peter', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', draws: context.reels.drawer ? 'on' : 'off', reelexpires: status.expires ?? '' }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : 'Peter', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', draws: context.reels.drawer ? 'on' : 'off', reelexpires: status.expires ?? '', reelchecked: checkedHtml(status.checked) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
       image: `${baseUrl}/r/${id}/card.png`, imagealt: reelPictureAlt(status.title),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
@@ -156,6 +156,8 @@ async function handleReel(req, res, id, rest, context) {
     if (status.narrator) play.narrator = languageName(status.narrator);   // who reads it, when it is not Peter
     if (status.language) play.language = status.language;   // the language it is in, when it is not English: the player's own words follow it
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words
+    // a reel that looked something up on the web: the day, and the pages it took its facts from, for its page to say (watch.js)
+    if (status.checked) play.checked = status.checked;
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // while the voice is being recorded: how many lines are done, of how many
     if (status.state === 'recording' && status.lines) Object.assign(play, { recorded: status.recorded, lines: status.lines });

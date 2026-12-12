@@ -22,7 +22,9 @@
 // live's is 5), to walk an hour that is used up; and
 // PIXELREEL_CAMPAIGN_DAYS with PIXELREEL_CAMPAIGN_TRIES_PER_DAY a campaign day, as live. A link to
 // an address in .invalid (https://nowhere.invalid/page) cannot be read, as Claude says of a
-// page that will not load, to walk a link that did not work.
+// page that will not load, to walk a link that did not work. A question about now ("today",
+// "latest", "scores", "news") comes back as one that looked it up on the web, saying the day
+// and the pages it was checked on, as the real writer's does (site/js/checked.js).
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -69,6 +71,13 @@ async function writer(source, { onProgress = () => {} } = {}) {
   for (let i = 1; i <= reel.scenes.length; i++) {
     onProgress({ title: reel.title, scenes: i, done: reel.scenes.slice(0, i) });   // and the scenes written whole, for their pictures
     await wait(11000 / reel.scenes.length);
+  }
+  // as the real writer gives back a reel whose search found pages (service/writer.mjs): the day in Britain, and those it named
+  if (/\b(today|tonight|latest|scores|news)\b/i.test(askedIn(source))) {
+    return { ...reel, checked: { on: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), from: [
+      { site: 'Sky Sports', url: 'https://www.skysports.com/football-scores-fixtures' },
+      { site: 'BBC Sport', url: 'https://www.bbc.co.uk/sport/football/scores-fixtures' }
+    ] } };
   }
   return reel;
 }

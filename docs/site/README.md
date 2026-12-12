@@ -7110,3 +7110,27 @@ they were not checked by speech-to-text this time.
 | The home page's box at 1280 by 800. Top: a BBC link, before (left) and now (right). Below: an MP3 clipped on, before and now. |
 | --- |
 | ![Four pictures of the Make a reel box. Top left, before: a BBC News link in the line and Make it gold, nothing said. Top right, now: the same link, Make it cream, and under the box "That site does not let Pixel Reel read it. Paste its words here instead." Bottom left, before: an empty line and under it "Pixel Reel can read a PDF, a photo, or plain writing. Save that as a PDF, then give it again." Bottom right, now: "Pixel Reel cannot listen to a recording. If it has a transcript, paste that here."](log/v354-links-it-cannot-read-said-at-once.jpg) |
+
+### Version 355
+
+- **A reel that looked something up says when, and where from.** A question about now (today's
+  football scores) is looked up with Claude's web search (since 12 December 2026), and its
+  reel named its sources only in Claude's own words in the last caption ("From Livescore and
+  NewsLantern. Check a live site."), with no day and nothing checked: the search that day also
+  gave Claude pages from 2017 and 2022. Now Claude names the pages it used, the service keeps
+  only those its search really gave it, and says them with the day: in place of the last
+  caption ("Checked on 12 December. From: Sky Sports and BBC Sport."), and under the player,
+  between Send it and the day it is deleted, each site a link to its page, in the page's own
+  small type. It comes as the reel is written, on a page opened while it was; under the reel
+  on a phone, the box moves down a line then, once. Looked at on the flow stand (which now
+  answers a question with "today", "latest", "scores" or "news" as a reel that looked it up)
+  at 1280 by 800, 390 by 844 and 320 by 700: `scripts/site-fit.js` all well at 1264, 1350
+  and 304 wide at all 27 settings, and `scripts/site-press.js` all well.
+
+| On a computer: before (left) and now (right), under the player, and the last card of the whole reel on one page. |
+| --- |
+| ![Four pictures of a reel's page at 1280 by 800. Top left, before: Send it and Save, then Only people with this link can watch. It is deleted on 11 January. Top right, now: the same with a line between, Checked on 12 December. From: Sky Sports and BBC Sport, the two names underlined as links. Bottom left, before: the last card, That is it, It is where you are when the ball is played. Not when you get it. Bottom right, now: That is it, Checked on 12 December. From: Sky Sports and BBC Sport.](log/v355-checked-on.jpg) |
+
+| On a 320 phone, now: the line over the day it is deleted, on three lines. |
+| --- |
+| ![A reel's page on a phone 320 wide: Send it and Save, each a whole row, then Checked on 12 December. From: Sky Sports and BBC Sport, with the names underlined, then Only people with this link can watch. It is deleted on 11 January, and the Make your own box under it.](log/v355-checked-on-phone.jpg) |

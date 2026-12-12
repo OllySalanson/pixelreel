@@ -51,6 +51,9 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
         </div>
       </div>
       <!-- "kept" and "saved" are left for the copy on the device (Save), so this says what the service does on the day: deletes it -->
+      <!-- a reel that looked something up on the web: the day, and the pages it took its facts from, each a link (checkedHtml in
+           service/site.mjs; watch.js for a page opened while it was written), as its last caption says (site/js/checked.js) -->
+      <p class="watch-checked" id="watch-checked"{{checkedshown}}>{{reelchecked}}</p>
       <p id="watch-kept"{{keptshown}}><span class="whole">Only people with this link can watch.</span> <span class="whole">It is deleted on <span id="watch-until">{{reeluntil}}</span>.</span></p>
     </div>
   </div>

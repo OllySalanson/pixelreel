@@ -4,6 +4,7 @@
 // player, which plays it by itself if it was asked for here or on the page before and someone
 // is at the page (otherwise it waits with its Play, and a soft chime).
 import { calm, onComfortChange } from './calm.js';
+import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
@@ -166,6 +167,28 @@ export function startWatching() {
     link.href = `/r/${follows.id}`;
     link.lastElementChild.textContent = follows.title;
     before.hidden = false;
+  };
+  // a reel that looked something up on the web says so under the player, once it is written: the day, and the pages it took
+  // its facts from, each a link to its page (as checkedHtml in service/site.mjs says it, on a page opened once it was written)
+  const checkedLine = document.getElementById('watch-checked');
+  const sayChecked = (checked) => {
+    const sure = checkedOf(checked);
+    if (!sure || !checkedLine?.hidden) return;
+    const { day, from, sources, end } = checkedParts(sure);
+    const first = document.createElement('span');
+    first.className = 'whole';
+    first.textContent = day;
+    checkedLine.replaceChildren(first);
+    if (sources.length) checkedLine.append(` ${from} `);
+    for (const source of sources) {
+      const link = document.createElement('a');
+      link.href = source.url;
+      link.rel = 'nofollow noopener noreferrer';
+      link.textContent = source.site;
+      checkedLine.append(source.join, link);
+    }
+    if (end) checkedLine.append(end);
+    checkedLine.hidden = false;
   };
   // a reel in another language: its own words on the page say so, so that a screen reader, or the browser reading the
   // page aloud, reads them in a voice of that language, and so does the browser's own voice for a line not recorded
@@ -386,6 +409,7 @@ export function startWatching() {
     if (play.state !== 'unreachable') stopShown(play.state);
     called(play.title);
     leadBack(play.follows);
+    sayChecked(play.checked);
     speaks(play.language ?? play.reel?.language);
     // if whoever is watching made this reel, their list of reels learns its name and how long it is kept; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
