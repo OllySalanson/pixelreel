@@ -290,10 +290,6 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .home-all a { display: inline-flex; align-items: center; min-height: 2.75rem; gap: 0.4rem; text-decoration-color: var(--gold); }
 .home-all a > span { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); text-decoration: none; }
 .night .home-all a { color: var(--cream); }
-/* what is good to know, in three words each, with their pictures */
-.promises { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; list-style: none; }
-.promises li { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-weight: 700; color: var(--cream); }
-.promises .px { flex: none; width: 3rem; height: auto; }   /* three to one, as every picture on the site */
 
 /* ---------------------------------------------------------------- the player */
 /* the player is navy wherever it sits, on a night band or on paper, so the keyboard's ring in it is always white, as on a night band.
@@ -1247,6 +1243,11 @@ html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weigh
 .mynotes-make[aria-disabled="true"]:active { transform: none; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge); }
 .mynotes-says { max-width: none; font-weight: 700; color: var(--box-mark); }
 .mynotes-says:empty { display: none; }
+/* what is good to know at the moment of making, in a word or three each with its picture, one line straight under the box
+   (usability test, 12 Dec 2026: they were three to six screens down the home page, and Sam, Jo and Maureen looked for them here) */
+.promises { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.promises li { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--box-ink); }
+.promises .px { flex: none; width: 2rem; height: auto; }   /* two to one, as the pictures in the box are */
 /* What the box says is under it and Drawing, beside the player as under it: the panel grows downwards from its name,
    so nothing it says moves the line or the button just pressed. When the box sat at the panel's foot it stood over the
    box, as under it it took its room from above them, and they went up 108 pixels at 1280 x 800 (round 85, Priya) */
