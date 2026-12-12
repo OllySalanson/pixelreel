@@ -702,6 +702,21 @@ describe('making a reel starts on the home page', () => {
     assert.match(css, /@media print \{[^@]*\n {2}\.watch-pair \{ display: none !important; \}/);
   });
 
+  it('puts Send it under the player, and the box under it, for whoever was sent a reel, where the box is not beside the player', () => {
+    // under the box, the big gold Send it sat straight under its gold Make it: "Which one sends my question?" (the usability
+    // test of 12 Dec 2026, Jo, on a phone). Each gold has its own place: the reel's under the reel, the box's in the box
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const narrow = /\n@media screen and \(width < 62rem\) \{\n([\s\S]*?)\n\}\n/.exec(css)?.[1];
+    assert.ok(narrow, 'only where the box goes under the player: beside it, Send it is under the player already');
+    assert.match(narrow, /^ {2}html:not\(\[data-made\]\) \.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/m, 'for whoever was sent it only: whoever made it sends from its end and under the box, as before');
+    assert.match(narrow, /\.watch-pair:has\(> \.mynotes:not\(\[hidden\]\)\) \{ display: contents; \}/, 'the one frame round both goes');
+    assert.match(narrow, /> \.reel \{ margin: calc\(var\(--u\) \* 2\) var\(--shade\) 0 calc\(var\(--u\) \* 2\);\s+box-shadow: 0 0 0 var\(--u\) var\(--frame\)/, 'the player has its own');
+    assert.match(narrow, /\.watch-pair > \.mynotes \{ order: 1; [^}]*border-top: 0;\s+box-shadow: 0 0 0 var\(--u\) var\(--frame\)/, 'and so does the box, after what is under the reel');
+    assert.match(css, /\n@media screen and \(width < 40rem\) \{ html:not\(\[data-made\]\) \.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ --shade: calc\(var\(--u\) \* 3\); \} \}/, 'a phone\'s shadow, as a player alone has there');
+    const page = readFileSync(root('site/pages/reel.html'), 'utf8');
+    assert.ok(page.indexOf('class="watch-pair"') < page.indexOf('class="watch-foot"'), 'under the player and the box in the page itself, where the box is beside the player');
+  });
+
   it('offers whoever was sent a reel one of their own at its end, and whoever made it to send it on or make another', () => {
     // sent a reel, Jo was offered at its end only to send it on, as the gold button under it did too (round 57); whoever made
     // it is offered first to send it, then another, as the site flow report's Direction A has it (12 Dec 2026)
@@ -4254,17 +4269,20 @@ describe('the menu, where the bar has no room for its links', () => {
     assert.match(css, /\n\.top-nav a\[aria-current="page"\] \{ color: var\(--bar-ink\); text-decoration: underline; text-decoration-color: var\(--bar-mark\);/);
     // on the home page, not a second gold thing to press beside the box's Make it: the same button in the bar's quiet
     // colours, a white key with ink words on the morning (navy was the heaviest thing on its sky), and on Dark paper in
-    // navy, framed in gold
-    assert.match(css, /\n\.top \.top-make\[aria-current="page"\] \{ --bg: #ffffff; --fg: var\(--ink\); --lip: var\(--edge\); \}/);
-    assert.match(css, /\nhtml\[data-paper="night"\] \.top \.top-make\[aria-current="page"\] \{ --bg: var\(--navy\); --fg: var\(--gold\); \}/);
+    // navy, framed in gold. So on every page with a sky, a reel's too: there, gold, it was the brightest thing on the screen
+    // while a reel was made ("Did it not work? Do I press that?", the usability test of 12 Dec 2026, Kayla); on paper, gold
+    for (const page of ['home', 'reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="(?:[^"]* )?sky[" ]/, `${page}: a page with a sky`);
+    for (const page of ['how', 'yours', 'claude', 'app']) assert.doesNotMatch(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /class="(?:[^"]* )?sky[" ]/, `${page}: a page of paper, its Make gold`);
+    assert.match(css, /\n\.top \.top-make:is\(\[aria-current="page"\], body:has\(\.sky\) \*\) \{ --bg: #ffffff; --fg: var\(--ink\); --lip: var\(--edge\); \}/);
+    assert.match(css, /\nhtml\[data-paper="night"\] \.top \.top-make:is\(\[aria-current="page"\], body:has\(\.sky\) \*\) \{ --bg: var\(--navy\); --fg: var\(--gold\); \}/);
     // its frame inside it, where its gold is on every other page: as its edge, outside it, it stood 4 pixels larger on every
     // side, its foot on the bar's bottom line (round 124)
-    const frame = css.match(/\nhtml\[data-paper="night"\] \.top \.top-make\[aria-current="page"\]::before \{ content: ''; position: absolute; inset: var\(--u\); pointer-events: none;\n\s+box-shadow: ([^;]*); \}/);
+    const frame = css.match(/\nhtml\[data-paper="night"\] \.top \.top-make:is\(\[aria-current="page"\], body:has\(\.sky\) \*\)::before \{ content: ''; position: absolute; inset: var\(--u\); pointer-events: none;\n\s+box-shadow: ([^;]*); \}/);
     assert.ok(frame, 'a frame inside it');
-    assert.doesNotMatch(css, /\n\.top \.top-make\[aria-current="page"\]::before/, 'on Dark paper only: on the morning its ink edge frames it');
+    assert.doesNotMatch(css, /\n\.top \.top-make:is\(\[aria-current="page"\], body:has\(\.sky\) \*\)::before/, 'on Dark paper only: on the morning its ink edge frames it');
     assert.equal(frame[1].match(/var\(--gold\)/g).length, 7, 'the seven shadows of every button, so its corners are notched, all gold');
-    assert.doesNotMatch(css, /top-make\[aria-current="page"\] \{[^}]*--edge: var\(--gold\)/, 'its own edge stays dark, as on every other page');
-    assert.match(css, /\nhtml\[data-paper="night"\] \.top \.top-make\[aria-current="page"\]:active::before \{\n\s+box-shadow: [^;]*; \}/, 'pressed, it sinks without its lip, as every button does');
+    assert.doesNotMatch(css, /top-make:is\(\[aria-current="page"\], body:has\(\.sky\) \*\) \{[^}]*--edge: var\(--gold\)/, 'its own edge stays dark, as on every other page');
+    assert.match(css, /\nhtml\[data-paper="night"\] \.top \.top-make:is\(\[aria-current="page"\], body:has\(\.sky\) \*\):active::before \{\n\s+box-shadow: [^;]*; \}/, 'pressed, it sinks without its lip, as every button does');
     assert.match(css, /\n {2}\.top \.top-make\[aria-current="page"\] \{ border-color: Highlight; \}/, 'and where the system picks the colours, which drops the frames, its edge in the highlight colour');
   });
 
