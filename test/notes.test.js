@@ -414,7 +414,7 @@ describe('typing and pasting anywhere on the page', () => {
 
   it('presses Make it for it, from the line or the page, so what is in the box goes', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}e\.preventDefault\(\);\n {4}if \(makesReel\(e, \{ inBox: true \}\)\) pressWithKeys\(\);/, 'Enter never starts a new line in the box');
+    assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}e\.preventDefault\(\);\n {4}if \(!makesReel\(e, \{ inBox: true \}\)\) return;.*\n {4}if \(!followable\) says\.textContent = WAIT_SAYS;.*\n {4}else pressWithKeys\(\);/, 'Enter never starts a new line in the box');
     assert.match(notes, /if \(e\.defaultPrevented \|\| !makesReel\(e\) \|\| !usable\(\) \|\| make\.disabled \|\| takesKeys\(e\.target\)\) return;\n {4}e\.preventDefault\(\);\n {4}pressWithKeys\(\);/, 'the button itself is pressed');
     const site = readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8');
     assert.match(site, /id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>Make it<\/button>/, 'and the button says so to a screen reader');
@@ -552,5 +552,66 @@ describe('a link to a video in the line', () => {
     assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !video \}\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
     assert.match(js, /if \(isVideoLink\(box\.value\)\) \{ says\.textContent = VIDEO_SAYS; box\.select\(\); return; \}/, 'and pressed, it makes nothing');
+  });
+});
+
+describe('the box beside a reel still being made', () => {
+  /** Just enough of a reel's page for the box (notesHtml) to wake in, in Node: each part keeps what is said to it. */
+  function page() {
+    const heard = new Map();
+    const part = (id, more = {}) => ({
+      id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
+      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      replaceChildren(...kids) { this.textContent = kids.map((kid) => (typeof kid === 'string' ? kid : kid.textContent ?? '')).join(''); },
+      append() {}, focus() {}, select() {}, scrollIntoView() {},
+      addEventListener(type, run) { heard.set(`${id}:${type}`, run); },
+      ...more
+    });
+    const parts = Object.fromEntries(['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files'].map((id) => [id, part(id)]));
+    parts['mynotes-make'].click = () => { parts['mynotes-make'].pressed = !parts['mynotes-make'].disabled; };   // a disabled button does nothing when pressed
+    const document = {
+      getElementById: (id) => parts[id] ?? null,
+      querySelectorAll: () => [],
+      createElement: (tag) => part(tag),
+      documentElement: { dataset: {} },
+      addEventListener(type, run) { heard.set(`document:${type}`, run); }
+    };
+    return { parts, heard, document };
+  }
+
+  const enter = () => { let stopped = false; return { key: 'Enter', preventDefault() { stopped = true; }, get stopped() { return stopped; } }; };
+
+  // whole-jobs bug hunt, 12 Dec 2026 (Sam): Enter in Ask more about it while the reel was still being made pressed a
+  // Make it that was out of sight (site.css), and nothing happened or was said. The words stay in the box for later.
+  it('says, when Enter is pressed before the reel can be followed, that it is still being made, and makes nothing', async () => {
+    const { startNotes, WAIT_SAYS } = await import('../site/js/notes.js');
+    const { parts, heard, document } = page();
+    const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    Object.assign(globalThis, {
+      document,
+      getComputedStyle: () => ({ visibility: 'visible' }),
+      addEventListener() {},
+      MutationObserver: class { observe() {} }
+    });
+    try {
+      const notes = startNotes('r1');
+      const box = parts['mynotes-box'], says = parts['mynotes-says'], make = parts['mynotes-make'];
+      box.value = 'make it shorter please';
+      const press = enter();
+      heard.get('mynotes-box:keydown')(press);
+      assert.equal(press.stopped, true, 'no new line in the box');
+      assert.equal(says.textContent, WAIT_SAYS);
+      assert.equal(make.pressed, undefined, 'Make it was not pressed');
+      assert.equal(box.value, 'make it shorter please', 'the words stay in the box');
+      notes.ready();
+      assert.equal(says.textContent, '', 'once it can be followed, the line has said what it had to');
+      heard.get('mynotes-box:keydown')(enter());
+      assert.equal(make.pressed, true, 'and Enter presses Make it');
+    } finally {
+      for (const [name, had] of was) {
+        if (had) Object.defineProperty(globalThis, name, had);
+        else delete globalThis[name];
+      }
+    }
   });
 });

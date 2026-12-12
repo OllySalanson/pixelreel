@@ -172,6 +172,11 @@ export const LINK_SAYS = 'That link did not work. Try words instead.';
 
 /** What the things to try are called while they are offered in place of a reel that cannot be made (the day's are all made, or a link did not work): each is kept ready, so it plays at once. */
 export const READY_TITLE = 'Ready now';
+/**
+ * What the box beside a reel still being made says when Enter is pressed in it: Make it is out of sight until the reel can
+ * be followed (site.css), and Enter pressed nothing, saying nothing (whole-jobs bug hunt, 12 Dec 2026, Sam). Its words stay.
+ */
+export const WAIT_SAYS = 'This reel is still being made. Ask once it is done.';
 
 /** Where a page with no things to try sends the visitor for the reels that are ready: the home page's box, offering them (startMaking). */
 export const READY_HREF = '/#ready';
@@ -519,7 +524,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   box.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.isComposing) return;
     e.preventDefault();
-    if (makesReel(e, { inBox: true })) pressWithKeys();   // not again for a key held down
+    if (!makesReel(e, { inBox: true })) return;   // not again for a key held down
+    if (!followable) says.textContent = WAIT_SAYS;   // Make it is not there yet, so pressing it would do nothing
+    else pressWithKeys();
   });
 
   // Said aloud: the words are written into the line as they are heard, until the microphone is
@@ -858,7 +865,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     offerReady(LINK_SAYS);
   }
   return {
-    ready() { followable = true; settle(); },
+    ready() {
+      followable = true;
+      if (says.textContent === WAIT_SAYS) says.textContent = '';   // Make it is there now, which is what it waited for
+      settle();
+    },
     /** Says `line` in the box and offers the reels that are ready instead (offerReady). */
     offer: offerReady,
     gone() { stopListening(); panel.hidden = true; },
