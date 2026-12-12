@@ -6890,3 +6890,18 @@ they were not checked by speech-to-text this time.
 | Top: the box on a computer when the day is full, before (left: four lines and nothing to do) and now (right: one line, and Ready now under it, with the visitor's words still in the box). Below, on a 390 phone: full before, full now, a link that did not work before (back in the box with Make it gold) and now (gone, one line, Ready now), and the box beside a reel on a full day now. |
 | --- |
 | ![Seven pictures of Pixel Reel's box on the morning sky. Top left, a computer before: the cream box holds How do solar panels work? and under Drawing it says No more reels just now. Pixel Reel has made as many reels as it can today. Try again tomorrow. Top right, the same now: under Drawing one line, That is all the new reels for today., then Ready now and four buttons, Why do cats knead blankets?, How does a plane stay up?, Why is yawning catching? and How do bees make honey?. Bottom, five phone pictures: the full day before, its message on four lines; the full day now, one line and Ready now with two buttons; a link to nowhere.invalid, council tax letter, back in the box with a gold Make it and no word of it; the same now, the box empty, That link did not work. Try words instead. and Ready now; and beside a reel, Ask more about it holding Why is the sunset red?, with That is all the new reels for today. Watch one that is ready, the last words a link.](log/v343-day-full.jpg) |
+
+### Version 344
+
+- **Enter in Ask more about it, while the reel is still being made, says so.** Found by the
+  whole-jobs bug hunt of the redesigned site (12 Dec 2026, Sam, who asks for "make it shorter
+  please" before the first reel is done). Make it and Drawing are out of sight beside a reel
+  still being made, and Enter in the box pressed that hidden button, which did nothing and
+  said nothing. Now Enter there says "This reel is still being made. Ask once it is done." in
+  the box's one line, makes nothing, and leaves the words in the box; once the reel can be
+  followed the line goes, Make it comes, and Enter makes the next reel as before
+  (`site/js/notes.js`). Looked at in Chromium on the flow stand at 1280 by 800 and 390 by 844.
+
+| Before (top left): words in the box beside a reel being written, Enter pressed, nothing said. Now (top right): the line over the box. Bottom left: once the reel is made, the line has gone and Make it is there, the words still in the box. Bottom right: the same line on a 390 phone. |
+| --- |
+| ![Four pictures of a reel's page on the morning sky. Top left, before: the player shows Why the sky is blue, Claude is writing it: 3 scenes so far, and beside it Ask more about it, the box holding make it shorter please, with only the paperclip and the microphone under it. Top right, now: the same, with This reel is still being made. Ask once it is done. in bold over the box. Bottom left: the reel made, That is your reel. with Send it and Make another; the box still holds make it shorter please, now with a gold Make it, Drawing Low Medium High and Make a simpler one, Make a shorter one under it. Bottom right: a phone, the box with make it shorter please and the same line under it.](log/v344-wait-enter.jpg) |
