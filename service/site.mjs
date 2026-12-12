@@ -397,6 +397,9 @@ export function howStepsHtml(here = false) {
   return `<ol class="steps">\n${steps.map(step).join('\n')}\n    </ol>\n    <p class="aside">${aside}</p>`;
 }
 
+/** What Pixel Reel promises whoever makes a reel, each with its picture (src/icons.js), under the box. */
+const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['calendar', 'Gone in 30 days']];
+
 /**
  * The box, as it stands before its script wakes it (site/js/notes.js): one box, as the chat boxes people know are. Its
  * name over it ("Make a reel" on the home page, "Ask more" beside a reel), then the box itself: what was given with it
@@ -419,6 +422,10 @@ export function howStepsHtml(here = false) {
  * choosing one makes nothing. The home page's box has none, so a first reel is drawn at Medium: all five visitors of a
  * usability test stopped on it before their first reel, and four asked whether High cost money (12 Dec 2026). Beside a
  * reel, someone has seen what Medium draws.
+ * Straight under the box and what it says (and under Drawing beside a reel), the three promises (PROMISES), labels in
+ * one line: the wary looked for them at the moment of making and found them three to six screens down the home page, or
+ * not at all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo, Maureen). Beside a reel only whoever
+ * was sent it sees them (`mynotes-own`, as boot.js says).
  */
 export function notesHtml(first = false, { shown = false, draws = false, again = ' hidden' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
@@ -442,7 +449,10 @@ export function notesHtml(first = false, { shown = false, draws = false, again =
       ${EFFORTS.map((effort) => `<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="${effort}"${effort === 'medium' ? ' checked' : ''}><span>${EFFORT_WORDS[effort]}</span></label>`).join('\n      ')}
     </span>
   </div>` : ''}
-  <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? '' : `
+  <p class="mynotes-says" id="mynotes-says" role="status"></p>
+  <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know">
+    ${PROMISES.map(([icon, words]) => `<li>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${words}</span></li>`).join('\n    ')}
+  </ul>${first ? '' : `
   <div class="mynotes-again" id="watch-again"${again}>
     <button class="btn btn-teal" type="button" data-remake="simpler">Make a simpler one</button>
     <button class="btn btn-teal" type="button" data-remake="shorter">Make a shorter one</button>

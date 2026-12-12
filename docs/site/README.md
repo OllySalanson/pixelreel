@@ -6968,3 +6968,23 @@ they were not checked by speech-to-text this time.
 | Top: a reel's page at 1280 by 800, before (left), the bar's Make a pixel reel now gold; now (right), a white key. Bottom: a reel's page on a 390 phone for whoever was sent it, before (left), Send it under the Make your own box; now (middle and right), Send it, Save and the small print under the player, then the box. |
 | --- |
 | ![Five pictures of a reel's page on the morning sky. Top left, before, on a computer: the bar across the top with Make a pixel reel now in gold, over the player and the Ask more about it box beside it, a gold Send it under the player. Top right, now: the same page for someone sent it, Make a pixel reel now a white key framed in ink like Aa beside it, Make your own beside the player, the gold Send it under the player. Bottom left, before, on a phone: the player's buttons, then Make your own with its gold-framed Make it in one frame with the player, then a wide gold Send it straight under it, then Save. Bottom middle and right, now: the player in a frame of its own, a wide gold Send it straight under it, Save, Only people with this link can watch. It is deleted on 11 January., then the Make your own box in its own frame, and the bar's Make a pixel reel a white key.](log/v347-two-golds.jpg) |
+
+### Version 348
+
+- **Free, No sign-up and Gone in 30 days stand straight under the box.** From the usability
+  test of the redesigned site (12 Dec 2026, decision 3): at the moment of pressing Make it, the
+  wary looked for them and found nothing. Sam never saw them, Jo asked on a sent reel "Is this
+  free? Will it want my card?", and Maureen spent about ten minutes on the questions and the
+  privacy page. They were under the examples, 3.2 screens down a 390 by 844 phone and 5.6 at
+  1093 by 520. Now the three, pictures and all, are in the box (`notesHtml` in
+  `service/site.mjs`): on the home page straight under the line and Make it, over Try one, and
+  beside a reel, under Drawing, for whoever was sent it (whoever made it has Make a simpler one
+  there instead). They are labels, not a sentence. Where the box is wide they are one line; in
+  a phone's box, or beside a reel, the third goes under the first two, as the three need about
+  460 pixels at the box's size of words. Looked at on the flow stand at 390 by 844, 1366 by 650
+  and 1093 by 520, on the home page and on a sent and a made reel: `scripts/site-fit.js` (all 27
+  settings) and `scripts/site-press.js` all well.
+
+| Top: the home page at 1366 by 650 (left) and on a 390 by 844 phone (right). Bottom: a reel someone was sent, at 1366 by 650 (left) and on the phone (right). |
+| --- |
+| ![Four pictures of Pixel Reel on the morning sky. Top left, the home page on a computer: the cream box Make a reel, the line A link, a question, anything with the paperclip, the microphone and Make it, then straight under it a line of three, a gold pound coin and Free, a person and No sign-up, a calendar and Gone in 30 days, then Try one. Top right, the same on a phone: Free and No sign-up on one line, Gone in 30 days under them, then Try one. Bottom left, a reel's page on a computer for someone sent it: the player, and beside it Make your own, the line, Drawing Low Medium High, then the three promises. Bottom right, the same box on a phone, under the player.](log/v348-promises.jpg) |

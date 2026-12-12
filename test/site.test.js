@@ -3587,8 +3587,8 @@ describe('the box', () => {
     // its name says what it is for: making a first reel on the home page, asking more beside a reel
     // (beside a reel, for whoever made it and for whoever was sent it: site.css shows the one for who is looking)
     for (const [name, page, most, called, hint] of [['the home page', html.home, 60000, 'Make a reel', 'A link, a question, anything'], ['a reel\'s page', html.reel, 600, 'Ask more about it Make your own', 'A question about it']]) {
-      // the home page's things to try, there only while nothing of the visitor's own is in it, and the remakes beside a reel, are their own tests
-      const box = panel(page).replace(/\n {2}<div class="mynotes-(?:try|again)" id="(?:mynotes-try|watch-again)"[^>]*>[\s\S]*?\n {2}<\/div>/, ''), form = /<form class="mynotes-add" id="mynotes-add">([\s\S]*?)<\/form>/.exec(box)[1];
+      // the home page's things to try, there only while nothing of the visitor's own is in it, the remakes beside a reel, and the promises under the box, are their own tests
+      const box = panel(page).replace(/\n {2}<div class="mynotes-(?:try|again)" id="(?:mynotes-try|watch-again)"[^>]*>[\s\S]*?\n {2}<\/div>/, '').replace(/\n {2}<ul class="promises[^"]*"[^>]*>[\s\S]*?\n {2}<\/ul>/, ''), form = /<form class="mynotes-add" id="mynotes-add">([\s\S]*?)<\/form>/.exec(box)[1];
       // in the order they are seen: what was given with it, the line, then the paperclip, the microphone and the one button
       assert.deepEqual([...form.matchAll(/<(?:ul|button|textarea|input)[^>]* id="([a-z-]+)"/g)].map(([, id]) => id), ['mynotes-list', 'mynotes-box', 'mynotes-file', 'mynotes-mic', 'mynotes-make', 'mynotes-files'], name);
       assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${most}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${hint}"></textarea>`), name);
@@ -3615,6 +3615,21 @@ describe('the box', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.mynotes-add \{ display: flex; flex-direction: column;[^}]*\n {2}box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--box-line\),/);
     assert.match(css, /\n\.mynotes-list:empty \{ display: none; \}/, 'so a screen reader is not told of an empty list');
+  });
+
+  it('says Free, No sign-up and Gone in 30 days in one line straight under the box, on the home page and to whoever was sent a reel', () => {
+    // the wary looked for them at the moment of making, and found them three to six screens down the home page, or not at
+    // all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo and Maureen)
+    const promises = (page) => [.../<ul class="(promises[^"]*)" aria-label="Good to know">([\s\S]*?)<\/ul>/g.exec(page) ?? []];
+    for (const [name, page, kind] of [['the home page', html.home, 'promises'], ['a reel\'s page', html.reel, 'promises mynotes-own']]) {
+      const [, called, items] = promises(page);
+      assert.equal(called, kind, `${name}: on a reel's page, for whoever was sent it only (site.css hides .mynotes-own from whoever made it)`);
+      // labels, each with its picture, two to one as the box's pictures are; no sentence of instruction
+      assert.deepEqual([...items.matchAll(/<li><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Gone in 30 days'], name);
+      // straight under the box: after what it says, inside the panel, before the things to try or the remakes
+      assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*<ul class="promises/, name);
+    }
+    assert.equal((html.home.match(/class="promises/g) ?? []).length, 1, 'said once on the home page, not again under the examples');
   });
 
   it('has things to try under the box on the home page, each put in the box with a press, ticked where it is, and not made', () => {
