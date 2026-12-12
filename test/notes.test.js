@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keptAs, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { freshTitles, rememberMine } from '../site/js/mine.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -487,6 +488,36 @@ describe('the way back to the newest reel made here, on the home page', () => {
     assert.equal(newestMade([{ id, title: 'Sent to me', name: '', key: '', made: 0 }], asked, now), null);
     assert.equal(newestMade([{ id, title: 'Old', name: '', key: 'k', made: now - NEWEST_MS - 1 }], asked, now), null);
     assert.equal(newestMade([], asked, now), null);
+  });
+
+  // the whole-jobs bug hunt, F7: Make it, Back while it was written, and the home page later called the reel by the words
+  // asked over the box and by its title in Your reels, which had learnt it after the line over the box was drawn
+  it('takes the reel\'s title once Your reels has learnt it', async () => {
+    const kept = new Map(), storage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
+    const made = Date.now() - 5000, reelId = 'c'.repeat(22);
+    rememberMine(storage, { id: reelId, title: 'Your reel', key: 'k' }, made);
+    storage.setItem(`pixelreel-asked:${reelId}`, JSON.stringify(['how do I read my electricity meter']));
+    const el = (tagName) => ({ tagName, dataset: {}, children: [], className: '', textContent: '', setAttribute() {}, append(...more) { this.children.push(...more); }, replaceChildren(...more) { this.children = more; } });
+    let line = null;
+    const panel = { before: (one) => { line = one; } };
+    const page = Object.assign(new EventTarget(), {
+      createElement: el,
+      querySelector: (what) => (what === '#make > .mynotes' ? panel : what === '.make-newest' ? line : null)
+    });
+    const said = () => line.children[0].children.filter((one) => typeof one === 'string').join('');
+    const was = [globalThis.document, globalThis.localStorage, globalThis.addEventListener];
+    Object.assign(globalThis, { document: page, localStorage: storage, addEventListener: () => {} });
+    try {
+      keepNewest();
+      assert.equal(said(), 'Your newest reel: how do I read my electricity meter ', 'while it is written, by what was asked for');
+      const get = async () => ({ ok: true, json: async () => ({ title: 'How to read your gas meter' }) });
+      assert.equal(await freshTitles(storage, { get }), true);
+      assert.equal(said(), 'Your newest reel: How to read your gas meter ', 'then by the name Your reels has for it');
+      assert.equal(line.children[0].href, `/r/${reelId}`);
+    } finally {
+      [globalThis.document, globalThis.localStorage, globalThis.addEventListener] = was;
+      for (const [name, value] of Object.entries({ document: was[0], localStorage: was[1], addEventListener: was[2] })) if (value === undefined) delete globalThis[name];
+    }
   });
 
   it('stands over the box, its words starting with the big words over it', () => {

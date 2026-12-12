@@ -7,7 +7,7 @@
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
-import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, unreached, WRITING_TITLE } from './mine.js';
+import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, TITLES_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, base64Of, BOX_ASKS, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, isLink, isVideoLink, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
@@ -871,12 +871,11 @@ export function startMaking() {
   if (!panel?.hasAttribute('data-first')) return null;
   // where it cannot, the way through Claude instead is shown by site.css, from the start
   if (panel.closest('[data-here]')?.dataset.here !== 'on') return null;
-  showNewest();   // first, as it goes over the box: what the box then brings into sight stays there
+  keepNewest();   // first, as it goes over the box: what the box then brings into sight stays there
   const notes = startNotes('make', { first: true });
   notes.ready();
   // sent here for the reels that are ready (READY_HREF), from a box that has none, as the day's are all made
   if (location.hash === '#ready') notes.offer(FULL_SAYS);
-  addEventListener('pageshow', (e) => { if (e.persisted) showNewest(); });   // Back brings the page as it was left, from before the reel
   // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
   // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to
   // its place alone, the theatre stayed open over it, and the keyboard was wherever it had been
@@ -925,6 +924,18 @@ export function newestMade(reels, asked = () => '', now = Date.now()) {
   if (!reel) return null;
   const called = calledMine(reel);
   return { id: reel.id, called: called === WRITING_TITLE || called === 'A pixel reel' ? asked(reel.id) : called };
+}
+
+/**
+ * Puts the way back to the newest reel made here over the box on the home page (showNewest), and keeps it right: Back
+ * brings the page as it was left, from before the reel, and a reel left while it was written is named once Your reels
+ * has learnt its title (freshTitles), which it did after this line was drawn, so the two called one reel by two names
+ * (the whole-jobs bug hunt, 12 Dec 2026, F7).
+ */
+export function keepNewest() {
+  showNewest();
+  addEventListener('pageshow', (e) => { if (e.persisted) showNewest(); });
+  document.addEventListener(TITLES_LEARNT, showNewest);
 }
 
 /** Puts the way back to the newest reel made here (newestMade) over the box on the home page, or takes it away. */
