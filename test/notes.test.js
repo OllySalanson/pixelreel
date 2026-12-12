@@ -4,7 +4,7 @@ import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -53,6 +53,21 @@ describe('the box', () => {
     settleAsked(null, 'r3', true);
     assert.deepEqual(cameBack(refuses), []);
     assert.deepEqual(cameBack(null), []);
+  });
+
+  // usability test N1, 12 Dec 2026, Maureen: Enter for a new line made a reel of half a sentence, with nothing to call it off
+  it('puts what a reel stopped while it was written was asked with back in the home page\'s box, saying nothing of it there', () => {
+    const s = storage();
+    writeNotes(s, 'make', ['A letter from my energy company says:']);
+    sentFirst(s, 'r1', ['A letter from my energy company says:']);
+    assert.equal(askedHere(s, 'r1'), true, 'Stop can put it back');
+    assert.equal(askedHere(s, 'someone-elses'), false, 'nothing to put back: no Stop');
+    stopAsked(s, 'r1');
+    assert.deepEqual(readNotes(s, 'make'), ['A letter from my energy company says:'], 'back in the box, to go on writing');
+    assert.deepEqual(cameBack(s), [], 'Stop was pressed: the box does not say it could not be made');
+    assert.equal(askedHere(s, 'r1'), false);
+    assert.equal(askedHere(null, 'r1'), false);
+    assert.equal(askedHere({ getItem: () => { throw new Error('no'); } }, 'r1'), false);
   });
 
   it('tells the home page\'s box, once, what came back to it from a reel that could not be made', () => {
@@ -427,9 +442,22 @@ describe('typing and pasting anywhere on the page', () => {
     assert.equal(makesReel(), false);
   });
 
+  // usability test N1, 12 Dec 2026, Maureen: "A letter from my energy company says:" and Enter, for a new line as in an email
+  it('takes Enter after a colon or a comma as a new line, as what is written is not finished, and Ctrl and Enter still as Make it', () => {
+    assert.equal(goesOn({ key: 'Enter' }, 'A letter from my energy company says:'), true);
+    assert.equal(goesOn({ key: 'Enter' }, 'Dear Maureen,'), true);
+    assert.equal(goesOn({ key: 'Enter' }, 'It says: '), true, 'a space after it');
+    assert.equal(goesOn({ key: 'Enter' }, 'It says:\n'), true, 'a blank line after it, as before a letter pasted in');
+    assert.equal(goesOn({ key: 'Enter' }, 'why is the sky blue?'), false, 'finished: Enter makes the reel');
+    assert.equal(goesOn({ key: 'Enter' }, 'it says: pay by Friday'), false);
+    assert.equal(goesOn({ key: 'Enter' }, ''), false);
+    assert.equal(goesOn({ key: 'Enter', ctrlKey: true }, 'It says:'), false, 'Ctrl and Enter makes it whatever is written');
+    assert.equal(goesOn({ key: 'Enter', metaKey: true }, 'It says:'), false);
+  });
+
   it('presses Make it for it, from the line or the page, so what is in the box goes', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}e\.preventDefault\(\);\n {4}if \(!makesReel\(e, \{ inBox: true \}\)\) return;.*\n {4}if \(!followable\) says\.textContent = WAIT_SAYS;.*\n {4}else pressWithKeys\(\);/, 'Enter never starts a new line in the box');
+    assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}if \(goesOn\(e, box\.value\.slice\(0, box\.selectionStart\)\)\) return;.*\n {4}e\.preventDefault\(\);\n {4}if \(!makesReel\(e, \{ inBox: true \}\)\) return;.*\n {4}if \(!followable\) says\.textContent = WAIT_SAYS;.*\n {4}else pressWithKeys\(\);/, 'Enter starts a new line in the box only after a colon or a comma');
     assert.match(notes, /if \(e\.defaultPrevented \|\| !makesReel\(e\) \|\| !usable\(\) \|\| make\.disabled \|\| takesKeys\(e\.target\)\) return;\n {4}e\.preventDefault\(\);\n {4}pressWithKeys\(\);/, 'the button itself is pressed');
     const site = readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8');
     assert.match(site, /id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>Make it<\/button>/, 'and the button says so to a screen reader');

@@ -5,8 +5,8 @@
 import { calm, onComfortChange } from './calm.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
-import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, sayWithReady, settleAsked, startNotes, startOwn } from './notes.js';
+import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { askedFor, askedHere, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
 import { startSendIt } from './sendit.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
@@ -157,6 +157,30 @@ export function startWatching() {
   // the page is drawn with nothing to send while the reel is written, or once it could not be made (reel.html), and is kept so
   // as it wakes, for what wakes Send shows every one (send.js)
   if (holder.dataset.state === 'writing' || holder.dataset.state === 'failed') for (const send of sends) send.hidden = true;
+
+  // Stop, over the wait's picture while Claude writes a reel asked for from a box on this device, for whoever asked: it is
+  // deleted, and what it was asked with goes back in the home page's box, to go on writing. Enter pressed for a new line made
+  // a reel of half a sentence, which played by itself and stayed in Your reels, with nothing to call it off (usability test
+  // N1, 12 Dec 2026, Maureen)
+  const stop = root.querySelector('.reel-stop'), own = readMine(mine).find((reel) => reel.id === id && reel.key);
+  const stoppable = Boolean(stop && own && askedHere(mine, id));
+  let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
+  const stopShown = (state) => { if (stop) stop.hidden = !(stoppable && state === 'writing'); };
+  stopShown(holder.dataset.state);
+  stop?.addEventListener('click', async () => {
+    stop.disabled = true;
+    stopSays = '';
+    const done = await deleteMine(mine, own);
+    if (done === 'deleted' || done === 'gone') {
+      stopAsked(mine, id);
+      await count('make_step', { step: 'make_stopped' });
+      location.assign('/#make');
+      return;
+    }
+    stop.disabled = false;
+    stopSays = done === 'unreached' ? unreached(navigator.onLine) : 'That did not work. Try again in a minute.';
+    say(stopSays);
+  });
 
   // The tab says how the making goes, for whoever has gone to another tab meanwhile: Making, then
   // Ready once it can be played, until it is played, or Not made. A page opened once the reel was
@@ -318,6 +342,7 @@ export function startWatching() {
     if (play.pictures?.scenes) draws = drawersOf(play.pictures);
     if (play.pictures?.mark) seen = play.pictures.mark;
     stepTo(stepOf(play));
+    if (play.state !== 'unreachable') stopShown(play.state);
     called(play.title);
     leadBack(play.follows);
     speaks(play.language ?? play.reel?.language);
@@ -383,7 +408,7 @@ export function startWatching() {
         playable(false);
         requestAnimationFrame(draw);
       } else if (calm()) requestAnimationFrame(draw);   // held still, the picture is drawn again only when there is news
-      say(waitingFor(play).words);
+      say(stop?.hidden === false && stopSays ? stopSays : waitingFor(play).words);
     }
     setTimeout(look, play.state === 'unreachable' ? AGAIN_MS * 2 : AGAIN_MS);
   }

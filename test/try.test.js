@@ -540,6 +540,14 @@ describe('a reel that is still being written', () => {
     assert.equal(await reels.write(begun.id, tea), null, 'one that was given up on stays given up on');
     assert.equal(await reels.card(begun.id), null);
     assert.equal(await reels.write('abcdefghijklmnopqrstuv', tea), null);
+    // stopped by whoever asked for it while Claude wrote it (Stop on its page): when Claude is done, nothing more is made of it
+    const stopped = await reels.begin('Your reel', { owned: true });
+    reels.note(stopped.id, { title: 'Tea', scenes: 1 });
+    assert.equal(await reels.remove(stopped.id), true);
+    assert.equal(await reels.write(stopped.id, tea), null);
+    assert.equal(await reels.write(stopped.id, { title: 'No scenes' }), null, 'nor are its scenes checked or drawn');
+    assert.deepEqual(reels.progress(stopped.id), {}, 'and what it got to is forgotten');
+    assert.equal(await reels.status(stopped.id), null);
   });
 
   it('is recorded once it is written, and says how far that has got', async () => {

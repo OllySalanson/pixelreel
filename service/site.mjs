@@ -278,7 +278,8 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * so too one that could not be made), and the name it has while Claude writes it out of sight,
  * for the script to put what was asked for in its place (round 108: for a moment as the page
  * opened, a reel being made looked ready to play, and was called Your reel, then all of that
- * changed at once).
+ * changed at once). It has Stop too, out of sight, which the script shows over the picture to whoever asked for the
+ * reel on this device while Claude writes it (usability test N1).
  */
 export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting) } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
@@ -293,7 +294,8 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
-    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>
+    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>${waiting ? `
+    <button class="reel-stop" type="button" hidden>Stop</button>` : ''}
   </div>
   <div class="reel-seek" role="slider" tabindex="0" aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
   <div class="reel-cap">

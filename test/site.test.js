@@ -999,7 +999,10 @@ describe('waiting for a reel that is being made', () => {
       assert.match(drawn, /<button class="reel-big" type="button" hidden>/, state);
       assert.equal((drawn.match(/<button class="reel-(back|play|next|sound|full)" type="button"[^>]* disabled>/g) ?? []).length, 5, `${state}: its four buttons, and the one to fill the screen, off`);
     }
+    // and Stop over the wait's picture, out of sight, for watch.js to show whoever asked for it while it is written (usability test N1)
+    assert.match(player(page('writing')), /<button class="reel-full"[^\n]*\n {4}<button class="reel-stop" type="button" hidden>Stop<\/button>\n {2}<\/div>/);
     const made = player(page('ready'));
+    assert.doesNotMatch(made, /reel-stop/, 'nothing to stop once it is made');
     assert.match(made, /^<div class="reel big-shown">/, 'the big Play over its picture, and the key under it plain, as player.js leaves it');
     assert.match(made, /<button class="reel-big" type="button">/);
     assert.doesNotMatch(made, / disabled>/);

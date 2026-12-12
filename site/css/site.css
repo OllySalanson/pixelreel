@@ -369,6 +369,14 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 .reel-full .ico { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .reel-full .ico:not(.on) { display: none; }
 .reel.is-waiting .reel-full, .reel.is-sorry .reel-full { display: none; }
+/* Stop, in the top corner of the wait's picture, over its night sky, while Claude writes a reel asked for on this device
+   (watch.js): in sight on a phone's first screen, where under the reel it was two screens down, and laid over the picture,
+   so nothing moves when it goes (usability test N1, Maureen). Framed as the button that fills the screen is */
+.reel-stop { position: absolute; top: calc(var(--u) * 2); left: calc(var(--u) * 2); z-index: 3; min-height: 2.75rem; padding: 0.4rem 1rem; font-weight: 700; font-size: 1.0625rem; line-height: 1.2; color: var(--cream); background: var(--night); border: 0; cursor: pointer;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
+@media (hover: hover) { .reel-stop:hover { background: var(--dusk); } }
+.reel-stop:disabled { opacity: 0.6; cursor: default; }
+.reel-stop[hidden], html:not([data-scripts]) .reel-stop { display: none; }
 /* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page */
 .reel canvas { touch-action: pan-y; }
 /* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,

@@ -156,6 +156,21 @@ export function settleAsked(storage, id, made) {
   try { storage.setItem(UNMADE, JSON.stringify(back)); } catch { /* nowhere to keep it: the box says nothing of it */ }
 }
 
+/** Whether reel `id` was asked for from a box that keeps what it was asked with on this device (sentFirst), and has not been settled: Stop can put that back. */
+export function askedHere(storage, id) {
+  try { return Array.isArray(JSON.parse(storage?.getItem(askedKey(id)) ?? 'null')); } catch { return false; }
+}
+
+/**
+ * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the home page's box,
+ * as settleAsked puts back one that could not be made, but with nothing said of it there: Stop was pressed to get back to
+ * writing it, so the words are simply where they were (usability test N1, 12 Dec 2026, Maureen).
+ */
+export function stopAsked(storage, id) {
+  settleAsked(storage, id, false);
+  cameBack(storage);
+}
+
 /** What came back to the home page's box from a reel that could not be made (settleAsked), once: it is forgotten as it is read. An empty list for nothing. */
 export function cameBack(storage) {
   let back;
@@ -298,6 +313,13 @@ export const startsNote = ({ key = '', ctrlKey = false, altKey = false, metaKey 
  */
 export const makesReel = ({ key = '', ctrlKey = false, metaKey = false, altKey = false, shiftKey = false, isComposing = false, repeat = false } = {}, { inBox = false } = {}) =>
   key === 'Enter' && (inBox || ctrlKey || metaKey) && !altKey && !shiftKey && !isComposing && !repeat;
+
+/**
+ * Whether Enter pressed in the box, after the words `before` it, starts a new line instead, as in an email: after a colon or
+ * a comma, with only spaces or new lines since, what is written is not finished ("A letter from my energy company says:"
+ * became a reel of six words, usability test N1, 12 Dec 2026, Maureen). With Ctrl or Command it still makes the reel.
+ */
+export const goesOn = ({ ctrlKey = false, metaKey = false } = {}, before = '') => !ctrlKey && !metaKey && /[:,]\s*$/.test(before);
 
 /**
  * How many pixels the page goes up so that the button that makes the reel is in sight above a
@@ -537,11 +559,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   new MutationObserver(grow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
   document.fonts?.ready.then(grow);
 
-  // Enter makes the reel, as it sends in every chat box; Shift and Enter starts a new line
+  // Enter makes the reel, as it sends in every chat box; Shift and Enter starts a new line, and so does Enter after a colon or a comma
   let pressedBy = 'button';   // how Make it was pressed, counted: the button, or Enter
   const pressWithKeys = () => { pressedBy = 'enter'; make.click(); pressedBy = 'button'; };   // the press is taken at once, so it is told how
   box.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.isComposing) return;
+    if (goesOn(e, box.value.slice(0, box.selectionStart))) return;   // the box's own new line
     e.preventDefault();
     if (!makesReel(e, { inBox: true })) return;   // not again for a key held down
     if (!followable) says.textContent = WAIT_SAYS;   // Make it is not there yet, so pressing it would do nothing
