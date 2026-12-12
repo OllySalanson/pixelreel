@@ -14,7 +14,7 @@ export const DAYBOOK = 'daybook';
  * writer): a few broad words, so that Olly can see what people make reels about, here and in
  * Google Analytics (site/js/count.js), and never anything a visitor wrote.
  */
-export const TOPICS = ['bills', 'money', 'health', 'cooking', 'tech help', 'school', 'work', 'home', 'family', 'letters and forms', 'law', 'travel', 'science', 'nature', 'history', 'news', 'sport', 'hobbies', 'pixel reel', 'other'];
+export const TOPICS = ['bills', 'money', 'health', 'cooking', 'tech help', 'school', 'work', 'home', 'family', 'letters and forms', 'law', 'travel', 'science', 'nature', 'weather', 'history', 'news', 'sport', 'hobbies', 'pixel reel', 'other'];
 
 /** A reel's topic, as one of TOPICS: anything else is "other", and none at all null. */
 export const topicOf = (topic) => (topic === undefined || topic === null || topic === '' ? null : TOPICS.includes(String(topic).trim().toLowerCase()) ? String(topic).trim().toLowerCase() : 'other');

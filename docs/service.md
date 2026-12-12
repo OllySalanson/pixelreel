@@ -501,6 +501,17 @@ request, is checked against the narrators the service offers, and Claude is told
 read, so that the narrator never says they are Peter. A reel made simpler or shorter keeps
 whoever read it.
 
+**Told what day it is, and that the visitor is in the UK.** Claude cannot know either, and
+a letter's deadline ("you have seventeen days left"), "how many days until Christmas", or
+which law or price is meant all need them. So every request ends with them ("(Today is
+Saturday, 12 December 2026, and the visitor is in the UK.)"; `whenAndWhere` in
+`service/writer.mjs`, the day as it is in Britain), after any file, whatever was given and
+whether or not it may search. They go in the request, not in what the website tells Claude
+(`instructions`), as any change to that has the things to try made again
+([Things to try, kept ready](#things-to-try-kept-ready)): in it they would be made again every
+day. Before (12 December 2026, a photo of a parking notice and "how many days have I got
+left?"), Claude could only say "Count from today to see what you've got left."
+
 **Your reels.** `/yours` lists the reels a visitor has made here, and the home page their
 four newest under the box, so that they can find them again, call them what they like, and
 delete them (on `/yours`). The list is kept
@@ -551,12 +562,13 @@ again."
 
 | A reel from | Tokens in | Tokens out | Cost | |
 | --- | --- | --- | --- | --- |
-| A link | 48,617 | 1,227 | 11 cents | **Measured**, once, on 22 November 2026: the first real reel, from a GOV.UK guide, when Claude read up to 20,000 tokens of a page. |
-| A link, now | 12,678 | 933 | 3.5 cents | **Measured** on 22 November 2026, after the two changes below: the same GOV.UK guide, read by Anna, on the live site. Four more runs of the same request took 12,678 in and between 952 and 994 out. |
-| A few words | 3,294 | 796 | 1.5 cents | **Measured** on 22 November 2026, on the live site: "why the sky is blue", six scenes. |
-| A question about now | 29,935 | 1,301 | 8 cents | **Measured** on 12 December 2026: "today's football scores", one web search (1 cent of it), six scenes, ten seconds to write. |
-| A photo | about 5,000 | about 1,000 | about 2 cents | An estimate. Not measured yet. |
-| A PDF | at most 53,000 | about 1,200 | at most 12 cents | An estimate. The PDF itself is counted before it is read, and turned away over 50,000 tokens. |
+| A few words, or a question | 10,670 | 1,170 to 1,560 | 3.4 cents | **Measured** on the live site on 12 December 2026, from the service's log: eight reels, 10,668 to 10,671 tokens in. About 3,000 of that is the web search tool, offered to every question since that evening whether or not Claude uses it; before, the same reels took about 7,640 in, 2.8 cents. (On 22 November, before the stage, "why the sky is blue" took 3,294 in, 1.5 cents.) |
+| A question about now | 28,400 to 30,200 | 1,100 to 1,580 | 8 cents | **Measured** on 12 December 2026: "today's football scores", 29,935 in and 1,301 out, one web search (1 cent of it), ten seconds to write; and three more on the live site that evening. |
+| A link | 20,400 to 30,300 | 1,400 to 1,800 | 5.5 to 8 cents | **Measured** on the live site, five reels from 5 to 12 December 2026. A page that cannot be read still costs about 3.6 cents (17,513 in, 105 out, 12 December). |
+| A photo | 8,600 | 1,100 to 1,700 | 3 cents | **Measured** twice on 12 December 2026, with the service's own writer and the real key: a photo of a one-page letter and a question about it, 8,566 and 8,618 in. |
+| A reel made simpler or shorter | 8,900 to 9,200 | 1,600 to 1,700 | 3.5 cents | **Measured** on the live site, 11 and 12 December 2026. |
+| A PDF | at most 50,000 | about 1,500 | at most 12 cents | An estimate. The PDF itself is counted before it is read, with everything else Claude is sent, and turned away over 50,000 tokens. |
+| A reel written wrongly, sent back once | 8,700 to 9,300 | 1,100 to 1,900 | about 3 cents more | **Measured** on the live site: 9 of the 52 reels written from 5 to 12 December 2026 were sent back once to be put right (`try: <id> written again` in the log), most for a walk to where somebody already stands. |
 
 A link costs more than its page is long, for two reasons that the first real reels showed:
 
@@ -568,12 +580,16 @@ A link costs more than its page is long, for two reasons that the first real ree
   (`web_fetch_20250910`) it is 3,914; with the newer one that has Claude write code to sift
   the page (`web_fetch_20260209`), 7,411, and it takes a pass more. A link whose page would
   not load took 23,939 tokens, about 5 cents, and came to nothing. A reel reads one page
-  once, so it now uses the plain reader (`PAGE_READER`).
+  once, so it now uses the plain reader (`PAGE_READER`). Counted again on 12 December 2026,
+  now that Claude is told far more (the stage), the same request is 7,434 tokens with no
+  tool, 8,480 with the plain page reader and 10,243 with web search.
 
 At 30 a day, the most it can cost is about $3.60 a day if every one is a long PDF, and about
-$1.05 if every one is a link, plus the recording (see [deploy.md](deploy.md#what-it-costs)).
-On a campaign day it is the campaign's number times as much: at 200, about $24 if every one
-is a long PDF, about $7 if every one is a link.
+$2.40 if every one is a link, plus about 3 cents for each that is sent back to be put right,
+and the recording (see [deploy.md](deploy.md#what-it-costs)). A link to a PDF is not counted
+first, so it can cost more: one of 14 pages took 41,114 tokens in, 9.7 cents (12 December
+2026). On a campaign day it is the campaign's number times as much: at 200, about $24 if
+every one is a long PDF, about $16 if every one is a link.
 
 ### When the day is full, and campaign days
 
@@ -647,7 +663,7 @@ it on 12 December 2026, having asked for today's football scores.
   nothing in what a visitor gives can send Claude off to search, as it cannot send it to fetch.
 - **When.** Claude is told to search only for something that changes and that it cannot know,
   and to answer anything else from what it knows. It is told the day (UK time) with the
-  question, as it cannot know that either. A reel that searched takes its facts from what was
+  question, as every request is ([Make it right here](#make-it-right-here)). A reel that searched takes its facts from what was
   found, says what day they are for, and names the site or two they came from in its last
   scene's caption ("From Sky Sports and LiveScore."), with no address.
 - **How many.** At most two searches a reel (`SEARCHES_PER_REEL`), and 100 a day for everyone
@@ -934,9 +950,15 @@ made, so the next to type it does not wait (`Saved.later`):
   postcode). And by Claude: the website's writer adds `"general": true` to a reel only when
   neither what it was given nor the reel is about the visitor or any private person
   (`instructions` in `service/writer.mjs`; it is taken out of the reel and kept in its
-  status, as `topic` is). Both must say so, and each errs towards no. A reel that searched the
-  web, or could not because the day's searches were used up, is never kept: it is about the
-  day it was made ([A question about now](#a-question-about-now-web-search)).
+  status, as `topic` is). Both must say so, and each errs towards no.
+- **Only if its answer is the same any day, said twice.** Claude is told what day it is, so
+  "How many days is it until Christmas?" is answered for the day it was asked, and must not be
+  handed to whoever asks it a week later. By rule (`timeless` in `service/saved.mjs`): no word
+  of a time that moves on, such as today, tomorrow, now, current, latest, this week, next,
+  last, ago, until, so far or a day of the week. And by Claude: `"general"` is true only if
+  nothing the reel says depends on what day it is. A reel that searched the web, or could not
+  because the day's searches were used up, is never kept either: it is about the day it was
+  made ([A question about now](#a-question-about-now-web-search)).
 - **What is kept** is a copy of the reel under a hash of the tidied question
   (`saved/<hash>/`): never the question, the notes, the key or who asked. The asker's reel
   stays their own, and deleting it leaves the copy.
