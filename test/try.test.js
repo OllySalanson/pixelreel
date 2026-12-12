@@ -1114,4 +1114,21 @@ describe('make it right here, over HTTP', () => {
     delete writer.fits;
     assert.equal((await outcome(await ask('tea', { 'x-forwarded-for': '203.0.113.22' }))).state, 'ready', 'nor is a PDF that was too long to read');
   });
+
+  it('gives the visitor their go back when Claude writes a reel wrongly twice, and logs which checks it failed', async () => {
+    limits.tries = new RateLimit({ perHour: 1, perDay: 100 });
+    const from = { 'x-forwarded-for': '203.0.113.30' }, secret = 'my landlord Mr Pemberton';
+    const wrong = { ...tea, scenes: [{ ...tea.scenes[0], say: secret, picture: { type: 'nonsense', text: secret } }] };
+    answers = [wrong, wrong];
+    logged.length = 0;
+    const failed = await (await ask('tea', from)).json();
+    await server.written();
+    await reels.idle();
+    assert.equal((await reels.status(failed.id)).state, 'failed');
+    assert.deepEqual(logged.map((line) => line.replace(/: scene 1: picture\.type must be one of: .*$/, '')), [`try: ${failed.id} written again`, `try: ${failed.id} written wrongly twice`],
+      'a line names the reel and what was wrong when it is written again, and one more when it is given up on');
+    assert.ok(!logged.join('\n').includes(secret), 'and never what the reel said');
+    assert.equal((await outcome(await ask('tea', from))).state, 'ready', 'the visitor still has their one go this hour');
+    assert.equal(limits.tries.made(), 2, 'but the day counts both, as Claude was paid to write them');
+  });
 });

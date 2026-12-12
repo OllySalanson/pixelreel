@@ -469,6 +469,12 @@ async function writeReel({ reels, writer, limits, log, saved = null }, id, sourc
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true, effort });
   } catch (err) {
     if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
+    if (err instanceof ReelError) {
+      // Claude wrote it wrongly twice: that was Claude's doing, not the visitor's, so their hour is given back. The day keeps
+      // it, as two calls were paid for, so the day's limit still caps what this can cost (bug hunt F3, 12 Dec 2026).
+      limits?.tries.undo(caller, { daily: false });
+      log(`try: ${id} written wrongly twice: ${problemsInShort(err.problems)}`);
+    }
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
     const why = err instanceof TryError ? err.message : err instanceof ReelError ? 'Claude could not write that reel. Try again, or try other words.' : 'Something went wrong. Try again in a while.';
