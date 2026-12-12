@@ -21,8 +21,11 @@ export function sendLinks(title, url) {
   };
 }
 
-/** What the panel says, once Send it has tried to copy the link (`how`, as sendReel says): its name, and under it what was not done. */
-export const panelWords = (how, url) => (how === 'copied' ? { title: 'Link copied', says: '' } : { title: 'Send it', says: `That did not copy. The link is ${url}` });
+/** What the panel says, once Send it has tried to copy the link (`how`, as sendReel says): its name, and under it what was not done. The link itself is under that. */
+export const panelWords = (how) => (how === 'copied' ? { title: 'Link copied', says: '' } : { title: 'Send it', says: 'That did not copy. The link is:' });
+
+/** The link shown in the panel, in two parts, the address and the reel's own name, so where it cannot be one line it breaks between them. */
+export const linkParts = (url) => url.split(/(?<=\/)(?=[^/]+$)/);
 
 /**
  * Passes a reel on with a phone's own way of sending things (`share`): the video `file`, with the reel's words and link,
@@ -46,6 +49,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const panel = document.getElementById('send'), buttons = holder.querySelectorAll('button[data-send-it]');
   if (!panel || !buttons.length) return;
   const id = holder.dataset.watch, heading = document.getElementById('send-title'), says = document.getElementById('send-says');
+  const link = document.getElementById('send-link');
   const rows = panel.querySelector('.send-list'), video = panel.querySelector('[data-send-by="video"]'), printer = panel.querySelector('[data-send-by="print"]');
   const title = () => buttons[0].dataset.send || document.title;
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
@@ -91,9 +95,10 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
 
   const open = (how) => {
     leaveFull();
-    const words = panelWords(how, url()), links = sendLinks(title(), url());
+    const words = panelWords(how), links = sendLinks(title(), url());
     heading.textContent = words.title;
     says.textContent = words.says;
+    if (link) link.replaceChildren(...linkParts(url()).map((part) => Object.assign(document.createElement('span'), { textContent: part })));
     panel.querySelector('[data-send-by="whatsapp"]').href = links.whatsapp;
     panel.querySelector('[data-send-by="email"]').href = links.email;
     video.hidden = !ready;   // made once its voice is

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it, mock } from 'node:test';
 import { sitePage } from '../service/site.mjs';
-import { panelWords, sendLinks, shareReel, startSendIt } from '../site/js/sendit.js';
+import { linkParts, panelWords, sendLinks, shareReel, startSendIt } from '../site/js/sendit.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const URL_ = 'https://pixelreel.pro/r/AbCdEfGhIjKlMnOpQrStUv';
@@ -38,8 +38,17 @@ describe('Send it', () => {
   });
 
   it('says in its panel that the link was copied, or where it was not, what the link is', () => {
-    assert.deepEqual(panelWords('copied', URL_), { title: 'Link copied', says: '' });
-    assert.deepEqual(panelWords('failed', URL_), { title: 'Send it', says: `That did not copy. The link is ${URL_}` });
+    assert.deepEqual(panelWords('copied'), { title: 'Link copied', says: '' });
+    assert.deepEqual(panelWords('failed'), { title: 'Send it', says: 'That did not copy. The link is:' });
+  });
+
+  it('shows the link itself under the panel\'s name, copied or not', () => {
+    // round U5: "Link copied? Copied where?" (Maureen), "Copied what? It doesn't show me the link" (Dev)
+    assert.match(panel, /<p class="send-says" id="send-says" role="status"><\/p>\s*<p class="send-link" id="send-link"><\/p>/);
+    assert.match(read('site/js/sendit.js'), /if \(link\) link\.replaceChildren\(\.\.\.linkParts\(url\(\)\)\.map\(/, 'the reel\'s own address, never its key');
+    assert.deepEqual(linkParts('https://pixelreel.pro/r/AbCd'), ['https://pixelreel.pro/r/', 'AbCd'], 'broken, if at all, before its name');
+    const css = read('site/css/site.css');
+    assert.match(css, /\n\.send-link \{[^}]*overflow-wrap: anywhere;[^}]*user-select: all; \}/, 'whole, and selected whole with one press');
   });
 
   it('is at the reel\'s end and under it, its panel on the page with the other ways on', () => {
@@ -88,7 +97,7 @@ describe('Send it', () => {
       const win = new EventTarget(), page = new EventTarget(), shared = [], asked = [];
       const thing = () => Object.assign(new EventTarget(), { hidden: true, dataset: {}, textContent: '' });
       const panel = Object.assign(thing(), { querySelector: () => thing(), showModal() {} });
-      const held = { send: panel, 'send-title': thing(), 'send-says': thing() };
+      const held = { send: panel, 'send-title': thing(), 'send-says': thing(), 'send-link': thing() };
       globalThis.document = Object.assign(page, { hidden: false, title: 'Tea', getElementById: (id) => held[id] ?? null });
       Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async (what) => { shared.push(what); }, canShare: () => true } });
       globalThis.matchMedia = () => ({ matches: true });
