@@ -722,9 +722,12 @@ export class ReelPlayer {
       this.fade = transitionMs(kind) ? { from: this.shown, kind, start: now, ms: transitionMs(kind), t: this.lastT } : null;
       this.shown = state.index;
       if (!this.intro) this.tellScene(state);
-      const next = scenes[state.index + 1], clip = next && clipFor(next);
-      if (clip && state.started && !this.warmed.has(clip.url)) { this.warmed.add(clip.url); new Audio().src = clip.url; }   // so it starts at once
     }
+    // The next scene's voice is fetched as soon as this one plays, so it starts at once. Asked
+    // for only as a scene came, scene 2's never was: scene 1 is shown before Play is pressed,
+    // and on a slow line the reel stood a second at scene 2 (bug hunt on phones, 12 Dec 2026).
+    const next = scenes[state.index + 1], clip = next && clipFor(next);
+    if (clip && state.started && !this.warmed.has(clip.url)) { this.warmed.add(clip.url); new Audio().src = clip.url; }
     if (state.started && state.playing) this.intro = false;
     if (state.playing && !this.played) { this.played = true; this.tell('reelplay'); }
     const label = (key, text) => { for (const span of key.children) span.classList.toggle('on', span.textContent === text); };

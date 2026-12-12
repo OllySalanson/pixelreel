@@ -4496,6 +4496,43 @@ describe('a poster pressed in Your reels', () => {
   });
 });
 
+describe('a reel\'s next voice', () => {
+  it('is fetched as soon as Play is pressed on scene 1, so scene 2 follows it without a stop', () => {
+    // On Slow 4G every reel stood about a second at scene 2: scene 1 is shown before Play is
+    // pressed, and the next scene's voice was asked for only as a scene came (bug hunt on phones, 12 Dec 2026)
+    const scenes = ['One', 'Two', 'Three'].map((say) => ({ title: say, caption: say, say }));
+    const clips = { One: { url: 'audio/one.mp3' }, Two: { url: 'audio/two.mp3' }, Three: { url: 'audio/three.mp3' } };
+    const fetched = [], quiet = () => {};
+    const was = [globalThis.document, globalThis.matchMedia, globalThis.Audio];
+    globalThis.document = { documentElement: { dataset: {} } };
+    globalThis.matchMedia = () => ({ matches: false, addEventListener: quiet });
+    globalThis.Audio = class { set src(url) { fetched.push(url); } };
+    try {
+      const r = Object.assign(Object.create(ReelPlayer.prototype), {
+        show: { reel: { title: 'Three scenes', intro: '', scenes }, clipFor: (scene) => clips[scene.say] },
+        shown: -1, intro: true, played: false, wasEnded: false, warmed: new Set(), allWords: false, held: [], lastT: 0, scrubbing: false,
+        live: { textContent: '' }, playKey: { children: [] }, nextKey: { setAttribute: quiet, removeAttribute: quiet }, big: { hidden: false, lastElementChild: {} },
+        root: { classList: { toggle: quiet } }, title: {}, end: null, then: null,
+        tell: quiet, tellScene: quiet, showSound: quiet, nextRests: () => false, keepKeys: quiet, markEndOver: quiet, placeThen: quiet,
+        showWords: quiet, tellPhone: quiet, keepAwake: quiet, paintProgress: quiet, wake: quiet, onEnd: quiet,
+      });
+      const at = (index, started) => r.changed({ index, started, playing: started, ended: false, muted: false });
+      at(0, false);
+      assert.deepEqual(fetched, [], 'nothing before Play: the page may never be played');
+      at(0, true);
+      assert.deepEqual(fetched, ['audio/two.mp3'], 'Play pressed on scene 1: scene 2\'s voice is asked for then, not as scene 2 comes');
+      at(0, true);
+      assert.deepEqual(fetched, ['audio/two.mp3'], 'once');
+      at(1, true);
+      assert.deepEqual(fetched, ['audio/two.mp3', 'audio/three.mp3'], 'and each next one as a scene comes');
+      at(2, true);
+      assert.equal(fetched.length, 2, 'none after the last');
+    } finally {
+      [globalThis.document, globalThis.matchMedia, globalThis.Audio] = was;
+    }
+  });
+});
+
 describe('the keys of a reel', () => {
   it('are a video page\'s: Space or K plays and pauses, the arrows move a scene, M the sound, F the screen', () => {
     assert.equal(keyAsks({ key: ' ' }), 'toggle');
