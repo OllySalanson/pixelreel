@@ -666,8 +666,24 @@ it on 12 December 2026, having asked for today's football scores.
 - **When.** Claude is told to search only for something that changes and that it cannot know,
   and to answer anything else from what it knows. It is told the day (UK time) with the
   question, as every request is ([Make it right here](#make-it-right-here)). A reel that searched takes its facts from what was
-  found, says what day they are for, and names the site or two they came from in its last
-  scene's caption ("From Sky Sports and LiveScore."), with no address.
+  found, and says what day they are for.
+- **Sources, and the day.** Claude names the one to three pages it took the facts from
+  (`"sources"` in its reply), and the service keeps only those its search really gave it
+  (`sourcesOf` in `service/writer.mjs`, matching addresses without their `www.`, fragment or
+  last slash), with the address the search gave and the name Claude gave the site, or the
+  site's own address where that will not do. Anything Claude says was checked is never taken.
+  The reel keeps them, and the day in Britain, as `checked` in its status (`{ on, from }`,
+  `site/js/checked.js`), and says them twice: in place of its last scene's caption, in its
+  own language ("Checked on 12 December. From: Sky Sports and LiveScore.", `Reels.write`;
+  a last scene that had its caption read aloud keeps those words to say), and under the
+  player on its page, each site a link to its page (`checkedHtml` in `service/site.mjs`, and
+  `play.json`'s `checked` for a page opened while it was written, `watch.js`). A reel that
+  searched but named no page the search gave says the day alone; one mended or put right
+  after a reply that could not be read keeps what its search found.
+- **Nothing about anybody in a search.** What Claude searches for goes to Anthropic's search
+  company, so it is told never to put anything about the visitor or any other private
+  person in a search, and no request with a file clipped on may search at all. The privacy
+  page says so.
 - **How many.** At most two searches a reel (`SEARCHES_PER_REEL`), and 100 a day for everyone
   together (`PIXELREEL_SEARCHES_PER_DAY`; `SearchAllowance` in `service/limits.mjs`, over the
   last 24 hours as the reels' own day is, and forgotten at a restart, as that is). A reel holds

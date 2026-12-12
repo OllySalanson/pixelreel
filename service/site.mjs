@@ -3,6 +3,7 @@
 // page shares, and a page each in site/pages/, written as HTML or, for the plain ones, as
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
+import { checkedOf, checkedParts } from '../site/js/checked.js';
 import { BOX_ASKS, EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
@@ -521,15 +522,27 @@ const LONGEST_DAY = DAY.format(new Date(2026, 8, 30));   // 30 September: the ro
  * as Peter's last line was recorded, while the reel could already be played, and the section under them moved down 169
  * pixels again (round 126, Priya).
  */
-function reelFoot({ reelstate = '', here = 'off', reelexpires = '' }) {
+function reelFoot({ reelstate = '', here = 'off', reelexpires = '', reelchecked = '' }) {
   const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
   const expires = (made || making) && reelexpires ? new Date(reelexpires) : null, day = expires && !Number.isNaN(expires.getTime()) ? DAY.format(expires) : '';
   return {
     sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), keeproom: escapeHtml(`Saved in Your reels on this computer until ${LONGEST_DAY}.`),
     keepshown: shown(made, true), ownshown: here === 'on' ? ' hidden' : '',
-    againshown: shown(made && here === 'on', here === 'on'), keptshown: shown(made && Boolean(day), true), reeluntil: made ? day : making ? day || LONGEST_DAY : ''
+    againshown: shown(made && here === 'on', here === 'on'), checkedshown: shown(Boolean(reelchecked)), keptshown: shown(made && Boolean(day), true), reeluntil: made ? day : making ? day || LONGEST_DAY : ''
   };
+}
+
+/**
+ * What a reel that looked something up on the web says under its player (`checked`, from its status: site/js/checked.js),
+ * as HTML: the day it was checked, and the pages it took its facts from, each a link to its page. Empty for any other reel.
+ */
+export function checkedHtml(checked) {
+  const sure = checkedOf(checked);
+  if (!sure) return '';
+  const { day, from, sources, end } = checkedParts(sure);
+  const links = sources.map((source) => `${escapeHtml(source.join)}<a href="${escapeHtml(source.url)}" rel="nofollow noopener noreferrer">${escapeHtml(source.site)}</a>`).join('');
+  return `<span class="whole">${escapeHtml(day)}</span>${sources.length ? ` ${escapeHtml(from)} ${links}${end}` : ''}`;
 }
 
 const dropComments = (html) => html.replace(/<!--[\s\S]*?-->\n?/g, '');
@@ -654,7 +667,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', draws: 'off', languages: '', reellang: '', reelstate: '', posters: postersHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...quiet, ...values };
+  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', draws: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: Olly's, 11 Dec 2026)

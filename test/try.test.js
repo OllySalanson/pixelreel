@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
-import { RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { LIMITS, RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
 import { createService, problemsInShort } from '../service/server.mjs';
@@ -673,7 +674,8 @@ describe('the writer', () => {
       assert.match(request.messages[0].content, /today's football scores\n-{10}\n.*\n\n\(Today is Saturday, 12 December 2026, and the visitor is in the UK\.\)$/s);
       assert.equal(request.system, instructions(null, null, { search: 'on' }));
       assert.match(request.system, /web_search, at most 2 times, but only when the visitor asks about something that changes/);
-      assert.match(request.system, /name the website or two you took them from, such as "From BBC Sport\."/, 'the reel says where its facts came from');
+      assert.match(request.system, /add "sources" to the reel: the one to three pages you took the facts from.*exactly as your search gave it/, 'the reel names where its facts came from');
+      assert.match(request.system, /Never put anything about the visitor or any other private person in a search: no names, addresses, numbers or plans of theirs/, 'and a search never carries anybody\'s details');
       assert.deepEqual(told, [{ searches: 1, spent: false }]);
       assert.equal(reel.general, true, 'the writer gives back what Claude said: the service decides what is kept');
       assert.equal(allowance.left(), 99, 'the search made is counted, and the one not made is given back');
@@ -769,6 +771,68 @@ describe('the writer', () => {
       assert.equal(allowance.left(), 7);
     });
 
+    /** What a search gave Claude back: a page for each address, as the API sends it (its encrypted content is the API's, not the service's). */
+    const results = (...urls) => ({ type: 'web_search_tool_result', tool_use_id: 'srvtoolu_s', content: urls.map((url) => ({ type: 'web_search_result', url, title: `A page at ${url}`, encrypted_content: 'EncR', page_age: '0 days ago' })) });
+    const asking = { type: 'server_tool_use', id: 'srvtoolu_s', name: 'web_search', input: { query: 'Premier League results today' } };
+    /** A reply that searched once, was given `found`, and wrote `reel`. */
+    const lookedUp = (reel, found) => searched(1, { content: [asking, found, { type: 'text', text: JSON.stringify(reel) }] });
+
+    it('keeps only the sources the search really gave, and the day they were checked', async () => {
+      const allowance = new SearchAllowance({ perDay: 10 });
+      const found = results('https://www.livescore.com/en/football/england/premier-league/', 'https://newslantern.com/news/27735/premier-league', 'https://www.aljazeera.com/sports/2022/11/12/what-happened');
+      const named = { ...tea, general: true, sources: [
+        { site: 'LiveScore.', url: 'https://livescore.com/en/football/england/premier-league' },   // the same page, without its www. and its last slash
+        { site: 'BBC Sport', url: 'https://www.bbc.co.uk/sport/football/scores-fixtures' },   // never found: made up, or remembered
+        { site: 'LiveScore again', url: 'https://www.livescore.com/en/football/england/premier-league/#top' },   // the same page twice
+        'https://newslantern.com/news/27735/premier-league',   // an address alone
+        { site: 'Al Jazeera', url: 'javascript:alert(1)' },
+        { site: 'A site whose name is far too long to fit', url: 'https://www.aljazeera.com/sports/2022/11/12/what-happened' }
+      ], checked: { on: '2020-01-01', from: [{ site: 'Made up', url: 'https://example.com' }] } };
+      const reel = await searchingWriter(fakeClient(lookedUp(named, found)), allowance)(words('premier league scores today'));
+      assert.deepEqual(reel.checked, { on: '2026-12-12', from: [
+        { site: 'LiveScore', url: 'https://www.livescore.com/en/football/england/premier-league/' },
+        { site: 'newslantern.com', url: 'https://newslantern.com/news/27735/premier-league' },
+        { site: 'aljazeera.com', url: 'https://www.aljazeera.com/sports/2022/11/12/what-happened' }
+      ] }, 'the address the search gave, the name Claude gave it where it will do, and never what Claude said was checked');
+      assert.equal(reel.sources, undefined, 'the sources are not part of the reel');
+      // three at most, and none where Claude named none the search gave: the day alone
+      const many = results(...[1, 2, 3, 4].map((n) => `https://site${n}.example/page`));
+      const four = await searchingWriter(fakeClient(lookedUp({ ...tea, sources: [1, 2, 3, 4].map((n) => ({ site: `Site ${n}`, url: `https://site${n}.example/page` })) }, many)), allowance)(words('news today'));
+      assert.deepEqual(four.checked.from.map((source) => source.site), ['Site 1', 'Site 2', 'Site 3']);
+      const none = await searchingWriter(fakeClient(lookedUp({ ...tea, sources: [{ site: 'BBC', url: 'https://bbc.co.uk' }] }, many)), allowance)(words('news today'));
+      assert.deepEqual(none.checked, { on: '2026-12-12', from: [] });
+      // the day is Britain's: just before midnight in London is still that day
+      const late = await createWriter({ client: fakeClient(lookedUp(tea, many)), searches: allowance, now: () => Date.parse('2026-06-30T22:59:00Z') })(words('news today'));
+      assert.equal(late.checked.on, '2026-06-30');
+    });
+
+    it('says nothing was checked for a reel that did not search, whatever Claude says of it', async () => {
+      const allowance = new SearchAllowance({ perDay: 10 });
+      const claimed = { ...tea, sources: [{ site: 'BBC', url: 'https://www.bbc.co.uk/news' }], checked: { on: '2026-12-12', from: [{ site: 'BBC', url: 'https://www.bbc.co.uk/news' }] } };
+      for (const write of [searchingWriter(fakeClient(searched(0, { content: [{ type: 'text', text: JSON.stringify(claimed) }] })), allowance), createWriter({ client: fakeClient(reply(JSON.stringify(claimed))) })]) {
+        assert.deepEqual(await write(words('why is the sky blue?')), tea);
+      }
+      // a search that failed found nothing, so nothing was checked
+      const failed = { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_s', content: { type: 'web_search_tool_result_error', error_code: 'unavailable' } };
+      assert.equal((await searchingWriter(fakeClient(lookedUp(claimed, failed)), allowance)(words('news today'))).checked, undefined);
+    });
+
+    it('keeps what was checked through a reply put right, and a reel mended, without showing it to Claude', async () => {
+      const allowance = new SearchAllowance({ perDay: 10 });
+      const found = results('https://www.skysports.com/football-scores-fixtures');
+      const sources = [{ site: 'Sky Sports', url: 'https://www.skysports.com/football-scores-fixtures' }];
+      // a reply that could not be read is put right from what it wrote, and the pages found before it still count
+      const unreadable = searched(1, { content: [asking, found, { type: 'text', text: '{"title":' }] });
+      const client = fakeClient(unreadable, reply(JSON.stringify({ ...tea, sources })));
+      const reel = await searchingWriter(client, allowance)(words('scores today'));
+      assert.deepEqual(reel.checked, { on: '2026-12-12', from: sources });
+      // a reel mended is the reel the search was for: it keeps that, and Claude is never shown it to copy
+      const mender = fakeClient(reply(JSON.stringify({ ...tea, checked: { on: '2020-01-01', from: [] } })));
+      const mended = await searchingWriter(mender, allowance)(words('scores today'), { before: reel, problems: ['scene 1: too long'] });
+      assert.deepEqual(mended.checked, reel.checked);
+      assert.doesNotMatch(JSON.stringify(mender.asked[0].messages), /checked|skysports/);
+    });
+
     it('carries on a turn a search paused with only the searches it has left', async () => {
       const allowance = new SearchAllowance({ perDay: 10 });
       const paused = { model: 'claude-sonnet-5-5', stop_reason: 'pause_turn', content: [{ type: 'server_tool_use', id: 's1', name: 'web_search', input: { query: 'scores' } }], usage: { input_tokens: 10, output_tokens: 5, server_tool_use: { web_search_requests: 1 } } };
@@ -818,6 +882,30 @@ describe('the day\'s web searches', () => {
     assert.equal(allowance.left(), 3, 'those made over a day ago no longer count');
     now += 3600000;
     assert.equal(allowance.left(), 5);
+  });
+});
+
+describe('what a reel that looked something up says of it', () => {
+  it('says the day and up to three sources in every language a reel can be in, and always fits a caption', () => {
+    const site = (n) => ({ site: `${n}`.repeat(SITE_MOST).slice(0, SITE_MOST), url: `https://site${n}.example/page` });
+    const longest = { on: '2026-09-30', from: [site(1), site(2), site(3)] };
+    for (const language of Object.keys(CHECKED_WORDS)) {
+      const line = checkedLine(longest, language);
+      assert.ok(line.length <= LIMITS.captionChars, `${language}: ${line.length} letters`);
+      assert.ok(line.includes(site(3).site), language);
+    }
+    assert.equal(checkedLine({ on: '2026-12-12', from: [] }), 'Checked on 12 December.');
+    assert.equal(checkedLine({ on: '2026-12-01', from: [site(1), site(2), site(3)].map((s, i) => ({ ...s, site: ['BBC Sport', 'Sky Sports', 'LiveScore'][i] })) }), 'Checked on 1 December. From: BBC Sport, Sky Sports and LiveScore.');
+    assert.equal(checkedLine({ on: '2026-12-12', from: [site(1)] }, 'german'), `Geprüft am 12. Dezember. Quelle: ${site(1).site}.`);
+    assert.equal(checkedLine({ on: '2026-12-12', from: [] }, 'klingon'), 'Checked on 12 December.', 'English for a language it has no words in');
+  });
+
+  it('takes only a day and sources as they should be', () => {
+    for (const bad of [null, 'today', [], { on: '12 December' }, { on: '2026-13-45' }, { on: 20261212 }]) assert.equal(checkedOf(bad), null, JSON.stringify(bad));
+    assert.deepEqual(checkedOf({ on: '2026-12-12', from: [
+      { site: ' BBC ', url: 'https://bbc.co.uk' }, { site: 'Bad', url: 'javascript:alert(1)' }, { site: '', url: 'https://a.example' },
+      { site: 'x'.repeat(SITE_MOST + 1), url: 'https://b.example' }, 'https://c.example', { site: 'C', url: 'https://c.example' }, { site: 'D', url: 'https://d.example' }, { site: 'E', url: 'https://e.example' }
+    ], extra: 'dropped' }), { on: '2026-12-12', from: [{ site: 'BBC', url: 'https://bbc.co.uk' }, { site: 'C', url: 'https://c.example' }, { site: 'D', url: 'https://d.example' }] });
   });
 });
 
@@ -988,6 +1076,32 @@ describe('make it right here, over HTTP', () => {
     return reels.status(id);
   };
   const playOf = async (id, ask = '') => (await fetch(`${local}/r/${id}/play.json${ask}`)).json();
+
+  it('says what a reel that looked something up checked, and when: in its last caption, and under it on its page, with links', async () => {
+    const checked = { on: '2026-12-12', from: [{ site: 'Sky Sports', url: 'https://www.skysports.com/football-scores-fixtures' }, { site: 'LiveScore', url: 'https://www.livescore.com/en/football/?a=1&b=<2>' }] };
+    const scores = { ...tea, title: 'Scores today', scenes: [tea.scenes[0], { title: 'Check live', caption: 'From BBC Sport.', picture: { type: 'big', text: 'LIVE' } }] };
+    answers = [{ ...scores, checked }];
+    const status = await outcome(await ask('premier league scores today'));
+    assert.equal(status.state, 'ready');
+    assert.deepEqual(status.checked, checked, 'kept with the reel, for its page');
+    const last = (await reels.reel(status.id)).scenes.at(-1);
+    assert.equal(last.caption, 'Checked on 12 December. From: Sky Sports and LiveScore.', "the service's words, from the pages the search gave, in place of Claude's");
+    assert.equal(last.say, 'From BBC Sport.', 'a scene that had its caption read aloud keeps those words to say');
+    assert.deepEqual((await playOf(status.id)).checked, checked);
+    const page = await (await fetch(`${local}/r/${status.id}`)).text();
+    assert.match(page, /<p class="watch-checked" id="watch-checked"><span class="whole">Checked on 12 December\.<\/span> From: <a href="https:\/\/www\.skysports\.com\/football-scores-fixtures" rel="nofollow noopener noreferrer">Sky Sports<\/a> and <a href="https:\/\/www\.livescore\.com\/en\/football\/\?a=1&amp;b=&lt;2&gt;" rel="nofollow noopener noreferrer">LiveScore<\/a>\.<\/p>/);
+    // in the reel's own language, where it has one
+    answers = [{ ...scores, checked: { on: '2026-12-12', from: checked.from.slice(0, 1) } }];
+    const french = await outcome(await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example' }, body: JSON.stringify({ about: 'les scores', language: 'french' }) }));
+    assert.equal((await reels.reel(french.id)).scenes.at(-1).caption, 'Vérifié le 12 décembre. Source : Sky Sports.');
+    // and a reel that looked nothing up says nothing of it
+    answers = [scores];
+    const plain = await outcome(await ask('the offside rule'));
+    assert.equal(plain.checked, undefined);
+    assert.equal((await reels.reel(plain.id)).scenes.at(-1).caption, 'From BBC Sport.');
+    assert.equal((await playOf(plain.id)).checked, undefined);
+    assert.match(await (await fetch(`${local}/r/${plain.id}`)).text(), /<p class="watch-checked" id="watch-checked" hidden><\/p>/);
+  });
 
   it('says where to watch at once, and has Claude write the reel while the visitor waits there', async () => {
     let release;

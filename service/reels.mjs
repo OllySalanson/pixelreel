@@ -16,6 +16,7 @@ import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, plainName } from './daybook.mjs';
 import { narrationMs, timeline } from '../src/timing.js';
+import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { NOTE_MAX } from '../site/js/given.js';
 import { frameLayout } from '../scripts/video.mjs';
 
@@ -128,6 +129,20 @@ export function sketchOf(raw) {
 async function drawVideo(dir, out, progress = () => {}) {
   const { renderVideo } = await import('../scripts/video.mjs');
   await renderVideo(dir, out, { fps: 20, scale: VIDEO_SCALE, progress });
+}
+
+/**
+ * A reel that looked something up, with what it looked up said in its last caption, in its own
+ * language (checkedLine in site/js/checked.js): "Checked on 12 December. From: Sky Sports." That
+ * caption is the service's, made from the pages the search really gave, never Claude's. A last
+ * scene with no words to say had its caption read aloud, so it keeps those words to say.
+ */
+function withChecked(raw, checked, language) {
+  if (!Array.isArray(raw?.scenes) || !raw.scenes.length) return raw;
+  const last = raw.scenes.at(-1);
+  if (!last || typeof last !== 'object') return raw;
+  const said = last.say === undefined && typeof last.caption === 'string' ? { say: last.caption } : {};
+  return { ...raw, scenes: [...raw.scenes.slice(0, -1), { ...last, ...said, caption: checkedLine(checked, language) }] };
 }
 
 export class Reels {
@@ -411,24 +426,28 @@ export class Reels {
    * `language` is the language its words are in, for the narrator to read it in: one of
    * `languages`, or English; `narrator` is who reads it: one of `narrators`, or Peter;
    * `effort` is how much drawing it is given (pictured()), and `searches` how many web searches its writer made, for the day book. Null if the reel has gone, or is
-   * no longer waiting for its scenes.
+   * no longer waiting for its scenes. A reel that looked something up on the web comes with `checked` (site/js/checked.js):
+   * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
    */
   async write(id, given, { language = null, narrator = null, effort = 'medium', searches = 0 } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
     // nor is "improves", which is the connector's: the writer reads of it in the guide, and now and then says it of a reel it is putting right
-    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'improves') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
+    // nor "checked", the website writer's word of what it looked up, and when (only the writer's: Claude's own is never passed on)
+    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'improves') || Object.hasOwn(given, 'checked') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
     // stopped by whoever asked for it while it was written (DELETE, Stop on its page): nothing more is drawn for it
     if ((await this.status(id))?.state !== 'writing') {
       this.notes.delete(id);
       this.drafts.delete(id);
       return null;
     }
-    const { wishes = null, topic = null, general = null, ...rest } = takes ? given : {};
+    const { wishes = null, topic = null, general = null, checked: said = null, ...rest } = takes ? given : {};
     delete rest.improves;
+    const checked = checkedOf(said);
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
-    const { raw, missing, drawing } = await this.pictured(takes ? rest : given, effort);
+    const pictured = await this.pictured(takes ? rest : given, effort);
+    const { missing, drawing } = pictured, raw = checked ? withChecked(pictured.raw, checked, this.languages.includes(language) ? language : 'english') : pictured.raw;
     const reel = this.check(raw);
     const status = await this.status(id);
     if (status?.state !== 'writing') return null;
@@ -439,6 +458,7 @@ export class Reels {
     if (narrator && narrator !== 'peter' && this.narrators.includes(narrator) && NARRATORS[narrator]) written.narrator = narrator;
     if (drawing) written.drawing = drawing;
     if (general === true) written.general = true;
+    if (checked) written.checked = checked;
     await this.store.put(`reels/${id}/reel.json`, JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic, searches });
     await this.save(written);
