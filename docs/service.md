@@ -410,7 +410,8 @@ asked, such as `?shared`):
 - **Type**, or press the **microphone** and say it, or **paste** anything into the box: a
   link, the transcript of a meeting, some writing, a question. Here it may be as long as a
   piece of writing (60,000 letters). Enter makes the reel (Shift and Enter starts a new
-  line), as does **Make it**.
+  line), as does **Make it**. Pressing into the box or typing in it while the microphone
+  listens stops it, keeping what it heard, so a word heard wrong can be put right.
 - **A link** pasted alone into the empty box shows as one line of its site and its page's
   name, not as an address broken over many lines (see [The box](#the-box)). Words written
   after it go with it, as what to ask about it.
