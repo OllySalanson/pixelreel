@@ -614,6 +614,11 @@ worked out from the logs: look for lines that start `try:`.
 
 A go that cost nothing is not counted against the visitor: a file turned away before Claude
 saw it, a PDF that was too long, or Claude being busy.
+A reel Claude wrote wrongly twice (it failed the checks, and again once told what was wrong)
+is not counted against the visitor's hour either, as that was Claude's doing; the day still
+counts it, as both calls were paid for, so the day's limit still caps what it can cost. Each
+one is logged with the checks it failed, never what the reel said (`try: <id> written wrongly
+twice: scene 1: picture.type must be one of: …`).
 
 How it is kept safe:
 
