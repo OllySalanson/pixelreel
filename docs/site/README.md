@@ -6710,3 +6710,37 @@ they were not checked by speech-to-text this time.
 | Top: the home page on a computer, before (left: By invitation, the big words, three big buttons and the intro reel beside them) and now (right: the big words and the box in one column, Try one under it). Below, on a 390 phone: before, now, what is under the box for someone new, and on a phone held on its side |
 | --- |
 | ![Six pictures of Pixel Reel's home page at night. Top left, a computer before: a tag saying By invitation, for now. Hello., Watch it. Don't read it. in big letters, gold Make a pixel reel now, cream Add Pixel Reel to Claude, a line about Claude plans, Watch this whole page, and a player beside them, What is Pixel Reel?. Top right, the same page now: the big words and one line under them in a column in the middle, and a framed box called Make a reel with a line saying A link, a question, anything, a paperclip, a microphone and Make it, Drawing under it and four things to try, two by two. Below, four phones: the old page with its tag, words and player; the new page with the box and two things to try, the hills under them; Watch one first, the pension letter's player on cream; and a phone on its side with the big words on one line and Make it on the first screen.](log/v337-home-rebuilt.jpg) |
+
+### Version 338
+
+- **The waiting screen in place: Reelie draws the reel while it is made, the steps light up
+  under it, and it plays by itself.** The third step of the site flow report's Direction A.
+  A reel's page used to show Reelie standing still over a WRITING sign while it was made, its
+  four buttons switched off under it, and once it could be played it said "Your reel is
+  ready. Press Play to watch it." Now the player's screen is the making
+  (`site/js/making.js`): Reelie at an easel draws each scene's picture as soon as Claude has
+  written it, holds it up, and sends it into a film strip along the foot of the screen, a
+  frame for every scene written. While it is read the paper shows lines of writing with a gold
+  line going down them, and while Peter records, the scene he is on stands on the easel and
+  its frame is gold. Where the buttons will be, the steps light up in turn: Read, Write,
+  Record, Draw, Play, each with its picture and only the word of the one it is at, in gold.
+  The buttons keep their room under them, out of sight, so nothing moves when it can be
+  played. Where the word will not fit beside the pictures (320 wide, the biggest
+  OpenDyslexic spaced widest), the steps are only their pictures, as the line above them
+  says the same in words. Draw comes after Record, not before as the report had it: the
+  pictures nobody had are drawn while Peter records, and the reel waits only for those. Made
+  from the home page's box or beside a reel, or as Simpler or Shorter, it starts by itself
+  once it can, with its sound, while the page can be seen. Chrome lets it, as the press that
+  made it carries over to the reel's page; Safari does not, so a press anywhere on the page
+  while it waits lets it there, and without one it says Press Play as before. A link opened
+  cold never plays by itself. With pictures held still, every picture known is in the strip
+  at once. A reel that could not be made, or has gone, shows its sign as before, without the
+  steps. Looked at in Chromium at 390 by 844, 320 by 700 and 1280 by 800, while it was
+  written, recorded, ready and gone: `scripts/site-fit.js` (all 27 settings) and
+  `scripts/site-press.js` on a reel's page while it was made. Sound after Make it checked
+  with Chrome's own autoplay rule and finger taps (docs/service.md, "While it is made"); not
+  on a real iPhone.
+
+| Top: a reel's page on a computer while Claude writes it, before (left: Reelie over a WRITING sign, four buttons off under the picture) and now (right: Reelie at an easel, the scenes' pictures in a film strip, the steps under the picture). Below, on a 390 phone: before, now, the steps as pictures only at 320 with the biggest letters, and a reel that has gone |
+| --- |
+| ![Six pictures of a Pixel Reel reel's page at night. Top left, a computer before: in the player, Reelie stands over a gold sign saying WRITING..., and under the picture Your reel, Claude is writing it: about half a minute, and four dim buttons, Back, Play, Next and Sound on. Top right, the same page now: Reelie stands beside a wooden easel with a blank sheet and a pencil, a film strip along the foot of the picture holds five small scene pictures with a sixth on its way to it, and under the picture Why the sky is blue, Claude is writing it: 6 scenes so far, and a row of five small pictures joined by dashes, a page, a pencil with the word Write in gold, a microphone, a picture and a play arrow. Below, four phones: the old wait with WRITING... and the four dim buttons; the new wait with the easel showing a sun and a rainbow, the strip and the steps; a narrow phone with big widely spaced letters and the steps as five pictures alone; and a reel that has gone, Reelie over a sign saying THIS REEL HAS GONE and no steps.](log/v338-making.jpg) |

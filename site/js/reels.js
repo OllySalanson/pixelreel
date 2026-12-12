@@ -133,6 +133,28 @@ export function waitingFor(play, waited = 0) {
   }
 }
 
+/**
+ * The steps of making a reel, in the order they happen: Claude reads what was given and
+ * writes the scenes, Peter records them, the pictures nobody had are drawn (while he records,
+ * and the reel waits for them after: Drawing, in the box), and it plays.
+ */
+export const STEPS = [['read', 'Read'], ['write', 'Write'], ['record', 'Record'], ['draw', 'Draw'], ['play', 'Play']];
+
+/**
+ * Which of STEPS a reel is at, by what the service says of it (play.json): its index, or
+ * null when that cannot be said (the service could not be reached), which leaves the steps
+ * as they were.
+ */
+export function stepOf(play) {
+  switch (play?.state) {
+    case 'writing': return play.written > 0 ? 1 : 0;
+    case 'queued': return 2;
+    case 'recording': return play.drawing > 0 ? 3 : 2;
+    case 'ready': return 4;
+    default: return null;
+  }
+}
+
 /** Where the browser keeps, for the move to a reel's page, that its poster was pressed there to play it. */
 export const ASKED_TO_PLAY = 'pixelreel-play';
 /** How long that lasts: the time it takes a page to come, not a visit a minute later by some other way. */

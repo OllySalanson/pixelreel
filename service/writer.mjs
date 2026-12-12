@@ -140,8 +140,8 @@ const askAgain = (source) => (source.kind === 'words' ? ask(source)
  * gave (`source`, from sourceOf in service/try.mjs) and gives back the reel as data, not yet
  * checked. With `before` (its last answer: a reel, or the words of a reply that could not
  * be read) and `problems` (what was wrong with it), it asks for a corrected one. A reply
- * that cannot be read as a reel is sent back once, by itself, to be put right. `onProgress({ title, scenes })` is told how far
- * Claude has got as it writes: the reel's name, and how many scenes so far (writtenSoFar in
+ * that cannot be read as a reel is sent back once, by itself, to be put right. `onProgress({ title, scenes, done })` is told how far
+ * Claude has got as it writes: the reel's name, how many scenes so far, and those written whole (writtenSoFar in
  * service/try.mjs). write.fits(source) is asked first: it measures a
  * PDF, for nothing, and turns it away if reading it would take more than `maxInputTokens`,
  * which is what bounds the cost of one reel. `log` is told how many tokens each reel took,
@@ -175,7 +175,7 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
       messages.push({ role: 'assistant', content: typeof before === 'string' ? before : JSON.stringify(before) });
       messages.push({ role: 'user', content: `That reel has problems. Fix every one, and reply with the whole corrected reel as JSON:\n- ${problems.join('\n- ')}` });
     }
-    let response, told = '0 null';   // what whoever is waiting was last told: no scenes, and no name
+    let response, told = '0 0 null';   // what whoever is waiting was last told: no scenes, none of them whole, and no name
     for (let turn = 0; ; turn++) {
       // the reply is read as it is written, so that whoever is waiting can be told how far it has got
       response = await call(() => client.beta.messages.stream({
@@ -192,7 +192,7 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
         ...(!before && hasLink(source) ? { tools: [{ type: PAGE_READER, name: 'web_fetch', max_uses: 1, max_content_tokens: PAGE_TOKENS }] } : {}),
         messages
       }).on('text', (_more, text) => {
-        const so = writtenSoFar(text), now = `${so.scenes} ${so.title}`;
+        const so = writtenSoFar(text), now = `${so.scenes} ${so.done.length} ${so.title}`;
         if (now !== told) { told = now; onProgress(so); }   // only when there is news
       }).finalMessage());
       log(`try: ${source.kind}${source.file ? ` with a ${source.file.kind}` : ''}${source.language ? ` in ${source.language}` : ''}, ${took(response.usage)} (${response.model})`);

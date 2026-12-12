@@ -71,8 +71,9 @@ const pacedUtterance = (clock) => window.SpeechSynthesisUtterance && class exten
  * they wrap as they will.
  */
 function pairKeys(keys) {
+  fitSteps(keys.querySelector(':scope > .reel-steps'));
   keys.classList.remove('paired', 'wordy');
-  const shown = [...keys.children].filter((button) => button.offsetWidth);
+  const shown = [...keys.children].filter((button) => button.tagName === 'BUTTON' && button.offsetWidth);   // not the steps over them while a reel is made (watch.js)
   if (shown.length !== 4 || new Set(shown.map((button) => button.offsetTop)).size === 1) return;
   // a button too narrow for its words, or one so wide for them that its column pushes the
   // pair out past the player's edge
@@ -81,6 +82,18 @@ function pairKeys(keys) {
   if (fits()) return;
   keys.classList.add('wordy');
   if (!fits()) keys.classList.remove('paired', 'wordy');
+}
+
+/**
+ * The steps over the buttons while a reel is made (watch.js), where the word of the step it is
+ * at will not fit beside their pictures (a narrow phone, the biggest letters spaced widest):
+ * `crowded`, they are only the pictures, and the word is said to a screen reader alone. The
+ * line under the picture says the same in words.
+ */
+function fitSteps(steps) {
+  if (!steps) return;
+  steps.classList.remove('crowded');
+  if (steps.scrollWidth > steps.clientWidth + 1) steps.classList.add('crowded');
 }
 
 /**
