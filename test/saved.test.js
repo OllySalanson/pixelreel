@@ -7,7 +7,7 @@ import { after, describe, it } from 'node:test';
 import { STAND_IN, plainCards } from '../service/bank.mjs';
 import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
-import { RateLimit } from '../service/limits.mjs';
+import { KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy } from '../service/saved.mjs';
 import { createService } from '../service/server.mjs';
@@ -45,14 +45,14 @@ const fakeVideo = async (dir, out) => writeFile(out, 'an mp4');
 const fakePicture = async () => Buffer.from('a png');
 
 /** A service of its own, in a folder of its own, with a writer that notes what it was asked. */
-function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, log = () => {}, general = () => undefined } = {}) {
+function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined } = {}) {
   const store = new DiskStore(join(tmp, name));
   const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture });
   const asked = [];
   const hold = { until: null };   // a test may hold the writer back
   const writer = async (source) => { asked.push(source); await hold.until; const says = general(source.notes[0]); return { ...reelOf(source.notes[0]), ...(says === undefined ? {} : { general: says }) }; };
   writer.made = made;
-  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, log, kept: { every: 2, patience: 5000, ...kept } });
+  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, kept: { every: 2, patience: 5000, ...kept } });
   return { store, reels, asked, hold, writer, server };
 }
 
@@ -231,21 +231,54 @@ describe('the things to try, kept ready', () => {
     assert.equal(asked.length, before + 1, 'only the one was written');
   });
 
-  it('count towards the visitor\'s hour all the same, and one not kept yet is made and counted as anything else is', async () => {
-    const tries = new RateLimit({ perHour: 2, perDay: 100 });
-    const { reels, server } = service('hour', { limits: { tries } });
+  it('never count towards the visitor\'s hour, which is for reels Claude writes, and still play once it is used up', async () => {
+    // live's number: five free ones locked a curious visitor out of every reel for an hour, these included (bug hunt, 12 Dec 2026)
+    const tries = new RateLimit({ perHour: 5, perDay: 100 }), kept = new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity });
+    const { reels, asked, server } = service('hour', { limits: { tries, kept }, trustProxy: 1 });
     const local = await listening(server);
     const from = { 'x-forwarded-for': '203.0.113.30' };
+    await server.prebuild();
+    const before = asked.length;
+    for (const question of [...TRY_ONE, TRY_MORE[0]]) assert.equal((await tryWith(local, { notes: [question] }, from)).status, 200, question);
+    const sixth = await tryWith(local, { notes: [TRY_MORE[1]] }, from);
+    assert.equal(sixth.status, 200, 'a sixth thing to try plays as the five before it did');
+    assert.equal((await reels.status((await sixth.json()).id)).state, 'ready');
+    assert.equal(tries.check('203.0.113.30'), null, 'none of the six used any of the hour');
+    // five written ones use the hour up
+    for (const question of ['Why do owls hoot?', 'How do magnets work?', 'Why is grass green?', 'How do clouds float?', 'Why do we sleep?']) {
+      assert.equal((await tryWith(local, { notes: [question] }, from)).status, 200, question);
+    }
+    await server.written();
+    await reels.idle();
+    assert.equal(asked.length, before + 5, 'only the typed ones were written');
+    // a sixth typed one is turned away in one line, with the ones that are ready under it, as a full day is (notes.js)
+    const over = await tryWith(local, { notes: ['How do bats see?'] }, from);
+    assert.equal(over.status, 429);
+    assert.deepEqual(await over.json(), { error: 'No more reels just now. That is 5 in the last hour from here. Try again in 60 minutes.', full: true, hour: true });
+    // and those still play
+    const ready = await tryWith(local, { notes: [TRY_MORE[2]] }, from);
+    assert.equal(ready.status, 200);
+    assert.equal((await reels.status((await ready.json()).id)).state, 'ready');
+    assert.equal(asked.length, before + 5);
+  });
+
+  it('one not kept yet is written and counted as anything else is, and a script cannot fill the store with copies', async () => {
+    const tries = new RateLimit({ perHour: 2, perDay: 100 }), kept = new RateLimit({ perHour: 3, perDay: Infinity });
+    const { reels, server } = service('copies', { limits: { tries, kept }, trustProxy: 1 });
+    const local = await listening(server);
+    const from = { 'x-forwarded-for': '203.0.113.31' };
     assert.equal((await tryWith(local, { notes: [TRY_ONE[0]] }, from)).status, 200, 'none is kept yet: it is written');
     await server.written();
     await reels.idle();
     assert.equal(tries.made(), 1, 'and counted towards the day');
+    assert.equal(kept.check('203.0.113.31'), null, 'nor did it use a copy');
     await server.prebuild();
-    assert.equal((await tryWith(local, { notes: [TRY_ONE[1]] }, from)).status, 200);
-    assert.equal(tries.made(), 1, 'a kept one is not');
-    const over = await tryWith(local, { notes: [TRY_ONE[2]] }, from);
-    assert.equal(over.status, 429);
-    assert.match((await over.json()).error, /^No more reels just now\. That is 2 in the last hour from here\./, 'the hour is the visitor\'s, kept or not');
+    for (const question of TRY_ONE.slice(1)) assert.equal((await tryWith(local, { notes: [question] }, from)).status, 200, question);
+    assert.equal(tries.made(), 1, 'a kept one is not counted towards the day');
+    const over = await tryWith(local, { notes: [TRY_MORE[0]] }, from);
+    assert.equal(over.status, 429, 'past the copies\' own hour');
+    assert.match((await over.json()).error, /^No more reels just now\. That is 3 in the last hour from here\./);
+    assert.equal((await tryWith(local, { notes: [TRY_MORE[0]] }, { 'x-forwarded-for': '203.0.113.32' })).status, 200, 'each visitor has their own');
   });
 
   it('are written afresh for anything a kept reel would not answer', async () => {

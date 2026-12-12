@@ -575,8 +575,10 @@ out again puts that back; their link and words stay kept on the device, for when
 back. The
 box beside a reel, which has no things to try, says the same line with **Watch one that is
 ready**, which opens the home page's box with them (`/#ready`). `/try` answers such a day
-with `429` and `{ "error": FULL_SAYS, "full": true }`; the visitor's own hour, used up,
-is still said as it was.
+with `429` and `{ "error": FULL_SAYS, "full": true }`. A visitor's own hour, used up, is
+the same, in its own line ("No more reels just now. That is 5 in the last hour from here.
+Try again in 60 minutes.") with Ready now under it: `{ "error": ..., "full": true, "hour": true }`.
+The things to try count towards neither, so they always play.
 
 A link that could not be made into a reel comes back to the home page's box (Try something
 else on its page) and is said in one line too, "That link did not work. Try words
@@ -802,10 +804,14 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
 - **A press gives the visitor a reel of their own, copied from the kept one**: their own
   address, their own key to delete it with, kept 30 days from that day like any reel.
   Nothing is written, drawn or recorded, so `/try` answers with a reel that is ready and its
-  page opens on Play, with its video there to share. It still counts as one of the visitor's
-  reels for the hour, as a copy takes room, but never the day's, which is a cap on what
-  Claude costs: so they still play once the day's are all made, and the box offers them then
+  page opens on Play, with its video there to share. It counts towards neither the visitor's
+  hour nor the day's, which are caps on what Claude costs: so they still play once either is
+  used up, and the box offers them then
   ([When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days)).
+  (Until 12 Dec 2026 they counted towards the hour, and five of them locked a curious visitor
+  out of every reel, these included, for an hour.) As each copy takes room in the store, a
+  visitor may be given at most 60 in an hour (`KEPT_PER_HOUR` in `service/limits.mjs`), far
+  past what anybody watches, so a script cannot fill it.
 - **Only what a kept reel answers.** One note that is the question, whatever its capitals,
   spaces or last question mark (`tidy`), in English with Peter reading. Another language,
   another narrator, a file with it, a second note, or a reel that follows another is written
@@ -949,7 +955,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email` or `print`), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

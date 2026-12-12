@@ -42,7 +42,7 @@ import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
 import { createBank, keptBank } from './bank.mjs';
 import { Hearing } from './hear.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, RateLimit } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, KEPT_PER_HOUR, RateLimit } from './limits.mjs';
 import { NARRATORS, recordWith, Reels } from './reels.mjs';
 import { PICTURE_MODES } from './mcp.mjs';
 import { createService } from './server.mjs';
@@ -130,6 +130,8 @@ const limits = {
   reels: new RateLimit({ perHour: setting('PIXELREEL_REELS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared }),
   videos: new RateLimit({ perHour: setting('PIXELREEL_VIDEOS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared }),
   tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: setting('PIXELREEL_TRIES_PER_DAY', 30), campaign }),
+  // reels given from one kept ready, which cost nothing and are not the tries' (saved.mjs): only so a script cannot fill the store with copies
+  kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }),
   // pieces of a note said aloud, a few seconds each: about half an hour of speaking an hour, for each visitor
   hearing: new RateLimit({ perHour: 1200, perDay: 20000 })
 };

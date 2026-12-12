@@ -622,7 +622,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const data = clip ? await base64Of(clip.file) : null;
       const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(noteRequest(id, notes, { first, storage, data, effort: drawing() })) });
       const answer = await res.json().catch(() => ({}));
-      if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true });
+      if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true });
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
@@ -640,7 +640,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       location.assign(answer.watch);
     } catch (err) {
-      step('make_failed', err.full ? { why: 'full' } : {});
+      step('make_failed', err.full ? { why: err.hour ? 'hour' : 'full' } : {});
       busy = false;
       if (err.full) offerReady(err.message);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
@@ -649,7 +649,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
 
   /**
-   * Says `line` (the day's reels are all made, or a link did not work) and offers what can be watched instead, so a reel
+   * Says `line` (the day's reels are all made, the visitor's hour is used up, or a link did not work) and offers what can be watched instead, so a reel
    * that cannot be made is never a dead end (Olly, 11 Dec 2026). On the home page that is the things to try, each kept
    * ready, called Ready now and shown whatever is in the box; a press of one puts that aside. Elsewhere it is a way to them.
    */

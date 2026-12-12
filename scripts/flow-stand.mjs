@@ -17,7 +17,9 @@
 // plays at once and anything typed is waited for: PIXELREEL_FLOW_READY=0 has them made when
 // pressed, as anything else is (and so does a real video, unless it is 1). Reels are kept in
 // a fresh folder that goes when it stops. PIXELREEL_TRIES_PER_DAY sets how many may be made
-// in a day (default 10,000), to walk a day that is full: 1 fills it with one reel; and
+// in a day (default 10,000), to walk a day that is full: 1 fills it with one reel;
+// PIXELREEL_TRIES_PER_HOUR how many each visitor may have written in an hour (default 1,000;
+// live's is 5), to walk an hour that is used up; and
 // PIXELREEL_CAMPAIGN_DAYS with PIXELREEL_CAMPAIGN_TRIES_PER_DAY a campaign day, as live. A link to
 // an address in .invalid (https://nowhere.invalid/page) cannot be read, as Claude says of a
 // page that will not load, to walk a link that did not work.
@@ -26,7 +28,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { NARRATORS, Reels } from '../service/reels.mjs';
-import { campaignDays, RateLimit } from '../service/limits.mjs';
+import { campaignDays, KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
 import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -115,7 +117,8 @@ const reels = new Reels({
 const limits = {
   reels: new RateLimit({ perHour: 1000, perDay: 10000 }),
   videos: new RateLimit({ perHour: 1000, perDay: 10000 }),
-  tries: new RateLimit({ perHour: 1000, perDay: Number(process.env.PIXELREEL_TRIES_PER_DAY) || 10000, campaign: campaignDays(process.env.PIXELREEL_CAMPAIGN_DAYS, process.env.PIXELREEL_CAMPAIGN_TRIES_PER_DAY) }),
+  tries: new RateLimit({ perHour: Number(process.env.PIXELREEL_TRIES_PER_HOUR) || 1000, perDay: Number(process.env.PIXELREEL_TRIES_PER_DAY) || 10000, campaign: campaignDays(process.env.PIXELREEL_CAMPAIGN_DAYS, process.env.PIXELREEL_CAMPAIGN_TRIES_PER_DAY) }),
+  kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }),
   hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
 };
 const server = createService({ reels, baseUrl, writer, limits, log, fresh: true });
