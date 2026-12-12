@@ -66,6 +66,15 @@ export function rememberTried(storage, made, offered) {
   }
 }
 
+/**
+ * The things to try in the order the arrow round beside Try one leaves them (`order`, those of them on the screen `shown`):
+ * those shown go to the end, as they were, and the next come up in their place. So no press shows the same ones again,
+ * and with eight to try they take turns, four at a time (two on a phone). Each is a part of the page, or its words.
+ */
+export function othersFirst(order, shown) {
+  return [...order.filter((one) => !shown.includes(one)), ...order.filter((one) => shown.includes(one))];
+}
+
 /** Where what the home page's box held waits, once its reel is asked for, until it is made. */
 const askedKey = (id) => `pixelreel-asked:${id}`;
 
@@ -372,6 +381,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const filer = document.getElementById('mynotes-file'), files = document.getElementById('mynotes-files');
   const trying = document.getElementById('mynotes-try');   // things to try, on the home page while nothing of the visitor's own is in the box
   const tries = [...trying?.querySelectorAll('button[data-try-note]') ?? []];
+  const turn = document.getElementById('mynotes-turn'), turnSays = document.getElementById('mynotes-try-says');   // other things to try
   const paper = document.getElementById('mynotes-paper'), globe = document.getElementById('mynotes-link'), crossed = document.getElementById('mynotes-cross');
   const draws = [...document.querySelectorAll('#mynotes-draw input')];   // Drawing: Low, Medium, High, where the service draws
   const storage = deviceStorage();
@@ -438,6 +448,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         one.disabled = busy;
         one.setAttribute('aria-pressed', String(one === ticked));
       }
+      if (turn) turn.disabled = busy;
     }
   }
 
@@ -876,6 +887,27 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       make.scrollIntoView({ block: 'nearest' });
     });
   }
+  // the arrow round at the end of Try one's row: the ones on the screen go to the end of the list, and the next come up in
+  // their place (othersFirst), said to a screen reader; the arrow goes round once, unless the page is to be still. One
+  // ticked is taken out of the box first, as a press of it again does: it goes out of sight with the rest. Nothing is
+  // made, and nothing is asked of the service (Olly, 12 Dec 2026).
+  turn?.addEventListener('click', () => {
+    if (busy || trying.hidden) return;
+    if (picked()) {
+      ({ link, words: box.value, clipped } = aside ?? { link: null, words: '', clipped: null });
+      aside = null;
+      says.textContent = '';
+      draw();
+      grow();
+      keep();
+    }
+    const list = trying.querySelector('.mynotes-try-list'), items = [...list.children];
+    const shown = () => [...list.children].filter((li) => li.getClientRects().length);
+    list.append(...othersFirst(items, shown()));
+    if (turnSays) turnSays.textContent = shown().map((li) => li.textContent.trim()).join(' ');
+    if (!calm()) turn.querySelector('.ico')?.animate?.([{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }], { duration: 450, easing: 'ease-out' });
+    settle();
+  });
   // a phone turned, or a window made narrower, may put a ticked one out of sight: it is then words in the line like any other
   if (trying && typeof ResizeObserver === 'function') new ResizeObserver(settle).observe(trying);
   // coming back to this page with Back finds the button ready again

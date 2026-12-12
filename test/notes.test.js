@@ -4,7 +4,7 @@ import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -329,8 +329,8 @@ describe('the box', () => {
     const make = sitePage('home', 'https://reels.example');
     const lookedIn = (script) => [...readFileSync(new URL(`../site/js/${script}`, import.meta.url), 'utf8').matchAll(/getElementById\('([a-z-]+)'\)/g)].map(([, id]) => id);
     for (const id of lookedIn('watch.js')) assert.ok(page.includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
-    // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty, are the home page's own
-    const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title'];
+    // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty (and their arrow round), are the home page's own
+    const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn', 'mynotes-try-says'];
     for (const id of lookedIn('notes.js')) {
       assert.ok(make.includes(` id="${id}"`), `notes.js: the home page has nothing called ${id}`);
       if (!own.includes(id)) assert.ok(page.includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);
@@ -372,6 +372,35 @@ describe('the things to try on the home page that a reel has been made of', () =
   it('are noted once a reel is begun from them, on the home page', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /rememberMine\(mineStorage\(\), answer\);\n\s+if \(trying\) rememberTried\(storage, notes, \[\.\.\.trying\.querySelectorAll\('button\[data-try-note\]'\)\]\.map\(\(one\) => one\.textContent\)\);/);
+  });
+});
+
+describe('the arrow round beside Try one', () => {
+  const eight = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  /** Presses it `times` over with `seen` of the list on the screen, as site.css shows the first ones; gives back what each press showed. */
+  const press = (seen, times) => {
+    let order = eight;
+    const showed = [order.slice(0, seen).join('')];
+    for (let i = 0; i < times; i++) {
+      order = othersFirst(order, order.slice(0, seen));
+      showed.push(order.slice(0, seen).join(''));
+    }
+    return { showed, order };
+  };
+
+  it('shows the next four on a wider screen, and the first four again after them, never the same four twice in a row', () => {
+    assert.deepEqual(press(4, 3).showed, ['abcd', 'efgh', 'abcd', 'efgh']);
+  });
+
+  it('goes through all eight two at a time on a phone', () => {
+    const { showed, order } = press(2, 4);
+    assert.deepEqual(showed, ['ab', 'cd', 'ef', 'gh', 'ab']);
+    assert.deepEqual(order, eight, 'and keeps every one of them');
+  });
+
+  it('keeps the order of those it puts last, and moves nothing when every one is on the screen', () => {
+    assert.deepEqual(othersFirst(['g', 'a', 'h', 'b', 'c'], ['g', 'h']), ['a', 'b', 'c', 'g', 'h']);
+    assert.deepEqual(othersFirst(['a', 'b'], ['a', 'b']), ['a', 'b']);
   });
 });
 

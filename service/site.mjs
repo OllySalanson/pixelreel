@@ -343,10 +343,14 @@ function keyIcon(rows) {
   return `<svg class="ico" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 }
 
-/** The keys of the box: a paperclip, a microphone, and the X that takes what was given with it (a link, a photo or a PDF) out of it again. */
+/**
+ * The keys of the box: a paperclip, a microphone, and the X that takes what was given with it (a link, a photo or a PDF)
+ * out of it again; and beside Try one, an arrow round, that shows other things to try (Olly, 12 Dec 2026).
+ */
 const NOTE_KEYS = {
   clip: ['..XXXXXX..', '.XXXXXXXX.', 'XX......XX', 'XX......XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', '....XX..XX', '....XXXXXX', '.....XXXX.'],
   x: ['XX......XX', 'XXX....XXX', '.XXX..XXX.', '..XXXXXX..', '...XXXX...', '...XXXX...', '..XXXXXX..', '.XXX..XXX.', 'XXX....XXX', 'XX......XX'],
+  turn: ['...XXXX..X', '.XXXXXXXXX', '.XX...XXXX', 'XX...XXXXX', 'XX........', 'XX......XX', 'XX......XX', '.XX....XX.', '.XXXXXXXX.', '...XXXX...'],
   mic: ['...XXXX...', '...XXXX...', '...XXXX...', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX..XX..XX', 'XXX....XXX', '.XXXXXXXX.', '....XX....', '....XX....', '..XXXXXX..', '..XXXXXX..']
 };
 
@@ -415,7 +419,8 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['calendar', 'Gon
  * On the home page, while there is nothing of the visitor's own in it, it has things to try (TRY_ONE) with it: a
  * first-timer sees at once what can go in, and one press puts it in the box, ticked where it is, for Make it to make
  * (nothing a visitor picks makes a reel by itself: Olly, 26 Nov 2026). TRY_MORE wait under them, out of sight, for
- * someone who has made a reel of one already.
+ * someone who has made a reel of one already, or who presses the arrow round at the end of Try one's row: that shows the
+ * next ones instead, and makes nothing (Olly, 12 Dec 2026). What it shows is said, out of sight, to a screen reader.
  * Where the service draws the pictures it lacks (`draws`), a line of three under the box beside a reel says how much
  * drawing the next reel gets: Low, Medium or High (EFFORTS in given.js), Medium unless chosen (Olly, 11 Dec 2026). They
  * are radio buttons, so the arrow keys move between them and a screen reader says "Drawing, Medium, 2 of 3", and
@@ -459,10 +464,14 @@ export function notesHtml(first = false, { shown = false, draws = false, again =
     <p class="mynotes-again-says" id="watch-again-says" role="status"></p>
   </div>`}${first ? `
   <div class="mynotes-try" id="mynotes-try">
-    <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
+    <div class="mynotes-try-head">
+      <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
+      <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}</button>
+    </div>
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
       ${[...TRY_ONE, ...TRY_MORE].map((words) => `<li><button class="mynotes-try-one" type="button" data-try-note>${escapeHtml(words)}</button></li>`).join('\n      ')}
     </ul>
+    <p class="sr-only" id="mynotes-try-says" role="status"></p>
   </div>` : ''}
   <template id="mynotes-paper">${spriteSvg(ICONS.document, { scale: 2 })}</template>
   <template id="mynotes-link">${spriteSvg(ICONS.world, { scale: 2 })}</template>

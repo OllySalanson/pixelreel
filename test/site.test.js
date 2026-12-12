@@ -3681,7 +3681,8 @@ describe('the box', () => {
   it('has things to try under the box on the home page, each put in the box with a press, ticked where it is, and not made', () => {
     const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.home)?.[1];
     assert.ok(tries, 'the home page has them');
-    assert.match(tries, /^\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/);
+    assert.match(tries, /^\s*<div class="mynotes-try-head">\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<\/div>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and at the end of its row the arrow round, named and with no words beside it');
+    assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
     assert.equal(new Set(ones).size, 8);
@@ -3698,6 +3699,13 @@ describe('the box', () => {
     assert.match(press, /const again = picked\(\) === one;\s*if \(again\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;\s*\} else \{\s*if \(!aside && !picked\(\) && \(link \|\| clipped \|\| box\.value\.trim\(\)\)\) aside = \{ link, words: box\.value, clipped \};\s*link = null;\s*clipped = null;\s*box\.value = tidyNote\(one\.textContent, \{ first \}\);/, 'another press puts that one in instead, the same one again takes it out, and puts back what it was picked over (offered in place of a reel that cannot be made)');
     assert.match(press, /if \(again\) return;(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
     assert.doesNotMatch(press, /makeFrom|make\.click/);
+    // the arrow round shows the next ones, takes a ticked one out of the box as it goes out of sight, and asks the service nothing (Olly, 12 Dec 2026)
+    const turned = /\n {2}turn\?\.addEventListener\('click', \(\) => \{[\s\S]*?\n {2}\}\);/.exec(notes)?.[0] ?? '';
+    assert.match(turned, /if \(busy \|\| trying\.hidden\) return;\s*if \(picked\(\)\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;/);
+    assert.match(turned, /list\.append\(\.\.\.othersFirst\(items, shown\(\)\)\);\s*if \(turnSays\) turnSays\.textContent = /);
+    assert.match(turned, /if \(!calm\(\)\) turn\.querySelector\('\.ico'\)\?\.animate\?\.\(/, 'it goes round once, unless the page is to be still');
+    assert.doesNotMatch(turned, /makeFrom|make\.click|fetch|count\(|step/);
+    assert.match(notes, /\n {6}if \(turn\) turn\.disabled = busy;/);
     // the one pressed stays where it was, ticked, while its words are all there is in the box
     assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && one\.textContent\.trim\(\) === box\.value\.trim\(\) && one\.getClientRects\(\)\.length\) \?\? null : null\);/, 'only one this screen shows');
     assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = !offering && !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it, unless they are offered in its place');

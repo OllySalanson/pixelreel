@@ -7043,3 +7043,23 @@ they were not checked by speech-to-text this time.
 | Top: a computer while Peter reads, before (left, "Peter is recording scene 3 of 6.") and now (right, "Peter is reading it aloud: scene 3 of 6."). Below, on a 390 phone: while it is written, before and now, and while it is read aloud, before and now. |
 | --- |
 | ![Six pictures of a reel's page while it is made, Reelie by an easel under a film strip. Top left, a computer before: under Why the sky is blue, Peter is recording scene 3 of 6. Top right, the same now: Peter is reading it aloud: scene 3 of 6. Bottom, four phones: Claude is writing it: 4 scenes so far. on two lines; Writing it: 4 scenes so far. on one; Peter is recording scene 3 of 6. on two; Peter is reading it aloud: scene 4 of 6. on two.](log/v351-wait-words.jpg) |
+
+### Version 352
+
+- **Other things to try, at the end of Try one's row.** Olly, 12 Dec 2026, on pixelreel.pro:
+  a refresh button on the same row as Try one, at its right, that swaps the four for others.
+  It is an arrow round, drawn as the box's X is (`NOTE_KEYS.turn` in `service/site.mjs`),
+  named "Show others" and with no words beside it. A press puts the ones on the screen at the
+  end of the list and brings up the next (`othersFirst` in `site/js/notes.js`): with eight to
+  try, four at a time on a computer take turns, and a phone's two go through all eight before
+  the first come back, so no press shows the same ones again. The arrow goes round once,
+  unless the page is to be still, and what it brought up is said to a screen reader. One
+  ticked is taken out of the box first, as pressing it again does, as it goes out of sight.
+  It makes nothing and asks the service nothing: the eight are kept ready. Its key reaches
+  over the gaps above and below the row, so the panel is no taller. Looked at on the flow
+  stand at 1280 by 800 and 390 by 844: `scripts/site-fit.js` (all 27 settings) and
+  `scripts/site-press.js` all well.
+
+| Top, on a computer: before (left), now (middle) with the arrow round at the end of Try one's row, and after a press (right), the other four. Below, on a 390 phone: before, now, and after a press, the next two. |
+| --- |
+| ![Six pictures of the home page's box. Top left, before: Try one and four questions, Why do cats knead blankets?, How does a plane stay up?, Why is yawning catching? and How do bees make honey?. Top middle: the same, with a small round arrow at the right end of the Try one row. Top right, after it is pressed: Why is the sea salty?, How do fireflies glow?, Why do onions make you cry? and How does a fridge keep cold?. Bottom, three phones: before, two questions under Try one; now, with the round arrow at the end of its row; after a press, Why is yawning catching? and How do bees make honey?.](log/v352-try-others.jpg) |
