@@ -1158,21 +1158,24 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 @container (min-width: 32rem) { .mynotes-try-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* the first four (two on a phone): the rest wait for someone who has made a reel of one of them already, which boot.js puts last */
 .mynotes-try-list > li:nth-child(n + 5) { display: none; }
-/* its + in a room as wide as a key, gold at night, and its words beside it */
+/* its arrow up into the box in a room as wide as a key, gold at night, and its words beside it: a + read as "add to
+   basket" and kept Maureen from them, and Kayla pressed one to play it (usability test, 12 Dec). Drawn as the keys are
+   (two pixels to one of the arrow), as the tick in its place is */
 .mynotes-try-one { display: flex; align-items: center; gap: 0.25rem; width: 100%; min-height: 2.75rem; padding: var(--u) calc(var(--u) * 2) var(--u) var(--u);
   font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); text-align: left; color: var(--box-ink);
   background: var(--box-chip); border: 0; border-radius: 0; box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-chip-line); cursor: pointer; -webkit-tap-highlight-color: transparent;
   text-wrap: balance; }   /* a question on two lines as two halves: "up?" stood alone under How does a plane stay on a 360 phone (round P1) */
-.mynotes-try-one::before { content: '+'; content: '+' / ''; flex: none; min-inline-size: 2.75rem; text-align: center; font: 1.75rem/1 var(--pixel); color: var(--box-mark); }
-/* the one put in: a tick in place of its +, drawn as the keys are (two pixels to one of the tick in
-   src/pictures.js), and a frame in the colour of the + in place of its own, so it is no bigger than the rest */
+.mynotes-try-one::before { content: ''; flex: none; align-self: stretch; min-inline-size: 2.75rem; background: var(--box-mark);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v1h-2zM2 1h4v1h-4zM1 2h6v1h-6zM0 3h8v1h-8zM3 4h2v5h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 4) calc(var(--u) * 4.5) no-repeat; }
+/* the one put in: a tick in place of its arrow, drawn as the keys are (two pixels to one of the tick in
+   src/pictures.js), and a frame in the colour of the arrow in place of its own, so it is no bigger than the rest */
 .mynotes-try-one[aria-pressed='true'] { box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-mark); }
-.mynotes-try-one[aria-pressed='true']::before { color: transparent; background: var(--box-mark);
+.mynotes-try-one[aria-pressed='true']::before {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7' shape-rendering='crispEdges'%3E%3Cpath d='M9 0h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM7 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM1 4h2v1h-2zM5 4h2v1h-2zM2 5h4v1h-4zM3 6h2v1h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 5) calc(var(--u) * 3.5) no-repeat; }
 .mynotes-try-one:focus-visible { outline-offset: calc(var(--u) * -1); }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { display: none; } }
-/* where the box is narrow, the + in its own small room, the words with all they can have. The list is as wide as the box and its frame */
+/* where the box is narrow, the arrow in its own small room, the words with all they can have. The list is as wide as the box and its frame */
 .mynotes-try { container-type: inline-size; }
 @container (max-width: 16.5rem) {
   .mynotes-try-one { gap: 0.6rem; padding: var(--u) calc(var(--u) * 3); }
@@ -1760,6 +1763,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 @media (forced-colors: active) {
   .btn, .top-menu, .top-comfort, .reel-big, .reel-full, .reel-keys button, .poster,
   .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .mynotes-try-one { border: 2px solid ButtonText; }
+  .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }
   .top .top-make[aria-current="page"] { border-color: Highlight; }   /* the page someone is on: its gold frame is gone here */
   .pick input:checked + span, .voice-pick input:checked + span { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }

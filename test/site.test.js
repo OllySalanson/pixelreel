@@ -3694,12 +3694,15 @@ describe('the box', () => {
     assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && one\.textContent\.trim\(\) === box\.value\.trim\(\) && one\.getClientRects\(\)\.length\) \?\? null : null\);/, 'only one this screen shows');
     assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = !offering && !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it, unless they are offered in its place');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ ''; flex: none; min-inline-size: 2\.75rem;/);
+    // an arrow up into the box, never a +, which read as "add to basket" (usability test, 12 Dec): drawn, so it has no words for a screen reader
+    assert.match(css, /\.mynotes-try-one::before \{ content: ''; flex: none; align-self: stretch; min-inline-size: 2\.75rem; background: var\(--box-mark\);\s*mask: url\("data:image\/svg\+xml,[^"]+viewBox='0 0 8 9'[^"]+"\) center \/ calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\.5\) no-repeat; \}/);
+    assert.doesNotMatch(css, /\.mynotes-try-one::before \{ content: '\+'/);
+    assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*?\n {2}\.mynotes-try \.mynotes-try-one::before \{ forced-color-adjust: none; background: ButtonText; \}/, 'and in high contrast it is still there');
     assert.match(css, /\n\.mynotes-try \{ container-type: inline-size; \}\n@container \(max-width: 16\.5rem\) \{\n {2}\.mynotes-try-one \{ gap: 0\.6rem; padding: var\(--u\) calc\(var\(--u\) \* 3\); \}\n {2}\.mynotes-try-one::before \{ min-inline-size: calc\(var\(--u\) \* 5\); \}\n\}/);
     // on a phone the room inside the panel's edges does not grow with the letters (round P12 on a phone, Maureen)
     assert.match(css, /\n@media \(max-width: 30rem\) \{ \.mynotes \{ padding-inline: calc\(var\(--u\) \* 3\); \} \}/);
     assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--box-mark\); \}/);
-    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{ color: transparent; background: var\(--box-mark\);\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
+    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
     // as wide as the panel, never as wide as a long word (1.5 pixels too wide, it scrolled sideways)
     assert.match(css, /\n\.mynotes-try \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes-try-list \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
@@ -5114,7 +5117,7 @@ describe('what a screen reader says on the site', () => {
   it('says none of the marks the stylesheet draws', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const drawn = [...css.matchAll(/content: '([^']+)';( content: '\1' \/ '';)?/g)];
-    assert.ok(drawn.length >= 6, 'the marks are found');
+    assert.ok(drawn.length >= 5, 'the marks are found');
     for (const [, mark, silent] of drawn) assert.ok(silent, `the mark '${mark}' is drawn, and said: give it the words '' after a slash`);
   });
 
