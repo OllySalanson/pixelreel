@@ -25,3 +25,9 @@ Keep the topics as they are: a run is only worth comparing with another on the s
 `runs/before-bank` and `runs/bank` are the six questions on 11 Dec 2026, before the picture
 bank and with it (`--draw medium`, 115 pictures in the bank): before, the bees reel had no bee
 in it and a cat was the outline of a person.
+`runs/puzzled` is not a topic run: it is two live reels that puzzled people in the usability
+test of 12 Dec 2026, kept as the service made them (each names its link and what puzzled), for
+the critic to be tried on (`npm run bench -- look puzzled`, then `sheet puzzled puzzled-looked`):
+a second sun on the grass beside an Earth the same size, Reelie saying "Happy birthday!" when
+nobody has a birthday, and alarms ringing through their own labels. `test/critic.test.js` holds
+the free checks to finding the sun and the rings.

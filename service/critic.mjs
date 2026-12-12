@@ -1,6 +1,6 @@
 // The critic: before anyone watches a reel, its pictures are looked at. First the free checks,
 // rules a computer can test in no time (a label too long to sit under its thing, a move whose
-// cue Peter never says, a person who moves spot between scenes). Then one look: Claude is shown
+// cue Peter never says, a person who moves spot between scenes, a second sun, rings through a label). Then one look: Claude is shown
 // each scene drawn as it will play, twice, with what Peter says, and mends any picture that shows
 // the wrong thing, a thing standing for something it is not, or anything hard to read. It works
 // while Peter records, and may change pictures only: never a word, so the recording stands.
@@ -19,6 +19,8 @@ import { replyJson } from './try.mjs';
 /** The smallest a label is drawn at, and roughly how wide a letter of it is, in picture pixels. */
 const LABEL_SIZE = 10, LETTER = 0.48;
 const SPOT_GAP = SPOTS.left - SPOTS['far-left'];
+/** What a place draws in its sky of its own (src/stage.js, place): a reel's own moon takes the night's place, but nothing takes the sun's. */
+const SKY_HAS = { outside: 'sun' };
 
 /** The words of `cue` that Peter must say, in order, for its move to be timed to them. */
 const plainWords = (text) => spokenWords(text).map((w) => w.word);
@@ -45,6 +47,15 @@ export function freeChecks(raw, { widthOf = (text, size) => text.length * size *
       const room = Math.min(SPOT_GAP * 2 - 6, ...near.map((d) => d - 6));
       if (widthOf(th.label, LABEL_SIZE) > room) found.push(`${where}: the label "${th.label}" is too long to sit under "${th.id}" beside its neighbours; shorten it, or leave a spot between them`);
     }
+    // the places that draw something of their own: a second one of it puzzles (two suns, one on the grass)
+    for (const th of p.things) {
+      if (SKY_HAS[p.place] === th.is) found.push(`${where}: the place "${p.place}" has a ${th.is} in its sky already, so "${th.id}" makes two; choose a place without one (plain), or leave out "${th.id}"`);
+    }
+    // a thing up on the wall or in the air has its label close under it, where its rings run through it
+    for (const m of p.moves) {
+      const on = m.do === 'pulse' ? p.things.find((th) => th.id === m.on) : null;
+      if (on?.up && on.label) found.push(`${where}: the rings of the pulse on "${on.id}" run through its label "${on.label}", as it is up; stand it on the ground, or leave out its label or the pulse`);
+    }
     // the same person or thing, by its label, keeps its spot from scene to scene
     for (const th of p.things) {
       if (!th.label || th.up) continue;
@@ -68,7 +79,9 @@ const CRITIC = `You are the critic for Pixel Reel: short pixel-art explainers, o
 For each scene, ask: could someone who cannot read the labels tell what is happening, and is it what Peter says? Look for:
 - a thing standing for something it is not (a music note for an answer, a house for a computer, a cross on something that is not wrong);
 - a picture that shows a sign of the idea where a stage could show it happening;
-- things floating, overlapping, cut off or hard to make out, and labels that run into each other;
+- things floating, overlapping, cut off or hard to make out, and labels that run into each other or that rings, lines or the place itself run through;
+- a second of something the place shows already, such as a sun on the grass under the sky's own;
+- a speech bubble, or a thing, for something nobody in the reel has or does (a cake and "Happy birthday!" when nobody has a birthday): a picture shows the idea, not a passing remark;
 - a person shown as someone they are not, or the cast moving spots between scenes for no reason.
 Mend only what is wrong. Keep what works.
 

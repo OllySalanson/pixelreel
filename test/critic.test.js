@@ -45,6 +45,24 @@ describe('the free checks', () => {
     assert.ok(freeChecks(raw).some((f) => f.includes('too long to sit under')));
   });
 
+  it('find the faults that puzzled people in two live reels (bench/runs/puzzled): a second sun, and an alarm\'s rings through its label', async () => {
+    const puzzled = (name) => JSON.parse(readFileSync(new URL(`../bench/runs/puzzled/${name}.json`, import.meta.url), 'utf8')).reel;
+    const leap = freeChecks(puzzled('leap-years')), landlord = freeChecks(puzzled('landlord-safety'));
+    assert.ok(leap.some((f) => f.startsWith('scene 2: the place "outside" has a sun in its sky already')), leap.join(' | '));
+    for (const id of ['alarm', 'co']) assert.ok(landlord.some((f) => f.startsWith(`scene 6: the rings of the pulse on "${id}" run through its label`)), landlord.join(' | '));
+    // on the ground, a thing's rings stop above its label, and where the sky has no sun, a sun is the only one
+    const grounded = structuredClone(puzzled('landlord-safety'));
+    for (const th of grounded.scenes[5].picture.things) delete th.up;
+    assert.ok(!freeChecks(grounded).some((f) => f.includes('rings')));
+    // and the critic is shown what they found, beside the frames
+    const client = standIn([{ faults: [], pictures: [] }]);
+    await createCritic({ client })(puzzled('leap-years'));
+    assert.match(client.asked[0].messages[0].content.at(-1).text, /The free checks found:\n- scene 2: the place "outside" has a sun in its sky already/);
+    const plain = structuredClone(puzzled('leap-years'));
+    plain.scenes[1].picture = { ...plain.scenes[1].picture, place: 'plain' };
+    assert.ok(!freeChecks(plain).some((f) => f.includes('in its sky')));
+  });
+
   it('find nothing wrong with the guide\'s own example', () => {
     assert.deepEqual(freeChecks(reel), []);
   });
@@ -61,6 +79,8 @@ describe('the critic', () => {
     const shown = client.asked[0].messages[0].content;
     assert.equal(shown.filter((c) => c.type === 'image').length, reel.scenes.length * 2, 'two frames a scene');
     assert.match(client.asked[0].system, /Change pictures only: never a scene's title, caption or say/);
+    assert.match(client.asked[0].system, /a second of something the place shows already/);
+    assert.match(client.asked[0].system, /a speech bubble, or a thing, for something nobody in the reel has or does/);
   });
 
   it('keeps the words even when the reply changes them', () => {

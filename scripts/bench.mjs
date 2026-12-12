@@ -192,7 +192,8 @@ const SHEET = { gap: 12, head: 30, label: 20, max: 8, bg: '#0d1b2a', gold: '#ffc
 async function sheet(runs, { out, only }) {
   const { createCanvas } = await import('@napi-rs/canvas');
   const kept = runs.map(readRun);
-  const topics = (only ?? topicNames()).filter((t) => kept.some((k) => k[t]));
+  // the topics, or for runs of other reels (runs/puzzled) the reels they hold
+  const topics = (only ?? [...new Set([...topicNames(), ...kept.flatMap(Object.keys).sort()])]).filter((t) => kept.some((k) => k[t]));
   const stripH = SHEET.label + H + SHEET.gap, blockH = SHEET.head + runs.length * stripH;
   const width = SHEET.gap + SHEET.max * (W + SHEET.gap);
   const c = createCanvas(width, SHEET.gap + topics.length * blockH), g = c.getContext('2d');

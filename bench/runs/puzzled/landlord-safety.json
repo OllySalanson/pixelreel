@@ -1,0 +1,319 @@
+{
+ "topic": "landlord-safety",
+ "from": "https://pixelreel.pro/r/rZp0FNokPpEnevr3CnV49w",
+ "made": "2026-12-12",
+ "puzzled": "Jo: in the Fire scene the alarms ring through their own labels and the CO alarm sits by the window",
+ "seconds": 0,
+ "cents": 0,
+ "problems": [],
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Landlord safety",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "Landlord safety",
+    "caption": "What your landlord must keep safe.",
+    "say": "If you rent your home privately, your landlord has safety jobs to do. Here are the main ones.",
+    "picture": {
+     "type": "title",
+     "text": "SAFE TO RENT",
+     "sub": "Your landlord's duties"
+    }
+   },
+   {
+    "title": "The basic rule",
+    "caption": "The home must be safe and free from health hazards.",
+    "say": "The basic rule is simple. Your landlord must keep the place you live in safe, and free from health hazards.",
+    "picture": {
+     "type": "stage",
+     "place": "street",
+     "things": [
+      {
+       "id": "landlord",
+       "is": "person",
+       "spot": "left",
+       "label": "Landlord"
+      },
+      {
+       "id": "home",
+       "is": "house",
+       "spot": "middle",
+       "label": "Your home"
+      },
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "arrive",
+       "who": "landlord",
+       "cue": "your landlord must",
+       "at": 1.6
+      },
+      {
+       "do": "mark",
+       "on": "home",
+       "with": "tick",
+       "cue": "safe",
+       "at": 3.4
+      }
+     ]
+    }
+   },
+   {
+    "title": "Gas",
+    "caption": "A registered engineer checks gas appliances every year.",
+    "say": "For gas, a Gas Safe registered engineer must check each appliance and flue every year. You get a copy of the record.",
+    "picture": {
+     "type": "stage",
+     "place": "kitchen",
+     "things": [
+      {
+       "id": "eng",
+       "is": "man",
+       "wears": "hi-vis",
+       "spot": "left",
+       "label": "Gas Safe engineer"
+      },
+      {
+       "id": "boiler",
+       "is": "boiler",
+       "spot": "middle"
+      },
+      {
+       "id": "you",
+       "is": "person",
+       "spot": "right",
+       "label": "You"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "boiler",
+       "cue": "check each appliance",
+       "at": 2.2
+      },
+      {
+       "do": "mark",
+       "on": "boiler",
+       "with": "tick",
+       "cue": "every year",
+       "at": 3.6
+      },
+      {
+       "do": "send",
+       "what": "document",
+       "from": "eng",
+       "to": "you",
+       "cue": "copy of the record",
+       "at": 5
+      }
+     ]
+    }
+   },
+   {
+    "title": "The record",
+    "caption": "Copy before you move in, or within 28 days.",
+    "say": "That record must reach you before you move in, or within twenty eight days of the check.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "cal",
+       "is": "calendar",
+       "spot": "left",
+       "label": "Check day"
+      },
+      {
+       "id": "doc",
+       "is": "document",
+       "spot": "middle",
+       "label": "Gas record"
+      },
+      {
+       "id": "you",
+       "is": "person",
+       "spot": "right",
+       "label": "You"
+      }
+     ],
+     "moves": [
+      {
+       "do": "send",
+       "what": "document",
+       "from": "doc",
+       "to": "you",
+       "cue": "reach you",
+       "at": 0.6
+      },
+      {
+       "do": "count",
+       "on": "doc",
+       "to": 28,
+       "after": " days",
+       "cue": "twenty eight days",
+       "at": 2.4
+      }
+     ]
+    }
+   },
+   {
+    "title": "Electrics",
+    "caption": "Wiring and supplied appliances must be safe.",
+    "say": "The electrics must be safe too, like sockets and light fittings, and any cooker or kettle the landlord supplies.",
+    "picture": {
+     "type": "stage",
+     "place": "kitchen",
+     "things": [
+      {
+       "id": "socket",
+       "is": "socket",
+       "spot": "left"
+      },
+      {
+       "id": "cooker",
+       "is": "cooker",
+       "spot": "middle"
+      },
+      {
+       "id": "kettle",
+       "is": "kettle",
+       "spot": "right"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "socket",
+       "with": "tick",
+       "cue": "sockets and light fittings",
+       "at": 1.7
+      },
+      {
+       "do": "mark",
+       "on": "cooker",
+       "with": "tick",
+       "cue": "cooker",
+       "at": 3.5
+      },
+      {
+       "do": "mark",
+       "on": "kettle",
+       "with": "tick",
+       "cue": "kettle",
+       "at": 4
+      }
+     ]
+    }
+   },
+   {
+    "title": "Fire",
+    "caption": "Smoke alarms, escape routes and fire-safe furniture.",
+    "say": "For fire, there must be a smoke alarm on each floor, and a carbon monoxide alarm where solid fuel is burned.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "alarm",
+       "is": "bell",
+       "spot": "left",
+       "up": true,
+       "label": "Smoke alarm"
+      },
+      {
+       "id": "stove",
+       "is": "fire",
+       "spot": "middle",
+       "label": "Wood burner"
+      },
+      {
+       "id": "co",
+       "is": "bell",
+       "spot": "right",
+       "up": true,
+       "label": "CO alarm"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "alarm",
+       "cue": "smoke alarm",
+       "at": 1.2
+      },
+      {
+       "do": "pulse",
+       "on": "co",
+       "cue": "carbon monoxide alarm",
+       "at": 2.8
+      }
+     ]
+    }
+   },
+   {
+    "title": "Escape routes",
+    "caption": "Keep escape routes clear, and furniture fire safe.",
+    "say": "You must always be able to reach the escape routes, and any furniture supplied must be fire safe. Remember: ask if something looks wrong.",
+    "picture": {
+     "type": "stage",
+     "place": "home",
+     "things": [
+      {
+       "id": "reelie",
+       "is": "reelie",
+       "spot": "far-right"
+      },
+      {
+       "id": "you",
+       "is": "person",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "door",
+       "is": "door",
+       "spot": "middle",
+       "label": "Exit"
+      },
+      {
+       "id": "sofa",
+       "is": "sofa",
+       "spot": "right",
+       "label": "Fire safe"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "you",
+       "to": "far-left",
+       "cue": "escape routes",
+       "at": 1.5
+      },
+      {
+       "do": "mark",
+       "on": "sofa",
+       "with": "tick",
+       "cue": "fire safe",
+       "at": 4
+      },
+      {
+       "do": "say",
+       "who": "reelie",
+       "text": "Ask if unsure",
+       "cue": "ask if something looks wrong",
+       "at": 5.4
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
