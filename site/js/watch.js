@@ -7,6 +7,7 @@ import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, settleAsked, startNotes, startOwn } from './notes.js';
+import { startSendIt } from './sendit.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, LONG_NAME, READY, showOf, stepOf, waitingFor } from './reels.js';
@@ -99,7 +100,7 @@ export function startWatching() {
   // own (round 57: sent a reel, Jo was offered only to send it on, as the gold button under it did too)
   const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
   if (maker) document.getElementById('own')?.setAttribute('hidden', '');
-  for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], .reel-end-sent, [data-another])')) offer.remove();
+  for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another])')) offer.remove();
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
   if (maker) document.documentElement.dataset.made = 'yes';
   else delete document.documentElement.dataset.made;
@@ -116,6 +117,8 @@ export function startWatching() {
       notes.focus();
     });
   }
+  // Send it, at the end and under the reel: on a computer its panel, seen only out of full screen
+  startSendIt(holder, { leaveFull: () => { if (root.classList.contains('is-full')) player.toggleFull(); } });
   // a reel made from the notes left on another leads back to that one
   const before = document.getElementById('watch-before');
   const leadBack = (follows) => {
@@ -329,9 +332,9 @@ export function startWatching() {
       if (started) player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
       else begin(play, false);
       for (const send of sends) send.hidden = false;
-      // what kept its room under the reel while it was made comes now, as far as it is shown below (Keep and Share video once
-      // kept.js and video.js have heard Peter's last line): the room kept for anything that is not, goes
-      for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep, #watch-video)')) { coming.hidden = true; delete coming.dataset.coming; }
+      // what kept its room under the reel while it was made comes now, as far as it is shown below (Save once kept.js has
+      // heard Peter's last line): the room kept for anything that is not, goes
+      for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep)')) { coming.hidden = true; delete coming.dataset.coming; }
       if (play.expires) {
         document.getElementById('watch-until').textContent = DAY.format(new Date(play.expires));
         document.getElementById('watch-kept').hidden = false;

@@ -346,11 +346,12 @@ Peter records, and a reel that is recorded waits only for those.
   Without either, it says "Your reel is ready. Press Play to watch it." as before. Nobody has
   checked this on a real iPhone, which no headless browser can stand in for.
 
-## Share video
+## Send it, and the video
 
 A link sent in WhatsApp shows only a picture, so whoever is sent it has to leave the chat to
-watch. Share video, under every made reel (`site/js/video.js`), sends the reel itself instead:
-its MP4, with its sound, which plays inside WhatsApp, Telegram or anything else.
+watch. Send it, at a made reel's end and under it (`site/js/sendit.js`), sends the reel itself
+on a phone: its MP4, with its sound, which plays inside WhatsApp, Telegram or anything else,
+and its link in the words with it.
 
 - **Every reel's MP4 is made as soon as its voice is** (`videoAfterVoice` in
   `service/reels.mjs`, on by default): about a processor-minute for a minute of reel, and
@@ -360,16 +361,25 @@ its MP4, with its sound, which plays inside WhatsApp, Telegram or anything else.
   gives `videoState` (`none`, `queued`, `making` with `videoPart`, or `failed`) until it is
   made, then `video`, its address.
 - **On a phone that can share files** (`navigator.canShare` with a file, and a finger for a
-  pointer), the gold Share video fetches the MP4 and hands it to the phone's own way of
-  sending things, named after the reel. A phone does that only straight after a press, so if
-  the video had to be waited for, the line under the button says how far it has got, then "The
-  video is ready. Press Share video again.", and the next press sends it at once.
-- **Anywhere else**, a computer above all, the same button is Download video, a paper one like
-  Save beside it, and downloads the file.
-- **A reel made before this**, or one whose video could not be made, has none: the button asks
-  for it (`POST /r/<id>/video`, from the website's own page only), and it is made once and
-  counted against the caller's videos for the hour, as `get_reel_video` is.
-- The site's own examples (`/watch/<name>`) have no MP4, so their pages have no Share video.
+  pointer), Send it hands the MP4 to the phone's own way of sending things, named after the
+  reel, with "<title>, as a pixel reel. Press Play." and the link. A phone opens that only
+  straight after a press, too soon to fetch a file then, so the page fetches the MP4 before:
+  once the reel is made and its visitor has pressed anything on the page (Play, most often),
+  and again at a later press if it was not made yet. Until the page has it, Send it hands
+  over the link alone, as it does on a phone that can share a link but not a file.
+- **On a computer**, which has no such way, Send it copies the link at once and opens its
+  panel (`#send`, the menu's from the same side), headed "Link copied", with the other ways
+  on: WhatsApp (`wa.me`, in a tab of its own) and Email, each with the same words and link,
+  Download video, a code for a phone's camera (where there is a mouse, as every code on the
+  site), and Print the pictures (the page's printed sheet, once it is drawn). A phone opens
+  the panel too where its own way fails, and where the link could not be copied the panel
+  says what it is.
+- **A reel made before this**, or one whose video could not be made, has none: Download video
+  asks for it (`POST /r/<id>/video`, from the website's own page only), says in the panel how
+  far it has got, and it is made once and counted against the caller's videos for the hour, as
+  `get_reel_video` is.
+- The site's own examples (`/watch/<name>`) have no MP4: their pages, and the player that
+  opens over a page, keep Copy link.
 - **A reel's link names its MP4 for previews** once it is made (`ogVideo` in
   `service/site.mjs`): `og:type` `video.other`, and `og:video` (with `secure_url`, `type`
   `video/mp4`, `width` 1280 and `height` 1080), the reel's picture (`og:image`) its poster.
@@ -896,7 +906,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | --- | --- | --- |
 | `reel_played`, `reel_completed` | A reel starts, or plays to its end (each play again counts again) | `reel` (a site reel's name, or `made`), `scenes`, and for a made reel `topic` and `missing` |
 | `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device | `reel: made`, `topic`, `scenes`, `missing` |
-| `reel_shared` | Copy link, another Send, or Share video worked | `method` (`share`, `copy`, `video` handed to a phone's sheet, or `video_saved` downloaded), `reel` |
+| `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email` or `print`), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
 | `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |

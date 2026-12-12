@@ -1,0 +1,135 @@
+// Send it, under a made reel and at its end (/r/<id>): the one button for passing the reel on. On a phone it opens the
+// phone's own way of sending things, with the reel itself as a video once the page has it, so it plays inside WhatsApp
+// or a message, and its link with it. On a computer, which has no such way, it copies the link at once and opens a panel
+// saying so (#send), with the other ways on: WhatsApp, Email, Download video, a code for a phone's camera, and Print the
+// pictures. A phone opens the panel too, where its own way cannot be had. The top half touches no page, so Node can test it.
+import { count, reelName } from './count.js';
+import { lineUnderHead, lineUpRows } from './menu.js';
+import { unreached } from './mine.js';
+import { copyText, countSent, phoneShare, sendWords } from './send.js';
+import { madeVideo, sharesFiles, videoName, videoWords } from './video.js';
+
+const AGAIN_MS = 15000;   // how long before asking again for a video that was not made yet
+
+/** The panel's other ways on, for a reel called `title` at `url`: a message in WhatsApp, and an email, each with the reel's words and its link. */
+export function sendLinks(title, url) {
+  const words = sendWords(title);
+  return {
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(`${words} ${url}`)}`,
+    email: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${words}\n\n${url}`)}`
+  };
+}
+
+/** What the panel says, once Send it has tried to copy the link (`how`, as sendReel says): its name, and under it what was not done. */
+export const panelWords = (how, url) => (how === 'copied' ? { title: 'Link copied', says: '' } : { title: 'Send it', says: `That did not copy. The link is ${url}` });
+
+/**
+ * Passes a reel on with a phone's own way of sending things (`share`): the video `file`, with the reel's words and link,
+ * where the page has it, or else the link. Resolves to 'video' or 'shared' (the phone has taken over), 'stopped' (they
+ * changed their mind) or 'failed'.
+ */
+export async function shareReel(title, url, { share, file = null }) {
+  try {
+    await share(file ? { files: [file], title, text: `${sendWords(title)} ${url}` } : { title, text: sendWords(title), url });
+    return file ? 'video' : 'shared';
+  } catch (err) {
+    return err?.name === 'AbortError' ? 'stopped' : 'failed';
+  }
+}
+
+/**
+ * Wakes every <button data-send-it> on a made reel's page (`holder`, #watch): watch.js shows them once there is something
+ * to send, and names the reel in their data-send. `leaveFull` takes the reel out of full screen, for the panel to be seen.
+ */
+export function startSendIt(holder, { leaveFull = () => {} } = {}) {
+  const panel = document.getElementById('send'), buttons = holder.querySelectorAll('button[data-send-it]');
+  if (!panel || !buttons.length) return;
+  const id = holder.dataset.watch, heading = document.getElementById('send-title'), says = document.getElementById('send-says');
+  const rows = panel.querySelector('.send-list'), video = panel.querySelector('[data-send-by="video"]'), printer = panel.querySelector('[data-send-by="print"]');
+  const title = () => buttons[0].dataset.send || document.title;
+  const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
+  const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
+  const share = phoneShare();
+  let ready = holder.dataset.state === 'ready', file = null, asked = 0, busy = false;
+
+  // The video, had before Send it is pressed: a phone opens its way of sending things only straight after a press, too
+  // soon to fetch a file then. Only on a phone that can send one, and once its visitor has pressed something on the page.
+  if (share && sharesFiles()) {
+    let pressed = false;
+    const fetchVideo = async () => {
+      if (!pressed || !ready || file || Date.now() - asked < AGAIN_MS) return;
+      asked = Date.now();
+      try {
+        const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+        if (!play.video) return;   // not made yet: asked again at a later press
+        const res = await fetch(new URL(play.video, location.href).pathname);
+        if (res.ok) file = new File([await res.blob()], videoName(title()), { type: 'video/mp4' });
+      } catch {
+        // no internet for now: the link goes instead
+      }
+    };
+    addEventListener('pointerdown', () => { pressed = true; fetchVideo(); }, { passive: true });
+    holder.addEventListener('reelready', () => { ready = true; fetchVideo(); });
+  } else {
+    holder.addEventListener('reelready', () => { ready = true; });
+  }
+
+  const open = (how) => {
+    leaveFull();
+    const words = panelWords(how, url()), links = sendLinks(title(), url());
+    heading.textContent = words.title;
+    says.textContent = words.says;
+    panel.querySelector('[data-send-by="whatsapp"]').href = links.whatsapp;
+    panel.querySelector('[data-send-by="email"]').href = links.email;
+    video.hidden = !ready;   // made once its voice is
+    printer.hidden = document.getElementById('sheet')?.hidden ?? true;   // the pictures, once the page has drawn them (sheet.js)
+    panel.showModal();
+    lineUpRows(rows);
+  };
+  for (const button of buttons) {
+    button.addEventListener('click', async () => {
+      if (share) {
+        const how = await shareReel(title(), url(), { share, file });
+        if (how === 'video') counted('video');
+        else countSent(how, location.pathname);
+        if (how !== 'failed') return;
+      }
+      const how = (await copyText(url())) ? 'copied' : 'failed';
+      countSent(how, location.pathname);
+      open(how);
+    });
+  }
+
+  // the panel: Close, a press on the dimmed page beside it, or a way on taken closes it; Download video says how it goes
+  lineUnderHead(panel);
+  addEventListener('resize', () => { if (panel.open) lineUpRows(rows); });
+  panel.addEventListener('click', (e) => {
+    const by = e.target.closest?.('[data-send-by]')?.dataset.sendBy;
+    if (by === 'whatsapp' || by === 'email') counted(by);
+    if (e.target === panel || e.target.closest?.('[data-close], a')) panel.close();
+  });
+  printer.addEventListener('click', () => {
+    panel.close();
+    counted('print');
+    print();
+  });
+  video.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    video.setAttribute('aria-busy', 'true');
+    try {
+      const made = await madeVideo(id, { onState: (state, part) => { says.textContent = videoWords(state, part); } });
+      const link = Object.assign(document.createElement('a'), { href: made, download: videoName(title()) });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      says.textContent = videoWords('saved');
+      counted('video_saved');
+    } catch (err) {
+      says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+    } finally {
+      busy = false;
+      video.removeAttribute('aria-busy');
+    }
+  });
+}

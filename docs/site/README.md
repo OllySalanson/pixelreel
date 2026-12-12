@@ -6772,3 +6772,38 @@ they were not checked by speech-to-text this time.
 | Top: a reel's end on a computer for whoever was sent it, before (left: Make a pixel reel, and Ask more beside it) and now (right: Make your own now, and the box beside it is Make your own). Middle: for its maker, before (Copy link alone, Make another reel under the reel) and now (Copy link and Make another, Ask more about it with Simpler and Shorter under the box). Below, on a 390 phone: the stranger before and now, then the maker before and now. |
 | --- |
 | ![Ten pictures of a Pixel Reel reel's page at night, each at the end of the reel Why the sky is blue. Top left, a computer before, for someone sent the link: over the picture The end. and a gold Make a pixel reel button; beside it a panel headed Ask more, with a box saying A question about it. Top right, the same now: over the picture The end. and a gold Make your own now button; the panel is headed Make your own and its box says A link, a question, anything. Middle left, the maker's view before: That is your reel. and a gold Copy link; the panel says Ask more; under the reel Copy link, Download video, Save and Make another reel. Middle right, the maker's view now: That is your reel. with Copy link and a white Make another side by side; the panel is headed Ask more about it, and under its Drawing choice two teal buttons, Make a simpler one and Make a shorter one; under the reel Copy link, Download video and Save. Bottom, four phone pictures in a row: the stranger's end before (Make a pixel reel, Ask more under it) and now (Make your own now, Make your own under it), then the maker's before (Copy link, Ask more) and now (Copy link and Make another, Ask more about it).](log/v339-reel-page.jpg) |
+
+### Version 340
+
+- **The share: Send it, the phone's own share sheet with the video, and on a computer the link
+  copied and a panel of other ways.** The fifth step of the site flow report's Direction A. A
+  made reel's end said Copy link, and under the reel stood Copy link, Share video (Download
+  video on a computer) and Save, each saying what it did on a line kept for it. Now one button,
+  Send it, is at the reel's end, gold beside Make another, and first under the reel, beside
+  Save (`site/js/sendit.js`). On a phone it opens the phone's own way of sending things with
+  the reel itself as a video, named after the reel, with "Why the sky is blue, as a pixel
+  reel. Press Play." and the link, so it plays inside WhatsApp or a message. A phone opens
+  that only straight after a press, too soon to fetch a file then, so the page fetches the MP4
+  before, once the reel is made and its visitor has pressed anything on the page; until it has
+  it, and on a phone that can share a link but not a file, Send it hands over the link. On a
+  computer, which has no such way, Send it copies the link at once and opens a panel from the
+  side, as the menu does, headed Link copied, with WhatsApp, Email, Download video, a code for
+  a phone's camera ("Watch it on your phone", only where there is a mouse, as every code on
+  the site) and Print the pictures. Where the link could not be copied, the panel is headed
+  Send it and says what the link is. A phone opens the panel too where its own way fails.
+  Download video says in the panel how far it has got, as Share video did under the reel. The
+  line under the buttons keeps its room for what Save says. An example's page and the reel
+  over the page keep Copy link, as they have no video. Copy link was so named on 11 December
+  as Send it to someone did not say it copied: Send it now says so first, in big letters, in
+  its panel. Looked at in Chromium at 390 by 844, 320 by 700 (the biggest OpenDyslexic, spaced
+  widest, and a link that could not be copied), 1280 by 800 and 1366 by 650:
+  `scripts/site-fit.js` (all 27 settings at four sizes, the panel open with every row and its
+  code) and `scripts/site-press.js` all well. On a phone, with a stand-in for its share sheet
+  that kept what it was handed and finger taps: the real 1.1 MB MP4 (it starts `ftyp`), its
+  words and link, after Play and at the end in full screen; the link where the phone cannot
+  share a file; nothing more where they changed their mind; and the panel where the phone
+  would not open its sheet. Not on a real phone.
+
+| Top: a reel's end on a computer for whoever made it, before (left: Copy link, and Copy link, Download video and Save under the reel) and now (right: Send it, and Send it and Save under the reel). Middle: Send it pressed on a computer: its panel. Below, on a 390 phone: before, now, and the panel where a phone's own way of sending fails. |
+| --- |
+| ![Seven pictures of a Pixel Reel reel's page at night, at the end of the reel Why the sky is blue. Top left, a computer before: over the picture That is your reel. with a gold Copy link and a white Make another; beside it the box headed Ask more about it, with Make a simpler one and Make a shorter one; under the reel Copy link, Download video and Save. Top right, the same now: the end's gold button says Send it, and under the reel only Send it and Save. Middle, the same page dimmed, and from the right a cream panel headed Link copied, with a Close button and four rows, each with a small picture: WhatsApp, Email, Download video and Print the pictures; under them a QR code with Watch it on your phone and Point its camera at this square. Bottom, three phone pictures: the end before (Copy link, Make another), the end now (Send it, Make another), and the panel filling the phone, headed Link copied, with the same four rows and no code.](log/v340-send-it.jpg) |

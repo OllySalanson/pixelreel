@@ -79,11 +79,12 @@ export const phoneShare = () => (navigator.share && matchMedia('(pointer: coarse
 /**
  * Wakes every <button data-send="A reel's name" data-says="#where-to-say-so">: pressed, it
  * passes on the page it is on, or the page at data-path, with the words in data-words if it
- * has any, and says how that went. One with data-copy-link (Copy link, under a reel) always
- * copies the link, as it says, where the others hand it to a phone's own way of sending.
+ * has any, and says how that went. One with data-copy-link (Copy link, under an example) always
+ * copies the link, as it says, where the others hand it to a phone's own way of sending. Send it,
+ * on a made reel's page, is sendit.js's (data-send-it).
  */
 export function startSending() {
-  for (const button of document.querySelectorAll('button[data-send]')) {
+  for (const button of document.querySelectorAll('button[data-send]:not([data-send-it])')) {
     const says = document.querySelector(button.dataset.says), share = () => (button.hasAttribute('data-copy-link') ? null : phoneShare());
     // <p data-room> keeps room for what it will say where the link is copied, so nothing moves when it does (a
     // reel's end); a phone that hands the link to its own way of sending says nothing, so there it keeps none

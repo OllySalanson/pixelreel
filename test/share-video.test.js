@@ -28,7 +28,6 @@ describe('Share video', () => {
     assert.equal(videoWords('queued'), 'Making the video. One moment.');
     assert.equal(videoWords('making', 0.4), 'Making the video: 40% done.');
     assert.equal(videoWords('making', 1), 'Making the video: 99% done.');
-    assert.equal(videoWords('ready'), 'The video is ready. Press Share video again.');
     assert.equal(videoWords('saved'), 'Done. It is in your downloads.');
     assert.equal(videoWords('failed'), 'The video could not be made. Try again in a while.');
     assert.equal(videoWords('none'), '');

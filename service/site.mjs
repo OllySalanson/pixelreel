@@ -8,7 +8,6 @@ import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
 import { HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords } from '../site/js/reels.js';
-import { sentWords } from '../site/js/send.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
@@ -487,8 +486,8 @@ const LONGEST_DAY = DAY.format(new Date(2026, 8, 30));   // 30 September: the ro
 
 /**
  * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard
- * how the reel stands, which the service knows already: Copy link once it is written, with room for what it says when it has
- * copied the link; once it is made, Share video, Save, to keep it on this device, and the day it is deleted; and in the box
+ * how the reel stands, which the service knows already: Send it once it is written; once it is made, Save, to keep it on
+ * this device, with room for the longest it says (keptSays in kept.js), and the day it is deleted; and in the box
  * beside it, where reels are made here, Make a simpler one and Make a shorter one, for whoever made it, which only their
  * device knows (boot.js says so, for site.css). Where reels are made here, Want one of your own? is not under it: whoever was
  * sent it has the box beside it, to make one of their own (`ownshown`). As a made reel's page opened, they came in four goes over half a second, Keep last, between
@@ -503,7 +502,7 @@ function reelFoot({ reelstate = '', here = 'off', reelexpires = '' }) {
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
   const expires = (made || making) && reelexpires ? new Date(reelexpires) : null, day = expires && !Number.isNaN(expires.getTime()) ? DAY.format(expires) : '';
   return {
-    sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), sentroom: escapeHtml(sentWords('copied')), videoshown: made || making ? ' data-coming' : ' hidden',
+    sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), keeproom: escapeHtml(`Saved in Your reels on this computer until ${LONGEST_DAY}.`),
     keepshown: shown(made, true), ownshown: here === 'on' ? ' hidden' : '',
     againshown: shown(made && here === 'on', here === 'on'), keptshown: shown(made && Boolean(day), true), reeluntil: made ? day : making ? day || LONGEST_DAY : ''
   };
