@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { calledMine, deleteMine, forgetMine, freshTitles, keptDay, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { calledMine, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keptDay, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -143,6 +143,38 @@ describe('a reel whose page was left before Claude named it', () => {
     const titles = Object.fromEntries(readMine(storage, NOW + 20).map((reel) => [reel.id, calledMine(reel)]));
     assert.deepEqual([titles[id(1)], titles[id(2)], titles[id(3)], titles[id(4)], titles[id(5)]], ['Why owls have big eyes', 'My gas bill', WRITING_TITLE, WRITING_TITLE, 'Named already'], 'one still being written, or not reached, is asked again next time');
     assert.equal(await freshTitles(fakeStorage(), { get }), false);
+  });
+});
+
+describe('the home page\'s newest reels', () => {
+  const homeList = (storage, now) => readMine(storage, now).slice(0, HOME_MOST).map((reel) => reel.id);
+
+  it('leaves out a reel the service says has gone, and forgets it on this device, as its own page does', async () => {
+    const storage = fakeStorage();
+    rememberMine(storage, { id: id(1), title: 'Ready', expires: LATER, key: 'k1' }, NOW);
+    rememberMine(storage, { id: id(2), title: 'Deleted elsewhere', expires: LATER, key: 'k2' }, NOW + 1);
+    const says = { [id(1)]: { state: 'ready' }, [id(2)]: { state: 'gone' } };
+    assert.equal(await dropGone(storage, async (each) => says[each], NOW + 2), true);
+    assert.deepEqual(homeList(storage, NOW + 2), [id(1)]);
+    assert.deepEqual(JSON.parse(storage.kept[MINE]).map((reel) => reel.id), [id(1)], 'the list kept on the device no longer holds it');
+  });
+
+  it('fills the places gone reels leave with older ones, asking about each, and keeps one it could not ask about', async () => {
+    const storage = fakeStorage(), asked = [];
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) rememberMine(storage, { id: id(n), title: `Reel ${n}`, expires: LATER, key: `k${n}` }, NOW + n);
+    const says = { [id(7)]: { state: 'gone' }, [id(6)]: { state: 'gone' }, [id(4)]: null, [id(3)]: { state: 'gone' } };
+    const ask = async (each) => { asked.push(each); return each in says ? says[each] : { state: 'ready' }; };
+    assert.equal(await dropGone(storage, ask, NOW + 10), true);
+    assert.deepEqual(homeList(storage, NOW + 10), [id(5), id(4), id(2), id(1)], 'not reached is not gone');
+    assert.ok(asked.includes(id(1)), 'the oldest, once it came into sight, was asked about');
+    assert.equal(await dropGone(storage, ask, NOW + 10), false, 'and with none gone, nothing changes');
+  });
+
+  it('leaves nothing, for someone whose reels have all gone', async () => {
+    const storage = fakeStorage();
+    rememberMine(storage, { id: id(1), title: 'Gone', expires: LATER, key: 'k1' }, NOW);
+    assert.equal(await dropGone(storage, async () => ({ state: 'gone' }), NOW + 1), true);
+    assert.deepEqual(homeList(storage, NOW + 1), []);
   });
 });
 
