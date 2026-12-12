@@ -45,12 +45,19 @@ const fakeVideo = async (dir, out) => writeFile(out, 'an mp4');
 const fakePicture = async () => Buffer.from('a png');
 
 /** A service of its own, in a folder of its own, with a writer that notes what it was asked. */
-function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined } = {}) {
+function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined, searched = () => null } = {}) {
   const store = new DiskStore(join(tmp, name));
   const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture });
   const asked = [];
   const hold = { until: null };   // a test may hold the writer back
-  const writer = async (source) => { asked.push(source); await hold.until; const says = general(source.notes[0]); return { ...reelOf(source.notes[0]), ...(says === undefined ? {} : { general: says }) }; };
+  const writer = async (source, { onSearch = () => {} } = {}) => {
+    asked.push(source);
+    await hold.until;
+    const search = searched(source.notes[0]);   // what the writer says of searching the web for it, if it could have
+    if (search) onSearch(search);
+    const says = general(source.notes[0]);
+    return { ...reelOf(source.notes[0]), ...(says === undefined ? {} : { general: says }) };
+  };
   writer.made = made;
   const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, kept: { every: 2, patience: 5000, ...kept } });
   return { store, reels, asked, hold, writer, server };
@@ -493,6 +500,22 @@ describe('a question somebody typed', () => {
     await twice({ notes: ['Why do boilers lose pressure?', 'in a flat'] });    // more than the one question
     assert.equal(asked.length, 8, 'each was written afresh both times');
     assert.deepEqual(await store.folders('saved'), []);
+  });
+
+  it('is not kept when it looked up the latest, or could not because the day\'s searches were used up, and its searches go in the day book', async () => {
+    const searched = (question) => (/scores/.test(question) ? { searches: 2, spent: false } : /news/.test(question) ? { searches: 0, spent: true } : { searches: 0, spent: false });
+    const { store, asked, server } = service('typed-searched', { kept: { typed: true }, general: () => true, searched });
+    const local = await listening(server);
+    const ids = [];
+    for (const question of ['What are the football scores today?', 'What is in the news today?', 'Why is the sky blue?']) {
+      ids.push((await (await tryWith(local, { notes: [question] })).json()).id);
+      await server.kept();
+    }
+    assert.equal(asked.length, 3);
+    assert.deepEqual((await store.folders('saved')).filter((key) => key !== 'made'), [keyOf('Why is the sky blue?')], 'Claude called all three general: only the one that could have searched and did not is kept');
+    const day = new Date().toISOString().slice(0, 10);
+    const entries = await Promise.all(ids.map(async (id) => JSON.parse(await store.get(`daybook/${day}/${id}.json`))));
+    assert.deepEqual(entries.map((entry) => entry.searches), [2, undefined, undefined], 'the searches made, which are paid for one by one');
   });
 
   it('is only kept where the service is asked to keep them', async () => {

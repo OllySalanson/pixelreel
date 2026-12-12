@@ -21,6 +21,8 @@
 // how hard it thinks, and how many. PIXELREEL_CAMPAIGN_DAYS (2026-12-20, or 2026-12-20..2026-12-22,
 // several with commas; UTC days) and PIXELREEL_CAMPAIGN_TRIES_PER_DAY raise the day's number on
 // days with an advert running; with neither set, every day is PIXELREEL_TRIES_PER_DAY's.
+// A question about now (today's scores, the news) is looked up with Claude's web search, at most
+// two searches a reel and PIXELREEL_SEARCHES_PER_DAY (everyone, default 100; 0 for none) a day.
 // Recording needs Pocket TTS set up (scripts/setup-voices.sh) and ffmpeg; videos need
 // @napi-rs/canvas. The voice is loaded once, when the service starts, and kept ready
 // (service/voice.mjs); PIXELREEL_WARM_VOICE=0 loads it afresh for each reel instead.
@@ -42,7 +44,7 @@ import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
 import { createBank, keptBank } from './bank.mjs';
 import { Hearing } from './hear.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, KEPT_PER_HOUR, RateLimit } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, KEPT_PER_HOUR, RateLimit, SearchAllowance } from './limits.mjs';
 import { NARRATORS, recordWith, Reels } from './reels.mjs';
 import { PICTURE_MODES } from './mcp.mjs';
 import { createService } from './server.mjs';
@@ -141,8 +143,11 @@ let writer = null;
 if (process.env.PIXELREEL_TRY === '1') {
   try {
     const { createWriter } = await import('./writer.mjs');
-    writer = createWriter({ model: process.env.PIXELREEL_TRY_MODEL || undefined, effort: process.env.PIXELREEL_TRY_EFFORT || undefined, pictures, log });
-    log(`Make it right here is on: at most ${limits.tries.perDay} reels a day${campaign ? ` (${campaign.perDay} on ${campaign.days}, campaign days)` : ''}, ${limits.tries.perHour} an hour for each visitor`);
+    // each search is paid for (about a cent), so everyone's together are capped in a day; 0 turns searching off
+    const searchesPerDay = /^\d+$/.test(process.env.PIXELREEL_SEARCHES_PER_DAY ?? '') ? Number(process.env.PIXELREEL_SEARCHES_PER_DAY) : 100;
+    const searches = searchesPerDay ? new SearchAllowance({ perDay: searchesPerDay }) : null;
+    writer = createWriter({ model: process.env.PIXELREEL_TRY_MODEL || undefined, effort: process.env.PIXELREEL_TRY_EFFORT || undefined, pictures, log, searches });
+    log(`Make it right here is on: at most ${limits.tries.perDay} reels a day${campaign ? ` (${campaign.perDay} on ${campaign.days}, campaign days)` : ''}, ${limits.tries.perHour} an hour for each visitor, ${searches ? `and ${searchesPerDay} web searches a day` : 'and no web searches'}`);
   } catch (err) {
     log(`Make it right here stays off: ${err.message}`);   // no credential for the Claude API, most likely
   }

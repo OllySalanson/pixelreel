@@ -459,18 +459,22 @@ async function writeReel({ reels, writer, limits, log, saved = null }, id, sourc
   // a reel made again keeps the name the service gave it (againTitle), whatever Claude calls it
   const named = source.kind === 'reel' ? (reel) => ({ ...reel, title: source.title }) : (reel) => reel;
   const onProgress = (so) => reels.note(id, source.kind === 'reel' ? { ...so, title: source.title } : so);   // for the reel's page to show while it waits
+  // the web searches it made, for the day book, and whether it is about the day it was made: one that looked up the latest,
+  // or could not because the day's searches were used up, is never kept for the next to ask, whatever Claude says of it
+  let searches = 0, dated = false;
+  const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; };
   try {
-    let reel = named(await writer(source, { onProgress })), written;
+    let reel = named(await writer(source, { onProgress, onSearch })), written;
     try {
-      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
+      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort, searches });
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       log(`try: ${id} written again: ${problemsInShort(err.problems)}`);   // which checks Claude keeps failing, so what it is told can be mended
-      reel = named(await writer(source, { before: reel, problems: err.problems, onProgress }));   // one chance to put it right
-      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
+      reel = named(await writer(source, { before: reel, problems: err.problems, onProgress, onSearch }));   // one chance to put it right
+      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort, searches });
     }
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
-    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true, effort });
+    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, effort });
   } catch (err) {
     if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
     if (err instanceof ReelError) {

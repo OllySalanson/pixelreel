@@ -502,3 +502,7 @@ costs the Claude key what a visitor's reel with the most drawing does, once, and
 a deploy that changes what Claude is told or a model: at most sixteen in a day. They are
 made while the copy is awake anyway, so they add nothing to Cloud Run's bill, and every
 press of one after that costs the key nothing.
+
+A reel about now (today's scores, the news) may search the web, on the same Claude key:
+about a cent a search, at most two a reel and 100 a day (`PIXELREEL_SEARCHES_PER_DAY`), so
+never more than about $1 a day besides the tokens ([service.md](service.md#a-question-about-now-web-search)).
