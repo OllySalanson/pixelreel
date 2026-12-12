@@ -1687,16 +1687,21 @@ describe('the steps to add it to Claude', () => {
 });
 
 describe('the page\'s scrollbar', () => {
-  it('is in the colours of the bar and the foot, square and with no arrows, and the system\'s own where colours are forced', () => {
-    // the browser's own was a light grey strip down every dark page (round 97, Priya)
+  it('is in the paper\'s colours, night on Dark paper and over a reel, square and with no arrows, and the system\'s own where colours are forced', () => {
+    // the browser's own was a light grey strip down every dark page (round 97, Priya); in the night's colours beside the
+    // bar on the morning's sky, it was a dark stripe down a light page (12 Dec 2026)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const block = `${css.split('\n@media (forced-colors: none) {\n')[1]?.split('\n}\n')[0] ?? ''}\n`;   // where colours are forced, none of it
     for (const rule of [
-      ':is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }',
-      ':is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }',
+      ':is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--scroll); }',
+      ':is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--scroll-thumb); border: var(--u) solid var(--scroll); }',
+      ':is(html, .theatre)::-webkit-scrollbar-thumb:hover, :is(html, .theatre)::-webkit-scrollbar-thumb:active { background: var(--scroll-lit); }',
       ':is(html, .theatre, .comfort, .menu, .send)::-webkit-scrollbar-button { display: none; }',
-      '@supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--mist) var(--night); } .comfort, .menu, .send { scrollbar-color: var(--ink-soft) var(--card); } }',
+      ':is(html, .theatre)::-webkit-scrollbar-corner { background: var(--scroll); }',
+      '@supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--scroll-thumb) var(--scroll); } .comfort, .menu, .send { scrollbar-color: var(--ink-soft) var(--card); } }',
     ]) assert.ok(block.includes(`  ${rule}\n`), rule);
+    assert.match(css, /\n:root \{ --scroll: var\(--paper\); --scroll-thumb: var\(--ink-soft\); --scroll-lit: var\(--ink\); \}\n/, 'the paper\'s');
+    assert.match(css, /\nhtml\[data-paper="night"\], \.theatre \{ --scroll: var\(--night\); --scroll-thumb: var\(--mist\); --scroll-lit: var\(--cream\); \}\n/, 'mist on night, as it was, on Dark paper and over a reel, which is always night');
   });
 
   it('is the panels\' too, in their own paper\'s colours, as wide and as long at least as the page\'s', () => {
@@ -1715,7 +1720,7 @@ describe('the page\'s scrollbar', () => {
   it('has a bar never shorter than five times its width, so it can be seen and taken hold of on the longest page', () => {
     // round 113: on the home page at the biggest, roomiest letters it was a pale square 11 pixels tall (8 wide)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    const thumb = /\n {2}:is\(html, \.theatre\)::-webkit-scrollbar-thumb \{ min-height: calc\(var\(--u\) \* (\d+)\);[^}]*border: var\(--u\) solid var\(--night\); \}/.exec(css);
+    const thumb = /\n {2}:is\(html, \.theatre\)::-webkit-scrollbar-thumb \{ min-height: calc\(var\(--u\) \* (\d+)\);[^}]*border: var\(--u\) solid var\(--scroll\); \}/.exec(css);
     const track = /\n {2}:is\(html, \.theatre\)::-webkit-scrollbar \{ width: calc\(var\(--u\) \* (\d+)\);/.exec(css);
     assert.ok(thumb && track, 'a least height for the bar, set in from the scrollbar\'s edges by its border');
     const shown = { long: Number(thumb[1]) - 2, wide: Number(track[1]) - 2 };   // less the border at each end and each side, in pixels of 4
@@ -2401,7 +2406,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -2425,7 +2430,7 @@ describe('before the page is drawn', () => {
       ...(letters ? { setTimeout: (run, ms) => letters.timers.push([run, ms]) } : {})
     };
     page.document = {
-      documentElement: page.html, querySelector: (selector) => (selector === '.top-in' ? bar : selector === '.mynotes-try-list' ? list : null), getElementById: () => ({}),
+      documentElement: page.html, querySelector: (selector) => (selector === '.top-in' ? bar : selector === '.mynotes-try-list' ? list : selector === 'meta[name="theme-color"]' ? toolbar : null), getElementById: () => ({}),
       fonts: { addEventListener: (name, run) => { page.heard[name] = run; }, ...(letters ? { load: (face) => (letters.asked.push(face), letters.here) } : {}) }
     };
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
@@ -2538,6 +2543,27 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n:root \{ color-scheme: only light; \}/, 'every light paper is light only, so a browser that darkens pages leaves it be');
     assert.match(css, /\nhtml\[data-paper="night"\] \{[^}]* color-scheme: dark; \}/, 'and Dark paper says it is dark');
     assert.match(layout, /<meta name="color-scheme" content="light dark">/, 'told before the styles come: the site does dark itself');
+  });
+
+  it('colours the phone\'s own bar over the page as the site\'s bar under it: the morning\'s sky, or night on Dark paper', () => {
+    // left night, it stood as a dark strip over the morning's sky (12 Dec 2026)
+    const layout = readFileSync(root('site/layout.html'), 'utf8');
+    assert.match(layout, new RegExp(`<meta name="theme-color" content="${SKY}">`), 'the morning, before any script runs');
+    const meta = () => ({ content: SKY, setAttribute(name, value) { this[name] = value; } });
+    const shown = (options) => { const toolbar = meta(); return { toolbar, ...boot({ ...options, toolbar }) }; };
+    assert.equal(shown().toolbar.content, SKY, 'nothing kept: the morning');
+    assert.equal(shown({ saved: '{"paper":"blue"}' }).toolbar.content, SKY, 'any paper but Dark');
+    assert.equal(shown({ saved: '{"paper":"night"}' }).toolbar.content, '#0b1220', 'Dark paper chosen');
+    const phone = { matches: true, addEventListener(name, run) { this.changed = run; } };
+    const { toolbar, page } = shown({ dark: phone });
+    assert.equal(toolbar.content, '#0b1220', 'or the phone\'s');
+    phone.matches = false;
+    phone.changed();
+    assert.equal(toolbar.content, SKY, 'and the morning again as soon as the phone goes light');
+    page.html.dataset.paper = 'night';   // Dark paper chosen in Make it comfy, which says so with a comfort event
+    page.heard.comfort();
+    assert.equal(toolbar.content, '#0b1220');
+    assert.doesNotThrow(() => boot(), 'and a page without one is left be');
   });
 
   it('says whether the browser has a voice, so what needs one is there from the first moment', () => {
@@ -3343,10 +3369,12 @@ describe('the bar under a reel\'s picture', () => {
 });
 
 describe('the link to skip to the main part', () => {
-  it('has the bar\'s white ring, as it shows over the bar, not the paper\'s blue, which barely showed on the night there', () => {
+  it('has the bar\'s ring, as it shows over the bar: ink on the morning\'s sky, and white on the night, where the paper\'s blue barely showed', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.top \{ --focus: #ffffff;/);
-    assert.match(css, /\n\.skip \{ --focus: #ffffff; position: absolute;/);
+    assert.match(css, /\n\.top \{ --focus: var\(--ink\);/);
+    assert.match(css, /\nhtml\[data-paper="night"\] \.top \{ --focus: #ffffff;/);
+    assert.match(css, /\n\.skip \{ --focus: var\(--ink\); position: absolute;/, 'ink, which Dark paper makes near white');
+    assert.match(css, /\nhtml\[data-paper="night"\] \{[^}]* --ink: #f4f1dc;/);
     assert.match(css, /\n\.skip:focus \{ top: 1rem;/, 'over the bar');
   });
 });
@@ -3934,6 +3962,23 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
     assert.match(css, /\nhtml\[data-paper="night"\] \.hero h1 span \{ [^}]*color: var\(--gold\); background: none; box-shadow: none; \}/);
   });
 
+  it('sits the bar across the top on the morning\'s sky, one sky with the top of the home page, and leaves it night on Dark paper', () => {
+    // as the site flow report's mock-up drew it (Olly, 12 Dec 2026): left night, the bar was a dark strip over the sky
+    const morning = /\n\.top \{ (--focus[^}]*) \}/.exec(css)?.[1] ?? '', night = /\nhtml\[data-paper="night"\] \.top \{ ([^}]*) \}/.exec(css)?.[1] ?? '';
+    for (const [name, day, dark] of [['--bar', 'var(--sky)', 'var(--night)'], ['--bar-ink', 'var(--ink)', 'var(--cream)'], ['--bar-soft', 'var(--ink)', 'var(--mist)'],
+      ['--bar-mark', 'var(--ink)', 'var(--gold)'], ['--bar-line', 'var(--sky)', 'var(--deep)'], ['--bar-key', '#ffffff', 'transparent'], ['--bar-key-edge', 'var(--line)', '#3b5173'],
+      ['--bar-key-lit', '#d4f0fd', 'var(--navy)']]) {
+      assert.ok(morning.includes(`${name}: ${day};`), `${name} on the morning`);
+      assert.ok(night.includes(`${name}: ${dark};`), `${name} on Dark paper, as it was`);
+    }
+    assert.match(css, /\n\.top \{ position: sticky; top: 0; z-index: 50; background: var\(--bar\); color: var\(--bar-ink\); box-shadow: 0 var\(--u\) 0 0 var\(--bar-line\);/, 'no line under it on the morning: its sky goes on into the top\'s');
+    assert.match(css, /\.hero \{[^}]*background: linear-gradient\(var\(--sky\) /, 'which starts with the same sky');
+    // none of the night's left in the bar's own rules
+    const bar = css.slice(css.indexOf('\n.top { position: sticky'), css.indexOf('\n/* ---------------------------------------------------------------- night bands'));
+    assert.doesNotMatch(bar.replace(/\nhtml\[data-paper="night"\][^\n]*/g, ''), /var\(--(?:navy|cream|mist|night)\)|#3b5173/);
+    assert.match(css, /\n\.logo \{[^}]*color: inherit;/, 'its name the bar\'s ink, and the night\'s cream at the foot');
+  });
+
   it('makes a paper button on the paper its dark card framed in cream, so the cream one is never the brightest thing there, and leaves one on a night band cream', () => {
     const rule = /\nhtml\[data-paper="night"\] \.btn-paper:not\(([^)]*)\) \{ ([^}]*) \}/.exec(css);
     assert.ok(rule, 'a rule for a paper button on Dark paper');
@@ -4156,16 +4201,20 @@ describe('the menu, where the bar has no room for its links', () => {
     assert.doesNotMatch(readFileSync(root('site/js/menu.js'), 'utf8'), /aria-current/);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.menu-list \[aria-current="page"\]::after \{ content: 'You are here';/);
-    assert.match(css, /\n\.top-nav a\[aria-current="page"\] \{ color: var\(--cream\); text-decoration: underline; text-decoration-color: var\(--gold\);/);
-    // on the home page, not a second gold thing to press beside the box's Make it: the same button, in navy, framed in gold
-    assert.match(css, /\n\.top \.top-make\[aria-current="page"\] \{ --bg: var\(--navy\); --fg: var\(--gold\); --lip: var\(--edge\); \}/);
+    assert.match(css, /\n\.top-nav a\[aria-current="page"\] \{ color: var\(--bar-ink\); text-decoration: underline; text-decoration-color: var\(--bar-mark\);/);
+    // on the home page, not a second gold thing to press beside the box's Make it: the same button in the bar's quiet
+    // colours, a white key with ink words on the morning (navy was the heaviest thing on its sky), and on Dark paper in
+    // navy, framed in gold
+    assert.match(css, /\n\.top \.top-make\[aria-current="page"\] \{ --bg: #ffffff; --fg: var\(--ink\); --lip: var\(--edge\); \}/);
+    assert.match(css, /\nhtml\[data-paper="night"\] \.top \.top-make\[aria-current="page"\] \{ --bg: var\(--navy\); --fg: var\(--gold\); \}/);
     // its frame inside it, where its gold is on every other page: as its edge, outside it, it stood 4 pixels larger on every
     // side, its foot on the bar's bottom line (round 124)
-    const frame = css.match(/\n\.top \.top-make\[aria-current="page"\]::before \{ content: ''; position: absolute; inset: var\(--u\); pointer-events: none;\n\s+box-shadow: ([^;]*); \}/);
+    const frame = css.match(/\nhtml\[data-paper="night"\] \.top \.top-make\[aria-current="page"\]::before \{ content: ''; position: absolute; inset: var\(--u\); pointer-events: none;\n\s+box-shadow: ([^;]*); \}/);
     assert.ok(frame, 'a frame inside it');
+    assert.doesNotMatch(css, /\n\.top \.top-make\[aria-current="page"\]::before/, 'on Dark paper only: on the morning its ink edge frames it');
     assert.equal(frame[1].match(/var\(--gold\)/g).length, 7, 'the seven shadows of every button, so its corners are notched, all gold');
     assert.doesNotMatch(css, /top-make\[aria-current="page"\] \{[^}]*--edge: var\(--gold\)/, 'its own edge stays dark, as on every other page');
-    assert.match(css, /\n\.top \.top-make\[aria-current="page"\]:active::before \{\n\s+box-shadow: [^;]*; \}/, 'pressed, it sinks without its lip, as every button does');
+    assert.match(css, /\nhtml\[data-paper="night"\] \.top \.top-make\[aria-current="page"\]:active::before \{\n\s+box-shadow: [^;]*; \}/, 'pressed, it sinks without its lip, as every button does');
     assert.match(css, /\n {2}\.top \.top-make\[aria-current="page"\] \{ border-color: Highlight; \}/, 'and where the system picks the colours, which drops the frames, its edge in the highlight colour');
   });
 

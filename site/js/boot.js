@@ -28,9 +28,13 @@
     else if (dark?.matches) Object.assign(root.dataset, { paper: 'night', paperFrom: 'phone' });
     else if (root.dataset.paperFrom) { delete root.dataset.paper; delete root.dataset.paperFrom; }
   };
+  // the phone's own bar over the page in the colour of the site's bar under it: the morning's sky (--sky in site.css), or
+  // night on Dark paper. Left night, it stood as a dark strip over the sky
+  const toolbar = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.paper === 'night' ? '#0b1220' : '#8bcff5');
   follow();
+  toolbar();
   dark?.addEventListener?.('change', () => { follow(); dispatchEvent(new Event('comfort')); });   // the pictures drawn again on it
-  addEventListener('comfort', follow);   // a choice put back with Put it all back: the phone's again
+  addEventListener('comfort', () => { follow(); toolbar(); });   // a choice put back with Put it all back: the phone's again
   // Letters chosen other than the usual ones: the page is shown once they are here, or after a
   // second without them. They were asked for only as the page was first drawn, so it was drawn in
   // the browser's own letters and jumped as theirs came, the bar's buttons by a tenth of its

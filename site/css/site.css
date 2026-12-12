@@ -49,24 +49,28 @@ html[data-paper="night"] { --paper: #101a2e; --tint: #0b1322; --card: #19263f; -
 
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: calc(100% * var(--size)); scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-/* The page's own scrollbar in the colours of the bar and the foot it runs between: a square mist bar, set in from its
-   edges, on night, never the browser's light grey strip down a dark page (round 97, Priya). As wide as the browser's
+/* The page's own scrollbar: a square bar, set in from its edges, never the browser's light grey strip and pill (round 97,
+   Priya). In the paper's colours, as the page mostly is, with the bar across the top on the morning's sky: in the night's,
+   which the bar and the foot it ran between were then, it stood as a dark stripe beside the sky (12 Dec 2026). On Dark
+   paper, mist on night, as it was (--scroll, below). As wide as the browser's
    own, so it is as easy to take hold of, and never shorter than five times its width: on the home page at the biggest,
    roomiest letters, as long as the page is then, it was a pale square 11 pixels tall (round 113). Where colours are
    forced, the system's own; where a browser cannot draw it so (Firefox), its colours. The reel laid over the page, on the
    night too, has the same. The panels laid over the page have it in their own paper's colours, whichever is chosen: Make
    it comfy is taller than any laptop's screen, and the Menu than a window snapped to half of one, and both scrolled with
    the browser's grey pill and its arrows on a paler strip (round 131, Lee). */
+:root { --scroll: var(--paper); --scroll-thumb: var(--ink-soft); --scroll-lit: var(--ink); }
+html[data-paper="night"], .theatre { --scroll: var(--night); --scroll-thumb: var(--mist); --scroll-lit: var(--cream); }
 @media (forced-colors: none) {
-  :is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }
-  :is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }
-  :is(html, .theatre)::-webkit-scrollbar-thumb:hover, :is(html, .theatre)::-webkit-scrollbar-thumb:active { background: var(--cream); }
+  :is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--scroll); }
+  :is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--scroll-thumb); border: var(--u) solid var(--scroll); }
+  :is(html, .theatre)::-webkit-scrollbar-thumb:hover, :is(html, .theatre)::-webkit-scrollbar-thumb:active { background: var(--scroll-lit); }
   :is(html, .theatre, .comfort, .menu, .send)::-webkit-scrollbar-button { display: none; }
-  :is(html, .theatre)::-webkit-scrollbar-corner { background: var(--night); }
+  :is(html, .theatre)::-webkit-scrollbar-corner { background: var(--scroll); }
   :is(.comfort, .menu, .send)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }
   :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }
   :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:active { background: var(--ink); }
-  @supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--mist) var(--night); } .comfort, .menu, .send { scrollbar-color: var(--ink-soft) var(--card); } }
+  @supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--scroll-thumb) var(--scroll); } .comfort, .menu, .send { scrollbar-color: var(--ink-soft) var(--card); } }
 }
 /* a part of the page a link leads to (the bar's How it works, Examples and Questions) starts right under the bar and its
    shadow, as tall as boot.js measures it (--bar): with the room kept over anything brought into sight, a strip of the part
@@ -112,7 +116,7 @@ button, .btn, summary, label, input, select, textarea { touch-action: manipulati
 .night { --focus: #ffffff; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* out of sight by its own height, however many lines the biggest letters wrap it onto, until a keyboard reaches it */
-.skip { --focus: #ffffff; position: absolute; left: 1rem; right: 1rem; width: fit-content; top: 0; transform: translateY(calc(-100% - 1rem)); z-index: 100; background: var(--gold); color: #141b2d; font-weight: 700; padding: 0.75rem 1.25rem; }
+.skip { --focus: var(--ink); position: absolute; left: 1rem; right: 1rem; width: fit-content; top: 0; transform: translateY(calc(-100% - 1rem)); z-index: 100; background: var(--gold); color: #141b2d; font-weight: 700; padding: 0.75rem 1.25rem; }
 .skip:focus { top: 1rem; transform: none; }
 .wrap { width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; }
 
@@ -149,9 +153,14 @@ html[data-paper="night"] .btn-paper:not(.night .btn-paper, .sky .btn-paper, .the
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
 
 /* ---------------------------------------------------------------- the bar across the top */
-.top { --focus: #ffffff; position: sticky; top: 0; z-index: 50; background: var(--night); color: var(--cream); box-shadow: 0 var(--u) 0 0 var(--deep); letter-spacing: 0.012em; word-spacing: 0.06em; }
+/* On the morning's sky, so the home page starts with one sky, the bar's and the top's, as the site flow report's mock-up
+   drew it (Olly, 12 Dec 2026): its words and the keyboard's ring ink, its keys white framed in ink, and no line under it,
+   its sky going on into the top's. On Dark paper, night, as it was. Its colours, by name: */
+.top { --focus: var(--ink); --bar: var(--sky); --bar-ink: var(--ink); --bar-soft: var(--ink); --bar-mark: var(--ink); --bar-line: var(--sky); --bar-key: #ffffff; --bar-key-edge: var(--line); --bar-key-lit: #d4f0fd; }
+html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink: var(--cream); --bar-soft: var(--mist); --bar-mark: var(--gold); --bar-line: var(--deep); --bar-key: transparent; --bar-key-edge: #3b5173; --bar-key-lit: var(--navy); }
+.top { position: sticky; top: 0; z-index: 50; background: var(--bar); color: var(--bar-ink); box-shadow: 0 var(--u) 0 0 var(--bar-line); letter-spacing: 0.012em; word-spacing: 0.06em; }
 .top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; min-height: 4.5rem; }
-.logo { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; text-decoration: none; color: var(--cream); margin-right: auto; }
+.logo { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; text-decoration: none; color: inherit; margin-right: auto; }   /* the bar's, or the night's at the foot */
 .logo .px { width: 2.5rem; height: auto; }
 /* When the bar would not fit on one row, boot.js lets go of one thing at a time: the "now"
    of "Make a pixel reel now", then its links (a Menu button takes their place, and opens them
@@ -175,27 +184,30 @@ html[data-paper="night"] .btn-paper:not(.night .btn-paper, .sky .btn-paper, .the
 .top-menu { display: none; }
 .top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-menu { display: inline-flex; }
 .top-nav { display: flex; gap: 0.25rem; }
-.top-nav a { padding: 0.5rem 0.8rem; font-size: 1.0625rem; font-weight: 500; text-decoration: none; color: var(--mist); }
-@media (hover: hover) { .top-nav a:hover { color: var(--cream); text-decoration: underline; text-decoration-color: var(--gold); } }
-.top-comfort, .top-menu { align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.8rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--cream); background: transparent; border: 0; cursor: pointer;
-  box-shadow: 0 calc(var(--u) * -1) 0 0 #3b5173, 0 var(--u) 0 0 #3b5173, calc(var(--u) * -1) 0 0 0 #3b5173, var(--u) 0 0 0 #3b5173; margin: var(--u); }
+.top-nav a { padding: 0.5rem 0.8rem; font-size: 1.0625rem; font-weight: 500; text-decoration: none; color: var(--bar-soft); }
+@media (hover: hover) { .top-nav a:hover { color: var(--bar-ink); text-decoration: underline; text-decoration-color: var(--bar-mark); } }
+.top-comfort, .top-menu { align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.8rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--bar-ink); background: var(--bar-key); border: 0; cursor: pointer;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--bar-key-edge), 0 var(--u) 0 0 var(--bar-key-edge), calc(var(--u) * -1) 0 0 0 var(--bar-key-edge), var(--u) 0 0 0 var(--bar-key-edge); margin: var(--u); }
 .top-comfort { display: inline-flex; min-width: 2.75rem; padding-inline: 0.25rem; }
-@media (hover: hover) { .top-comfort:hover, .top-menu:hover { background: var(--navy); } }
+@media (hover: hover) { .top-comfort:hover, .top-menu:hover { background: var(--bar-key-lit); } }
 /* the page someone is on, marked where the page is drawn (markHere in service/site.mjs): Your reels
-   underlined in gold, and on the home page, where the box is, Make a pixel reel is not a second gold
-   thing to press beside Make it, but the same button in navy, framed in gold */
-.top-nav a[aria-current="page"] { color: var(--cream); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: calc(var(--u) / 2); text-underline-offset: 0.3em; }
-/* On the home page, Make a pixel reel is navy with gold words and a gold frame (Version 157). The frame is drawn inside it,
-   with the notched corners of every button, so it shows where its gold does on every other page: drawn as its edge, outside
-   it, it stood 4 pixels larger on every side than on any other page, its foot on the bar's bottom line (round 124) */
-.top .top-make[aria-current="page"] { --bg: var(--navy); --fg: var(--gold); --lip: var(--edge); }
-.top .top-make[aria-current="page"]::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+   underlined in the bar's mark, and on the home page, where the box is, Make a pixel reel is not a second gold
+   thing to press beside Make it, but the same button in the bar's own quiet colours */
+.top-nav a[aria-current="page"] { color: var(--bar-ink); text-decoration: underline; text-decoration-color: var(--bar-mark); text-decoration-thickness: calc(var(--u) / 2); text-underline-offset: 0.3em; }
+/* On the home page, Make a pixel reel is the bar's white key with ink words, as Aa is: navy, as on the night, was the
+   heaviest thing on the morning's sky (12 Dec 2026). On Dark paper it is navy with gold words and a gold frame (Version
+   157). The frame is drawn inside it, with the notched corners of every button, so it shows where its gold does on every
+   other page: drawn as its edge, outside it, it stood 4 pixels larger on every side than on any other page, its foot on
+   the bar's bottom line (round 124) */
+.top .top-make[aria-current="page"] { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] .top .top-make[aria-current="page"] { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] .top .top-make[aria-current="page"]::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-.top .top-make[aria-current="page"]:active::before {
+html[data-paper="night"] .top .top-make[aria-current="page"]:active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 .top-menu { text-decoration: none; }   /* it is written as a link (to the foot's links, for a page whose scripts never ran) */
-.top-comfort .aa { font-weight: 800; font-size: 1.25rem; color: var(--gold); letter-spacing: 0; }
+.top-comfort .aa { font-weight: 800; font-size: 1.25rem; color: var(--bar-mark); letter-spacing: 0; }
 .top .top-make { margin-block: 0; white-space: nowrap; }   /* its lip hangs into the bar, so its words line up with Menu, Claude and Aa */
 
 /* ---------------------------------------------------------------- night bands, and their scenery */

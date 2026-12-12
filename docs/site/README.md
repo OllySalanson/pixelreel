@@ -6840,3 +6840,27 @@ they were not checked by speech-to-text this time.
 | Before (left) and now (right) at 1280 by 800: the top of the home page, and a made reel's page for whoever made it. Below, on a 390 phone: the home page before and now, then a reel's page before and now. |
 | --- |
 | ![Eight pictures of Pixel Reel. Top, the home page on a computer: on the left, before, Watch it. Don't read it. in cream and gold on a starry night, the box under it in navy; on the right, now, the same words in dark ink on a light blue sky with white clouds and a yellow sun, Don't read it. on a gold band, and the box cream with a white line to write in framed in black, Medium picked out in black. Middle, a reel's page on a computer: on the left the dark player and the navy box beside it on the night; on the right the same dark player with the box beside it cream, on the blue sky. Bottom, four phone pictures: the home page at night and in the morning, with green hills and a red-roofed cottage at its foot; then a reel's page at night and in the morning.](log/v341-morning.jpg) |
+
+### Version 342
+
+- **The bar across the top on the morning's sky.** Version 341 left the bar night over the
+  new morning; Olly chose the site flow report's mock-up, where the bar and the top of the home
+  page are one sky. Now, on every paper but Dark, the bar is the morning's blue (`--bar` and the
+  rest, named once, in `site.css`), with no line under it, so its sky runs on into the top of
+  the home page and the band round a reel. Its name and links are ink, the page someone is on
+  underlined in ink, and Menu and Aa are white keys framed in ink, as in the mock-up. On the
+  home page, Make a pixel reel is not a second gold button beside the box's Make it: it was
+  navy there, framed in gold, which on the sky was the heaviest thing in the bar, so it is a
+  white key with ink words too. The keyboard's ring there is ink, and so is the Skip link's.
+  Two things that went with it: the phone's own bar over the page (`theme-color`) is the same
+  sky, and night on Dark paper (`boot.js`), so it is not a dark strip over a light one; and the
+  page's scrollbar is in the paper's colours, night only on Dark paper and over a reel, as the
+  night one beside a sky bar was a dark stripe down a light page. On Dark paper, chosen or the
+  phone's own, the bar is the night it was. Looked at in Chromium at 390 by 844, 320 by 700,
+  1280 by 800 and 1366 by 650, on the home page, How it works, a made reel's page and the home
+  page on Dark paper: `scripts/site-fit.js` (all 27 settings) and `scripts/site-press.js` all
+  well. Not on a real phone.
+
+| Before (left) and now (right), at 1280 by 800: the top of the home page, then How it works. Below, on a 390 phone: the home page before and now, then How it works before and now. |
+| --- |
+| ![Eight pictures of the top of Pixel Reel's pages. Top left, the home page before: a dark navy bar across the top over a light blue sky, Make a pixel reel now navy with gold words; top right, now: the bar is the same light blue as the sky under it, its links in dark ink, Make a pixel reel now and Aa white keys framed in ink. Middle, How it works: before, the dark bar over the cream page; now, the blue bar with a gold Make a pixel reel now over the cream page. Bottom, four phone pictures: the home page with a dark bar and with the blue one, then How it works with a dark bar and with the blue one.](log/v342-bar-morning.jpg) |
