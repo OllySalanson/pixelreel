@@ -2,7 +2,8 @@
 // daybook/<day>/<id>.json in the reels' store, apart from the reels, so it outlives them. It
 // keeps no more than the summary needs: a reel's title cut to a few words, its topic (one of
 // TOPICS), how many scenes and of what kind, which drawings it used, what it wished the
-// library had, and what the critic made of it. Never what was said, a caption, a label, or anything the visitor gave.
+// library had, what the critic made of it, and how many web searches its writer made, which
+// are paid for one by one. Never what was said, a caption, a label, or anything the visitor gave.
 import { CAST } from '../src/stage.js';
 
 /** The folder in the store. */
@@ -30,8 +31,11 @@ export function plainName(text) {
   return name && name.length <= 40 && /^[\p{L}\p{N} ']+$/u.test(name) ? name : null;
 }
 
-/** What the day book keeps of a reel (reel.json, parsed): never its words. */
-export function entryOf(raw, { how = 'connector', wishes = [], topic = null } = {}) {
+/** What a web search costs, in US cents: $10 for 1,000, besides the tokens of what it finds (SEARCHER in writer.mjs). */
+export const SEARCH_CENTS = 1;
+
+/** What the day book keeps of a reel (reel.json, parsed): never its words. `searches` is how many web searches its writer made. */
+export function entryOf(raw, { how = 'connector', wishes = [], topic = null, searches = 0 } = {}) {
   const kinds = {}, things = new Set(), own = new Set();
   for (const scene of raw.scenes ?? []) {
     const p = scene.picture, kind = p?.type ?? 'card';
@@ -44,7 +48,8 @@ export function entryOf(raw, { how = 'connector', wishes = [], topic = null } = 
   const title = String(raw.title ?? '').split(/\s+/).slice(0, 6).join(' ').slice(0, 60);
   return {
     title, how, topic: topicOf(topic) ?? 'unknown', scenes: (raw.scenes ?? []).length, kinds, things: [...things].sort(), own: [...own].sort(),
-    wishes: [...new Set((Array.isArray(wishes) ? wishes : []).map(plainName).filter(Boolean))].slice(0, 5)
+    wishes: [...new Set((Array.isArray(wishes) ? wishes : []).map(plainName).filter(Boolean))].slice(0, 5),
+    ...(searches > 0 ? { searches } : {})
   };
 }
 
@@ -72,7 +77,7 @@ export function topicsOf(entries) {
   return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([topic, reels]) => ({ topic, reels }));
 }
 
-/** A day's summary: how many reels, what about, which had the right drawings, and the drawings to make. */
+/** A day's summary: how many reels, what about, which had the right drawings, the web searches made for them, and the drawings to make. */
 export async function daySummary(store, day) {
   const entries = await entriesFor(store, day);
   return {
@@ -82,7 +87,8 @@ export async function daySummary(store, day) {
     stages: entries.reduce((n, e) => n + (e.kinds.stage ?? 0), 0),
     scenes: entries.reduce((n, e) => n + e.scenes, 0),
     topics: topicsOf(entries),
-    each: entries.map((e) => ({ title: e.title, how: e.how, topic: e.topic ?? 'unknown', scenes: e.scenes, stages: e.kinds.stage ?? 0, right: hadRight(e), critic: e.critic ?? null, gaps: gapsOf(e) })),
+    searches: entries.reduce((n, e) => n + (e.searches ?? 0), 0),
+    each: entries.map((e) => ({ title: e.title, how: e.how, topic: e.topic ?? 'unknown', scenes: e.scenes, stages: e.kinds.stage ?? 0, right: hadRight(e), critic: e.critic ?? null, gaps: gapsOf(e), searches: e.searches ?? 0 })),
     wanted: wanted(entries)
   };
 }
@@ -97,6 +103,12 @@ export async function wantedOver(store, day, days = 7) {
 /** "1 scene" or "3 scenes". */
 const many = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
+/** "1 web search" or "2 web searches". */
+const searched = (count) => `${count} web ${count === 1 ? 'search' : 'searches'}`;
+
+/** What a day's web searches cost, in words: "about 3 cents". */
+const searchCost = (count) => `about ${many(count * SEARCH_CENTS, 'cent')}`;
+
 /** A day's summary in plain words, for an email. */
 export function summaryText(s) {
   if (!s.reels) return `Pixel Reel, ${s.day}: no reels were made.`;
@@ -104,8 +116,9 @@ export function summaryText(s) {
     `Pixel Reel, ${s.day}: ${many(s.reels, 'reel')} made, ${many(s.scenes, 'scene')}, ${s.stages} of them a stage.`,
     `${s.right} of ${s.reels} had the right drawings.`,
     `About: ${s.topics.map((t) => `${t.topic} ${t.reels}`).join(', ')}.`,
+    ...(s.searches ? [`${searched(s.searches)}, ${searchCost(s.searches)}.`] : []),
     '',
-    ...s.each.map((e) => `- ${e.title} (${e.topic}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${e.how}): ${e.right ? 'the right drawings' : `missing ${e.gaps.join(', ') || 'drawings the critic could not mend'}`}${e.critic?.faults ? `; the critic found ${e.critic.faults} fault${e.critic.faults === 1 ? '' : 's'}${e.critic.mended ? ' and mended them' : ''}` : ''}.`)
+    ...s.each.map((e) => `- ${e.title} (${e.topic}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${e.how}${e.searches ? `, ${searched(e.searches)}` : ''}): ${e.right ? 'the right drawings' : `missing ${e.gaps.join(', ') || 'drawings the critic could not mend'}`}${e.critic?.faults ? `; the critic found ${e.critic.faults} fault${e.critic.faults === 1 ? '' : 's'}${e.critic.mended ? ' and mended them' : ''}` : ''}.`)
   ];
   if (s.wanted.length) lines.push('', 'Drawings to make, most wanted first:', ...s.wanted.map((w) => `- ${w.name} (${w.reels} reel${w.reels === 1 ? '' : 's'})`));
   return lines.join('\n');
@@ -130,8 +143,8 @@ export function summaryHtml(s) {
   .ok { color: #55d6be; } .gap { color: #ff8c2a; }
 </style></head><body><main>
 <h1>Pixel Reel, ${esc(s.day)}</h1>
-<div class="big"><div><b>${s.reels}</b>${s.reels === 1 ? 'reel' : 'reels'}</div><div><b>${s.right}</b>right drawings</div><div><b>${s.stages}</b>${s.stages === 1 ? 'stage' : 'stages'} of ${many(s.scenes, 'scene')}</div></div>
-${s.reels ? `<h2>What about</h2>\n<ul>${s.topics.map((t) => `<li>${esc(t.topic)} <small>(${t.reels} reel${t.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>\n` : ''}${s.reels ? `<h2>Each reel</h2>\n<ul>${s.each.map((e) => `<li>${esc(e.title)} <small>(${esc(e.topic)}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${esc(e.how)})</small>: ${e.right ? '<span class="ok">the right drawings</span>' : `<span class="gap">missing ${esc(e.gaps.join(', ') || 'drawings the critic could not mend')}</span>`}</li>`).join('')}</ul>` : '<p>No reels were made.</p>'}
+<div class="big"><div><b>${s.reels}</b>${s.reels === 1 ? 'reel' : 'reels'}</div><div><b>${s.right}</b>right drawings</div><div><b>${s.stages}</b>${s.stages === 1 ? 'stage' : 'stages'} of ${many(s.scenes, 'scene')}</div>${s.searches ? `<div><b>${s.searches}</b>web ${s.searches === 1 ? 'search' : 'searches'}, ${searchCost(s.searches)}</div>` : ''}</div>
+${s.reels ? `<h2>What about</h2>\n<ul>${s.topics.map((t) => `<li>${esc(t.topic)} <small>(${t.reels} reel${t.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>\n` : ''}${s.reels ? `<h2>Each reel</h2>\n<ul>${s.each.map((e) => `<li>${esc(e.title)} <small>(${esc(e.topic)}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${esc(e.how)}${e.searches ? `, ${searched(e.searches)}` : ''})</small>: ${e.right ? '<span class="ok">the right drawings</span>' : `<span class="gap">missing ${esc(e.gaps.join(', ') || 'drawings the critic could not mend')}</span>`}</li>`).join('')}</ul>` : '<p>No reels were made.</p>'}
 ${s.wanted.length ? `<h2>Drawings to make</h2>\n<ul>${s.wanted.map((w) => `<li>${esc(w.name)} <small>(${w.reels} reel${w.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>` : ''}
 </main></body></html>
 `;

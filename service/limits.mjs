@@ -130,6 +130,42 @@ export function campaignDays(days, perDay) {
 }
 
 /**
+ * How many web searches the website's writer may make, everyone together, in a day: each is
+ * paid for (about a cent), whoever asked. Counted as RateLimit counts a day, over the last 24
+ * hours. A reel takes() what it may use before it asks Claude, so that reels written at once
+ * can never use more between them than is left, and spent() says how many it used, giving
+ * back the rest. Kept in memory: a restart forgets, as the RateLimit's day does.
+ */
+export class SearchAllowance {
+  constructor({ perDay, now = () => Date.now() }) {
+    Object.assign(this, { perDay, now });
+    this.used = [];       // when each search was made
+    this.held = 0;        // taken by reels still being written
+  }
+
+  /** How many searches are left today, for reels not yet begun. */
+  left() {
+    const at = this.now();
+    this.used = this.used.filter((t) => t > at - 86400000);
+    return Math.max(0, this.perDay - this.used.length - this.held);
+  }
+
+  /** Holds up to `most` searches for one reel: how many it may make, which may be none. */
+  take(most) {
+    const given = Math.max(0, Math.min(most, this.left()));
+    this.held += given;
+    return given;
+  }
+
+  /** A reel that was given `taken` searches made `made` of them: they are counted, and the rest go back. */
+  spent(taken, made) {
+    this.held = Math.max(0, this.held - taken);
+    const at = this.now();
+    for (let i = 0; i < made; i++) this.used.push(at);
+  }
+}
+
+/**
  * Counts what each caller does in a sliding hour, and what everyone does in a day. check()
  * says why not, or null; count() counts one; hit() does both; undo() takes the last one
  * back; full() says whether the day's are all made. Callers in `shared.ranges` (many people

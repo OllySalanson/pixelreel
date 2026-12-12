@@ -73,6 +73,25 @@ describe('the day book', () => {
     assert.deepEqual(week.wanted[0], { name: 'inhaler', reels: 2 });
   });
 
+  it('counts the web searches the writer made, which are paid for one by one, and what they cost', async () => {
+    assert.equal(entryOf(EXAMPLE_REEL).searches, undefined, 'a reel that searched nothing says nothing of it');
+    assert.equal(entryOf(EXAMPLE_REEL, { how: 'website', searches: 2 }).searches, 2);
+    const store = await bookedStore();
+    await store.put('daybook/2026-11-26/d.json', JSON.stringify({ id: 'd', at: '2026-11-26T11:00:00Z', ...entryOf(EXAMPLE_REEL, { how: 'website', topic: 'sport', searches: 2 }) }));
+    await store.put('daybook/2026-11-26/e.json', JSON.stringify({ id: 'e', at: '2026-11-26T12:00:00Z', ...entryOf(EXAMPLE_REEL, { how: 'website', topic: 'news', searches: 1 }) }));
+    const s = await daySummary(store, '2026-11-26');
+    assert.equal(s.searches, 3);
+    assert.deepEqual(s.each.map((e) => e.searches), [0, 0, 2, 1]);
+    assert.match(summaryText(s), /\n3 web searches, about 3 cents\.\n/);
+    assert.match(summaryText(s), /\(sport, \d+ scenes?, \d+ stages?, by website, 2 web searches\)/);
+    assert.match(summaryText(s), /\(news, .*, by website, 1 web search\)/);
+    assert.match(summaryHtml(s), /<div><b>3<\/b>web searches, about 3 cents<\/div>/);
+    assert.match(summaryHtml(s), /by website, 2 web searches\)<\/small>/);
+    const none = await daySummary(await bookedStore(), '2026-11-26');
+    assert.doesNotMatch(summaryText(none), /search/);
+    assert.doesNotMatch(summaryHtml(none), /search/);
+  });
+
   it('shows the summary only to whoever holds the admin key, and never takes the key from the address', async () => {
     const store = await bookedStore();
     assert.equal((await ask(store, '/day', { key: '' })).status, 401);

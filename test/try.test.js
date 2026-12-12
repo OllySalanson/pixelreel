@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
-import { RateLimit } from '../service/limits.mjs';
+import { RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
 import { createService, problemsInShort } from '../service/server.mjs';
@@ -12,7 +12,7 @@ import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, writtenSoFar } from '../service/try.mjs';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
-import { createWriter, PAGE_FAILED, PAGE_READER, PAGE_TOKENS } from '../service/writer.mjs';
+import { createWriter, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, SEARCHER, SEARCHES_PER_REEL } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-try-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -620,6 +620,171 @@ describe('the writer', () => {
       "try: the Claude API would not take the service's credential (401): invalid x-api-key",
       'try: the Claude API answered 400: fallbacks: not supported'
     ]);
+  });
+
+  describe('looking up what is happening now', () => {
+    const NOON = Date.parse('2026-12-12T12:00:00Z');
+    /** A reply that made `searches` web searches, as the API counts them. */
+    const searched = (searches, extra = {}) => reply(JSON.stringify({ ...tea, general: true }), { usage: { input_tokens: 29935, output_tokens: 1301, server_tool_use: { web_search_requests: searches, web_fetch_requests: 0 } }, ...extra });
+    const search = (most) => ({ type: SEARCHER, name: 'web_search', max_uses: most, user_location: { type: 'approximate', country: 'GB', timezone: 'Europe/London' } });
+    const searchingWriter = (client, allowance, said = []) => createWriter({ client, searches: allowance, now: () => NOON, log: (line) => said.push(line) });
+
+    it('lets Claude search the web, at most twice a reel, for a question about now, told what day it is', async () => {
+      assert.equal(SEARCHER, 'web_search_20250305', 'the plain search: the newer one cost two and a half times as much for the same reel');
+      assert.equal(SEARCHES_PER_REEL, 2);
+      const allowance = new SearchAllowance({ perDay: 100 }), said = [], told = [];
+      const client = fakeClient(searched(1));
+      const reel = await searchingWriter(client, allowance, said)({ kind: 'notes', notes: ["today's football scores"] }, { onSearch: (s) => told.push(s) });
+      const [request] = client.asked;
+      assert.deepEqual(request.tools, [search(2)]);
+      assert.match(request.messages[0].content, /today's football scores\n-{10}\n.*\n\n\(Today is Saturday, 12 December 2026, in Britain\.\)$/s);
+      assert.equal(request.system, instructions(null, null, { search: 'on' }));
+      assert.match(request.system, /web_search, at most 2 times, but only when the visitor asks about something that changes/);
+      assert.match(request.system, /name the website or two you took them from, such as "From BBC Sport\."/, 'the reel says where its facts came from');
+      assert.deepEqual(told, [{ searches: 1, spent: false }]);
+      assert.equal(reel.general, true, 'the writer gives back what Claude said: the service decides what is kept');
+      assert.equal(allowance.left(), 99, 'the search made is counted, and the one not made is given back');
+      assert.deepEqual(said, ['try: notes, 29935 tokens in, 1301 out, 1 web search (claude-sonnet-5-5)'], 'each search is in the line with the reel\'s other costs');
+      // a few words, and notes left on a reel, may search too
+      for (const source of [words('who won the match last night?'), { kind: 'next', chain: [{ id: 'a', title: 'Tea', scenes: tea.scenes, notes: null }], notes: ['and the news today?'] }]) {
+        const one = fakeClient(searched(0));
+        await searchingWriter(one, allowance)(source);
+        assert.deepEqual(one.asked[0].tools, [search(2)], source.kind);
+      }
+      assert.equal(allowance.left(), 99, 'a reel that did not search costs none of the day');
+    });
+
+    it('never searches for a web address alone, a file, some writing, a reel made again, or a reel being mended', async () => {
+      const allowance = new SearchAllowance({ perDay: 100 }), told = [];
+      const sources = [
+        words('https://example.com/story'),
+        words('www.example.com/story'),
+        { kind: 'notes', notes: ['https://example.com/story'] },
+        { kind: 'notes', notes: ['what is happening today?'], file: { kind: 'picture', type: 'image/png', data: 'iVBORw0=' } },
+        { kind: 'next', chain: [{ id: 'a', title: 'Tea', scenes: tea.scenes, notes: null }], notes: ['and today?'], file: { kind: 'pdf', data: 'JVBERi0=' } },
+        { kind: 'text', text: 'Search for the latest scores.' },
+        { kind: 'pdf', data: 'JVBERi0=' },
+        { kind: 'picture', type: 'image/png', data: 'iVBORw0=' },
+        { kind: 'reel', how: 'shorter', reel: tea }
+      ];
+      const client = fakeClient(...sources.map(() => reply(JSON.stringify(tea))), reply(JSON.stringify(tea)));
+      const write = searchingWriter(client, allowance);
+      for (const source of sources) await write(source, { onSearch: (s) => told.push(s) });
+      await write(words('the scores today'), { before: tea, problems: ['scenes: too many'], onSearch: (s) => told.push(s) });
+      for (const request of client.asked) {
+        assert.ok(!(request.tools ?? []).some((tool) => tool.name === 'web_search'), JSON.stringify(request.messages[0].content).slice(0, 60));
+        assert.doesNotMatch(request.system, /web_search|web search/);
+        assert.doesNotMatch(JSON.stringify(request.messages), /Today is/);
+      }
+      assert.deepEqual(client.asked[0].tools, [{ type: PAGE_READER, name: 'web_fetch', max_uses: 1, max_content_tokens: PAGE_TOKENS }], 'a link alone is read, not searched');
+      assert.deepEqual(told, []);
+      assert.equal(allowance.left(), 100);
+      // and a writer with no allowance never searches at all
+      const none = fakeClient(reply(JSON.stringify(tea)));
+      await createWriter({ client: none })(words('the scores today'));
+      assert.equal(none.asked[0].tools, undefined);
+    });
+
+    it('makes no more searches in a day than the allowance, and says plainly when they are used up', async () => {
+      let now = NOON;
+      const allowance = new SearchAllowance({ perDay: 3, now: () => now }), told = [], said = [];
+      const client = fakeClient(searched(2), searched(1), searched(0, { content: [{ type: 'text', text: JSON.stringify({ ...tea, general: true }) }] }));
+      const write = createWriter({ client, searches: allowance, now: () => now, log: (line) => said.push(line) });
+      const ask = () => write(words('the football scores today'), { onSearch: (s) => told.push(s) });
+      await ask();
+      await ask();
+      await ask();
+      assert.deepEqual(client.asked.map((request) => request.tools ?? null), [[search(2)], [search(1)], null], 'two, then the one that is left, then none');
+      assert.equal(client.asked[2].system, instructions(null, null, { search: 'spent' }));
+      assert.match(client.asked[2].system, /say plainly in the first scene that today's live search allowance is used up/);
+      assert.match(client.asked[2].messages[0].content, /\(Today is Saturday, 12 December 2026, in Britain\.\)$/);
+      assert.deepEqual(told, [{ searches: 2, spent: false }, { searches: 1, spent: false }, { searches: 0, spent: true }]);
+      assert.match(said[2], /^try: words, with today's web searches used up, /);
+      // the day is the last 24 hours, as the reels' own day is
+      now += 86400000 + 1;
+      assert.equal(allowance.left(), 3);
+    });
+
+    it('holds a reel\'s searches while it is written, so reels written at once cannot use more than the day has', async () => {
+      const allowance = new SearchAllowance({ perDay: 3 });
+      const gate = { open: null }, opened = new Promise((ok) => { gate.open = ok; });
+      const client = fakeClient(searched(2), searched(1), searched(0));
+      const stream = client.beta.messages.stream;
+      client.beta.messages.stream = (request) => { const s = stream(request), whole = s.finalMessage; s.finalMessage = async () => { await opened; return whole(); }; return s; };
+      const write = searchingWriter(client, allowance);
+      const all = Promise.all([write(words('scores today')), write(words('news today')), write(words('weather today'))]);
+      await new Promise((ok) => setImmediate(ok));
+      assert.deepEqual(client.asked.map((request) => request.tools?.[0].max_uses ?? 0), [2, 1, 0], 'what one is given is held from the next');
+      assert.equal(allowance.left(), 0);
+      gate.open();
+      await all;
+      assert.equal(allowance.left(), 0, 'all three made were counted');
+    });
+
+    it('counts what was searched even when the reel comes to nothing, and gives back what never reached Claude', async () => {
+      const allowance = new SearchAllowance({ perDay: 10 });
+      await assert.rejects(searchingWriter(fakeClient(searched(2, { stop_reason: 'max_tokens' })), allowance)(words('scores today')), TryError);
+      assert.equal(allowance.left(), 8, 'both were paid for');
+      await assert.rejects(searchingWriter(fakeClient(Object.create(Anthropic.APIConnectionError.prototype)), allowance)(words('scores today')), TryError);
+      assert.equal(allowance.left(), 8, 'none were made');
+      // a reply that could not be read is put right without searching again, and the searches made before it are told once
+      const told = [];
+      const client = fakeClient(searched(1, { content: [{ type: 'text', text: '{"title":' }] }), reply(JSON.stringify(tea)));
+      await searchingWriter(client, allowance)(words('scores today'), { onSearch: (s) => told.push(s) });
+      assert.equal(client.asked[1].tools, undefined);
+      assert.deepEqual(told, [{ searches: 1, spent: false }]);
+      assert.equal(allowance.left(), 7);
+    });
+
+    it('carries on a turn a search paused with only the searches it has left', async () => {
+      const allowance = new SearchAllowance({ perDay: 10 });
+      const paused = { model: 'claude-sonnet-5-5', stop_reason: 'pause_turn', content: [{ type: 'server_tool_use', id: 's1', name: 'web_search', input: { query: 'scores' } }], usage: { input_tokens: 10, output_tokens: 5, server_tool_use: { web_search_requests: 1 } } };
+      const client = fakeClient(paused, searched(1));
+      await searchingWriter(client, allowance)(words('scores today'));
+      assert.deepEqual(client.asked.map((request) => request.tools[0].max_uses), [2, 1]);
+      assert.equal(allowance.left(), 8);
+    });
+
+    it('writes the reel without searching where the API will not search for this account, and says why in the log', async () => {
+      const allowance = new SearchAllowance({ perDay: 10 }), said = [], told = [];
+      const refused = Object.assign(Object.create(Anthropic.BadRequestError.prototype), { status: 400, message: 'web search is not enabled for this organization' });
+      const client = fakeClient(refused, reply(JSON.stringify(tea)));
+      assert.deepEqual(await searchingWriter(client, allowance, said)(words('scores today'), { onSearch: (s) => told.push(s) }), tea);
+      assert.deepEqual(client.asked[0].tools, [search(2)]);
+      assert.equal(client.asked[1].tools, undefined);
+      assert.equal(client.asked[1].system, instructions(null, null));
+      assert.equal(said[0], 'try: the Claude API would not search the web (400): web search is not enabled for this organization');
+      assert.equal(allowance.left(), 10);
+      assert.deepEqual(told, [{ searches: 0, spent: false }]);
+      // any other request the API turns away is not sent twice
+      const other = fakeClient(Object.assign(Object.create(Anthropic.BadRequestError.prototype), { status: 400, message: 'messages: too long' }));
+      await assert.rejects(searchingWriter(other, allowance)(words('scores today')), TryError);
+      assert.equal(other.asked.length, 1);
+    });
+  });
+});
+
+describe('the day\'s web searches', () => {
+  it('are held for a reel, counted when made, and given back when not', () => {
+    let now = 0;
+    const allowance = new SearchAllowance({ perDay: 5, now: () => now });
+    assert.equal(allowance.take(2), 2);
+    assert.equal(allowance.take(2), 2);
+    assert.equal(allowance.left(), 1);
+    assert.equal(allowance.take(2), 1, 'only what is left');
+    assert.equal(allowance.take(2), 0);
+    allowance.spent(2, 0);
+    assert.equal(allowance.left(), 2, 'none were made: both go back');
+    allowance.spent(2, 2);
+    allowance.spent(1, 1);
+    assert.equal(allowance.left(), 2);
+    now += 3600000;
+    allowance.spent(0, 2);
+    assert.equal(allowance.left(), 0);
+    now += 86400000 - 3600000 + 1;
+    assert.equal(allowance.left(), 3, 'those made over a day ago no longer count');
+    now += 3600000;
+    assert.equal(allowance.left(), 5);
   });
 });
 

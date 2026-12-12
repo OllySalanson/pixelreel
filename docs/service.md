@@ -532,6 +532,7 @@ nothing would ever finish it.
 | `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost. |
 | `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
 | `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
+| `PIXELREEL_SEARCHES_PER_DAY` | `100` | How many web searches everyone's reels may make in a day, at about a cent each; `0` for none. See [A question about now](#a-question-about-now-web-search). |
 
 What a visitor may give, and how much of it:
 
@@ -553,6 +554,7 @@ again."
 | A link | 48,617 | 1,227 | 11 cents | **Measured**, once, on 22 November 2026: the first real reel, from a GOV.UK guide, when Claude read up to 20,000 tokens of a page. |
 | A link, now | 12,678 | 933 | 3.5 cents | **Measured** on 22 November 2026, after the two changes below: the same GOV.UK guide, read by Anna, on the live site. Four more runs of the same request took 12,678 in and between 952 and 994 out. |
 | A few words | 3,294 | 796 | 1.5 cents | **Measured** on 22 November 2026, on the live site: "why the sky is blue", six scenes. |
+| A question about now | 29,935 | 1,301 | 8 cents | **Measured** on 12 December 2026: "today's football scores", one web search (1 cent of it), six scenes, ten seconds to write. |
 | A photo | about 5,000 | about 1,000 | about 2 cents | An estimate. Not measured yet. |
 | A PDF | at most 53,000 | about 1,200 | at most 12 cents | An estimate. The PDF itself is counted before it is read, and turned away over 50,000 tokens. |
 
@@ -631,6 +633,44 @@ up, the visitor is told why from the page reader's own reason (`PAGE_FAILED` in
 `service/writer.mjs`), with what to do instead ("Paste its words here instead."), not
 whatever Claude wrote. The log says the reason (`try: the page could not be read:
 too_many_requests`).
+
+### A question about now: web search
+
+Claude cannot know today's football scores, the news, the weather or a price, so a question
+about now is looked up with Claude's own web search (`SEARCHER` in `service/writer.mjs`, run
+on Anthropic's side: the service never searches or fetches anything itself). Olly asked for
+it on 12 December 2026, having asked for today's football scores.
+
+- **Who may search.** Only a request of words: a few words, the box's notes, or the notes left
+  on a reel, with no file clipped on, and not a web address alone, which is a page to read.
+  Some writing, a PDF, a picture, a reel made again or mended never search (`searchable`), so
+  nothing in what a visitor gives can send Claude off to search, as it cannot send it to fetch.
+- **When.** Claude is told to search only for something that changes and that it cannot know,
+  and to answer anything else from what it knows. It is told the day (UK time) with the
+  question, as it cannot know that either. A reel that searched takes its facts from what was
+  found, says what day they are for, and names the site or two they came from in its last
+  scene's caption ("From Sky Sports and LiveScore."), with no address.
+- **How many.** At most two searches a reel (`SEARCHES_PER_REEL`), and 100 a day for everyone
+  together (`PIXELREEL_SEARCHES_PER_DAY`; `SearchAllowance` in `service/limits.mjs`, over the
+  last 24 hours as the reels' own day is, and forgotten at a restart, as that is). A reel holds
+  the searches it may make while it is written, so reels written at once cannot use more than
+  are left, and gives back those it did not make; one that searched and then came to nothing
+  still counts them, as each was paid for. Past the day's, reels are still made, without
+  searching, and Claude is told to say plainly in the first scene that today's live search
+  allowance is used up, rather than make anything up.
+- **What it costs.** A search is $10 for 1,000, about a cent, besides the tokens of what it
+  finds (about 8,600 a search). The most it can add is about $1 a day. Each one is in the
+  reel's `try:` log line ("1 web search"), in its line in the day book (`searches`), and in
+  the day's summary ("3 web searches, about 3 cents"). The plain search
+  (`web_search_20250305`) is used, not the newer one that has Claude write code to sift what
+  it finds: written for real the same day, the newer one took 76,694 tokens in and two
+  searches for the same reel, against 29,935 and one. Nothing found is fetched after: what a
+  search finds carries enough of each page.
+- **Never kept for the next to ask.** A reel that searched, or could not because the day's
+  were used up, is about the day it was made, so it is never kept as
+  [a question somebody typed](#a-question-somebody-typed), whatever Claude says of it.
+- **An account the API will not search for** (a 400 that names web search) is said in the log
+  (`try: the Claude API would not search the web`), and the reel is written without searching.
 
 **A YouTube link is turned away before it costs anything.** Claude's page reader cannot
 load a YouTube page (tried, on the live site), and Pixel Reel cannot watch a video. So the box
@@ -894,7 +934,9 @@ made, so the next to type it does not wait (`Saved.later`):
   postcode). And by Claude: the website's writer adds `"general": true` to a reel only when
   neither what it was given nor the reel is about the visitor or any private person
   (`instructions` in `service/writer.mjs`; it is taken out of the reel and kept in its
-  status, as `topic` is). Both must say so, and each errs towards no.
+  status, as `topic` is). Both must say so, and each errs towards no. A reel that searched the
+  web, or could not because the day's searches were used up, is never kept: it is about the
+  day it was made ([A question about now](#a-question-about-now-web-search)).
 - **What is kept** is a copy of the reel under a hash of the tidied question
   (`saved/<hash>/`): never the question, the notes, the key or who asked. The asker's reel
   stays their own, and deleting it leaves the copy.

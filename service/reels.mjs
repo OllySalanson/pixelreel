@@ -410,10 +410,10 @@ export class Reels {
    * Throws a ReelError, leaving the reel still waiting to be written, if they have problems.
    * `language` is the language its words are in, for the narrator to read it in: one of
    * `languages`, or English; `narrator` is who reads it: one of `narrators`, or Peter;
-   * `effort` is how much drawing it is given (pictured()). Null if the reel has gone, or is
+   * `effort` is how much drawing it is given (pictured()), and `searches` how many web searches its writer made, for the day book. Null if the reel has gone, or is
    * no longer waiting for its scenes.
    */
-  async write(id, given, { language = null, narrator = null, effort = 'medium' } = {}) {
+  async write(id, given, { language = null, narrator = null, effort = 'medium', searches = 0 } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
@@ -440,7 +440,7 @@ export class Reels {
     if (drawing) written.drawing = drawing;
     if (general === true) written.general = true;
     await this.store.put(`reels/${id}/reel.json`, JSON.stringify(raw));
-    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic });
+    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic, searches });
     await this.save(written);
     await this.book(id, noted);
     this.enqueue({ id, kind: 'voice', ...(written.quiet ? { quiet: true } : {}) });
@@ -452,8 +452,8 @@ export class Reels {
    * made: by the connector or the website. Its topic, and the drawings it was missing, go in
    * `status` too, for counting on its page (site/js/count.js).
    */
-  noted(status, raw, { how, wishes = null, topic = null }) {
-    const entry = entryOf(raw, { how, wishes, topic });
+  noted(status, raw, { how, wishes = null, topic = null, searches = 0 }) {
+    const entry = entryOf(raw, { how, wishes, topic, searches });
     if (entry.topic !== 'unknown') status.topic = entry.topic;
     const gaps = gapsOf(entry);
     if (gaps.length) status.missing = gaps;
