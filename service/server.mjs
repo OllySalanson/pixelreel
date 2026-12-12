@@ -436,6 +436,19 @@ async function makeKept(context, question) {
 }
 
 /**
+ * What was wrong with a reel Claude wrote, for the log: which fields failed which checks, each
+ * cut to its first clause and the first few in full. Anything quoted (an id, a thing's name, a
+ * value Claude chose, perhaps from the visitor's words) is left out, and so are drawings' names.
+ */
+export function problemsInShort(problems, most = 6) {
+  const short = problems.slice(0, most).map((problem) => {
+    const named = String(problem).replace(/"[^"]*"/g, '"…"').replace(/\bdrawings\.[^\s:.]+/g, 'drawings.…').split('; ')[0];
+    return named.length > 100 ? `${named.slice(0, 99)}…` : named;
+  });
+  return short.join(' | ') + (problems.length > most ? ` | and ${problems.length - most} more` : '');
+}
+
+/**
  * Has the writer write the scenes of reel `id` from what the visitor gave, and starts
  * recording them, with as much drawing as `effort` says (Reels.pictured); or gives up on
  * the reel, saying why in words for whoever is waiting on its page. Never throws.
@@ -448,6 +461,7 @@ async function writeReel({ reels, writer, limits, log, saved = null }, id, sourc
       written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
+      log(`try: ${id} written again: ${problemsInShort(err.problems)}`);   // which checks Claude keeps failing, so what it is told can be mended
       reel = await writer(source, { before: reel, problems: err.problems, onProgress });   // one chance to put it right
       written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort });
     }

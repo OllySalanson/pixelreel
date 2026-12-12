@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
-import { createService } from '../service/server.mjs';
+import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ABOUT_MAX, AGAIN, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, writtenSoFar } from '../service/try.mjs';
@@ -605,7 +605,8 @@ describe('make it right here, over HTTP', () => {
   const reels = new Reels({ store: new DiskStore(join(tmp, 'store')), record: recordIn, video: async () => {}, languages: ['french', 'spanish'], narrators: ['anna', 'stuart'] });
   const limits = { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) };
   const BUTTON = 'abcdefghijklmnopabcdefghijklmnop';   // the Pixel Reel button's extension ID
-  const server = createService({ reels, baseUrl: 'https://reels.example', limits, writer, trustProxy: true, extensions: [BUTTON] });
+  const logged = [];
+  const server = createService({ reels, baseUrl: 'https://reels.example', limits, writer, trustProxy: true, extensions: [BUTTON], log: (line) => logged.push(line) });
   const off = createService({ reels, baseUrl: 'https://reels.example' });
   let local, localOff;
   before(async () => {
@@ -715,15 +716,38 @@ describe('make it right here, over HTTP', () => {
 
   it('gives Claude one chance to put a reel right', async () => {
     answers = [{ title: 'No scenes' }, tea];
-    assert.equal((await outcome(await ask('tea'))).state, 'ready');
+    const res = await ask('tea'), { id } = await res.clone().json();
+    assert.equal((await outcome(res)).state, 'ready');
     const [source, more] = calls.at(-1);
     assert.deepEqual(source, { ...words('tea'), language: null, narrator: null });
     assert.deepEqual(more.before, { title: 'No scenes' });
     assert.ok(more.problems.some((p) => /scenes/.test(p)), 'it is told what was wrong');
+    // and the log says which checks it failed, so the instructions can be mended: naming the fields, never Claude's own words
+    assert.deepEqual(logged.filter((line) => line.startsWith(`try: ${id} `)), [`try: ${id} written again: format: say which format this is, "…": "…" | scenes: give the reel at least one scene`]);
     answers = [{ title: 'No scenes' }, { title: 'Still none' }];
     const twice = await outcome(await ask('tea'));
     assert.equal(twice.state, 'failed');
     assert.match(twice.error, /could not write that reel/);
+  });
+
+  it('logs only what was wrong with a reel, never the words Claude chose for it', () => {
+    const problems = [
+      'scene 2: picture.things[0]: "grandma\'s insulin pen" is not something the stage can draw (did you mean "pen"?); it can draw bank, home, and many more',
+      'drawings: "Mum\'s Pump" cannot be a drawing\'s name; use small letters, numbers and dashes, such as "honey-jar"',
+      'drawings.insulin-pump.rows must all be the same length, or the drawing breaks where one is not',
+      'scene 3: say has 61 words; keep it to 45, or split the scene in two',
+      `picture.place must be one of: ${'somewhere, '.repeat(20)}home`,
+      'title: give the reel a title', 'scenes: too many', 'scene 9: needs a caption'
+    ];
+    assert.equal(problemsInShort(problems), [
+      'scene 2: picture.things[0]: "…" is not something the stage can draw (did you mean "…"?)',
+      'drawings: "…" cannot be a drawing\'s name',
+      'drawings.….rows must all be the same length, or the drawing breaks where one is not',
+      'scene 3: say has 61 words',
+      `picture.place must be one of: ${'somewhere, '.repeat(20)}`.slice(0, 99) + '…',
+      'title: give the reel a title',
+      'and 2 more'
+    ].join(' | '));
   });
 
   it('gives a reel as much drawing as was asked for, and never tells the writer', async () => {

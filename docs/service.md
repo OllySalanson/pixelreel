@@ -631,7 +631,9 @@ How it is kept safe:
   instruction.** Claude is told so, and whatever it writes still has to pass the same checks
   and limits as any reel. If the reel has problems, or the reply cannot be read as a reel
   at all, Claude gets one chance to put it right, and is not sent a long document, or a
-  page, a second time to do it.
+  page, a second time to do it. The log says which checks a reel failed
+  (`try: <id> written again: <problems>`), shortened, with anything quoted left out, so the
+  ones Claude keeps failing can be seen and what it is told mended.
 - **What a visitor gives is not kept.** It is held in memory while Claude reads it and then
   dropped: only the reel is stored. Claude is told to leave out details that point at one
   person and that the explanation does not need (names, addresses, account numbers), since
