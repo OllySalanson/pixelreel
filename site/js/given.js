@@ -136,6 +136,13 @@ export function linkSays(link) {
 export const UNREAD_SAYS = [SAYS.video, SAYS.closed, SAYS.pdfLink];
 
 /**
+ * True for words that are a few words, not a piece of writing: one line, of no more than
+ * ABOUT_MAX letters. Every web address in a few words is a page to read (service/writer.mjs);
+ * one in a piece of writing, such as a meeting's transcript, is part of the writing.
+ */
+export const fewWords = (words) => String(words ?? '').trim().length <= ABOUT_MAX && !String(words ?? '').trim().includes('\n');
+
+/**
  * What to say of the first web address in some words that Pixel Reel cannot read (linkSays),
  * or null: for a few words, every address in which is read.
  */
@@ -274,7 +281,7 @@ function wordsRequest(words, language, narrator) {
   const tidy = linkWithTitle(whole) ?? whole;   // a link copied with its headline is asked about as the link
   if (tidy.length > TEXT_MAX) throw new GivenError(SAYS.long);
   const more = { ...(language ? { language } : {}), ...(narrator ? { narrator } : {}) };
-  if (tidy.length > ABOUT_MAX || tidy.includes('\n')) return json({ text: tidy, ...more });
+  if (!fewWords(tidy)) return json({ text: tidy, ...more });
   // a few words are asked about, and every web address in them read: one that cannot be is said now, for nothing
   const refused = linksSay(tidy);
   if (refused) throw new GivenError(refused);

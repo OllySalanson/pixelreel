@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF or a picture.
-import { ABOUT_MAX, CHAIN_MAX, EFFORTS, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, CHAIN_MAX, EFFORTS, fewWords, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX } from '../site/js/given.js';
 
 export { ABOUT_MAX, CHAIN_MAX, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX };
 
@@ -49,9 +49,13 @@ export function tidyText(text) {
   return words;
 }
 
-/** Throws a TryError for the first note that is a link Pixel Reel cannot read (linkSays in site/js/given.js): only a note that is a link and nothing else is read. */
-function refuseLinks(notes) {
-  const refused = notes.map(linkSays).find(Boolean);
+/**
+ * Throws a TryError for the first note that is a link Pixel Reel cannot read (linkSays in site/js/given.js). With
+ * `inWords` (the notes for a first reel, where every link in a note of a few words is read too: linksIn in
+ * service/writer.mjs), for the first such link in a few words as well; one in a piece of writing is never read.
+ */
+function refuseLinks(notes, { inWords = false } = {}) {
+  const refused = notes.map((note) => (inWords && fewWords(note) ? linksSay(note) : linkSays(note))).find(Boolean);
   if (refused) throw new TryError(refused);
 }
 
@@ -85,7 +89,7 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   const kept = notes.filter((note) => typeof note === 'string' && note.trim()).map((note) => tidyText(note));
   if (!kept.length && !orNone) throw new TryError('Say what you want explained.');
-  refuseLinks(kept);
+  refuseLinks(kept, { inWords: true });
   if (kept.join('\n').length > TEXT_MAX) throw new TryError('That is too much for one reel. Give it less: a few pages at most.');
   return kept;
 }

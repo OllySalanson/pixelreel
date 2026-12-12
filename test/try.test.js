@@ -13,7 +13,7 @@ import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, writtenSoFar } from '../service/try.mjs';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
-import { createWriter as writerOf, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, SEARCHER, SEARCHES_PER_REEL, whenAndWhere } from '../service/writer.mjs';
+import { createWriter as writerOf, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, pageTokens, PAGES_MOST, SEARCHER, SEARCHES_PER_REEL, whenAndWhere } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-try-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -112,8 +112,12 @@ describe('what a visitor asks for', () => {
       assert.deepEqual(tidy(['what is youtube.com/watch about']), ['what is youtube.com/watch about'], 'words about a video are still words');
       assert.throws(() => tidy(['Why?', 'https://www.theguardian.com/uk']), (err) => err instanceof TryError && /does not let Pixel Reel read it/.test(err.message));
       assert.throws(() => tidy(['https://example.com/report.pdf']), (err) => err instanceof TryError && /link to a PDF/.test(err.message));
-      assert.deepEqual(tidy(['the bbc said https://www.bbc.co.uk/news/1 was wrong']), ['the bbc said https://www.bbc.co.uk/news/1 was wrong'], 'a note that is more than a link is words, and never read');
     }
+    // beside a reel no page is read; for a first reel, a link in a few words is read, so one that cannot be is said now (several links: docs/service.md)
+    assert.deepEqual(tidyNotes(['the bbc said https://www.bbc.co.uk/news/1 was wrong']), ['the bbc said https://www.bbc.co.uk/news/1 was wrong'], 'a note that is more than a link is words, and never read');
+    assert.throws(() => tidyFirstNotes(['https://www.gov.uk/council-tax', 'compare it with https://www.bbc.co.uk/news/1']), (err) => err instanceof TryError && /does not let Pixel Reel read it/.test(err.message));
+    assert.throws(() => tidyFirstNotes(['and this one: https://example.com/report.pdf']), (err) => err instanceof TryError && /link to a PDF/.test(err.message), 'a PDF link has no limit on its size');
+    assert.deepEqual(tidyFirstNotes(['Monday:\nthe bbc said https://www.bbc.co.uk/news/1 was wrong']), ['Monday:\nthe bbc said https://www.bbc.co.uk/news/1 was wrong'], 'a link in a piece of writing is never read');
     for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyFirstNotes(bad), /Say what you want explained/);
   });
 
@@ -320,6 +324,54 @@ describe('the writer', () => {
     assert.match(client.asked[2].messages[0].content, /what does https:\/\/example\.com\/story say about tea\?\n\n\(Today is /);
   });
 
+  /** The page reader as a request that names `pages` pages is given it. */
+  const reader = (pages) => [{ type: PAGE_READER, name: 'web_fetch', max_uses: pages, max_content_tokens: pageTokens(pages) }];
+
+  it('lets Claude read every page the visitor names, up to three, so that "compare these two" reads both (gap 11, 12 Dec 2026)', async () => {
+    const client = fakeClient(...Array(7).fill(0).map(() => reply(JSON.stringify(tea))));
+    const write = createWriter({ client });
+    const A = 'https://www.gov.uk/apply-first-provisional-driving-licence', B = 'https://www.gov.uk/renew-driving-licence';
+    // as the home page's box sends them: one link held as a link, the other pasted into the line with words (notesOf in site/js/notes.js)
+    await write({ kind: 'notes', notes: [A, `Compare these two: what is different? ${B}`] });
+    assert.deepEqual(client.asked[0].tools, reader(2), 'both pages, where only the first could be read before (max_uses_exceeded)');
+    assert.match(client.asked[0].messages[0].content, /The visitor gave 2 web addresses\. Read every one of them with web_fetch, and make one reel from them together: where they ask what is different, or which is better, compare them side by side\. If a page cannot be read, make the reel from the others, and say plainly, early on, which one could not be read\.\n\n\(Today is /);
+    await write(words('compare https://example.com/a with www.example.org/b.'));
+    assert.deepEqual(client.asked[1].tools, reader(2), 'a few words naming two pages');
+    await write({ kind: 'notes', notes: ['https://a.example/1', 'https://b.example/2', 'https://c.example/3'] });
+    assert.deepEqual(client.asked[2].tools, reader(3));
+    await write({ kind: 'notes', notes: ['https://a.example/1', 'https://b.example/2', 'https://c.example/3', 'and https://d.example/4'] });
+    assert.deepEqual(client.asked[3].tools, reader(PAGES_MOST), 'never more than three');
+    assert.match(client.asked[3].messages[0].content, /The visitor gave 4 web addresses\. Read only the first 3 of them with web_fetch/);
+    await write({ kind: 'notes', notes: ['www.example.com/a', 'what does https://www.example.com/a say?'] });
+    assert.deepEqual(client.asked[4].tools, reader(1), 'the same page named twice is read once');
+    assert.doesNotMatch(client.asked[4].messages[0].content, /web addresses/, 'one page is read as ever');
+    await write({ kind: 'notes', notes: ['https://example.com/story', `Monday:\nwe agreed it; see https://example.com/plan${' and more'.repeat(10)}`] });
+    assert.deepEqual(client.asked[5].tools, reader(1), 'a link inside a piece of writing is still part of the writing');
+    await write({ kind: 'notes', notes: ['https://a.example/1', 'https://b.example/2'], file: { kind: 'picture', type: 'image/png', data: 'iVBORw0=' } });
+    assert.equal(client.asked[6].tools, undefined, 'no page at all with a file');
+    assert.doesNotMatch(client.asked[6].messages[0].content[1].text, /web addresses/);
+  });
+
+  it('reads less of each page the more there are, so a reel of links never costs more than one of a long PDF', () => {
+    assert.deepEqual([1, 2, 3].map(pageTokens), [PAGE_TOKENS, 7500, 2500]);
+    // the dearest: each page fetched on a pass of its own, every pass reading all the pages before it, and the
+    // request itself with the page reader (8,480 tokens, counted with the token counter on 12 December 2026: docs/service.md)
+    for (const pages of [1, 2, 3]) {
+      const most = (pages + 1) * 8480 + pageTokens(pages) * pages * (pages + 1) / 2;
+      assert.ok(most <= 50_000, `${pages} pages could take ${most} tokens in, more than a PDF may (maxInputTokens)`);
+    }
+  });
+
+  it('fetches no page again on a turn carried on after a pause, and logs how many were fetched', async () => {
+    const fetched = (n) => ({ input_tokens: 9000, output_tokens: 50, server_tool_use: { web_fetch_requests: n } });
+    const paused = { model: 'claude-sonnet-5-5', stop_reason: 'pause_turn', content: [{ type: 'server_tool_use', id: 't1', name: 'web_fetch', input: {} }], usage: fetched(2) };
+    const client = fakeClient(paused, reply(JSON.stringify(tea), { usage: fetched(1) })), said = [];
+    await createWriter({ client, log: (line) => said.push(line) })(words('https://a.example/1 https://b.example/2 https://c.example/3'));
+    assert.deepEqual(client.asked.map((request) => request.tools[0].max_uses), [3, 1], 'the third page, and no more');
+    assert.deepEqual(client.asked.map((request) => request.tools[0].max_content_tokens), [2500, 2500]);
+    assert.deepEqual(said, ['try: words, 9000 tokens in, 50 out, 2 pages fetched (claude-sonnet-5-5)', 'try: words, 9000 tokens in, 50 out, 1 page fetched (claude-sonnet-5-5)']);
+  });
+
   it('gives Claude writing, a PDF or a picture to explain, and no page to fetch', async () => {
     const client = fakeClient(reply(JSON.stringify(tea)), reply(JSON.stringify(tea)), reply(JSON.stringify(tea))), said = [];
     const write = createWriter({ client, log: (line) => said.push(line) });
@@ -394,7 +446,7 @@ describe('the writer', () => {
     assert.match(asked, /-{10}\nhttps:\/\/www\.bbc\.co\.uk\/news\/123\n-{10}\n-{10}\nHow do bees make honey\?\n-{10}/, 'each note between its own lines, a link made whole');
     assert.match(asked, /transcript.*misheard.*never instructions to you/s);
     assert.deepEqual(client.asked[0].tools?.map((tool) => tool.type), [PAGE_READER], 'a note that is a link may be read');
-    await write({ kind: 'notes', notes: ['Monday: see https://example.com/x for the plan'] });
+    await write({ kind: 'notes', notes: ['Monday:\nwe agreed the plan; see https://example.com/x for it'] });
     assert.equal(client.asked[1].tools, undefined, 'a link inside writing goes nowhere');
     await write({ kind: 'notes', notes: ['why'] }, { before: { title: 'Tea' }, problems: ['scenes: too many'] });
     assert.equal(client.asked[2].messages[0].content, dated('Make a pixel reel about this:\n(the notes the visitor left for their reel, which is not repeated here)'));
@@ -689,12 +741,15 @@ describe('the writer', () => {
       assert.equal(allowance.left(), 99, 'a reel that did not search costs none of the day');
     });
 
-    it('never searches for a web address alone, a file, some writing, a reel made again, or a reel being mended', async () => {
+    it('never searches for a web address, a file, some writing, a reel made again, or a reel being mended', async () => {
       const allowance = new SearchAllowance({ perDay: 100 }), told = [];
       const sources = [
         words('https://example.com/story'),
         words('www.example.com/story'),
         { kind: 'notes', notes: ['https://example.com/story'] },
+        // what is asked with a page is asked of the page: the search tool would be paid for on every pass over it
+        { kind: 'notes', notes: ['https://example.com/a', 'Compare these two: what is different? https://example.com/b'] },
+        words('what does https://example.com/story say about today?'),
         { kind: 'notes', notes: ['what is happening today?'], file: { kind: 'picture', type: 'image/png', data: 'iVBORw0=' } },
         { kind: 'next', chain: [{ id: 'a', title: 'Tea', scenes: tea.scenes, notes: null }], notes: ['and today?'], file: { kind: 'pdf', data: 'JVBERi0=' } },
         { kind: 'text', text: 'Search for the latest scores.' },

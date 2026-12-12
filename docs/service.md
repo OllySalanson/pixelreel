@@ -425,8 +425,11 @@ asked, such as `?shared`):
   `service/writer.mjs`). Once the reel is asked for, the box is emptied, so the next reel
   made there is not about this one too; if the reel then cannot be made, its page puts
   what was asked back (`sentFirst` and `settleAsked` in `site/js/notes.js`), ready for Try
-  something else. A link by itself is read with Claude's page reader; a link inside some
-  writing is not, and no page is read when a file is clipped on.
+  something else. A link by itself, or in a few words (one line, 600 letters at most), is
+  read with Claude's page reader; a link inside some writing is not, and no page is read
+  when a file is clipped on. With a link in the box, a second one pasted into the line
+  goes in with the words, so "compare these two" reads both: see
+  [Several links](#several-links).
 - **Try one**: under the empty box, four things to try, two by two (two on a phone). A
   press puts its words in the box and ticks it, and makes nothing: Make it does. They go,
   with their room, once anything of the visitor's own is in the box.
@@ -549,7 +552,7 @@ What a visitor may give, and how much of it:
 
 | | The most | |
 | --- | --- | --- |
-| A link or a few words | 600 letters | A link is read by Claude, once, up to 10,000 tokens of the page: about 7,000 words. |
+| A link or a few words | 600 letters | A link is read by Claude, once, up to 10,000 tokens of the page: about 7,000 words. Up to three links are read, less of each: see [Several links](#several-links). |
 | Writing | 60,000 letters | About 10,000 words: a long article. |
 | A PDF | 10 MB, and 50,000 tokens | Counted with the Claude API's token counter, which is free, before Claude reads a page of it. That is about 25 pages. |
 | A picture | 5 MB | JPEG, PNG, GIF or WebP. The page makes a phone's photo smaller before sending it (2,000 pixels along its longest side). |
@@ -567,6 +570,7 @@ pasted, and anything else to be saved as a PDF.
 | A few words, or a question | 10,670 | 1,170 to 1,560 | 3.4 cents | **Measured** on the live site on 12 December 2026, from the service's log: eight reels, 10,668 to 10,671 tokens in. About 3,000 of that is the web search tool, offered to every question since that evening whether or not Claude uses it; before, the same reels took about 7,640 in, 2.8 cents. (On 22 November, before the stage, "why the sky is blue" took 3,294 in, 1.5 cents.) |
 | A question about now | 28,400 to 30,200 | 1,100 to 1,580 | 8 cents | **Measured** on 12 December 2026: "today's football scores", 29,935 in and 1,301 out, one web search (1 cent of it), ten seconds to write; and three more on the live site that evening. |
 | A link | 20,400 to 30,300 | 1,400 to 1,800 | 5.5 to 8 cents | **Measured** on the live site, five reels from 5 to 12 December 2026. A page that cannot be read still costs about 3.6 cents (17,513 in, 105 out, 12 December). |
+| Two links | 27,715 | 1,433 | 7 cents | **Measured** on 12 December 2026: two GOV.UK guides (a first provisional driving licence, and renewing one) and "Compare these two: what is different?", both pages read, seven scenes. |
 | A photo | 8,600 | 1,100 to 1,700 | 3 cents | **Measured** twice on 12 December 2026, with the service's own writer and the real key: a photo of a one-page letter and a question about it, 8,566 and 8,618 in. |
 | A reel made simpler or shorter | 8,900 to 9,200 | 1,600 to 1,700 | 3.5 cents | **Measured** on the live site, 11 and 12 December 2026. |
 | A PDF | at most 50,000 | about 1,500 | at most 12 cents | An estimate. The PDF itself is counted before it is read, with everything else Claude is sent, and turned away over 50,000 tokens. |
@@ -581,7 +585,7 @@ A link costs more than its page is long, for two reasons that the first real ree
   which is free: a request with no page reader is 2,868 tokens; with the plain reader
   (`web_fetch_20250910`) it is 3,914; with the newer one that has Claude write code to sift
   the page (`web_fetch_20260209`), 7,411, and it takes a pass more. A link whose page would
-  not load took 23,939 tokens, about 5 cents, and came to nothing. A reel reads one page
+  not load took 23,939 tokens, about 5 cents, and came to nothing. A reel reads each page
   once, so it now uses the plain reader (`PAGE_READER`). Counted again on 12 December 2026,
   now that Claude is told far more (the stage), the same request is 7,434 tokens with no
   tool, 8,480 with the plain page reader and 10,243 with web search.
@@ -592,6 +596,33 @@ and the recording (see [deploy.md](deploy.md#what-it-costs)). A link to a PDF is
 first, so it can cost more: one of 14 pages took 41,114 tokens in, 9.7 cents (12 December
 2026). On a campaign day it is the campaign's number times as much: at 200, about $24 if
 every one is a long PDF, about $16 if every one is a link.
+
+### Several links
+
+"Compare these two" needs both pages read. A reel reads every page its request names, each
+once, up to three (`PAGES_MOST` in `service/writer.mjs`): links that are notes of their own,
+and links in a note of a few words (one line, 600 letters at most, as `site/js/given.js`
+tells words from writing: `fewWords`), so a second link pasted beside one already in the
+box counts, and one that cannot be read (a closed site, a video, a PDF) is turned away first,
+for nothing. A link in a piece of writing, such as a meeting's transcript, is part of the
+writing, and a GitHub repository is read by the service, as ever. A request with a page to
+read never searches the web. Claude is told, in the request and not
+in the instructions every reel is given (so the reels kept ready are not made again), how
+many pages there are, to read them all and make one reel of them, comparing them where it
+is asked to, and, if one cannot be read, to make the reel from the others and say which.
+Before this, the page reader allowed one fetch a reel: on 12 December 2026 the second of two
+GOV.UK guides came back `max_uses_exceeded`, and the reel ended "I could only read the
+first page".
+
+The more pages, the less of each is read (`pageTokens`): 10,000 tokens of one, 7,500 of
+each of two, 2,500 of each of three (about 1,700 words, a guide's worth). The dearest a reel
+of links can be is its pages fetched one after another, each pass reading again every page
+before it. With the request and page reader at 8,480 tokens a pass (counted on 12 December
+2026, above), three pages of 2,500 and four passes come to about 49,000 tokens in, and two of
+7,500 and three passes about 48,000: under the 50,000 a PDF may take, so a reel of links
+never costs more than the dearest reel already could (about 12 cents). In the two-link reel
+measured above both pages were fetched at once, in one pass. A turn that carries on after a
+pause fetches no more than were left.
 
 ### When the day is full, and campaign days
 
@@ -660,7 +691,9 @@ on Anthropic's side: the service never searches or fetches anything itself). Oll
 it on 12 December 2026, having asked for today's football scores.
 
 - **Who may search.** Only a request of words: a few words, the box's notes, or the notes left
-  on a reel, with no file clipped on, and not a web address alone, which is a page to read.
+  on a reel, with no file clipped on and no web address, which is a page to read: what is
+  asked with one is asked of its page, and the search tool, offered as well, would be paid
+  for on every pass over it ([Several links](#several-links)).
   Some writing, a PDF, a picture, a reel made again or mended never search (`searchable`), so
   nothing in what a visitor gives can send Claude off to search, as it cannot send it to fetch.
 - **When.** Claude is told to search only for something that changes and that it cannot know,
@@ -724,8 +757,9 @@ it on 12 December 2026, having asked for today's football scores.
 
 The box says so at once, whether the link is typed, said, dropped or shared from a phone, and
 keeps it in the line rather than as a link of its own. The service turns away the same, in a
-few words (any address in them, as each is read) and in a note that is such a link and nothing
-else (`tidyAbout`, `tidyNotes`, `tidyFirstNotes` in `service/try.mjs`).
+few words (any address in them, as each is read), in a note that is such a link and nothing
+else, and, for a first reel, in a note of a few words, whose links are read too ([Several
+links](#several-links)) (`tidyAbout`, `tidyNotes`, `tidyFirstNotes` in `service/try.mjs`).
 
 The service logs what each reel was made from and every kind of token it took (`try: words,
 48617 tokens in, 1227 out, 1 page fetched (claude-sonnet-5-5)`), so the real figure can be
