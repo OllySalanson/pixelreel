@@ -68,6 +68,14 @@ export function slipProblems(raw) {
 }
 
 /**
+ * How many reels each visitor (by address) may be given in an hour from ones kept ready
+ * (saved.mjs). They cost nothing, so they are not counted with the reels Claude writes; but
+ * each is a copy in the store, so a script may not make them without end. Far past what
+ * anybody watches in an hour, even many phones behind one address.
+ */
+export const KEPT_PER_HOUR = 60;
+
+/**
  * The addresses Claude calls a connector from: Anthropic's published outbound ranges
  * (platform.claude.com/docs/en/api/ip-addresses). Everyone who uses Pixel Reel from Claude
  * reaches the service from one of these, so they cannot be told apart, and are counted together.

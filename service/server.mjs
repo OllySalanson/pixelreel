@@ -292,18 +292,23 @@ async function handleTry(req, res, context) {
   const caller = callerOf(req, trustProxy);
   // One of the things to try, or a question somebody typed before that is nobody's own, in English with Peter reading:
   // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
-  // written, drawn or recorded, so it plays at once, and costs nothing: it counts towards the visitor's hour, never
-  // the day's, and is given when the day's are all made too, which is what the box offers then (FULL_SAYS).
-  if (oneQuestion(source) && context.saved && !limits?.tries.hit(caller, { daily: false })) {
+  // written, drawn or recorded, so it plays at once, and costs nothing: it counts towards neither the visitor's hour
+  // nor the day's, and is given when either is used up, which is what the box offers then (FULL_SAYS). The hour is
+  // for reels Claude writes: five free ones locked a curious visitor out of every reel for an hour (bug hunt, 12 Dec 2026).
+  // Each is a copy in the store, so they have their own much higher hour (limits.kept, KEPT_PER_HOUR).
+  if (oneQuestion(source) && context.saved) {
+    const tooMany = limits?.kept?.hit(caller, { daily: false });
+    if (tooMany) { sendJson(res, 429, { error: `No more reels just now. ${tooMany}` }); return; }
     const kept = await context.saved.give(source.notes[0], { effort });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, expires: kept.expires, key: kept.key }); return; }
-    limits?.tries.undo(caller, { daily: false });   // none is kept: it is made, and counted, as anything else is
+    limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
   }
   const refused = limits?.tries.hit(caller);
   if (refused) {
-    // a full day is said in one line, and `full` has the box offer the reels that are ready instead (notes.js)
+    // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
+    // words, the visitor's used-up hour (`hour`) as the limit says it
     const day = !limits.tries.check(caller, { daily: false });   // the visitor's hour is not used up, so it is the day's
-    sendJson(res, 429, day ? { error: FULL_SAYS, full: true } : { error: `No more reels just now. ${refused}` });
+    sendJson(res, 429, day ? { error: FULL_SAYS, full: true } : { error: `No more reels just now. ${refused}`, full: true, hour: true });
     return;
   }
   let begun;
