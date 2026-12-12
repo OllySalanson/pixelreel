@@ -415,7 +415,7 @@ asked, such as `?shared`):
 - **A link** pasted alone into the empty box shows as one line of its site and its page's
   name, not as an address broken over many lines (see [The box](#the-box)). Words written
   after it go with it, as what to ask about it.
-- **The paperclip** clips on a photo or a PDF: a letter or a bill, chosen (or taken, on a
+- **The paperclip** clips on a photo, a PDF or a Word document: a letter or a bill, chosen (or taken, on a
   phone). It waits in the box over the line, and nothing is made until Make it is
   pressed. One at a time: another takes its place.
 - **Drop** a link or some writing anywhere on the page and it goes in the box; drop a PDF
@@ -555,13 +555,27 @@ What a visitor may give, and how much of it:
 | A link or a few words | 600 letters | A link is read by Claude, once, up to 10,000 tokens of the page: about 7,000 words. Up to three links are read, less of each: see [Several links](#several-links). |
 | Writing | 60,000 letters | About 10,000 words: a long article. |
 | A PDF | 10 MB, and 50,000 tokens | Counted with the Claude API's token counter, which is free, before Claude reads a page of it. That is about 25 pages. |
+| A Word document (.docx) | 10 MB, and 60,000 letters of words | Its words are read by the service (`service/docx.mjs`) and taken as writing is, so the most is the same, with any notes given with it counted in. |
 | A picture | 5 MB | JPEG, PNG, GIF or WebP. The page makes a phone's photo smaller before sending it (2,000 pixels along its longest side). |
 
 A file is known by how it begins, never by its name or what the browser says it is. Anything
 else is turned away in plain words, by what the browser says it is or its name
 (`otherSays` in `site/js/given.js`): a recording is asked for its transcript, a video too, a
-Word file for its words pasted or saved as a PDF, a spreadsheet for the part that matters
+Word file that cannot be opened (an old .doc, or one locked with a password) for its words
+pasted or saved as a PDF, a spreadsheet for the part that matters
 pasted, and anything else to be saved as a PDF.
+
+**A Word document** is read on the service, for nothing: a .docx is a zip of XML, and Node's
+own zlib unpacks its main part, no more than 20 MB of it (`UNPACKED_MAX`), so a small file
+that would unpack to gigabytes is turned away first. A spreadsheet or slides are zips too, and
+are told apart by what the package says its main part is. Its words are read a line to a
+paragraph, a list's items begun with a dash, a table's rows a line each with its cells between
+bars, tracked changes as the document now reads; pictures, headers, footers and footnotes are
+left out. Given by itself it is then exactly some writing (`{ kind: 'text' }`); clipped to
+notes it is shown to Claude as a plain-text document before them, and, like any file, means
+no page is read and nothing is searched. One of pictures alone, or locked with a password, is
+turned away with "Save it as a PDF". An old .doc is not read. Measured on 12 December 2026:
+a one-page rent letter with a question took 7,984 tokens in and 1,132 out (about 3.6 cents).
 
 **What it costs.** With `claude-sonnet-5-5` ($2 and $10 a million tokens in and out):
 
@@ -780,7 +794,7 @@ How it is kept safe:
   GitHub repository is read by the service, but only from GitHub's own API and file host,
   at addresses it builds from the repository's owner and name once they have passed a strict
   pattern, with no more than 256 KB of any answer read and 40,000 letters of a README kept.
-- **Only a request that names a page may read one.** Writing, a PDF or a picture is given to
+- **Only a request that names a page may read one.** Writing, a PDF, a Word document or a picture is given to
   Claude with no way to fetch anything, so a link hidden inside a document goes nowhere.
 - **Only the website's own page may ask.** A request from another site, or one that does not
   say where it comes from, is refused, so no other site can spend the service's money. (A
@@ -819,7 +833,7 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
 - **One box, as in the chats people already know.** Olly asked on 26 November 2026 for
   "just a paperclip for adding things ... really simple as possible", and on 11 December
   2026 for one box that works as a chat's does (the site flow report's Direction A). In one
-  frame: what was given with it (a link, a photo or a PDF), the line to write in, and under
+  frame: what was given with it (a link, a photo, a PDF or a Word document), the line to write in, and under
   it the paperclip, the microphone and the one button with words, Make it (`notesHtml` in
   `service/site.mjs`). It is the same beside every reel and on the home page. Each key is
   named for a screen reader, and for a mouse held over it.
@@ -832,9 +846,9 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   `linkLook`), each cut short, with the whole address for a mouse held over it and an X to
   take it out. A long link pasted as it was broke over eight lines of letters, slashes and
   tracking codes (Olly: it "comes out all weird"). Words written after it go with it.
-- **A photo or a PDF.** The paperclip opens the device's own chooser (on a phone, the
+- **A photo, a PDF or a Word document.** The paperclip opens the device's own chooser (on a phone, the
   camera too). What is chosen waits over the line: a photo as a small picture of itself and
-  the word Photo, a PDF by its name. Its X takes it off at once. It is not kept when the
+  the word Photo, a PDF or a Word document by its name. Its X takes it off at once. It is not kept when the
   page is left.
 - **Make it takes what is there**: the link, the words in the line, and the photo or PDF.
   Pressed while words are being said, it finishes hearing them first, then makes the reel.
@@ -874,7 +888,7 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   given each reel's title and what is said in each scene, oldest first, with the notes each
   was made from, then the new notes to answer (`nextAsk` in `service/writer.mjs`). It
   carries on in the language and the voice of the reel it follows.
-- **A file with the notes.** The request may carry one PDF or picture with the notes:
+- **A file with the notes.** The request may carry one PDF, Word document or picture with the notes:
   `{ notes, file: { data } }` for a first reel, `{ next, notes, file: { data } }` for the
   next, `data` being the file's bytes in base64. What it is is told from how its bytes
   begin, as for a file sent by itself, and the same sizes apply. Claude is shown it before
@@ -1156,7 +1170,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/ahead.mjs` | Says when a reel still being recorded can start playing without catching the recorder up. |
 | `service/voice.mjs` | Keeps the voice model loaded between reels, so a reel starts being spoken at once. |
 | `service/limits.mjs` | How big a reel may be, and how many each caller may make. |
-| `service/try.mjs`, `service/writer.mjs` | Make it right here: what a visitor gives (words, a link, writing, a PDF or a picture), and Claude asked to write it. Off by default. |
+| `service/try.mjs`, `service/writer.mjs`, `service/docx.mjs` | Make it right here: what a visitor gives (words, a link, writing, a PDF, a Word document or a picture), and Claude asked to write it. Off by default. |
 | `service/site.mjs` | Puts the website's pages together, from `site/`. |
 | `service/static.mjs` | Serves the files those pages load (styles, scripts, fonts, pictures and the site's reels), and nothing else. |
 | `service/store.mjs` | Where reels are kept: a folder now, behind an interface an S3-style store can take over. |

@@ -7134,3 +7134,28 @@ they were not checked by speech-to-text this time.
 | On a 320 phone, now: the line over the day it is deleted, on three lines. |
 | --- |
 | ![A reel's page on a phone 320 wide: Send it and Save, each a whole row, then Checked on 12 December. From: Sky Sports and BBC Sport, with the names underlined, then Only people with this link can watch. It is deleted on 11 January, and the Make your own box under it.](log/v355-checked-on-phone.jpg) |
+
+### Version 356
+
+- **A Word document goes in the box as a PDF does.** The research into what Pixel Reel cannot
+  yet do (12 Dec 2026, gap 9) found the commonest file after a PDF turned away: a .docx given
+  with the paperclip, dropped or shared was told "Save that as a PDF, then give it again.", and
+  since Version 354 "Pixel Reel cannot open a Word file. Paste its words here, or save it as a
+  PDF." Now it waits over the line by its name, with the PDF's paper and its X, and is sent as a PDF
+  is (`fileGiven` in `site/js/given.js`, `isDocx`). The service reads its words (`service/docx.mjs`)
+  and takes them as pasted writing, held to the same 60,000 letters; Claude never sees the file
+  itself. The paperclip is now named "Add a photo or a document", its chooser offers Word
+  documents, and so does a phone's Share menu; a second file that takes the first one's place
+  says "One photo or document for a reel." A Word file that still cannot be opened (an old
+  .doc, or one locked with a password) keeps Version 354's line, and "Save that as a PDF" now
+  names a Word document among what can be read. Looked at on the flow stand at 1280 by 800 and
+  390 by 844, a Word letter clipped on: `scripts/site-fit.js` (all 27 settings) and
+  `scripts/site-press.js` all well.
+
+| On a computer: a Word letter given with the paperclip, before (left: turned away, as Version 354 says it) and now (right: in the box, by its name). |
+| --- |
+| ![Two pictures of the home page's box, Make a reel. Left, before: the empty line, A link, a question, anything, and under the box in bold, Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF. Right, now: over the line a row with a page of writing, Rent letter.docx and an X, then It goes to Claude to write your reel. Pixel Reel does not keep it., the line saying A question about it, and Make it in gold.](log/v356-word-document.jpg) |
+
+| On a 390 phone, now. |
+| --- |
+| ![The box on a phone: Rent letter.docx with its page and X, It goes to Claude to write your reel. Pixel Reel does not keep it. over three lines, A question about it, the paperclip, the microphone and Make it in gold, and under the box Free, No sign-up and Gone in 30 days.](log/v356-word-document-phone.jpg) |

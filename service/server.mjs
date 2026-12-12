@@ -16,7 +16,7 @@ import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
-import { againTitle, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
+import { againTitle, called, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -205,7 +205,7 @@ const sendJson = (res, status, value) => res.writeHead(status, { ...SAFE, 'conte
  * The notes kept with a reel that was made from them, for the reels after it to be told
  * (Reels.chain). A file clipped to them is never kept, so the notes say that there was one.
  */
-const keptNotes = (source) => [...source.notes, ...(source.file ? [`(with a ${source.file.kind === 'pdf' ? 'document' : 'picture'} they gave)`] : [])];
+const keptNotes = (source) => [...source.notes, ...(source.file ? [`(with a ${called(source.file)} they gave)`] : [])];
 
 /**
  * Make it right here: a visitor with no Claude of their own gives one thing to explain (a

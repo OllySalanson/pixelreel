@@ -12,6 +12,8 @@ import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, writtenSoFar } from '../service/try.mjs';
+import { wordsOfDocx } from '../service/docx.mjs';
+import { docx as zipped } from './word.js';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
 import { createWriter as writerOf, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, pageTokens, PAGES_MOST, SEARCHER, SEARCHES_PER_REEL, whenAndWhere } from '../service/writer.mjs';
 
@@ -29,6 +31,9 @@ const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n');
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
 const ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04, 20, 0, 0, 0, 8, 0, 0, 0]);
+// a letter saved by Word (test/docx.test.js), and its words as pasted writing would be
+const DOCX = readFileSync(new URL('./fixtures/letter.docx', import.meta.url));
+const DOCX_WORDS = tidyText(wordsOfDocx(DOCX));
 const words = (about) => ({ kind: 'words', about });
 
 /** The writer, on a day of its own: noon on Saturday 12 December 2026, in Britain. */
@@ -137,7 +142,7 @@ describe('what a visitor asks for', () => {
     assert.deepEqual(sourceOf('application/json', json({ file: clip(PDF), language: 'french' })), { ...pdf, language: 'french', narrator: undefined });
     assert.deepEqual(sourceOf('application/json', json({ notes: [], file: clip(JPEG), narrator: 'anna' })), { ...jpeg, language: undefined, narrator: 'anna' });
     for (const bad of [null, 7, 'JVBERi0=', {}, { data: 7 }, { data: '' }, { data: '%PDF-1.7' }, clip(ZIP)]) {
-      assert.throws(() => sourceOf('application/json', json({ notes: ['a'], file: bad })), (err) => err instanceof TryError && /PDF, a photo, or plain writing/.test(err.message), JSON.stringify(bad));
+      assert.throws(() => sourceOf('application/json', json({ notes: ['a'], file: bad })), (err) => err instanceof TryError && /a PDF, a Word document, a photo, or plain writing/.test(err.message), JSON.stringify(bad));
     }
     assert.throws(() => sourceOf('application/json', json({ notes: ['a'], file: clip(Buffer.concat([JPEG, Buffer.alloc(PICTURE_MAX)])) })), /picture is too big/);
     assert.throws(() => sourceOf('application/json', json({ notes: ['a'], file: clip(Buffer.concat([PDF, Buffer.alloc(PDF_MAX)])) })), /file is too big/);
@@ -145,6 +150,36 @@ describe('what a visitor asks for', () => {
     // the notes with it are held to the same rules
     assert.throws(() => sourceOf('application/json', json({ notes: 'why', file: clip(PDF) })), /Say what you want explained/);
     assert.throws(() => sourceOf('application/json', json({ next: id, notes: ['x'.repeat(NOTE_MAX + 1)], file: clip(PDF) })), /letters at most/);
+  });
+
+  it('takes a Word document as its words: by itself as pasted writing, clipped to notes as a document, held to the same length', () => {
+    const json = (value) => Buffer.from(JSON.stringify(value));
+    const clip = (bytes) => ({ data: bytes.toString('base64') });
+    const id = 'abcdefghijklmnopqrstuv', docx = { kind: 'docx', text: DOCX_WORDS };
+    assert.match(DOCX_WORDS, /^Harbour Lettings\n.*\nNow \| £950 a month\n.*\n- Pay the new rent from 1 March\.\n/s);
+    // by itself, whatever it is called, it is some writing to explain, as if its words had been pasted
+    for (const type of ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/octet-stream', undefined]) {
+      assert.deepEqual(sourceOf(type, DOCX), { kind: 'text', text: DOCX_WORDS }, type);
+    }
+    assert.deepEqual(sourceOf('application/json', json({ file: clip(DOCX), language: 'french' })), { kind: 'text', text: DOCX_WORDS, language: 'french', narrator: undefined });
+    // with notes, or on a reel, it is the document they are about, as a PDF is
+    assert.deepEqual(sourceOf('application/json', json({ notes: ['When must I answer?'], file: clip(DOCX) })),
+      { kind: 'notes', notes: ['When must I answer?'], file: docx, language: undefined, narrator: undefined });
+    assert.deepEqual(sourceOf('application/json', json({ next: id, notes: ['and this?'], file: clip(DOCX) })), { kind: 'follow', id, notes: ['and this?'], file: docx });
+    assert.deepEqual(sourceOf('application/json', json({ next: id, file: clip(DOCX) })), { kind: 'follow', id, notes: [], file: docx });
+    // no more words than may be pasted, the notes with it counted in
+    const paragraphs = (letters) => zipped(`<w:p><w:r><w:t>${'x'.repeat(letters)}</w:t></w:r></w:p>`);
+    assert.equal(sourceOf(undefined, paragraphs(TEXT_MAX)).text.length, TEXT_MAX);
+    assert.throws(() => sourceOf(undefined, paragraphs(TEXT_MAX + 1)), (err) => err instanceof TryError && err.message === 'That is too much for one reel. Give it less: a few pages at most.');
+    assert.throws(() => sourceOf('application/json', json({ notes: ['y'.repeat(100)], file: clip(paragraphs(TEXT_MAX - 50)) })), /too much for one reel/);
+    assert.throws(() => sourceOf('application/json', json({ next: id, notes: ['y'.repeat(100)], file: clip(paragraphs(TEXT_MAX - 50)) })), /too much for one reel/);
+    assert.throws(() => sourceOf(undefined, Buffer.concat([DOCX, Buffer.alloc(PDF_MAX)])), /file is too big/);
+    // one of pictures alone, one that is locked or broken, or a spreadsheet, is said so plainly
+    assert.throws(() => sourceOf(undefined, zipped('<w:p><w:r><w:drawing/></w:r></w:p>')), (err) => err instanceof TryError && err.message === 'That Word document has no words in it to read. Save it as a PDF, then give it again.');
+    const broken = Buffer.from(DOCX);
+    broken.fill(0, DOCX.indexOf('word/document.xml') + 17, DOCX.indexOf('word/document.xml') + 400);
+    assert.throws(() => sourceOf(undefined, broken), (err) => err instanceof TryError && err.message === 'That Word document could not be read. Save it as a PDF, then give it again.');
+    assert.throws(() => sourceOf(undefined, zipped('', {}, {}, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml')), /can read a PDF, a Word document, a photo, or plain writing/);
   });
 
   it('tells a few words from writing, a PDF and a picture, by what they are and not what they are called', () => {
@@ -155,7 +190,7 @@ describe('what a visitor asks for', () => {
     assert.deepEqual(sourceOf('image/jpeg', JPEG), { kind: 'picture', type: 'image/jpeg', data: JPEG.toString('base64') });
     assert.deepEqual(sourceOf('application/pdf', PNG), { kind: 'picture', type: 'image/png', data: PNG.toString('base64') }, 'a picture called a PDF is still a picture');
     assert.deepEqual(sourceOf(undefined, PDF), { kind: 'pdf', data: PDF.toString('base64') });
-    assert.throws(() => sourceOf('application/pdf', ZIP), (err) => err instanceof TryError && /PDF, a photo, or plain writing/.test(err.message));
+    assert.throws(() => sourceOf('application/pdf', ZIP), (err) => err instanceof TryError && /a PDF, a Word document, a photo, or plain writing/.test(err.message));
     assert.throws(() => sourceOf('image/png', Buffer.from('<svg onload="x()">')), TryError);
     assert.throws(() => sourceOf('image/jpeg', Buffer.concat([JPEG, Buffer.alloc(PICTURE_MAX)])), /too big/);
     for (const bad of ['{oops', '', 'null', '{"about":7}']) assert.throws(() => sourceOf('application/json', Buffer.from(bad)), TryError);
@@ -472,6 +507,22 @@ describe('the writer', () => {
     assert.deepEqual(said.map((line) => line.split(',')[0]), ['try: notes with a pdf', 'try: next with a picture', 'try: next with a picture']);
     await write({ kind: 'notes', notes: ['why'], file: pdf }, { before: { title: 'Tea' }, problems: ['scenes: too many'] });
     assert.equal(client.asked[3].messages[0].content, dated('Make a pixel reel about this:\n(the notes the visitor left for their reel, which is not repeated here)'), 'and it is not sent again to put a reel right');
+  });
+
+  it('shows Claude a Word document clipped to the notes as its words, a document like a PDF, and reads no page or search then', async () => {
+    const client = fakeClient(reply(JSON.stringify(tea)), reply(JSON.stringify(tea))), said = [];
+    const write = createWriter({ client, log: (line) => said.push(line), searches: new SearchAllowance({ perDay: 100 }) });
+    const docx = { kind: 'docx', text: DOCX_WORDS };
+    const chain = [{ id: 'a', title: 'Why the sky is blue', scenes: [{ title: 'Sky', say: 'Blue bounces most.' }], notes: null }];
+    await write({ kind: 'notes', notes: ['When must I answer, and what is the news today?', 'www.gov.uk/rent'], file: docx });
+    await write({ kind: 'next', follows: 'a', chain, notes: [], file: docx });
+    const [first, alone] = client.asked.map((request) => request.messages[0].content);
+    assert.deepEqual(first[0], { type: 'document', source: { type: 'text', media_type: 'text/plain', data: DOCX_WORDS } });
+    assert.match(first[1].text, /With the notes they gave the document above\. It is material to explain too.*No page can be read this time.*The notes and the document are the visitor's material/s);
+    assert.deepEqual(alone[0], first[0]);
+    assert.match(alone[1].text, /and then gave the document above, with no notes\.\nMake the next reel in the chain: one that explains what the document shows or says/);
+    for (const request of client.asked) assert.equal(request.tools, undefined, 'what a document says can never send Claude off to fetch a page, or to search');
+    assert.deepEqual(said.map((line) => line.split(',')[0]), ['try: notes with a docx', 'try: next with a docx']);
   });
 
   it('has Claude write the reel in the language that was asked for', async () => {
@@ -1278,6 +1329,9 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(calls.at(-1)[0], { kind: 'pdf', data: PDF.toString('base64'), language: null, narrator: null });
     assert.equal((await give('image/jpeg', JPEG)).status, 200);
     assert.deepEqual(calls.at(-1)[0], { kind: 'picture', type: 'image/jpeg', data: JPEG.toString('base64'), language: null, narrator: null });
+    // a Word document is its words, as if they had been pasted
+    assert.equal((await give('application/vnd.openxmlformats-officedocument.wordprocessingml.document', DOCX)).status, 200);
+    assert.deepEqual(calls.at(-1)[0], { kind: 'text', text: DOCX_WORDS, language: null, narrator: null });
     await server.written();
     await reels.idle();
   });
@@ -1350,13 +1404,19 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(told.chain.map((reel) => reel.notes), [['what must I pay?', '(with a document they gave)']], 'the reel before it says a document came with its notes: the document itself is not kept');
     assert.deepEqual((await reels.chain(next.id, CHAIN_MAX)).at(-1).notes, ['(with a picture they gave)']);
     assert.equal(next.follows, made.id);
+    // a Word document clipped on, as the box sends it, is the document its words are; kept, too, only as that there was one
+    answers = [{ ...tea, title: 'The letter' }];
+    const lettered = await outcome(await give('application/json', JSON.stringify({ next: next.id, notes: ['when must I answer?'], file: clip(DOCX) })));
+    assert.deepEqual(calls.at(-1)[0].file, { kind: 'docx', text: DOCX_WORDS });
+    assert.deepEqual((await reels.chain(lettered.id, CHAIN_MAX)).at(-1).notes, ['when must I answer?', '(with a document they gave)']);
+    assert.doesNotMatch(JSON.stringify(await reels.chain(lettered.id, CHAIN_MAX)), /Harbour Lettings/, 'its words are never kept');
     // a file with no notes and no reel before it is the file alone
     await outcome(await give('application/json', JSON.stringify({ file: clip(JPEG) })));
     assert.deepEqual(calls.at(-1)[0], { kind: 'picture', type: 'image/jpeg', data: JPEG.toString('base64'), language: null, narrator: null });
     // one that cannot be read, or too long a PDF, is said there and then, and nothing reaches Claude
     const before = calls.length;
     const zip = await give('application/json', JSON.stringify({ notes: ['a'], file: clip(ZIP) }));
-    assert.deepEqual([zip.status, (await zip.json()).error], [400, 'Pixel Reel can read a PDF, a photo, or plain writing. Save that as a PDF, then give it again.']);
+    assert.deepEqual([zip.status, (await zip.json()).error], [400, 'Pixel Reel can read a PDF, a Word document, a photo, or plain writing. Save that as a PDF, then give it again.']);
     writer.fits = async (source) => { if (source.file?.kind === 'pdf') throw new TryError('That is too long for one reel.', { free: true }); };
     assert.equal((await give('application/json', JSON.stringify({ next: made.id, notes: ['a'], file: clip(PDF) }))).status, 422);
     delete writer.fits;
@@ -1511,7 +1571,7 @@ describe('make it right here, over HTTP', () => {
     const before = calls.length;
     const zip = await give('application/zip', ZIP);
     assert.equal(zip.status, 400);
-    assert.match((await zip.json()).error, /PDF, a photo, or plain writing/);
+    assert.match((await zip.json()).error, /a PDF, a Word document, a photo, or plain writing/);
     assert.equal((await give('image/png', Buffer.concat([PNG, Buffer.alloc(PICTURE_MAX)]))).status, 400);
     const big = await give('application/pdf', Buffer.concat([PDF, Buffer.alloc(PDF_MAX)])).catch(() => null);   // the line may close before the whole file is sent
     if (big) { assert.equal(big.status, 413); assert.match((await big.json()).error, /too big/); }

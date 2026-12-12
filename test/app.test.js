@@ -648,6 +648,7 @@ describe('something shared to Pixel Reel from a phone', () => {
     assert.deepEqual(plain.params, { title: 'title', text: 'text', url: 'url' }, 'or a phone would offer Pixel Reel for a photo it cannot take');
     assert.deepEqual(withFiles.params.files.map((taken) => taken.name), ['file'], 'the name the worker looks for');
     assert.ok(withFiles.params.files[0].accept.includes('application/pdf') && withFiles.params.files[0].accept.includes('image/*'));
+    assert.ok(withFiles.params.files[0].accept.includes('application/vnd.openxmlformats-officedocument.wordprocessingml.document') && withFiles.params.files[0].accept.includes('.docx'), 'and a Word document');
   });
 
   it('is handed to the box on the home page, once it is woken', () => {
