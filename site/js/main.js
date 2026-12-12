@@ -21,7 +21,6 @@ import { startSheet } from './sheet.js';
 import { startShots } from './shots.js';
 import { startSignal } from './signal.js';
 import { startHearing, startTheatre } from './theatre.js';
-import { startVideo } from './video.js';
 import { startVoice } from './voice.js';
 import { startWatching } from './watch.js';
 
@@ -47,7 +46,6 @@ startCopying();
 startSending();
 startSheet();   // before the players load their reels, so it hears when one is ready
 startKept();   // before the page a reel is watched on asks for its reel, so it hears when that is ready
-startVideo();   // and Share video, likewise
 startWatching();
 startSignal();
 for (const root of document.querySelectorAll('main .reel[data-reel]')) {

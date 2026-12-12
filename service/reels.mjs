@@ -125,7 +125,7 @@ export class Reels {
    * @param {(dir: string, log: Function, onLine: (done: number, of: number, clip?: object) => void) => Promise<void>} [options.record]   records a folder's voices, saying as each line is done
    * @param {(dir: string, out: string, progress?: (part: number) => void) => Promise<void>} [options.video]   draws a folder's reel as an MP4, saying how much is drawn
    * @param {boolean} [options.videoAfterVoice]   makes each reel's MP4 as soon as its voice is recorded, not only when it is asked for: the
-   *   reel's page shares it as a file (Share video, site/js/video.js) and names it for a link's preview (og:video)
+   *   reel's page shares it as a file (Send it, site/js/sendit.js) and names it for a link's preview (og:video)
    * @param {(raw: object) => Promise<Uint8Array>} [options.picture]   draws a reel's picture for link previews, as a PNG
    * @param {string[]} [options.languages]   the languages besides English the narrator can read here (those whose voice models are to hand)
    * @param {string[]} [options.narrators]   the narrators besides Peter that may be asked for here, by first name (see NARRATORS)

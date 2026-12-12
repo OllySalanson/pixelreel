@@ -29,6 +29,7 @@ import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
 import { leadIn } from '../site/js/shots.js';
+import { keptSays } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { keepNarrator, narratorName, readNarrator, VOICE } from '../site/js/voice.js';
 import { parseReelJson } from '../src/format.js';
@@ -585,7 +586,7 @@ describe('when a reel ends', () => {
   const offer = (page) => /<\/noscript>\s*<\/div>\s*<div class="reel-end" hidden>([\s\S]*?<button class="btn btn-paper" type="button" data-again>[^<]*<\/button>)\s*<\/div>/.exec(page)?.[1];   // each ends with Play again
 
   it('offers something to do next, straight after the player, out of sight until then', () => {
-    for (const [name, wants] of [['home', /<a class="btn btn-gold" href="\/#make">Make your own<\/a>/], ['reel', /<button class="btn btn-gold" type="button" data-copy-link data-send="Tea" data-says="#end-sent">Copy link<\/button>/]]) {
+    for (const [name, wants] of [['home', /<a class="btn btn-gold" href="\/#make">Make your own<\/a>/], ['reel', /<button class="btn btn-gold" type="button" data-send-it data-send="Tea">Send it<\/button>/]]) {
       assert.match(offer(html[name]) ?? '', wants, name);
       assert.match(offer(html[name]), /<button class="btn btn-paper" type="button" data-again>Play again<\/button>/, name);
     }
@@ -664,12 +665,12 @@ describe('making a reel starts on the home page', () => {
 
   it('offers whoever was sent a reel one of their own at its end, and whoever made it to send it on or make another', () => {
     // sent a reel, Jo was offered at its end only to send it on, as the gold button under it did too (round 57); whoever made
-    // it is offered first to pass it on, then another, as the site flow report's Direction A has it (12 Dec 2026)
+    // it is offered first to send it, then another, as the site flow report's Direction A has it (12 Dec 2026)
     const html = readFileSync(root('site/pages/reel.html'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     const end = /<div class="reel-end" hidden>([\s\S]*?)\n {6}<\/div>/.exec(html)[1];
-    assert.match(end, /<div class="reel-end-do">\s*<button class="btn btn-gold" type="button" data-copy-link data-send="\{\{reeltitle\}\}" data-says="#end-sent">Copy link<\/button>\s*<a class="btn btn-paper" href="\/#make" data-another>Make another<\/a>\s*(?:<!--[\s\S]*?-->\s*)?<a class="btn btn-gold" href="\{\{ownhref\}\}" data-own>\{\{ownnow\}\}<\/a>\s*<\/div>/, 'side by side, the first gold');
-    assert.match(end, /<\/div>\s*(?:<!--[\s\S]*?-->\s*)?<p class="reel-end-sent" id="end-sent" role="status" data-room><\/p>\s*<button class="btn btn-paper" type="button" data-again>Play again<\/button>$/, 'what Copy link did under them');
-    assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end :is\(\[data-send\], \.reel-end-sent, \[data-another\]\)'\)\) offer\.remove\(\);/, 'one or the other, never both');
+    assert.match(end, /<div class="reel-end-do">\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}">Send it<\/button>\s*<a class="btn btn-paper" href="\/#make" data-another>Make another<\/a>\s*(?:<!--[\s\S]*?-->\s*)?<a class="btn btn-gold" href="\{\{ownhref\}\}" data-own>\{\{ownnow\}\}<\/a>\s*<\/div>/, 'side by side, the first gold');
+    assert.match(end, /<\/div>\s*<button class="btn btn-paper" type="button" data-again>Play again<\/button>$/, 'Play again under them: Send it says what it did in its panel (sendit.js)');
+    assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end :is\(\[data-send\], \[data-another\]\)'\)\) offer\.remove\(\);/, 'one or the other, never both');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-end-do \{ display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0\.75rem; \}/);
   });
@@ -964,9 +965,8 @@ describe('waiting for a reel that is being made', () => {
     const foot = (values) => /<div class="watch-foot" data-quiet>[\s\S]*?\n {4}<\/div>\n/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea', reelwho: 'Peter', here: 'on', ...values } }))[0];
     const unseen = (html, ...ids) => { for (const id of ids) assert.match(html, new RegExp(`id="${id}"[^>]* hidden>`), id); };
     const made = foot({ reelstate: 'ready', reelexpires: '2027-01-08T12:00:00.000Z' });
-    assert.match(made, /data-says="#watch-sent">Copy link<\/button>/);
-    // Share video keeps its room, unseen, till video.js has chosen its words (Share video, or Download video on a computer)
-    assert.match(made, /id="watch-video" data-coming><span class="on">Share video<\/span><span>Download video<\/span><\/button>/);
+    assert.match(made, /<button class="btn btn-gold" type="button" data-send-it data-send="Tea">Send it<\/button>/);
+    assert.doesNotMatch(made, /watch-video|Share video/, 'the video is what Send it sends on a phone, and in its panel on a computer');
     assert.match(made, /id="watch-keep"><span class="on">Save<\/span><span>Take it off<\/span><\/button>/, 'as kept.js names them');
     assert.match(made, /<p id="watch-kept"><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until">8 January<\/span>\.<\/span><\/p>/);
     assert.doesNotMatch(made, /watch-another|watch-again/, 'Make another is at its end, and the remakes are under the box beside it');
@@ -974,16 +974,16 @@ describe('waiting for a reel that is being made', () => {
     // a reel being written has nothing to send yet; one being recorded can be sent; what comes once it is made is there, out
     // of sight, keeping its room (round 126, Priya: it came as Peter's last line was recorded, and moved all under it 169 pixels)
     const coming = (html, ...ids) => { for (const id of ids) assert.match(html, new RegExp(`id="${id}"[^>]* data-coming>`), id); };
-    assert.match(foot({ reelstate: 'writing' }), /data-says="#watch-sent" hidden>/);
+    assert.match(foot({ reelstate: 'writing' }), /data-send="Tea" hidden>Send it/);
     for (const state of ['queued', 'writing', 'recording']) {
-      if (state !== 'writing') assert.match(foot({ reelstate: state }), /data-says="#watch-sent">/, state);
-      coming(foot({ reelstate: state }), 'watch-video', 'watch-keep', 'watch-kept');
+      if (state !== 'writing') assert.match(foot({ reelstate: state }), /data-send="Tea">Send it/, state);
+      coming(foot({ reelstate: state }), 'watch-keep', 'watch-kept');
       assert.match(foot({ reelstate: state }), /<span id="watch-until">30 September<\/span>/, 'the longest day there is, until it is known');
       coming(foot({ reelstate: state, here: 'off' }), 'watch-keep', 'watch-kept');
     }
     assert.match(foot({ reelstate: 'recording', reelexpires: '2027-01-08T12:00:00.000Z' }), /<p id="watch-kept" data-coming>[\s\S]*<span id="watch-until">8 January<\/span>/, 'or its own day, if it is');
-    assert.match(foot({ reelstate: 'failed' }), /data-says="#watch-sent" hidden>/);
-    unseen(foot({ reelstate: 'failed' }), 'watch-video', 'watch-keep', 'watch-kept');
+    assert.match(foot({ reelstate: 'failed' }), /data-send="Tea" hidden>Send it/);
+    unseen(foot({ reelstate: 'failed' }), 'watch-keep', 'watch-kept');
     unseen(foot({ reelstate: 'gone' }), 'watch-keep', 'watch-kept');
     // the remakes, under the box beside it, come as the rest do
     const again = (values) => /<div class="mynotes-again" id="watch-again"[^>]*>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea', reelwho: 'Peter', here: 'on', ...values } }))[0];
@@ -994,10 +994,9 @@ describe('waiting for a reel that is being made', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.watch-foot \[data-coming\], #watch-again\[data-coming\] \{ visibility: hidden; \}/, 'the remakes beside it too, never pressed for a reel not yet made');
     // and they come in their places once it is made, Keep once Peter's last line is in; or go, if it is not made after all
     const script = readFileSync(root('site/js/watch.js'), 'utf8'), keeping = readFileSync(root('site/js/kept.js'), 'utf8');
-    assert.match(script, /for \(const send of sends\) send\.hidden = false;\n[^\n]*\n[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]:not\(#watch-keep, #watch-video\)'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}\n {6}if \(play\.expires\) \{/);
+    assert.match(script, /for \(const send of sends\) send\.hidden = false;\n[^\n]*\n[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]:not\(#watch-keep\)'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}\n {6}if \(play\.expires\) \{/);
     assert.match(script, /for \(const send of sends\) send\.hidden = true;[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\], #watch-again\[data-coming\]'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}/);
     assert.match(keeping, /show\(\);\n {4}button\.hidden = false;\n {4}delete button\.dataset\.coming;/);
-    assert.match(readFileSync(root('site/js/video.js'), 'utf8'), /holder\.addEventListener\('reelready', \(\) => \{\n {4}button\.hidden = false;\n {4}delete button\.dataset\.coming;/, 'and Share video');
     // a service that does not write reels, a day it cannot read
     unseen(foot({ reelstate: 'ready', here: 'off', reelexpires: 'soon' }), 'watch-kept');
     assert.equal(again({ reelstate: 'ready', here: 'off' }), '<div class="mynotes-again" id="watch-again" hidden>');
@@ -1248,22 +1247,26 @@ describe('passing a reel on', () => {
     assert.equal(sentWords('failed', link), `That did not copy. The link is ${link}`);
   });
 
-  it("says just under Copy link at a reel's end what was done and what to do next, in room kept for it", () => {
+  it("says what Send it did at a reel's end in its panel, over the page, not under it", () => {
+    // the words under the reel may be off the screen when the end's button is pressed: it said Link copied, and nothing said
+    // what next; then the end said it under Copy link, in room kept for it. Send it opens its panel there (sendit.js)
     const reel = readFileSync(root('site/pages/reel.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8'), send = readFileSync(root('site/js/send.js'), 'utf8');
-    const end = /<div class="reel-end" hidden>([\s\S]*?)\n {6}<\/div>/.exec(reel)[1];
-    // the words under the reel may be off the screen when the end's button is pressed: it said Link copied, and nothing said what next
-    assert.match(end, /data-says="#end-sent">Copy link<\/button>[^]*?<\/div>\s*(?:<!--[\s\S]*?-->\s*)?<p class="reel-end-sent" id="end-sent" role="status" data-room><\/p>/, 'under the row it is in');
-    assert.match(send, /share = \(\) => \(button\.hasAttribute\('data-copy-link'\) \? null : phoneShare\(\)\);/, 'Copy link copies, on a phone too, where another Send hands the link to the phone');
-    assert.match(send, /if \(says\?\.hasAttribute\('data-room'\)\) says\.dataset\.room = share\(\) \? '' : sentWords\('copied'\);/, 'so it keeps room on a phone too');
-    assert.match(css, /\n\.reel-end-sent:empty::before \{ content: attr\(data-room\); visibility: hidden; \}/, 'the room is the words themselves, unseen, so they take it exactly');
-    assert.match(css, /\n\.reel-end-sent\[data-room=""\]:empty \{ display: none; \}/);
+    assert.doesNotMatch(reel, /end-sent/);
+    assert.doesNotMatch(css, /reel-end-sent/);
+    // an example's Copy link still copies, on a phone too, where another Send hands the link to the phone, and keeps its room
+    assert.match(send, /share = \(\) => \(button\.hasAttribute\('data-copy-link'\) \? null : phoneShare\(\)\);/);
+    assert.match(send, /if \(says\?\.hasAttribute\('data-room'\)\) says\.dataset\.room = share\(\) \? '' : sentWords\('copied'\);/);
+    assert.match(send, /for \(const button of document\.querySelectorAll\('button\[data-send\]:not\(\[data-send-it\]\)'\)\) \{/, 'never Send it, which is sendit.js\'s');
   });
 
-  it('keeps room under the reel for what Copy link did, which what Save and Share video say lie over', () => {
-    // said, Now paste the link moved Too much to take in? and the small print 35 pixels down on a computer (round 75, Jo)
+  it('keeps room under a made reel for what Save says, from the first', () => {
+    // said, Now paste the link moved Too much to take in? and the small print 35 pixels down on a computer (round 75, Jo); Send
+    // it says what it did in its panel, so the room is Save's, as tall as the longest it says (keptSays, kept.js)
     const reel = readFileSync(root('site/pages/reel.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(reel, /data-says="#watch-sent"\{\{sendshown\}\}>Copy link<\/button>/);
-    assert.match(reel, /<div class="foot-says">\s*<p class="watch-sent" id="watch-sent" role="status" data-room="\{\{sentroom\}\}"><\/p>\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>\s*<p class="watch-sent" id="watch-video-says" role="status"><\/p>\s*<\/div>/, 'Save\'s and Share video\'s words with it');
+    assert.match(reel, /<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}"\{\{sendshown\}\}>Send it<\/button>/);
+    assert.match(reel, /<div class="foot-says">\s*<p class="watch-sent" id="watch-keep-says" role="status" data-room="\{\{keeproom\}\}"><\/p>\s*<\/div>/);
+    assert.equal(keptSays('this computer', '2026-09-30T12:00:00.000Z'), 'Saved in Your reels on this computer until 30 September.', 'the room, as the service writes it');
+    assert.match(html.reel, /data-room="Saved in Your reels on this computer until 30 September\."/);
     assert.match(css, /\n\.watch-sent:empty \{ display: none; \}\n/, 'no room otherwise: a phone hands the link on, and says nothing');
     assert.match(css, /\n\.watch-sent\[data-room\]:not\(\[data-room=''\]\):empty \{ display: block; \}/);
     assert.match(css, /\n\.watch-sent\[data-room\]:empty::before \{ content: attr\(data-room\); visibility: hidden; \}/, 'the words themselves, unseen');
@@ -1281,7 +1284,6 @@ describe('passing a reel on', () => {
     const stacked = css.match(/\n@container \(width < 40rem\) \{\n( {2}\.watch-foot > [^\n]+\n)+\}/)?.[0] ?? '';
     assert.match(stacked, new RegExp(`${row} > \\* \\{ order: 1; \\}`), 'the buttons after');
     assert.match(stacked, new RegExp(`${row} > :is\\(#watch-retry, \\[data-send\\]\\) \\{ order: -1; \\}`), 'Send first');
-    assert.match(stacked, new RegExp(`${row} > #watch-video \\{ order: -2; \\}`), 'Share video over it, as the way to send a reel that plays in the message');
     assert.match(stacked, new RegExp(`${row} > \\.foot-says \\{ order: 0; \\}`), 'and what it says straight under it');
     assert.doesNotMatch(readFileSync(root('site/pages/watch.html'), 'utf8'), /id="watch-keep-says"/, 'not an example\'s Send, alone in its row, its words beside it where they fit');
   });
@@ -1322,13 +1324,12 @@ describe('passing a reel on', () => {
   it('has its button on a reel\'s page from the start, with room for what it says, and out of sight where there are no scripts to work it', () => {
     // round 108, 1536 x 730: Send came once the scripts had run, and the room for Now paste the link after it, and an example's
     // page moved the words under Send down 18 pixels, at the foot of the first screen
-    assert.match(html.reel, /<button class="btn btn-gold" type="button" data-copy-link data-send="Tea" data-says="#watch-sent">Copy link<\/button>/);
-    assert.match(html.reel, /<p class="watch-sent" id="watch-sent" role="status" data-room="Link copied\. Now paste it into an email or a message\."><\/p>/, 'the words its script keeps room for (sentWords)');
+    assert.match(html.reel, /<button class="btn btn-gold" type="button" data-send-it data-send="Tea">Send it<\/button>/);
     assert.match(readFileSync(root('site/pages/watch.html'), 'utf8'), /<button class="btn btn-gold" type="button" data-copy-link data-send="\{\{reeltitle\}\}" data-says="#watch-sent">Copy link<\/button>/, 'and an example\'s');
     for (const page of Object.values(html)) assert.doesNotMatch(page, /Send it to someone|Keep it on this/, 'the old words nowhere');
     for (const page of Object.values(html)) assert.doesNotMatch(page, /<button [^>]*data-send="[^"]*"[^>]* hidden>/, 'none waits for the scripts to be seen');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\nhtml:not\(\[data-scripts\]\) :is\(button\[data-send\], #watch-video\), html:not\(\[data-scripts\]\) \.reel-full \{ display: none !important; \}/, 'without the scripts it could not send, nor Share video');
+    assert.match(css, /\nhtml:not\(\[data-scripts\]\) button\[data-send\], html:not\(\[data-scripts\]\) \.reel-full \{ display: none !important; \}/, 'without the scripts it could not send');
     // and a reel's page being written, or that could not be made, keeps its Send out of sight as it wakes
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {2}if \(holder\.dataset\.state === 'writing' \|\| holder\.dataset\.state === 'failed'\) for \(const send of sends\) send\.hidden = true;/);
   });
@@ -1654,8 +1655,8 @@ describe('the page\'s scrollbar', () => {
     for (const rule of [
       ':is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }',
       ':is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }',
-      ':is(html, .theatre, .comfort, .menu)::-webkit-scrollbar-button { display: none; }',
-      '@supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--mist) var(--night); } .comfort, .menu { scrollbar-color: var(--ink-soft) var(--card); } }',
+      ':is(html, .theatre, .comfort, .menu, .send)::-webkit-scrollbar-button { display: none; }',
+      '@supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--mist) var(--night); } .comfort, .menu, .send { scrollbar-color: var(--ink-soft) var(--card); } }',
     ]) assert.ok(block.includes(`  ${rule}\n`), rule);
   });
 
@@ -1665,11 +1666,11 @@ describe('the page\'s scrollbar', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const block = `${css.split('\n@media (forced-colors: none) {\n')[1]?.split('\n}\n')[0] ?? ''}\n`;
     for (const rule of [
-      ':is(.comfort, .menu)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }',
-      ':is(.comfort, .menu)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }',
-      ':is(.comfort, .menu)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu)::-webkit-scrollbar-thumb:active { background: var(--ink); }',
+      ':is(.comfort, .menu, .send)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }',
+      ':is(.comfort, .menu, .send)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }',
+      ':is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:active { background: var(--ink); }',
     ]) assert.ok(block.includes(`  ${rule}\n`), rule);
-    for (const panel of ['comfort', 'menu']) assert.match(css, new RegExp(`\\n\\.${panel} \\{ position: fixed;[^}]*overflow: auto; \\}`), `${panel}: still the one that scrolls`);
+    for (const panel of ['\\.comfort', ':is\\(\\.menu, \\.send\\)']) assert.match(css, new RegExp(`\\n${panel} \\{ position: fixed;[^}]*overflow: auto; \\}`), `${panel}: still the one that scrolls`);
   });
 
   it('has a bar never shorter than five times its width, so it can be seen and taken hold of on the longest page', () => {
@@ -2913,7 +2914,7 @@ describe('a short laptop screen', () => {
     for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night[ "]/, `the ${page} page has the player in it`);
   });
 
-  it('keeps the first row of buttons under a reel on the screen of its own page, Copy link first', () => {
+  it('keeps the first row of buttons under a reel on the screen of its own page, Send it first', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // at 1280 x 800 the foot of the screen cut through Send it to someone, by 36 pixels where a reel's words took two
     // lines (round 50): the page leaves room for that row, with the words on two lines, and the notes beside the player too
@@ -3954,7 +3955,7 @@ describe('the menu, where the bar has no room for its links', () => {
 
   it('has a line at its left, as Make it comfy has, only where there is page beside it', () => {
     // filling a phone's screen, the line stood down the screen's left edge, a dark strip with nothing beside it (round P1 on a phone, Sam)
-    assert.match(css, /\n\.menu \{ position: fixed; width: min\(26rem, 100vw\);[^\n]* border-left: clamp\(0px, \(100vw - 26rem\) \* 100, var\(--u\)\) solid var\(--line\);/);
+    assert.match(css, /\n:is\(\.menu, \.send\) \{ position: fixed; width: min\(26rem, 100vw\);[^\n]* border-left: clamp\(0px, \(100vw - 26rem\) \* 100, var\(--u\)\) solid var\(--line\);/);
     assert.match(css, /\n\.comfort \{ position: fixed; width: min\(28rem, 100vw\);[^\n]* border-left: clamp\(0px, \(100vw - 28rem\) \* 100, var\(--u\)\) solid var\(--line\);/, 'each as wide as its own panel');
   });
 
@@ -4112,9 +4113,9 @@ describe('the head of Make it comfy and of the menu', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.comfort-head \{ position: sticky; top: 0; z-index: 2; margin: calc\(var\(--pad\) \* -1\) calc\(var\(--pad\) \* -1\) -0\.75rem; padding: var\(--pad\) var\(--pad\) 0\.75rem; background: var\(--card\); \}/,
       'from edge to edge, on the panel\'s paper, its words where they were: what it takes from the panel\'s padding it gives back, and what it adds under it it takes back');
-    for (const panel of ['comfort', 'menu']) assert.match(css, new RegExp(`\\n\\.${panel}-in \\{ --pad: 1\\.5rem;[^}]*padding: var\\(--pad\\);`), `${panel}: its padding said once, for its head as well`);
-    assert.match(css, /\n {2}\.menu-in, \.comfort-in \{ --pad: 1\.125rem; \}/, 'and on a small screen');
-    assert.match(css, /\n\.comfort, \.menu \{ scroll-padding-top: 9rem; \}/, 'a key reached from the keyboard brought into sight below it');
+    for (const panel of ['\\.comfort-in', ':is\\(\\.menu-in, \\.send-in\\)']) assert.match(css, new RegExp(`\\n${panel} \\{ --pad: 1\\.5rem;[^}]*padding: var\\(--pad\\);`), `${panel}: its padding said once, for its head as well`);
+    assert.match(css, /\n {2}\.menu-in, \.comfort-in, \.send-in \{ --pad: 1\.125rem; \}/, 'and on a small screen');
+    assert.match(css, /\n\.comfort, \.menu, \.send \{ scroll-padding-top: 9rem; \}/, 'a key reached from the keyboard brought into sight below it');
     assert.match(css, /\n\.comfort-head\[data-under\] \{ box-shadow: 0 var\(--u\) 0 0 var\(--line\); \}/);
     assert.match(css, /\n:root\[data-font="opendyslexic"\] \.comfort \.comfort-head h2 \{ font-size: min\(1\.4rem, 100cqi \/ 4\.9\); \}/, 'one row with Done in the widest letters too');
     assert.match(css, /\n\.comfort-head h2 \{ font-size: min\(2rem, 100cqi \/ 4\); \}/, 'and no bigger than the panel has room for "comfy" in, on a phone zoomed in');

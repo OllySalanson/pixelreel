@@ -61,12 +61,12 @@ html { font-size: calc(100% * var(--size)); scroll-behavior: smooth; scroll-padd
   :is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--night); }
   :is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--mist); border: var(--u) solid var(--night); }
   :is(html, .theatre)::-webkit-scrollbar-thumb:hover, :is(html, .theatre)::-webkit-scrollbar-thumb:active { background: var(--cream); }
-  :is(html, .theatre, .comfort, .menu)::-webkit-scrollbar-button { display: none; }
+  :is(html, .theatre, .comfort, .menu, .send)::-webkit-scrollbar-button { display: none; }
   :is(html, .theatre)::-webkit-scrollbar-corner { background: var(--night); }
-  :is(.comfort, .menu)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }
-  :is(.comfort, .menu)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }
-  :is(.comfort, .menu)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu)::-webkit-scrollbar-thumb:active { background: var(--ink); }
-  @supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--mist) var(--night); } .comfort, .menu { scrollbar-color: var(--ink-soft) var(--card); } }
+  :is(.comfort, .menu, .send)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }
+  :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }
+  :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:active { background: var(--ink); }
+  @supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--mist) var(--night); } .comfort, .menu, .send { scrollbar-color: var(--ink-soft) var(--card); } }
 }
 /* a part of the page a link leads to (the bar's How it works, Examples and Questions) starts right under the bar and its
    shadow, as tall as boot.js measures it (--bar): with the room kept over anything brought into sight, a strip of the part
@@ -101,7 +101,7 @@ canvas, svg { display: block; }
 canvas { letter-spacing: 0; word-spacing: 0; }   /* a canvas's own words take their spacing from here */
 [hidden] { display: none !important; }
 html:not([data-speech]) [data-needs-speech] { display: none !important; }   /* what needs the browser's voice: boot.js says, before the page is drawn, whether there is one, so nothing appears late and pushes the page down */
-html:not([data-scripts]) :is(button[data-send], #watch-video), html:not([data-scripts]) .reel-full { display: none !important; }   /* and what needs the scripts, Send, Share video and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
+html:not([data-scripts]) button[data-send], html:not([data-scripts]) .reel-full { display: none !important; }   /* and what needs the scripts, Send it and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
 html:not([data-made]) :is(#watch-again, .mynotes-mine), html[data-made] :is(#own, .mynotes-own) { display: none !important; }   /* and what a reel's page offers whoever made it, and not: boot.js says, before the page is drawn, whether that is who is looking (round 108) */
 .px { image-rendering: pixelated; flex: none; }
 button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: inherit; }
@@ -311,12 +311,9 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .reel:not(.keys-under) .reel-end [data-again] { display: none; }
 .reel-end p { max-width: none; margin-bottom: 0.4rem; font: 2.25rem/1.1 var(--pixel); color: var(--gold); }
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
-/* what to do next side by side, the first gold, where they fit; under them, what Copy link did */
+/* what to do next side by side, the first gold, where they fit; Play again under them */
 .reel-end-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
-.reel-end .reel-end-sent { max-width: 30em; margin: 0 0 var(--u); font: 700 1.125rem/var(--leading) var(--font); color: var(--cream); }
-.reel-end-sent:empty::before { content: attr(data-room); visibility: hidden; }
-.reel-end-sent[data-room=""]:empty { display: none; }
 /* Or, where the page writes no .reel-end, a .reel-then under Play again: a way to make one's own (the theatre's). The two
    stand together in the middle of the picture, where the player puts them (placeThen); it is centred by its margins, as a
    transform of its own would undo the sink a button takes when pressed. Where they will not fit in the picture it is not seen */
@@ -892,7 +889,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 /* ---------------------------------------------------------------- the page a shared reel is watched on */
 .watch { padding-block: clamp(1.75rem, 3.5vw, 3rem) clamp(2.5rem, 5vw, 4rem); overflow: hidden; }
 /* as big as will leave the whole player on the screen: its picture, its words and its buttons,
-   and on a reel's own page the first row of buttons under it, Copy link first, with its
+   and on a reel's own page the first row of buttons under it, Send it first, with its
    words on two lines (--room is all of the screen's height its picture does not take); never
    under 32rem, the narrowest that keeps its four buttons on one row (under it, Sound on went
    down a row and the player grew taller than the narrowing saved). Round 50: on a laptop the
@@ -936,13 +933,13 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .btn-two > span:not(.on) { visibility: hidden; }
 .watch-sent { font-weight: 700; color: var(--gold); }
 .watch-sent:empty { display: none; }
-/* what Copy link did keeps its room (send.js), as the end card's does: said, it moved Too much to take in? and the small
-   print 35 pixels down (round 75, Jo) */
+/* what Copy link did keeps its room (send.js): said, it moved Too much to take in? and the small print 35 pixels down
+   (round 75, Jo). Under a made reel, Save's words keep it (keeproom, service/site.mjs), as Send it says what it did in its panel */
 .watch-sent[data-room]:not([data-room='']):empty { display: block; }
 .watch-sent[data-room]:empty::before { content: attr(data-room); visibility: hidden; }
-/* under a made reel what Save and Share video say goes in that room too: the lines lie one over another, and say one thing at
-   a time, the latest (sayInRow, send.js), so the room is as tall as the tallest. Said in place of the room, a line of Making
-   the video where it kept two pulled everything under it 54 pixels up on a phone, and Save's words did the same */
+/* the lines of a row's words lie one over another, and say one thing at a time, the latest (sayInRow, send.js), so the room
+   is as tall as the tallest. Said in place of the room, a line of Making the video where it kept two pulled everything under
+   it 54 pixels up on a phone, and Save's words did the same */
 .foot-says { display: grid; }
 .foot-says > .watch-sent { grid-area: 1 / 1; }
 /* and it is a row of its own under a made reel, whatever is said in it: as wide as its words, a short one sat beside the
@@ -951,16 +948,13 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    row and pulled it 57 pixels up (round 149, Maureen). Not an example's, Send alone, where its words fit beside it and no
    room is kept */
 .watch-foot > .row > .foot-says { flex-basis: 100%; }
-/* where the row's buttons go one under the other, that room is straight under Copy link, so what it says is under the
+/* where the row's buttons go one under the other, that room is straight under the first, so what is said is under the
    button pressed: after them all, with Chrome's letters at Very large on a laptop it came 250 pixels under it, past the foot
-   of the screen, and Link copied said nothing of what to do next (round 149, Maureen). Save's words have it too, over Save.
-   On a phone too, now that Copy link copies there rather than handing the link to the phone's own sheet. Share video goes over
-   Copy link, as the way to send a reel that plays inside the message: under it, the room kept for what Copy link says left a
-   gap of two lines between them on a phone, and what Copy link said came under Share video */
+   of the screen, and Link copied said nothing of what to do next (round 149, Maureen). Under a made reel it is Save's, over
+   Save, under Send it */
 @container (width < 40rem) {
   .watch-foot > .row:has(> .foot-says) > * { order: 1; }
   .watch-foot > .row:has(> .foot-says) > :is(#watch-retry, [data-send]) { order: -1; }
-  .watch-foot > .row:has(> .foot-says) > #watch-video { order: -2; }
   .watch-foot > .row:has(> .foot-says) > .foot-says { order: 0; }
 }
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
@@ -1326,7 +1320,7 @@ dialog { color: var(--ink); }
    first turn of the wheel (round 113, Maureen). From edge to edge of the panel, on its paper, where it was; a line under it
    once something has gone under it (lineUnderHead, menu.js). A key reached from the keyboard is brought into sight below it. */
 .comfort-head { position: sticky; top: 0; z-index: 2; margin: calc(var(--pad) * -1) calc(var(--pad) * -1) -0.75rem; padding: var(--pad) var(--pad) 0.75rem; background: var(--card); }
-.comfort, .menu { scroll-padding-top: 9rem; }
+.comfort, .menu, .send { scroll-padding-top: 9rem; }
 .comfort { overflow-anchor: none; }   /* comfort.js keeps the choice pressed where it was, and the browser's own keeping would add to it */
 .comfort-head[data-under] { box-shadow: 0 var(--u) 0 0 var(--line); }
 .comfort-head h2 { font-size: min(2rem, 100cqi / 4); }   /* as big as the panel has room for "comfy" in (3.2 to 3.9 of its letters across): on a phone zoomed to 200% with the biggest letters, it held the panel wider than the screen (round P20 on a phone) */
@@ -1368,9 +1362,14 @@ dialog { color: var(--ink); }
 /* ---------------------------------------------------------------- the menu */
 /* Where the bar across the top has no room for its links, they are here: a list of big rows,
    a picture and a few words each, in a panel like Make it comfy's. */
-.menu { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 26rem) * 100, var(--u)) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
-.menu::backdrop { background: rgba(4, 7, 14, 0.55); }
-.menu-in { --pad: 1.5rem; display: grid; gap: 1.25rem; padding: var(--pad); }
+:is(.menu, .send) { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 26rem) * 100, var(--u)) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
+:is(.menu, .send)::backdrop { background: rgba(4, 7, 14, 0.55); }
+:is(.menu-in, .send-in) { --pad: 1.5rem; display: grid; gap: 1.25rem; padding: var(--pad); }
+/* Send it's panel (sendit.js) is the menu's, from the same side, its ways on its rows: what it could not do, said under its
+   name, and the code for a phone's camera under them, where there is a mouse */
+.send-says { max-width: none; font-weight: 700; overflow-wrap: anywhere; }
+.send-says:empty { display: none; }
+.send-scan { margin-top: 0; }
 .menu-list { display: grid; gap: calc(var(--u) * 4); padding: var(--u); }
 /* its rows are laid out with no weight of their own, so one that is no use on a home screen (data-not-app) still goes */
 :where(.menu-list > *) { display: flex; }
@@ -1654,7 +1653,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .ask-words { font-size: 1.125rem; }
   h1 { font-size: 2.25rem; }   /* so "Credits" fits the page at the biggest, widest letters */
   .hero h1 { font-size: 2.5rem; }   /* and "Watch" the top of the home page */
-  .menu-in, .comfort-in { --pad: 1.125rem; }
+  .menu-in, .comfort-in, .send-in { --pad: 1.125rem; }
   .doc h2 { font-size: 1.5rem; }   /* so "Questions" fits the privacy page at the biggest, widest letters */
   .brief h2, .press-h { font-size: 1.5rem; }   /* and "paragraph" the press kit */
   /* and "Homework." a scene under a reel: a little less room at its sides, and slightly smaller letters */

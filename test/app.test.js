@@ -432,7 +432,8 @@ describe('a reel kept on the device', () => {
   it('has a button on its page, out of sight until the reel is ready and there is somewhere to keep it', () => {
     const page = sitePage('reel', ORIGIN, { values: { reelid: ID, reeltitle: 'Tea' } });
     assert.match(page, /<button class="btn btn-paper btn-two" type="button" id="watch-keep" hidden><span class="on">Save<\/span><span>Take it off<\/span><\/button>/);
-    assert.match(page, /<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
+    // what it says keeps its room from the first, as tall as the longest it says (keptSays, below)
+    assert.match(page, /<p class="watch-sent" id="watch-keep-says" role="status" data-room="Saved in Your reels on this computer until 30 September\."><\/p>/);
   });
 
   it('keeps one width as it changes from Save to Take it off: both are in it, the one not said unseen', () => {

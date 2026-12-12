@@ -17,18 +17,17 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <p class="watch-before" id="watch-before" data-quiet hidden><a href="/"><span aria-hidden="true">&lt;</span> Before this: <span></span></a></p>
     <div class="watch-pair">
       {{player:named}}
-      <!-- what to do next, over the last picture: for whoever made it, pass it on, make another, or play it again; for
+      <!-- what to do next, over the last picture: for whoever made it, send it, make another, or play it again; for
            whoever was sent it, make one of their own, or play it again (watch.js keeps one or the other) -->
       <div class="reel-end" hidden>
         <p>The end.</p>
         <div class="reel-end-do">
-          <button class="btn btn-gold" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#end-sent">Copy link</button>
+          <!-- a phone's own way of sending things, with the reel as a video; on a computer, the link copied and the panel below (sendit.js) -->
+          <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}">Send it</button>
           <a class="btn btn-paper" href="/#make" data-another>Make another</a>
           <!-- where reels are made here, to the box beside it (watch.js); where they are not, to Claude -->
           <a class="btn btn-gold" href="{{ownhref}}" data-own>{{ownnow}}</a>
         </div>
-        <!-- what Copy link did, where the eye is, under it: send.js keeps room for the words from the start -->
-        <p class="reel-end-sent" id="end-sent" role="status" data-room></p>
         <button class="btn btn-paper" type="button" data-again>Play again</button>
       </div>
       <!-- The box, beside the reel where the service can write a reel itself (notes.js wakes it): for whoever made it, a
@@ -42,20 +41,13 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <div class="watch-foot" data-quiet>
       <div class="row">
         <a class="btn btn-gold" id="watch-retry" href="/#make" hidden>Try something else</a>
-        <button class="btn btn-gold" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#watch-sent"{{sendshown}}>Copy link</button>
-        <!-- the reel itself as an MP4 with its sound, to a phone's own way of sending things, so it plays inside WhatsApp or Telegram;
-             on a computer, which has none, it downloads the file. video.js picks which and shows it, out of sight till then, keeping
-             its room. Both are in it, one unseen, so it is as wide as the wider -->
-        <button class="btn btn-gold btn-two" type="button" id="watch-video"{{videoshown}}><span class="on">Share video</span><span>Download video</span></button>
+        <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}"{{sendshown}}>Send it</button>
         <!-- saves the reel on this device, in Your reels, to play with no internet, or takes it off: kept.js says which, names the
              device in what it says, and shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
         <button class="btn btn-paper btn-two" type="button" id="watch-keep"{{keepshown}}><span class="on">Save</span><span>Take it off</span></button>
-        <!-- what Copy link, Save and Share video did, one at a time, all in one place (site.css), in room kept for what Copy link
-             says (send.js), so nothing under them moves when one is said -->
+        <!-- what Save did, in room kept for it from the first (site.css), so nothing under it moves when it is said -->
         <div class="foot-says">
-          <p class="watch-sent" id="watch-sent" role="status" data-room="{{sentroom}}"></p>
-          <p class="watch-sent" id="watch-keep-says" role="status"></p>
-          <p class="watch-sent" id="watch-video-says" role="status"></p>
+          <p class="watch-sent" id="watch-keep-says" role="status" data-room="{{keeproom}}"></p>
         </div>
       </div>
       <!-- "kept" and "saved" are left for the copy on the device (Save), so this says what the service does on the day: deletes it -->
@@ -108,3 +100,29 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <ol class="steps storyboard" id="sheet-list"></ol>
   </div>
 </section>
+
+<!-- Send it's panel (sendit.js): on a computer, which has no way of its own to send things, Send it has copied the link,
+     and this says so first, then the other ways on. A phone has its own, so there it opens only where that cannot be had -->
+<dialog class="send" id="send" aria-labelledby="send-title">
+  <div class="send-in">
+    <div class="comfort-head">
+      <h2 id="send-title">Link copied</h2>
+      <button class="btn btn-paper btn-small" type="button" data-close>Close</button>
+    </div>
+    <p class="send-says" id="send-says" role="status"></p>
+    <div class="menu-list send-list">
+      <a href="https://wa.me/" target="_blank" rel="noopener" data-send-by="whatsapp">{{icon:speech:3}}<span>WhatsApp</span></a>
+      <a href="mailto:" data-send-by="email">{{icon:letter:3}}<span>Email</span></a>
+      <button type="button" data-send-by="video" hidden>{{sprite:download:3}}<span>Download video</span></button>
+      <button type="button" data-send-by="print" hidden>{{icon:document:3}}<span>Print the pictures</span></button>
+    </div>
+    <!-- to a phone, from a computer (site.css shows it only where there is a mouse) -->
+    <div class="scan send-scan">
+      {{scanthis}}
+      <div class="words">
+        <h3>Watch it on your phone</h3>
+        <p>Point its camera at this square.</p>
+      </div>
+    </div>
+  </div>
+</dialog>

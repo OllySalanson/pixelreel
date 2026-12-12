@@ -92,7 +92,7 @@
   // scripts, or a voice, site.css keeps it out of sight.
   if (globalThis.speechSynthesis && globalThis.SpeechSynthesisUtterance) root.dataset.speech = 'yes';
   // That the scripts are on, so what needs them is there from the start, the button to fill the
-  // screen and Copy link, rather than appearing once they have run and pushing what is under them
+  // screen and Send it or Copy link, rather than appearing once they have run and pushing what is under them
   // down (round 108); without them, site.css keeps those out of sight.
   root.dataset.scripts = 'on';
   // And how the box's microphone can hear here, as notes.js will find (speechHere, and canRecord

@@ -177,7 +177,7 @@ async function handleReel(req, res, id, rest, context) {
       play.reel = await reels.reel(id);
       play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
       if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4`;
-      // or how its MP4 is getting on, for the page waiting to share it (Share video): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
+      // or how its MP4 is getting on, for the page waiting to share it (Send it): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
       else Object.assign(play, { videoState: status.video ?? 'none' }, status.video === 'making' ? { videoPart: status.videoPart ?? 0 } : {});
     }
     res.writeHead(200, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }).end(JSON.stringify(play));

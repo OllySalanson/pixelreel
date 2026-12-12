@@ -113,7 +113,7 @@ The seven steps, in order. Every persona walks every step that applies to them.
 | 3. Start a first reel | `/` (the box) | It is obvious what to put in and there is something to press straight away; nothing needs watching or reading first. |
 | 4. Wait | A made reel's page while it is written and recorded | It says how long, shows it moving, and plays as soon as it can. Nothing to do but wait, and nothing on screen asks for more. |
 | 5. Watch | The player on the reel's page | Plays on the first press, captions readable, controls obvious, a clear end with what next. |
-| 6. Share | Copy link, Save, the link's preview, the QR code, Print it | One press to pass it on; the link looks good where it lands; whoever opens it knows what to do. |
+| 6. Share | Send it (a phone's share sheet with the video; on a computer the link copied and its panel: WhatsApp, Email, Download video, the QR code, Print the pictures), Save, the link's preview | One press to pass it on; the link looks good where it lands; whoever opens it knows what to do. |
 | 7. Come back | `/`, `/yours` on a later visit | Their reels are easy to find from where they land, and making another is one press away. |
 
 ## Walking it

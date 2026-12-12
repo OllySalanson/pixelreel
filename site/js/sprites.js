@@ -504,5 +504,26 @@ export const SPRITES = {
       '..kkkkkkkkkkkk..',
       '................'
     ]
+  },
+  // Send it's Download video: an arrow down into a tray, Share's own turned about
+  download: {
+    rows: [
+      '................',
+      '.......kk.......',
+      '.......kk.......',
+      '.......kk.......',
+      '.......kk.......',
+      '.......kk.......',
+      '....kk.kk.kk....',
+      '.....kkkkkk.....',
+      '......kkkk......',
+      '.......kk.......',
+      '..kk........kk..',
+      '..kk........kk..',
+      '..kk........kk..',
+      '..kk........kk..',
+      '..kkkkkkkkkkkk..',
+      '................'
+    ]
   }
 };
