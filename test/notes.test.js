@@ -4,7 +4,7 @@ import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -192,6 +192,12 @@ describe('the box', () => {
     assert.equal(loneLink('Council Tax: how it works\nhttps://www.gov.uk/council-tax'), 'https://www.gov.uk/council-tax');
     assert.equal(loneLink('why is https://example.com slow?'), null, 'words with a link in them are words');
     assert.equal(loneLink('https://youtu.be/abc'), null, 'a video stays in the line, where it is said to be one');
+    for (const refused of ['https://www.bbc.co.uk/news/1', 'https://vimeo.com/1', 'https://example.com/report.pdf', 'The news\nhttps://www.bbc.co.uk/news/1']) {
+      assert.equal(loneLink(refused), null, `${refused}: in the line, where it is said why it cannot be read`);
+      assert.match(cannotRead(refused), /does not let Pixel Reel read it|cannot watch a video|link to a PDF/, refused);
+    }
+    assert.equal(cannotRead('what does the bbc say about https://www.bbc.co.uk/news/1'), null, 'words with a link in them are words, and never read');
+    assert.equal(cannotRead('https://www.gov.uk/tax-codes'), null);
     assert.equal(loneLink(''), null);
     assert.equal(loneLink(undefined), null);
   });
@@ -616,14 +622,15 @@ describe('the way back to the newest reel made here, on the home page', () => {
   });
 });
 
-describe('a link to a video in the line', () => {
+describe('a link in the line that cannot be read (a video, a site that turns the reader away, a PDF)', () => {
   it('is said to be one as it is put there, with Make it not gold for it, and the words go once it is not', () => {
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const video = words && isVideoLink\(box\.value\);\n {4}if \(video\) says\.textContent = VIDEO_SAYS;\n {4}else if \(says\.textContent === VIDEO_SAYS\) says\.textContent = '';/);
-    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !video \}\)\)\);/);
+    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) says\.textContent = refused;\n {4}else if \(UNREAD_SAYS\.includes\(says\.textContent\)\) says\.textContent = '';/);
+    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused \}\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
-    assert.match(js, /if \(isVideoLink\(box\.value\)\) \{ says\.textContent = VIDEO_SAYS; box\.select\(\); return; \}/, 'and pressed, it makes nothing');
+    assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ says\.textContent = refused; box\.select\(\); return; \}/, 'and pressed, it makes nothing');
+    assert.match(js, /if \(cannotRead\(note\)\) \{ put\(words\); return; \}/, 'and shared from a phone, it waits in the line to be said');
   });
 });
 

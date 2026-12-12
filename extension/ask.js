@@ -83,8 +83,10 @@ export async function beginReel(url, { ask = fetch, site = SITE, online = () => 
   }
   const answer = await res.json().catch(() => ({}));
   if (!res.ok || typeof answer.watch !== 'string' || !answer.watch.startsWith('/r/')) {
-    // the website's own words, where it gave some (too many reels just now, a video it cannot watch); a fault of its own may pass
-    throw new SayError(typeof answer.error === 'string' && answer.error ? answer.error : SAYS.failed, { again: res.status >= 500 || !answer.error });
+    // the website's own words, where it gave some (too many reels just now, a video it cannot watch); a fault of its own may pass.
+    // Where they say to paste the page's words or clip on a file (a site that will not let it be read, a PDF), the box that takes them is offered
+    const said = typeof answer.error === 'string' && answer.error ? answer.error : null;
+    throw new SayError(said ?? SAYS.failed, { again: res.status >= 500 || !said, go: said && res.status < 500 && /\b(paste|paperclip)\b/i.test(said) ? THE_BOX : null });
   }
   return `${site}${answer.watch}${answer.key ? `#key=${encodeURIComponent(answer.key)}` : ''}`;
 }

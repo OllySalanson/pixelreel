@@ -57,6 +57,12 @@ describe('what a visitor asks for', () => {
       assert.throws(() => tidyAbout(video), (err) => err instanceof TryError && /cannot watch a video.*transcript.*paste it here/.test(err.message), video);
     }
     assert.equal(tidyAbout('what is youtube.com/watch about'), 'what is youtube.com/watch about', 'words about a video are still words');
+    // a site that turns Claude's reader away, another video site and a PDF, anywhere in the words, as each address in them is read
+    for (const [about, said] of [['https://www.bbc.co.uk/news/articles/c0000000', /^That site does not let Pixel Reel read it\. Paste its words here instead\.$/], ['explain www.reddit.com/r/AskUK simply', /does not let Pixel Reel read it/],
+      ['https://vimeo.com/76979871', /cannot watch a video/], ['https://example.com/report.pdf', /^That is a link to a PDF\. Download it, then clip it on with the paperclip\.$/]]) {
+      assert.throws(() => tidyAbout(about), (err) => err instanceof TryError && said.test(err.message), about);
+    }
+    assert.equal(tidyAbout('what does the bbc say about tea'), 'what does the bbc say about tea', 'words about a site are still words');
     assert.equal(tidyAbout('x'.repeat(ABOUT_MAX)).length, ABOUT_MAX);
   });
 
@@ -103,6 +109,9 @@ describe('what a visitor asks for', () => {
     for (const tidy of [tidyNotes, tidyFirstNotes]) {
       assert.throws(() => tidy(['Why do owls hoot?', 'https://www.youtube.com/watch?v=jNQXAC9IVRw']), (err) => err instanceof TryError && /cannot watch a video.*transcript.*paste it here/.test(err.message));
       assert.deepEqual(tidy(['what is youtube.com/watch about']), ['what is youtube.com/watch about'], 'words about a video are still words');
+      assert.throws(() => tidy(['Why?', 'https://www.theguardian.com/uk']), (err) => err instanceof TryError && /does not let Pixel Reel read it/.test(err.message));
+      assert.throws(() => tidy(['https://example.com/report.pdf']), (err) => err instanceof TryError && /link to a PDF/.test(err.message));
+      assert.deepEqual(tidy(['the bbc said https://www.bbc.co.uk/news/1 was wrong']), ['the bbc said https://www.bbc.co.uk/news/1 was wrong'], 'a note that is more than a link is words, and never read');
     }
     for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyFirstNotes(bad), /Say what you want explained/);
   });
@@ -1406,6 +1415,11 @@ describe('make it right here, over HTTP', () => {
     const video = await ask('https://www.youtube.com/watch?v=jNQXAC9IVRw');
     assert.equal(video.status, 400);
     assert.match((await video.json()).error, /cannot watch a video/);
+    for (const [link, said] of [['https://www.bbc.co.uk/news/articles/c0000000', /does not let Pixel Reel read it/], ['https://vimeo.com/76979871', /cannot watch a video/], ['https://example.com/report.pdf', /link to a PDF/]]) {
+      const refused = await ask(link);
+      assert.equal(refused.status, 400, link);
+      assert.match((await refused.json()).error, said);
+    }
     assert.equal((await ask('x'.repeat(ABOUT_MAX + 1))).status, 400);
     assert.equal((await ask('x'.repeat(5000))).status, 400);
     assert.equal((await fetch(`${local}/try`, { method: 'POST', headers: { origin: 'https://reels.example' }, body: '{oops' })).status, 400);

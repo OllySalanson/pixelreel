@@ -57,6 +57,12 @@ describe('the Pixel Reel button', () => {
     assert.deepEqual([offline.message, offline.again], [SAYS.offline, true]);
     const turnedAway = await beginReel('https://example.com/', { ask: unreached, online: () => true }).catch((err) => err);
     assert.deepEqual([turnedAway.message, turnedAway.again], [SAYS.failed, true], 'a website that will not answer this button is not a lost internet');
+    // a site that will not let Pixel Reel read it, or a PDF: the box that takes its words, or the file, is a press away
+    for (const error of ['That site does not let Pixel Reel read it. Paste its words here instead.', 'That is a link to a PDF. Download it, then clip it on with the paperclip.']) {
+      const closed = await beginReel('https://www.bbc.co.uk/news/1', { ask: answering(400, { error }) }).catch((err) => err);
+      assert.deepEqual([closed.message, closed.again, closed.go], [error, false, THE_BOX]);
+    }
+    assert.equal(refused.go, null, 'and only then');
     const odd = await beginReel('https://example.com/', { ask: answering(200, { watch: 'https://elsewhere.example/' }) }).catch((err) => err);
     assert.equal(odd.message, SAYS.failed, 'and opens nothing that is not a reel of its own website');
   });
