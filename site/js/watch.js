@@ -256,7 +256,7 @@ export function startWatching() {
       px.sign(sorry, W / 2, 136, 16, '#ebeac5');
       return;
     }
-    const wait = waitingFor(now, (at - born) / 1000);
+    const wait = waitingFor(now, (at - born) / 1000, draws.length);
     if (wait.part !== null) part = Math.max(part, wait.part);   // it never goes backwards
     // as many frames in the strip as scenes are written; the one Peter is recording, while he does
     const written = Math.max(now.written ?? 0, now.lines ?? 0, draws.length);
@@ -408,7 +408,7 @@ export function startWatching() {
         playable(false);
         requestAnimationFrame(draw);
       } else if (calm()) requestAnimationFrame(draw);   // held still, the picture is drawn again only when there is news
-      say(stop?.hidden === false && stopSays ? stopSays : waitingFor(play).words);
+      say(stop?.hidden === false && stopSays ? stopSays : waitingFor(play, 0, draws.length).words);
     }
     setTimeout(look, play.state === 'unreachable' ? AGAIN_MS * 2 : AGAIN_MS);
   }
