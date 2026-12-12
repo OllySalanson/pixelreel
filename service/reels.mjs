@@ -417,6 +417,12 @@ export class Reels {
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
     // nor is "improves", which is the connector's: the writer reads of it in the guide, and now and then says it of a reel it is putting right
     const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'improves') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
+    // stopped by whoever asked for it while it was written (DELETE, Stop on its page): nothing more is drawn for it
+    if ((await this.status(id))?.state !== 'writing') {
+      this.notes.delete(id);
+      this.drafts.delete(id);
+      return null;
+    }
     const { wishes = null, topic = null, general = null, ...rest } = takes ? given : {};
     delete rest.improves;
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
