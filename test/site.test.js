@@ -9,7 +9,7 @@ import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } f
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { startComfort } from '../site/js/comfort.js';
-import { madeBar } from '../site/js/watch.js';
+import { chime, madeBar, watched, WATCHED_MS } from '../site/js/watch.js';
 import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking } from '../site/js/making.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
@@ -971,7 +971,7 @@ describe('waiting for a reel that is being made', () => {
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     // and not where it plays by itself (below): Press Play said to someone already watching it
-    assert.match(begin, /const itself = waited && pressed && may;\n {4}says\.textContent = waited && !itself \? readySaid : '';/);
+    assert.match(begin, /const asked = waited && pressed && may, itself = asked && [^\n]*\n {4}says\.textContent = waited && !itself \? readySaid : '';/);
     assert.match(begin, /if \(waited && !itself && show\.reel\.intro === INTRO\) show\.reel\.intro = readySaid;/, 'a reel with words of its own before Play keeps them');
     assert.ok(begin.indexOf('show.reel.intro = readySaid') < begin.indexOf('player.open('), 'before the player shows them');
   });
@@ -1262,6 +1262,40 @@ describe('waiting for a reel that is being made', () => {
     assert.match(css, /\n\.reel-seek-fill, \.reel-seek-made \{ position: absolute; inset: 0 auto 0 0; width: 0; background: var\(--gold\); \}/, 'drawn as the player\'s is');
     assert.match(css, /\n\.reel-seek-made \{ transition: width 0\.4s ease-out, opacity 0\.6s ease-in; \}\n\.reel-seek-made\.is-going \{ opacity: 0; \}/, 'fading in the time it is given (GOING_MS)');
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\nconst GOING_MS = 600;/);
+  });
+
+  it('starts a reel by itself only for someone at the page, and otherwise waits with its Play and a soft chime', () => {
+    // 12 Dec 2026 usability test: Sam was draining pasta and came back to two thirds of the reel gone; Maureen was startled
+    assert.equal(WATCHED_MS, 20000);
+    assert.ok(watched(1000, 1000 + 19999), 'pressed, scrolled or typed in under 20 seconds ago: someone is there');
+    assert.ok(!watched(1000, 1000 + 20000), 'not for 20 seconds: nobody is');
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /for \(const kind of \['pointerdown', 'keydown', 'wheel', 'scroll', 'input'\]\) addEventListener\(kind, touch, \{ capture: true, passive: true \}\);/);
+    assert.match(watch, /const asked = waited && pressed && may, itself = asked && \(document\.hidden \|\| watched\(touched, performance\.now\(\)\)\);/, 'a hidden tab still waits to be looked at, and then plays');
+    assert.match(watch, /says\.textContent = waited && !itself \? readySaid : '';/, 'waiting, it says Press Play, as a reel not asked for does');
+    assert.match(watch, /else if \(itself\) whenSeen\(go\);[^\n]*\n {4}else if \(asked\) chime\(\);\n/, 'and chimes only where it would have played its sound anyway');
+    // the chime: two quiet notes, its sound let go after
+    const made = [];
+    class Sound {
+      constructor() { this.currentTime = 2; this.destination = {}; made.push(this); this.notes = []; }
+      resume() { return Promise.resolve(); }
+      close() { this.closed = true; return Promise.resolve(); }
+      createGain() { const ramps = []; return { gain: { setValueAtTime: (v) => ramps.push(v), exponentialRampToValueAtTime: (v) => ramps.push(v) }, ramps, connect: (to) => to }; }
+      createOscillator() { const note = { frequency: {}, connect: (to) => to, start: (at) => { note.at = at; }, stop: () => {} }; this.notes.push(note); return note; }
+    }
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      chime(Sound);
+      assert.equal(made.length, 1);
+      assert.deepEqual(made[0].notes.map((note) => [note.type, note.frequency.value]), [['sine', 660], ['sine', 990]], 'two soft notes going up');
+      assert.ok(made[0].notes[1].at > made[0].notes[0].at);
+      mock.timers.tick(1500);
+      assert.ok(made[0].closed, 'and the sound is let go');
+    } finally {
+      mock.timers.reset();
+    }
+    assert.doesNotThrow(() => chime(undefined), 'a browser with no way to make one: no chime');
+    assert.doesNotThrow(() => chime(class { constructor() { throw new Error('not allowed'); } }));
   });
 
   it('offers a way back from a reel that could not be made', () => {
@@ -4531,7 +4565,7 @@ describe('a poster pressed in Your reels', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /try \{ pressed = askedToPlay\(sessionStorage, id\); \}/);
     assert.match(watch, /const mayPlay = pressed \? player\.soundAllowed\(\) : Promise\.resolve\(false\);/, 'asked while the reel is fetched');
-    assert.match(watch, /const go = \(\) => \{ if \(player\.intro && !player\.player\?\.playing\) player\.start\(\); \};\n {4}if \(early\) player\.start\(\);\n[^\n]*\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/);
+    assert.match(watch, /const go = \(\) => \{ if \(player\.intro && !player\.player\?\.playing\) player\.start\(\); \};\n {4}if \(early\) player\.start\(\);\n[^\n]*\n {4}else if \(asked\) chime\(\);\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/);
   });
 
   it('shows no Play for the moment before it starts: the page is marked before it is drawn, and unmarked as soon as it is known', () => {

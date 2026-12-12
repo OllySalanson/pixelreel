@@ -6988,3 +6988,21 @@ they were not checked by speech-to-text this time.
 | Top: the home page at 1366 by 650 (left) and on a 390 by 844 phone (right). Bottom: a reel someone was sent, at 1366 by 650 (left) and on the phone (right). |
 | --- |
 | ![Four pictures of Pixel Reel on the morning sky. Top left, the home page on a computer: the cream box Make a reel, the line A link, a question, anything with the paperclip, the microphone and Make it, then straight under it a line of three, a gold pound coin and Free, a person and No sign-up, a calendar and Gone in 30 days, then Try one. Top right, the same on a phone: Free and No sign-up on one line, Gone in 30 days under them, then Try one. Bottom left, a reel's page on a computer for someone sent it: the player, and beside it Make your own, the line, Drawing Low Medium High, then the three promises. Bottom right, the same box on a phone, under the player.](log/v348-promises.jpg) |
+
+### Version 349
+
+- **A reel made while nobody is at the page waits with its Play, and a soft chime.** Found by
+  the usability test of the redesigned site (12 Dec 2026): Sam was draining pasta when the
+  reel started by itself, with its sound, and came back to two thirds of it gone; Maureen was
+  startled by it starting on its own. Kayla and Dev, who were watching, liked it starting, so
+  it still does for anyone at the page: pressed, scrolled or typed in during the last 20
+  seconds, or coming back to its tab. Otherwise it says "Your reel is ready. Press Play to
+  watch it.", the tab says Ready, and two quiet notes going up say so, heard only where the
+  reel's own sound would have been (`site/js/watch.js`). Olly's call. Looked at on the flow
+  stand at 1280 by 800 and 390 by 844, Make it pressed and the page left alone, and with a key
+  pressed every five seconds (it played by itself, with no chime); `scripts/site-fit.js` (all
+  27 settings) and `scripts/site-press.js` all well on the reel's page at both sizes.
+
+| Top: a reel made while nobody touched the page on a computer, before (left: playing to an empty room, at 0:36 of 0:42) and now (right: waiting with its Play). Below, the same on a 390 phone, before and now. |
+| --- |
+| ![Four pictures of a reel's page on the morning sky. Top left, before: the player shows a sunset, THE LONG WAY ROUND, at scene 6, And sunsets?, 0:36 of 0:42, with Pause lit gold. Top right, now: the reel's first picture, THE SKY, Why is it blue?, a big gold Play, and under it Why the sky is blue, Your reel is ready. Press Play to watch it. Below, two phones: before, the same sunset playing at 0:33; now, THE SKY with its gold Play and Your reel is ready. Press Play to watch it.](log/v349-untouched-waits.jpg) |
