@@ -4,7 +4,7 @@ import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -179,6 +179,21 @@ describe('the box', () => {
     assert.equal(loneLink('https://youtu.be/abc'), null, 'a video stays in the line, where it is said to be one');
     assert.equal(loneLink(''), null);
     assert.equal(loneLink(undefined), null);
+  });
+
+  it('takes a link put whole into an empty line without a paste (a keyboard\'s clipboard key) as a link, as a pasted one', () => {
+    const long = 'https://www.gov.uk/guidance/check-if-youre-eligible-for-making-tax-digital-for-income-tax?utm_source=newsletter&utm_medium=email';
+    const lone = linkCameIn('', long);
+    assert.equal(lone, long, 'the link line');
+    assert.deepEqual(notesOf({ link: lone, words: '' }), [long], 'and an empty text line');
+    assert.equal(linkCameIn(' \n', `Making Tax Digital\n${long}`), long, 'copied with its headline too');
+    assert.equal(linkCameIn('https://www.gov.u', 'https://www.gov.uk'), null, 'typed a letter at a time, it stays words');
+    assert.equal(linkCameIn('about ', `about ${long}`), null, 'put after words, it is words');
+    assert.equal(linkCameIn('', long, { held: true }), null, 'a link already held keeps the line for words');
+    assert.equal(linkCameIn('', 'https://youtu.be/abc'), null, 'a video stays in the line');
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /addEventListener\('beforeinput', \(\) => \{ wasIn = box\.value; \}\)/, 'what the line held is taken before each change, where the browser says');
+    assert.match(notes, /const lone = linkCameIn\(wasIn, box\.value, \{ held: Boolean\(link\) \}\);\s*if \(lone\) \{[^}]*box\.value = '';[^}]*put\(lone\);\s*\}\s*wasIn = box\.value;\s*\}\);\s*box\.addEventListener\('input', \(\) => \{\n {4}grow\(\);/, 'and every input shows such a link as the link line, before the line is measured, and takes what the line holds after it');
   });
 
   it('keeps a link first and the words after it, and puts them back where they were', () => {
