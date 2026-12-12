@@ -45,7 +45,7 @@ describe('the free checks', () => {
     assert.ok(freeChecks(raw).some((f) => f.includes('too long to sit under')));
   });
 
-  it('find the faults that puzzled people in two live reels (bench/runs/puzzled): a second sun, and an alarm\'s rings through its label', () => {
+  it('find the faults that puzzled people in two live reels (bench/runs/puzzled): a second sun, and an alarm\'s rings through its label', async () => {
     const puzzled = (name) => JSON.parse(readFileSync(new URL(`../bench/runs/puzzled/${name}.json`, import.meta.url), 'utf8')).reel;
     const leap = freeChecks(puzzled('leap-years')), landlord = freeChecks(puzzled('landlord-safety'));
     assert.ok(leap.some((f) => f.startsWith('scene 2: the place "outside" has a sun in its sky already')), leap.join(' | '));
@@ -54,6 +54,10 @@ describe('the free checks', () => {
     const grounded = structuredClone(puzzled('landlord-safety'));
     for (const th of grounded.scenes[5].picture.things) delete th.up;
     assert.ok(!freeChecks(grounded).some((f) => f.includes('rings')));
+    // and the critic is shown what they found, beside the frames
+    const client = standIn([{ faults: [], pictures: [] }]);
+    await createCritic({ client })(puzzled('leap-years'));
+    assert.match(client.asked[0].messages[0].content.at(-1).text, /The free checks found:\n- scene 2: the place "outside" has a sun in its sky already/);
     const plain = structuredClone(puzzled('leap-years'));
     plain.scenes[1].picture = { ...plain.scenes[1].picture, place: 'plain' };
     assert.ok(!freeChecks(plain).some((f) => f.includes('in its sky')));
