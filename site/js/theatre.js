@@ -80,7 +80,7 @@ export function startTheatre() {
   dialog.addEventListener('close', () => {
     run = null;
     player.stop();
-    if (player.root.classList.contains('is-full')) player.toggleFull();   // closed while it filled the screen: the page comes back
+    player.leaveFull();   // closed while it filled the screen: the page comes back
   });
 }
 

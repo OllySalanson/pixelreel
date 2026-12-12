@@ -115,12 +115,11 @@ export function startWatching() {
   if (notes && !maker) {
     holder.querySelector('.reel-end [data-own]')?.addEventListener('click', (e) => {
       e.preventDefault();
-      if (root.classList.contains('is-full')) player.toggleFull();
-      notes.focus();
+      player.leaveFull().then(() => notes.focus());
     });
   }
   // Send it, at the end and under the reel: on a computer its panel, seen only out of full screen
-  startSendIt(holder, { leaveFull: () => { if (root.classList.contains('is-full')) player.toggleFull(); } });
+  startSendIt(holder, { leaveFull: () => player.leaveFull() });
   // a reel made from the notes left on another leads back to that one
   const before = document.getElementById('watch-before');
   const leadBack = (follows) => {

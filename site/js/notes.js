@@ -904,10 +904,9 @@ export function startMaking() {
     const to = new URL(link.href, location.href);
     if (to.origin !== location.origin || to.pathname !== location.pathname || to.hash !== '#make') return;
     e.preventDefault();
-    const reel = link.closest('.reel');
-    if (reel?.classList.contains('is-full')) reel.pixelreel?.toggleFull();
+    const back = link.closest('.reel')?.pixelreel?.leaveFull() ?? Promise.resolve();
     link.closest('dialog')?.close();
-    notes.focus();
+    back.then(() => notes.focus());
   });
   return notes;
 }

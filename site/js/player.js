@@ -198,6 +198,7 @@ export class ReelPlayer {
     this.ticking = false;
     this.scrubbing = null;
     this.asked = false;   // whether a key has just asked for the scene that comes (asking)
+    this.leaving = null;   // the browser's leaving of its full screen, while it does (leaveFull)
     // What the page offers when the reel ends: a .reel-end it writes straight after the
     // player (a way to send the reel on, the next one, how to get one). It goes over the last picture.
     this.end = root.nextElementSibling?.matches('.reel-end') ? root.nextElementSibling : null;
@@ -211,7 +212,7 @@ export class ReelPlayer {
     this.then = !this.end && root.nextElementSibling?.matches('.reel-then') ? root.nextElementSibling : null;
     if (this.then) {
       this.big.after(this.then);   // next after Play again, for the keyboard
-      this.then.addEventListener('click', () => { if (this.root.classList.contains('is-full')) this.toggleFull(); });
+      this.then.addEventListener('click', () => this.leaveFull());
     }
     talkers.add(this);
     if (soundKeptOff(kept())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
@@ -381,12 +382,26 @@ export class ReelPlayer {
    * laid over the whole page instead, which looks the same.
    */
   toggleFull() {
-    if (document.fullscreenElement === this.root) { document.exitFullscreen(); return; }
-    if (this.root.classList.contains('is-filling')) { this.filled(false); return; }
+    if (document.fullscreenElement === this.root || this.root.classList.contains('is-filling')) { this.leaveFull(); return; }
     const over = () => this.filled(true, true);
     if (!this.root.requestFullscreen) { over(); return; }
     // a reel is wider than it is tall: a phone that will turn its screen on its side for it, does
     this.root.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')?.catch(() => {}), over);
+  }
+
+  /**
+   * Takes the reel out of the full screen, if it fills it. Gives a promise kept once the page is
+   * back: the browser leaves its full screen in its own time, and until it has, the page under it
+   * cannot be scrolled to or given the keyboard (Make your own now, pressed at the end of a reel
+   * that filled the screen, came out of it with the keyboard still on itself, not in the box).
+   */
+  leaveFull() {
+    if (document.fullscreenElement === this.root) {
+      this.leaving ??= document.exitFullscreen().catch(() => {}).then(() => { this.leaving = null; });
+      return this.leaving;
+    }
+    if (this.root.classList.contains('is-filling')) this.filled(false);
+    return this.leaving ?? Promise.resolve();
   }
 
   /**
