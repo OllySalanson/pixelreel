@@ -295,6 +295,12 @@ async function thumbOf(file) {
   }
 }
 
+/**
+ * Keys pressed in the box that leave the microphone listening: Enter asks for the reel (after the last words), Tab
+ * leaves the box, and Shift, Ctrl, Alt and the command key by themselves change nothing. Any other key stops it.
+ */
+const LEAVES_IT_LISTENING = new Set(['Enter', 'Tab', 'Shift', 'Control', 'Alt', 'Meta']);
+
 /** The least a phone's keyboard takes of the screen, in pixels: less than this missing is a browser's own bar coming or going. */
 export const KEYBOARD_LEAST = 150;
 
@@ -592,6 +598,19 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     makeAfter = makeAfter || thenMake;
     listening?.stop();
   }
+  /**
+   * The box pressed into or typed in while it listens: a word heard wrong is being put right (Olly, 12 Dec 2026: "half
+   * flow" for Hearthstone, and as he typed, the words still being heard wrote over the box and took the cursor to the
+   * end). The microphone stops at once, keeping what is in the box, and nothing it hears after is written there.
+   */
+  function handOver() {
+    if (!listening) return;
+    const was = listening;
+    listening = null;   // what it hears from now on is not shown
+    makeAfter = false;
+    was.abort();
+    stopped();
+  }
   function stopped() {
     listening = null;
     micBusy = false;
@@ -620,7 +639,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     heard.lang = navigator.language || 'en-GB';   // the speaker's own English (en-IE, en-GB), which hears an accent better
     heard.continuous = true;
     heard.interimResults = true;
-    heard.onresult = (event) => show([...event.results].map((result) => result[0].transcript).join('').replace(/\s+/g, ' '));
+    heard.onresult = (event) => { if (listening === heard) show([...event.results].map((result) => result[0].transcript).join('').replace(/\s+/g, ' ')); };
     heard.onerror = (event) => {
       // a browser with the name and no service behind it: the service hears instead, from now on
       if (event.error === 'network' && serviceHears && !useService) { useService = true; heard.onend = null; listening = null; stopped(); listenWithService(); return; }
@@ -652,15 +671,25 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         nameMic('One moment');
         settle();
         try {
-          show(await recording.stop());
+          const said = await recording.stop();
+          if (listening === held) show(said);
         } catch {
-          says.textContent = NOT_HEARD;
+          if (listening === held) says.textContent = NOT_HEARD;
         }
         if (listening === held) stopped();
+      },
+      abort: () => {   // the last words still on their way are not waited for (handOver)
+        if (held.stopping) return;
+        held.stopping = true;
+        recording.stop().catch(() => {});
       }
     };
     on(held);
   }
+
+  box.addEventListener('pointerdown', handOver);   // a mouse, a finger or a pen
+  box.addEventListener('keydown', (e) => { if (!LEAVES_IT_LISTENING.has(e.key)) handOver(); });   // where it had the keyboard already
+  box.addEventListener('beforeinput', handOver);   // pasted, dropped, or a phone keyboard's own words
 
   mic.addEventListener('click', () => {
     if (listening) { stopListening(); return; }

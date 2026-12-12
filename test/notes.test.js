@@ -642,7 +642,10 @@ describe('the box beside a reel still being made', () => {
       classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       replaceChildren(...kids) { this.textContent = kids.map((kid) => (typeof kid === 'string' ? kid : kid.textContent ?? '')).join(''); },
       append() {}, focus() {}, select() {}, scrollIntoView() {},
-      addEventListener(type, run) { heard.set(`${id}:${type}`, run); },
+      addEventListener(type, run) {   // every listener, as a page keeps them, run in turn
+        const key = `${id}:${type}`, had = heard.get(key);
+        heard.set(key, had ? (event) => { had(event); run(event); } : run);
+      },
       ...more
     });
     const parts = Object.fromEntries(['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files'].map((id) => [id, part(id)]));
@@ -692,4 +695,108 @@ describe('the box beside a reel still being made', () => {
       }
     }
   });
+});
+
+describe('putting right a word the microphone heard wrong', () => {
+  // Olly, 12 Dec 2026: Speak heard "Hearthstone" as "half flow"; he pressed into the box to put it right, and as he
+  // typed the words still being heard wrote over the box and took the cursor to the end. Pressing into the box, or
+  // typing in it, now stops the microphone, keeping what is in the box, and nothing heard after writes over it.
+  /** The box's page in Node, every listener kept (a part may have several for one kind of event), and a stand-in for the browser's speech recognition. */
+  function page() {
+    const ears = [], speech = [];
+    const part = (id) => {
+      const classes = new Set();
+      return {
+        id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
+        attributes: {}, selectionStart: 0, selectionEnd: 0,
+        classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), toggle: (name, on) => (on ?? !classes.has(name) ? classes.add(name) : classes.delete(name)), contains: (name) => classes.has(name) },
+        setAttribute(name, value) { this.attributes[name] = String(value); }, getAttribute(name) { return this.attributes[name] ?? null; }, hasAttribute: () => false,
+        closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+        replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, click() {},
+        addEventListener(type, run) { ears.push({ id, type, run }); }
+      };
+    };
+    const parts = Object.fromEntries(['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files'].map((id) => [id, part(id)]));
+    const fire = (id, type, event = {}) => { for (const ear of ears) if (ear.id === id && ear.type === type) ear.run({ preventDefault() {}, ...event }); };
+    parts['mynotes-make'].click = () => fire('mynotes-add', 'submit');   // as a button in a form does
+    class Speech {
+      constructor() { speech.push(this); this.on = false; }
+      start() { this.on = true; }
+      stop() { this.on = false; }
+      abort() { this.on = false; }
+      hears(words) { this.onresult?.({ results: [[{ transcript: words }]] }); }
+    }
+    const scope = {
+      document: { getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElement: (tag) => part(tag), documentElement: { dataset: {} }, addEventListener() {} },
+      getComputedStyle: () => ({ visibility: 'visible' }),
+      addEventListener() {},
+      MutationObserver: class { observe() {} },
+      webkitSpeechRecognition: Speech
+    };
+    return { parts, fire, speech, scope };
+  }
+
+  async function withPage(run) {
+    const { startNotes } = await import('../site/js/notes.js');
+    const made = page();
+    const was = Object.keys(made.scope).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    Object.assign(globalThis, made.scope);
+    try {
+      startNotes('r1').ready();
+      await run(made);
+    } finally {
+      for (const [name, had] of was) {
+        if (had) Object.defineProperty(globalThis, name, had);
+        else delete globalThis[name];
+      }
+    }
+  }
+
+  const misheard = 'what are the best half flow builds of 2026', putRight = 'what are the best hearthstone builds of 2026';
+
+  for (const [how, press] of [
+    ['pressed into with a mouse or a finger', (fire) => fire('mynotes-box', 'pointerdown')],
+    ['typed in, where it had the keyboard already', (fire) => fire('mynotes-box', 'keydown', { key: 'h' })],
+    ['pasted or dropped into', (fire) => fire('mynotes-box', 'beforeinput', { inputType: 'insertFromPaste' })]
+  ]) {
+    it(`stops the microphone when the box is ${how}, and what is heard after does not write over it`, () => withPage(({ parts, fire, speech }) => {
+      const box = parts['mynotes-box'], mic = parts['mynotes-mic'];
+      fire('mynotes-mic', 'click');
+      const [heard] = speech;
+      assert.equal(heard?.on, true, 'Speak is listening');
+      heard.hears(misheard);
+      assert.equal(box.value, misheard, 'the words land in the box as they are heard');
+      assert.equal(mic.getAttribute('aria-pressed'), 'true');
+
+      press(fire);
+      assert.equal(heard.on, false, 'the microphone stops by itself');
+      assert.equal(mic.getAttribute('aria-pressed'), 'false', 'and the red button shows it has stopped');
+      assert.equal(mic.classList.contains('on'), false);
+      assert.equal(mic.title, 'Speak');
+      assert.equal(box.value, misheard, 'everything heard so far is kept');
+
+      box.value = putRight;   // the person puts the word right, the cursor where they put it
+      box.selectionStart = box.selectionEnd = 29;
+      heard.hears(misheard);   // a last result the recogniser sends as it stops
+      assert.equal(box.value, putRight, 'what they wrote stays');
+      assert.equal(box.selectionStart, 29, 'and so does the cursor');
+    }));
+  }
+
+  it('still makes the reel from the last words heard when Enter is pressed while it listens', () => withPage(async ({ parts, fire, speech }) => {
+    fire('mynotes-mic', 'click');
+    const [heard] = speech;
+    heard.hears(misheard);
+    fire('mynotes-box', 'keydown', { key: 'Enter' });
+    await new Promise((done) => setImmediate(done));   // Make it waits for a photo or PDF still being looked at first
+    assert.equal(parts['mynotes-box'].value, misheard);
+    assert.equal(heard.on, false, 'Enter is not taken as putting a word right: it asks for the reel, after the last words');
+  }));
+
+  it('goes on listening when only Tab or Shift is pressed in the box', () => withPage(({ fire, speech }) => {
+    fire('mynotes-mic', 'click');
+    const [heard] = speech;
+    for (const key of ['Tab', 'Shift', 'Control', 'Alt', 'Meta']) fire('mynotes-box', 'keydown', { key });
+    assert.equal(heard.on, true);
+  }));
 });
