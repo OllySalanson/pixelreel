@@ -194,14 +194,22 @@ if (bank) {
   const seed = bank.size;
   bank.ready().then(() => log(`the picture bank has ${bank.size} pictures${bank.size > seed ? `, ${bank.size - seed} of them drawn here and kept` : ''}`));
 }
-await reels.resume().catch((err) => log(`the jobs a restart cut short could not be picked up: ${err.message}`));
+const resumed = await reels.resume().catch((err) => { log(`the jobs a restart cut short could not be picked up: ${err.message}`); return null; });
 const sweep = async () => {
   const gone = await reels.sweep().catch((err) => { log(`sweep failed: ${err.message}`); return []; });
   if (gone.length) log(`deleted ${gone.length} expired reel${gone.length === 1 ? '' : 's'}`);
 };
 await sweep();
 setInterval(sweep, 3600_000).unref();
-log(`awake: picked up what a restart cut short, ${((performance.now() - answering) / 1000).toFixed(1)} seconds after answering`);
+// what the restart cut short, counted, so the log shows when one really did
+const jobs = (n) => `${n} job${n === 1 ? '' : 's'}`;
+const cutShort = (r) => {
+  if (!r) return 'start-up work done, without picking up what a restart cut short';
+  if (!r.queued && !r.failed) return 'start-up work done; a restart cut nothing short';
+  const lost = r.failed ? `${r.failed} reel${r.failed === 1 ? '' : 's'} being written could not be picked up and failed` : '';
+  return r.queued ? `picked up ${jobs(r.queued)} a restart cut short${lost ? `; ${lost}` : ''}` : lost;
+};
+log(`awake: ${cutShort(resumed)}, ${((performance.now() - answering) / 1000).toFixed(1)} seconds after answering`);
 
 // The things to try under the box on the home page, kept ready so that a press plays at once (saved.mjs). The service makes each
 // of them itself when it first starts, and again after a change to what decides a reel. Each costs what a visitor's

@@ -519,9 +519,11 @@ describe('the reels service', () => {
     const { id } = await before.create(tea);   // its recording never finishes: the service stopped
     while ((await before.status(id)).state !== 'recording') await new Promise((ok) => setImmediate(ok));
     const after = new Reels({ store, record: fakeRecord, video: fakeVideo });
-    await after.resume();
+    assert.deepEqual(await after.resume(), { queued: 1, failed: 0 }, 'it says how many it picked up');
     await after.idle();
     assert.equal((await after.status(id)).state, 'ready');
+    const again = new Reels({ store, record: fakeRecord, video: fakeVideo });
+    assert.deepEqual(await again.resume(), { queued: 0, failed: 0 }, 'and that nothing was cut short when nothing was');
   });
 
   it('leaves alone the reels begun since it started, as it answers while it picks up the rest', async () => {
@@ -533,7 +535,7 @@ describe('the reels service', () => {
     assert.equal((await after.status(writing.id)).state, 'writing', 'not failed as one a restart cut short');
     assert.equal((await after.status(quiet.id)).state, 'writing', 'nor removed as one the service was making before it stopped');
     const later = new Reels({ store, record: fakeRecord, video: fakeVideo });
-    await later.resume();
+    assert.deepEqual(await later.resume(), { queued: 0, failed: 1 }, 'the one being written counts as failed; the quiet one is made again, not counted');
     assert.equal((await later.status(writing.id)).state, 'failed', 'after another restart it is one that was cut short');
   });
 
