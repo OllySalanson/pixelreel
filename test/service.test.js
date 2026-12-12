@@ -8,7 +8,7 @@ import { createBank, keptBank, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
-import { BusyError, isId, KEEP_DAYS, languageName, NARRATORS, newId, Reels } from '../service/reels.mjs';
+import { BusyError, CRITIC_WAIT, isId, KEEP_DAYS, languageName, NARRATORS, newId, Reels } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { markdownHtml, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
@@ -813,6 +813,24 @@ describe('a reel\'s pictures from the picture bank', () => {
     const kept = await reels.reel(made.id);
     assert.equal(kept.scenes[0].picture.place, 'kitchen');
     assert.deepEqual(kept.drawings, { 'tea-bag': { rows: TEA_BAG } });
+  });
+
+  it('does not hold the next reel in line for a critic that never answers', async () => {
+    const waits = [];
+    let release = null;
+    // the first wait (for the critic) is held until let go; any later one is over at once
+    const wait = (ms) => { waits.push(ms); return waits.length === 1 ? new Promise((ok) => { release = ok; }) : Promise.resolve(); };
+    const { reels } = service({}, { critic: () => new Promise(() => {}), videoAfterVoice: false, wait });
+    const first = await reels.create(bees([{ id: 'b', is: 'bee', spot: 'left' }]));
+    const second = await reels.create(bees([{ id: 'b', is: 'bee', spot: 'right' }]));
+    for (const by = Date.now() + 2000; !release && Date.now() < by;) await new Promise((ok) => setTimeout(ok, 5));
+    assert.ok(release, 'the reel waits a while for the critic, not for ever');
+    assert.deepEqual(waits, [CRITIC_WAIT * 1000]);
+    assert.equal((await reels.status(second.id)).state, 'queued', 'the voice of the first is done, and the critic has its time');
+    release();
+    await reels.idle();
+    assert.deepEqual([(await reels.status(first.id)).state, (await reels.status(second.id)).state], ['ready', 'ready'], 'both made, the critic\'s look dropped');
+    assert.equal((await reels.reel(first.id)).scenes[0].picture.place, 'park', 'the first plays as it was written');
   });
 
   it('gives the scenes of a reel being written their pictures as they come, for its page to draw while it waits', async () => {
