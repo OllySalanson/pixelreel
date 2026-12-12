@@ -2,9 +2,9 @@
 // video once the page has it, and on a computer the link copied at once and a panel saying so, with the other ways on.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { sitePage } from '../service/site.mjs';
-import { panelWords, sendLinks, shareReel } from '../site/js/sendit.js';
+import { panelWords, sendLinks, shareReel, startSendIt } from '../site/js/sendit.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const URL_ = 'https://pixelreel.pro/r/AbCdEfGhIjKlMnOpQrStUv';
@@ -64,9 +64,8 @@ describe('Send it', () => {
     assert.doesNotMatch(main, /startVideo/, 'Share video is Send it\'s now');
     // the link it sends is the reel's own address: the key after it, which only its maker has, never goes
     assert.match(sendit, /const url = \(\) => location\.origin \+ location\.pathname;/);
-    // the video is had before the press, once its visitor has pressed something: a phone opens its way only straight after one
+    // the video is had before the press (the phone below shows when): a phone opens its way only straight after one
     assert.match(sendit, /if \(share && sharesFiles\(\)\) \{/);
-    assert.match(sendit, /addEventListener\('pointerdown', \(\) => \{ pressed = true; fetchVideo\(\); \}, \{ passive: true \}\);/);
     // on a phone, the phone's own way first, and the panel only if it fails; on a computer, the link copied, then the panel
     assert.match(sendit, /if \(share\) \{\n {8}const how = await shareReel\(title\(\), url\(\), \{ share, file \}\);[\s\S]*?if \(how !== 'failed'\) return;\n {6}\}\n {6}const how = \(await copyText\(url\(\)\)\) \? 'copied' : 'failed';/);
   });
@@ -78,5 +77,109 @@ describe('Send it', () => {
     assert.match(panel, /<div class="menu-list send-list">/);
     assert.match(css, /\n\.send-says \{ max-width: none; font-weight: 700; overflow-wrap: anywhere; \}/, 'a link it could not copy breaks where it must');
     assert.match(css, /\n\.send-says:empty \{ display: none; \}/);
+  });
+
+  describe('on a phone that sends files, its video had before Send it is pressed', () => {
+    // A made reel's page on a phone, with nothing pressed on it: the reel plays by itself, and its video is made after
+    // its voice. `videoFrom` is the answer of play.json that first names the video.
+    function phone({ videoFrom }) {
+      const was = { document: globalThis.document, navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator'), matchMedia: globalThis.matchMedia,
+        fetch: globalThis.fetch, location: globalThis.location, addEventListener: globalThis.addEventListener };
+      const win = new EventTarget(), page = new EventTarget(), shared = [], asked = [];
+      const thing = () => Object.assign(new EventTarget(), { hidden: true, dataset: {}, textContent: '' });
+      const panel = Object.assign(thing(), { querySelector: () => thing(), showModal() {} });
+      const held = { send: panel, 'send-title': thing(), 'send-says': thing() };
+      globalThis.document = Object.assign(page, { hidden: false, title: 'Tea', getElementById: (id) => held[id] ?? null });
+      Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async (what) => { shared.push(what); }, canShare: () => true } });
+      globalThis.matchMedia = () => ({ matches: true });
+      globalThis.location = new URL('https://pixelreel.pro/r/AbCd');
+      globalThis.addEventListener = win.addEventListener.bind(win);
+      let plays = 0;
+      globalThis.fetch = async (url) => {
+        asked.push(url);
+        if (url === '/r/AbCd/play.json') return Response.json({ state: 'ready', ...(++plays >= videoFrom ? { video: 'https://pixelreel.pro/r/AbCd/video.mp4' } : {}) });
+        if (url === '/r/AbCd/video.mp4') return new Response('an mp4');
+        return new Response('', { status: 404 });
+      };
+      const button = Object.assign(new EventTarget(), { dataset: { send: 'Tea' } });
+      const holder = Object.assign(new EventTarget(), { dataset: { watch: 'AbCd', state: 'writing' }, querySelectorAll: () => [button] });
+      mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+      startSendIt(holder);
+      const settle = () => new Promise((done) => setImmediate(done));
+      return {
+        asked: () => asked.filter((url) => url.endsWith('play.json')).length,
+        tell: async (what) => { holder.dispatchEvent(new Event(what)); await settle(); await settle(); },
+        wait: async (ms) => { for (let gone = 0; gone < ms; gone += 1000) { mock.timers.tick(1000); await settle(); await settle(); } },
+        hide: async (hidden) => { page.hidden = hidden; page.dispatchEvent(new Event('visibilitychange')); await settle(); await settle(); },
+        // pressed by a finger, it is a click; with no pointerdown before it, nothing pressed has fetched the video
+        sendIt: async () => { button.dispatchEvent(new Event('click')); await settle(); await settle(); return shared.at(-1); },
+        done: () => {
+          mock.timers.reset();
+          if (was.navigator) Object.defineProperty(globalThis, 'navigator', was.navigator); else delete globalThis.navigator;
+          Object.assign(globalThis, { document: was.document, matchMedia: was.matchMedia, fetch: was.fetch, location: was.location, addEventListener: was.addEventListener });
+        }
+      };
+    }
+
+    it('hands over the video at the first Send it after a reel that played by itself, its video made after its voice', async () => {
+      const page = phone({ videoFrom: 2 });
+      try {
+        await page.tell('reelplay');   // made, the reel plays by itself while Peter records it, with nothing pressed
+        assert.equal(page.asked(), 0, 'nothing to ask for until it is ready');
+        await page.tell('reelready');
+        assert.equal(page.asked(), 1, 'asked as soon as it is ready: the video is not made yet');
+        await page.wait(15000);
+        assert.equal(page.asked(), 2, 'and asked again, by itself');
+        const handed = await page.sendIt();
+        assert.equal(handed.files?.length, 1, `the video, not only the link: ${JSON.stringify(handed)}`);
+        assert.deepEqual([handed.files[0].name, handed.files[0].type], ['Tea.mp4', 'video/mp4']);
+        await page.wait(60000);
+        assert.equal(page.asked(), 2, 'once it is had, never again');
+      } finally {
+        page.done();
+      }
+    });
+
+    it('asks once more as the reel ends, where Send it is, and never while the page is out of view', async () => {
+      const page = phone({ videoFrom: 3 });
+      try {
+        await page.tell('reelplay');
+        await page.tell('reelready');
+        await page.hide(true);
+        await page.wait(60000);
+        assert.equal(page.asked(), 1, 'not asked for while the phone shows something else');
+        await page.hide(false);
+        assert.equal(page.asked(), 2, 'asked again as soon as it is back');
+        await page.tell('reelend');
+        assert.equal(page.asked(), 3, 'and at the end, at once');
+        assert.equal((await page.sendIt()).files?.length, 1);
+      } finally {
+        page.done();
+      }
+    });
+
+    it('stops asking after ten minutes of a video that is never made, and the link goes', async () => {
+      const page = phone({ videoFrom: Infinity });
+      try {
+        await page.tell('reelplay');
+        await page.tell('reelready');
+        await page.wait(15 * 60000);
+        assert.equal(page.asked(), 40);
+        assert.deepEqual(await page.sendIt(), { title: 'Tea', text: 'Tea, as a pixel reel. Press Play.', url: 'https://pixelreel.pro/r/AbCd' });
+      } finally {
+        page.done();
+      }
+    });
+
+    it('fetches nothing for a page nobody is watching: nothing pressed, nothing played', async () => {
+      const page = phone({ videoFrom: 1 });
+      try {
+        await page.tell('reelready');
+        await page.wait(60000);
+        assert.equal(page.asked(), 0);
+      } finally {
+        page.done();
+      }
+    });
   });
 });
