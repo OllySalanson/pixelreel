@@ -55,6 +55,10 @@ const NOTES = 'notes.json';
 /** A note as far as a reel after it is told it: NOTE_MAX letters, and "..." where it goes on. */
 const cutNote = (note) => (typeof note === 'string' && note.length > NOTE_MAX ? `${note.slice(0, NOTE_MAX)}...` : note);
 
+/** What a reel's status says when its voice could not be recorded, or its video made: the waiting page then says so. */
+const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
+const VIDEO_FAILED = { video: 'failed', videoPart: undefined };
+
 /** A recording the recorder made and named itself (scripts/voices.mjs), which it will know again by its name. */
 const MADE_CLIP = /^[0-9a-f]{16}\.mp3$/;
 
@@ -695,7 +699,7 @@ export class Reels {
   next() {
     const job = this.queue.shift();
     if (!job) { this.running = null; return; }
-    this.running = { ...job, done: this.run(job).catch((err) => this.log(`job ${job.kind} ${job.id} failed: ${err.stack ?? err}`)).then(() => this.next()) };
+    this.running = { ...job, done: this.run(job).catch((err) => this.log(`job ${job.kind} ${job.id}: could not say it failed: ${err.stack ?? err}`)).then(() => this.next()) };
   }
 
   /** Copies a reel's files out of the store into a folder of its own, for the tools that work on folders. */
@@ -757,7 +761,23 @@ export class Reels {
     return { inTime, pictures };
   }
 
-  async run({ id, kind }) {
+  /**
+   * Does a job, and if anything goes wrong outside the recording or the video itself (the store failing as the job
+   * begins, say), says the reel or its video failed: the job is gone from the queue, so a reel left waiting would
+   * wait for ever, and its page with it.
+   */
+  async run(job) {
+    try {
+      await this.work(job);
+    } catch (err) {
+      this.log(`job ${job.kind} ${job.id} failed: ${err.stack ?? err}`);
+      const status = await this.status(job.id);
+      if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.update(job.id, VOICE_FAILED);
+      else if (job.kind === 'video' && ['queued', 'making'].includes(status?.video)) await this.update(job.id, VIDEO_FAILED);
+    }
+  }
+
+  async work({ id, kind }) {
     const status = await this.status(id);
     if (!status) return;
     if (kind === 'voice' && status.improves) {
@@ -826,7 +846,7 @@ export class Reels {
           if (video) this.enqueue({ id, kind: 'video' });
         } catch (err) {
           this.log(`${id}: recording failed: ${err.stack ?? err}`);
-          await this.update(id, { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined });
+          await this.update(id, VOICE_FAILED);
         }
       } else {
         await this.update(id, { video: 'making', videoPart: 0 });
@@ -848,7 +868,7 @@ export class Reels {
           await this.update(id, { video: 'ready', videoPart: undefined });
         } catch (err) {
           this.log(`${id}: video failed: ${err.stack ?? err}`);
-          await this.update(id, { video: 'failed', videoPart: undefined });
+          await this.update(id, VIDEO_FAILED);
         }
       }
     } finally {

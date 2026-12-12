@@ -499,6 +499,29 @@ describe('the reels service', () => {
     assert.ok(said.some((l) => l.includes('model missing')), 'the reason goes to the log, not the person');
   });
 
+  it('says the reel failed when the store fails as its job begins, rather than leaving it waiting for ever', async () => {
+    // a bucket that fails once, after its own retries, as the job copies the reel's files out
+    const store = freshStore(), list = store.list.bind(store);
+    let blip = true;
+    store.list = async (prefix) => { if (blip) { blip = false; throw new Error('the store could not list: 503'); } return list(prefix); };
+    const said = [];
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, videoAfterVoice: false, log: (l) => said.push(l) });
+    const failed = await reels.create(tea);
+    await reels.idle();
+    assert.deepEqual(await reels.status(failed.id).then((s) => [s.state, s.error]), ['failed', 'The voice could not be recorded. Try again in a while.']);
+    assert.ok(said.some((l) => l.includes('could not list: 503')), 'and why goes to the log');
+
+    // and a video the same, or its Download video panel would wait for ever
+    const { id } = await reels.create(tea);
+    await reels.idle();
+    assert.equal((await reels.status(id)).state, 'ready');
+    blip = true;
+    assert.equal((await reels.requestVideo(id)).video, 'queued');
+    await reels.idle();
+    assert.equal((await reels.status(id)).video, 'failed');
+    assert.equal((await reels.status(id)).state, 'ready', 'and the reel itself still plays');
+  });
+
   it('deletes a reel straight away when asked, even mid-recording', async () => {
     let release;
     const gate = new Promise((ok) => { release = ok; });
