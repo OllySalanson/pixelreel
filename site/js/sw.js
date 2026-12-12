@@ -2,7 +2,9 @@
 // with no internet. It keeps a copy, on this device only, of each page the site has shown,
 // the files those pages load, and each of the site's own recordings that has been played.
 // With a connection everything still comes from the service, as fresh as ever: a kept copy
-// is for when there is none, or when it is too slow to wait for. A page the service says
+// is for when there is none, or when it is too slow to wait for. Scripts and styles are
+// always waited for, however slow, as a page must run one version of the site, never a mix
+// of old files and new: only a page shown from its kept copy has kept ones. A page the service says
 // not to keep (no-store, as a made reel's is) is never kept by this. A made reel is kept
 // only when someone asks for it to be (site/js/kept.js puts it in REELS): then this answers
 // from that copy when the service cannot be reached, until the day the reel is deleted.
@@ -14,9 +16,15 @@ const SOUND = 'pixelreel-sound-1';   // recordings, which never change under the
 const REELS = 'pixelreel-reels-1';   // made reels someone chose to keep: the same name as KEPT in site/js/kept.js
 const SHARED = 'pixelreel-shared-1'; // what a phone has just shared to Pixel Reel, until the page takes it: the same name as in site/js/shared.js
 const OFFLINE = '/offline';          // the page shown in place of one that was never kept
-const WAIT_MS = 4000;                // how long a slow connection is given before a kept copy is shown instead
+const WAIT_MS = 4000;                // how long a slow connection is given before a kept copy of a page, picture or letters is shown instead
 const MOST_SOUND = 400;              // how many recordings are kept before the oldest are let go
 const MOST_PAGES = 40;               // how many pages one message may ask to have kept
+const MOST_OLD = 50;                 // how many open pages shown from a kept copy are remembered as such
+
+/** The open pages (by client id) shown from a kept copy, oldest first: their scripts and styles come from kept copies too. */
+const oldPages = new Set();
+/** The answers that were a kept copy, not the service's. */
+const fromKept = new WeakSet();
 
 /** One of the site's own recordings: named after its words, so it never changes. */
 const isSound = (path) => /^\/reels\/[a-z0-9-]+\/audio\/[A-Za-z0-9_-]+\.mp3$/.test(path);
@@ -28,6 +36,9 @@ const reelFile = (path) => /^\/r\/([A-Za-z0-9_-]{16,64})(?:\/(play\.json|audio\/
 const isFile = (path) => /^\/(?:site|src|fonts)\/[A-Za-z0-9._/-]+\.(?:css|js|woff2|png|jpg|webp|svg|ico|webmanifest|mp3)$/.test(path) ||
   /^\/reels\/[a-z0-9-]+\/(?:reel|audio\/manifest)\.json$/.test(path) || path === '/favicon.ico';
 
+/** A script or styles, which have to be of one version with the page and with each other. */
+const isCode = (path) => /\.(?:js|css)$/.test(path);
+
 /** An address that is a page: not a file, and not one of the service's own doors. */
 const isPage = (path) => path.startsWith('/') && !path.startsWith('//') && !/\.[a-z0-9]+$/i.test(path) && !/^\/(?:mcp|try|health|version)(?:\/|$)/.test(path);
 
@@ -37,19 +48,22 @@ const keepable = (res) => res.status === 200 && !/no-store/.test(res.headers.get
 /**
  * The answer to `asked` (a request already on its way to the service), kept under `key`
  * for later. The kept copy stands in when there is no connection, when the service is in
- * trouble, or when it has not answered in WAIT_MS. With no kept copy, it is the service's
- * answer or nothing: this throws if there is no connection.
+ * trouble, or when it has not answered in `wait` milliseconds: at once with 0, and never
+ * for slowness alone with Infinity. With no kept copy, it is the service's answer or
+ * nothing: this throws if there is no connection.
  */
-async function freshOrKept(event, key, asked) {
+async function freshOrKept(event, key, asked, wait = WAIT_MS) {
   const cache = await caches.open(PAGES), kept = await cache.match(key);
   const fresh = asked.then(async (res) => {
     if (keepable(res)) await cache.put(key, res.clone());
     return res;
   });
   if (!kept) return fresh;
+  fromKept.add(kept);
   event.waitUntil(fresh.catch(() => {}));   // if the kept copy is shown first, the fresh one is still fetched and kept
+  if (wait === 0) return kept;
   let timer;
-  const slow = new Promise((resolve) => { timer = setTimeout(resolve, WAIT_MS, kept); });
+  const slow = new Promise((resolve) => { if (wait !== Infinity) timer = setTimeout(resolve, wait, kept); });
   try {
     const res = await Promise.race([fresh, slow]);
     return res.status >= 500 ? kept : res;
@@ -60,13 +74,29 @@ async function freshOrKept(event, key, asked) {
   }
 }
 
+/** Remembers that the page opening as `client` is not the service's own of now, so it gets the files it was kept with. */
+function shownOld(client) {
+  if (!client) return;
+  oldPages.add(client);
+  for (const old of oldPages) if (oldPages.size > MOST_OLD) oldPages.delete(old);
+}
+
+/** A file a page loads: a script or styles is waited for, unless its page is a kept copy (see isCode). */
+function file(event, path) {
+  const wait = !isCode(path) ? WAIT_MS : oldPages.has(event.clientId) ? 0 : Infinity;
+  return freshOrKept(event, path, fetch(event.request), wait);
+}
+
 /** A page: fresh if it can be, the kept copy if not, and the "not online" page if it was never kept. */
 async function page(event, path) {
   // the browser may have started asking for the page while this was waking up
   const asked = Promise.resolve(event.preloadResponse).then((early) => early ?? fetch(event.request));
   try {
-    return await freshOrKept(event, path, asked);
+    const res = await freshOrKept(event, path, asked);
+    if (fromKept.has(res)) shownOld(event.resultingClientId);
+    return res;
   } catch {
+    shownOld(event.resultingClientId);
     const kept = reelFile(path) && (await keptReel(path));   // a reel that was kept still has its page
     return kept ?? (await (await caches.open(PAGES)).match(OFFLINE)) ?? Response.error();
   }
@@ -224,7 +254,7 @@ self.addEventListener('fetch', (event) => {
   else if (request.mode === 'navigate') { if (isPage(path)) safely(page(event, path)); }
   else if (reel?.[2] === 'play.json') safely(reelPlay(event, path, reel[1]));
   else if (reel?.[2]) safely(reelSound(request, path));
-  else if (isFile(path)) safely(freshOrKept(event, path, fetch(request)));
+  else if (isFile(path)) safely(file(event, path));
 });
 
 // A page asks for pages to be kept: itself, the first time it is seen, and once Pixel Reel

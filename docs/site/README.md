@@ -133,7 +133,12 @@ any other app (an installable web app). Three things make it one:
   own recordings that has been played. With a connection everything still comes from the
   service, as fresh as ever, so a change to the site shows on the next visit: a kept copy
   is only for when there is no connection, when the service is in trouble, or when it has
-  not answered in four seconds. A page never kept is answered with `/offline`. It never
+  not answered in four seconds. Scripts and styles are the exception to the four seconds:
+  their addresses carry no version, so a kept one may be from any earlier release, and a
+  page given some old and some new stops working. They are waited for however slow the
+  line, and come from the kept copies only with no connection, or for a page that was
+  itself shown from its kept copy, so a page always runs one version of the site. A page
+  never kept is answered with `/offline`. It never
   keeps what the service says not to (`no-store`, as a made reel's page is), and leaves
   `/mcp`, `/try` and video alone. Change how it keeps things, and change the number at the
   end of its caches' names, so that it throws away what the older version kept.
