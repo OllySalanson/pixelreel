@@ -44,6 +44,7 @@ describe('the day book', () => {
   it('keeps what a reel is about as one of a few topics, and nothing else', () => {
     assert.equal(topicOf('Cooking'), 'cooking');
     assert.equal(topicOf('tech help'), 'tech help');
+    assert.equal(topicOf('Weather'), 'weather', 'the weather is a topic of its own, not nature');
     assert.equal(topicOf('my nan\'s pension'), 'other', 'anything else is other, never the words');
     assert.equal(topicOf(null), null);
     assert.equal(entryOf(EXAMPLE_REEL).topic, 'unknown');

@@ -16,10 +16,10 @@
 // made in a day, counted in the store, so no fault can make them over and over.
 //
 // A question a visitor types is kept the same way, once its reel is made, if nothing in it
-// is anybody's own: the rule here says so of the question (impersonal) and Claude, who wrote
-// the reel, says so of the reel (its "general", writer.mjs). Both must. The next visitor who
-// types the same question, capitals, spaces and the last question mark aside, is given a reel
-// of their own from it at once. All that is kept is the reel, under a hash of the question:
+// is anybody's own and its answer does not hang on what day it is: the rules here say so of the
+// question (impersonal, timeless) and Claude, who wrote the reel, says so of the reel (its
+// "general", writer.mjs). Both must. The next visitor who types the same question, capitals,
+// spaces and the last question mark aside, is given a reel of their own from it at once. All that is kept is the reel, under a hash of the question:
 // never the question, nor who asked it. It is kept for as long as a reel is (30 days), and
 // goes sooner if the reel maker changes. Only where the service is asked to (`typed`).
 import { createHash } from 'node:crypto';
@@ -49,6 +49,17 @@ export function impersonal(question) {
   if (/@|:\/\/|www\.|\p{L}\.\p{L}/u.test(words)) return false;
   if (/\d{5,}|\d[\s-]\d|\p{L}\d|\d\p{L}/u.test(words)) return false;
   return true;
+}
+
+/**
+ * True if a typed question's answer stays right from one day to the next, by rule: it names no
+ * time that moves on, such as today, tomorrow, now, the latest, this week, next or last, a day
+ * of the week, or how long until or ago. Claude is told what day it is (writer.mjs), so "how
+ * many days until Christmas?" is answered for the day it was asked, and must not be handed to
+ * whoever asks it a week later. It errs towards false, as impersonal does.
+ */
+export function timeless(question) {
+  return !/(^|[^\p{L}\p{N}])(today|today's|today’s|tonight|tonight's|tonight’s|tomorrow|tomorrow's|tomorrow’s|yesterday|yesterday's|yesterday’s|now|nowadays|currently|current|latest|recent|recently|this (morning|afternoon|evening|week|month|year|season|spring|summer|autumn|winter|christmas)|next|last|ago|until|till|til|(days|weeks|months|years|hours|minutes|sleeps) (left|to go)|so far|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend)(?![\p{L}\p{N}])/u.test(tidy(question));
 }
 
 const SAVED = 'saved';
@@ -148,14 +159,15 @@ export class Saved {
 
   /**
    * Keeps a visitor's reel `id` as the one for the `question` they typed, once it is recorded,
-   * if the question is nobody's own (impersonal) and Claude said the same of the reel it
-   * wrote (`general`); and only where typed questions are kept, none is kept for it already
-   * with as much drawing, and not too many have been today. `effort` is the drawing it was
+   * if the question is nobody's own (impersonal) and does not hang on what day it is
+   * (timeless), and Claude said the same of the reel it wrote (`general`); and only where
+   * typed questions are kept, none is kept for it already with as much drawing, and not too
+   * many have been today. `effort` is the drawing it was
    * made with. Their reel stays their own: what is kept is a copy. Does its work after
    * returning (settled() waits for it), and never throws.
    */
   later(question, id, { general = false, effort = 'medium' } = {}) {
-    if (!this.typed || !general || !impersonal(question)) return;
+    if (!this.typed || !general || !impersonal(question) || !timeless(question)) return;
     const job = (async () => {
       const before = await this.kept(question);
       if (before?.example || (this.fresh(before) && (RANK[before.effort ?? 'high'] ?? 2) >= (RANK[effort] ?? 1))) return;

@@ -9,7 +9,7 @@ import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
 import { KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
-import { impersonal, keyOf, printOf, Saved, tidy } from '../service/saved.mjs';
+import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService } from '../service/server.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { FULL_SAYS } from '../site/js/given.js';
@@ -462,6 +462,15 @@ describe('a question somebody typed', () => {
     ]) assert.equal(impersonal(own), false, own);
   });
 
+  it('is the same answer any day by rule only if it names no time that moves on', () => {
+    for (const fine of ['Why is the sky blue?', 'What happened in 1066?', 'How long do cats live?', 'Why do people drive on the left?', 'Who was the first king of England?', 'How do bees make honey?']) assert.equal(timeless(fine), true, fine);
+    for (const dated of [
+      'How many days is it until Christmas?', 'How many sleeps till Christmas', 'What are today’s football scores?', 'Will it rain tomorrow?', 'Who won the match last night?',
+      'What is on this weekend?', 'What is on Saturday?', 'Who is the current prime minister?', 'What is the latest iPhone?', 'What time is it now?',
+      'How many days left to Easter?', 'What is the weather this week?', 'Who is top of the league so far?', 'When is the next full moon?', 'What happened ten years ago?'
+    ]) assert.equal(timeless(dated), false, dated);
+  });
+
   it('has its reel kept once it is made, and the next to type it is given one of their own at once', async () => {
     const said = [];
     const { store, reels, asked, server } = service('typed', { kept: { typed: true }, general: () => true, log: (line) => said.push(line) });
@@ -502,12 +511,21 @@ describe('a question somebody typed', () => {
     assert.deepEqual(await store.folders('saved'), []);
   });
 
+  it('is not kept when its answer hangs on what day it is, whatever Claude says of it', async () => {
+    // Claude is told what day it is (writer.mjs), so "until Christmas" is answered for the day it was asked: 13 days, on 12 December
+    const { store, asked, server } = service('typed-dated', { kept: { typed: true }, general: () => true });
+    const local = await listening(server);
+    for (let i = 0; i < 2; i += 1) { await tryWith(local, { notes: ['How many days is it until Christmas?'] }); await server.kept(); }
+    assert.equal(asked.length, 2, 'written afresh for whoever asks it next');
+    assert.deepEqual(await store.folders('saved'), []);
+  });
+
   it('is not kept when it looked up the latest, or could not because the day\'s searches were used up, and its searches go in the day book', async () => {
     const searched = (question) => (/scores/.test(question) ? { searches: 2, spent: false } : /news/.test(question) ? { searches: 0, spent: true } : { searches: 0, spent: false });
     const { store, asked, server } = service('typed-searched', { kept: { typed: true }, general: () => true, searched });
     const local = await listening(server);
     const ids = [];
-    for (const question of ['What are the football scores today?', 'What is in the news today?', 'Why is the sky blue?']) {
+    for (const question of ['What are the football scores?', 'What is in the news?', 'Why is the sky blue?']) {
       ids.push((await (await tryWith(local, { notes: [question] })).json()).id);
       await server.kept();
     }
