@@ -198,13 +198,15 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
    heaviest thing on the morning's sky (12 Dec 2026). On Dark paper it is navy with gold words and a gold frame (Version
    157). The frame is drawn inside it, with the notched corners of every button, so it shows where its gold does on every
    other page: drawn as its edge, outside it, it stood 4 pixels larger on every side than on any other page, its foot on
-   the bar's bottom line (round 124) */
-.top .top-make[aria-current="page"] { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] .top .top-make[aria-current="page"] { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] .top .top-make[aria-current="page"]::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+   the bar's bottom line (round 124). So it is on every page with a sky, a reel's too: there, gold, it was the brightest
+   thing on the screen while a reel was made, and someone waiting for theirs asked "Did it not work? Do I press that?"
+   (the usability test of 12 Dec 2026, Kayla). On a page of paper, with nothing gold of its own up top, it stays gold */
+.top .top-make:is([aria-current="page"], body:has(.sky) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *) { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] .top .top-make[aria-current="page"]:active::before {
+html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *):active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 .top-menu { text-decoration: none; }   /* it is written as a link (to the foot's links, for a page whose scripts never ran) */
 .top-comfort .aa { font-weight: 800; font-size: 1.25rem; color: var(--bar-mark); letter-spacing: 0; }
@@ -1065,6 +1067,21 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   /* as tall as the player, and no taller: many notes scroll within it */
   .watch-pair > .mynotes { contain: size; border: 0; border-left: var(--u) solid var(--frame); }
 }
+/* For whoever was sent a reel, where the box goes under the player rather than beside it, what is under the reel (Send it,
+   Save and the small print) stands between them, and the box in a frame of its own under that: under the box, the big gold
+   Send it sat straight under its gold Make it, and someone sent a reel who had written a question asked "Which one sends
+   my question?" (the usability test of 12 Dec 2026, Jo). So each gold has its own place: the reel's under the reel, and
+   the box's in the box. Its frame is the home page's box's (.hero .mynotes), as far under the small print as the row is
+   under the player; the player's frame its own, as alone, with no room under it but the row's, as the two fell together */
+@media screen and (width < 62rem) {
+  html:not([data-made]) .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); --shade: calc(var(--u) * 4); }
+  html:not([data-made]) .watch-pair:has(> .mynotes:not([hidden])) { display: contents; }
+  html:not([data-made]) .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: calc(var(--u) * 2) var(--shade) 0 calc(var(--u) * 2);
+    box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
+  html:not([data-made]) .watch-pair > .mynotes { order: 1; margin: calc(1.25rem + var(--u) * 2) var(--shade) var(--shade) calc(var(--u) * 2); border-top: 0;
+    box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
+}
+@media screen and (width < 40rem) { html:not([data-made]) .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --shade: calc(var(--u) * 3); } }   /* a phone's shadow, as its player's alone */
 .mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--box-mark); }
 /* Beside a reel the box sits at the foot of the room, as a chat's does, with its name at the top */
 .mynotes:not([data-first]) > .mynotes-title { margin-bottom: auto; }

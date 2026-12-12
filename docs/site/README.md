@@ -6945,3 +6945,26 @@ they were not checked by speech-to-text this time.
 | The same on a 390 x 844 phone: before (left), now (right) |
 | --- |
 | ![Two pictures of the home page on a phone. Left, before: the box under Make a reel, then Drawing, Low, Medium, High, then Try one with two questions. Right, now: Try one straight under the box, its two questions higher up the screen.](log/v346-drawing-phone.jpg) |
+
+### Version 347
+
+- **One gold for each thing to press, on a reel's page.** Found by the usability test of the
+  redesigned site (12 Dec 2026, finding 9, two of five). While her reel was made, the bar's
+  Make a pixel reel was gold, the brightest thing on the screen, and Kayla asked "Did it not
+  work? Do I press that?". Now on every page with a sky (the home page, a reel's page and an
+  example's) it is the bar's white key with ink words, as it has been on the home page since
+  Version 342, and on Dark paper navy framed in gold; on a page of paper it stays gold. And on a
+  phone, Jo, sent a reel, wrote a question in the box under it and found the big gold Send it
+  straight under the box's gold Make it: "Which one sends my question?". Now, for whoever was
+  sent a reel, where the box goes under the player rather than beside it, Send it, Save and the
+  small print stand under the player, and the box in a frame of its own under them, so the
+  reel's gold is under the reel and the box's in the box. Whoever made the reel, and anyone on
+  a computer, sees the page as before (`site/css/site.css`). Looked at on the flow stand at 390
+  by 844, 320 by 700, 800 by 1000 and 1280 by 800, on a reel's page for whoever made it and
+  whoever was sent it, the home page, How it works and an example's page, and on Dark paper:
+  `scripts/site-fit.js` (all 27 settings) and `scripts/site-press.js` all well. Not on a real
+  phone.
+
+| Top: a reel's page at 1280 by 800, before (left), the bar's Make a pixel reel now gold; now (right), a white key. Bottom: a reel's page on a 390 phone for whoever was sent it, before (left), Send it under the Make your own box; now (middle and right), Send it, Save and the small print under the player, then the box. |
+| --- |
+| ![Five pictures of a reel's page on the morning sky. Top left, before, on a computer: the bar across the top with Make a pixel reel now in gold, over the player and the Ask more about it box beside it, a gold Send it under the player. Top right, now: the same page for someone sent it, Make a pixel reel now a white key framed in ink like Aa beside it, Make your own beside the player, the gold Send it under the player. Bottom left, before, on a phone: the player's buttons, then Make your own with its gold-framed Make it in one frame with the player, then a wide gold Send it straight under it, then Save. Bottom middle and right, now: the player in a frame of its own, a wide gold Send it straight under it, Save, Only people with this link can watch. It is deleted on 11 January., then the Make your own box in its own frame, and the bar's Make a pixel reel a white key.](log/v347-two-golds.jpg) |
