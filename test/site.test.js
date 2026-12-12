@@ -24,7 +24,7 @@ import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { INTRO } from '../src/reel.js';
-import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, ROOM, showOf, SOUND_KEPT, soundKeptOff, STEPS, stepOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, READY_SENT, readyWords, ROOM, showOf, SOUND_KEPT, soundKeptOff, STEPS, stepOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -952,13 +952,24 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
-    assert.match(watch, /import \{ askedToPlay, askToPlay, LONG_NAME, READY, showOf, stepOf, waitingFor \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ askedToPlay, askToPlay, LONG_NAME, readyWords, showOf, stepOf, waitingFor \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     // and not where it plays by itself (below): Press Play said to someone already watching it
-    assert.match(begin, /const itself = waited && pressed && may;\n {4}says\.textContent = waited && !itself \? READY : '';/);
-    assert.match(begin, /if \(waited && !itself && show\.reel\.intro === INTRO\) show\.reel\.intro = READY;/, 'a reel with words of its own before Play keeps them');
-    assert.ok(begin.indexOf('show.reel.intro = READY') < begin.indexOf('player.open('), 'before the player shows them');
+    assert.match(begin, /const itself = waited && pressed && may;\n {4}says\.textContent = waited && !itself \? readySaid : '';/);
+    assert.match(begin, /if \(waited && !itself && show\.reel\.intro === INTRO\) show\.reel\.intro = readySaid;/, 'a reel with words of its own before Play keeps them');
+    assert.ok(begin.indexOf('show.reel.intro = readySaid') < begin.indexOf('player.open('), 'before the player shows them');
+  });
+
+  it('tells only whoever made a reel that it is theirs when it is ready, not a friend who opened the link while it was made', () => {
+    // bug hunt, 12 Dec 2026 (F4): Jo opened a link copied from the address bar during the wait, and was told "Your reel is ready"
+    assert.equal(readyWords(true), READY);
+    assert.equal(readyWords(false), 'Ready. Press Play to watch it.');
+    assert.equal(READY_SENT, readyWords(false));
+    assert.doesNotMatch(readyWords(false), /\byour\b/i);
+    assert.ok(READY_SENT.length <= READY.length, 'no longer than the words the wait keeps room for');
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /const maker = [^\n]+\n[\s\S]*?const readySaid = readyWords\(maker\);/, 'chosen by whether this browser made it');
   });
 
   it('opens as its script will leave it: no flash of Play before the wait, nor of the wait before Play', () => {
@@ -4946,8 +4957,8 @@ describe('what a screen reader says on the site', () => {
   it('takes Press Play out of the line a screen reader reads once the reel plays', () => {
     // it stayed there under the playing reel, for anyone reading the page again (round 139, Lee)
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(watch, /says\.textContent = waited && !itself \? READY : '';/, 'said when the reel is ready, and does not play by itself');
-    assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ if \(says\.textContent === READY\) says\.textContent = ''; \}\);/, 'and gone once it plays');
+    assert.match(watch, /says\.textContent = waited && !itself \? readySaid : '';/, 'said when the reel is ready, and does not play by itself');
+    assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ if \(says\.textContent === readySaid\) says\.textContent = ''; \}\);/, 'and gone once it plays');
   });
 
   it('says none of the marks the stylesheet draws', () => {

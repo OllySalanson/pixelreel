@@ -190,6 +190,15 @@ export function askedToPlay(storage, id, now = Date.now()) {
 export const READY = 'Your reel is ready. Press Play to watch it.';
 
 /**
+ * The same, to someone who did not make the reel: a friend opens the link the maker copied from the address bar while it
+ * was still being made, and "Your reel" told them the site had made something for them (bug hunt, 12 Dec 2026, F4).
+ */
+export const READY_SENT = 'Ready. Press Play to watch it.';
+
+/** What a reel's page says once a reel made while it was open is ready (READY), for whoever is looking: its maker or not. */
+export const readyWords = (maker) => (maker ? READY : READY_SENT);
+
+/**
  * Where the browser keeps that the sound was switched off, so the next reel starts quiet too,
  * on this visit and the next: it was on again with every reel, and someone who watches with no
  * sound (in an office, on a bus) switched it off before each one (overnight rounds 2 and 4).

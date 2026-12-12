@@ -10,7 +10,7 @@ import { askedFor, settleAsked, startNotes, startOwn } from './notes.js';
 import { startSendIt } from './sendit.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, LONG_NAME, READY, showOf, stepOf, waitingFor } from './reels.js';
+import { askedToPlay, askToPlay, LONG_NAME, readyWords, showOf, stepOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -101,6 +101,8 @@ export function startWatching() {
   const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
   if (maker) document.getElementById('own')?.setAttribute('hidden', '');
   for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another])')) offer.remove();
+  // and once a reel made while this page was open is ready, "Your reel" only to whoever made it (F4: a friend sent the link early was told so)
+  const readySaid = readyWords(maker);
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
   if (maker) document.documentElement.dataset.made = 'yes';
   else delete document.documentElement.dataset.made;
@@ -244,7 +246,7 @@ export function startWatching() {
 
   // once the reel plays, Press Play is done with: it stayed in the line a screen reader reads, under the playing reel, for
   // anyone reading the page again (round 139, Lee, with a screen reader). Gone, it is not said: an emptied line says nothing
-  root.addEventListener('reelplay', () => { if (says.textContent === READY) says.textContent = ''; });
+  root.addEventListener('reelplay', () => { if (says.textContent === readySaid) says.textContent = ''; });
 
   // said aloud to a screen reader only when it changes, not every time the service is asked
   const say = (text) => {
@@ -289,12 +291,12 @@ export function startWatching() {
     const waited = Boolean(stage);   // made while this page was open: the tab says Ready, and so does the page
     // asked for, and the browser lets it make a sound by now: it plays by itself, and says nothing of Play
     const itself = waited && pressed && may;
-    says.textContent = waited && !itself ? READY : '';
+    says.textContent = waited && !itself ? readySaid : '';
     if (stage) tab('Ready: ');
     playable(true);
     made.done();
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
-    if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = READY;   // a reel's own words before Play are its own
+    if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited }));
     if (coming) player.takeClips(clips, true, play.guesses);
     begun = true;
