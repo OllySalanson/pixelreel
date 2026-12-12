@@ -60,7 +60,7 @@ describe('Send it', () => {
 
   it('is woken on a made reel\'s page by its own script, and the older Copy link\'s leaves it be', () => {
     const watch = read('site/js/watch.js'), main = read('site/js/main.js'), sendit = read('site/js/sendit.js');
-    assert.match(watch, /startSendIt\(holder, \{ leaveFull: \(\) => \{ if \(root\.classList\.contains\('is-full'\)\) player\.toggleFull\(\); \} \}\);/, 'out of full screen, for the panel to be seen');
+    assert.match(watch, /startSendIt\(holder, \{ leaveFull: \(\) => player\.leaveFull\(\) \}\);/, 'out of full screen, for the panel to be seen');
     assert.doesNotMatch(main, /startVideo/, 'Share video is Send it\'s now');
     // the link it sends is the reel's own address: the key after it, which only its maker has, never goes
     assert.match(sendit, /const url = \(\) => location\.origin \+ location\.pathname;/);

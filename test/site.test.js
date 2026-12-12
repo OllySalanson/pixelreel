@@ -728,7 +728,7 @@ describe('making a reel starts on the home page', () => {
     // whoever was sent it makes one of their own there, as on the home page, and the end's Make your own now leads to it
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), notes = readFileSync(root('site/js/notes.js'), 'utf8');
     assert.match(watch, /const notes = holder\.dataset\.here !== 'on' \? null : maker \? startNotes\(id\) : startOwn\(\);/);
-    assert.match(watch, /holder\.querySelector\('\.reel-end \[data-own\]'\)\?\.addEventListener\('click', \(e\) => \{\n {6}e\.preventDefault\(\);\n {6}if \(root\.classList\.contains\('is-full'\)\) player\.toggleFull\(\);\n {6}notes\.focus\(\);/);
+    assert.match(watch, /holder\.querySelector\('\.reel-end \[data-own\]'\)\?\.addEventListener\('click', \(e\) => \{\n {6}e\.preventDefault\(\);\n {6}player\.leaveFull\(\)\.then\(\(\) => notes\.focus\(\)\);/, 'out of a full screen first, which the browser leaves in its own time');
     const own = /\nexport function startOwn\(\) \{([\s\S]*?)\n\}/.exec(notes)[1];
     assert.match(own, /box\.placeholder = BOX_ASKS\.first;\n {2}box\.maxLength = TEXT_MAX;\n {2}const notes = startNotes\('make', \{ first: true, from: 'own' \}\);/, 'the home page\'s box, counted apart');
     assert.match(notes, /if \(panel\.hasAttribute\('data-first'\)\) \{\n {4}document\.addEventListener\('keydown'/, 'beside a reel the keys stay the player\'s, for whoever is looking');
@@ -822,13 +822,13 @@ describe('making a reel starts on the home page', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /this\.then = !this\.end && root\.nextElementSibling\?\.matches\('\.reel-then'\)/, 'only where the page offers nothing of its own at the end');
     assert.match(player, /if \(this\.then\) this\.then\.hidden = !\(big && state\.ended\);/, 'shown with Play again, and only at the end');
-    assert.match(player, /if \(this\.root\.classList\.contains\('is-full'\)\) this\.toggleFull\(\);/, 'pressed in a full screen, it leaves it');
+    assert.match(player, /this\.then\.addEventListener\('click', \(\) => this\.leaveFull\(\)\);/, 'pressed in a full screen, it leaves it');
   });
 
   it('brings the box into sight with the keyboard in it from a link to it on the home page, closing whatever lies over the page', () => {
     // Make your own as a reel ends (over the page, or the one to watch first, in a full screen too), Make a reel in the bar
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
-    assert.match(notes, /if \(to\.origin !== location\.origin \|\| to\.pathname !== location\.pathname \|\| to\.hash !== '#make'\) return;\n {4}e\.preventDefault\(\);\n {4}const reel = link\.closest\('\.reel'\);\n {4}if \(reel\?\.classList\.contains\('is-full'\)\) reel\.pixelreel\?\.toggleFull\(\);\n {4}link\.closest\('dialog'\)\?\.close\(\);\n {4}notes\.focus\(\);/);
+    assert.match(notes, /if \(to\.origin !== location\.origin \|\| to\.pathname !== location\.pathname \|\| to\.hash !== '#make'\) return;\n {4}e\.preventDefault\(\);\n {4}const back = link\.closest\('\.reel'\)\?\.pixelreel\?\.leaveFull\(\) \?\? Promise\.resolve\(\);\n {4}link\.closest\('dialog'\)\?\.close\(\);\n {4}back\.then\(\(\) => notes\.focus\(\)\);/);
     assert.match(notes, /e\.button !== 0 \|\| e\.metaKey \|\| e\.ctrlKey \|\| e\.shiftKey \|\| e\.altKey\) return;/, 'not one opened in a new tab');
     assert.match(notes, /\n {4}focus\(\) \{ box\.focus\(\); \},/);
   });
@@ -2148,6 +2148,39 @@ describe('a reel that fills the screen', () => {
     assert.match(code, /filling: this\.root\.classList\.contains\('is-filling'\)/);
     assert.match(code, /if \(key === 'Escape'\) return filling \? 'leave' : null;/);
   });
+
+  it('is left with a promise kept only once the browser has left its full screen, for what comes after to be done on the page', async () => {
+    // the bug hunt of 12 December 2026: Make your own now, pressed at the end of a shared reel that filled the screen,
+    // came out of it with the keyboard still on itself, as the box was given it before the browser had left
+    const was = globalThis.document, done = [];
+    let exits = 0, leave;
+    const full = { classList: { contains: (name) => name === 'is-full' } };
+    globalThis.document = { fullscreenElement: full, exitFullscreen: () => { exits += 1; return new Promise((go) => { leave = go; }); } };
+    try {
+      const reel = Object.assign(Object.create(ReelPlayer.prototype), { root: full, leaving: null });
+      reel.leaveFull().then(() => done.push('box'));
+      reel.leaveFull().then(() => done.push('again'));   // pressed twice, or the theatre's link and its closing, as it leaves
+      await new Promise((go) => setImmediate(go));
+      assert.deepEqual(done, [], 'not before the browser has left');
+      assert.equal(exits, 1, 'asked to leave once');
+      globalThis.document.fullscreenElement = null;
+      leave();
+      await new Promise((go) => setImmediate(go));
+      assert.deepEqual(done, ['box', 'again']);
+      assert.equal(reel.leaving, null);
+      // laid over the page instead, as on an iPhone: back at once
+      const filled = [];
+      const over = Object.assign(Object.create(ReelPlayer.prototype), { root: { classList: { contains: (name) => name === 'is-filling' } }, leaving: null, filled: (on) => filled.push(on) });
+      await over.leaveFull();
+      assert.deepEqual(filled, [false]);
+      // and a reel that does not fill the screen has nothing to leave
+      const still = Object.assign(Object.create(ReelPlayer.prototype), { root: { classList: { contains: () => false } }, leaving: null, filled: () => assert.fail('nothing to leave') });
+      await still.leaveFull();
+    } finally {
+      globalThis.document = was;
+    }
+    assert.match(code, /if \(document\.fullscreenElement === this\.root \|\| this\.root\.classList\.contains\('is-filling'\)\) \{ this\.leaveFull\(\); return; \}/, 'and its button leaves it the same way');
+  });
 });
 
 describe('what a phone is told while a reel plays', () => {
@@ -3421,7 +3454,7 @@ describe('a phone held on its side', () => {
     assert.match(player, /this\.big\.onclick = \(\) => \{ this\.start\(\); this\.fillOnItsSide\(\); \};/);
     assert.match(player, /fillOnItsSide\(\) \{\s*if \(this\.fullKey && !this\.root\.classList\.contains\('is-full'\) && onItsSide\(/, 'only where it can fill the screen, and has not already');
     assert.match(theatre, /dialog\.showModal\(\);[\s\S]*?player\.fillOnItsSide\(\);[^\n]*\n\s*play\(run, 0\);/, 'before the reel is fetched, while the press still counts');
-    assert.match(theatre, /if \(player\.root\.classList\.contains\('is-full'\)\) player\.toggleFull\(\);/, 'and closing it gives the page back');
+    assert.match(theatre, /player\.leaveFull\(\); {3}\/\/ closed while it filled the screen/, 'and closing it gives the page back');
   });
 
   it('keeps a player in the page no taller than the screen there, so its picture and its Play button can be seen', () => {
