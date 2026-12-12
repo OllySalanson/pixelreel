@@ -724,7 +724,7 @@ describe('making a reel starts on the home page', () => {
     assert.doesNotMatch(notesHtml(true, { shown: true }), /watch-again|mynotes-own/, 'none on the home page');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\nhtml:not\(\[data-made\]\) :is\(#watch-again, \.mynotes-mine\), html\[data-made\] :is\(#own, \.mynotes-own\) \{ display: none !important; \}/, 'as boot.js says, before the page is drawn, who is looking');
-    assert.match(css, /\n {2}\.mynotes-again \{ order: 3; \}/, 'under Drawing beside a player, where the panel is ordered');
+    assert.match(notesHtml(false, { shown: true, draws: true }), /id="mynotes-draw"[\s\S]*id="mynotes-says"[\s\S]*id="watch-again"/, 'under Drawing and what the box says, beside a player as under it');
     // whoever was sent it makes one of their own there, as on the home page, and the end's Make your own now leads to it
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), notes = readFileSync(root('site/js/notes.js'), 'utf8');
     assert.match(watch, /const notes = holder\.dataset\.here !== 'on' \? null : maker \? startNotes\(id\) : startOwn\(\);/);
@@ -1325,16 +1325,17 @@ describe('passing a reel on', () => {
     assert.match(css, /\n\.foot-says \{ display: grid; \}\n\.foot-says > \.watch-sent \{ grid-area: 1 \/ 1; \}\n/, 'one place for them all');
   });
 
-  it('gives what Send and Keep say under a made reel a row of its own, straight under Send where the buttons go one under the other', () => {
+  it('gives what Keep says under a made reel a row of its own, straight under Keep where the buttons go one under the other', () => {
     // round 149, Maureen, with Chrome's letters at Very large: the buttons one under the other, Now paste the link came 250
     // pixels under Send, past the foot of the screen; and a short line sat beside the last button where it fitted, a long one
-    // under them, so Keep moved Too much to take in? 35 pixels down in OpenDyslexic at 1280 x 800, and taking it off 57 up
+    // under them, so Keep moved Too much to take in? 35 pixels down in OpenDyslexic at 1280 x 800, and taking it off 57 up.
+    // The room is Keep's, so on a phone it is under Keep: between Send and Keep it was an empty band (usability test, 12 Dec 2026)
     const css = readFileSync(root('site/css/site.css'), 'utf8'), row = '\\.watch-foot > \\.row:has\\(> \\.foot-says\\)';
     assert.match(css, /\n\.watch-foot > \.row > \.foot-says \{ flex-basis: 100%; \}/, 'its own row, whatever its length');
     const stacked = css.match(/\n@container \(width < 40rem\) \{\n( {2}\.watch-foot > [^\n]+\n)+\}/)?.[0] ?? '';
-    assert.match(stacked, new RegExp(`${row} > \\* \\{ order: 1; \\}`), 'the buttons after');
     assert.match(stacked, new RegExp(`${row} > :is\\(#watch-retry, \\[data-send\\]\\) \\{ order: -1; \\}`), 'Send first');
-    assert.match(stacked, new RegExp(`${row} > \\.foot-says \\{ order: 0; \\}`), 'and what it says straight under it');
+    assert.match(stacked, new RegExp(`${row} > \\.foot-says \\{ order: 1; \\}`), 'and what Keep says after Keep');
+    assert.doesNotMatch(stacked, new RegExp(`${row} > \\* \\{`), 'Keep in its own place, between them');
     assert.doesNotMatch(readFileSync(root('site/pages/watch.html'), 'utf8'), /id="watch-keep-says"/, 'not an example\'s Send, alone in its row, its words beside it where they fit');
   });
 
@@ -3233,11 +3234,14 @@ describe('Drawing, under the box', () => {
 });
 
 describe('what the box says', () => {
-  it('stands over the box beside the player, so the line and Make it stay where they were', () => {
-    // under the button, in a panel as tall as the player, it took its room from above: the line and the button just
-    // pressed went up 108 pixels with "Pixel Reel cannot watch a video" at 1280 x 800 (round 85, Priya)
+  it('is said under the box beside the player, which is straight under its name, so the line and Make it stay where they were', () => {
+    // with the box at the panel's foot, said under the button it took its room from above: the line and the button just
+    // pressed went up 108 pixels with "Pixel Reel cannot watch a video" at 1280 x 800 (round 85, Priya), so it stood over
+    // the box. The box is now straight under its name (usability test, 12 Dec 2026: the panel's top was an empty room), so
+    // the panel grows downwards beside the player as under it, and what it says is under the box, moving nothing pressed
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.mynotes-says \{ order: 1; \}\n {2}\.mynotes-add, \.mynotes-draw \{ order: 2; \}\n {2}\.mynotes-again \{ order: 3; \}\n\}/);
+    assert.doesNotMatch(css, /\.mynotes-title \{ margin-bottom: auto; \}/, 'the box under its name, the spare room at the foot');
+    assert.doesNotMatch(css, /\.mynotes-says \{ order:/, 'said where it is in the page, under the box');
     assert.match(css, /\n {2}\.watch-pair > \.mynotes \{ contain: size;/, 'where the panel is as tall as the player (the same width)');
     // alone at the top of the home page, with nothing beside it, it is said under the box, over the things to try
     assert.match(css, /\n\.mynotes\[data-first\] > \* \{ order: 0; \}\n/);

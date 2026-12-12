@@ -981,14 +981,14 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    row and pulled it 57 pixels up (round 149, Maureen). Not an example's, Send alone, where its words fit beside it and no
    room is kept */
 .watch-foot > .row > .foot-says { flex-basis: 100%; }
-/* where the row's buttons go one under the other, that room is straight under the first, so what is said is under the
-   button pressed: after them all, with Chrome's letters at Very large on a laptop it came 250 pixels under it, past the foot
-   of the screen, and Link copied said nothing of what to do next (round 149, Maureen). Under a made reel it is Save's, over
-   Save, under Send it */
+/* where the row's buttons go one under the other, that room is straight under the button it speaks for, so what is said is
+   under the button pressed: after them all, with Chrome's letters at Very large on a laptop it came 250 pixels under it, past
+   the foot of the screen, and Link copied said nothing of what to do next (round 149, Maureen). Under a made reel it is
+   Save's, so it is under Save: between Send it and Save, where a phone's own sheet says nothing for Send it, it was an empty
+   blue band 54 pixels tall (usability test, 12 Dec 2026, Kayla and Jo) */
 @container (width < 40rem) {
-  .watch-foot > .row:has(> .foot-says) > * { order: 1; }
   .watch-foot > .row:has(> .foot-says) > :is(#watch-retry, [data-send]) { order: -1; }
-  .watch-foot > .row:has(> .foot-says) > .foot-says { order: 0; }
+  .watch-foot > .row:has(> .foot-says) > .foot-says { order: 1; }
 }
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
    it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */
@@ -1066,8 +1066,9 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   .watch-pair > .mynotes { contain: size; border: 0; border-left: var(--u) solid var(--frame); }
 }
 .mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--box-mark); }
-/* Beside a reel the box sits at the foot of the room, as a chat's does, with its name at the top */
-.mynotes:not([data-first]) > .mynotes-title { margin-bottom: auto; }
+/* Beside a reel the box is straight under its name, and any room to spare is at the panel's foot, under Simpler and
+   Shorter: sat at the foot as a chat's box does, it left the panel's top empty, 302 pixels between its name and the box at
+   1440 x 900, and it looked unfinished (usability test, 12 Dec 2026: Dev, "What's all that empty cream space?") */
 /* whatever scrolls in the box has its scrollbar in the panel's own colours, cream on night as its frames are, never the
    browser's grey on white: the things to try, and a long question in the line (round 65: Lee typed one, and the line had
    the only grey scrollbar on the page). And square, as the site's pixels are, a little in from the frame, with no arrows
@@ -1216,16 +1217,9 @@ html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weigh
 .mynotes-make[aria-disabled="true"]:active { transform: none; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge); }
 .mynotes-says { max-width: none; font-weight: 700; color: var(--box-mark); }
 .mynotes-says:empty { display: none; }
-/* Beside the player, where the panel is as tall as the player and no taller, what it says stands over the box, in
-   the room left above it, so the line and the button just pressed stay where they are: under the button it took
-   its room from above them, and they went up 108 pixels at 1280 x 800 with "Pixel Reel cannot watch a video", and a
-   line's height with "One moment." on every Make it (round 85, Priya). Under the player (a phone) the panel grows
-   downwards, so there it stays under the button, where nothing it says moves what was pressed. */
-@media (min-width: 62rem) {
-  .mynotes-says { order: 1; }
-  .mynotes-add, .mynotes-draw { order: 2; }
-  .mynotes-again { order: 3; }
-}
+/* What the box says is under it and Drawing, beside the player as under it: the panel grows downwards from its name,
+   so nothing it says moves the line or the button just pressed. When the box sat at the panel's foot it stood over the
+   box, as under it it took its room from above them, and they went up 108 pixels at 1280 x 800 (round 85, Priya) */
 /* Under the box beside a reel, for whoever made it: the same reel made again, simpler or shorter, side by side where they fit */
 .mynotes-again { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .mynotes-again .btn { flex: 1 1 auto; width: auto; min-height: 2.75rem; padding: 0.3rem 0.8rem; font-size: 1rem; }
