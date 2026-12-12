@@ -90,15 +90,51 @@ export function inRanges(address, ranges) {
   });
 }
 
+/** A day as YYYY-MM-DD, in UTC, as the day book's days are (daybook.mjs). */
+const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+/** True for a real day written YYYY-MM-DD. */
+const isDay = (day) => /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day)) && dayOf(Date.parse(day)) === day;
+
+/**
+ * Campaign days: days on which everyone together may make another number of reels than on
+ * any other (an advert sends many people at once). `days` is what Olly set: one day
+ * ("2026-12-20"), days from one to another ("2026-12-20..2026-12-22"), or several of either
+ * with commas between; each a day in UTC, as the day book's. `perDay` is the number for them.
+ * Gives { perDay, on(ms), days }, or null where nothing is set. Throws an Error that says what
+ * is wrong with what was set, for the service to say in its log.
+ */
+export function campaignDays(days, perDay) {
+  const said = String(days ?? '').trim(), most = String(perDay ?? '').trim();
+  if (!said && !most) return null;
+  if (!said) throw new Error('PIXELREEL_CAMPAIGN_TRIES_PER_DAY is set, but PIXELREEL_CAMPAIGN_DAYS (the days it is for) is not');
+  if (!/^\d+$/.test(most) || Number(most) < 1) throw new Error(`PIXELREEL_CAMPAIGN_TRIES_PER_DAY must be a whole number of reels, not "${most}"`);
+  const spans = said.split(',').map((one) => one.trim()).filter(Boolean).map((one) => {
+    const [from, to = from, ...more] = one.split('..').map((day) => day.trim());
+    if (more.length || !isDay(from) || !isDay(to) || to < from) throw new Error(`PIXELREEL_CAMPAIGN_DAYS: "${one}" is not a day (2026-12-20) or days (2026-12-20..2026-12-22)`);
+    return [from, to];
+  });
+  if (!spans.length) throw new Error('PIXELREEL_CAMPAIGN_DAYS names no days');
+  return {
+    perDay: Number(most),
+    days: spans.map(([from, to]) => (from === to ? from : `${from} to ${to}`)).join(', '),
+    on: (ms) => { const day = dayOf(ms); return spans.some(([from, to]) => from <= day && day <= to); }
+  };
+}
+
 /**
  * Counts what each caller does in a sliding hour, and what everyone does in a day. check()
  * says why not, or null; count() counts one; hit() does both; undo() takes the last one
- * back. Callers in `shared.ranges` (many people behind a few addresses, as with Claude) are
- * counted together, against `shared.perHour`. Kept in memory: a restart forgets, which is fine.
+ * back; full() says whether the day's are all made. Callers in `shared.ranges` (many people
+ * behind a few addresses, as with Claude) are counted together, against `shared.perHour`.
+ * With `daily: false` only the caller's hour is checked and counted: for something that costs
+ * nothing (a reel kept ready, saved.mjs). On a `campaign` day (campaignDays) the day's number
+ * is the campaign's; what was made on a campaign day never counts against a day that is not
+ * one, nor the other way about, so the day after an advert starts afresh. Kept in memory: a
+ * restart forgets, which is fine.
  */
 export class RateLimit {
-  constructor({ perHour, perDay, shared = null, now = () => Date.now() }) {
-    Object.assign(this, { perHour, perDay, shared, now });
+  constructor({ perHour, perDay, campaign = null, shared = null, now = () => Date.now() }) {
+    Object.assign(this, { perHour, perDay, campaign, shared, now });
     this.callers = new Map();
     this.day = [];
   }
@@ -108,9 +144,27 @@ export class RateLimit {
     return this.shared && inRanges(caller, this.shared.ranges) ? { key: 'shared', most: this.shared.perHour, together: true } : { key: caller, most: this.perHour, together: false };
   }
 
-  check(caller) {
-    const at = this.now(), { key, most, together } = this.bucket(caller);
+  /** How many everyone may make in the day it is at `at`: the campaign's number on a campaign day. */
+  allowance(at = this.now()) {
+    return this.campaign?.on(at) ? this.campaign.perDay : this.perDay;
+  }
+
+  /** How many have been made in the day it is at `at`: in the last 24 hours, on days of the same kind. */
+  made(at = this.now()) {
     this.day = this.day.filter((t) => t > at - 86400000);
+    if (!this.campaign) return this.day.length;
+    const raised = this.campaign.on(at);
+    return this.day.filter((t) => this.campaign.on(t) === raised).length;
+  }
+
+  /** True if everyone together has made as many as they may today. */
+  full() {
+    const at = this.now();
+    return this.made(at) >= this.allowance(at);
+  }
+
+  check(caller, { daily = true } = {}) {
+    const at = this.now(), { key, most, together } = this.bucket(caller);
     const mine = (this.callers.get(key) ?? []).filter((t) => t > at - 3600000);
     if (mine.length >= most) {
       const minutes = Math.ceil((mine[0] + 3600000 - at) / 60000);
@@ -118,27 +172,27 @@ export class RateLimit {
       return together ? `People using Claude have made ${most} in the last hour between them, which is as many as Pixel Reel can make. ${wait}`
         : `That is ${most} in the last hour from here. ${wait}`;
     }
-    if (this.day.length >= this.perDay) return 'Pixel Reel has made as many reels as it can today. Try again tomorrow.';
+    if (daily && this.full()) return 'Pixel Reel has made as many reels as it can today. Try again tomorrow.';
     return null;
   }
 
-  count(caller) {
+  count(caller, { daily = true } = {}) {
     const at = this.now(), { key } = this.bucket(caller);
     this.callers.set(key, [...(this.callers.get(key) ?? []).filter((t) => t > at - 3600000), at]);
-    this.day.push(at);
+    if (daily) this.day.push(at);
     if (this.callers.size > 10000) for (const [k, times] of this.callers) if (!times.some((t) => t > at - 3600000)) this.callers.delete(k);
   }
 
-  hit(caller) {
-    const refused = this.check(caller);
-    if (!refused) this.count(caller);
+  hit(caller, how) {
+    const refused = this.check(caller, how);
+    if (!refused) this.count(caller, how);
     return refused;
   }
 
-  /** Takes back the caller's latest count, for something that was counted and then cost nothing. */
-  undo(caller) {
+  /** Takes back the caller's latest count, for something that was counted and then cost nothing; `daily: false` as it was counted. */
+  undo(caller, { daily = true } = {}) {
     const at = this.callers.get(this.bucket(caller).key)?.pop();
-    if (at === undefined) return;
+    if (at === undefined || !daily) return;
     const i = this.day.lastIndexOf(at);
     if (i >= 0) this.day.splice(i, 1);
   }

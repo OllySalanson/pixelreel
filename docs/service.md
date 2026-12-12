@@ -520,6 +520,8 @@ nothing would ever finish it.
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by address) may make in an hour. |
 | `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost. |
+| `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
+| `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
 
 What a visitor may give, and how much of it:
 
@@ -558,6 +560,42 @@ A link costs more than its page is long, for two reasons that the first real ree
 
 At 30 a day, the most it can cost is about $3.60 a day if every one is a long PDF, and about
 $1.05 if every one is a link, plus the recording (see [deploy.md](deploy.md#what-it-costs)).
+On a campaign day it is the campaign's number times as much: at 200, about $24 if every one
+is a long PDF, about $7 if every one is a link.
+
+### When the day is full, and campaign days
+
+When everyone together has made the day's reels, the box never just says no. It says so in
+one line ("That is all the new reels for today.", `FULL_SAYS` in `site/js/given.js`) where
+it would have said anything else, and under it the things to try, called **Ready now**,
+whatever is in the box. Each is kept ready ([Things to try, kept ready](#things-to-try-kept-ready)),
+so it still plays at once: it costs nothing, so a full day does not turn it away. Pressing
+one puts what the visitor had in the box aside (a link, their words, a photo), and taking it
+out again puts that back; their link and words stay kept on the device, for when they come
+back. The
+box beside a reel, which has no things to try, says the same line with **Watch one that is
+ready**, which opens the home page's box with them (`/#ready`). `/try` answers such a day
+with `429` and `{ "error": FULL_SAYS, "full": true }`; the visitor's own hour, used up,
+is still said as it was.
+
+A link that could not be made into a reel comes back to the home page's box (Try something
+else on its page) and is said in one line too, "That link did not work. Try words
+instead.", with Ready now under it. The link leaves the box: left in it, with Make it gold,
+it asked to be paid for again. Words that came with it stay. It is said once (`cameBack` in
+`site/js/notes.js`).
+
+**Campaign days.** One advert could use up 30 in minutes, so on the days an advert runs Olly
+may raise the day's number: `PIXELREEL_CAMPAIGN_DAYS` says which days and
+`PIXELREEL_CAMPAIGN_TRIES_PER_DAY` how many on each ([deploy.md](deploy.md#campaign-days) has the command).
+Nothing changes until both are set. Days are UTC days, as the day book's (one hour off UK
+time in summer). The day is counted as it always was, over the last 24 hours, but what was
+made on a campaign day never counts against a day that is not one, nor the other way about:
+the morning after an advert has its usual 30, not what is left of the campaign's. Set
+wrongly, the service says so in its log at start ("no campaign days: ...") and every day
+keeps the usual number; set rightly, its start line says the campaign's number and days.
+The critic and the drawer have their own day's limits (`PIXELREEL_CRITIC_PER_DAY`, 100 looks,
+and `PIXELREEL_DRAW_PER_DAY`, 200 pictures), which a campaign does not raise: past them a reel
+is still made, without the critic's look or with a plain card where a picture was missing.
 
 **A YouTube link is turned away before it costs anything.** Claude's page reader cannot
 load a YouTube page (tried, on the live site), and Pixel Reel cannot watch a video. So the box
@@ -765,7 +803,9 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   address, their own key to delete it with, kept 30 days from that day like any reel.
   Nothing is written, drawn or recorded, so `/try` answers with a reel that is ready and its
   page opens on Play, with its video there to share. It still counts as one of the visitor's
-  reels for the hour and the day, as a copy takes room.
+  reels for the hour, as a copy takes room, but never the day's, which is a cap on what
+  Claude costs: so they still play once the day's are all made, and the box offers them then
+  ([When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days)).
 - **Only what a kept reel answers.** One note that is the question, whatever its capitals,
   spaces or last question mark (`tidy`), in English with Peter reading. Another language,
   another narrator, a file with it, a second note, or a reel that follows another is written
@@ -909,7 +949,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email` or `print`), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

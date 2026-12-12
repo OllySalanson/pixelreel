@@ -12,6 +12,7 @@ import { Reels } from '../service/reels.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy } from '../service/saved.mjs';
 import { createService } from '../service/server.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
+import { FULL_SAYS } from '../site/js/given.js';
 import { DiskStore } from '../service/store.mjs';
 import { createWriter } from '../service/writer.mjs';
 
@@ -205,6 +206,46 @@ describe('the things to try, kept ready', () => {
     // the Drawing chosen makes no difference to a kept one: it has the most there is already
     assert.equal((await (await fetch(`${local}/r/${(await (await tryWith(local, { notes: [TRY_MORE[0]], effort: 'low' })).json()).id}/play.json`)).json()).state, 'ready');
     assert.equal(asked.length, 9);
+  });
+
+  it('still play once the day\'s reels are all made, as they cost nothing, and use up none of the day', async () => {
+    const tries = new RateLimit({ perHour: 1000, perDay: 1 });
+    const { reels, asked, server } = service('full', { limits: { tries } });
+    const local = await listening(server);
+    await server.prebuild();
+    const before = asked.length;
+    for (const question of TRY_ONE) assert.equal((await tryWith(local, { notes: [question] })).status, 200, question);
+    assert.equal(tries.full(), false, 'none of them counted towards the day');
+    assert.equal((await tryWith(local, { notes: ['How does a helicopter stay up?'] })).status, 200, 'so the day still has its one');
+    await server.written();
+    await reels.idle();
+    assert.equal(tries.full(), true);
+    // now anything to be written is turned away in one line, which the box shows with the ones that are ready (notes.js)
+    const refused = await tryWith(local, { notes: ['Why is the sky blue?'] });
+    assert.equal(refused.status, 429);
+    assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true });
+    // and those still play
+    const ready = await tryWith(local, { notes: [TRY_MORE[0]] });
+    assert.equal(ready.status, 200);
+    assert.equal((await reels.status((await ready.json()).id)).state, 'ready');
+    assert.equal(asked.length, before + 1, 'only the one was written');
+  });
+
+  it('count towards the visitor\'s hour all the same, and one not kept yet is made and counted as anything else is', async () => {
+    const tries = new RateLimit({ perHour: 2, perDay: 100 });
+    const { reels, server } = service('hour', { limits: { tries } });
+    const local = await listening(server);
+    const from = { 'x-forwarded-for': '203.0.113.30' };
+    assert.equal((await tryWith(local, { notes: [TRY_ONE[0]] }, from)).status, 200, 'none is kept yet: it is written');
+    await server.written();
+    await reels.idle();
+    assert.equal(tries.made(), 1, 'and counted towards the day');
+    await server.prebuild();
+    assert.equal((await tryWith(local, { notes: [TRY_ONE[1]] }, from)).status, 200);
+    assert.equal(tries.made(), 1, 'a kept one is not');
+    const over = await tryWith(local, { notes: [TRY_ONE[2]] }, from);
+    assert.equal(over.status, 429);
+    assert.match((await over.json()).error, /^No more reels just now\. That is 2 in the last hour from here\./, 'the hour is the visitor\'s, kept or not');
   });
 
   it('are written afresh for anything a kept reel would not answer', async () => {

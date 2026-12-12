@@ -18,7 +18,9 @@
 // for the Claude API, such as ANTHROPIC_API_KEY, and costs money a reel: docs/service.md);
 // PIXELREEL_TRY_MODEL (default claude-sonnet-5-5), PIXELREEL_TRY_EFFORT, PIXELREEL_TRIES_PER_HOUR
 // (each visitor, default 5) and PIXELREEL_TRIES_PER_DAY (everyone, default 30) set which model,
-// how hard it thinks, and how many.
+// how hard it thinks, and how many. PIXELREEL_CAMPAIGN_DAYS (2026-12-20, or 2026-12-20..2026-12-22,
+// several with commas; UTC days) and PIXELREEL_CAMPAIGN_TRIES_PER_DAY raise the day's number on
+// days with an advert running; with neither set, every day is PIXELREEL_TRIES_PER_DAY's.
 // Recording needs Pocket TTS set up (scripts/setup-voices.sh) and ffmpeg; videos need
 // @napi-rs/canvas. The voice is loaded once, when the service starts, and kept ready
 // (service/voice.mjs); PIXELREEL_WARM_VOICE=0 loads it afresh for each reel instead.
@@ -40,7 +42,7 @@ import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
 import { createBank, keptBank } from './bank.mjs';
 import { Hearing } from './hear.mjs';
-import { CLAUDE_ADDRESSES, RateLimit } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, RateLimit } from './limits.mjs';
 import { NARRATORS, recordWith, Reels } from './reels.mjs';
 import { PICTURE_MODES } from './mcp.mjs';
 import { createService } from './server.mjs';
@@ -116,10 +118,18 @@ const setting = (name, fallback) => Number(process.env[name]) || fallback;
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
 const ranges = process.env.PIXELREEL_CLAUDE_ADDRESSES === undefined ? CLAUDE_ADDRESSES : process.env.PIXELREEL_CLAUDE_ADDRESSES.split(',').map((r) => r.trim()).filter(Boolean);
 const shared = { ranges, perHour: setting('PIXELREEL_CLAUDE_PER_HOUR', 60) };
+// Campaign days, when an advert sends many at once: Make it right here may make another number of reels on those days
+// (docs/service.md, "Campaign days"). Set wrongly, it is said here and every day keeps PIXELREEL_TRIES_PER_DAY's number.
+let campaign = null;
+try {
+  campaign = campaignDays(process.env.PIXELREEL_CAMPAIGN_DAYS, process.env.PIXELREEL_CAMPAIGN_TRIES_PER_DAY);
+} catch (err) {
+  log(`no campaign days: ${err.message}`);
+}
 const limits = {
   reels: new RateLimit({ perHour: setting('PIXELREEL_REELS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared }),
   videos: new RateLimit({ perHour: setting('PIXELREEL_VIDEOS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared }),
-  tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: setting('PIXELREEL_TRIES_PER_DAY', 30) }),
+  tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: setting('PIXELREEL_TRIES_PER_DAY', 30), campaign }),
   // pieces of a note said aloud, a few seconds each: about half an hour of speaking an hour, for each visitor
   hearing: new RateLimit({ perHour: 1200, perDay: 20000 })
 };
@@ -130,7 +140,7 @@ if (process.env.PIXELREEL_TRY === '1') {
   try {
     const { createWriter } = await import('./writer.mjs');
     writer = createWriter({ model: process.env.PIXELREEL_TRY_MODEL || undefined, effort: process.env.PIXELREEL_TRY_EFFORT || undefined, pictures, log });
-    log(`Make it right here is on: at most ${limits.tries.perDay} reels a day, ${limits.tries.perHour} an hour for each visitor`);
+    log(`Make it right here is on: at most ${limits.tries.perDay} reels a day${campaign ? ` (${campaign.perDay} on ${campaign.days}, campaign days)` : ''}, ${limits.tries.perHour} an hour for each visitor`);
   } catch (err) {
     log(`Make it right here stays off: ${err.message}`);   // no credential for the Claude API, most likely
   }
