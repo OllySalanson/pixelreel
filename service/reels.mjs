@@ -23,6 +23,14 @@ import { frameLayout } from '../scripts/video.mjs';
 export const KEEP_DAYS = 30;
 
 /**
+ * How long a reel waits for the critic once Peter has finished it, in seconds. The critic
+ * looks while Peter records and is mostly done by then; a slow answer from Claude is
+ * dropped, the reel goes on as it was written, and the next reel in line is recorded,
+ * as nobody's reel waits for another's critic.
+ */
+export const CRITIC_WAIT = 20;
+
+/**
  * A few words on the scene each of `names` is first in, in a reel that has been handed its
  * pictures (fill in bank.mjs): its label there and the scene's title ("Fanning bee, in a
  * scene called Drying the nectar"), for the drawer to draw it for at high effort. A name on
@@ -136,7 +144,7 @@ export class Reels {
    * @param {Function} [options.critic]   looks at a reel's pictures while it is recorded, and may mend them (createCritic in critic.mjs)
    * @param {object} [options.bank]   the picture bank: hands a reel the pictures its stages name that the player lacks, and keeps the ones drawn here (keptBank in bank.mjs)
    * @param {Function} [options.drawer]   draws a picture the bank lacks, while the reel is recorded (createDrawer in drawer.mjs)
-   * @param {(ms: number) => Promise<void>} [options.wait]   resolves after so long: how long a reel waits for its drawings
+   * @param {(ms: number) => Promise<void>} [options.wait]   resolves after so long: how long a reel waits for its drawings, and for the critic (CRITIC_WAIT)
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
   constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), keepDays = KEEP_DAYS, maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, bank = null, drawer = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
@@ -833,7 +841,11 @@ export class Reels {
           }
           await drawn.inTime;
           await progress;
-          const { written = null, looked = null } = (await looking) ?? {};
+          // the critic has had the whole recording to look; a slow answer is not waited for long, and is dropped when it comes
+          const late = {};
+          const answer = looking && (await Promise.race([looking, this.wait(CRITIC_WAIT * 1000).then(() => late)]));
+          if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were written`);
+          const { written = null, looked = null } = (answer === late ? null : answer) ?? {};
           if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
           if (looked && looked.raw !== written && (await this.status(id))) await this.store.put(`reels/${id}/reel.json`, JSON.stringify(looked.raw));
           if (looked) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== written, wishes: looked.wishes });
