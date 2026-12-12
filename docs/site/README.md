@@ -197,8 +197,8 @@ man's voice or a woman's, a button to hear them say hello, and one to choose the
 - **In which language** is chosen in the make-one box itself ("Read it to me in"), wherever
   the service can read more than English, and is said in the same words: "Make me a pixel
   reel in French, read by Anna, about this: my gas bill".
-- A reel's own page names whoever is reading while it waits ("Anna is recording scene 3 of
-  6"), from what the service says of the reel.
+- A reel's own page names whoever is reading while it waits ("Anna is reading it aloud:
+  scene 3 of 6"), from what the service says of the reel.
 - **Where each voice comes from is on the credits page, and has to be.** Peter's and
   Stuart's are modelled on public domain readings (Voice-Zero, CC0). Anna's, Vera's,
   Charles's and Paul's are modelled on recordings from the CSTR VCTK Corpus, whose licence
@@ -7024,3 +7024,22 @@ they were not checked by speech-to-text this time.
 | Before (left): the remake, named as Claude named it (on the stand, another example's name), with nothing to lead back. Now (middle): "Why the sky is blue: Simpler", with "< Before this: Why the sky is blue" over the player, and the two cards in Your reels told apart. Right: the same on a 390 phone. |
 | --- |
 | ![Pictures of a reel's page and of Your reels. Left, before: a remake's page whose player says How to read your gas meter, with nothing over it, and Your reels with How to read your gas meter and Why the sky is blue. Middle, now: the player says Why the sky is blue: Simpler, with a link over it, Before this: Why the sky is blue, and Your reels has Why the sky is blue: Simpler beside Why the sky is blue. Right: the same page and list on a phone.](log/v350-remake-names.jpg) |
+
+### Version 351
+
+- **The wait says what is being done, not who does it.** From the usability test of the
+  redesigned site (12 Dec 2026, finding 2): four of five visitors did not know who Claude
+  was, two took "Claude is writing it" or "Peter is recording it" for a stranger reading
+  their letter, and "recording" had Maureen ask whether it was recording her. Now the words
+  under a reel being made say "Writing it: 4 scenes so far." (and "Writing it: about half a
+  minute." before the first), "It is written. Peter reads it aloud next." and "Peter is
+  reading it aloud: scene 3 of 6." (or "... reading it aloud. Not long now."), still naming
+  whoever the visitor chose to read it (`waitingFor` in `site/js/reels.js`). Peter stays: he
+  is the voice. The room kept under the picture does not grow, as a scene's longest words are
+  still longer. Looked at on the flow stand at 1280 by 800, 390 by 844 and 320 by 700, while
+  it was written, waiting its turn and read aloud: `scripts/site-fit.js` (all 27 settings)
+  and `scripts/site-press.js` all well.
+
+| Top: a computer while Peter reads, before (left, "Peter is recording scene 3 of 6.") and now (right, "Peter is reading it aloud: scene 3 of 6."). Below, on a 390 phone: while it is written, before and now, and while it is read aloud, before and now. |
+| --- |
+| ![Six pictures of a reel's page while it is made, Reelie by an easel under a film strip. Top left, a computer before: under Why the sky is blue, Peter is recording scene 3 of 6. Top right, the same now: Peter is reading it aloud: scene 3 of 6. Bottom, four phones: Claude is writing it: 4 scenes so far. on two lines; Writing it: 4 scenes so far. on one; Peter is recording scene 3 of 6. on two; Peter is reading it aloud: scene 4 of 6. on two.](log/v351-wait-words.jpg) |

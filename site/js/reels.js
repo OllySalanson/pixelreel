@@ -96,6 +96,9 @@ export function keepStarts(line) {
  * plain sentence, and `part` how much of the making is done, from 0 to 1 (null when it
  * cannot be known). Making a reel is two jobs, each about half of the wait: Claude writes
  * it, which gives no sign of how far along it is, then Peter records it, a scene at a time.
+ * The words say what is being done, not who does it, and Peter reads aloud rather than
+ * records: four of five visitors did not know Claude, two took the names for a stranger
+ * reading their letter, and "recording" had one ask if it was recording her (12 Dec 2026).
  */
 export function waitingFor(play, waited = 0, shown = 0) {
   // who is reading it: the service names anyone but Peter
@@ -107,14 +110,14 @@ export function waitingFor(play, waited = 0, shown = 0) {
       const creep = 0.45 * (1 - Math.exp(-Math.max(0, waited) / 14)), scenes = Math.max(play.written > 0 ? play.written : 0, shown > 0 ? shown : 0);
       return {
         sign: 'WRITING',
-        words: `Claude is ${together('writing it:')} ${scenes ? `${together(scenes === 1 ? 'one scene' : `${scenes} scenes`)} so far` : 'about half a minute'}.`,
+        words: `${together('Writing it:')} ${scenes ? `${together(scenes === 1 ? 'one scene' : `${scenes} scenes`)} so far` : 'about half a minute'}.`,
         part: scenes ? Math.max(creep, 0.05 + 0.4 * Math.min(scenes, 6) / 6) : creep
       };
     }
     case 'queued':
       return {
         sign: 'WRITTEN',
-        words: play.ahead > 0 ? `It is written. ${together(play.ahead === 1 ? 'One reel' : `${play.ahead} reels`)} to record first.` : `It is written. ${together(`${who} records`)} it next.`,
+        words: play.ahead > 0 ? `It is written. ${together(play.ahead === 1 ? 'One reel' : `${play.ahead} reels`)} to record first.` : `It is written. ${together(`${who} reads`)} it aloud next.`,
         part: 0.5
       };
     case 'recording': {
@@ -127,8 +130,8 @@ export function waitingFor(play, waited = 0, shown = 0) {
         return { sign: 'DRAWING', words: `Drawing ${together(play.drawing === 1 ? 'one picture' : `${play.drawing} pictures`)} for it. Not long now.`, part: known ? Math.min(0.95, 0.5 + 0.5 * done / play.lines) : 0.75 };
       }
       return known
-        ? { sign: 'RECORDING', words: `${who} is recording scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, part: 0.5 + 0.5 * done / play.lines }
-        : { sign: 'RECORDING', words: `${who} is ${together('recording it.')} Not long now.`, part: 0.75 };
+        ? { sign: 'RECORDING', words: `${who} is reading ${together('it aloud:')} scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, part: 0.5 + 0.5 * done / play.lines }
+        : { sign: 'RECORDING', words: `${who} is reading ${together('it aloud.')} Not long now.`, part: 0.75 };
     }
     default:
       return { sign: 'ONE MOMENT', words: `Trying to reach ${together('Pixel Reel.')} One moment.`, part: null };
