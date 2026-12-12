@@ -177,6 +177,14 @@ export const READY_TITLE = 'Ready now';
 export const READY_HREF = '/#ready';
 
 /**
+ * Says `line` (the day's reels are all made, the visitor's hour is used up, or a link did not work) in `says`, with a way to the reels that are ready
+ * (READY_HREF), for a page that has none of its own to offer: the box beside a reel, and the remakes under it.
+ */
+export function sayWithReady(says, line, doc = document) {
+  says.replaceChildren(`${line} `, Object.assign(doc.createElement('a'), { className: 'mynotes-ready', textContent: 'Watch one that is ready', href: READY_HREF }));
+}
+
+/**
  * Words as they are sent: one line, no longer than they may be beside a reel. Empty for nothing worth
  * sending. With `first` (the home page, where they may be a pasted transcript), their lines are kept,
  * and they may be as long as a piece of writing.
@@ -655,7 +663,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    */
   function offerReady(line) {
     if (!trying) {
-      says.replaceChildren(`${line} `, Object.assign(el('a', 'mynotes-ready', 'Watch one that is ready'), { href: READY_HREF }));
+      sayWithReady(says, line);
       return;
     }
     offering = true;

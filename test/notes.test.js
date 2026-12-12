@@ -4,7 +4,7 @@ import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -106,6 +106,20 @@ describe('the box', () => {
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(watch, /const asked = heading\.textContent === WRITING_TITLE \? askedFor\(mine, id\) : '';\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = player\.fitName\(asked\);[^\n]*\n {4}player\.keepNameRoom\(name\.textContent\);\n {2}\}\n {2}name\.removeAttribute\('data-naming'\);[^\n]*\n {2}if \(asked \|\| stage\) tab\(\);/, 'and the room its lines take is kept once the reel has its own name');
     assert.match(watch, /if \(!title \|\| title === heading\.textContent \|\| \(asked && title === WRITING_TITLE\)\) return;/);
+  });
+
+  it('offers the reels that are ready under the remakes on a full day, as the box does, so neither is a dead end', () => {
+    // as the page does it, with a stand-in for the page
+    const doc = { createElement: (tag) => ({ tag }) };
+    const says = { replaceChildren(...parts) { this.parts = parts; } };
+    sayWithReady(says, 'That is all the new reels for today.', doc);
+    assert.deepEqual(says.parts, ['That is all the new reels for today. ', { tag: 'a', className: 'mynotes-ready', textContent: 'Watch one that is ready', href: '/#ready' }]);
+    // the service says a full day with `full` (429 { error: FULL_SAYS, full: true }): the remakes under a reel take it as the box does
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(answer\.error \|\| '[^']+'\), \{ full: answer\.full === true \}\);\n\s+rememberMine\(mine, answer\);/);
+    assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message\);\n\s+else remakeSays\.textContent = /);
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line\);/);
   });
 
   it('keeps Make it out of sight beside a reel still being made, in its place, and there from the start beside one made', () => {

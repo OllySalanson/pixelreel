@@ -6,7 +6,7 @@ import { calm, onComfortChange } from './calm.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, settleAsked, startNotes, startOwn } from './notes.js';
+import { askedFor, sayWithReady, settleAsked, startNotes, startOwn } from './notes.js';
 import { startSendIt } from './sendit.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
@@ -267,13 +267,15 @@ export function startWatching() {
         const drawn = document.querySelector('#mynotes-draw input:checked')?.value;
         const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ again: id, how: button.dataset.remake, ...(drawn === 'low' || drawn === 'high' ? { effort: drawn } : {}) }) });
         const answer = await res.json().catch(() => ({}));
-        if (!res.ok || !answer.watch) throw new Error(answer.error || 'That did not work. Try again in a minute.');
+        if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true });
         rememberMine(mine, answer);
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
         location.assign(answer.watch);
       } catch (err) {
-        remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+        // the day's reels all made: never a dead end, as the box beside it says too (offerReady)
+        if (err.full) sayWithReady(remakeSays, err.message);
+        else remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
         for (const each of remakes) each.disabled = false;
       }
     });
