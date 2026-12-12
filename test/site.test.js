@@ -854,7 +854,8 @@ describe('making a reel starts on the home page', () => {
       assert.doesNotMatch(html.home, gone, String(gone));
     }
     for (const id of ['how', 'what', 'ways', 'who', 'peter', 'good', 'questions', 'phone', 'open']) assert.match(html.how, new RegExp(`<section class="[^"]*" id="${id}"`), id);
-    assert.doesNotMatch(html.how, /class="btn btn-reel"|data-reels=/, 'and nothing on it to make a reel about this, which a reel over the page did');
+    // one reel of it all, under its first heading (Olly, 12 Dec 2026), not a "Make a pixel reel about this" by every part
+    assert.equal(html.how.match(/class="btn btn-reel"/g)?.length, 1, 'one reel of the whole page, and none of a part of it');
     assert.match(html.how, /<h1 class="sr-only">How Pixel Reel works<\/h1>/);
     assert.match(html.how, /<title>How it works - Pixel Reel<\/title>/);
   });
@@ -898,6 +899,24 @@ describe('making a reel starts on the home page', () => {
     assert.match(here, /<summary>Can I keep my reel\?<\/summary>\s*<p>Yes\. Under your reel, press Save, and it plays with no internet/);
     assert.match(html.how, /<summary>Do I need Claude\?<\/summary>\s*<p>Yes\. Claude writes the scenes, so you need a Claude account\./, 'elsewhere, Claude is the only way to a reel');
     for (const page of [here, html.how]) assert.doesNotMatch(page, /\{\{(needclaude|keepreel)\}\}/);
+  });
+
+  it('explains How it works as a pixel reel in the theatre over it: its steps, as the page tells them, then the rest of it', () => {
+    const here = sitePage('how', 'https://reels.example', { values: { here: 'on' } });
+    for (const [page, steps] of [[here, 'site-how-here'], [html.how, 'site-how']]) {
+      const head = page.slice(page.indexOf('<section class="section" id="how"'), page.indexOf('<ol class="steps">'));
+      assert.match(head, new RegExp(`<button class="btn btn-reel" type="button" data-reels="${steps} site-how-more" data-kicker="This page, as a reel">Explain this page as a pixel reel</button>`), 'under the heading, where it is found first');
+      // the theatre is a dialog over the page (theatre.js opens it with showModal): Escape and a press beside it close it
+      assert.match(page, /<dialog class="theatre" id="theatre" aria-labelledby="theatre-title"/);
+      assert.match(page, /class="btn btn-paper btn-small theatre-close" type="button" data-close>Close<\/button>/);
+    }
+    // the reel of the rest says each part the page has under its steps, in the page's order
+    const titles = JSON.parse(readFileSync(root('reels/site-how-more/reel.json'), 'utf8')).scenes.map((scene) => scene.title);
+    const parts = { what: 'What is it?', ways: 'Same letter, two ways', who: "Who it's for", peter: 'Meet Peter', good: 'Good to know', questions: 'Check the big things', phone: 'On your phone', open: 'It is all open' };
+    const order = [...html.how.matchAll(/<section class="section[^"]*" id="([a-z]+)"/g)].map(([, id]) => id).filter((id) => id !== 'how');
+    assert.deepEqual(order, Object.keys(parts), 'a part added to How it works needs a scene in site-how-more');
+    const at = order.map((id) => titles.indexOf(parts[id]));
+    assert.ok(at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])), `site-how-more tells every part, in order: ${titles.join(', ')}`);
   });
 });
 
