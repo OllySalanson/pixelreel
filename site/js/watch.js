@@ -1,13 +1,15 @@
 // The page a shared reel is watched on (/r/<id>): asks the service for the reel, waits with
 // Reelie while Claude is still writing it or Peter is still recording it, saying which and
-// how far along, then hands it to the player.
+// how far along, Reelie drawing its pictures as they come (making.js), then hands it to the
+// player, which plays it by itself if it was asked for here or on the page before.
 import { calm, onComfortChange } from './calm.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, settleAsked, startNotes } from './notes.js';
+import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { askedToPlay, LONG_NAME, READY, showOf, waitingFor } from './reels.js';
+import { askedToPlay, askToPlay, LONG_NAME, READY, showOf, stepOf, waitingFor } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -18,17 +20,6 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
 
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
 const GOING_MS = 600;    // and how long it takes to go (site.css)
-
-/**
- * The sign over a reel being made, its dots coming one at a time (`dots`, 1 to 3): as wide as
- * it is with all three, and its word where it stands then, so only the dots come and go. Sized
- * to what it said, it grew a dot wider each time, and both its edges moved (round 86, Sam).
- */
-export function waitSign(px, word, dots, cx, y, size, bg) {
-  const w = px.textW(`${word}...`, size) + 10, x = Math.round(cx - w / 2);
-  px.window(x, y, w, size + 5, bg);
-  px.text(`${word}${'.'.repeat(dots)}`, x + 5, y + 2, size, '#202020');
-}
 
 /**
  * How far the making has got, in gold along the bar under the picture: a layer over the player's
@@ -57,6 +48,17 @@ export function madeBar(seek) {
   };
 }
 
+/** Does `fn` now if the page is in view, or as soon as it is: a reel does not start by itself in a tab nobody is looking at. */
+function whenSeen(fn) {
+  if (!document.hidden) { fn(); return; }
+  const seen = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', seen);
+    fn();
+  };
+  document.addEventListener('visibilitychange', seen);
+}
+
 export function startWatching() {
   const holder = document.getElementById('watch');
   if (!holder) return;
@@ -66,13 +68,24 @@ export function startWatching() {
   const big = root.querySelector('.reel-big'), words = root.querySelector('.reel-words p');
   const heading = document.getElementById('watch-title'), name = root.querySelector('.reel-title');
   const mine = mineStorage();
-  // Its poster was pressed a moment ago, on the page before (Your reels): that press asked for the reel, as a press on
-  // an example's poster plays it over the home page, so it plays as it comes, with no second Play to find, where the
-  // browser lets a sound start so (it is asked now, while the reel is fetched). Where it does not, or the page was
-  // opened any other way, it waits for Play as ever: nothing makes a sound that was not asked for.
+  // Make it was pressed for it a moment ago, on the page before (the box), or its poster was (Your reels): that press
+  // asked for the reel, as a press on an example's poster plays it over the home page, so it plays as it comes, with no
+  // second Play to find, where the browser lets a sound start so (it is asked now, while the reel is fetched): after a
+  // press on the page before, in most browsers. Where it does not, or the page was opened any other way, it waits for
+  // Play as ever: nothing makes a sound that was not asked for.
   let pressed = false;
   try { pressed = askedToPlay(sessionStorage, id); } catch { /* a browser that keeps nothing */ }
   const mayPlay = pressed ? player.soundAllowed() : Promise.resolve(false);
+  let may = false;
+  mayPlay.then((yes) => { if (yes) may = true; });
+  // Safari lets a page make a sound only after a press on that page: any press here while the reel it asked for is made
+  // (a reader taps, scrolls the box into view, turns the big letters up) lets it play by itself, sound and all, after all
+  const woken = () => {
+    if (!waiting || !pressed || may) return;
+    player.unlock();
+    may = true;
+  };
+  for (const kind of ['click', 'keydown']) addEventListener(kind, woken, true);
   // boot.js kept the big Play out of sight for that moment: it is back as soon as the reel will not start by itself
   const unasked = () => { delete document.documentElement.dataset.asked; };
   mayPlay.then((may) => { if (!may) unasked(); });
@@ -172,6 +185,23 @@ export function startWatching() {
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g), made = madeBar(root.querySelector('.reel-seek'));
   root.addEventListener('reelplay', made.gone);
   let waiting = !ready, now = { state: 'unreachable' }, part = 0, sorry = null, again = null;
+  // the pictures of its scenes, as far as the service has them, Reelie drawing them in turn, and the mark of those it has
+  // (play.json's `pictures`): asked for with it, they come only when they have changed
+  let draws = [], seen = '';
+  const easel = new Easel();
+  // the steps of the making under the picture (stepsHtml in service/site.mjs): those done lit, and the one it is at
+  const steps = [...root.querySelectorAll('.reel-steps li')];
+  let step = steps.findIndex((li) => li.hasAttribute('aria-current'));
+  const stepTo = (at) => {
+    if (at === null || at === step) return;
+    step = at;
+    steps.forEach((li, i) => {
+      li.toggleAttribute('data-done', i < at);
+      if (i === at) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
+    });
+    player.pairKeys();   // its word is wider or narrower than the last one's
+  };
   // Play pressed on a reel that is made, before it has come, is not lost: it plays as it comes
   let begun = false, early = false;
   if (ready) for (const press of [big, root.querySelector('.reel-play'), canvas]) press.addEventListener('click', () => { if (!begun) early = true; });
@@ -183,18 +213,20 @@ export function startWatching() {
     fitCanvas(canvas);
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
-    px.sky('#0b1220', '#24476b');
-    px.stars(t);
-    px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, t, { still }));
     if (sorry) {
+      px.sky('#0b1220', '#24476b');
+      px.stars(t);
+      px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, t, { still }));
       px.sign(sorry, W / 2, 136, 16, '#ebeac5');
       return;
     }
     const wait = waitingFor(now, (at - born) / 1000);
     if (wait.part !== null) part = Math.max(part, wait.part);   // it never goes backwards
-    waitSign(px, wait.sign, still ? 3 : 1 + (Math.floor(t * 1.5) % 3), W / 2, 136, 16, '#ffcc4d');
+    // as many frames in the strip as scenes are written; the one Peter is recording, while he does
+    const written = Math.max(now.written ?? 0, now.lines ?? 0, draws.length);
+    paintMaking(px, { t, still, step: Math.max(0, step), draws, written, recorded: now.recorded ?? 0, easel });
     made.show(part);
-    if (!still) again = setTimeout(() => requestAnimationFrame(draw), 120);
+    if (!still) again = setTimeout(() => requestAnimationFrame(draw), 80);
   };
   if (waiting) requestAnimationFrame(draw);
   onComfortChange(() => { if (waiting || sorry) requestAnimationFrame(draw); });
@@ -225,6 +257,7 @@ export function startWatching() {
         if (!res.ok || !answer.watch) throw new Error(answer.error || 'That did not work. Try again in a minute.');
         rememberMine(mine, answer);
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
+        try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
         location.assign(answer.watch);
       } catch (err) {
         remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
@@ -243,27 +276,34 @@ export function startWatching() {
   const begin = (play, coming) => {
     waiting = false;
     const waited = Boolean(stage);   // made while this page was open: the tab says Ready, and so does the page
-    says.textContent = waited ? READY : '';
+    // asked for, and the browser lets it make a sound by now: it plays by itself, and says nothing of Play
+    const itself = waited && pressed && may;
+    says.textContent = waited && !itself ? READY : '';
     if (stage) tab('Ready: ');
     playable(true);
     made.done();
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
-    if (waited && show.reel.intro === INTRO) show.reel.intro = READY;   // a reel's own words before Play are its own
+    if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = READY;   // a reel's own words before Play are its own
     player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited }));
     if (coming) player.takeClips(clips, true, play.guesses);
     begun = true;
+    const go = () => { if (player.intro && !player.player?.playing) player.start(); };
     if (early) player.start();
-    else if (pressed && !waited) mayPlay.then((may) => { if (may && player.intro && !player.player?.playing) player.start(); });
+    else if (itself) whenSeen(go);   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
+    else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
     mayPlay.then(unasked);   // started, or waiting for Play after all
   };
 
   async function look() {
     let play;
     try {
-      play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+      play = await (await fetch(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store' })).json();
     } catch {
       play = { state: 'unreachable' };
     }
+    if (play.pictures?.scenes) draws = drawersOf(play.pictures);
+    if (play.pictures?.mark) seen = play.pictures.mark;
+    stepTo(stepOf(play));
     called(play.title);
     leadBack(play.follows);
     speaks(play.language ?? play.reel?.language);

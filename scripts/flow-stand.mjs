@@ -56,7 +56,7 @@ async function writer(source, { onProgress = () => {} } = {}) {
   log(`writing "${askedIn(source).slice(0, 60)}" as ${name}`);
   await wait(4000);
   for (let i = 1; i <= reel.scenes.length; i++) {
-    onProgress({ title: reel.title, scenes: i });
+    onProgress({ title: reel.title, scenes: i, done: reel.scenes.slice(0, i) });   // and the scenes written whole, for their pictures
     await wait(11000 / reel.scenes.length);
   }
   return reel;

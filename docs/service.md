@@ -320,6 +320,32 @@ it opens the player once `play.json` says `playable`, hands it each line as it c
 picture while a scene waits. Save (`site/js/kept.js`) waits for the last
 line (the player's `reelready` event), as a reel kept with lines missing would not play offline.
 
+### While it is made
+
+Until it can be played, the reel's own page shows the making in the player's place
+(`site/js/making.js`): Reelie at an easel draws each scene's picture as Claude writes it, and
+sends it into a film strip with a frame for every scene. Under the picture, where its buttons
+will be, the steps light up in turn: Read, Write, Record, Draw, Play (`STEPS` and `stepOf` in
+`site/js/reels.js`). Draw comes after Record because the pictures nobody had are drawn while
+Peter records, and a reel that is recorded waits only for those.
+
+- **The pictures come in `play.json`, to the reel's page only.** It asks with `?seen=<mark>`
+  (empty at first). While the reel is written, the writer reads each scene as soon as it is
+  written whole (`scenesSoFar` in `service/try.mjs`), and the service fills its things from
+  the bank as the written reel will be filled (`Reels.note`, kept in memory only). Once it is
+  written, they come from the reel itself. `pictures` is `{ mark, scenes, drawings }`: each
+  scene's title, caption and picture, never what Peter will say. A page that already has
+  those gets only `{ mark }`. The player in a chat never asks, so it never gets them, and
+  nobody gets them once the reel is made.
+- **It plays by itself once it can, when it was asked for.** Make it (on the home page and
+  beside a reel), Simpler and Shorter mark the reel asked for (`askToPlay`) as they go to its
+  page. There it starts by itself, with its sound, once it can be played and the browser lets
+  it, and only while the page can be seen. Chrome lets it, as the press on the page before
+  carries over (checked with Chrome's own rule and finger taps). Safari does not carry a press
+  over: a press anywhere on the page while it is made lets the sound play (`player.unlock()`).
+  Without either, it says "Your reel is ready. Press Play to watch it." as before. Nobody has
+  checked this on a real iPhone, which no headless browser can stand in for.
+
 ## Share video
 
 A link sent in WhatsApp shows only a picture, so whoever is sent it has to leave the chat to

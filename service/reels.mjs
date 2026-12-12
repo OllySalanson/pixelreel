@@ -104,6 +104,14 @@ async function drawPicture(raw) {
 const VIDEO_SCALE = 4;
 export const VIDEO_SIZE = (({ width, height }) => ({ width, height }))(frameLayout(VIDEO_SCALE));
 
+/** What a reel's page needs to draw its pictures while it waits (Reels.sketches): each scene's title, caption and picture, the drawings they name, and a mark of them all. */
+export function sketchOf(raw) {
+  const scenes = (Array.isArray(raw?.scenes) ? raw.scenes : []).filter((scene) => scene && typeof scene === 'object').map(({ title, caption, picture }) => ({ title, caption, picture }));
+  if (!scenes.length) return null;
+  const drawings = raw.drawings && typeof raw.drawings === 'object' && !Array.isArray(raw.drawings) ? raw.drawings : {};
+  return { mark: createHash('sha256').update(JSON.stringify([scenes, drawings])).digest('base64url').slice(0, 12), scenes, drawings };
+}
+
 /** Draws the reel in folder `dir` into the MP4 `out`, with npm run video, telling `progress` how much is drawn (0 to 1). */
 async function drawVideo(dir, out, progress = () => {}) {
   const { renderVideo } = await import('../scripts/video.mjs');
@@ -132,6 +140,7 @@ export class Reels {
     this.queue = [];
     this.running = null;
     this.notes = new Map();   // how far each reel that is still being written has got: note()
+    this.drafts = new Map();  // and the pictures of its scenes written whole so far: sketch()
     this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
   }
 
@@ -404,6 +413,7 @@ export class Reels {
     const status = await this.status(id);
     if (status?.state !== 'writing') return null;
     this.notes.delete(id);
+    this.drafts.delete(id);
     const written = { ...status, ...this.measure(reel), state: 'queued' };
     if (language && language !== 'english' && this.languages.includes(language)) written.language = language;
     if (narrator && narrator !== 'peter' && this.narrators.includes(narrator) && NARRATORS[narrator]) written.narrator = narrator;
@@ -457,17 +467,53 @@ export class Reels {
   /** Gives up on a reel started with begin(), saying why in words for whoever is waiting on its page. */
   async fail(id, error) {
     this.notes.delete(id);
+    this.drafts.delete(id);
     if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error });
   }
 
   /**
-   * Notes how far the writing of a reel started with begin() has got: { title, scenes }, its
-   * name once it has one and how many scenes are written. Kept in memory only, for its page
-   * to show while it waits (progress()): it changes many times a second, and matters to
-   * nobody once the reel is written.
+   * Notes how far the writing of a reel started with begin() has got: { title, scenes, done },
+   * its name once it has one, how many scenes are written, and those written whole. Kept in
+   * memory only, for its page to show while it waits (progress(), sketches()): it changes many
+   * times a second, and matters to nobody once the reel is written.
    */
-  note(id, { title = null, scenes = 0 }) {
-    this.notes.set(id, { title, scenes });
+  note(id, { title = null, scenes = 0, done = [] }) {
+    const before = this.notes.get(id);
+    this.notes.set(id, { title, scenes, done });
+    if (done.length && done.length !== before?.done.length) this.sketch(id, title, done);
+  }
+
+  /**
+   * Gives the scenes of a reel still being written that are written whole (`done`) the
+   * pictures the bank has for what they name, as the written reel will have them, for its page
+   * to draw while it waits (sketches()). Never throws: without them the page draws none.
+   */
+  async sketch(id, title, done) {
+    try {
+      const given = { title: title ?? 'A pixel reel', scenes: done };
+      const raw = this.bank && this.pictures !== 'cards' ? (await this.bank.fill(given)).raw : given;
+      // the most scenes kept: a fill begun later may end sooner, and the reel may be written by now
+      if (this.notes.has(id) && done.length > (this.drafts.get(id)?.scenes.length ?? 0)) this.drafts.set(id, sketchOf(raw));
+    } catch (err) {
+      this.log(`${id}: its scenes so far could not be given their pictures: ${err.message}`);
+    }
+  }
+
+  /**
+   * The pictures of a reel that is not ready, as far as they are known, for its page to draw
+   * while it waits: { mark, scenes, drawings }, each scene's title, caption and picture, the
+   * drawings they name, and a mark that changes whenever they do. While it is written, those of
+   * the scenes written whole so far; once it is written, all of them, as the critic and the
+   * drawer leave them. Null when none are known.
+   */
+  async sketches(id, state) {
+    if (state === 'writing') return this.drafts.get(id) ?? null;
+    if (state !== 'queued' && state !== 'recording') return null;
+    try {
+      return sketchOf(await this.reel(id));
+    } catch {
+      return null;   // not written whole, or gone
+    }
   }
 
   /**

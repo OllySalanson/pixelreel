@@ -3,13 +3,14 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { startComfort } from '../site/js/comfort.js';
-import { madeBar, waitSign } from '../site/js/watch.js';
+import { madeBar } from '../site/js/watch.js';
+import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking } from '../site/js/making.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows, startMenu } from '../site/js/menu.js';
@@ -23,7 +24,7 @@ import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { INTRO } from '../src/reel.js';
-import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, ROOM, showOf, SOUND_KEPT, soundKeptOff, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, ROOM, showOf, SOUND_KEPT, soundKeptOff, STEPS, stepOf, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -883,11 +884,12 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
-    assert.match(watch, /import \{ askedToPlay, LONG_NAME, READY, showOf, waitingFor \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ askedToPlay, askToPlay, LONG_NAME, READY, showOf, stepOf, waitingFor \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
-    assert.match(begin, /says\.textContent = waited \? READY : '';/);
-    assert.match(begin, /if \(waited && show\.reel\.intro === INTRO\) show\.reel\.intro = READY;/, 'a reel with words of its own before Play keeps them');
+    // and not where it plays by itself (below): Press Play said to someone already watching it
+    assert.match(begin, /const itself = waited && pressed && may;\n {4}says\.textContent = waited && !itself \? READY : '';/);
+    assert.match(begin, /if \(waited && !itself && show\.reel\.intro === INTRO\) show\.reel\.intro = READY;/, 'a reel with words of its own before Play keeps them');
     assert.ok(begin.indexOf('show.reel.intro = READY') < begin.indexOf('player.open('), 'before the player shows them');
   });
 
@@ -923,7 +925,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(watch, /\n {2}if \(waiting\) requestAnimationFrame\(draw\);/, 'no wait drawn for a reel made already');
     // Play pressed before it has come plays it as it comes, and a reel the service cannot hand over waits after all
     assert.match(watch, /if \(ready\) for \(const press of \[big, root\.querySelector\('\.reel-play'\), canvas\]\) press\.addEventListener\('click', \(\) => \{ if \(!begun\) early = true; \}\);/);
-    assert.match(watch, /begun = true;\n {4}if \(early\) player\.start\(\);/);
+    assert.match(watch, /begun = true;\n[^\n]*\n {4}if \(early\) player\.start\(\);/);
     assert.match(watch, /if \(!waiting\) \{[^}]*\n {8}waiting = true;\n {8}playable\(false\);\n {8}requestAnimationFrame\(draw\);\n {6}\}/);
   });
 
@@ -1106,9 +1108,9 @@ describe('waiting for a reel that is being made', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     // one bar: the strip under the picture, where the player's bar is once the reel can be played; none drawn in the picture too
     assert.match(watch, /made = madeBar\(root\.querySelector\('\.reel-seek'\)\);\n {2}root\.addEventListener\('reelplay', made\.gone\);/);
-    assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[^\n]*waitSign\(px, [^\n]*\n {4}made\.show\(part\);/);
+    assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[\s\S]*?paintMaking\(px, [^\n]*\n {4}made\.show\(part\);/);
     assert.match(watch, /playable\(true\);\n {4}made\.done\(\);\n {4}const clips = /, 'done the moment it can be played');
-    assert.doesNotMatch(watch.replace(/\nexport function waitSign\([\s\S]*?\n\}\n/, ''), /px\.window\(|px\.rect\('#ffcc4d'/, 'no bar in the picture: its one box is the sign');
+    assert.match(readFileSync(root('site/js/making.js'), 'utf8'), /\nexport function paintMaking\(px, \{ t = 0, step = 0, draws = \[\], written = 0, recorded = 0, easel = new Easel\(\), still = false \}\) \{/, 'no bar in the picture: it is not told how far it has got, and its strip is the pictures');
     // on a phone's player the strip is as tall and as long while waiting as once it plays, with the button to fill the
     // screen at its end from the start, off as the keys are (round 50: it joined the strip once ready, and the strip shrank)
     assert.match(css, /\n {2}html\[data-scripts\] \.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\) \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); margin-right: 2\.75rem; \}\n {2}\.reel\.is-waiting:not\(\.is-sorry\):not\(\.is-full\) \.reel-full \{ display: grid; \}/);
@@ -1983,8 +1985,8 @@ describe('the player\'s four buttons', () => {
   /** A row of four keys as a browser lays it out: on one row or not, and paired, as wide as `pairedWidth` (the player has `room`), each button `tight` for its words on one line or not, and whether its words fit on two (`wordyFits`). */
   const row = ({ oneRow = false, room = 208, pairedWidth = 208, tight = false, wordyFits = true } = {}) => {
     const classes = new Set(), roomy = () => classes.has('wordy') && wordyFits;
-    const buttons = [0, 1, 2, 3].map((n) => ({ offsetWidth: 80, get offsetTop() { return oneRow ? 0 : n * 10; }, get clientWidth() { return 80; }, get scrollWidth() { return tight && classes.has('paired') && !roomy() ? 90 : 80; } }));
-    return { classes, children: buttons, classList: { add: (...c) => c.forEach((one) => classes.add(one)), remove: (...c) => c.forEach((one) => classes.delete(one)) }, get clientWidth() { return room; }, get scrollWidth() { return classes.has('paired') && !roomy() ? Math.max(room, pairedWidth) : room; } };
+    const buttons = [0, 1, 2, 3].map((n) => ({ tagName: 'BUTTON', offsetWidth: 80, get offsetTop() { return oneRow ? 0 : n * 10; }, get clientWidth() { return 80; }, get scrollWidth() { return tight && classes.has('paired') && !roomy() ? 90 : 80; } }));
+    return { classes, children: buttons, querySelector: () => null, classList: { add: (...c) => c.forEach((one) => classes.add(one)), remove: (...c) => c.forEach((one) => classes.delete(one)) }, get clientWidth() { return room; }, get scrollWidth() { return classes.has('paired') && !roomy() ? Math.max(room, pairedWidth) : room; } };
   };
   const pair = (keys) => { ReelPlayer.prototype.pairKeys.call({ keys }); return [...keys.classes].sort().join(' ') || 'one row, or as they will'; };
 
@@ -2931,23 +2933,89 @@ describe('the big Play over a reel\'s picture', () => {
   });
 });
 
-describe('the sign over a reel being made', () => {
-  it('keeps its width and its word\'s place while its dots come and go', () => {
-    // sized to what it said, it grew a dot wider with each, and both its edges moved (round 86, Sam)
-    const drawn = (dots) => {
-      const g = fakeContext();
-      waitSign(createKit(g), 'WRITING', dots, 160, 136, 16, '#ffcc4d');
-      return { rects: JSON.stringify(g.rects), text: g.texts.map((t) => [t.str, t.x, t.y]) };
-    };
-    const [one, two, three] = [1, 2, 3].map(drawn);
-    assert.equal(one.rects, three.rects, 'the same box with one dot as with three');
-    assert.equal(two.rects, three.rects);
-    assert.deepEqual([one.text[0][1], two.text[0][1]], [three.text[0][1], three.text[0][1]], 'the word where it stands with three');
-    assert.deepEqual([one.text[0][0], two.text[0][0], three.text[0][0]], ['WRITING.', 'WRITING..', 'WRITING...']);
-    // and with three it is the sign it was
+describe('a reel being made', () => {
+  const reel = JSON.parse(readFileSync(root('reels/volcano/reel.json'), 'utf8'));
+  const draws = drawersOf({ scenes: reel.scenes, drawings: reel.drawings });
+
+  it('says which step of the making it is at, in the order they happen', () => {
+    assert.deepEqual(STEPS.map(([, word]) => word), ['Read', 'Write', 'Record', 'Draw', 'Play'], 'the pictures nobody had are drawn while Peter records, and the reel waits for them after');
+    assert.deepEqual([{ state: 'writing' }, { state: 'writing', written: 2 }, { state: 'queued', ahead: 1 }, { state: 'recording', recorded: 1, lines: 6 }, { state: 'recording', drawing: 2 }, { state: 'ready' }, { state: 'unreachable' }, null].map(stepOf), [0, 1, 2, 2, 3, 4, null, null]);
+  });
+
+  it('shows the steps over the buttons it will have, which keep their room, so nothing moves when it can be played', () => {
+    const steps = stepsHtml(1);
+    assert.match(steps, /^<ol class="reel-steps" aria-label="Making it">/);
+    assert.deepEqual([...steps.matchAll(/<li data-step="(\w+)"([^>]*)>/g)].map(([, name, marks]) => `${name}${marks}`), ['read data-done', 'write aria-current="step"', 'record', 'draw', 'play']);
+    assert.equal([...steps.matchAll(/<svg class="ico"/g)].length, 5, 'each with its picture');
+    // the page of a reel being made has them, inside the row of its buttons; a made reel's page has none
+    const waiting = playerHtml(null, { waiting: { state: 'writing', who: 'Peter' } }), made = playerHtml('volcano');
+    assert.match(waiting, /<button class="reel-sound"[^>]*>[\s\S]*?<\/button>\n {4}<ol class="reel-steps" aria-label="Making it"><li data-step="read" aria-current="step">/);
+    assert.doesNotMatch(made, /reel-steps/);
+    assert.match(playerHtml(null, { waiting: { state: 'recording', who: 'Peter' } }), /<li data-step="record" aria-current="step">/, 'the step it is at when the page is drawn');
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.reel-keys \{ position: relative; \}\n\.reel-steps \{ display: none; \}\n\.reel\.is-waiting:not\(\.is-sorry\) \.reel-keys > button \{ visibility: hidden; \}\n\.reel\.is-waiting:not\(\.is-sorry\) \.reel-steps \{ position: absolute; inset: 0; display: flex;[^}]*padding: inherit;/, 'in the room of the buttons, inside their padding, at every size');
+    assert.match(css, /\n\.reel-steps li:not\(\[aria-current\]\) > span, \.reel-steps\.crowded span \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\); white-space: nowrap; \}/, 'only the word of the step it is at shows: the rest are said to a screen reader');
+    // where even that word will not fit (320 wide, the biggest OpenDyslexic spaced widest: 326 pixels in 253), only the pictures
+    const row = { classes: new Set(), width: 326, get scrollWidth() { return this.classes.has('crowded') ? 200 : this.width; }, clientWidth: 253, classList: { add(c) { row.classes.add(c); }, remove(c) { row.classes.delete(c); } } };
+    const keys = { children: [], querySelector: (at) => (at === ':scope > .reel-steps' ? row : null), classList: { add() {}, remove() {} } };
+    ReelPlayer.prototype.pairKeys.call({ keys });
+    assert.deepEqual([...row.classes], ['crowded']);
+    row.width = 240;
+    ReelPlayer.prototype.pairKeys.call({ keys });
+    assert.deepEqual([...row.classes], [], 'and back with its word where it fits again');
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /player\.pairKeys\(\); {3}\/\/ its word is wider or narrower than the last one's/, 'fitted again at each step');
+    // and the buttons are still paired as they will be (pairKeys counts only the buttons)
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /const shown = \[\.\.\.keys\.children\]\.filter\(\(button\) => button\.tagName === 'BUTTON' && button\.offsetWidth\);/);
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /stepTo\(stepOf\(play\)\);/, 'each time the service says how it is getting on');
+  });
+
+  it('draws the pictures on the easel one at a time, and into the strip in the order they come', () => {
+    const easel = new Easel();
+    assert.deepEqual(easel.at(0, 0), { placed: 0, i: null, k: 0, fly: 0 }, 'nothing to draw yet');
+    assert.deepEqual(easel.at(1, 1), { placed: 0, i: 0, k: 0, fly: 0 }, 'the first, as soon as it comes');
+    assert.deepEqual(easel.at(1, 1 + DRAW_S / 2), { placed: 0, i: 0, k: 0.5, fly: 0 }, 'half drawn');
+    assert.equal(easel.at(1, 1 + DRAW_S + HOLD_S + FLY_S / 2).fly, 0.5, 'then on its way to the strip');
+    assert.deepEqual(easel.at(1, 1 + DRAW_S + HOLD_S + FLY_S), { placed: 1, i: null, k: 0, fly: 0 }, 'in the strip');
+    // many at once (a page opened late), twice as fast, and every one in turn
+    const late = new Easel(), every = (DRAW_S + HOLD_S + FLY_S) / 2;
+    assert.deepEqual(late.at(4, 0), { placed: 0, i: 0, k: 0, fly: 0 });
+    assert.deepEqual(late.at(4, every * 3 + 0.01).placed, 3);
+    assert.deepEqual(new Easel().at(4, 0, { still: true }), { placed: 4, i: null, k: 0, fly: 0 }, 'held still, all at once');
+    assert.equal(late.at(2, 100).placed, 2, 'fewer than before (a reel written again): no more than there are');
+  });
+
+  it('draws Reelie at the easel, the strip with a frame for each scene written, and the one being recorded framed in gold', () => {
+    const draw = (opts) => { const g = fakeContext(); paintMaking(createKit(g), opts); return g; };
+    const writing = draw({ t: 1, step: 1, draws: draws.slice(0, 2), written: 3, easel: new Easel() });
+    const strip = framesOf(5);
+    assert.equal(strip.length, 5, 'room for five scenes from the first, so the strip does not grow at every one');
+    assert.ok(writing.rects.some((r) => r.x === strip[2][0] && r.y === strip[2][1] && r.w === strip[2][2] && r.c === '#3b4a66'), 'a scene written but not yet drawn: its frame, blank');
+    assert.ok(writing.rects.some((r) => r.x === strip[3][0] && r.y === strip[3][1] && r.c === '#1c2740'), 'one to come, darker');
+    assert.ok(writing.clips.length > 0, 'a picture drawn into the paper, only as far as the pencil has gone');
+    const gold = (g, [x, y, w]) => g.rects.some((r) => r.c === '#ffcc4d' && r.x === x - 2 && r.y === y - 2 && r.w === w + 4);
+    const recording = draw({ t: 0, step: 2, draws, written: draws.length, recorded: 2, easel: new Easel(), still: true });
+    const frames = framesOf(draws.length);
+    assert.ok(gold(recording, frames[2]), 'the scene Peter is recording');
+    assert.ok(!gold(recording, frames[1]) && !gold(recording, frames[3]), 'and no other');
+    assert.equal(framesOf(9).at(-1)[0] + framesOf(9).at(-1)[2] <= 320 - 12, true, 'nine fit across');
+    // a scene that will not draw (a thing the player has no picture of, and no drawing given) is its plain card
+    const [card] = drawersOf({ scenes: [{ title: 'Odd', caption: 'x', picture: { type: 'stage', place: 'kitchen', things: [{ id: 'z', is: 'zorblax', spot: 'left' }] } }] });
     const g = fakeContext();
-    createKit(g).sign('WRITING...', 160, 136, 16, '#ffcc4d');
-    assert.equal(JSON.stringify(g.rects), three.rects);
+    card(2, createKit(g));
+    assert.ok(g.texts.some((t) => t.str === 'ODD'), 'its name on it');
+  });
+
+  it('plays by itself once it can, when it was asked for and the browser lets it make a sound', () => {
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8'), notes = readFileSync(root('site/js/notes.js'), 'utf8');
+    // Make it, on the home page or beside a reel, asks for it as it goes to its page, as Simpler and Shorter do
+    assert.match(notes, /try \{ askToPlay\(sessionStorage, answer\.id\); \} catch \{[^}]*\}[^\n]*\n {6}location\.assign\(answer\.watch\);/);
+    assert.match(watch, /try \{ askToPlay\(sessionStorage, answer\.id\); \} catch \{[^}]*\}[^\n]*\n {8}location\.assign\(answer\.watch\);/);
+    // where the press on the page before does not carry over (Safari), a press on this one while it is made lets it, only for a reel asked for
+    assert.match(watch, /const woken = \(\) => \{\n {4}if \(!waiting \|\| !pressed \|\| may\) return;\n {4}player\.unlock\(\);\n {4}may = true;\n {2}\};/);
+    const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
+    assert.match(begin, /if \(early\) player\.start\(\);\n {4}else if \(itself\) whenSeen\(go\);/, 'not in a tab nobody is looking at');
+    assert.match(begin, /else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/, 'a poster pressed in Your reels, as before');
   });
 });
 
@@ -4223,7 +4291,7 @@ describe('a poster pressed in Your reels', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /try \{ pressed = askedToPlay\(sessionStorage, id\); \}/);
     assert.match(watch, /const mayPlay = pressed \? player\.soundAllowed\(\) : Promise\.resolve\(false\);/, 'asked while the reel is fetched');
-    assert.match(watch, /if \(early\) player\.start\(\);\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(may\) => \{ if \(may && player\.intro && !player\.player\?\.playing\) player\.start\(\); \}\);/);
+    assert.match(watch, /const go = \(\) => \{ if \(player\.intro && !player\.player\?\.playing\) player\.start\(\); \};\n {4}if \(early\) player\.start\(\);\n[^\n]*\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/);
   });
 
   it('shows no Play for the moment before it starts: the page is marked before it is drawn, and unmarked as soon as it is known', () => {
@@ -4728,7 +4796,7 @@ describe('what a screen reader says on the site', () => {
   it('takes Press Play out of the line a screen reader reads once the reel plays', () => {
     // it stayed there under the playing reel, for anyone reading the page again (round 139, Lee)
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(watch, /says\.textContent = waited \? READY : '';/, 'said when the reel is ready');
+    assert.match(watch, /says\.textContent = waited && !itself \? READY : '';/, 'said when the reel is ready, and does not play by itself');
     assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ if \(says\.textContent === READY\) says\.textContent = ''; \}\);/, 'and gone once it plays');
   });
 

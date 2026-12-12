@@ -7,7 +7,7 @@ import { EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
-import { HUSHED, keepStarts, posterName, READY, ROOM, STILL, waitingFor, waitingWords } from '../site/js/reels.js';
+import { HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords } from '../site/js/reels.js';
 import { sentWords } from '../site/js/send.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
@@ -307,11 +307,30 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <button class="reel-back" type="button"${keyOff}>Back</button>
     <button class="reel-play" type="button"${keyOff}><span class="on">Play</span><span>Pause</span><span>Again</span></button>
     <button class="reel-next" type="button"${keyOff}>Next</button>
-    <button class="reel-sound" type="button" aria-pressed="true"${keyOff}><span class="on">Sound on</span><span>Sound off</span></button>
+    <button class="reel-sound" type="button" aria-pressed="true"${keyOff}><span class="on">Sound on</span><span>Sound off</span></button>${waiting ? `
+    ${stepsHtml(stepOf({ state: waiting.state }))}` : ''}
   </div>
   <noscript><p class="reel-off">This reel needs JavaScript switched on to play.</p></noscript>
 </div>`;
 }
+
+/**
+ * The steps of making a reel (STEPS in site/js/reels.js), for under the picture of a reel being made, over the player's
+ * buttons while they are switched off (site.css): each a small picture, and its word, which only the step it is at shows.
+ * watch.js moves `aria-current` on as the making does.
+ */
+export function stepsHtml(at = 0) {
+  return `<ol class="reel-steps" aria-label="Making it">${STEPS.map(([name, word], i) => `<li data-step="${name}"${i === at ? ' aria-current="step"' : i < at ? ' data-done' : ''}>${keyIcon(STEP_ICONS[name])}<span>${word}</span></li>`).join('')}</ol>`;
+}
+
+/** The steps' pictures: a page of words, a pencil, a microphone, a picture and Play. */
+const STEP_ICONS = {
+  read: ['XXXXXXX...', 'X.....XX..', 'X.XXX.XXX.', 'X........X', 'X.XXXXXX.X', 'X........X', 'X.XXXXX..X', 'X........X', 'X.XXXXXX.X', 'X........X', 'XXXXXXXXXX'],
+  write: ['.......XX.', '......XXXX', '.....XXXX.', '....XXXX..', '...XXXX...', '..XXXX....', '.XXXX.....', '.XXX......', 'XXX.......', 'XX........'],
+  record: ['...XXXX...', '...XXXX...', '...XXXX...', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX..XX..XX', 'XXX....XXX', '.XXXXXXXX.', '....XX....', '..XXXXXX..'],
+  draw: ['XXXXXXXXXX', 'X........X', 'X.XX.....X', 'X.XX..X..X', 'X....XXX.X', 'X...XXXXXX', 'X..XXXXXXX', 'X.XXXXXXXX', 'XXXXXXXXXX'],
+  play: ['XX........', 'XXXX......', 'XXXXXX....', 'XXXXXXXX..', 'XXXXXXXXXX', 'XXXXXXXX..', 'XXXXXX....', 'XXXX......', 'XX........']
+};
 
 /** All a made reel's page may say under its picture while it waits, read by `who`, and once it can be played. */
 const waitRoom = (who) => [...waitingWords(who), READY, ROOM, STILL];

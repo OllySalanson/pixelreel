@@ -815,6 +815,25 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual(kept.drawings, { 'tea-bag': { rows: TEA_BAG } });
   });
 
+  it('gives the scenes of a reel being written their pictures as they come, for its page to draw while it waits', async () => {
+    const { reels } = service({ 'tea-bag': teaBag });
+    const begun = await reels.begin('Bees');
+    const reel = bees([{ id: 'b', is: 'bees', spot: 'right' }]);
+    assert.equal(await reels.sketches(begun.id, 'writing'), null, 'none written whole yet');
+    reels.note(begun.id, { title: 'Bees', scenes: 1, done: reel.scenes });
+    await new Promise((done) => setTimeout(done, 20));
+    const sketch = await reels.sketches(begun.id, 'writing');
+    assert.deepEqual(sketch.drawings, { bee: { rows: BEE, colours: { W: '#dff3ff' } } }, "the bank's bee, as the written reel will have it");
+    assert.equal(sketch.scenes[0].picture.things[0].is, 'bee');
+    assert.deepEqual(Object.keys(sketch.scenes[0]), ['title', 'caption', 'picture'], 'and nothing of a scene but its picture and the words on it');
+    assert.match(sketch.mark, /^[\w-]{12}$/);
+    await reels.write(begun.id, reel);
+    const written = await reels.sketches(begun.id, 'queued');
+    assert.deepEqual([written.scenes.length, written.drawings.bee.rows], [reel.scenes.length, BEE], 'once it is written, from the reel itself');
+    await reels.idle();
+    assert.equal(await reels.sketches(begun.id, 'ready'), null, 'and none once it is made: it plays');
+  });
+
   it('gives a reel written on the website its pictures too, and leaves the cards alone', async () => {
     const { reels, asked } = service({ 'tea-bag': teaBag });
     const begun = await reels.begin('Bees');

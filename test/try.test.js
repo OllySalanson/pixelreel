@@ -10,7 +10,7 @@ import { ReelError } from '../src/reel.js';
 import { createService } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ABOUT_MAX, AGAIN, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, writtenSoFar } from '../service/try.mjs';
+import { ABOUT_MAX, AGAIN, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, writtenSoFar } from '../service/try.mjs';
 import { createWriter, PAGE_READER, PAGE_TOKENS } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-try-'));
@@ -145,16 +145,22 @@ describe('what a visitor asks for', () => {
     }
   });
 
-  it('reads how far a reel has got from as much of it as is written', () => {
-    assert.deepEqual(writtenSoFar(''), { title: null, scenes: 0 });
-    assert.deepEqual(writtenSoFar('Here you are:\n```json\n{"format": "pixelreel/1", "title": "How a \\"mortg'), { title: null, scenes: 0 }, 'a title is not one until it is finished');
+  it('reads how far a reel has got from as much of it as is written, and the scenes written whole', () => {
+    assert.deepEqual(writtenSoFar(''), { title: null, scenes: 0, done: [] });
+    assert.deepEqual(writtenSoFar('Here you are:\n```json\n{"format": "pixelreel/1", "title": "How a \\"mortg'), { title: null, scenes: 0, done: [] }, 'a title is not one until it is finished');
     const start = '{"format": "pixelreel/1", "title": "How a \\"mortgage\\" works", "scenes": [{"title": "Hello", "caption": "It is a loan.", "say": "A mortgage is a loan."}, {"title": "Two", ';
-    assert.deepEqual(writtenSoFar(start), { title: 'How a "mortgage" works', scenes: 1 });
-    assert.deepEqual(writtenSoFar(`${start}"caption": "You pay it`), { title: 'How a "mortgage" works', scenes: 1 }, 'nor is a scene until its caption is');
-    assert.deepEqual(writtenSoFar(`${start}"caption": "You pay it back.", "picture": {"type": "chat", "title": "Bank"}}]}`), { title: 'How a "mortgage" works', scenes: 2 });
-    assert.deepEqual(writtenSoFar('{"scenes": [{"title": "Hello", "caption": "One."}], "title": "Late"}'), { title: null, scenes: 1 }, "a scene's title is never taken for the reel's");
+    const hello = { title: 'Hello', caption: 'It is a loan.', say: 'A mortgage is a loan.' };
+    assert.deepEqual(writtenSoFar(start), { title: 'How a "mortgage" works', scenes: 1, done: [hello] });
+    assert.deepEqual(writtenSoFar(`${start}"caption": "You pay it`), { title: 'How a "mortgage" works', scenes: 1, done: [hello] }, 'nor is a scene until its caption is');
+    // a scene is written whole once its last brace has come, braces and quotes in its words and pictures and all
+    const two = { title: 'Two', caption: 'You pay it back {in time}.', picture: { type: 'chat', title: 'Bank "and" you', messages: [{ from: 'Bank', text: 'Pay ]} by May' }] } };
+    const both = `${start}${JSON.stringify(two).slice(15)}`;
+    assert.deepEqual(writtenSoFar(both.slice(0, -1)), { title: 'How a "mortgage" works', scenes: 2, done: [hello] }, 'one brace short of whole');
+    assert.deepEqual(writtenSoFar(`${both}]}`), { title: 'How a "mortgage" works', scenes: 2, done: [hello, two] });
+    assert.deepEqual(writtenSoFar('{"scenes": [{"title": "Hello", "caption": "One."}], "title": "Late"}'), { title: null, scenes: 1, done: [{ title: 'Hello', caption: 'One.' }] }, "a scene's title is never taken for the reel's");
     assert.equal(writtenSoFar(`{"title": "${'x'.repeat(200)}"`).title.length, 80);
-    assert.deepEqual(writtenSoFar('{"cannot": "That page would not load."}'), { title: null, scenes: 0 });
+    assert.deepEqual(writtenSoFar('{"cannot": "That page would not load."}'), { title: null, scenes: 0, done: [] });
+    assert.deepEqual(scenesSoFar('{"scenes": [{"title": "One", "caption": "x"}, 7, {"title": "Two", "caption": "y"}, {"title": "Th'), [{ title: 'One', caption: 'x' }, { title: 'Two', caption: 'y' }], 'only scenes: anything else in the list is passed over');
   });
 
   it('takes a reel to be in English unless it is asked for in a language Peter can read here', () => {
@@ -244,7 +250,8 @@ describe('the writer', () => {
     const two = { ...tea, scenes: [tea.scenes[0], { title: 'Pour', caption: 'Pour it.', say: 'Pour it out.', picture: { type: 'chat', title: 'Tea?', messages: [{ from: 'Sam', text: 'Tea?' }] } }] };
     const told = [];
     assert.deepEqual(await createWriter({ client: fakeClient(reply(JSON.stringify(two))) })(words('tea'), { onProgress: (so) => told.push(so) }), two);
-    assert.deepEqual(told, [{ title: 'Tea', scenes: 0 }, { title: 'Tea', scenes: 1 }, { title: 'Tea', scenes: 2 }], 'its name, then each scene as it is finished, and only when there is news');
+    assert.deepEqual(told.map(({ title, scenes, done }) => [title, scenes, done.length]), [['Tea', 0, 0], ['Tea', 1, 0], ['Tea', 1, 1], ['Tea', 2, 1], ['Tea', 2, 2]], 'its name, then each scene as its caption is finished and as it is written whole, and only when there is news');
+    assert.deepEqual(told.at(-1).done, two.scenes, 'the scenes themselves, for their pictures');
     await createWriter({ client: fakeClient(reply(JSON.stringify(tea))) })(words('tea'));   // nobody need be listening
   });
 
@@ -655,7 +662,7 @@ describe('make it right here, over HTTP', () => {
     await reels.idle();
     return reels.status(id);
   };
-  const playOf = async (id) => (await fetch(`${local}/r/${id}/play.json`)).json();
+  const playOf = async (id, ask = '') => (await fetch(`${local}/r/${id}/play.json${ask}`)).json();
 
   it('says where to watch at once, and has Claude write the reel while the visitor waits there', async () => {
     let release;
@@ -673,6 +680,15 @@ describe('make it right here, over HTTP', () => {
     assert.match(await (await fetch(`${local}/r/${id}`)).text(), /<h2 id="own-title">Want one of your own\?<\/h2>[\s\S]*?<a class="btn btn-gold btn-big" href="\/#make">Make a pixel reel<\/a>/);
     calls.at(-1)[1].onProgress({ title: 'Tea', scenes: 3 });
     assert.deepEqual(await playOf(id).then((p) => [p.state, p.title, p.written]), ['writing', 'Tea', 3], 'which is told its name and how many scenes are written, as Claude writes them');
+    // and the pictures of the scenes written whole, for its own page (which says the mark of those it has) to draw while it waits
+    assert.equal((await playOf(id, '?seen=')).pictures, undefined, 'none whole yet');
+    calls.at(-1)[1].onProgress({ title: 'Tea', scenes: 3, done: tea.scenes });
+    await new Promise((done) => setTimeout(done, 20));
+    const sketched = (await playOf(id, '?seen=')).pictures;
+    assert.deepEqual(sketched.scenes, tea.scenes.map(({ title, caption, picture }) => ({ title, caption, picture })), 'each its title, caption and picture: not what Peter will say');
+    assert.deepEqual(sketched.drawings, {});
+    assert.deepEqual((await playOf(id, `?seen=${sketched.mark}`)).pictures, { mark: sketched.mark }, 'only their mark to a page that has them');
+    assert.equal((await playOf(id)).pictures, undefined, 'and nothing to the player in a chat, which does not ask');
     const page = await fetch(`${local}${watch}`);
     assert.equal(page.status, 200);
     assert.match(await page.text(), /<h1 class="sr-only" id="watch-title">Your reel<\/h1>/);

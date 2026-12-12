@@ -165,6 +165,11 @@ async function handleReel(req, res, id, rest, context) {
     if (early?.drawing) play.drawing = early.drawing;   // it could be played but for the pictures still being drawn for it: how many
     // while it is written, how many scenes so far, and its name once it has one; while it waits its turn, how many jobs are before it
     if (status.state === 'writing' || status.state === 'queued') Object.assign(play, reels.progress(id));
+    // and for the reel's own page, which says which it has drawn (?seen=, the mark of the pictures it has, or nothing): the
+    // pictures of its scenes, as far as they are known, to draw while it waits; only their mark if it has them already
+    const seen = new URL(req.url, baseUrl).searchParams.get('seen');
+    const pictures = seen === null ? null : await reels.sketches(id, status.state);
+    if (pictures) play.pictures = pictures.mark === seen ? { mark: pictures.mark } : pictures;
     // a reel made from the notes left on another: the one before it, while it is there to go back to
     const before = status.follows ? await reels.status(status.follows) : null;
     if (before) play.follows = { id: before.id, title: before.title, watch: `${baseUrl}/r/${before.id}` };

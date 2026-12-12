@@ -6,7 +6,7 @@
 // box is kept on this device until its reel is made. Its markup is notesHtml in service/site.mjs.
 import { calm } from './calm.js';
 import { count } from './count.js';
-import { endAtWord } from './reels.js';
+import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, base64Of, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, GivenError, givenFrom, isLink, isVideoLink, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
@@ -605,6 +605,7 @@ export function startNotes(id, { first = false } = {}) {
       draw();
       grow();
       await step('reel_begun');   // before the page is left, or it is lost
+      try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       location.assign(answer.watch);
     } catch (err) {
       step('make_failed');

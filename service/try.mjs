@@ -175,7 +175,44 @@ export function writtenSoFar(text) {
   } catch {
     // an escape Claude has only half written: the title is not there yet
   }
-  return { title, scenes: (text.match(new RegExp(`"caption"\\s*:\\s*${quoted}`, 'g')) ?? []).length };
+  return { title, scenes: (text.match(new RegExp(`"caption"\\s*:\\s*${quoted}`, 'g')) ?? []).length, done: scenesSoFar(text) };
+}
+
+/**
+ * The scenes of a reel Claude is still writing that are written whole, from as much of its
+ * reply as has arrived: each one read as it is, once its closing brace has come, for the
+ * reel's page to draw their pictures while it waits. A scene that will not read is left out.
+ */
+export function scenesSoFar(text) {
+  const start = /"scenes"\s*:\s*\[/.exec(text);
+  if (!start) return [];
+  const done = [];
+  let depth = 0, from = -1, quoted = false, escaped = false;
+  for (let i = start.index + start[0].length; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === '{' || c === '[') {
+      if (depth === 0 && c === '{') from = i;
+      depth++;
+    } else if (c === '}' || c === ']') {
+      if (depth === 0) break;   // the end of the scenes
+      depth--;
+      if (depth === 0 && from >= 0) {
+        try {
+          const scene = JSON.parse(text.slice(from, i + 1));
+          if (scene && typeof scene === 'object' && !Array.isArray(scene)) done.push(scene);
+        } catch {
+          // not a scene that reads: the page does without its picture
+        }
+        from = -1;
+      }
+    }
+  }
+  return done;
 }
 
 /** What each language Peter can read is called by the people who speak it, for the box's choice of language. */
