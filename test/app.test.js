@@ -97,11 +97,12 @@ function worker(site = {}) {
     await Promise.all(waits);
   };
   /** Asks the worker for an address, as a page would. Resolves to its answer, or null if it leaves the request alone. */
-  const ask = (path, { mode = 'no-cors', method = 'GET', headers = {}, preload = undefined, request = null } = {}) => {
+  const ask = (path, { mode = 'no-cors', method = 'GET', headers = {}, preload = undefined, request = null, client = '' } = {}) => {
     let answer = null;
     const waits = [];
     handlers.fetch({
       request: request ?? { url: path.startsWith('http') ? path : ORIGIN + path, method, mode, headers: new Headers(headers) },
+      ...(mode === 'navigate' ? { resultingClientId: client } : { clientId: client }),
       preloadResponse: preload, respondWith: (given) => { answer = given; }, waitUntil: (work) => waits.push(work)
     });
     return answer && Object.assign(answer, { settled: () => Promise.all(waits) });
@@ -194,6 +195,47 @@ describe('the service worker', () => {
     release();
     await answer.settled();
     assert.equal(await titleOf(await (await caches.open('pixelreel-pages-1')).match('/claude')), 'Add it, new');
+  });
+
+  it('waits for a fresh script or styles however slow the service is, and hands over the kept copy only with no connection', async () => {
+    for (const file of ['/site/js/mine.js', '/site/css/site.css']) {
+      const { world, timers, ask, release } = worker({ [file]: 'old' });
+      await ask(file, { client: 'home' });
+      world.site[file] = 'new';
+      world.slow.add(file);
+      const answer = ask(file, { client: 'home' });
+      for (let turn = 0; turn < 20; turn++) await new Promise((soon) => setImmediate(soon));
+      assert.deepEqual(timers, [], `${file}: no clock is set that could run out before the service answers (here, after five seconds or more), or a page could run some old files beside new ones`);
+      release();
+      assert.equal(await (await answer).text(), 'new', file);
+      world.online = false;
+      const offline = ask(file, { client: 'home' });
+      release();
+      assert.equal(await (await offline).text(), 'new', `${file}: the kept copy when the fetch fails`);
+    }
+  });
+
+  it('gives a page shown from its kept copy the scripts and styles it was kept with, and a picture still only waits four seconds', async () => {
+    const files = ['/site/js/mine.js', '/site/css/site.css', '/site/art/logo.png'];
+    const { world, timers, visit, ask, release } = worker({ '/': PAGE('Home'), ...Object.fromEntries(files.map((file) => [file, 'old'])) });
+    await visit('/', { client: 'first' });
+    for (const file of files) await ask(file, { client: 'first' });
+    world.site['/'] = PAGE('Home, new');
+    for (const file of files) world.site[file] = 'new';
+    world.slow.add('/');
+    const home = visit('/', { client: 'slow' });
+    while (!timers.length) await new Promise((soon) => setImmediate(soon));
+    timers.shift().run();
+    assert.equal(await titleOf(await home), 'Home', 'the old page');
+    assert.equal(await (await ask('/site/js/mine.js', { client: 'slow' })).text(), 'old', 'with its old script, though the new one could be had');
+    assert.equal(await (await ask('/site/css/site.css', { client: 'slow' })).text(), 'old', 'and its old styles');
+    world.slow.add('/site/art/logo.png');
+    const picture = ask('/site/art/logo.png', { client: 'slow' });
+    while (!timers.length) await new Promise((soon) => setImmediate(soon));
+    assert.equal(timers[0].ms, 4000);
+    release();
+    assert.equal(await (await picture).text(), 'new');
+    assert.equal(await (await ask('/site/js/mine.js', { client: 'another' })).text(), 'new', "another page's scripts are the service's own");
   });
 
   it('shows the kept copy when the service is in trouble', async () => {
