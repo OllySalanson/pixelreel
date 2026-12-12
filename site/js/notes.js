@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, base64Of, BOX_ASKS, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
@@ -278,8 +278,11 @@ export function noteRequest(id, notes, { first = false, storage = null, data = n
  */
 export const FILE_SAYS = ['It goes to Claude to write your reel.', 'Pixel Reel does not keep it.'];
 
-/** What the page says when a second photo or PDF takes the place of the first: a reel is made from one. */
-export const ONE_FILE_SAYS = 'One photo or PDF for a reel. This one took the place of the first.';
+/** What the page says when a second photo or document takes the place of the first: a reel is made from one. */
+export const ONE_FILE_SAYS = 'One photo or document for a reel. This one took the place of the first.';
+
+/** What kind of file is clipped on, from the type it is sent as (fileGiven in given.js): 'pdf', 'docx' or 'picture', as it is counted too. */
+export const fileKindOf = (type) => (type === 'application/pdf' ? 'pdf' : type === DOCX_TYPE ? 'docx' : 'picture');
 
 /** True when there is something to make a reel from: a link, a photo or a PDF, or words in the line. */
 /** What the line is for beside a reel, and on the home page once a link, a photo or a PDF is given with it (the line's hint in notesHtml, service/site.mjs). */
@@ -485,13 +488,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     return item;
   }
 
-  /** The photo or PDF, and what happens to it. */
+  /** The photo, PDF or Word document, and what happens to it. */
   function clipItem() {
-    const pdf = clipped.type === 'application/pdf', what = pdf ? 'PDF' : 'Photo';
-    const item = el('li', 'mynotes-note is-file'), words = el('p', null, pdf ? clipped.name || what : what);
+    const kind = fileKindOf(clipped.type), what = { pdf: 'PDF', docx: 'Document', picture: 'Photo' }[kind];
+    const item = el('li', 'mynotes-note is-file'), words = el('p', null, kind === 'picture' ? what : clipped.name || what);
     const told = el('p', 'mynotes-file-says');
     told.append(el('span', 'whole', FILE_SAYS[0]), ' ', el('span', 'whole', FILE_SAYS[1]));
-    const remove = cross(`Remove this ${pdf ? 'PDF' : 'photo'}`);
+    const remove = cross(`Remove this ${kind === 'pdf' ? 'PDF' : what.toLowerCase()}`);
     item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, remove);   // read in that order: what it is, what happens to it, its X
     remove.addEventListener('click', () => {
       clipped = null;
@@ -723,7 +726,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     busy = true;
     settle();
     says.textContent = 'One moment.';
-    step('make_pressed', { how, notes: notes.length, file: clip ? (clip.type === 'application/pdf' ? 'pdf' : 'picture') : 'none', ...(draws.length ? { drawing: drawing() } : {}) });
+    step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(draws.length ? { drawing: drawing() } : {}) });
     try {
       const data = clip ? await base64Of(clip.file) : null;
       const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(noteRequest(id, notes, { first, storage, data, effort: drawing() })) });
@@ -826,8 +829,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
     if (held.file) {
       const second = Boolean(clipped);
-      clipped = { file: held.file, type: held.type, name: file.name ?? '', thumb: held.type === 'application/pdf' ? null : await thumbOf(held.file) };
-      stepOnce('file_added', { file: held.type === 'application/pdf' ? 'pdf' : 'picture' });
+      clipped = { file: held.file, type: held.type, name: file.name ?? '', thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(held.file) : null };
+      stepOnce('file_added', { file: fileKindOf(held.type) });
       draw();
       // A second one took the first one's place without a word: a letter's second page, photographed after its first,
       // left the box saying Photo as before, and the reel was made from the second page alone (overnight round 5,

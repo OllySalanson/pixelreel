@@ -1,8 +1,9 @@
 // Make it right here: what the service needs to take a visitor's request for a reel, whether
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
-// explain: a link or a few words, some writing, a PDF or a picture.
+// explain: a link or a few words, some writing, a PDF, a Word document or a picture.
 import { ABOUT_MAX, CHAIN_MAX, EFFORTS, fewWords, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { DocxError, wordsOfDocx } from './docx.mjs';
 
 export { ABOUT_MAX, CHAIN_MAX, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX };
 
@@ -125,16 +126,24 @@ export function againTitle(title, how, { remade = false } = {}) {
   return `${base}${/[?!.]$/.test(base) ? ' ' : ': '}${words.join(' and ')}`;
 }
 
-const UNREADABLE_FILE = 'Pixel Reel can read a PDF, a photo, or plain writing. Save that as a PDF, then give it again.';
+const UNREADABLE_FILE = 'Pixel Reel can read a PDF, a Word document, a photo, or plain writing. Save that as a PDF, then give it again.';
+
+/** What is said of a Word document that is too much for one reel: as of pasted writing, since that is what it is taken as. */
+const TOO_MUCH = 'That is too much for one reel. Give it less: a few pages at most.';
+
+/** What is said of a Word document that cannot be read (locked or broken), or that has no words in it (pictures alone). */
+const UNREADABLE_WORD = 'That Word document could not be read. Save it as a PDF, then give it again.';
+const WORDLESS_WORD = 'That Word document has no words in it to read. Save it as a PDF, then give it again.';
 
 /**
  * A file the visitor gave, from its own bytes, which must begin as a PDF ({ kind: 'pdf', data })
- * or a picture ({ kind: 'picture', type, data }) does, whatever it is called, or a TryError
- * saying why it will not do. `data` is base64, as the Claude API takes it.
+ * or a picture ({ kind: 'picture', type, data }) does, whatever it is called, or be a Word
+ * document ({ kind: 'docx', text }: its words, read here, as plain writing is: wordsOfDocx), or
+ * a TryError saying why it will not do. `data` is base64, as the Claude API takes it.
  */
 export function fileOf(bytes) {
   const kind = fileKind(bytes);
-  if (!kind) throw new TryError(UNREADABLE_FILE);
+  if (!kind) return docxOf(bytes);
   if (kind === 'application/pdf') {
     if (bytes.length > PDF_MAX) throw new TryError('That file is too big. Give it a shorter one, or only the pages that matter.');
     return { kind: 'pdf', data: bytes.toString('base64') };
@@ -142,6 +151,32 @@ export function fileOf(bytes) {
   if (bytes.length > PICTURE_MAX) throw new TryError('That picture is too big. Try a smaller one, or a screenshot.');
   return { kind: 'picture', type: kind, data: bytes.toString('base64') };
 }
+
+/** A Word document's words ({ kind: 'docx', text }), tidied as pasted writing is and held to the same length, or a TryError. */
+function docxOf(bytes) {
+  if (bytes.length > PDF_MAX) throw new TryError('That file is too big. Give it a shorter one, or only the pages that matter.');
+  let words;
+  try {
+    words = wordsOfDocx(bytes, { most: TEXT_MAX * 2 });
+  } catch (err) {
+    if (!(err instanceof DocxError)) throw err;
+    throw new TryError(err.why === 'big' ? TOO_MUCH : UNREADABLE_WORD);
+  }
+  if (words === null) throw new TryError(UNREADABLE_FILE);
+  if (!words.trim()) throw new TryError(WORDLESS_WORD);
+  return { kind: 'docx', text: tidyText(words) };
+}
+
+/** A file given by itself, with nothing asked of it: a Word document is its words, as if they had been pasted (kind 'text'). */
+const alone = (file) => (file.kind === 'docx' ? { kind: 'text', text: file.text } : file);
+
+/** A TryError if the notes and the Word document given with them are, together, more than one piece of writing may be. */
+function together(notes, file) {
+  if (file?.kind === 'docx' && [...notes, file.text].join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
+}
+
+/** What a file the visitor gave is called, to Claude, and in the notes kept with its reel: a PDF and a Word document are both a document. */
+export const called = (file) => (file.kind === 'picture' ? 'picture' : 'document');
 
 /** A file that came inside JSON, as { data } (its bytes in base64), with notes beside it: see fileOf. */
 function fileIn(file) {
@@ -156,10 +191,12 @@ function fileIn(file) {
  * written again simpler or shorter: { kind: 'again', id, how }) or { next, notes } (the notes
  * left on a reel, for the next reel to answer: { kind: 'follow', id, notes }), or { notes }
  * alone (the notes left in the box on the home page, for a first reel: { kind: 'notes', notes }); anything else
- * is a file's own bytes (fileOf: { kind: 'pdf', data } or { kind: 'picture', type, data }).
- * Notes may come with one file, a PDF or a picture clipped to them: { file: { data } }, its
+ * is a file's own bytes (fileOf: { kind: 'pdf', data } or { kind: 'picture', type, data }, or
+ * a Word document's words as writing: { kind: 'text', text }).
+ * Notes may come with one file, a PDF, a Word document or a picture clipped to them: { file: { data } }, its
  * bytes in base64. It goes with them as `file` (as fileOf gives it), and then there need be
- * no notes at all; a file with no notes and no reel before it is the file alone. Any of the
+ * no notes at all; a file with no notes and no reel before it is the file alone. A Word
+ * document and the notes with it are, together, no longer than one piece of writing may be. Any of the
  * JSON ones may say how much drawing the reel is to have (`effort`), which is not Claude's
  * business: the service takes it off before the writer is asked (handleTry in server.mjs).
  */
@@ -173,12 +210,15 @@ export function sourceOf(type, bytes) {
     if (body?.next !== undefined) {
       // the next reel, made from the notes left on this one (the service finds the chain of reels before it, in service/server.mjs)
       if (typeof body.next !== 'string' || !/^[A-Za-z0-9_-]{22}$/.test(body.next)) throw new TryError('That reel cannot be followed.');
-      return { kind: 'follow', id: body.next, notes: tidyNotes(body.notes, { orNone: Boolean(file) }), ...withFile, ...drawn };
+      const notes = tidyNotes(body.notes, { orNone: Boolean(file) });
+      together(notes, file);
+      return { kind: 'follow', id: body.next, notes, ...withFile, ...drawn };
     }
     if (body?.notes !== undefined || file) {
       // a first reel, from the notes left in the box on the home page: there is no reel before it
       const notes = tidyFirstNotes(body.notes, { orNone: Boolean(file) });
-      if (!notes.length) return { ...file, language: body.language, narrator: body.narrator, ...drawn };   // the file alone, as if its own bytes had been sent
+      together(notes, file);
+      if (!notes.length) return { ...alone(file), language: body.language, narrator: body.narrator, ...drawn };   // the file alone, as if its own bytes had been sent
       return { kind: 'notes', notes, ...withFile, language: body.language, narrator: body.narrator, ...drawn };
     }
     if (body?.again !== undefined) {
@@ -190,7 +230,7 @@ export function sourceOf(type, bytes) {
     if (typeof body?.text === 'string') return { kind: 'text', text: tidyText(body.text), language: body.language, narrator: body.narrator, ...drawn };
     return { kind: 'words', about: tidyAbout(body?.about), language: body?.language, narrator: body?.narrator, ...drawn };
   }
-  return fileOf(bytes);
+  return alone(fileOf(bytes));
 }
 
 /**

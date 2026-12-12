@@ -251,7 +251,7 @@ describe('the box', () => {
   it('says so when a second photo or PDF takes the place of the first', () => {
     // overnight round 5, someone who makes a reel of every letter and bill: a letter's second page, photographed after its
     // first, left the list saying Photo as before, and the reel was made from the second page alone, without a word
-    assert.equal(ONE_FILE_SAYS, 'One photo or PDF for a reel. This one took the place of the first.');
+    assert.equal(ONE_FILE_SAYS, 'One photo or document for a reel. This one took the place of the first.');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /const second = Boolean\(clipped\);\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
     assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');

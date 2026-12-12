@@ -4,7 +4,7 @@
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
-import { BOX_ASKS, EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { BOX_ASKS, DOCX_TYPE, EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
@@ -443,11 +443,11 @@ export function notesHtml(first = false, { shown = false, draws = false, again =
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
     <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? BOX_ASKS.first : BOX_ASKS.next}"></textarea>
     <div class="mynotes-keys">
-      ${key('file', 'file', 'Add a photo or a PDF', ' type="button"')}
+      ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
     </div>
-    <input id="mynotes-files" type="file" accept="application/pdf,image/*" hidden>
+    <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" hidden>
   </form>${draws && !first ? `
   <div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">
     <span class="mynotes-draw-title" id="mynotes-draw-title">Drawing</span>
@@ -602,7 +602,7 @@ export function appManifest({ files = false } = {}) {
       enctype: 'multipart/form-data',
       params: {
         title: 'title', text: 'text', url: 'url',
-        ...(files ? { files: [{ name: 'file', accept: ['application/pdf', 'image/*', 'text/plain', '.pdf', '.txt', '.md'] }] } : {})
+        ...(files ? { files: [{ name: 'file', accept: ['application/pdf', 'image/*', 'text/plain', DOCX_TYPE, '.pdf', '.txt', '.md', '.docx'] }] } : {})
       }
     }
   };

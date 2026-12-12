@@ -58,8 +58,11 @@ export function readEffort(storage) {
   }
 }
 
-/** The biggest PDF, in bytes. How much of it Claude will read is counted in the service (service/writer.mjs). */
+/** The biggest PDF, in bytes. How much of it Claude will read is counted in the service (service/writer.mjs). A Word document may be as big, and its words are held to TEXT_MAX (service/try.mjs). */
 export const PDF_MAX = 10 * 1024 * 1024;
+
+/** What a Word document (.docx) is, as a browser says it. */
+export const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 /** The biggest picture, in bytes. The page makes a phone's photo smaller than this before sending it. */
 export const PICTURE_MAX = 5 * 1024 * 1024;
@@ -73,7 +76,7 @@ export const PICTURE_SIDE = 2000;
 const SAYS = {
   nothing: 'Say what you want explained.',
   long: 'That is too much for one reel. Give it less: a few pages at most.',
-  other: 'Pixel Reel can read a PDF, a photo, or plain writing. Save that as a PDF, then give it again.',
+  other: 'Pixel Reel can read a PDF, a Word document, a photo, or plain writing. Save that as a PDF, then give it again.',
   sound: 'Pixel Reel cannot listen to a recording. If it has a transcript, paste that here.',
   word: 'Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF.',
   sheet: 'Pixel Reel cannot open a spreadsheet. Copy the part that matters and paste it here.',
@@ -81,6 +84,7 @@ const SAYS = {
   closed: 'That site does not let Pixel Reel read it. Paste its words here instead.',
   pdfLink: 'That is a link to a PDF. Download it, then clip it on with the paperclip.',
   bigPdf: 'That PDF is too big. Give it a shorter one, or only the pages that matter.',
+  bigWord: 'That Word document is too big. Give it a shorter one, or only the pages that matter.',
   bigPicture: 'That picture is too big. Try a smaller one, or a screenshot.'
 };
 
@@ -192,9 +196,10 @@ export function fileKind(bytes) {
 }
 
 /**
- * What to say of a file that is not a PDF, a picture or plain writing, going by what the browser
- * says it is, or its name: a recording, a video, a Word file and a spreadsheet each have their
- * own way in, and anything else can be saved as a PDF.
+ * What to say of a file that is not a PDF, a Word document (.docx), a picture or plain
+ * writing, going by what the browser says it is, or its name: a recording, a video, a Word file
+ * that cannot be opened (an old .doc, or one locked with a password) and a spreadsheet each
+ * have their own way in, and anything else can be saved as a PDF.
  */
 function otherSays(file) {
   const type = file.type ?? '', name = file.name ?? '';
@@ -204,6 +209,14 @@ function otherSays(file) {
   if (/spreadsheetml|ms-excel|opendocument\.spreadsheet/.test(type) || /\.(xlsx?|xlsm|ods|numbers)$/i.test(name)) return SAYS.sheet;
   return SAYS.other;
 }
+
+/**
+ * True for a file that is a Word document (.docx): it begins as a zip does (`head`, its first
+ * bytes), and the browser says it is one, or its name does. A spreadsheet or slides are zips
+ * too, so those are told apart here, before they are sent; the service reads the document's
+ * words, and makes sure of what it is (service/docx.mjs).
+ */
+export const isDocx = (file, head) => starts(head, 0x50, 0x4b, 0x03, 0x04) && (file.type === DOCX_TYPE || /\.docx$/i.test(file.name ?? ''));
 
 /** True for a file that is plain writing, going by what the browser says it is, or its name. */
 const isWriting = (file) => /^text\//.test(file.type) || /\.(txt|text|md|markdown|csv|html?|json|rtf)$/i.test(file.name ?? '');
@@ -305,15 +318,20 @@ export function languageFor(preferred = [], offered = []) {
 
 /**
  * A file someone chose, dropped, pasted or shared, as it will be sent: { type, file } for a
- * PDF or a picture, the picture made smaller first by `shrink` (a browser's job: see
+ * PDF, a Word document or a picture, the picture made smaller first by `shrink` (a browser's job: see
  * maker.js) when it is a big one; or { words } for a file of plain writing. Throws a
  * GivenError, to show the person, for anything else, or for one that is too big.
  */
 export async function fileGiven(file, { shrink = null } = {}) {
-  const kind = fileKind(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head);
   if (kind === 'application/pdf') {
     if (file.size > PDF_MAX) throw new GivenError(SAYS.bigPdf);
     return { type: kind, file };
+  }
+  if (isDocx(file, head)) {
+    // its words are read by the service, which says if there are too many of them
+    if (file.size > PDF_MAX) throw new GivenError(SAYS.bigWord);
+    return { type: DOCX_TYPE, file };
   }
   if (kind || /^image\//.test(file.type)) {
     // a phone's photo is several megabytes: a smaller copy uploads faster and reads just as well
@@ -338,7 +356,7 @@ export async function base64Of(file) {
 
 /**
  * What to send the service (the headers and body of a POST to /try) for what was given:
- * { words } or { file }. A PDF or a picture goes as it is, the picture made smaller first by
+ * { words } or { file }. A PDF, a Word document or a picture goes as it is, the picture made smaller first by
  * `shrink` (a browser's job: see maker.js) when it is a big one; a file of plain writing
  * goes as its words. `language` is the language the reel is asked for in, if not English,
  * and `narrator` who is asked to read it, by first name, if not Peter.

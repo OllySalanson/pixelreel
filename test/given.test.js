@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ABOUT_MAX, base64Of, canTake, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, nameOf, PDF_MAX, PICTURE_MAX, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, base64Of, canTake, DOCX_TYPE, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, nameOf, PDF_MAX, PICTURE_MAX, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
+import { docx, para } from './word.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
@@ -147,7 +149,7 @@ describe('a file, as it will be sent', () => {
     assert.deepEqual(await fileGiven(photo, { shrink }), { type: 'image/jpeg', file: small });
     assert.deepEqual(shrunk, [photo]);
     assert.deepEqual(await fileGiven(new File(['Dear Sam,\nPay up.'], 'letter.txt', { type: 'text/plain' })), { words: 'Dear Sam,\nPay up.' });
-    for (const [bad, why] of [[file('a.zip', 'application/zip', Buffer.from('PK\u0003\u0004')), /PDF, a photo, or plain writing/], [file('big.pdf', 'application/pdf', PDF, PDF_MAX + 1), /PDF is too big/], [file('big.png', 'image/png', PNG, PICTURE_MAX + 1), /picture is too big/]]) {
+    for (const [bad, why] of [[file('a.zip', 'application/zip', Buffer.from('PK\u0003\u0004')), /a PDF, a Word document, a photo, or plain writing/], [file('big.pdf', 'application/pdf', PDF, PDF_MAX + 1), /PDF is too big/], [file('big.png', 'image/png', PNG, PICTURE_MAX + 1), /picture is too big/]]) {
       await assert.rejects(fileGiven(bad), (err) => err instanceof GivenError && why.test(err.message));
     }
   });
@@ -237,7 +239,18 @@ describe('what the page sends for it', () => {
     const heic = file('IMG_0001.heic', 'image/heic', Buffer.from('\u0000\u0000\u0000\u0018ftypheic'));
     const shrunk = new Blob([JPEG]);
     assert.deepEqual(await sent({ file: heic }, { shrink: async () => shrunk }), { type: 'image/jpeg', body: shrunk });
-    await assert.rejects(requestFor({ file: heic }, { shrink: async () => { throw new Error('cannot open'); } }), (err) => err instanceof GivenError && /PDF, a photo, or plain writing/.test(err.message));
+    await assert.rejects(requestFor({ file: heic }, { shrink: async () => { throw new Error('cannot open'); } }), (err) => err instanceof GivenError && /a PDF, a Word document, a photo, or plain writing/.test(err.message));
+  });
+
+  it('sends a Word document as it is, for the service to read, and says so of one too big', async () => {
+    const letter = new File([readFileSync(new URL('./fixtures/letter.docx', import.meta.url))], 'Rent letter.docx', { type: '' });
+    assert.deepEqual(await fileGiven(letter), { type: DOCX_TYPE, file: letter }, 'by its name, where the browser does not say what it is');
+    const typed = new File([docx(para('Hello'))], 'letter', { type: DOCX_TYPE });
+    assert.deepEqual(await fileGiven(typed), { type: DOCX_TYPE, file: typed }, 'or by what the browser says it is');
+    assert.deepEqual(await sent({ file: letter }), { type: DOCX_TYPE, body: letter });
+    await assert.rejects(fileGiven(file('long.docx', DOCX_TYPE, Buffer.from('PK\u0003\u0004'), PDF_MAX + 1)), (err) => err instanceof GivenError && /That Word document is too big/.test(err.message));
+    // one called a Word document that is not one (an old .doc renamed, or one locked with a password) is not sent
+    await assert.rejects(fileGiven(new File(['\u00d0\u00cf\u0011\u00e0'], 'old.docx', { type: DOCX_TYPE })), (err) => err instanceof GivenError && err.message === 'Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF.');
   });
 
   it('sends a file of plain writing as its words, and says so for any other file', async () => {
@@ -249,14 +262,15 @@ describe('what the page sends for it', () => {
       assert.equal(await told(name, type, 'ID3'), 'Pixel Reel cannot listen to a recording. If it has a transcript, paste that here.', name);
     }
     for (const [name, type] of [['clip.mp4', 'video/mp4'], ['film.mov', 'video/quicktime'], ['screen.webm', '']]) assert.equal(await told(name, type), 'Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here.', name);
-    for (const [name, type] of [['letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], ['old.doc', 'application/msword'], ['letter.odt', '']]) {
-      assert.equal(await told(name, type, 'PK\u0003\u0004'), 'Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF.', name);
+    // a Word file Pixel Reel cannot open: an old .doc, one called .docx that is not one (locked with a password, it is not a zip), and OpenDocument
+    for (const [name, type] of [['old.doc', 'application/msword'], ['locked.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], ['letter.odt', '']]) {
+      assert.equal(await told(name, type, '\u00d0\u00cf\u0011\u00e0'), 'Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF.', name);
     }
     for (const [name, type] of [['budget.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'], ['old.xls', 'application/vnd.ms-excel'], ['sums.ods', ''], ['sums.numbers', '']]) {
       assert.equal(await told(name, type, 'PK\u0003\u0004'), 'Pixel Reel cannot open a spreadsheet. Copy the part that matters and paste it here.', name);
     }
-    for (const [name, type] of [['slides.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'], ['thing.bin', '']]) {
-      assert.equal(await told(name, type, 'PK\u0003\u0004'), 'Pixel Reel can read a PDF, a photo, or plain writing. Save that as a PDF, then give it again.', name);
+    for (const [name, type] of [['slides.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'], ['thing.bin', ''], ['photos.zip', 'application/zip']]) {
+      assert.equal(await told(name, type, 'PK\u0003\u0004'), 'Pixel Reel can read a PDF, a Word document, a photo, or plain writing. Save that as a PDF, then give it again.', name);
     }
     assert.deepEqual(await sent({ file: new File(['a,b\n1,2'], 'sums.csv', { type: 'application/vnd.ms-excel' }) }), { type: 'application/json', body: { text: 'a,b\n1,2' } }, 'a CSV is writing, whatever Windows calls it');
     await assert.rejects(requestFor({ file: new File(['x'.repeat(TEXT_MAX * 4 + 1)], 'book.txt', { type: 'text/plain' }) }), (err) => err instanceof GivenError && /too much for one reel/.test(err.message));

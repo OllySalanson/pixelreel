@@ -13,7 +13,7 @@ import { TOPICS } from './daybook.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { formatGuide } from './mcp.mjs';
 import { languageName } from './reels.mjs';
-import { AGAIN, bracedIn, replyJson, TryError, writtenSoFar } from './try.mjs';
+import { AGAIN, bracedIn, called, replyJson, TryError, writtenSoFar } from './try.mjs';
 
 /**
  * Which of Claude's web searches looks up what is happening now: the plain one. The newer one
@@ -226,13 +226,15 @@ export const PAGE_FAILED = {
   other: 'That page could not be read. Paste its words here instead.'
 };
 
-/** A file the visitor gave (fileOf in service/try.mjs), as the Claude API takes one. */
-const shown = (file) => (file.kind === 'pdf'
-  ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file.data } }
-  : { type: 'image', source: { type: 'base64', media_type: file.type, data: file.data } });
-
-/** What a file the visitor gave is called, to Claude. */
-const called = (file) => (file.kind === 'pdf' ? 'document' : 'picture');
+/**
+ * A file the visitor gave (fileOf in service/try.mjs), as the Claude API takes one: a Word
+ * document as its words, which were read from it by the service (service/docx.mjs).
+ */
+const shown = (file) => {
+  if (file.kind === 'pdf') return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file.data } };
+  if (file.kind === 'docx') return { type: 'document', source: { type: 'text', media_type: 'text/plain', data: file.text } };
+  return { type: 'image', source: { type: 'base64', media_type: file.type, data: file.data } };
+};
 
 /** What Claude is told of a picture, which could be of anything. */
 const MAY_BE = 'it may be a photo of a letter or a bill, a screenshot, or a diagram';
@@ -257,7 +259,7 @@ function ask(source, read = []) {
 /**
  * What Claude is told to make the next reel in a chain (the box beside a reel): every reel so far, oldest
  * first, with the notes each was made from, then the notes left on the newest, to answer now.
- * A `file` clipped to the notes (a PDF or a picture) is shown to Claude before these words;
+ * A `file` clipped to the notes (a PDF, a Word document or a picture) is shown to Claude before these words;
  * with one, there may be no notes at all.
  */
 function nextAsk({ chain, notes, file = null }) {
@@ -283,7 +285,7 @@ Make the next reel in the chain: one that explains what the ${called(file)} show
 /**
  * What Claude is told to make a first reel from the notes left in the box on the home page: whatever
  * the visitor typed, said aloud or pasted, each a note of its own. A `file` clipped to them
- * (a PDF or a picture) is shown to Claude before these words.
+ * (a PDF, a Word document or a picture) is shown to Claude before these words.
  */
 function firstAsk(source, read = []) {
   const { notes, file = null } = source;

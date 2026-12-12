@@ -653,7 +653,7 @@ describe('making a reel starts on the home page', () => {
     // the site flow report's Direction A, which Olly chose on 11 December 2026: the box is the first screen
     assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Watch it\. <span>Don't read it\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
-    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*" hidden>/);
+    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/);
     assert.equal((html.home.match(/<aside class="mynotes"/g) ?? []).length, 1, 'one box on the page');
     // the old form and the page of its own have gone
     assert.doesNotMatch(html.home, /id="maker"|id="maker-what"|data-suggest/);
@@ -3661,7 +3661,7 @@ describe('the box', () => {
       // (by its title alone: an aria-label of the same words as well made Chrome describe it by its name, said twice)
       const keys = [...form.matchAll(/<button class="mynotes-key mynotes-[a-z]+" id="mynotes-([a-z]+)" title="([^"]+)" type="(button|submit)"([^>]*)><svg class="ico"[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>/g)];
       assert.deepEqual(keys.map(([, id, title, type, more]) => [id, title, type, more.trim()]), [
-        ['file', 'Add a photo or a PDF', 'button', ''],
+        ['file', 'Add a photo or a document', 'button', ''],
         ['mic', 'Speak', 'button', 'aria-pressed="false"']   // there from the start where the microphone can hear (site.css, boot.js)
       ], name);
       assert.equal((box.match(/<button/g) ?? []).length, 3, `${name}: two small keys and one button with words`);
@@ -3777,7 +3777,7 @@ describe('the box', () => {
   it('takes all it says it takes: a link, a question, writing, a PDF or a photo', () => {
     // a link, a question or some writing go in the line; a letter, as a PDF or a photo of it, in its own chooser
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box"[^>]*maxlength="60000"[^>]*placeholder="A link, a question, anything"/, 'a link, a question, or a letter\'s words');
-    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*" hidden>/, 'a PDF, or a photo');
+    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/, 'a PDF, a photo, or a Word document');
   });
 });
 
@@ -5136,7 +5136,7 @@ describe('what a screen reader says on the site', () => {
 
   it('names each small key once, by its title, which a mouse held over it shows too', () => {
     // an aria-label and a title of the same words, Chrome gave a screen reader as its name and its description, said twice:
-    // "Add a photo or a PDF, button, Add a photo or a PDF"; the one-page player's dots, "Scene 1: Sunlight" then "1. Sunlight"
+    // "Add a photo or a document, button, Add a photo or a document"; the one-page player's dots, "Scene 1: Sunlight" then "1. Sunlight"
     const notes = readFileSync(root('site/js/notes.js'), 'utf8'), page = readFileSync(root('src/main.js'), 'utf8');
     assert.match(notes, /const nameMic = \(does\) => \{ mic\.title = does; \};/);
     assert.match(page, /d\.title = filled\(words\.dot, \{ n: i \+ 1, title: s\.title \}\);\n {4}d\.onclick/);
