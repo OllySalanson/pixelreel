@@ -6905,3 +6905,17 @@ they were not checked by speech-to-text this time.
 | Before (top left): words in the box beside a reel being written, Enter pressed, nothing said. Now (top right): the line over the box. Bottom left: once the reel is made, the line has gone and Make it is there, the words still in the box. Bottom right: the same line on a 390 phone. |
 | --- |
 | ![Four pictures of a reel's page on the morning sky. Top left, before: the player shows Why the sky is blue, Claude is writing it: 3 scenes so far, and beside it Ask more about it, the box holding make it shorter please, with only the paperclip and the microphone under it. Top right, now: the same, with This reel is still being made. Ask once it is done. in bold over the box. Bottom left: the reel made, That is your reel. with Send it and Make another; the box still holds make it shorter please, now with a gold Make it, Drawing Low Medium High and Make a simpler one, Make a shorter one under it. Bottom right: a phone, the box with make it shorter please and the same line under it.](log/v344-wait-enter.jpg) |
+
+### Version 345
+
+- **Words typed while the home page loads stay in the box.** Found by the phones and looks
+  bug hunt (12 Dec 2026, F2: a phone on Slow 4G, first visit). The box shows some seconds
+  before its scripts; whatever was typed in it then was wiped when they arrived, as the box
+  woke by putting back what was kept from last time (nothing, on a first visit). Now what was
+  kept goes back only into an empty line, so the typed words stay and Make it is gold for them
+  (`site/js/notes.js`). Looked at on the flow stand at 390 by 844 and 320 by 844, Slow 4G and
+  a processor four times slower, typing at about 0.4 seconds.
+
+| Before (left): "Why do cats purr?" typed as the box showed, and once the scripts arrived the box was empty again. Now (right): the words are still there, with Make it gold. |
+| --- |
+| ![Two pictures of the home page on a phone, on the morning sky. Left, before: the box under Make a reel says only A link, a question, anything, with a pale Make it and Try one under it. Right, now: the box holds Why do cats purr?, with a gold Make it.](log/v345-typed-early.jpg) |
