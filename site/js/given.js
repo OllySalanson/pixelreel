@@ -74,7 +74,12 @@ const SAYS = {
   nothing: 'Say what you want explained.',
   long: 'That is too much for one reel. Give it less: a few pages at most.',
   other: 'Pixel Reel can read a PDF, a photo, or plain writing. Save that as a PDF, then give it again.',
+  sound: 'Pixel Reel cannot listen to a recording. If it has a transcript, paste that here.',
+  word: 'Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF.',
+  sheet: 'Pixel Reel cannot open a spreadsheet. Copy the part that matters and paste it here.',
   video: 'Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here.',
+  closed: 'That site does not let Pixel Reel read it. Paste its words here instead.',
+  pdfLink: 'That is a link to a PDF. Download it, then clip it on with the paperclip.',
   bigPdf: 'That PDF is too big. Give it a shorter one, or only the pages that matter.',
   bigPicture: 'That picture is too big. Try a smaller one, or a screenshot.'
 };
@@ -89,8 +94,53 @@ export class GivenError extends Error {}
  */
 export const isVideoLink = (words) => /^(https?:\/\/)?((www|m|music)\.)?(youtube\.com\/(watch|shorts|live|embed)|youtu\.be\/)\S*$/i.test(words.trim());
 
-/** What to say of a link that is a video. */
-export const VIDEO_SAYS = SAYS.video;
+/**
+ * Websites whose pages Claude's page reader is turned away from, each with the places under it
+ * (www.bbc.co.uk is bbc.co.uk's): tried live on 12 Dec 2026 (the BBC), or barred by the site's
+ * own robots.txt or challenge page that day. Each try cost 3.6 cents and came to nothing, so a
+ * link to one is turned away before Claude is asked, with what to do instead.
+ */
+export const CLOSED_SITES = [
+  'bbc.co.uk', 'bbc.com', 'theguardian.com', 'guardian.co.uk', 'dailymail.co.uk', 'dailymail.com', 'telegraph.co.uk',
+  'thetimes.co.uk', 'thetimes.com', 'nytimes.com', 'reuters.com', 'reddit.com', 'redd.it', 'x.com', 'twitter.com',
+  'facebook.com', 'fb.com', 'instagram.com', 'linkedin.com', 'lnkd.in', 'threads.net', 'threads.com', 'quora.com',
+  'amazon.co.uk', 'amazon.com', 'imdb.com'
+];
+
+/** Websites that are videos, which Claude cannot watch, besides YouTube (isVideoLink). */
+export const VIDEO_SITES = ['vimeo.com', 'tiktok.com', 'fb.watch'];
+
+/** True if `host` is `site` or a place under it. */
+const isOn = (host, site) => host === site || host.endsWith(`.${site}`);
+
+/**
+ * What to say of a web address (with or without its "https://") that Pixel Reel cannot read,
+ * said before Claude is asked, so that it costs nothing: a video, a site that turns Claude's
+ * reader away, or a PDF, whose size the reader does not limit (a PDF clipped on is counted
+ * first: service/writer.mjs). Null for one it may read, and for anything that is not a link.
+ */
+export function linkSays(link) {
+  const words = String(link ?? '').trim();
+  if (isVideoLink(words)) return SAYS.video;   // a YouTube address is known without its "https://"
+  if (!isLink(words)) return null;
+  let page;
+  try { page = new URL(/^https?:\/\//i.test(words) ? words : `https://${words}`); } catch { return null; }
+  const host = page.hostname.toLowerCase().replace(/\.$/, '');
+  if (VIDEO_SITES.some((site) => isOn(host, site))) return SAYS.video;
+  if (CLOSED_SITES.some((site) => isOn(host, site))) return SAYS.closed;
+  if (/\.pdf$/i.test(page.pathname)) return SAYS.pdfLink;
+  return null;
+}
+
+/** Every line linkSays may say, for a page to know one of them when it is showing. */
+export const UNREAD_SAYS = [SAYS.video, SAYS.closed, SAYS.pdfLink];
+
+/**
+ * What to say of the first web address in some words that Pixel Reel cannot read (linkSays),
+ * or null: for a few words, every address in which is read.
+ */
+export const linksSay = (words) => linkSays(words) ?? (String(words ?? '').match(/(https?:\/\/|\bwww\.)\S+/gi) ?? [])
+  .map((link) => linkSays(link.replace(/[.,;:!?)\]'"]+$/, ''))).find(Boolean) ?? null;
 
 /**
  * What the box says when everyone together has made as many reels as they may today (PIXELREEL_TRIES_PER_DAY, or a
@@ -132,6 +182,20 @@ export function fileKind(bytes) {
   if (starts(bytes, 0x47, 0x49, 0x46, 0x38)) return 'image/gif';   // GIF8
   if (starts(bytes, 0x52, 0x49, 0x46, 0x46) && starts(bytes.subarray(8), 0x57, 0x45, 0x42, 0x50)) return 'image/webp';   // RIFF....WEBP
   return null;
+}
+
+/**
+ * What to say of a file that is not a PDF, a picture or plain writing, going by what the browser
+ * says it is, or its name: a recording, a video, a Word file and a spreadsheet each have their
+ * own way in, and anything else can be saved as a PDF.
+ */
+function otherSays(file) {
+  const type = file.type ?? '', name = file.name ?? '';
+  if (/^audio\//.test(type) || /\.(mp3|m4a|wav|aac|ogg|oga|opus|flac|wma|amr|aiff?|caf)$/i.test(name)) return SAYS.sound;
+  if (/^video\//.test(type) || /\.(mp4|mov|m4v|avi|mkv|webm|wmv|3gp|mpe?g)$/i.test(name)) return SAYS.video;
+  if (/wordprocessingml|msword|opendocument\.text/.test(type) || /\.(docx?|docm|odt)$/i.test(name)) return SAYS.word;
+  if (/spreadsheetml|ms-excel|opendocument\.spreadsheet/.test(type) || /\.(xlsx?|xlsm|ods|numbers)$/i.test(name)) return SAYS.sheet;
+  return SAYS.other;
 }
 
 /** True for a file that is plain writing, going by what the browser says it is, or its name. */
@@ -209,9 +273,12 @@ function wordsRequest(words, language, narrator) {
   if (!whole) throw new GivenError(SAYS.nothing);
   const tidy = linkWithTitle(whole) ?? whole;   // a link copied with its headline is asked about as the link
   if (tidy.length > TEXT_MAX) throw new GivenError(SAYS.long);
-  if (isVideoLink(tidy)) throw new GivenError(SAYS.video);
   const more = { ...(language ? { language } : {}), ...(narrator ? { narrator } : {}) };
-  return tidy.length <= ABOUT_MAX && !tidy.includes('\n') ? json({ about: tidy, ...more }) : json({ text: tidy, ...more });
+  if (tidy.length > ABOUT_MAX || tidy.includes('\n')) return json({ text: tidy, ...more });
+  // a few words are asked about, and every web address in them read: one that cannot be is said now, for nothing
+  const refused = linksSay(tidy);
+  if (refused) throw new GivenError(refused);
+  return json({ about: tidy, ...more });
 }
 
 /**
@@ -249,7 +316,7 @@ export async function fileGiven(file, { shrink = null } = {}) {
     if (sent.size > PICTURE_MAX) throw new GivenError(SAYS.bigPicture);
     return { type: now, file: sent };
   }
-  if (!isWriting(file)) throw new GivenError(SAYS.other);
+  if (!isWriting(file)) throw new GivenError(otherSays(file));
   if (file.size > TEXT_MAX * 4) throw new GivenError(SAYS.long);
   return { words: await file.text() };
 }

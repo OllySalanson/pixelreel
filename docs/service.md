@@ -555,8 +555,10 @@ What a visitor may give, and how much of it:
 | A picture | 5 MB | JPEG, PNG, GIF or WebP. The page makes a phone's photo smaller before sending it (2,000 pixels along its longest side). |
 
 A file is known by how it begins, never by its name or what the browser says it is. Anything
-else (a Word document, say) is turned away in plain words: "Save that as a PDF, then give it
-again."
+else is turned away in plain words, by what the browser says it is or its name
+(`otherSays` in `site/js/given.js`): a recording is asked for its transcript, a video too, a
+Word file for its words pasted or saved as a PDF, a spreadsheet for the part that matters
+pasted, and anything else to be saved as a PDF.
 
 **What it costs.** With `claude-sonnet-5-5` ($2 and $10 a million tokens in and out):
 
@@ -688,12 +690,26 @@ it on 12 December 2026, having asked for today's football scores.
 - **An account the API will not search for** (a 400 that names web search) is said in the log
   (`try: the Claude API would not search the web`), and the reel is written without searching.
 
-**A YouTube link is turned away before it costs anything.** Claude's page reader cannot
-load a YouTube page (tried, on the live site), and Pixel Reel cannot watch a video. So the box
-says so at once, with what to do instead ("If it has a transcript, copy that and paste it
-here."), whether the link is typed, said, dropped or shared from a phone, and keeps it in the
-line rather than as a link of its own. The service turns away a note that is a video link too
-(`tidyNotes`, `tidyFirstNotes` in `service/try.mjs`), as it does one given by itself.
+**A link that cannot be read is turned away before it costs anything** (`linkSays` in
+`site/js/given.js`), with what to do instead, in one short line:
+
+- **A video** (YouTube, Vimeo, TikTok): Claude's page reader cannot load one (tried, on the
+  live site), and Pixel Reel cannot watch a video. "If it has a transcript, copy that and paste it here."
+- **A site that turns the reader away** (`CLOSED_SITES`: the BBC, the Guardian, the Mail, the
+  Telegraph, the Times, Reddit, X, Facebook, Instagram, LinkedIn and a few more). Each try cost
+  3.6 cents and came to nothing. "That site does not let Pixel Reel read it. Paste its words here instead."
+  A site that opens its doors again is taken off the list; one found to refuse (a
+  `url_not_allowed` in the log, `try: the page could not be read`) is put on it.
+- **A PDF** (an address ending `.pdf`). The reader's limit on a page's tokens does not hold
+  for a PDF (Anthropic's docs; one of 14 pages took 41,114 tokens), and the token counter
+  cannot count one by its address, so it is sent to the paperclip, where it is counted:
+  "That is a link to a PDF. Download it, then clip it on with the paperclip." A PDF at an address
+  that does not end `.pdf` is still read uncounted.
+
+The box says so at once, whether the link is typed, said, dropped or shared from a phone, and
+keeps it in the line rather than as a link of its own. The service turns away the same, in a
+few words (any address in them, as each is read) and in a note that is such a link and nothing
+else (`tidyAbout`, `tidyNotes`, `tidyFirstNotes` in `service/try.mjs`).
 
 The service logs what each reel was made from and every kind of token it took (`try: words,
 48617 tokens in, 1227 out, 1 page fetched (claude-sonnet-5-5)`), so the real figure can be

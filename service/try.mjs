@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF or a picture.
-import { ABOUT_MAX, CHAIN_MAX, EFFORTS, fileKind, isVideoLink, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX, VIDEO_SAYS } from '../site/js/given.js';
+import { ABOUT_MAX, CHAIN_MAX, EFFORTS, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX } from '../site/js/given.js';
 
 export { ABOUT_MAX, CHAIN_MAX, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX };
 
@@ -34,7 +34,9 @@ export function tidyAbout(about) {
   const words = plain(about).replace(/\s+/g, ' ').trim();
   if (!words) throw new TryError('Say what you want explained.');
   if (words.length > ABOUT_MAX) throw new TryError(`Keep it to a link, or a few words: ${ABOUT_MAX} letters at most.`);
-  if (isVideoLink(words)) throw new TryError(VIDEO_SAYS);   // Claude cannot load one: said now, it costs nothing
+  // every web address in a few words is read: a video, a site that turns Claude away or a PDF is said now, and costs nothing
+  const refused = linksSay(words);
+  if (refused) throw new TryError(refused);
   return words;
 }
 
@@ -45,6 +47,12 @@ export function tidyText(text) {
   if (!words) throw new TryError('Say what you want explained.');
   if (words.length > TEXT_MAX) throw new TryError('That is too much for one reel. Give it less: a few pages at most.');
   return words;
+}
+
+/** Throws a TryError for the first note that is a link Pixel Reel cannot read (linkSays in site/js/given.js): only a note that is a link and nothing else is read. */
+function refuseLinks(notes) {
+  const refused = notes.map(linkSays).find(Boolean);
+  if (refused) throw new TryError(refused);
 }
 
 /**
@@ -60,7 +68,7 @@ export function tidyNotes(notes, { orNone = false } = {}) {
   if (tidied.some((note) => note.length > NOTE_MAX)) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   const kept = tidied.filter(Boolean);
   if (!kept.length && !orNone) throw new TryError('Say what you want explained.');
-  if (kept.some(isVideoLink)) throw new TryError(VIDEO_SAYS);   // as for a link given by itself: said now, it costs nothing
+  refuseLinks(kept);   // as for a link given by itself: said now, it costs nothing
   return kept;
 }
 
@@ -77,7 +85,7 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   const kept = notes.filter((note) => typeof note === 'string' && note.trim()).map((note) => tidyText(note));
   if (!kept.length && !orNone) throw new TryError('Say what you want explained.');
-  if (kept.some(isVideoLink)) throw new TryError(VIDEO_SAYS);
+  refuseLinks(kept);
   if (kept.join('\n').length > TEXT_MAX) throw new TryError('That is too much for one reel. Give it less: a few pages at most.');
   return kept;
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ABOUT_MAX, base64Of, canTake, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkWithTitle, nameOf, PDF_MAX, PICTURE_MAX, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, base64Of, canTake, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, nameOf, PDF_MAX, PICTURE_MAX, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
@@ -38,6 +38,24 @@ describe('what someone gives the page', () => {
   it('knows the address of a YouTube video, which cannot be read', () => {
     for (const video of ['https://www.youtube.com/watch?v=jNQXAC9IVRw', 'http://youtube.com/watch?v=x&t=3', 'www.youtube.com/shorts/abc', 'https://m.youtube.com/watch?v=x', 'https://music.youtube.com/watch?v=x', 'https://youtu.be/jNQXAC9IVRw', 'youtu.be/x', ' https://www.youtube.com/live/abc ', 'https://www.youtube.com/embed/abc']) assert.ok(isVideoLink(video), video);
     for (const not of ['https://www.youtube.com/', 'https://www.youtube.com/@somebody', 'https://example.com/watch?v=x', 'https://notyoutube.com/watch?v=x', 'see https://youtu.be/x', 'youtube', '']) assert.ok(!isVideoLink(not), not);
+  });
+
+  // gap 5, 6 and 7 of the ask-anything research (12 Dec 2026): each of these went to Claude, cost up to 3.6 cents and came to nothing
+  it('knows a link that cannot be read before Claude is asked: a video, a site that turns the reader away, a PDF', () => {
+    const closed = 'That site does not let Pixel Reel read it. Paste its words here instead.';
+    for (const link of ['https://www.bbc.co.uk/news/articles/c0000000', 'https://www.bbc.com/sport/football', 'www.theguardian.com/uk', 'https://www.dailymail.co.uk/news/x.html',
+      'https://www.telegraph.co.uk/news/x/', 'https://www.thetimes.com/uk/x', 'https://old.reddit.com/r/AskUK/comments/x', 'https://x.com/someone/status/1', 'https://twitter.com/someone',
+      'https://m.facebook.com/x', 'https://www.instagram.com/p/x/', 'https://www.linkedin.com/posts/x', 'HTTPS://WWW.BBC.CO.UK/NEWS']) assert.equal(linkSays(link), closed, link);
+    for (const video of ['https://vimeo.com/76979871', 'https://www.tiktok.com/@someone/video/1', 'youtu.be/x']) assert.match(linkSays(video), /cannot watch a video/, video);
+    for (const pdf of ['https://example.com/report.pdf', 'https://example.com/Annual%20Report.PDF?download=1#page=2', 'www.gov.uk/x/guide.pdf']) {
+      assert.equal(linkSays(pdf), 'That is a link to a PDF. Download it, then clip it on with the paperclip.', pdf);
+    }
+    for (const open of ['https://www.gov.uk/council-tax', 'https://www.bbcgoodfood.com/recipes/x', 'https://notbbc.co.uk/x', 'https://example.com/pdf-guide', 'https://example.com/a.pdf.html',
+      'https://github.com/OllySalanson/pixelreel', 'bbc.co.uk/news', 'the bbc', '']) assert.equal(linkSays(open), null, open);
+    // in a few words, every address is read, so any one of them that cannot be is said
+    assert.equal(linksSay('explain https://www.bbc.co.uk/news/1, simply'), closed);
+    assert.equal(linksSay('compare https://www.gov.uk/x with https://example.com/y'), null);
+    assert.match(linksSay('youtu.be/x'), /cannot watch a video/);
   });
 
   it('knows a PDF and a picture by how they begin', () => {
@@ -159,6 +177,9 @@ describe('what the page sends for it', () => {
     assert.deepEqual((await sent({ words: 'x'.repeat(ABOUT_MAX + 1) })).body, { text: 'x'.repeat(ABOUT_MAX + 1) });
     await assert.rejects(requestFor({ words: '  \n ' }), (err) => err instanceof GivenError && /Say what you want explained/.test(err.message));
     await assert.rejects(requestFor({ words: 'https://youtu.be/jNQXAC9IVRw' }), (err) => err instanceof GivenError && /cannot watch a video/.test(err.message));
+    await assert.rejects(requestFor({ words: 'https://www.bbc.co.uk/news/articles/c0000000' }), (err) => err instanceof GivenError && err.message === 'That site does not let Pixel Reel read it. Paste its words here instead.');
+    await assert.rejects(requestFor({ words: 'what does https://example.com/report.pdf say' }), (err) => err instanceof GivenError && /link to a PDF/.test(err.message));
+    assert.deepEqual((await sent({ words: 'Dear Sam,\nThe BBC said so: https://www.bbc.co.uk/news/1\nThanks' })).body, { text: 'Dear Sam,\nThe BBC said so: https://www.bbc.co.uk/news/1\nThanks' }, 'writing is never sent off to be read, so its links are only words');
     await assert.rejects(requestFor({ file: new File(['https://www.youtube.com/watch?v=x\n'], 'link.txt', { type: 'text/plain' }) }), (err) => err instanceof GivenError && /cannot watch a video/.test(err.message));
     await assert.rejects(requestFor({ words: 'x'.repeat(TEXT_MAX + 1) }), (err) => err instanceof GivenError && /too much for one reel/.test(err.message));
   });
@@ -222,8 +243,22 @@ describe('what the page sends for it', () => {
   it('sends a file of plain writing as its words, and says so for any other file', async () => {
     assert.deepEqual(await sent({ file: new File(['Dear Sam,\n\nPay up.'], 'letter.txt', { type: 'text/plain' }) }), { type: 'application/json', body: { text: 'Dear Sam,\n\nPay up.' } });
     assert.deepEqual(await sent({ file: new File(['https://example.com/story\n'], 'link.md', { type: '' }) }), { type: 'application/json', body: { about: 'https://example.com/story' } });
-    await assert.rejects(requestFor({ file: new File(['PK\u0003\u0004'], 'letter.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }) }),
-      (err) => err instanceof GivenError && /Save that as a PDF/.test(err.message));
+    // each kind that cannot be read is told its own way in (an MP3 was told "Save that as a PDF", which is nonsense for sound)
+    const told = async (name, type, start = 'x') => (await requestFor({ file: new File([start], name, { type }) }).catch((err) => err)).message;
+    for (const [name, type] of [['meeting.mp3', 'audio/mpeg'], ['voice memo.m4a', 'audio/x-m4a'], ['call.wav', ''], ['note.ogg', 'audio/ogg']]) {
+      assert.equal(await told(name, type, 'ID3'), 'Pixel Reel cannot listen to a recording. If it has a transcript, paste that here.', name);
+    }
+    for (const [name, type] of [['clip.mp4', 'video/mp4'], ['film.mov', 'video/quicktime'], ['screen.webm', '']]) assert.equal(await told(name, type), 'Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here.', name);
+    for (const [name, type] of [['letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], ['old.doc', 'application/msword'], ['letter.odt', '']]) {
+      assert.equal(await told(name, type, 'PK\u0003\u0004'), 'Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF.', name);
+    }
+    for (const [name, type] of [['budget.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'], ['old.xls', 'application/vnd.ms-excel'], ['sums.ods', ''], ['sums.numbers', '']]) {
+      assert.equal(await told(name, type, 'PK\u0003\u0004'), 'Pixel Reel cannot open a spreadsheet. Copy the part that matters and paste it here.', name);
+    }
+    for (const [name, type] of [['slides.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'], ['thing.bin', '']]) {
+      assert.equal(await told(name, type, 'PK\u0003\u0004'), 'Pixel Reel can read a PDF, a photo, or plain writing. Save that as a PDF, then give it again.', name);
+    }
+    assert.deepEqual(await sent({ file: new File(['a,b\n1,2'], 'sums.csv', { type: 'application/vnd.ms-excel' }) }), { type: 'application/json', body: { text: 'a,b\n1,2' } }, 'a CSV is writing, whatever Windows calls it');
     await assert.rejects(requestFor({ file: new File(['x'.repeat(TEXT_MAX * 4 + 1)], 'book.txt', { type: 'text/plain' }) }), (err) => err instanceof GivenError && /too much for one reel/.test(err.message));
   });
 });

@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, base64Of, BOX_ASKS, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, isLink, isVideoLink, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, VIDEO_SAYS } from './given.js';
+import { ABOUT_MAX, base64Of, BOX_ASKS, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
@@ -222,10 +222,19 @@ export const tidyNote = (words, { first = false } = {}) => (first
   ? String(words ?? '').replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, TEXT_MAX)
   : String(words ?? '').replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX));
 
-/** The one link in `words` that is all they are (or a link copied with its headline), to be shown as a link; or null. Never a video's, which is said to be one in the line. */
+/** The one link in `words` that is all they are (or a link copied with its headline), or null. */
+const linkIn = (words) => (isLink(String(words ?? '')) ? String(words).trim() : linkWithTitle(String(words ?? '')));
+
+/**
+ * What to say of `words` that are a link Pixel Reel cannot read (a video, a site that turns Claude away, a PDF:
+ * linkSays in given.js), said in the line as soon as it is there, rather than cost a reel that cannot be made; or null.
+ */
+export const cannotRead = (words) => linkSays(linkIn(words) ?? '');
+
+/** The one link in `words` that is all they are (or a link copied with its headline), to be shown as a link; or null. Never one Pixel Reel cannot read, which is said so in the line. */
 export function loneLink(words) {
-  const link = isLink(String(words ?? '')) ? String(words).trim() : linkWithTitle(String(words ?? ''));
-  return link && !isVideoLink(link) ? link : null;
+  const link = linkIn(words);
+  return link && !linkSays(link) ? link : null;
 }
 
 /** The link one input put into an empty line all at once, with no paste for the page to see (a phone keyboard's clipboard key, a link dragged in or typed by a helper), to be shown as a link as a pasted one is; or null. Typed a letter at a time, the line was never empty just before a whole link, so it stays words; and a link already held keeps the line for words. */
@@ -431,11 +440,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && one.textContent.trim() === box.value.trim() && one.getClientRects().length) ?? null : null);
   function settle() {
     const words = Boolean(box.value.trim());
-    // a link to a video in the line is said to be one as it is put there, and Make it is not gold for it: said only once
-    // it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
-    const video = words && isVideoLink(box.value);
-    if (video) says.textContent = VIDEO_SAYS;
-    else if (says.textContent === VIDEO_SAYS) says.textContent = '';
+    // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
+    // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
+    const refused = words && cannotRead(box.value);
+    if (refused) says.textContent = refused;
+    else if (UNREAD_SAYS.includes(says.textContent)) says.textContent = '';
     // what a choice of Drawing said goes with the next thing done in the box: it was about the choice, and is read by then
     if (toldDrawing && says.textContent === EFFORT_SAYS[chosen]) says.textContent = '';
     toldDrawing = false;
@@ -443,7 +452,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable || micBusy;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
-    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !video })));
+    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused })));
     mic.disabled = micBusy;
     filer.disabled = busy;
     if (trying) {
@@ -796,8 +805,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // pressed while it is being said: the last words are written down first, then the reel is made
     if (listening) { stopListening({ thenMake: true }); return; }
     const notes = given();
-    // Claude cannot watch a video, so a link to one is said so at once, and stays in the line, rather than cost a reel that cannot be made
-    if (isVideoLink(box.value)) { says.textContent = VIDEO_SAYS; box.select(); return; }
+    // a link that cannot be read is said so at once, and stays in the line, rather than cost a reel that cannot be made
+    const refused = cannotRead(box.value);
+    if (refused) { says.textContent = refused; box.select(); return; }
     if (canMake({ link: Boolean(link), clipped: Boolean(clipped), words: notes.length > (link ? 1 : 0) })) makeFrom(notes, clipped, how);
     else box.focus();   // nothing to make a reel from yet: here is where to write it
   });
@@ -951,7 +961,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (!andMake) { put(words); return; }
     const lone = loneLink(words), note = lone ?? tidyNote(words, { first });
     if (!note) return;
-    if (isVideoLink(note)) { put(words); return; }   // a link to a video, which Claude cannot watch: in the line, where it is said
+    if (cannotRead(note)) { put(words); return; }   // a link that cannot be read (a video, a closed site, a PDF): in the line, where it is said
     if (String(words ?? '').replace(/\s+/g, ' ').trim().length > most) says.textContent = cutShort(first);
     makeFrom([note], null, 'shared');
   }

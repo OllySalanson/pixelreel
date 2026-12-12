@@ -7089,3 +7089,24 @@ they were not checked by speech-to-text this time.
 | On a 390 phone: before, now, and the reel over the page. |
 | --- |
 | ![Three pictures of How it works on a phone. Left, before: the heading and the first step card. Middle, now: the teal button Explain this page as a pixel reel, on two lines, under the heading. Right: the panel over the dimmed page, 2 of 2: The rest of How it works, scene 9, On your phone, with a phone and a wifi sign, and Back, Play, Next and Sound on under it.](log/v353-how-reel-phone.jpg) |
+
+### Version 354
+
+- **A link or a file Pixel Reel cannot read is said so at once, for nothing.** The ask-anything
+  research (12 Dec 2026) found the links people share most went to Claude, cost 3.6 cents and a
+  wait, and came to nothing: the BBC, the Guardian, the Mail, the Telegraph, the Times, Reddit,
+  X, Facebook, Instagram, LinkedIn and a few more turn Claude's page reader away, and Vimeo and
+  TikTok are videos. A link to a PDF was read with no limit on its size. And a recording was
+  told "Save that as a PDF". Now the box says it in one line as soon as the link is in the
+  line, and Make it is not gold for it, as a YouTube link already was (Version 313): "That site
+  does not let Pixel Reel read it. Paste its words here instead.", "That is a link to a PDF.
+  Download it, then clip it on with the paperclip.", and a video's line. A file says its own
+  way in: a recording or a video asks for its transcript, a Word file for its words or a PDF,
+  a spreadsheet for the part that matters. The service turns away the same (`linkSays` in
+  `site/js/given.js`; docs/service.md, "A link that cannot be read"). Looked at on the flow
+  stand at 1280 by 800 and 390 by 844: `scripts/site-fit.js` and `scripts/site-press.js` all
+  well at both.
+
+| The home page's box at 1280 by 800. Top: a BBC link, before (left) and now (right). Below: an MP3 clipped on, before and now. |
+| --- |
+| ![Four pictures of the Make a reel box. Top left, before: a BBC News link in the line and Make it gold, nothing said. Top right, now: the same link, Make it cream, and under the box "That site does not let Pixel Reel read it. Paste its words here instead." Bottom left, before: an empty line and under it "Pixel Reel can read a PDF, a photo, or plain writing. Save that as a PDF, then give it again." Bottom right, now: "Pixel Reel cannot listen to a recording. If it has a transcript, paste that here."](log/v354-links-it-cannot-read-said-at-once.jpg) |

@@ -62,7 +62,8 @@ upload it.
 If it cannot make a reel, the window says why in plain words (not a web page; a file on the
 computer, such as a PDF opened in the browser, with a button to the box on the home page, which can take it; a page
 only on the person's own network, which the website could never read; the website's
-own reasons, such as too many reels this hour or a video link), with Try again only where
+own reasons, such as too many reels this hour, a video, or a site that will not let Pixel Reel
+read it, the last with the button to the box, where its words can be pasted), with Try again only where
 trying again may help (no internet, or a fault at Pixel Reel's end).
 
 The service only takes requests from an extension it knows: its ID must be in
