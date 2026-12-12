@@ -9,7 +9,7 @@ import { ReelError } from '../src/reel.js';
 import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
-import { languageFor } from '../site/js/given.js';
+import { FULL_SAYS, languageFor } from '../site/js/given.js';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
@@ -290,14 +290,21 @@ async function handleTry(req, res, context) {
     };
   }
   const caller = callerOf(req, trustProxy);
-  const refused = limits?.tries.hit(caller);
-  if (refused) { sendJson(res, 429, { error: `No more reels just now. ${refused}` }); return; }
   // One of the things to try, or a question somebody typed before that is nobody's own, in English with Peter reading:
   // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
-  // written, drawn or recorded, so it plays at once.
-  if (oneQuestion(source)) {
-    const kept = await context.saved?.give(source.notes[0], { effort });
+  // written, drawn or recorded, so it plays at once, and costs nothing: it counts towards the visitor's hour, never
+  // the day's, and is given when the day's are all made too, which is what the box offers then (FULL_SAYS).
+  if (oneQuestion(source) && context.saved && !limits?.tries.hit(caller, { daily: false })) {
+    const kept = await context.saved.give(source.notes[0], { effort });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, expires: kept.expires, key: kept.key }); return; }
+    limits?.tries.undo(caller, { daily: false });   // none is kept: it is made, and counted, as anything else is
+  }
+  const refused = limits?.tries.hit(caller);
+  if (refused) {
+    // a full day is said in one line, and `full` has the box offer the reels that are ready instead (notes.js)
+    const day = !limits.tries.check(caller, { daily: false });   // the visitor's hour is not used up, so it is the day's
+    sendJson(res, 429, day ? { error: FULL_SAYS, full: true } : { error: `No more reels just now. ${refused}` });
+    return;
   }
   let begun;
   try {

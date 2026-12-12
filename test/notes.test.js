@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, canMake, cutShort, FILE_SAYS, grownTo, keptAs, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cutShort, FILE_SAYS, grownTo, keptAs, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, ONE_FILE_SAYS, readNotes, rememberTried, sentFirst, settleAsked, speechHere, startsNote, makesReel, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -50,6 +50,23 @@ describe('the box', () => {
     sentFirst(refuses, 'r3', ['x']);
     settleAsked(refuses, 'r3', false);
     settleAsked(null, 'r3', true);
+    assert.deepEqual(cameBack(refuses), []);
+    assert.deepEqual(cameBack(null), []);
+  });
+
+  it('tells the home page\'s box, once, what came back to it from a reel that could not be made', () => {
+    const s = storage();
+    assert.deepEqual(cameBack(s), [], 'nothing came back');
+    sentFirst(s, 'r1', ['https://nowhere.invalid/letter', 'what does it say?']);
+    settleAsked(s, 'r1', true);
+    assert.deepEqual(cameBack(s), [], 'a reel that was made brings nothing back');
+    sentFirst(s, 'r2', ['https://nowhere.invalid/letter', 'what does it say?']);
+    settleAsked(s, 'r2', false);
+    assert.deepEqual(cameBack(s), ['https://nowhere.invalid/letter', 'what does it say?'], 'so the box can say the link did not work');
+    assert.deepEqual(cameBack(s), [], 'and only once: a reload says nothing of it again');
+    assert.deepEqual(readNotes(s, 'make'), ['https://nowhere.invalid/letter', 'what does it say?'], 'what is in the box is the box\'s to change');
+    s.setItem('pixelreel-unmade', '{"not": "a list"}');
+    assert.deepEqual(cameBack(s), []);
   });
 
   it('says what a reel was asked for while it is written, on the device that asked, in a few words on one line', () => {
@@ -268,7 +285,7 @@ describe('the box', () => {
     const lookedIn = (script) => [...readFileSync(new URL(`../site/js/${script}`, import.meta.url), 'utf8').matchAll(/getElementById\('([a-z-]+)'\)/g)].map(([, id]) => id);
     for (const id of lookedIn('watch.js')) assert.ok(page.includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
     // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty, are the home page's own
-    const own = ['make-elsewhere', 'mynotes-try'];
+    const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title'];
     for (const id of lookedIn('notes.js')) {
       assert.ok(make.includes(` id="${id}"`), `notes.js: the home page has nothing called ${id}`);
       if (!own.includes(id)) assert.ok(page.includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createBank, keptBank, STAND_IN } from '../service/bank.mjs';
-import { CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, isId, KEEP_DAYS, languageName, NARRATORS, newId, Reels } from '../service/reels.mjs';
@@ -962,6 +962,70 @@ describe('the service limits', () => {
     assert.equal(limit.hit('c'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.');
     clock += 86400001;
     assert.equal(limit.hit('a'), null, 'a new day, a new hour');
+  });
+
+  it('says when the day\'s are all made, and counts only the hour for what costs nothing', () => {
+    const limit = new RateLimit({ perHour: 2, perDay: 2, now: () => 0 });
+    assert.equal(limit.full(), false);
+    assert.equal(limit.hit('a', { daily: false }), null);
+    assert.equal(limit.made(), 0, 'not counted towards the day');
+    limit.hit('b');
+    limit.hit('c');
+    assert.equal(limit.full(), true);
+    assert.equal(limit.hit('a', { daily: false }), null, 'what costs nothing is not turned away by a full day');
+    assert.match(limit.hit('a', { daily: false }), /^That is 2 in the last hour from here\./, 'but the hour is the hour');
+    limit.undo('a', { daily: false });
+    assert.equal(limit.made(), 2, 'and taking it back leaves the day as it was');
+    assert.equal(limit.hit('a', { daily: false }), null);
+  });
+
+  it('reads campaign days as Olly sets them, and says what is wrong with them', () => {
+    assert.equal(campaignDays(undefined, undefined), null, 'nothing set, nothing changes');
+    assert.equal(campaignDays('', ' '), null);
+    const one = campaignDays('2026-12-20', '200');
+    assert.deepEqual([one.perDay, one.days], [200, '2026-12-20']);
+    assert.equal(one.on(Date.parse('2026-12-20T00:00:00Z')), true);
+    assert.equal(one.on(Date.parse('2026-12-20T23:59:59Z')), true);
+    assert.equal(one.on(Date.parse('2026-12-21T00:00:00Z')), false, 'a day in UTC, as the day book\'s');
+    assert.equal(one.on(Date.parse('2026-12-19T23:59:59Z')), false);
+    const many = campaignDays(' 2026-12-20..2026-12-22 , 2027-01-05 ', '150');
+    assert.equal(many.days, '2026-12-20 to 2026-12-22, 2027-01-05');
+    for (const day of ['2026-12-20', '2026-12-21', '2026-12-22', '2027-01-05']) assert.equal(many.on(Date.parse(`${day}T12:00:00Z`)), true, day);
+    for (const day of ['2026-12-23', '2027-01-04', '2027-01-06']) assert.equal(many.on(Date.parse(`${day}T12:00:00Z`)), false, day);
+    for (const [days, most, wrong] of [
+      ['2026-12-20', 'lots', /whole number/], ['2026-12-20', '0', /whole number/], ['2026-12-20', '-5', /whole number/], ['2026-12-20', '2.5', /whole number/],
+      ['', '200', /PIXELREEL_CAMPAIGN_DAYS \(the days it is for\) is not/], ['20/12/2026', '200', /"20\/12\/2026" is not a day/],
+      ['2026-02-30', '200', /is not a day/], ['2026-12-22..2026-12-20', '200', /is not a day/], ['2026-12-20..2026-12-21..2026-12-22', '200', /is not a day/], [',', '200', /names no days/]
+    ]) assert.throws(() => campaignDays(days, most), wrong, `${days} ${most}`);
+    assert.throws(() => campaignDays('2026-12-20', undefined), /whole number/, 'days with no number');
+  });
+
+  it('lets everyone make the campaign\'s number on its days, and the day after starts afresh', () => {
+    let clock = Date.parse('2026-12-19T20:00:00Z');
+    const limit = new RateLimit({ perHour: 1000, perDay: 2, campaign: campaignDays('2026-12-20', '4'), now: () => clock });
+    assert.equal(limit.allowance(), 2);
+    limit.hit('a');
+    limit.hit('a');
+    assert.equal(limit.full(), true, 'the day before is an ordinary day');
+    clock = Date.parse('2026-12-20T09:00:00Z');
+    assert.equal(limit.allowance(), 4);
+    assert.equal(limit.full(), false, 'what was made the evening before does not use up the campaign');
+    for (let i = 0; i < 4; i++) assert.equal(limit.hit('b'), null);
+    assert.equal(limit.hit('b'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.');
+    clock = Date.parse('2026-12-21T08:00:00Z');
+    assert.equal(limit.allowance(), 2);
+    assert.equal(limit.made(), 0, 'nor the campaign the morning after, though it was in the last 24 hours');
+    assert.equal(limit.hit('c'), null);
+    assert.equal(limit.hit('c'), null);
+    assert.equal(limit.full(), true);
+    // with no campaign, every day is the same as it always was: the last 24 hours
+    const plain = new RateLimit({ perHour: 1000, perDay: 2, now: () => clock });
+    plain.hit('a');
+    plain.hit('a');
+    clock += 23 * 3600000;
+    assert.equal(plain.full(), true);
+    clock += 3600001;
+    assert.equal(plain.full(), false);
   });
 
   it('checks without counting, so only what is made is counted', () => {

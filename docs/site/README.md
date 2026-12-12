@@ -6864,3 +6864,29 @@ they were not checked by speech-to-text this time.
 | Before (left) and now (right), at 1280 by 800: the top of the home page, then How it works. Below, on a 390 phone: the home page before and now, then How it works before and now. |
 | --- |
 | ![Eight pictures of the top of Pixel Reel's pages. Top left, the home page before: a dark navy bar across the top over a light blue sky, Make a pixel reel now navy with gold words; top right, now: the bar is the same light blue as the sky under it, its links in dark ink, Make a pixel reel now and Aa white keys framed in ink. Middle, How it works: before, the dark bar over the cream page; now, the blue bar with a gold Make a pixel reel now over the cream page. Bottom, four phone pictures: the home page with a dark bar and with the blue one, then How it works with a dark bar and with the blue one.](log/v342-bar-morning.jpg) |
+
+### Version 343
+
+- **A full day, or a link that did not work, is never a dead end.** The sixth step of the
+  site flow report's Direction A. When everyone had made the day's 30 reels, the box said
+  "No more reels just now. Pixel Reel has made as many reels as it can today. Try again
+  tomorrow.", four lines on a phone, and nothing else to do: even the things to try, kept
+  ready and free, were turned away. Now it says "That is all the new reels for today." in one
+  line where it says anything, and under it the things to try, called Ready now, whatever is
+  in the box; one press and Make it plays one at once, as they cost nothing and a full day no
+  longer counts them (`service/server.mjs`). Picking one over the visitor's own link or words
+  puts those aside, and taking it out puts them back; they stay kept on the device. Beside a
+  reel the same line says Watch one that is ready, which opens the home page's box with them
+  (`/#ready`). A link that could not be made into a reel came back to the box, from Try
+  something else on its page, with Make it gold to pay for it again and no word of it; now it
+  leaves the box, and the box says "That link did not work. Try words instead." with Ready
+  now under it, once. The day's 30 can be raised for the days an advert runs
+  (`PIXELREEL_CAMPAIGN_DAYS`, `PIXELREEL_CAMPAIGN_TRIES_PER_DAY`; docs/service.md, "When the
+  day is full, and campaign days"); nothing changes until Olly sets them. Looked at in
+  Chromium at 390 by 844, 320 by 700 and 1280 by 800, full, from `/#ready`, beside a reel and
+  with a link that did not work: `scripts/site-fit.js` (all 27 settings) and
+  `scripts/site-press.js` all well.
+
+| Top: the box on a computer when the day is full, before (left: four lines and nothing to do) and now (right: one line, and Ready now under it, with the visitor's words still in the box). Below, on a 390 phone: full before, full now, a link that did not work before (back in the box with Make it gold) and now (gone, one line, Ready now), and the box beside a reel on a full day now. |
+| --- |
+| ![Seven pictures of Pixel Reel's box on the morning sky. Top left, a computer before: the cream box holds How do solar panels work? and under Drawing it says No more reels just now. Pixel Reel has made as many reels as it can today. Try again tomorrow. Top right, the same now: under Drawing one line, That is all the new reels for today., then Ready now and four buttons, Why do cats knead blankets?, How does a plane stay up?, Why is yawning catching? and How do bees make honey?. Bottom, five phone pictures: the full day before, its message on four lines; the full day now, one line and Ready now with two buttons; a link to nowhere.invalid, council tax letter, back in the box with a gold Make it and no word of it; the same now, the box empty, That link did not work. Try words instead. and Ready now; and beside a reel, Ask more about it holding Why is the sunset red?, with That is all the new reels for today. Watch one that is ready, the last words a link.](log/v343-day-full.jpg) |

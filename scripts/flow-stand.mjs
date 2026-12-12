@@ -16,14 +16,19 @@
 // try under the box on the home page are kept ready, as they are live (service/saved.mjs), so a press of one
 // plays at once and anything typed is waited for: PIXELREEL_FLOW_READY=0 has them made when
 // pressed, as anything else is (and so does a real video, unless it is 1). Reels are kept in
-// a fresh folder that goes when it stops.
+// a fresh folder that goes when it stops. PIXELREEL_TRIES_PER_DAY sets how many may be made
+// in a day (default 10,000), to walk a day that is full: 1 fills it with one reel; and
+// PIXELREEL_CAMPAIGN_DAYS with PIXELREEL_CAMPAIGN_TRIES_PER_DAY a campaign day, as live. A link to
+// an address in .invalid (https://nowhere.invalid/page) cannot be read, as Claude says of a
+// page that will not load, to walk a link that did not work.
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { NARRATORS, Reels } from '../service/reels.mjs';
-import { RateLimit } from '../service/limits.mjs';
+import { campaignDays, RateLimit } from '../service/limits.mjs';
 import { createService } from '../service/server.mjs';
+import { TryError } from '../service/try.mjs';
 import { DiskStore } from '../service/store.mjs';
 
 const port = Number(process.argv[2]) || 8790;
@@ -51,6 +56,10 @@ const askedIn = (source) => [source.about, source.text, ...(source.notes ?? [])]
 
 /** Stands in for Claude: the scenes arrive a few at a time, as they do from the real writer. */
 async function writer(source, { onProgress = () => {} } = {}) {
+  if (/\.invalid\b/i.test(askedIn(source))) {
+    await wait(4000);
+    throw new TryError('That page would not load, so there is nothing to explain.');   // as Claude says it, in its "cannot"
+  }
   const name = examplePicked(askedIn(source));
   const reel = await read(name, 'reel.json');
   log(`writing "${askedIn(source).slice(0, 60)}" as ${name}`);
@@ -106,7 +115,7 @@ const reels = new Reels({
 const limits = {
   reels: new RateLimit({ perHour: 1000, perDay: 10000 }),
   videos: new RateLimit({ perHour: 1000, perDay: 10000 }),
-  tries: new RateLimit({ perHour: 1000, perDay: 10000 }),
+  tries: new RateLimit({ perHour: 1000, perDay: Number(process.env.PIXELREEL_TRIES_PER_DAY) || 10000, campaign: campaignDays(process.env.PIXELREEL_CAMPAIGN_DAYS, process.env.PIXELREEL_CAMPAIGN_TRIES_PER_DAY) }),
   hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
 };
 const server = createService({ reels, baseUrl, writer, limits, log, fresh: true });

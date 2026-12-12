@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, base64Of, BOX_ASKS, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, GivenError, givenFrom, isLink, isVideoLink, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, VIDEO_SAYS } from './given.js';
+import { ABOUT_MAX, base64Of, BOX_ASKS, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, isLink, isVideoLink, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
@@ -135,10 +135,14 @@ export function askedFor(storage, id) {
   return endAtWord(space > ASKED_MAX / 2 ? room.slice(0, space) : room);
 }
 
+/** Where what came back to the home page's box unmade waits, until that box has said so (cameBack). */
+const UNMADE = 'pixelreel-unmade';
+
 /**
  * Reel `id`'s page says how it went: made, and what it was asked with is done with; or not,
  * and it goes back in the home page's box (before anything written since), for "Try something
- * else" to start from. Nothing happens for a reel that was not asked for on the home page.
+ * else" to start from, and that box says so once (cameBack). Nothing happens for a reel that
+ * was not asked for on the home page.
  */
 export function settleAsked(storage, id, made) {
   let asked;
@@ -146,9 +150,31 @@ export function settleAsked(storage, id, made) {
   if (!Array.isArray(asked)) return;
   try { storage.removeItem(askedKey(id)); } catch { /* nowhere to keep them */ }
   if (made) return;
+  const back = asked.filter((note) => typeof note === 'string' && note.trim());
   const now = readNotes(storage, 'make');
-  writeNotes(storage, 'make', [...asked.filter((note) => typeof note === 'string' && !now.includes(note)), ...now].slice(0, NOTES_MAX));
+  writeNotes(storage, 'make', [...back.filter((note) => !now.includes(note)), ...now].slice(0, NOTES_MAX));
+  try { storage.setItem(UNMADE, JSON.stringify(back)); } catch { /* nowhere to keep it: the box says nothing of it */ }
 }
+
+/** What came back to the home page's box from a reel that could not be made (settleAsked), once: it is forgotten as it is read. An empty list for nothing. */
+export function cameBack(storage) {
+  let back;
+  try { back = JSON.parse(storage?.getItem(UNMADE) ?? '[]'); } catch { back = []; }
+  try { storage?.removeItem(UNMADE); } catch { /* nowhere it was kept */ }
+  return Array.isArray(back) ? back.filter((note) => typeof note === 'string') : [];
+}
+
+/**
+ * What the box says, in one line, when a link came back to it unmade (its page said why), with the reels that are
+ * ready offered under it: no dead end (Olly, 11 Dec 2026). Never more than the line: the visitor does not like reading.
+ */
+export const LINK_SAYS = 'That link did not work. Try words instead.';
+
+/** What the things to try are called while they are offered in place of a reel that cannot be made (the day's are all made, or a link did not work): each is kept ready, so it plays at once. */
+export const READY_TITLE = 'Ready now';
+
+/** Where a page with no things to try sends the visitor for the reels that are ready: the home page's box, offering them (startMaking). */
+export const READY_HREF = '/#ready';
 
 /**
  * Words as they are sent: one line, no longer than they may be beside a reel. Empty for nothing worth
@@ -319,6 +345,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let micBusy = false;    // while the browser asks whether it may be used, and while the last words said are written down
   let chosen = 'medium';      // Drawing: how much the next reel gets (EFFORTS in given.js)
   let toldDrawing = false;    // while what the box says is what the choice of Drawing said
+  // the things to try, offered whatever is in the box, once a reel cannot be made of it (offerReady); and what the
+  // visitor had in the box while one of them is picked over it, to come back when it is taken out again
+  let offering = false, aside = null;
   panel.hidden = false;
   // each step towards a reel is counted (count.js), from the home page or from the box beside a reel, never what was written
   const counted = new Set();
@@ -335,7 +364,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   };
 
   const given = () => notesOf({ link, words: box.value }, { first });
-  const keep = () => writeNotes(storage, id, given());
+  // while a thing to try is picked over what the visitor had, what is kept on this device is still theirs
+  const keep = () => writeNotes(storage, id, aside && picked() ? notesOf(aside, { first }) : given());
   /**
    * The thing to try that was pressed, while it is all there is in the box: it stays where it was, ticked, and its words
    * are in the line, for Make it to make. Not one this screen shows no longer (a phone shows two, a wider screen four).
@@ -360,8 +390,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     filer.disabled = busy;
     if (trying) {
       const ticked = picked();
-      // the things to try give way, keeping their room, to anything of the visitor's own
-      trying.hidden = !ticked && (words || Boolean(link) || Boolean(clipped));
+      // the things to try give way, keeping their room, to anything of the visitor's own, unless they are offered instead of it
+      trying.hidden = !offering && !ticked && (words || Boolean(link) || Boolean(clipped));
       for (const one of tries) {
         one.disabled = busy;
         one.setAttribute('aria-pressed', String(one === ticked));
@@ -592,12 +622,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const data = clip ? await base64Of(clip.file) : null;
       const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(noteRequest(id, notes, { first, storage, data, effort: drawing() })) });
       const answer = await res.json().catch(() => ({}));
-      if (!res.ok || !answer.watch) throw new Error(answer.error || 'That did not work. Try again in a minute.');
+      if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true });
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
-      const left = notesOf({ link, words: box.value }, { first }).filter((note) => !notes.includes(note));
+      // (and what was put aside for a thing to try, which is the visitor's own: it is in the box when they come back)
+      const left = [...(aside ? notesOf(aside, { first }) : []), ...notesOf({ link, words: box.value }, { first })].filter((note) => !notes.includes(note));
+      aside = null;
       if (first) sentFirst(storage, answer.id, notes, left);
       else writeNotes(storage, id, left);
       ({ link, words: box.value } = keptAs(left, { first }));
@@ -608,11 +640,34 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       location.assign(answer.watch);
     } catch (err) {
-      step('make_failed');
-      says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+      step('make_failed', err.full ? { why: 'full' } : {});
       busy = false;
+      if (err.full) offerReady(err.message);
+      else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
       settle();
     }
+  }
+
+  /**
+   * Says `line` (the day's reels are all made, or a link did not work) and offers what can be watched instead, so a reel
+   * that cannot be made is never a dead end (Olly, 11 Dec 2026). On the home page that is the things to try, each kept
+   * ready, called Ready now and shown whatever is in the box; a press of one puts that aside. Elsewhere it is a way to them.
+   */
+  function offerReady(line) {
+    if (!trying) {
+      says.replaceChildren(`${line} `, Object.assign(el('a', 'mynotes-ready', 'Watch one that is ready'), { href: READY_HREF }));
+      return;
+    }
+    offering = true;
+    says.textContent = line;
+    const title = document.getElementById('mynotes-try-title');
+    if (title) title.textContent = READY_TITLE;
+    settle();
+    // on a phone they were under the foot of the screen, after the line: the page goes up just far enough to show them,
+    // once it has loaded, as its own jump to the box (/#make) came after and took it back to the top
+    const show = () => trying.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+    if (document.readyState === 'complete') show();
+    else addEventListener('load', show, { once: true });
   }
   // Drawing: how much the next reel gets, kept on this device and the same under every box. The one chosen is marked
   // by what the page itself says (data-draw, site.css), which boot.js has said already before the page was drawn, so
@@ -736,16 +791,25 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   });
   // things to try, under the box on the home page while nothing of the visitor's own is in it: one press puts its words
   // in the box, and it stays where it is, ticked; Make it, now gold, makes the reel. Nothing is made until it is pressed
-  // (Olly, 26 Nov 2026). Another press puts that one in instead; the same one again takes it out.
+  // (Olly, 26 Nov 2026). Another press puts that one in instead; the same one again takes it out. Offered over something
+  // of the visitor's own (offerReady), a press puts that aside, link, words and all, and taking it out puts it back.
   for (const one of tries) {
     one.addEventListener('click', () => {
       if (busy || trying.hidden) return;   // out of sight, given way to something of the visitor's own
       const again = picked() === one;
-      box.value = again ? '' : tidyNote(one.textContent, { first });
-      if (!again) stepOnce('note_added', { how: 'tried' });
+      if (again) {
+        ({ link, words: box.value, clipped } = aside ?? { link: null, words: '', clipped: null });
+        aside = null;
+      } else {
+        if (!aside && !picked() && (link || clipped || box.value.trim())) aside = { link, words: box.value, clipped };
+        link = null;
+        clipped = null;
+        box.value = tidyNote(one.textContent, { first });
+        stepOnce('note_added', { how: 'tried' });
+      }
       says.textContent = '';
+      draw();
       grow();
-      settle();
       keep();
       if (again) return;
       // the button that makes it, in sight and moved no further than that: given the keyboard
@@ -776,8 +840,19 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   draw();
   grow();
+  // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home
+  // page, and leaves the box: left in it, with Make it gold, it asked to be paid for again. Words that came with it stay.
+  const back = trying ? cameBack(storage) : [];
+  if (link && back.includes(link)) {
+    link = null;
+    draw();
+    keep();
+    offerReady(LINK_SAYS);
+  }
   return {
     ready() { followable = true; settle(); },
+    /** Says `line` in the box and offers the reels that are ready instead (offerReady). */
+    offer: offerReady,
     gone() { stopListening(); panel.hidden = true; },
     /** Gives the box the keyboard, in sight. */
     focus() { box.focus(); },
@@ -796,9 +871,11 @@ export function startMaking() {
   if (!panel?.hasAttribute('data-first')) return null;
   // where it cannot, the way through Claude instead is shown by site.css, from the start
   if (panel.closest('[data-here]')?.dataset.here !== 'on') return null;
+  showNewest();   // first, as it goes over the box: what the box then brings into sight stays there
   const notes = startNotes('make', { first: true });
   notes.ready();
-  showNewest();
+  // sent here for the reels that are ready (READY_HREF), from a box that has none, as the day's are all made
+  if (location.hash === '#ready') notes.offer(FULL_SAYS);
   addEventListener('pageshow', (e) => { if (e.persisted) showNewest(); });   // Back brings the page as it was left, from before the reel
   // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
   // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to

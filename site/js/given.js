@@ -92,6 +92,13 @@ export const isVideoLink = (words) => /^(https?:\/\/)?((www|m|music)\.)?(youtube
 /** What to say of a link that is a video. */
 export const VIDEO_SAYS = SAYS.video;
 
+/**
+ * What the box says when everyone together has made as many reels as they may today (PIXELREEL_TRIES_PER_DAY, or a
+ * campaign's number: docs/service.md, "Campaign days"). One line: the things to try, kept ready, are offered under it,
+ * and still play, as they cost nothing (notes.js, service/server.mjs).
+ */
+export const FULL_SAYS = 'That is all the new reels for today.';
+
 /** True for words that are a web address and nothing else. */
 export const isLink = (words) => /^(https?:\/\/|www\.)\S+$/i.test(words.trim());
 

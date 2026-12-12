@@ -287,6 +287,24 @@ change them. What each reel took is in the logs: look for lines that start `try:
 
 To switch it off again: `--update-env-vars PIXELREEL_TRY=0`.
 
+### Campaign days
+
+For the days an advert runs, Olly may raise the day's 30 (docs/service.md, "When the day is
+full, and campaign days"). Say which days, in UTC, and how many on each; every other day
+keeps 30:
+
+```sh
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --update-env-vars PIXELREEL_CAMPAIGN_DAYS=2026-12-20..2026-12-22,PIXELREEL_CAMPAIGN_TRIES_PER_DAY=200
+```
+
+Several campaigns are days with commas between (`2026-12-20..2026-12-22,2027-01-05`), which
+gcloud needs written with another separator: `--update-env-vars '^;^PIXELREEL_CAMPAIGN_DAYS=2026-12-20..2026-12-22,2027-01-05;PIXELREEL_CAMPAIGN_TRIES_PER_DAY=200'`.
+It takes effect in the new revision a minute later, and `npm run deploy` keeps it. The log's
+start line says it: "Make it right here is on: at most 30 reels a day (200 on 2026-12-20 to
+2026-12-22, campaign days), ...". Days that have passed do nothing, so it can be left set;
+to take it away, `--remove-env-vars PIXELREEL_CAMPAIGN_DAYS,PIXELREEL_CAMPAIGN_TRIES_PER_DAY`.
+
 ### Counting visits
 
 The site counts its visits with Google Analytics (docs/service.md, "Counting visits"): the
