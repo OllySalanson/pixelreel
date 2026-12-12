@@ -7006,3 +7006,21 @@ they were not checked by speech-to-text this time.
 | Top: a reel made while nobody touched the page on a computer, before (left: playing to an empty room, at 0:36 of 0:42) and now (right: waiting with its Play). Below, the same on a 390 phone, before and now. |
 | --- |
 | ![Four pictures of a reel's page on the morning sky. Top left, before: the player shows a sunset, THE LONG WAY ROUND, at scene 6, And sunsets?, 0:36 of 0:42, with Pause lit gold. Top right, now: the reel's first picture, THE SKY, Why is it blue?, a big gold Play, and under it Why the sky is blue, Your reel is ready. Press Play to watch it. Below, two phones: before, the same sunset playing at 0:33; now, THE SKY with its gold Play and Your reel is ready. Press Play to watch it.](log/v349-untouched-waits.jpg) |
+
+### Version 350
+
+- **A remake is named for what it is, and leads back to the reel it was made from.** Found by
+  the usability test of the redesigned site (12 Dec 2026, finding 8: Sam saw two "Why leap
+  years?" cards alike in Your reels, "Which one's the easy one?"; Dev's shorter reel had no
+  way back). Make a simpler one and Make a shorter one used to keep the first reel's name, or
+  take whatever plainer one Claude gave it. Now the service names it from the first, whatever
+  Claude calls it: "Why leap years? Simpler", "Tea: Shorter", and one made simpler, then
+  shorter, "Tea: Simpler and shorter". The name is there from the moment it is asked for, in
+  the card and over the player. Its page has the same "< Before this" link as a
+  next reel's, over the player (`againTitle` in `service/try.mjs`, `again` in its status).
+  Looked at on the flow stand at 1280 by 800 and 390 by 844; the stand writes an example reel
+  for every ask, which is why the remake's card has another picture.
+
+| Before (left): the remake, named as Claude named it (on the stand, another example's name), with nothing to lead back. Now (middle): "Why the sky is blue: Simpler", with "< Before this: Why the sky is blue" over the player, and the two cards in Your reels told apart. Right: the same on a 390 phone. |
+| --- |
+| ![Pictures of a reel's page and of Your reels. Left, before: a remake's page whose player says How to read your gas meter, with nothing over it, and Your reels with How to read your gas meter and Why the sky is blue. Middle, now: the player says Why the sky is blue: Simpler, with a link over it, Before this: Why the sky is blue, and Your reels has Why the sky is blue: Simpler beside Why the sky is blue. Right: the same page and list on a phone.](log/v350-remake-names.jpg) |

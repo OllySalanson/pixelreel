@@ -91,6 +91,28 @@ export const AGAIN = {
   shorter: 'much shorter: about half as long, with only the three or four scenes that matter most.'
 };
 
+/** What a reel made again is called for how it was made (againTitle): the word added to its name. */
+const AGAIN_WORDS = { simpler: 'Simpler', shorter: 'Shorter' };
+
+/**
+ * The name of a reel made again `how` from one called `title`, so that it and the reel it was made
+ * from are told apart in the list of a visitor's reels (usability test, 12 Dec 2026: two "Why leap
+ * years?" cards, and which was the easy one?): "Why leap years? Simpler", "Tea: Shorter". A reel that
+ * was itself made again (`remade`) has its word taken off first, so one made simpler and then shorter
+ * is "Tea: Simpler and shorter", and one made simpler twice still "Tea: Simpler".
+ */
+export function againTitle(title, how, { remade = false } = {}) {
+  let base = String(title).trim();
+  const said = new Set([how]);
+  const added = remade ? base.match(/(?::? )(Simpler|Shorter)(?: and (simpler|shorter))?$/) : null;
+  if (added) {
+    base = base.slice(0, added.index);
+    for (const word of added.slice(1)) if (word) said.add(word.toLowerCase());
+  }
+  const words = Object.keys(AGAIN_WORDS).filter((one) => said.has(one)).map((one, i) => (i ? one : AGAIN_WORDS[one]));
+  return `${base}${/[?!.]$/.test(base) ? ' ' : ': '}${words.join(' and ')}`;
+}
+
 const UNREADABLE_FILE = 'Pixel Reel can read a PDF, a photo, or plain writing. Save that as a PDF, then give it again.';
 
 /**

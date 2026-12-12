@@ -10,7 +10,7 @@ import { ReelError } from '../src/reel.js';
 import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ABOUT_MAX, AGAIN, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, writtenSoFar } from '../service/try.mjs';
+import { ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, writtenSoFar } from '../service/try.mjs';
 import { createWriter, PAGE_READER, PAGE_TOKENS } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-try-'));
@@ -299,6 +299,16 @@ describe('the writer', () => {
     assert.deepEqual(picture.messages[0].content[0], { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'iVBORw0=' } });
     assert.match(picture.messages[0].content[1].text, /what this picture shows or says/);
     assert.deepEqual(said.map((line) => line.split(',')[0]), ['try: text', 'try: pdf', 'try: picture']);
+  });
+
+  it('names a reel made again for how it was made', () => {
+    assert.equal(againTitle('Why leap years?', 'simpler'), 'Why leap years? Simpler');
+    assert.equal(againTitle('Tea', 'shorter'), 'Tea: Shorter');
+    assert.equal(againTitle('Why leap years? Simpler', 'shorter', { remade: true }), 'Why leap years? Simpler and shorter');
+    assert.equal(againTitle('Tea: Shorter', 'simpler', { remade: true }), 'Tea: Simpler and shorter', 'always in the same order');
+    assert.equal(againTitle('Tea: Simpler', 'simpler', { remade: true }), 'Tea: Simpler', 'and never twice');
+    assert.equal(againTitle('Tea: Simpler and shorter', 'shorter', { remade: true }), 'Tea: Simpler and shorter');
+    assert.equal(againTitle('Why days get Shorter', 'simpler'), 'Why days get Shorter: Simpler', 'a first reel\'s own words are its own');
   });
 
   it('writes a reel again, simpler or shorter, from the reel itself', async () => {
@@ -878,7 +888,7 @@ describe('make it right here, over HTTP', () => {
     assert.equal(calls.length, before);
   });
 
-  it('writes a reel again, simpler or shorter, as a new reel under the same name', async () => {
+  it('writes a reel again, simpler or shorter, as a new reel named for what it is, which leads back to the first', async () => {
     // a reel that is ready, with the timings its recording gave its pictures
     const list = { ...tea, title: 'Tea, properly', scenes: [{ title: 'Steps', caption: 'Three steps.', say: 'Boil, pour, wait.', picture: { type: 'list', items: ['Boil', 'Pour', 'Wait'] } }] };
     const first = await reels.create(list);
@@ -892,13 +902,21 @@ describe('make it right here, over HTTP', () => {
     assert.equal(res.status, 200);
     const { id } = await res.json();
     assert.notEqual(id, first.id, 'it is a new reel: the first stays as it is');
-    assert.deepEqual(calls.at(-1)[0], { kind: 'reel', how: 'simpler', reel: list, language: null, narrator: null }, 'Claude is given the reel as it was written, without the timings of its recording or the pictures it was handed');
-    assert.equal((await reels.status(id)).title, 'Tea, properly', 'and it keeps its name while it is written');
+    assert.deepEqual(calls.at(-1)[0], { kind: 'reel', how: 'simpler', reel: list, again: first.id, title: 'Tea, properly: Simpler', language: null, narrator: null }, 'Claude is given the reel as it was written, without the timings of its recording or the pictures it was handed');
+    assert.equal((await reels.status(id)).title, 'Tea, properly: Simpler', 'named for what it is while it is written (usability test, 12 Dec 2026: two cards alike in Your reels)');
+    assert.deepEqual((await playOf(id)).follows, { id: first.id, title: 'Tea, properly', watch: `https://reels.example/r/${first.id}` }, 'and its page leads back to the reel it was made from, as a follow-up\'s does');
     release();
     await server.written();
     await reels.idle();
-    assert.deepEqual(await reels.status(id).then((s) => [s.state, s.title]), ['ready', 'Tea']);
+    assert.deepEqual(await reels.status(id).then((s) => [s.state, s.title]), ['ready', 'Tea, properly: Simpler'], 'whatever Claude called it');
+    assert.equal((await reels.reel(id)).title, 'Tea, properly: Simpler', 'and so does its player');
     assert.equal((await reels.reel(first.id)).title, 'Tea, properly');
+    assert.deepEqual((await reels.chain(id, 5)).map((reel) => reel.id), [id], 'a reel made again is no link in a chain of notes');
+    // made again, shorter, it is both
+    answers = [{ ...tea, title: 'Tea for all' }];
+    const twice = await outcome(await give('application/json', JSON.stringify({ again: id, how: 'shorter' })));
+    assert.equal(twice.title, 'Tea, properly: Simpler and shorter');
+    assert.equal((await playOf(twice.id)).follows.id, id);
     // only a reel that is there, and ready, can be made again
     const before = calls.length;
     const gone = await give('application/json', JSON.stringify({ again: 'abcdefghijklmnopqrstuv', how: 'shorter' }));

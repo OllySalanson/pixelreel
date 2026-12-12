@@ -86,7 +86,7 @@ function ask(source) {
     case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n----------\n${source.text}\n----------`;
     case 'pdf': return [shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
     case 'picture': return [shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.` }];
-    case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${AGAIN[source.how]} Keep to what it says: add no facts of your own, and keep its title unless a plainer one says the same.\n----------\n${JSON.stringify(source.reel)}\n----------`;
+    case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${AGAIN[source.how]} Keep to what it says, and add no facts of your own. Keep its title as it is: the service names it.\n----------\n${JSON.stringify(source.reel)}\n----------`;
     case 'next': return withFile(source, nextAsk(source));
     case 'notes': return withFile(source, firstAsk(source));
     default: throw new Error(`nothing to say for a ${source.kind}`);
