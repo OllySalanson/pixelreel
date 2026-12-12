@@ -45,9 +45,9 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
         <!-- saves the reel on this device, in Your reels, to play with no internet, or takes it off: kept.js says which, names the
              device in what it says, and shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
         <button class="btn btn-paper btn-two" type="button" id="watch-keep"{{keepshown}}><span class="on">Save</span><span>Take it off</span></button>
-        <!-- what Save did, in room kept for it from the first (site.css), so nothing under it moves when it is said -->
-        <div class="foot-says">
-          <p class="watch-sent" id="watch-keep-says" role="status" data-room="{{keeproom}}"></p>
+        <!-- what Save did, in room kept for it from the first and while anything is said (site.css), so nothing under it moves when it is said -->
+        <div class="foot-says" data-room="{{keeproom}}">
+          <p class="watch-sent" id="watch-keep-says" role="status"></p>
         </div>
       </div>
       <!-- "kept" and "saved" are left for the copy on the device (Save), so this says what the service does on the day: deletes it -->
@@ -110,6 +110,9 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
       <button class="btn btn-paper btn-small" type="button" data-close>Close</button>
     </div>
     <p class="send-says" id="send-says" role="status"></p>
+    <!-- the link itself, to see what was copied and to select whole with one press: "Copied what? It doesn't show me the
+         link" (round U5, Dev and Maureen; Lee on 9 December) -->
+    <p class="send-link" id="send-link"></p>
     <div class="menu-list send-list">
       <a href="https://wa.me/" target="_blank" rel="noopener" data-send-by="whatsapp">{{icon:speech:3}}<span>WhatsApp</span></a>
       <a href="mailto:" data-send-by="email">{{icon:letter:3}}<span>Email</span></a>

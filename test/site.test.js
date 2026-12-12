@@ -1332,7 +1332,7 @@ describe('passing a reel on', () => {
     // it says what it did in its panel, so the room is Save's, as tall as the longest it says (keptSays, kept.js)
     const reel = readFileSync(root('site/pages/reel.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(reel, /<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}"\{\{sendshown\}\}>Send it<\/button>/);
-    assert.match(reel, /<div class="foot-says">\s*<p class="watch-sent" id="watch-keep-says" role="status" data-room="\{\{keeproom\}\}"><\/p>\s*<\/div>/);
+    assert.match(reel, /<div class="foot-says" data-room="\{\{keeproom\}\}">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>\s*<\/div>/);
     assert.equal(keptSays('this computer', '2026-09-30T12:00:00.000Z'), 'Saved in Your reels on this computer until 30 September.', 'the room, as the service writes it');
     assert.match(html.reel, /data-room="Saved in Your reels on this computer until 30 September\."/);
     assert.match(css, /\n\.watch-sent:empty \{ display: none; \}\n/, 'no room otherwise: a phone hands the link on, and says nothing');
@@ -1340,16 +1340,20 @@ describe('passing a reel on', () => {
     assert.match(css, /\n\.watch-sent\[data-room\]:empty::before \{ content: attr\(data-room\); visibility: hidden; \}/, 'the words themselves, unseen');
     // one over another, so the room is as tall as the tallest: said in place of the room, one line of Making the video where
     // the room took two pulled all under it 54 pixels up on a phone
-    assert.match(css, /\n\.foot-says \{ display: grid; \}\n\.foot-says > \.watch-sent \{ grid-area: 1 \/ 1; \}\n/, 'one place for them all');
+    assert.match(css, /\n\.foot-says \{ display: grid; \}\n\.foot-says > \.watch-sent, \.foot-says\[data-room\]::before \{ grid-area: 1 \/ 1; \}\n/, 'one place for them all');
+    // and the room is kept under whatever is said, not only while nothing is: Taken off this computer, one line where the
+    // room was two, pulled all under it 27 pixels up on a phone at 390 x 844 (round U5)
+    assert.match(css, /\n\.foot-says\[data-room\]::before \{ content: attr\(data-room\); visibility: hidden; font-weight: 700; \}/);
   });
 
-  it('gives what Keep says under a made reel a row of its own, straight under Keep where the buttons go one under the other', () => {
+  it('gives what Keep says under a made reel one place whatever is said, beside the buttons where there is room, straight under Keep where they go one under the other', () => {
     // round 149, Maureen, with Chrome's letters at Very large: the buttons one under the other, Now paste the link came 250
     // pixels under Send, past the foot of the screen; and a short line sat beside the last button where it fitted, a long one
     // under them, so Keep moved Too much to take in? 35 pixels down in OpenDyslexic at 1280 x 800, and taking it off 57 up.
     // The room is Keep's, so on a phone it is under Keep: between Send and Keep it was an empty band (usability test, 12 Dec 2026)
     const css = readFileSync(root('site/css/site.css'), 'utf8'), row = '\\.watch-foot > \\.row:has\\(> \\.foot-says\\)';
-    assert.match(css, /\n\.watch-foot > \.row > \.foot-says \{ flex-basis: 100%; \}/, 'its own row, whatever its length');
+    // round U5, Dev and Maureen at 1280 x 800: on a row of its own, Saved in Your reels was under the foot of the screen
+    assert.match(css, /\n\.watch-foot > \.row > \.foot-says \{ flex: 1 1 18rem; min-width: 0; \}/, 'its width its own, never its words\'');
     const stacked = css.match(/\n@container \(width < 40rem\) \{\n( {2}\.watch-foot > [^\n]+\n)+\}/)?.[0] ?? '';
     assert.match(stacked, new RegExp(`${row} > :is\\(#watch-retry, \\[data-send\\]\\) \\{ order: -1; \\}`), 'Send first');
     assert.match(stacked, new RegExp(`${row} > \\.foot-says \\{ order: 1; \\}`), 'and what Keep says after Keep');
@@ -3459,7 +3463,7 @@ describe('high contrast (colours forced by the system)', () => {
     for (const page of ['home.html', 'claude.html']) assert.doesNotMatch(readFileSync(root(`site/pages/${page}`), 'utf8'), /<a [^>]*class="[^"]*btn-reel/, 'each a button, in ButtonText');
   });
   it('draws nothing behind the words a reel\'s Send keeps room for', () => {
-    assert.match(block, /\n {2}\.watch-sent\[data-room\]:empty \{ forced-color-adjust: none; \}/);
+    assert.match(block, /\n {2}\.watch-sent\[data-room\]:empty, \.foot-says\[data-room\]::before \{ forced-color-adjust: none; \}/);
   });
   it('runs the scenes into the screen\'s own colour where the paper was, and draws them again if the setting changes', () => {
     const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');

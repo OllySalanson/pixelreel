@@ -982,15 +982,20 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch-sent[data-room]:empty::before { content: attr(data-room); visibility: hidden; }
 /* the lines of a row's words lie one over another, and say one thing at a time, the latest (sayInRow, send.js), so the room
    is as tall as the tallest. Said in place of the room, a line of Making the video where it kept two pulled everything under
-   it 54 pixels up on a phone, and Save's words did the same */
+   it 54 pixels up on a phone, and Save's words did the same. Its room is the longest, unseen, under whatever is said, not
+   only while nothing is: a shorter line said, Taken off this computer, pulled all under it a line up on a phone (round U5) */
 .foot-says { display: grid; }
-.foot-says > .watch-sent { grid-area: 1 / 1; }
-/* and it is a row of its own under a made reel, whatever is said in it: as wide as its words, a short one sat beside the
+.foot-says > .watch-sent, .foot-says[data-room]::before { grid-area: 1 / 1; }
+.foot-says[data-room]::before { content: attr(data-room); visibility: hidden; font-weight: 700; }
+/* and under a made reel its place is the same whatever is said in it: as wide as its words, a short one sat beside the
    last button where it fitted, and a long one under them, so the room moved. In OpenDyslexic at 1280 x 800 Kept on this
    computer (Save's words then) pushed Too much to take in? 35 pixels down; spaced widest, Taken off this computer sat on Make another reel's
-   row and pulled it 57 pixels up (round 149, Maureen). Not an example's, Send alone, where its words fit beside it and no
-   room is kept */
-.watch-foot > .row > .foot-says { flex-basis: 100%; }
+   row and pulled it 57 pixels up (round 149, Maureen). A row of its own, though, put Saved in Your reels under the foot of a
+   laptop's screen, Save turned to Take it off and nothing seemed to say why (round U5, Dev and Maureen at 1280 x 800):
+   so it is beside the buttons wherever the rest of their row has room for it at its own width, its words breaking inside
+   it, and under them where it has not, which the window decides, never the words. Not an example's, Send alone, where its
+   words fit beside it and no room is kept */
+.watch-foot > .row > .foot-says { flex: 1 1 18rem; min-width: 0; }
 /* where the row's buttons go one under the other, that room is straight under the button it speaks for, so what is said is
    under the button pressed: after them all, with Chrome's letters at Very large on a laptop it came 250 pixels under it, past
    the foot of the screen, and Link copied said nothing of what to do next (round 149, Maureen). Under a made reel it is
@@ -1428,6 +1433,10 @@ dialog { color: var(--ink); }
    name, and the code for a phone's camera under them, where there is a mouse */
 .send-says { max-width: none; font-weight: 700; overflow-wrap: anywhere; }
 .send-says:empty { display: none; }
+/* the link that was copied, under its name: on paper like the rows, but with no edge, as it is not to be pressed, and a
+   press anywhere on it selects it whole. It breaks where it must, never hidden in part */
+.send-link { max-width: none; padding: 0.5rem 0.75rem; background: var(--paper); font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+.send-link > span { display: inline-block; }
 .send-scan { margin-top: 0; }
 .menu-list { display: grid; gap: calc(var(--u) * 4); padding: var(--u); }
 /* its rows are laid out with no weight of their own, so one that is no use on a home screen (data-not-app) still goes */
@@ -1763,7 +1772,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .btn-reel::before { forced-color-adjust: none; background: ButtonText; }
   /* what Send will say, kept unseen for its room under a reel: the screen's black behind it stood out on the night's
      drawn sky as an empty strip */
-  .watch-sent[data-room]:empty { forced-color-adjust: none; }
+  .watch-sent[data-room]:empty, .foot-says[data-room]::before { forced-color-adjust: none; }
   /* The box, and the theatre over the page, have an edge too; the line shows
      where the keyboard is, and that it is listening, in the highlight colour (its red is gone) */
   .mynotes-add, .theatre { border: 2px solid CanvasText; }
