@@ -1,6 +1,6 @@
 // Reels kept ready, so that nobody waits for one the service has made before.
 //
-// The things to try on the make page (TRY_ONE and TRY_MORE in site.mjs) used to be made from
+// The things to try under the box on the home page (TRY_ONE and TRY_MORE in site.mjs) used to be made from
 // nothing each time one was pressed: Claude wrote it and Peter recorded it, half a minute's
 // wait and a few cents, for the same question, for every visitor. Now the service makes each
 // of them once itself, with the most drawing there is, and keeps it under saved/ in the store

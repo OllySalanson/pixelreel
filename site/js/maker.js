@@ -1,7 +1,6 @@
-// What is left of the old make-one form, now that the make page is a reel with the box beside
-// it (notes.js): the words to give to Claude for something (askFor), the buttons that copy
-// words, the words a page says where the service makes reels itself, and the photo made
-// smaller before it is sent.
+// What is left of the old make-one form, now that the box on the home page makes a reel
+// (notes.js): the words to give to Claude for something (askFor), the buttons that copy
+// words, and the photo made smaller before it is sent.
 import { isLink, linkWithTitle, PICTURE_SIDE } from './given.js';
 import { copyText } from './send.js';
 
@@ -28,25 +27,6 @@ export function startCopying() {
       const says = el.dataset.says ? document.querySelector(el.dataset.says) : el.closest('form, section, article')?.querySelector('.said');
       if (says) says.textContent = ok ? (el.dataset.copied ?? 'Copied.') : 'That did not copy. Press and hold the words to copy them yourself.';
     });
-  }
-}
-
-/**
- * Where the service makes reels itself, the pages say so: words marked data-here-says say
- * what they say then, and a reel with a version for then (a button's data-reel-here: the one
- * about the make-one box, and the questions, where "Do I need Claude?" is answered "No") is
- * played in its place, by its own button and by "Watch this whole page".
- */
-export function startHere() {
-  if (!document.querySelector('[data-here="on"]')) return;
-  for (const words of document.querySelectorAll('[data-here-says]')) words.textContent = words.dataset.hereSays;
-  const swaps = new Map();
-  for (const button of document.querySelectorAll('button[data-reel-here]')) {
-    swaps.set(button.dataset.reel, button.dataset.reelHere);
-    button.dataset.reel = button.dataset.reelHere;
-  }
-  for (const button of document.querySelectorAll('button[data-reels]')) {
-    button.dataset.reels = button.dataset.reels.split(/\s+/).map((name) => swaps.get(name) ?? name).join(' ');
   }
 }
 

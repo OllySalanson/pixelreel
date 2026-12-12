@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { ABOUT_MAX as SITE_ABOUT_MAX } from '../site/js/given.js';
-import { ABOUT_MAX, addressOf, beginReel, MAKE_PAGE, SAYS, SayError } from '../extension/ask.js';
+import { ABOUT_MAX, addressOf, beginReel, THE_BOX, SAYS, SayError } from '../extension/ask.js';
 import { SITE } from '../extension/site.js';
 import { EXTENSION, FONTS, fontLicence, packedFiles } from '../scripts/extension.mjs';
 
@@ -23,8 +23,8 @@ describe('the Pixel Reel button', () => {
       assert.throws(() => addressOf(url), (err) => err instanceof SayError && err.message === SAYS.notPage, String(url));
     }
     // a file on this computer (a PDF opened in the browser, say), or a page only on this network, the website could never read
-    assert.throws(() => addressOf('file:///home/me/letter.pdf'), (err) => err.message === SAYS.ownFile && err.go === MAKE_PAGE && !err.again);
-    assert.deepEqual(MAKE_PAGE, { label: 'Open the make page', url: 'https://pixelreel.pro/make' }, 'which can take the file instead');
+    assert.throws(() => addressOf('file:///home/me/letter.pdf'), (err) => err.message === SAYS.ownFile && err.go === THE_BOX && !err.again);
+    assert.deepEqual(THE_BOX, { label: 'Open Pixel Reel', url: 'https://pixelreel.pro/#make' }, 'whose box can take the file instead');
     for (const url of ['http://localhost:3000/', 'http://127.0.0.1/', 'http://192.168.1.1/admin', 'http://10.0.0.5/', 'http://172.20.1.1/', 'http://169.254.1.1/',
       'http://[::1]:8080/', 'http://[fd00::1]/', 'http://intranet/wiki', 'http://printer.local/', 'https://wiki.corp.internal/page', 'http://router.home.arpa/']) {
       assert.throws(() => addressOf(url), { message: SAYS.ownNetwork }, url);

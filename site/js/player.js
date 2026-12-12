@@ -179,7 +179,7 @@ export class ReelPlayer {
     this.player = null;
     this.intro = true;         // nobody has pressed anything yet
     this.names = [];           // names the page gave it before it opened, while the reel was made (keepNameRoom)
-    // words the page gave it to keep room for, never shown (the make page's: all a made reel's page may say while it waits)
+    // words the page gave it to keep room for, never shown (a made reel's page: words as long as its longest scene's)
     this.held = [...this.words.children].filter((p) => p.hasAttribute('data-held')).map((p) => p.textContent);
     this.visible = false;
     this.ticking = false;

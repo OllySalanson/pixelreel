@@ -546,7 +546,7 @@ describe('something shared to Pixel Reel from a phone', () => {
   it('is put by on the phone, and the page with the make-one box brought up', async () => {
     const { caches, asked, ask } = worker();
     const res = await ask('/share', { request: sharing({ title: 'Council tax', text: 'Worth a read https://example.org/council-tax', url: '' }) });
-    assert.deepEqual([res.status, res.headers.get('location')], [303, `${ORIGIN}/make?shared`]);
+    assert.deepEqual([res.status, res.headers.get('location')], [303, `${ORIGIN}/?shared#make`]);
     assert.deepEqual(caches.paths(SHARED), ['/shared/words']);
     assert.deepEqual(asked, [], 'nothing of it is sent to the service');
     assert.deepEqual(await takeShared({ store: caches }), { words: 'https://example.org/council-tax', file: null });
@@ -572,7 +572,7 @@ describe('something shared to Pixel Reel from a phone', () => {
     const { caches, ask } = worker();
     caches.open = async () => { throw new Error('no room'); };
     const res = await ask('/share', { request: sharing({ text: 'tea' }) });
-    assert.deepEqual([res.status, res.headers.get('location')], [303, `${ORIGIN}/make`]);
+    assert.deepEqual([res.status, res.headers.get('location')], [303, `${ORIGIN}/#make`]);
   });
 
   it("is the only thing being sent that the worker takes, and only at the site's own /share", () => {
@@ -607,10 +607,10 @@ describe('something shared to Pixel Reel from a phone', () => {
     assert.ok(withFiles.params.files[0].accept.includes('application/pdf') && withFiles.params.files[0].accept.includes('image/*'));
   });
 
-  it('is handed to My notes on the make page, once it is woken', () => {
+  it('is handed to the box on the home page, once it is woken', () => {
     const main = readFileSync(root('site/js/main.js'), 'utf8');
     assert.match(main, /startShared\(startMaking\(\)\);/, 'the notes must be listening first');
-    assert.match(sitePage('make', ORIGIN), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/);
+    assert.match(sitePage('home', ORIGIN), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/);
   });
 });
 

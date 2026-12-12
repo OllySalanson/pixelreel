@@ -25,8 +25,7 @@ People who find reading hard work. Every choice follows from that:
 - **Paper.** Dark ink on cream rather than black on white, which dazzles some readers.
   Words never sit on a pattern or a picture: even the stars keep clear of them.
 - **Buttons.** Every main thing to do is a big button that says what it does.
-- **Make it comfy.** On the home page, big buttons switch the main choices on in one
-  press, to show what the site can do. A panel on every page changes the letters (Lexend, Atkinson
+- **Make it comfy.** A panel on every page, opened by the Aa key in the bar, changes the letters (Lexend, Atkinson
   Hyperlegible Next or OpenDyslexic), their size and spacing, the colour of the paper (cream,
   five tints or dark),
   whether pictures move, how fast a reel is read, whether every word he says is written
@@ -51,8 +50,9 @@ People who find reading hard work. Every choice follows from that:
 - **On paper, too.** Under a reel, every scene is laid out on one page: its picture and its
   few words. Print it, and how to read the gas meter is on the fridge. The paper carries the
   reel's own QR code, so pointing a phone at the fridge has it read out.
-- **Watch instead.** Every part of the home page has a "Make a pixel reel about this" button
-  that plays a reel of that part, made earlier. "Watch this whole page" plays them all.
+- **Watch instead.** Under the box on the home page is a reel to watch first, and the
+  examples under it. A page of words (Add to Claude, the phone page, the privacy page and
+  the terms) has a "Make a pixel reel about this" button that plays a reel of it, made earlier.
 - **Calm.** Sound only ever starts on a press. Pictures hold still for anyone whose device
   asks for less motion, or who chooses Still.
 - **One press away.** Pixel Reel can be added to a phone's home screen, so nobody has to
@@ -153,7 +153,7 @@ any other app (an installable web app). Three things make it one:
   is no internet lists the kept reels, as posters to press.
 - **Sharing to it** (`site/js/shared.js`). On Android, an app on the home screen is offered
   in the phone's Share menu. The manifest's `share_target` has the phone send what was shared
-  to `/share`, where the worker puts it by, on the phone, and brings up the make page.
+  to `/share`, where the worker puts it by, on the phone, and brings up the home page.
   `shared.js` then hands it to the box there: a link or some words go in it, a file
   is clipped on, and the reel is made at once, since sharing it was the asking. (Chosen
   with the paperclip or dropped on the page, a file only waits in the box.) Only where
@@ -223,8 +223,8 @@ over the page (the menu, Make it comfy, a reel over the page) and checks those t
 width in `ch`, which grows with the letters), not by a rule for one size of screen.
 
 It only looks. [`scripts/site-press.js`](../../scripts/site-press.js) presses: run the same
-way on any page, it works whatever that page has (the menu, each button that tries Make it
-comfy, pressing words to hear them, "Read this page to me", a reel over the page, the big
+way on any page, it works whatever that page has (the menu, Make it comfy through the Aa
+key, pressing words to hear them, "Read this page to me", a reel over the page, the big
 Play button) and says what did not do what it should. It makes no sound, and puts back what it changed. Run it after changing
 any of the site's scripts, since no test runs a page.
 
@@ -250,15 +250,14 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 
 | Reel | Where |
 | --- | --- |
-| `pixel-reel` | The player at the top of the home page. |
-| `site-what`, `site-how`, `site-who`, `site-comfy`, `site-peter`, `site-make`, `site-good`, `site-phone`, `site-questions` | "Make a pixel reel about this", one for each part of the home page. With `site-open`, they are also "Watch this whole page". |
-| `site-make-here` | "Make a pixel reel about this" beside the make-one box where the box makes the reel itself (Make it right here): it takes `site-make`'s place there, and in "Watch this whole page". |
-| `site-how-here`, `site-good-here` | How it works and Good to know where the service makes reels itself: the first step is asking right here, not adding it to Claude, and a reel is deleted sooner under Your reels. Each takes the place of `site-how` or `site-good`, as `site-make-here` does, and the page's own words say the same (`howStepsHtml` and `deletereel` in `service/site.mjs`). |
-| `site-questions-here` | The questions where the service makes reels itself: "Do I need Claude?" is answered "No. You can make one right here", and "Can I keep it?" with Save under the reel. It takes `site-questions`' place there, as `site-make-here` does, and the page's own answers say the same (`needclaude`, `keepreel` in `service/site.mjs`). |
-| `site-open` | The reel for "It is all open", and the code typing out beside it. |
+| `pixel-reel` | "Start here", the first poster among the examples under a reel, and a picture on How it works. |
+| `site-how`, `site-how-here` | The pictures of How it works' three steps: `site-how-here` where the service makes reels itself (the first step is asking right here, not adding it to Claude), and the page's own words say the same (`howStepsHtml` in `service/site.mjs`). `site-how` is also "Make a pixel reel about this" on Add to Claude. |
+| `site-peter` | Peter's hello on How it works ("Hear Peter say hello"). |
+| `site-phone` | "Make a pixel reel about this" on the phone page. |
+| `site-open` | The picture for "It is all open" on How it works, and the code typing out beside it. |
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
-| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples under Now showing. `pension-letter` also plays beside the letter in "Same letter, two ways". |
+| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's
@@ -6680,3 +6679,34 @@ they were not checked by speech-to-text this time.
 | Top: the make page on a computer with a long gov.uk link pasted in, before (left: the link broken over eight lines in My notes, Make my reel under it) and now (right: one line, gov.uk and the page's name, in the box with Make it). Below, on a 390 phone: before, now, the empty box with its things to try under it, and Ask more under a reel |
 | --- |
 | ![Six pictures of Pixel Reel's make page and a reel's page at night. Top left, a computer: beside the player, a panel called My notes, its line filled with a gov.uk address broken over eight lines, Drawing under it and a gold Make my reel button. Top right, the same page now: a panel called Make a reel, and in one framed box a globe, gov.uk in bold, check if you need t... under it and an X, then a line saying A question about it, a paperclip, a microphone and a small gold Make it button, with Drawing under the box. Below, four phones: My notes with Try one over the long address and Make my reel under it; Make a reel with the link as one line and Make it, the player straight under Drawing; the empty box saying A link, a question, anything, with Drawing and then Try one under it; and a reel's page with Ask more under the player, its box saying A question about it.](log/v336-the-box.jpg) |
+
+### Version 337
+
+- **The home page rebuilt: the box alone on its first screen, one reel to watch under it,
+  and How it works for the rest.** The second step of the site flow report's Direction A,
+  One box, which Olly chose on 11 December 2026. The home page had fourteen parts, and its
+  first screen four things to press besides the bar: Make a pixel reel now, Add Pixel Reel to
+  Claude, Watch this whole page and the intro reel's Play, under a tag saying By invitation.
+  The way to make a reel was a page of its own, `/make`. Now the first screen is "Watch it.
+  Don't read it.", one line of what it is, and the box, as a chat has it: one column in the
+  middle, the things to try under the box, the hills under them. Under it, someone new has
+  one reel to watch first (the pension letter, which ends with Make your own) and someone
+  coming back has their four newest reels instead, never both, as `boot.js` says before the
+  page is drawn; then the examples ("More to watch", or "Something new to watch"), three
+  promises (Free, No sign-up, Gone in 30 days) and How it works. The old home page's
+  sections are How it works (`/how`), in the same order, without their "Make a pixel reel
+  about this" buttons; their ten reels, Watch this whole page and the comfy buttons went,
+  and Make it comfy is the Aa key's. `/make` sends a visitor to the box (`/#make`), and
+  Make a pixel reel in the bar, the menu and the foot leads there; on the home page the
+  bar's gold button to it is navy, as it was on the make page, and in the menu Home says
+  You are here. Add to Claude left the bar for the menu and the foot, as a plain row: it
+  made people think they needed Claude. Questions is in the foot, the printed home page
+  says where to make one, with its code, and a phone on its side keeps Make it on its first
+  screen (the big words on one line). Looked at in Chromium at 390 by 844, 320 by 700, 844
+  by 390, 740 by 360, 1280 by 800 and 1366 by 650: `scripts/site-fit.js` (all 27 settings)
+  on the home page, How it works, Your reels and an example's page, and
+  `scripts/site-press.js` on each.
+
+| Top: the home page on a computer, before (left: By invitation, the big words, three big buttons and the intro reel beside them) and now (right: the big words and the box in one column, Try one under it). Below, on a 390 phone: before, now, what is under the box for someone new, and on a phone held on its side |
+| --- |
+| ![Six pictures of Pixel Reel's home page at night. Top left, a computer before: a tag saying By invitation, for now. Hello., Watch it. Don't read it. in big letters, gold Make a pixel reel now, cream Add Pixel Reel to Claude, a line about Claude plans, Watch this whole page, and a player beside them, What is Pixel Reel?. Top right, the same page now: the big words and one line under them in a column in the middle, and a framed box called Make a reel with a line saying A link, a question, anything, a paperclip, a microphone and Make it, Drawing under it and four things to try, two by two. Below, four phones: the old page with its tag, words and player; the new page with the box and two things to try, the hills under them; Watch one first, the pension letter's player on cream; and a phone on its side with the big words on one line and Make it on the first screen.](log/v337-home-rebuilt.jpg) |

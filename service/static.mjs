@@ -71,7 +71,7 @@ export function staticFile(path) {
 /**
  * Styles as a browser needs them: without their notes (comments), which were more than half
  * of site.css even compressed (41 kilobytes with them, 18 without), all sent before a page can be drawn. On
- * a phone on a slow connection that drew the make page a second later (round P18 on a phone).
+ * a phone on a slow connection that drew the page a second later (round P18 on a phone).
  * A note between two words leaves a space, so they stay two; quoted text is left as it is.
  */
 export function bareCss(css) {

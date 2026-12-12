@@ -249,7 +249,7 @@ async function handleTry(req, res, context) {
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);
     source.narrator = narratorOf(source.narrator ?? req.headers['x-reel-narrator'], reels.narrators);   // who reads it, chosen on the home page
 
-    // notes from the make page, where there is no choice of language to make: the one the browser says its reader prefers, if Peter reads it here
+    // a first reel from the box on the home page, where there is no choice of language to make: the one the browser says its reader prefers, if Peter reads it here
     if (source.kind === 'notes' && !source.language) {
       const preferred = String(req.headers['accept-language'] ?? '').split(',').map((tag) => tag.split(';')[0].trim()).filter(Boolean);
       source.language = languageOf(languageFor(preferred, reels.languages), reels.languages);
@@ -463,7 +463,7 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
   let page = fresh ? null : pages.get(name);
   if (!page) {
     // "watch/<reel>" is the page of one of the site's own reels
-    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', draws: reels.drawer ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for The box on the make page in a browser that cannot (Brave, Firefox)
+    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', draws: reels.drawer ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
     if (!fresh) pages.set(name, page);
@@ -535,7 +535,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
-  // The things to try on the make page, each kept ready so that a press plays at once (saved.mjs): made by this
+  // The things to try in the box on the home page, each kept ready so that a press plays at once (saved.mjs): made by this
   // service's own writer, and again when what decides a reel changes (what the writer, the drawer and the critic say of
   // themselves). `kept` is for a test to hurry it.
   context.saved = writer ? new Saved({
@@ -597,7 +597,13 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       // nothing of it is read or kept, and the page with the make-one box is brought up.
       if (path === '/share') {
         req.resume();
-        res.writeHead(303, { ...SAFE, location: '/make', 'cache-control': 'no-store' }).end();
+        res.writeHead(303, { ...SAFE, location: '/#make', 'cache-control': 'no-store' }).end();
+        return;
+      }
+      // the make page was its own page until the box came back to the home page (11 Dec 2026): a link to it, kept
+      // or printed, goes to the box, with what it asked for ("?shared", from a service worker that still sends it there)
+      if (path === '/make') {
+        res.writeHead(301, { ...SAFE, location: `/${new URL(req.url, 'http://localhost').search}#make`, 'cache-control': 'public, max-age=86400' }).end();
         return;
       }
       if (reading && sendStatic(req, res, path, SAFE, fresh)) return;

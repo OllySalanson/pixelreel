@@ -35,7 +35,7 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
          watch.js shows the rest, and all of it on a page opened while the reel was made, once it is -->
     <div class="watch-foot" data-quiet>
       <div class="row">
-        <a class="btn btn-gold" id="watch-retry" href="/make" hidden>Try something else</a>
+        <a class="btn btn-gold" id="watch-retry" href="/#make" hidden>Try something else</a>
         <button class="btn btn-gold" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#watch-sent"{{sendshown}}>Copy link</button>
         <!-- the reel itself as an MP4 with its sound, to a phone's own way of sending things, so it plays inside WhatsApp or Telegram;
              on a computer, which has none, it downloads the file. video.js picks which and shows it, out of sight till then, keeping
@@ -45,7 +45,7 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
              device in what it says, and shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
         <button class="btn btn-paper btn-two" type="button" id="watch-keep"{{keepshown}}><span class="on">Save</span><span>Take it off</span></button>
         <!-- the way back to the form, for whoever made this reel there, once it is made (site.css: boot.js says who is looking) -->
-        <a class="btn btn-paper" id="watch-another" href="/make"{{anothershown}}>Make another reel</a>
+        <a class="btn btn-paper" id="watch-another" href="/#make"{{anothershown}}>Make another reel</a>
         <!-- what Copy link, Save and Share video did, one at a time, all in one place (site.css), in room kept for what Copy link
              says (send.js), so nothing under them moves when one is said -->
         <div class="foot-says">
@@ -78,9 +78,9 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
       <h2 id="own-title">Want one of your own?</h2>
       <p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one.</span> <span class="whole">It is free.</span></p>
       <div class="row">
-        <!-- to the form that makes one, where the service makes reels itself; to adding Pixel Reel to Claude where it does not (service/site.mjs) -->
+        <!-- to the box that makes one, where the service makes reels itself; to adding Pixel Reel to Claude where it does not (service/site.mjs) -->
         <a class="btn btn-gold btn-big" href="{{ownhref}}">{{owndo}}</a>
-        <a class="btn btn-paper btn-big" href="/">See what it is</a>
+        <a class="btn btn-paper btn-big" href="/how">See what it is</a>
       </div>
     </div>
   </div>

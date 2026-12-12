@@ -168,7 +168,8 @@ describe('timing pictures to the voice', () => {
         }
       }
     }
-    assert.ok(items > 100, 'there are plenty to compare with');
+    // plenty to compare with: 97 since the home page's own reels went with its sections (11 December 2026), 178 before
+    assert.ok(items >= 90, `${items}: there are plenty to compare with`);
     assert.ok(off / items < 0.65, `on average ${(off / items).toFixed(2)} seconds from where a person put them`);
   });
 });

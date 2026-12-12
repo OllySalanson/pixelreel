@@ -214,28 +214,15 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
  * January" broke between them (round P5 on a phone). */
 export const keptDay = (when) => DAY.format(new Date(when)).replace(' ', '\u00a0');
 
-/**
- * Shows the list on the page of your reels (/yours), in the block <div id="mine">, with
- * #mine-none instead while it is empty: each reel a poster with its picture, a link to its
- * page, with the day it is kept until, and under it a button to call it something else and a
- * button to delete it, which asks once more before it does.
- */
-export function startMine() {
-  const block = document.getElementById('mine');
-  if (!block) return;
-  const list = document.getElementById('mine-list'), said = document.getElementById('mine-said'), storage = mineStorage();
-  const finder = document.getElementById('mine-find'), findBox = document.getElementById('mine-find-box'), found = document.getElementById('mine-found');
-  const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text ? { textContent: text } : {});
-  const button = (text, cls = 'plain-btn') => Object.assign(el('button', cls, text), { type: 'button' });
+/** What the service says of a reel (its play.json), asked once for each in `plays` however often a list is drawn. */
+function askPlay(plays, id) {
+  if (!plays.has(id)) plays.set(id, fetch(`/r/${id}/play.json`).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null));
+  return plays.get(id);
+}
 
-  // what the service says of each reel, for its picture (and for its title, if it was left
-  // before Claude named it): asked once a visit, however often the list is drawn
-  const plays = new Map();
-  const playOf = (id) => {
-    if (!plays.has(id)) plays.set(id, fetch(`/r/${id}/play.json`).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null));
-    return plays.get(id);
-  };
-  const picture = (poster, id) => playOf(id).then((play) => {
+/** Puts the picture of reel `id` in its poster (reelPoster), from what the service says of it (askPlay). */
+function drawPicture(poster, id, plays) {
+  return askPlay(plays, id).then((play) => {
     const canvas = poster.querySelector('canvas');
     try {
       haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }));
@@ -256,6 +243,62 @@ export function startMine() {
     canvas.dataset.reel = id;
     startShots(poster);
   });
+}
+
+/** A reel's poster as the lists show it: its name, whose it is, and the day it is kept until. */
+const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', reel.expires ? `Kept until ${keptDay(reel.expires)}` : '');
+
+/** How many of someone's reels the home page shows, the newest: the rest, and what can be done with each, are on Your reels. */
+export const HOME_MOST = 4;
+
+/**
+ * Shows the newest of someone's reels on the home page, under the box (<section id="mine-here">), for whoever comes back:
+ * the way to them from the first moment, as it was a page away (the site flow report, 11 Dec 2026). boot.js has shown the
+ * section, and taken the reel to watch first away, before the page is drawn, where the device has reels of its own; with
+ * none after all (boot.js counted one this list does not), both are put back as they were for someone new.
+ */
+export function startMineHere() {
+  const list = document.getElementById('mine-here-list');
+  if (!list) return;
+  const storage = mineStorage(), plays = new Map();
+  const draw = () => {
+    const reels = readMine(storage).slice(0, HOME_MOST);
+    if (!reels.length) delete document.documentElement.dataset.mine;
+    list.replaceChildren(...reels.map((reel) => {
+      const item = document.createElement('li'), poster = minePoster(reel);
+      item.className = 'mine-reel';
+      drawPicture(poster, reel.id, plays);
+      item.append(poster);
+      return item;
+    }));
+  };
+  draw();
+  // reels whose page was left before Claude named them, from what the service said of them for their pictures
+  const asked = (url) => askPlay(plays, url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
+  freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
+  // coming back with Back finds the reel just made, and asks afresh how each one is
+  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); draw(); } });
+}
+
+/**
+ * Shows the list on the page of your reels (/yours), in the block <div id="mine">, with
+ * #mine-none instead while it is empty: each reel a poster with its picture, a link to its
+ * page, with the day it is kept until, and under it a button to call it something else and a
+ * button to delete it, which asks once more before it does.
+ */
+export function startMine() {
+  const block = document.getElementById('mine');
+  if (!block) return;
+  const list = document.getElementById('mine-list'), said = document.getElementById('mine-said'), storage = mineStorage();
+  const finder = document.getElementById('mine-find'), findBox = document.getElementById('mine-find-box'), found = document.getElementById('mine-found');
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text ? { textContent: text } : {});
+  const button = (text, cls = 'plain-btn') => Object.assign(el('button', cls, text), { type: 'button' });
+
+  // what the service says of each reel, for its picture (and for its title, if it was left
+  // before Claude named it): asked once a visit, however often the list is drawn
+  const plays = new Map();
+  const playOf = (id) => askPlay(plays, id);
+  const picture = (poster, id) => drawPicture(poster, id, plays);
 
   // What was last done to a reel is said where it was done, until the list is drawn for
   // something else: under the reel, or in its place once it has gone. (One line under the whole
@@ -310,7 +353,7 @@ export function startMine() {
       // says so (round 57: "Remove" under one and "Delete" under the other, with nothing to say why they differ)
       const item = el('li', 'mine-reel');
       item.called = calledMine(reel);   // what it is found by (narrow)
-      const poster = reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', reel.expires ? `Kept until ${keptDay(reel.expires)}` : '');
+      const poster = minePoster(reel);
       picture(poster, reel.id);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Take off my list');
       // which reel each is for, to a screen reader, as the narrators' Choose is: "Rename" alone, in a list of buttons, said

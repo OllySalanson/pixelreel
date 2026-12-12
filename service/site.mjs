@@ -15,7 +15,7 @@ import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
-export const SITE_PAGES = { '/': 'home', '/make': 'make', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/offline': 'offline' };
+export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/offline': 'offline' };
 
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js). */
 const UNLISTED_PAGES = new Set(['/offline']);
@@ -30,7 +30,7 @@ export const EXAMPLES = [
   { name: 'blue-sky', scene: 2, kind: 'A good question' }
 ];
 
-/** The reel that explains Pixel Reel, at the top of the home page, as a poster among the examples. */
+/** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
 const EXPLAINER = { name: 'pixel-reel', scene: 3, kind: 'Start here' };
 
 /** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, and the examples. */
@@ -53,7 +53,7 @@ export function addressMeant(path, isId) {
   // A page: small letters, nothing on the end, and no "index" or ".html".
   const tidy = (words) => words.replace(/[^a-z0-9]+$/, '');
   const plain = tidy(tidy(text.toLowerCase()).replace(/\.html?$/, '').replace(/\/index$/, '')) || '/';
-  const known = Boolean(SITE_PAGES[plain]) || plain === '/add' || (plain.startsWith('/watch/') && WATCH.includes(plain.slice('/watch/'.length)));
+  const known = Boolean(SITE_PAGES[plain]) || plain === '/add' || plain === '/make' || (plain.startsWith('/watch/') && WATCH.includes(plain.slice('/watch/'.length)));
   return known && plain !== path ? plain : null;
 }
 
@@ -136,9 +136,9 @@ const named = (narrator) => narrator[0].toUpperCase() + narrator.slice(1);
 const oneOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`);
 
 /**
- * Who reads a reel, as the choices of the form on the make page: Peter and each of
+ * Who reads a reel, as the choices of the old make-one form: Peter and each of
  * `narrators` (those besides Peter that read here), by first name. Nothing at all where
- * only Peter reads. The same choice as the cards under Meet Peter on the home page make,
+ * only Peter reads. The same choice as the cards under Meet Peter on How it works make,
  * kept in the same place on the device (site/js/voice.js).
  */
 export function whoChoices(narrators = []) {
@@ -316,13 +316,6 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
 /** All a made reel's page may say under its picture while it waits, read by `who`, and once it can be played. */
 const waitRoom = (who) => [...waitingWords(who), READY, ROOM, STILL];
 
-/**
- * What the make page's player keeps room for, out of sight, as well as its own words: all a made reel's page may
- * say while it waits, read by anyone, so that Make it, which opens that page, moves nothing under the picture.
- * The player keeps them once it opens (`held`, player.js).
- */
-const MAKING_ROOM = [...new Set(Object.keys(NARRATORS).flatMap((narrator) => waitRoom(named(narrator))))];
-
 /** A small picture for a key with no word on it: `rows` of pixels ('X' is one), drawn in the colour of the words round it. */
 function keyIcon(rows) {
   let d = '';
@@ -338,16 +331,15 @@ const NOTE_KEYS = {
 };
 
 /**
- * Things to try on the make page, each a first reel: two cute, two "how does that happen?".
- * They are offered over the end of its reel ("Try one of these", which Peter says naming the
- * first two), and over the box there while nothing of the visitor's own is in it, where one press puts it in the box.
+ * Things to try in the box on the home page, each a first reel: two cute, two "how does that happen?".
+ * They are offered with the box while nothing of the visitor's own is in it, where one press puts it in the box.
  */
 export const TRY_ONE = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is yawning catching?', 'How do bees make honey?'];
-/** More things to try, over the box on the make page only: they come up in place of any of TRY_ONE this device has made a reel of (boot.js). */
+/** More things to try, with the box on the home page only: they come up in place of any of TRY_ONE this device has made a reel of (boot.js). */
 export const TRY_MORE = ['Why is the sea salty?', 'How do fireflies glow?', 'Why do onions make you cry?', 'How does a fridge keep cold?'];
 
 /**
- * How it works on the home page: three steps, each with a picture from the reel of them.
+ * How it works (/how): three steps, each with a picture from the reel of them.
  * Where the service makes reels itself (`here`), the first step is asking, right here, and
  * Claude is only a way to ask from a chat as well; elsewhere Claude is the only way, so adding
  * Pixel Reel to it comes first. Each is what its reel says (site-how-here, site-how).
@@ -356,7 +348,7 @@ const HOW = {
   on: {
     reel: 'site-how-here',
     steps: [
-      ['Ask for a reel', 'Type a question, or paste a link or a whole letter. Nothing to sign up for.', ['/make', 'Make one now']],
+      ['Ask for a reel', 'Type a question, or paste a link or a whole letter. Nothing to sign up for.', ['/#make', 'Make one now']],
       ['Wait a minute', 'Claude writes the scenes. Peter reads them out.'],
       ['Press play', 'It plays right here. Send the link to anyone you like.']
     ],
@@ -366,7 +358,7 @@ const HOW = {
     reel: 'site-how',
     steps: [
       ['Add it to Claude', 'Do this once. It takes about a minute.', ['/claude', 'Show me how']],
-      ['Ask for a reel', 'Say what you want explained. Paste a link, or a whole letter.', ['/make', 'Help me ask']],
+      ['Ask for a reel', 'Say what you want explained. Paste a link, or a whole letter.'],
       ['Press play', 'It plays right there in the chat. Send the link to anyone you like.']
     ],
     aside: 'Claude writes the scenes. Pixel Reel records the voice. A minute or two later, it is ready.'
@@ -385,22 +377,19 @@ export function howStepsHtml(here = false) {
   return `<ol class="steps">\n${steps.map(step).join('\n')}\n    </ol>\n    <p class="aside">${aside}</p>`;
 }
 
-/** The things to try over the end of the make page's reel: each makes a reel with one press. */
-const suggestHtml = () => TRY_ONE.map((words) => `<button class="btn btn-gold btn-small" type="button" data-suggest="${escapeHtml(words)}">${escapeHtml(words)}</button>`).join('\n          ');
-
 /**
  * The box, as it stands before its script wakes it (site/js/notes.js): one box, as the chat boxes people know are. Its
- * name over it ("Make a reel" on the make page, "Ask more" beside a reel), then the box itself: what was given with it
+ * name over it ("Make a reel" on the home page, "Ask more" beside a reel), then the box itself: what was given with it
  * (a link, a photo or a PDF, each one line with its X), the line to write in, which grows as it fills, and under them
  * its keys, a paperclip (a photo or a PDF) and a microphone where it can hear (site.css, as boot.js says), and the one
  * button, Make it. Enter makes the reel too; Shift and Enter is a new line. Every key is drawn ten pixels wide, half
  * the size of the page's pixel art, with strokes two of them wide (one --u). The three templates are pictures the
  * script puts in it: a PDF's, a link's, and the X.
- * The same on every page that has it: `first` is the make page, where there is no reel before this one and what is
+ * The same on every page that has it: `first` is the home page's, where there is no reel before this one and what is
  * written may be as long as a piece of writing. It is hidden until the script wakes it, except with `shown`, where the
  * service writes reels itself (`here`): there the script always wakes it, and sent showing it holds its room from the
  * start, so nothing under it (the page's foot, on a phone) jumps down when it does.
- * On the make page, while there is nothing of the visitor's own in it, it has things to try (TRY_ONE) above it: a
+ * On the home page, while there is nothing of the visitor's own in it, it has things to try (TRY_ONE) with it: a
  * first-timer sees at once what can go in, and one press puts it in the box, ticked where it is, for Make it to make
  * (nothing a visitor picks makes a reel by itself: Olly, 26 Nov 2026). TRY_MORE wait under them, out of sight, for
  * someone who has made a reel of one already.
@@ -413,13 +402,7 @@ export function notesHtml(first = false, { shown = false, draws = false } = {}) 
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name])}</button>`;
   return `<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title"${first ? ' data-first' : ''}${shown ? '' : ' hidden'}>
-  <h2 class="mynotes-title" id="mynotes-title">${first ? 'Make a reel' : 'Ask more'}</h2>${first ? `
-  <div class="mynotes-try" id="mynotes-try">
-    <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
-    <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
-      ${[...TRY_ONE, ...TRY_MORE].map((words) => `<li><button class="mynotes-try-one" type="button" data-try-note>${escapeHtml(words)}</button></li>`).join('\n      ')}
-    </ul>
-  </div>` : ''}
+  <h2 class="mynotes-title" id="mynotes-title">${first ? 'Make a reel' : 'Ask more'}</h2>
   <form class="mynotes-add" id="mynotes-add">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
     <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? 'A link, a question, anything' : 'A question about it'}"></textarea>
@@ -436,7 +419,13 @@ export function notesHtml(first = false, { shown = false, draws = false } = {}) 
       ${EFFORTS.map((effort) => `<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="${effort}"${effort === 'medium' ? ' checked' : ''}><span>${EFFORT_WORDS[effort]}</span></label>`).join('\n      ')}
     </span>
   </div>` : ''}
-  <p class="mynotes-says" id="mynotes-says" role="status"></p>
+  <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? `
+  <div class="mynotes-try" id="mynotes-try">
+    <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
+    <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
+      ${[...TRY_ONE, ...TRY_MORE].map((words) => `<li><button class="mynotes-try-one" type="button" data-try-note>${escapeHtml(words)}</button></li>`).join('\n      ')}
+    </ul>
+  </div>` : ''}
   <template id="mynotes-paper">${spriteSvg(ICONS.document, { scale: 2 })}</template>
   <template id="mynotes-link">${spriteSvg(ICONS.world, { scale: 2 })}</template>
   <template id="mynotes-cross">${keyIcon(NOTE_KEYS.x)}</template>
@@ -454,8 +443,6 @@ function art(kind, name, scale, values = {}) {
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
-  // {{makeplayer:reel-name}}: the make page's player, as tall as the page Make it opens (MAKING_ROOM)
-  if (kind === 'makeplayer') return playerHtml(name, { held: MAKING_ROOM });
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', draws: values.draws === 'on' });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -464,9 +451,9 @@ function art(kind, name, scale, values = {}) {
 
 /**
  * Puts `values` where `text` says {{name}}, pixel art where it says {{icon:name:scale}} or
- * {{sprite:name:scale}}, a player where it says {{player:reel-name}} ({{makeplayer:reel-name}}
- * on the make page), and the box where it says {{mynotes:next}} ({{mynotes:first}} on the
- * make page). A name with no value is left as it is, to be noticed.
+ * {{sprite:name:scale}}, a player where it says {{player:reel-name}}, and the box where it
+ * says {{mynotes:next}} ({{mynotes:first}} on the home page). A name with no value is left as
+ * it is, to be noticed.
  */
 const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
   (name ? art(key, name, scale, values) : key in values ? values[key] : all));
@@ -544,7 +531,7 @@ export function appManifest({ files = false } = {}) {
     categories: ['education', 'productivity'],
     icons: [icon(192, 'any'), icon(512, 'any'), icon(192, 'maskable'), icon(512, 'maskable')],
     shortcuts: [
-      { name: 'Make a pixel reel', short_name: 'Make a reel', url: '/make' },
+      { name: 'Make a pixel reel', short_name: 'Make a reel', url: '/#make' },
       { name: 'Watch an example', short_name: 'Examples', url: '/#examples' },
       { name: 'Add Pixel Reel to Claude', short_name: 'Add to Claude', url: '/claude' }
     ],
@@ -566,15 +553,19 @@ export const addToClaudeLink = (baseUrl) =>
 
 const reelTitle = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).title;
 
+/** The example the home page has someone new watch first, over the rest ({{player:pension-letter}} in home.html). */
+export const FIRST_EXAMPLE = 'pension-letter';
+
 /**
  * Reels as posters, each named by its reel. On the home page they are the examples, and a
- * poster plays its reel over the page. With `links` each is a link to its reel's own page,
+ * poster plays its reel over the page; the one someone new is to watch first is marked, and is
+ * not among the rest for them (site.css). With `links` each is a link to its reel's own page,
  * the reel that explains Pixel Reel is among them, and `except` (the page they are on) is not.
  */
 export function postersHtml({ links = false, except = null } = {}) {
   return (links ? [EXPLAINER, ...EXAMPLES] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => {
     const called = ` aria-label="${escapeHtml(posterName(reelTitle(name), kind, 'About a minute'))}"`;   // shots.js says how long once it knows
-    return `      <li>
+    return `      <li${!links && name === FIRST_EXAMPLE ? ' class="poster-first"' : ''}>
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
           <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover width="960" height="540" aria-hidden="true"></canvas>
           <span class="poster-title">${escapeHtml(reelTitle(name))}</span>
@@ -615,20 +606,20 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', draws: 'off', languages: '', reellang: '', reelstate: '', posters: postersHtml(), suggest: suggestHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...quiet, ...values };
+  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', draws: 'off', languages: '', reellang: '', reelstate: '', posters: postersHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: Olly's, 11 Dec 2026)
-  Object.assign(links, links.here === 'on' ? { ownhref: '/make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
+  Object.assign(links, links.here === 'on' ? { ownhref: '/#make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
   Object.assign(links, reelFoot(links));
   // what the press kit says Pixel Reel is, and what it needs: Claude, unless the website makes reels itself
   const reelIs = 'it comes back as a pixel reel: a short pixel-art cartoon with one idea in each scene, big plain captions, and a warm narrator called Peter.';
   Object.assign(links, links.here === 'on'
     ? { pressabout: `Pixel Reel is free. Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
-  // How it works, and how a reel is deleted sooner, as their reels say (site-how and site-good, or their -here versions where reels are made here)
+  // How it works, as its reel says (site-how, or site-how-here where reels are made here), and how a reel is deleted sooner
   Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), deletereel: links.here === 'on' ? 'Or delete it now, under Your reels.' : 'Or ask Claude to delete it now.' });
-  // the home page's questions, as they are answered by its reel of them (site-questions, or site-questions-here where reels are made here)
+  // the questions on How it works, answered for a service that makes reels itself or not
   Object.assign(links, links.here === 'on'
     ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save, and it plays with no internet.' }
     : { needclaude: 'Yes. Claude writes the scenes, so you need a Claude account. The free plan works.', keepreel: 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.' });
@@ -681,10 +672,12 @@ export function ogVideo(video) {
 
 /**
  * The layout with every link to the page it is drawn for marked as the page someone is on: in
- * the bar (Your reels, Make a pixel reel, Claude), the menu ("You are here") and the foot.
- * Marked here, it is there when the page is first shown, rather than changing the bar after.
+ * the bar (Your reels, Claude), the menu ("You are here") and the foot. Marked here, it is there
+ * when the page is first shown, rather than changing the bar after. The bar's gold Make a pixel
+ * reel is marked on the home page too, as the box is under it there, so that it is not a second
+ * gold button over the box's Make it.
  */
-const markHere = (layout, path) => layout.replace(/<a ([^>]*?)href="([^"]*)"([^>]*)>/g, (tag, before, href, after) => (leadsHere(href, path) ? `<a ${before}href="${href}"${after} aria-current="page">` : tag));
+const markHere = (layout, path) => layout.replace(/<a ([^>]*?)href="([^"]*)"([^>]*)>/g, (tag, before, href, after) => (leadsHere(href, path) || (path === '/' && /\btop-make\b/.test(before + after)) ? `<a ${before}href="${href}"${after} aria-current="page">` : tag));
 
 /** What the site tells search engines' robots: keep out, until it is listed; and never look at people's reels. */
 export function robotsTxt(baseUrl, listed = false) {

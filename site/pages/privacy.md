@@ -98,7 +98,7 @@ seen by whoever might get the link.
 - A list of the reels you have made here is kept on your own device, so that you can find
   them again, name them, and delete them. The list is never sent to Pixel Reel. Delete a
   reel from it and the reel is gone at once, with its recordings and video.
-- If you make a reel of one of the things to try on the make page, your device notes which,
+- If you make a reel of one of the things to try on the home page, your device notes which,
   so that next time it offers you others. That is never sent to Pixel Reel.
 
 ## The Pixel Reel button for your browser

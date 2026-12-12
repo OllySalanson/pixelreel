@@ -239,18 +239,6 @@ export const SCENES = {
     shootingStar(px, w, h - 2 * FILM, t + 5, { still, every: 14, quiet, top: FILM });
   },
 
-  // the last word: day gives way to night
-  finale(px, w, h, t, { quiet = [], paper = PAPER } = {}) {
-    // the dusk fades out above the words, however close to the top a narrow screen puts them
-    const dusk = Math.max(8, Math.min(h, 52, ...quiet.map(([, y]) => y)));
-    sky(px, w, 0, dusk, [[0, paper], [0.2, '#ffd98a'], [0.4, '#f29b62'], [0.58, '#b55c7c'], [0.76, '#5a4b8b'], [0.9, '#1f2f58'], [1, NIGHT]]);
-    px.rect(NIGHT, 0, dusk, w, h - dusk);
-    // the stars come out over its darkest rows only: on a phone the dusk is a few pixels deep,
-    // and a star on its paper or gold rows is a speck of dirt
-    const from = Math.round(dusk * 0.85);
-    stars(px, w, h - from, t, 13, quiet, from);
-  },
-
   // the foot of the page: hills, the moon, and Reelie fast asleep
   footer(px, w, h, t, { quiet = [], still = false, poked = null } = {}) {
     px.rect(NIGHT, 0, 0, w, h);

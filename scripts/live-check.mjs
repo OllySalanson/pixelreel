@@ -2,13 +2,13 @@
 // Checks the live service after a deploy (docs/deploy.md, "Deploying main"):
 // npm run live-check [-- --commit <sha>] [--since <ISO time>] [--site <url>]
 //
-// 1. it answers: /health, the home page and the make page;
+// 1. it answers: /health, the home page and How it works;
 // 2. it was made from the commit meant (/version, from the deployed.json scripts/deploy.mjs
 //    writes), waiting a few minutes for a new revision to take the traffic;
 // 3. a reel can be made end to end: make_reel through /mcp as Claude would, waits until it is
 //    recorded, plays its page and first recording, then deletes it with its key;
 // 4. nothing in the service's log since --since (default: ten minutes ago) is an error.
-// It also says how many of the make page's things to try are kept ready (/version): a note,
+// It also says how many of the home page's things to try are kept ready (/version): a note,
 // never a failure, as a deploy that changes the reel maker has them made again over the next
 // while and the ones kept before go on playing until then.
 // Prints what it saw, and ends with "LIVE CHECK PASSED" or "LIVE CHECK FAILED".
@@ -92,7 +92,7 @@ export async function liveCheck({ site = SITE, commit = null, since = new Date(D
   try {
     const health = await fetch(`${site}/health`);
     if (health.ok && (await health.text()) === 'ok') pass('/health says ok'); else fail(`/health answered ${health.status}`);
-    for (const path of ['/', '/make']) {
+    for (const path of ['/', '/how']) {
       const page = await fetch(`${site}${path}`);
       const html = await page.text();
       if (page.ok && html.includes('<html')) pass(`${path} loads (${html.length} bytes)`); else fail(`${path} answered ${page.status}`);

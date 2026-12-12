@@ -49,7 +49,7 @@ upload it.
 
 1. The browser lets the button see the address of the page it was pressed on (activeTab).
 2. Its little window shows Reelie with "Making your reel..." and sends the address to
-   `POST https://pixelreel.pro/try` as `{ about: <address> }`, exactly as the make page sends
+   `POST https://pixelreel.pro/try` as `{ about: <address> }`, exactly as the box on the home page sends
    a link (docs/service.md, "Make it right here"). Claude reads the page from the address, so
    a page behind a sign-in cannot be made into a reel, and nothing of the page itself is sent.
 3. The service answers at once with the reel's page. The button opens it in a new tab beside
@@ -60,7 +60,7 @@ upload it.
    it, as it does for every reel made on the website.
 
 If it cannot make a reel, the window says why in plain words (not a web page; a file on the
-computer, such as a PDF opened in the browser, with a button to the make page, which can take it; a page
+computer, such as a PDF opened in the browser, with a button to the box on the home page, which can take it; a page
 only on the person's own network, which the website could never read; the website's
 own reasons, such as too many reels this hour or a video link), with Try again only where
 trying again may help (no internet, or a fault at Pixel Reel's end).
@@ -132,8 +132,8 @@ Nothing here has been done yet: no account, no payment, no upload.
    contact address: finish it first, as reviewers read it.
 8. **Distribution tab.** Public, all regions, free.
 9. **Submit for review.** Then wait for Google's email. Once it passes, press Publish.
-10. **Link to it.** Once it is live, the website could say so (a line on /make or the home
-    page with the store link). That is a change to the site, for another day.
+10. **Link to it.** Once it is live, the website could say so (a line on the home page
+    with the store link). That is a change to the site, for another day.
 
 ## Not done, on purpose
 

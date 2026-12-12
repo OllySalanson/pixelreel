@@ -22,7 +22,7 @@ describe('the box', () => {
     assert.equal(s.kept.size, 0);
   });
 
-  it('takes what was in the make page\'s box out of it once its reel is asked for, and puts it back if it is not made', () => {
+  it('takes what was in the home page\'s box out of it once its reel is asked for, and puts it back if it is not made', () => {
     const s = storage();
     writeNotes(s, 'make', ['council tax bands']);
     sentFirst(s, 'r1', ['council tax bands']);
@@ -37,7 +37,7 @@ describe('the box', () => {
     assert.deepEqual(readNotes(s, 'make'), ['why do cats purr?', 'and dogs?']);
     settleAsked(s, 'r2', false);
     assert.deepEqual(readNotes(s, 'make'), ['why do cats purr?', 'and dogs?']);
-    // a reel not asked for on the make page, or a browser that keeps nothing, changes nothing
+    // a reel not asked for on the home page, or a browser that keeps nothing, changes nothing
     settleAsked(s, 'someone-elses', false);
     assert.deepEqual(readNotes(s, 'make'), ['why do cats purr?', 'and dogs?']);
     // a reel made from something else (a suggestion, or something shared from a phone): the notes it was not made from stay
@@ -100,8 +100,8 @@ describe('the box', () => {
     const reel = (state) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Tea', here: 'on' } });
     for (const state of ['writing', 'ready']) assert.match(reel(state), new RegExp(`<div class="wrap watch-in" id="watch" data-watch="abc" data-state="${state}"[^>]*>[\\s\\S]*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit"`));
     assert.doesNotMatch(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /dataset\.state =(?!=)/);   // it is read, never set
-    // the make page has no reel to wait for
-    assert.doesNotMatch(sitePage('make', 'https://reels.example', { values: { here: 'on' } }), /id="watch"/);
+    // the home page has no reel to wait for
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /id="watch"/);
   });
 
   it('copes with a browser that keeps nothing, or with what it kept being spoilt', () => {
@@ -120,7 +120,7 @@ describe('the box', () => {
     assert.equal(tidyNote('  why\n is it   red? '), 'why is it red?');
     assert.equal(tidyNote('x'.repeat(NOTE_MAX + 9)).length, NOTE_MAX);
     assert.equal(tidyNote(undefined), '');
-    // on the make page it may be a pasted transcript: its lines are kept, and it may be as long as a piece of writing
+    // in the box on the home page it may be a pasted transcript: its lines are kept, and it may be as long as a piece of writing
     assert.equal(tidyNote('  Monday:\r\n\r\n\r\n\r\nwe   agreed. ', { first: true }), 'Monday:\n\nwe agreed.');
     assert.equal(tidyNote('x'.repeat(TEXT_MAX + 9), { first: true }).length, TEXT_MAX);
   });
@@ -154,7 +154,7 @@ describe('the box', () => {
     assert.deepEqual(notesOf({ words: 'tea' }), ['tea']);
     assert.deepEqual(notesOf({ link: 'https://example.com/a', words: ' ' }), ['https://example.com/a']);
     assert.deepEqual(notesOf(), []);
-    assert.deepEqual(notesOf({ words: 'Monday:\n\nwe agreed' }, { first: true }), ['Monday:\n\nwe agreed'], 'on the make page with its lines');
+    assert.deepEqual(notesOf({ words: 'Monday:\n\nwe agreed' }, { first: true }), ['Monday:\n\nwe agreed'], 'on the home page with its lines');
     assert.deepEqual(keptAs(['https://example.com/a', 'and what it means']), { link: 'https://example.com/a', words: 'and what it means' });
     assert.deepEqual(keptAs(['why red?']), { link: null, words: 'why red?' });
     assert.deepEqual(keptAs([]), { link: null, words: '' });
@@ -173,11 +173,11 @@ describe('the box', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /told\.append\(el\('span', 'whole', FILE_SAYS\[0\]\), ' ', el\('span', 'whole', FILE_SAYS\[1\]\)\);/);
     assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, remove\);/);
-    // in the room the things to try gave way to, so nothing under it moves; the whole width of its box, under its name
+    // where the things to try were, which give way to it, so nothing over it moves; the whole width of its box, under its name
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 2; grid-column: 1 \/ -1;[^}]*white-space: normal;[^}]*text-wrap: balance; color: var\(--mist\); \}/);
     assert.match(css, /@container \(max-width: 16rem\) \{[^}]*\}\n {2}\.mynotes-note\.is-file > p \{ grid-row: 2; grid-column: 1 \/ -1; \}\n {2}\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 3; \}/);
-    assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: grid !important; visibility: hidden; \}/);
+    assert.doesNotMatch(css, /\.mynotes-try\[hidden\] \{[^}]*visibility/);
   });
 
   it('says so when a second photo or PDF takes the place of the first', () => {
@@ -198,10 +198,10 @@ describe('the box', () => {
     assert.ok(canMake({ words: true }));
   });
 
-  it('says the line is for a question about it beside a reel, and on the make page once a link, a photo or a PDF is given', () => {
+  it('says the line is for a question about it beside a reel, and on the home page once a link, a photo or a PDF is given', () => {
     assert.equal(ABOUT_HINT, 'A question about it');
     const hint = (page) => /<textarea class="mynotes-box"[^>]* placeholder="([^"]+)"/.exec(page)[1];
-    assert.equal(hint(sitePage('make', 'https://reels.example')), 'A link, a question, anything');
+    assert.equal(hint(sitePage('home', 'https://reels.example')), 'A link, a question, anything');
     assert.equal(hint(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' }, title: 'Tea - Pixel Reel', path: '/r/abcdefghijklmnopqrstuv' })), ABOUT_HINT);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /const hint = box\.placeholder;[^\n]*\n {2}function draw\(\) \{\n[^\n]*\n(?: {4}\/\/[^\n]*\n)* {4}box\.placeholder = link \|\| clipped \? ABOUT_HINT : hint;/);
@@ -211,7 +211,7 @@ describe('the box', () => {
     assert.deepEqual(noteRequest('abc', ['why red?']), { next: 'abc', notes: ['why red?'] });
     assert.deepEqual(noteRequest('abc', ['why red?'], { data: 'JVBERi0=' }), { next: 'abc', notes: ['why red?'], file: { data: 'JVBERi0=' } });
     assert.deepEqual(noteRequest('abc', [], { data: 'JVBERi0=' }), { next: 'abc', notes: [], file: { data: 'JVBERi0=' } }, 'a photo alone is enough');
-    // a first reel, from the make page: read by whoever was chosen on this device, in the language chosen last
+    // a first reel, from the home page: read by whoever was chosen on this device, in the language chosen last
     const s = storage();
     assert.deepEqual(noteRequest('make', ['tea'], { first: true, storage: s }), { notes: ['tea'] });
     s.setItem('pixelreel-language', 'french');
@@ -262,15 +262,15 @@ describe('the box', () => {
     assert.equal(speechHere({ navigator: {} }), null);
   });
 
-  it('finds everything it looks for on a reel\'s page and the make page', () => {
+  it('finds everything it looks for on a reel\'s page and the home page', () => {
     const page = sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
-    const make = sitePage('make', 'https://reels.example');
+    const make = sitePage('home', 'https://reels.example');
     const lookedIn = (script) => [...readFileSync(new URL(`../site/js/${script}`, import.meta.url), 'utf8').matchAll(/getElementById\('([a-z-]+)'\)/g)].map(([, id]) => id);
     for (const id of lookedIn('watch.js')) assert.ok(page.includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
-    // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty, are the make page's own
+    // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty, are the home page's own
     const own = ['make-elsewhere', 'mynotes-try'];
     for (const id of lookedIn('notes.js')) {
-      assert.ok(make.includes(` id="${id}"`), `notes.js: the make page has nothing called ${id}`);
+      assert.ok(make.includes(` id="${id}"`), `notes.js: the home page has nothing called ${id}`);
       if (!own.includes(id)) assert.ok(page.includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);
     }
     assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" hidden>/, 'hidden until the script wakes it');
@@ -278,7 +278,7 @@ describe('the box', () => {
   });
 });
 
-describe('the things to try on the make page that a reel has been made of', () => {
+describe('the things to try on the home page that a reel has been made of', () => {
   const offered = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is the sea salty?'];
   const store = (kept) => { const items = new Map(kept === undefined ? [] : [['pixelreel-tried', kept]]); return { items, getItem: (k) => items.get(k) ?? null, setItem: (k, v) => items.set(k, String(v)) }; };
   const tried = (storage) => JSON.parse(storage.items.get('pixelreel-tried') ?? 'null');
@@ -307,7 +307,7 @@ describe('the things to try on the make page that a reel has been made of', () =
     assert.doesNotThrow(() => rememberTried(null, ['Why is the sea salty?'], offered), 'and a browser that keeps nothing just offers the same next time');
   });
 
-  it('are noted once a reel is begun from them, on the make page', () => {
+  it('are noted once a reel is begun from them, on the home page', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /rememberMine\(mineStorage\(\), answer\);\n\s+if \(trying\) rememberTried\(storage, notes, \[\.\.\.trying\.querySelectorAll\('button\[data-try-note\]'\)\]\.map\(\(one\) => one\.textContent\)\);/);
   });
@@ -315,7 +315,7 @@ describe('the things to try on the make page that a reel has been made of', () =
 
 describe('words pasted into the line that do not fit', () => {
   it('says only the start went in, and on a reel where the whole of it can go', () => {
-    assert.equal(cutShort(), `Here it can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it on the make page.`);
+    assert.equal(cutShort(), `Here it can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it in the box on the home page.`);
     assert.equal(cutShort(true), 'That is more than 60,000 letters, so only the start of it went in.');
   });
 });
@@ -349,7 +349,7 @@ describe('the button that makes the reel, above a phone\'s keyboard', () => {
 });
 
 describe('typing and pasting anywhere on the page', () => {
-  // overnight round 1, a first visit on a laptop: the make page opens with the keyboard nowhere, and a question typed
+  // overnight round 1, a first visit on a laptop: the page opens with the keyboard nowhere, and a question typed
   // straight away, or a copied link pasted, went nowhere without a word
   it('takes a letter, a figure or a mark as the start of what is written, and leaves the browser its own keys', () => {
     for (const key of ['w', 'W', '7', '?', 'é', '😀']) assert.equal(startsNote({ key }), true, key);
@@ -407,7 +407,7 @@ describe('typing and pasting anywhere on the page', () => {
     assert.equal(writtenIn('', 'x'.repeat(NOTE_MAX + 1)).value.length, NOTE_MAX);
   });
 
-  it('is wired to the whole page, typing on the make page only', () => {
+  it('is wired to the whole page, typing on the home page only', () => {
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(js, /if \(first\) \{\s+document\.addEventListener\('keydown'/);
     assert.match(js, /document\.addEventListener\('paste'/);
@@ -451,7 +451,7 @@ describe('the line to write in, as it fills', () => {
   });
 });
 
-describe('the way back to the newest reel made here, on the make page', () => {
+describe('the way back to the newest reel made here, on the home page', () => {
   const now = Date.parse('2026-12-11T10:00:00Z'), id = 'a'.repeat(22), other = 'b'.repeat(22);
   const asked = (which) => (which === id ? 'Why do airlines sell more seats than the plane has?' : '');
 
@@ -472,11 +472,10 @@ describe('the way back to the newest reel made here, on the make page', () => {
     assert.equal(newestMade([], asked, now), null);
   });
 
-  it("stands where a reel's page has its line over the player, so the frame does not move as that page opens", () => {
+  it('stands over the box, its words starting with the big words over it', () => {
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n\.make-newest \{ max-width: none; margin: 0 calc\(var\(--u\) \* 4\) 0 calc\(var\(--u\) \* 2\);/);
-    assert.match(css, /\n\.watch-what \{ max-width: none; margin: 0 calc\(var\(--u\) \* 4\) 0 calc\(var\(--u\) \* 2\);/, 'the same margins as that line');
-    assert.match(css, /\n\.watch:has\(\.make-newest\) \{ padding-top: 0\.5rem; \}\n@media \(orientation: portrait\) \{ \.watch:has\(\.make-newest\) \{ padding-top: 1rem; \} \}/, 'and the same room over it');
+    assert.match(css, /\n\.make-newest \{ max-width: none; margin-bottom: -0\.75rem;/, 'nearer the box than the words over it are');
+    assert.doesNotMatch(css, /\.make-newest[^{]*\{[^}]*margin-left|\.night :is\(h1, h2, h3, p\):not\([^{]*\.make-newest/, 'the night\'s own room at its start, as theirs');
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(js, /addEventListener\('pageshow', \(e\) => \{ if \(e\.persisted\) showNewest\(\); \}\);/, 'and comes back with Back, which brings the page as it was left');
     assert.match(js, /line\.dataset\.quiet = '';/, 'with the night\'s stars kept clear of its words');

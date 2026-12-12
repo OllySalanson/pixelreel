@@ -8,7 +8,7 @@ import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
-import { startComfort, tried } from '../site/js/comfort.js';
+import { startComfort } from '../site/js/comfort.js';
 import { madeBar, waitSign } from '../site/js/watch.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
@@ -71,7 +71,7 @@ describe('putting a page together', () => {
     // moved where they are seen, as many of their own pixels (3 of the page's, {{icon:name:3}}) as they keep blank; only where the words are under them
     const wide = css.split('@media (min-width: 40.01rem) {')[1];
     assert.match(wide, /\n {4}\.point \.px, \.facts \.px \{ position: relative; left: calc\(var\(--px-left, 0\) \* -3px\); top: calc\(var\(--px-foot, 0\) \* 3px\); \}\n/);
-    assert.match(html.home, /<li class="point point-2">\s*<svg class="px" width="48" height="48" viewBox="0 0 16 16" data-px-left="2" data-px-foot="1" /);
+    assert.match(html.how, /<li class="point point-2">\s*<svg class="px" width="48" height="48" viewBox="0 0 16 16" data-px-left="2" data-px-foot="1" /);
   });
 
   it('gives every page its own title and description, and the layout round it', () => {
@@ -96,7 +96,7 @@ describe('putting a page together', () => {
     const modules = siteModules();
     assert.ok(modules.includes('/site/js/main.js') && modules.includes('/site/js/player.js') && modules.includes('/src/kit.js') && modules.includes('/src/icons.js'));
     for (const path of modules) assert.ok(html.home.includes(`<link rel="modulepreload" href="${path}">`), path);
-    assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pixel-reel\/reel\.json">/);
+    assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/, 'the reel someone new watches first');
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
   });
 
@@ -157,8 +157,8 @@ describe('what the pages point at', () => {
     for (const name of pages) {
       for (const [, reels] of html[name].matchAll(/data-(?:reels?|reel-here|hear|length)="([^"]+)"/g)) reels.split(' ').forEach((reel) => named.add(reel));
     }
-    assert.ok(named.size >= 15, 'the site plays a reel for each part of the page, the examples, and the privacy and terms pages');
-    assert.ok(named.has('site-make') && named.has('site-make-here'), 'the make-one box has a reel for each way it works: words for Claude, and making the reel itself');
+    assert.ok(named.size >= 12, 'the site plays the examples, the pictures of How it works, the voices, and the privacy and terms pages');
+    assert.ok(named.has('pension-letter') && named.has('site-how'), 'the reel someone new watches first, and How it works');
     for (const reel of named) {
       assert.ok(reelNames.includes(reel), `there is no reel called ${reel}`);
       const scenes = parseReelJson(readFileSync(root(`reels/${reel}/reel.json`), 'utf8')).scenes;
@@ -342,10 +342,11 @@ describe('the site\'s own pictures', () => {
       assert.ok(smoke.every((r) => r.y >= foot + 3), `a puff at ${Math.min(...smoke.map((r) => r.y))}, the words' foot at ${foot}`);
     }
     assert.ok(puffs > 0, 'and there is smoke');
-    // and in one column, room under the words for a bubble over Reelie's head: with 14rem it stood 18 to 19 of the
-    // scene's pixels under them, where one needs 22 (19, and 3 clear)
+    // and in one column (the box's, at every width), room under it for a bubble over Reelie's head: with 14rem it stood 18
+    // to 19 of the scene's pixels under the words, where one needs 22 (19, and 3 clear)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n@media screen and \(max-width: 60rem\) \{ \.hero-in \{ padding-bottom: calc\(14rem \+ var\(--u\) \* 4\); \} \}\n/, 'on the screen, not on paper');
+    assert.match(css, /\n\.hero-in \{ [^}]*padding-block: clamp\(1\.5rem, 3vw, 3rem\) calc\(14rem \+ var\(--u\) \* 4\); \}/);
+    assert.match(css, /\n@media print \{[^@]*\n {2}\.hero-in \{ width: [^}]*; padding-block: 1\.25rem; \}/, 'on the screen, not on paper');
   });
 
   it('keeps every star and twinkle off the top row of its sky, where it would touch what is above', () => {
@@ -503,32 +504,6 @@ describe('the site\'s own pictures', () => {
     assert.ok(zs([words]).every((z) => z.y >= 80), 'and none over the words');
   });
 
-  it('ends the dusk at the foot of the page above the words, so they never sit on its pattern', () => {
-    const NIGHT = '#0b1220';
-    // the lowest row with anything in it but night sky and stars
-    const duskEnds = (quiet) => {
-      const g = fakeContext();
-      SCENES.finale(createKit(g), 100, 200, 3, { quiet, paper: '#faf3e1' });
-      return Math.max(...g.rects.filter((r) => r.c.toLowerCase() !== NIGHT && !(r.w === 1 && r.h === 1) && !(r.h === 1 && r.w === 3) && !(r.w === 1 && r.h === 3)).map((r) => r.y + r.h));
-    };
-    assert.equal(duskEnds([]), 52, 'as deep as it likes when nothing is in its way');
-    assert.ok(duskEnds([[4, 30, 80, 60]]) <= 30, 'and no deeper than where the words begin');
-  });
-
-  it('puts the finale\'s stars only on the dusk\'s darkest rows, however shallow a phone makes it', () => {
-    for (const top of [8, 12, 20, 52, 90]) {
-      const quiet = top === 90 ? [] : [[4, top, 80, 60]];
-      const dusk = Math.min(52, top);
-      for (let t = 0; t < 12; t += 0.5) {
-        const g = fakeContext();
-        SCENES.finale(createKit(g), 100, 200, t, { quiet, paper: '#faf3e1' });
-        const stars = g.rects.filter((r) => ['#fdf6e3', '#8fa3c4'].includes(r.c.toLowerCase()) && r.w * r.h <= 3);   // a star, or its twinkle's cross
-        assert.ok(stars.length > 0, `stars with the words at ${top}`);
-        assert.ok(stars.every((r) => r.y >= Math.round(dusk * 0.85) - 1), `none on the light rows of a dusk ${dusk} deep`);
-      }
-    }
-  });
-
   it('sends its shooting stars behind the words and clear of the film, never across them', () => {
     // a shooting star's trail is the only thing in these skies drawn two pixels wide and one deep
     const trails = (name, quiet) => {
@@ -609,7 +584,7 @@ describe('when a reel ends', () => {
   const offer = (page) => /<\/noscript>\s*<\/div>\s*<div class="reel-end" hidden>([\s\S]*?)<\/div>/.exec(page)?.[1];
 
   it('offers something to do next, straight after the player, out of sight until then', () => {
-    for (const [name, wants] of [['home', /<a class="btn btn-gold" href="\/make">Make a pixel reel now<\/a>/], ['reel', /<button class="btn btn-gold" type="button" data-copy-link data-send="Tea" data-says="#end-sent">Copy link<\/button>/]]) {
+    for (const [name, wants] of [['home', /<a class="btn btn-gold" href="\/#make">Make your own<\/a>/], ['reel', /<button class="btn btn-gold" type="button" data-copy-link data-send="Tea" data-says="#end-sent">Copy link<\/button>/]]) {
       assert.match(offer(html[name]) ?? '', wants, name);
       assert.match(offer(html[name]), /<button class="btn btn-paper" type="button" data-again>Watch it again<\/button>/, name);
     }
@@ -625,37 +600,48 @@ describe('when a reel ends', () => {
   });
 });
 
-describe('making a reel has a page of its own', () => {
+describe('making a reel starts on the home page', () => {
   it('is in the menu across the top and at the foot of every page', () => {
     for (const name of pages) {
-      const page = html[name].replaceAll(' aria-current="page"', '');   // on the make page itself, each is marked as the page someone is on
-      assert.match(page, /<a class="btn btn-gold top-make" href="\/make">/, `${name}: the first button across the top`);
-      assert.match(page, /<nav class="foot-nav"[^>]*>[\s\S]*?<a href="\/make">Make a pixel reel<\/a>/, `${name}: and at the foot`);
-      assert.doesNotMatch(html[name], /href="\/?#make"/, `${name}: nothing still points at the old place on the home page`);
+      const page = html[name].replaceAll(' aria-current="page"', '');   // on the home page itself, each is marked as where someone is
+      assert.match(page, /<a class="btn btn-gold top-make" href="\/#make">/, `${name}: the first button across the top`);
+      assert.match(page, /<nav class="foot-nav"[^>]*>[\s\S]*?<a href="\/#make">Make a pixel reel<\/a>/, `${name}: and at the foot`);
+      assert.doesNotMatch(html[name], /href="\/make"/, `${name}: nothing still points at the page it had of its own until 11 December 2026`);
     }
   });
 
-  it('is a reel about making one, with My notes beside it, and things to try when it ends', () => {
-    assert.match(html.make, /<h1 class="sr-only" id="make-title">Make a pixel reel<\/h1>/);
-    assert.match(html.make, /<div class="reel big-shown" data-reel="site-how-to-make">/);
-    assert.match(html.make, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
-    assert.match(html.make, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
-    assert.match(html.make, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*" hidden>/);
-    // when the reel ends, the things to try, each a button
-    const end = /<div class="reel-end" hidden>[\s\S]*?<\/div>\s*<\/div>/.exec(html.make)[0];
-    const tries = [...end.matchAll(/<button class="btn btn-gold btn-small" type="button" data-suggest="([^"]+)">\1<\/button>/g)];
-    assert.ok(tries.length >= 4, 'four things to try');
-    assert.match(end, /data-again>Watch it again<\/button>/);
-    // My notes comes before the reel, so the box is the first thing met on a phone and by a screen reader,
-    // and the reel's end card straight after the reel, where the player looks for it
-    assert.match(html.make, /<div class="watch-pair">\s*<aside class="mynotes" id="mynotes"[\s\S]*?<\/aside>\s*<div class="reel big-shown" data-reel="site-how-to-make">[\s\S]*?<\/div>\s*<div class="reel-end" hidden>/);
-    // where there is room the reel still stands on the left, as beside any reel
+  it('is the box, alone at the top of the home page under its words, as in a chat', () => {
+    // the site flow report's Direction A, which Olly chose on 11 December 2026: the box is the first screen
+    assert.match(html.home, /<section class="hero night" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Watch it\. <span>Don't read it\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
+    assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
+    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*" hidden>/);
+    assert.equal((html.home.match(/<aside class="mynotes"/g) ?? []).length, 1, 'one box on the page');
+    // the old form and the page of its own have gone
+    assert.doesNotMatch(html.home, /id="maker"|id="maker-what"|data-suggest/);
+    assert.equal(SITE_PAGES['/make'], undefined);
+    assert.match(html.home, /<p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="\/claude">Add Pixel Reel to Claude<\/a><\/p>/, 'and where reels are not made here, the way to Claude in its place');
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n#make\[data-here="on"\] \.make-elsewhere \{ display: none; \}/, 'which the stylesheet shows from the start, as the page says, so it never pushes the page down late');
+  });
+
+  it('has under the box one reel to watch first for someone new, and their own reels for someone coming back, never both', () => {
+    assert.match(html.home, /<section class="section home-mine" id="mine-here" aria-labelledby="mine-here-title">[\s\S]*?<ul class="posters mine-list" id="mine-here-list" aria-labelledby="mine-here-title"><\/ul>\s*<p class="home-all"><a href="\/yours">See all your reels <span aria-hidden="true">&gt;<\/span><\/a><\/p>/);
+    assert.match(html.home, /<section class="section home-first" id="first" aria-labelledby="first-title">[\s\S]*?<h2 id="first-title">Watch one first\.<\/h2>[\s\S]*?<div class="reel big-shown" data-reel="pension-letter">/);
+    assert.ok(html.home.indexOf('id="mine-here"') > html.home.indexOf('id="make"') && html.home.indexOf('id="first"') > html.home.indexOf('id="mine-here"') && html.home.indexOf('id="examples"') > html.home.indexOf('id="first"'), 'the box, then theirs or the first, then the examples');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /@media \(min-width: 62rem\) \{[^@]*\n {2}\.watch-pair > \.mynotes:first-child \{ grid-area: 1 \/ 2; \}\n {2}\.watch-pair > \.mynotes:first-child \+ \.reel \{ grid-area: 1 \/ 1; \}/);
-    // the old form has gone
-    assert.doesNotMatch(html.make, /id="maker"|id="maker-what"/);
-    assert.match(html.make, /<p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="\/claude">Add Pixel Reel to Claude<\/a><\/p>/, 'and where reels are not made here, the way to Claude');
-    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.make-watch\[data-here="on"\] \.make-elsewhere \{ display: none; \}/, 'which the stylesheet shows from the start, as the page says, so it never pushes the page down late');
+    assert.match(css, /\n\.home-mine \{ display: none; \}\n:root\[data-mine\] \.home-mine \{ display: block; \}\n:root\[data-mine\] \.home-first \{ display: none; \}/, 'boot.js says which before the page is drawn');
+    assert.match(css, /\n\.examples-new \{ display: none; \}\n:root\[data-mine\] \.examples-new \{ display: inline; \}\n:root\[data-mine\] \.examples-more \{ display: none; \}/);
+    assert.match(html.home, /<h2 id="examples-title"><span class="examples-more">More to watch<\/span><span class="examples-new">Something new to watch<\/span><\/h2>/);
+    // the first is not among the rest for someone new, who has just been offered it
+    assert.match(html.home, /<li class="poster-first">\s*<button class="poster" type="button" data-reel="pension-letter"/);
+    assert.equal((html.home.match(/class="poster-first"/g) ?? []).length, 1);
+    assert.match(css, /\n:root:not\(\[data-mine\]\) \.posters > \.poster-first \{ display: none; \}/);
+    assert.doesNotMatch(watchPage('gas-meter', 'https://reels.example'), /poster-first/, 'only on the home page');
+  });
+
+  it('starts nothing that plays unasked: the reel to watch first waits for Play', () => {
+    const first = /<section class="section home-first"[\s\S]*?<\/section>/.exec(html.home)[0];
+    assert.match(first, /<button class="reel-big" type="button">/, 'its big Play, as on every player');
+    assert.doesNotMatch(first, /autoplay|data-autoplay/);
   });
 
   it('draws one frame round the player and My notes, with one line between them', () => {
@@ -665,9 +651,10 @@ describe('making a reel has a page of its own', () => {
     assert.match(css, new RegExp(`\\n\\.watch-pair:has\\(> \\.mynotes:not\\(\\[hidden\\]\\)\\) \\{ margin: [^;]+;\\s+${ring} \\}`), 'the frame a player has alone, round both');
     assert.match(css, /\n\.watch-pair:has\(> \.mynotes:not\(\[hidden\]\)\) > \.reel \{ margin: 0; box-shadow: none; \}/, 'and none of its own');
     assert.doesNotMatch(/\n\.mynotes \{[^}]*\}/.exec(css)[0], /box-shadow|margin/, 'nor the notes');
-    // the line: under the player on a phone, over it where the notes come first (the make page), beside it where there is room
-    assert.match(css, /\n\.watch-pair > \.mynotes \{ border-top: var\(--u\) solid var\(--frame\); \}\n\.watch-pair > \.mynotes:first-child \{ border-top: 0; border-bottom: var\(--u\) solid var\(--frame\); \}/);
-    assert.match(css, /@media \(min-width: 62rem\) \{[^@]*\n {2}\.watch-pair > \.mynotes, \.watch-pair > \.mynotes:first-child \{ contain: size; border: 0; border-left: var\(--u\) solid var\(--frame\); \}/);
+    // the line: under the player on a phone, beside it where there is room
+    assert.match(css, /\n\.watch-pair > \.mynotes \{ border-top: var\(--u\) solid var\(--frame\); \}\n/);
+    assert.match(css, /@media \(min-width: 62rem\) \{[^@]*\n {2}\.watch-pair > \.mynotes \{ contain: size; border: 0; border-left: var\(--u\) solid var\(--frame\); \}/);
+    assert.doesNotMatch(css, /\.mynotes:first-child/, 'nothing puts the box before a player any more: the home page has it alone');
     // the player as wide as it is alone: its column is the room less 23rem and the 2 of the frame at its left
     assert.match(css, /grid-template-columns: minmax\(0, 1fr\) calc\(23rem - var\(--u\) \* 4\); align-items: stretch;/);
     // printed, the player and the notes are not there, and nor is their frame
@@ -703,17 +690,6 @@ describe('making a reel has a page of its own', () => {
     assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\) \{ --play: [^;]+; position: relative; container-type: inline-size; \}/, 'the poster is what it measures');
   });
 
-  it('makes the way to Claude a plain-sized button under the big gold one on a phone', () => {
-    // one over the other, the two were as big as each other, so the way to Claude read as just as much the thing to do
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    const phone = css.slice(css.indexOf('@media (max-width: 40rem) {'));
-    assert.match(phone, /\n {2}\.hero-go \.btn-paper\.btn-big, \.finale \.btn-paper\.btn-big \{ min-height: 3\.5rem; padding-block: 0\.7rem; font-size: 1\.125rem; \}/);
-    const home = readFileSync(root('site/pages/home.html'), 'utf8');
-    for (const part of [/<div class="hero-go" data-quiet>\s*([\s\S]*?)<p class="hero-small">/, /<h2 id="finale-title">[\s\S]*?<div class="row">\s*([\s\S]*?)<\/div>/]) {
-      assert.equal(part.exec(home)[1].trim().replace(/\s+/g, ' '), '<a class="btn btn-gold btn-big" href="/make">Make a pixel reel now</a> <a class="btn btn-paper btn-big" href="/claude">Add Pixel Reel to Claude</a>');
-    }
-  });
-
   it('lines up the letter and the reel side by side, their captions on one line', () => {
     // the letter stopped at 27rem and the player beside it went on, so their captions were some 130 pixels apart at 1280
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -722,9 +698,9 @@ describe('making a reel has a page of its own', () => {
     assert.match(side, /\.two-ways > \.way \{ display: grid; grid-row: span 3; grid-template-rows: subgrid; \}/);
     assert.match(side, /\.two-ways \.letter \{ max-height: none; contain: size; \}/, 'as tall as the player, its own words not making the row taller');
     assert.match(css, /\.anatomy, \.duo, \.pocket \.duo, \.brief, \.two-ways, \.film \{ grid-template-columns: minmax\(0, 1fr\); \}\n {2}\.letter \{ max-height: 19rem; \}/, 'one over the other, as it was');
-    const home = readFileSync(root('site/pages/home.html'), 'utf8');
-    assert.match(home, /<div class="way way-read">\s*<h3>[\s\S]*?<\/h3>\s*<p class="sr-only">[^<]*<\/p>\s*<div class="letter" aria-hidden="true">[\s\S]*?<\/div>\s*<p class="way-note">/, 'a heading, the letter and its caption (the words for a screen reader take no row)');
-    assert.match(home, /<div class="way way-watch">\s*<h3>[\s\S]*?<\/h3>\s*\{\{player:pension-letter\}\}\s*<p class="way-note">/);
+    const how = readFileSync(root('site/pages/how.html'), 'utf8');
+    assert.match(how, /<div class="way way-read">\s*<h3>[\s\S]*?<\/h3>\s*<p class="sr-only">[^<]*<\/p>\s*<div class="letter" aria-hidden="true">[\s\S]*?<\/div>\s*<p class="way-note">/, 'a heading, the letter and its caption (the words for a screen reader take no row)');
+    assert.match(how, /<div class="way way-watch">\s*<h3>[\s\S]*?<\/h3>\s*\{\{player:pension-letter\}\}\s*<p class="way-note">/);
   });
 
   it('names the key under each of Your reels by what it does: delete one made here, take one sent off the list', () => {
@@ -736,11 +712,11 @@ describe('making a reel has a page of its own', () => {
   });
 
   it('says at its end whose a reel is, to whoever made it', () => {
-    // at the end of the first reel Jo made, nothing said it was theirs (round 57); the home page's reel ends "That is Pixel Reel."
+    // at the end of the first reel Jo made, nothing said it was theirs (round 57); the home page's reel to watch first hands over to the box
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /\n {2}if \(maker\) holder\.querySelector\('\.reel-end > p:first-child'\)\?\.replaceChildren\('That is your reel\.'\);/);
     assert.match(readFileSync(root('site/pages/reel.html'), 'utf8'), /<div class="reel-end" hidden>\s*<p>The end\.<\/p>/, 'to whoever was sent it, the end');
-    assert.match(readFileSync(root('site/pages/home.html'), 'utf8'), /<div class="reel-end" hidden>\s*<p>That is Pixel Reel\.<\/p>/);
+    assert.match(readFileSync(root('site/pages/home.html'), 'utf8'), /<div class="reel-end" hidden>\s*<p>Now you\.<\/p>\s*<a class="btn btn-gold" href="\/#make">Make your own<\/a>/);
   });
 
   it('says what Pixel Reel is straight after a reel, before its scenes', () => {
@@ -755,24 +731,24 @@ describe('making a reel has a page of its own', () => {
 
   it('is where "Want one of your own?" leads, under a reel and in the theatre, where the service makes reels itself', () => {
     // what comes after the question, under a reel, and the gold button beside it in the theatre that every page carries
-    const under = (page) => /<h2 id="own-title">Want one of your own\?<\/h2>[\s\S]*?<a class="btn btn-gold btn-big" href="([^"]*)">([^<]*)<\/a>\s*<a class="btn btn-paper btn-big" href="\/">See what it is<\/a>/.exec(page)?.slice(1);
+    const under = (page) => /<h2 id="own-title">Want one of your own\?<\/h2>[\s\S]*?<a class="btn btn-gold btn-big" href="([^"]*)">([^<]*)<\/a>\s*<a class="btn btn-paper btn-big" href="\/how">See what it is<\/a>/.exec(page)?.slice(1);   // how it works, as the home page is now the box
     const theatre = (page) => /<p id="theatre-own">Want one of your own\?<\/p>[\s\S]*?<a class="btn btn-gold" href="([^"]*)">([^<]*)<\/a>/.exec(page)?.slice(1);
-    const make = ['/make', 'Make a pixel reel'], add = ['/claude', 'Add Pixel Reel to Claude'];
+    const make = ['/#make', 'Make a pixel reel'], add = ['/claude', 'Add Pixel Reel to Claude'];
     const reel = (here) => sitePage('reel', 'https://reels.example', { ...forReel, values: { ...forReel.values, here } });
-    // made here, a reel needs no Claude and no account: whoever is sent one is shown the form, not how to add a connector
+    // made here, a reel needs no Claude and no account: whoever is sent one is shown the box, not how to add a connector
     assert.deepEqual([under(reel('on')), theatre(reel('on'))], [make, make]);
     assert.deepEqual(under(watchPage('offside-rule', 'https://reels.example', { here: true })), make);
     assert.deepEqual(theatre(sitePage('home', 'https://reels.example', { values: { here: 'on' } })), make);
     // where the service does not make reels itself, adding Pixel Reel to Claude is still the only way to one
     assert.deepEqual([under(reel('off')), theatre(reel('off'))], [add, add]);
-    assert.deepEqual([under(html.reel), under(html['watch/offside-rule']), theatre(html.home), theatre(html.make)], [add, add, add, add], 'and that is how it is unless the service says otherwise');
+    assert.deepEqual([under(html.reel), under(html['watch/offside-rule']), theatre(html.home), theatre(html.how)], [add, add, add, add], 'and that is how it is unless the service says otherwise');
     for (const page of [reel('on'), reel('off'), html.home]) assert.doesNotMatch(page, /\{\{own/, 'nothing left unfilled');
   });
 
   it('has the theatre say Make your own now under Play again as its reel ends, where its foot is left out of a full screen', () => {
     // straight after its player, for the player to move under its Play again (Olly, 11 December 2026)
     const then = (page) => /<\/noscript>\n<\/div>\s*<a class="btn btn-gold reel-then" href="([^"]*)" hidden>([^<]*)<\/a>\s*<div class="theatre-foot">/.exec(page)?.slice(1);
-    assert.deepEqual(then(sitePage('home', 'https://reels.example', { values: { here: 'on' } })), ['/make', 'Make your own now']);
+    assert.deepEqual(then(sitePage('home', 'https://reels.example', { values: { here: 'on' } })), ['/#make', 'Make your own now']);
     assert.deepEqual(then(html.home), ['/claude', 'Add Pixel Reel to Claude'], 'and where reels are made only in Claude, the way to that');
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /this\.then = !this\.end && root\.nextElementSibling\?\.matches\('\.reel-then'\)/, 'only where the page offers nothing of its own at the end');
@@ -780,11 +756,23 @@ describe('making a reel has a page of its own', () => {
     assert.match(player, /if \(this\.root\.classList\.contains\('is-full'\)\) this\.toggleFull\(\);/, 'pressed in a full screen, it leaves it');
   });
 
-  it('leaves the home page its words about it, and a big button that goes there', () => {
-    assert.doesNotMatch(html.home, /id="maker"|id="mine"|id="drop-over"/);
-    assert.match(html.home, /<a class="btn btn-gold btn-big" href="\/make">Make a pixel reel<\/a>/);
-    assert.match(html.home, /<p class="lead" data-here-says="[^"]{20,}">Say what you want explained\./);
-    assert.match(html.home, /id="make-reel" data-reel="site-make" data-reel-here="site-make-here"/);
+  it('brings the box into sight with the keyboard in it from a link to it on the home page, closing whatever lies over the page', () => {
+    // Make your own as a reel ends (over the page, or the one to watch first, in a full screen too), Make a reel in the bar
+    const notes = readFileSync(root('site/js/notes.js'), 'utf8');
+    assert.match(notes, /if \(to\.origin !== location\.origin \|\| to\.pathname !== location\.pathname \|\| to\.hash !== '#make'\) return;\n {4}e\.preventDefault\(\);\n {4}const reel = link\.closest\('\.reel'\);\n {4}if \(reel\?\.classList\.contains\('is-full'\)\) reel\.pixelreel\?\.toggleFull\(\);\n {4}link\.closest\('dialog'\)\?\.close\(\);\n {4}notes\.focus\(\);/);
+    assert.match(notes, /e\.button !== 0 \|\| e\.metaKey \|\| e\.ctrlKey \|\| e\.shiftKey \|\| e\.altKey\) return;/, 'not one opened in a new tab');
+    assert.match(notes, /\n {4}focus\(\) \{ box\.focus\(\); \},/);
+  });
+
+  it('leaves the home page none of what it had for reading, which How it works holds', () => {
+    // the site flow report's step 2: the box, one example and the reels someone has, and nothing to read through first
+    for (const gone of [/By invitation/, /class="btn btn-reel"/, /data-reels=/, /Works with every Claude plan/, /id="comfy"/, /id="peter"/, /id="questions"/, /top-add/]) {
+      assert.doesNotMatch(html.home, gone, String(gone));
+    }
+    for (const id of ['how', 'what', 'ways', 'who', 'peter', 'good', 'questions', 'phone', 'open']) assert.match(html.how, new RegExp(`<section class="[^"]*" id="${id}"`), id);
+    assert.doesNotMatch(html.how, /class="btn btn-reel"|data-reels=/, 'and nothing on it to make a reel about this, which a reel over the page did');
+    assert.match(html.how, /<h1 class="sr-only">How Pixel Reel works<\/h1>/);
+    assert.match(html.how, /<title>How it works - Pixel Reel<\/title>/);
   });
 
   it('has the press kit say what Pixel Reel needs: a browser where reels are made here, and Claude where they are not', () => {
@@ -797,44 +785,35 @@ describe('making a reel has a page of its own', () => {
   });
 
   it('says how it works truly: asking right here first where reels are made here, adding it to Claude first where they are not, as its reel says', () => {
-    const here = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
+    const here = sitePage('how', 'https://reels.example', { values: { here: 'on' } });
     const steps = (page) => {
       const part = page.slice(page.indexOf('<section class="section" id="how"'), page.indexOf('<section class="section section-tint" id="who"'));
       return [...part.matchAll(/<canvas class="shot" data-reel="([a-z-]+)" data-scene="(\d)"[^>]*><\/canvas>\s*<p class="step-n" aria-hidden="true">(\d)<\/p>\s*<h3>([^<]+)<\/h3>/g)].map(([, reel, scene, n, title]) => ({ reel, scene: Number(scene), n: Number(n), title }));
     };
     assert.deepEqual(steps(here).map((step) => step.title), ['Ask for a reel', 'Wait a minute', 'Press play'], 'here, nothing to add first');
-    assert.deepEqual(steps(html.home).map((step) => step.title), ['Add it to Claude', 'Ask for a reel', 'Press play'], 'elsewhere, Claude is the only way to a reel');
+    assert.deepEqual(steps(html.how).map((step) => step.title), ['Add it to Claude', 'Ask for a reel', 'Press play'], 'elsewhere, Claude is the only way to a reel');
     assert.doesNotMatch(here.slice(here.indexOf('id="how"'), here.indexOf('id="who"')), /in the chat|Add it to Claude/);
     assert.match(here, /<p class="aside">Use Claude\? Add Pixel Reel to it, and ask for a reel in any chat too\. <a href="\/claude">Show me how<\/a><\/p>/);
     // each step's picture is from the reel of the steps, and is the scene that says it
-    for (const [page, reel] of [[here, 'site-how-here'], [html.home, 'site-how']]) {
+    for (const [page, reel] of [[here, 'site-how-here'], [html.how, 'site-how']]) {
       const scenes = JSON.parse(readFileSync(root(`reels/${reel}/reel.json`), 'utf8')).scenes;
       for (const step of steps(page)) {
         assert.equal(step.reel, reel);
         assert.equal(scenes[step.scene - 1].title, step.title, `${reel}: step ${step.n} is its scene ${step.scene}`);
       }
     }
-    assert.match(html.home, /data-reel="site-how" data-reel-here="site-how-here">Make a pixel reel about this/);
-    // and a reel is deleted sooner the way the page can: under Your reels here, by asking Claude elsewhere, as Good to know's reel says
+    // and a reel is deleted sooner the way the page can: under Your reels here, by asking Claude elsewhere
     assert.match(here, /<h3>Gone in 30 days<\/h3><p>Or delete it now, under Your reels\.<\/p>/);
-    assert.match(html.home, /<h3>Gone in 30 days<\/h3><p>Or ask Claude to delete it now\.<\/p>/);
-    assert.match(html.home, /data-reel="site-good" data-reel-here="site-good-here">Make a pixel reel about this/);
-    const sooner = (name) => JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).scenes.find((scene) => scene.title === 'It doesn\'t hang about').say;
-    assert.match(sooner('site-good-here'), /under Your reels/);
-    assert.match(sooner('site-good'), /ask Claude to delete it/);
-    for (const page of [here, html.home]) assert.doesNotMatch(page, /\{\{(howsteps|deletereel)\}\}/);
+    assert.match(html.how, /<h3>Gone in 30 days<\/h3><p>Or ask Claude to delete it now\.<\/p>/);
+    for (const page of [here, html.how]) assert.doesNotMatch(page, /\{\{(howsteps|deletereel)\}\}/);
   });
 
-  it('answers "Do I need Claude?" truly: no, where reels are made here, and its reel of the questions says the same', () => {
-    const here = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
+  it('answers "Do I need Claude?" truly: no, where reels are made here', () => {
+    const here = sitePage('how', 'https://reels.example', { values: { here: 'on' } });
     assert.match(here, /<summary>Do I need Claude\?<\/summary>\s*<p>No\. You can make one right here\./);
     assert.match(here, /<summary>Can I keep my reel\?<\/summary>\s*<p>Yes\. Under your reel, press Save, and it plays with no internet/);
-    assert.match(html.home, /<summary>Do I need Claude\?<\/summary>\s*<p>Yes\. Claude writes the scenes, so you need a Claude account\./, 'elsewhere, Claude is the only way to a reel');
-    assert.match(html.home, /data-reel="site-questions" data-reel-here="site-questions-here"/);
-    const said = (name) => JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).scenes.find((scene) => scene.title === 'Do I need Claude?').say;
-    assert.match(said('site-questions-here'), /^Do I need Claude\? No\./);
-    assert.match(said('site-questions'), /^Do I need Claude\? Yes/);
-    for (const page of [here, html.home]) assert.doesNotMatch(page, /\{\{(needclaude|keepreel)\}\}/);
+    assert.match(html.how, /<summary>Do I need Claude\?<\/summary>\s*<p>Yes\. Claude writes the scenes, so you need a Claude account\./, 'elsewhere, Claude is the only way to a reel');
+    for (const page of [here, html.how]) assert.doesNotMatch(page, /\{\{(needclaude|keepreel)\}\}/);
   });
 });
 
@@ -961,9 +940,9 @@ describe('waiting for a reel that is being made', () => {
     assert.match(made, /id="watch-keep"><span class="on">Save<\/span><span>Take it off<\/span><\/button>/, 'as kept.js names them');
     assert.match(made, /<div class="row watch-again" id="watch-again">/);
     assert.match(made, /<p id="watch-kept"><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until">8 January<\/span>\.<\/span><\/p>/);
-    assert.match(made, /id="watch-another" href="\/make">Make another reel<\/a>/, 'for whoever made it, which only their own device knows (site.css, boot.js)');
+    assert.match(made, /id="watch-another" href="\/#make">Make another reel<\/a>/, 'for whoever made it, which only their own device knows (site.css, boot.js)');
     unseen(foot({ reelstate: 'ready', here: 'off' }), 'watch-another');
-    assert.match(made, /id="watch-retry" href="\/make" hidden>/);
+    assert.match(made, /id="watch-retry" href="\/#make" hidden>/);
     // a reel being written has nothing to send yet; one being recorded can be sent; what comes once it is made is there, out
     // of sight, keeping its room (round 126, Priya: it came as Peter's last line was recorded, and moved all under it 169 pixels)
     const coming = (html, ...ids) => { for (const id of ids) assert.match(html, new RegExp(`id="${id}"[^>]* data-coming>`), id); };
@@ -1097,22 +1076,15 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(waitingFor({ state: 'writing', written: 1 }, 600).part >= waitingFor({ state: 'writing', written: 1 }, 1).part, 'nor does it go back when the wait has been long');
   });
 
-  it('is as tall on the make page as on the page Make my reel opens, so pressing it moves nothing', () => {
-    // the make page's player kept room for its own words only, and a reel's page while it waits for all it may say and
-    // two lines: at 1280 x 800 the frame grew 31 pixels as Make my reel opened it, and 69 with a long question, whose
-    // first 60 letters took two lines under the picture where a reel's name keeps one (round 80, Lee: 38 at 1536 x 730)
-    const make = sitePage('make', 'https://reels.example', { values: { here: 'on', mic: 'off' } });
-    const held = [...(/<div class="reel-words" aria-hidden="true">([\s\S]*?)<\/div>/.exec(make)[1]).matchAll(/<p data-held>([^<]*)<\/p>/g)].map((m) => m[1]);
-    for (const who of Object.keys(NARRATORS).map((narrator) => narrator[0].toUpperCase() + narrator.slice(1))) {
-      for (const words of [...waitingWords(who), READY, ROOM, STILL]) assert.ok(held.includes(words), `${words} (${who})`);
-    }
-    assert.equal(new Set(held).size, held.length, 'each once');
-    assert.match(readFileSync(root('site/pages/make.html'), 'utf8'), /\n {6}\{\{makeplayer:site-how-to-make\}\}\n/);
+  it('keeps the room a reel\'s words and name may need while it is made, so nothing under them moves as they come', () => {
+    // a reel's page while it waits keeps room for all it may say, and two lines: at 1280 x 800 the frame grew 31 pixels as a
+    // reel opened, and 69 with a long question, whose first 60 letters took two lines under the picture where a reel's name
+    // keeps one (round 80, Lee: 38 at 1536 x 730)
     assert.doesNotMatch(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: 'writing', reeltitle: 'Your reel', reelwho: 'Peter', here: 'on', mic: 'off' } }), /data-held/, 'none on a reel\'s own page');
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(player, /this\.held = \[\.\.\.this\.words\.children\]\.filter\(\(p\) => p\.hasAttribute\('data-held'\)\)\.map\(\(p\) => p\.textContent\);/, 'the player keeps them once it opens');
     assert.match(player, /for \(const p of this\.lines\.slice\(own\.length, own\.length \+ this\.held\.length\)\) p\.setAttribute\('data-held', ''\);/, 'still marked');
-    assert.match(css, /\n@media \(min-width: 62rem\) \{ \.reel-words:has\(> \[data-held\]\) \{ min-height: 2lh; \} \}\n@media \(max-width: 61\.99rem\) \{ \.reel-words > \[data-held\] \{ display: none; \} \}/, 'two lines, as a reel\'s page keeps while it waits, and only where My notes stands beside the player');
+    assert.match(css, /\n@media \(min-width: 62rem\) \{ \.reel-words:has\(> \[data-held\]\) \{ min-height: 2lh; \} \}\n@media \(max-width: 61\.99rem\) \{ \.reel-words > \[data-held\] \{ display: none; \} \}/, 'two lines, as a reel\'s page keeps while it waits, and only where the box stands beside the player');
     // what was asked for goes under the picture in the room a long name keeps, cut at a word if it needs more
     assert.match(watch, /if \(heading\.textContent === WRITING_TITLE\) player\.keepNameRoom\(LONG_NAME\);\n {2}const asked = [^\n]*\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = player\.fitName\(asked\);/, 'the page\'s heading has it whole');
     const fit = /\n {2}fitName\(text\) \{([\s\S]*?)\n {2}\}/.exec(player)?.[1] ?? '';
@@ -1192,9 +1164,9 @@ describe('waiting for a reel that is being made', () => {
   });
 
   it('offers a way back from a reel that could not be made', () => {
-    assert.match(html.reel, /<a class="btn btn-gold" id="watch-retry" href="\/make" hidden>Try something else<\/a>/);
-    // and a way back to the form from a reel that did work, shown only to whoever made it there
-    assert.match(html.reel, /<a class="btn btn-paper" id="watch-another" href="\/make" hidden>Make another reel<\/a>/);
+    assert.match(html.reel, /<a class="btn btn-gold" id="watch-retry" href="\/#make" hidden>Try something else<\/a>/);
+    // and a way back to the box from a reel that did work, shown only to whoever made it there
+    assert.match(html.reel, /<a class="btn btn-paper" id="watch-another" href="\/#make" hidden>Make another reel<\/a>/);
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /if \(holder\.dataset\.here === 'on'\) \{[^}]*if \(readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\)\) document\.getElementById\('watch-another'\)\.hidden = false;/);
   });
 });
@@ -1523,12 +1495,12 @@ describe('words in a night band', () => {
     // on the night a frame's or a button's dark outer edge hardly shows, and the words stood out 4 pixels past them (round 90, Maureen; round 94, Lee)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // but not in the footer, where nothing is framed: its tagline and small print start with its logo and links (round P3 on a phone)
-    assert.match(css, /\n\.night :is\(h1, h2, h3, p\):not\(:is\(\.reel, \.poster, \.mynotes, \.theatre, dialog, \.foot\) \*, \.chip, \.eyebrow, \.sr-only, \.watch-before, \.watch-what, :has\(\.btn\)\),\n\.night \.hero-watch > span \{ padding-inline-start: var\(--u\); \}/);
+    assert.match(css, /\n\.night :is\(h1, h2, h3, p\):not\(:is\(\.reel, \.poster, \.mynotes, \.theatre, dialog, \.foot\) \*, \.eyebrow, \.sr-only, \.watch-before, \.watch-what, :has\(\.btn\)\) \{ padding-inline-start: var\(--u\); \}/);
     // what is framed shows its edge there: a button's face 4 pixels in, its margin; a frame's cream line, outside its dark one
     assert.match(css, /\n\.btn \{\n[^}]*margin: var\(--u\) var\(--u\) calc\(var\(--u\) \* 3\);[^}]*box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--edge\), calc\(var\(--u\) \* -1\) 0 0 0 var\(--edge\)/);
     assert.match(css, /\n\.reel \{ [^\n]*margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\);[^}]*box-shadow: 0 0 0 var\(--u\) var\(--frame\), 0 0 0 calc\(var\(--u\) \* 2\) var\(--deep\)/);
-    // and the line that holds Watch this whole page keeps its place, the words in it moving, not the button, which can wrap under them
-    assert.match(html.home, /<p class="hero-watch"><span>Rather not read the rest\?<\/span>/);
+    // and the box at the top of the home page is framed so, in the same place
+    assert.match(css, /\n\.hero \.mynotes \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\);\n {2}box-shadow: 0 0 0 var\(--u\) var\(--frame\), 0 0 0 calc\(var\(--u\) \* 2\) var\(--deep\)/);
   });
 });
 
@@ -1539,7 +1511,7 @@ describe('a heading of two sentences', () => {
     const headings = readdirSync(root('site/pages')).filter((file) => file.endsWith('.html'))
       .flatMap((file) => [...readFileSync(root(`site/pages/${file}`), 'utf8').matchAll(/<(h[123])\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => [file, m[2]]));
     const two = headings.filter(([, inner]) => /[.?!] [A-Z]/.test(inner.replace(/<[^>]+>/g, '')));
-    assert.ok(two.length >= 7, two.map(([file, inner]) => `${file}: ${inner}`).join('\n'));
+    assert.ok(two.length >= 4, two.map(([file, inner]) => `${file}: ${inner}`).join('\n'));
     for (const [file, inner] of two) {
       if (file === 'home.html' && inner.startsWith('Watch it. <span>')) continue;   // the top's, whose second sentence has a line of its own
       assert.match(inner, /^<span class="whole">[^<]+<\/span> <span class="whole">[^<]+<\/span>$/, `${file}: ${inner}`);
@@ -1549,7 +1521,7 @@ describe('a heading of two sentences', () => {
     assert.match(css, /\n\.faq summary \{[^}]*text-wrap: balance; \}/);
     assert.match(css, /\n\.person p \{[^}]*text-wrap: balance; \}/);
     // and the made-up letter's reference keeps "Private and confidential" together, the letter itself as dense as ever
-    assert.match(html.home, /<p class="letter-ref"><span class="whole">Ref: ABS\/2026\/00417729\/DC<\/span> <span class="whole">&nbsp; Private and confidential<\/span><\/p>/);
+    assert.match(html.how, /<p class="letter-ref"><span class="whole">Ref: ABS\/2026\/00417729\/DC<\/span> <span class="whole">&nbsp; Private and confidential<\/span><\/p>/);
     assert.match(css, /\n\.letter p \{ max-width: none; margin-bottom: 0\.7rem; text-wrap: wrap; \}/);
   });
 });
@@ -1565,21 +1537,17 @@ describe('a short line of words', () => {
     // only where it is short: balance lets go past six lines, and a long paragraph keeps pretty's care for its last line
     assert.doesNotMatch(css, /\n(p|\.lead) \{[^}]*text-wrap: balance/);
     // and a phrase that must not break stays whole: "Which, let's be / honest" was no better
-    assert.match(html.home, /<p class="lead even"><span class="whole">Which, let's be honest,<\/span> is most of us\.<\/p>/);
-    assert.match(html.home, /<p class="even">Your choices are remembered on this device only\.<\/p>/);
+    assert.match(html.how, /<p class="lead even"><span class="whole">Which, let's be honest,<\/span> is most of us\.<\/p>/);
   });
 
-  it('leaves no card\'s words, or the hello at the top, on a word alone at the biggest letters on a phone', () => {
+  it('leaves no card\'s words on a word alone at the biggest letters on a phone', () => {
     // round P7 on a phone, Maureen: pretty let "sent to a voice / company.", "No / adverts.", "at a / glance." and "plays with
     // no / internet." through, and "By invitation, for / now. Hello." broke inside its first sentence
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.point p \{[^}]*text-wrap: balance; \}/);
     assert.match(css, /\n\.facts p \{[^}]*text-wrap: balance; \}/);
     assert.match(css, /\n\.person p \{[^}]*text-wrap: balance; \}/, 'as a person\'s were already');
-    assert.match(html.home, /And a reel you save on it still plays with no&nbsp;internet\.<\/p>/);
-    // Hello. is a sentence of its own, so it may stand alone where By invitation, for now. fills the line before it
-    assert.match(html.home, /<p class="chip chip-hello">By invitation, for&nbsp;now\. Hello\.<\/p>/);
-    assert.match(css, /\n\.chip-hello \{ text-wrap: wrap; \}/);
+    assert.match(html.how, /And a reel you save on it still plays with no&nbsp;internet\.<\/p>/);
 
     // nor a word in the menu: "Make a pixel / reel", "Add to your / phone"
     assert.match(css, /\n\.menu-list span:last-child \{ flex: 1 1 9ch; text-wrap: balance; \}/);
@@ -1618,39 +1586,19 @@ describe("Make it comfy's choices", () => {
 });
 
 describe('the page\'s one width', () => {
-  it('is the bar\'s, the top of the home page\'s and every part\'s under it, so they start on one line at any width', () => {
+  it('is the bar\'s and every part\'s under it, so they start on one line at any width', () => {
     // the bar and the top were 82rem, which their big words need, and the rest 74rem: on a window over about 88rem they started 64 pixels left of
     // everything under them (round 151, Priya, on a 2560 x 1440 monitor)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n {2}--page: 82rem;\n/);
     assert.match(css, /\n\.wrap \{ width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\); margin-inline: auto; \}/);
     assert.match(css, /\n\.top-in \{[^}]* width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\);/);
-    assert.match(css, /\n\.hero-in \{[^}]*\n {2}width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\);/);
-    // a page of reading keeps a narrower column (the make page, the privacy page), never a wider one
+    // the box at the top of the home page, and a page of reading (the privacy page), keep a narrower column, never a wider one
+    assert.match(css, /\n\.hero-in \{[^}]* width: min\(100% - 2 \* var\(--gutter\), 46rem\);/);
     for (const [, rem] of css.matchAll(/width: min\(100% - 2 \* var\(--gutter\), (\d+(?:\.\d+)?)rem\)/g)) assert.ok(Number(rem) < 82, `${rem}rem is no wider than the page`);
     // and the player with its notes, sized by the screen's height, no wider either: at most 83rem, it stood 8 pixels past
     // the bar and the foot at each side of a tall screen (round 151, Priya, at 2560 x 1305)
     assert.match(css, /\n {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ width: min\(100% - 2 \* var\(--gutter\), var\(--page\), var\(--player, 60rem\) \+ 23rem\);/);
-  });
-});
-
-describe('the buttons at the top of the home page', () => {
-  it('share a row where they fit, and where they do not are as wide as the widest of them, Watch this whole page too', () => {
-    // one under the other they were each as wide as its words, three edges (round 97, Priya)
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    const wide = css.split('\n@media (min-width: 60.0625rem) {\n  .hero-go {')[1]?.split('\n}\n')[0] ?? '';
-    assert.match(wide, /^ display: grid; grid-template-columns: fit-content\(calc\(100% - 0\.75rem\)\) minmax\(0, 1fr\); container: hero-go \/ inline-size; \}/);
-    // one column for all three, no wider than the column it is in less its gap, so nothing goes past it
-    assert.match(wide, /\n {2}\.hero-go > \.btn-big, \.hero-watch > \.btn \{ grid-column: 1; \}/);
-    assert.match(wide, /\n {2}\.hero-watch \{ display: grid; grid-template-columns: subgrid; column-gap: normal; \}/);
-    // the row is measured: only in the usual letters, or Atkinson's, at the usual spacing, can the two fit beside the reel
-    assert.match(wide, /\n {2}:root\[data-font="atkinson"\] \.hero-go \{ container-name: hero-go-atkinson; \}/);
-    assert.match(wide, /\n {2}:root:is\(\[data-font="opendyslexic"\], \[data-space="2"\], \[data-space="3"\]\) \.hero-go \{ container-name: none; \}/);
-    for (const [name, rem] of [['hero-go', '39.25'], ['hero-go-atkinson', '37.125']]) {
-      assert.ok(css.includes(`\n@container ${name} (width >= calc(${rem}rem + 16px)) {\n  .hero-go > .btn-paper { grid-area: 1 / 2; justify-self: start; }\n  .hero-watch { display: flex; column-gap: 1rem; }\n}\n`), name);
-    }
-    // after the rules they change, which would otherwise win
-    assert.ok(css.indexOf('\n.hero-watch { flex-basis: 100%; display: flex;') < css.indexOf('\n@media (min-width: 60.0625rem) {\n  .hero-go {'));
   });
 });
 
@@ -1730,14 +1678,15 @@ describe('a reel\'s picture', () => {
 });
 
 describe('the player\'s shadow', () => {
-  it('is a night one in the night, and on the home page\'s paper the paper one its cards and the posters on paper cast', () => {
+  it('is a night one in the night, and on paper the paper one its cards and the posters on paper cast', () => {
     // round 90 (Maureen): Or watch it cast a grey block on the cream, beside the letter's beige sheets
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel \{ --focus: #ffffff; --cast: rgba\(3, 6, 12, 0\.55\);[^}]*calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) 0 0 var\(--cast\); \}/);
     const phone = /\n@media \(max-width: 40rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
     assert.match(phone, /\n {2}\.reel \{ [^}]*calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 3\) 0 0 var\(--cast\); \}/, 'and on a phone, a pixel nearer');
-    assert.match(css, /\n\.ways \.reel \{ --cast: rgba\(20, 27, 45, 0\.16\); \}/);
-    assert.match(readFileSync(root('site/pages/home.html'), 'utf8'), /<section class="section ways"[^>]*>[\s\S]*?\{\{player:pension-letter\}\}/, 'Or watch it is on paper');
+    assert.match(css, /\n\.ways \.reel, \.first-reel \.reel \{ --cast: rgba\(20, 27, 45, 0\.16\); \}/);
+    assert.match(readFileSync(root('site/pages/how.html'), 'utf8'), /<section class="section ways"[^>]*>[\s\S]*?\{\{player:pension-letter\}\}/, 'Or watch it is on paper');
+    assert.match(readFileSync(root('site/pages/home.html'), 'utf8'), /<section class="section home-first"[^>]*>[\s\S]*?<div class="first-reel">\s*\{\{player:pension-letter\}\}/, 'and so is the home page\'s reel to watch first');
   });
 });
 
@@ -1933,14 +1882,13 @@ describe('posters, and the grids of cards on the home page', () => {
   });
 
   it('fill the page\'s width, three across at most, as the posters above them do', () => {
-    assert.match(css, /\n\.comfy-list \{ --gap: calc\(var\(--u\) \* 5\); display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, max\(17rem, \(100% - 2 \* var\(--gap\)\) \/ 3\)\), 1fr\)\);/);
     assert.match(css, /\n\.voices-list \{ --gap: clamp\(1rem, 2vw, 1\.5rem\); display: grid; gap: var\(--gap\); margin-top: 1\.75rem;\n {2}grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, max\(21ch, \(100% - 2 \* var\(--gap\)\) \/ 3\)\), 1fr\)\); \}/);
-    for (const list of ['comfy-list', 'voices-list']) assert.doesNotMatch(css.split('\n').find((line) => line.startsWith(`.${list} {`)), /max-width/, `${list}: no narrower than the page`);
+    assert.doesNotMatch(css.split('\n').find((line) => line.startsWith('.voices-list {')), /max-width/, 'no narrower than the page');
   });
 
   it('line up a row of cards, each title just over its words and the words level, wherever there is more than one to a row', () => {
     // Who it's for, the points under What is it?, Good to know: one title on two lines put its card's words 30 to 39 pixels lower than its neighbours'
-    for (const list of ['people', 'points', 'facts']) assert.match(html.home, new RegExp(`<ul class="${list}">`));
+    for (const list of ['people', 'points', 'facts']) assert.match(html.how, new RegExp(`<ul class="${list}">`));
     const block = /@supports \(grid-template-rows: subgrid\) \{\n {2}@media \(min-width: 40\.01rem\) \{\n([\s\S]*?)\n {2}\}\n\}/.exec(css)?.[1] ?? '';
     assert.match(block, /\.person, \.point, \.facts li \{ display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;/, 'a picture, a title and words: three rows shared along the row');
     assert.match(block, /\.person \.words, \.point \.words, \.facts \.words \{ display: contents; \}/);
@@ -2021,7 +1969,7 @@ describe('the player\'s four buttons', () => {
   it('are a real player\'s only: the scene taken apart in What is it? has none drawn, which nobody could press', () => {
     // with Pause lit, round 40's marker for Maureen read the drawn player as a reel playing by itself, and Sam's
     // found it had no strip, clock or full-screen key as a real one has: a scene, its picture, heading and words
-    const scene = /<figure class="specimen"[\s\S]*?<\/figure>/.exec(html.home)[0];
+    const scene = /<figure class="specimen"[\s\S]*?<\/figure>/.exec(html.how)[0];
     assert.match(scene, /^<figure class="specimen" aria-label="A scene from a pixel reel: a picture, a heading and a short caption\.">/);
     assert.match(scene, /<p class="specimen-title">One thing at a time<\/p>/, 'no number: there is no reel round it to count in');
     assert.doesNotMatch(scene, /specimen-keys|<span|Pause|Sound on/);
@@ -2262,7 +2210,7 @@ describe('following the words', () => {
 
 describe('who reads', () => {
   const others = ['anna', 'vera', 'stuart', 'charles', 'paul'];
-  const home = sitePage('home', 'https://reels.example', { narrators: others }), plain = sitePage('home', 'https://reels.example');
+  const how = sitePage('how', 'https://reels.example', { narrators: others }), plain = sitePage('how', 'https://reels.example');
 
   it('moves nothing when Peter is heard: the radio\'s waves come only then, in room kept for them, and Stop is as wide as what it said', () => {
     // still, the waves were seven dashes that read as a stray line; and Stop, shorter, let the button after it come up beside it, and the page 40 pixels with it
@@ -2273,7 +2221,7 @@ describe('who reads', () => {
   });
 
   it('offers a card for Peter and for each narrator the service has, each to hear and to choose, Peter chosen', () => {
-    const cards = [...home.matchAll(/<li class="voice">\s*<p class="voice-name">(\w+)<\/p>\s*<p class="voice-kind">([^<]+)<\/p>\s*<button class="btn btn-teal btn-small" type="button" data-hear="([a-z-]+)">Hear (\w+)<\/button>\s*<label class="voice-pick"><input type="radio" name="narrator" value="([a-z]+)"( checked)?>/g)];
+    const cards = [...how.matchAll(/<li class="voice">\s*<p class="voice-name">(\w+)<\/p>\s*<p class="voice-kind">([^<]+)<\/p>\s*<button class="btn btn-teal btn-small" type="button" data-hear="([a-z-]+)">Hear (\w+)<\/button>\s*<label class="voice-pick"><input type="radio" name="narrator" value="([a-z]+)"( checked)?>/g)];
     assert.deepEqual(cards.map(([, name]) => name), ['Peter', 'Anna', 'Vera', 'Stuart', 'Charles', 'Paul']);
     assert.deepEqual(cards.map(([, , , , , value]) => value), ['peter', ...others]);
     assert.deepEqual(cards.filter(([, , , , , , checked]) => checked).map(([, name]) => name), ['Peter'], 'Peter reads unless someone chooses otherwise');
@@ -2282,8 +2230,8 @@ describe('who reads', () => {
       assert.equal(hello, NARRATORS[value].hello);
       assert.match(kind, /^A (wo)?man's voice$/);
     }
-    assert.match(home, /<legend>Or choose who reads to you<\/legend>/);
-    assert.match(home, /<p class="said" id="voices-said" role="status">Peter will read the reels you make.<\/p>/, 'somewhere to say who was chosen, with Peter from the first, so that it is said only once it changes');
+    assert.match(how, /<legend>Or choose who reads to you<\/legend>/);
+    assert.match(how, /<p class="said" id="voices-said" role="status">Peter will read the reels you make.<\/p>/, 'somewhere to say who was chosen, with Peter from the first, so that it is said only once it changes');
   });
 
   it('has a hello recorded in their own voice for every narrator it knows', () => {
@@ -2305,11 +2253,11 @@ describe('who reads', () => {
   });
 
   it('no longer says there is only Peter, but still says Pixel Reel cannot copy anybody else', () => {
-    assert.match(home, /<summary>Can another voice read it\?<\/summary>\s*<p>Yes\. Peter reads it unless you choose Anna, Vera, Stuart, Charles or Paul\. Pixel Reel cannot copy anybody else's voice\.<\/p>/);
-    assert.match(sitePage('home', 'https://reels.example', { narrators: ['anna'] }), /unless you choose Anna\. Pixel Reel/);
+    assert.match(how, /<summary>Can another voice read it\?<\/summary>\s*<p>Yes\. Peter reads it unless you choose Anna, Vera, Stuart, Charles or Paul\. Pixel Reel cannot copy anybody else's voice\.<\/p>/);
+    assert.match(sitePage('how', 'https://reels.example', { narrators: ['anna'] }), /unless you choose Anna\. Pixel Reel/);
     assert.match(plain, /<summary>Can another voice read it\?<\/summary>\s*<p>Not here, yet\. Peter reads every reel\. Pixel Reel cannot copy anybody's voice\.<\/p>/);
-    for (const page of [home, plain, html.press, html.terms]) assert.doesNotMatch(page, /one voice|only me|always the same voice/i);
-    assert.match(home, /Peter reads your pixel reel, unless you would rather hear someone else\./);
+    for (const page of [how, plain, html.press, html.terms]) assert.doesNotMatch(page, /one voice|only me|always the same voice/i);
+    assert.match(how, /Peter reads your pixel reel, unless you would rather hear someone else\./);
     const peter = parseReelJson(readFileSync(root('reels/site-peter/reel.json'), 'utf8'));
     assert.doesNotMatch(peter.scenes.map((scene) => `${scene.title} ${scene.caption} ${scene.say}`).join(' '), /there's only me|one voice|every pixel reel/i);
   });
@@ -2331,7 +2279,7 @@ describe('who reads', () => {
   });
 
   it('never says of every narrator what is true only of some, or that a voice is not modelled on a real person', () => {
-    const everywhere = [home, plain, html.press, html.terms, html.credits, html.privacy, html.claude, html.app].join(' ');
+    const everywhere = [how, plain, html.press, html.terms, html.credits, html.privacy, html.claude, html.app].join(' ');
     assert.doesNotMatch(everywhere, /All are computer voices built from public domain/i, 'only Peter\'s and Stuart\'s are from public domain readings');
     assert.doesNotMatch(everywhere, /copy a real person|sound like a real person/i, 'every narrator is modelled on a real person\'s recording: what Pixel Reel cannot do is copy anyone else');
     assert.match(html.press, /All are computer voices, modelled on recordings that are free for anyone to use: <a href="\/credits">the credits<\/a> say whose\. Pixel Reel cannot be made to copy anyone else's voice\./);
@@ -2531,7 +2479,7 @@ describe('before the page is drawn', () => {
     assert.equal(boot().page.html.dataset.scripts, 'on', 'and that the scripts are on, for what needs them');
   });
 
-  it('says how My notes\' microphone can hear, as notes.js will find, so it is in the line from the first moment', () => {
+  it('says how the box\'s microphone can hear, as notes.js will find, so it is in the line from the first moment', () => {
     // round 108: it came a moment after the page, once the scripts had run, into the room kept for it at the end of the line
     class Speech {}
     const record = { navigator: { mediaDevices: { getUserMedia() {} } }, AudioWorkletNode: class {}, AudioContext: class {} };
@@ -2550,7 +2498,7 @@ describe('before the page is drawn', () => {
     }
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\nhtml:not\(\[data-microphone\]\) \.mynotes-mic, html\[data-microphone='record'\] \.mynotes-mic:not\(\[data-mic='on'\] \.mynotes-mic\) \{ display: none !important; \}/, 'out of sight where it cannot hear, or would record for a service that cannot write it down');
-    for (const page of ['make', 'reel']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /data-mic="\{\{mic\}\}"/, page);
+    for (const page of ['home', 'reel']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /data-mic="\{\{mic\}\}"/, page);
   });
 
   it('says whether the reel a page is for was made on this device, so it offers its maker Make another reel from the first moment', () => {
@@ -2559,32 +2507,29 @@ describe('before the page is drawn', () => {
     assert.equal(made(`/r/${id}#key=k`), 'yes', 'or in the address it was opened at, from the button for Chrome, for its script to keep');
     assert.equal(made(`/r/${id}`, JSON.stringify([{ id, title: 'Tea' }])), undefined, 'opened before, without its key: someone it was sent to');
     assert.equal(made(`/r/${id}`, JSON.stringify([{ id: 'another-one-of-theirs00', key: 'k' }])), undefined);
-    assert.equal(made('/make', JSON.stringify([{ id, key: 'k' }])), undefined, 'only a reel\'s own page');
+    assert.equal(made('/', JSON.stringify([{ id, key: 'k' }])), undefined, 'only a reel\'s own page');
     assert.equal(made(`/r/${id}`, '{spoilt'), undefined);
     assert.equal(made(null), undefined);
   });
 
-  it('says whether this device has reels of its own still kept, so the home page greets someone coming back from the first moment', () => {
+  it('says whether this device has reels of its own still kept, so the home page has them under the box from the first moment', () => {
     const kept = (days) => ({ id: 'abcdefghijklmnopqrstuv', title: 'Tea', expires: new Date(Date.now() + days * 86400000).toISOString() });
     assert.equal(boot({ mine: JSON.stringify([kept(3)]) }).page.html.dataset.mine, 'yes');
     assert.equal(boot({ mine: JSON.stringify([{ id: 'abcdefghijklmnopqrstuv' }]) }).page.html.dataset.mine, 'yes', 'one with no day to go is kept');
     for (const none of [null, '[]', 'not json', '{"id":"x"}', JSON.stringify([kept(-1)]), JSON.stringify([null, 7, { title: 'no id' }])]) {
       assert.equal(boot({ mine: none }).page.html.dataset.mine, undefined, String(none));
     }
-    // the home page has both greetings, and the stylesheet shows one, so nothing changes once the scripts run
-    assert.match(html.home, /<p class="chip chip-hello">By invitation, for&nbsp;now\. Hello\.<\/p>\s*<p class="chip chip-back"><a href="\/yours">Welcome back\. Your reels <span aria-hidden="true">&gt;<\/span><\/a><\/p>/);
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.chip-back \{ display: none; \}\n:root\[data-mine\] \.chip-back \{ display: inline-block; \}\n:root\[data-mine\] \.chip-hello \{ display: none; \}/);
-    // pressed anywhere on it, frame and all, and at least a finger's height: its words alone were 29 pixels (round P5 on a phone, Dev)
-    assert.match(css, /\n\.chip-back \{ position: relative; \}\n\.chip-back a::after \{ content: ''; position: absolute; inset: min\(calc\(var\(--u\) \* -1\), \(100% - 2\.75rem\) \/ 2\) calc\(var\(--u\) \* -1\); \}/);
-    // each with its capitals in its middle and a "y" or the underline clear of its foot: the pixel font keeps room above its
-    // capitals, and the chip's words sat 3 pixels low, the foot of either a pixel from its edge (round 86, Sam). Lifted, not
-    // grown: the chip is as tall as it was, so nothing under it moves
-    assert.match(css, /\n\.chip \{ [^\n]*padding: 0\.15rem 0\.8rem 0\.35rem; font: 1\.5rem\/1\.1 var\(--pixel\);/);
-    // and so does the tag over each section's heading, in capitals: 3 pixels low, 4 with the biggest letters (round 90, Maureen)
+    // the home page has both what someone new is shown and what someone coming back is, and the stylesheet shows one
+    // (site.css), so nothing changes once the scripts run; mine.js puts their newest in, and takes the mark away if it
+    // finds none after all, so someone new's part is shown after all
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
+    assert.match(mine, /\nexport const HOME_MOST = 4;\n/);
+    assert.match(mine, /const reels = readMine\(storage\)\.slice\(0, HOME_MOST\);\n {4}if \(!reels\.length\) delete document\.documentElement\.dataset\.mine;/);
+    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nstartMine\(\);\nstartMineHere\(\);\n/);
+    // the tag over each section's heading has its capitals in its middle: 3 pixels low, 4 with the biggest letters (round 90, Maureen)
     assert.match(css, /\n\.eyebrow \{ [^\n]*padding: 0\.15rem 0\.8rem 0\.35rem; font: 1\.5rem\/1\.1 var\(--pixel\);/);
     // and Your reels has the way to another, under them
-    assert.match(html.yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>\s*<a class="btn btn-gold btn-big" href="\/make">Make another reel<\/a>\s*<\/div>/);
+    assert.match(html.yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>\s*<a class="btn btn-gold btn-big" href="\/#make">Make another reel<\/a>\s*<\/div>/);
     // as near them as one reel is to the next
     assert.match(css, /\n\.yours \.mine > \.btn \{ margin-top: 1rem; \}/);
   });
@@ -2593,9 +2538,10 @@ describe('before the page is drawn', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
     // the page is written with the list hidden and No reels yet shown; boot.js marks a device with reels before it is drawn
     assert.match(html.yours, /<div class="mine" id="mine" hidden>[\s\S]*<div class="mine-none" id="mine-none">/);
-    assert.match(css, /\n:root\[data-mine\] \.mine\[hidden\] \{ display: block; \}\n:root\[data-mine\] \.mine-none \{ display: none; \}\n:root\[data-mine\] \.mine-list:empty \{ min-height: 100svh; \}\n/);
-    // and what is under it is out of sight until it is drawn, so it is not seen to move up into its place either
-    assert.match(css, /\n:root\[data-mine\] \.mine-list:empty ~ \.btn, :root\[data-mine\]:has\(\.mine-list:empty\) \.foot \{ visibility: hidden; \}\n/);
+    assert.match(css, /\n:root\[data-mine\] \.mine\[hidden\] \{ display: block; \}\n:root\[data-mine\] \.mine-none \{ display: none; \}\n:root\[data-mine\] \.mine \.mine-list:empty \{ min-height: 100svh; \}\n/);
+    // and what is under it is out of sight until it is drawn, so it is not seen to move up into its place either; only on Your
+    // reels, not the home page's few under the box, whose foot is far below
+    assert.match(css, /\n:root\[data-mine\] \.mine \.mine-list:empty ~ \.btn, :root\[data-mine\]:has\(\.mine \.mine-list:empty\) \.foot \{ visibility: hidden; \}\n/);
     // and where the list turns out to have none, the mark goes, so No reels yet is shown after all
     assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;\n[^\n]*\n[^\n]*\n {4}if \(block\.hidden\) delete document\.documentElement\.dataset\.mine;\n {4}const none = document\.getElementById\('mine-none'\);\n {4}if \(none\) none\.hidden = !block\.hidden;/);
   });
@@ -2636,8 +2582,8 @@ describe('before the page is drawn', () => {
 
   it('lets go of one thing at a time until the bar across the top is on one row', () => {
     assert.equal(boot().bar.dataset.tight, undefined, 'nothing goes when everything fits');
-    for (const step of [1, 2, 3, 4, 5, 6, 7, 8, 9]) assert.equal(boot({ fitsFrom: step }).bar.dataset.tight, String(step));
-    assert.equal(boot({ fitsFrom: 10 }).bar.dataset.tight, '9', 'and stops at the last step');
+    for (const step of [1, 2, 3, 4, 5, 6, 7]) assert.equal(boot({ fitsFrom: step }).bar.dataset.tight, String(step));
+    assert.equal(boot({ fitsFrom: 10 }).bar.dataset.tight, '7', 'and stops at the last step');
   });
 
   it('says how tall the bar is once it is fitted, for a part of the page a link leads to (site.css, section[id])', () => {
@@ -2662,44 +2608,43 @@ describe('before the page is drawn', () => {
     for (let step = 2; step <= steps; step++) assert.ok(css.includes(`[data-tight="${step}"]`), `step ${step}`);
     // the "now" goes first, so the links stay where a little room is all that is short; then the links, for the Menu button
     assert.ok(css.includes('.top-in[data-tight] .top-make-now'));
-    assert.match(css, /\.top-in:is\(\[data-tight="2"\],[^)]*\[data-tight="9"\]\) \.top-nav,/);
-    assert.match(css, /\.top-in:is\(\[data-tight="2"\],[^)]*\[data-tight="9"\]\) \.top-menu \{ display: inline-flex; \}/);
+    assert.match(css, /\.top-in:is\(\[data-tight="2"\],[^)]*\[data-tight="7"\]\) \.top-nav,/);
+    assert.match(css, /\.top-in:is\(\[data-tight="2"\],[^)]*\[data-tight="7"\]\) \.top-menu \{ display: inline-flex; \}/);
+    assert.doesNotMatch(css, /data-tight="[89]"/, 'no step past the last');
     assert.ok(layout.indexOf('rel="stylesheet"') < layout.indexOf('/site/js/boot.js'), 'boot.js waits for the stylesheet only if it comes first');
     // one span round the words, so the button lays them out as one run of text with its usual spaces
-    // Add to Claude is a small box like Make it comfy: a plug and the word, named in full for a screen reader, and never Claude's own mark
-    assert.match(layout, /<a class="top-add" href="\/claude" aria-label="Add Pixel Reel to Claude">\{\{icon:plug:2\}\}<span class="top-add-more">Claude<\/span><\/a>/);
-    assert.match(layout, /<nav class="top-nav" aria-label="Main">\s*<a href="\/#how">How it works<\/a>\s*<a href="\/#examples">Examples<\/a>\s*<a href="\/#questions">Questions<\/a>\s*<a href="\/yours">Your reels<\/a>\s*<\/nav>/);
-    assert.match(layout, /class="btn btn-gold top-make" href="\/make"><span>Make<span class="top-make-what"> a<span class="top-make-more"> pixel<\/span> reel<\/span><span class="top-make-now"> now<\/span><\/span><\/a>/);
+    // Add to Claude is not in the bar: it made people think they needed Claude (the site flow report, 11 December 2026)
+    assert.doesNotMatch(layout, /top-add/);
+    assert.match(layout, /<nav class="top-nav" aria-label="Main">\s*<a href="\/how">How it works<\/a>\s*<a href="\/#examples">Examples<\/a>\s*<a href="\/how#questions">Questions<\/a>\s*<a href="\/yours">Your reels<\/a>\s*<\/nav>/);
+    assert.match(layout, /class="btn btn-gold top-make" href="\/#make"><span>Make<span class="top-make-what"> a<span class="top-make-more"> pixel<\/span> reel<\/span><span class="top-make-now"> now<\/span><\/span><\/a>/);
     assert.match(layout, /<button class="top-comfort"[^>]*aria-label="Make it comfy[^"]*"><span class="aa" aria-hidden="true">Aa<\/span><\/button>/, 'a small box with Aa in it, named for a screen reader');
   });
 
-  it('stands its two framed boxes side by side as far apart as each is from Make', () => {
-    // round P6 on a phone, Sam: their frames are drawn outside them and Make's dark edge all but vanishes into the bar, so the
-    // plug's and Aa's frames stood 4 pixels apart where every other gap was 8 (16 where the rest were 20 on a wider screen)
+  it('stands its framed boxes a frame\'s width from Make', () => {
+    // round P6 on a phone, Sam: their frames are drawn outside them and Make's dark edge all but vanishes into the bar
     const css = readFileSync(root('site/css/site.css'), 'utf8'), layout = readFileSync(root('site/layout.html'), 'utf8');
-    assert.match(css, /\n\.top-comfort, \.top-menu, \.top-add \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
+    assert.match(css, /\n\.top-comfort, \.top-menu \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
     assert.match(css, /\n\.top \.top-make \{ margin-block: 0;/, 'Make keeps the button\'s own margin at its sides, a frame\'s width');
-    assert.match(css, /\n\.top-in:not\(\[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.top-add \+ \.top-comfort \{ margin-left: calc\(var\(--u\) \* 2\); \}/, 'so two frames side by side have that once more, and only then: hidden, the plug is still Aa\'s neighbour');
-    assert.match(layout, /<\/a>\n\s*<button class="top-comfort"/, 'Aa straight after the plug');
+    assert.match(layout, /class="btn btn-gold top-make"[^\n]*<\/a>\n(\s*<!--[^\n]*-->\n)?\s*<button class="top-comfort"/, 'Aa straight after Make');
   });
 
   it('names the button that makes a reel with the words seen on it first, for someone who presses by saying them', () => {
     // round P5 on a phone: seen as Make a reel at 390 and 412, it was named Make a pixel reel now, as the "pixel" was only out of sight
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.top-in:is\(\[data-tight="5"\], \[data-tight="6"\], \[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.top-make-more \{ display: none; \}/);
+    assert.match(css, /\n\.top-in:is\(\[data-tight="4"\], \[data-tight="5"\], \[data-tight="6"\], \[data-tight="7"\]\) \.top-make-more \{ display: none; \}/);
     assert.doesNotMatch(css, /\.top-make-more,/, 'not only out of sight');
-    assert.match(css, /\[data-tight="9"\]\) \.top-make-what \{ position: absolute;/, 'the rest but Make is still there for a screen reader: Make a reel now');
+    assert.match(css, /\[data-tight="7"\]\) \.top-make-what \{ position: absolute;/, 'the rest but Make is still there for a screen reader: Make a reel now');
   });
 });
 
 describe('getting the site onto a phone with no address to type', () => {
   const code = qrSvg('https://reels.example/app', { label: 'A QR code. It opens Pixel Reel on a phone.' });
 
-  it('shows a QR code for the page about the phone, on that page and on the home page', () => {
+  it('shows a QR code for the page about the phone, on that page and on How it works', () => {
     assert.ok(html.app.includes(code), 'in the steps for a computer');
     assert.match(html.app, /<details data-device="computer">[\s\S]*?<svg class="qr"[\s\S]*?<\/details>/);
-    assert.ok(html.home.includes(`<div class="scan">\n        ${code}`), 'with a few words beside it');
-    assert.match(html.home, /<h3>On a computer now\?<\/h3>\s*<p>Point your phone's camera at this square\./);
+    assert.ok(html.how.includes(`<div class="scan">\n        ${code}`), 'with a few words beside it');
+    assert.match(html.how, /<h3>On a computer now\?<\/h3>\s*<p>Point your phone's camera at this square\./);
   });
 
   it('keeps the code with its words from a phone, which has no use for it', () => {
@@ -2728,8 +2673,8 @@ describe('getting the site onto a phone with no address to type', () => {
     }
     assert.equal(depth, 0, 'every block closed');
     assert.deepEqual(outside, [], 'all for a mouse');
-    assert.ok(within.length >= 18, `${within.length}: the buttons, the reel's keys, the posters, the menu, Make it comfy, My notes and the links`);
-    for (const one of ['.btn:hover', '.reel-keys button:hover', '.poster:hover', '.menu-list > *:hover', '.comfy-try:hover']) assert.ok(within.includes(one), one);
+    assert.ok(within.length >= 16, `${within.length}: the buttons, the reel's keys, the posters, the menu, the box and the links`);
+    for (const one of ['.btn:hover', '.reel-keys button:hover', '.poster:hover', '.menu-list > *:hover', '.mynotes-try-one:hover']) assert.ok(within.includes(one), one);
     // still lifted and lit when come to by keyboard, and the page someone is on still underlined in the foot, on a phone too
     assert.match(css, /\n\.poster:focus-visible \{ transform: translateY/);
     assert.match(css, /\n\.foot-nav a\[aria-current="page"\] \{ text-decoration: underline;/);
@@ -2745,7 +2690,7 @@ describe('any page on paper', () => {
     assert.doesNotMatch(css, /[,{]\s*main > :not\(\.sheet-part\)/, 'never without saying which page');
     assert.match(html.reel, /<body class="page-reel">/);
     assert.match(html['watch/offside-rule'], /<body class="page-watch">/);
-    for (const name of ['home', 'claude', 'privacy', 'terms', 'credits', 'press', 'app', 'make']) assert.doesNotMatch(html[name], /<body class="page-(reel|watch)">/, name);
+    for (const name of ['home', 'how', 'claude', 'privacy', 'terms', 'credits', 'press', 'app']) assert.doesNotMatch(html[name], /<body class="page-(reel|watch)">/, name);
   });
 
   it('leaves off what only works on a screen, and is black on white whatever paper was chosen', () => {
@@ -2888,7 +2833,7 @@ describe('a reel\'s own page says what a reel is', () => {
       assert.ok(page.indexOf('id="watch-title"') < page.indexOf(what) && page.indexOf(what) < page.indexOf('class="reel'), 'after its name for a screen reader, and over the player');
       assert.doesNotMatch(page, /[Ss]ent to you/, 'nothing it cannot know');
     }
-    assert.ok(!html.make.includes('watch-what'), 'not on the make page, a page about making one');
+    assert.ok(!html.home.includes('watch-what'), 'not on the home page, a page about making one');
   });
 
   it('takes its room from the room over the player, so the player is where it was', () => {
@@ -2920,7 +2865,7 @@ describe('a reel\'s own page says what a reel is', () => {
     const which = 'html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) ';
     const laptop = /\n@media \(orientation: landscape\) and \(max-height: 42\.5rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.ok(laptop.includes(`\n  ${which}.watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }`), 'hidden, but read');
-    assert.ok(laptop.includes(`\n  ${which}.watch:has(.watch-what) { padding-top: 1.25rem; }`), 'the room over the player the make page has, so the frame stays where it is as the reel\'s page opens');
+    assert.ok(laptop.includes(`\n  ${which}.watch:has(.watch-what) { padding-top: 1.25rem; }`), 'the room over the player it had without it');
     assert.ok(css.indexOf(laptop) > css.indexOf('\n@media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }'), 'after the rules for every screen');
   });
 });
@@ -2931,7 +2876,7 @@ describe('a short laptop screen', () => {
     // the player is as narrow as it goes there (32rem, for its four buttons on one row): at 1366 x 650 it ended 9 pixels under the foot of the screen
     assert.match(css, /\.watch-in \{ --room: 28\.25rem; width: min\(100% - 2 \* var\(--gutter\), 60rem, max\(32rem, \(100svh - var\(--room\)\) \* 16 \/ 9\)\); \}/);
     assert.match(css, /\n@media \(max-height: 60rem\) \{ \.watch \{ padding-top: 1\.75rem; \} \}\n@media \(max-height: 42\.5rem\) \{ \.watch \{ padding-top: 1\.25rem; \} \}/, 'less room above it where the height sizes it, and less again where it is as narrow as it goes');
-    for (const page of ['reel', 'make', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night[ "]/, `the ${page} page has the player in it`);
+    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night[ "]/, `the ${page} page has the player in it`);
   });
 
   it('keeps the first row of buttons under a reel on the screen of its own page, Copy link first', () => {
@@ -2953,27 +2898,25 @@ describe('a short laptop screen', () => {
     assert.match(css, /\n\.watch-pair:has\(> \.mynotes:not\(\[hidden\]\)\) \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\);/, 'under a 16 pixel room for the shadow, which the margin takes in');
   });
 
-  it('gives the make page\'s player the size of a reel\'s own, so the frame stays put when Make my reel is pressed', () => {
+  it('gives every page with a player the one room, so a reel\'s frame is the same size wherever it plays', () => {
+    // a page with no row under its player kept less room for it, so its frame was wider, and the frame round the player and
+    // the box narrowed as a reel began (round 65: 931 to 860 pixels across at 1536 x 730, 1055 to 984 at 1280 x 800)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    // the make page has no row under its player, and kept less room for it, so its frame was wider: Make my reel opens
-    // a reel's own page, and the frame round the player and My notes narrowed as the reel began (round 65: 931 to 860
-    // pixels across at 1536 x 730, 1055 to 984 at 1280 x 800). Every page with a player has the one room
     assert.equal(css.match(/--room: /g).length, 1, 'the room is said once, for every page alike');
     assert.doesNotMatch(css, /\.watch-in:has\(> \.watch-foot\)/, 'no other room for a page with a row under its player');
-    assert.doesNotMatch(readFileSync(root('site/pages/make.html'), 'utf8'), /watch-foot/, 'the make page still has no row under its player');
-    assert.match(readFileSync(root('site/pages/make.html'), 'utf8'), /<div class="wrap watch-in" id="making"/, 'but the same frame as a reel\'s page');
   });
 
-  it('holds the home page\'s gold button whole on its first screen, with the biggest letters too', () => {
+  it('has the box and Make it whole on the home page\'s first screen', () => {
+    // at 1366 x 650 the old top's gold button was cut by the foot of the screen with the biggest letters: less room above
+    // the words and between them where the screen is short, the headline no taller than 11% of it, and only on a computer
+    // (a phone's top is laid out otherwise)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    // at 1366 x 650 with the biggest letters it was cut by the foot of the screen (610 to 699): less room above the
-    // words and between them where the screen is short, and only beside the player (on a phone the top is laid out otherwise)
-    const under = (height) => new RegExp(`\\n@media \\(max-height: ${height.replace('.', '\\.')}\\) and \\(min-width: 60\\.0625rem\\) \\{([^@]*?)\\n\\}`).exec(css)?.[1] ?? '';
-    assert.match(under('51rem'), /\.hero-in \{ padding-top: 1\.5rem; \}[\s\S]*\.hero-words \{ padding-top: var\(--u\); \}[\s\S]*\.hero-reel \{ padding-top: 0; \}/, 'the player still starts just above the chip, as it does on a tall screen');
-    const short = under('42.5rem');
-    for (const rule of [/\.hero-in \{ padding-top: 0\.75rem; \}/, /\.hero \.chip \{ margin-bottom: 0\.75rem; \}/, /\.hero-lead \{ margin-top: 0\.75rem; \}/, /\.hero-go \{ padding-top: 1rem; \}/]) assert.match(short, rule);
-    assert.match(short, /\.hero h1 \{ font-size: min\(clamp\(2\.9rem, 5\.4vw \+ 0\.75rem, 6rem\), 13svh\); \}/, 'the headline as on a tall screen, but no taller than 13% of this one');
-    assert.match(css, /\n\.hero h1 \{ font-size: clamp\(2\.9rem, 5\.4vw \+ 0\.75rem, 6rem\);/, 'which is its size everywhere else');
+    const short = /\n@media \(max-height: 51rem\) and \(min-width: 60\.0625rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(short, /\n {2}\.hero-in \{ padding-top: 1\.25rem; row-gap: 1\.25rem; \}/);
+    assert.match(short, /\n {2}\.hero h1 \{ font-size: min\(clamp\(2\.6rem, 3\.6vw \+ 1rem, 4\.75rem\), 11svh\); \}/, 'the headline as on a tall screen, but no taller than 11% of this one');
+    assert.match(short, /\n {2}\.hero-lead \{ margin-top: 0\.75rem; \}/);
+    assert.match(css, /\n\.hero h1 \{ font-size: clamp\(2\.6rem, 3\.6vw \+ 1rem, 4\.75rem\);/, 'which is its size everywhere else');
+    assert.doesNotMatch(css, /\.hero-(go|reel|words|watch)\b/, 'nothing left of the old top');
   });
 });
 
@@ -3042,11 +2985,11 @@ describe('Drawing, under the box', () => {
       assert.match(box, /<\/span>\n {2}<\/div>\n {2}<p class="mynotes-says"/, 'just under the box, whose reel it is about');
       assert.doesNotMatch(notesHtml(first, { shown: true }), /mynotes-draw/, 'not where nothing is drawn');
     }
-    // the page says so where the service has a drawer, on the make page and beside a made reel
-    const page = (draws) => sitePage('make', 'https://reels.example', { values: { here: 'on', mic: 'off', draws } });
+    // the page says so where the service has a drawer, on the home page and beside a made reel
+    const page = (draws) => sitePage('home', 'https://reels.example', { values: { here: 'on', mic: 'off', draws } });
     assert.match(page('on'), /id="mynotes-draw"/);
     assert.doesNotMatch(page('off'), /id="mynotes-draw"/);
-    assert.doesNotMatch(sitePage('make', 'https://reels.example', { values: { here: 'on', mic: 'off' } }), /id="mynotes-draw"/, 'nor unless it is said');
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on', mic: 'off' } }), /id="mynotes-draw"/, 'nor unless it is said');
     const server = readFileSync(root('service/server.mjs'), 'utf8');
     assert.equal(server.match(/draws: (?:context\.)?reels\.drawer \? 'on' : 'off'/g)?.length, 2);
     assert.match(readFileSync(root('scripts/flow-stand.mjs'), 'utf8'), /\n {2}drawer: async \(\) => null,/, 'the stand a walker meets has it too');
@@ -3082,7 +3025,9 @@ describe('what the box says', () => {
     // pressed went up 108 pixels with "Pixel Reel cannot watch a video" at 1280 x 800 (round 85, Priya)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.mynotes-says \{ order: 1; \}\n {2}\.mynotes-add, \.mynotes-draw \{ order: 2; \}\n\}/);
-    assert.match(css, /\.watch-pair > \.mynotes, \.watch-pair > \.mynotes:first-child \{ contain: size;/, 'where the panel is as tall as the player (the same width)');
+    assert.match(css, /\n {2}\.watch-pair > \.mynotes \{ contain: size;/, 'where the panel is as tall as the player (the same width)');
+    // alone at the top of the home page, with nothing beside it, it is said under the box, over the things to try
+    assert.match(css, /\n\.mynotes\[data-first\] > \* \{ order: 0; \}\n/);
     // under the player (a phone) it is still said under the box: the panel grows downwards there, and the words are read in that order
     assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make it<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
   });
@@ -3182,7 +3127,7 @@ describe('the buttons under a reel on a phone', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = /\n@media \(max-width: 40rem\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(css, /\n\.watch \.reel \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\); \}/, 'on a computer, 8 pixels in at the left, 16 at the right');
     assert.match(phone, /\n {2}\.btn \{ width: calc\(100% - var\(--u\) \* 2\);/, 'a button a row wide elsewhere');
-    assert.match(phone, /\n {2}\.make-elsewhere \.btn, \.hero-go \.btn \{ width: calc\(100% - var\(--u\) \* 3\); \}\n {2}\.make-elsewhere \{ text-align: start; \}/, 'and under the player, as wide as its frame, from its left');
+    assert.match(phone, /\n {2}\.make-elsewhere \.btn \{ width: calc\(100% - var\(--u\) \* 3\); \}/, 'and in the box\'s place, as wide as its frame would be');
     // under a reel's own, wherever the row is no wider than a phone's: held on its side, a phone's row is 32rem, and its
     // buttons went one under the other, each as wide as its words (round P1 on a phone, Sam, 844 x 390)
     // There the frame keeps the room it keeps at its right, a computer's 16 pixels wherever the window is wider than a phone's
@@ -3192,13 +3137,12 @@ describe('the buttons under a reel on a phone', () => {
     assert.match(phone, /\n {2}\.watch \.reel \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 2\); \}\n {2}\.watch-foot \{ --frame-room: calc\(var\(--u\) \* 3\); \}\n/, 'a phone\'s 12, as its frame keeps');
   });
 
-  it('end where the home page\'s player does too', () => {
-    // its three, Make a pixel reel now, Add Pixel Reel to Claude and Watch this whole page, stood 4 pixels past the frame
-    // over them at 390 and 320, where a reel's page lines its up (round 86, Sam)
+  it('end where the box at the top of the home page does, and the reel under it', () => {
+    // a frame on a phone stands 12 pixels in at its right, for a shadow of 12, where a reel's page lines up its buttons
+    // (round 86, Sam): the box at the top kept a computer's 16 and stood 4 pixels in from the reel under it
     const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = /\n@media \(max-width: 40rem\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(phone, /\n {2}\.reel \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 2\);/, 'the home page\'s player, 12 pixels in at its right, as a reel page\'s');
-    assert.match(phone, /, \.hero-go \.btn \{ width: calc\(100% - var\(--u\) \* 3\); \}/);
-    assert.match(html.home, /<div class="hero-reel">[\s\S]*?<div class="hero-go" data-quiet>/, 'its buttons come after its player, under it on a phone');
+    assert.match(phone, /\n {2}\.hero \.mynotes \{ margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 2\);\n {4}box-shadow: [^}]*calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 3\) 0 0 rgba\(3, 6, 12, 0\.55\); \}/, 'and the box over it');
   });
 
   it('end with the column as the home page\'s player does: the frame keeps a phone\'s room for its shadow, alone or with My notes', () => {
@@ -3255,16 +3199,6 @@ describe('the bar under a reel\'s picture', () => {
   });
 });
 
-describe('the Claude box in the bar across the top', () => {
-  it('keeps as much room on the plug\'s side as on the word\'s, and is as wide as it was', () => {
-    // The plug was pulled 0.2rem out over the room round it: 6 pixels in from the edge, the word 10 (round 129).
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.top-add \{ display: inline-flex; min-width: 2\.75rem; padding-inline: 0\.5rem; gap: 0\.25rem;/, '0.5 a side and 0.25 between, as 0.6 a side, 0.45 between and 0.2 taken back on each side of the plug');
-    assert.match(css, /\n\.top-add \.px \{ width: 1\.75rem; height: auto; \}/, 'the plug pulled over nothing');
-    assert.match(css, /\n {2}\.top-add \{ padding-inline: 0\.3rem; \}/, 'and on a narrow screen, as 0.4 with the plug pulled 0.2 in');
-  });
-});
-
 describe('the link to skip to the main part', () => {
   it('has the bar\'s white ring, as it shows over the bar, not the paper\'s blue, which barely showed on the night there', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -3294,7 +3228,6 @@ describe('high contrast (colours forced by the system)', () => {
     assert.match(scenery, /\n {2}onComfortChange\(again\);\n {2}forced\.addEventListener\('change', again\);/);
     const landscape = readFileSync(root('site/js/landscape.js'), 'utf8');
     assert.match(landscape, /\n {4}ground\(px, front, paper, h\);/, 'the hero\'s nearest hill');
-    assert.match(landscape, /\n {4}sky\(px, w, 0, dusk, \[\[0, paper\], /, 'the finale\'s dusk');
   });
   it('frames the made-up letter, and fades its foot into the screen\'s black', () => {
     assert.match(block, /\n {2}\.step, [^{]*, \.letter \{ border: 2px solid CanvasText; \}/);
@@ -3323,7 +3256,7 @@ describe('a phone held on its side', () => {
   it('keeps a player in the page no taller than the screen there, so its picture and its Play button can be seen', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
-    assert.match(side, /\n {2}\.hero-reel \.reel, \.way-watch \.reel \{ width: min\(100%, calc\(\(100svh - 2\.5rem\) \* 16 \/ 9\)\); margin-inline: auto; \}/);
+    assert.match(side, /\n {2}\.first-reel \.reel, \.way-watch \.reel \{ width: min\(100%, calc\(\(100svh - 2\.5rem\) \* 16 \/ 9\)\); margin-inline: auto; \}/);
     assert.match(side, /\n {2}\.top \{ position: static; \}/, 'and the bar across the top goes up with the page, not stuck over a fifth of the screen');
   });
 
@@ -3332,20 +3265,19 @@ describe('a phone held on its side', () => {
     // biggest letters at 844 x 390, and cut Play in half; 41 at Bigger, and 15 at the usual letters at 740 x 360
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
-    assert.match(side, /\n {2}\.watch:not\(\.make-watch\) \.watch-in \{ width: min\(100% - 2 \* var\(--gutter\), \(100svh - 6rem - 1lh - 2 \* var\(--u\)\) \* 16 \/ 9 \+ 6 \* var\(--u\)\); \}/,
+    assert.match(side, /\n {2}\.watch \.watch-in \{ width: min\(100% - 2 \* var\(--gutter\), \(100svh - 6rem - 1lh - 2 \* var\(--u\)\) \* 16 \/ 9 \+ 6 \* var\(--u\)\); \}/,
       'the bar, the room over the picture, the line saying what a reel is and its frame above it, and a rem under it, in the letters chosen');
     // round P8 on a phone, Jo: that line took two lines or three at bigger settings, and pushed Play under the screen's foot
     const bigger = 'html:is\\(\\[data-size="2"\\], \\[data-size="3"\\], \\[data-space="2"\\], \\[data-space="3"\\], \\[data-font="opendyslexic"\\]\\) ';
     assert.match(side, new RegExp(`\\n {2}${bigger}\\.watch-what \\{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\\(50%\\); white-space: nowrap; \\}`), 'there it is left to a screen reader');
     assert.match(side, new RegExp(`\\n {2}${bigger}\\.watch:has\\(\\.watch-what\\) \\{ padding-top: 1\\.25rem; \\}`), 'with the room over the player it had');
-    assert.match(side, new RegExp(`\\n {2}${bigger}\\.watch:not\\(\\.make-watch\\) \\.watch-in \\{ width: min\\(100% - 2 \\* var\\(--gutter\\), \\(100svh - 6\\.75rem - 2 \\* var\\(--u\\)\\) \\* 16 \\/ 9 \\+ 6 \\* var\\(--u\\)\\); \\}`), 'and the picture it had');
+    assert.match(side, new RegExp(`\\n {2}${bigger}\\.watch \\.watch-in \\{ width: min\\(100% - 2 \\* var\\(--gutter\\), \\(100svh - 6\\.75rem - 2 \\* var\\(--u\\)\\) \\* 16 \\/ 9 \\+ 6 \\* var\\(--u\\)\\); \\}`), 'and the picture it had');
     assert.ok(css.indexOf(side) > css.indexOf('\n.watch-in { --room'), 'after the rule for every screen, so it is the one taken');
-    assert.match(readFileSync(root('site/pages/make.html'), 'utf8'), /<section class="watch night make-watch"/, 'not the make page, whose player is under My notes');
     // and Play a phone's, as held upright: a computer's stood on the picture's foot at the biggest letters, giving way to
     // the smaller one a player under 19rem has
-    assert.match(side, /\n {2}:where\(\.watch:not\(\.make-watch\)\) \.reel-big \{ font-size: 1\.375rem; --big-h: 3\.5rem; padding: 0\.5rem 1\.25rem 0\.5rem 1\.1rem; \}/);
+    assert.match(side, /\n {2}:where\(\.watch\) \.reel-big \{ font-size: 1\.375rem; --big-h: 3\.5rem; padding: 0\.5rem 1\.25rem 0\.5rem 1\.1rem; \}/);
     assert.match(css, /\n {2}\.reel-big \{ font-size: 1\.375rem; --big-h: 3\.5rem; padding: 0\.5rem 1\.25rem 0\.5rem 1\.1rem; \}/, 'the same as a phone\'s held upright');
-    assert.match(side, /\n {2}:where\(\.watch:not\(\.make-watch\)\) \.reel-big \.ico \{ width: 1\.05rem; height: 1\.2rem; \}/);
+    assert.match(side, /\n {2}:where\(\.watch\) \.reel-big \.ico \{ width: 1\.05rem; height: 1\.2rem; \}/);
     assert.match(css, /\n {2}\.reel-screen \.reel-big \{ gap: 0\.6rem; --big-h: 2\.75rem;/, 'which stays the stronger rule');
   });
 });
@@ -3410,27 +3342,12 @@ describe('the design log', () => {
   });
 });
 
-describe('what the make-one box takes, on the home page', () => {
-  const gives = /<ul class="people gives">([\s\S]*?)<\/ul>/.exec(html.home)?.[1] ?? '';
-
-  it('shows four cards under Make a pixel reel now: a link, a letter, a photo and a question', () => {
-    const cards = [...gives.matchAll(/<li class="person"><span class="tile tile-[a-z]+"><svg[\s\S]*?<\/svg><\/span><div class="words"><h3>([^<]+)<\/h3><p>([^<]+)<\/p><\/div><\/li>/g)];
-    assert.deepEqual(cards.map((card) => card[1]), ['A link', 'A letter', 'A photo', 'A question']);
-    assert.ok(html.home.indexOf('id="make-title"') < html.home.indexOf('class="people gives"') && html.home.indexOf('class="people gives"') < html.home.indexOf('id="good"'), 'in that part of the page');
-  });
-
-  it('shows them only where the service makes the reel itself, since only there does it take all four', () => {
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n#make:not\(\[data-here="on"\]\) \.gives \{ display: none; \}/);
-    assert.match(html.home, /<section class="section section-tint" id="make" aria-labelledby="make-title" data-here="off">/, 'off unless the service says otherwise');
-    assert.match(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /id="make" aria-labelledby="make-title" data-here="on">/);
-  });
-
+describe('the box', () => {
   it('is one box, as a chat\'s is: what was given with it, the line, and under them a paperclip, a microphone and Make it, the same beside every reel', () => {
     const panel = (page) => /<aside class="mynotes"[\s\S]*?<\/aside>/.exec(page)[0];
-    // its name says what it is for: making a first reel on the make page, asking more beside a reel
-    for (const [name, page, most, called, hint] of [['the make page', html.make, 60000, 'Make a reel', 'A link, a question, anything'], ['a reel\'s page', html.reel, 600, 'Ask more', 'A question about it']]) {
-      // the make page's things to try, there only while nothing of the visitor's own is in it, are its own test below
+    // its name says what it is for: making a first reel on the home page, asking more beside a reel
+    for (const [name, page, most, called, hint] of [['the home page', html.home, 60000, 'Make a reel', 'A link, a question, anything'], ['a reel\'s page', html.reel, 600, 'Ask more', 'A question about it']]) {
+      // the home page's things to try, there only while nothing of the visitor's own is in it, are its own test below
       const box = panel(page).replace(/\n {2}<div class="mynotes-try" id="mynotes-try">[\s\S]*?\n {2}<\/div>/, ''), form = /<form class="mynotes-add" id="mynotes-add">([\s\S]*?)<\/form>/.exec(box)[1];
       // in the order they are seen: what was given with it, the line, then the paperclip, the microphone and the one button
       assert.deepEqual([...form.matchAll(/<(?:ul|button|textarea|input)[^>]* id="([a-z-]+)"/g)].map(([, id]) => id), ['mynotes-list', 'mynotes-box', 'mynotes-file', 'mynotes-mic', 'mynotes-make', 'mynotes-files'], name);
@@ -3446,15 +3363,13 @@ describe('what the make-one box takes, on the home page', () => {
       assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>Make it<\/button>\s*<\/div>/, name);
       // no words of instruction: its name, and the one button (what the line is for is its placeholder, which goes as it is written in)
       assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), `${called} Make it`, name);
-      // and Peter calls it what it says, in the reel that plays beside it on the make page
-      if (name === 'the make page') assert.ok(JSON.parse(readFileSync(root('reels/site-how-to-make/reel.json'), 'utf8')).scenes.some((scene) => scene.say.includes('press Make it')), 'the reel about making one names the button as it is');
       // the pictures the script puts in it: a PDF's, a link's, and the X
       assert.match(box, /<template id="mynotes-paper"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-link"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-cross"><svg class="ico"[^>]*><path d="[^"]+"\/><\/svg><\/template>/, name);
     }
-    assert.match(panel(html.make), /^<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/);
+    assert.match(panel(html.home), /^<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/);
     assert.match(panel(html.reel), /^<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" hidden>/);
     // where the service writes reels itself the script always wakes it: sent showing, it holds its room, so the page's foot does not jump down
-    assert.match(sitePage('make', 'https://reels.example', { values: { here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
+    assert.match(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
     assert.match(sitePage('reel', 'https://reels.example', { ...forReel, values: { ...forReel.values, here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title">/);
     // one frame round all of it, not a stack of blocks (Olly: "too blocky"); what was given with it out of the way while there is none
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -3462,22 +3377,18 @@ describe('what the make-one box takes, on the home page', () => {
     assert.match(css, /\n\.mynotes-list:empty \{ display: none; \}/, 'so a screen reader is not told of an empty list');
   });
 
-  it('has things to try over the box on the make page, the same as when its reel ends, each put in the box with a press, ticked where it is, and not made', () => {
-    const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.make)?.[1];
-    assert.ok(tries, 'the make page has them');
+  it('has things to try under the box on the home page, each put in the box with a press, ticked where it is, and not made', () => {
+    const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.home)?.[1];
+    assert.ok(tries, 'the home page has them');
     assert.match(tries, /^\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/);
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
     assert.equal(new Set(ones).size, 8);
     // four are shown (two on a phone): the others wait for someone who has made one already (boot.js puts those last)
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.mynotes-try-list > li:nth-child\(n \+ 5\) \{ display: none; \}\n[\s\S]*@media \(max-width: 61\.99rem\) \{ \.mynotes-try-list > li:nth-child\(n \+ 3\) \{ display: none; \} \}/);
-    // the same four as over the end of its reel, which make a reel in one press, and Peter names the first two
-    const end = /<div class="reel-end" hidden>[\s\S]*?<\/div>\s*<\/div>/.exec(html.make)[0];
-    assert.deepEqual([...end.matchAll(/data-suggest="([^"]+)"/g)].map(([, words]) => words), TRY_ONE);
-    const last = JSON.parse(readFileSync(root('reels/site-how-to-make/reel.json'), 'utf8')).scenes.at(-1).say;
-    for (const words of TRY_ONE.slice(0, 2)) assert.ok(last.toLowerCase().includes(words.toLowerCase()), `Peter names "${words}"`);
-    // before the box, and only on the make page: beside a reel, the box is about that reel
-    assert.ok(html.make.indexOf('id="mynotes-try"') < html.make.indexOf('id="mynotes-add"'));
+    // after the box, and what it says, where they are seen, so the keyboard and a screen reader come to them in that order;
+    // and only on the home page: beside a reel, the box is about that reel
+    assert.ok(html.home.indexOf('id="mynotes-add"') < html.home.indexOf('id="mynotes-says"') && html.home.indexOf('id="mynotes-says"') < html.home.indexOf('id="mynotes-try"'));
     assert.doesNotMatch(html.reel, /mynotes-try|data-try-note/);
     // one press puts its words in the box and makes nothing: Make it makes the reel (Olly, 26 Nov 2026)
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
@@ -3489,7 +3400,6 @@ describe('what the make-one box takes, on the home page', () => {
     // the one pressed stays where it was, ticked, while its words are all there is in the box
     assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && one\.textContent\.trim\(\) === box\.value\.trim\(\) && one\.getClientRects\(\)\.length\) \?\? null : null\);/, 'only one this screen shows');
     assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it');
-    // beside the player they go unseen and keep their room, so nothing moves (on a phone, when they stood over the box, it all went up 100 pixels)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\.mynotes-try-one::before \{ content: '\+'; content: '\+' \/ ''; flex: none; min-inline-size: 2\.75rem;/);
     assert.match(css, /\n\.mynotes-try \{ container-type: inline-size; \}\n@container \(max-width: 16\.5rem\) \{\n {2}\.mynotes-try-one \{ gap: 0\.6rem; padding: var\(--u\) calc\(var\(--u\) \* 3\); \}\n {2}\.mynotes-try-one::before \{ min-inline-size: calc\(var\(--u\) \* 5\); \}\n\}/);
@@ -3500,10 +3410,11 @@ describe('what the make-one box takes, on the home page', () => {
     // as wide as the panel, never as wide as a long word (1.5 pixels too wide, it scrolled sideways)
     assert.match(css, /\n\.mynotes-try \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes-try-list \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
-    assert.match(css, /\n\.mynotes\[data-first\] \{ display: grid; grid-template-columns: minmax\(0, 1fr\); grid-template-rows: auto minmax\(0, 1fr\); \}/);
-    assert.match(css, /\n\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: grid !important; visibility: hidden; \}/, 'unseen, so no key in them can be reached, but still taking their room');
-    // over the player (a phone) the box comes first, and they under it, so they go with their room: nothing over them moves
-    assert.match(css, /@media \(max-width: 61\.99rem\) \{\n {2}\.mynotes\[data-first\] \{ grid-template-rows: none; \}\n {2}\.mynotes\[data-first\] > \.mynotes-try \{ grid-area: auto; order: 3; \}\n {2}\.mynotes\[data-first\] > \.mynotes-try\[hidden\] \{ display: none !important; \}\n {2}\.mynotes\[data-first\] > :is\(\.mynotes-add, \.mynotes-draw, \.mynotes-says\) \{ order: 2; \}\n\}/);
+    assert.match(css, /\n@container \(min-width: 32rem\) \{ \.mynotes-try-list \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/, 'two by two where the box is wide enough');
+    // under the box they go with their room once something is in it: nothing over them moves
+    assert.doesNotMatch(css, /\.mynotes-try\[hidden\] \{[^}]*visibility/);
+    // and the box is seen in the order it is read, what it says under it too, where beside a player it stands over it
+    assert.match(css, /\n\.mynotes\[data-first\] > \* \{ order: 0; \}\n/);
     // and anything in the box that scrolls has a cream scrollbar, never the browser's grey (round 65, Lee), square and with no
     // arrows where the browser can draw it so, not a rounded pill with a triangle at each end (round 97, Priya), on a track
     // and four times as tall as wide at least, not a loose cream block beside the arrow key (round 150, Lee, a letter pasted in)
@@ -3518,7 +3429,7 @@ describe('what the make-one box takes, on the home page', () => {
     // given scrollbar-color, a browser that can draw the square one draws its own instead, so it is only for one that cannot
     assert.doesNotMatch(css.replace(/@supports not selector\(::-webkit-scrollbar\) \{[^\n]*\n/g, ''), /\.mynotes-(?:try|box)[^{\n]*\{[^}]*scrollbar-color/);
     assert.match(css, /\n@media \(min-width: 62rem\) \{\n {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\)/, 'which is where the panel stands beside it');
-    assert.match(html.make, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first/);
+    assert.match(html.home, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first/);
   });
 
   it('shows a link given with it as one line of its site and one of its page, each cut short, with its X', () => {
@@ -3532,78 +3443,24 @@ describe('what the make-one box takes, on the home page', () => {
     assert.match(notes, /if \(pasted\?\.words && loneLink\(pasted\.words\) && !link && !box\.value\.trim\(\)\) \{ e\.preventDefault\(\); put\(pasted\.words\); return; \}/, 'a link alone pasted into an empty box');
   });
 
-  it('promises nothing the make page does not take', () => {
-    // each card stands for something the make page has: if one of these goes, so must its card
-    // a link, a question or some writing go in My notes; a letter, as a PDF or a photo of it, in its own chooser
-    assert.match(html.make, /<textarea class="mynotes-box" id="mynotes-box"[^>]*maxlength="60000"/, 'a link, a question, or a letter\'s words');
-    assert.match(html.make, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*" hidden>/, 'a PDF, or a photo');
+  it('takes all it says it takes: a link, a question, writing, a PDF or a photo', () => {
+    // a link, a question or some writing go in the line; a letter, as a PDF or a photo of it, in its own chooser
+    assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box"[^>]*maxlength="60000"[^>]*placeholder="A link, a question, anything"/, 'a link, a question, or a letter\'s words');
+    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*" hidden>/, 'a PDF, or a photo');
   });
 });
 
-describe('Make it comfy, tried on the home page', () => {
-  const part = html.home.slice(html.home.indexOf('<section class="section" id="comfy"'), html.home.indexOf('<section class="section night cinema" id="examples"'));
-  const tiles = [...part.matchAll(/<li( data-needs-speech)?><button class="comfy-try" type="button" data-comfy-try="([a-z]+):([a-z0-9]+)" aria-pressed="false">[\s\S]*?<span class="comfy-words">([^<]+)<\/span><span class="comfy-on" aria-hidden="true">On<\/span><\/button><\/li>/g)];
-
-  it('has a part of its own, between who it is for and the examples, with its reel', () => {
-    assert.ok(part.length > 0, 'it is there, and before the examples');
-    assert.ok(html.home.indexOf('id="who"') < html.home.indexOf('id="comfy"'));
-    assert.match(part, /<h2 id="comfy-title"><span class="whole">Hard on the eyes\?<\/span> <span class="whole">Change it\.<\/span><\/h2>/);
-    assert.match(part, /<button class="btn btn-reel" type="button" data-reel="site-comfy">Make a pixel reel about this<\/button>/);
-    assert.match(html.home, /data-reels="[^"]*site-who site-comfy site-peter[^"]*"/, 'and Watch this whole page plays it in its place');
-  });
-
-  it('offers six choices as big buttons, each one a choice that Make it comfy really has', () => {
-    assert.deepEqual(tiles.map((tile) => tile[4]), ['Bigger letters', 'Letters made for dyslexia', 'Dark paper', 'A ruler to keep your place', 'Hear any words you press', 'A slower voice']);
-    for (const [, , key, value, words] of tiles) {
-      assert.match(html.home, new RegExp(`<input type="radio" name="${key}" value="${value}"(?! checked)>`), `${words}: ${key} can be ${value}, and is not already`);
+describe('Make it comfy', () => {
+  it('is opened by Aa across the top of every page, the part of the home page that tried it having gone (11 December 2026)', () => {
+    for (const name of pages) {
+      assert.match(html[name], /<button class="top-comfort" type="button" data-open="comfort" aria-haspopup="dialog" aria-label="Make it comfy: change how this site looks">/, name);
+      assert.doesNotMatch(html[name], /data-comfy|comfy-try/, name);
     }
-    assert.deepEqual(tiles.filter((tile) => tile[1]).map((tile) => tile[3] + tile[2]), ['onaloud'], 'the one that needs a voice is out of sight where the browser has none');
+    assert.doesNotMatch(readFileSync(root('site/js/comfort.js'), 'utf8'), /data-comfy/);
+    assert.doesNotMatch(readFileSync(root('site/css/site.css'), 'utf8'), /\.comfy-(try|list|say|more|words|on|glyph|rule)\b/, 'nor any rule for it');
   });
 
-  it('leaves the make page\'s own things to try alone', () => {
-    // Both once answered to data-try, so Make it comfy took the make page's four buttons for
-    // its own and told a screen reader that each was a button that had been pressed.
-    const tries = [...html.make.matchAll(/<button [^>]*data-suggest="([^"]+)">/g)];
-    assert.ok(tries.length >= 4, 'the make page still has them');
-    for (const [button] of tries) assert.doesNotMatch(button, /aria-pressed/);
-    const comfort = readFileSync(root('site/js/comfort.js'), 'utf8');
-    assert.match(comfort, /querySelectorAll\('button\[data-comfy-try\]'\)/);
-    assert.doesNotMatch(comfort, /\[data-try\]|dataset\.try\b/, 'Make it comfy looks only for buttons of its own');
-    for (const name of pages) if (name !== 'home') assert.doesNotMatch(html[name], /data-comfy-try/, name);
-  });
-
-  it('says what to do with the buttons just over them, not over the button between', () => {
-    // "Press one of these, and watch it change." ended the words under the heading, and the teal button
-    // came between it and the choices it meant (round 40, Sam's marker): now it is over them, and names them
-    assert.match(part, /<p class="lead">This site is made for people who find reading hard work\.<\/p>\s*<button class="btn btn-reel"/);
-    assert.match(part, /<\/div>\s*(<!--[\s\S]*?-->\s*)?<p class="lead comfy-say even" id="comfy-say" data-comfy hidden>Press one of these, and watch it change\.<\/p>\s*<ul class="comfy-list" aria-labelledby="comfy-say" data-comfy hidden>/, 'out of sight with them, where there is no script to show them');
-    assert.equal((part.match(/Press one of these/g) ?? []).length, 1);
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.comfy-say \{ margin: 0 0 1\.25rem; \}/);
-    // and no button leaves a word on a line of its own ("A ruler to keep your / place", Priya's marker)
-    assert.match(css, /\n\.comfy-words \{ flex: 1 1 9ch; text-wrap: balance; \}/);
-  });
-
-  it('keeps the buttons out of sight until the script that works them is there', () => {
-    assert.match(part, /<ul class="comfy-list" aria-labelledby="comfy-say" data-comfy hidden>/);
-    assert.match(part, /<div class="row comfy-more" data-comfy hidden>\s*<button class="btn btn-paper" type="button" data-open="comfort">See every choice<\/button>/);
-    assert.match(readFileSync(root('site/js/comfort.js'), 'utf8'), /querySelectorAll\('\[data-comfy\]'\)\) part\.hidden = false;/);
-  });
-
-  it('switches a choice on with one press, and puts it back with the next', () => {
-    assert.equal(tried({ size: '1', paper: 'cream' }, 'size', '2'), '2');
-    assert.equal(tried({ size: '2', paper: 'cream' }, 'size', '2'), '1', 'back to the usual size');
-    assert.equal(tried({ size: '3' }, 'size', '2'), '2', 'from another choice it goes to the one on the button');
-    assert.equal(tried({ paper: 'blue' }, 'paper', 'night'), 'night');
-    assert.equal(tried({ paper: 'night' }, 'paper', 'night'), 'cream');
-    assert.equal(tried({ aloud: 'on' }, 'aloud', 'on'), 'off');
-  });
-
-  it('shows which choices are in force, and says aloud that words can now be pressed however that was chosen', () => {
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.comfy-try\[aria-pressed="true"\] \{ background: var\(--gold\);/);
-    assert.match(css, /\n\.comfy-try\[aria-pressed="true"\] \.comfy-on \{ display: block; \}/, 'in words as well as in colour');
-    assert.match(readFileSync(root('site/js/comfort.js'), 'utf8'), /addEventListener\('comfort', show\);/, 'a change made in the panel shows on the buttons too');
+  it('says aloud that words can now be pressed, however that was chosen', () => {
     assert.match(readFileSync(root('site/js/aloud.js'), 'utf8'), /if \(now && !was\) \{ hush\(\); aloud\.say\('On\. Press any words to hear them\.'/);
   });
 });
@@ -3946,11 +3803,11 @@ describe("a reel's own QR code", () => {
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 
-  it('stands in on the printed make page for the reel and the notes, which paper cannot use', () => {
-    assert.ok(html.make.includes(`<div class="scan sheet-scan">\n        ${qrSvg('https://reels.example/make', { label })}`));
-    assert.match(html.make, /<div class="on-paper make-paper">\s*<h2>Make a pixel reel<\/h2>\s*<p>Go to https:\/\/reels\.example\/make\.<\/p>/, 'the address, which prints even where there is no code');
-    assert.match(html.make, /<p>Or point a phone's camera at this square\.<\/p>/);
-    assert.match(css.slice(css.indexOf('@media print {\n  .top')), /\.mynotes \{ display: none !important; \}/);
+  it('stands in on the printed home page for the box, which paper cannot use', () => {
+    assert.ok(html.home.includes(`<div class="scan sheet-scan">\n        ${qrSvg('https://reels.example/', { label })}`));
+    assert.match(html.home, /<div class="on-paper">\s*<h2>Make a pixel reel<\/h2>\s*<p>Go to https:\/\/reels\.example\.<\/p>/, 'the address, which prints even where there is no code');
+    assert.match(html.home, /<p>Or point a phone's camera at this square\.<\/p>/);
+    assert.match(css.slice(css.indexOf('@media print {\n  .top')), /\.mynotes, \.make-elsewhere \{ display: none !important; \}/);
   });
 
   it('always shows on the printed page, with the words for paper and not the words for a screen', () => {
@@ -3971,7 +3828,8 @@ describe("a reel's own QR code", () => {
     assert.doesNotMatch(page, /class="qr"/);
     assert.match(page, /<div class="scan sheet-scan">\s*<div class="words">/, 'the page is still made');
     assert.match(css, /\n\.scan:not\(:has\(\.qr\)\) \{ display: none; \}/);
-    assert.match(sitePage('home', long), /<div class="scan">\s*<div class="words">/, 'and so is the home page');
+    assert.match(sitePage('how', long), /<div class="scan">\s*<div class="words">/, 'and so is How it works');
+    assert.match(sitePage('home', long), /<div class="scan sheet-scan">\s*<div class="words">/, 'and the home page');
   });
 });
 
@@ -4015,21 +3873,23 @@ describe('the menu, where the bar has no room for its links', () => {
       const menu = menuOf(page), bar = /<nav class="top-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(page)[1];
       const links = [...bar.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)];
       assert.ok(links.length >= 3, name);
-      assert.match(menu, new RegExp(`<a href="/make">${SVG}<span>Make a pixel reel</span></a>`), `${name}: and the make page`);
+      assert.match(menu, new RegExp(`<a href="/#make">${SVG}<span>Make a pixel reel</span></a>`), `${name}: and the box`);
       for (const [, href, words] of links) assert.match(menu, new RegExp(`<a href="${href}">${SVG}<span>${words}</span></a>`), `${name}: ${words}`);
       assert.match(menu, new RegExp(`<a href="/">${SVG}<span>Home</span></a>`), name);
       assert.match(menu, new RegExp(`<a href="/app" data-not-app>${SVG}<span>Add to your phone</span></a>`), `${name}: not for someone who already has it there`);
-      assert.match(menu, /<a class="btn btn-gold btn-big" href="\/claude">Add Pixel Reel to Claude<\/a>/, name);
+      // Add to Claude a plain row like the rest, last of all: in gold it made people think they needed Claude (the site flow report)
+      assert.match(menu, new RegExp(`<button type="button" data-open="comfort">[\\s\\S]*?</button>\\s*<a href="/claude">${SVG}<span>Add to Claude</span></a>\\s*</nav>`), name);
+      assert.doesNotMatch(menu, /btn-gold/, name);
     }
   });
 
-  it('holds Make it comfy and Add to Claude, the last two things the bar lets go of', () => {
+  it('holds Make it comfy, the last thing the bar lets go of', () => {
     assert.match(menuOf(html.home), /<button type="button" data-open="comfort"><span class="aa" aria-hidden="true">Aa<\/span><span>Make it comfy<\/span><\/button>/);
     // round P11 on a phone, Maureen: Aa went before the plug, with the biggest letters at 360 and 390, bigger letters or
     // OpenDyslexic at 360 and the usual letters at 320, just after it was used; Make it comfy was the menu's eighth row
-    assert.match(css, /\[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.top-add, \.top-in\[data-tight="9"\] \.top-comfort \{ display: none; \}/, 'the plug first, Aa last of all');
-    assert.match(css, /\n\.top-in:is\(\[data-tight="8"\], \[data-tight="9"\]\) \.logo \.px \{ width: 1\.5rem; \}/, 'Reelie a little smaller before Aa goes');
-    assert.match(css, /\n\.top-in:is\(\[data-tight="8"\], \[data-tight="9"\]\) :is\(\.top-menu, \.top-comfort, \.top-make\) \{ padding-inline: 0\.25rem; \}/, 'and Menu, Make and Aa a little narrower, so Aa stays at 360 with the most of all three');
+    assert.match(css, /\[data-tight="7"\]\) \.top-nav, \.top-in\[data-tight="7"\] \.top-comfort \{ display: none; \}/, 'Aa last of all');
+    assert.match(css, /\n\.top-in:is\(\[data-tight="6"\], \[data-tight="7"\]\) \.logo \.px \{ width: 1\.5rem; \}/, 'Reelie a little smaller before Aa goes');
+    assert.match(css, /\n\.top-in:is\(\[data-tight="6"\], \[data-tight="7"\]\) :is\(\.top-menu, \.top-comfort, \.top-make\) \{ padding-inline: 0\.25rem; \}/, 'and Menu, Make and Aa a little narrower, so Aa stays at 360 with the most of all three');
     assert.match(css, /:where\(\.menu-list > \*\) \{ display: flex; \}/, 'a row that is no use on a home screen can still be hidden');
   });
 
@@ -4100,30 +3960,35 @@ describe('the menu, where the bar has no room for its links', () => {
   });
 
   it('marks the links to the page someone is on, and no others, where the page is drawn: the bar, the menu and the foot', () => {
-    assert.equal(leadsHere('/make', '/make'), true);
+    assert.equal(leadsHere('/yours', '/yours'), true);
     assert.equal(leadsHere('/', '/'), true, 'the home page');
     assert.equal(leadsHere('/app', '/app/'), true, 'with or without a slash on the end');
-    assert.equal(leadsHere('/#how', '/'), false, 'a part of the home page is not the page');
-    assert.equal(leadsHere('/claude', '/make'), false);
-    assert.equal(leadsHere('/', '/make'), false);
+    assert.equal(leadsHere('/#examples', '/'), false, 'a part of the home page is not the page');
+    assert.equal(leadsHere('/#make', '/'), false, 'nor is the box: in the menu, Home says You are here, once');
+    assert.equal(leadsHere('/#make', '/how'), false);
+    assert.equal(leadsHere('/how#questions', '/how'), false);
+    assert.equal(leadsHere('/claude', '/yours'), false);
+    assert.equal(leadsHere('/', '/yours'), false);
     const marked = (page) => [...page.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map(([tag]) => /href="([^"]*)"/.exec(tag)[1]);
     // the bar never said which page was open (round 40, Priya's marker): now its link to it says so from the first paint,
     // as the menu's row does ("You are here"); the menu's script once marked the rows after the page was shown
-    assert.match(html.make, /<a class="btn btn-gold top-make" href="\/make" aria-current="page">/);
+    assert.match(html.home, /<a class="btn btn-gold top-make" href="\/#make" aria-current="page">/);
     assert.match(html.yours, /<nav class="top-nav" aria-label="Main">[\s\S]*?<a href="\/yours" aria-current="page">Your reels<\/a>/);
-    assert.match(html.claude, /<a class="top-add" href="\/claude" aria-label="Add Pixel Reel to Claude" aria-current="page">/);
-    for (const name of ['home', 'make', 'yours', 'claude', 'privacy']) {
+    assert.match(html.claude, /<a href="\/claude" aria-current="page">/, 'the menu\'s row and the foot\'s link');
+    for (const name of ['home', 'how', 'yours', 'claude', 'privacy']) {
       const path = name === 'home' ? '/' : `/${name}`, here = marked(html[name]);
       assert.ok(here.length > 0, `${name}: its own links are marked`);
-      assert.deepEqual([...new Set(here)], [path], `${name}: and only those`);
+      assert.deepEqual([...new Set(here)].sort(), name === 'home' ? ['/', '/#make'] : [path], `${name}: and only those`);
     }
-    assert.doesNotMatch(html.home, /href="\/#[a-z]+" aria-current/, 'a part of the home page is not the page');
+    // the box is a part of the home page: only the bar's gold button to it is marked there, so it is not a second gold
+    // button over the box's Make it; the menu's row to it said You are here under Home's (a 390 phone, 11 Dec 2026)
+    assert.deepEqual([...html.home.matchAll(/<a [^>]*href="\/#make"[^>]*aria-current="page"[^>]*>/g)].map(([tag]) => tag), ['<a class="btn btn-gold top-make" href="/#make" aria-current="page">']);
+    assert.doesNotMatch(html.home, /href="\/#(?!make)[a-z]+" aria-current/, 'a part of the home page is not the page');
     assert.doesNotMatch(readFileSync(root('site/js/menu.js'), 'utf8'), /aria-current/);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.menu-list \[aria-current="page"\]::after \{ content: 'You are here';/);
     assert.match(css, /\n\.top-nav a\[aria-current="page"\] \{ color: var\(--cream\); text-decoration: underline; text-decoration-color: var\(--gold\);/);
-    assert.match(css, /\n\.top-add\[aria-current="page"\] \{ box-shadow: [^}]*var\(--gold\)/);
-    // on the make page, not a second gold thing to press beside Make my reel: the same button, in navy, framed in gold
+    // on the home page, not a second gold thing to press beside the box's Make it: the same button, in navy, framed in gold
     assert.match(css, /\n\.top \.top-make\[aria-current="page"\] \{ --bg: var\(--navy\); --fg: var\(--gold\); --lip: var\(--edge\); \}/);
     // its frame inside it, where its gold is on every other page: as its edge, outside it, it stood 4 pixels larger on every
     // side, its foot on the bar's bottom line (round 124)
@@ -4132,7 +3997,7 @@ describe('the menu, where the bar has no room for its links', () => {
     assert.equal(frame[1].match(/var\(--gold\)/g).length, 7, 'the seven shadows of every button, so its corners are notched, all gold');
     assert.doesNotMatch(css, /top-make\[aria-current="page"\] \{[^}]*--edge: var\(--gold\)/, 'its own edge stays dark, as on every other page');
     assert.match(css, /\n\.top \.top-make\[aria-current="page"\]:active::before \{\n\s+box-shadow: [^;]*; \}/, 'pressed, it sinks without its lip, as every button does');
-    assert.match(css, /\n {2}\.top \.top-make\[aria-current="page"\], \.top-add\[aria-current="page"\] \{ border-color: Highlight; \}/, 'and where the system picks the colours, which drops the frames, its edge in the highlight colour');
+    assert.match(css, /\n {2}\.top \.top-make\[aria-current="page"\] \{ border-color: Highlight; \}/, 'and where the system picks the colours, which drops the frames, its edge in the highlight colour');
   });
 
   it('does nothing on a page with no menu', () => {
@@ -4196,41 +4061,6 @@ describe('the head of Make it comfy and of the menu', () => {
         if (was) Object.defineProperty(globalThis, key, was); else delete globalThis[key];
       }
     }
-  });
-
-  it('has Dark paper\'s second press undo its first, so a phone set to dark is followed again, and on a dark phone choose Cream', () => {
-    // round P21 on a phone: a second press kept Cream as chosen, so a phone that went dark later had cream paper still
-    const press = (dark, dataset) => {
-      const kept = [];
-      let pressed;
-      const button = { dataset: { comfyTry: 'paper:night' }, setAttribute() {}, addEventListener: (name, run) => { pressed = run; } };
-      const dialog = { addEventListener() {}, querySelector: () => ({ addEventListener() {} }) };
-      const saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent', 'matchMedia'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
-      try {
-        Object.assign(globalThis, {
-          document: { documentElement: { dataset }, getElementById: (id) => (id === 'comfort' ? dialog : null), querySelectorAll: (selector) => (selector === 'button[data-comfy-try]' ? [button] : []) },
-          localStorage: { setItem: (key, value) => kept.push(JSON.parse(value)), removeItem: () => kept.push(null) }, addEventListener() {}, dispatchEvent() {},
-          matchMedia: (query) => ({ matches: dark && query === '(prefers-color-scheme: dark)' })
-        });
-        startComfort();
-        pressed();
-        const first = { ...dataset };
-        pressed();
-        return { first, kept };
-      } finally {
-        for (const [key, was] of Object.entries(saved)) {
-          if (was) Object.defineProperty(globalThis, key, was); else delete globalThis[key];
-        }
-      }
-    };
-    const light = {}, onLight = press(false, light);
-    assert.deepEqual(onLight.first, { paper: 'night' });
-    assert.deepEqual(light, {}, 'a light phone: pressed twice, nothing chosen, as before it');
-    assert.deepEqual(onLight.kept, [{ paper: 'night' }, null]);
-    const dark = { paper: 'night', paperFrom: 'phone' }, onDark = press(true, dark);
-    assert.deepEqual(onDark.first, { paper: 'cream' }, 'a dark phone: Dark paper is on, so the first press takes it off');
-    assert.deepEqual(dark, { paper: 'night' }, 'and the second puts it on, chosen');
-    assert.deepEqual(onDark.kept, [{ paper: 'cream' }, { paper: 'night' }]);
   });
 
   it('keeps the choice pressed where it was as the panel\'s words grow above it, and again once chosen letters come', async () => {
@@ -4754,17 +4584,15 @@ describe('a double-click on a reel', () => {
   });
 });
 
-describe('the make page on a phone on its side', () => {
-  it('puts the box first, as wide as the page, with Make it in it, so the button is on the first screen', () => {
-    // round P15 on a phone: as wide as the player let it be, the box it took the place of put its button 377 to 433 pixels down, under a 390 screen's foot
+describe('the home page on a phone on its side', () => {
+  it('has the box and Make it on the first screen: the big words on one line, the line under them smaller', () => {
+    // round P15 on a phone: the old make page's button was 377 to 433 pixels down, under a 390 screen's foot; the box at the
+    // top of the home page put Make it 50 pixels under it at 844 x 390, and now ends 11 pixels clear of it at 740 x 360
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    const side = /\n@media \(orientation: landscape\) and \(max-height: 500px\) and \(max-width: 61\.99rem\) \{([\s\S]*?)\n\}\n/.exec(css)?.[1] ?? '';
-    assert.match(side, /\.make-watch \.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ width: min\(100% - 2 \* var\(--gutter\), var\(--page\)\); \}/);
-    assert.match(side, /\.make-watch \.mynotes-try-list \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/, 'the two things to try side by side');
-    assert.doesNotMatch(side, /mynotes-make/, 'Make it is in the box, at the end of its keys, wherever it is');
-    assert.match(side, /\.make-watch:has\(\.mynotes:not\(\[hidden\]\)\) \{ padding-top: var\(--u\); \}/);
-    // a computer's short window keeps the box beside the player
-    assert.ok(css.indexOf('@media (min-width: 62rem) {\n  .watch-in:has(> .watch-pair > .mynotes:not([hidden]))') > -1);
+    const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    for (const rule of ['.hero-in { padding-top: 0.5rem; row-gap: 0.625rem; }', '.hero h1 { font-size: 2.25rem; }', '.hero h1 span { display: inline; }', '.hero-lead { margin-top: 0.25rem; font-size: 1.125rem; }']) {
+      assert.ok(side.includes(`\n  ${rule}`), rule);
+    }
   });
 });
 
@@ -4907,7 +4735,7 @@ describe('what a screen reader says on the site', () => {
   it('says none of the marks the stylesheet draws', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const drawn = [...css.matchAll(/content: '([^']+)';( content: '\1' \/ '';)?/g)];
-    assert.ok(drawn.length >= 7, 'the marks are found');
+    assert.ok(drawn.length >= 6, 'the marks are found');
     for (const [, mark, silent] of drawn) assert.ok(silent, `the mark '${mark}' is drawn, and said: give it the words '' after a slash`);
   });
 
