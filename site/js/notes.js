@@ -859,7 +859,7 @@ function showNewest() {
   if (!newest) { line?.remove(); return; }
   if (!line) {
     line = Object.assign(document.createElement('p'), { className: 'make-newest' });
-    line.dataset.quiet = '';   // the night's stars keep clear of its words, as of the line a reel's page has there (scenery.js)
+    line.dataset.quiet = '';   // the sky's clouds and stars keep clear of its words, as of the line a reel's page has there (scenery.js)
     panel.before(line);
   }
   const link = Object.assign(document.createElement('a'), { href: `/r/${newest.id}` });

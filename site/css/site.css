@@ -12,8 +12,8 @@
 :root {
   --u: 4px;
   --ink: #141b2d; --ink-soft: #454f68; --line: #141b2d;
-  --paper: #faf3e1; --tint: #f4e9cd; --card: #fffcf2;
-  --night: #0b1220; --navy: #13203a; --dusk: #24476b; --deep: #060a13;
+  --paper: #faf3e1; --tint: #f4e9cd; --card: #fffcf2; --tint-line: #cdc3a2;
+  --night: #0b1220; --navy: #13203a; --dusk: #24476b; --deep: #060a13; --sky: #8bcff5;
   --cream: #f8f7dd; --frame: #ebeac5; --mist: #b7c3d9;
   --gold: #ffcc4d; --gold-lip: #c98a12; --teal: #55d6be; --teal-lip: #23917c;
   --red: #d63a3a; --focus: #1f4e9c;
@@ -40,11 +40,11 @@ html[data-space="3"] { --leading: 2.1; --tracking: 0.09em; --wording: 0.32em; }
    that darkens pages itself leaves it be: it turned the gold buttons' letters pale and the pictures' colours inside out (round
    P21 on a phone). Dark paper says it is dark, below, and is left be for that. */
 :root { color-scheme: only light; }
-html[data-paper="blue"] { --paper: #e7f0f8; --tint: #d8e6f2; --card: #f6fafd; }
-html[data-paper="peach"] { --paper: #fcebdc; --tint: #f8dcc6; --card: #fff7f0; }
-html[data-paper="mint"] { --paper: #e6f4ea; --tint: #d5ecdc; --card: #f5fbf7; }
-html[data-paper="rose"] { --paper: #fbe9ee; --tint: #f6d9e1; --card: #fff6f8; }
-html[data-paper="lilac"] { --paper: #efe9f9; --tint: #e2d9f3; --card: #f9f6fd; }
+html[data-paper="blue"] { --paper: #e7f0f8; --tint: #d8e6f2; --card: #f6fafd; --tint-line: #a9bfd3; }
+html[data-paper="peach"] { --paper: #fcebdc; --tint: #f8dcc6; --card: #fff7f0; --tint-line: #d9b293; }
+html[data-paper="mint"] { --paper: #e6f4ea; --tint: #d5ecdc; --card: #f5fbf7; --tint-line: #a7c9b1; }
+html[data-paper="rose"] { --paper: #fbe9ee; --tint: #f6d9e1; --card: #fff6f8; --tint-line: #d5aebb; }
+html[data-paper="lilac"] { --paper: #efe9f9; --tint: #e2d9f3; --card: #f9f6fd; --tint-line: #b9acd6; }
 html[data-paper="night"] { --paper: #101a2e; --tint: #0b1322; --card: #19263f; --ink: #f4f1dc; --ink-soft: #b9c3d8; --line: #ebeac5; --focus: #ffcc4d; color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -142,10 +142,10 @@ button, .btn, summary, label, input, select, textarea { touch-action: manipulati
    cream, made for cream paper, was the brightest thing on the dark page, brighter than the gold button it stands second
    to (Read this page to me, See every choice, Make it comfy's Done, the Menu's Close: round 152, Maureen). On a night
    band, and the reel laid over the page, it is cream on any paper, as it always was */
-html[data-paper="night"] .btn-paper:not(.night .btn-paper, .theatre .btn-paper) { --bg: var(--card); --lip: var(--tint); --fg: var(--ink); --edge: var(--line); }
+html[data-paper="night"] .btn-paper:not(.night .btn-paper, .sky .btn-paper, .theatre .btn-paper) { --bg: var(--card); --lip: var(--tint); --fg: var(--ink); --edge: var(--line); }
 .btn-teal, .btn-reel { --bg: var(--teal); --lip: var(--teal-lip); }
 .btn-reel::before { content: ''; flex: none; width: 0.7em; height: 0.8em; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
-.night .btn, .top .btn, .theatre .btn { --edge: #05080f; }
+.night .btn, [data-paper="night"] .sky .btn, .top .btn, .theatre .btn { --edge: #05080f; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
 
 /* ---------------------------------------------------------------- the bar across the top */
@@ -208,23 +208,41 @@ html[data-paper="night"] .btn-paper:not(.night .btn-paper, .theatre .btn-paper) 
    around them (round 90, Maureen; round 94, Lee). Not the words in a frame, nor a line holding a button, which stands on
    the column itself, nor the footer's, where nothing is framed and the logo and the links stand on the column: there the
    tagline and the small print stood 4 pixels in from them (round P3 on a phone) */
-.night :is(h1, h2, h3, p):not(:is(.reel, .poster, .mynotes, .theatre, dialog, .foot) *, .eyebrow, .sr-only, .watch-before, .watch-what, :has(.btn)) { padding-inline-start: var(--u); }
+:is(.night, [data-paper="night"] .sky) :is(h1, h2, h3, p):not(:is(.reel, .poster, .mynotes, .theatre, dialog, .foot) *, .eyebrow, .sr-only, .watch-before, .watch-what, :has(.btn)) { padding-inline-start: var(--u); }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .on-reelie, .on-reelie * { cursor: pointer; }   /* Reelie is pressable (scenery.js), though it is only painted */
 .night > .wrap { position: relative; }
 
+/* ---------------------------------------------------------------- bands of sky: a morning, and night on Dark paper */
+/* The top of the home page and the band round a reel on its own page are a morning's sky (the site flow report's third
+   question, which Olly answered on 11 Dec 2026: morning for the main pages, night kept inside the player). The bar, the
+   examples' cinema and the foot of every page are still night, and on Dark paper, chosen or the phone's own, the sky is
+   night too, as all of it was. On the morning the words are the page's ink, on one plain blue, and stand on the column
+   as on paper, where a frame's dark edge shows (scenery.js keeps the clouds and the sun off them, as it keeps stars).
+   --sky-soft is for words that are quieter at night, --sky-mark for the marks that are gold there: gold on the morning's
+   blue hardly showed (1.1 to 1), so there they are ink */
+.sky { position: relative; background: var(--sky); color: var(--ink); --sky-soft: var(--ink); --sky-mark: var(--ink); --cast: rgba(20, 27, 45, 0.25); }
+html[data-paper="night"] .sky { --sky: var(--night); --focus: #ffffff; color: var(--cream); --sky-soft: var(--mist); --sky-mark: var(--gold); --cast: rgba(3, 6, 12, 0.55); }
+.sky > .wrap { position: relative; }
+.sky .reel { --cast: inherit; }   /* a player's shadow is the sky's: the night's, cast on the morning, was a black slab */
+
 /* ---------------------------------------------------------------- the top of the home page */
 /* The box, alone on its sky under the big words (the site flow report's Direction A, which Olly chose on 11 Dec 2026): one
    column, the box in a frame of its own as wide as the column, and the hills under it */
-.hero { overflow: hidden; background: linear-gradient(var(--night) 75%, #2c4c84 92%, #9a557f); }
+.hero { overflow: hidden; background: linear-gradient(var(--sky) 75%, #bce6fb 92%, #d4f0fd); }   /* until its scene is drawn */
+html[data-paper="night"] .hero { background: linear-gradient(var(--night) 75%, #2c4c84 92%, #9a557f); }
 .hero-in { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 1.75rem; width: min(100% - 2 * var(--gutter), 46rem);
   padding-block: clamp(1.5rem, 3vw, 3rem) calc(14rem + var(--u) * 4); }   /* the hills, and Reelie on the nearest, under the box's shadow */
 h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; max-width: min(14em, 100%); }
-.hero h1 { font-size: clamp(2.6rem, 3.6vw + 1rem, 4.75rem); line-height: 1.04; letter-spacing: -0.03em; color: var(--cream); max-width: none; }
-.hero h1 span { display: block; color: var(--gold); }
-.hero-lead { margin-top: 1rem; font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem); line-height: 1.45; max-width: 24em; color: var(--cream); }
+.hero h1 { font-size: clamp(2.6rem, 3.6vw + 1rem, 4.75rem); line-height: 1.04; letter-spacing: -0.03em; color: inherit; max-width: none; }
+/* Don't read it. is gold: on the morning, marked in gold with the ink's words, its words on the column and the gold out
+   past it, as a button's face is; at night, the words themselves */
+.hero h1 span { display: block; width: fit-content; max-width: calc(100% + var(--u) * 2); margin: calc(var(--u) * 2) 0 var(--u) calc(var(--u) * -2); padding: 0 calc(var(--u) * 2) var(--u);
+  color: var(--ink); background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
+html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0; padding: 0; color: var(--gold); background: none; box-shadow: none; }
+.hero-lead { margin-top: 1rem; font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem); line-height: 1.45; max-width: 24em; color: inherit; }
 .hero .mynotes { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
-  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(3, 6, 12, 0.55); }
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
 /* where the service cannot write a reel itself, the way to make one is through Claude, in the box's place, from the start */
 .make-elsewhere { max-width: none; }
 #make[data-here="on"] .make-elsewhere { display: none; }
@@ -247,6 +265,9 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .examples-new { display: none; }
 :root[data-mine] .examples-new { display: inline; }
 :root[data-mine] .examples-more { display: none; }
+/* "Something" in OpenDyslexic at the bigger Make it comfy sizes is wider than a 320 phone's column: the heading shrinks with
+   the screen there, as a reel's sheet's title does (#sheet-title), so the word stays whole */
+#examples-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
 /* in the box's column, so what is under it starts where it does: at the page's own width, they started 220 pixels left of
    it at 1280 x 800, as if they were something else's. The examples are a band of night of their own, as wide as the page */
 :is(.home-mine, .home-first) > .wrap { width: min(100% - 2 * var(--gutter), 46rem); }
@@ -912,7 +933,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    dark edges being the night's. The room the frame keeps under it for its shadow and this margin fall together, as
    margins one over the other do, so at 1rem the row stood right on the foot of the shadow, and 16 pixels under the
    line (round 80, Lee) */
-.watch-foot { display: grid; align-content: start; gap: 0.6rem; min-height: 6.25rem; margin-top: 1.25rem; font-size: 1.0625rem; color: var(--mist); }
+.watch-foot { display: grid; align-content: start; gap: 0.6rem; min-height: 6.25rem; margin-top: 1.25rem; font-size: 1.0625rem; color: var(--sky-soft); }
 .watch-foot p { max-width: none; }
 /* where the row is no wider than a phone's, its buttons are each a row wide, as on a phone held upright, and end where the
    frame does: the frame stands further in at its right, for its shadow, and a button a row wide less the usual room stood
@@ -931,7 +952,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .btn.btn-two { display: inline-grid; place-items: center; }
 .btn-two > span { grid-area: 1 / 1; }
 .btn-two > span:not(.on) { visibility: hidden; }
-.watch-sent { font-weight: 700; color: var(--gold); }
+.watch-sent { font-weight: 700; color: var(--sky-mark); }
 .watch-sent:empty { display: none; }
 /* what Copy link did keeps its room (send.js): said, it moved Too much to take in? and the small print 35 pixels down
    (round 75, Jo). Under a made reel, Save's words keep it (keeproom, service/site.mjs), as Send it says what it did in its panel */
@@ -961,22 +982,22 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */
 .watch-foot [data-coming], #watch-again[data-coming] { visibility: hidden; }   /* and the remakes, under the box beside it */
 /* a reel made from the notes left on another: the way back to that one, over the player */
-.watch-before { max-width: none; margin: 0 0 0.75rem calc(var(--u) * 2); font-weight: 700; color: var(--cream); }
+.watch-before { max-width: none; margin: 0 0 0.75rem calc(var(--u) * 2); font-weight: 700; color: inherit; }
 /* what a reel is, over its player on its own page, for whoever was sent its link and knows nothing else (round P8 on a
    phone, Jo). Its room is most of the room over the player, which keeps 8 pixels between it and the bar (and 19 to its letters), so the player
    is only 12 pixels lower and as big as it was, its first row of buttons still on a laptop's first screen, and the make
    page's, with no line, as it was (one room, round 65) */
 /* it ends where it starts, at the inside of the frame's cream line: to the edge of the page, past the player's right edge
    into its shadow, it stood on one line 1 to 11 pixels past the frame from 410 to 420 wide (round P13 on a phone) */
-.watch-what { max-width: none; margin: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2); color: var(--cream); }
+.watch-what { max-width: none; margin: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2); color: inherit; }
 .watch:has(.watch-what) { padding-top: 0.5rem; }
 /* over the box on the home page, the way back to the newest reel made here (notes.js): Back, pressed while it was written
    or once it was made, came to an empty box with no word of it, as if it had gone, and Make it ready to make it again
    (round 155, Priya). Over the box's frame, not in it: in it, it squeezed Try one into a strip that scrolled. Its words
    start with the big words over it, as the night has them start (.night p), and it stands nearer the box than they do */
-.make-newest { max-width: none; margin-bottom: -0.75rem; font-weight: 700; color: var(--cream); text-wrap: balance; }
-.make-newest a { text-decoration-color: var(--gold); }
-.make-newest-mark { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); }
+.make-newest { max-width: none; margin-bottom: -0.75rem; font-weight: 700; color: inherit; text-wrap: balance; }
+.make-newest a { text-decoration-color: var(--sky-mark); }
+.make-newest-mark { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--sky-mark); }
 /* upright, where the page's width sizes the player and not the screen's height, 16 pixels: 8 were cramped under a phone's bar */
 @media (orientation: portrait) { .watch:has(.watch-what) { padding-top: 1rem; } }
 /* on a phone held upright with the biggest letters, or two of bigger letters, more space between them and OpenDyslexic,
@@ -1000,8 +1021,8 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
   html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) .watch:has(.watch-what) { padding-top: 1.25rem; }
 }
-.watch-before a { text-decoration-color: var(--gold); }
-.watch-before a > span:first-child { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--gold); }
+.watch-before a { text-decoration-color: var(--sky-mark); }
+.watch-before a > span:first-child { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--sky-mark); }
 
 .yours { padding-block: clamp(2rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem); }
 .yours .mine { margin-top: 1rem; }
@@ -1013,9 +1034,16 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    one thing: one frame round both, as the player has on its own, and one line between them (two
    frames, each drawn over the other's edge, left a dark line through the cream where they met).
    The player keeps the size it has without them. */
-.mynotes { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1.25rem 1.25rem; background: var(--navy); color: var(--cream); }
+/* The box is the paper's card on the morning, its line to write in white and framed in ink, its things to try and the
+   three Drawings the paper's tint, and the Drawing chosen ink, as it is cream at night (gold is for what to press: Medium
+   in gold was brighter than Make it). On Dark paper it is the night's navy, as it always was. Its colours, by name: */
+.mynotes { --box: var(--card); --box-ink: var(--ink); --box-soft: var(--ink-soft); --box-mark: var(--ink); --box-well: #ffffff; --box-line: var(--line);
+  --box-chip: var(--tint); --box-chip-line: var(--tint-line); --box-lit: #ffffff; --box-set: var(--line); --box-on: var(--ink); --box-on-ink: var(--card); --box-off: var(--tint); --box-off-edge: var(--ink-soft); }
+html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream); --box-soft: var(--mist); --box-mark: var(--gold); --box-well: var(--night); --box-line: var(--frame);
+  --box-chip: #1d3050; --box-chip-line: var(--dusk); --box-lit: var(--dusk); --box-set: var(--dusk); --box-on: var(--frame); --box-on-ink: #141b2d; --box-off: var(--dusk); --box-off-edge: var(--deep); }
+.mynotes { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1.25rem 1.25rem; background: var(--box); color: var(--box-ink); }
 .watch-pair:has(> .mynotes:not([hidden])) { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
-  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(3, 6, 12, 0.55); }
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
 .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: 0; box-shadow: none; }
 .watch-pair > .mynotes { border-top: var(--u) solid var(--frame); }
 @media (min-width: 62rem) {
@@ -1025,7 +1053,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
   /* as tall as the player, and no taller: many notes scroll within it */
   .watch-pair > .mynotes { contain: size; border: 0; border-left: var(--u) solid var(--frame); }
 }
-.mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--gold); }
+.mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--box-mark); }
 /* Beside a reel the box sits at the foot of the room, as a chat's does, with its name at the top */
 .mynotes:not([data-first]) > .mynotes-title { margin-bottom: auto; }
 /* whatever scrolls in the box has its scrollbar in the panel's own colours, cream on night as its frames are, never the
@@ -1036,10 +1064,10 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    shorter than four times its width, as the page's own is never shorter than three: with nothing under it, a letter pasted
    in whole (round 150, Lee) left a cream block the size of a key's edge standing loose, a stray mark, not a bar that scrolls. */
 :is(.mynotes-try, .mynotes-box)::-webkit-scrollbar { width: calc(var(--u) * 2); background: transparent; }
-:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-track { margin-block: var(--u); background: var(--dusk); }
-:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 8); background: var(--frame); }
+:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-track { margin-block: var(--u); background: var(--box-chip-line); }
+:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 8); background: var(--box-line); }
 :is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-button { display: none; }
-@supports not selector(::-webkit-scrollbar) { .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--dusk); } }
+@supports not selector(::-webkit-scrollbar) { .mynotes-try, .mynotes-box { scrollbar-color: var(--box-line) var(--box-chip-line); } }
 /* on a phone the room inside its edges stays 12 pixels whatever the letters, and the words have the rest: grown with them, it
    was 18 with the biggest letters, and the first thing to try and the line each missed one line fewer by 2 pixels, which
    put the button under the foot of a 360 x 740 screen with all three raised (round P12 on a phone, Maureen) */
@@ -1049,18 +1077,18 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    it (linkLook, notes.js), each one line, cut short with "..." where they are long (Olly: a long link "comes out all weird") */
 .mynotes-list { display: grid; gap: var(--u); margin: 0; padding: var(--u) var(--u) 0; list-style: none; container-type: inline-size; }
 .mynotes-list:empty { display: none; }
-.mynotes-note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: var(--u) var(--u) var(--u) calc(var(--u) * 2); background: #1d3050; font-size: 1.125rem; line-height: 1.45; }
+.mynotes-note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: var(--u) var(--u) var(--u) calc(var(--u) * 2); background: var(--box-chip); font-size: 1.125rem; line-height: 1.45; }
 .mynotes-note > p { max-width: none; padding-block: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mynotes-note > .px { width: 2rem; height: auto; margin-block: 0.375rem; }
 .mynotes-link-words { display: grid; }
 .mynotes-link-words > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mynotes-link-site { font-weight: 700; }
-.mynotes-link-page { color: var(--mist); }
+.mynotes-link-page { color: var(--box-soft); }
 /* a photo or a PDF: a small picture of it, what it is, and its X */
 .mynotes-note.is-file { padding-block: calc(var(--u) * 2); }
-.mynotes-thumb { width: 2.25rem; height: 2.25rem; margin: var(--u); box-shadow: 0 0 0 var(--u) var(--frame); }
+.mynotes-thumb { width: 2.25rem; height: 2.25rem; margin: var(--u); box-shadow: 0 0 0 var(--u) var(--box-line); }
 /* under it, the whole width of its block, what happens to it (FILE_SAYS, notes.js), at the moment it is given (round P10 on a phone, Lee) */
-.mynotes-note.is-file > .mynotes-file-says { grid-row: 2; grid-column: 1 / -1; padding-block: 0 0.25rem; font-size: 1rem; white-space: normal; text-overflow: clip; text-wrap: balance; color: var(--mist); }
+.mynotes-note.is-file > .mynotes-file-says { grid-row: 2; grid-column: 1 / -1; padding-block: 0 0.25rem; font-size: 1rem; white-space: normal; text-overflow: clip; text-wrap: balance; color: var(--box-soft); }
 /* in a narrow box, what a photo or a PDF is called goes under its picture */
 @container (max-width: 16rem) {
   .mynotes-note.is-file { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1068,7 +1096,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
   .mynotes-note.is-file > .mynotes-file-says { grid-row: 3; }
 }
 /* The keys of the box are small and plain: a picture each, no frame, a finger's width to press. */
-.mynotes-key { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--cream); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mynotes-key { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--box-ink); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mynotes-key:focus-visible { outline-offset: calc(var(--u) * -1); }
 .mynotes-key:disabled { opacity: 0.4; pointer-events: none; }
 /* each key's picture sits in a square a little smaller than the key, which is what lights up */
@@ -1086,21 +1114,21 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    was 200 empty pixels between Drawing and what was under the box on a 390 phone. With no player beside it, what the box
    says stays under it too (below), where nothing it says moves what was pressed */
 .mynotes[data-first] > * { order: 0; }
-.mynotes-try-title { max-width: none; font-weight: 700; color: var(--mist); }
+.mynotes-try-title { max-width: none; font-weight: 700; color: var(--box-soft); }
 .mynotes-try-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 @container (min-width: 32rem) { .mynotes-try-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* the first four (two on a phone): the rest wait for someone who has made a reel of one of them already, which boot.js puts last */
 .mynotes-try-list > li:nth-child(n + 5) { display: none; }
-/* its + in a room as wide as a key, gold, and its words beside it */
+/* its + in a room as wide as a key, gold at night, and its words beside it */
 .mynotes-try-one { display: flex; align-items: center; gap: 0.25rem; width: 100%; min-height: 2.75rem; padding: var(--u) calc(var(--u) * 2) var(--u) var(--u);
-  font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); text-align: left; color: var(--cream);
-  background: #1d3050; border: 0; border-radius: 0; box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--dusk); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); text-align: left; color: var(--box-ink);
+  background: var(--box-chip); border: 0; border-radius: 0; box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-chip-line); cursor: pointer; -webkit-tap-highlight-color: transparent;
   text-wrap: balance; }   /* a question on two lines as two halves: "up?" stood alone under How does a plane stay on a 360 phone (round P1) */
-.mynotes-try-one::before { content: '+'; content: '+' / ''; flex: none; min-inline-size: 2.75rem; text-align: center; font: 1.75rem/1 var(--pixel); color: var(--gold); }
+.mynotes-try-one::before { content: '+'; content: '+' / ''; flex: none; min-inline-size: 2.75rem; text-align: center; font: 1.75rem/1 var(--pixel); color: var(--box-mark); }
 /* the one put in: a tick in place of its +, drawn as the keys are (two pixels to one of the tick in
-   src/pictures.js), and a gold frame in place of its blue one, so it is no bigger than the rest */
-.mynotes-try-one[aria-pressed='true'] { box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--gold); }
-.mynotes-try-one[aria-pressed='true']::before { color: transparent; background: var(--gold);
+   src/pictures.js), and a frame in the colour of the + in place of its own, so it is no bigger than the rest */
+.mynotes-try-one[aria-pressed='true'] { box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-mark); }
+.mynotes-try-one[aria-pressed='true']::before { color: transparent; background: var(--box-mark);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7' shape-rendering='crispEdges'%3E%3Cpath d='M9 0h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM7 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM1 4h2v1h-2zM5 4h2v1h-2zM2 5h4v1h-4zM3 6h2v1h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 5) calc(var(--u) * 3.5) no-repeat; }
 .mynotes-try-one:focus-visible { outline-offset: calc(var(--u) * -1); }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
@@ -1113,25 +1141,25 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 }
 /* only where there is a mouse to hold over a key: on a phone it would stay lit after a press */
 @media (hover: hover) {
-  .mynotes-key:hover .ico { background: var(--dusk); }
-  .mynotes-try-one:hover { background: var(--dusk); }
+  .mynotes-key:hover .ico { background: var(--box-lit); }
+  .mynotes-try-one:hover { background: var(--box-lit); }
 }
 /* One box, as the chat boxes people know are: what was given with it at the top, the line to write in under it, and
    under that its keys, a paperclip and the microphone, and at the end of their row the one button, Make it, all in one
    frame. The line grows as it fills (notes.js). Not a stack of blocks: Olly found the boxes it took the place of "too
    blocky", like a form at school. */
-.mynotes-add { display: flex; flex-direction: column; margin: calc(var(--u) * -1) var(--u) 0; background: var(--night); container-type: inline-size;
-  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
+.mynotes-add { display: flex; flex-direction: column; margin: calc(var(--u) * -1) var(--u) 0; background: var(--box-well); container-type: inline-size;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--box-line), 0 var(--u) 0 0 var(--box-line), calc(var(--u) * -1) 0 0 0 var(--box-line), var(--u) 0 0 0 var(--box-line); }
 /* its room over its words is a clear border, not padding, so what scrolls starts with a line: grown to its most (notes.js)
    and scrolled to its end, its first line is whole, not cut by its edge (round 113, Maureen). Under them, a little of its
    room scrolls with them, for the last line's letters that reach under it (OpenDyslexic's, about 3 pixels) */
-.mynotes-box { display: block; width: 100%; min-height: 2.75rem; padding: 0 0.7rem 0.25rem; font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); color: var(--cream); background: none; border: solid transparent; border-width: 0.55rem 0 0.3rem; border-radius: 0; resize: none; }
+.mynotes-box { display: block; width: 100%; min-height: 2.75rem; padding: 0 0.7rem 0.25rem; font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); color: var(--box-ink); background: none; border: solid transparent; border-width: 0.55rem 0 0.3rem; border-radius: 0; resize: none; }
 /* the paperclip and the microphone at the start of the row, Make it at its end */
 .mynotes-keys { display: flex; flex-wrap: wrap; align-items: center; padding-left: calc(var(--u) / 2); }
 /* the microphone, where it can hear: boot.js says how, before the page is drawn, as notes.js will find, so it is there from the
    start; out of sight where it cannot, and where it would record for a service that cannot write it down (round 108) */
 html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynotes-mic:not([data-mic='on'] .mynotes-mic) { display: none !important; }
-.mynotes-box::placeholder { color: var(--mist); opacity: 1; }
+.mynotes-box::placeholder { color: var(--box-soft); opacity: 1; }
 /* the line being written in: the box's own frame turns white, so that nothing round it moves or is crowded */
 @supports selector(:has(*)) {
   .mynotes-add:has(.mynotes-box:focus-visible) { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--focus), 0 var(--u) 0 0 var(--focus), calc(var(--u) * -1) 0 0 0 var(--focus), var(--u) 0 0 0 var(--focus); }
@@ -1149,20 +1177,20 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
    together; where the box is as wide as the page (a phone on its side), they stay as wide as they are beside a player.
    Its room above is the box's frame's and a pixel more. */
 .mynotes-draw { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) 0.75rem; margin-top: var(--u); font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); }
-.mynotes-draw-title { flex: none; font-weight: 700; color: var(--mist); }
+.mynotes-draw-title { flex: none; font-weight: 700; color: var(--box-soft); }
 /* the frame and the lines between the three are the set's own colour showing round and between them, so they are right
    however the three are laid: side by side, or under each other where the letters are too big for that too (OpenDyslexic,
    biggest and most spaced, on a 320 phone: side by side they were 333 pixels in a box of 213) */
-.mynotes-draw-set { flex: 1 1 auto; min-width: 0; max-width: 16rem; display: flex; flex-wrap: wrap; gap: calc(var(--u) / 2); padding: calc(var(--u) / 2); background: var(--dusk); }
+.mynotes-draw-set { flex: 1 1 auto; min-width: 0; max-width: 16rem; display: flex; flex-wrap: wrap; gap: calc(var(--u) / 2); padding: calc(var(--u) / 2); background: var(--box-set); }
 .mynotes-draw-one { position: relative; flex: 1 1 auto; display: grid; }
 .mynotes-draw-one input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.mynotes-draw-one span { display: grid; place-items: center; min-height: calc(2.75rem - var(--u)); padding: 0 0.4rem; color: var(--cream); background: #1d3050; }
+.mynotes-draw-one span { display: grid; place-items: center; min-height: calc(2.75rem - var(--u)); padding: 0 0.4rem; color: var(--box-ink); background: var(--box-chip); }
 html:not([data-draw]) .mynotes-draw-one input:checked + span,
 html[data-draw='low'] .mynotes-draw-one input[value='low'] + span,
 html[data-draw='medium'] .mynotes-draw-one input[value='medium'] + span,
-html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weight: 700; color: #141b2d; background: var(--frame); }
+html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weight: 700; color: var(--box-on-ink); background: var(--box-on); }
 .mynotes-draw-one input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) / 2); position: relative; z-index: 1; }
-@media (hover: hover) { .mynotes-draw-one input:not(:checked):hover + span { background: var(--dusk); } }
+@media (hover: hover) { .mynotes-draw-one input:not(:checked):hover + span { background: var(--box-lit); } }
 /* Make it, at the end of the box's row of keys: as small as a gold button with words is anywhere (btn-small), with room
    round it for its dark edge and its lip inside the frame. Readable before there is anything to make: not gold, but it can
    still be pressed, and puts the cursor in the line. */
@@ -1172,9 +1200,9 @@ html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weigh
 #watch:not([data-state="ready"]) .mynotes:not(.is-followable) :is(.mynotes-draw, .mynotes-make) { visibility: hidden; }   /* and Drawing, which is about the reel that button makes */
 .mynotes .mynotes-make { width: auto; min-height: 2.75rem; padding: 0.4rem 1.1rem; margin: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 3) auto; font-size: 1.125rem; scroll-margin-bottom: 1rem; }   /* (.mynotes is there to outweigh the width a button has on a phone); brought into sight (a thing to try, notes.js), it has room under it for its lip */
 .mynotes .mynotes-make:focus-visible { outline-offset: calc(var(--u) / 2); }   /* its ring inside the box's frame, not over it */
-.mynotes-make:disabled, .mynotes-make[aria-disabled="true"] { --bg: var(--dusk); --lip: var(--deep); --fg: var(--cream); --edge: var(--deep); opacity: 1; cursor: default; filter: none; }
+.mynotes-make:disabled, .mynotes-make[aria-disabled="true"] { --bg: var(--box-off); --lip: var(--box-off-edge); --fg: var(--box-ink); --edge: var(--box-off-edge); opacity: 1; cursor: default; filter: none; }
 .mynotes-make[aria-disabled="true"]:active { transform: none; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--lip), calc(var(--u) * -1) var(--u) 0 0 var(--edge), var(--u) var(--u) 0 0 var(--edge), 0 calc(var(--u) * 2) 0 0 var(--edge); }
-.mynotes-says { max-width: none; font-weight: 700; color: var(--gold); }
+.mynotes-says { max-width: none; font-weight: 700; color: var(--box-mark); }
 .mynotes-says:empty { display: none; }
 /* Beside the player, where the panel is as tall as the player and no taller, what it says stands over the box, in
    the room left above it, so the line and the button just pressed stay where they are: under the button it took
@@ -1189,7 +1217,7 @@ html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weigh
 /* Under the box beside a reel, for whoever made it: the same reel made again, simpler or shorter, side by side where they fit */
 .mynotes-again { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .mynotes-again .btn { flex: 1 1 auto; width: auto; min-height: 2.75rem; padding: 0.3rem 0.8rem; font-size: 1rem; }
-.mynotes-again-says { flex-basis: 100%; max-width: none; font-weight: 700; color: var(--gold); }
+.mynotes-again-says { flex-basis: 100%; max-width: none; font-weight: 700; color: var(--box-mark); }
 .mynotes-again-says:empty { display: none; }
 
 /* ---------------------------------------------------------------- adding it to Claude, step by step */
@@ -1436,8 +1464,9 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   html { font-size: calc(75% * var(--size)); }   /* the reader's own size on paper too: at the biggest letters a reel's sheet printed as small as anyone's (round 147) */
   body { background: #fff; color: #000; }
   .section { padding-block: 1.25rem; }
-  .night { background: #fff; color: #000; }
-  .night h1, .night h1 span, .night h2, .night h3, .night p, .night .lead { color: #000; }
+  .night, .sky { background: #fff; color: #000; }
+  .night h1, .night h1 span, .night h2, .night h3, .night p, .night .lead, .sky h1, .sky h1 span, .sky p { color: #000; }
+  .hero h1 span { margin-inline-start: 0; padding-inline: 0; background: none; box-shadow: none; }   /* the morning's gold mark round Don't read it. */
   /* the top of the home page: no screen's height to fill, no night sky under it and no reel beside
      it, so no room kept for any of them, and it lines up with the sections under it */
   .hero-in { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.25rem; }

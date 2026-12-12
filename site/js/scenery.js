@@ -1,4 +1,4 @@
-// Puts the pixel landscapes (landscape.js) behind the site's night bands:
+// Puts the pixel landscapes (landscape.js) behind the site's bands of sky and night:
 // <canvas class="scene" data-scene="hero">. Each is drawn on a coarse grid (one of its pixels
 // is UNIT of the page's), a few times a second, and only while it is on screen.
 // When calm, each is drawn once and holds still.
@@ -21,6 +21,8 @@ export function startScenes() {
   // has become (in the site's cream the hills ended on a band of it, against black: round 107)
   const forced = matchMedia('(forced-colors: active)');
   const paper = () => (forced.matches ? 'Canvas' : getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#faf3e1');
+  // a morning on every paper but Dark, whose bands of sky are night (site.css): chosen, or the phone's own
+  const day = () => document.documentElement.dataset.paper !== 'night';
   const scenes = [...document.querySelectorAll('canvas.scene[data-scene]')].map((canvas) => ({
     canvas, g: canvas.getContext('2d'), draw: SCENES[canvas.dataset.scene], visible: false, w: 0, h: 0, quiet: [], words: [], met: null,
     spot: null, poked: null, pokes: 0   // where Reelie stands in it, if it does, and when it was last pressed
@@ -61,7 +63,7 @@ export function startScenes() {
     const met = scene.met === null ? null : (now - scene.met) / 1000;
     const pointer = pointerAt && now - pointerAt.when < WATCH_MS ? inScene(scene, pointerAt.x, pointerAt.y) : null;
     const poked = scene.poked === null ? null : (now - scene.poked) / 1000;
-    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), still, met, pointer, poked, pokes: scene.pokes })?.reelie ?? null;
+    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, met, pointer, poked, pokes: scene.pokes })?.reelie ?? null;
   };
   const size = (scene) => {
     const box = scene.canvas.getBoundingClientRect();

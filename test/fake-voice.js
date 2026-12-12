@@ -5,6 +5,9 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
+// A stand-in, not a test: voice.mjs always starts it with --serve. A bare `node --test` runs every file under test/, this
+// one too, and with no one to answer it waited for a first line for ever (12 Dec 2026): started without --serve, it stops.
+if (!process.argv.includes('--serve')) process.exit(0);
 const how = process.env.FAKE_VOICE ?? '';
 if (process.env.FAKE_VOICE_LOG) appendFileSync(process.env.FAKE_VOICE_LOG, `${process.argv.slice(2).join(' ')}\n`);
 if (how === 'broken') process.exit(3);

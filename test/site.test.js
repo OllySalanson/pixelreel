@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
 import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
-import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES } from '../site/js/landscape.js';
+import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { startComfort } from '../site/js/comfort.js';
@@ -426,6 +426,43 @@ describe('the site\'s own pictures', () => {
     assert.deepEqual(night({ quiet: [...words, ...player], words }), night({ quiet: words }), 'so it is not');
   });
 
+  it('draws a morning on every paper but Dark, its sky plain behind the words and its clouds and sun clear of them', () => {
+    // the site flow report's third question, which Olly answered on 11 December 2026: morning for the main pages, night
+    // kept inside the player. Dark paper, chosen or the phone's own, keeps the night as it was
+    const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
+    assert.match(scenery, /const day = \(\) => document\.documentElement\.dataset\.paper !== 'night';/);
+    assert.match(scenery, /\{ quiet: scene\.quiet, words: scene\.words, paper: paper\(\), day: day\(\),/);
+    const quiet = [[40, 20, 200, 60]], [qx, qy, qw, qh] = quiet[0];
+    const draw = (name, w, h, options) => {
+      const g = fakeContext();
+      SCENES[name](createKit(g), w, h, 3, { paper: '#faf3e1', quiet, words: quiet, ...options });
+      return g.rects;
+    };
+    const colours = (rects) => new Set(rects.map((r) => r.c.toLowerCase()));
+    for (const [name, h] of [['hero', 234], ['sky', 160]]) {
+      for (const w of [60, 120, 280, 420]) {
+        const rects = draw(name, w, h, { day: true });
+        assert.ok(colours(rects).has(SKY) && !colours(rects).has('#0b1220'), `${name}, ${w} wide: a morning, not a night`);
+        const behind = rects.filter((r) => r.x < qx + qw && r.x + r.w > qx && r.y < qy + qh && r.y + r.h > qy);
+        assert.deepEqual([...colours(behind)], [SKY], `${name}, ${w} wide: nothing but the sky where the words are`);
+      }
+    }
+    // with room for them, a sun and clouds; and on the morning's hills a cottage with a red roof
+    const open = draw('sky', 420, 160, { day: true, quiet: [], words: [] });
+    assert.ok(colours(open).has('#ffd84d'), 'a sun');
+    assert.ok(open.filter((r) => r.c === '#ffffff').length >= 8, 'clouds');
+    assert.ok(colours(draw('hero', 420, 234, { day: true })).has('#c4543c'), 'a cottage with a red roof');
+    // without `day`, the night as it was: the hero's dawn and dark hills, and the cinema's stars round a reel
+    assert.ok(colours(draw('hero', 420, 234, {})).has('#0b1220') && colours(draw('hero', 420, 234, {})).has('#25385f'));
+    assert.ok(!colours(draw('hero', 420, 234, {})).has(SKY));
+    for (const t of [0, 3, 6.5]) {
+      const sky = fakeContext(), cinema = fakeContext();
+      SCENES.sky(createKit(sky), 300, 200, t, { quiet });
+      SCENES.cinema(createKit(cinema), 300, 200, t, { quiet });
+      assert.deepEqual(sky.rects, cinema.rects, 'the sky round a reel on Dark paper is the cinema\'s night');
+    }
+  });
+
   it('has Reelie look towards the pointer, and straight ahead when it is close', () => {
     assert.deepEqual(lookAt(50, 50, 200, 50), [1, 0]);
     assert.deepEqual(lookAt(50, 50, 0, 0), [-1, -1]);
@@ -614,7 +651,7 @@ describe('making a reel starts on the home page', () => {
 
   it('is the box, alone at the top of the home page under its words, as in a chat', () => {
     // the site flow report's Direction A, which Olly chose on 11 December 2026: the box is the first screen
-    assert.match(html.home, /<section class="hero night" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Watch it\. <span>Don't read it\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
+    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Watch it\. <span>Don't read it\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
     assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*" hidden>/);
     assert.equal((html.home.match(/<aside class="mynotes"/g) ?? []).length, 1, 'one box on the page');
@@ -633,6 +670,8 @@ describe('making a reel starts on the home page', () => {
     assert.match(css, /\n\.home-mine \{ display: none; \}\n:root\[data-mine\] \.home-mine \{ display: block; \}\n:root\[data-mine\] \.home-first \{ display: none; \}/, 'boot.js says which before the page is drawn');
     assert.match(css, /\n\.examples-new \{ display: none; \}\n:root\[data-mine\] \.examples-new \{ display: inline; \}\n:root\[data-mine\] \.examples-more \{ display: none; \}/);
     assert.match(html.home, /<h2 id="examples-title"><span class="examples-more">More to watch<\/span><span class="examples-new">Something new to watch<\/span><\/h2>/);
+    // whole, in OpenDyslexic at the biggest letters on a 320 phone, where "Something" was cut in two (scripts/site-fit.js)
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n#examples-title \{ font-size: min\(clamp\(2\.1rem, 3\.4vw \+ 1rem, 3\.75rem\), 10vw\); \}/);
     // the first is not among the rest for someone new, who has just been offered it
     assert.match(html.home, /<li class="poster-first">\s*<button class="poster" type="button" data-reel="pension-letter"/);
     assert.equal((html.home.match(/class="poster-first"/g) ?? []).length, 1);
@@ -649,7 +688,7 @@ describe('making a reel starts on the home page', () => {
   it('draws one frame round the player and My notes, with one line between them', () => {
     // each had a frame of its own, the second drawn over the first's edge: a dark line ran through the cream where they met
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    const ring = 'box-shadow: 0 0 0 var\\(--u\\) var\\(--frame\\), 0 0 0 calc\\(var\\(--u\\) \\* 2\\) var\\(--deep\\), calc\\(var\\(--u\\) \\* 4\\) calc\\(var\\(--u\\) \\* 4\\) 0 0 rgba\\(3, 6, 12, 0\\.55\\);';
+    const ring = 'box-shadow: 0 0 0 var\\(--u\\) var\\(--frame\\), 0 0 0 calc\\(var\\(--u\\) \\* 2\\) var\\(--deep\\), calc\\(var\\(--u\\) \\* 4\\) calc\\(var\\(--u\\) \\* 4\\) 0 0 var\\(--cast\\);';   // the sky's shadow (.sky)
     assert.match(css, new RegExp(`\\n\\.watch-pair:has\\(> \\.mynotes:not\\(\\[hidden\\]\\)\\) \\{ margin: [^;]+;\\s+${ring} \\}`), 'the frame a player has alone, round both');
     assert.match(css, /\n\.watch-pair:has\(> \.mynotes:not\(\[hidden\]\)\) > \.reel \{ margin: 0; box-shadow: none; \}/, 'and none of its own');
     assert.doesNotMatch(/\n\.mynotes \{[^}]*\}/.exec(css)[0], /box-shadow|margin/, 'nor the notes');
@@ -753,7 +792,7 @@ describe('making a reel starts on the home page', () => {
     // someone sent a link with no words met what Pixel Reel is only on the fifth screen of a phone, after six scenes (round 57)
     for (const page of ['reel', 'watch']) {
       const html = readFileSync(root(`site/pages/${page}.html`), 'utf8');
-      const own = html.indexOf('<h2 id="own-title">Want one of your own?</h2>'), sheet = html.indexOf('<section class="section sheet-part" id="sheet"'), player = html.indexOf('<section class="watch night"');
+      const own = html.indexOf('<h2 id="own-title">Want one of your own?</h2>'), sheet = html.indexOf('<section class="section sheet-part" id="sheet"'), player = html.indexOf('<section class="watch sky"');
       assert.ok(player >= 0 && own > player && sheet > own, `the ${page} page: the reel, what made it, then its scenes`);
     }
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\)/, 'whoever made the reel has the scenes straight after it');
@@ -1530,7 +1569,7 @@ describe('words in a night band', () => {
     // on the night a frame's or a button's dark outer edge hardly shows, and the words stood out 4 pixels past them (round 90, Maureen; round 94, Lee)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // but not in the footer, where nothing is framed: its tagline and small print start with its logo and links (round P3 on a phone)
-    assert.match(css, /\n\.night :is\(h1, h2, h3, p\):not\(:is\(\.reel, \.poster, \.mynotes, \.theatre, dialog, \.foot\) \*, \.eyebrow, \.sr-only, \.watch-before, \.watch-what, :has\(\.btn\)\) \{ padding-inline-start: var\(--u\); \}/);
+    assert.match(css, /\n:is\(\.night, \[data-paper="night"\] \.sky\) :is\(h1, h2, h3, p\):not\(:is\(\.reel, \.poster, \.mynotes, \.theatre, dialog, \.foot\) \*, \.eyebrow, \.sr-only, \.watch-before, \.watch-what, :has\(\.btn\)\) \{ padding-inline-start: var\(--u\); \}/);
     // what is framed shows its edge there: a button's face 4 pixels in, its margin; a frame's cream line, outside its dark one
     assert.match(css, /\n\.btn \{\n[^}]*margin: var\(--u\) var\(--u\) calc\(var\(--u\) \* 3\);[^}]*box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--edge\), calc\(var\(--u\) \* -1\) 0 0 0 var\(--edge\)/);
     assert.match(css, /\n\.reel \{ [^\n]*margin: calc\(var\(--u\) \* 2\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 4\) calc\(var\(--u\) \* 2\);[^}]*box-shadow: 0 0 0 var\(--u\) var\(--frame\), 0 0 0 calc\(var\(--u\) \* 2\) var\(--deep\)/);
@@ -2731,7 +2770,7 @@ describe('any page on paper', () => {
   it('leaves off what only works on a screen, and is black on white whatever paper was chosen', () => {
     assert.match(print, /\n {2}\.top, \.foot, \.skip, dialog, \.scene, \.reel, \.reel-end, button, /);
     assert.match(print, /\n {2}:root:root \{ --paper: #fff; --tint: #fff; --card: #fff; --ink: #000;/, 'over Dark paper too');
-    assert.match(print, /\n {2}\.night \{ background: #fff; color: #000; \}/);
+    assert.match(print, /\n {2}\.night, \.sky \{ background: #fff; color: #000; \}/, 'the morning too');
     assert.match(print, /\.doc a\[href\^="http"\]::after \{ content: ' \(' attr\(href\) '\)';/, 'and a link that leads off the site says where to');
   });
 
@@ -2873,7 +2912,7 @@ describe('a reel\'s own page says what a reel is', () => {
 
   it('takes its room from the room over the player, so the player is where it was', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.watch-what \{ max-width: none; margin: 0 calc\(var\(--u\) \* 4\) 0 calc\(var\(--u\) \* 2\); color: var\(--cream\); \}\n\.watch:has\(\.watch-what\) \{ padding-top: 0\.5rem; \}/,
+    assert.match(css, /\n\.watch-what \{ max-width: none; margin: 0 calc\(var\(--u\) \* 4\) 0 calc\(var\(--u\) \* 2\); color: inherit; \}\n\.watch:has\(\.watch-what\) \{ padding-top: 0\.5rem; \}/,
       'lined up with the frame, as Before this is, and ending at it: as wide as the page, it fitted one line 1 to 11 pixels past the frame from 410 to 420 wide (round P13 on a phone)');
     assert.match(css, /\n@media \(orientation: portrait\) \{ \.watch:has\(\.watch-what\) \{ padding-top: 1rem; \} \}/, 'more room upright, where the screen\'s height is to spare');
     const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
@@ -2911,7 +2950,7 @@ describe('a short laptop screen', () => {
     // the player is as narrow as it goes there (32rem, for its four buttons on one row): at 1366 x 650 it ended 9 pixels under the foot of the screen
     assert.match(css, /\.watch-in \{ --room: 28\.25rem; width: min\(100% - 2 \* var\(--gutter\), 60rem, max\(32rem, \(100svh - var\(--room\)\) \* 16 \/ 9\)\); \}/);
     assert.match(css, /\n@media \(max-height: 60rem\) \{ \.watch \{ padding-top: 1\.75rem; \} \}\n@media \(max-height: 42\.5rem\) \{ \.watch \{ padding-top: 1\.25rem; \} \}/, 'less room above it where the height sizes it, and less again where it is as narrow as it goes');
-    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night[ "]/, `the ${page} page has the player in it`);
+    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch sky[ "]/, `the ${page} page has the player in it`);
   });
 
   it('keeps the first row of buttons under a reel on the screen of its own page, Send it first', () => {
@@ -3098,12 +3137,15 @@ describe('Drawing, under the box', () => {
 
   it('marks the one chosen in cream by what the page says, from before it is drawn, and never in gold', () => {
     const chosen = /\nhtml:not\(\[data-draw\]\) \.mynotes-draw-one input:checked \+ span,\nhtml\[data-draw='low'\] \.mynotes-draw-one input\[value='low'\] \+ span,\nhtml\[data-draw='medium'\] \.mynotes-draw-one input\[value='medium'\] \+ span,\nhtml\[data-draw='high'\] \.mynotes-draw-one input\[value='high'\] \+ span \{ ([^}]*) \}/.exec(css)?.[1];
-    assert.equal(chosen, 'font-weight: 700; color: #141b2d; background: var(--frame);');
+    assert.equal(chosen, 'font-weight: 700; color: var(--box-on-ink); background: var(--box-on);');
+    // cream at night, ink on the morning: gold is for what to press, and Medium in gold was brighter than Make it
+    assert.match(css, /\n\.mynotes \{ [^}]*--box-on: var\(--ink\); --box-on-ink: var\(--card\);/);
+    assert.match(css, /\nhtml\[data-paper="night"\] \.mynotes \{ [^}]*--box-on: var\(--frame\); --box-on-ink: #141b2d;/);
     assert.doesNotMatch(css.slice(css.indexOf('\n.mynotes-draw {'), css.indexOf('\n/* Make it, at the end of the box')), /--gold/);
     assert.match(css, /\n\.mynotes-draw-one input \{ position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; \}/, 'real radio buttons, laid under their words');
     assert.match(css, /\n\.mynotes-draw-one input:focus-visible \+ span \{ outline: var\(--u\) solid var\(--focus\);/);
     // 44 pixels to press: the words' room and the frame's two pixels above and below
-    assert.match(css, /\n\.mynotes-draw-set \{ [^}]*flex-wrap: wrap; gap: calc\(var\(--u\) \/ 2\); padding: calc\(var\(--u\) \/ 2\); background: var\(--dusk\); \}/);
+    assert.match(css, /\n\.mynotes-draw-set \{ [^}]*flex-wrap: wrap; gap: calc\(var\(--u\) \/ 2\); padding: calc\(var\(--u\) \/ 2\); background: var\(--box-set\); \}/);
     assert.match(css, /\n\.mynotes-draw-one span \{ [^}]*min-height: calc\(2\.75rem - var\(--u\)\);/);
     // where the screen's own colours are forced, a frame and the highlight
     const forced = css.slice(css.indexOf('@media (forced-colors: active) {'));
@@ -3475,7 +3517,7 @@ describe('the box', () => {
     assert.match(sitePage('reel', 'https://reels.example', { ...forReel, values: { ...forReel.values, here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title">/);
     // one frame round all of it, not a stack of blocks (Olly: "too blocky"); what was given with it out of the way while there is none
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.mynotes-add \{ display: flex; flex-direction: column;[^}]*\n {2}box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--frame\),/);
+    assert.match(css, /\n\.mynotes-add \{ display: flex; flex-direction: column;[^}]*\n {2}box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--box-line\),/);
     assert.match(css, /\n\.mynotes-list:empty \{ display: none; \}/, 'so a screen reader is not told of an empty list');
   });
 
@@ -3507,8 +3549,8 @@ describe('the box', () => {
     assert.match(css, /\n\.mynotes-try \{ container-type: inline-size; \}\n@container \(max-width: 16\.5rem\) \{\n {2}\.mynotes-try-one \{ gap: 0\.6rem; padding: var\(--u\) calc\(var\(--u\) \* 3\); \}\n {2}\.mynotes-try-one::before \{ min-inline-size: calc\(var\(--u\) \* 5\); \}\n\}/);
     // on a phone the room inside the panel's edges does not grow with the letters (round P12 on a phone, Maureen)
     assert.match(css, /\n@media \(max-width: 30rem\) \{ \.mynotes \{ padding-inline: calc\(var\(--u\) \* 3\); \} \}/);
-    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--gold\); \}/);
-    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{ color: transparent; background: var\(--gold\);\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
+    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\] \{ box-shadow: inset 0 0 0 calc\(var\(--u\) \/ 2\) var\(--box-mark\); \}/);
+    assert.match(css, /\n\.mynotes-try-one\[aria-pressed='true'\]::before \{ color: transparent; background: var\(--box-mark\);\s*mask: url\("data:image\/svg\+xml,[^"]+"\) center \/ calc\(var\(--u\) \* 5\) calc\(var\(--u\) \* 3\.5\) no-repeat; \}/);
     // as wide as the panel, never as wide as a long word (1.5 pixels too wide, it scrolled sideways)
     assert.match(css, /\n\.mynotes-try \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     assert.match(css, /\n\.mynotes-try-list \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
@@ -3523,10 +3565,10 @@ describe('the box', () => {
     const bar = ':is(.mynotes-try, .mynotes-box)::-webkit-scrollbar';
     for (const rule of [
       `${bar} { width: calc(var(--u) * 2); background: transparent; }`,
-      `${bar}-track { margin-block: var(--u); background: var(--dusk); }`,
-      `${bar}-thumb { min-height: calc(var(--u) * 8); background: var(--frame); }`,
+      `${bar}-track { margin-block: var(--u); background: var(--box-chip-line); }`,   // dusk at night, the tint's line on the morning
+      `${bar}-thumb { min-height: calc(var(--u) * 8); background: var(--box-line); }`,   // cream at night, ink on the morning
       `${bar}-button { display: none; }`,
-      '@supports not selector(::-webkit-scrollbar) { .mynotes-try, .mynotes-box { scrollbar-color: var(--frame) var(--dusk); } }',
+      '@supports not selector(::-webkit-scrollbar) { .mynotes-try, .mynotes-box { scrollbar-color: var(--box-line) var(--box-chip-line); } }',
     ]) assert.ok(css.includes(`\n${rule}\n`), rule);
     // given scrollbar-color, a browser that can draw the square one draws its own instead, so it is only for one that cannot
     assert.doesNotMatch(css.replace(/@supports not selector\(::-webkit-scrollbar\) \{[^\n]*\n/g, ''), /\.mynotes-(?:try|box)[^{\n]*\{[^}]*scrollbar-color/);
@@ -3867,10 +3909,35 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
     assert.equal(rule.split('var(--line))').length - 1, 4, 'an edge on each of its four sides');
   });
 
+  it('makes the top of the home page and the band round a reel a morning on every paper but Dark, and keeps the night everywhere else', () => {
+    // the site flow report's third question (Olly, 11 December 2026): morning for the main pages, night kept inside the player
+    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero"/);
+    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch sky" aria-labelledby="watch-title">\s*<canvas class="scene" data-scene="sky"/, page);
+    assert.match(html.home, /<section class="section night cinema" id="examples"/, 'the examples are still a cinema');
+    assert.match(html.home, /<footer class="foot night">/, 'and the foot of the page still night, Reelie asleep in it');
+    assert.match(css, new RegExp(`--sky: ${SKY};`), 'the sky behind the scene is the one it draws');
+    assert.match(css, /\n\.sky \{ position: relative; background: var\(--sky\); color: var\(--ink\); --sky-soft: var\(--ink\); --sky-mark: var\(--ink\);/);
+    assert.match(css, /\nhtml\[data-paper="night"\] \.sky \{ --sky: var\(--night\); --focus: #ffffff; color: var\(--cream\); --sky-soft: var\(--mist\); --sky-mark: var\(--gold\);/);
+    assert.match(css, /\.sky \.reel \{ --cast: inherit; \}/, 'a player\'s shadow is the sky\'s');
+    // the box: its colours by name, the night's on Dark paper, as they were; none of the night's in its own rules
+    const night = /\nhtml\[data-paper="night"\] \.mynotes \{ ([^}]*) \}/.exec(css)?.[1] ?? '';
+    for (const [name, value] of [['--box', 'var(--navy)'], ['--box-ink', 'var(--cream)'], ['--box-soft', 'var(--mist)'], ['--box-mark', 'var(--gold)'], ['--box-well', 'var(--night)'],
+      ['--box-line', 'var(--frame)'], ['--box-chip', '#1d3050'], ['--box-chip-line', 'var(--dusk)'], ['--box-lit', 'var(--dusk)'], ['--box-set', 'var(--dusk)'], ['--box-off', 'var(--dusk)'], ['--box-off-edge', 'var(--deep)']]) {
+      assert.ok(night.includes(`${name}: ${value};`), name);
+    }
+    const box = css.slice(css.indexOf('\n.mynotes { position'), css.indexOf('\n/* ---------------------------------------------------------------- adding it to Claude'));
+    assert.doesNotMatch(box, /var\(--(?:navy|cream|mist|dusk|night)\)|#1d3050/);
+    // a line for each light paper's tint, round the things to try
+    for (const paper of ['blue', 'peach', 'mint', 'rose', 'lilac']) assert.match(css, new RegExp(`\\nhtml\\[data-paper="${paper}"\\] \\{ [^}]*--tint-line: #[0-9a-f]{6}; \\}`), paper);
+    // Don't read it. marked in gold on the morning, and gold words at night
+    assert.match(css, /\n\.hero h1 span \{ [^}]*color: var\(--ink\); background: var\(--gold\); box-shadow: 0 var\(--u\) 0 0 var\(--gold-lip\); \}/);
+    assert.match(css, /\nhtml\[data-paper="night"\] \.hero h1 span \{ [^}]*color: var\(--gold\); background: none; box-shadow: none; \}/);
+  });
+
   it('makes a paper button on the paper its dark card framed in cream, so the cream one is never the brightest thing there, and leaves one on a night band cream', () => {
     const rule = /\nhtml\[data-paper="night"\] \.btn-paper:not\(([^)]*)\) \{ ([^}]*) \}/.exec(css);
     assert.ok(rule, 'a rule for a paper button on Dark paper');
-    assert.deepEqual(rule[1].split(', '), ['.night .btn-paper', '.theatre .btn-paper'], 'not on a night band, nor on the reel laid over the page');
+    assert.deepEqual(rule[1].split(', '), ['.night .btn-paper', '.sky .btn-paper', '.theatre .btn-paper'], 'not on a night band, nor a sky (night there), nor on the reel laid over the page');
     for (const [name, value] of [['--bg', 'var(--card)'], ['--fg', 'var(--ink)'], ['--edge', 'var(--line)'], ['--lip', 'var(--tint)']]) assert.ok(rule[2].includes(`${name}: ${value};`), name);
   });
 });
@@ -4418,7 +4485,7 @@ describe('the keys of a reel', () => {
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /const player = new ReelPlayer\(root\)[^\n]*\n {2}player\.takePageKeys\(\);/);
     assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /if \(root\.closest\('section\.watch'\)\) player\.takePageKeys\(\);/);
     assert.doesNotMatch(readFileSync(root('site/js/theatre.js'), 'utf8'), /takePageKeys/);
-    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch night"/, page);
+    for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch sky"/, page);
   });
 });
 
