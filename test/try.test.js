@@ -11,7 +11,8 @@ import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, writtenSoFar } from '../service/try.mjs';
-import { createWriter, PAGE_READER, PAGE_TOKENS } from '../service/writer.mjs';
+import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
+import { createWriter, PAGE_FAILED, PAGE_READER, PAGE_TOKENS } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-try-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -500,6 +501,113 @@ describe('the writer', () => {
     await assert.rejects(write(Object.create(Anthropic.APIConnectionError.prototype)), (err) => err instanceof TryError && err.free && /could not be reached/.test(err.message));
     const broken = new Error('something else');
     await assert.rejects(write(broken), (err) => err === broken, 'anything unexpected is not dressed up');
+  });
+
+  /** A stand-in for GitHub: what its API and its file host answer, by address; anything else is not there. `asked` keeps every address asked for. */
+  const fakeGitHub = (answers) => {
+    const asked = [];
+    const get = async (url, { headers }) => {
+      asked.push({ url, accept: headers.Accept, agent: headers['User-Agent'] });
+      const answer = answers[url];
+      if (answer instanceof Error) throw answer;
+      if (answer === undefined) return new Response('{"message":"Not Found"}', { status: 404 });
+      if (typeof answer === 'number') return new Response('{"message":"API rate limit exceeded"}', { status: answer });
+      return new Response(typeof answer === 'string' ? answer : JSON.stringify(answer), { status: 200 });
+    };
+    return Object.assign(get, { asked });
+  };
+  const PALLET = 'https://api.github.com/repos/OllySalanson/escape-from-pallet-town-web';
+  const palletDetails = { name: 'escape-from-pallet-town-web', owner: { login: 'OllySalanson' }, html_url: 'https://github.com/OllySalanson/escape-from-pallet-town-web', description: 'A heist game in your browser.', topics: ['game', 'pixel-art'], homepage: '', language: 'JavaScript' };
+  const palletReadme = '# Escape from Pallet Town\n\nGrab the loot and leg it before the professor wakes up.';
+  /** What a page fetch that GitHub turned away looks like, as Claude's page reader gave it on 12 Dec 2026. */
+  const turnedAway = (url, code = 'too_many_requests') => [
+    { type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_fetch', input: { url } },
+    { type: 'web_fetch_tool_result', tool_use_id: 'srvtoolu_1', content: { type: 'web_fetch_tool_result_error', error_code: code } }
+  ];
+  /** Claude's own words when its page fetch failed, as it wrote them that day. */
+  const couldNot = '{"cannot": "I couldn\'t open that GitHub page, so I have nothing to read and explain."}';
+
+  it('makes a reel of a public GitHub repository, which Claude\'s page reader cannot open (Olly, 12 Dec 2026)', async () => {
+    const link = 'https://github.com/OllySalanson/escape-from-pallet-town-web';
+    // as Claude's API answered that day: given the page reader, it tried the page, was turned away, and gave up
+    const reader = fakeClient(reply(couldNot, { content: [...turnedAway(link), { type: 'text', text: couldNot }] })), writer = fakeClient(reply(JSON.stringify(tea)));
+    const client = { asked: [], beta: { messages: { stream: (request) => { client.asked.push(request); return (request.tools ? reader : writer).beta.messages.stream(request); } } } };
+    const get = fakeGitHub({ [PALLET]: palletDetails, [`${PALLET}/readme`]: palletReadme }), said = [];
+    const write = createWriter({ client, get, log: (line) => said.push(line) });
+    assert.deepEqual(await write({ kind: 'notes', notes: [link] }), tea, 'a reel, not "I couldn\'t open that GitHub page"');
+    const request = client.asked.at(-1);
+    assert.equal(request.tools, undefined, 'Claude is not sent to the page GitHub turns it away from');
+    const content = request.messages[0].content;
+    assert.match(content, /-{10}\nhttps:\/\/github\.com\/OllySalanson\/escape-from-pallet-town-web\n-{10}/, 'the link is still what the visitor gave');
+    assert.match(content, /The web address https:\/\/github\.com\/OllySalanson\/escape-from-pallet-town-web is a GitHub repository\..*has been read for you/s);
+    assert.match(content, /\n-{10}\nRepository: OllySalanson\/escape-from-pallet-town-web\nDescription: A heist game in your browser\.\nTopics: game, pixel-art\nWritten mostly in: JavaScript\nREADME:\n# Escape from Pallet Town\n\nGrab the loot and leg it before the professor wakes up\.\n-{10}$/, 'its name, description and README, as its page shows them');
+    assert.deepEqual(get.asked, [
+      { url: PALLET, accept: 'application/vnd.github+json', agent: 'pixelreel' },
+      { url: `${PALLET}/readme`, accept: 'application/vnd.github.raw+json', agent: 'pixelreel' }
+    ], 'GitHub\'s API, at addresses the service makes itself');
+    assert.match(said.at(-1), /^try: notes, 1 GitHub repository read, 1200 tokens in/);
+  });
+
+  it('reads a GitHub repository named in a few words, or typed without https://, and only GitHub\'s own addresses for it', async () => {
+    const client = fakeClient(reply(JSON.stringify(tea)), reply(JSON.stringify(tea)), reply(JSON.stringify(tea)), reply(JSON.stringify(tea)));
+    const get = fakeGitHub({ [PALLET]: palletDetails, [`${PALLET}/readme`]: palletReadme });
+    const write = createWriter({ client, get });
+    await write(words('what is https://github.com/OllySalanson/escape-from-pallet-town-web?'));
+    assert.equal(client.asked[0].tools, undefined);
+    assert.match(client.asked[0].messages[0].content, /^Make a pixel reel about this:\nwhat is https:\/\/github\.com\/OllySalanson\/escape-from-pallet-town-web\?\n\nThe web address https:\/\/github\.com\/OllySalanson\/escape-from-pallet-town-web is a GitHub repository/);
+    await write(words('www.github.com/OllySalanson/escape-from-pallet-town-web.git'));
+    assert.match(client.asked[1].messages[0].content, /README:\n# Escape from Pallet Town/);
+    // a repository and another page: the page may still be read
+    await write({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web#readme', 'https://example.com/story'] });
+    assert.deepEqual(client.asked[2].tools?.map((tool) => tool.type), [PAGE_READER]);
+    assert.match(client.asked[2].messages[0].content, /README:\n# Escape from Pallet Town/);
+    // a file on GitHub is not a repository's page: it is left to the page reader
+    await write(words('https://github.com/OllySalanson/escape-from-pallet-town-web/blob/main/game.js'));
+    assert.deepEqual(client.asked[3].tools?.map((tool) => tool.type), [PAGE_READER]);
+    assert.doesNotMatch(client.asked[3].messages[0].content, /has been read for you/);
+    assert.equal(get.asked.length, 6, 'two addresses a repository, and none for the file');
+    assert.ok(get.asked.every(({ url }) => url.startsWith(PALLET)), 'never the address the visitor gave');
+  });
+
+  it('says plainly, at no cost, when GitHub has no such public repository or will not answer', async () => {
+    const client = fakeClient();
+    const notes = { kind: 'notes', notes: ['https://github.com/OllySalanson/a-private-one'] };
+    await assert.rejects(createWriter({ client, get: fakeGitHub({}) })(notes), (err) => err instanceof TryError && err.free && err.message === NOT_THERE);
+    assert.match(NOT_THERE, /private/);
+    // the API is busy: the README is read from where GitHub keeps the files
+    const busy = fakeGitHub({ [PALLET]: 403, [`${PALLET}/readme`]: 403, 'https://raw.githubusercontent.com/OllySalanson/escape-from-pallet-town-web/HEAD/README.rst': 'Pallet Town\n===========' });
+    const written = fakeClient(reply(JSON.stringify(tea)));
+    await createWriter({ client: written, get: busy })({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web'] });
+    assert.match(written.asked[0].messages[0].content, /-{10}\nRepository: OllySalanson\/escape-from-pallet-town-web\nREADME:\nPallet Town\n=+\n-{10}$/);
+    assert.deepEqual(busy.asked.slice(2).map(({ url }) => url.split('/HEAD/')[1]), ['README.md', 'readme.md', 'Readme.md', 'README', 'README.rst'], 'each name a README goes by, in turn');
+    // and busy with no README to be had, or not there at all
+    await assert.rejects(createWriter({ client, get: fakeGitHub({ [PALLET]: 429 }) })({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web'] }), (err) => err instanceof TryError && err.free && err.message === NOT_NOW);
+    await assert.rejects(createWriter({ client, get: fakeGitHub({ [PALLET]: new TypeError('fetch failed') }) })({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web'] }), (err) => err.message === NOT_NOW);
+    assert.equal(client.asked.length, 0, 'Claude was never asked, so it cost nothing');
+  });
+
+  it('gives Claude no more of a README than a page', async () => {
+    const client = fakeClient(reply(JSON.stringify(tea)));
+    const long = `# Long\n\n${'word '.repeat(20_000)}`;
+    await createWriter({ client, get: fakeGitHub({ [PALLET]: { ...palletDetails, description: null, topics: [], language: null }, [`${PALLET}/readme`]: long }) })({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web'] });
+    const readme = /README:\n([^]*)\n-{10}$/.exec(client.asked[0].messages[0].content)[1];
+    assert.equal(readme.length, README_MOST);
+    assert.match(client.asked[0].messages[0].content, /Repository: OllySalanson\/escape-from-pallet-town-web\nREADME:/, 'what it lacks is left out');
+  });
+
+  it('says in its own plain words why a page could not be read, not the words Claude chose', async () => {
+    const write = (...replies) => createWriter({ client: fakeClient(...replies) })(words('https://example.com/members-only'));
+    const failed = (code) => reply(couldNot, { content: [...turnedAway('https://example.com/members-only', code), { type: 'text', text: couldNot }] });
+    await assert.rejects(write(failed('url_not_accessible')), (err) => err instanceof TryError && !err.free && err.message === PAGE_FAILED.url_not_accessible);
+    assert.match(PAGE_FAILED.url_not_accessible, /private, or need signing in/);
+    await assert.rejects(write(failed('too_many_requests')), (err) => err.message === PAGE_FAILED.too_many_requests);
+    await assert.rejects(write(failed('something_new')), (err) => err.message === PAGE_FAILED.other);
+    // a fetch that paused the turn, then failed, is still the page that failed
+    const paused = { model: 'claude-sonnet-5-5', stop_reason: 'pause_turn', content: turnedAway('https://example.com/members-only', 'url_not_allowed'), usage: { input_tokens: 10, output_tokens: 5 } };
+    await assert.rejects(write(paused, reply(couldNot)), (err) => err.message === PAGE_FAILED.url_not_allowed);
+    // a page that was read, but had nothing to explain, is Claude's to say
+    const read = { type: 'web_fetch_tool_result', tool_use_id: 'srvtoolu_1', content: { type: 'web_fetch_result', url: 'https://example.com/members-only', content: {} } };
+    await assert.rejects(write(reply('{"cannot": "That page is empty."}', { content: [read, { type: 'text', text: '{"cannot": "That page is empty."}' }] })), (err) => err.message === 'That page is empty.');
   });
 
   it('logs what the API said when the fault is the service\'s own, and sends the visitor to their own Claude', async () => {

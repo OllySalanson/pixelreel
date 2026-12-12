@@ -608,6 +608,29 @@ The critic and the drawer have their own day's limits (`PIXELREEL_CRITIC_PER_DAY
 and `PIXELREEL_DRAW_PER_DAY`, 200 pictures), which a campaign does not raise: past them a reel
 is still made, without the critic's look or with a plain card where a picture was missing.
 
+**A GitHub repository is read by the service, from GitHub's API.** GitHub answers Claude's
+page reader with "too many requests" for its own pages (github.com), so a link to a repository
+was never read: Olly pasted one on 12 Dec 2026 and was told the page could not be opened. A
+link to a repository's page (`github.com/<owner>/<name>`, with or without `.git`, `#readme` or
+a branch's `/tree/<branch>`; `repoOf` in `service/github.mjs`) is now read by the service
+before Claude is asked: its name, description, topics, website and README from
+`api.github.com`, at an address the service builds from the owner and name, never the one
+typed. Claude is given what the page shows, as material, and no page reader for it, so it
+costs less than a page (about 22,000 tokens in for a long README, against 17,500 for the
+fetch that failed). GitHub's API lets one address ask 60 times an hour; when it is busy, the
+README alone is read from `raw.githubusercontent.com`, trying the names a README goes by. A
+repository that GitHub says is private or not there, or one it will not show at all, is told
+to the visitor in plain words at once, before Claude is asked, so it costs nothing and is not
+one of their goes. Two repositories a reel at most; a file, an issue or anything else on
+GitHub is left to the page reader.
+
+**A page that cannot be read is said so in the service's words.** When Claude's page reader
+cannot open a page (private, signing in, or the website turns it away) and Claude then gives
+up, the visitor is told why from the page reader's own reason (`PAGE_FAILED` in
+`service/writer.mjs`), with what to do instead ("Paste its words here instead."), not
+whatever Claude wrote. The log says the reason (`try: the page could not be read:
+too_many_requests`).
+
 **A YouTube link is turned away before it costs anything.** Claude's page reader cannot
 load a YouTube page (tried, on the live site), and Pixel Reel cannot watch a video. So the box
 says so at once, with what to do instead ("If it has a transcript, copy that and paste it
@@ -630,7 +653,10 @@ wrongly twice: <problems>`, shortened in the same way).
 How it is kept safe:
 
 - **The service never fetches an address a visitor gives it.** A link is read by Claude's
-  own web fetch tool, on Anthropic's side, once, and no more than 10,000 tokens of it.
+  own web fetch tool, on Anthropic's side, once, and no more than 10,000 tokens of it. A
+  GitHub repository is read by the service, but only from GitHub's own API and file host,
+  at addresses it builds from the repository's owner and name once they have passed a strict
+  pattern, with no more than 256 KB of any answer read and 40,000 letters of a README kept.
 - **Only a request that names a page may read one.** Writing, a PDF or a picture is given to
   Claude with no way to fetch anything, so a link hidden inside a document goes nowhere.
 - **Only the website's own page may ask.** A request from another site, or one that does not
