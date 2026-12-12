@@ -3,7 +3,7 @@
 // page shares, and a page each in site/pages/, written as HTML or, for the plain ones, as
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
-import { EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { BOX_ASKS, EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
@@ -416,15 +416,15 @@ export function howStepsHtml(here = false) {
  * gets: Low, Medium or High (EFFORTS in given.js), Medium unless chosen (Olly, 11 Dec 2026). They are radio buttons, so
  * the arrow keys move between them and a screen reader says "Drawing, Medium, 2 of 3", and choosing one makes nothing.
  */
-export function notesHtml(first = false, { shown = false, draws = false } = {}) {
+export function notesHtml(first = false, { shown = false, draws = false, again = ' hidden' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name])}</button>`;
   return `<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title"${first ? ' data-first' : ''}${shown ? '' : ' hidden'}>
-  <h2 class="mynotes-title" id="mynotes-title">${first ? 'Make a reel' : 'Ask more'}</h2>
+  <h2 class="mynotes-title" id="mynotes-title">${first ? 'Make a reel' : '<span class="mynotes-mine">Ask more about it</span><span class="mynotes-own">Make your own</span>'}</h2>
   <form class="mynotes-add" id="mynotes-add">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
-    <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? 'A link, a question, anything' : 'A question about it'}"></textarea>
+    <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? BOX_ASKS.first : BOX_ASKS.next}"></textarea>
     <div class="mynotes-keys">
       ${key('file', 'file', 'Add a photo or a PDF', ' type="button"')}
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}
@@ -438,7 +438,12 @@ export function notesHtml(first = false, { shown = false, draws = false } = {}) 
       ${EFFORTS.map((effort) => `<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="${effort}"${effort === 'medium' ? ' checked' : ''}><span>${EFFORT_WORDS[effort]}</span></label>`).join('\n      ')}
     </span>
   </div>` : ''}
-  <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? `
+  <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? '' : `
+  <div class="mynotes-again" id="watch-again"${again}>
+    <button class="btn btn-teal" type="button" data-remake="simpler">Make a simpler one</button>
+    <button class="btn btn-teal" type="button" data-remake="shorter">Make a shorter one</button>
+    <p class="mynotes-again-says" id="watch-again-says" role="status"></p>
+  </div>`}${first ? `
   <div class="mynotes-try" id="mynotes-try">
     <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
@@ -462,7 +467,7 @@ function art(kind, name, scale, values = {}) {
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
-  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', draws: values.draws === 'on' });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', draws: values.draws === 'on', again: values.againshown });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
   return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4 });
@@ -483,9 +488,10 @@ const LONGEST_DAY = DAY.format(new Date(2026, 8, 30));   // 30 September: the ro
 /**
  * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard
  * how the reel stands, which the service knows already: Copy link once it is written, with room for what it says when it has
- * copied the link; once it is made, Share video, Save, to keep it on this device, Too much to take in? where reels are made here, and
- * the day it is deleted, and Make another reel where reels are made here, for whoever made it, which only their device knows
- * (boot.js says so, for site.css). As a made reel's page opened, they came in four goes over half a second, Keep last, between
+ * copied the link; once it is made, Share video, Save, to keep it on this device, and the day it is deleted; and in the box
+ * beside it, where reels are made here, Make a simpler one and Make a shorter one, for whoever made it, which only their
+ * device knows (boot.js says so, for site.css). Where reels are made here, Want one of your own? is not under it: whoever was
+ * sent it has the box beside it, to make one of their own (`ownshown`). As a made reel's page opened, they came in four goes over half a second, Keep last, between
  * two that were there, and the section under them moved down 169 pixels (round 108). The script names the day again, in the
  * visitor's own time. On the page of a reel still being made, those that come once it is made are there from the first too,
  * out of sight, keeping their room (`data-coming`, site.css), with the longest day there is until the day is known: they came
@@ -498,7 +504,7 @@ function reelFoot({ reelstate = '', here = 'off', reelexpires = '' }) {
   const expires = (made || making) && reelexpires ? new Date(reelexpires) : null, day = expires && !Number.isNaN(expires.getTime()) ? DAY.format(expires) : '';
   return {
     sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), sentroom: escapeHtml(sentWords('copied')), videoshown: made || making ? ' data-coming' : ' hidden',
-    keepshown: shown(made, true), anothershown: shown(made && here === 'on', here === 'on'),
+    keepshown: shown(made, true), ownshown: here === 'on' ? ' hidden' : '',
     againshown: shown(made && here === 'on', here === 'on'), keptshown: shown(made && Boolean(day), true), reeluntil: made ? day : making ? day || LONGEST_DAY : ''
   };
 }

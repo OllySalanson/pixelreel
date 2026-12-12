@@ -6,7 +6,7 @@ import { calm, onComfortChange } from './calm.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, settleAsked, startNotes } from './notes.js';
+import { askedFor, settleAsked, startNotes, startOwn } from './notes.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, LONG_NAME, READY, showOf, stepOf, waitingFor } from './reels.js';
@@ -99,15 +99,23 @@ export function startWatching() {
   // own (round 57: sent a reel, Jo was offered only to send it on, as the gold button under it did too)
   const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
   if (maker) document.getElementById('own')?.setAttribute('hidden', '');
-  for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end [data-send], .reel-end .reel-end-sent')) offer.remove();
-  // as boot.js said before the page was drawn, for site.css to show Make another reel from the first: said again, as it knows
+  for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], .reel-end-sent, [data-another])')) offer.remove();
+  // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
   if (maker) document.documentElement.dataset.made = 'yes';
   else delete document.documentElement.dataset.made;
   // and its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel
   // Jo made, nothing said it was theirs)
   if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren('That is your reel.');
-  // the box, beside the reel, where the service can write the next reel from them
-  const notes = holder.dataset.here === 'on' ? startNotes(id) : null;
+  // the box, beside the reel, where the service can write a reel itself: for whoever made it, the next reel, from what they
+  // ask about it; for whoever was sent it, one of their own, which the end's Make your own leads to, here
+  const notes = holder.dataset.here !== 'on' ? null : maker ? startNotes(id) : startOwn();
+  if (notes && !maker) {
+    holder.querySelector('.reel-end [data-own]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (root.classList.contains('is-full')) player.toggleFull();
+      notes.focus();
+    });
+  }
   // a reel made from the notes left on another leads back to that one
   const before = document.getElementById('watch-before');
   const leadBack = (follows) => {
@@ -336,9 +344,9 @@ export function startWatching() {
       }
       if (holder.dataset.here === 'on') {
         notes?.ready();
-        document.getElementById('watch-again').hidden = false;
-        // whoever made it in the box on the home page has just seen what one press does: the way back to make another is beside it
-        if (readMine(mine).some((reel) => reel.id === id && reel.key)) document.getElementById('watch-another').hidden = false;
+        const again = document.getElementById('watch-again');   // for whoever made it (site.css), in the room it kept
+        again.hidden = false;
+        delete again.dataset.coming;
       }
       return;
     }
@@ -348,10 +356,10 @@ export function startWatching() {
       sorry = play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME';
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
       root.classList.add('is-sorry');   // there is nothing to play, so the buttons that play it go
-      notes?.gone();   // nor anything to follow
+      if (maker) notes?.gone();   // nor anything to follow: whoever was sent it keeps the box, which makes one of their own
       requestAnimationFrame(draw);
       for (const send of sends) send.hidden = true;   // nothing to pass on
-      for (const coming of document.querySelectorAll('.watch-foot [data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
+      for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
       say(play.state === 'gone' ? 'This reel has gone. Reels are deleted after 30 days, or sooner if whoever made one asks.' : `Sorry, this reel could not be made. ${play.error ?? ''}`.trim());
       if (play.state === 'failed') document.getElementById('watch-retry').hidden = false;
       return;

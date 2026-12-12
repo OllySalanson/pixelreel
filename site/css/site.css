@@ -101,8 +101,8 @@ canvas, svg { display: block; }
 canvas { letter-spacing: 0; word-spacing: 0; }   /* a canvas's own words take their spacing from here */
 [hidden] { display: none !important; }
 html:not([data-speech]) [data-needs-speech] { display: none !important; }   /* what needs the browser's voice: boot.js says, before the page is drawn, whether there is one, so nothing appears late and pushes the page down */
-html:not([data-scripts]) :is(button[data-send], #watch-video), html:not([data-scripts]) .reel-full { display: none !important; }
-html:not([data-made]) #watch-another, html[data-made] #own { display: none !important; }   /* and what a reel's page offers whoever made it, and not: boot.js says, before the page is drawn, whether that is who is looking (round 108) */   /* and what needs the scripts, Send, Share video and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
+html:not([data-scripts]) :is(button[data-send], #watch-video), html:not([data-scripts]) .reel-full { display: none !important; }   /* and what needs the scripts, Send, Share video and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
+html:not([data-made]) :is(#watch-again, .mynotes-mine), html[data-made] :is(#own, .mynotes-own) { display: none !important; }   /* and what a reel's page offers whoever made it, and not: boot.js says, before the page is drawn, whether that is who is looking (round 108) */
 .px { image-rendering: pixelated; flex: none; }
 button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: inherit; }
 /* Two quick presses on a key (Next, Next) are two presses, never a phone's "tap twice to zoom in": the page jumped to
@@ -307,10 +307,12 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
    on a full screen, where that button is the way back */
 .reel.end-over .is-under, .reel.end-over .reel-words.is-under > p.on { visibility: hidden; }
 .reel.end-over:not(.is-full) .reel-end { z-index: 4; }
-/* Watch it again, only where it lies over the buttons and their Again (markEndOver, player.js) */
+/* Play again, only where it lies over the buttons and their Again (markEndOver, player.js) */
 .reel:not(.keys-under) .reel-end [data-again] { display: none; }
 .reel-end p { max-width: none; margin-bottom: 0.4rem; font: 2.25rem/1.1 var(--pixel); color: var(--gold); }
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
+/* what to do next side by side, the first gold, where they fit; under them, what Copy link did */
+.reel-end-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
 .reel-end .reel-end-sent { max-width: 30em; margin: 0 0 var(--u); font: 700 1.125rem/var(--leading) var(--font); color: var(--cream); }
 .reel-end-sent:empty::before { content: attr(data-room); visibility: hidden; }
@@ -963,9 +965,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 }
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
    it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */
-.watch-foot [data-coming] { visibility: hidden; }
-.watch-again { margin-top: 0.5rem; }
-.watch-again > p:first-child { flex-basis: 100%; font-weight: 500; color: var(--cream); }
+.watch-foot [data-coming], #watch-again[data-coming] { visibility: hidden; }   /* and the remakes, under the box beside it */
 /* a reel made from the notes left on another: the way back to that one, over the player */
 .watch-before { max-width: none; margin: 0 0 0.75rem calc(var(--u) * 2); font-weight: 700; color: var(--cream); }
 /* what a reel is, over its player on its own page, for whoever was sent its link and knows nothing else (round P8 on a
@@ -1190,7 +1190,13 @@ html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weigh
 @media (min-width: 62rem) {
   .mynotes-says { order: 1; }
   .mynotes-add, .mynotes-draw { order: 2; }
+  .mynotes-again { order: 3; }
 }
+/* Under the box beside a reel, for whoever made it: the same reel made again, simpler or shorter, side by side where they fit */
+.mynotes-again { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.mynotes-again .btn { flex: 1 1 auto; width: auto; min-height: 2.75rem; padding: 0.3rem 0.8rem; font-size: 1rem; }
+.mynotes-again-says { flex-basis: 100%; max-width: none; font-weight: 700; color: var(--gold); }
+.mynotes-again-says:empty { display: none; }
 
 /* ---------------------------------------------------------------- adding it to Claude, step by step */
 .walk { display: grid; gap: clamp(2.75rem, 5vw, 4.5rem); }

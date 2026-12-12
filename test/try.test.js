@@ -973,8 +973,9 @@ describe('make it right here, over HTTP', () => {
     assert.match(on, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-state="ready" data-here="on"/);
     assert.match(without, /data-here="off"/);
     // drawn as the script would leave it, as the reel is made already (round 108): shown where the service writes reels, and not where it does not
-    assert.match(on, /<div class="row watch-again" id="watch-again">/);
-    assert.match(without, /<div class="row watch-again" id="watch-again" hidden>/);
+    // (under the box beside it, for whoever made it: site.css, as boot.js says who is looking)
+    assert.match(on, /<div class="mynotes-again" id="watch-again">/);
+    assert.match(without, /<div class="mynotes-again" id="watch-again" hidden>/);
     for (const page of [on, without]) {
       assert.match(page, /<button class="btn btn-teal" type="button" data-remake="simpler">Make a simpler one<\/button>/);
       assert.match(page, /<button class="btn btn-teal" type="button" data-remake="shorter">Make a shorter one<\/button>/);

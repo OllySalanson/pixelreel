@@ -17,17 +17,23 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <p class="watch-before" id="watch-before" data-quiet hidden><a href="/"><span aria-hidden="true">&lt;</span> Before this: <span></span></a></p>
     <div class="watch-pair">
       {{player:named}}
+      <!-- what to do next, over the last picture: for whoever made it, pass it on, make another, or play it again; for
+           whoever was sent it, make one of their own, or play it again (watch.js keeps one or the other) -->
       <div class="reel-end" hidden>
         <p>The end.</p>
-        <button class="btn btn-gold" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#end-sent">Copy link</button>
-        <!-- what Copy link did, where the eye is: send.js keeps room for the words from the start -->
+        <div class="reel-end-do">
+          <button class="btn btn-gold" type="button" data-copy-link data-send="{{reeltitle}}" data-says="#end-sent">Copy link</button>
+          <a class="btn btn-paper" href="/#make" data-another>Make another</a>
+          <!-- where reels are made here, to the box beside it (watch.js); where they are not, to Claude -->
+          <a class="btn btn-gold" href="{{ownhref}}" data-own>{{ownnow}}</a>
+        </div>
+        <!-- what Copy link did, where the eye is, under it: send.js keeps room for the words from the start -->
         <p class="reel-end-sent" id="end-sent" role="status" data-room></p>
-        <!-- for whoever was sent it, in place of Copy link and what it says (watch.js keeps one or the other): one of their own -->
-        <a class="btn btn-gold" href="{{ownhref}}" data-own>{{owndo}}</a>
-        <button class="btn btn-paper" type="button" data-again>Watch it again</button>
+        <button class="btn btn-paper" type="button" data-again>Play again</button>
       </div>
-      <!-- The box: questions and thoughts, typed or said, kept on this device, for the next reel to answer.
-           notes.js wakes it where the service can write a reel itself -->
+      <!-- The box, beside the reel where the service can write a reel itself (notes.js wakes it): for whoever made it, a
+           question about it, for the next reel to answer, and the same reel made simpler or shorter; for whoever was sent
+           it, one of their own, as the home page's box makes one (site.css names it for who is looking, as boot.js says) -->
       {{mynotes:next}}
     </div>
     <p class="sr-only" id="watch-says" role="status"></p>
@@ -44,8 +50,6 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
         <!-- saves the reel on this device, in Your reels, to play with no internet, or takes it off: kept.js says which, names the
              device in what it says, and shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
         <button class="btn btn-paper btn-two" type="button" id="watch-keep"{{keepshown}}><span class="on">Save</span><span>Take it off</span></button>
-        <!-- the way back to the form, for whoever made this reel there, once it is made (site.css: boot.js says who is looking) -->
-        <a class="btn btn-paper" id="watch-another" href="/#make"{{anothershown}}>Make another reel</a>
         <!-- what Copy link, Save and Share video did, one at a time, all in one place (site.css), in room kept for what Copy link
              says (send.js), so nothing under them moves when one is said -->
         <div class="foot-says">
@@ -54,24 +58,16 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
           <p class="watch-sent" id="watch-video-says" role="status"></p>
         </div>
       </div>
-      <!-- the same reel written again: shown by watch.js once it plays, and only where the service can write a reel itself -->
-      <div class="row watch-again" id="watch-again"{{againshown}}>
-        <p id="watch-again-label">Too much to take in?</p>
-        <!-- a new reel each, this one staying as it is: "one", not "it", so whoever was sent it does not think to change it (round 57) -->
-        <button class="btn btn-teal" type="button" data-remake="simpler">Make a simpler one</button>
-        <button class="btn btn-teal" type="button" data-remake="shorter">Make a shorter one</button>
-        <p class="watch-sent" id="watch-again-says" role="status"></p>
-      </div>
       <!-- "kept" and "saved" are left for the copy on the device (Save), so this says what the service does on the day: deletes it -->
       <p id="watch-kept"{{keptshown}}><span class="whole">Only people with this link can watch.</span> <span class="whole">It is deleted on <span id="watch-until">{{reeluntil}}</span>.</span></p>
     </div>
   </div>
 </section>
 
-<!-- for whoever was sent this reel: watch.js hides it from whoever made it, who has Make another reel beside the reel instead.
-     It comes straight after the reel, before its scenes: someone sent a link with no words met what Pixel Reel is
-     only on the fifth screen of a phone (round 57) -->
-<section class="section section-tint" id="own" aria-labelledby="own-title">
+<!-- for whoever was sent this reel, where reels are not made here (where they are, the box beside the reel is theirs):
+     watch.js hides it from whoever made it. It comes straight after the reel, before its scenes: someone sent a link with
+     no words met what Pixel Reel is only on the fifth screen of a phone (round 57) -->
+<section class="section section-tint" id="own" aria-labelledby="own-title"{{ownshown}}>
   <div class="wrap">
     <div class="head">
       <p class="eyebrow">Made with Pixel Reel</p>

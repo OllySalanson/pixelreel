@@ -409,7 +409,7 @@ describe('typing and pasting anywhere on the page', () => {
 
   it('is wired to the whole page, typing on the home page only', () => {
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /if \(first\) \{\s+document\.addEventListener\('keydown'/);
+    assert.match(js, /if \(panel\.hasAttribute\('data-first'\)\) \{\s+document\.addEventListener\('keydown'/, 'the home page\'s box, not a first reel\'s beside a reel someone was sent');
     assert.match(js, /document\.addEventListener\('paste'/);
   });
 });

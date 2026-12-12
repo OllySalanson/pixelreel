@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, base64Of, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, GivenError, givenFrom, isLink, isVideoLink, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, VIDEO_SAYS } from './given.js';
+import { ABOUT_MAX, base64Of, BOX_ASKS, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, GivenError, givenFrom, isLink, isVideoLink, linkWithTitle, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX, VIDEO_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
@@ -296,9 +296,9 @@ export const cutShort = (first = false) => (first
 /**
  * Wakes the box on a reel's page, for reel `id` (`make` on the home page, with `first`). Gives back
  * { ready(), gone(), add(), file() }: the page says when the reel can be followed (it is ready to play),
- * or has gone or failed.
+ * or has gone or failed. `from` is where its steps are counted from (count.js).
  */
-export function startNotes(id, { first = false } = {}) {
+export function startNotes(id, { first = false, from = first ? 'make' : 'notes' } = {}) {
   const panel = document.getElementById('mynotes');
   if (!panel) return { ready() {}, gone() {} };
   const list = document.getElementById('mynotes-list'), form = document.getElementById('mynotes-add'), box = document.getElementById('mynotes-box');
@@ -321,7 +321,7 @@ export function startNotes(id, { first = false } = {}) {
   let toldDrawing = false;    // while what the box says is what the choice of Drawing said
   panel.hidden = false;
   // each step towards a reel is counted (count.js), from the home page or from the box beside a reel, never what was written
-  const from = first ? 'make' : 'notes', counted = new Set();
+  const counted = new Set();
   const step = (name, more = {}) => count('make_step', { step: name, from, ...more });
   const stepOnce = (name, more) => { if (!counted.has(name)) { counted.add(name); step(name, more); } };
 
@@ -713,7 +713,7 @@ export function startNotes(id, { first = false } = {}) {
   // a screen reader would start in the middle of it. Typing is taken on the home page only;
   // beside a reel the keys are the player's.
   const usable = () => !panel.hidden && !box.disabled && !busy;
-  if (first) {
+  if (panel.hasAttribute('data-first')) {
     document.addEventListener('keydown', (e) => {
       if (e.defaultPrevented || !usable() || !startsNote(e) || takesKeys(e.target)) return;
       box.focus();   // the letter itself is written by the browser, into what now has the keyboard
@@ -814,6 +814,22 @@ export function startMaking() {
     link.closest('dialog')?.close();
     notes.focus();
   });
+  return notes;
+}
+
+/**
+ * The box beside a reel, for whoever was sent it rather than whoever made it: one of their own,
+ * made as the home page's box makes one (a first reel, from anything at all), never the next of
+ * this one, which is somebody else's. Its name says so from the first (site.css, as boot.js says
+ * who is looking). Gives back the box (see startNotes), or null.
+ */
+export function startOwn() {
+  const box = document.getElementById('mynotes-box');
+  if (!box) return null;
+  box.placeholder = BOX_ASKS.first;
+  box.maxLength = TEXT_MAX;
+  const notes = startNotes('make', { first: true, from: 'own' });
+  notes.ready();
   return notes;
 }
 

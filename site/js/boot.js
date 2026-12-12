@@ -63,9 +63,10 @@
     // and whether there are so many that Your reels has a line to find one by (FIND_FROM, mine.js): there from the first too
     if (kept.length >= 7) root.dataset.many = 'yes';
     // And whether the reel this page is for (/r/<id>) was made here: its maker has its key, kept,
-    // or in the address the page was opened at, which its script keeps (takeKey, mine.js). Its
-    // page offers them Make another reel beside it from the first moment, and not Want one of
-    // your own? under it, both for whoever they send it to (watch.js says so again once it wakes).
+    // or in the address the page was opened at, which its script keeps (takeKey, mine.js). From
+    // the first moment, its page's box asks them more about it, with Make a simpler one and Make
+    // a shorter one under it, where whoever they send it to is offered to make one of their own
+    // (watch.js says so again once it wakes).
     const id = /^\/r\/([A-Za-z0-9_-]{22})$/.exec(globalThis.location?.pathname ?? '')?.[1];
     if (id && (mine.some((reel) => reel?.id === id && reel.key) || new URLSearchParams(location.hash.slice(1)).has('key'))) root.dataset.made = 'yes';
   } catch {

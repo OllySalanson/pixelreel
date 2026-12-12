@@ -6744,3 +6744,31 @@ they were not checked by speech-to-text this time.
 | Top: a reel's page on a computer while Claude writes it, before (left: Reelie over a WRITING sign, four buttons off under the picture) and now (right: Reelie at an easel, the scenes' pictures in a film strip, the steps under the picture). Below, on a 390 phone: before, now, the steps as pictures only at 320 with the biggest letters, and a reel that has gone |
 | --- |
 | ![Six pictures of a Pixel Reel reel's page at night. Top left, a computer before: in the player, Reelie stands over a gold sign saying WRITING..., and under the picture Your reel, Claude is writing it: about half a minute, and four dim buttons, Back, Play, Next and Sound on. Top right, the same page now: Reelie stands beside a wooden easel with a blank sheet and a pencil, a film strip along the foot of the picture holds five small scene pictures with a sixth on its way to it, and under the picture Why the sky is blue, Claude is writing it: 6 scenes so far, and a row of five small pictures joined by dashes, a page, a pencil with the word Write in gold, a microphone, a picture and a play arrow. Below, four phones: the old wait with WRITING... and the four dim buttons; the new wait with the easel showing a sun and a rainbow, the strip and the steps; a narrow phone with big widely spaced letters and the steps as five pictures alone; and a reel that has gone, Reelie over a sign saying THIS REEL HAS GONE and no steps.](log/v338-making.jpg) |
+
+### Version 339
+
+- **The reel's page reordered: its end says what to do next, the box beside it is for who is
+  looking.** The fourth step of the site flow report's Direction A. A reel's end showed its
+  maker only Copy link, with Make another reel and the remakes (Make a simpler one, Make a
+  shorter one) in a row of their own under the reel, and whoever was sent it Make a pixel reel
+  over the picture and Ask more, a question about it, in the box beside it: a box for a reel
+  that was not theirs. Now the end says, for its maker, Copy link and Make another side by
+  side over the picture, and Play again under them where the player's keys do not say it; the
+  box beside it is Ask more about it, with Simpler and Shorter under it as two teal buttons,
+  there from the first and kept in their room, out of sight, while the reel is made. For
+  whoever was sent it, the end says Make your own now, and the box beside it is Make your own,
+  the home page's box ("A link, a question, anything"): Make your own now puts its words there,
+  from full screen too, and what is made from it is a first reel of their own, not one more on
+  the reel they were sent, and stays theirs if that reel goes. Who is looking only the device
+  knows (it has the reel's key), so `boot.js` says it before the page is drawn and `site.css`
+  shows the one. Make another reel is gone from under the reel, as one way on is at its end.
+  Copy link stays Copy link (Olly, 11 December 2026: Send it to someone did not say it copied),
+  until the share (the fifth step) gives it a share sheet. Watch it again, wherever it was
+  left, is Play again. Looked at in Chromium at 390 by 844, 320 by 700, 1280 by 800, 1366 by
+  650 (the biggest OpenDyslexic, spaced widest, and with a link in the box), as maker and as
+  stranger, while it was made and once it was: `scripts/site-fit.js` (all 27 settings at four
+  sizes, both ways) and `scripts/site-press.js` all well.
+
+| Top: a reel's end on a computer for whoever was sent it, before (left: Make a pixel reel, and Ask more beside it) and now (right: Make your own now, and the box beside it is Make your own). Middle: for its maker, before (Copy link alone, Make another reel under the reel) and now (Copy link and Make another, Ask more about it with Simpler and Shorter under the box). Below, on a 390 phone: the stranger before and now, then the maker before and now. |
+| --- |
+| ![Ten pictures of a Pixel Reel reel's page at night, each at the end of the reel Why the sky is blue. Top left, a computer before, for someone sent the link: over the picture The end. and a gold Make a pixel reel button; beside it a panel headed Ask more, with a box saying A question about it. Top right, the same now: over the picture The end. and a gold Make your own now button; the panel is headed Make your own and its box says A link, a question, anything. Middle left, the maker's view before: That is your reel. and a gold Copy link; the panel says Ask more; under the reel Copy link, Download video, Save and Make another reel. Middle right, the maker's view now: That is your reel. with Copy link and a white Make another side by side; the panel is headed Ask more about it, and under its Drawing choice two teal buttons, Make a simpler one and Make a shorter one; under the reel Copy link, Download video and Save. Bottom, four phone pictures in a row: the stranger's end before (Make a pixel reel, Ask more under it) and now (Make your own now, Make your own under it), then the maker's before (Copy link, Ask more) and now (Copy link and Make another, Ask more about it).](log/v339-reel-page.jpg) |
