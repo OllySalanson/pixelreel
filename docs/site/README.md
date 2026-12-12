@@ -6924,3 +6924,24 @@ they were not checked by speech-to-text this time.
 | Before (left): "Why do cats purr?" typed as the box showed, and once the scripts arrived the box was empty again. Now (right): the words are still there, with Make it gold. |
 | --- |
 | ![Two pictures of the home page on a phone, on the morning sky. Left, before: the box under Make a reel says only A link, a question, anything, with a pale Make it and Try one under it. Right, now: the box holds Why do cats purr?, with a gold Make it.](log/v345-typed-early.jpg) |
+
+### Version 346
+
+- **Drawing is beside a reel only, not on the home page's box.** Found by the usability test
+  of the redesigned site (12 Dec 2026): all five visitors stopped on Drawing, Low, Medium or
+  High, before their first reel, and four asked whether High cost money ("Is High dearer?").
+  Each left it on Medium, but it planted a doubt about cost right where they decide. Now the
+  home page's box has no Drawing, so a first reel is drawn at Medium, and the choice is under
+  the box beside a reel (Ask more about it, and Make your own for someone sent it), where
+  someone making their next one has seen what Medium draws. It works there as Version 327
+  says; one kept on the device (`pixelreel-draw`) is used only where the choice is shown.
+  `scripts/site-fit.js` and `scripts/site-press.js` say all well on the home page and a made
+  reel's page at 1280 by 800 and 390 by 844, on the flow stand.
+
+| The home page at 1280 x 800: before (left), Drawing between the box and Try one; now (right), Try one straight under the box |
+| --- |
+| ![Two pictures of the home page on the morning sky. Left, before: the box under Make a reel, with the line A link, a question, anything, the paperclip, the microphone and Make it, then a line Drawing, Low, Medium, High with Medium in dark, then Try one and four questions. Right, now: the same box with Try one and its four questions straight under it, the whole box a line shorter.](log/v346-drawing-beside-a-reel.jpg) |
+
+| The same on a 390 x 844 phone: before (left), now (right) |
+| --- |
+| ![Two pictures of the home page on a phone. Left, before: the box under Make a reel, then Drawing, Low, Medium, High, then Try one with two questions. Right, now: Try one straight under the box, its two questions higher up the screen.](log/v346-drawing-phone.jpg) |

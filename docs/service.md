@@ -704,8 +704,9 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`pixelreel-notes:<id>`, and `pixelreel-notes:make` on the home page) as it is written,
   so a page left and come back to still has it, until Make it sends it. Nothing in it is
   sent before then.
-- **How much drawing.** Under the box, Drawing: Low, Medium or High (docs/bank.md, "When
-  the bank has no picture"), Medium unless chosen, kept in the browser (`pixelreel-draw`).
+- **How much drawing.** Under the box beside a reel, Drawing: Low, Medium or High
+  (docs/bank.md, "When the bank has no picture"), Medium unless chosen, kept in the browser
+  (`pixelreel-draw`). The home page's box has none: a first reel is drawn at Medium.
   Anything sent to `/try` as JSON may carry it as `effort` (`low` or `high`; anything else is
   medium, never an error). It is the service's business, not Claude's: the writer is never
   told. It is there only where the
