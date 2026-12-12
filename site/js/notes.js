@@ -204,6 +204,11 @@ export function loneLink(words) {
   return link && !isVideoLink(link) ? link : null;
 }
 
+/** The link one input put into an empty line all at once, with no paste for the page to see (a phone keyboard's clipboard key, a link dragged in or typed by a helper), to be shown as a link as a pasted one is; or null. Typed a letter at a time, the line was never empty just before a whole link, so it stays words; and a link already held keeps the line for words. */
+export function linkCameIn(before, after, { held = false } = {}) {
+  return held || String(before ?? '').trim() ? null : loneLink(after);
+}
+
 /** What a box holds, from what was kept of it (readNotes): a link first, shown as a link, and the words after it, in the line. */
 export function keptAs(kept, { first = false } = {}) {
   const link = kept.length && loneLink(kept[0]) === kept[0].trim() ? kept[0].trim() : null;
@@ -504,6 +509,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than
   // its line, and left it a pixel or two short, a sliver of the line before over the first
+  // what the line held just before each change, to tell a link put in whole (linkCameIn) from one typed: taken after
+  // every change, and before one too where the browser says (not for a page's own insertText), in case the page changed it
+  let wasIn = box.value;
+  box.addEventListener('beforeinput', () => { wasIn = box.value; });
+  box.addEventListener('input', () => {   // first, so the line is measured, counted and kept as it is left
+    const lone = linkCameIn(wasIn, box.value, { held: Boolean(link) });
+    if (lone) {   // shown as the one line, as pasted, not the raw address over eight
+      box.value = '';
+      put(lone);
+    }
+    wasIn = box.value;
+  });
   box.addEventListener('input', () => {
     grow();
     if (box.selectionEnd === box.value.length) box.scrollTop = box.scrollHeight;
