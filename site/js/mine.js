@@ -149,10 +149,13 @@ export function forgetMine(storage, id, now = Date.now()) {
 /** What a reel made on this website is called while Claude writes it, before it has a title of its own (the service's too). */
 export const WRITING_TITLE = 'Your reel';
 
+/** What the page hears when freshTitles has learnt a reel's title, for whatever else on it names that reel (the newest-reel line over the home page's box). */
+export const TITLES_LEARNT = 'pixelreel-titles-learnt';
+
 /**
  * Asks the service for the titles of reels still listed as WRITING_TITLE and not renamed:
  * ones whose page was left before Claude had named them. Each written one takes its own
- * title. `get` is fetch, or a stand-in. Resolves to whether any changed.
+ * title, and the page hears TITLES_LEARNT. `get` is fetch, or a stand-in. Resolves to whether any changed.
  */
 export async function freshTitles(storage, { get = fetch, now = Date.now() } = {}) {
   let changed = false;
@@ -164,6 +167,7 @@ export async function freshTitles(storage, { get = fetch, now = Date.now() } = {
       if (typeof title === 'string' && title.trim() && title !== WRITING_TITLE) { updateMine(storage, reel.id, { title }, now); changed = true; }
     } catch { /* not online, or the service is busy: it is asked again next time */ }
   }
+  if (changed) globalThis.document?.dispatchEvent(new Event(TITLES_LEARNT));
   return changed;
 }
 
