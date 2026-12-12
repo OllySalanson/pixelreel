@@ -44,7 +44,7 @@ describe('Send it', () => {
 
   it('is at the reel\'s end and under it, its panel on the page with the other ways on', () => {
     assert.equal((page.match(/<button class="btn btn-gold" type="button" data-send-it data-send="Tea">Send it<\/button>/g) ?? []).length, 2);
-    assert.doesNotMatch(/<section class="watch night"[\s\S]*?<\/section>/.exec(page)[0], />Copy link</, 'Copy link is an example\'s, and the theatre\'s');
+    assert.doesNotMatch(/<section class="watch sky"[\s\S]*?<\/section>/.exec(page)[0], />Copy link</, 'Copy link is an example\'s, and the theatre\'s');
     assert.match(panel, /^<dialog class="send" id="send" aria-labelledby="send-title">/);
     assert.match(panel, /<h2 id="send-title">Link copied<\/h2>\s*<button class="btn btn-paper btn-small" type="button" data-close>Close<\/button>/);
     assert.match(panel, /<p class="send-says" id="send-says" role="status"><\/p>/);

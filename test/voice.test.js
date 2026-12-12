@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { recordWith } from '../service/reels.mjs';
 import { WarmVoice } from '../service/voice.mjs';
@@ -29,6 +30,22 @@ function voice(how = '', options = {}) {
 }
 
 const lines = (...texts) => texts.map((text, i) => ({ text, wav: join(tmp, `line-${++made}-${i}.wav`) }));
+
+describe('the stand-in voice', () => {
+  it('stops at once when it is not started to serve, as when a bare `node --test` runs every file under test/', async () => {
+    // with no one to answer it, it waited for a first line for ever, and the whole run with it (12 Dec 2026)
+    // its input held open and never written to, as the test runner holds it
+    const child = spawn(STAND_IN[0], [STAND_IN[1]], { stdio: ['pipe', 'pipe', 'pipe'] });
+    let said = '';
+    child.stdout.on('data', (chunk) => { said += chunk; });
+    const code = await new Promise((resolve) => {
+      const late = setTimeout(() => { child.kill(); resolve('still waiting after 10 seconds'); }, 10_000);
+      child.on('exit', (status) => { clearTimeout(late); resolve(status); });
+    });
+    assert.equal(code, 0);
+    assert.equal(said, '', 'and says nothing');
+  });
+});
 
 describe('the voice kept ready', () => {
   it('loads once, when asked to start, and speaks reel after reel', async () => {

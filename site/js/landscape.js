@@ -1,10 +1,18 @@
-// The pixel landscapes behind the site's night bands, and Reelie who lives in them. Pure
-// drawing with the player's own pixel kit: given a kit, a size and a time, each scene paints
+// The pixel landscapes behind the site's bands of sky and night, and Reelie who lives in them.
+// Pure drawing with the player's own pixel kit: given a kit, a size and a time, each scene paints
 // itself. scenery.js puts them on the page; scripts/site-art.mjs draws the share picture.
 import { SPRITES } from './sprites.js';
 import { rand } from '../../src/kit.js';
 
 const NIGHT = '#0b1220', STAR = '#fdf6e3', FAINT = '#8fa3c4', GOLD = '#ffcc4d', INK = '#1a1a1a', PAPER = '#faf3e1';
+/** The morning's sky, plain behind the words: the same as --sky in site.css, which stands behind it until it is drawn. */
+export const SKY = '#8bcff5';
+const CLOUD = '#ffffff', CLOUD_FOOT = '#dcedf8', SUN = '#ffd84d', SUN_MIDDLE = '#fff2a8';
+/** The hills and the cottage on them, by night and on a morning. */
+const HILLS = {
+  night: { far: '#25385f', mid: '#17294a', near: '#0d1930', house: { wall: '#17294a', roof: '#17294a', chimney: '#17294a', window: GOLD, glint: '#ffe08a', smoke: '#3d5378' } },
+  day: { far: '#9cd58a', mid: '#6cbb62', near: '#4a9a4a', house: { wall: '#faf3e1', roof: '#c4543c', chimney: '#8f3b2b', window: '#2c4c84', glint: '#5b84c4', smoke: '#ffffff' } }
+};
 
 /** A band of sky from y0 to y1 through `stops` ([[0 to 1, '#rrggbb'], ...]), each colour dithered into the next. */
 function sky(px, w, y0, y1, stops) {
@@ -85,19 +93,57 @@ function pines(px, tops, colour, seed, every = 23) {
   }
 }
 
-/** A cottage with a lit window, and smoke from its chimney that is gone before it comes within CLEAR of the words (`quiet`). */
-function cottage(px, x, y, t, wall, still, quiet = []) {
-  px.rect(wall, x, y - 9, 14, 9);
-  for (let i = 0; i < 6; i++) px.rect(wall, x - 1 + i, y - 10 - i, 16 - 2 * i, 1);
-  px.rect(wall, x + 10, y - 17, 2, 5);
-  px.rect(GOLD, x + 3, y - 6, 3, 3);
-  px.rect('#ffe08a', x + 3, y - 6, 1, 1);
-  px.rect(GOLD, x + 9, y - 6, 2, 3);
+/**
+ * A cottage, its walls, roof and chimney in `house`'s colours (at night all one, with its windows lit), and smoke
+ * from its chimney that is gone before it comes within CLEAR of the words (`quiet`).
+ */
+function cottage(px, x, y, t, house, still, quiet = []) {
+  px.rect(house.wall, x, y - 9, 14, 9);
+  px.rect(house.chimney, x + 10, y - 17, 2, 5);
+  for (let i = 0; i < 6; i++) px.rect(house.roof, x - 1 + i, y - 10 - i, 16 - 2 * i, 1);
+  px.rect(house.window, x + 3, y - 6, 3, 3);
+  px.rect(house.glint, x + 3, y - 6, 1, 1);
+  px.rect(house.window, x + 9, y - 6, 2, 3);
   if (still) return;
   for (let k = 0; k < 3; k++) {
     const age = (t * 0.35 + k / 3) % 1;
     const sx = x + 10 + Math.round(Math.sin(age * 5 + k) * 2 + age * 3), sy = y - 19 - Math.round(age * 12);
-    if (!amongWords(quiet, sx, sy + ROOM - CLEAR, 2)) px.rect('#3d5378', sx, sy, 2, 2);
+    if (!amongWords(quiet, sx, sy + ROOM - CLEAR, 2)) px.rect(house.smoke, sx, sy, 2, 2);
+  }
+}
+
+/** Whether all of the rectangle x, y, w, h lies clear of the words (`quiet`). */
+const clearOf = (quiet, x, y, w, h) => Array.from({ length: h }, (_, k) => y + k).every((row) => !amongWords(quiet, x, row, w));
+
+/**
+ * The morning's clouds, still, in a sky w wide from `top` to `bottom`: each where all of it stands clear of the words
+ * (`quiet`), and none on the sky's top two rows, as no star is. Not drifting: one going behind the words would vanish.
+ */
+function clouds(px, w, top, bottom, seed, quiet = []) {
+  const most = Math.max(1, Math.round(w / 60));
+  for (let i = 0, drawn = 0; i < 40 && drawn < most; i++) {
+    const cw = 12 + Math.floor(rand(seed + i * 3.1) * 14), x = Math.floor(rand(seed + i * 1.7) * (w + cw)) - cw;
+    const y = top + 3 + Math.floor(rand(seed + i * 2.3 + 1) * Math.max(1, bottom - top - 9));
+    if (!clearOf(quiet, x - 1, y - 2, cw + 2, 8)) continue;
+    px.rect(CLOUD, x, y + 2, cw, 3);
+    px.rect(CLOUD, x + 2, y, Math.floor(cw * 0.55), 3);
+    px.rect(CLOUD, x + Math.floor(cw * 0.45), y - 1, Math.floor(cw * 0.35), 3);
+    px.rect(CLOUD_FOOT, x, y + 4, cw, 1);
+    drawn++;
+  }
+}
+
+/** The morning sun, near the top right of a sky w wide, where it stands clear of the words (`quiet`); else none. */
+function sun(px, w, quiet = []) {
+  const r = 6, cx = w - Math.max(r + 8, Math.round(w * 0.12)), cy = r + 6;
+  if (cx - r < 0 || !clearOf(quiet, cx - r - 1, cy - r - 1, 2 * r + 3, 2 * r + 3)) return;
+  for (let y = -r; y <= r; y++) {
+    const half = Math.round(Math.sqrt(r * r - y * y));
+    px.rect(SUN, cx - half, cy + y, half * 2 + 1, 1);
+  }
+  for (let y = -3; y <= 2; y++) {
+    const half = Math.round(Math.sqrt(9 - (y + 0.5) ** 2));
+    px.rect(SUN_MIDDLE, cx - 1 - half, cy - 1 + y, half * 2, 1);
   }
 }
 
@@ -196,27 +242,37 @@ const WAKE_S = 4;         // how long sleeping Reelie stays awake when pressed
 const FILM = 11;          // how far in from the top and the foot of the cinema its strips of film reach (.cinema in site.css)
 
 export const SCENES = {
-  // the top of the home page: night, with dawn on its way, and the page itself as the nearest hill
-  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0 } = {}) {
-    // the sky is plain behind the words (and round the player), and glows only below the words, low down behind the hills
+  // the top of the home page: a morning, the page itself the nearest hill; on Dark paper (`day` false) night, with dawn
+  // on its way
+  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false } = {}) {
+    // the sky is plain behind the words (and round the player), and glows (or, on a morning, pales) only below the
+    // words, low down behind the hills
     const horizon = h - 32, words = Math.max(0, ...said.map(([, y, , qh]) => y + qh));
     const glow = Math.max(14, Math.min(44, horizon - words));
-    px.rect(NIGHT, 0, 0, w, horizon - glow);
-    sky(px, w, horizon - glow, horizon + 2, [[0, NIGHT], [0.26, '#152748'], [0.46, '#2c4c84'], [0.62, '#544b8d'], [0.76, '#a2587e'], [0.9, '#ee8a5f'], [1, '#ffc46b']]);
-    stars(px, w, horizon - 20, t, 3, plainUnderTheTop(quiet));
-    shootingStar(px, w, horizon - glow, t, { still, quiet });
+    if (day) {
+      px.rect(SKY, 0, 0, w, horizon - glow);
+      sky(px, w, horizon - glow, horizon + 2, [[0, SKY], [0.4, '#a3dbf8'], [0.75, '#bce6fb'], [1, '#d4f0fd']]);
+      sun(px, w, plainUnderTheTop(quiet));
+      clouds(px, w, 0, horizon - 16, 3, plainUnderTheTop(quiet));
+    } else {
+      px.rect(NIGHT, 0, 0, w, horizon - glow);
+      sky(px, w, horizon - glow, horizon + 2, [[0, NIGHT], [0.26, '#152748'], [0.46, '#2c4c84'], [0.62, '#544b8d'], [0.76, '#a2587e'], [0.9, '#ee8a5f'], [1, '#ffc46b']]);
+      stars(px, w, horizon - 20, t, 3, plainUnderTheTop(quiet));
+      shootingStar(px, w, horizon - glow, t, { still, quiet });
+    }
+    const hills = day ? HILLS.day : HILLS.night;
     const far = ridge(w, horizon + 2, 20, 4), mid = ridge(w, horizon + 12, 16, 9), near = ridge(w, horizon + 22, 13, 2);
-    ground(px, far, '#25385f', h);
-    pines(px, far, '#25385f', 11, 31);
-    ground(px, mid, '#17294a', h);
-    pines(px, mid, '#17294a', 5);
+    ground(px, far, hills.far, h);
+    pines(px, far, hills.far, 11, 31);
+    ground(px, mid, hills.mid, h);
+    pines(px, mid, hills.mid, 5);
     // the cottage stands clear of Reelie and of the widest thing it says over its head (a narrow screen has no room for
     // a bubble beside it), its chimney on the screen
     const at = Math.round(Math.min(w - 40, Math.max(12, w * 0.06))), widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
     const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), at + widest + 2));
-    cottage(px, home, mid[home + 7] + 2, t, '#17294a', still, quiet);
-    ground(px, near, '#0d1930', h);
-    pines(px, near, '#0d1930', 8, 37);
+    cottage(px, home, mid[home + 7] + 2, t, hills.house, still, quiet);
+    ground(px, near, hills.near, h);
+    pines(px, near, hills.near, 8, 37);
     const front = ridge(w, h - 2, 12, 6);
     ground(px, front, paper, h);
     const top = front[at + 13] - 27;
@@ -237,6 +293,15 @@ export const SCENES = {
     px.rect(NIGHT, 0, 0, w, h);
     stars(px, w, h - 2 * FILM, t, 7, quiet, FILM);   // between the strips of film, not in among their holes
     shootingStar(px, w, h - 2 * FILM, t + 5, { still, every: 14, quiet, top: FILM });
+  },
+
+  // round a reel on its own page: a morning's sky, the sun and a few clouds wherever they stand clear of the player,
+  // the box and the words; on Dark paper (`day` false), the cinema's night
+  sky(px, w, h, t, { quiet = [], still = false, day = false } = {}) {
+    if (!day) return SCENES.cinema(px, w, h, t, { quiet, still });
+    px.rect(SKY, 0, 0, w, h);
+    sun(px, w, plainUnderTheTop(quiet));
+    clouds(px, w, 0, h, 13, plainUnderTheTop(quiet));
   },
 
   // the foot of the page: hills, the moon, and Reelie fast asleep

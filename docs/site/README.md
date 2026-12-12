@@ -75,7 +75,7 @@ narrator ([Who reads](#who-reads)).
 | `site/layout.html` | The shell every page shares: the bar across the top, the foot, Make it comfy and the theatre. |
 | `site/pages/*.html`, `*.md` | A page each. The comment at the top holds its `title` and `description`. Plain pages are Markdown. `reel.html` is the page every shared reel is watched on (`/r/<id>`), and `watch.html` the page each of the site's own reels has to be sent by (`/watch/<name>`: the examples in `EXAMPLES`, in `service/site.mjs`, which also writes their posters). |
 | `site/css/site.css` | The whole look. |
-| `site/js/` | `main.js` wakes the page up; `player.js` is the player; `theatre.js` plays a reel over the page; `shots.js` draws reel pictures as illustrations; `scenery.js` and `landscape.js` draw the night scenes; `comfort.js` is Make it comfy; `boot.js` runs before the page is drawn, to put its settings back, to say whether this device has reels of its own (for the home page's greeting), and to keep the bar across the top on one row; `signal.js` is the test card on a page that is not there; `maker.js` writes what to say to Claude; `watch.js` is the page a shared reel is watched on; `send.js` copies words and passes a reel on; `count.js` counts visits with Google Analytics, where the service says to; `ruler.js` is the reading ruler; `pace.js` is the clock that lets Peter read slower or quicker; `sprites.js` is the site's own pixel art. |
+| `site/js/` | `main.js` wakes the page up; `player.js` is the player; `theatre.js` plays a reel over the page; `shots.js` draws reel pictures as illustrations; `scenery.js` and `landscape.js` draw the scenes behind the bands of sky and night (a morning on every paper but Dark); `comfort.js` is Make it comfy; `boot.js` runs before the page is drawn, to put its settings back, to say whether this device has reels of its own (for the home page's greeting), and to keep the bar across the top on one row; `signal.js` is the test card on a page that is not there; `maker.js` writes what to say to Claude; `watch.js` is the page a shared reel is watched on; `send.js` copies words and passes a reel on; `count.js` counts visits with Google Analytics, where the service says to; `ruler.js` is the reading ruler; `pace.js` is the clock that lets Peter read slower or quicker; `sprites.js` is the site's own pixel art. |
 | `site/js/menu.js` | The menu a Menu button opens, where the bar across the top has no room for its links (`boot.js` decides): the same links as big rows, with Make it comfy and the way to add Pixel Reel to Claude. A link added to the bar goes in the menu too (a test says so). |
 | `site/js/aloud.js` | Press words to hear them: works out what a press reads (never a button, a link or a player), and says it with the browser's own voice a sentence at a time, at the pace chosen. It takes its turn with the players, so only one thing talks. |
 | `site/js/qr.js` | Makes a QR code from an address, with nothing loaded from anywhere else. The service draws it into a page where the page says `{{scan}}`: the code that opens the page about the phone. |
@@ -218,7 +218,8 @@ No test can see how a page is laid out, so [`scripts/site-fit.js`](../../scripts
 does it in a browser: paste it into the console of a page, at a phone's width and at a
 laptop's, and it tries all 27 settings of Make it comfy and says where the bar across the
 top is on two rows, where a word is cut in two, where words sit on a pattern in one of the
-night scenes, and where the page is wider than the screen. It opens each panel that lies
+scenes (the morning's clouds and sun, the night's stars), and where the page is wider than the
+screen. It opens each panel that lies
 over the page (the menu, Make it comfy, a reel over the page) and checks those the same way. Fix a layout it complains about by letting it reflow (a `flex-basis` or a column
 width in `ch`, which grows with the letters), not by a rule for one size of screen.
 
@@ -6807,3 +6808,35 @@ they were not checked by speech-to-text this time.
 | Top: a reel's end on a computer for whoever made it, before (left: Copy link, and Copy link, Download video and Save under the reel) and now (right: Send it, and Send it and Save under the reel). Middle: Send it pressed on a computer: its panel. Below, on a 390 phone: before, now, and the panel where a phone's own way of sending fails. |
 | --- |
 | ![Seven pictures of a Pixel Reel reel's page at night, at the end of the reel Why the sky is blue. Top left, a computer before: over the picture That is your reel. with a gold Copy link and a white Make another; beside it the box headed Ask more about it, with Make a simpler one and Make a shorter one; under the reel Copy link, Download video and Save. Top right, the same now: the end's gold button says Send it, and under the reel only Send it and Save. Middle, the same page dimmed, and from the right a cream panel headed Link copied, with a Close button and four rows, each with a small picture: WhatsApp, Email, Download video and Print the pictures; under them a QR code with Watch it on your phone and Point its camera at this square. Bottom, three phone pictures: the end before (Copy link, Make another), the end now (Send it, Make another), and the panel filling the phone, headed Link copied, with the same four rows and no code.](log/v340-send-it.jpg) |
+
+### Version 341
+
+- **The colours: a morning for the top of the home page and round a reel, night kept inside the
+  player.** The seventh step of the site flow report's Direction A, and its third question,
+  which Olly answered morning. The top of the home page was night, with dawn coming up behind
+  the hills, and so was the band round a reel on its own page. Now, on every paper but Dark,
+  both are a morning: a plain blue sky behind the words (`--sky`), paler towards green hills
+  with a cottage with a red roof and white smoke, clouds and a sun wherever they stand clear of
+  the words, as the stars did (`SCENES.hero` and `SCENES.sky` with `day`, in `landscape.js`),
+  and Reelie on the paper's hill. The words are the page's ink, standing on the column as on
+  paper. "Don't read it." is marked in gold with the ink's words, its gold out past the column
+  as a button's face is. The box is the paper's card: its line white and framed in ink, its
+  things to try and the three Drawings in the paper's tint, framed in a line of the tint's own
+  for each paper (`--tint-line`), and the Drawing chosen in ink, as it was cream at night: gold
+  stays for what to press, and Medium in gold was brighter than Make it. Marks that were gold
+  (the arrow of Your newest reel, what Save said) are ink, as gold on the blue hardly showed
+  (1.1 to 1). The player, the bar across the top, the examples' cinema, the reel over the page
+  and the foot of every page, with Reelie asleep, stay night. On Dark paper, chosen or the
+  phone's own, all of it is the night it was: the box's colours are named once (`--box`,
+  `--box-ink` and the rest) and Dark paper gives them their night values. While checking it,
+  the examples' heading for someone with reels of their own, "Something new to watch", was cut
+  in two at 320 wide with the biggest OpenDyslexic: it now shrinks with the screen there, as a
+  reel's sheet's title does. Looked at in Chromium at 390 by 844, 320 by 700, 1280 by 800 and
+  1366 by 650, on the home page for someone new and someone coming back, a made reel's page for
+  whoever made it and whoever was sent it, an example's page, and the home page on Dark paper:
+  `scripts/site-fit.js` (all 27 settings, plain sky behind every word) and
+  `scripts/site-press.js` all well. Not on a real phone.
+
+| Before (left) and now (right) at 1280 by 800: the top of the home page, and a made reel's page for whoever made it. Below, on a 390 phone: the home page before and now, then a reel's page before and now. |
+| --- |
+| ![Eight pictures of Pixel Reel. Top, the home page on a computer: on the left, before, Watch it. Don't read it. in cream and gold on a starry night, the box under it in navy; on the right, now, the same words in dark ink on a light blue sky with white clouds and a yellow sun, Don't read it. on a gold band, and the box cream with a white line to write in framed in black, Medium picked out in black. Middle, a reel's page on a computer: on the left the dark player and the navy box beside it on the night; on the right the same dark player with the box beside it cream, on the blue sky. Bottom, four phone pictures: the home page at night and in the morning, with green hills and a red-roofed cottage at its foot; then a reel's page at night and in the morning.](log/v341-morning.jpg) |
