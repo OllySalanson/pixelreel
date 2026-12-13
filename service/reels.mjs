@@ -10,7 +10,7 @@ import { reelFromData } from '../src/format.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { staysAhead } from './ahead.mjs';
-import { withPictures } from './bank.mjs';
+import { withPicturesThatFit } from './bank.mjs';
 import { DRAWS } from './drawer.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
@@ -792,12 +792,24 @@ export class Reels {
     const inTime = Promise.race([how.waits === 'first' ? Promise.all(firsts) : all, this.wait(how.wait * 1000)]).then(() => inTurn(async () => {
       const raw = await this.reel(id);
       if (!raw || !(await this.status(id))) return;   // deleted meanwhile
-      if (Object.keys(pictures).length) await this.store.put(`reels/${id}/reel.json`, JSON.stringify(withPictures(raw, pictures)));
+      if (Object.keys(pictures).length) await this.store.put(`reels/${id}/reel.json`, JSON.stringify(this.fitted(id, raw, pictures)));
       const late = drawing.names.filter((name) => !Object.hasOwn(pictures, name));
       if (late.length) this.log(`${id}: not drawn in time, or not at all: ${late.join(', ')}`);
       await this.update(id, { drawing: undefined });
     }, 'put its drawn pictures in'));
     return { inTime, pictures };
+  }
+
+  /**
+   * Reel `id` (`raw`) with the pictures drawn for it in place of what stood for them, so far as
+   * it still plays (withPicturesThatFit in bank.mjs): a drawing too wide to stand where its card
+   * stood has it or its neighbour step aside, or else is left out, and the service's log says which.
+   */
+  fitted(id, raw, pictures) {
+    const { raw: fitted, moved, unfit } = withPicturesThatFit(raw, pictures);
+    for (const { id: who, from, to, name } of moved) this.log(`${id}: moved ${who} from ${from} to ${to}, to make room for ${name}`);
+    for (const name of unfit) this.log(`${id}: ${name} keeps what stood for it: its drawing does not fit where it stands`);
+    return fitted;
   }
 
   /**
@@ -879,7 +891,7 @@ export class Reels {
           if (looked) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== written, wishes: looked.wishes });
           // now the voice has a length, the pictures are timed to it: the page, the player in the chat and the video all play this.
           // A picture that was drawn too late to wait for is in by now, more often than not: it goes in too.
-          const manifest = await this.manifest(id), raw = paceReel(withPictures(await this.reel(id), drawn.pictures), manifest);
+          const manifest = await this.manifest(id), raw = paceReel(this.fitted(id, await this.reel(id), drawn.pictures), manifest);
           await this.store.put(`reels/${id}/reel.json`, JSON.stringify(raw));
           const reel = reelFromData(raw), clipFor = clipLookup(manifest);
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);

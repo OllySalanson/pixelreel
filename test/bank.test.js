@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems } from '../src/stage.js';
-import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, STAND_IN, trimmed, withPictures } from '../service/bank.mjs';
+import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { bankFaults, brief, gaveUp, home, listNames, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
@@ -214,6 +214,27 @@ describe('a reel and the bank', () => {
     const alone = withPictures(fill(reel(stage([{ id: 'f', is: 'farmer', spot: 'left' }])), bank()).raw, { farmer: 'person' });
     assert.equal(alone.drawings, undefined, 'a reel with no drawings left carries none');
     assert.deepEqual(withPictures(alone, {}), alone);
+  });
+
+  it('puts in only the drawings that leave the reel playable, stepping a thing aside where that mends it', () => {
+    const wide = (cols) => ({ rows: Array.from({ length: 12 }, () => 'k'.repeat(cols)) });
+    // a capsule and a lander as cards side by side in the first scene; in the second the capsule has nowhere to step, nor the lander
+    const { raw } = fill(reel(
+      stage([{ id: 'c', is: 'capsule', spot: 'left' }, { id: 'l', is: 'lander', spot: 'middle' }]),
+      stage([{ id: 'c', is: 'capsule', spot: 'far-left' }, { id: 'r', is: 'buggy', spot: 'left' }, { id: 'b', is: 'bee', spot: 'middle' }])
+    ), bank());
+    const before = structuredClone(raw);
+    const fits = withPicturesThatFit(raw, { capsule: wide(26), lander: wide(20), buggy: wide(20), 'no-such': wide(4) });
+    assert.deepEqual(raw, before, 'the reel given is not changed');
+    assert.ok(reelFromData(fits.raw), 'and the one given back plays');
+    assert.deepEqual(fits.moved, [{ id: 'l', from: 'middle', to: 'right', name: 'lander' }], 'the lander stepped aside, away from the edge');
+    assert.deepEqual(fits.unfit, ['buggy'], 'the buggy had nowhere to go: the bee stands in the way, and the capsule at the edge');
+    assert.deepEqual([fits.raw.drawings.capsule, fits.raw.drawings.lander, fits.raw.drawings.buggy], [wide(26), wide(20), STAND_IN]);
+    assert.deepEqual(fits.raw.scenes.map((scene) => scene.picture.things.map((th) => th.spot)), [['left', 'right'], ['far-left', 'left', 'middle']]);
+    // what everything is put in as it is, as withPictures does
+    assert.deepEqual(withPicturesThatFit(raw, { capsule: wide(8), lander: 'person' }).raw, withPictures(raw, { capsule: wide(8), lander: 'person' }));
+    const broken = { ...raw, title: '' };
+    assert.deepEqual(withPicturesThatFit(broken, { capsule: wide(26) }), { raw: withPictures(broken, { capsule: wide(26) }), moved: [], unfit: [] }, 'one that never played gets them all: there is nothing to keep');
   });
 });
 

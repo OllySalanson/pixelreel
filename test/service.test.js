@@ -825,6 +825,40 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual((await reels.reel(made.id)).drawings, { 'tea-bag': { rows: TEA_BAG } });
   });
 
+  // A drawing comes in wider than the card that stood for it (a space capsule 26 wide, a lunar lander 20, 12 Dec 2026):
+  // two cards that stood side by side no longer fit, and a reel put together so would never play
+  const wide = (cols, rows) => ({ picture: { rows: Array.from({ length: rows }, () => 'k'.repeat(cols)) }, known: false, seen: 'something else' });
+  const drawsWide = { 'space-capsule': wide(26, 22), 'lunar-lander': wide(20, 17) };
+
+  it('moves a thing a spot when a drawing comes in too wide to stand beside it, so the reel still plays', async () => {
+    const said = [];
+    const { reels } = service(drawsWide, { log: (line) => said.push(line) });
+    const made = await reels.create(bees([{ id: 'c', is: 'space capsule', spot: 'left' }, { id: 'l', is: 'lunar lander', spot: 'middle' }]));
+    await reels.idle();
+    assert.equal((await reels.status(made.id)).state, 'ready');
+    const kept = await reels.reel(made.id);
+    assert.doesNotThrow(() => reelFromData(kept));
+    assert.deepEqual(kept.drawings, { 'space-capsule': drawsWide['space-capsule'].picture, 'lunar-lander': drawsWide['lunar-lander'].picture }, 'both drawings are in');
+    assert.deepEqual(kept.scenes[0].picture.things.map((th) => [th.id, th.spot]), [['c', 'left'], ['l', 'right']], 'the lander stepped aside a spot, away from the edge');
+    assert.ok(said.some((line) => line.includes('moved l from middle to right, to make room for lunar-lander')));
+  });
+
+  it('keeps the card for a drawing too wide to stand where it is when nothing can step aside', async () => {
+    const said = [];
+    const { reels } = service(drawsWide, { log: (line) => said.push(line) });
+    const made = await reels.create(bees([
+      { id: 'c', is: 'space capsule', spot: 'far-left' }, { id: 'l', is: 'lunar lander', spot: 'left' },
+      { id: 'b', is: 'bee', spot: 'middle' }, { id: 'k', is: 'kettle', spot: 'right' }, { id: 'h', is: 'house', spot: 'far-right' }
+    ]));
+    await reels.idle();
+    assert.equal((await reels.status(made.id)).state, 'ready', 'the reel is not lost for one drawing');
+    const kept = await reels.reel(made.id);
+    assert.doesNotThrow(() => reelFromData(kept));
+    assert.deepEqual([kept.drawings['space-capsule'], kept.drawings['lunar-lander']], [drawsWide['space-capsule'].picture, STAND_IN], 'the capsule is drawn; the lander keeps its card');
+    assert.deepEqual(kept.scenes[0].picture.things.map((th) => th.spot), ['far-left', 'left', 'middle', 'right', 'far-right'], 'and nothing moved');
+    assert.ok(said.some((line) => line.includes('lunar-lander keeps what stood for it: its drawing does not fit where it stands')));
+  });
+
   it('has the critic look at the reel once its pictures are drawn, and keeps them in what it mends', async () => {
     const looked = [];
     const critic = async (raw) => {
