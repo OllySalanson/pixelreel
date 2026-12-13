@@ -2042,7 +2042,7 @@ describe('the service over HTTP', async () => {
       const html = await res.text();
       assert.equal(html.match(/<h1[ >]/g)?.length, 1, `${path} has one main heading`);
       assert.doesNotMatch(html, /\{\{|<!--/, `${path} has no placeholders or notes left in it`);
-      assert.match(html, /<meta name="robots" content="noindex, nofollow">/, `${path} asks not to be listed, while Pixel Reel is by invitation`);
+      assert.match(html, /<meta name="robots" content="noindex, nofollow">/, `${path} asks not to be listed, until PIXELREEL_LISTED is set`);
     }
     const claude = await (await fetch(`${local}/claude`)).text();
     assert.match(claude, /<code class="address" id="address">https:\/\/reels\.example<wbr>\/mcp<\/code>/);

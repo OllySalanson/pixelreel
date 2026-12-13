@@ -161,9 +161,9 @@ the service's own computer, and the critic's look costs about 5 US cents a reel 
 `PIXELREEL_CRITIC_PER_DAY`, 100). Olly's call, before publishing.
 
 **Listed in search engines.** The website still asks search engines not to list it
-(`PIXELREEL_LISTED` is off), as Pixel Reel is by invitation. The directory needs the privacy
-and documentation pages to be public, which they are (anyone can open them); being listed in
-search engines is not asked for.
+(`PIXELREEL_LISTED` is off) until Olly chooses to have it listed, though Pixel Reel is open to
+everyone. The directory needs the privacy and documentation pages to be public, which they are
+(anyone can open them); being listed in search engines is not asked for.
 
 ## The form, filled in
 

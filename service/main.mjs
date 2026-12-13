@@ -11,7 +11,7 @@
 // make between them, as they all call from the few addresses in PIXELREEL_CLAUDE_ADDRESSES
 // (default Anthropic's published ones).
 // PIXELREEL_LISTED=1 lets search engines list the website (never the reels); without it every
-// page asks them not to, for as long as Pixel Reel is by invitation. Unless NODE_ENV is
+// page asks them not to (Olly's call when to list it). Unless NODE_ENV is
 // production (as it is in the image), browsers check for a newer copy of the site's files
 // every time, so a change shows on the next reload. PIXELREEL_TRY=1 switches on Make it
 // right here, where the service has Claude write a reel for a visitor (it needs a credential

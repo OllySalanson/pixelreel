@@ -114,8 +114,8 @@ that was meant (`addressMeant` in `service/site.mjs`: `/r/<id>.` to `/r/<id>`, `
 nothing: an address that is not near one of the site's own gets the usual "Nothing here",
 and anything else under `/r/` gets "No reel here", which says the link may not be right.
 
-Search engines are asked to keep out (`noindex`, and `/robots.txt`) for as long as Pixel
-Reel is by invitation. `PIXELREEL_LISTED=1` lets them list the website. Reels are never
+Search engines are asked to keep out (`noindex`, and `/robots.txt`) until Olly chooses to
+have the website listed. Pixel Reel is open to everyone; `PIXELREEL_LISTED=1` lets them list it. Reels are never
 listed: every `/r/` answer says `noindex`.
 
 ## On a phone's home screen
@@ -7159,3 +7159,15 @@ they were not checked by speech-to-text this time.
 | On a 390 phone, now. |
 | --- |
 | ![The box on a phone: Rent letter.docx with its page and X, It goes to Claude to write your reel. Pixel Reel does not keep it. over three lines, A question about it, the paperclip, the microphone and Make it in gold, and under the box Free, No sign-up and Gone in 30 days.](log/v356-word-document-phone.jpg) |
+
+### Version 357
+
+- **Nowhere says "By invitation" now.** The press kit's "Where it is now" said "Early days. By
+  invitation, for now.", and someone planning from it took Pixel Reel to be closed. Pixel Reel is
+  open to everyone, so it says "Early days. Open to everyone." (Olly, 13 Dec 2026), and a test
+  keeps every page from saying anything of an invitation. Whether search engines may list the
+  website is a separate call and has not changed: `PIXELREEL_LISTED` is still off.
+
+| The press kit's facts at 1280 by 800, before (top) and now (bottom). |
+| --- |
+| ![Two strips of the press kit's facts on cream. Top, before: The code, The player and its tools are open source, under the MIT licence., and beside it Where it is now, Early days. By invitation, for now. Bottom, now: the same, but Where it is now says Early days. Open to everyone.](log/v357-open-to-everyone.jpg) |
