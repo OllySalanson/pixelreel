@@ -523,7 +523,8 @@ gives back a `key` with its id, which the service keeps only the hash of; `DELET
 with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. Having
 a reel's link is enough to watch it, never to delete it. The connector keeps the same rule:
 `make_reel` gives Claude the reel's key (once, in its result), and `delete_reel` takes it.
-Reels made through the connector before 5 Dec 2026 have no key, so they go only after their 30 days.
+Reels made through the connector before 5 Dec 2026 have no key, so nobody can delete one through
+the service: only by removing its folder from the store.
 
 What can be known before Claude is asked is said under the panel's button, before the
 visitor leaves the page: a file Pixel Reel cannot read, too much of it, a PDF too long to
@@ -979,10 +980,9 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
 - **The service makes each of them once itself**, when it first starts with
   `PIXELREEL_READY=1` (the image has it): written by the same writer from the one note, with
   the most drawing there is (High, [bank.md](bank.md)), looked at by the critic, recorded,
-  and its video made. Each is kept under `saved/` in the store, which the bucket's 30-day
-  rule does not reach.
+  and its video made. Each is kept under `saved/` in the store.
 - **A press gives the visitor a reel of their own, copied from the kept one**: their own
-  address, their own key to delete it with, kept 30 days from that day like any reel.
+  address, their own key to delete it with, kept until they delete it like any reel.
   Nothing is written, drawn or recorded, so `/try` answers with a reel that is ready and its
   page opens on Play, with its video there to share. It counts towards neither the visitor's
   hour nor the day's, which are caps on what Claude costs: so they still play once either is
@@ -1044,10 +1044,9 @@ made, so the next to type it does not wait (`Saved.later`):
   be matched to it ([A question that means the same](#a-question-that-means-the-same)): never
   the notes as typed, the key or who asked. The asker's reel
   stays their own, and deleting it leaves the copy.
-- **How long.** 30 days from the day it was made, as a reel is. One past its time is not
-  given and goes when it is next asked for; every start clears the rest (`sweep`), with any
-  made by the reel maker as it was before (another print). The bucket's own 30-day rule is
-  on `reels/`, so this is the only thing that removes them.
+- **How long.** Until the reel maker changes: one made by the reel maker as it was before
+  (another print) is not given, and every start clears them (`sweep`). Nothing else removes
+  them. (Until 13 Dec 2026 they also went 30 days after they were made, as reels did.)
 - **Drawing.** A kept reel says how much drawing it was made with. It is not given to
   somebody who asked for more (High, of one made at Medium): theirs is made, and takes its
   place. A thing to try is made at High, so it answers everybody.
@@ -1133,7 +1132,14 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
 - The reel as it was sent (with its pictures timed to the voice), its recordings and its video. Nothing else: no
   accounts, no names, no addresses.
 - Each reel has a random 22-character id, so only people with its link can watch it.
-- Reels are deleted after 30 days, or at once with `delete_reel` by whoever made them.
+- A reel is kept until whoever made it deletes it: with `delete_reel` in Claude, or under Your
+  reels on the website (`DELETE /r/<id>` with its key). Nothing deletes reels by time. Until
+  13 Dec 2026 every reel was deleted 30 days after it was made (the service's hourly `sweep`
+  and the bucket's own rule on `reels/`); Olly saw no need (13 Dec 2026). How long a reel is
+  kept may later be one of the things a larger account gets (longer or permanent keeping), once
+  the accounts are worked out with the business plan; there are no accounts yet, and nothing
+  of that is built. A reel made before then still has an `expires` in its `status.json`, which
+  `Reels.status` drops, so it is kept like any other.
 - The home page's things to try are reels of the service's own, kept under `saved/` for as
   long as they are offered ([Things to try, kept ready](#things-to-try-kept-ready)). They
   were asked for by nobody, so they hold nothing of anybody's. A visitor who presses one is
@@ -1149,8 +1155,7 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
   only the people on a site's list ever see, are kept in the same place under `bottles/`,
   each with a screenshot of the page and the browser it was left from, with the sites, their
   people (names and email addresses) and a hash of each person's key. Only the admin key, or
-  Olly's own, lists them. The bucket's 30-day rule is for `reels/` only, so they stay until
-  deleted. The emails it sends them (an invitation, a sign-in link, word that a note is
+  Olly's own, lists them. They stay until deleted. The emails it sends them (an invitation, a sign-in link, word that a note is
   done) go through Resend once it has a key (docs/deploy.md), so Resend sees each person's
   address and the email; until then none is sent.
 

@@ -1,5 +1,5 @@
 // The reels the service makes: each is checked, given an id nobody can guess, recorded in
-// the background, and deleted after KEEP_DAYS. One job runs at a time, since recording a
+// the background, and kept until whoever made it deletes it. One job runs at a time, since recording a
 // voice and drawing a video both keep a processor busy. Everything lives in the store
 // (store.mjs); a job copies what it needs to a folder of its own and puts the results back.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -19,9 +19,6 @@ import { narrationMs, timeline } from '../src/timing.js';
 import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { NOTE_MAX } from '../site/js/given.js';
 import { frameLayout } from '../scripts/video.mjs';
-
-/** How long a reel is kept before it is deleted, unless someone deletes it sooner. */
-export const KEEP_DAYS = 30;
 
 /**
  * How long a reel waits for the critic once Peter has finished it, in seconds. The critic
@@ -162,8 +159,8 @@ export class Reels {
    * @param {(ms: number) => Promise<void>} [options.wait]   resolves after so long: how long a reel waits for its drawings, and for the critic (CRITIC_WAIT)
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), keepDays = KEEP_DAYS, maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, bank = null, drawer = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
-    Object.assign(this, { store, record, video, picture, now, keepDays, maxQueue, languages, narrators, pictures, critic, bank, drawer, wait, videoAfterVoice, log });
+  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, bank = null, drawer = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, pictures, critic, bank, drawer, wait, videoAfterVoice, log });
     this.queue = [];
     this.running = null;
     this.notes = new Map();   // how far each reel that is still being written has got: note()
@@ -185,7 +182,7 @@ export class Reels {
     return reel;
   }
 
-  /** What a reel's status begins as: an id nobody can guess, and the day it will be deleted. */
+  /** What a reel's status begins as: an id nobody can guess, and when it was made. */
   blank(title, state) {
     const created = this.now(), id = newId();
     this.made.add(id);
@@ -196,7 +193,6 @@ export class Reels {
       state,
       seconds: 0,
       created: new Date(created).toISOString(),
-      expires: new Date(created + this.keepDays * 86400000).toISOString(),
       video: 'none'
     };
   }
@@ -572,13 +568,17 @@ export class Reels {
     return place < 0 ? {} : { ahead: place + (this.running ? 1 : 0) };
   }
 
-  /** Where a reel is up to, or null if there is no such reel (or it has expired). */
+  /**
+   * Where a reel is up to, or null if there is no such reel. A reel made when reels were
+   * deleted after 30 days still carries the day it was to go (`expires`): it is kept like
+   * any other, so that day is never handed on.
+   */
   async status(id) {
     if (!isId(id)) return null;
     const bytes = await this.store.get(`reels/${id}/status.json`);
     if (!bytes) return null;
     const status = JSON.parse(bytes);
-    if (Date.parse(status.expires) <= this.now()) return null;
+    delete status.expires;
     return status;
   }
 
@@ -665,21 +665,6 @@ export class Reels {
     this.queue = this.queue.filter((job) => job.id !== id);
     await this.store.remove(`reels/${id}`);
     return true;
-  }
-
-  /** Deletes every reel past its expiry date. Returns the ids deleted. */
-  async sweep() {
-    const gone = [];
-    for (const id of await this.store.folders('reels')) {
-      if (!isId(id)) continue;
-      const bytes = await this.store.get(`reels/${id}/status.json`);
-      const expires = bytes ? Date.parse(JSON.parse(bytes).expires) : 0;
-      if (expires <= this.now() && this.running?.id !== id) {
-        await this.store.remove(`reels/${id}`);
-        gone.push(id);
-      }
-    }
-    return gone;
   }
 
   /**

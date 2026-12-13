@@ -3,8 +3,8 @@
 // button on its page, or by having Pixel Reel on their home screen, where every reel they
 // open is kept for them. A kept reel is three things in the browser's own store: its page,
 // what its player asks the service for (play.json), and its recordings. The service worker
-// (sw.js) answers from them when the service cannot be reached. A kept reel goes when the
-// service's own copy does: on the day it says it is kept until, or sooner if it is deleted.
+// (sw.js) answers from them when the service cannot be reached. A kept reel goes when it is
+// taken off, or when the service says its own copy has been deleted.
 // The top half touches no page, so Node can test it.
 import { deviceName } from './app.js';
 import { askToPlay, haveReel, lengthWords, posterName, showOf } from './reels.js';
@@ -20,7 +20,7 @@ const pathOf = (address) => new URL(address, 'http://reel').pathname;
  * Keeps reel `id` on this device: asks the service for all of it, then puts its page, its
  * recordings and its play.json in the store. Nothing is kept unless all of it can be had:
  * half a reel is no use on a train. A reel kept before is kept afresh, as it is now, and
- * what the older copy alone had is let go. Resolves to { id, title, expires }; throws if
+ * what the older copy alone had is let go. Resolves to { id, title }; throws if
  * the reel is not ready yet, or cannot all be fetched, leaving any older copy as it was.
  */
 export async function keepReel(id, { store = caches, get = fetch } = {}) {
@@ -37,7 +37,7 @@ export async function keepReel(id, { store = caches, get = fetch } = {}) {
   const cache = await store.open(KEPT);
   for (const [file, res] of got) await cache.put(file, res);
   await cache.put(`/r/${id}/play.json`, asked);   // last, as it is what says the reel is kept
-  return { id, title: play.title, expires: play.expires ?? null };
+  return { id, title: play.title };
 }
 
 /** Forgets reel `id`: everything of it that was kept on this device. */
@@ -53,33 +53,30 @@ export async function forgetReel(id, { store = caches } = {}) {
 export const isKept = async (id, { store = caches } = {}) => Boolean(await (await store.open(KEPT)).match(`/r/${id}/play.json`));
 
 /**
- * The reels kept on this device, the newest first: [{ id, title, expires, play }], where
- * `play` is what the service said of the reel. One whose time is up is forgotten, not listed.
+ * The reels kept on this device, the newest first: [{ id, title, play }], where `play` is
+ * what the service said of the reel. Each stays until it is taken off, as the service's own
+ * copy stays until whoever made it deletes it.
  */
-export async function keptReels({ store = caches, now = Date.now() } = {}) {
+export async function keptReels({ store = caches } = {}) {
   const cache = await store.open(KEPT), reels = [];
   for (const request of await cache.keys()) {
     const id = /^\/r\/([^/]+)\/play\.json$/.exec(pathOf(request.url))?.[1];
     if (!id) continue;
     const play = await (await cache.match(request)).json();
-    if (play.expires && Date.parse(play.expires) <= now) await forgetReel(id, { store });
-    else reels.unshift({ id, title: play.title, expires: play.expires ?? null, play });
+    reels.unshift({ id, title: play.title, play });
   }
   return reels;
 }
 
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
-
-/** What a kept reel's poster says under its name: how long it runs, and the day it goes. */
-export const keptWords = (ms, expires) => (expires ? `${lengthWords(ms)}, until ${DAY.format(new Date(expires))}` : lengthWords(ms));
+/** What a kept reel's poster says under its name: how long it runs. */
+export const keptWords = (ms) => lengthWords(ms);
 
 /**
- * What a reel's page says once Save has kept it on `here` ("this computer"): where it went, and until when, as the line under
- * it says it is deleted: "Kept on this computer. It will play with no internet." over "It is deleted on 9 January." read as
- * two answers, kept for good or not (round 154, Lee). The copy goes that day with the service's own (sw.js). Keep it on this
- * computer was a puzzle, so it is Save, and this says where to find it again (Olly, 11 December 2026).
+ * What a reel's page says once Save has kept it on `here` ("this computer"): where it went. Keep it on this computer was a
+ * puzzle, so it is Save, and this says where to find it again (Olly, 11 December 2026). Reels are no longer deleted after
+ * 30 days (Olly, 13 December 2026), so it names no day: the copy stays until it is taken off.
  */
-export const keptSays = (here, expires) => `Saved in Your reels on ${here}${expires ? ` until ${DAY.format(new Date(expires))}` : ''}.`;
+export const keptSays = (here) => `Saved in Your reels on ${here}.`;
 
 /**
  * The button on a made reel's page that keeps it, or lets it go: <button id="watch-keep">,
@@ -90,7 +87,7 @@ function startKeeping(holder) {
   const id = holder.dataset.watch, button = document.getElementById('watch-keep'), says = document.getElementById('watch-keep-says');
   if (!button) return;
   const here = `this ${deviceName(navigator)}`;
-  let kept = false, busy = false, until = null;
+  let kept = false, busy = false;
   // both of its labels are in the button, one unseen (site.css, .btn-two), so it keeps one width: "Remove it from this
   // computer" was wider than the one it took the place of, and pushed Make another reel to a row of its own (round 75, Jo)
   if (button.children.length !== 2) {   // a page kept from before it had them
@@ -102,9 +99,9 @@ function startKeeping(holder) {
   takeIt.textContent = 'Take it off';   // beside the line that says where: Saved in Your reels on this computer
   const show = () => { keepIt.classList.toggle('on', !kept); takeIt.classList.toggle('on', kept); };
   const keep = async () => {
-    ({ expires: until } = await keepReel(id));
+    await keepReel(id);
     kept = true;
-    sayInRow(says, keptSays(here, until));
+    sayInRow(says, keptSays(here));
   };
   holder.addEventListener('reelready', async () => {   // once Peter has recorded every line: a reel can play before
     try {
@@ -114,7 +111,7 @@ function startKeeping(holder) {
     } catch {
       // it could not be kept just now: an older copy is still there, and so is the button, to try again
     }
-    if (kept) sayInRow(says, keptSays(here, until));
+    if (kept) sayInRow(says, keptSays(here));
     show();
     button.hidden = false;
     delete button.dataset.coming;   // on the page of a reel that was being made, it was there out of sight, keeping its room
@@ -171,7 +168,7 @@ export function reelPoster(id, title, kind, words) {
 async function fillShelf(list) {
   const reels = await keptReels().catch(() => []);
   if (!reels.length) return;
-  for (const { id, title, expires, play } of reels) {
+  for (const { id, title, play } of reels) {
     let show;
     try {
       show = showOf(id, play.reel, { clips: play.clips.map((clip) => ({ ...clip, file: pathOf(clip.file) })) });
@@ -179,7 +176,7 @@ async function fillShelf(list) {
       continue;   // kept by an older version of the site, in a shape this one cannot play
     }
     haveReel(show);
-    const item = document.createElement('li'), poster = reelPoster(id, title, 'Yours', keptWords(show.line.total, expires));
+    const item = document.createElement('li'), poster = reelPoster(id, title, 'Yours', keptWords(show.line.total));
     poster.querySelector('canvas').dataset.reel = id;
     item.append(poster);
     list.append(item);

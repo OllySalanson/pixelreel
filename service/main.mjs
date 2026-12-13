@@ -198,8 +198,7 @@ if (writer && process.env.PIXELREEL_READY === '1') {
 }
 const server = createService({ reels, baseUrl, log, limits, writer, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
-// What it does on waking that reads every reel in the store (picking up the jobs a restart cut short, deleting
-// expired reels) comes after, while it answers, and so does the voice, loading all the while (voice.mjs).
+// What it does on waking that reads every reel in the store (picking up the jobs a restart cut short) comes after, while it answers, and so does the voice, loading all the while (voice.mjs).
 const answering = performance.now();
 server.listen(port, () => log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}; answering ${(performance.now() / 1000).toFixed(1)} seconds after starting`));
 if (bank) {
@@ -207,12 +206,6 @@ if (bank) {
   bank.ready().then(() => log(`the picture bank has ${bank.size} pictures${bank.size > seed ? `, ${bank.size - seed} of them drawn here and kept` : ''}`));
 }
 const resumed = await reels.resume().catch((err) => { log(`the jobs a restart cut short could not be picked up: ${err.message}`); return null; });
-const sweep = async () => {
-  const gone = await reels.sweep().catch((err) => { log(`sweep failed: ${err.message}`); return []; });
-  if (gone.length) log(`deleted ${gone.length} expired reel${gone.length === 1 ? '' : 's'}`);
-};
-await sweep();
-setInterval(sweep, 3600_000).unref();
 // what the restart cut short, counted, so the log shows when one really did
 const jobs = (n) => `${n} job${n === 1 ? '' : 's'}`;
 const cutShort = (r) => {

@@ -93,7 +93,7 @@ kept: the bank holds a thing as it is by itself, and nothing shaped by one reel'
 handed to another.
 
 A picture that was known without its name is kept for every later reel, in the store beside
-the reels (`bank/drawn/<name>.json`, which the 30-day delete rule on `reels/` never touches).
+the reels (`bank/drawn/<name>.json`), kept for good.
 Only a name and a drawing are kept, never anything of the reel it was drawn for, and only a
 name that somebody who was not told it said by themselves: a name that was somebody's own
 (a person, a pet, a place) is never said that way, so it is never kept. A drawing nobody

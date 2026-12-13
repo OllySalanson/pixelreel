@@ -136,7 +136,7 @@ async function handleReel(req, res, id, rest, context) {
     // watcher while the voice is still being recorded. It names the reel and points at
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : 'Peter', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', draws: context.reels.drawer ? 'on' : 'off', reelexpires: status.expires ?? '', reelchecked: checkedHtml(status.checked) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : 'Peter', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', draws: context.reels.drawer ? 'on' : 'off', reelchecked: checkedHtml(status.checked) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
       image: `${baseUrl}/r/${id}/card.png`, imagealt: reelPictureAlt(status.title),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
@@ -150,7 +150,7 @@ async function handleReel(req, res, id, rest, context) {
   if (rest === 'play.json') {
     // what a player needs: the reel's own page asks for it, and so does the player inside a
     // chat, from another origin (the chat's frame)
-    const play = { state: status.state, title: status.title, watch: `${baseUrl}/r/${id}`, expires: status.expires };
+    const play = { state: status.state, title: status.title, watch: `${baseUrl}/r/${id}` };
     const clipAt = (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
     if (status.state === 'failed') play.error = status.error;
     if (status.narrator) play.narrator = languageName(status.narrator);   // who reads it, when it is not Peter
@@ -306,7 +306,7 @@ async function handleTry(req, res, context) {
     if (tooMany) { sendJson(res, 429, { error: `No more reels just now. ${tooMany}` }); return; }
     // none kept for its words, one may be for a question that means the same: what checking cost is counted with the reel made instead
     const kept = await context.saved.give(source.notes[0], { effort, onCheck: (cents) => { matched += cents; } });
-    if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, expires: kept.expires, key: kept.key }); return; }
+    if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key }); return; }
     limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
   }
   const refused = limits?.tries.hit(caller);
@@ -332,7 +332,7 @@ async function handleTry(req, res, context) {
   // The visitor goes to the reel's own page at once, and waits there with something to
   // watch. Claude writes the scenes after this request has been answered.
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
-  sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, expires: begun.expires, key: begun.key });
+  sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key });
   const job = writeReel(context, begun.id, source, caller, effort, matched).finally(() => context.writing.delete(job));
   context.writing.add(job);
 }

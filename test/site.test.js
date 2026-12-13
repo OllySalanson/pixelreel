@@ -892,9 +892,9 @@ describe('making a reel starts on the home page', () => {
         assert.equal(scenes[step.scene - 1].title, step.title, `${reel}: step ${step.n} is its scene ${step.scene}`);
       }
     }
-    // and a reel is deleted sooner the way the page can: under Your reels here, by asking Claude elsewhere
-    assert.match(here, /<h3>Gone in 30 days<\/h3><p>Or delete it now, under Your reels\.<\/p>/);
-    assert.match(html.how, /<h3>Gone in 30 days<\/h3><p>Or ask Claude to delete it now\.<\/p>/);
+    // and a reel is kept until it is deleted the way the page can: under Your reels here, by asking Claude elsewhere
+    assert.match(here, /<h3>Kept until you delete it<\/h3><p>Delete it any time, under Your reels\.<\/p>/);
+    assert.match(html.how, /<h3>Kept until you delete it<\/h3><p>Ask Claude to delete it any time\.<\/p>/);
     for (const page of [here, html.how]) assert.doesNotMatch(page, /\{\{(howsteps|deletereel)\}\}/);
   });
 
@@ -972,7 +972,7 @@ describe('waiting for a reel that is being made', () => {
     // a sentence kept whole where it fits: the line under a made reel is two
     const css = readFileSync(root('site/css/site.css'), 'utf8'), html = readFileSync(root('site/pages/reel.html'), 'utf8');
     assert.match(css, /\n\.whole \{ display: inline-block; \}/);
-    assert.match(html, /<p id="watch-kept"\{\{keptshown\}\}><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until">\{\{reeluntil\}\}<\/span>\.<\/span><\/p>/);
+    assert.match(html, /<p id="watch-kept"\{\{keptshown\}\}><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
   });
 
   it('never ends a line on the first word of a reel\'s next sentence, nor its name on a word left behind, on a phone', () => {
@@ -1057,11 +1057,11 @@ describe('waiting for a reel that is being made', () => {
     // section under them moved down 169 pixels
     const foot = (values) => /<div class="watch-foot" data-quiet>[\s\S]*?\n {4}<\/div>\n/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea', reelwho: 'Peter', here: 'on', ...values } }))[0];
     const unseen = (html, ...ids) => { for (const id of ids) assert.match(html, new RegExp(`id="${id}"[^>]* hidden>`), id); };
-    const made = foot({ reelstate: 'ready', reelexpires: '2027-01-08T12:00:00.000Z' });
+    const made = foot({ reelstate: 'ready' });
     assert.match(made, /<button class="btn btn-gold" type="button" data-send-it data-send="Tea">Send it<\/button>/);
     assert.doesNotMatch(made, /watch-video|Share video/, 'the video is what Send it sends on a phone, and in its panel on a computer');
     assert.match(made, /id="watch-keep"><span class="on">Save<\/span><span>Take it off<\/span><\/button>/, 'as kept.js names them');
-    assert.match(made, /<p id="watch-kept"><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until">8 January<\/span>\.<\/span><\/p>/);
+    assert.match(made, /<p id="watch-kept"><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
     assert.doesNotMatch(made, /watch-another|watch-again/, 'Make another is at its end, and the remakes are under the box beside it');
     assert.match(made, /id="watch-retry" href="\/#make" hidden>/);
     // a reel being written has nothing to send yet; one being recorded can be sent; what comes once it is made is there, out
@@ -1071,10 +1071,8 @@ describe('waiting for a reel that is being made', () => {
     for (const state of ['queued', 'writing', 'recording']) {
       if (state !== 'writing') assert.match(foot({ reelstate: state }), /data-send="Tea">Send it/, state);
       coming(foot({ reelstate: state }), 'watch-keep', 'watch-kept');
-      assert.match(foot({ reelstate: state }), /<span id="watch-until">30 September<\/span>/, 'the longest day there is, until it is known');
       coming(foot({ reelstate: state, here: 'off' }), 'watch-keep', 'watch-kept');
     }
-    assert.match(foot({ reelstate: 'recording', reelexpires: '2027-01-08T12:00:00.000Z' }), /<p id="watch-kept" data-coming>[\s\S]*<span id="watch-until">8 January<\/span>/, 'or its own day, if it is');
     assert.match(foot({ reelstate: 'failed' }), /data-send="Tea" hidden>Send it/);
     unseen(foot({ reelstate: 'failed' }), 'watch-keep', 'watch-kept');
     unseen(foot({ reelstate: 'gone' }), 'watch-keep', 'watch-kept');
@@ -1087,11 +1085,11 @@ describe('waiting for a reel that is being made', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.watch-foot \[data-coming\], #watch-again\[data-coming\] \{ visibility: hidden; \}/, 'the remakes beside it too, never pressed for a reel not yet made');
     // and they come in their places once it is made, Keep once Peter's last line is in; or go, if it is not made after all
     const script = readFileSync(root('site/js/watch.js'), 'utf8'), keeping = readFileSync(root('site/js/kept.js'), 'utf8');
-    assert.match(script, /for \(const send of sends\) send\.hidden = false;\n[^\n]*\n[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]:not\(#watch-keep\)'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}\n {6}if \(play\.expires\) \{/);
+    assert.match(script, /for \(const send of sends\) send\.hidden = false;\n[^\n]*\n[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]:not\(#watch-keep\)'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}\n {6}document\.getElementById\('watch-kept'\)\.hidden = false;/);
     assert.match(script, /for \(const send of sends\) send\.hidden = true;[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\], #watch-again\[data-coming\]'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}/);
     assert.match(keeping, /show\(\);\n {4}button\.hidden = false;\n {4}delete button\.dataset\.coming;/);
-    // a service that does not write reels, a day it cannot read
-    unseen(foot({ reelstate: 'ready', here: 'off', reelexpires: 'soon' }), 'watch-kept');
+    // a service that does not write reels says the same
+    assert.match(foot({ reelstate: 'ready', here: 'off' }), /<p id="watch-kept">/);
     assert.equal(again({ reelstate: 'ready', here: 'off' }), '<div class="mynotes-again" id="watch-again" hidden>');
     // and the remakes are there from the first too, for whoever made it, with Want one of your own? not: boot.js says who is
     // looking (the test of the box beside a reel)
@@ -1399,8 +1397,8 @@ describe('passing a reel on', () => {
     const reel = readFileSync(root('site/pages/reel.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(reel, /<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}"\{\{sendshown\}\}>Send it<\/button>/);
     assert.match(reel, /<div class="foot-says" data-room="\{\{keeproom\}\}">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>\s*<\/div>/);
-    assert.equal(keptSays('this computer', '2026-09-30T12:00:00.000Z'), 'Saved in Your reels on this computer until 30 September.', 'the room, as the service writes it');
-    assert.match(html.reel, /data-room="Saved in Your reels on this computer until 30 September\."/);
+    assert.equal(keptSays('this computer'), 'Saved in Your reels on this computer.', 'the room, as the service writes it');
+    assert.match(html.reel, /data-room="Saved in Your reels on this computer\."/);
     assert.match(css, /\n\.watch-sent:empty \{ display: none; \}\n/, 'no room otherwise: a phone hands the link on, and says nothing');
     assert.match(css, /\n\.watch-sent\[data-room\]:not\(\[data-room=''\]\):empty \{ display: block; \}/);
     assert.match(css, /\n\.watch-sent\[data-room\]:empty::before \{ content: attr\(data-room\); visibility: hidden; \}/, 'the words themselves, unseen');
@@ -1434,8 +1432,8 @@ describe('passing a reel on', () => {
     const sent = line('Link copied. Now paste it into an email or a message.'), keep = line(), other = line('Too much to take in?', 'label');
     const row = { children: [other, sent, keep] };
     for (const one of [sent, keep, other]) one.parentElement = row;
-    sayInRow(keep, 'Saved in Your reels on this computer until 9 January.');
-    assert.deepEqual([sent.textContent, keep.textContent, other.textContent], ['', 'Saved in Your reels on this computer until 9 January.', 'Too much to take in?']);
+    sayInRow(keep, 'Saved in Your reels on this computer.');
+    assert.deepEqual([sent.textContent, keep.textContent, other.textContent], ['', 'Saved in Your reels on this computer.', 'Too much to take in?']);
     sayInRow(sent, 'Link copied. Now paste it into an email or a message.');
     assert.deepEqual([sent.textContent, keep.textContent], ['Link copied. Now paste it into an email or a message.', ''], 'and Copy link after Save');
     sayInRow(sent, '');
@@ -2580,11 +2578,12 @@ describe('before the page is drawn', () => {
   });
 
   it('says when a device has so many reels that Your reels has a line to find one by', () => {
+    // one listed when reels went after 30 days, past its day, counts as any other: it is still there
     const reels = (n) => JSON.stringify(Array.from({ length: n }, (_, i) => ({ id: `reel-${i}`, expires: i === 0 ? '2000-01-01T00:00:00Z' : null })));
-    assert.equal(boot({ mine: reels(8) }).page.html.dataset.many, 'yes', 'seven still kept, and one long gone');
-    assert.equal(boot({ mine: reels(7) }).page.html.dataset.many, undefined, 'six kept');
-    assert.equal(boot({ mine: reels(7) }).page.html.dataset.mine, 'yes');
-    assert.equal(boot({ mine: reels(1) }).page.html.dataset.mine, undefined, 'the one it had has gone');
+    assert.equal(boot({ mine: reels(7) }).page.html.dataset.many, 'yes', 'seven, one of them long past its old day');
+    assert.equal(boot({ mine: reels(6) }).page.html.dataset.many, undefined, 'six');
+    assert.equal(boot({ mine: reels(6) }).page.html.dataset.mine, 'yes');
+    assert.equal(boot({ mine: reels(1) }).page.html.dataset.mine, 'yes', 'the one it had, past its old day, is still there');
     assert.equal(boot().page.html.dataset.many, undefined);
   });
 
@@ -2745,11 +2744,11 @@ describe('before the page is drawn', () => {
     assert.equal(made(null), undefined);
   });
 
-  it('says whether this device has reels of its own still kept, so the home page has them under the box from the first moment', () => {
+  it('says whether this device has reels of its own, so the home page has them under the box from the first moment', () => {
     const kept = (days) => ({ id: 'abcdefghijklmnopqrstuv', title: 'Tea', expires: new Date(Date.now() + days * 86400000).toISOString() });
-    assert.equal(boot({ mine: JSON.stringify([kept(3)]) }).page.html.dataset.mine, 'yes');
-    assert.equal(boot({ mine: JSON.stringify([{ id: 'abcdefghijklmnopqrstuv' }]) }).page.html.dataset.mine, 'yes', 'one with no day to go is kept');
-    for (const none of [null, '[]', 'not json', '{"id":"x"}', JSON.stringify([kept(-1)]), JSON.stringify([null, 7, { title: 'no id' }])]) {
+    assert.equal(boot({ mine: JSON.stringify([{ id: 'abcdefghijklmnopqrstuv' }]) }).page.html.dataset.mine, 'yes');
+    assert.equal(boot({ mine: JSON.stringify([kept(-1)]) }).page.html.dataset.mine, 'yes', 'one listed when reels went after 30 days, past its old day, is still there');
+    for (const none of [null, '[]', 'not json', '{"id":"x"}', JSON.stringify([null, 7, { title: 'no id' }])]) {
       assert.equal(boot({ mine: none }).page.html.dataset.mine, undefined, String(none));
     }
     // the home page has both what someone new is shown and what someone coming back is, and the stylesheet shows one
@@ -3687,7 +3686,7 @@ describe('the box', () => {
     assert.match(css, /\n\.mynotes-list:empty \{ display: none; \}/, 'so a screen reader is not told of an empty list');
   });
 
-  it('says Free, No sign-up and Gone in 30 days in one line straight under the box, on the home page and to whoever was sent a reel', () => {
+  it('says Free, No sign-up and Delete any time in one line straight under the box, on the home page and to whoever was sent a reel', () => {
     // the wary looked for them at the moment of making, and found them three to six screens down the home page, or not at
     // all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo and Maureen)
     const promises = (page) => [.../<ul class="(promises[^"]*)" aria-label="Good to know">([\s\S]*?)<\/ul>/g.exec(page) ?? []];
@@ -3695,7 +3694,7 @@ describe('the box', () => {
       const [, called, items] = promises(page);
       assert.equal(called, kind, `${name}: on a reel's page, for whoever was sent it only (site.css hides .mynotes-own from whoever made it)`);
       // labels, each with its picture, two to one as the box's pictures are; no sentence of instruction
-      assert.deepEqual([...items.matchAll(/<li><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Gone in 30 days'], name);
+      assert.deepEqual([...items.matchAll(/<li><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Delete any time'], name);
       // straight under the box: after what it says, inside the panel, before the things to try or the remakes
       assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*<ul class="promises/, name);
     }
@@ -4164,10 +4163,9 @@ describe("a reel's own QR code", () => {
     }
   });
 
-  it('says on paper until when a made reel can be heard, and nothing of the kind for a reel of the site\'s own', () => {
-    assert.match(html.reel, /<p class="on-paper" id="sheet-until" hidden>It works until <span><\/span>\.<\/p>/);
-    assert.doesNotMatch(html['watch/offside-rule'], /sheet-until/);
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /getElementById\('sheet-until'\)/, 'the page a reel is watched on fills in the day');
+  it('names no day on paper that a made reel stops working, as it stays until whoever made it deletes it', () => {
+    assert.doesNotMatch(html.reel, /sheet-until|It works until/);
+    assert.doesNotMatch(readFileSync(root('site/js/watch.js'), 'utf8'), /sheet-until|play\.expires/);
   });
 
   it('plays a made reel while Peter is still recording it, as the player in a chat does', () => {

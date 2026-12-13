@@ -206,7 +206,7 @@ If any is flagged, stop and fix it in `service/mcp.mjs` first.
   >
   > Ask for a change ("make the last scene funnier") and only the changed lines are recorded again. Ask for a video to send on WhatsApp. Ask Claude, in the chat where it was made, to delete a reel and it is gone at once, with its recordings. Nobody else can delete it.
   >
-  > There is no account and nothing to sign in to. Reels are deleted after 30 days. Anyone with a reel's link can watch it, so a reel of a letter leaves out names, addresses and account numbers unless asked.
+  > There is no account and nothing to sign in to. A reel is kept until whoever made it deletes it. Anyone with a reel's link can watch it, so a reel of a letter leaves out names, addresses and account numbers unless asked.
   >
   > Pixel Reel keeps only the reel Claude sends: never the chat, files or anything Claude remembers.
 

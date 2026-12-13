@@ -29,7 +29,7 @@ describe('in the Pixel Reel service', () => {
       assert.equal(res.status, 201);
       const { id } = await res.json();
       assert.ok(existsSync(join(tmp, 'service', 'bottles', id, 'note.json')));
-      assert.deepEqual(await reels.sweep(), [], 'the hourly sweep of old reels leaves notes alone');
+      assert.equal(reels.sweep, undefined, 'nothing deletes old reels by time, so nothing near the notes either');
       assert.equal((await fetch(`${base}/bottle/notes`, { method: 'POST', headers: { origin: 'https://elsewhere.example', 'x-bottle-key': KEY }, body: JSON.stringify(note()) })).status, 403);
       assert.equal((await fetch(`${base}/bottle/bottle.js`)).status, 200);
       // the screenshot maker, found through the installed package as the image installs it
@@ -43,7 +43,6 @@ describe('in the Pixel Reel service', () => {
       const { link } = await admin('sites/civ-speak/people', { name: 'Ann', email: 'ann@civspeak.example' });
       assert.match(link, /^https:\/\/civspeak\.example\/#bottle=/);
       assert.deepEqual((await admin('sites')).sites.map((x) => [x.id, x.name]), [['civ-speak', 'Civ Speak'], ['pixelreel', 'Pixel Reel']]);
-      assert.deepEqual(await reels.sweep(), [], 'and the sweep leaves the sites and people alone too');
       assert.equal((await admin('sites')).sites.length, 2);
 
       // Pixel Reel's own page for signing in, kept out of search engines

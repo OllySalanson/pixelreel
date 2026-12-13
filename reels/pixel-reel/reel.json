@@ -180,15 +180,15 @@
     },
     {
       "title": "The small print",
-      "caption": "Free. Private. Gone in 30 days.",
-      "say": "Now for the small print. There isn't much. It's free. Only people with your link can watch. And after thirty days, your reel is gone.",
+      "caption": "Free. Private. Yours to delete.",
+      "say": "Now for the small print. There isn't much. It's free. Only people with your link can watch. And your reel is kept until you delete it.",
       "picture": {
         "type": "list",
         "heading": "THE SMALL PRINT",
         "items": [
           "It's free",
           "Only your link opens it",
-          "Gone after 30 days"
+          "Kept till you delete it"
         ],
         "every": 1.8,
         "start": 2.8

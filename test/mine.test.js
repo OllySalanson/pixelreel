@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { calledMine, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keptDay, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { calledMine, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -10,19 +10,19 @@ const fakeStorage = (kept = {}) => ({
   setItem: (key, value) => { kept[key] = String(value); }
 });
 const id = (n) => `reel${String(n).padStart(18, '0')}`;
-const NOW = Date.parse('2026-11-22T12:00:00Z'), LATER = '2026-12-22T12:00:00.000Z';
+const NOW = Date.parse('2026-11-22T12:00:00Z');
 
 describe('your reels, kept on this device', () => {
   it('lists the reels opened here too, with no key, and puts the one opened last at the top', () => {
     const storage = fakeStorage();
-    rememberMine(storage, { id: id(1), title: 'Mine', expires: LATER, key: 'key-one' }, NOW);
-    rememberMine(storage, { id: id(2), title: 'Mine too', expires: LATER, key: 'key-two' }, NOW + 1000);
+    rememberMine(storage, { id: id(1), title: 'Mine', key: 'key-one' }, NOW);
+    rememberMine(storage, { id: id(2), title: 'Mine too', key: 'key-two' }, NOW + 1000);
     // one someone was sent: on the list, at the top, with no key, so it can be taken off but not deleted
-    let reels = openedMine(storage, { id: id(3), title: 'Sent to me', expires: LATER }, NOW + 2000);
+    let reels = openedMine(storage, { id: id(3), title: 'Sent to me' }, NOW + 2000);
     assert.deepEqual(reels.map((reel) => [reel.id, reel.key]), [[id(3), ''], [id(2), 'key-two'], [id(1), 'key-one']]);
     // opening one made here brings it to the top, and keeps its key and its name
     updateMine(storage, id(1), { name: 'Gas bill' }, NOW + 2500);
-    reels = openedMine(storage, { id: id(1), title: 'Mine', expires: LATER }, NOW + 3000);
+    reels = openedMine(storage, { id: id(1), title: 'Mine' }, NOW + 3000);
     assert.deepEqual(reels.map((reel) => reel.id), [id(1), id(3), id(2)]);
     assert.deepEqual([reels[0].key, reels[0].name, reels[0].made, reels[0].seen], ['key-one', 'Gas bill', NOW, NOW + 3000]);
     assert.deepEqual(openedMine(storage, { id: 'nonsense' }, NOW + 4000).length, 3, 'and nothing that is not a reel');
@@ -31,11 +31,11 @@ describe('your reels, kept on this device', () => {
   it('lists the reels made here, newest first, each with the key that deletes it', () => {
     const storage = fakeStorage();
     assert.deepEqual(readMine(storage, NOW), []);
-    rememberMine(storage, { id: id(1), watch: `/r/${id(1)}`, title: 'Your reel', expires: LATER, key: 'key-one' }, NOW);
-    const reels = rememberMine(storage, { id: id(2), title: '  Tea,\n properly ', expires: LATER, key: 'key-two' }, NOW + 1000);
+    rememberMine(storage, { id: id(1), watch: `/r/${id(1)}`, title: 'Your reel', key: 'key-one' }, NOW);
+    const reels = rememberMine(storage, { id: id(2), title: '  Tea,\n properly ', key: 'key-two' }, NOW + 1000);
     assert.deepEqual(reels, [
-      { id: id(2), title: 'Tea, properly', name: '', key: 'key-two', made: NOW + 1000, seen: 0, expires: LATER },
-      { id: id(1), title: 'Your reel', name: '', key: 'key-one', made: NOW, seen: 0, expires: LATER }
+      { id: id(2), title: 'Tea, properly', name: '', key: 'key-two', made: NOW + 1000, seen: 0 },
+      { id: id(1), title: 'Your reel', name: '', key: 'key-one', made: NOW, seen: 0 }
     ]);
     assert.deepEqual(readMine(storage, NOW + 2000), reels, 'and it is there the next time the page is opened');
     assert.equal(rememberMine(storage, { id: id(1), title: 'Again', key: 'key-one' }, NOW + 3000)[0].id, id(1), 'one remembered twice is listed once, at the top');
@@ -45,7 +45,7 @@ describe('your reels, kept on this device', () => {
 
   it('learns a reel\'s name once it is written, and keeps the name its maker gives it', () => {
     const storage = fakeStorage();
-    rememberMine(storage, { id: id(1), title: 'Your reel', expires: LATER, key: 'k' }, NOW);
+    rememberMine(storage, { id: id(1), title: 'Your reel', key: 'k' }, NOW);
     updateMine(storage, id(1), { title: 'How a mortgage works' }, NOW);
     assert.equal(calledMine(readMine(storage, NOW)[0]), 'How a mortgage works');
     updateMine(storage, id(1), { name: '  The  mortgage one ' }, NOW);
@@ -57,20 +57,20 @@ describe('your reels, kept on this device', () => {
     const before = storage.kept[MINE];
     let writes = 0;
     const counting = { ...storage, setItem: (key, value) => { writes++; storage.setItem(key, value); } };
-    updateMine(counting, id(1), { title: 'How a mortgage works, simply', expires: LATER }, NOW);
+    updateMine(counting, id(1), { title: 'How a mortgage works, simply' }, NOW);
     updateMine(counting, id(9), { title: 'Not mine' }, NOW);
     assert.equal(writes, 0);
     assert.equal(storage.kept[MINE], before);
   });
 
-  it('lets go of a reel past the day it is kept until, one that is forgotten, and the oldest of too many', () => {
-    const storage = fakeStorage();
-    rememberMine(storage, { id: id(1), title: 'Old', expires: '2026-11-23T00:00:00.000Z', key: 'k' }, NOW);
-    rememberMine(storage, { id: id(2), title: 'New', expires: LATER, key: 'k' }, NOW + 1);
-    assert.deepEqual(readMine(storage, Date.parse('2026-11-24T00:00:00Z')).map((reel) => reel.title), ['New']);
+  it('keeps a reel however old, even one listed when reels went after 30 days, and lets go of one that is forgotten, and the oldest of too many', () => {
+    const storage = fakeStorage({ [MINE]: JSON.stringify([{ id: id(1), title: 'Old', key: 'k', made: NOW, expires: '2026-11-23T00:00:00.000Z' }]) });
+    rememberMine(storage, { id: id(2), title: 'New', key: 'k' }, NOW + 1);
+    assert.deepEqual(readMine(storage, Date.parse('2027-11-24T00:00:00Z')).map((reel) => reel.title), ['New', 'Old']);
+    assert.equal(readMine(storage)[1].expires, undefined, 'the day it was to go is forgotten');
     assert.deepEqual(forgetMine(storage, id(2), NOW).map((reel) => reel.title), ['Old']);
     assert.deepEqual(forgetMine(storage, id(7), NOW).map((reel) => reel.title), ['Old']);
-    for (let n = 10; n < 10 + MOST + 5; n++) rememberMine(storage, { id: id(n), title: `Reel ${n}`, expires: LATER, key: 'k' }, NOW + n);
+    for (let n = 10; n < 10 + MOST + 5; n++) rememberMine(storage, { id: id(n), title: `Reel ${n}`, key: 'k' }, NOW + n);
     const reels = readMine(storage, NOW + 100);
     assert.equal(reels.length, MOST);
     assert.equal(reels[0].title, `Reel ${10 + MOST + 4}`);
@@ -78,8 +78,8 @@ describe('your reels, kept on this device', () => {
 
   it('lets reels someone was sent drop off before one they made, whose key is the only way to delete it', () => {
     const storage = fakeStorage();
-    rememberMine(storage, { id: id(1), title: 'My gas bill', expires: LATER, key: 'mine' }, NOW);
-    for (let n = 10; n < 10 + MOST + 5; n++) openedMine(storage, { id: id(n), title: `Sent ${n}`, expires: LATER }, NOW + n);
+    rememberMine(storage, { id: id(1), title: 'My gas bill', key: 'mine' }, NOW);
+    for (let n = 10; n < 10 + MOST + 5; n++) openedMine(storage, { id: id(n), title: `Sent ${n}` }, NOW + n);
     const reels = readMine(storage, NOW + 100);
     assert.equal(reels.length, MOST);
     assert.deepEqual(reels.at(-1), { ...reels.at(-1), title: 'My gas bill', key: 'mine' }, 'still listed, last, with its key');
@@ -93,12 +93,12 @@ describe('your reels, kept on this device', () => {
     assert.deepEqual(readMine(nowhere, NOW), []);
     for (const nonsense of ['{oops', '"words"', '{"a":1}', '[null, 7, {"id":"short"}, {"id":7}]']) assert.deepEqual(readMine(fakeStorage({ [MINE]: nonsense }), NOW), []);
     const odd = readMine(fakeStorage({ [MINE]: JSON.stringify([{ id: id(1), title: 7, name: ['x'], key: 9, made: 'then', expires: 'never' }]) }), NOW);
-    assert.deepEqual(odd, [{ id: id(1), title: 'A pixel reel', name: '', key: '', made: 0, seen: 0, expires: null }]);
+    assert.deepEqual(odd, [{ id: id(1), title: 'A pixel reel', name: '', key: '', made: 0, seen: 0 }]);
   });
 
   it('deletes a reel for good with its key, and only then takes it off the list', async () => {
     const storage = fakeStorage(), asked = [];
-    rememberMine(storage, { id: id(1), title: 'Tea', expires: LATER, key: 'key-one' }, Date.now());
+    rememberMine(storage, { id: id(1), title: 'Tea', key: 'key-one' }, Date.now());
     const [reel] = readMine(storage);
     const answering = (status) => async (address, options) => { asked.push([address, options]); return { status }; };
     assert.equal(await deleteMine(storage, reel, { ask: answering(403) }), 'failed');
@@ -107,7 +107,7 @@ describe('your reels, kept on this device', () => {
     assert.equal(await deleteMine(storage, reel, { ask: answering(200) }), 'deleted');
     assert.deepEqual(asked.at(-1), [`/r/${id(1)}`, { method: 'DELETE', headers: { 'x-reel-key': 'key-one' } }]);
     assert.deepEqual(readMine(storage), []);
-    rememberMine(storage, { id: id(2), title: 'Gone', expires: LATER, key: 'k' }, Date.now());
+    rememberMine(storage, { id: id(2), title: 'Gone', key: 'k' }, Date.now());
     assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: answering(404) }), 'gone');
     assert.deepEqual(readMine(storage), [], 'one that had gone already comes off the list too');
   });
@@ -120,7 +120,7 @@ describe('your reels, kept on this device', () => {
     assert.equal(readMine(storage, NOW)[0].key, 'a+key_1');
     assert.equal(takeKey(storage, { id: id(2), title: 'x' }, '#bottle=abc', NOW), false, 'an address with no key adds nothing');
     assert.equal(takeKey(storage, { id: id(2), title: 'x' }, '#key=', NOW), false);
-    openedMine(storage, { id: id(3), title: 'Sent to me', expires: LATER }, NOW);
+    openedMine(storage, { id: id(3), title: 'Sent to me' }, NOW);
     assert.equal(takeKey(storage, { id: id(3), title: 'Sent to me' }, '#key=k3', NOW), true, 'one opened here before, with no key, takes it');
   });
 });
@@ -128,7 +128,7 @@ describe('your reels, kept on this device', () => {
 describe('a reel whose page was left before Claude named it', () => {
   it('takes its own title from the service once it is written, unless it was renamed', async () => {
     const storage = fakeStorage();
-    for (const n of [1, 2, 3, 4, 5]) rememberMine(storage, { id: id(n), title: n === 5 ? 'Named already' : WRITING_TITLE, expires: LATER, key: `k${n}` }, NOW + n);
+    for (const n of [1, 2, 3, 4, 5]) rememberMine(storage, { id: id(n), title: n === 5 ? 'Named already' : WRITING_TITLE, key: `k${n}` }, NOW + n);
     updateMine(storage, id(2), { name: 'My gas bill' }, NOW + 10);
     const asked = [], id4 = id(4);
     const answers = { [id(1)]: { title: 'Why owls have big eyes' }, [id(3)]: { title: WRITING_TITLE }, [id(4)]: null };
@@ -151,8 +151,8 @@ describe('the home page\'s newest reels', () => {
 
   it('leaves out a reel the service says has gone, and forgets it on this device, as its own page does', async () => {
     const storage = fakeStorage();
-    rememberMine(storage, { id: id(1), title: 'Ready', expires: LATER, key: 'k1' }, NOW);
-    rememberMine(storage, { id: id(2), title: 'Deleted elsewhere', expires: LATER, key: 'k2' }, NOW + 1);
+    rememberMine(storage, { id: id(1), title: 'Ready', key: 'k1' }, NOW);
+    rememberMine(storage, { id: id(2), title: 'Deleted elsewhere', key: 'k2' }, NOW + 1);
     const says = { [id(1)]: { state: 'ready' }, [id(2)]: { state: 'gone' } };
     assert.equal(await dropGone(storage, async (each) => says[each], NOW + 2), true);
     assert.deepEqual(homeList(storage, NOW + 2), [id(1)]);
@@ -161,7 +161,7 @@ describe('the home page\'s newest reels', () => {
 
   it('fills the places gone reels leave with older ones, asking about each, and keeps one it could not ask about', async () => {
     const storage = fakeStorage(), asked = [];
-    for (const n of [1, 2, 3, 4, 5, 6, 7]) rememberMine(storage, { id: id(n), title: `Reel ${n}`, expires: LATER, key: `k${n}` }, NOW + n);
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) rememberMine(storage, { id: id(n), title: `Reel ${n}`, key: `k${n}` }, NOW + n);
     const says = { [id(7)]: { state: 'gone' }, [id(6)]: { state: 'gone' }, [id(4)]: null, [id(3)]: { state: 'gone' } };
     const ask = async (each) => { asked.push(each); return each in says ? says[each] : { state: 'ready' }; };
     assert.equal(await dropGone(storage, ask, NOW + 10), true);
@@ -172,7 +172,7 @@ describe('the home page\'s newest reels', () => {
 
   it('leaves nothing, for someone whose reels have all gone', async () => {
     const storage = fakeStorage();
-    rememberMine(storage, { id: id(1), title: 'Gone', expires: LATER, key: 'k1' }, NOW);
+    rememberMine(storage, { id: id(1), title: 'Gone', key: 'k1' }, NOW);
     assert.equal(await dropGone(storage, async () => ({ state: 'gone' }), NOW + 1), true);
     assert.deepEqual(homeList(storage, NOW + 1), []);
   });
@@ -186,12 +186,11 @@ describe('when the service cannot be reached', () => {
   });
 });
 
-describe('the day a reel is kept until', () => {
-  it('keeps its number and month on one line', () => {
-    // round P5 on a phone: three across on a phone on its side, "Kept until 9 / January"
-    assert.equal(keptDay('2027-01-09T10:00:00Z'), '9\u00a0January');
-    assert.equal(keptDay(Date.UTC(2026, 11, 24, 12)), '24\u00a0December');
-    assert.match(readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8'), /reel\.expires \? `Kept until \$\{keptDay\(reel\.expires\)\}` : ''/, 'on Your reels');
+describe('how long a reel is kept', () => {
+  it('names no day on Your reels: a reel is kept until whoever made it deletes it', () => {
+    const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
+    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \? 'Made by you' : 'Sent to you', ''\)/);
+    assert.doesNotMatch(mine, /Kept until|expires/);
   });
 });
 

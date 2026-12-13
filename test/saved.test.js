@@ -126,7 +126,7 @@ describe('a reel made from a kept copy', () => {
     assert.notEqual(mine.key, yours.key);
     const status = await reels.status(mine.id);
     assert.deepEqual([status.state, status.title, status.scenes, status.seconds, status.video, status.topic], ['ready', 'Why is the sky blue', 2, 14, 'ready', 'science']);
-    assert.ok(Date.parse(status.expires) > Date.now() + 29 * 86400000, 'kept as long as any reel, from the day it was given');
+    assert.equal('expires' in status, false, 'kept as any reel is, until whoever was given it deletes it');
     assert.deepEqual(await reels.reel(mine.id), await reels.reel(first.id));
     assert.deepEqual((await reels.manifest(mine.id)).clips.map((clip) => clip.file), ['clip0.mp3', 'clip1.mp3']);
     assert.equal(String(await store.get(`reels/${mine.id}/audio/clip0.mp3`)), 'ID3 Why is the sky blue? First of all.');
@@ -195,7 +195,7 @@ describe('the things to try, kept ready', () => {
       const res = await tryWith(local, { notes: [typed] });
       assert.equal(res.status, 200);
       const answer = await res.json();
-      assert.deepEqual(Object.keys(answer), ['id', 'watch', 'title', 'expires', 'key']);
+      assert.deepEqual(Object.keys(answer), ['id', 'watch', 'title', 'key']);
       assert.deepEqual([answer.watch, answer.title], [`/r/${answer.id}`, 'How does a plane stay up']);
       const play = await (await fetch(`${local}/r/${answer.id}/play.json`)).json();
       assert.deepEqual([play.state, play.title, play.reel.title, play.clips.length], ['ready', 'How does a plane stay up', 'How does a plane stay up', 2]);
@@ -546,7 +546,7 @@ describe('a question somebody typed', () => {
     assert.deepEqual(await store.folders('saved'), []);
   });
 
-  it('is kept for thirty days, and no longer once the reel maker changes', async () => {
+  it('is kept however long ago it was made, until the reel maker changes', async () => {
     const clock = { now: Date.UTC(2026, 11, 11) };
     const { store, asked, server } = service('typed-days', { kept: { typed: true, now: () => clock.now }, general: () => true });
     const local = await listening(server);
@@ -555,12 +555,10 @@ describe('a question somebody typed', () => {
     clock.now += 29 * DAY;
     await ask();
     assert.equal(asked.length, 1, 'given on the 29th day');
-    clock.now += 2 * DAY;
+    clock.now += 400 * DAY;
     await ask();
-    assert.equal(asked.length, 2, 'written afresh on the 31st, and that one kept in its place');
-    assert.equal(JSON.parse(await store.get(`saved/${keyOf('Why is the sky blue?')}/entry.json`)).at, String(clock.now));
-    await ask();
-    assert.equal(asked.length, 2);
+    assert.equal(asked.length, 1, 'and more than a year on: it no longer goes after 30 days');
+    assert.equal(await server.saved.sweep(), 0, 'nor does a start clear it');
 
     // another reel maker gives none of them out, and clears them away when it starts; a thing to try stays until its new one is made
     await server.saved.keep(TRY_ONE[0], (await ask()).id, { example: true });
@@ -687,7 +685,7 @@ describe('a question that means the same as one kept', () => {
     assert.equal(JSON.parse(await store.get(`daybook/${day()}/${made.id}.json`)).kept, undefined);
   });
 
-  it('is not given one with less drawing than it asks for, nor one past its time, and finds the kept ones after a restart', async () => {
+  it('is not given one with less drawing than it asks for, nor one made by the reel maker as it was, and finds the kept ones after a restart', async () => {
     const clock = { now: Date.UTC(2026, 11, 13) };
     const { judge, asked: checked } = judgeOf();
     const { asked, server } = service('alike-kept', { kept: { typed: true, judge, now: () => clock.now }, general: () => true });
@@ -707,9 +705,11 @@ describe('a question that means the same as one kept', () => {
     assert.ok(await later.give(erupts), 'matched by meaning after a restart');
     assert.deepEqual(checked.map(({ before }) => before), [[tidy(volcano)]], 'set beside the kept question, tidied, and only the one like it');
 
-    clock.now += 31 * DAY;
-    assert.equal(await new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now }).give(erupts), null, 'past its time, nothing is given');
-    assert.equal(await later.sweep(), 3);
-    assert.equal(later.index.size, 0, 'and what is swept goes from the index');
+    clock.now += 400 * DAY;
+    assert.ok(await new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now }).give(erupts), 'more than a year on, still given: nothing goes after 30 days');
+    const changed = new Saved({ reels: server.saved.reels, print: 'another', typed: true, judge, now: () => clock.now });
+    assert.equal(await changed.give(erupts), null, 'made by the reel maker as it was, nothing is given');
+    assert.equal(await changed.sweep(), 3);
+    assert.equal(changed.index.size, 0, 'and what is swept goes from the index');
   });
 });

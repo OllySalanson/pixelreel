@@ -1069,7 +1069,7 @@ describe('a reel that is still being written', () => {
     const written = await reels.write(begun.id, two);
     assert.deepEqual([written.id, written.state, written.title, written.scenes], [begun.id, 'queued', 'Tea', 2]);
     assert.ok(written.seconds > 0);
-    assert.equal(written.expires, begun.expires, 'it is kept from when it was begun');
+    assert.equal(written.created, begun.created, 'it is made from when it was begun');
     const next = await reels.create(tea);
     assert.deepEqual(reels.progress(next.id), { ahead: 1 }, 'one behind it waits its turn');
     await half;
@@ -1467,7 +1467,7 @@ describe('make it right here, over HTTP', () => {
   it('lets whoever made a reel delete it for good, and nobody else', async () => {
     const res = await ask('tea');
     const made = await res.clone().json();
-    assert.deepEqual(Object.keys(made), ['id', 'watch', 'title', 'expires', 'key'], 'they are given a key with it, and what its page will call it');
+    assert.deepEqual(Object.keys(made), ['id', 'watch', 'title', 'key'], 'they are given a key with it, and what its page will call it');
     assert.equal(made.title, 'Your reel');
     await outcome(res);
     const forget = (id, headers = {}) => fetch(`${local}/r/${id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', ...headers } });

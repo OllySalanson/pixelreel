@@ -403,7 +403,7 @@ export function howStepsHtml(here = false) {
 }
 
 /** What Pixel Reel promises whoever makes a reel, each with its picture (src/icons.js), under the box. */
-const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['calendar', 'Gone in 30 days']];
+const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete any time']];
 
 /**
  * The box, as it stands before its script wakes it (site/js/notes.js): one box, as the chat boxes people know are. Its
@@ -506,30 +506,26 @@ function art(kind, name, scale, values = {}) {
 const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
   (name ? art(key, name, scale, values) : key in values ? values[key] : all));
 
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });   // as watch.js says it: 8 January
-const LONGEST_DAY = DAY.format(new Date(2026, 8, 30));   // 30 September: the room the day a reel is deleted takes, before it is known
-
 /**
  * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard
  * how the reel stands, which the service knows already: Send it once it is written; once it is made, Save, to keep it on
- * this device, with room for the longest it says (keptSays in kept.js), and the day it is deleted; and in the box
+ * this device, with room for the longest it says (keptSays in kept.js), and who it is kept for; and in the box
  * beside it, where reels are made here, Make a simpler one and Make a shorter one, for whoever made it, which only their
  * device knows (boot.js says so, for site.css). Where reels are made here, Want one of your own? is not under it: whoever was
  * sent it has the box beside it, to make one of their own (`ownshown`). As a made reel's page opened, they came in four goes over half a second, Keep last, between
- * two that were there, and the section under them moved down 169 pixels (round 108). The script names the day again, in the
- * visitor's own time. On the page of a reel still being made, those that come once it is made are there from the first too,
- * out of sight, keeping their room (`data-coming`, site.css), with the longest day there is until the day is known: they came
+ * two that were there, and the section under them moved down 169 pixels (round 108). On the page of a reel still being
+ * made, those that come once it is made are there from the first too, out of sight, keeping their room (`data-coming`,
+ * site.css): they came
  * as Peter's last line was recorded, while the reel could already be played, and the section under them moved down 169
  * pixels again (round 126, Priya).
  */
-function reelFoot({ reelstate = '', here = 'off', reelexpires = '', reelchecked = '' }) {
+function reelFoot({ reelstate = '', here = 'off', reelchecked = '' }) {
   const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
-  const expires = (made || making) && reelexpires ? new Date(reelexpires) : null, day = expires && !Number.isNaN(expires.getTime()) ? DAY.format(expires) : '';
   return {
-    sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), keeproom: escapeHtml(`Saved in Your reels on this computer until ${LONGEST_DAY}.`),
+    sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), keeproom: 'Saved in Your reels on this computer.',
     keepshown: shown(made, true), ownshown: here === 'on' ? ' hidden' : '',
-    againshown: shown(made && here === 'on', here === 'on'), checkedshown: shown(Boolean(reelchecked)), keptshown: shown(made && Boolean(day), true), reeluntil: made ? day : making ? day || LONGEST_DAY : ''
+    againshown: shown(made && here === 'on', here === 'on'), checkedshown: shown(Boolean(reelchecked)), keptshown: shown(made, true)
   };
 }
 
@@ -680,7 +676,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
   // How it works, as its reel says (site-how, or site-how-here where reels are made here), and how a reel is deleted sooner;
   // the whole page as a reel is that reel of its steps, then site-how-more of the rest (Olly, 12 Dec 2026)
-  Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), howreels: `${HOW[links.here === 'on' ? 'on' : 'off'].reel} site-how-more`, deletereel: links.here === 'on' ? 'Or delete it now, under Your reels.' : 'Or ask Claude to delete it now.' });
+  Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), howreels: `${HOW[links.here === 'on' ? 'on' : 'off'].reel} site-how-more`, deletereel: links.here === 'on' ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time.' });
   // the questions on How it works, answered for a service that makes reels itself or not
   Object.assign(links, links.here === 'on'
     ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save, and it plays with no internet.' }

@@ -28,7 +28,7 @@ Pixel Reel keeps as little as it can, for as short a time as it can.
   and its name are kept after the reel is gone, so the next reel that needs one has it.
   Nothing your reel says is kept with it.
 - **A reel anybody could have asked for:** when you type one short question that says
-  nothing about you, such as "Why is the sky blue?", a copy of its reel is kept for 30 days.
+  nothing about you, such as "Why is the sky blue?", a copy of its reel is kept.
   The next person who types the same question, or asks the same thing in other words, is
   given a reel of their own from that copy, at once. The question's words are kept with the
   copy, so that it can be matched. Who asked is never kept, and deleting your reel does not
@@ -44,9 +44,10 @@ files, or what Claude remembers about you.
 
 ## How long
 
-Reels are deleted after 30 days. So is the copy kept of a reel anybody could have asked for.
-Ask Claude, in the chat where it was made, to delete a reel
-and it is gone at once, with its recordings and video. Nobody else can delete it.
+A reel is kept until whoever made it deletes it. Delete one under Your reels on the device it
+was made on, or ask Claude in the chat where it was made, and it is gone at once, with its
+recordings and video. Nobody else can delete it. The copy kept of a reel anybody could have
+asked for is kept until Pixel Reel changes how it makes reels, and then made again.
 
 ## Who can see a reel
 
@@ -85,7 +86,7 @@ seen by whoever might get the link.
   you have opened, and of the voice in any of its example reels you have played. The copies
   stay on your own device. They are never sent anywhere.
 - A reel someone made is kept on your device only if you ask, with the Save button on its
-  page. The copy goes on the day the reel is deleted. The same button removes it sooner.
+  page. The copy goes if the reel is deleted. The same button removes it any time.
 - If you share something to Pixel Reel from your phone's Share menu, it goes into the box
   on your phone. The sharing itself sends nothing to Pixel Reel.
 - The box that writes what to say to Claude does its work on your device. What you type in

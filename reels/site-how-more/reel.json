@@ -102,15 +102,15 @@
     },
     {
       "title": "Good to know",
-      "caption": "Free, private, and gone in 30 days.",
-      "say": "It's free, and there's nothing to sign up for. Only people with the link can watch your reel. And it's gone in thirty days.",
+      "caption": "Free, private, and yours to delete.",
+      "say": "It's free, and there's nothing to sign up for. Only people with the link can watch your reel. And it's kept until you delete it.",
       "picture": {
         "type": "list",
         "items": [
           "Free",
           "No sign-up",
           "Only with the link",
-          "Gone in 30 days"
+          "Yours to delete"
         ],
         "start": 0.4,
         "every": 1.7
