@@ -189,7 +189,14 @@ else if (counting) log(`visits are counted with Google Analytics (${counting})`)
 const extensions = (process.env.PIXELREEL_EXTENSIONS ?? '').split(',').map((id) => id.trim()).filter(Boolean);
 for (const id of extensions.filter((each) => !/^[a-p]{32}$/.test(each))) log(`PIXELREEL_EXTENSIONS: "${id}" is not an extension's ID (32 letters from a to p); it is ignored`);
 if (extensions.length && writer) log(`the Pixel Reel button may ask for reels from ${extensions.length === 1 ? 'one browser extension' : `${extensions.length} browser extensions`}`);
-const server = createService({ reels, baseUrl, log, limits, writer, kept: { typed: process.env.PIXELREEL_READY === '1' }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+// where typed questions are kept, one with none kept for its words may be given the reel kept for a question that means the
+// same: Claude Haiku says which, if any, for about two hundredths of a cent a check, at most 1,000 checks a day (alike.mjs)
+let judge = null;
+if (writer && process.env.PIXELREEL_READY === '1') {
+  const { createJudge } = await import('./alike.mjs');
+  judge = createJudge({ log });
+}
+const server = createService({ reels, baseUrl, log, limits, writer, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
 // What it does on waking that reads every reel in the store (picking up the jobs a restart cut short, deleting
 // expired reels) comes after, while it answers, and so does the voice, loading all the while (voice.mjs).

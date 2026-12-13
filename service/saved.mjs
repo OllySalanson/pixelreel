@@ -19,10 +19,13 @@
 // is anybody's own and its answer does not hang on what day it is: the rules here say so of the
 // question (impersonal, timeless) and Claude, who wrote the reel, says so of the reel (its
 // "general", writer.mjs). Both must. The next visitor who types the same question, capitals,
-// spaces and the last question mark aside, is given a reel of their own from it at once. All that is kept is the reel, under a hash of the question:
-// never the question, nor who asked it. It is kept for as long as a reel is (30 days), and
+// spaces and the last question mark aside, is given a reel of their own from it at once, and so
+// is one who asks the same thing in other words (alike(), alike.mjs). What is kept is the reel,
+// under a hash of the question, and the question's words, tidied, for another to be matched to:
+// never who asked it. It is kept for as long as a reel is (30 days), and
 // goes sooner if the reel maker changes. Only where the service is asked to (`typed`).
 import { createHash } from 'node:crypto';
+import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
@@ -81,11 +84,47 @@ export class Saved {
    * @param {number} [o.keepDays]     how long one of those is kept
    * @param {number} [o.patience]     how long to wait for one to be recorded and its video made, in ms
    * @param {number} [o.every]        how often to look whether it is, in ms
+   * @param {Function} [o.judge]      says which kept question, if any, asks the same as one typed (createJudge in
+   *   alike.mjs): with it, and where typed questions are kept, a question is given a reel kept for one that means the same
    */
-  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, keepDays = reels.keepDays ?? 30, patience = 600_000, every = 1000, now = () => Date.now(), wait = waitFor, log = () => {} }) {
-    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, keepDays, patience, every, now, wait, log });
+  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, keepDays = reels.keepDays ?? 30, patience = 600_000, every = 1000, judge = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
+    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, keepDays, patience, every, judge, now, wait, log });
     this.making = null;
     this.keeping = new Set();
+    this.index = null;    // every question a reel is kept for, by its key, for matching by meaning (indexed())
+    this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
+  }
+
+  /**
+   * Every question a reel is kept for whose words are kept with it, by key: { key, words, question,
+   * effort, entry }. Read from the store once, the first time it is needed, and kept up to date as
+   * reels are kept and go: the service is one copy (docs/deploy.md), so nothing else changes them.
+   */
+  indexed() {
+    this.loading ??= (async () => {
+      const index = new Map();
+      for (const key of await this.store.folders(SAVED)) {
+        if (key === 'made') continue;
+        let entry = null;
+        try { entry = JSON.parse(await this.store.get(`${SAVED}/${key}/entry.json`) ?? 'null'); } catch { /* not one that can be handed out */ }
+        if (entry?.question && this.fresh(entry)) index.set(key, this.listing(entry));
+      }
+      this.index = index;
+      return index;
+    })().catch((err) => {
+      this.loading = null;
+      throw err;
+    });
+    return this.loading;
+  }
+
+  /** What the index keeps of a kept reel's entry. */
+  listing(entry) { return { key: entry.key, words: wordsOf(entry.question), question: entry.question, entry }; }
+
+  /** Takes a kept reel out of the index, if it is there, and out of what is known to mean the same as it. */
+  unlist(key) {
+    this.index?.delete(key);
+    for (const [question, meant] of this.meant) if (meant === key) this.meant.delete(question);
   }
 
   /** True if what is kept (kept()) may still be handed out: a thing to try always, a typed question while it is new enough and the reel maker is as it was. */
@@ -104,18 +143,58 @@ export class Saved {
    * A reel of the asker's own from the one kept for `question`, ready at once: its status,
    * with the `key` to delete it with. `notes` are what they asked, as they wrote it. Null if
    * none is kept, so it is made the usual way: nor is one given that had less drawing than
-   * `effort` asks for, or a typed question's that is past its time (which goes). Never throws.
+   * `effort` asks for, or a typed question's that is past its time (which goes). With none kept
+   * for its own words, one kept for a question that means the same is given (alike()), and
+   * `onCheck(cents)` is told what a check of meaning cost when one was made and found none, for
+   * the reel made instead to count it. Never throws.
    */
-  async give(question, { notes = [question], effort = 'medium' } = {}) {
+  async give(question, { notes = [question], effort = 'medium', onCheck = () => {} } = {}) {
     try {
-      const entry = await this.kept(question);
-      if (entry && !this.fresh(entry)) { await this.store.remove(`${SAVED}/${entry.key}`); return null; }
+      let entry = await this.kept(question);
+      if (entry && !this.fresh(entry)) { await this.gone(entry.key); entry = null; }
       if (entry && (RANK[entry.effort ?? 'high'] ?? 2) < (RANK[effort] ?? 1)) return null;
-      return entry ? await this.reels.adopt(`${SAVED}/${entry.key}/${entry.at}`, entry, { notes, owned: true }) : null;
+      if (entry) return await this.reels.adopt(`${SAVED}/${entry.key}/${entry.at}`, entry, { notes, owned: true, kept: { match: 'same words' } });
+      const meant = await this.alike(question, effort);
+      if (meant?.entry) return await this.reels.adopt(`${SAVED}/${meant.entry.key}/${meant.entry.at}`, meant.entry, { notes, owned: true, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } });
+      if (meant?.cents) onCheck(meant.cents);
+      return null;
     } catch (err) {
       this.log(`saved: the reel kept for a question could not be given: ${err.stack ?? err}`);
       return null;
     }
+  }
+
+  /** Takes away what is kept under `key`. */
+  async gone(key) {
+    await this.store.remove(`${SAVED}/${key}`);
+    this.unlist(key);
+  }
+
+  /**
+   * The reel kept for a question that means the same as `question`, with at least the drawing
+   * `effort` asks for: { entry, cents } (what the check cost, 0 if none was needed), { cents }
+   * when a check found none, or null when no check was made. Only where typed questions are
+   * kept and there is a judge, and only for a question that is nobody's own and timeless by
+   * rule, as one is that may be kept: the few kept questions most like it (likely() in
+   * alike.mjs) are set beside it by Claude (the judge), and it is matched to one only if Claude
+   * says it asks the same thing.
+   */
+  async alike(question, effort = 'medium') {
+    if (!this.typed || !this.judge || !impersonal(question) || !timeless(question)) return null;
+    const index = await this.indexed(), mine = tidy(question);
+    const enough = (one) => one && this.fresh(one.entry) && (RANK[one.entry.effort ?? 'high'] ?? 2) >= (RANK[effort] ?? 1);
+    const known = index.get(this.meant.get(mine));
+    if (enough(known)) return { entry: known.entry, cents: 0 };   // found before, so not asked again
+    const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== mine));
+    if (!few.length) return null;
+    const judged = await this.judge(question, few.map((one) => one.question));
+    if (!judged) return null;
+    const same = few[judged.same];
+    if (!same) return { cents: judged.cents };
+    if (this.meant.size >= 1000) this.meant.delete(this.meant.keys().next().value);
+    this.meant.set(mine, same.key);
+    this.log(`saved: a typed question was given the reel kept for one that means the same (${same.entry.scenes} scenes, ${same.entry.seconds} seconds)`);
+    return { entry: same.entry, cents: judged.cents };
   }
 
   /**
@@ -130,12 +209,14 @@ export class Saved {
     const of = await this.reels.lend(id, `${SAVED}/${key}/${at}`);
     if (!of) return null;
     const cards = plainCards(await this.reels.reel(id));
-    // a thing to try is the site's own words, so it may be kept beside its reel; anything else is known by its hash alone
-    const entry = { key, at, print: this.print, effort, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : {}), ...of, ...(cards.length ? { cards } : {}) };
+    // a thing to try is the site's own words; a typed question's are kept, tidied, for another that means the same to be
+    // matched to it (alike()): it is nobody's own, by rule and by Claude, or it would not be kept at all
+    const entry = { key, at, print: this.print, effort, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question) }), ...of, ...(cards.length ? { cards } : {}) };
     await this.store.put(`${SAVED}/${key}/entry.json`, JSON.stringify(entry));
     for (const old of await this.store.folders(`${SAVED}/${key}`)) {
       if (old !== at && old !== before?.at) await this.store.remove(`${SAVED}/${key}/${old}`);
     }
+    if (this.index) this.index.set(key, this.listing(entry));
     return entry;
   }
 
@@ -192,7 +273,7 @@ export class Saved {
         let entry = null;
         try { entry = JSON.parse(await this.store.get(`${SAVED}/${key}/entry.json`) ?? 'null'); } catch { /* not one that can be handed out */ }
         if (this.fresh(entry)) continue;
-        await this.store.remove(`${SAVED}/${key}`);
+        await this.gone(key);
         gone += 1;
       }
       if (gone) this.log(`saved: ${gone} typed ${gone === 1 ? "question's reel" : "questions' reels"} past ${gone === 1 ? 'its' : 'their'} time ${gone === 1 ? 'was' : 'were'} taken away`);

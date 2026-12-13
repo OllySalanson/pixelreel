@@ -1040,7 +1040,9 @@ made, so the next to type it does not wait (`Saved.later`):
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
 - **What is kept** is a copy of the reel under a hash of the tidied question
-  (`saved/<hash>/`): never the question, the notes, the key or who asked. The asker's reel
+  (`saved/<hash>/`), and the tidied question's words beside it, for one that means the same to
+  be matched to it ([A question that means the same](#a-question-that-means-the-same)): never
+  the notes as typed, the key or who asked. The asker's reel
   stays their own, and deleting it leaves the copy.
 - **How long.** 30 days from the day it was made, as a reel is. One past its time is not
   given and goes when it is next asked for; every start clears the rest (`sweep`), with any
@@ -1053,7 +1055,45 @@ made, so the next to type it does not wait (`Saved.later`):
   `saved/made/<day>.json`).
 
 It is off from a checkout and in `scripts/flow-stand.mjs`, where the same words typed twice
-should be waited for twice.
+should be waited for twice (`PIXELREEL_FLOW_ALIKE` turns it on there: see below).
+
+### A question that means the same
+
+A typed question with no reel kept for its own words is given the reel kept for one that
+means the same, if there is one, at once and for nothing (`Saved.alike`, `service/alike.mjs`):
+"how is honey made by bees" is given the reel made for "How do bees make honey?".
+
+- **Only between questions that may be kept.** The new question must be nobody's own and
+  timeless by rule, as one must be to be kept, and only a reel kept for a typed question (or a
+  thing to try) is given: never one made from a link, a file or a search, which is never kept.
+  All of them are in English with Peter reading, as only those are kept.
+- **What is kept for it.** A kept question's words, tidied (`question` in its
+  `saved/<hash>/entry.json`), beside its reel, for as long as the reel is kept: never who asked
+  or anything else they gave. The privacy page says so ("A reel anybody could have asked for").
+- **A free step, then a cheap one.** The question's key words (`wordsOf`: no "how", "why", "the";
+  "bees" is "bee") are set beside every kept question's, held in memory and read from the store
+  at the first question after a start. Only those sharing at least half the key words of the
+  shorter (`likely`), three at most, go on; most questions share too few, and nothing more is
+  done. Those few are put to Claude Haiku (`claude-haiku-5-5`, low effort), told what counts as
+  the same question in other words and what does not, with pairs it must keep apart ("how do
+  bees make honey" is not "why do bees die in winter"; "the first Moon landing" is not "the last
+  Moon landing"), and to say none when it is not sure (`JUDGE`). A check that fails or takes
+  over 8 seconds is none, and the reel is made as ever.
+- **What it costs.** A check is about 800 tokens in and 10 out, 0.0084 US cents, measured on 13
+  Dec 2026 (`node scripts/alike-check.mjs` puts `test/fixtures/alike-pairs.json` to the real
+  Claude and says what it cost, about 0.2 cents a run: run it after changing `JUDGE`). A match
+  saves a whole reel, about 13 cents of Claude, the drawing and the recording, and the
+  visitor's half-minute wait. A check adds about a second before a reel that is made instead
+  starts being written. At most 1,000 checks a day (`perDay` in `createJudge`), and a
+  rewording found to mean the same is remembered until the service restarts, so it is not
+  checked twice.
+- **The day book** says of each reel given from a kept copy whether it was for the same words
+  or the same meaning, and what any check cost, on the reel given or on the one made instead
+  (`kept` in `entryOf`); the day's summary counts them.
+
+On the stand, `PIXELREEL_FLOW_ALIKE=words` keeps typed questions, with a stand-in that calls two
+questions the same when they have the same key words, and `PIXELREEL_FLOW_ALIKE=claude` asks
+Claude Haiku, as live (with `ANTHROPIC_API_KEY`).
 
 ## Limits
 

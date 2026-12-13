@@ -300,10 +300,12 @@ async function handleTry(req, res, context) {
   // nor the day's, and is given when either is used up, which is what the box offers then (FULL_SAYS). The hour is
   // for reels Claude writes: five free ones locked a curious visitor out of every reel for an hour (bug hunt, 12 Dec 2026).
   // Each is a copy in the store, so they have their own much higher hour (limits.kept, KEPT_PER_HOUR).
+  let matched = 0;
   if (oneQuestion(source) && context.saved) {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
     if (tooMany) { sendJson(res, 429, { error: `No more reels just now. ${tooMany}` }); return; }
-    const kept = await context.saved.give(source.notes[0], { effort });
+    // none kept for its words, one may be for a question that means the same: what checking cost is counted with the reel made instead
+    const kept = await context.saved.give(source.notes[0], { effort, onCheck: (cents) => { matched += cents; } });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, expires: kept.expires, key: kept.key }); return; }
     limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
   }
@@ -331,7 +333,7 @@ async function handleTry(req, res, context) {
   // watch. Claude writes the scenes after this request has been answered.
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, expires: begun.expires, key: begun.key });
-  const job = writeReel(context, begun.id, source, caller, effort).finally(() => context.writing.delete(job));
+  const job = writeReel(context, begun.id, source, caller, effort, matched).finally(() => context.writing.delete(job));
   context.writing.add(job);
 }
 
@@ -455,9 +457,10 @@ export function problemsInShort(problems, most = 6) {
 /**
  * Has the writer write the scenes of reel `id` from what the visitor gave, and starts
  * recording them, with as much drawing as `effort` says (Reels.pictured); or gives up on
- * the reel, saying why in words for whoever is waiting on its page. Never throws.
+ * the reel, saying why in words for whoever is waiting on its page. `matched` is what checking
+ * for a reel kept for a question that meant the same cost, in cents, for the day book. Never throws.
  */
-async function writeReel({ reels, writer, limits, log, saved = null }, id, source, caller, effort = 'medium') {
+async function writeReel({ reels, writer, limits, log, saved = null }, id, source, caller, effort = 'medium', matched = 0) {
   // a reel made again keeps the name the service gave it (againTitle), whatever Claude calls it
   const named = source.kind === 'reel' ? (reel) => ({ ...reel, title: source.title }) : (reel) => reel;
   const onProgress = (so) => reels.note(id, source.kind === 'reel' ? { ...so, title: source.title } : so);   // for the reel's page to show while it waits
@@ -468,12 +471,12 @@ async function writeReel({ reels, writer, limits, log, saved = null }, id, sourc
   try {
     let reel = named(await writer(source, { onProgress, onSearch })), written;
     try {
-      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort, searches });
+      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort, searches, matched });
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       log(`try: ${id} written again: ${problemsInShort(err.problems)}`);   // which checks Claude keeps failing, so what it is told can be mended
       reel = named(await writer(source, { before: reel, problems: err.problems, onProgress, onSearch }));   // one chance to put it right
-      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort, searches });
+      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort, searches, matched });
     }
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, effort });
