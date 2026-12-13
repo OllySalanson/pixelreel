@@ -3520,6 +3520,23 @@ function thingWidth(th, drawn = {}) {
   return drawing ? Math.max(0, ...drawing.rows.map((r) => String(r).length)) * sc : 0;
 }
 
+/**
+ * The things on a stage that run into each other, as [left, right] pairs: things side by side
+ * may be wide (a house, a bus), so long as they do not. Things in the air pass over those on
+ * the ground; a thing with no spot is left out, for the checks to name.
+ */
+function crowded(things, drawn = {}) {
+  const placed = things.filter((th) => isPlain(th) && Object.hasOwn(SPOTS, th.spot))
+    .map((th) => ({ layer: th.up ? 'air' : 'ground', x: SPOTS[th.spot], w: thingWidth(th, drawn), th }));
+  const pairs = [];
+  for (const a of placed) {
+    for (const b of placed) {
+      if (a.layer === b.layer && a.x < b.x && (a.w + b.w) / 2 > b.x - a.x + OVERLAP) pairs.push([a.th, b.th]);
+    }
+  }
+  return pairs;
+}
+
 /** The keys a thing and each move may have. */
 const THING_KEYS = ['id', 'is', 'rows', 'colours', 'spot', 'up', 'size', 'label', 'flip', 'skin', 'hair', 'wears'];
 
@@ -3575,13 +3592,9 @@ function stageProblems(p, looks = () => [], drawn = {}) {
     if (taken.has(key)) problems.push(`${where}: "${th.id}" stands where "${taken.get(key).id}" does; give it a spot of its own`);
     else taken.set(key, th);
   });
-  // things side by side may be wide (a house, a bus), so long as they do not run into each other
-  const placed = [...taken.entries()].map(([key, th]) => ({ layer: key.split(' ')[0], x: SPOTS[th.spot], w: thingWidth(th, drawn), th }));
-  for (const a of placed) {
-    for (const b of placed) {
-      if (a.layer !== b.layer || a.x >= b.x || (a.w + b.w) / 2 <= b.x - a.x + OVERLAP) continue;
-      problems.push(`picture.things: "${a.th.id}" and "${b.th.id}" are too wide to stand ${b.x - a.x === SPOT_WIDTH ? 'side by side' : 'so close'}; leave a spot between them${a.w > SPOT_WIDTH || b.w > SPOT_WIDTH ? ', as a wide thing such as a house or a bus needs' : ''}`);
-    }
+  for (const [a, b] of crowded([...taken.values()], drawn)) {
+    const aw = thingWidth(a, drawn), bw = thingWidth(b, drawn);
+    problems.push(`picture.things: "${a.id}" and "${b.id}" are too wide to stand ${SPOTS[b.spot] - SPOTS[a.spot] === SPOT_WIDTH ? 'side by side' : 'so close'}; leave a spot between them${aw > SPOT_WIDTH || bw > SPOT_WIDTH ? ', as a wide thing such as a house or a bus needs' : ''}`);
   }
   if (!Array.isArray(p.moves) || p.moves.length < 1 || p.moves.length > STAGE_MAX.moves) {
     return [...problems, `picture.moves must be a list of 1 to ${STAGE_MAX.moves} moves, so the picture shows something happening`];
@@ -4033,7 +4046,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, SPOTS, SIZES, CAST, MOVES, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, drawStage };
+return { GROUND, AIR, PLACES, SPOTS, SIZES, CAST, MOVES, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, drawStage };
 })();
 
 __m['pictures.js'] = (() => {

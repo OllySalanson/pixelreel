@@ -80,7 +80,11 @@ The service draws it (`service/drawer.mjs`), on its own Claude key, while Peter 
    Peter's first line is ready: the looking and any drawing again go on behind it, and the
    finished reel has the last and best of each. At high effort the reel waits for those.
    Either way it waits only so long: after that a picture goes in as it was first drawn,
-   and one not drawn at all keeps its card.
+   and one not drawn at all keeps its card. A drawing is often wider than its card, so two
+   cards that stood side by side may no longer fit: each picture goes in only if the reel
+   still plays, with it or its neighbour stepped a spot aside if that mends it, and otherwise
+   whatever stood for it stays (`withPicturesThatFit` in `service/bank.mjs`; the service's
+   log says which). One wide drawing never costs a whole reel.
 
 At high effort the drawer is also told what the picture is for: the thing's label and the
 name of the scene it is first in ("Air tank, in a scene called Blowing the tanks"), so a
