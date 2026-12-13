@@ -1,0 +1,35 @@
+{
+  "about": "Typed questions, each set beside one a reel is kept for (service/alike.mjs). 'same' must be given the kept reel; 'different' must be made afresh, whether the free step or Claude tells them apart. test/alike.test.js holds the free step to these, and scripts/alike-check.mjs puts them to the real Claude.",
+  "same": [
+    ["How do bees make honey?", "how is honey made by bees"],
+    ["Why is the sky blue?", "What makes the sky look blue?"],
+    ["How do volcanoes erupt?", "What makes a volcano erupt?"],
+    ["Why do cats purr?", "What is the reason cats purr?"],
+    ["Who built the pyramids of Giza?", "who built the giza pyramids"],
+    ["How does a rainbow form?", "how are rainbows formed"],
+    ["Why do leaves change colour in autumn?", "why do leaves change color in the autumn"],
+    ["What is photosynthesis?", "Can you explain photosynthesis?"]
+  ],
+  "different": [
+    ["How do bees make honey?", "Why do bees die in winter?"],
+    ["How do bees make honey?", "How do bees make wax?"],
+    ["Who was the first person on the Moon?", "Who was the second person on the Moon?"],
+    ["Why is the sky blue?", "Why are sunsets red?"],
+    ["Why is the sky blue?", "Why is the sea blue?"],
+    ["How do volcanoes erupt?", "How do volcanoes form?"],
+    ["Why do cats purr?", "Why do cats hiss?"],
+    ["Who built the pyramids of Giza?", "How were the pyramids of Giza built?"],
+    ["How far away is the Sun?", "How far away is the Moon?"],
+    ["What is the biggest planet?", "What is the smallest planet?"],
+    ["How does a rainbow form?", "How does a double rainbow form?"],
+    ["What is photosynthesis?", "Explain photosynthesis for a five year old"],
+    ["What is a black hole?", "How do black holes form?"],
+    ["What is DNA?", "Who discovered DNA?"],
+    ["How does a fridge work?", "How does a freezer work?"]
+  ],
+  "never": [
+    ["Who was the first person on the Moon?", "Who was the last person on the Moon?"],
+    ["Why is the sky blue?", "Why is my sky blue?"],
+    ["How do bees make honey?", "How do bees make honey today?"]
+  ]
+}

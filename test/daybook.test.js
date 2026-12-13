@@ -93,6 +93,26 @@ describe('the day book', () => {
     assert.doesNotMatch(summaryHtml(none), /search/);
   });
 
+  it('counts the reels given from a kept copy, those for a question that meant the same, and what checking meaning cost', async () => {
+    assert.equal(entryOf(EXAMPLE_REEL).kept, undefined, 'a reel made as ever says nothing of it');
+    assert.deepEqual(entryOf(EXAMPLE_REEL, { how: 'a kept copy', kept: { match: 'same meaning', cents: 0.01449 } }).kept, { match: 'same meaning', cents: 0.0145 });
+    assert.deepEqual(entryOf(EXAMPLE_REEL, { kept: { match: 'something else', cents: -1 } }).kept, undefined, 'only what it can be');
+    const store = await bookedStore();
+    const line = (id, kept) => store.put(`daybook/2026-11-26/${id}.json`, JSON.stringify({ id, at: `2026-11-26T1${id.length}:00:00Z`, ...entryOf(EXAMPLE_REEL, { how: kept.match ? 'a kept copy' : 'website', topic: 'science', kept }) }));
+    await line('f', { match: 'same words' });
+    await line('gg', { match: 'same meaning', cents: 0.02 });
+    await line('hhh', { cents: 0.015 });
+    const s = await daySummary(store, '2026-11-26');
+    assert.deepEqual([s.kept, s.alike, s.checks, s.checkCents], [2, 1, 2, 0.035]);
+    assert.match(summaryText(s), /\n2 reels given at once from a kept copy, 1 of them for a question that meant the same\. 2 checks of meaning, about 0\.04 cents\.\n/);
+    assert.match(summaryText(s), /\(science, .*, by a kept copy, for the same meaning\)/);
+    assert.match(summaryHtml(s), /<div><b>2<\/b>from a kept copy, 1 by meaning<\/div>/);
+    assert.match(summaryHtml(s), /<p>2 checks of meaning, about 0\.04 cents\.<\/p>/);
+    const none = await daySummary(await bookedStore(), '2026-11-26');
+    assert.doesNotMatch(summaryText(none), /kept copy|meaning/);
+    assert.doesNotMatch(summaryHtml(none), /kept copy|meaning/);
+  });
+
   it('shows the summary only to whoever holds the admin key, and never takes the key from the address', async () => {
     const store = await bookedStore();
     assert.equal((await ask(store, '/day', { key: '' })).status, 401);

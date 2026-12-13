@@ -29,9 +29,10 @@ Pixel Reel keeps as little as it can, for as short a time as it can.
   Nothing your reel says is kept with it.
 - **A reel anybody could have asked for:** when you type one short question that says
   nothing about you, such as "Why is the sky blue?", a copy of its reel is kept for 30 days.
-  The next person who types the same question is given a reel of their own from that copy,
-  at once. The question itself is not kept, nor who asked it, and deleting your reel does
-  not delete the copy. A question with "I", "my", "we" or "our" in it, a long number, a
+  The next person who types the same question, or asks the same thing in other words, is
+  given a reel of their own from that copy, at once. The question's words are kept with the
+  copy, so that it can be matched. Who asked is never kept, and deleting your reel does not
+  delete the copy. A question with "I", "my", "we" or "our" in it, a long number, a
   link, a photo or a file is never kept this way, nor is one whose reel looked something up
   on the web, and Claude must agree that nothing in the reel is about you or anyone else.
 
@@ -58,6 +59,8 @@ seen by whoever might get the link.
 - The voice is recorded on Pixel Reel's own computer, with an open speech model. Your words
   are not sent to a voice company or any other outside service.
 - Claude, which writes the scenes, is run by Anthropic, under Anthropic's own privacy policy.
+- When you type one short question that says nothing about you, Claude may be shown it beside
+  a few questions a reel is kept for, to see if one asks the same thing.
 - When you ask about something happening now, such as today's football scores, Claude may
   look it up on the web. Then a few words of your question go, as a search, to the search
   company Anthropic uses. Claude is told never to put anything about you or anyone else in a

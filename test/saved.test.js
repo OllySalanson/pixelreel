@@ -488,9 +488,11 @@ describe('a question somebody typed', () => {
     assert.deepEqual([play.state, play.title, play.clips.length], ['ready', 'Why is the sky blue', 2]);
     assert.ok(next.key && next.key !== first.key, 'with a key of their own');
 
-    // what is kept: the reel under a hash, and never the question or who asked
+    // what is kept: the reel under a hash, with the question's words tidied for one that means the same to be matched to it
+    // (alike.mjs), and never the notes as typed or who asked
     const entry = JSON.parse(await store.get(`saved/${keyOf('why is the sky blue')}/entry.json`));
-    assert.deepEqual(Object.keys(entry), ['key', 'at', 'print', 'effort', 'made', 'title', 'scenes', 'seconds', 'topic']);
+    assert.deepEqual(Object.keys(entry), ['key', 'at', 'print', 'effort', 'made', 'question', 'title', 'scenes', 'seconds', 'topic']);
+    assert.equal(entry.question, 'why is the sky blue');
     assert.equal(entry.effort, 'medium');
     for (const key of await store.list('saved')) assert.doesNotMatch(key, /notes|owner|status/);
     // the first asker's reel is theirs to delete, and the kept copy goes on answering
@@ -591,5 +593,123 @@ describe('a question somebody typed', () => {
     for (const question of ['Why is the sky blue?', 'Why is grass green?', 'Why is snow white?']) { await tryWith(local, { notes: [question] }); await server.kept(); }
     assert.equal(asked.length, 3);
     assert.equal((await store.folders('saved')).filter((name) => name !== 'made').length, 2);
+  });
+});
+
+describe('a question that means the same as one kept', () => {
+  const DAY = 86_400_000;
+  const PAIRS = JSON.parse(readFileSync(root('test/fixtures/alike-pairs.json'), 'utf8'));
+  const day = () => new Date().toISOString().slice(0, 10);
+
+  /** Stands in for Claude Haiku (createJudge in alike.mjs): the same only for the pairs that are, and notes what it was asked. */
+  function judgeOf({ fails = false } = {}) {
+    const same = new Set(PAIRS.same.map(([a, b]) => `${tidy(a)}|${tidy(b)}`));
+    const asked = [];
+    const judge = async (question, before) => {
+      asked.push({ question, before });
+      if (fails) return null;
+      return { same: before.findIndex((kept) => same.has(`${kept}|${tidy(question)}`)), cents: 0.02 };
+    };
+    return { judge, asked };
+  }
+
+  it('is given the reel kept for the other at once, and the day book says so, with what the check cost', async () => {
+    const said = [], { judge, asked: checked } = judgeOf();
+    const { store, asked, server } = service('alike-same', { kept: { typed: true, judge }, general: () => true, log: (line) => said.push(line) });
+    const local = await listening(server);
+    for (const [kept] of PAIRS.same) { await tryWith(local, { notes: [kept] }); await server.kept(); }
+    assert.equal(asked.length, PAIRS.same.length);
+    for (const [kept, typed] of PAIRS.same) {
+      const given = await (await tryWith(local, { notes: [typed] })).json();
+      assert.equal(asked.length, PAIRS.same.length, `nothing is written for "${typed}"`);
+      const play = await (await fetch(`${local}/r/${given.id}/play.json`)).json();
+      assert.deepEqual([play.state, play.title], ['ready', kept.replace(/\?$/, '')], typed);
+      assert.ok(given.key, 'a reel of their own, with a key');
+      assert.deepEqual(JSON.parse(await store.get(`daybook/${day()}/${given.id}.json`)).kept, { match: 'same meaning', cents: 0.02 });
+    }
+    assert.equal(checked.length, PAIRS.same.length);
+    assert.ok(said.includes('saved: a typed question was given the reel kept for one that means the same (2 scenes, 14 seconds)'));
+
+    // the same words again are known to mean the same, so Claude is not asked a second time; and a kept one's own words need no check
+    const again = await (await tryWith(local, { notes: [PAIRS.same[0][1]] })).json();
+    assert.deepEqual(JSON.parse(await store.get(`daybook/${day()}/${again.id}.json`)).kept, { match: 'same meaning' });
+    const own = await (await tryWith(local, { notes: [PAIRS.same[0][0]] })).json();
+    assert.deepEqual(JSON.parse(await store.get(`daybook/${day()}/${own.id}.json`)).kept, { match: 'same words' });
+    assert.equal(checked.length, PAIRS.same.length);
+    assert.equal(asked.length, PAIRS.same.length);
+  });
+
+  it('is made afresh when it asks something else, and what the check cost is counted with it', async () => {
+    const { judge, asked: checked } = judgeOf();
+    const { store, asked, server } = service('alike-different', { kept: { typed: true, judge }, general: () => true });
+    const local = await listening(server);
+    const keptOnes = [...new Set(PAIRS.different.map(([kept]) => kept))];
+    for (const kept of keptOnes) { await tryWith(local, { notes: [kept] }); await server.kept(); }
+    for (const [, typed] of PAIRS.different) {
+      const before = asked.length, checks = checked.length;
+      const made = await (await tryWith(local, { notes: [typed] })).json();
+      await server.kept();
+      assert.equal(asked.length, before + 1, `"${typed}" is written`);
+      assert.equal(asked.at(-1).notes[0], typed);
+      const line = JSON.parse(await store.get(`daybook/${day()}/${made.id}.json`));
+      assert.deepEqual(line.kept, checked.length > checks ? { cents: 0.02 } : undefined, typed);
+    }
+    assert.ok(checked.length >= PAIRS.different.length - 2, 'most were close enough for Claude to be asked');
+    assert.ok(checked.every(({ before }) => before.length <= 3), 'never more than a few at a time');
+  });
+
+  it('is never checked when it is somebody\'s own or hangs on the day, nor where typed questions are not kept', async () => {
+    const { judge, asked: checked } = judgeOf();
+    const { asked, server } = service('alike-never', { kept: { typed: true, judge }, general: () => true });
+    const local = await listening(server);
+    for (const [kept] of PAIRS.never) { await tryWith(local, { notes: [kept] }); await server.kept(); }
+    for (const [, typed] of PAIRS.never) { await tryWith(local, { notes: [typed] }); await server.kept(); }
+    assert.equal(checked.length, 0);
+    assert.equal(asked.length, PAIRS.never.length * 2, 'each written');
+
+    const off = judgeOf(), notKept = service('alike-off', { kept: { judge: off.judge }, general: () => true });
+    const there = await listening(notKept.server);
+    for (const [kept, typed] of PAIRS.same.slice(0, 2)) for (const question of [kept, typed]) { await tryWith(there, { notes: [question] }); await notKept.server.kept(); }
+    assert.equal(off.asked.length, 0);
+    assert.equal(notKept.asked.length, 4);
+  });
+
+  it('is made afresh when the check could not be made, at no cost', async () => {
+    const { judge, asked: checked } = judgeOf({ fails: true });
+    const { store, asked, server } = service('alike-fails', { kept: { typed: true, judge }, general: () => true });
+    const local = await listening(server);
+    const [kept, typed] = PAIRS.same[0];
+    await tryWith(local, { notes: [kept] });
+    await server.kept();
+    const made = await (await tryWith(local, { notes: [typed] })).json();
+    await server.kept();
+    assert.deepEqual([checked.length, asked.length], [1, 2]);
+    assert.equal(JSON.parse(await store.get(`daybook/${day()}/${made.id}.json`)).kept, undefined);
+  });
+
+  it('is not given one with less drawing than it asks for, nor one past its time, and finds the kept ones after a restart', async () => {
+    const clock = { now: Date.UTC(2026, 11, 13) };
+    const { judge, asked: checked } = judgeOf();
+    const { asked, server } = service('alike-kept', { kept: { typed: true, judge, now: () => clock.now }, general: () => true });
+    const local = await listening(server);
+    const [kept, typed] = PAIRS.same[1];
+    await tryWith(local, { notes: [kept] });
+    await server.kept();
+    await tryWith(local, { notes: [typed], effort: 'high' });
+    await server.kept();
+    assert.deepEqual([asked.length, checked.length], [2, 0], 'High has its own made: a Medium one is not even set beside it');
+
+    // a service started afresh reads what is kept, and its words, from the store
+    const [volcano, erupts] = PAIRS.same[2];
+    await tryWith(local, { notes: [volcano] });
+    await server.kept();
+    const later = new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now });
+    assert.ok(await later.give(erupts), 'matched by meaning after a restart');
+    assert.deepEqual(checked.map(({ before }) => before), [[tidy(volcano)]], 'set beside the kept question, tidied, and only the one like it');
+
+    clock.now += 31 * DAY;
+    assert.equal(await new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now }).give(erupts), null, 'past its time, nothing is given');
+    assert.equal(await later.sweep(), 3);
+    assert.equal(later.index.size, 0, 'and what is swept goes from the index');
   });
 });

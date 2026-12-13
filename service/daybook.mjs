@@ -2,8 +2,10 @@
 // daybook/<day>/<id>.json in the reels' store, apart from the reels, so it outlives them. It
 // keeps no more than the summary needs: a reel's title cut to a few words, its topic (one of
 // TOPICS), how many scenes and of what kind, which drawings it used, what it wished the
-// library had, what the critic made of it, and how many web searches its writer made, which
-// are paid for one by one. Never what was said, a caption, a label, or anything the visitor gave.
+// library had, what the critic made of it, how many web searches its writer made, which
+// are paid for one by one, and, for a typed question, whether it was given a kept reel for the
+// same words or for a question that meant the same, and what checking that cost (alike.mjs).
+// Never what was said, a caption, a label, or anything the visitor gave.
 import { CAST } from '../src/stage.js';
 
 /** The folder in the store. */
@@ -34,8 +36,12 @@ export function plainName(text) {
 /** What a web search costs, in US cents: $10 for 1,000, besides the tokens of what it finds (SEARCHER in writer.mjs). */
 export const SEARCH_CENTS = 1;
 
-/** What the day book keeps of a reel (reel.json, parsed): never its words. `searches` is how many web searches its writer made. */
-export function entryOf(raw, { how = 'connector', wishes = [], topic = null, searches = 0 } = {}) {
+/**
+ * What the day book keeps of a reel (reel.json, parsed): never its words. `searches` is how many web searches its writer made.
+ * `kept` is how a typed question was matched to a kept reel, { match: 'same words' or 'same meaning', cents }, where `cents`
+ * is what checking its meaning cost: on a reel made because no kept one meant the same, `kept` is { cents } alone.
+ */
+export function entryOf(raw, { how = 'connector', wishes = [], topic = null, searches = 0, kept = null } = {}) {
   const kinds = {}, things = new Set(), own = new Set();
   for (const scene of raw.scenes ?? []) {
     const p = scene.picture, kind = p?.type ?? 'card';
@@ -49,8 +55,15 @@ export function entryOf(raw, { how = 'connector', wishes = [], topic = null, sea
   return {
     title, how, topic: topicOf(topic) ?? 'unknown', scenes: (raw.scenes ?? []).length, kinds, things: [...things].sort(), own: [...own].sort(),
     wishes: [...new Set((Array.isArray(wishes) ? wishes : []).map(plainName).filter(Boolean))].slice(0, 5),
-    ...(searches > 0 ? { searches } : {})
+    ...(searches > 0 ? { searches } : {}),
+    ...(keptOf(kept) ? { kept: keptOf(kept) } : {})
   };
+}
+
+/** How a reel was matched to a kept one, as the day book keeps it: { match, cents }, each only if known. Null if neither. */
+function keptOf(kept) {
+  const match = ['same words', 'same meaning'].includes(kept?.match) ? kept.match : null, cents = Number(kept?.cents) > 0 ? Number(Number(kept.cents).toFixed(4)) : 0;
+  return match || cents ? { ...(match ? { match } : {}), ...(cents ? { cents } : {}) } : null;
 }
 
 /** Whether a reel had the right drawings: nothing wished for, nothing drawn by hand, and nothing the critic found that it could not mend. */
@@ -88,7 +101,12 @@ export async function daySummary(store, day) {
     scenes: entries.reduce((n, e) => n + e.scenes, 0),
     topics: topicsOf(entries),
     searches: entries.reduce((n, e) => n + (e.searches ?? 0), 0),
-    each: entries.map((e) => ({ title: e.title, how: e.how, topic: e.topic ?? 'unknown', scenes: e.scenes, stages: e.kinds.stage ?? 0, right: hadRight(e), critic: e.critic ?? null, gaps: gapsOf(e), searches: e.searches ?? 0 })),
+    // given a kept reel at once, for the same words or for a question that meant the same; and the checks of meaning, and their cost
+    kept: entries.filter((e) => e.kept?.match).length,
+    alike: entries.filter((e) => e.kept?.match === 'same meaning').length,
+    checks: entries.filter((e) => e.kept?.cents).length,
+    checkCents: Number(entries.reduce((n, e) => n + (e.kept?.cents ?? 0), 0).toFixed(4)),
+    each: entries.map((e) => ({ title: e.title, how: e.how, topic: e.topic ?? 'unknown', scenes: e.scenes, stages: e.kinds.stage ?? 0, right: hadRight(e), critic: e.critic ?? null, gaps: gapsOf(e), searches: e.searches ?? 0, ...(e.kept ? { kept: e.kept } : {}) })),
     wanted: wanted(entries)
   };
 }
@@ -109,6 +127,16 @@ const searched = (count) => `${count} web ${count === 1 ? 'search' : 'searches'}
 /** What a day's web searches cost, in words: "about 3 cents". */
 const searchCost = (count) => `about ${many(count * SEARCH_CENTS, 'cent')}`;
 
+/** What a day's checks of meaning cost, in words: "about 0.05 cents", or "less than a hundredth of a cent". */
+const checkCost = (cents) => (cents < 0.01 ? 'less than a hundredth of a cent' : `about ${cents.toFixed(2)} cents`);
+
+/** A day's reels given from a kept copy, and its checks of meaning, in one line: null if there were none. */
+function keptLine(s) {
+  if (!s.kept && !s.checks) return null;
+  const given = s.kept ? `${many(s.kept, 'reel')} given at once from a kept copy${s.alike ? `, ${s.alike} of them for a question that meant the same` : ''}` : 'No reel given from a kept copy';
+  return `${given}. ${s.checks ? `${s.checks} ${s.checks === 1 ? 'check' : 'checks'} of meaning, ${checkCost(s.checkCents)}.` : 'No checks of meaning.'}`;
+}
+
 /** A day's summary in plain words, for an email. */
 export function summaryText(s) {
   if (!s.reels) return `Pixel Reel, ${s.day}: no reels were made.`;
@@ -117,8 +145,9 @@ export function summaryText(s) {
     `${s.right} of ${s.reels} had the right drawings.`,
     `About: ${s.topics.map((t) => `${t.topic} ${t.reels}`).join(', ')}.`,
     ...(s.searches ? [`${searched(s.searches)}, ${searchCost(s.searches)}.`] : []),
+    ...(keptLine(s) ? [keptLine(s)] : []),
     '',
-    ...s.each.map((e) => `- ${e.title} (${e.topic}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${e.how}${e.searches ? `, ${searched(e.searches)}` : ''}): ${e.right ? 'the right drawings' : `missing ${e.gaps.join(', ') || 'drawings the critic could not mend'}`}${e.critic?.faults ? `; the critic found ${e.critic.faults} fault${e.critic.faults === 1 ? '' : 's'}${e.critic.mended ? ' and mended them' : ''}` : ''}.`)
+    ...s.each.map((e) => `- ${e.title} (${e.topic}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${e.how}${e.kept?.match ? `, for the ${e.kept.match}` : ''}${e.searches ? `, ${searched(e.searches)}` : ''}): ${e.right ? 'the right drawings' : `missing ${e.gaps.join(', ') || 'drawings the critic could not mend'}`}${e.critic?.faults ? `; the critic found ${e.critic.faults} fault${e.critic.faults === 1 ? '' : 's'}${e.critic.mended ? ' and mended them' : ''}` : ''}.`)
   ];
   if (s.wanted.length) lines.push('', 'Drawings to make, most wanted first:', ...s.wanted.map((w) => `- ${w.name} (${w.reels} reel${w.reels === 1 ? '' : 's'})`));
   return lines.join('\n');
@@ -143,8 +172,9 @@ export function summaryHtml(s) {
   .ok { color: #55d6be; } .gap { color: #ff8c2a; }
 </style></head><body><main>
 <h1>Pixel Reel, ${esc(s.day)}</h1>
-<div class="big"><div><b>${s.reels}</b>${s.reels === 1 ? 'reel' : 'reels'}</div><div><b>${s.right}</b>right drawings</div><div><b>${s.stages}</b>${s.stages === 1 ? 'stage' : 'stages'} of ${many(s.scenes, 'scene')}</div>${s.searches ? `<div><b>${s.searches}</b>web ${s.searches === 1 ? 'search' : 'searches'}, ${searchCost(s.searches)}</div>` : ''}</div>
-${s.reels ? `<h2>What about</h2>\n<ul>${s.topics.map((t) => `<li>${esc(t.topic)} <small>(${t.reels} reel${t.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>\n` : ''}${s.reels ? `<h2>Each reel</h2>\n<ul>${s.each.map((e) => `<li>${esc(e.title)} <small>(${esc(e.topic)}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${esc(e.how)}${e.searches ? `, ${searched(e.searches)}` : ''})</small>: ${e.right ? '<span class="ok">the right drawings</span>' : `<span class="gap">missing ${esc(e.gaps.join(', ') || 'drawings the critic could not mend')}</span>`}</li>`).join('')}</ul>` : '<p>No reels were made.</p>'}
+<div class="big"><div><b>${s.reels}</b>${s.reels === 1 ? 'reel' : 'reels'}</div><div><b>${s.right}</b>right drawings</div><div><b>${s.stages}</b>${s.stages === 1 ? 'stage' : 'stages'} of ${many(s.scenes, 'scene')}</div>${s.searches ? `<div><b>${s.searches}</b>web ${s.searches === 1 ? 'search' : 'searches'}, ${searchCost(s.searches)}</div>` : ''}${s.kept ? `<div><b>${s.kept}</b>from a kept copy${s.alike ? `, ${s.alike} by meaning` : ''}</div>` : ''}</div>
+${s.checks ? `<p>${s.checks} ${s.checks === 1 ? 'check' : 'checks'} of meaning, ${checkCost(s.checkCents)}.</p>` : ''}
+${s.reels ? `<h2>What about</h2>\n<ul>${s.topics.map((t) => `<li>${esc(t.topic)} <small>(${t.reels} reel${t.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>\n` : ''}${s.reels ? `<h2>Each reel</h2>\n<ul>${s.each.map((e) => `<li>${esc(e.title)} <small>(${esc(e.topic)}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${esc(e.how)}${e.kept?.match ? `, for the ${esc(e.kept.match)}` : ''}${e.searches ? `, ${searched(e.searches)}` : ''})</small>: ${e.right ? '<span class="ok">the right drawings</span>' : `<span class="gap">missing ${esc(e.gaps.join(', ') || 'drawings the critic could not mend')}</span>`}</li>`).join('')}</ul>` : '<p>No reels were made.</p>'}
 ${s.wanted.length ? `<h2>Drawings to make</h2>\n<ul>${s.wanted.map((w) => `<li>${esc(w.name)} <small>(${w.reels} reel${w.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>` : ''}
 </main></body></html>
 `;

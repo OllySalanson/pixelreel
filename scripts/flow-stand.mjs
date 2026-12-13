@@ -15,7 +15,12 @@
 // about a processor-minute a reel), to try Send it with a file that plays. The things to
 // try under the box on the home page are kept ready, as they are live (service/saved.mjs), so a press of one
 // plays at once and anything typed is waited for: PIXELREEL_FLOW_READY=0 has them made when
-// pressed, as anything else is (and so does a real video, unless it is 1). Reels are kept in
+// pressed, as anything else is (and so does a real video, unless it is 1). A question typed is made
+// every time, so that the same words typed twice are waited for twice; PIXELREEL_FLOW_ALIKE keeps one
+// that is nobody's own, as live, so the next to type it, or one that means the same, is given it at
+// once: =words has a stand-in say what means the same, knowing only the same key words
+// (service/alike.mjs), and =claude has Claude Haiku say it, as live (it needs ANTHROPIC_API_KEY, and
+// costs about a hundredth of a cent a check). Reels are kept in
 // a fresh folder that goes when it stops. PIXELREEL_TRIES_PER_DAY sets how many may be made
 // in a day (default 10,000), to walk a day that is full: 1 fills it with one reel;
 // PIXELREEL_TRIES_PER_HOUR how many each visitor may have written in an hour (default 1,000;
@@ -29,6 +34,7 @@
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createJudge, wordsOf } from '../service/alike.mjs';
 import { NARRATORS, Reels } from '../service/reels.mjs';
 import { campaignDays, KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
 import { createService } from '../service/server.mjs';
@@ -79,7 +85,13 @@ async function writer(source, { onProgress = () => {} } = {}) {
       { site: 'BBC Sport', url: 'https://www.bbc.co.uk/sport/football/scores-fixtures' }
     ] } };
   }
-  return reel;
+  return { ...reel, general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
+}
+
+/** Stands in for Claude Haiku saying which kept question asks the same: one with the very same key words, at no cost. */
+async function sameWords(question, before) {
+  const mine = wordsOf(question).sort().join(' ');
+  return { same: before.findIndex((kept) => wordsOf(kept).sort().join(' ') === mine), cents: 0 };
 }
 
 /** Stands in for Peter: each line's own recording from reels/<name>/audio, one at a time. */
@@ -130,7 +142,9 @@ const limits = {
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }),
   hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
 };
-const server = createService({ reels, baseUrl, writer, limits, log, fresh: true });
+const alike = process.env.PIXELREEL_FLOW_ALIKE;
+const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
+const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept });
 // the things to try, made before the stand opens and without its waits, so that a press of one plays at once
 if ((process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1')) === '1') {
   hurry = true;
