@@ -24,7 +24,7 @@ How it works:
 - Your reel opens in a new tab on pixelreel.pro. You can watch while it is being made: it
   usually takes about a minute.
 - Press Play. Use Back and Next any time, and switch the sound off if you would rather read.
-- Send the link to anyone. Reels are kept for 30 days, and you can delete yours sooner.
+- Send the link to anyone. Your reel is kept until you delete it.
 
 Made for everyone, including people who find reading hard: plain words, big buttons, and
 letters you can change to suit you on the website.

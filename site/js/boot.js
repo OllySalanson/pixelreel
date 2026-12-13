@@ -57,12 +57,12 @@
   } catch {
     // nothing kept: the sound is on
   }
-  // Whether this device has reels of its own that are still kept (Your reels, mine.js), so the
+  // Whether this device has reels of its own (Your reels, mine.js), so the
   // home page greets someone coming back with the way to them from the first moment, rather
   // than changing its words once the scripts have run.
   try {
     const mine = JSON.parse(localStorage.getItem('pixelreel-mine') || '[]');
-    const kept = Array.isArray(mine) ? mine.filter((reel) => typeof reel?.id === 'string' && !(typeof reel.expires === 'string' && Date.parse(reel.expires) <= Date.now())) : [];
+    const kept = Array.isArray(mine) ? mine.filter((reel) => typeof reel?.id === 'string') : [];
     if (kept.length) root.dataset.mine = 'yes';
     // and whether there are so many that Your reels has a line to find one by (FIND_FROM, mine.js): there from the first too
     if (kept.length >= 7) root.dataset.many = 'yes';

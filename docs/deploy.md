@@ -13,8 +13,7 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
 ```
 
 - `PIXELREEL_URL` must be the public `https://` address people and Claude reach it at.
-- `/data` is where reels are kept. Give it a disk that survives restarts, or reels vanish
-  before their 30 days are up.
+- `/data` is where reels are kept. Give it a disk that survives restarts, or reels vanish.
 - `PIXELREEL_TRUST_PROXY=1` is on in the image, as most hosts put a proxy in front that adds
   the caller's address to `X-Forwarded-For`. Turn it off (`0`) if yours does not, or callers
   could pretend to be someone else to get round the rate limits; set it to `2` if two
@@ -66,22 +65,29 @@ Set `PIXELREEL_S3_BUCKET` and the service keeps reels in an S3-style bucket
 | `PIXELREEL_S3_REGION` | `auto` (the default) suits both. |
 | `PIXELREEL_S3_KEY_ID`, `PIXELREEL_S3_SECRET` | An HMAC key for a Cloud Storage service account, or an R2 API token's key pair. |
 
-Give the bucket a rule that deletes objects under `reels/` 30 days old. The service deletes
-expired reels itself every hour, but only while it is awake; the rule makes sure of it when
-nobody calls. Keep the rule to `reels/`: Message in a Bottle keeps its sites, the people on
-their lists and their keys under `bottles/`, and a rule for the whole bucket would delete
-those, and every client's link with them, after 30 days. The pictures the service has drawn
-for the picture bank are kept for good under `bank/drawn/` too ([bank.md](bank.md)): a few
-hundred bytes each, a name and a drawing, nothing of anybody's reel. And the home page's
+Give the bucket no rule that deletes objects by age. A reel is kept until whoever made it
+deletes it ([service.md](service.md#what-it-keeps-and-for-how-long)); Message in a Bottle keeps
+its sites, the people on their lists and their keys under `bottles/`; the pictures the service
+has drawn for the picture bank are kept for good under `bank/drawn/` ([bank.md](bank.md)): a
+few hundred bytes each, a name and a drawing, nothing of anybody's reel; and the home page's
 things to try are kept ready under `saved/` ([service.md](service.md#things-to-try-kept-ready)):
 eight reels of the service's own, with the copy before each.
+
+Until 13 Dec 2026 the bucket had a rule deleting objects under `reels/` 30 days old, and the
+service deleted them itself every hour. The service no longer does; the rule is taken away,
+once, when the change that stopped it first goes live:
+
+```sh
+gcloud storage buckets update gs://pixelreel-515501-reels --clear-lifecycle --project pixelreel-515501
+gcloud storage buckets describe gs://pixelreel-515501-reels --format='default(lifecycle_config)' --project pixelreel-515501   # nothing
+```
 Moving to R2 is a change of these settings (and copying any reels still wanted across).
 
 ## On Google Cloud Run
 
 Pixel Reel runs as the Cloud Run service `pixelreel` in project `pixelreel-515501`, region
 `europe-west1` (the nearest that maps custom domains). Reels are in the bucket
-`pixelreel-515501-reels` (30-day delete rule for `reels/`, no public access), reached with an HMAC key of
+`pixelreel-515501-reels` (no delete rule, no public access), reached with an HMAC key of
 the service account `pixelreel-run`, whose secret is the Secret Manager secret
 `pixelreel-s3-secret`. `pixelreel.pro` and `www.pixelreel.pro` are domain mappings to that
 service ("The address", below), so what it serves is what the site serves.
@@ -379,20 +385,15 @@ pixelreel-515501`. To change it, add a new version of `pixelreel-bottle-key` and
 browsers holding the old one forget it. Everyone else's keys are kept (by their hash) in the
 bucket under `bottles/`, and turned off with `npm run bottles -- person off`.
 
-Before the first client is added, the bucket's delete rule must be kept to `reels/` (see
-above), or their links stop working after 30 days:
-
-```sh
-printf '%s' '{"rule":[{"action":{"type":"Delete"},"condition":{"age":30,"matchesPrefix":["reels/"]}}]}' > lifecycle.json
-gcloud storage buckets update gs://pixelreel-515501-reels --lifecycle-file=lifecycle.json --project pixelreel-515501
-```
+The bucket must never have a delete rule that reaches `bottles/` (see above), or every
+client's link stops working.
 
 #### Keeping the notes safe
 
 The notes are what clients have told us, and are kept for good: nothing in Pixel Reel or the
 bottle deletes one. Everything of the bottle's is in the reels' bucket under `bottles/` (each
-note's `note.json` and `shot.jpg`, the sites and people, keys and codes), which the 30-day rule
-never touches. A new version or revision of the service reads the same bucket, so a deploy moves
+note's `note.json` and `shot.jpg`, the sites and people, keys and codes), which no rule
+touches. A new version or revision of the service reads the same bucket, so a deploy moves
 nothing.
 
 The client sites' notes (Hoops and Dreams, The Elevation Project) have one home of their own:

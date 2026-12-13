@@ -18,7 +18,7 @@ Pixel Reel is free, and offered as it is.
 - **Check what matters.** A reel explains things simply, and the words come from Claude and
   from you. For money, health, legal or safety matters, check the details with whoever sent
   you the original.
-- **No promises.** Pixel Reel may be slow, may be down, and may delete a reel early if it
-  breaks these terms. It keeps reels for 30 days at most.
+- **No promises.** Pixel Reel may be slow, may be down, and may delete a reel if it breaks
+  these terms.
 - **Fair use.** There are limits on how many reels anyone can make in an hour, so it stays
   free for everyone.

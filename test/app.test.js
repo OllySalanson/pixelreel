@@ -326,9 +326,9 @@ describe('the service worker', () => {
 
 describe('a reel kept on the device', () => {
   const ID = 'abcdefghijklmnopqrstuv', OTHER = 'ZYXWVUTSRQPONMLKJIHGFE';
-  const inAWeek = new Date(Date.now() + 7 * 24 * 3600_000).toISOString(), lastWeek = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
+  const lastWeek = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
   /** What the service has for a reel that is ready: its page, what its player asks for, and two recordings. */
-  const reelOnService = (id, { title = 'Your gas bill', expires = inAWeek, state = 'ready' } = {}) => ({
+  const reelOnService = (id, { title = 'Your gas bill', expires, state = 'ready' } = {}) => ({
     [`/r/${id}`]: { body: PAGE(title), headers: { 'cache-control': 'no-store' } },
     [`/r/${id}/play.json`]: {
       headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
@@ -345,7 +345,7 @@ describe('a reel kept on the device', () => {
 
   it('is kept whole: its page, both recordings, and what its player asks the service for', async () => {
     const { caches, hands } = withReel();
-    assert.deepEqual(await keepReel(ID, hands), { id: ID, title: 'Your gas bill', expires: inAWeek });
+    assert.deepEqual(await keepReel(ID, hands), { id: ID, title: 'Your gas bill' });
     assert.deepEqual(caches.paths(KEPT).sort(), [`/r/${ID}`, `/r/${ID}/audio/one.mp3`, `/r/${ID}/audio/two.mp3`, `/r/${ID}/play.json`]);
     assert.ok(await isKept(ID, hands));
     assert.ok(!(await isKept(OTHER, hands)));
@@ -388,25 +388,25 @@ describe('a reel kept on the device', () => {
     assert.deepEqual(caches.paths(KEPT).sort(), [`/r/${OTHER}`, `/r/${OTHER}/audio/one.mp3`, `/r/${OTHER}/audio/two.mp3`, `/r/${OTHER}/play.json`]);
   });
 
-  it('is listed with the others, the newest first, until the day the service deletes its own copy', async () => {
+  it('is listed with the others, the newest first, however old, even one kept when reels went after 30 days', async () => {
     const { hands } = withReel({ ...reelOnService(OTHER, { title: 'The offside rule' }), ...reelOnService('0123456789abcdefghijkl', { title: 'An old one', expires: lastWeek }) });
     await keepReel('0123456789abcdefghijkl', hands);
     await keepReel(ID, hands);
     await keepReel(OTHER, hands);
     const kept = await keptReels(hands);
-    assert.deepEqual(kept.map(({ id, title, expires }) => [id, title, expires]), [[OTHER, 'The offside rule', inAWeek], [ID, 'Your gas bill', inAWeek]]);
+    assert.deepEqual(kept.map(({ id, title }) => [id, title]), [[OTHER, 'The offside rule'], [ID, 'Your gas bill'], ['0123456789abcdefghijkl', 'An old one']]);
     assert.equal(kept[0].play.clips.length, 2, 'with what its player needs to play it');
-    assert.ok(!(await isKept('0123456789abcdefghijkl', hands)), 'one whose time is up is forgotten, not listed');
+    assert.ok(await isKept('0123456789abcdefghijkl', hands), 'the day its play.json names is no longer the day it goes');
   });
 
-  it('says on its poster how long it runs and the day it goes', () => {
-    assert.equal(keptWords(64_000, '2026-12-22T09:00:00.000Z'), '1 minute 4, until 22 December');
-    assert.equal(keptWords(41_500, null), '41 seconds');
+  it('says on its poster how long it runs, and no day it goes', () => {
+    assert.equal(keptWords(64_000), '1 minute 4');
+    assert.equal(keptWords(41_500), '41 seconds');
   });
 
-  it('says, once a reel is saved, where to find it and until when, the day the line under it says it is deleted', () => {
-    assert.equal(keptSays('this computer', '2027-01-09T09:00:00.000Z'), 'Saved in Your reels on this computer until 9 January.');
-    assert.equal(keptSays('this phone', null), 'Saved in Your reels on this phone.', 'and nothing of a day where none is known');
+  it('says, once a reel is saved, where to find it, and no day: it stays until it is taken off', () => {
+    assert.equal(keptSays('this computer'), 'Saved in Your reels on this computer.');
+    assert.equal(keptSays('this phone'), 'Saved in Your reels on this phone.');
   });
 
   it('plays with no internet: its page, what its player asks for, and its recordings a part at a time', async () => {
@@ -448,14 +448,14 @@ describe('a reel kept on the device', () => {
     await assert.rejects(ask(`/r/${ID}/play.json`), 'so there is nothing to play it from, with no internet');
   });
 
-  it('is forgotten, not played, once the day the service deletes its own copy has passed', async () => {
-    const { world, caches, tell, visit, ask, hands } = withReel(reelOnService(ID, { expires: lastWeek }));
+  it('still plays with no internet once the day its play.json names has passed, as reels no longer go after 30 days', async () => {
+    const { world, tell, visit, ask, hands } = withReel(reelOnService(ID, { expires: lastWeek }));
     await tell('install');
     await keepReel(ID, hands);
     world.online = false;
-    assert.equal(await titleOf(await visit(`/r/${ID}`)), 'Not online');
-    await assert.rejects(ask(`/r/${ID}/play.json`));
-    assert.deepEqual(caches.paths(KEPT), []);
+    assert.notEqual(await titleOf(await visit(`/r/${ID}`)), 'Not online');
+    assert.equal((await (await ask(`/r/${ID}/play.json`)).json()).title, 'Your gas bill');
+    assert.ok(await isKept(ID, hands));
   });
 
   it('leaves the recordings of a reel nobody kept to the service, part and all', async () => {
@@ -475,7 +475,7 @@ describe('a reel kept on the device', () => {
     const page = sitePage('reel', ORIGIN, { values: { reelid: ID, reeltitle: 'Tea' } });
     assert.match(page, /<button class="btn btn-paper btn-two" type="button" id="watch-keep" hidden><span class="on">Save<\/span><span>Take it off<\/span><\/button>/);
     // what it says keeps its room from the first, as tall as the longest it says (keptSays, below)
-    assert.match(page, /<div class="foot-says" data-room="Saved in Your reels on this computer until 30 September\.">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
+    assert.match(page, /<div class="foot-says" data-room="Saved in Your reels on this computer\.">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
   });
 
   it('keeps one width as it changes from Save to Take it off: both are in it, the one not said unseen', () => {
@@ -489,10 +489,10 @@ describe('a reel kept on the device', () => {
     assert.match(css, /\n\.btn\.btn-two \{ display: inline-grid; place-items: center; \}\n\.btn-two > span \{ grid-area: 1 \/ 1; \}\n\.btn-two > span:not\(\.on\) \{ visibility: hidden; \}/);
   });
 
-  it('is the only thing on its page that is called kept: the small print says the day the reel is deleted', () => {
+  it('is the only thing on its page that is called kept: the small print says the reel stays until whoever made it deletes it', () => {
     const page = sitePage('reel', ORIGIN, { values: { reelid: ID, reeltitle: 'Tea' } });
-    assert.match(page, /<p id="watch-kept" hidden><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It is deleted on <span id="watch-until"><\/span>\.<\/span><\/p>/);
-    assert.doesNotMatch(page, /It is kept until/, 'or the same word would mean a copy on the phone and the reel at the service');
+    assert.match(page, /<p id="watch-kept" hidden><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
+    assert.doesNotMatch(page, /It is kept until|It is deleted on/, 'or the same word would mean a copy on the phone and the reel at the service');
   });
 
   it('is offered on the page for when there is no internet, in a part of it out of sight until there is one to show', () => {

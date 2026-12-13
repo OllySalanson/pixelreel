@@ -50,11 +50,12 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
           <p class="watch-sent" id="watch-keep-says" role="status"></p>
         </div>
       </div>
-      <!-- "kept" and "saved" are left for the copy on the device (Save), so this says what the service does on the day: deletes it -->
+      <!-- "kept" and "saved" are left for the copy on the device (Save), so this says how long the service's own copy stays:
+           until whoever made it deletes it. Reels were deleted after 30 days until 13 December 2026 (docs/service.md) -->
       <!-- a reel that looked something up on the web: the day, and the pages it took its facts from, each a link (checkedHtml in
            service/site.mjs; watch.js for a page opened while it was written), as its last caption says (site/js/checked.js) -->
       <p class="watch-checked" id="watch-checked"{{checkedshown}}>{{reelchecked}}</p>
-      <p id="watch-kept"{{keptshown}}><span class="whole">Only people with this link can watch.</span> <span class="whole">It is deleted on <span id="watch-until">{{reeluntil}}</span>.</span></p>
+      <p id="watch-kept"{{keptshown}}><span class="whole">Only people with this link can watch.</span> <span class="whole">It stays until whoever made it deletes it.</span></p>
     </div>
   </div>
 </section>
@@ -93,8 +94,6 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
           <h3 class="on-screen">Watch it on your phone</h3>
           <p class="on-screen">Point its camera at this square.</p>
           <p class="on-paper">To hear it read out, point a phone's camera at this square.</p>
-          <!-- a made reel is deleted in time, and the paper outlives it: watch.js says until when -->
-          <p class="on-paper" id="sheet-until" hidden>It works until <span></span>.</p>
         </div>
       </div>
       <!-- on paper only: where it came from, under the words beside the square -->

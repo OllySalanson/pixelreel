@@ -13,7 +13,7 @@ import { createKit, H, W } from '../../src/kit.js';
 /** Where the list is kept, in the browser's own storage. */
 export const MINE = 'pixelreel-mine';
 
-/** The most reels listed: older ones drop off the end (they are still where they were, until their 30 days are up). */
+/** The most reels listed: older ones drop off the end (they are still where they were, until whoever made them deletes them). */
 export const MOST = 30;
 
 /**
@@ -51,31 +51,29 @@ export const foundWords = (found) => (found === 0 ? 'None of your reels is calle
 const isId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{22}$/.test(id);
 const words = (value, most) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '');
 
-/** One reel of the list, tidied, or null if it is not one: { id, title, name, key, made, seen, expires }. `seen` is when it was last opened. */
+/** One reel of the list, tidied, or null if it is not one: { id, title, name, key, made, seen }. `seen` is when it was last opened. */
 function tidy(reel) {
   if (!reel || !isId(reel.id)) return null;
-  const expires = typeof reel.expires === 'string' && !Number.isNaN(Date.parse(reel.expires)) ? reel.expires : null;
   return {
     id: reel.id,
     title: words(reel.title, 120) || 'A pixel reel',
     name: words(reel.name, 80),   // what its maker calls it, if they have named it
     key: typeof reel.key === 'string' ? reel.key.slice(0, 200) : '',
     made: Number.isFinite(reel.made) ? reel.made : 0,
-    seen: Number.isFinite(reel.seen) ? reel.seen : 0,
-    expires
+    seen: Number.isFinite(reel.seen) ? reel.seen : 0
   };
 }
 
 /**
- * The list, newest first, without any reel past the day it is kept until. `storage` is the
- * browser's localStorage, or anything like it; a browser that will not keep things has no list.
+ * The list, newest first. `storage` is the browser's localStorage, or anything like it; a
+ * browser that will not keep things has no list.
  */
-export function readMine(storage, now = Date.now()) {
+export function readMine(storage) {
   let kept;
   try { kept = JSON.parse(storage.getItem(MINE) ?? '[]'); } catch { kept = []; }
   const seen = new Set();
   const reels = (Array.isArray(kept) ? kept : []).map(tidy)
-    .filter((reel) => reel && !seen.has(reel.id) && seen.add(reel.id) && !(reel.expires && Date.parse(reel.expires) <= now))
+    .filter((reel) => reel && !seen.has(reel.id) && seen.add(reel.id))
     .sort((a, b) => Math.max(b.made, b.seen) - Math.max(a.made, a.seen));
   return trim(reels);
 }
@@ -90,7 +88,7 @@ function writeMine(storage, reels) {
   }
 }
 
-/** Adds a reel that has just been begun to the top of the list: { id, title, key, expires }. Gives back the list. */
+/** Adds a reel that has just been begun to the top of the list: { id, title, key }. Gives back the list. */
 export function rememberMine(storage, reel, now = Date.now()) {
   const added = tidy({ ...reel, made: now });
   if (!added) return readMine(storage, now);
@@ -101,7 +99,7 @@ export function rememberMine(storage, reel, now = Date.now()) {
 
 /**
  * Changes what is known of a reel that is in the list (its `title` once Claude has written
- * it, the `name` its maker gives it, the day it `expires`). A reel that is not in the list
+ * it, the `name` its maker gives it). A reel that is not in the list
  * is not added: it is someone else's. Gives back the list.
  */
 export function updateMine(storage, id, changes, now = Date.now()) {
@@ -120,7 +118,7 @@ export function updateMine(storage, id, changes, now = Date.now()) {
  */
 export function openedMine(storage, reel, now = Date.now()) {
   const reels = readMine(storage, now), at = reels.findIndex((each) => each.id === reel.id);
-  const opened = tidy(at < 0 ? { ...reel, key: '', made: 0, seen: now } : { ...reels[at], ...(reel.title ? { title: reel.title } : {}), expires: reel.expires ?? reels[at].expires, seen: now });
+  const opened = tidy(at < 0 ? { ...reel, key: '', made: 0, seen: now } : { ...reels[at], ...(reel.title ? { title: reel.title } : {}), seen: now });
   if (!opened) return reels;
   writeMine(storage, [opened, ...reels.filter((each) => each.id !== opened.id)]);
   return readMine(storage, now);
@@ -213,11 +211,6 @@ export async function deleteMine(storage, reel, { ask = fetch } = {}) {
   return status === 200 ? 'deleted' : 'gone';
 }
 
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
-/** The day a reel is kept until, its number and month on one line: three across on a phone on its side, "Kept until 9 /
- * January" broke between them (round P5 on a phone). */
-export const keptDay = (when) => DAY.format(new Date(when)).replace(' ', '\u00a0');
-
 /** What the service says of a reel (its play.json), asked once for each in `plays` however often a list is drawn. */
 function askPlay(plays, id) {
   if (!plays.has(id)) plays.set(id, fetch(`/r/${id}/play.json`).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null));
@@ -249,8 +242,8 @@ function drawPicture(poster, id, plays) {
   });
 }
 
-/** A reel's poster as the lists show it: its name, whose it is, and the day it is kept until. */
-const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', reel.expires ? `Kept until ${keptDay(reel.expires)}` : '');
+/** A reel's poster as the lists show it: its name, and whose it is. */
+const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', '');
 
 /** How many of someone's reels the home page shows, the newest: the rest, and what can be done with each, are on Your reels. */
 export const HOME_MOST = 4;
@@ -313,7 +306,7 @@ export function startMineHere() {
 /**
  * Shows the list on the page of your reels (/yours), in the block <div id="mine">, with
  * #mine-none instead while it is empty: each reel a poster with its picture, a link to its
- * page, with the day it is kept until, and under it a button to call it something else and a
+ * page, whose it is, and under it a button to call it something else and a
  * button to delete it, which asks once more before it does.
  */
 export function startMine() {

@@ -19,8 +19,6 @@ import { LANG_CODES } from '../../src/words.js';
 
 const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
-
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
 const GOING_MS = 600;    // and how long it takes to go (site.css)
 
@@ -411,33 +409,24 @@ export function startWatching() {
     leadBack(play.follows);
     sayChecked(play.checked);
     speaks(play.language ?? play.reel?.language);
-    // if whoever is watching made this reel, their list of reels learns its name and how long it is kept; one that came to nothing comes off it
+    // if whoever is watching made this reel, their list of reels learns its name; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
     // the notes it was asked for with on the home page are done with once it is made, and go back there if it was not
     if (play.state === 'ready' || play.state === 'failed' || play.state === 'gone') settleAsked(mine, id, play.state === 'ready');
-    else if (play.state !== 'unreachable' && play.state !== 'writing') updateMine(mine, id, { title: play.title, expires: play.expires });
+    else if (play.state !== 'unreachable' && play.state !== 'writing') updateMine(mine, id, { title: play.title });
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
     // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.
     if (play.about && readMine(mine).some((reel) => reel.id === id && reel.key) && firstTime(id)) count('reel_made', aboutReel({ name: id, ...play.about }));
     if (play.state === 'ready') {
       waiting = false;
-      openedMine(mine, { id, title: play.title, expires: play.expires });   // to the top of Your reels, made here or not
+      openedMine(mine, { id, title: play.title });   // to the top of Your reels, made here or not
       if (started) player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
       else begin(play, false);
       for (const send of sends) send.hidden = false;
       // what kept its room under the reel while it was made comes now, as far as it is shown below (Save once kept.js has
       // heard Peter's last line): the room kept for anything that is not, goes
       for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep)')) { coming.hidden = true; delete coming.dataset.coming; }
-      if (play.expires) {
-        document.getElementById('watch-until').textContent = DAY.format(new Date(play.expires));
-        document.getElementById('watch-kept').hidden = false;
-        // and on the printed page, beside the code that leads back here
-        const until = document.getElementById('sheet-until');
-        if (until) {
-          until.querySelector('span').textContent = DAY.format(new Date(play.expires));
-          until.hidden = false;
-        }
-      }
+      document.getElementById('watch-kept').hidden = false;
       if (holder.dataset.here === 'on') {
         notes?.ready();
         const again = document.getElementById('watch-again');   // for whoever made it (site.css), in the room it kept
@@ -456,7 +445,7 @@ export function startWatching() {
       requestAnimationFrame(draw);
       for (const send of sends) send.hidden = true;   // nothing to pass on
       for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
-      say(play.state === 'gone' ? 'This reel has gone. Reels are deleted after 30 days, or sooner if whoever made one asks.' : `Sorry, this reel could not be made. ${play.error ?? ''}`.trim());
+      say(play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : `Sorry, this reel could not be made. ${play.error ?? ''}`.trim());
       if (play.state === 'failed') document.getElementById('watch-retry').hidden = false;
       return;
     }

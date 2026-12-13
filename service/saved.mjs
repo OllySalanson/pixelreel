@@ -3,9 +3,8 @@
 // The things to try under the box on the home page (TRY_ONE and TRY_MORE in site.mjs) used to be made from
 // nothing each time one was pressed: Claude wrote it and Peter recorded it, half a minute's
 // wait and a few cents, for the same question, for every visitor. Now the service makes each
-// of them once itself, with the most drawing there is, and keeps it under saved/ in the store
-// (which the bucket's 30-day rule for reels/ does not reach). Pressing one gives the visitor a
-// reel of their own, copied from the kept one: their own page, their own key to delete it
+// of them once itself, with the most drawing there is, and keeps it under saved/ in the store.
+// Pressing one gives the visitor a reel of their own, copied from the kept one: their own page, their own key to delete it
 // with, and nothing written, drawn or recorded, so it plays at once and costs nothing.
 //
 // They are made again by themselves when the reel maker changes. The service knows a print
@@ -22,8 +21,8 @@
 // spaces and the last question mark aside, is given a reel of their own from it at once, and so
 // is one who asks the same thing in other words (alike(), alike.mjs). What is kept is the reel,
 // under a hash of the question, and the question's words, tidied, for another to be matched to:
-// never who asked it. It is kept for as long as a reel is (30 days), and
-// goes sooner if the reel maker changes. Only where the service is asked to (`typed`).
+// never who asked it. It is kept until the reel maker changes. Only where the service is
+// asked to (`typed`).
 import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
@@ -66,7 +65,6 @@ export function timeless(question) {
 }
 
 const SAVED = 'saved';
-const DAY = 86_400_000;
 const RANK = { low: 0, medium: 1, high: 2 };
 const waitFor = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
@@ -81,14 +79,13 @@ export class Saved {
    * @param {number} [o.perDay]       the most reels made to be kept in one day
    * @param {boolean} [o.typed]       whether a visitor's own general question is kept too (later())
    * @param {number} [o.typedPerDay]  the most of those kept in one day
-   * @param {number} [o.keepDays]     how long one of those is kept
    * @param {number} [o.patience]     how long to wait for one to be recorded and its video made, in ms
    * @param {number} [o.every]        how often to look whether it is, in ms
    * @param {Function} [o.judge]      says which kept question, if any, asks the same as one typed (createJudge in
    *   alike.mjs): with it, and where typed questions are kept, a question is given a reel kept for one that means the same
    */
-  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, keepDays = reels.keepDays ?? 30, patience = 600_000, every = 1000, judge = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
-    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, keepDays, patience, every, judge, now, wait, log });
+  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, patience = 600_000, every = 1000, judge = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
+    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, patience, every, judge, now, wait, log });
     this.making = null;
     this.keeping = new Set();
     this.index = null;    // every question a reel is kept for, by its key, for matching by meaning (indexed())
@@ -127,9 +124,9 @@ export class Saved {
     for (const [question, meant] of this.meant) if (meant === key) this.meant.delete(question);
   }
 
-  /** True if what is kept (kept()) may still be handed out: a thing to try always, a typed question while it is new enough and the reel maker is as it was. */
+  /** True if what is kept (kept()) may still be handed out: a thing to try always, a typed question while the reel maker is as it was. */
   fresh(entry) {
-    return Boolean(entry) && (entry.example || (entry.print === this.print && this.now() - Number(entry.at) < this.keepDays * DAY));
+    return Boolean(entry) && (entry.example || entry.print === this.print);
   }
 
   /** What is kept for a question, or null: { key, at, print, made, title, scenes, seconds, cards } (keep()). */
@@ -143,7 +140,7 @@ export class Saved {
    * A reel of the asker's own from the one kept for `question`, ready at once: its status,
    * with the `key` to delete it with. `notes` are what they asked, as they wrote it. Null if
    * none is kept, so it is made the usual way: nor is one given that had less drawing than
-   * `effort` asks for, or a typed question's that is past its time (which goes). With none kept
+   * `effort` asks for, or a typed question's made by the reel maker as it was (which goes). With none kept
    * for its own words, one kept for a question that means the same is given (alike()), and
    * `onCheck(cents)` is told what a check of meaning cost when one was made and found none, for
    * the reel made instead to count it. Never throws.
@@ -262,7 +259,7 @@ export class Saved {
   /** Resolves once every reel that later() was asked to keep is kept, or not. */
   async settled() { while (this.keeping.size) await Promise.all(this.keeping); }
 
-  /** Takes away every typed question's reel that is past its time, or was made by the reel maker as it was, and the counts of days gone by: how many reels went. Never throws. */
+  /** Takes away every typed question's reel that was made by the reel maker as it was, and the counts of days gone by: how many reels went. Never throws. */
   async sweep() {
     let gone = 0;
     try {
@@ -276,9 +273,9 @@ export class Saved {
         await this.gone(key);
         gone += 1;
       }
-      if (gone) this.log(`saved: ${gone} typed ${gone === 1 ? "question's reel" : "questions' reels"} past ${gone === 1 ? 'its' : 'their'} time ${gone === 1 ? 'was' : 'were'} taken away`);
+      if (gone) this.log(`saved: ${gone} typed ${gone === 1 ? "question's reel" : "questions' reels"} made by the reel maker as it was ${gone === 1 ? 'was' : 'were'} taken away`);
     } catch (err) {
-      this.log(`saved: the reels past their time could not all be taken away: ${err.stack ?? err}`);
+      this.log(`saved: the reels made by the reel maker as it was could not all be taken away: ${err.stack ?? err}`);
     }
     return gone;
   }

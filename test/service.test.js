@@ -8,7 +8,7 @@ import { createBank, keptBank, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
-import { BusyError, CRITIC_WAIT, isId, KEEP_DAYS, languageName, NARRATORS, newId, Reels } from '../service/reels.mjs';
+import { BusyError, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { markdownHtml, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
@@ -194,7 +194,7 @@ describe('the reels service', () => {
     assert.ok(isId(made.id));
     assert.deepEqual({ ...made, id: '' }, {
       id: '', title: 'Tea', scenes: 2, state: 'recording', seconds: 10,
-      created: '2026-11-22T10:00:00.000Z', expires: '2026-12-22T10:00:00.000Z', video: 'none'
+      created: '2026-11-22T10:00:00.000Z', video: 'none'
     });
     await reels.idle();
     const ready = await reels.status(made.id);
@@ -205,10 +205,22 @@ describe('the reels service', () => {
     assert.deepEqual(timed.scenes[1].picture, { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], start: 0.6, every: 1.4 }, 'its pictures are timed to the recording');
     assert.deepEqual({ ...timed, scenes: [timed.scenes[0], tea.scenes[1]] }, tea, 'and nothing else about it is changed');
 
-    clock += KEEP_DAYS * 86400000;
-    assert.equal(await reels.status(made.id), null, 'gone once it expires');
-    assert.deepEqual(await reels.sweep(), [made.id]);
+    // kept until whoever made it deletes it, however long that is
+    clock += 5 * 365 * 86400000;
+    assert.equal((await reels.status(made.id)).state, 'ready', 'still there years later');
+    assert.equal(reels.sweep, undefined, 'nothing deletes reels by time');
+    assert.ok(await reels.remove(made.id));
+    assert.equal(await reels.status(made.id), null, 'until it is deleted');
     assert.equal(await reels.reel(made.id), null);
+  });
+
+  it('keeps a reel made when reels were deleted after 30 days, and never hands on the day it was to go', async () => {
+    const store = freshStore(), reels = new Reels({ store, record: fakeRecord, video: fakeVideo, now: () => Date.parse('2027-06-01T10:00:00Z') });
+    const id = newId();
+    await store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: 'Tea', scenes: 2, state: 'ready', seconds: 14, created: '2026-11-22T10:00:00.000Z', expires: '2026-12-22T10:00:00.000Z', video: 'none' }));
+    const status = await reels.status(id);
+    assert.equal(status.state, 'ready', 'long past its old day');
+    assert.equal('expires' in status, false);
   });
 
   it('says how far the recording has got, line by line, and that a reel behind another is waiting', async () => {
@@ -1370,11 +1382,11 @@ describe('the service over HTTP', async () => {
     // having its link is enough to watch it, never to delete it: only the key it was made with will do
     const { key } = made.structuredContent;
     assert.match(key, /^[\w-]{32}$/);
-    assert.match(words(made), new RegExp(`\\(reel id ${id}; its delete key, for delete_reel, is ${key}; kept until `));
+    assert.match(words(made), new RegExp(`\\(reel id ${id}; its delete key, for delete_reel, is ${key}; kept until whoever made it deletes it, and only people with the link can watch\\.\\)$`));
     for (const wrong of [undefined, '', 'x'.repeat(32)]) {
       const refused = await client.callTool({ name: 'delete_reel', arguments: { id, key: wrong } });
       assert.equal(refused.isError, true);
-      assert.match(words(refused), /^Only whoever made "Tea" can delete it, with the key make_reel gave them, and that is not it\. Otherwise it is deleted by itself on \d{4}-\d\d-\d\d\.$/);
+      assert.match(words(refused), /^Only whoever made "Tea" can delete it, with the key make_reel gave them, and that is not it\.$/);
     }
     assert.equal((await fetch(`${local}/r/${id}`)).status, 200, 'and it is still there');
     assert.match(words(await client.callTool({ name: 'delete_reel', arguments: { id, key } })), /^Deleted\./);
@@ -1875,7 +1887,7 @@ describe('the service over HTTP', async () => {
     assert.deepEqual(ready.reel, await reels.reel(id), 'the reel as it is kept, its pictures timed to the voice');
     assert.equal(ready.reel.scenes[1].picture.start, 0.6);
     assert.deepEqual(ready.clips.map((c) => c.file), [`https://reels.example/r/${id}/audio/clip0.mp3`, `https://reels.example/r/${id}/audio/clip1.mp3`]);
-    assert.ok(Date.parse(ready.expires) > Date.now(), 'it says how long the reel is kept');
+    assert.equal('expires' in ready, false, 'it names no day it goes: it is kept until whoever made it deletes it');
     assert.equal(ready.video, `https://reels.example/r/${id}/video.mp4`, 'its video is made with the voice');
     assert.equal(ready.videoState, undefined);
     const gone = await fetch(`${local}/r/${newId()}/play.json`);
@@ -2008,7 +2020,7 @@ describe('the service over HTTP', async () => {
       const lost = await fetch(`${local}${path}`);
       assert.equal(lost.status, 404, path);
       assert.equal(lost.headers.get('x-robots-tag'), 'noindex, nofollow', path);
-      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead">This reel has been deleted\. Reels are deleted after 30 days, or sooner if whoever made one asks\. Or the link is not quite right\.<\/p>/, path);
+      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead">This reel has been deleted by whoever made it\. Or the link is not quite right\.<\/p>/, path);
     }
     assert.match(await (await fetch(`${local}/nothing-like-this`)).text(), /<title>Nothing here - Pixel Reel<\/title>/, 'anything else is still just not there');
   });

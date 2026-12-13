@@ -16,7 +16,7 @@ import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
 import { LIMITS } from './limits.mjs';
 import { promptList, promptMessages, WHAT_TO_PUT_IN } from './prompts.mjs';
-import { BusyError, KEEP_DAYS, languageName } from './reels.mjs';
+import { BusyError, languageName } from './reels.mjs';
 import { TOPICS } from './daybook.mjs';
 import { WATCH } from './site.mjs';
 
@@ -240,7 +240,7 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage' } 
     {
       name: 'delete_reel',
       title: 'Delete a pixel reel',
-      description: `Deletes a reel and its recordings and video now, instead of after ${KEEP_DAYS} days. Its links stop working. Only whoever made it can, with the key make_reel gave them.`,
+      description: 'Deletes a reel and its recordings and video. Its links stop working. Only whoever made it can, with the key make_reel gave them.',
       inputSchema: DELETE_INPUT,
       annotations: { title: 'Delete a pixel reel', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
     }
@@ -423,7 +423,7 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
     'Transitions: cut (default), fade, dissolve, wipe, slide, blinds, iris, flash, star. One for the whole reel is plenty.',
     'To change a reel, call make_reel again with the whole reel and "improves" set to the earlier reel\'s id or link. Lines left word for word as they were keep their recordings, so change only what was asked for. For a reel from another chat, where you have only its link, get_reel gives its scenes.',
     `Limits here: at most ${LIMITS.scenes} scenes, ${LIMITS.sayWords} spoken words and ${LIMITS.captionChars} caption characters a scene, ${LIMITS.listItems} items in a picture, under ${LIMITS.minutes} minutes in all, and no images from elsewhere.`,
-    `Reels are kept for ${KEEP_DAYS} days, unlisted: only people with the link can watch.`,
+    'Reels are unlisted: only people with the link can watch. Each is kept until whoever made it deletes it.',
     '',
     'A finished reel, to show the shape and the voice (write your own; do not copy its words):',
     staged ? exampleJson(EXAMPLE_STAGE_REEL) : exampleJson()
@@ -460,7 +460,7 @@ function describe(status, baseUrl) {
   const extra = status.state === 'ready' && status.video === 'ready' ? ` The video is at ${video}` : '';
   // its delete key, only when it is made: nobody is ever told it again
   const key = status.key ? `; its delete key, for delete_reel, is ${status.key}` : '';
-  return told(said + kept + extra + `\n(reel id ${status.id}${key}; kept until ${status.expires.slice(0, 10)}, and only people with the link can watch.)`,
+  return told(said + kept + extra + `\n(reel id ${status.id}${key}; kept until whoever made it deletes it, and only people with the link can watch.)`,
     { ...status, watch, ...(status.video === 'ready' ? { video } : {}) });
 }
 
@@ -566,7 +566,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
             { example, title: reel.title, watch: `${baseUrl}/watch/${example}`, reel });   // the player in the chat plays it by its name
         }
         const status = await reels.status(id);
-        if (!status) return failure(`There is no reel with the id "${id}". It may have been deleted, or kept past its ${KEEP_DAYS} days.`);
+        if (!status) return failure(`There is no reel with the id "${id}". It may have been deleted.`);
         const result = describe(status, baseUrl), raw = status.scenes ? await reels.reel(id) : null;
         if (!raw) return result;
         // its scenes too, so a reel from another chat can be changed: Claude has only its link to go on there
@@ -599,7 +599,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         }
         const status = await reels.status(id);
         if (!status) return failure(`There is no reel with the id "${id}".`);
-        return failure(`Only whoever made "${status.title}" can delete it, with the key make_reel gave them, and that is not it. Otherwise it is deleted by itself on ${status.expires.slice(0, 10)}.`);
+        return failure(`Only whoever made "${status.title}" can delete it, with the key make_reel gave them, and that is not it.`);
       }
       default:
         return failure(`There is no tool called ${params.name}.`);

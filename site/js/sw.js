@@ -113,18 +113,11 @@ async function forgetReel(id) {
 
 /**
  * Something of a kept reel's (see reelFile), or undefined if the reel was not kept. A reel
- * is kept until the day the service deletes its own copy, which its play.json names: asked
- * for after that, it is forgotten instead.
+ * is kept until it is taken off, or the service says its own copy has been deleted.
  */
 async function keptReel(path) {
   const cache = await caches.open(REELS), id = reelFile(path)[1];
-  const play = await cache.match(`/r/${id}/play.json`);
-  if (!play) return undefined;
-  const { expires } = await play.json();
-  if (expires && Date.parse(expires) <= Date.now()) {
-    await forgetReel(id);
-    return undefined;
-  }
+  if (!(await cache.match(`/r/${id}/play.json`))) return undefined;
   return cache.match(path);
 }
 

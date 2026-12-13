@@ -69,23 +69,23 @@
       }
     },
     {
-      "title": "For 30 days",
-      "caption": "Then it is deleted. Or sooner, if you ask.",
-      "say": "Reels are deleted after thirty days. Or ask Claude to delete one, and it is gone at once.",
+      "title": "Kept for you",
+      "caption": "Delete it, and it is gone at once.",
+      "say": "A reel is kept until whoever made it deletes it. Delete one, and it is gone at once.",
       "picture": {
         "type": "icons",
         "items": [
           {
-            "icon": "calendar",
-            "label": "30 days"
+            "icon": "lock",
+            "label": "Kept for you"
           },
           {
-            "icon": "cross",
-            "label": "Then gone"
+            "icon": "bin",
+            "label": "Gone at once"
           }
         ],
         "start": 1.2,
-        "every": 3.3
+        "every": 2.4
       }
     },
     {

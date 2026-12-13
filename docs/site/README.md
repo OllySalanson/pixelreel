@@ -7171,3 +7171,23 @@ they were not checked by speech-to-text this time.
 | The press kit's facts at 1280 by 800, before (top) and now (bottom). |
 | --- |
 | ![Two strips of the press kit's facts on cream. Top, before: The code, The player and its tools are open source, under the MIT licence., and beside it Where it is now, Early days. By invitation, for now. Bottom, now: the same, but Where it is now says Early days. Open to everyone.](log/v357-open-to-everyone.jpg) |
+
+### Version 358
+
+- **Reels are no longer deleted after 30 days** (Olly, 13 Dec 2026: "I don't see why we're
+  deleting things after 30 days"). A reel stays until whoever made it deletes it, under Your
+  reels or by asking Claude. Every word of the 30 days is gone: under the box the third
+  promise is now "Delete any time" with the bin (Free, No sign-up, Delete any time; it wraps
+  to a second row on a 390 phone exactly as "Gone in 30 days" did); under a made reel "It is
+  deleted on 8 January." is now "It stays until whoever made it deletes it." ("kept" is still
+  left for the copy Save makes on the device); Save says "Saved in Your reels on this
+  computer." with no day; Your reels' posters say only Made by you or Sent to you; the printed
+  page's "It works until" line is gone; /how's "Gone in 30 days" is "Kept until you delete it";
+  the privacy page, the terms, the Claude page, the press page and "No reel here" say the
+  same; and the four reels that said it aloud (What is Pixel Reel?, The rest of How it works,
+  Privacy and Terms, in plain words) are re-recorded. A reel listed or saved on a device
+  before, which carries its old day, is no longer forgotten on that day. Looked at on the flow
+  stand at 1280 by 800 and 390 by 844: `scripts/site-fit.js` all well on the home page, /how,
+  /privacy, /terms and a made reel's page (all 27 settings), `scripts/site-press.js` all well.
+  Longer keeping may later be a feature of larger accounts (docs/service.md, "What it keeps,
+  and for how long"); nothing of that is built.
