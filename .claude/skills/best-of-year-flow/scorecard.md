@@ -719,9 +719,15 @@ them; on cream the dimming turns most of the screen grey; with the biggest lette
 
 ## Why each mark under 5
 
+Pixel Reel is open to everyone, and since 13 December 2026 (Olly) no page says "By invitation":
+the home page's chip had gone with the home page's rebuild, and the press kit's "Where it is
+now" says "Early days. Open to everyone." Where a mark below or a round's notes name By
+invitation, that part of the mark is gone; the marks themselves wait for the next walk.
+
 Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
 still what all four markers would fix first: the chip "By invitation, for now. Hello." (read
-as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down); the teal
+as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down; gone now, as
+above); the teal
 "Make a pixel reel about this" (make or play? about what? It has a Play mark); "My notes" and
 "Add a note" for what to ask a reel about; and "Claude", never said to be an AI.
 
@@ -1431,8 +1437,8 @@ who is behind it and what happens to what they type.
 | 7. Come back | 4 | 4 | 4 | 5 | 4 | 4 | 4 | **4** |
 
 - **Free, with no catch:** on the first screen, in small grey letters under the buttons; the
-  chip "By invitation, for now" and "Works with every Claude plan" beside it read as a catch
-  (Olly's words); Questions' "Does it cost anything?" is closed until pressed, and nothing about
+  chip "By invitation, for now" (gone since, as above) and "Works with every Claude plan" beside
+  it read as a catch (Olly's words); Questions' "Does it cost anything?" is closed until pressed, and nothing about
   cost is near the box on the make page.
 - **Who is behind it:** on no screen (Land and Understand, Clear 3). The site names no person or
   company: Olly's to decide.
@@ -1462,7 +1468,7 @@ alone on a line while a long question is typed (Lee). Then step 4's: the row und
 at the foot of a phone's screen (Sam), and the buttons coming 14 seconds after "Your reel is
 ready". Then step 5's: the two makes.
 
-Olly's, not a fix of ours: his words (the chip, the teal button, the box and Make it,
+Olly's, not a fix of ours: his words (the teal button, the box and Make it,
 "Claude"), his small icon keys, who is named behind the site and the privacy page's draft (Lee),
 and the fold with the biggest letters at 1366 x 650 (whether the player may go under 32rem
 there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to 7).

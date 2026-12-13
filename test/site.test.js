@@ -869,6 +869,11 @@ describe('making a reel starts on the home page', () => {
     for (const page of [here, html.press]) assert.doesNotMatch(page, /\{\{press/);
   });
 
+  it('says Pixel Reel is open to everyone, never by invitation, on every page', () => {
+    assert.match(html.press, /<dt>Where it is now<\/dt><dd class="even"><span class="whole">Early days\.<\/span> <span class="whole">Open to everyone\.<\/span><\/dd>/);
+    for (const [name, page] of Object.entries(html)) assert.doesNotMatch(page, /invitation|invite only/i, `${name} says nothing of an invitation`);
+  });
+
   it('says how it works truly: asking right here first where reels are made here, adding it to Claude first where they are not, as its reel says', () => {
     const here = sitePage('how', 'https://reels.example', { values: { here: 'on' } });
     const steps = (page) => {
