@@ -548,6 +548,34 @@ describe('the reels service', () => {
     assert.equal(await reels.remove(id), false);
   });
 
+  it('deletes a reel for good even when the delete lands as its job is writing to it, and never brings it back failed', async () => {
+    // the job reads the reel's status to say it is recording, and the delete comes in just then, before it writes it back:
+    // on a busy machine this happened by itself (main's CI, 13 Dec 2026), leaving a reel nobody could delete, failed
+    const store = freshStore(), get = store.get.bind(store), said = [];
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: (l) => said.push(l) });
+    const checkOut = reels.checkOut.bind(reels);
+    let job = null;
+    reels.checkOut = async (id) => { const dir = await checkOut(id); job = id; return dir; };
+    store.get = async (key) => {
+      const bytes = await get(key);
+      if (job && key === `reels/${job}/status.json`) { const id = job; job = null; assert.equal(await reels.remove(id), true); }
+      return bytes;
+    };
+    const { id } = await reels.create(tea);
+    await reels.idle();
+    assert.equal(await reels.status(id), null);
+    assert.deepEqual(await store.list(`reels/${id}`), [], 'nothing of it is written back');
+    assert.equal(await reels.remove(id), false);
+    assert.deepEqual(said.filter((l) => l.includes('failed')), [], 'and nothing says it failed');
+
+    // nor anything that lands while the delete is under way: a ready reel's picture for a link, say
+    const ready = await reels.create(tea);
+    await reels.idle();
+    reels.picture = async () => { assert.equal(await reels.remove(ready.id), true); return new Uint8Array([1]); };
+    await reels.card(ready.id);
+    assert.deepEqual(await store.list(`reels/${ready.id}`), []);
+  });
+
   it('carries on after a restart with the jobs that were waiting', async () => {
     const store = freshStore();
     const before = new Reels({ store, record: () => new Promise(() => {}), video: fakeVideo });

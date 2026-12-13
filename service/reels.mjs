@@ -166,6 +166,9 @@ export class Reels {
     this.notes = new Map();   // how far each reel that is still being written has got: note()
     this.drafts = new Map();  // and the pictures of its scenes written whole so far: sketch()
     this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
+    // the reels deleted since it started: a job, the writer or a link's picture still at work on one never puts any of it
+    // back (put()). One copy of the service runs (docs/deploy.md), so this sees every delete; ids are never used twice.
+    this.removed = new Set();
   }
 
   /**
@@ -228,7 +231,7 @@ export class Reels {
     }
     if (this.queue.length >= this.maxQueue) throw new BusyError();
     const status = { ...this.blank(reel.title, 'queued'), ...this.measure(reel) };
-    await this.store.put(`reels/${status.id}/reel.json`, JSON.stringify(raw));
+    await this.put(status.id, 'reel.json', JSON.stringify(raw));
     const kept = await this.shared(improves, reel, { language: spoken, narrator: who });
     if (kept) Object.assign(status, { improves, kept });   // its recordings are fetched when this one's turn comes (run)
     if (spoken) status.language = spoken;
@@ -287,10 +290,10 @@ export class Reels {
       if (!wanted.has(clip?.text) || !MADE_CLIP.test(clip.file)) continue;
       const bytes = await this.store.get(`reels/${from}/audio/${clip.file}`);
       if (!bytes) continue;
-      await this.store.put(`reels/${to}/audio/${clip.file}`, bytes);
+      await this.put(to, `audio/${clip.file}`, bytes);
       kept.push(clip);
     }
-    if (kept.length) await this.store.put(`reels/${to}/audio/manifest.json`, JSON.stringify({ ...manifest, clips: kept }));
+    if (kept.length) await this.put(to, 'audio/manifest.json', JSON.stringify({ ...manifest, clips: kept }));
     return kept.length;
   }
 
@@ -311,7 +314,7 @@ export class Reels {
     // a reel made again, simpler or shorter: the one it was made from, for its page to lead back to (never part of a chain)
     if (again) status.again = again;
     // kept only as far as chain() will ever give them: a first reel's notes may be a whole letter or transcript, which is not kept
-    if (notes) await this.store.put(`reels/${status.id}/${NOTES}`, JSON.stringify(notes.map(cutNote)));
+    if (notes) await this.put(status.id, NOTES, JSON.stringify(notes.map(cutNote)));
     await this.save(status);
     return owned ? { ...status, key: await this.keyFor(status.id) } : status;
   }
@@ -355,7 +358,7 @@ export class Reels {
         const bytes = await this.store.get(`${from}/${name}`);
         if (!bytes) throw new Error(`${from}/${name} has gone`);   // the copy was being taken away: nothing of it is handed out
         if (name === 'reel.json') raw = JSON.parse(bytes);
-        await this.store.put(`reels/${id}/${name}`, bytes);
+        await this.put(id, name, bytes);
       }));
     } catch (err) {
       this.log(`${id}: could not be made from the copy kept at ${from}: ${err.message}`);
@@ -363,7 +366,7 @@ export class Reels {
       return null;
     }
     if (names.includes('video.mp4')) status.video = 'ready';
-    if (notes) await this.store.put(`reels/${id}/${NOTES}`, JSON.stringify(notes.map(cutNote)));
+    if (notes) await this.put(id, NOTES, JSON.stringify(notes.map(cutNote)));
     const noted = this.noted(status, raw, { how: 'a kept copy', topic: of?.topic ?? null, kept });
     if (of?.missing?.length) status.missing = of.missing;
     await this.save(status);
@@ -378,7 +381,7 @@ export class Reels {
    */
   async keyFor(id) {
     const key = randomBytes(24).toString('base64url');
-    await this.store.put(`reels/${id}/${OWNER}`, createHash('sha256').update(key).digest('hex'));
+    await this.put(id, OWNER, createHash('sha256').update(key).digest('hex'));
     return key;
   }
 
@@ -457,7 +460,7 @@ export class Reels {
     if (drawing) written.drawing = drawing;
     if (general === true) written.general = true;
     if (checked) written.checked = checked;
-    await this.store.put(`reels/${id}/reel.json`, JSON.stringify(raw));
+    await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null });
     await this.save(written);
     await this.book(id, noted);
@@ -574,7 +577,7 @@ export class Reels {
    * any other, so that day is never handed on.
    */
   async status(id) {
-    if (!isId(id)) return null;
+    if (!isId(id) || this.removed.has(id)) return null;
     const bytes = await this.store.get(`reels/${id}/status.json`);
     if (!bytes) return null;
     const status = JSON.parse(bytes);
@@ -604,14 +607,13 @@ export class Reels {
   async card(id) {
     const status = await this.status(id);
     if (!status || status.state === 'writing') return null;   // nothing to draw until it is written
-    const key = `reels/${id}/card.png`;
-    const kept = await this.store.get(key);
+    const kept = await this.store.get(`reels/${id}/card.png`);
     if (kept) return kept;
     const raw = await this.reel(id);
     if (!raw) return null;   // one that could not be written has nothing to draw either
     try {
       const png = Buffer.from(await this.picture(raw));
-      if (await this.status(id)) await this.store.put(key, png);   // not if it was deleted meanwhile
+      await this.put(id, 'card.png', png);   // not if it was deleted meanwhile
       return png;
     } catch (err) {
       this.log(`${id}: its picture could not be drawn: ${err.stack ?? err}`);
@@ -661,7 +663,8 @@ export class Reels {
 
   /** Deletes a reel now. True if there was one. */
   async remove(id) {
-    if (!isId(id) || !(await this.store.get(`reels/${id}/status.json`))) return false;
+    if (!isId(id) || this.removed.has(id) || !(await this.store.get(`reels/${id}/status.json`))) return false;
+    this.removed.add(id);
     this.queue = this.queue.filter((job) => job.id !== id);
     await this.store.remove(`reels/${id}`);
     return true;
@@ -700,11 +703,24 @@ export class Reels {
   }
 
   async save(status) {
-    await this.store.put(`reels/${status.id}/status.json`, JSON.stringify(status, null, 2));
+    await this.put(status.id, 'status.json', JSON.stringify(status, null, 2));
+  }
+
+  /**
+   * Keeps file `name` of reel `id`, unless the reel has been deleted. Reading a reel's status
+   * and writing it back, or checking it is still there and then writing, takes a moment, and a
+   * delete can land in it: so a file that lands as the reel is deleted is deleted with it, and
+   * nothing of a deleted reel comes back, half there and failed.
+   */
+  async put(id, name, bytes) {
+    if (this.removed.has(id)) return;
+    await this.store.put(`reels/${id}/${name}`, bytes);
+    if (this.removed.has(id)) await this.store.remove(`reels/${id}`);
   }
 
   /** Changes some of a reel's status, unless the reel has been deleted meanwhile. */
   async update(id, changes) {
+    if (this.removed.has(id)) return;
     const bytes = await this.store.get(`reels/${id}/status.json`);
     if (bytes) await this.save({ ...JSON.parse(bytes), ...changes });
   }
@@ -779,7 +795,7 @@ export class Reels {
     const inTime = Promise.race([how.waits === 'first' ? Promise.all(firsts) : all, this.wait(how.wait * 1000)]).then(() => inTurn(async () => {
       const raw = await this.reel(id);
       if (!raw || !(await this.status(id))) return;   // deleted meanwhile
-      if (Object.keys(pictures).length) await this.store.put(`reels/${id}/reel.json`, JSON.stringify(this.fitted(id, raw, pictures)));
+      if (Object.keys(pictures).length) await this.put(id, 'reel.json', JSON.stringify(this.fitted(id, raw, pictures)));
       const late = drawing.names.filter((name) => !Object.hasOwn(pictures, name));
       if (late.length) this.log(`${id}: not drawn in time, or not at all: ${late.join(', ')}`);
       await this.update(id, { drawing: undefined });
@@ -848,10 +864,10 @@ export class Reels {
           inTurn(async () => {
             if (!(await this.status(id))) return;   // deleted meanwhile: nothing of it is put back
             if (clip?.file && clip.seconds > 0) {
-              await this.store.put(`reels/${id}/audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
+              await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
               sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds });
               spoken += clip.seconds;
-              await this.store.put(`reels/${id}/audio/manifest.json`, JSON.stringify({ clips: sofar }));
+              await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: sofar }));
             }
             await this.update(id, { recorded: done, lines: of, since, spoken, spokenAt: this.now() });
           }, `note line ${done}`);
@@ -864,7 +880,7 @@ export class Reels {
           }
           if (!(await this.status(id))) return;   // deleted while it was recording
           for (const name of await readdir(join(dir, 'audio'))) {
-            await this.store.put(`reels/${id}/audio/${name}`, await readFile(join(dir, 'audio', name)));
+            await this.put(id, `audio/${name}`, await readFile(join(dir, 'audio', name)));
           }
           await drawn.inTime;
           await progress;
@@ -874,12 +890,12 @@ export class Reels {
           if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were written`);
           const { written = null, looked = null } = (answer === late ? null : answer) ?? {};
           if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
-          if (looked && looked.raw !== written && (await this.status(id))) await this.store.put(`reels/${id}/reel.json`, JSON.stringify(looked.raw));
+          if (looked && looked.raw !== written) await this.put(id, 'reel.json', JSON.stringify(looked.raw));
           if (looked) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== written, wishes: looked.wishes });
           // now the voice has a length, the pictures are timed to it: the page, the player in the chat and the video all play this.
           // A picture that was drawn too late to wait for is in by now, more often than not: it goes in too.
           const manifest = await this.manifest(id), raw = paceReel(this.fitted(id, await this.reel(id), drawn.pictures), manifest);
-          await this.store.put(`reels/${id}/reel.json`, JSON.stringify(raw));
+          await this.put(id, 'reel.json', JSON.stringify(raw));
           const reel = reelFromData(raw), clipFor = clipLookup(manifest);
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);
           // and its video straight after, for whoever wants to send it as a file, or paste its link where a video is shown
@@ -887,6 +903,7 @@ export class Reels {
           await this.update(id, { state: 'ready', seconds, drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined, ...(video ? { video: 'queued' } : {}) });
           if (video) this.enqueue({ id, kind: 'video' });
         } catch (err) {
+          if (this.removed.has(id)) return;   // deleted under it: there is nothing left to say failed
           this.log(`${id}: recording failed: ${err.stack ?? err}`);
           await this.update(id, VOICE_FAILED);
         }
@@ -906,9 +923,10 @@ export class Reels {
           } finally {
             await progress;
           }
-          if (await this.status(id)) await this.store.put(`reels/${id}/video.mp4`, await readFile(out));
+          await this.put(id, 'video.mp4', await readFile(out));
           await this.update(id, { video: 'ready', videoPart: undefined });
         } catch (err) {
+          if (this.removed.has(id)) return;
           this.log(`${id}: video failed: ${err.stack ?? err}`);
           await this.update(id, VIDEO_FAILED);
         }
