@@ -8,3 +8,6 @@ models
 !site/art/*.mp4
 zz-*
 .bottles
+# the bank's browser looks through the bank on one computer, and is never served (docs/bank.md, "Looking through it")
+scripts/bank-browse.mjs
+scripts/bank-browse
