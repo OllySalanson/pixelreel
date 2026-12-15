@@ -625,7 +625,8 @@ describe('the way back to the newest reel made here, on the home page', () => {
       createElement: el,
       querySelector: (what) => (what === '#make > .mynotes' ? panel : what === '.make-newest' ? line : null)
     });
-    const said = () => line.children[0].children.filter((one) => typeof one === 'string').join('');
+    const words = (one) => (typeof one === 'string' ? one : one.className === 'make-newest-mark' ? '' : one.children.map(words).join(''));
+    const said = () => words(line.children[0]);
     const was = [globalThis.document, globalThis.localStorage, globalThis.addEventListener];
     Object.assign(globalThis, { document: page, localStorage: storage, addEventListener: () => {} });
     try {
@@ -635,6 +636,10 @@ describe('the way back to the newest reel made here, on the home page', () => {
       assert.equal(await freshTitles(storage, { get }), true);
       assert.equal(said(), 'Your newest reel: How to read your gas meter ', 'then by the name Your reels has for it');
       assert.equal(line.children[0].href, `/r/${reelId}`);
+      // its two parts each kept whole where they fit, the name with the mark after it, so it breaks between them first:
+      // "Your newest reel: Why / cold drains your phone" on a phone (flow round, 15 Dec 2026)
+      assert.deepEqual(line.children[0].children.map((one) => (typeof one === 'string' ? one : `${one.className}: ${words(one)}`)), ['whole: Your newest reel:', ' ', 'whole: How to read your gas meter ']);
+      assert.equal(line.children[0].children[2].children[1].className, 'make-newest-mark');
     } finally {
       [globalThis.document, globalThis.localStorage, globalThis.addEventListener] = was;
       for (const [name, value] of Object.entries({ document: was[0], localStorage: was[1], addEventListener: was[2] })) if (value === undefined) delete globalThis[name];
@@ -644,6 +649,7 @@ describe('the way back to the newest reel made here, on the home page', () => {
   it('stands over the box, its words starting with the big words over it', () => {
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.make-newest \{ max-width: none; margin-bottom: -0\.75rem;/, 'nearer the box than the words over it are');
+    assert.match(css, /\n\.make-newest \.whole \{ text-decoration: inherit; \}/, 'its parts underlined as the link is');
     assert.doesNotMatch(css, /\.make-newest[^{]*\{[^}]*margin-left|\.night :is\(h1, h2, h3, p\):not\([^{]*\.make-newest/, 'the night\'s own room at its start, as theirs');
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(js, /addEventListener\('pageshow', \(e\) => \{ if \(e\.persisted\) showNewest\(\); \}\);/, 'and comes back with Back, which brings the page as it was left');

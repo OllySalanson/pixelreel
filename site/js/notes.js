@@ -1105,6 +1105,14 @@ function showNewest() {
   const link = Object.assign(document.createElement('a'), { href: `/r/${newest.id}` });
   const mark = Object.assign(document.createElement('span'), { className: 'make-newest-mark', textContent: '>' });
   mark.setAttribute('aria-hidden', 'true');
-  link.append(newest.called ? `Your newest reel: ${newest.called} ` : 'Your newest reel ', mark);
+  // its two parts each kept whole where they fit, so a line breaks between them first: balanced, it broke inside the
+  // name, "Your newest reel: Why / cold drains your phone" on a phone (flow round, 15 Dec 2026)
+  const whole = (...parts) => {
+    const part = Object.assign(document.createElement('span'), { className: 'whole' });
+    part.append(...parts);
+    return part;
+  };
+  if (newest.called) link.append(whole('Your newest reel:'), ' ', whole(`${newest.called} `, mark));
+  else link.append('Your newest reel ', mark);
   line.replaceChildren(link);
 }
