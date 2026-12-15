@@ -7285,3 +7285,24 @@ they were not checked by speech-to-text this time.
 | On a 390 phone: before (left) and now (right), the steps there pictures only. |
 | --- |
 | ![Two close pictures of the foot of a reel's player on a phone while it is made. Left, before: Why the sky is blue, then Peter is reading and, under it, it aloud. Not long now. Right, now: Your pension letter, in plain words, then Peter is reading it aloud. and, under it, Not long now. Under each, five small step pictures.](log/v362-whole-sentences.jpg) |
+
+### Version 363
+
+- **Coming back, the way to your newest reel breaks between its two parts.** Over the home
+  page's box, "Your newest reel: Why cold drains your phone >" is balanced into two lines of
+  about the same length, so on a phone it broke inside the reel's name: "Your newest reel:
+  Why / cold drains your phone", or "Your newest reel: Your / pension letter, in plain words"
+  (Kai, coming back on a 390 phone, 15 December 2026). Now "Your newest reel:" and the name,
+  with its mark, are each kept whole where they fit (`.whole`), so it reads "Your newest reel:
+  / Your pension letter, in plain words >", and a name too long for a line still breaks
+  inside itself. Each part keeps the link's line under it, which does not reach into a part
+  kept whole by itself. On a computer, where it fits on one line, it is as it was. Looked at
+  on the flow stand at 390 by 844 and 1280 by 800.
+
+| On a 390 phone, coming back: before (left) and now (right). |
+| --- |
+| ![Two close pictures of the home page on a phone under Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. Left, before: the underlined link reads Your newest reel: Your on its first line and pension letter, in plain words > on its second. Right, now: Your newest reel: on its first line and Your pension letter, in plain words > on its second, both underlined.](log/v363-newest-line-phone.jpg) |
+
+| On a computer: before (left) and now (right), the same one line. |
+| --- |
+| ![Two close pictures of the home page at 1280 by 800: under the words at the top, the underlined link Your newest reel: Your pension letter, in plain words > on one line over the box, the same in both.](log/v363-newest-line.jpg) |

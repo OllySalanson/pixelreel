@@ -1020,6 +1020,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    start with the big words over it, as the night has them start (.night p), and it stands nearer the box than they do */
 .make-newest { max-width: none; margin-bottom: -0.75rem; font-weight: 700; color: inherit; text-wrap: balance; }
 .make-newest a { text-decoration-color: var(--sky-mark); }
+.make-newest .whole { text-decoration: inherit; }   /* the link's line under its words, which does not reach into a part kept whole by itself */
 .make-newest-mark { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--sky-mark); }
 /* upright, where the page's width sizes the player and not the screen's height, 16 pixels: 8 were cramped under a phone's bar */
 @media (orientation: portrait) { .watch:has(.watch-what) { padding-top: 1rem; } }
