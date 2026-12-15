@@ -955,6 +955,11 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.equal(sketch.scenes[0].picture.things[0].is, 'bee');
     assert.deepEqual(Object.keys(sketch.scenes[0]), ['title', 'caption', 'picture'], 'and nothing of a scene but its picture and the words on it');
     assert.match(sketch.mark, /^[\w-]{12}$/);
+    // a walk onto the kettle is drawn as it will play, the bee stopping beside it, never on it and then mended
+    const walking = await reels.begin('Bees');
+    reels.note(walking.id, { title: 'Bees', scenes: 1, done: bees([{ id: 'b', is: 'bee', spot: 'far-left' }, { id: 'k', is: 'kettle', spot: 'middle' }], [{ do: 'walk', who: 'b', to: 'middle' }]).scenes });
+    await new Promise((done) => setTimeout(done, 20));
+    assert.equal((await reels.sketches(walking.id, 'writing')).scenes[0].picture.moves[0].to, 'left');
     await reels.write(begun.id, reel);
     const written = await reels.sketches(begun.id, 'queued');
     assert.deepEqual([written.scenes.length, written.drawings.bee.rows], [reel.scenes.length, BEE], 'once it is written, from the reel itself');

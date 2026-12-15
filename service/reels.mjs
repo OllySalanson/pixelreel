@@ -541,8 +541,9 @@ export class Reels {
     try {
       const given = { title: title ?? 'A pixel reel', scenes: done };
       const raw = this.bank && this.pictures !== 'cards' ? (await this.bank.fill(given)).raw : given;
-      // the most scenes kept: a fill begun later may end sooner, and the reel may be written by now
-      if (this.notes.has(id) && done.length > (this.drafts.get(id)?.scenes.length ?? 0)) this.drafts.set(id, sketchOf(raw));
+      // the most scenes kept: a fill begun later may end sooner, and the reel may be written by now. Each is laid out as it
+      // will play (layout.mjs), so a walk onto something is never seen while it waits and then mended
+      if (this.notes.has(id) && done.length > (this.drafts.get(id)?.scenes.length ?? 0)) this.drafts.set(id, sketchOf(laidOut(raw).raw));
     } catch (err) {
       this.log(`${id}: its scenes so far could not be given their pictures: ${err.message}`);
     }
