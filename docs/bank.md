@@ -83,13 +83,25 @@ The service draws it (`service/drawer.mjs`), on its own Claude key, while Peter 
    Peter's first line is ready: the looking and any drawing again go on behind it, and the
    finished reel has the last and best of each. At high effort the reel waits for those.
    Either way it waits only so long: after that a picture goes in as it was first drawn,
-   and one not drawn at all keeps its card. A drawing is often wider than its card, so two
-   cards that stood side by side may no longer fit: each picture goes in only if the reel
-   still plays, with what stands too close to it stepped a spot or two aside, in the order
-   they stood, if that mends it (`service/layout.mjs`, which mends the writer's own slips in
-   where things stand too), and otherwise whatever stood for it stays (`withPicturesThatFit`
-   in `service/bank.mjs`; the service's log says which). One wide drawing never costs a
-   whole reel.
+   and one not drawn at all keeps its card.
+
+A drawing is often wider than its card, so two cards that stood side by side may no longer
+fit. Before anything is drawn, the service works out how wide each new thing may be where it
+stands (`roomFor` in `service/layout.mjs`): in each scene the new things share the room alike,
+at whatever spots the service could step them into, and a thing has the least room any of its
+scenes gives it. The drawer is told it ("Draw it at most 19 letters across, to fit beside the
+other things in its scene"), so a thing in a crowded scene is drawn for its spot. A drawing
+that still comes in too wide (the drawer counted wrong, or the critic moved things) goes in
+only if the reel still plays: with what stands too close to it stepped a spot or two aside,
+in the order they stood, if that mends it (`service/layout.mjs`, which mends the writer's own
+slips in where things stand too), and otherwise drawn narrower, a letter at a time, until it
+fits (`shrunk` and `withPicturesThatFit` in `service/bank.mjs`; the service's log says which).
+It stays at the one pixel size, only with fewer pixels: a few lines less (a seventh at most)
+are taken out whole, those most like the line beside them, so nothing is blended; more than
+that, it is drawn again from what most of each patch of it is, its outline kept. The bank keeps
+the drawing as it was drawn. One wide drawing never costs a whole reel, nor its own picture.
+In the effort lab of 15 Dec 2026 seven drawings were left out as too wide in 27 reels; every
+one of them now goes in (`test/fixtures/white-cards.json`).
 
 At high effort the drawer is also told what the picture is for: the thing's label and the
 name of the scene it is first in ("Air tank, in a scene called Blowing the tanks"), so a
@@ -107,14 +119,18 @@ just woken asks only which names there are, and reads a picture when a reel name
 
 The drawer never draws a brand, a logo, a character or anything unfit for a child, and never
 a person: a name that turns out to be one ("farmer") becomes the outline of a person, who
-can be anyone. Whatever it will not or cannot draw keeps its card.
+can be anyone, and gives its drawing place to the next thing the bank lacks, so a reel's
+places go to things that are drawn (an archer took one of a castle reel's six in the effort
+lab, and its trebuchet was left a card). What the library or the bank has never takes a
+place: only what nobody has a picture of is drawn. Whatever the drawer will not or cannot
+draw keeps its card.
 
 How much is drawn is the reel's **drawing effort** (`DRAWS` in `service/drawer.mjs`):
 
 | Effort | What is drawn | The reel waits for | Costs about |
 | --- | --- | --- | --- |
 | `low` | Nothing: only pictures there are already. A missing thing keeps its card. | nothing | nothing |
-| `medium` (unless said) | Up to 6 missing things, each drawn again once if it was not known. | each picture's first drawing: 2 or 3 seconds (12 at most), inside the wait for Peter's first line | 1 to 3 US cents a picture |
+| `medium` (unless said) | Up to 6 missing things (a person gives its place to the next), each drawn again once if it was not known. | each picture's first drawing: 2 or 3 seconds (12 at most), inside the wait for Peter's first line | 1 to 3 US cents a picture |
 | `high` | Up to 10, each for the scene it is in, with more thought and up to two more goes. None is kept in the bank. | the last and best of each: 90 seconds at most | 3 to 14 US cents a picture |
 
 A visitor chooses it under the box beside a reel: **Drawing**, Low, Medium or High, Medium

@@ -848,7 +848,8 @@ How it is kept safe:
   picture's edge; a slip that cannot be mended so is sent back. The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
-  that come in wider than their cards are mended the same way. Two such mends, as the
+  that come in wider than their cards are mended the same way (a drawing with no step to
+  make is drawn narrower, docs/bank.md, "When the bank has no picture"). Two such mends, as the
   writer wrote each scene and as the service mended it:
 
   ![Two scenes as the writer wrote them, and as the service mended them](laid-out.png)
