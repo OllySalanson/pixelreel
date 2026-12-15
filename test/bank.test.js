@@ -216,21 +216,27 @@ describe('a reel and the bank', () => {
     assert.deepEqual(withPictures(alone, {}), alone);
   });
 
-  it('puts in only the drawings that leave the reel playable, stepping a thing aside where that mends it', () => {
+  it('puts in only the drawings that leave the reel playable, stepping things aside where that mends it', () => {
     const wide = (cols) => ({ rows: Array.from({ length: 12 }, () => 'k'.repeat(cols)) });
-    // a capsule and a lander as cards side by side in the first scene; in the second the capsule has nowhere to step, nor the lander
+    // a capsule and a lander as cards side by side in the first scene; in the second the capsule is at the edge, so the buggy
+    // beside it and the bee beside that each step a spot along; in the third every spot is taken, and the rover has nowhere to go
     const { raw } = fill(reel(
       stage([{ id: 'c', is: 'capsule', spot: 'left' }, { id: 'l', is: 'lander', spot: 'middle' }]),
-      stage([{ id: 'c', is: 'capsule', spot: 'far-left' }, { id: 'r', is: 'buggy', spot: 'left' }, { id: 'b', is: 'bee', spot: 'middle' }])
+      stage([{ id: 'c', is: 'capsule', spot: 'far-left' }, { id: 'r', is: 'buggy', spot: 'left' }, { id: 'b', is: 'bee', spot: 'middle' }]),
+      stage([{ id: 'c', is: 'capsule', spot: 'far-left' }, { id: 'v', is: 'rover', spot: 'left' }, { id: 'b', is: 'bee', spot: 'middle' }, { id: 'k', is: 'kettle', spot: 'right' }, { id: 'h', is: 'house', spot: 'far-right' }])
     ), bank());
     const before = structuredClone(raw);
-    const fits = withPicturesThatFit(raw, { capsule: wide(26), lander: wide(20), buggy: wide(20), 'no-such': wide(4) });
+    const fits = withPicturesThatFit(raw, { capsule: wide(26), lander: wide(20), buggy: wide(20), rover: wide(20), 'no-such': wide(4) });
     assert.deepEqual(raw, before, 'the reel given is not changed');
     assert.ok(reelFromData(fits.raw), 'and the one given back plays');
-    assert.deepEqual(fits.moved, [{ id: 'l', from: 'middle', to: 'right', name: 'lander' }], 'the lander stepped aside, away from the edge');
-    assert.deepEqual(fits.unfit, ['buggy'], 'the buggy had nowhere to go: the bee stands in the way, and the capsule at the edge');
-    assert.deepEqual([fits.raw.drawings.capsule, fits.raw.drawings.lander, fits.raw.drawings.buggy], [wide(26), wide(20), STAND_IN]);
-    assert.deepEqual(fits.raw.scenes.map((scene) => scene.picture.things.map((th) => th.spot)), [['left', 'right'], ['far-left', 'left', 'middle']]);
+    assert.deepEqual(fits.moved, [
+      { scene: 1, id: 'l', from: 'middle', to: 'right', name: 'lander' },
+      { scene: 2, id: 'r', from: 'left', to: 'middle', name: 'buggy' },
+      { scene: 2, id: 'b', from: 'middle', to: 'right', name: 'buggy' }
+    ], 'the lander stepped aside, away from the edge, and the buggy and the bee each a spot along, in the order they stood');
+    assert.deepEqual(fits.unfit, ['rover'], 'the rover had nowhere to go');
+    assert.deepEqual([fits.raw.drawings.capsule, fits.raw.drawings.lander, fits.raw.drawings.buggy, fits.raw.drawings.rover], [wide(26), wide(20), wide(20), STAND_IN]);
+    assert.deepEqual(fits.raw.scenes.map((scene) => scene.picture.things.map((th) => th.spot)), [['left', 'right'], ['far-left', 'middle', 'right'], ['far-left', 'left', 'middle', 'right', 'far-right']]);
     // what everything is put in as it is, as withPictures does
     assert.deepEqual(withPicturesThatFit(raw, { capsule: wide(8), lander: 'person' }).raw, withPictures(raw, { capsule: wide(8), lander: 'person' }));
     const broken = { ...raw, title: '' };

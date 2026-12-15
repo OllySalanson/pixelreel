@@ -28,6 +28,7 @@ import { ReelError } from '../src/reel.js';
 import { H, W } from '../src/kit.js';
 import { createBank, fill, withPictures } from '../service/bank.mjs';
 import { drawScenes } from '../service/frames.mjs';
+import { laidOut, layoutInShort } from '../service/layout.mjs';
 import { limitProblems } from '../service/limits.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -115,10 +116,14 @@ async function write(run, { model, effort, only, pictures, draw }) {
     const source = sourceOf(topic, text);
     const started = Date.now();
     let reel = null, given, problems = [], rounds = 1, error = null, wishes = [], filed = null, firstProblems = [], found = [], missing = [], written = 0;
+    const laid = [];
+    // and what the service mends itself, where things stand (layout.mjs), it mends here too, before the checks
     const pictured = (given) => {
       const filled = bank ? fill({ format: 'pixelreel/1', ...given }, bank) : { raw: { format: 'pixelreel/1', ...given }, found: [], missing: [] };
       ({ found, missing } = filled);
-      return filled.raw;
+      const { raw, steps } = laidOut(filled.raw);
+      laid.push(...steps);
+      return raw;
     };
     try {
       ({ reel: given, wishes, filed } = apart(await writer(source)));
@@ -148,7 +153,7 @@ async function write(run, { model, effort, only, pictures, draw }) {
       Object.assign(drawn, { seconds: Math.round((Date.now() - began) / 100) / 10, log: drawLogs.slice(from), cents: drawerCents(drawLogs.slice(from)) });
     }
     const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs);
-    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, tokens, wishes, filed, cents: Math.round((cents(model, tokens) + drawn.cents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, draw, drawn } } : {}), ...(error ? { error } : {}), reel };
+    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((cents(model, tokens) + drawn.cents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, draw, drawn } } : {}), ...(error ? { error } : {}), reel };
     writeFileSync(join(dir, `${topic}.json`), `${JSON.stringify(kept, null, 1)}\n`);
     const banked = found.length || missing.length ? `  [bank: ${found.join(', ') || 'none'}; ${drawn.names.length ? `drawn: ${drawn.names.join(', ')}` : `missing: ${missing.join(', ') || 'none'}`}]` : '';
     console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(kept.cents).padStart(5)} c  ${error ? `FAILED: ${error}` : `${kindsOf(reel).join(' ')}${problems.length ? `  (${problems.length} problems left)` : ''}${banked}`}`);

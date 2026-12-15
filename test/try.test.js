@@ -1267,7 +1267,7 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(more.before, { title: 'No scenes' });
     assert.ok(more.problems.some((p) => /scenes/.test(p)), 'it is told what was wrong');
     // and the log says which checks it failed, so the instructions can be mended: naming the fields, never Claude's own words
-    assert.deepEqual(logged.filter((line) => line.startsWith(`try: ${id} `)), [`try: ${id} written again: format: say which format this is, "…": "…" | scenes: give the reel at least one scene`]);
+    assert.deepEqual(logged.filter((line) => line.startsWith(`try: ${id} `)), [`try: ${id} written again: scenes: give the reel at least one scene`]);
     answers = [{ title: 'No scenes' }, { title: 'Still none' }];
     const twice = await outcome(await ask('tea'));
     assert.equal(twice.state, 'failed');
@@ -1679,6 +1679,43 @@ describe('make it right here, over HTTP', () => {
     assert.equal((await give('application/pdf', PDF, { 'x-forwarded-for': '203.0.113.22' })).status, 422);
     delete writer.fits;
     assert.equal((await outcome(await ask('tea', { 'x-forwarded-for': '203.0.113.22' }))).state, 'ready', 'nor is a PDF that was too long to read');
+  });
+
+  it('asks the writer once for a reel whose only slip is the name of its format, which is the service\'s to say', async () => {
+    // as the gas bill was written on 15 Dec 2026, in a measurement on the real writer: "pixelreel", not "pixelreel/1"
+    answers = [{ ...tea, format: 'pixelreel' }];
+    calls.length = 0;
+    const { id } = await (await ask('tea', { 'x-forwarded-for': '203.0.113.40' })).json();
+    await server.written();
+    await reels.idle();
+    assert.equal((await reels.status(id)).state, 'ready');
+    assert.equal(calls.length, 1, 'the writer is asked once');
+    assert.equal((await reels.reel(id)).format, 'pixelreel/1');
+  });
+
+  it('asks the writer once for a reel whose only slip is where its things stand: the service mends that itself', async () => {
+    // the radiator reel of the cheap-mix lab (15 Dec 2026), scene 3 as first written: "you" walk to the right, where the cloth
+    // stands. It was sent back to be written whole again, as were all five of the lab's reels, each for a slip like it
+    const slip = (({ slips }) => slips.find((s) => s.reel === 'Bleeding a radiator'))(JSON.parse(readFileSync(new URL('./fixtures/layout-slips.json', import.meta.url), 'utf8')));
+    const picture = { ...slip.picture, things: slip.picture.things.map((th) => (th.id === 'cloth' ? { ...th, is: 'shirt' } : th)) };   // the bank's towel, as the library has no towel
+    const radiator = { ...tea, title: 'Bleeding a radiator', scenes: [tea.scenes[0], { title: 'Find the valve', caption: 'Top corner.', say: slip.say, picture }] };
+    assert.throws(() => reels.check(radiator), (err) => err instanceof ReelError && /walks to right, where "cloth" stands/.test(err.problems.join('\n')), 'as written it does not play');
+    answers = [radiator];
+    calls.length = 0;
+    logged.length = 0;
+    const { log } = reels;
+    reels.log = (line) => logged.push(line);   // the service's one log, as main.mjs gives both
+    const { id } = await (await ask('How do I bleed a radiator?', { 'x-forwarded-for': '203.0.113.41' })).json();
+    await server.written();
+    await reels.idle();
+    reels.log = log;
+    assert.equal((await reels.status(id)).state, 'ready');
+    assert.equal(calls.length, 1, 'the writer is asked once, not twice');
+    const kept = (await reels.reel(id)).scenes[1].picture;
+    const untimed = kept.moves.map(({ at: _at, ...move }) => move);   // each is timed to the voice once it is recorded (pacing.mjs)
+    assert.deepEqual(untimed, [picture.moves[0], { ...picture.moves[1], to: 'far-right' }], 'you walk on past the cloth to the free spot beside it, as the writer itself mended it');
+    assert.deepEqual(kept.things, picture.things, 'and everything stands where it did');
+    assert.deepEqual(logged.filter((line) => line.includes(id) && /laid out|written/.test(line)), [`${id}: laid out by the service: scene 2: a walk ends far-right, not right`], 'the log says what was mended, with nothing quoted, and nothing was written again');
   });
 
   it('gives the visitor their go back when Claude writes a reel wrongly twice, and logs which checks it failed', async () => {

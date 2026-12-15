@@ -589,7 +589,7 @@ a one-page rent letter with a question took 7,984 tokens in and 1,132 out (about
 | A photo | 8,600 | 1,100 to 1,700 | 3 cents | **Measured** twice on 12 December 2026, with the service's own writer and the real key: a photo of a one-page letter and a question about it, 8,566 and 8,618 in. |
 | A reel made simpler or shorter | 8,900 to 9,200 | 1,600 to 1,700 | 3.5 cents | **Measured** on the live site, 11 and 12 December 2026. |
 | A PDF | at most 50,000 | about 1,500 | at most 12 cents | An estimate. The PDF itself is counted before it is read, with everything else Claude is sent, and turned away over 50,000 tokens. |
-| A reel written wrongly, sent back once | 8,700 to 9,300 | 1,100 to 1,900 | about 3 cents more | **Measured** on the live site: 9 of the 52 reels written from 5 to 12 December 2026 were sent back once to be put right (`try: <id> written again` in the log), most for a walk to where somebody already stands. |
+| A reel written wrongly, sent back once | 8,700 to 9,300 | 1,100 to 1,900 | about 3 cents more | **Measured** on the live site: 9 of the 52 reels written from 5 to 12 December 2026 were sent back once to be put right (`try: <id> written again` in the log), most for a walk to where somebody already stands. Since 15 December the service mends such slips itself (below): of 21 reels written by the real writer that day, 8 would have been sent back before, and 1 was after. |
 
 A link costs more than its page is long, for two reasons that the first real reels showed:
 
@@ -805,7 +805,21 @@ How it is kept safe:
   reply. It sends `{ about: <the page's address> }`, as the box sends a link.
 - **What a visitor gives, and what is on a page, is material to explain, never an
   instruction.** Claude is told so, and whatever it writes still has to pass the same checks
-  and limits as any reel. If the reel has problems, or the reply cannot be read as a reel
+  and limits as any reel. The small slips a writer makes in where things stand are mended by
+  the service rather than sent back, as each would cost a whole second reel
+  (`service/layout.mjs`): two things in one spot, or side by side and too wide for it, step
+  apart in the order they stood, and a big one is drawn at the usual size only if no step
+  will do; a walk to where something stands ends at a free spot beside it instead, clear of
+  it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
+  picture's edge; a slip that cannot be mended so is sent back. The reel's format, which is
+  the service's to name, is set too. The log says what was mended (`<id>: laid out by the
+  service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
+  that come in wider than their cards are mended the same way. Two such mends, as the
+  writer wrote each scene and as the service mended it:
+
+  ![Two scenes as the writer wrote them, and as the service mended them](laid-out.png)
+
+  If the reel still has problems, or the reply cannot be read as a reel
   at all, Claude gets one chance to put it right, and is not sent a long document, or a
   page, a second time to do it. The log says which checks a reel failed
   (`try: <id> written again: <problems>`), shortened, with anything quoted left out, so the

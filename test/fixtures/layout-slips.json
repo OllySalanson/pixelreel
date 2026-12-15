@@ -1,0 +1,47 @@
+{
+  "about": "The six scenes the writer was sent back for in the cheap-mix lab of 15 Dec 2026 (all five reels were written twice). The lab kept only the second, corrected reels, so each is that scene with the slip the service's log named put back in; `fixed` is what the writer itself did with it when asked to write the whole reel again.",
+  "slips": [
+    {
+      "reel": "How a heat pump works", "scene": 2,
+      "say": "Here's the surprise. Even on a cold day, the air outside has heat in it. A heat pump collects it.",
+      "logged": "scene 2: picture.things: \"…\" and \"…\" are too wide to stand side by side",
+      "picture": { "type": "stage", "place": "outside", "things": [{ "id": "home", "is": "house", "spot": "left", "label": "Your home" }, { "id": "unit", "is": "heat-pump", "spot": "middle", "label": "Outdoor unit" }, { "id": "sun", "is": "cloud", "spot": "middle", "up": true, "label": "Cold air" }], "moves": [{ "do": "flow", "from": "sun", "to": "unit", "cue": "A heat pump collects it" }] },
+      "fixed": "the outdoor unit stands right"
+    },
+    {
+      "reel": "The London Underground", "scene": 5,
+      "say": "In the early 1900s, new lines pushed out into the countryside. Homes and gardens sprang up beside the stations.",
+      "logged": "scene 5: picture.things: \"…\" and \"…\" are too wide to stand side by side | scene 5: picture.moves[0]: \"…\" walks to right, where \"…\" stands",
+      "picture": { "type": "stage", "place": "outside", "things": [{ "id": "train", "is": "train", "spot": "left", "label": "New line" }, { "id": "houses", "is": "house", "spot": "middle", "label": "New suburbs" }, { "id": "trees", "is": "tree", "spot": "right" }], "moves": [{ "do": "walk", "who": "train", "to": "right", "cue": "pushed out" }, { "do": "arrive", "who": "houses", "cue": "Homes and gardens sprang up" }] },
+      "fixed": "laid the scene out again: the train far-left walking to left, the houses right and the trees far-right"
+    },
+    {
+      "reel": "Why we brush our teeth", "scene": 3,
+      "say": "Tiny germs in your mouth love sugar. They gobble it up, and make an acid that hurts teeth.",
+      "logged": "scene 3: picture.moves[1]: \"…\" walks to middle, where \"…\" stands",
+      "picture": { "type": "stage", "place": "bedroom", "things": [{ "id": "tooth", "is": "tooth", "spot": "middle", "label": "Your tooth" }, { "id": "bug", "is": "bee", "spot": "far-left", "label": "Sugar germ" }, { "id": "reelie", "is": "reelie", "spot": "far-right" }], "moves": [{ "do": "arrive", "who": "bug", "cue": "Tiny germs" }, { "do": "walk", "who": "bug", "to": "middle", "cue": "gobble it up" }, { "do": "mark", "on": "tooth", "with": "warning", "cue": "hurts teeth" }] },
+      "fixed": "the germ walks to left"
+    },
+    {
+      "reel": "Bleeding a radiator", "scene": 3,
+      "say": "Find the small bleed valve at the top corner of the radiator. Hold a cloth underneath to catch drips.",
+      "logged": "scene 3: picture.moves[1]: \"…\" walks to right, where \"…\" stands",
+      "picture": { "type": "stage", "place": "home", "things": [{ "id": "you", "is": "person", "spot": "left", "label": "You" }, { "id": "rad", "is": "radiator", "spot": "middle", "size": "big", "label": "Bleed valve" }, { "id": "cloth", "is": "towel", "spot": "right", "label": "Cloth" }], "moves": [{ "do": "mark", "on": "rad", "with": "star", "cue": "small bleed valve" }, { "do": "walk", "who": "you", "to": "right", "cue": "Hold a cloth" }] },
+      "fixed": "you walk to far-right"
+    },
+    {
+      "reel": "Apollo 11", "scene": 5,
+      "say": "Armstrong and Aldrin climbed into the lander, Eagle, and left Collins circling alone in the command module, called Columbia.",
+      "logged": "scene 5: picture.moves[0]: \"…\" walks to right, where \"…\" stands",
+      "picture": { "type": "stage", "place": "night", "things": [{ "id": "columbia", "is": "spaceship", "spot": "left", "up": true, "label": "Columbia" }, { "id": "collins", "is": "man", "spot": "far-left", "label": "Collins" }, { "id": "eagle", "is": "lunar-lander", "spot": "middle", "label": "Eagle" }, { "id": "moon", "is": "moon", "spot": "right", "label": "Moon" }], "moves": [{ "do": "walk", "who": "eagle", "to": "right", "cue": "left Collins" }, { "do": "mark", "on": "collins", "with": "clock", "cue": "circling alone" }] },
+      "fixed": "Eagle walks to far-right"
+    },
+    {
+      "reel": "Apollo 11", "scene": 9,
+      "say": "Then Eagle lifted off and met Collins again. The three of them headed home to Earth.",
+      "logged": "scene 9: picture.moves[0]: \"…\" walks to left, where \"…\" stands",
+      "picture": { "type": "stage", "place": "night", "things": [{ "id": "columbia", "is": "spaceship", "spot": "left", "label": "Columbia" }, { "id": "eagle", "is": "lunar-lander", "spot": "right", "label": "Eagle" }, { "id": "earth", "is": "earth", "spot": "far-right", "label": "Earth" }], "moves": [{ "do": "walk", "who": "eagle", "to": "left", "cue": "met Collins again" }, { "do": "flow", "from": "columbia", "to": "earth", "cue": "headed home" }] },
+      "fixed": "Eagle walks to middle"
+    }
+  ]
+}

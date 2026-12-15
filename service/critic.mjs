@@ -12,6 +12,7 @@ import { pictureProblems } from '../src/pictures.js';
 import { ReelError } from '../src/reel.js';
 import { SPOTS } from '../src/stage.js';
 import { drawScenes } from './frames.mjs';
+import { laidOut } from './layout.mjs';
 import { formatGuide } from './mcp.mjs';
 import { spokenWords } from './pacing.mjs';
 import { replyJson } from './try.mjs';
@@ -93,14 +94,17 @@ ${pictureRules()}`;
 
 /**
  * A reel's pictures put right by the critic's `reply`, with every word as it was: { mended } if
- * they will play, or { problems } saying why not.
+ * they will play, or { problems } saying why not. A slip in where things stand is mended here,
+ * as it is in what the writer writes (laidOut in layout.mjs), rather than sent back.
  */
 export function mendedReel(raw, reply, { partly = false } = {}) {
   const pictures = Array.isArray(reply?.pictures) ? reply.pictures : [];
   if (pictures.length !== raw.scenes.length) return { problems: [`"pictures" must have one picture for each of the ${raw.scenes.length} scenes, in order`] };
+  const given = (i) => pictures[i] && typeof pictures[i] === 'object';
+  const offered = laidOut({ ...raw, scenes: raw.scenes.map((scene, i) => (given(i) ? { ...scene, picture: pictures[i] } : scene)) }).raw;
   // with `partly`, each scene takes its mended picture only if that picture plays, and keeps its own otherwise
-  const fits = (picture) => picture && typeof picture === 'object' && (!partly || !pictureProblems(picture, Object.keys(raw.images ?? {}), raw.drawings ?? {}).length);
-  const mended = { ...raw, scenes: raw.scenes.map((scene, i) => (fits(pictures[i]) ? { ...scene, picture: pictures[i] } : scene)) };
+  const fits = (i) => given(i) && (!partly || !pictureProblems(offered.scenes[i].picture, Object.keys(raw.images ?? {}), raw.drawings ?? {}).length);
+  const mended = { ...raw, scenes: raw.scenes.map((scene, i) => (fits(i) ? offered.scenes[i] : scene)) };
   if (partly && mended.scenes.every((scene, i) => scene === raw.scenes[i])) return { problems: ['no mended picture would play'] };
   try {
     reelFromData(mended);
