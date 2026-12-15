@@ -7239,3 +7239,25 @@ they were not checked by speech-to-text this time.
 | On a computer: the home page's box come to from that link, before (left) and now (right). |
 | --- |
 | ![Two pictures of the home page's box at 1280 by 800, under Your newest reel: Why the sky is blue. Left, before: under the box, That is all the new reels for today., then Free, No sign-up, Delete any time and Ready now. Right, now: No more reels just now., then the same.](log/v360-hour-ready.jpg) |
+
+### Version 361
+
+- **While a reel is made, the step it is at lights up in cream, not gold.** Under the
+  picture, where the reel's buttons will be, the steps light up in turn (Version 338), and
+  the one it was at was gold, with its word beside its picture: "Record" with a microphone
+  while Peter reads it aloud. Gold in that row is the button to press (Play, then Again), and
+  the box under it has a microphone to speak with, so two of the three visitors walked on
+  15 December 2026 took it for a button: "the yellow Record with a microphone looks like a
+  button Dan must press", "a button asking her to record herself". Now the step it is at is
+  the row's own cream, at its brightest and in bold, the steps done are a little dimmer, and
+  those to come dimmer still, so it reads as where the making has got to, not as something
+  to press. Looked at on the flow stand at 412 by 915, 390 by 844 and 1280 by 800, while it
+  was written and recorded.
+
+| On a 412 phone while Peter reads it aloud: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of a reel's page while it is made: Reelie at an easel, a film strip of scene pictures, and under the picture the reel's name in gold and Peter is reading it aloud. Not long now. Under that, a row of five small pictures joined by dashes: a page, a pencil, a microphone with a word, a picture and a play arrow. Left, before: the microphone and its word Record are gold, the brightest things on the screen, above the Ask more about it box with its own microphone. Right, now: the microphone and Record are cream and bold, the page and pencil before them a little dimmer, the picture and play arrow after them dimmer still.](log/v361-steps-phone.jpg) |
+
+| On a computer while Claude writes it: before (left) and now (right). |
+| --- |
+| ![Two pictures of the foot of a reel's player at 1280 by 800, saying How to read your gas meter and Writing it: 5 scenes so far. Under that, the row of five pictures. Left, before: the page and the pencil gold, and the word Write in gold. Right, now: the pencil and Write in cream and bold, the page a little dimmer, the three to come dimmer still.](log/v361-steps.jpg) |

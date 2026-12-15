@@ -3185,6 +3185,10 @@ describe('a reel being made', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-keys \{ position: relative; \}\n\.reel-steps \{ display: none; \}\n\.reel\.is-waiting:not\(\.is-sorry\) \.reel-keys > button \{ visibility: hidden; \}\n\.reel\.is-waiting:not\(\.is-sorry\) \.reel-steps \{ position: absolute; inset: 0; display: flex;[^}]*padding: inherit;/, 'in the room of the buttons, inside their padding, at every size');
     assert.match(css, /\n\.reel-steps li:not\(\[aria-current\]\) > span, \.reel-steps\.crowded span \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\); white-space: nowrap; \}/, 'only the word of the step it is at shows: the rest are said to a screen reader');
+    // lit up in turn in the row's own cream, brightest where it is at, never in gold, which in that row is the button to press
+    // (Play, Again): two of three visitors took a gold Record and its microphone, over the box's own, for one (15 Dec 2026)
+    assert.match(css, /\n\.reel-steps li \{[^}]*opacity: 0\.4; \}\n\.reel-steps li\[data-done\] \{ opacity: 0\.7; \}\n\.reel-steps li\[aria-current\] \{ opacity: 1; font-weight: 700; font-size: 1\.125rem; \}/);
+    assert.doesNotMatch(css.match(/\n\.reel-steps[^\n]*/g).join(''), /var\(--gold\)/);
     // where even that word will not fit (320 wide, the biggest OpenDyslexic spaced widest: 326 pixels in 253), only the pictures
     const row = { classes: new Set(), width: 326, get scrollWidth() { return this.classes.has('crowded') ? 200 : this.width; }, clientWidth: 253, classList: { add(c) { row.classes.add(c); }, remove(c) { row.classes.delete(c); } } };
     const keys = { children: [], querySelector: (at) => (at === ':scope > .reel-steps' ? row : null), classList: { add() {}, remove() {} } };
