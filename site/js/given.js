@@ -168,6 +168,14 @@ export const FULL_SAYS = 'That is all the new reels for today.';
  */
 export const PAUSED_SAYS = 'Pixel Reel cannot make new reels just now.';
 
+/**
+ * How the box begins when the visitor has made as many reels as they may in an hour: the service says how many and when
+ * to try again after it, and the home page's box says it alone as it offers the reels that are ready, come to from a page
+ * that has none (notes.js, HOUR_HREF): from there it said the day's were all made (15 Dec 2026), just after "Try again in
+ * 60 minutes".
+ */
+export const HOUR_SAYS = 'No more reels just now.';
+
 /** True for words that are a web address and nothing else. */
 export const isLink = (words) => /^(https?:\/\/|www\.)\S+$/i.test(words.trim());
 

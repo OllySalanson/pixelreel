@@ -9,7 +9,7 @@ import { ReelError } from '../src/reel.js';
 import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
-import { FULL_SAYS, languageFor, PAUSED_SAYS } from '../site/js/given.js';
+import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS } from '../site/js/given.js';
 import { Pause } from './limits.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
@@ -305,7 +305,7 @@ async function handleTry(req, res, context) {
   let matched = 0;
   if (oneQuestion(source) && context.saved) {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
-    if (tooMany) { sendJson(res, 429, { error: `No more reels just now. ${tooMany}` }); return; }
+    if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
     // none kept for its words, one may be for a question that means the same: what checking cost is counted with the reel made instead
     const kept = await context.saved.give(source.notes[0], { effort, onCheck: (cents) => { matched += cents; } });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key }); return; }
@@ -319,7 +319,7 @@ async function handleTry(req, res, context) {
     // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
     // words, the visitor's used-up hour (`hour`) as the limit says it
     const day = !limits.tries.check(caller, { daily: false });   // the visitor's hour is not used up, so it is the day's
-    sendJson(res, 429, day ? { error: FULL_SAYS, full: true } : { error: `No more reels just now. ${refused}`, full: true, hour: true });
+    sendJson(res, 429, day ? { error: FULL_SAYS, full: true } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;
   }
   let begun;

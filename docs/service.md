@@ -664,7 +664,10 @@ box beside a reel, which has no things to try, says the same line with **Watch o
 ready**, which opens the home page's box with them (`/#ready`). `/try` answers such a day
 with `429` and `{ "error": FULL_SAYS, "full": true }`. A visitor's own hour, used up, is
 the same, in its own line ("No more reels just now. That is 5 in the last hour from here.
-Try again in 60 minutes.") with Ready now under it: `{ "error": ..., "full": true, "hour": true }`.
+Try again in 60 minutes.") with Ready now under it: `{ "error": ..., "full": true, "hour": true }`;
+beside a reel, its Watch one that is ready opens the home page's box at `/#hour`, which says
+"No more reels just now." (`HOUR_SAYS`), not that the day's are all made (`readyHref` in
+[`site/js/notes.js`](../site/js/notes.js)).
 The things to try count towards neither, so they always play.
 
 A link that could not be made into a reel comes back to the home page's box (Try something

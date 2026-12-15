@@ -7217,3 +7217,25 @@ they were not checked by speech-to-text this time.
 | On a computer: before (left) and now (right), the box beside the reel pressed again. |
 | --- |
 | ![Two pictures of a reel's page at 1280 by 800 with NO REEL THIS TIME. Left, before: "Sorry, this reel could not be made. Claude could not write that just now. Try again in a minute.", Try something else under the frame, and beside it Make your own with the same question in the box. Right, now: "Sorry, this reel could not be made. Pixel Reel cannot make new reels just now.", Watch one that is ready under the frame, and in the box beside it, Make it pressed again, "Pixel Reel cannot make new reels just now. Watch one that is ready" as a link.](log/v359-no-credit.jpg) |
+
+### Version 360
+
+- **Used up your hour? The way to the reels that are ready no longer says the day is over.**
+  Beside a reel, a visitor who had made as many reels as they may in an hour was told "No more
+  reels just now. That is 1 in the last hour from here. Try again in 60 minutes. Watch one that
+  is ready", and that link opened the home page's box saying "That is all the new reels for
+  today.": the opposite of what it had just said, as the link went to `/#ready`, the full day's
+  way. Now it goes to `/#hour`, and the box there says "No more reels just now." (`HOUR_SAYS`
+  in `site/js/given.js`, which the service's own line begins with), with Ready now under it,
+  each still playing at once. The remakes under a reel (Make a simpler one, Make a shorter
+  one) go the same way (`readyHref` in `site/js/notes.js`). Found walking the flow on
+  15 December 2026; looked at on the flow stand with one reel an hour
+  (`PIXELREEL_TRIES_PER_HOUR=1`) at 390 by 844 and 1280 by 800.
+
+| On a 390 phone: beside a reel, the hour used up (left); where its link led before (middle) and now (right). |
+| --- |
+| ![Three phone pictures. Left: under a reel, Ask more about it holds why are there two tides a day, and under Drawing it says No more reels just now. That is 1 in the last hour from here. Try again in 60 minutes. Watch one that is ready, the last words a link. Middle, before: the home page's box, empty, saying That is all the new reels for today., then Free, No sign-up, Delete any time and Ready now with Why do cats knead blankets? and How does a plane stay up?. Right, now: the same box saying No more reels just now., with the same Ready now under it.](log/v360-hour-ready-phone.jpg) |
+
+| On a computer: the home page's box come to from that link, before (left) and now (right). |
+| --- |
+| ![Two pictures of the home page's box at 1280 by 800, under Your newest reel: Why the sky is blue. Left, before: under the box, That is all the new reels for today., then Free, No sign-up, Delete any time and Ready now. Right, now: No more reels just now., then the same.](log/v360-hour-ready.jpg) |

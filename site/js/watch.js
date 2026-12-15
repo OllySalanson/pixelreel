@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, PAUSED_HREF, READY_HREF, READY_LINK, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
+import { askedFor, askedHere, PAUSED_HREF, READY_LINK, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
 import { startSendIt } from './sendit.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
@@ -349,14 +349,14 @@ export function startWatching() {
         const drawn = document.querySelector('#mynotes-draw input:checked')?.value;
         const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ again: id, how: button.dataset.remake, ...(drawn === 'low' || drawn === 'high' ? { effort: drawn } : {}) }) });
         const answer = await res.json().catch(() => ({}));
-        if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, paused: answer.paused === true });
+        if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true });
         rememberMine(mine, answer);
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
         location.assign(answer.watch);
       } catch (err) {
-        // the day's reels all made: never a dead end, as the box beside it says too (offerReady)
-        if (err.full) sayWithReady(remakeSays, err.message, document, err.paused ? PAUSED_HREF : READY_HREF);
+        // the day's reels all made, the visitor's hour used up, or none just now: never a dead end, as the box beside it says too (offerReady)
+        if (err.full) sayWithReady(remakeSays, err.message, document, readyHref(err));
         else remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
         for (const each of remakes) each.disabled = false;
       }
