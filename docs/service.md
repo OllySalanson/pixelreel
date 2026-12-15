@@ -197,6 +197,17 @@ voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `ev
   even pace.
 - The first item never waits more than a few seconds, and the last is always in before the
   line ends.
+- A number is found by its digits as well as by the word it starts with when said, so a
+  label or cue of "30 days" finds "thirty days" or "30 days", and "1863" or "£1,200" finds
+  the same digits in the line.
+
+A stage's moves are timed the same way, each by its own `cue`, whatever order Claude lists
+them in: on 15 December 2026 a clock counting to 1863, listed after a move cued to the last
+words of its line, waited for them, though Peter says "1863" first. The order they are listed
+in is kept only where the stage draws what is seen from it (`mustFollow` in
+`service/pacing.mjs`): nothing happens to a thing before it arrives or after it leaves, walks
+and leaves go in turn, a thing's bubbles follow one another, and a wave back follows the one
+it answers. Moves that would start within a beat of each other go a beat apart.
 
 The timed reel replaces the one that was sent, so the page, the player in the chat, the
 video and the picture for link previews all play the same thing.

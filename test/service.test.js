@@ -214,6 +214,38 @@ describe('the reels service', () => {
     assert.equal(await reels.reel(made.id), null);
   });
 
+  it("times each of a stage's moves to its own words once the voice is recorded, whatever order they are listed in", async () => {
+    // the Tube reel of 15 December 2026: its writer listed the count to 1863 after a pulse cued to the line's last words,
+    // and the kept reel had the clock counting only in the last second and a half of the scene
+    const say = 'So in 1863, the first line opened, running under the ground between Paddington and Farringdon. The trains were pulled by steam engines.';
+    const tube = {
+      format: 'pixelreel/1',
+      title: 'The London Underground',
+      scenes: [{
+        title: '1863', caption: 'The first line opened in 1863.', say,
+        picture: {
+          type: 'stage', place: 'station',
+          things: [{ id: 'train', is: 'train', spot: 'left', label: 'Steam train' }, { id: 'clock', is: 'clock', spot: 'middle', up: true }, { id: 'crowd', is: 'person', spot: 'right', label: 'Passenger' }],
+          moves: [{ do: 'arrive', who: 'train', cue: 'the first line opened' }, { do: 'pulse', on: 'train', cue: 'steam engines' }, { do: 'count', on: 'clock', to: 1863, cue: 'in 1863' }]
+        }
+      }]
+    };
+    // Peter took 8.08 seconds over the line
+    const record = async (dir) => {
+      await fakeRecord(dir);
+      const path = join(dir, 'audio', 'manifest.json'), manifest = JSON.parse(readFileSync(path, 'utf8'));
+      writeFileSync(path, JSON.stringify({ ...manifest, clips: manifest.clips.map((c) => ({ ...c, seconds: 8.08 })) }));
+    };
+    const reels = new Reels({ store: freshStore(), record, video: fakeVideo });
+    const made = await reels.create(tube);
+    await reels.idle();
+    const [arrive, pulse, count] = (await reels.reel(made.id)).scenes[0].picture.moves;
+    assert.ok(count.at < 1, `the clock counts to 1863 as Peter says it, at the start of the line: ${count.at}`);
+    assert.ok(arrive.at > count.at && arrive.at < 1.5, `the train comes in as "the first line opened" is said: ${arrive.at}`);
+    assert.ok(pulse.at > 5.5, `and steams at the end, as "steam engines" is said: ${pulse.at}`);
+    assert.deepEqual([arrive.do, pulse.do, count.do], ['arrive', 'pulse', 'count'], 'the moves are kept in the order they were written');
+  });
+
   it('keeps a reel made when reels were deleted after 30 days, and never hands on the day it was to go', async () => {
     const store = freshStore(), reels = new Reels({ store, record: fakeRecord, video: fakeVideo, now: () => Date.parse('2027-06-01T10:00:00Z') });
     const id = newId();
