@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, readEffort, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, readEffort, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
@@ -208,16 +208,22 @@ export const READY_HREF = '/#ready';
 /** The same, when no reel can be made just now (PAUSED_SAYS): the box there says that, not that the day's are all made. */
 export const PAUSED_HREF = '/#paused';
 
+/** The same, when the visitor's hour is used up (HOUR_SAYS): the box there says that, not that the day's are all made. */
+export const HOUR_HREF = '/#hour';
+
+/** The way to the reels that are ready for why no reel could be made: no reel just now (`paused`), the visitor's `hour`, or the day's. */
+export const readyHref = ({ paused = false, hour = false } = {}) => (paused ? PAUSED_HREF : hour ? HOUR_HREF : READY_HREF);
+
 /** What the home page's box says as it offers the reels that are ready, for each way to them (startMaking). */
-const READY_SAYS = { '#ready': FULL_SAYS, '#paused': PAUSED_SAYS };
+const READY_SAYS = { '#ready': FULL_SAYS, '#paused': PAUSED_SAYS, '#hour': HOUR_SAYS };
 
 /** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady, and a reel's page that could not be made). */
 export const READY_LINK = 'Watch one that is ready';
 
 /**
  * Says `line` (the day's reels are all made, the visitor's hour is used up, a link did not work, or no reel can be made
- * just now) in `says`, with a way to the reels that are ready (READY_HREF, or PAUSED_HREF for that last), for a page that
- * has none of its own to offer: the box beside a reel, and the remakes under it.
+ * just now) in `says`, with a way to the reels that are ready (`href`, by why: readyHref), for a page that has none of its
+ * own to offer: the box beside a reel, and the remakes under it.
  */
 export function sayWithReady(says, line, doc = document, href = READY_HREF) {
   says.replaceChildren(`${line} `, Object.assign(doc.createElement('a'), { className: 'mynotes-ready', textContent: READY_LINK, href }));
@@ -761,21 +767,21 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     } catch (err) {
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : 'full' } : {});
       busy = false;
-      if (err.full) offerReady(err.message, { paused: err.paused });
+      if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
       settle();
     }
   }
 
   /**
-   * Says `line` (the day's reels are all made, the visitor's hour is used up, a link did not work, or no reel can be made just now:
-   * `paused`) and offers what can be watched instead, so a reel that cannot be made is never a dead end (Olly, 11 Dec 2026). On the
+   * Says `line` (the day's reels are all made, the visitor's `hour` is used up, a link did not work, or no reel can be made just
+   * now: `paused`) and offers what can be watched instead, so a reel that cannot be made is never a dead end (Olly, 11 Dec 2026). On the
    * home page that is the things to try, each kept ready, called Ready now and shown whatever is in the box; a press of one puts
    * that aside. Elsewhere it is a way to them.
    */
-  function offerReady(line, { paused = false } = {}) {
+  function offerReady(line, { paused = false, hour = false } = {}) {
     if (!trying) {
-      sayWithReady(says, line, document, paused ? PAUSED_HREF : READY_HREF);
+      sayWithReady(says, line, document, readyHref({ paused, hour }));
       return;
     }
     offering = true;
@@ -1020,8 +1026,8 @@ export function startMaking() {
   keepNewest();   // first, as it goes over the box: what the box then brings into sight stays there
   const notes = startNotes('make', { first: true });
   notes.ready();
-  // sent here for the reels that are ready (READY_HREF, PAUSED_HREF), from a page that has none, as the day's are all made
-  // or as no reel can be made just now
+  // sent here for the reels that are ready (readyHref), from a page that has none, as the day's are all made, as the
+  // visitor's hour is used up, or as no reel can be made just now
   if (Object.hasOwn(READY_SAYS, location.hash)) notes.offer(READY_SAYS[location.hash]);
   // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
   // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to
