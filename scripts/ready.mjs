@@ -26,6 +26,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reelMakers } from '../service/makers.mjs';
 import { Reels } from '../service/reels.mjs';
+import { Saved } from '../service/saved.mjs';
 import { keptReady } from '../service/server.mjs';
 import { DiskStore, S3Store } from '../service/store.mjs';
 import { checkLogin, loginAsker, loginClient, loginHome, loginSettings, newMeter, WEEKLY_MOST } from './claude-login.mjs';
@@ -127,15 +128,14 @@ export function voiceHere() {
   return tried.status === 0 ? true : `Peter's voice (Pocket TTS) is not to hand in ${python}: run scripts/setup-voices.sh, or set PIXELREEL_PYTHON`;
 }
 
-const day = (entry) => String(entry?.made ?? '').slice(0, 10) || 'some time';
-
-/** A line for each thing to try: whether it is ready, made under another print, or not kept. */
+/** A line for each thing to try: whether it is ready, made under another print, or not kept as one. */
 export async function listing(saved) {
-  const stale = new Map((await saved.stale()).map(({ question, entry }) => [question, entry]));
+  const stale = new Map((await saved.stale()).map((one) => [one.question, one]));
   return saved.examples.map((question) => {
-    if (!stale.has(question)) return `  ready  ${question}`;
-    const entry = stale.get(question);
-    return entry ? `  old    ${question} (made ${day(entry)} under ${entry.print}: it plays as it is until it is made again)` : `  none   ${question} (not kept: a press of it is written as anything typed is)`;
+    const one = stale.get(question);
+    if (!one) return `  ready  ${question}`;
+    if (one.entry?.example) return `  old    ${question} (${Saved.why(one)}: it plays as it is until it is made again)`;
+    return `  none   ${question} (${Saved.why(one)}: ${one.entry ? 'it is given as one typed is' : 'a press of it is written as anything typed is'})`;
   });
 }
 

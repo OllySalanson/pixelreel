@@ -239,14 +239,24 @@ export class Saved {
     return { ready: this.examples.length - (await this.stale()).length, of: this.examples.length, print: this.print };
   }
 
-  /** The things to try with none kept, or one made by the reel maker as it was: [{ question, entry }], entry null where none is. */
+  /**
+   * The things to try with none kept, or one made by the reel maker as it was, or kept only as
+   * somebody's typed question (later()): [{ question, entry }], entry null where none is kept.
+   */
   async stale() {
     const stale = [];
     for (const question of this.examples) {
       const entry = await this.kept(question);
-      if (!this.madeNow(entry)) stale.push({ question, entry: entry?.example ? entry : null });
+      if (!this.madeNow(entry)) stale.push({ question, entry });
     }
     return stale;
+  }
+
+  /** What a thing to try that is not ready has kept for it (stale()), in a few words. */
+  static why({ entry }) {
+    if (!entry) return 'none kept';
+    const day = String(entry.made ?? '').slice(0, 10) || 'some time';
+    return entry.example ? `made ${day} under ${entry.print}` : `kept only as a question typed ${day}`;
   }
 
   /**
@@ -261,7 +271,7 @@ export class Saved {
     try {
       const stale = await this.stale();
       if (stale.length) {
-        const each = stale.map(({ question, entry }) => `"${question}" (${entry ? `made ${String(entry.made ?? '').slice(0, 10)} under ${entry.print}` : 'none kept'})`);
+        const each = stale.map((one) => `"${one.question}" (${Saved.why(one)})`);
         this.log(`saved: ${stale.length} of the ${this.examples.length} things to try ${stale.length === 1 ? 'is' : 'are'} not made by the reel maker as it is now (${this.print}): ${each.join(', ')}. npm run ready -- make makes them on Olly's Claude login; until then each kept one plays as it is`);
       }
       return stale;

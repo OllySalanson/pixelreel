@@ -151,16 +151,19 @@ describe('npm run ready', () => {
     const { live, site, server } = await liveService();
     const claude = fakeClaude();
     await run(['make', '--site', site, TRY_ONE[0]], { live, home: home(), run: claude.run }).done;
+    // and one kept only because somebody typed it, which npm run ready makes as a thing to try, at High
+    await live.put(`saved/${keyOf(TRY_ONE[2])}/entry.json`, JSON.stringify({ key: keyOf(TRY_ONE[2]), at: '1', print: server.saved.print, effort: 'medium', made: '2026-12-14T10:00:00.000Z', question: 'why is yawning catching' }));
     const quiet = fakeClaude();
     const { said, done } = run(['--site', site], { live, home: home(), run: quiet.run });
     assert.equal(await done, 0);
     assert.equal(quiet.calls.length, 0);
     const at = said.findIndex((line) => line.startsWith(site));
-    assert.deepEqual(said.slice(at, at + 4), [
+    assert.deepEqual(said.slice(at, at + 5), [
       `${site} (commit unknown): 1 of 8 things to try kept ready by its reel maker, ${server.saved.print}`,
       `this checkout's reel maker: ${server.saved.print}, the same`,
       `  ready  ${TRY_ONE[0]}`,
-      `  none   ${TRY_ONE[1]} (not kept: a press of it is written as anything typed is)`
+      `  none   ${TRY_ONE[1]} (none kept: a press of it is written as anything typed is)`,
+      `  none   ${TRY_ONE[2]} (kept only as a question typed 2026-12-14: it is given as one typed is)`
     ]);
     assert.equal(said.length, at + 10, 'and a line for each of the rest, and nothing more');
   });
