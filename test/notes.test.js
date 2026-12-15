@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
-import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, readEffort, TEXT_MAX } from '../site/js/given.js';
+import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, READY_LINK, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -129,12 +129,29 @@ describe('the box', () => {
     const says = { replaceChildren(...parts) { this.parts = parts; } };
     sayWithReady(says, 'That is all the new reels for today.', doc);
     assert.deepEqual(says.parts, ['That is all the new reels for today. ', { tag: 'a', className: 'mynotes-ready', textContent: 'Watch one that is ready', href: '/#ready' }]);
-    // the service says a full day with `full` (429 { error: FULL_SAYS, full: true }): the remakes under a reel take it as the box does
+    // no reel can be made just now (the Claude API turned the service away): the way to the ready ones says so where it leads
+    sayWithReady(says, PAUSED_SAYS, doc, PAUSED_HREF);
+    assert.deepEqual(says.parts, ['Pixel Reel cannot make new reels just now. ', { tag: 'a', className: 'mynotes-ready', textContent: 'Watch one that is ready', href: '/#paused' }]);
+    // the service says a full day with `full` (429 { error: FULL_SAYS, full: true }), and no reel for now with `paused` too
+    // (503 { error: PAUSED_SAYS, full: true, paused: true }): the remakes under a reel take it as the box does
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(answer\.error \|\| '[^']+'\), \{ full: answer\.full === true \}\);\n\s+rememberMine\(mine, answer\);/);
-    assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message\);\n\s+else remakeSays\.textContent = /);
+    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(answer\.error \|\| '[^']+'\), \{ full: answer\.full === true, paused: answer\.paused === true \}\);\n\s+rememberMine\(mine, answer\);/);
+    assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, err\.paused \? PAUSED_HREF : READY_HREF\);\n\s+else remakeSays\.textContent = /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line\);/);
+    assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, paused \? PAUSED_HREF : READY_HREF\);/);
+    assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true \}/);
+    assert.match(notes, /if \(err\.full\) offerReady\(err\.message, \{ paused: err\.paused \}\);/);
+    // and the home page's box, come to by either way, says the line that fits
+    assert.match(notes, /const READY_SAYS = \{ '#ready': FULL_SAYS, '#paused': PAUSED_SAYS \};/);
+    assert.match(notes, /if \(Object\.hasOwn\(READY_SAYS, location\.hash\)\) notes\.offer\(READY_SAYS\[location\.hash\]\);/);
+  });
+
+  it('offers the reels that are ready from the page of a reel that could not be made because none can be just now', () => {
+    // "Try something else" put the same words back in the box, to fail again: every time, while the account had no credit (15 Dec 2026)
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /const retry = document\.getElementById\('watch-retry'\);\n\s+if \(play\.paused\) Object\.assign\(retry, \{ textContent: READY_LINK, href: PAUSED_HREF \}\);\n\s+retry\.hidden = false;/);
+    assert.equal(READY_LINK, 'Watch one that is ready');
+    assert.equal(PAUSED_HREF, '/#paused');
   });
 
   it('keeps Make it out of sight beside a reel still being made, in its place, and there from the start beside one made', () => {

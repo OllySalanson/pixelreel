@@ -12,7 +12,8 @@ import { Reels } from '../service/reels.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService } from '../service/server.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
-import { FULL_SAYS } from '../site/js/given.js';
+import { FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+import { TryError } from '../service/try.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createWriter } from '../service/writer.mjs';
 
@@ -213,6 +214,36 @@ describe('the things to try, kept ready', () => {
     // the Drawing chosen makes no difference to a kept one: it has the most there is already
     assert.equal((await (await fetch(`${local}/r/${(await (await tryWith(local, { notes: [TRY_MORE[0]], effort: 'low' })).json()).id}/play.json`)).json()).state, 'ready');
     assert.equal(asked.length, 9);
+  });
+
+  it('still play while the Claude API turns the service itself away, when anything else is said at once', async () => {
+    // the live account out of credit (15 Dec 2026): every reel to be written failed, but the things to try were kept from before
+    let away = false;
+    const { reels, server } = service('paused', { general: () => { if (away) throw new TryError(PAUSED_SAYS, { free: true, paused: true }); } });
+    const local = await listening(server);
+    await server.prebuild();
+    away = true;
+    const first = await tryWith(local, { notes: ['How does a helicopter stay up?'] });
+    assert.equal(first.status, 200, 'the first goes to its page, which says so');
+    await server.written();
+    await reels.idle();
+    const { state, error, paused } = await reels.status((await first.json()).id);
+    assert.deepEqual({ state, error, paused }, { state: 'failed', error: PAUSED_SAYS, paused: true });
+    const refused = await tryWith(local, { notes: ['Why is the sky blue?'] });
+    assert.equal(refused.status, 503);
+    assert.deepEqual(await refused.json(), { error: PAUSED_SAYS, full: true, paused: true });
+    const ready = await tryWith(local, { notes: [TRY_ONE[0]] });
+    assert.equal(ready.status, 200);
+    assert.equal((await reels.status((await ready.json()).id)).state, 'ready');
+  });
+
+  it('pause when one kept ready cannot be made for that reason, so the first visitor after a start is told at once', async () => {
+    const { server } = service('paused-start', { general: () => { throw new TryError(PAUSED_SAYS, { free: true, paused: true }); } });
+    const local = await listening(server);
+    await server.prebuild();
+    const refused = await tryWith(local, { notes: ['Why is the sky blue?'] });
+    assert.equal(refused.status, 503);
+    assert.deepEqual(await refused.json(), { error: PAUSED_SAYS, full: true, paused: true });
   });
 
   it('still play once the day\'s reels are all made, as they cost nothing, and use up none of the day', async () => {

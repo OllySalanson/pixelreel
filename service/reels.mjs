@@ -513,11 +513,14 @@ export class Reels {
     }
   }
 
-  /** Gives up on a reel started with begin(), saying why in words for whoever is waiting on its page. */
-  async fail(id, error) {
+  /**
+   * Gives up on a reel started with begin(), saying why in words for whoever is waiting on its page; `paused` if no reel
+   * could be made for anyone just then (the Claude API turned the service itself away), so its page offers the ready ones.
+   */
+  async fail(id, error, { paused = false } = {}) {
     this.notes.delete(id);
     this.drafts.delete(id);
-    if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error });
+    if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(paused ? { paused: true } : {}) });
   }
 
   /**

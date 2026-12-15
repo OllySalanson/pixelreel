@@ -166,6 +166,31 @@ export class SearchAllowance {
 }
 
 /**
+ * Whether Make it right here is paused: the Claude API turned the service itself away (its account out of credit, its
+ * key refused: turnedAway in writer.mjs), which no visitor can mend and trying again does not. Once hold() is called,
+ * held() is true for `ms`, and /try says so at once (PAUSED_SAYS), asking Claude nothing, so nobody is sent to a reel's
+ * page that can only fail; after that the next reel asks Claude again, and either goes through or holds it again. So
+ * once the account is put right, reels are made again within `ms`, with nothing to restart. Kept in memory.
+ */
+export class Pause {
+  constructor({ ms = 10 * 60_000, now = () => Date.now() } = {}) {
+    Object.assign(this, { ms, now });
+    this.until = 0;
+  }
+
+  /** Pauses for `ms` from now; true if it was not paused already (for the log to say it once). */
+  hold() {
+    const was = this.held();
+    this.until = this.now() + this.ms;
+    return !was;
+  }
+
+  held() {
+    return this.now() < this.until;
+  }
+}
+
+/**
  * Counts what each caller does in a sliding hour, and what everyone does in a day. check()
  * says why not, or null; count() counts one; hit() does both; undo() takes the last one
  * back; full() says whether the day's are all made. Callers in `shared.ranges` (many people

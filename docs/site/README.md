@@ -7191,3 +7191,29 @@ they were not checked by speech-to-text this time.
   /privacy, /terms and a made reel's page (all 27 settings), `scripts/site-press.js` all well.
   Longer keeping may later be a feature of larger accounts (docs/service.md, "What it keeps,
   and for how long"); nothing of that is built.
+
+### Version 359
+
+- **When no reel can be made, it says so kindly and offers the ones that are ready.** On 15
+  December 2026 the website's Claude account ran out of credit, and every reel typed into the
+  box failed. Each visitor was taken to their reel's page to be told "Sorry, this reel could not
+  be made. Claude could not write that just now. Try again in a minute.", with "Try something
+  else" putting the same words back in the box, to fail the same way every time. Now the
+  service knows an account out of credit (or a key refused) from any other failure (`turnedAway`
+  in `service/writer.mjs`): that page says "Sorry, this reel could not be made. Pixel Reel cannot
+  make new reels just now.", and its gold button is "Watch one that is ready", to the home page's
+  box at `/#paused`, which says the same line with the things to try under it as Ready now, as
+  on a full day (Version 343). For ten minutes after, the box says the line at once, asking
+  Claude nothing, so nobody else is sent to a page that can only fail; the things to try still
+  play, as each is kept ready; and once the account is put right, reels are made again within
+  ten minutes with nothing restarted (`Pause` in `service/limits.mjs`; docs/service.md, "When
+  the Claude API turns the service away"). The flow stand walks it with
+  `PIXELREEL_FLOW_AWAY=1`. Looked at on the flow stand at 390 by 844 and 1280 by 800.
+
+| On a 390 phone: before, on pixelreel.pro (left); now, on the flow stand: the reel's page (middle) and where its button leads (right). |
+| --- |
+| ![Three phone pictures. Left, before: a reel's page with NO REEL THIS TIME over Reelie, the question "why does my phone battery die faster...", then "Sorry, this reel could not be made. Claude could not write that just now. Try again in a minute." and a gold Try something else. Middle, now: the same page saying "Sorry, this reel could not be made. Pixel Reel cannot make new reels just now." and a gold Watch one that is ready. Right, now: the home page's box with the question back in it, and under it in bold "Pixel Reel cannot make new reels just now.", then Free, No sign-up, Delete any time, and Ready now with Why do cats knead blankets? and How does a plane stay up?](log/v359-no-credit-phone.jpg) |
+
+| On a computer: before (left) and now (right), the box beside the reel pressed again. |
+| --- |
+| ![Two pictures of a reel's page at 1280 by 800 with NO REEL THIS TIME. Left, before: "Sorry, this reel could not be made. Claude could not write that just now. Try again in a minute.", Try something else under the frame, and beside it Make your own with the same question in the box. Right, now: "Sorry, this reel could not be made. Pixel Reel cannot make new reels just now.", Watch one that is ready under the frame, and in the box beside it, Make it pressed again, "Pixel Reel cannot make new reels just now. Watch one that is ready" as a link.](log/v359-no-credit.jpg) |

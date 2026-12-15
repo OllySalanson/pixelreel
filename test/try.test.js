@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
-import { LIMITS, RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { PAUSED_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
@@ -747,14 +748,24 @@ describe('the writer', () => {
     await assert.rejects(write(reply('{"cannot": "That page is empty."}', { content: [read, { type: 'text', text: '{"cannot": "That page is empty."}' }] })), (err) => err.message === 'That page is empty.');
   });
 
-  it('logs what the API said when the fault is the service\'s own, and sends the visitor to their own Claude', async () => {
+  it('logs what the API said when the fault is the service\'s own, and tells the visitor no reel can be made just now', async () => {
     const said = [];
     const failing = (error) => createWriter({ client: fakeClient(error), log: (line) => said.push(line) })(words('tea'));
-    const apiError = (Class, status, message) => Object.assign(Object.create(Class.prototype), { status, message });
-    await assert.rejects(failing(apiError(Anthropic.AuthenticationError, 401, 'invalid x-api-key')), (err) => err instanceof TryError && /your own Claude/.test(err.message));
-    await assert.rejects(failing(apiError(Anthropic.BadRequestError, 400, 'fallbacks: not supported')), (err) => err instanceof TryError && /Try again/.test(err.message));
+    const apiError = (Class, status, message, error) => Object.assign(Object.create(Class.prototype), { status, message, error });
+    const paused = (err) => err instanceof TryError && err.paused && err.free && err.message === PAUSED_SAYS;
+    // the live account out of credit (15 Dec 2026): a 400, as the API gave it, which said "Try again in a minute" every time
+    const credit = '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}';
+    await assert.rejects(failing(apiError(Anthropic.BadRequestError, 400, credit)), paused);
+    await assert.rejects(failing(apiError(Anthropic.APIError, 402, 'billing', { type: 'error', error: { type: 'billing_error', message: 'billing' } })), paused);
+    await assert.rejects(failing(apiError(Anthropic.AuthenticationError, 401, 'invalid x-api-key')), paused);
+    await assert.rejects(failing(apiError(Anthropic.PermissionDeniedError, 403, 'not allowed')), paused);
+    // a request of its own the API will not take is not the whole service turned away
+    await assert.rejects(failing(apiError(Anthropic.BadRequestError, 400, 'fallbacks: not supported')), (err) => err instanceof TryError && !err.paused && /Try again/.test(err.message));
     assert.deepEqual(said, [
-      "try: the Claude API would not take the service's credential (401): invalid x-api-key",
+      `try: the Claude API turned the service itself away (400): ${credit}`,
+      'try: the Claude API turned the service itself away (402): billing',
+      'try: the Claude API turned the service itself away (401): invalid x-api-key',
+      'try: the Claude API turned the service itself away (403): not allowed',
       'try: the Claude API answered 400: fallbacks: not supported'
     ]);
   });
@@ -1124,7 +1135,9 @@ describe('make it right here, over HTTP', () => {
   const limits = { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) };
   const BUTTON = 'abcdefghijklmnopabcdefghijklmnop';   // the Pixel Reel button's extension ID
   const logged = [];
-  const server = createService({ reels, baseUrl: 'https://reels.example', limits, writer, trustProxy: true, extensions: [BUTTON], log: (line) => logged.push(line) });
+  let pausedAt = 0;   // the clock of the pause the Claude API turning the service away holds (Pause): a test that holds it moves on past it
+  const pause = new Pause({ ms: 600_000, now: () => pausedAt });
+  const server = createService({ reels, baseUrl: 'https://reels.example', limits, writer, trustProxy: true, extensions: [BUTTON], log: (line) => logged.push(line), pause });
   const off = createService({ reels, baseUrl: 'https://reels.example' });
   let local, localOff;
   before(async () => {
@@ -1679,6 +1692,50 @@ describe('make it right here, over HTTP', () => {
     assert.equal((await give('application/pdf', PDF, { 'x-forwarded-for': '203.0.113.22' })).status, 422);
     delete writer.fits;
     assert.equal((await outcome(await ask('tea', { 'x-forwarded-for': '203.0.113.22' }))).state, 'ready', 'nor is a PDF that was too long to read');
+  });
+
+  it('stops asking Claude for a while once the Claude API turns the service itself away, and says so at once instead', async () => {
+    limits.tries = new RateLimit({ perHour: 1000, perDay: 1000 });
+    const from = { 'x-forwarded-for': '203.0.113.30' };
+    logged.length = 0;
+    answers = [new TryError(PAUSED_SAYS, { free: true, paused: true })];
+    calls.length = 0;
+    const first = await (await ask('tea', from)).json();
+    await server.written();
+    await reels.idle();
+    // the reel it was asked for fails, and its page is told none could be made, so it offers the ready ones (watch.js)
+    const play = await (await fetch(`${local}/r/${first.id}/play.json`)).json();
+    assert.deepEqual([play.state, play.error, play.paused], ['failed', PAUSED_SAYS, true]);
+    assert.equal(calls.length, 1);
+    // the next is told so at once, with the ready ones offered (full), and Claude is not asked: nobody is sent to a page that can only fail
+    const next = await ask('a volcano', from);
+    assert.equal(next.status, 503);
+    assert.deepEqual(await next.json(), { error: PAUSED_SAYS, full: true, paused: true });
+    assert.equal(calls.length, 1, 'Claude is not asked');
+    assert.equal(limits.tries.made(), 0, 'and none of it counts against the day, nor the visitor\'s hour');
+    assert.equal(logged.filter((line) => /no new reels for 10 minutes: the Claude API turned the service itself away/.test(line)).length, 1, 'said once in the log');
+    // ten minutes on, the next asks Claude again: once the account is put right, reels are made again with nothing restarted
+    pausedAt += 600_000;
+    const again = await ask('a volcano', from);
+    assert.equal(again.status, 200);
+    await server.written();
+    await reels.idle();
+    assert.equal((await reels.status((await again.json()).id)).state, 'ready');
+    assert.equal(calls.length, 2);
+  });
+
+  it('pauses the same way when what was given is measured first, before any reel is begun', async () => {
+    writer.fits = async () => { throw new TryError(PAUSED_SAYS, { free: true, paused: true }); };
+    try {
+      const refused = await give('application/pdf', PDF, { 'x-forwarded-for': '203.0.113.31' });
+      assert.equal(refused.status, 503);
+      assert.deepEqual(await refused.json(), { error: PAUSED_SAYS, full: true, paused: true });
+      assert.ok(pause.held());
+    } finally {
+      delete writer.fits;
+      pausedAt += 600_000;   // the tests after this one are not paused
+    }
+    assert.ok(!pause.held());
   });
 
   it('asks the writer once for a reel whose only slip is the name of its format, which is the service\'s to say', async () => {
