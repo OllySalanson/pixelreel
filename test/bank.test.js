@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems } from '../src/stage.js';
-import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, shrunk, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { bankCounts, bankFaults, brief, flag, gaveUp, home, listNames, printOf, readCoverage, readFlags, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
@@ -216,10 +216,10 @@ describe('a reel and the bank', () => {
     assert.deepEqual(withPictures(alone, {}), alone);
   });
 
-  it('puts in only the drawings that leave the reel playable, stepping things aside where that mends it', () => {
+  it('puts in only the drawings that leave the reel playable, stepping things aside where that mends it, and drawing narrower one where nothing can', () => {
     const wide = (cols) => ({ rows: Array.from({ length: 12 }, () => 'k'.repeat(cols)) });
     // a capsule and a lander as cards side by side in the first scene; in the second the capsule is at the edge, so the buggy
-    // beside it and the bee beside that each step a spot along; in the third every spot is taken, and the rover has nowhere to go
+    // beside it and the bee beside that each step a spot along; in the third every spot is taken, and the rover is drawn a letter narrower
     const { raw } = fill(reel(
       stage([{ id: 'c', is: 'capsule', spot: 'left' }, { id: 'l', is: 'lander', spot: 'middle' }]),
       stage([{ id: 'c', is: 'capsule', spot: 'far-left' }, { id: 'r', is: 'buggy', spot: 'left' }, { id: 'b', is: 'bee', spot: 'middle' }]),
@@ -234,13 +234,69 @@ describe('a reel and the bank', () => {
       { scene: 2, id: 'r', from: 'left', to: 'middle', name: 'buggy' },
       { scene: 2, id: 'b', from: 'middle', to: 'right', name: 'buggy' }
     ], 'the lander stepped aside, away from the edge, and the buggy and the bee each a spot along, in the order they stood');
-    assert.deepEqual(fits.unfit, ['rover'], 'the rover had nowhere to go');
-    assert.deepEqual([fits.raw.drawings.capsule, fits.raw.drawings.lander, fits.raw.drawings.buggy, fits.raw.drawings.rover], [wide(26), wide(20), wide(20), STAND_IN]);
+    assert.deepEqual([fits.shrunk, fits.unfit], [[{ name: 'rover', from: 20, to: 19 }], []], 'the rover had nowhere to go, so it is as wide as there is room for');
+    assert.deepEqual([fits.raw.drawings.capsule, fits.raw.drawings.lander, fits.raw.drawings.buggy, fits.raw.drawings.rover], [wide(26), wide(20), wide(20), { rows: wide(19).rows.slice(1) }]);
     assert.deepEqual(fits.raw.scenes.map((scene) => scene.picture.things.map((th) => th.spot)), [['left', 'right'], ['far-left', 'middle', 'right'], ['far-left', 'left', 'middle', 'right', 'far-right']]);
     // what everything is put in as it is, as withPictures does
     assert.deepEqual(withPicturesThatFit(raw, { capsule: wide(8), lander: 'person' }).raw, withPictures(raw, { capsule: wide(8), lander: 'person' }));
     const broken = { ...raw, title: '' };
-    assert.deepEqual(withPicturesThatFit(broken, { capsule: wide(26) }), { raw: withPictures(broken, { capsule: wide(26) }), moved: [], unfit: [] }, 'one that never played gets them all: there is nothing to keep');
+    assert.deepEqual(withPicturesThatFit(broken, { capsule: wide(26) }), { raw: withPictures(broken, { capsule: wide(26) }), moved: [], shrunk: [], unfit: [] }, 'one that never played gets them all: there is nothing to keep');
+  });
+});
+
+describe('a drawing too wide for where it stands', () => {
+  // the effort lab of 15 Dec 2026: 7 times in 27 reels a thing was drawn and still shown as a plain card, its drawing
+  // too wide to stand where its card had stood (test/fixtures/white-cards.json has each reel as kept, and each drawing)
+  const { tooWide } = JSON.parse(readFileSync(new URL('./fixtures/white-cards.json', import.meta.url), 'utf8'));
+  const across = (picture) => [...picture.rows[0]].length;
+
+  it('goes in, shrunk if nothing else makes room, wherever the lab left a plain card for it', () => {
+    const said = [];
+    for (const { run, reel, drawn } of tooWide) {
+      const fits = withPicturesThatFit(reel, drawn);
+      assert.deepEqual(fits.unfit, [], `${run}: no drawing is left out`);
+      assert.deepEqual(Object.keys(drawn).filter((name) => JSON.stringify(fits.raw.drawings[name]) === JSON.stringify(STAND_IN)), [], `${run}: no plain card is left`);
+      assert.ok(reelFromData(fits.raw), `${run}: and it plays`);
+      for (const { name, from, to } of fits.shrunk) {
+        assert.deepEqual([from, across(fits.raw.drawings[name])], [across(drawn[name]), to]);
+        said.push(`${run} ${name} ${from} to ${to}`);
+      }
+      for (const name of Object.keys(drawn)) if (!fits.shrunk.some((s) => s.name === name)) assert.deepEqual(fits.raw.drawings[name], drawn[name], `${run}: ${name} goes in as drawn where it fits`);
+    }
+    // the trebuchet, a drawbridge and the diplodocus have their neighbours step aside (layout.mjs, since the lab); the rest are drawn
+    // smaller, the velociraptor and the plesiosaur by half, as the diplodocus beside each went in first, 30 across: told how wide
+    // each may be before it is drawn (roomFor in layout.mjs), they share the room
+    assert.deepEqual(said, [
+      'e3-s-med-2--castle drawbridge 24 to 19',
+      'e7-hk-med--castle drawbridge 22 to 19',
+      'e4-s-high-1--dinosaurs velociraptor 30 to 15',
+      'e6-o-med-2--dinosaurs plesiosaur 26 to 15'
+    ]);
+  });
+
+  it('is shrunk as pixel art: one pixel size, its shape kept, nothing blended', () => {
+    // a box 20 across: outlined, a red band, a door; then the same with every inside column said twice
+    const box = { name: 'box', rows: ['kkkkkkkkkkkkkkkkkkkk', ...Array(4).fill('krrrrrrrrrrrrrrrrrrk'), ...Array(6).fill('kwwwwwwwkkkkwwwwwwwk'), ...Array(3).fill('kwwwwwwwknnkwwwwwwwk'), 'kkkkkkkkkkkkkkkkkkkk'] };
+    for (const cols of [18, 14, 10, 8]) {
+      const small = shrunk(box, cols);
+      assert.equal(across(small), cols, `${cols} across`);
+      assert.equal(small.rows.length, Math.round(15 * cols / 20), 'as tall as it was, for its width');
+      assert.ok(small.rows.every((row) => [...row].length === cols && /^[krwn.]+$/.test(row)), 'every row as long, in the letters it had');
+      assert.ok([small.rows[0], small.rows.at(-1)].every((row) => /^k+$/.test(row)) && small.rows.every((row) => row[0] === 'k' && row.at(-1) === 'k'), `${cols}: the outline is unbroken all round`);
+      assert.ok(small.rows.some((row) => row.includes('r')) && small.rows.some((row) => row.includes('w')), 'and its colours are still there');
+      assert.deepEqual(drawingsProblems({ box: { rows: small.rows } }), [], 'a drawing a reel may carry still');
+    }
+    // a line or two less: what goes is a line that repeats the one beside it, and nothing else changes
+    const stripes = { name: 'stripes', rows: Array.from({ length: 10 }, (_, j) => Array.from({ length: 20 }, (_, i) => 'krwy'[(i + j) % 4]).join('')) };
+    const twice = { ...stripes, rows: stripes.rows.map((row) => `${row.slice(0, 7)}${row[6]}${row.slice(7)}`) };
+    assert.deepEqual(shrunk(twice, 20), stripes, 'the column said twice goes, and only that');
+    // each band of rows, each run of a letter in a row said once: the outline, the red band, the door and its inside
+    const shape = (rows) => rows.map((row) => row.replace(/(.)\1+/g, '$1')).filter((row, i, all) => row !== all[i - 1]);
+    for (const cols of [18, 14]) assert.deepEqual(shape(shrunk(box, cols).rows), ['k', 'krk', 'kwkwk', 'kwknkwk', 'k'], `${cols}: the same box, only narrower`);
+    const kept = shrunk({ ...box, colours: { Q: '#123456' }, rows: box.rows.map((row, i) => (i === 7 ? 'kwwwwwwwkQkkwwwwwwwk' : row)) }, 8);
+    assert.ok(!kept.colours || Object.keys(kept.colours).every((letter) => kept.rows.join('').includes(letter)), 'it carries no colour it no longer uses');
+    assert.equal(shrunk(box, 20), box, 'one as narrow as asked is as it was');
+    assert.equal(shrunk(box, 30), box);
   });
 });
 

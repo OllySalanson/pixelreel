@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { createBank, fill } from '../service/bank.mjs';
-import { laidOut, layoutInShort, stepInWords } from '../service/layout.mjs';
+import { createBank, fill, withPicturesThatFit } from '../service/bank.mjs';
+import { laidOut, layoutInShort, roomFor, stepInWords } from '../service/layout.mjs';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
+import { DRAWN_MAX } from '../src/stage.js';
 
 const { slips } = JSON.parse(readFileSync(new URL('./fixtures/layout-slips.json', import.meta.url), 'utf8'));
 const bank = createBank();
@@ -156,5 +157,44 @@ describe('the service mends where things stand', () => {
     const steps = [{ scene: 2, id: 'tub', from: 'left', to: 'far-left' }, { scene: 3, walk: 1, id: 'germ', from: 'middle', to: 'left' }, { scene: 4, id: 'rad', size: 'medium', was: 'big' }];
     assert.deepEqual(steps.map((step) => stepInWords(step)), ['moved tub from left to far-left', 'walked germ to left, not middle', 'drew rad medium, not big']);
     assert.equal(layoutInShort(steps), 'scene 2: a thing stands far-left, not left | scene 3: a walk ends left, not middle | scene 4: a big thing is drawn medium');
+  });
+});
+
+describe('the room a new drawing has', () => {
+  // the castle of run e7 and the dinosaurs of run e4 in the effort lab of 15 Dec 2026, as their writer wrote them, and the
+  // pictures the bank had for them: the rest were plain cards, to be drawn (test/fixtures/white-cards.json)
+  const { places, dinosaurs } = JSON.parse(readFileSync(new URL('./fixtures/white-cards.json', import.meta.url), 'utf8'));
+  const box = (cols) => ({ rows: Array.from({ length: 12 }, () => 'k'.repeat(cols)) });
+
+  it('is as wide as each new thing may be drawn, all of them at once, so the lab\'s castle and dinosaurs play with none shrunk', () => {
+    const rooms = [];
+    for (const { run, written, bank: pictures, missing } of [places, dinosaurs]) {
+      const { raw, missing: lacking } = fill(written, createBank(pictures, []));
+      assert.deepEqual(lacking, missing, `${run}: what the bank lacked then`);
+      const room = roomFor(raw, missing);
+      rooms.push(room);
+      const fits = withPicturesThatFit(raw, Object.fromEntries(missing.map((name) => [name, box(room[name] ?? DRAWN_MAX.cols)])));
+      assert.deepEqual([fits.shrunk, fits.unfit], [[], []], `${run}: every one as wide as its room goes in as it is`);
+    }
+    // the moat and the drawbridge stand side by side by the castle; the trebuchet and the ram have scenes of their own. The
+    // five dinosaurs stand in a row in the last scene, the triceratops among them as the bank has it, 26 across; the pteranodon
+    // flies over them, where nothing else is
+    assert.deepEqual(rooms, [
+      { moat: 22, drawbridge: 22, 'arrow-slit': 22, 'castle-battlements': 22, archer: 22 },
+      { diplodocus: 19, velociraptor: 19, plesiosaur: 19 }
+    ]);
+  });
+
+  it('is not limited for a thing only sent, nor where the widest drawing fits, nor in a scene that does not play', () => {
+    // an anvil with room to spare; one beside a house 27 across, with every spot taken so nothing can step aside; and one in a scene that never played
+    const { raw, missing } = fill(reel(
+      stage([{ id: 'a', is: 'anvil', spot: 'left' }, { id: 'b', is: 'kettle', spot: 'right' }], [{ do: 'send', what: 'sextant', from: 'a', to: 'b' }]),
+      stage([{ id: 'c', is: 'anvil', spot: 'far-left' }, { id: 'h', is: 'house', spot: 'left' }, { id: 'k', is: 'kettle', spot: 'middle' }, { id: 't', is: 'tree', spot: 'right' }, { id: 'w', is: 'woman', spot: 'far-right' }]),
+      stage([{ id: 'c', is: 'anvil', spot: 'middle' }, { id: 'd', is: 'anvil', spot: 'middle' }])
+    ), bank);
+    assert.deepEqual(missing, ['anvil', 'sextant']);
+    assert.deepEqual(roomFor(raw, missing), { anvil: 18 }, 'the anvil as wide as there is beside the house; the sextant is only sent');
+    assert.deepEqual(roomFor(fill(reel(stage([{ id: 'a', is: 'anvil', spot: 'left' }])), bank).raw, ['anvil']), {});
+    assert.deepEqual(roomFor({ title: 'Not a reel' }, ['anvil']), {});
   });
 });

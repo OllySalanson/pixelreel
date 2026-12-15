@@ -147,6 +147,20 @@ describe('the drawer', needsCanvas, () => {
     assert.equal(client.sent.draws[0].messages[0].content, 'Draw a tea bag. It is for a cartoon scene about this: a tea bag steeping in a mug');
   });
 
+  it('is told how wide it may draw a thing with less room where it stands than the widest drawing takes', async () => {
+    const client = fakeClaude({ draws: [drawing(), drawing(), drawing()], looks: ['a tea bag', 'a tea bag', 'a tea bag'] });
+    const draw = createDrawer({ client });
+    await draw('tea-bag', { room: 19 });
+    await draw('tea-bag', { effort: 'high', about: 'a tea bag steeping in a mug', room: 15 });
+    await draw('tea-bag', { room: DRAWN_MAX.cols });
+    assert.deepEqual(client.sent.draws.map((asked) => asked.messages[0].content), [
+      'Draw a tea bag. Draw it at most 19 letters across, to fit beside the other things in its scene.',
+      'Draw a tea bag. It is for a cartoon scene about this: a tea bag steeping in a mug. Draw it at most 15 letters across, to fit beside the other things in its scene.',
+      'Draw a tea bag.'
+    ]);
+    assert.equal(draw.made.room, 'Draw it at most {room} letters across, to fit beside the other things in its scene.', 'what it is told is part of what makes a reel, so a reel kept ready is made again when it changes');
+  });
+
   it('draws nothing at low effort, or for an effort it does not know', async () => {
     const client = fakeClaude();
     const draw = createDrawer({ client });

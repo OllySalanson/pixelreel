@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createBank, keptBank, STAND_IN } from '../service/bank.mjs';
+import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
@@ -926,7 +926,7 @@ describe('a reel\'s pictures from the picture bank', () => {
     await assert.rejects(reels.create(bees([{ id: 'b', is: 'bee', spot: 'far-left' }, { id: 'k', is: 'kettle', spot: 'middle' }], [{ do: 'walk', who: 'b', to: 'nowhere' }])), /picture.moves\[0\].to must be a spot/, 'what it cannot mend is still sent back');
   });
 
-  it('keeps the card for a drawing too wide to stand where it is when nothing can step aside', async () => {
+  it('draws narrower a drawing too wide to stand where it is when nothing can step aside, rather than leave its card', async () => {
     const said = [];
     const { reels } = service(drawsWide, { log: (line) => said.push(line) });
     const made = await reels.create(bees([
@@ -937,9 +937,10 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.equal((await reels.status(made.id)).state, 'ready', 'the reel is not lost for one drawing');
     const kept = await reels.reel(made.id);
     assert.doesNotThrow(() => reelFromData(kept));
-    assert.deepEqual([kept.drawings['space-capsule'], kept.drawings['lunar-lander']], [drawsWide['space-capsule'].picture, STAND_IN], 'the capsule is drawn; the lander keeps its card');
+    assert.deepEqual([kept.drawings['space-capsule'], kept.drawings['lunar-lander']], [drawsWide['space-capsule'].picture, shrunk(drawsWide['lunar-lander'].picture, 19)], 'the capsule as drawn; the lander 19 across, as much room as the capsule leaves it');
     assert.deepEqual(kept.scenes[0].picture.things.map((th) => th.spot), ['far-left', 'left', 'middle', 'right', 'far-right'], 'and nothing moved');
-    assert.ok(said.some((line) => line.includes('lunar-lander keeps what stood for it: its drawing does not fit where it stands')));
+    assert.ok(said.some((line) => line.endsWith('lunar-lander is drawn 19 across, not 20, to fit where it stands')));
+    assert.ok(!said.some((line) => line.includes('keeps what stood for it')));
   });
 
   it('has the critic look at the reel once its pictures are drawn, and keeps them in what it mends', async () => {
@@ -997,6 +998,33 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual([written.scenes.length, written.drawings.bee.rows], [reel.scenes.length, BEE], 'once it is written, from the reel itself');
     await reels.idle();
     assert.equal(await reels.sketches(begun.id, 'ready'), null, 'and none once it is made: it plays');
+  });
+
+  it('gives the drawing place of a thing that turns out to be a person to the next thing in line, and tells each how wide it may be', async () => {
+    // the castle of run e7 in the effort lab of 15 Dec 2026, as its writer wrote it: eight things the bank lacked, an archer
+    // among them, and six drawing places at medium. The archer is a person, never drawn, and used up a place: the trebuchet and
+    // the battering ram were plain cards (test/fixtures/white-cards.json has the reel, the bank's pictures and the lab's drawings)
+    const { places } = JSON.parse(readFileSync(new URL('./fixtures/white-cards.json', import.meta.url), 'utf8'));
+    const store = freshStore(), asked = [];
+    const drawer = async (name, { effort, room }) => {
+      asked.push(room ? [name, effort, room] : [name, effort]);
+      return name === 'archer' ? { person: true } : { picture: { name, says: `a ${name}`, ...places.drawn[name] }, known: true, seen: name };
+    };
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank(places.bank, [])), drawer });
+    const begun = await reels.begin('A castle');
+    const written = await reels.write(begun.id, places.written);
+    assert.deepEqual(written.drawing.names, ['moat', 'drawbridge', 'arrow-slit', 'castle-battlements', 'archer', 'arrow'], 'six places, as many as its page says are being drawn');
+    assert.deepEqual(written.drawing.more, ['trebuchet', 'battering-ram'], 'and the next in line');
+    await reels.idle();
+    assert.deepEqual(asked, [
+      ['moat', 'medium', 22], ['drawbridge', 'medium', 22], ['arrow-slit', 'medium', 22], ['castle-battlements', 'medium', 22], ['archer', 'medium', 22], ['arrow', 'medium'],
+      ['trebuchet', 'medium']
+    ], 'the archer\'s place goes to the trebuchet; the moat and the drawbridge, side by side by the castle, are each told the room they share');
+    const kept = await reels.reel(begun.id);
+    assert.doesNotThrow(() => reelFromData(kept));
+    assert.deepEqual(Object.keys(kept.drawings).filter((name) => JSON.stringify(kept.drawings[name]) === JSON.stringify(STAND_IN)), ['battering-ram'], 'only the eighth is a plain card: six things are drawn, and no more');
+    assert.deepEqual(kept.drawings.trebuchet, places.drawn.trebuchet);
+    assert.ok(kept.scenes.every((scene) => !(scene.picture.things ?? []).some((th) => th.is === 'archer')), 'the archer is the outline of a person');
   });
 
   it('gives a reel written on the website its pictures too, and leaves the cards alone', async () => {
