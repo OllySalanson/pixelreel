@@ -7261,3 +7261,27 @@ they were not checked by speech-to-text this time.
 | On a computer while Claude writes it: before (left) and now (right). |
 | --- |
 | ![Two pictures of the foot of a reel's player at 1280 by 800, saying How to read your gas meter and Writing it: 5 scenes so far. Under that, the row of five pictures. Left, before: the page and the pencil gold, and the word Write in gold. Right, now: the pencil and Write in cream and bold, the page a little dimmer, the three to come dimmer still.](log/v361-steps.jpg) |
+
+### Version 362
+
+- **While a reel is made, the line under its picture breaks between its sentences.** Its
+  words are balanced as a caption is, into lines of about the same length, so on a phone
+  "Peter is reading it aloud. Not long now." broke inside its first sentence, "Peter is
+  reading / it aloud. Not long now.", with half the first line empty: two of the three
+  visitors walked on 15 December 2026 had it marked down. Now each sentence of the wait's
+  words is kept whole where it fits (`.whole`, as under a made reel since round P2), so it
+  reads "Peter is reading it aloud. / Not long now.", and "It is written. / Peter reads it
+  aloud next."; a sentence too long for a line still breaks inside itself. The room kept
+  under the picture for the longest of them is laid out the same way, so it is the room each
+  takes, and nothing under it moves (`wholeSentences` in `site/js/reels.js`). On a computer,
+  where it fits on one line, it is as it was. Looked at on the flow stand at 412 by 915,
+  390 by 844 and 1280 by 800 while Peter read it aloud. (The step lit in cream under it is
+  Version 361's.)
+
+| On a 412 phone while Peter reads it aloud: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of a reel's page while it is made, Reelie at an easel and a film strip of scene pictures. Under the picture, the reel's name in gold, then the line: left, before, Peter is reading on one line and it aloud. Not long now. on the next, the first line half empty; right, now, Peter is reading it aloud. on one line and Not long now. on the next. The row of steps under it, the microphone and Record gold on the left and cream on the right.](log/v362-whole-sentences-phone.jpg) |
+
+| On a 390 phone: before (left) and now (right), the steps there pictures only. |
+| --- |
+| ![Two close pictures of the foot of a reel's player on a phone while it is made. Left, before: Why the sky is blue, then Peter is reading and, under it, it aloud. Not long now. Right, now: Your pension letter, in plain words, then Peter is reading it aloud. and, under it, Not long now. Under each, five small step pictures.](log/v362-whole-sentences.jpg) |

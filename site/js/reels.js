@@ -1,6 +1,7 @@
 // Loads the reels the site plays: /reels/<name>/reel.json and its recordings. They are
 // plain data, checked by the player's own checks, so nothing in them ever runs.
 import { reelFromData } from '../../src/format.js';
+import { sentencesOf } from './follow.js';
 import { clipLookup } from '../../src/reel.js';
 import { narrationMs, timeline } from '../../src/timing.js';
 
@@ -86,6 +87,14 @@ const together = (words) => (words.length <= 13 ? words.replaceAll(' ', '\u00a0'
 export function keepStarts(line) {
   return String(line).replace(/([.!?]["')\]]*\s+)(\S+) (?=(\S+))/g, (all, end, first, next) => end + together(`${first} ${next}`).slice(0, first.length + 1));
 }
+
+/**
+ * A line under a reel's picture as its sentences, each to be kept whole where it fits (`.whole`, site.css), with a space
+ * between them: the wait's words are balanced as a caption is, and "Peter is reading it aloud. Not long now." broke inside
+ * its first sentence, "Peter is reading / it aloud. Not long now.", half its first line empty on a phone (flow round,
+ * 15 Dec 2026). Trimmed, as a space at the end of a kept sentence is lost.
+ */
+export const wholeSentences = (line) => sentencesOf(line).map((sentence) => sentence.trim()).filter(Boolean);
 
 /**
  * What a reel's page shows while the reel is not ready: { sign, words, part }. `play` is

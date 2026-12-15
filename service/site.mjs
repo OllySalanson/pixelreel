@@ -8,7 +8,7 @@ import { BOX_ASKS, DOCX_TYPE, EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
-import { HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords } from '../site/js/reels.js';
+import { HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
@@ -286,7 +286,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const own = waiting ? null : reel?.intro ?? INTRO;
-  const intro = escapeHtml(waiting ? waitingFor({ state: waiting.state, narrator: waiting.who }).words : keepStarts(own));
+  const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(own));
   // words that promise sound have the quiet ones with them, last, shown in their place while the sound is off (site.css; setWords, player.js)
   const loud = own === INTRO;
   const keyOff = off ? ' disabled' : '';
@@ -302,7 +302,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   <div class="reel-cap">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${[...(reel?.scenes ?? []).map((scene) => scene.caption ?? ''), ...(waiting ? waitRoom(waiting.who) : [])].map((words) => `<p>${escapeHtml(words)}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(keepStarts(HUSHED))}</p>` : ''}</div>
+    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${[...(reel?.scenes ?? []).map((scene) => escapeHtml(scene.caption ?? '')), ...(waiting ? waitRoom(waiting.who) : [])].map((html) => `<p>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(keepStarts(HUSHED))}</p>` : ''}</div>
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">
@@ -334,8 +334,14 @@ const STEP_ICONS = {
   play: ['XX........', 'XXXX......', 'XXXXXX....', 'XXXXXXXX..', 'XXXXXXXXXX', 'XXXXXXXX..', 'XXXXXX....', 'XXXX......', 'XX........']
 };
 
-/** All a made reel's page may say under its picture while it waits, read by `who`, and once it can be played. */
-const waitRoom = (who) => [...waitingWords(who), READY, ROOM, STILL];
+/** A line under a reel's picture as its sentences, each kept whole where it fits (wholeSentences), as watch.js says the wait's. */
+const wholeHtml = (line) => wholeSentences(line).map((sentence) => `<span class="whole">${escapeHtml(sentence)}</span>`).join(' ');
+
+/**
+ * All a made reel's page may say under its picture while it waits, read by `who`, and once it can be played, as markup:
+ * the wait's words as watch.js says them, so the room kept for each is the room it takes.
+ */
+const waitRoom = (who) => [...waitingWords(who).map(wholeHtml), ...[READY, ROOM, STILL].map((words) => escapeHtml(words))];
 
 /** A small picture for a key with no word on it: `rows` of pixels ('X' is one), drawn in the colour of the words round it. */
 function keyIcon(rows) {
