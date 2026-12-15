@@ -42,11 +42,10 @@
 // an email bounced (docs/deploy.md).
 import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
-import { createBank, keptBank } from './bank.mjs';
 import { Hearing } from './hear.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, KEPT_PER_HOUR, RateLimit, SearchAllowance } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, KEPT_PER_HOUR, RateLimit } from './limits.mjs';
+import { reelMakers } from './makers.mjs';
 import { NARRATORS, recordWith, Reels } from './reels.mjs';
-import { PICTURE_MODES } from './mcp.mjs';
 import { createService } from './server.mjs';
 import { measurementOf } from './site.mjs';
 import { DiskStore, S3Store } from './store.mjs';
@@ -77,43 +76,9 @@ const wanted = (process.env.PIXELREEL_NARRATORS ?? '').split(',').map((n) => n.t
 const narrators = wanted.filter((n) => NARRATORS[n]);
 for (const n of wanted) if (n !== 'peter' && !NARRATORS[n]) log(`PIXELREEL_NARRATORS: there is no narrator "${n}"; there are ${Object.keys(NARRATORS).join(', ')}`);
 if (narrators.length) log(`${narrators.join(', ')} can narrate here too`);
-// PIXELREEL_PICTURES=cards switches the pictures back to the cards alone, exactly as before the
-// stage: what Claude is told and what is taken. Reels already made with a stage still play.
-const pictures = process.env.PIXELREEL_PICTURES === 'cards' ? 'cards' : 'stage';
-if (process.env.PIXELREEL_PICTURES && !PICTURE_MODES.includes(process.env.PIXELREEL_PICTURES)) log(`PIXELREEL_PICTURES: "${process.env.PIXELREEL_PICTURES}" is not one of ${PICTURE_MODES.join(', ')}; using the stage`);
-if (pictures === 'cards') log('the pictures are the cards alone, as before the stage (PIXELREEL_PICTURES=cards)');
-// The critic looks at every reel's pictures while Peter records, and mends what is wrong
-// (service/critic.mjs). It needs a credential for the Claude API and the stage switched on;
-// PIXELREEL_CRITIC=0 turns it off, and PIXELREEL_CRITIC_PER_DAY (default 100) bounds what it costs.
-let critic = null;
-if (pictures === 'stage' && process.env.PIXELREEL_CRITIC !== '0') {
-  try {
-    const { createCritic } = await import('./critic.mjs');
-    critic = createCritic({ model: process.env.PIXELREEL_CRITIC_MODEL || undefined, perDay: Number(process.env.PIXELREEL_CRITIC_PER_DAY) || 100, log });
-    log(`the critic looks at every reel's pictures, at most ${Number(process.env.PIXELREEL_CRITIC_PER_DAY) || 100} a day`);
-  } catch (err) {
-    log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely
-  }
-}
-// The picture bank hands every reel the pictures its stages name that the player lacks (bank.mjs):
-// the ones in bank/, and the ones drawn here, which are kept in the store beside the reels.
-// It asks the store which pictures are kept once the service answers: every reel that needs it waits for that, nobody else.
-const bank = pictures === 'stage' ? keptBank(store, createBank(), { log }) : null;
-// A thing the bank lacks is drawn while Peter records (drawer.mjs). It needs a credential for the
-// Claude API; PIXELREEL_DRAW=0 turns it off, so a missing thing keeps its plain card, and
-// PIXELREEL_DRAW_PER_DAY (default 200) bounds what it costs.
-let drawer = null;
-if (bank && process.env.PIXELREEL_DRAW !== '0') {
-  try {
-    const { createDrawer } = await import('./drawer.mjs');
-    const perDay = Number(process.env.PIXELREEL_DRAW_PER_DAY) || 200;
-    // what the bank's lists say of a thing (what it is, and the words that name it) tells the drawer what to draw, and whether it was known
-    drawer = createDrawer({ model: process.env.PIXELREEL_DRAW_MODEL || undefined, perDay, listed: bank.named, log });
-    log(`a picture the bank lacks is drawn while Peter records, at most ${perDay} a day`);
-  } catch (err) {
-    log(`nothing is drawn here: ${err.message}`);   // no credential for the Claude API, most likely
-  }
-}
+// What makes a reel: the critic, the picture bank, the drawer and the writer, as the settings say (makers.mjs), made
+// there for the command that makes the reels kept ready too (scripts/ready.mjs), so both make reels alike
+const { pictures, critic, bank, drawer, writer, searchesPerDay } = await reelMakers(process.env, { store, log });
 const reels = new Reels({ store, log, languages, narrators, pictures, critic, bank, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
 
 const setting = (name, fallback) => Number(process.env[name]) || fallback;
@@ -139,19 +104,7 @@ const limits = {
 };
 
 // Make it right here: off unless asked for, because each reel it writes is paid for
-let writer = null;
-if (process.env.PIXELREEL_TRY === '1') {
-  try {
-    const { createWriter } = await import('./writer.mjs');
-    // each search is paid for (about a cent), so everyone's together are capped in a day; 0 turns searching off
-    const searchesPerDay = /^\d+$/.test(process.env.PIXELREEL_SEARCHES_PER_DAY ?? '') ? Number(process.env.PIXELREEL_SEARCHES_PER_DAY) : 100;
-    const searches = searchesPerDay ? new SearchAllowance({ perDay: searchesPerDay }) : null;
-    writer = createWriter({ model: process.env.PIXELREEL_TRY_MODEL || undefined, effort: process.env.PIXELREEL_TRY_EFFORT || undefined, pictures, log, searches });
-    log(`Make it right here is on: at most ${limits.tries.perDay} reels a day${campaign ? ` (${campaign.perDay} on ${campaign.days}, campaign days)` : ''}, ${limits.tries.perHour} an hour for each visitor, ${searches ? `and ${searchesPerDay} web searches a day` : 'and no web searches'}`);
-  } catch (err) {
-    log(`Make it right here stays off: ${err.message}`);   // no credential for the Claude API, most likely
-  }
-}
+if (writer) log(`Make it right here is on: at most ${limits.tries.perDay} reels a day${campaign ? ` (${campaign.perDay} on ${campaign.days}, campaign days)` : ''}, ${limits.tries.perHour} an hour for each visitor, ${searchesPerDay ? `and ${searchesPerDay} web searches a day` : 'and no web searches'}`);
 
 // The box's microphone where the browser cannot hear (Brave, Firefox): a Whisper model on this
 // machine writes it down, loaded the first time someone speaks. Only where there are notes to
@@ -216,13 +169,12 @@ const cutShort = (r) => {
 };
 log(`awake: ${cutShort(resumed)}, ${((performance.now() - answering) / 1000).toFixed(1)} seconds after answering`);
 
-// The things to try under the box on the home page, kept ready so that a press plays at once (saved.mjs). The service makes each
-// of them itself when it first starts, and again after a change to what decides a reel. Each costs what a visitor's
-// reel does, so it is only where it is asked for (PIXELREEL_READY=1, which the image has), and never more than
-// sixteen in a day. A kept one is handed out wherever there is one, asked for or not.
-if (writer && process.env.PIXELREEL_READY === '1') {
-  server.prebuild().then((made) => { if (made) log(`${made} of the things to try ${made === 1 ? 'was' : 'were'} made ready`); });
-}
+// The things to try under the box on the home page are kept ready so that a press plays at once (saved.mjs). The service
+// never makes them itself, as each would be paid for with the website's Claude key: they are made on Olly's Claude login
+// with `npm run ready -- make` (scripts/ready.mjs), and a kept one is handed out wherever there is one. At each start, where
+// they are kept (PIXELREEL_READY=1, which the image has), the log says which were made by the reel maker as it was, and
+// typed questions' reels made by it are cleared away (Saved.review).
+if (writer && process.env.PIXELREEL_READY === '1') server.review();
 
 const stop = () => {
   log('stopping: finishing the job in hand first');

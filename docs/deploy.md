@@ -71,7 +71,7 @@ its sites, the people on their lists and their keys under `bottles/`; the pictur
 has drawn for the picture bank are kept for good under `bank/drawn/` ([bank.md](bank.md)): a
 few hundred bytes each, a name and a drawing, nothing of anybody's reel; and the home page's
 things to try are kept ready under `saved/` ([service.md](service.md#things-to-try-kept-ready)):
-eight reels of the service's own, with the copy before each.
+eight reels made by `npm run ready -- make` on Olly's machine, with the copy before each.
 
 Until 13 Dec 2026 the bucket had a rule deleting objects under `reels/` 30 days old, and the
 service deleted them itself every hour. The service no longer does; the rule is taken away,
@@ -126,8 +126,10 @@ wrong:
    that does not get through at all is asked again twice, ten seconds apart, as a revision that
    has just taken the traffic can drop a connection. It also notes how many of the make
    page's things to try are kept ready (`/version`): after a deploy that changes the reel
-   maker the service makes them again by itself, which is never a failure, as the ones kept
-   before play until then.
+   maker the ones kept before play on, out of date, which is never a failure, until
+   `npm run ready -- make` makes them again on Olly's Claude login
+   ([service.md](service.md#things-to-try-kept-ready)). Run it then, from a checkout of the
+   commit deployed.
 
 It ends with `DEPLOYED <commit> (<revision>)`, or says what needs a look. The live check can be
 run on its own at any time: `npm run live-check -- --commit <sha>` (`--commit none` skips the
@@ -497,12 +499,12 @@ that is about 4 US cents. The bucket, the image repository (about 25p) and the r
 well under a pound. A copy kept awake all month by steady traffic would cost about $110,
 so watch the budget alert if it ever becomes popular: `--max-instances 1` caps it there.
 
-The home page's things to try are made by the service itself and kept ready
-([service.md](service.md#things-to-try-kept-ready); `PIXELREEL_READY=1` in the image). Each
-costs the Claude key what a visitor's reel with the most drawing does, once, and again after
-a deploy that changes what Claude is told or a model: at most sixteen in a day. They are
-made while the copy is awake anyway, so they add nothing to Cloud Run's bill, and every
-press of one after that costs the key nothing.
+The home page's things to try are kept ready
+([service.md](service.md#things-to-try-kept-ready)), made with `npm run ready -- make` on
+Olly's machine and his Claude login, never the website's Claude key: they cost the key and
+Cloud Run nothing, once after each deploy that changes what Claude is told or a model, and
+every press of one costs nothing either. (Until 15 Dec 2026 the service made them itself,
+on the key, and that day the key's credit ran out with four of them still to make.)
 
 A reel about now (today's scores, the news) may search the web, on the same Claude key:
 about a cent a search, at most two a reel and 100 a day (`PIXELREEL_SEARCHES_PER_DAY`), so

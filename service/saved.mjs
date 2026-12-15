@@ -7,12 +7,16 @@
 // Pressing one gives the visitor a reel of their own, copied from the kept one: their own page, their own key to delete it
 // with, and nothing written, drawn or recorded, so it plays at once and costs nothing.
 //
-// They are made again by themselves when the reel maker changes. The service knows a print
-// of what decides how a reel comes out (what Claude is told, the models, how the missing
-// pictures are drawn and checked) and every kept reel says which print it was made under: at
-// each start, any made under another is made again. The kept one goes on being handed out
-// until the one that replaces it is ready, so there is never a gap. And at most so many are
-// made in a day, counted in the store, so no fault can make them over and over.
+// They are made again when the reel maker changes. The service knows a print of what decides
+// how a reel comes out (what Claude is told, the models, how the missing pictures are drawn and
+// checked) and every kept reel says which print it was made under. The service never makes
+// them itself, as each would be paid for with the website's Claude key (Olly, 15 Dec 2026, the
+// day the key ran out of credit with four of the eight to make): at each start it says which
+// were made under another print (review()), and goes on handing those out as they are. They are
+// made on Olly's Claude login, on his own machine, by `npm run ready -- make`
+// (scripts/ready.mjs), which runs this same code with the service's reel makers and keeps each
+// in the live store, where the service finds it at the next press (build()). At most so many
+// are made in a day, counted in the store, so no fault can make them over and over.
 //
 // A question a visitor types is kept the same way, once its reel is made, if nothing in it
 // is anybody's own and its answer does not hang on what day it is: the rules here say so of the
@@ -75,7 +79,8 @@ export class Saved {
    * @param {string[]} [o.examples]   the things to try: each is kept ready
    * @param {string} [o.print]        the print of the reel maker as it is now (printOf)
    * @param {(question: string) => Promise<string | null>} [o.make]   has the service's own writer make a
-   *   reel of a question with the most drawing, and gives its id once it is written (or has failed to be)
+   *   reel of a question with the most drawing, and gives its id once it is written (or has failed to be):
+   *   only where `npm run ready -- make` makes the things to try (build()), never in the service itself
    * @param {number} [o.perDay]       the most reels made to be kept in one day
    * @param {boolean} [o.typed]       whether a visitor's own general question is kept too (later())
    * @param {number} [o.typedPerDay]  the most of those kept in one day
@@ -95,7 +100,8 @@ export class Saved {
   /**
    * Every question a reel is kept for whose words are kept with it, by key: { key, words, question,
    * effort, entry }. Read from the store once, the first time it is needed, and kept up to date as
-   * reels are kept and go: the service is one copy (docs/deploy.md), so nothing else changes them.
+   * reels are kept and go: the service is one copy (docs/deploy.md), and the one other thing that
+   * changes them, build() on Olly's machine, only makes things to try again, which give() reads afresh.
    */
   indexed() {
     this.loading ??= (async () => {
@@ -130,11 +136,17 @@ export class Saved {
   }
 
   /** What is kept for a question, or null: { key, at, print, made, title, scenes, seconds, cards } (keep()). */
-  async kept(question) {
-    const bytes = await this.store.get(`${SAVED}/${keyOf(question)}/entry.json`);
+  kept(question) { return this.entryAt(keyOf(question)); }
+
+  /** What is kept under `key` in saved/, or null. */
+  async entryAt(key) {
+    const bytes = await this.store.get(`${SAVED}/${key}/entry.json`);
     if (!bytes) return null;
     try { return JSON.parse(bytes); } catch { return null; }
   }
+
+  /** True if `entry` is a thing to try made by the reel maker as it is now: one that need not be made again. */
+  madeNow(entry) { return entry?.example === true && entry.print === this.print; }
 
   /**
    * A reel of the asker's own from the one kept for `question`, ready at once: its status,
@@ -152,7 +164,9 @@ export class Saved {
       if (entry && (RANK[entry.effort ?? 'high'] ?? 2) < (RANK[effort] ?? 1)) return null;
       if (entry) return await this.reels.adopt(`${SAVED}/${entry.key}/${entry.at}`, entry, { notes, owned: true, kept: { match: 'same words' } });
       const meant = await this.alike(question, effort);
-      if (meant?.entry) return await this.reels.adopt(`${SAVED}/${meant.entry.key}/${meant.entry.at}`, meant.entry, { notes, owned: true, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } });
+      // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
+      const now = meant?.entry ? ((await this.entryAt(meant.entry.key)) ?? meant.entry) : null;
+      if (now) return await this.reels.adopt(`${SAVED}/${now.key}/${now.at}`, now, { notes, owned: true, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } });
       if (meant?.cents) onCheck(meant.cents);
       return null;
     } catch (err) {
@@ -217,11 +231,44 @@ export class Saved {
     return entry;
   }
 
-  /** How many of the things to try are kept ready, made by the reel maker as it is now: { ready, of }. */
+  /**
+   * How many of the things to try are kept ready, made by the reel maker as it is now, and its
+   * print: { ready, of, print }. `npm run ready` makes them for this print only (scripts/ready.mjs).
+   */
   async state() {
-    let ready = 0;
-    for (const question of this.examples) if ((await this.kept(question))?.print === this.print) ready += 1;
-    return { ready, of: this.examples.length };
+    return { ready: this.examples.length - (await this.stale()).length, of: this.examples.length, print: this.print };
+  }
+
+  /** The things to try with none kept, or one made by the reel maker as it was: [{ question, entry }], entry null where none is. */
+  async stale() {
+    const stale = [];
+    for (const question of this.examples) {
+      const entry = await this.kept(question);
+      if (!this.madeNow(entry)) stale.push({ question, entry: entry?.example ? entry : null });
+    }
+    return stale;
+  }
+
+  /**
+   * What the service does at each start: takes away the typed questions' reels made by the reel
+   * maker as it was (sweep()), and says in the log which things to try were made by it, or are
+   * not kept at all. It makes none of them: each one kept goes on being handed out as it is, and
+   * one not kept is written as anything typed is, until `npm run ready -- make` keeps them
+   * (scripts/ready.mjs). The things to try it found so; never throws.
+   */
+  async review() {
+    await this.sweep();
+    try {
+      const stale = await this.stale();
+      if (stale.length) {
+        const each = stale.map(({ question, entry }) => `"${question}" (${entry ? `made ${String(entry.made ?? '').slice(0, 10)} under ${entry.print}` : 'none kept'})`);
+        this.log(`saved: ${stale.length} of the ${this.examples.length} things to try ${stale.length === 1 ? 'is' : 'are'} not made by the reel maker as it is now (${this.print}): ${each.join(', ')}. npm run ready -- make makes them on Olly's Claude login; until then each kept one plays as it is`);
+      }
+      return stale;
+    } catch (err) {
+      this.log(`saved: the things to try could not be looked at: ${err.stack ?? err}`);
+      return [];
+    }
   }
 
   /** True if another reel may be made to be kept today, which counts it: at most `perDay` in a day (`most` of the `what` there are counted). */
@@ -293,24 +340,28 @@ export class Saved {
 
   /**
    * Makes each thing to try that has no reel kept, or one made by the reel maker as it was
-   * before, and keeps it: one at a time, each waiting its turn among the visitors' reels. How
-   * many were kept. One call at a time: a second while the first is at work is given the
-   * first's answer. Never throws.
+   * before, and keeps it: one at a time, each waiting its turn among the visitors' reels. Only
+   * `npm run ready -- make` does, on Olly's Claude login (scripts/ready.mjs): the service never
+   * has a `make` (keptReady in server.mjs). `only` names the questions to make, of those;
+   * `more()` is asked before each whether to make it, and `sound()` before keeping one whether
+   * it was made whole (scripts/ready.mjs: whether any Claude call of it was refused). How many
+   * were kept. One call at a time: a second while the first is at work is given the first's
+   * answer. Never throws.
    */
-  prebuild() {
-    this.making ??= this.build().catch((err) => {
+  prebuild(options = {}) {
+    this.making ??= this.build(options).catch((err) => {
       this.log(`saved: the things to try could not all be made ready: ${err.stack ?? err}`);
       return 0;
     }).finally(() => { this.making = null; });
     return this.making;
   }
 
-  async build() {
+  async build({ only = null, more = () => true, sound = () => true } = {}) {
     let made = 0;
-    await this.sweep();
     if (!this.make) return made;
-    for (const question of this.examples) {
-      if ((await this.kept(question))?.print === this.print) continue;
+    for (const { question } of await this.stale()) {
+      if (only && !only.includes(question)) continue;
+      if (!more()) break;
       if (!(await this.allowed())) {
         this.log(`saved: no more of the things to try are made today (${this.perDay} have been): the ones kept go on playing`);
         break;
@@ -318,12 +369,13 @@ export class Saved {
       const id = await this.make(question);
       try {
         const status = id ? await this.finished(id) : null;
-        const entry = status?.state === 'ready' ? await this.keep(question, id, { example: true }) : null;
+        const whole = status?.state === 'ready' && sound();
+        const entry = whole ? await this.keep(question, id, { example: true }) : null;
         if (entry) {
           made += 1;
           this.log(`saved: "${question}" is kept ready (${status.scenes} scenes, ${status.seconds} seconds)${entry.cards ? `, with a plain card for ${entry.cards.join(', ')}` : ''}`);
         } else {
-          this.log(`saved: "${question}" could not be made ready: ${!id ? 'too much is waiting' : !status ? 'its reel has gone' : status.state === 'late' ? 'it took too long' : status.error ?? status.state}`);
+          this.log(`saved: "${question}" could not be made ready: ${!id ? 'too much is waiting' : !status ? 'its reel has gone' : status.state === 'late' ? 'it took too long' : status.state === 'ready' ? 'part of its making was refused' : status.error ?? status.state}`);
         }
       } finally {
         if (id) await this.reels.remove(id);   // the kept copy is what is handed out: this one was only the making of it
