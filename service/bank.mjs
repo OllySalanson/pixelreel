@@ -17,7 +17,8 @@ import { PEOPLE, THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
-import { CAST, crowded, DRAWN_MAX, isThingName, SPOTS, STAGE_MAX } from '../src/stage.js';
+import { CAST, DRAWN_MAX, isThingName, STAGE_MAX } from '../src/stage.js';
+import { laidOut } from './layout.mjs';
 
 /** The bank kept in this repository: its lists of names, and its pictures. */
 export const BANK_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'bank');
@@ -365,44 +366,15 @@ const plays = (raw) => {
   }
 };
 
-const SPOT_ORDER = Object.keys(SPOTS);
-
-/**
- * A reel in which whatever stands too close to `name` (a drawing that came in wider than the
- * card it replaces) steps one spot aside, if that spot is free: its neighbour or the thing
- * itself, whichever ends nearer the middle. Each step is noted in `steps` as { id, from, to, name }. The reel given is not
- * changed; what comes back may still not play, for the checks to say.
- */
-function stepAside(given, name, steps) {
-  const raw = structuredClone(given), drawn = raw.drawings ?? {};
-  for (const { things } of stagesOf(raw)) {
-    const isIt = (th) => th?.is === name && th.rows === undefined;
-    if (!things.some(isIt)) continue;
-    for (let tries = 0; tries < things.length; tries++) {
-      const pair = crowded(things, drawn).find(([a, b]) => isIt(a) || isIt(b));
-      if (!pair) break;
-      // the one that ends nearer the middle steps, so nothing is pushed to the edge that need not be; the neighbour if neither
-      const [a, b] = pair, ways = isIt(a) ? [[b, 1], [a, -1]] : [[a, -1], [b, 1]];
-      const step = ways.map(([th, by]) => [th, SPOT_ORDER[SPOT_ORDER.indexOf(th.spot) + by]])
-        .filter(([th, to]) => to && !things.some((other) => other !== th && other?.spot === to && Boolean(other.up) === Boolean(th.up)))
-        .sort(([, x], [, y]) => Math.abs(SPOTS[x] - SPOTS.middle) - Math.abs(SPOTS[y] - SPOTS.middle))[0];
-      if (!step) break;
-      const [th, to] = step;
-      steps.push({ id: th.id, from: th.spot, to, name });
-      th.spot = to;
-    }
-  }
-  return raw;
-}
-
 /**
  * withPictures, but only so far as the reel still plays: a drawing often comes in wider than
  * the card that stood for it, and two cards that stood side by side may then run into each
- * other. Each picture goes in by itself; one that makes the reel fail has it or its neighbour step
- * a spot aside (stepAside) if that mends it, and otherwise is left out, so whatever stood for
- * it stays. Gives { raw, moved, unfit }: `moved` the steps taken ({ id, from, to, name }), and
- * `unfit` the names left out. A reel that did not play before anything was put in gets every
- * picture, as there is nothing to keep. The reel given is not changed.
+ * other. Each picture goes in by itself; one that makes the reel fail has what stands too close
+ * to it step aside, keeping their order (laidOut in layout.mjs), if that mends it, and otherwise
+ * is left out, so whatever stood for it stays. Gives { raw, moved, unfit }: `moved` the steps
+ * taken (laidOut's, each with the `name` it made room for), and `unfit` the names left out. A
+ * reel that did not play before anything was put in gets every picture, as there is nothing
+ * to keep. The reel given is not changed.
  */
 export function withPicturesThatFit(given, pictures) {
   if (!plays(given)) return { raw: withPictures(given, pictures), moved: [], unfit: [] };
@@ -412,8 +384,8 @@ export function withPicturesThatFit(given, pictures) {
     if (!Object.hasOwn(raw.drawings ?? {}, name)) continue;
     const tried = withPictures(raw, { [name]: picture });
     if (plays(tried)) { raw = tried; continue; }
-    const steps = [], spread = stepAside(tried, name, steps);
-    if (steps.length && plays(spread)) { raw = spread; moved.push(...steps); continue; }
+    const { raw: spread, steps } = laidOut(tried);
+    if (steps.length && plays(spread)) { raw = spread; moved.push(...steps.map((step) => ({ ...step, name }))); continue; }
     unfit.push(name);
   }
   return { raw: raw === given ? structuredClone(given) : raw, moved, unfit };

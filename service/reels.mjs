@@ -6,11 +6,12 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { reelFromData } from '../src/format.js';
+import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { staysAhead } from './ahead.mjs';
 import { withPicturesThatFit } from './bank.mjs';
+import { laidOut, layoutInShort, stepInWords } from './layout.mjs';
 import { DRAWS } from './drawer.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
@@ -219,8 +220,9 @@ export class Reels {
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
   async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false, effort = 'medium' } = {}) {
-    const { raw, missing, drawing } = await this.pictured(given, effort);
-    const reel = this.check(raw, { slips: true });   // whoever sent it can mend it and send it again, at no cost
+    const pictured = await this.pictured(given, effort);
+    const { missing, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
+    const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
     const who = narrator && narrator !== 'peter' ? narrator : null;
     if (who && !(this.narrators.includes(who) && NARRATORS[who])) {
       throw new ReelError([`narrator: the narrators here are ${['Peter', ...this.narrators.map(languageName)].join(', ')}, not ${JSON.stringify(narrator)}. Leave it out for Peter.`]);
@@ -239,6 +241,7 @@ export class Reels {
     if (drawing) status.drawing = drawing;
     const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic });
     await this.save(status);
+    if (laid.length) this.log(`${status.id}: laid out by the service: ${layoutInShort(laid)}`);
     const key = owned ? await this.keyFor(status.id) : null;
     await this.book(status.id, noted);
     this.enqueue({ id: status.id, kind: 'voice' });
@@ -447,8 +450,13 @@ export class Reels {
     delete rest.improves;
     const checked = checkedOf(said);
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
-    const pictured = await this.pictured(takes ? rest : given, effort);
-    const { missing, drawing } = pictured, raw = checked ? withChecked(pictured.raw, checked, this.languages.includes(language) ? language : 'english') : pictured.raw;
+    // the website's reels are all one format, the service's to name: one named wrongly ("pixelreel") is not written again for that
+    const named = takes ? rest : given, formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
+    const pictured = await this.pictured(formatted, effort);
+    // a slip in where things stand is mended here, rather than the whole reel written again (layout.mjs)
+    const { missing, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
+    const raw = checked ? withChecked(laid, checked, this.languages.includes(language) ? language : 'english') : laid;
+    if (steps.length) this.log(`${id}: laid out by the service: ${layoutInShort(steps)}`);
     const reel = this.check(raw);
     const status = await this.status(id);
     if (status?.state !== 'writing') return null;
@@ -533,8 +541,9 @@ export class Reels {
     try {
       const given = { title: title ?? 'A pixel reel', scenes: done };
       const raw = this.bank && this.pictures !== 'cards' ? (await this.bank.fill(given)).raw : given;
-      // the most scenes kept: a fill begun later may end sooner, and the reel may be written by now
-      if (this.notes.has(id) && done.length > (this.drafts.get(id)?.scenes.length ?? 0)) this.drafts.set(id, sketchOf(raw));
+      // the most scenes kept: a fill begun later may end sooner, and the reel may be written by now. Each is laid out as it
+      // will play (layout.mjs), so a walk onto something is never seen while it waits and then mended
+      if (this.notes.has(id) && done.length > (this.drafts.get(id)?.scenes.length ?? 0)) this.drafts.set(id, sketchOf(laidOut(raw).raw));
     } catch (err) {
       this.log(`${id}: its scenes so far could not be given their pictures: ${err.message}`);
     }
@@ -810,7 +819,7 @@ export class Reels {
    */
   fitted(id, raw, pictures) {
     const { raw: fitted, moved, unfit } = withPicturesThatFit(raw, pictures);
-    for (const { id: who, from, to, name } of moved) this.log(`${id}: moved ${who} from ${from} to ${to}, to make room for ${name}`);
+    for (const step of moved) this.log(`${id}: ${stepInWords(step)}, to make room for ${step.name}`);
     for (const name of unfit) this.log(`${id}: ${name} keeps what stood for it: its drawing does not fit where it stands`);
     return fitted;
   }

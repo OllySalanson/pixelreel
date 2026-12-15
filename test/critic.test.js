@@ -107,6 +107,16 @@ describe('the critic', () => {
     assert.equal((await createCritic({ client: hopeless })(reel)).raw, reel, 'and with none that play, the reel stays as it was');
   });
 
+  it('mends a slip in where its things stand itself, rather than send its pictures back to be put right', async () => {
+    // scene 2 of the guide's example, with Reelie sent walking to the gas company, where it stands, as a writer often does
+    const slipped = better().map((p, i) => (i === 1 ? { ...p, moves: [...p.moves, { do: 'walk', who: 'reelie', to: 'right', cue: 'sends you a bill' }] } : p));
+    const client = standIn([{ faults: ['a'], pictures: slipped }, { faults: ['a'], pictures: better() }]);
+    const { raw } = await createCritic({ client })(reel);
+    assert.equal(client.asked.length, 1, 'one look, not two');
+    assert.deepEqual(raw.scenes[1].picture.moves.at(-1), { do: 'walk', who: 'reelie', to: 'far-right', cue: 'sends you a bill' }, 'Reelie walks to the free spot beside the gas company instead');
+    assert.equal(raw.scenes[1].say, reel.scenes[1].say);
+  });
+
   it('leaves the reel as it was when Claude cannot be reached, or the day\'s looks are spent', async () => {
     assert.equal((await createCritic({ client: standIn([new Error('down')]) })(reel)).raw, reel);
     const client = standIn([{ faults: [], pictures: [] }]);

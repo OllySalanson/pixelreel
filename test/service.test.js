@@ -915,6 +915,17 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.ok(said.some((line) => line.includes('moved l from middle to right, to make room for lunar-lander')));
   });
 
+  it('takes a reel whose bee walks to where the kettle stands, and has it stop beside the kettle instead', async () => {
+    const said = [];
+    const { reels } = service(null, { log: (line) => said.push(line) });
+    const made = await reels.create(bees([{ id: 'b', is: 'bee', spot: 'far-left' }, { id: 'k', is: 'kettle', spot: 'middle' }], [{ do: 'walk', who: 'b', to: 'middle', cue: 'bee' }]));
+    await reels.idle();
+    assert.equal((await reels.status(made.id)).state, 'ready', 'not sent back to whoever wrote it');
+    assert.deepEqual((await reels.reel(made.id)).scenes[0].picture.moves.map(({ at: _at, ...move }) => move), [{ do: 'walk', who: 'b', to: 'left', cue: 'bee' }], 'the bee stops short of the kettle, beside it');
+    assert.ok(said.includes(`${made.id}: laid out by the service: scene 1: a walk ends left, not middle`));
+    await assert.rejects(reels.create(bees([{ id: 'b', is: 'bee', spot: 'far-left' }, { id: 'k', is: 'kettle', spot: 'middle' }], [{ do: 'walk', who: 'b', to: 'nowhere' }])), /picture.moves\[0\].to must be a spot/, 'what it cannot mend is still sent back');
+  });
+
   it('keeps the card for a drawing too wide to stand where it is when nothing can step aside', async () => {
     const said = [];
     const { reels } = service(drawsWide, { log: (line) => said.push(line) });
@@ -976,6 +987,11 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.equal(sketch.scenes[0].picture.things[0].is, 'bee');
     assert.deepEqual(Object.keys(sketch.scenes[0]), ['title', 'caption', 'picture'], 'and nothing of a scene but its picture and the words on it');
     assert.match(sketch.mark, /^[\w-]{12}$/);
+    // a walk onto the kettle is drawn as it will play, the bee stopping beside it, never on it and then mended
+    const walking = await reels.begin('Bees');
+    reels.note(walking.id, { title: 'Bees', scenes: 1, done: bees([{ id: 'b', is: 'bee', spot: 'far-left' }, { id: 'k', is: 'kettle', spot: 'middle' }], [{ do: 'walk', who: 'b', to: 'middle' }]).scenes });
+    await new Promise((done) => setTimeout(done, 20));
+    assert.equal((await reels.sketches(walking.id, 'writing')).scenes[0].picture.moves[0].to, 'left');
     await reels.write(begun.id, reel);
     const written = await reels.sketches(begun.id, 'queued');
     assert.deepEqual([written.scenes.length, written.drawings.bee.rows], [reel.scenes.length, BEE], 'once it is written, from the reel itself');
