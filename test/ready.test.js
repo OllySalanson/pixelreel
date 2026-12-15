@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { reelMakers } from '../service/makers.mjs';
 import { Reels } from '../service/reels.mjs';
 import { keyOf } from '../service/saved.mjs';
@@ -13,61 +14,12 @@ import { DiskStore, S3Store } from '../service/store.mjs';
 import { callOf, checkLogin, loginAsker, loginClient, loginPlan, loginSettings, newMeter, oneTurn, readCall, weeklyOf } from '../scripts/claude-login.mjs';
 import { imageEnv, liveSide, main, parseArgs, SplitStore } from '../scripts/ready.mjs';
 import { fakeS3 } from './fake-s3.js';
+import { fakeClaude, fakeHome, fakePicture, fakeRecord, fakeVideo, written } from './ready-fakes.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-ready-test-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
-/** Stands in for npm run voices. */
-async function fakeRecord(dir) {
-  const reel = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
-  mkdirSync(join(dir, 'audio'), { recursive: true });
-  const clips = reel.scenes.map((s, i) => ({ text: s.say, file: `clip${i}.mp3`, seconds: 6 }));
-  clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), `ID3 ${c.text}`));
-  writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
-}
-const fakeVideo = async (dir, out) => writeFile(out, 'an mp4');
-const fakePicture = async () => Buffer.from('a png');
-
-/** A Claude login's folder, with a credentials file on `plan`. */
-function home(plan = 'max') {
-  const dir = mkdtempSync(join(tmp, 'home-'));
-  writeFileSync(join(dir, '.credentials.json'), JSON.stringify({ claudeAiOauth: { accessToken: 'never read', subscriptionType: plan, rateLimitTier: `default_claude_${plan}_20x` } }));
-  return dir;
-}
-
-/** What claude -p writes for one call: its start, the login's weekly use, and the reply. */
-const written = (text, { keySource = 'none', weekly = 0.3, model = 'claude-sonnet-5-5' } = {}) => [
-  { type: 'system', subtype: 'init', apiKeySource: keySource, model },
-  ...(weekly === null ? [] : [{ type: 'rate_limit_event', rate_limit_info: { status: 'allowed', rateLimitType: 'seven_day', unifiedWindows: { seven_day: { utilization: weekly } } } }]),
-  { type: 'result', subtype: 'success', is_error: false, result: text, stop_reason: 'end_turn', usage: { input_tokens: 10, cache_read_input_tokens: 5, cache_creation_input_tokens: 0, output_tokens: 20 } }
-].map((line) => JSON.stringify(line)).join('\n');
-
-/**
- * Stands in for claude -p: answers the writer with a reel about the question, the critic with
- * nothing wrong, and the check with ok, by what each is told. Notes every call.
- */
-function fakeClaude({ keySource = 'none', weekly = () => 0.3 } = {}) {
-  const calls = [];
-  const run = async (call) => {
-    const system = readFileSync(call.args[call.args.indexOf('--system-prompt-file') + 1], 'utf8');
-    const asked = JSON.parse(call.input).message.content;
-    calls.push({ ...call, system, asked });
-    const words = asked.filter((b) => b.type === 'text').map((b) => b.text).join('');
-    let text = 'ok';
-    if (system.startsWith('You write pixel reels')) {
-      const question = [...TRY_ONE, ...TRY_MORE].find((q) => words.includes(q)) ?? 'Something';
-      text = JSON.stringify({
-        format: 'pixelreel/1', title: question.replace(/\?$/, ''), topic: 'science', general: true,
-        scenes: [
-          { title: 'One', caption: 'First.', say: `${question} First of all.`, picture: { type: 'big', text: 'ONE' } },
-          { title: 'Two', caption: 'Then.', say: 'And then the rest.', picture: { type: 'big', text: 'TWO' } }
-        ]
-      });
-    } else if (system.startsWith('You are the critic')) text = '{"faults": [], "pictures": [], "wishes": []}';
-    return readCall(written(text, { keySource, weekly: weekly(calls.length) }), 0);
-  };
-  return { calls, run };
-}
+const home = (plan) => fakeHome(tmp, plan);
 
 /** The service as it runs live, with its store in a bucket, and a writer that never asks Claude: it must never be asked. */
 async function liveService(env = {}) {
@@ -203,6 +155,23 @@ describe('npm run ready', () => {
     assert.ok(said.some((line) => line.endsWith(`saved: "${TRY_ONE[0]}" could not be made ready: part of its making was refused`)), said.join('\n'));
     assert.equal(claude.calls.length, 2, 'the critic was never asked, nor any other reel written');
     assert.deepEqual([...bucket.objects.keys()].filter((key) => key.endsWith('entry.json')), []);
+  });
+
+  it('stops by itself once its reels are made, whatever its waits still hold', async () => {
+    // the drawings and the critic each race a wait ten times the service's (up to fifteen minutes): the first real run
+    // made its reel, then sat there until they were up (15 Dec 2026)
+    const dir = mkdtempSync(join(tmp, 'exits-'));
+    const child = spawn(process.execPath, [fileURLToPath(new URL('./ready-exits.js', import.meta.url)), dir], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let said = '';
+    child.stdout.on('data', (d) => { said += d; });
+    child.stderr.on('data', (d) => { said += d; });
+    const code = await new Promise((done) => {
+      const late = setTimeout(() => { child.kill(); done('still running a minute on'); }, 60_000);
+      child.on('close', (exit) => { clearTimeout(late); done(exit); });
+    });
+    assert.equal(code, 0, said);
+    assert.match(said, /\nmade and kept 1 of 1, with 3 Claude calls, every one on the login \(key sources: none\); weekly use now 30%\n/);
+    assert.ok(JSON.parse(readFileSync(join(dir, 'saved', keyOf(TRY_MORE[0]), 'entry.json'), 'utf8')).example);
   });
 
   it('says what is wrong with what it is asked', () => {

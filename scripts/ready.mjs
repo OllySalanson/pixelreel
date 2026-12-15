@@ -44,6 +44,14 @@ const PROJECT = 'pixelreel-515501', REGION = 'europe-west1', SECRET = 'pixelreel
  */
 export const SLOWER = 10;
 
+/**
+ * A wait that does not keep the command running by itself: a reel races its drawings and its
+ * critic against one (Reels), and the one that loses would otherwise hold the command open
+ * for up to fifteen minutes after its last reel. While a reel is made, its Claude calls and
+ * the watch on it (Saved.finished) keep the command running.
+ */
+const idleWait = (ms) => new Promise((done) => { setTimeout(done, ms).unref(); });
+
 /** How long one reel may take to be recorded and have its video made, once written (Saved.finished). */
 const PATIENCE = 45 * 60_000;
 
@@ -144,7 +152,7 @@ export async function listing(saved) {
  * told what happens; the rest is for a test to stand in for the live service, gcloud,
  * claude -p and the voice.
  */
-export async function main(argv, { out = (line) => console.log(line), fetch = globalThis.fetch, side = liveSide, home = loginHome(), run, voice = voiceHere, record, video, picture, wait = (ms) => new Promise((done) => { setTimeout(done, ms); }), every = 2000, patience = PATIENCE } = {}) {
+export async function main(argv, { out = (line) => console.log(line), fetch = globalThis.fetch, side = liveSide, home = loginHome(), run, voice = voiceHere, record, video, picture, wait = idleWait, every = 2000, patience = PATIENCE } = {}) {
   const asked = parseArgs(argv);
   if (asked.problem) { out(`npm run ready: ${asked.problem}`); return 1; }
   const stop = (why) => { out(`STOP: ${why}`); return 1; };
