@@ -12,7 +12,7 @@ import { askedFor, askedHere, PAUSED_HREF, READY_LINK, readyHref, sayWithReady, 
 import { startSendIt } from './sendit.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, LONG_NAME, readyWords, showOf, stepOf, waitingFor } from './reels.js';
+import { askedToPlay, askToPlay, LONG_NAME, readyWords, showOf, stepOf, waitingFor, wholeSentences } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -333,7 +333,8 @@ export function startWatching() {
   // said aloud to a screen reader only when it changes, not every time the service is asked
   const say = (text) => {
     if (says.textContent !== text) says.textContent = text;
-    words.textContent = text;
+    // each sentence kept whole where it fits, as the page was drawn with them (wholeSentences)
+    words.replaceChildren(...wholeSentences(text).flatMap((sentence, i) => [...(i ? [' '] : []), Object.assign(document.createElement('span'), { className: 'whole', textContent: sentence })]));
   };
 
   // The same reel written again, simpler or shorter, where the service can write one itself:
