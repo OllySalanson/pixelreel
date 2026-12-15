@@ -234,6 +234,16 @@ describe("timing a stage's moves to the voice", () => {
       { do: 'say', who: 'crowd', text: 'At last', cue: 'A tick' }
     ]), say, 6).moves.map((m) => m.at);
     assert.ok(second >= first + 0.2, `a thing's later bubble takes the place of its earlier one, so it comes after it: ${[first, second]}`);
+    const [call, answer] = paceStage(tube([
+      { do: 'wave', from: 'crowd', to: 'train', cue: 'strikes noon' },
+      { do: 'wave', from: 'train', to: 'crowd', cue: 'A tick' }
+    ]), say, 6).moves.map((m) => m.at);
+    assert.ok(answer >= call + 0.2, `a wave back runs under the one it answers, so it comes after it: ${[call, answer]}`);
+    const [tick, steam] = paceStage(tube([
+      { do: 'mark', on: 'clock', with: 'tick', cue: 'strikes noon' },
+      { do: 'pulse', on: 'clock', cue: 'A tick' }
+    ]), say, 6).moves.map((m) => m.at);
+    assert.ok(steam < tick, `two moves on one thing that do not depend on each other each keep their own cue: ${[tick, steam]}`);
   });
 
   it('sets moves whose cues are said together a beat apart, in the order they are listed', () => {
