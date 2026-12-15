@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Picture bank</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/lexend.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/browse.css">
+  <script type="module" src="/browse.js"></script>
+</head>
+<body>
+  <header class="head">
+    <div class="wrap">
+      <h1 class="title"><span id="logo" class="logo"></span><span>Picture bank</span><span id="live" class="live" hidden></span></h1>
+      <div id="headline" class="headline"></div>
+    </div>
+  </header>
+
+  <div class="find">
+    <div class="wrap find-in">
+      <label class="search">
+        <span id="search-icon" class="search-icon"></span>
+        <input id="q" type="search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search every name and word">
+      </label>
+      <button id="showing" class="showing" type="button" hidden></button>
+      <span id="found" class="found" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="wrap body">
+    <nav id="groups" class="groups" aria-label="Groups"></nav>
+    <main id="album" class="album">
+      <p id="loading" class="loading">Loading the bank</p>
+    </main>
+  </div>
+
+  <dialog id="look" class="look" aria-labelledby="look-name" tabindex="-1">
+    <div class="look-keys">
+      <button id="look-back" class="key" type="button" aria-label="The one before"></button>
+      <button id="look-on" class="key" type="button" aria-label="The next one"></button>
+      <button id="look-close" class="key key-close" type="button" aria-label="Close"></button>
+    </div>
+    <div id="look-pic" class="look-pic"></div>
+    <h2 id="look-name" class="look-name"></h2>
+    <p id="look-says" class="look-says"></p>
+    <ul id="look-words" class="look-words"></ul>
+    <ul id="look-facts" class="look-facts"></ul>
+    <div id="look-flag" class="look-flag"></div>
+  </dialog>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -7,7 +7,7 @@ import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems } from '../src/stage.js';
 import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { bankFaults, brief, gaveUp, home, listNames, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
+import { bankCounts, bankFaults, brief, flag, gaveUp, home, listNames, printOf, readCoverage, readFlags, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
 const realCanvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -508,6 +508,100 @@ describe('npm run bank', () => {
       /names: "bee" is both bee and honey-jar/, /pictures\/food: bee: its name is listed in animals/, /pictures\/food: bee: "by" is missing/, /pictures\/food: wasp: is not on a list of names/,
       /pictures\/food: wasp: "W" is not a palette letter/
     ]) assert.ok(faults.some((fault) => like.test(fault)), `${like}\n${faults.join('\n')}`);
+  });
+
+  it('flags a picture to be drawn again, one name a line, and takes the flag away', () => {
+    const dir = fresh('flags');
+    take(trayOf(dir, [bee(), jar()]), { dir, seen: { 1: 'a bee', 2: 'a jar of honey' }, by });
+    const print = (name) => printOf(readPictures(dir).find((picture) => picture.name === name));
+    assert.match(print('bee'), /^[0-9a-f]{8}$/);
+    assert.throws(() => flag('ant', { dir }), { code: 'missing' }, 'nothing to draw again: the ant has no picture');
+    assert.deepEqual(flag('honey-jar', { dir, at: '2026-12-15T10:00:00.000Z' }), { name: 'honey-jar', drawing: print('honey-jar'), at: '2026-12-15T10:00:00.000Z' });
+    assert.deepEqual(flag('bee', { dir, drawing: print('bee'), at: '2026-12-15T10:01:00.000Z' }).at, '2026-12-15T10:01:00.000Z');
+    assert.deepEqual(flag('bee', { dir, at: '2026-12-15T11:00:00.000Z' }).at, '2026-12-15T10:01:00.000Z', 'flagged again, it keeps when it was first flagged');
+    assert.equal(readFileSync(join(dir, 'flags.jsonl'), 'utf8'), [
+      { name: 'bee', drawing: print('bee'), at: '2026-12-15T10:01:00.000Z' }, { name: 'honey-jar', drawing: print('honey-jar'), at: '2026-12-15T10:00:00.000Z' }
+    ].map((line) => `${JSON.stringify(line)}\n`).join(''), 'one name a line, in the order of the names');
+    assert.throws(() => flag('honey-jar', { dir, on: false, drawing: '00000000' }), { code: 'redrawn' }, 'a picture drawn again since it was seen is left as it is');
+    assert.deepEqual(bankFaults(dir), []);
+    assert.equal(flag('honey-jar', { dir, on: false }), null);
+    assert.deepEqual([...readFlags(dir).keys()], ['bee']);
+    flag('bee', { dir, on: false });
+    assert.equal(existsSync(join(dir, 'flags.jsonl')), false, 'with no flag left there is no file, so a flag taken back leaves the bank as it was');
+  });
+
+  it('takes a flagged picture drawn again without being told to, and its flag goes', () => {
+    const dir = fresh('flag-again');
+    take(trayOf(dir, [bee()]), { dir, pass: ['bee'], by });
+    flag('bee', { dir });
+    const second = bee({ rows: BEE.map((row) => row.replace(/y/g, 'o')) });
+    assert.deepEqual(take(trayOf(dir, [second]), { dir, pass: ['bee'], by }), { taken: ['bee'], left: [] });
+    assert.equal(readPictures(dir)[0].rows[2], 'kokokok.');
+    assert.deepEqual([...readFlags(dir)], []);
+    assert.equal(existsSync(join(dir, 'flags.jsonl')), false);
+    assert.deepEqual(take(trayOf(dir, [bee()]), { dir, pass: ['bee'], by }).left, [{ name: 'bee', why: 'the bank has it already (--again replaces it)' }], 'and one not flagged is kept');
+  });
+
+  it('says what is wrong with the flags', () => {
+    const dir = fresh('flag-faults');
+    take(trayOf(dir, [bee()]), { dir, pass: ['bee'], by });
+    const drawn = printOf(readPictures(dir)[0]);
+    writeFileSync(join(dir, 'flags.jsonl'), `${[
+      { name: 'bee', drawing: 'deadbeef', at: 'T' }, { name: 'ant', drawing: drawn, at: 'T' }, { name: 'wasp', drawing: drawn, at: 'T' }, { name: 'honey-jar' }
+    ].map((line) => JSON.stringify(line)).join('\n')}\n{"name": "bee\n`);
+    const faults = bankFaults(dir);
+    for (const like of [
+      /^flags: bee: has been drawn again since it was flagged/, /^flags: ant: has no picture in the bank to draw again/, /^flags: wasp: is not on a list of names/,
+      /^flags: honey-jar: a flag is \{ "name", "drawing", "at" \}/, /^flags: a line is not JSON/
+    ]) assert.ok(faults.some((fault) => like.test(fault)), `${like}\n${faults.join('\n')}`);
+    assert.equal(bankCounts(dir).all.flagged, 0, 'a flag on a drawing the bank no longer has counts for nothing');
+  });
+
+  it('counts each group and the whole bank: listed, drawn, left to draw, gave up and flagged', () => {
+    const dir = fresh('counts');
+    take(trayOf(dir, [bee()]), { dir, seen: { 1: 'a bee' }, by });
+    gaveUp(['ant', 'ant'], { dir });
+    flag('bee', { dir });
+    assert.deepEqual(bankCounts(dir), {
+      groups: [
+        { group: 'animals', listed: 2, drawn: 1, left: 0, gaveUp: 1, flagged: 1 },
+        { group: 'food', listed: 1, drawn: 0, left: 1, gaveUp: 0, flagged: 0 }
+      ],
+      all: { listed: 3, drawn: 1, left: 1, gaveUp: 1, flagged: 1 }
+    });
+    const { groups, all } = bankCounts();
+    assert.deepEqual([all.listed, all.drawn], [readNames().length, readPictures().length], 'the bank in this repository, every name and picture counted once');
+    assert.equal(groups.reduce((sum, group) => sum + group.left + group.gaveUp + group.drawn, 0), all.listed);
+  });
+
+  it('reads the coverage figures when there are any, and shows none that are half right', () => {
+    const dir = fresh('coverage'), file = join(dir, 'coverage.json');
+    assert.deepEqual(readCoverage(dir), { coverage: null, faults: [] });
+    writeFileSync(file, JSON.stringify({
+      day: '2026-12-15', about: 'Of what reels asked for', figures: [{ label: ' Things reels asked for ', have: 812, of: 1040, note: 'kept out' }, { label: 'Everyday nouns', have: 0, of: 5000 }],
+      groups: { animals: { have: 1, of: 2 }, insects: { have: 0, of: 9 } }, kept: 'out'
+    }));
+    assert.deepEqual(readCoverage(dir), {
+      coverage: {
+        figures: [{ label: 'Things reels asked for', have: 812, of: 1040 }, { label: 'Everyday nouns', have: 0, of: 5000 }],
+        groups: { animals: { have: 1, of: 2 }, insects: { have: 0, of: 9 } }, day: '2026-12-15', about: 'Of what reels asked for'
+      },
+      faults: []
+    });
+    assert.deepEqual(bankFaults(dir), []);
+    writeFileSync(file, JSON.stringify({ figures: [{ label: 'Nouns', have: 5, of: 4 }, { have: 1, of: 2 }], groups: { animals: { have: -1, of: 2 } }, day: 15 }));
+    assert.deepEqual(readCoverage(dir), {
+      coverage: null,
+      faults: [
+        'coverage: figure 1: "have" and "of" are whole numbers, "of" at least 1 and "have" no more than "of"', 'coverage: figure 2: "label" is a few words, 40 letters at most',
+        'coverage: groups: animals: "have" and "of" are whole numbers, "of" at least 1 and "have" no more than "of"', 'coverage: "day" is a short line of words'
+      ]
+    });
+    assert.ok(bankFaults(dir).includes('coverage: "day" is a short line of words'), 'the bank\'s checks say so too');
+    for (const [text, fault] of [['{', 'the file is not JSON'], ['[]', 'the file is { "figures": [{ "label", "have", "of" }] }'], ['{"figures":[]}', '"figures" is a list of 1 to 6 figures']]) {
+      writeFileSync(file, text);
+      assert.deepEqual(readCoverage(dir), { coverage: null, faults: [`coverage: ${fault}`] }, text);
+    }
   });
 
   it('tells whoever draws the palette, the style and the names, from the code itself', () => {

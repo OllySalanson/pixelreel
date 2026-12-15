@@ -7,13 +7,15 @@
 //       "words" }. A name the player has is left out, and so is a word that another thing is
 //       found by; it says which, and why. A name the lists have already gains any new word.
 //   npm run bank -- todo
-//       each group: how many names it lists, how many are drawn, how many are left.
+//       each group: how many names it lists, how many are drawn, how many are left, how many
+//       pictures are flagged to be drawn again.
 //   npm run bank -- brief [--group animals-land] [--most 40] [--skip 40]
 //       what whoever draws is told: the palette, the house style, the library's own drawings
 //       to match, and the next names to draw (after the first --skip of them, for handing a
 //       group out in several lots). Made from the code, so it is never out of step. A name whose
 //       drawings were twice taken for something else is left out (bank/tried.jsonl, which take
-//       keeps): --again asks for those too.
+//       keeps): --again asks for those too. --flagged asks for the pictures flagged to be drawn
+//       again (bank/flags.jsonl) instead.
 //   npm run bank -- faults tray.jsonl
 //       what is wrong with each drawing in a tray (a file of drawings, one a line).
 //   npm run bank -- sheet tray.jsonl --out sheet.png [--blind]
@@ -24,8 +26,9 @@
 //       puts a tray's drawings in the bank: each must be free of faults and on a list of names,
 //       and must have been known without its name (seen.jsonl: { "n": 3, "seen": "a cow" }, n
 //       being its number on the blind sheet) or passed by eye (--pass). The rest are named, to
-//       be drawn again. --again replaces a picture the bank has. A drawing taken for something
-//       else is noted in bank/tried.jsonl: after two such drawings of a name, brief leaves it out.
+//       be drawn again. --again replaces a picture the bank has; a flagged one is replaced without
+//       it, and its flag goes. A drawing taken for something else is noted in bank/tried.jsonl:
+//       after two such drawings of a name, brief leaves it out.
 //   npm run bank -- gave-up engine dish-rack
 //       notes that whoever drew a tray left these names out, as they could not make them look
 //       like themselves: it counts as a drawing nobody knew, so two of those and brief stops asking.
@@ -39,8 +42,12 @@
 //       everything wrong with the bank as it stands: its lists and its pictures.
 //   npm run bank -- find "tea bags" honeybee
 //       what the bank finds for a name as someone might write it.
+//   npm run bank -- browse [--port 8077] [--no-open]
+//       every picture and every name still to draw on one page, in a browser on this computer
+//       only (scripts/bank-browse.mjs): searched, counted, and kept up to date as the bank
+//       changes. A press on a picture flags it to be drawn again (bank/flags.jsonl).
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -89,11 +96,32 @@ export function bankFaults(dir = BANK_DIR) {
     if (!listed.has(name)) faults.push(`tried: ${name}: is not on a list of names`);
     else if (drawn.has(name)) faults.push(`tried: ${name}: is in the bank, so what it was once taken for should be gone`);
   }
-  const sound = pictures.filter((picture) => picture.broken === undefined && Array.isArray(picture.rows));
+  const sound = pictures.filter(isSound);
   for (const clash of createBank(sound).clashes) faults.push(`pictures: ${clash}`);
   for (const clash of createBank(names.filter((entry) => entry.broken === undefined && typeof entry.name === 'string').map((entry) => ({ ...entry, words: Array.isArray(entry.words) ? entry.words : [] }))).clashes) faults.push(`names: ${clash}`);
+  const prints = new Map(sound.map((picture) => [picture.name, printOf(picture)])), flagged = new Set();
+  for (const line of existsSync(join(dir, FLAGS)) ? readLines(join(dir, FLAGS)) : []) {
+    if (line.broken !== undefined) { faults.push(`flags: a line is not JSON: ${line.broken}`); continue; }
+    const where = `flags: ${line.name ?? '?'}`;
+    if (!['name', 'drawing', 'at'].every((key) => typeof line[key] === 'string' && line[key])) faults.push(`${where}: a flag is { "name", "drawing", "at" }`);
+    else if (flagged.has(line.name)) faults.push(`${where}: is flagged twice`);
+    else if (!listed.has(line.name)) faults.push(`${where}: is not on a list of names`);
+    else if (!prints.has(line.name)) faults.push(`${where}: has no picture in the bank to draw again`);
+    else if (prints.get(line.name) !== line.drawing) faults.push(`${where}: has been drawn again since it was flagged, so its flag should be gone`);
+    flagged.add(line.name);
+  }
+  faults.push(...readCoverage(dir).faults);
   return [...new Set(faults)];
 }
+
+/** A picture line that can be drawn: JSON, with rows. */
+const isSound = (picture) => picture.broken === undefined && Array.isArray(picture.rows);
+
+/**
+ * A drawing's print: the start of a hash of its rows and colours, so the same drawing is known
+ * again. What a drawing was taken for (tried.jsonl) and a flag (flags.jsonl) name a drawing by it.
+ */
+export const printOf = (drawing) => createHash('sha256').update(JSON.stringify([drawing.rows, drawing.colours ?? {}])).digest('hex').slice(0, 8);
 
 /**
  * Adds proposed names to the bank's lists in `dir`: `proposed` is { group: [{ name, says, words }] }.
@@ -277,6 +305,112 @@ export function readTried(dir = BANK_DIR) {
 /** The names that brief no longer asks for: each has had TRIES drawings taken for something else. */
 export const leftOut = (dir = BANK_DIR) => new Set([...readTried(dir)].filter(([, tries]) => tries.length >= TRIES).map(([name]) => name));
 
+/** The file of the pictures flagged to be drawn again, in the bank's folder. */
+export const FLAGS = 'flags.jsonl';
+
+/**
+ * The pictures flagged to be drawn again, in the bank in `dir`: a Map of name to { drawing, at },
+ * `drawing` being the print of the picture that was flagged (printOf) and `at` when. Kept by
+ * flag() in flags.jsonl, one name a line; take() takes a flag away when it takes the name again.
+ */
+export function readFlags(dir = BANK_DIR) {
+  const file = join(dir, FLAGS);
+  if (!existsSync(file)) return new Map();
+  return new Map(readLines(file).filter((line) => typeof line.name === 'string' && typeof line.drawing === 'string').map(({ name, drawing, at }) => [name, { drawing, at }]));
+}
+
+/** Writes the flags, one name a line in the order of the names; with none left, there is no file. */
+const writeFlags = (dir, flags) => {
+  const file = join(dir, FLAGS);
+  if (!flags.size) { if (existsSync(file)) unlinkSync(file); return; }
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, [...flags].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, { drawing, at }]) => `${JSON.stringify({ name, drawing, at })}\n`).join(''));
+};
+
+/** An error that says which kind it is in `code`, for the page that asked (bank-browse.mjs). */
+const failed = (message, code) => Object.assign(new Error(message), { code });
+
+/**
+ * Flags the bank's picture of `name` in `dir` to be drawn again, or with `on: false` takes the
+ * flag away. `drawing`, when given, is the print of the picture whoever flagged it saw: if the
+ * bank's picture has been drawn again since, nothing changes. Gives the flag ({ name, drawing,
+ * at }), or null once taken away. Throws with code 'missing' for a name with no picture, and
+ * 'redrawn' for a picture drawn again since it was seen. Flagging one flagged already keeps
+ * the time it was first flagged.
+ */
+export function flag(name, { dir = BANK_DIR, on = true, drawing, at = new Date().toISOString() } = {}) {
+  const picture = readPictures(dir).find((one) => isSound(one) && one.name === name);
+  if (!picture) throw failed(`the bank has no picture of ${name}`, 'missing');
+  const print = printOf(picture);
+  if (drawing !== undefined && drawing !== print) throw failed(`${name} has been drawn again since`, 'redrawn');
+  const flags = readFlags(dir), before = JSON.stringify([...flags]);
+  if (!on) flags.delete(name);
+  else if (flags.get(name)?.drawing !== print) flags.set(name, { drawing: print, at });
+  if (JSON.stringify([...flags]) !== before) writeFlags(dir, flags);
+  return on ? { name, ...flags.get(name) } : null;
+}
+
+/**
+ * How far the bank in `dir` has got: { groups: [{ group, listed, drawn, left, gaveUp, flagged }],
+ * all }, the groups in the order of their files and `all` the same for the whole bank. `left`
+ * is what is still to be drawn, `gaveUp` the names no brief asks for any more (leftOut), and
+ * `flagged` the pictures flagged to be drawn again.
+ */
+export function bankCounts(dir = BANK_DIR) {
+  const pictures = readPictures(dir).filter(isSound), drawn = new Set(pictures.map((picture) => picture.name)), not = leftOut(dir);
+  const flags = readFlags(dir), flagged = new Set(pictures.filter((picture) => flags.get(picture.name)?.drawing === printOf(picture)).map((picture) => picture.name));
+  const groups = new Map();
+  for (const entry of readNames(dir)) if (entry.broken === undefined && typeof entry.name === 'string') groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry.name]);
+  const count = (names) => {
+    const have = names.filter((name) => drawn.has(name)).length, gaveUp = names.filter((name) => !drawn.has(name) && not.has(name)).length;
+    return { listed: names.length, drawn: have, left: names.length - have - gaveUp, gaveUp, flagged: names.filter((name) => flagged.has(name)).length };
+  };
+  return { groups: [...groups].map(([group, names]) => ({ group, ...count(names) })), all: count([...groups.values()].flat()) };
+}
+
+/** The file of figures on how much the bank covers, worked out elsewhere, in the bank's folder (docs/bank.md, "Coverage"). */
+export const COVERAGE = 'coverage.json';
+
+/** The most figures the coverage file may have. */
+export const COVERAGE_FIGURES = 6;
+
+/**
+ * The figures in the bank's coverage file in `dir`, as { coverage, faults }: `coverage` is
+ * { figures: [{ label, have, of }], groups?: { <group>: { have, of } }, day?, about? }, or null
+ * when there is no file or it has a fault (each said in `faults`), so nothing half right is shown.
+ */
+export function readCoverage(dir = BANK_DIR) {
+  const file = join(dir, COVERAGE);
+  if (!existsSync(file)) return { coverage: null, faults: [] };
+  let raw;
+  try { raw = JSON.parse(readFileSync(file, 'utf8')); } catch { return { coverage: null, faults: ['coverage: the file is not JSON'] }; }
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return { coverage: null, faults: ['coverage: the file is { "figures": [{ "label", "have", "of" }] }'] };
+  const faults = [], part = (value) => ({ have: value.have, of: value.of });
+  const share = (value, where) => {
+    const sound = value !== null && typeof value === 'object' && Number.isInteger(value.have) && Number.isInteger(value.of) && value.have >= 0 && value.of >= 1 && value.have <= value.of;
+    if (!sound) faults.push(`coverage: ${where}: "have" and "of" are whole numbers, "of" at least 1 and "have" no more than "of"`);
+  };
+  if (!Array.isArray(raw.figures) || !raw.figures.length || raw.figures.length > COVERAGE_FIGURES) faults.push(`coverage: "figures" is a list of 1 to ${COVERAGE_FIGURES} figures`);
+  else raw.figures.forEach((figure, i) => {
+    if (typeof figure?.label !== 'string' || !figure.label.trim() || figure.label.length > 40) faults.push(`coverage: figure ${i + 1}: "label" is a few words, 40 letters at most`);
+    share(figure, `figure ${i + 1}`);
+  });
+  const groups = raw.groups ?? {};
+  if (groups === null || typeof groups !== 'object' || Array.isArray(groups)) faults.push('coverage: "groups" is { "<group>": { "have", "of" } }');
+  else for (const [group, value] of Object.entries(groups)) share(value, `groups: ${group}`);
+  for (const key of ['day', 'about']) if (raw[key] !== undefined && (typeof raw[key] !== 'string' || raw[key].length > 120)) faults.push(`coverage: "${key}" is a short line of words`);
+  if (faults.length) return { coverage: null, faults };
+  return {
+    coverage: {
+      figures: raw.figures.map((figure) => ({ label: figure.label.trim(), ...part(figure) })),
+      ...(Object.keys(groups).length ? { groups: Object.fromEntries(Object.entries(groups).map(([group, value]) => [group, part(value)])) } : {}),
+      ...(raw.day ? { day: raw.day } : {}),
+      ...(raw.about ? { about: raw.about } : {})
+    },
+    faults
+  };
+}
+
 /** A tray's drawings, each with its number (its line, from 1) and its faults, trimmed of empty edges. */
 export function readTray(file) {
   return readLines(file).map((line, i) => {
@@ -289,26 +423,28 @@ export function readTray(file) {
 /**
  * Puts a tray's drawings in the bank in `dir`. Resolves to { taken: [names], left: [{ name, why }] }.
  * `seen` is what each was taken for without its name ({ n: seen }), `pass` the names passed by eye.
+ * A picture the bank has is replaced only `again`, or when it is flagged to be drawn again
+ * (flag), and its flag then goes.
  */
 export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false, by, day = new Date().toISOString().slice(0, 10) }) {
   const listed = new Map(readNames(dir).filter((entry) => entry.broken === undefined).map((entry) => [entry.name, entry]));
   const groups = new Map(), taken = [], left = [], inTray = new Set();
   for (const picture of readPictures(dir)) groups.set(picture.group, [...(groups.get(picture.group) ?? []), picture]);
   const has = (name) => [...groups.values()].some((pictures) => pictures.some((picture) => picture.name === name));
-  const tried = readTried(dir), before = JSON.stringify([...tried]);
+  const tried = readTried(dir), before = JSON.stringify([...tried]), flags = readFlags(dir);
   for (const drawing of tray) {
     const entry = listed.get(drawing.name), said = String(seen[drawing.n] ?? '').trim().slice(0, 60);
     const why = drawing.faults.length ? drawing.faults.join('; ')
       : inTray.has(drawing.name) ? 'it is in the tray twice'
       : !entry ? 'its name is not on a list of names (bank/names)'
-      : has(drawing.name) && !again ? 'the bank has it already (--again replaces it)'
+      : has(drawing.name) && !again && !flags.has(drawing.name) ? 'the bank has it already (--again replaces it)'
       : !said && !pass.includes(drawing.name) ? 'nobody has looked at it without its name'
       : said && !namesIt(entry, said) && !pass.includes(drawing.name) ? `it was taken for "${said}"`
       : null;
     inTray.add(drawing.name);
     if (why?.startsWith('it was taken for')) {
       // noted, so that a name nobody can draw to be known stops being asked for (TRIES); the same drawing shown again is not another try
-      const print = createHash('sha256').update(JSON.stringify([drawing.rows, drawing.colours ?? {}])).digest('hex').slice(0, 8), tries = tried.get(entry.name) ?? [];
+      const print = printOf(drawing), tries = tried.get(entry.name) ?? [];
       if (!tries.some((one) => one.drawing === print)) tried.set(entry.name, [...tries, { seen: said, drawing: print }]);
     }
     if (why) { left.push({ name: drawing.name, why }); continue; }
@@ -325,6 +461,8 @@ export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false
     }
   }
   if (JSON.stringify([...tried]) !== before) writeTried(dir, tried);
+  // drawn again: a flag was asking for this drawing, not the next
+  if (taken.some((name) => flags.has(name))) writeFlags(dir, new Map([...flags].filter(([name]) => !taken.includes(name))));
   return { taken, left };
 }
 
@@ -381,7 +519,7 @@ export function home(kept, { dir = BANK_DIR } = {}) {
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { group: { type: 'string' }, most: { type: 'string' }, skip: { type: 'string' }, out: { type: 'string' }, blind: { type: 'boolean' }, seen: { type: 'string' }, pass: { type: 'string' }, again: { type: 'boolean' }, by: { type: 'string' }, dir: { type: 'string' } }
+    options: { group: { type: 'string' }, most: { type: 'string' }, skip: { type: 'string' }, out: { type: 'string' }, blind: { type: 'boolean' }, seen: { type: 'string' }, pass: { type: 'string' }, again: { type: 'boolean' }, flagged: { type: 'boolean' }, by: { type: 'string' }, dir: { type: 'string' }, port: { type: 'string' }, 'no-open': { type: 'boolean' } }
   });
   const [command, ...rest] = positionals, dir = values.dir ?? BANK_DIR;
   const names = () => readNames(dir).filter((entry) => entry.broken === undefined), pictures = () => readPictures(dir).filter((picture) => picture.broken === undefined);
@@ -396,25 +534,20 @@ async function main() {
     for (const fault of faults) console.log(`the bank: ${fault}`);
     process.exitCode = faults.length ? 1 : 0;
   } else if (command === 'todo') {
-    const drawn = new Set(pictures().map((picture) => picture.name)), groups = new Map();
-    for (const entry of names()) groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry.name]);
-    let all = 0, done = 0, out = 0;
-    const not = leftOut(dir), line = (what, listed, have, gone) => console.log(`${what.padEnd(20)} ${String(listed).padStart(4)} listed ${String(have).padStart(5)} drawn ${String(listed - have - gone).padStart(5)} left ${String(gone).padStart(4)} not known twice`);
-    for (const [group, listed] of groups) {
-      const have = listed.filter((name) => drawn.has(name)).length, gone = listed.filter((name) => !drawn.has(name) && not.has(name)).length;
-      all += listed.length;
-      done += have;
-      out += gone;
-      line(group, listed.length, have, gone);
-    }
-    line('the whole bank', all, done, out);
+    const { groups, all } = bankCounts(dir);
+    const line = (what, { listed, drawn, left, gaveUp, flagged }) => console.log(`${what.padEnd(20)} ${String(listed).padStart(4)} listed ${String(drawn).padStart(5)} drawn ${String(left).padStart(5)} left ${String(gaveUp).padStart(4)} not known twice${flagged ? ` ${String(flagged).padStart(4)} flagged` : ''}`);
+    for (const { group, ...counts } of groups) line(group, counts);
+    line('the whole bank', all);
   } else if (command === 'brief') {
     const drawn = new Set(pictures().map((picture) => picture.name));
     const skip = Number(values.skip) || 0, not = values.again ? new Set() : leftOut(dir);
-    const next = values.group ? names().filter((entry) => entry.group === values.group && !drawn.has(entry.name) && !not.has(entry.name)).slice(skip, skip + (Number(values.most) || 40)) : [];
-    // whoever draws a name again is told what the last drawing of it was taken for
+    const flags = readFlags(dir), inGroup = (entry) => !values.group || entry.group === values.group;
+    const next = (values.flagged ? names().filter((entry) => inGroup(entry) && flags.has(entry.name))
+      : values.group ? names().filter((entry) => inGroup(entry) && !drawn.has(entry.name) && !not.has(entry.name)) : []).slice(skip, skip + (Number(values.most) || 40));
+    // whoever draws a name again is told what the last drawing of it was taken for, or that the bank's was flagged
     const tried = readTried(dir), last = (entry) => tried.get(entry.name)?.findLast((one) => !one.drawing.startsWith('none-'))?.seen;
-    const told = (entry) => (last(entry) ? { ...entry, says: `${entry.says} (a drawing of it was taken for "${last(entry)}": make this one plainly not that)` } : entry);
+    const told = (entry) => (flags.has(entry.name) ? { ...entry, says: `${entry.says} (the bank's drawing of it was flagged as not good enough: make this one plainly better)` }
+      : last(entry) ? { ...entry, says: `${entry.says} (a drawing of it was taken for "${last(entry)}": make this one plainly not that)` } : entry);
     process.stdout.write(brief(next.map(told)));
   } else if (command === 'faults') {
     const tray = readTray(rest[0]), bad = tray.filter((drawing) => drawing.faults.length);
@@ -465,8 +598,11 @@ async function main() {
   } else if (command === 'find') {
     const bank = createBank(pictures());
     for (const wanted of rest) console.log(`${wanted}: ${bank.find(wanted)?.name ?? 'not in the bank'}`);
+  } else if (command === 'browse') {
+    const { browse } = await import('./bank-browse.mjs');
+    await browse({ dir, port: values.port, open: !values['no-open'] });
   } else {
-    console.log('npm run bank -- list | todo | brief | faults | sheet | take | gave-up | home | check | find (see the top of scripts/bank.mjs)');
+    console.log('npm run bank -- list | todo | brief | faults | sheet | take | gave-up | home | check | find | browse (see the top of scripts/bank.mjs)');
     process.exitCode = command ? 2 : 0;
   }
 }

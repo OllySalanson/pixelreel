@@ -17,10 +17,13 @@ a phone with no signal all draw the same bee.
 | `bank/names/<group>.jsonl` | What the bank should hold: each thing's `name` (`honey-jar`), what it `says` it is ("a jar of honey"), and the other `words` that find it ("honey pot"). One thing a line. |
 | `bank/tried.jsonl` | The names whose drawings were taken for something else by whoever looked without the name, with what each was taken for. After two such drawings `brief` stops asking for the name (`todo` counts them as "not known twice"), so the bank only holds pictures people know, and nobody draws a substation a third time. |
 | `bank/pictures/<group>.jsonl` | What it holds: each picture by its name, as it passed its checks, one a line, with who drew it (`by`), the `day`, and what it was taken for by someone who was not told its name (`seen`). What finds a picture is its name's words on the list, so a word added to a name finds the picture it already has. |
+| `bank/flags.jsonl` | The pictures somebody flagged to be drawn again, one name a line: its `name`, the `drawing` flagged (its print, as `tried.jsonl` names a drawing) and when (`at`). There is no file while nothing is flagged ("Looking through it"). |
+| `bank/coverage.json` | How much of what reels may ask for the bank covers, worked out elsewhere, if anyone has: only shown, never used ("Coverage"). |
 
-All three are written only by `npm run bank` (`scripts/bank.mjs`), never by hand, and
-`test/bank.test.js` holds the whole bank to its checks: a picture with a fault, a name on no
-list, or two pictures claiming one word fails the tests.
+They are written only by `npm run bank` (`scripts/bank.mjs`), never by hand (the coverage
+file aside), and `test/bank.test.js` holds the whole bank to its checks: a picture with a
+fault, a name on no list, two pictures claiming one word, a flag on a picture that is not
+there or a coverage file of the wrong shape fails the tests.
 
 A name is in one group only, and is never one the player has built in. Where the everyday
 word is taken (`heart` is the love heart, `bolt` is lightning), the bank's thing has a name
@@ -175,6 +178,7 @@ when a visitor's reel first needs one, by the service ("When the bank has no pic
     npm run bank -- sheet --group animals-land --out animals.png
     npm run bank -- gave-up engine dish-rack          # names whoever drew could not make look like themselves
     npm run bank -- check                             # everything wrong with the bank
+    npm run bank -- browse                            # every picture on one page (below)
 
 ### Bringing them home
 
@@ -189,6 +193,67 @@ actually ask, and each picture is looked at once more on the way:
 the bank lacks: look at them blind and `take` them like any tray. `home/unlisted.jsonl` holds
 the names on no list: sort them into files named by group, add them with `list`, and run
 `home` again. A file holds a name and a drawing and nothing of the reel it was drawn for.
+
+## Looking through it
+
+The bank is far too big for a list. `npm run bank -- browse` shows all of it on one page,
+in a browser on this computer, and opens it: http://127.0.0.1:8077/ (the next free port if
+that one is taken; `--port` picks another, `--no-open` only prints the address).
+
+- At the top, the whole bank in numbers: how many are **drawn** (green), still **to draw**
+  (grey-blue), **gave up** (red: no brief asks for them, as nobody knew two drawings of them)
+  and **flagged** (orange). A press on one shows only those. Under them, the three groups
+  with the most left to draw.
+- Every group, each with a bar of the same colours: down the side on a computer, as a strip
+  of pictures under the search on a phone. A press goes to the group.
+- Every picture at a reel's own size (three screen pixels to one of its own), on the card
+  the bank's sheets use, then every name still to draw as an empty frame with its name in
+  it, then those given up on in red.
+- **Search** finds every name, what it says it is and the words that find it ("helmet"
+  shows each helmet, drawn or not, in its group).
+- A press on a picture shows it large, with what it was taken for unnamed, who drew it and
+  when; the arrows (and the arrow keys) step to the next one. **Flag to redraw** writes the
+  picture to `bank/flags.jsonl`; **Unflag** takes it off. A flagged picture is orange
+  wherever it is.
+
+It reads the bank's own files each time the page asks, every few seconds, and draws itself
+afresh when one of them changes, so it is never out of step with what `take` or `list` has
+just written; there is no copy of the bank to keep. The page is the website's paper and
+letters, but it is not part of the website: the server (`scripts/bank-browse.mjs`, the
+page in `scripts/bank-browse/`) answers only on this computer, and `.dockerignore` keeps it
+out of the image.
+
+A flag names the drawing flagged, so it is spent once the picture is drawn again. Whoever
+draws next asks for the flagged pictures, and takes them in as any tray, without
+`--again`; `take` takes each one's flag off as it takes its new drawing:
+
+    npm run bank -- brief --flagged [--group animals-land]   # the flagged ones, each said to have been flagged
+    npm run bank -- take tray.jsonl --seen seen.jsonl --by "who drew them"
+
+`bank/flags.jsonl` is part of the bank like the rest of it: commit it with the flags in it,
+so whoever draws them next has them, and with the new drawings, when the flags are gone.
+
+### Coverage
+
+How much of what reels may ask for the bank covers is worked out elsewhere (a list of
+everyday things, the things reels asked for). Its figures go in `bank/coverage.json`, and
+the page shows them at the top, and a group's beside its name; with no file it shows none.
+`readCoverage` in `scripts/bank.mjs` reads it, and `check` says what is wrong with it; a
+file with any fault is not shown at all, so nothing half right is.
+
+    {
+      "day": "2026-12-15",
+      "about": "Of the things reels asked for in a month, and a list of everyday nouns",
+      "figures": [
+        { "label": "Things reels asked for", "have": 812, "of": 1040 },
+        { "label": "Everyday nouns", "have": 1497, "of": 5000 }
+      ],
+      "groups": { "animals-land": { "have": 88, "of": 140 } }
+    }
+
+`figures` is 1 to 6 figures, each a `label` of 40 letters at most and whole numbers `have`
+of `of` (`of` at least 1). `groups`, `day` and `about` (a line of 120 letters at most) may
+be left out. Anything else in the file is left alone, and nothing reads it but the page.
 
 ## The bank and the library
 
