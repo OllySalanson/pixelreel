@@ -11,7 +11,7 @@
 // to answer and the writer to put right.
 import { W } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { CAST, crowded, drawingsProblems, SPOTS, thingWidth } from '../src/stage.js';
+import { CAST, crowded, DRAWN_MAX, drawingsProblems, SPOTS, thingWidth } from '../src/stage.js';
 
 const SPOT_NAMES = Object.keys(SPOTS);
 const place = (spot) => SPOT_NAMES.indexOf(spot);
@@ -228,6 +228,44 @@ export function laidOut(given) {
     stood = new Map(p.things.filter((th) => placed(th) && !th.up && knownBy(th)).map((th) => [knownBy(th), th.spot]));
   });
   return { raw, steps };
+}
+
+/**
+ * How many letters across each of `names` (the things reel `given` has a plain card for, to be
+ * drawn) may be drawn and the reel still play, all of them at once: { name: letters }, for each
+ * that stands on a stage where not even the widest drawing a reel may carry (DRAWN_MAX) would
+ * fit. In each scene the new things share its room alike (those on the ground theirs, and those
+ * up in the air theirs), at whatever spots the service could mend them into (laidOut), and a
+ * thing's room is the least any scene it stands in gives it; so
+ * however they come, none drawn as wide as its room crowds another. What is only sent flies
+ * small, and needs no room. A scene that does not play even with the cards is left to the checks.
+ */
+export function roomFor(given, names) {
+  const room = {};
+  if (!isPlain(given) || !Array.isArray(given.scenes) || !names.length || !isPlain(given.drawings) || drawingsProblems(given.drawings).length) return room;
+  const images = isPlain(given.images) ? Object.keys(given.images) : [];
+  const box = (cols) => ({ rows: Array.from({ length: 12 }, () => 'k'.repeat(cols)) });
+  /** Whether stage `p` plays with each of `here` drawn `cols` across, as it stands or as the service would mend it. */
+  const fits = (p, here, cols) => {
+    const drawn = { ...given.drawings, ...Object.fromEntries(here.map((name) => [name, box(cols)])) };
+    if (!pictureProblems(p, images, drawn).length) return true;
+    const { raw } = laidOut({ ...given, scenes: [{ picture: p }], drawings: drawn });
+    return !pictureProblems(raw.scenes[0].picture, images, drawn).length;
+  };
+  for (const scene of given.scenes) {
+    const p = scene?.picture;
+    if (p?.type !== 'stage' || !Array.isArray(p.things)) continue;
+    // what stands on the ground and what is up in the air never run into each other, so each shares its own room
+    for (const layer of ['ground', 'air']) {
+      const here = [...new Set(p.things.filter((th) => isPlain(th) && layerOf(th) === layer && th.rows === undefined && names.includes(th.is) && Object.hasOwn(given.drawings, th.is)).map((th) => th.is))];
+      const now = Math.max(0, ...here.flatMap((name) => given.drawings[name].rows.map((row) => String(row).length)));   // the cards they have now
+      if (!here.length || fits(p, here, DRAWN_MAX.cols) || !fits(p, here, now)) continue;
+      let cols = DRAWN_MAX.cols - 1;
+      while (cols > now && !fits(p, here, cols)) cols--;
+      for (const name of here) room[name] = Math.min(room[name] ?? Infinity, cols);
+    }
+  }
+  return room;
 }
 
 /** One step laidOut took, in words for the log: with the ids of what moved (`named`), or without them, as the writer's log has it. */

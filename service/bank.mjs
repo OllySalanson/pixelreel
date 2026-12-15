@@ -93,6 +93,75 @@ export function trimmed(picture) {
   return { ...picture, rows: rows.map((row) => row.slice(from, to)) };
 }
 
+/** How unlike two lines of a drawing are, letter by letter: a difference of outline or see-through counts double, as losing one shows most. */
+function unlike(a, b) {
+  let d = 0;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d += [a[i], b[i]].some((letter) => letter === 'k' || letter === '.') ? 2 : 1;
+  return d;
+}
+
+/** A drawing (rows of letters, as lists) turned on its side, its rows its columns. */
+const turned = (grid) => grid[0].map((_, i) => grid.map((row) => row[i]));
+
+/** Drawing `grid` with `n` of its columns taken out, one at a time, each the one most like a column beside it: never an edge's, and of two as like, the one nearer the middle. */
+function withoutColumns(grid, n) {
+  let g = grid;
+  for (let step = 0; step < n; step++) {
+    const width = g[0].length, column = (i) => g.map((row) => row[i]);
+    let best = -1, least = Infinity;
+    for (let i = 1; i < width - 1; i++) {
+      const cost = Math.min(unlike(column(i), column(i - 1)), unlike(column(i), column(i + 1))) + Math.abs(i - (width - 1) / 2) / width;
+      if (cost < least) { least = cost; best = i; }
+    }
+    if (best < 0) break;
+    g = g.map((row) => row.filter((_, i) => i !== best));
+  }
+  return g;
+}
+
+/**
+ * Drawing `grid` drawn again `cols` by `rows`: each new pixel is what most of the patch of the
+ * drawing under it is, see-through only where most of the patch is, and the outline (k) where it
+ * covers a good part of a patch (a quarter at the drawing's edge, so the outline stays unbroken
+ * all round, and two fifths inside it, so a line drawn inside, such as a door's, stays too).
+ */
+function resampled(grid, cols, rows) {
+  const wide = grid[0].length, high = grid.length, sx = wide / cols, sy = high / rows;
+  const shares = Array.from({ length: rows }, (_, j) => Array.from({ length: cols }, (_, i) => {
+    const share = new Map(), x0 = i * sx, x1 = (i + 1) * sx, y0 = j * sy, y1 = (j + 1) * sy;
+    for (let y = Math.floor(y0); y < Math.min(high, Math.ceil(y1 - 1e-9)); y++) {
+      for (let x = Math.floor(x0); x < Math.min(wide, Math.ceil(x1 - 1e-9)); x++) {
+        const part = (Math.min(x + 1, x1) - Math.max(x, x0)) * (Math.min(y + 1, y1) - Math.max(y, y0)) / (sx * sy);
+        if (part > 0) share.set(grid[y][x], (share.get(grid[y][x]) ?? 0) + part);
+      }
+    }
+    return share;
+  }));
+  const filled = shares.map((line) => line.map((share) => (share.get('.') ?? 0) <= 0.5));
+  const atEdge = (j, i) => [[j - 1, i], [j + 1, i], [j, i - 1], [j, i + 1]].some(([y, x]) => !filled[y]?.[x]);
+  const most = (share) => [...share].filter(([letter]) => letter !== '.').reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+  return shares.map((line, j) => line.map((share, i) => (!filled[j][i] ? '.' : (share.get('k') ?? 0) + 1e-9 >= (atEdge(j, i) ? 0.25 : 0.4) ? 'k' : most(share))));
+}
+
+/**
+ * Picture `picture` drawn `cols` letters across instead, and as much less tall, for a spot too
+ * narrow for it. It is still drawn at the one pixel size, so it is as crisp as every other
+ * drawing, only with fewer pixels. A few less (a seventh of its lines at most) are taken out
+ * whole, each the line most like the one beside it, so nothing is blended and what repeats
+ * itself is all that goes; more than that, it is drawn again from what most of each patch of
+ * it is, its outline kept (resampled). A colour of its own it no longer uses goes with it. One
+ * as narrow as that already is given back as it was.
+ */
+export function shrunk(picture, cols) {
+  const grid = picture.rows.map((row) => [...String(row)]), wide = grid[0]?.length ?? 0;
+  if (!(cols < wide) || cols < 1 || grid.some((row) => row.length !== wide)) return picture;
+  const rows = Math.max(1, Math.round(grid.length * cols / wide));
+  const out = wide - cols <= wide / 7 ? turned(withoutColumns(turned(withoutColumns(grid, wide - cols)), grid.length - rows)) : resampled(grid, cols, rows);
+  const used = new Set(out.flat()), { colours, ...rest } = picture;
+  const kept = colours && Object.fromEntries(Object.entries(colours).filter(([letter]) => used.has(letter)));
+  return trimmed({ ...rest, rows: out.map((row) => row.join('')), ...(kept && Object.keys(kept).length ? { colours: kept } : {}) });
+}
+
 /**
  * Everything wrong with a picture, as messages for whoever drew it: [] when it can go in the
  * bank. The same rules the library's own drawings keep (scripts/drawer.mjs), and the size a
@@ -366,29 +435,47 @@ const plays = (raw) => {
   }
 };
 
+/** How many letters across a picture is. */
+const across = (picture) => Math.max(0, ...picture.rows.map((row) => [...String(row)].length));
+
 /**
  * withPictures, but only so far as the reel still plays: a drawing often comes in wider than
  * the card that stood for it, and two cards that stood side by side may then run into each
  * other. Each picture goes in by itself; one that makes the reel fail has what stands too close
  * to it step aside, keeping their order (laidOut in layout.mjs), if that mends it, and otherwise
- * is left out, so whatever stood for it stays. Gives { raw, moved, unfit }: `moved` the steps
- * taken (laidOut's, each with the `name` it made room for), and `unfit` the names left out. A
- * reel that did not play before anything was put in gets every picture, as there is nothing
- * to keep. The reel given is not changed.
+ * is drawn narrower (shrunk), a letter at a time, until it fits as it stands or with its
+ * neighbours stepped aside: the card that stood for it fit, so one as narrow as that will. Only
+ * a picture that fits nowhere at all (the outline of a person wider than its card) is left
+ * out, so whatever stood for it stays. Gives { raw, moved, shrunk, unfit }: `moved` the steps
+ * taken (laidOut's, each with the `name` it made room for), `shrunk` the pictures drawn
+ * narrower, as { name, from, to } (letters across), and `unfit` the names left out. A reel
+ * that did not play before anything was put in gets every picture as it is, as there is
+ * nothing to keep. The reel given is not changed.
  */
 export function withPicturesThatFit(given, pictures) {
-  if (!plays(given)) return { raw: withPictures(given, pictures), moved: [], unfit: [] };
+  if (!plays(given)) return { raw: withPictures(given, pictures), moved: [], shrunk: [], unfit: [] };
   let raw = given;
-  const moved = [], unfit = [];
+  const moved = [], smaller = [], unfit = [];
+  /** The reel with `picture` in for `name`, as it stands or with what stands too close to it stepped aside: { raw, steps }, or null if neither plays. */
+  const putIn = (name, picture) => {
+    const tried = withPictures(raw, { [name]: picture });
+    if (plays(tried)) return { raw: tried, steps: [] };
+    const { raw: spread, steps } = laidOut(tried);
+    return steps.length && plays(spread) ? { raw: spread, steps } : null;
+  };
   for (const [name, picture] of Object.entries(pictures)) {
     if (!Object.hasOwn(raw.drawings ?? {}, name)) continue;
-    const tried = withPictures(raw, { [name]: picture });
-    if (plays(tried)) { raw = tried; continue; }
-    const { raw: spread, steps } = laidOut(tried);
-    if (steps.length && plays(spread)) { raw = spread; moved.push(...steps.map((step) => ({ ...step, name }))); continue; }
-    unfit.push(name);
+    let fit = putIn(name, picture);
+    for (let cols = picture === 'person' ? 0 : across(picture) - 1; !fit && cols >= 1; cols--) {
+      const narrower = shrunk(picture, cols);
+      fit = putIn(name, narrower);
+      if (fit) smaller.push({ name, from: across(picture), to: across(narrower) });
+    }
+    if (!fit) { unfit.push(name); continue; }
+    raw = fit.raw;
+    moved.push(...fit.steps.map((step) => ({ ...step, name })));
   }
-  return { raw: raw === given ? structuredClone(given) : raw, moved, unfit };
+  return { raw: raw === given ? structuredClone(given) : raw, moved, shrunk: smaller, unfit };
 }
 
 /** Where the service keeps the pictures it drew, beside the reels and never among them, so nothing deletes them after a month. */

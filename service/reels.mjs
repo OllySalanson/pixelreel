@@ -11,7 +11,7 @@ import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { staysAhead } from './ahead.mjs';
 import { withPicturesThatFit } from './bank.mjs';
-import { laidOut, layoutInShort, stepInWords } from './layout.mjs';
+import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAWS } from './drawer.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
@@ -256,16 +256,25 @@ export class Reels {
    * the names the bank had no picture of, each with a plain card to stand for it; `drawing`
    * says which of them will be drawn while the reel is recorded, as { names, effort }, or is
    * null when none will: `effort` is 'low' (only pictures there are already), 'medium' or
-   * 'high' (DRAWS in drawer.mjs), and nothing is drawn where the service has no drawer. At
-   * high effort it has `about` too: for each name, a few words on the scene it is first in,
-   * for the drawer to draw it for.
+   * 'high' (DRAWS in drawer.mjs), and nothing is drawn where the service has no drawer.
+   * `names` are as many as the effort draws (its `most`, the reel's drawing places), and `more`
+   * the rest, in turn, for a place one of them gives up by turning out to be a person, who is
+   * never drawn (drawMissing). A name with less room where it stands than the widest drawing
+   * takes has it in `room`, in letters across, for the drawer to keep to (roomFor in
+   * layout.mjs). At high effort it has `about` too: for each name, a few words on the scene it
+   * is first in, for the drawer to draw it for.
    */
   async pictured(raw, effort = 'medium') {
     if (!this.bank || this.pictures === 'cards') return { raw, missing: [], drawing: null };
     const { raw: filled, missing } = await this.bank.fill(raw);
     const how = this.drawer ? DRAWS[effort] : null, names = how ? missing.slice(0, how.most) : [];
     if (!names.length) return { raw: filled, missing, drawing: null };
-    return { raw: filled, missing, drawing: { names, effort, ...(effort === 'high' ? { about: scenesOf(filled, names) } : {}) } };
+    const more = missing.slice(how.most), room = roomFor(filled, missing);
+    return {
+      raw: filled,
+      missing,
+      drawing: { names, effort, ...(more.length ? { more } : {}), ...(Object.keys(room).length ? { room } : {}), ...(effort === 'high' ? { about: scenesOf(filled, missing) } : {}) }
+    };
   }
 
   /**
@@ -770,10 +779,11 @@ export class Reels {
 
   /**
    * Draws the pictures reel `id` is waiting for (`drawing`, as pictured() gave it) while it is
-   * recorded. Each takes the place of the card that stood for it; one that is known without
+   * recorded, each as wide as its `room` at most. Each takes the place of the card that stood for it; one that is known without
    * its name is kept in the bank for every later reel, unless it was drawn for its scene
    * (`drawing.about`, at high effort), which makes it this reel's own; and a name that turns
-   * out to be a person becomes the outline of one. Gives { inTime, pictures }: `inTime` resolves once
+   * out to be a person becomes the outline of one, and gives its drawing place to the next
+   * name in `drawing.more`: a place is for a thing that is drawn. Gives { inTime, pictures }: `inTime` resolves once
    * the reel has what its effort waits for (DRAWS in drawer.mjs: each picture as it is first
    * drawn, or the last and best of each), or has waited as long as its effort allows, after
    * which it may be played: a picture that is still being looked at or drawn again by then
@@ -785,14 +795,14 @@ export class Reels {
   drawMissing(id, drawing, inTurn) {
     const pictures = {}, how = DRAWS[drawing?.effort];
     if (!how || !this.drawer || !drawing.names?.length) return { inTime: Promise.resolve(), pictures };
-    const firsts = [];
-    const all = Promise.all(drawing.names.map(async (name) => {
-      let first;
-      firsts.push(new Promise((done) => { first = done; }));
+    const firsts = [], asked = [...drawing.names], more = [...(drawing.more ?? [])];
+    /** Draws `name` in one of the reel's drawing places; a person gives the place to the next in line. */
+    const draw = async (name, first) => {
+      let person = false;
       try {
-        const about = drawing.about?.[name] ?? '';
-        const made = await this.drawer(name, { effort: drawing.effort, about, onDraft: (picture) => { pictures[name] = picture; first(); } });
-        if (made?.person) pictures[name] = 'person';
+        const about = drawing.about?.[name] ?? '', room = drawing.room?.[name];
+        const made = await this.drawer(name, { effort: drawing.effort, about, ...(room ? { room } : {}), onDraft: (picture) => { pictures[name] = picture; first(); } });
+        if (made?.person) { pictures[name] = 'person'; person = true; }
         if (!made?.picture) return;
         pictures[name] = made.picture;
         // one drawn for a scene (high effort) is this reel's own: the bank keeps a thing as it is by itself, and nothing
@@ -801,6 +811,19 @@ export class Reels {
       } catch (err) {
         this.log(`${id}: ${name} could not be drawn: ${err.stack ?? err}`);
       } finally {
+        if (person && more.length) {
+          const next = more.shift();
+          asked.push(next);
+          await draw(next, first);
+        }
+      }
+    };
+    const all = Promise.all(drawing.names.map(async (name) => {
+      let first;
+      firsts.push(new Promise((done) => { first = done; }));
+      try {
+        await draw(name, first);
+      } finally {
         first();   // drawn or not, there is nothing more to wait for
       }
     }));
@@ -808,8 +831,9 @@ export class Reels {
       const raw = await this.reel(id);
       if (!raw || !(await this.status(id))) return;   // deleted meanwhile
       if (Object.keys(pictures).length) await this.put(id, 'reel.json', JSON.stringify(this.fitted(id, raw, pictures)));
-      const late = drawing.names.filter((name) => !Object.hasOwn(pictures, name));
+      const late = asked.filter((name) => !Object.hasOwn(pictures, name));
       if (late.length) this.log(`${id}: not drawn in time, or not at all: ${late.join(', ')}`);
+      if (more.length) this.log(`${id}: no place left to draw ${more.join(', ')}: ${drawing.names.length} a reel at ${drawing.effort} effort`);
       await this.update(id, { drawing: undefined });
     }, 'put its drawn pictures in'));
     return { inTime, pictures };
@@ -818,11 +842,12 @@ export class Reels {
   /**
    * Reel `id` (`raw`) with the pictures drawn for it in place of what stood for them, so far as
    * it still plays (withPicturesThatFit in bank.mjs): a drawing too wide to stand where its card
-   * stood has it or its neighbour step aside, or else is left out, and the service's log says which.
+   * stood has it or its neighbour step aside, or else is drawn narrower, and the service's log says which.
    */
   fitted(id, raw, pictures) {
-    const { raw: fitted, moved, unfit } = withPicturesThatFit(raw, pictures);
+    const { raw: fitted, moved, shrunk, unfit } = withPicturesThatFit(raw, pictures);
     for (const step of moved) this.log(`${id}: ${stepInWords(step)}, to make room for ${step.name}`);
+    for (const { name, from, to } of shrunk) this.log(`${id}: ${name} is drawn ${to} across, not ${from}, to fit where it stands`);
     for (const name of unfit) this.log(`${id}: ${name} keeps what stood for it: its drawing does not fit where it stands`);
     return fitted;
   }

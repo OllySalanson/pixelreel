@@ -29,6 +29,9 @@ export const DRAWS = {
   high: { effort: 'medium', again: 2, most: 10, waits: 'last', wait: 90 }
 };
 
+/** What the drawer is told of a thing with less room where it stands than the widest drawing may take (roomFor in layout.mjs). */
+const ROOM = 'Draw it at most {room} letters across, to fit beside the other things in its scene.';
+
 /** The library's drawings the drawer is shown, to match. */
 const EXAMPLES = ['letter', 'kettle', 'guitar', 'gas-meter', 'laptop', 'tree', 'piggy-bank'];
 
@@ -70,14 +73,15 @@ async function png(picture, scale = 6) {
 }
 
 /**
- * A drawer: draw(name, { effort, about, onDraft }) resolves to { picture, known, seen } for a thing
+ * A drawer: draw(name, { effort, about, room, onDraft }) resolves to { picture, known, seen } for a thing
  * called `name` ("honey-jar"), which `listed(name)` may say more of from the bank's lists
  * ({ says, words }: what it is, to draw it by, and the words that name it, to know it by); to { person: true } when the name is a person, whom Pixel
  * Reel draws its own way; or to null when it will not or cannot be drawn (a brand, a fault
  * it could not mend, the day's pictures all used, Claude not to be reached). It never
  * throws. `picture` is { name, says, rows, colours? }; `known` says whether a second Claude,
  * shown it without its name, knew what it was, and `seen` what it said. `about` is a few
- * words on what the reel needs it for, given at high effort. `onDraft(picture)` is handed
+ * words on what the reel needs it for, given at high effort, and `room` the most letters across it
+ * may be to fit where it stands, which it is asked to keep to. `onDraft(picture)` is handed
  * each drawing that has no faults as soon as it is made, before anybody has looked at it:
  * the best there is so far, for whoever cannot wait for the last.
  */
@@ -118,7 +122,7 @@ export function createDrawer({ client = new Anthropic({ timeout: 60_000, maxRetr
     return text(response).trim().replace(/[.\n]+$/, '').slice(0, 60);
   }
 
-  async function draw(name, { effort = 'medium', about = '', onDraft = () => {} } = {}) {
+  async function draw(name, { effort = 'medium', about = '', room = null, onDraft = () => {} } = {}) {
     const how = DRAWS[effort];
     if (!how) return null;
     const day = new Date(now()).toISOString().slice(0, 10);
@@ -128,7 +132,8 @@ export function createDrawer({ client = new Anthropic({ timeout: 60_000, maxRetr
     try {
       // what the bank's lists say the thing is, when it is on them: "pylon" is "an electricity pylon carrying power lines"
       const entry = listed(name), called = name.replace(/-/g, ' '), bare = (says) => String(says ?? '').replace(/^(an?|the) /i, '');
-      const messages = [{ role: 'user', content: `Draw a ${called}${entry?.says && bare(entry.says) !== called ? `: ${entry.says}` : ''}.${about ? ` It is for a cartoon scene about this: ${about}` : ''}` }];
+      const fits = Number.isInteger(room) && room > 0 && room < DRAWN_MAX.cols ? `${about && !/[.!?]$/.test(about) ? '.' : ''} ${ROOM.replace('{room}', room)}` : '';
+      const messages = [{ role: 'user', content: `Draw a ${called}${entry?.says && bare(entry.says) !== called ? `: ${entry.says}` : ''}.${about ? ` It is for a cartoon scene about this: ${about}` : ''}${fits}` }];
       let best = null;
       for (let go = 0; go <= how.again + 1; go++) {
         const made = await attempt(name, messages, how.effort);
@@ -155,6 +160,6 @@ export function createDrawer({ client = new Anthropic({ timeout: 60_000, maxRetr
     }
   }
   // what decides how a picture it draws comes out (saved.mjs)
-  draw.made = { told: drawerSystem(), model, looker, how: DRAWS };
+  draw.made = { told: drawerSystem(), room: ROOM, model, looker, how: DRAWS };
   return draw;
 }

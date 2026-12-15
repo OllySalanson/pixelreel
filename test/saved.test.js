@@ -96,8 +96,9 @@ describe('a question, as it is compared', () => {
     const writer = createWriter({ client }), drawer = createDrawer({ client }), critic = createCritic({ client });
     assert.deepEqual(Object.keys(writer.made), ['told', 'model', 'effort']);
     assert.match(writer.made.told, /^You write pixel reels for the Pixel Reel website/);
-    assert.deepEqual(Object.keys(drawer.made), ['told', 'model', 'looker', 'how']);
+    assert.deepEqual(Object.keys(drawer.made), ['told', 'room', 'model', 'looker', 'how']);
     assert.match(drawer.made.told, /^You draw pixel art for Pixel Reel/);
+    assert.match(drawer.made.room, /at most \{room\} letters across/, 'and what it is told of a thing with little room');
     assert.deepEqual(Object.keys(critic.made), ['told', 'model', 'effort']);
     assert.ok(critic.made.told.length > 200);
     // the same service started twice has the same print, or every start would make the things to try again
