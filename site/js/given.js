@@ -160,6 +160,14 @@ export const linksSay = (words) => linkSays(words) ?? (String(words ?? '').match
  */
 export const FULL_SAYS = 'That is all the new reels for today.';
 
+/**
+ * What the box, and the page of a reel that could not be made, say when the Claude API turns the service itself away
+ * (its account has no credit left, or its key is refused): Pixel Reel's own fault, which no visitor can mend and trying
+ * again does not, so it never says "Try again in a minute" (it did, on 15 Dec 2026, every time). One line, with the
+ * reels that are ready offered under it, as for a full day (service/server.mjs, "paused").
+ */
+export const PAUSED_SAYS = 'Pixel Reel cannot make new reels just now.';
+
 /** True for words that are a web address and nothing else. */
 export const isLink = (words) => /^(https?:\/\/|www\.)\S+$/i.test(words.trim());
 

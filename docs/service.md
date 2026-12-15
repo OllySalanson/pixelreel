@@ -484,8 +484,8 @@ then "Peter is reading it aloud: scene 4 of 6."). Claude's reply is read as it i
 so the page has the reel's name and a count of its scenes long before it is finished. When
 the voice is recorded, the reel plays there. If it cannot be made, the page says
 why in plain words, and "Try something else" leads back to the box, with the words that were
-asked about still in it. Giving the words to their own Claude is still there, behind "Use
-your own Claude instead".
+asked about still in it; when no reel can be made for anyone just then, "Watch one that is
+ready" does instead ([When the Claude API turns the service away](#when-the-day-is-full-and-campaign-days)).
 
 Once a reel plays, its page offers it again: **Make a simpler one** and **Make a shorter one**
 (wherever the service can write a reel itself, for anyone who has the reel's link). Claude is
@@ -672,6 +672,26 @@ else on its page) and is said in one line too, "That link did not work. Try word
 instead.", with Ready now under it. The link leaves the box: left in it, with Make it gold,
 it asked to be paid for again. Words that came with it stay. It is said once (`cameBack` in
 `site/js/notes.js`).
+
+**When the Claude API turns the service away.** If the website's Claude account has no credit
+left, or its key is refused, no reel can be written for anyone, and trying again does not help
+(15 Dec 2026: every reel typed failed, each saying "Try again in a minute."). The writer knows
+this from any other failure (`turnedAway` in `service/writer.mjs`: a 401, 402 or 403, a
+`billing_error`, or the 400 that says the credit balance is too low) and says "Pixel Reel
+cannot make new reels just now." (`PAUSED_SAYS` in `site/js/given.js`), costing the visitor
+nothing. The reel's page says it under "Sorry, this reel could not be made." and its button is
+**Watch one that is ready**, to the home page's box at `/#paused`, which says the same line with
+Ready now under it, the visitor's words back in the box. For ten minutes after, `/try` answers
+at once, asking Claude nothing, with `503` and `{ "error": PAUSED_SAYS, "full": true,
+"paused": true }`, so the box says the line with Ready now under it, and the remakes and the
+box beside a reel lead to `/#paused` ([`Pause`](../service/limits.mjs)). The things to try
+still play. A thing to try made ready at a start that is turned away the same way holds the
+pause too, so the first visitor after a start is told at once. The log says `try: the Claude
+API turned the service itself away (<status>): ...` for each call so answered, and `try: no new
+reels for 10 minutes: ...` once a pause. After ten minutes the next reel asks Claude again, so
+once the account is put right reels are made again within ten minutes, with nothing restarted.
+The critic and the drawer, turned away the same way, let a reel go on as written, with plain
+cards where pictures were missing.
 
 **Campaign days.** One advert could use up 30 in minutes, so on the days an advert runs Olly
 may raise the day's number: `PIXELREEL_CAMPAIGN_DAYS` says which days and
@@ -1213,7 +1233,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email` or `print`), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up), `make_stopped` (Stop pressed while the reel was written) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

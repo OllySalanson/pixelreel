@@ -30,6 +30,9 @@
 // page that will not load, to walk a link that did not work. A question about now ("today",
 // "latest", "scores", "news") comes back as one that looked it up on the web, saying the day
 // and the pages it was checked on, as the real writer's does (site/js/checked.js).
+// PIXELREEL_FLOW_AWAY=1 turns away every reel to be written once the stand is open, as the Claude
+// API does a service whose account has no credit left (live on 15 Dec 2026): the things to try
+// still play, and the rest is said at once for ten minutes after each (Pause, service/limits.mjs).
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -39,6 +42,7 @@ import { NARRATORS, Reels } from '../service/reels.mjs';
 import { campaignDays, KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
 import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
+import { PAUSED_SAYS } from '../site/js/given.js';
 import { DiskStore } from '../service/store.mjs';
 
 const port = Number(process.argv[2]) || 8790;
@@ -66,6 +70,10 @@ const askedIn = (source) => [source.about, source.text, ...(source.notes ?? [])]
 
 /** Stands in for Claude: the scenes arrive a few at a time, as they do from the real writer. */
 async function writer(source, { onProgress = () => {} } = {}) {
+  if (process.env.PIXELREEL_FLOW_AWAY === '1' && !hurry) {
+    await wait(1500);
+    throw new TryError(PAUSED_SAYS, { free: true, paused: true });   // as the writer says it of an account with no credit left (turnedAway)
+  }
   if (/\.invalid\b/i.test(askedIn(source))) {
     await wait(4000);
     throw new TryError('That page would not load, so there is nothing to explain.');   // as Claude says it, in its "cannot"

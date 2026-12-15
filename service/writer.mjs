@@ -8,7 +8,7 @@
 // an address of its own making (service/github.mjs).
 import Anthropic from '@anthropic-ai/sdk';
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
-import { fewWords, isLink } from '../site/js/given.js';
+import { fewWords, isLink, PAUSED_SAYS } from '../site/js/given.js';
 import { TOPICS } from './daybook.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { formatGuide } from './mcp.mjs';
@@ -314,6 +314,14 @@ const askAgain = (source) => (source.kind === 'words' ? ask(source)
   : `Make a pixel reel about this:\n(${{ text: 'some writing the visitor gave', pdf: 'a document the visitor gave', picture: 'a picture the visitor gave', reel: `a reel to be written again, ${source.how}`, next: 'the next reel in a chain, answering the notes the visitor left', notes: 'the notes the visitor left for their reel' }[source.kind]}, which is not repeated here)`);
 
 /**
+ * True if the Claude API turned the service itself away, not the one request: its account cannot pay (a 402, its
+ * billing_error, or the 400 it gave on 15 Dec 2026, "Your credit balance is too low to access the Anthropic API"), or its
+ * key is refused (401, 403). Nothing can be written for anyone until that is put right, so trying again does not help.
+ */
+export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.status === 401 || err.status === 402 || err.status === 403
+  || err.error?.error?.type === 'billing_error' || (err.status === 400 && /credit balance/i.test(err.message ?? '')));
+
+/**
  * A writer: write(source, { before, problems }) asks Claude for a reel about what the visitor
  * gave (`source`, from sourceOf in service/try.mjs) and gives back the reel as data, not yet
  * checked. With `before` (its last answer: a reel, or the words of a reply that could not
@@ -340,10 +348,11 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
     } catch (err) {
       if (err instanceof Anthropic.RateLimitError) throw new TryError('Claude is busy just now. Try again in a minute.', { free: true });
       if (err instanceof Anthropic.APIConnectionError) throw new TryError('Claude could not be reached. Try again in a minute.', { free: true });
-      // anything else the API says no to is ours to put right, not the visitor's: say so in the log, and send them to their own Claude
-      if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
-        log(`try: the Claude API would not take the service's credential (${err.status}): ${err.message}`);
-        throw new TryError('Pixel Reel cannot make one here just now. Give the words to your own Claude instead.', { free: true });
+      // the service itself turned away (no credit left, its key refused) is ours to put right, and no visitor can: say so
+      // in the log, and to the visitor that no reel can be made just now, which pauses Make it right here (server.mjs)
+      if (turnedAway(err)) {
+        log(`try: the Claude API turned the service itself away (${err.status}): ${err.message}`);
+        throw new TryError(PAUSED_SAYS, { free: true, paused: true });
       }
       if (err instanceof Anthropic.APIError) {
         log(`try: the Claude API answered ${err.status}: ${err.message}`);

@@ -9,7 +9,8 @@ import { ReelError } from '../src/reel.js';
 import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
-import { FULL_SAYS, languageFor } from '../site/js/given.js';
+import { FULL_SAYS, languageFor, PAUSED_SAYS } from '../site/js/given.js';
+import { Pause } from './limits.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
@@ -152,7 +153,8 @@ async function handleReel(req, res, id, rest, context) {
     // chat, from another origin (the chat's frame)
     const play = { state: status.state, title: status.title, watch: `${baseUrl}/r/${id}` };
     const clipAt = (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
-    if (status.state === 'failed') play.error = status.error;
+    // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
+    if (status.state === 'failed') Object.assign(play, { error: status.error }, status.paused ? { paused: true } : {});
     if (status.narrator) play.narrator = languageName(status.narrator);   // who reads it, when it is not Peter
     if (status.language) play.language = status.language;   // the language it is in, when it is not English: the player's own words follow it
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words
@@ -309,6 +311,9 @@ async function handleTry(req, res, context) {
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key }); return; }
     limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
   }
+  // the Claude API turned the service itself away a moment ago (no credit left): said at once, asking Claude nothing, with
+  // the reels that are ready offered instead (notes.js), never a reel's page that can only fail (Pause, limits.mjs)
+  if (context.pause.held()) { sendJson(res, 503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
   const refused = limits?.tries.hit(caller);
   if (refused) {
     // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
@@ -326,6 +331,7 @@ async function handleTry(req, res, context) {
   } catch (err) {
     limits?.tries.undo(caller);   // nothing has reached Claude yet
     if (!(err instanceof TryError || err instanceof BusyError)) throw err;
+    if (err.paused) { pauseFor(context); sendJson(res, 503, { error: err.message, full: true, paused: true }); return; }
     sendJson(res, 422, { error: err.message });
     return;
   }
@@ -429,6 +435,11 @@ export { WRITING_TITLE };
 /** True if what a visitor gave is one note and nothing else, for Peter to read in English: all that a kept reel can answer (saved.mjs). */
 const oneQuestion = (source) => source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language && !source.narrator;
 
+/** Pauses Make it right here (Pause, limits.mjs), saying so in the log once a pause, not for every reel turned away in it. */
+function pauseFor({ pause, log }) {
+  if (pause.hold()) log(`try: no new reels for ${Math.round(pause.ms / 60000)} minutes: the Claude API turned the service itself away; the box says so and offers the reels that are ready`);
+}
+
 async function makeKept(context, question) {
   let begun;
   try {
@@ -460,7 +471,7 @@ export function problemsInShort(problems, most = 6) {
  * the reel, saying why in words for whoever is waiting on its page. `matched` is what checking
  * for a reel kept for a question that meant the same cost, in cents, for the day book. Never throws.
  */
-async function writeReel({ reels, writer, limits, log, saved = null }, id, source, caller, effort = 'medium', matched = 0) {
+async function writeReel({ reels, writer, limits, log, pause, saved = null }, id, source, caller, effort = 'medium', matched = 0) {
   // a reel made again keeps the name the service gave it (againTitle), whatever Claude calls it
   const named = source.kind === 'reel' ? (reel) => ({ ...reel, title: source.title }) : (reel) => reel;
   const onProgress = (so) => reels.note(id, source.kind === 'reel' ? { ...so, title: source.title } : so);   // for the reel's page to show while it waits
@@ -491,7 +502,10 @@ async function writeReel({ reels, writer, limits, log, saved = null }, id, sourc
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
     const why = err instanceof TryError ? err.message : err instanceof ReelError ? 'Claude could not write that reel. Try again, or try other words.' : 'Something went wrong. Try again in a while.';
-    await reels.fail(id, why).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
+    const paused = err instanceof TryError && err.paused;
+    if (paused) pauseFor({ pause, log });
+    // its page offers the reels that are ready, not the box again, when no reel can be made just now (watch.js)
+    await reels.fail(id, why, paused ? { paused: true } : {}).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
   }
 }
 
@@ -578,10 +592,11 @@ const DEPLOYED = (() => {
  * `counting` (a Google Analytics measurement ID) has every page of the site count its visits (site/js/count.js).
  * `extensions` are the IDs of the Pixel Reel buttons for browsers (extension/, docs/extension.md) that may ask
  * Make it right here for a reel about the page they are on, as the website's own pages may.
+ * `pause` (a Pause, limits.mjs) is held while the Claude API turns the service itself away, for a test to set its clock.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {} }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause() }) {
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pages: new Map(), cards: new Map(), writing: new Set(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, pages: new Map(), cards: new Map(), writing: new Set(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
