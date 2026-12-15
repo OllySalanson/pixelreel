@@ -1093,6 +1093,9 @@ npm run ready -- make "Why is the sea salty?"   # only that one
   (`SplitStore`): no reel, day book line or anything else of the making. It reaches the
   bucket with the service's own key, its secret read from Secret Manager with gcloud and
   held only in memory. The service hands each out at the next press: nothing restarts.
+- **What it takes.** The first real run (15 Dec 2026, "Why is the sea salty?") took two and a
+  half minutes and 10 Claude calls (the check, the writer, the drawer and its looker three
+  times each, and the critic twice), and the week's use stayed at 21%; nothing was paid for.
 - **To try it locally**, `--data <the service's PIXELREEL_DATA>` keeps them in a local
   service's folder instead, with the reel maker's settings from the shell, and `--site` its
   address (`http://localhost:8787` unless told).
