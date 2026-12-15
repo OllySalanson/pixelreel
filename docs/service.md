@@ -65,7 +65,7 @@ npm run service
 | `PIXELREEL_DRAW` | on, with the stage and a credential for the Claude API | `0` turns the drawer off: a thing the picture bank has no picture of keeps the plain card that stands for it. See [bank.md](bank.md). |
 | `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: 2 to 3 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
 | `PIXELREEL_DRAW_MODEL` | `claude-fable-5-2` | The model that draws. |
-| `PIXELREEL_READY` | off (`1` in the image) | `1` has the service make each of the home page's things to try itself and keep it ready, so a press of one plays at once, and keep the reel of a typed question that is nobody's own for the next to ask it. Each costs what a visitor's reel does, once, and again when what decides a reel changes. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
+| `PIXELREEL_READY` | off (`1` in the image) | `1` has the service keep the reel of a typed question that is nobody's own for the next to ask it, and say at each start which of the home page's things to try are out of date. Those are made on Olly's Claude login with `npm run ready -- make`, never by the service; a kept one is handed out whether this is set or not. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
 It records one reel at a time, and carries on with any waiting after a restart. Stopping it
 (Ctrl+C) finishes the job in hand first. To put it online, see [deploy.md](deploy.md).
@@ -521,9 +521,9 @@ which law or price is meant all need them. So every request ends with them ("(To
 Saturday, 12 December 2026, and the visitor is in the UK.)"; `whenAndWhere` in
 `service/writer.mjs`, the day as it is in Britain), after any file, whatever was given and
 whether or not it may search. They go in the request, not in what the website tells Claude
-(`instructions`), as any change to that has the things to try made again
-([Things to try, kept ready](#things-to-try-kept-ready)): in it they would be made again every
-day. Before (12 December 2026, a photo of a parking notice and "how many days have I got
+(`instructions`), as any change to that puts the things to try out of date until they are made
+again ([Things to try, kept ready](#things-to-try-kept-ready)): in it they would be out of date
+every day. Before (12 December 2026, a photo of a parking notice and "how many days have I got
 left?"), Claude could only say "Count from today to see what you've got left."
 
 **Your reels.** `/yours` lists the reels a visitor has made here, and the home page their
@@ -633,7 +633,7 @@ box counts, and one that cannot be read (a closed site, a video, a PDF) is turne
 for nothing. A link in a piece of writing, such as a meeting's transcript, is part of the
 writing, and a GitHub repository is read by the service, as ever. A request with a page to
 read never searches the web. Claude is told, in the request and not
-in the instructions every reel is given (so the reels kept ready are not made again), how
+in the instructions every reel is given (so the reels kept ready stay up to date), how
 many pages there are, to read them all and make one reel of them, comparing them where it
 is asked to, and, if one cannot be read, to make the reel from the others and say which.
 Before this, the page reader allowed one fetch a reel: on 12 December 2026 the second of two
@@ -1026,10 +1026,10 @@ Pressing one used to cost what anything typed costs: Claude wrote it and Peter r
 half a minute's wait and a few cents, the same reel for every visitor. Now
 (`service/saved.mjs`):
 
-- **The service makes each of them once itself**, when it first starts with
-  `PIXELREEL_READY=1` (the image has it): written by the same writer from the one note, with
-  the most drawing there is (High, [bank.md](bank.md)), looked at by the critic, recorded,
-  and its video made. Each is kept under `saved/` in the store.
+- **Each is made once, on Olly's Claude login, never by the service**: by
+  `npm run ready -- make` on his machine (below), written by the website's own writer from
+  the one note, with the most drawing there is (High, [bank.md](bank.md)), looked at by the
+  critic, recorded, and its video made. Each is kept under `saved/` in the store.
 - **A press gives the visitor a reel of their own, copied from the kept one**: their own
   address, their own key to delete it with, kept until they delete it like any reel.
   Nothing is written, drawn or recorded, so `/try` answers with a reel that is ready and its
@@ -1045,26 +1045,63 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   spaces or last question mark (`tidy`), in English with Peter reading. Another language,
   another narrator, a file with it, a second note, or a reel that follows another is written
   afresh, as before. So is one whose kept reel is not made yet.
-- **They are made again when the reel maker changes.** The writer, the drawer and the critic
-  each say what decides their work (`made`: what Claude is told, the model, how much it
-  thinks), and a print of the three (`printOf`) is kept with each reel. At every start, a
-  reel kept under another print is made again. The old one goes on being handed out until
-  the new one is ready, so there is never a gap; the copy before the newest is kept too, as
-  somebody may be being given it at that moment.
+- **They are made again when the reel maker changes, by the same command.** The writer, the
+  drawer and the critic each say what decides their work (`made`: what Claude is told, the
+  model, how much it thinks), and a print of the three (`printOf`) is kept with each reel.
+  A deploy that changes any of it puts the kept ones out of date. The service never makes them
+  again itself: each would be paid for with the website's Claude key, and on 15 Dec 2026 that
+  key ran out of credit with four of the eight still to make. At every start it says in the
+  log which are out of date (`Saved.review`: `saved: 4 of the 8 things to try are not made by
+  the reel maker as it is now ...`, each with the day it was made and its print) and goes on
+  handing those out as they are, so there is never a gap. One not kept at all is written as
+  anything typed is, and is not kept as a thing to try.
 - **Never over and over.** At most sixteen are made in a day, counted in the store
-  (`saved/made/<day>.json`): two whole sets. Past that the ones kept go on playing.
-- **Visitors go first.** A reel the service is making for itself is `quiet`: every
-  visitor's recording goes before it in the queue, and one left half made by a restart is
-  cleared away and made again. One of its own that Peter is already reading is finished
-  first, though, so for the few minutes after a start that has some to make, a visitor's
-  reel may wait up to one reel's recording longer. They are made one at a time for that
-  reason.
-- **A host that sleeps makes them a few at a time.** On Cloud Run the service is only awake
-  for about 15 minutes after its last request, and eight take longer than that. Each is kept
-  as soon as it is done, so whatever is left is made the next time somebody wakes it; one
-  cut short counts towards the day's sixteen.
+  (`saved/made/<day>.json`): two whole sets.
 
-`/version` says how many are ready: `"kept": { "ready": 8, "of": 8 }`. A thing a kept reel
+**Making them: `npm run ready`.** Run it on Olly's machine, from a checkout of the commit live
+serves, after a deploy that changed the reel maker (the live check says so: "3 of the 8
+things to try are kept ready by this reel maker"):
+
+```sh
+git checkout <the commit /version names>
+npm run ready                   # which are ready, out of date or not kept; asks Claude nothing
+npm run ready -- make           # makes each that is not ready, and keeps it in the live store
+npm run ready -- make "Why is the sea salty?"   # only that one
+```
+
+- **The service's own code, on this machine** (`scripts/ready.mjs`): the writer, drawer and
+  critic are made from the live service's settings (`service/makers.mjs`, which the service
+  uses too; the settings read with `gcloud run services describe`, the image's `ENV` under
+  them), and the reel is made as `/try` makes one (`keptReady` in `service/server.mjs`), Peter
+  recorded and the video made here. It needs the voice, as `npm run voices` does
+  (`PIXELREEL_PYTHON`), and ffmpeg. It waits ten times as long as the service does for the
+  drawings and the critic, as `claude -p` answers more slowly than the API.
+- **Every Claude call on Olly's login** (`scripts/claude-login.mjs`): `claude -p` with a
+  settings folder holding only a link to his credentials (no skill, hook, CLAUDE.md or MCP
+  server reaches it) and `ANTHROPIC_API_KEY` taken out. Before the first reel it makes one
+  small call and prints the check: `Claude: Olly's login through claude -p, key source none,
+  Max plan (default_claude_max_20x), weekly use 21% (stops at 90%)`. It stops before making
+  anything if the plan is not Max, a call used a key (any key source but `none`), or the
+  week's use is past 90% or not said. Each call says the week's use again: once one is past
+  90%, no more calls are made, and a reel left part made by that is not kept.
+- **Only for the reel maker live has.** `/version` names its print
+  (`"kept": { "ready": 4, "of": 8, "print": "..." }`), and the command stops before asking
+  Claude anything if the reel maker in this checkout has another: a reel made by it would
+  count as out of date the moment it was kept.
+- **Straight into the live store.** Each reel is made in a scratch folder, and only what is
+  kept goes into the live bucket, under `saved/<hash>/` exactly as the service keeps one
+  (`SplitStore`): no reel, day book line or anything else of the making. It reaches the
+  bucket with the service's own key, its secret read from Secret Manager with gcloud and
+  held only in memory. The service hands each out at the next press: nothing restarts.
+- **What it takes.** The first real run (15 Dec 2026, "Why is the sea salty?") took two and a
+  half minutes and 10 Claude calls (the check, the writer, the drawer and its looker three
+  times each, and the critic twice), and the week's use stayed at 21%; nothing was paid for.
+- **To try it locally**, `--data <the service's PIXELREEL_DATA>` keeps them in a local
+  service's folder instead, with the reel maker's settings from the shell, and `--site` its
+  address (`http://localhost:8787` unless told).
+
+`/version` says how many are ready, and the print they are made for:
+`"kept": { "ready": 8, "of": 8, "print": "..." }`. A thing a kept reel
 could find no picture for and nobody could draw is named in the log when it is kept ("with a
 plain card for ..."), which is the cue to draw it for the bank.
 

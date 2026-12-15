@@ -426,12 +426,6 @@ async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy })
 /** What a reel is called on its page until Claude has given it a title. */
 export { WRITING_TITLE };
 
-/**
- * Has the service's own writer make a reel of `question` to be kept ready (Saved.prebuild):
- * written as a visitor's is, from the one note, with the most drawing there is. The reel's
- * id once it is written, or has failed to be; null if too much is waiting. It is nobody's:
- * it has no key, is on nobody's list, and waits its turn behind every visitor's reel.
- */
 /** True if what a visitor gave is one note and nothing else, for Peter to read in English: all that a kept reel can answer (saved.mjs). */
 const oneQuestion = (source) => source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language && !source.narrator;
 
@@ -440,6 +434,12 @@ function pauseFor({ pause, log }) {
   if (pause.hold()) log(`try: no new reels for ${Math.round(pause.ms / 60000)} minutes: the Claude API turned the service itself away; the box says so and offers the reels that are ready`);
 }
 
+/**
+ * Has the writer make a reel of `question` to be kept ready (Saved.build): written as a
+ * visitor's is, from the one note, with the most drawing there is. The reel's id once it is
+ * written, or has failed to be; null if too much is waiting. It is nobody's: it has no key, is
+ * on nobody's list, and waits its turn behind every visitor's reel.
+ */
 async function makeKept(context, question) {
   let begun;
   try {
@@ -450,6 +450,22 @@ async function makeKept(context, question) {
   }
   await writeReel({ ...context, limits: null, saved: null }, begun.id, { kind: 'notes', notes: [question], language: null, narrator: null }, null, 'high');
   return begun.id;
+}
+
+/** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer and critic each say decides their work. */
+export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null);
+
+/**
+ * The things to try under the box on the home page (TRY_ONE and TRY_MORE), kept ready for a
+ * service with `reels` and `writer`, under the print of its reel maker (Saved, saved.mjs). With
+ * `make` they can be made, by `writer` with the most drawing there is: only
+ * `npm run ready -- make` asks for that, on Olly's Claude login (scripts/ready.mjs). The service
+ * itself never does (createService), as each would be paid for with the website's Claude key.
+ * `options` go to Saved as they are.
+ */
+export function keptReady({ reels, writer, log = () => {}, make = false, ...options }) {
+  const made = make ? { make: (question) => makeKept({ reels, writer, log, limits: null, saved: null, pause: new Pause() }, question) } : {};
+  return new Saved({ reels, examples: [...TRY_ONE, ...TRY_MORE], print: makerPrint(writer, reels), log, ...options, ...made });
 }
 
 /**
@@ -600,13 +616,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
-  // The things to try in the box on the home page, each kept ready so that a press plays at once (saved.mjs): made by this
-  // service's own writer, and again when what decides a reel changes (what the writer, the drawer and the critic say of
-  // themselves). `kept` is for a test to hurry it.
-  context.saved = writer ? new Saved({
-    reels, examples: [...TRY_ONE, ...TRY_MORE], print: printOf(writer.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null),
-    make: (question) => makeKept(context, question), log, ...kept
-  }) : null;
+  // The things to try in the box on the home page, each kept ready so that a press plays at once (saved.mjs), under the
+  // print of what decides a reel (what the writer, the drawer and the critic say of themselves). The service never makes
+  // them: `npm run ready -- make` does, on Olly's Claude login (keptReady). `kept` is for typed questions, and a test to hurry it.
+  context.saved = writer ? keptReady({ reels, writer, log, ...kept, make: false }) : null;
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches
   const bottles = createBottle({
     home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',
@@ -626,7 +639,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
       if (path === '/version') {
-        // and how many of the things to try are kept ready, made by the reel maker as it is now (saved.mjs)
+        // and how many of the things to try are kept ready, made by the reel maker as it is now, and its print (saved.mjs):
+        // npm run ready makes them for that print (scripts/ready.mjs)
         const kept = context.saved ? { kept: await context.saved.state() } : {};
         res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ ...DEPLOYED, ...kept }));
         return;
@@ -695,8 +709,11 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   server.written = async () => { while (context.writing.size) await Promise.all(context.writing); };
   /** Resolves once every typed question's reel that is to be kept is kept, or not (Saved.later). */
   server.kept = async () => { await server.written(); await context.saved?.settled(); };
-  /** Makes ready each thing to try that is not (Saved.prebuild): how many were made. Nothing where the service has no writer. */
-  server.prebuild = () => context.saved?.prebuild() ?? Promise.resolve(0);
+  /**
+   * What the service does at each start where the things to try are kept (Saved.review): it says which were made by the reel
+   * maker as it was, and makes none of them. Resolves with those, none where the service has no writer.
+   */
+  server.review = () => context.saved?.review() ?? Promise.resolve([]);
   server.saved = context.saved;
   return server;
 }

@@ -32,7 +32,8 @@
     "live-check": "node scripts/live-check.mjs",
     "bench": "node scripts/bench.mjs",
     "library": "node scripts/library.mjs",
-    "bank": "node scripts/bank.mjs"
+    "bank": "node scripts/bank.mjs",
+    "ready": "node scripts/ready.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
