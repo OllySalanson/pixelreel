@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { fitPace, pacePicture, paceReel, spokenAt, spokenWords } from '../service/pacing.mjs';
+import { fitPace, pacePicture, paceReel, paceStage, spokenAt, spokenWords } from '../service/pacing.mjs';
 
 const near = (got, want, by, what) => assert.ok(Math.abs(got - want) <= by, `${what}: ${got} is not within ${by} of ${want}`);
 const times = (picture, count) => Array.from({ length: count }, (_, i) => picture.start + i * picture.every);
@@ -29,6 +29,11 @@ describe('timing pictures to the voice', () => {
     near(pounds, 0.7, 0.4, 'a sum of money is found by how it starts when said');
     near(costs, 4.6, 0.8, 'seventy-five');
     assert.equal(year, null, 'a number in the thousands could be said several ways, so it is not guessed');
+    const [opened, price, days] = spokenAt(['1863', '£1,200', '30 days'], 'So in 1863, the first line opened. A season ticket costs £1,200 a year, or less after 30 days.', 8);
+    assert.ok(opened < 1, `a number in the thousands is found where the line has the same digits: ${opened}`);
+    assert.ok(price > 3 && price < 6, `with its commas too: ${price}`);
+    assert.ok(days > price, `and a number the line writes in digits is found by them: ${days}`);
+    assert.deepEqual(spokenWords('It costs £1,200, from the 30th.').map((w) => w.word), ['it', 'cost', '1200', 'from', 'the', 'thirty']);
   });
 
   it('reads words with accents as whole words, in any of the languages a reel can be in', () => {
@@ -171,5 +176,87 @@ describe('timing pictures to the voice', () => {
     // plenty to compare with: 97 since the home page's own reels went with its sections (11 December 2026), 178 before
     assert.ok(items >= 90, `${items}: there are plenty to compare with`);
     assert.ok(off / items < 0.65, `on average ${(off / items).toFixed(2)} seconds from where a person put them`);
+  });
+});
+
+describe("timing a stage's moves to the voice", () => {
+  // the Tube reel of 15 December 2026, scene 3, as its writer listed the moves: the count to 1863 last, though it is said first
+  const TUBE_SAY = 'So in 1863, the first line opened, running under the ground between Paddington and Farringdon. The trains were pulled by steam engines.';
+  const tube = (moves) => ({
+    type: 'stage', place: 'station',
+    things: [{ id: 'train', is: 'train', spot: 'left', label: 'Steam train' }, { id: 'clock', is: 'clock', spot: 'middle', up: true }, { id: 'crowd', is: 'person', spot: 'right', label: 'Passengers' }],
+    moves
+  });
+  const TUBE_MOVES = [
+    { do: 'arrive', who: 'train', cue: 'the first line opened' },
+    { do: 'pulse', on: 'train', cue: 'steam engines' },
+    { do: 'count', on: 'clock', to: 1863, cue: 'in 1863' }
+  ];
+
+  it('starts each move as its own cue is said, whatever order the moves are listed in', () => {
+    const paced = paceStage(tube(TUBE_MOVES), TUBE_SAY, 8.08);
+    const [arrive, pulse, count] = paced.moves.map((m) => m.at);
+    assert.ok(count < 1, `the clock counts to 1863 as "in 1863" is said, at the start of the line, not after the steam engines at its end: ${count}`);
+    near(arrive, 0.9, 0.4, 'the train comes in as "the first line opened" is said');
+    near(pulse, 6.5, 0.6, 'and steams as "steam engines" is said, at the end');
+    assert.deepEqual(paced.moves.map(({ at: _, ...m }) => m), TUBE_MOVES, 'the moves stay as they were listed, with only their times set');
+    const asSaid = paceStage(tube([TUBE_MOVES[2], TUBE_MOVES[0], TUBE_MOVES[1]]), TUBE_SAY, 8.08);
+    assert.deepEqual(asSaid.moves.map((m) => m.at), [count, arrive, pulse], 'the same times as when they are listed in the order they are said');
+  });
+
+  it('keeps a move listed after another it depends on waiting for it', () => {
+    const say = 'A tick for the clock, then the train pulls in, and the clock strikes noon.';
+    // the train must be there before anything happens to it, whatever is said first
+    const [mark, arrive, count] = paceStage(tube([
+      { do: 'mark', on: 'clock', with: 'tick', cue: 'A tick' },
+      { do: 'arrive', who: 'train', cue: 'the train pulls in' },
+      { do: 'count', on: 'clock', to: 12, cue: 'strikes noon' }
+    ]), say, 6).moves.map((m) => m.at);
+    assert.ok(mark < arrive && arrive < count, `${[mark, arrive, count]}`);
+    const [arrives, steams] = paceStage(tube([
+      { do: 'arrive', who: 'train', cue: 'the train pulls in' },
+      { do: 'pulse', on: 'train', cue: 'A tick' }
+    ]), say, 6).moves.map((m) => m.at);
+    assert.ok(steams >= arrives + 0.2, `nothing happens to a thing before it arrives: ${[arrives, steams]}`);
+    const [steamed, gone] = paceStage(tube([
+      { do: 'pulse', on: 'train', cue: 'strikes noon' },
+      { do: 'leave', who: 'train', cue: 'the train pulls in' }
+    ]), say, 6).moves.map((m) => m.at);
+    assert.ok(gone >= steamed + 0.2, `or after it has left: ${[steamed, gone]}`);
+    // where things stand is worked out in the order the moves are listed: the walk to the right waits for whoever stands there to go
+    const [left, walked] = paceStage(tube([
+      { do: 'leave', who: 'crowd', cue: 'strikes noon' },
+      { do: 'walk', who: 'train', to: 'right', cue: 'the train pulls in' }
+    ]), say, 6).moves.map((m) => m.at);
+    assert.ok(walked >= left + 0.2, `a walk waits for the spot it walks to: ${[left, walked]}`);
+    const [first, second] = paceStage(tube([
+      { do: 'say', who: 'crowd', text: 'Hooray', cue: 'strikes noon' },
+      { do: 'say', who: 'crowd', text: 'At last', cue: 'A tick' }
+    ]), say, 6).moves.map((m) => m.at);
+    assert.ok(second >= first + 0.2, `a thing's later bubble takes the place of its earlier one, so it comes after it: ${[first, second]}`);
+    const [call, answer] = paceStage(tube([
+      { do: 'wave', from: 'crowd', to: 'train', cue: 'strikes noon' },
+      { do: 'wave', from: 'train', to: 'crowd', cue: 'A tick' }
+    ]), say, 6).moves.map((m) => m.at);
+    assert.ok(answer >= call + 0.2, `a wave back runs under the one it answers, so it comes after it: ${[call, answer]}`);
+    const [tick, steam] = paceStage(tube([
+      { do: 'mark', on: 'clock', with: 'tick', cue: 'strikes noon' },
+      { do: 'pulse', on: 'clock', cue: 'A tick' }
+    ]), say, 6).moves.map((m) => m.at);
+    assert.ok(steam < tick, `two moves on one thing that do not depend on each other each keep their own cue: ${[tick, steam]}`);
+  });
+
+  it('sets moves whose cues are said together a beat apart, in the order they are listed', () => {
+    const [count, pulse] = paceStage(tube([
+      { do: 'count', on: 'clock', to: 1863, cue: 'in 1863' },
+      { do: 'pulse', on: 'train', cue: 'in 1863' }
+    ]), TUBE_SAY, 8.08).moves.map((m) => m.at);
+    near(pulse - count, 0.2, 0.01, 'one beat');
+    // a cue said twice is the first time for the move listed first, and the second time for the next
+    const [comes, again] = paceStage(tube([
+      { do: 'arrive', who: 'train', cue: 'the train' },
+      { do: 'pulse', on: 'clock', cue: 'the train' }
+    ]), 'Here comes the train. Wait for it. Yes, here is the train.', 6).moves.map((m) => m.at);
+    assert.ok(comes < 1.5 && again > 3, `${[comes, again]}`);
   });
 });
