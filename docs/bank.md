@@ -110,9 +110,10 @@ The service draws it (`service/drawer.mjs`), on its own Claude key, while Peter 
    medium effort, three times at high. Olly liked these drawings best of nine ways to draw in
    a blind test (the effort lab, 15 Dec 2026), where more goes mattered more than more thought.
 4. The picture takes its card's place in the reel. At medium effort the reel waits for each
-   picture to be checked, which is a few seconds, about when Peter's first line is ready:
+   picture to be checked, 20 seconds at most, about when Peter's first line is ready:
    known without its name, or else drawn again, told what it was taken for. Nobody watching
-   is shown a drawing before then. It used to be played as soon as each picture had been
+   is shown a drawing before then. A drawing known at its first go takes about 15 seconds;
+   one drawn again often takes longer, and comes in the finished reel. It used to be played as soon as each picture had been
    drawn once, and an ion taken for "a lion" was shown as a lion until the finished reel had
    the one drawn again (flow round 1216c, 16 Dec 2026). A drawing nobody knew even the last
    time still goes in: a fresh reader took a plain card moving in its place for a broken
