@@ -586,7 +586,10 @@ being written, `ahead` (jobs before it) while it is queued, and `recorded` of `l
 Peter records, with `readyIn`, in how many seconds it can be played, where the service can say:
 before the first line, how long the last few reels' first lines took less the wait so far
 (`Reels.firstLineIn`, kept in memory only), and after it, by the recorder's pace
-(`secondsToStart` in `service/ahead.mjs`). How far the writing has got is kept in memory only (`Reels.note`).
+(`secondsToStart` in `service/ahead.mjs`). The page counts that time down by its own clock and
+takes a new one only where it is sooner, so what it says never goes back up; once it has run
+out it says "Not long now." until the reel can be played (`steadyReady` in `site/js/reels.js`).
+How far the writing has got is kept in memory only (`Reels.note`).
 A reel that was still being written when the service restarted is marked `failed`, since
 nothing would ever finish it.
 

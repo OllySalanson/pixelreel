@@ -25,7 +25,7 @@ import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
-import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, STEPS, stepOf, STILL, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -1049,6 +1049,17 @@ describe('waiting for a reel that is being made', () => {
     assert.deepEqual(waitingFor({ state: 'recording', readyIn: 14 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: ready in about 15\u00a0seconds.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice. Not long now.', part: 0.5 });
     assert.deepEqual(waitingFor({ state: 'recording' }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice. Not long now.', part: 0.5 }, 'and where the service cannot say, as before');
     const said2 = readFileSync(root('site/js/watch.js'), 'utf8');
+    // the time said never goes back up: on the live site the service's next guess took it from 7 seconds to 9, and from "a
+    // few seconds" to none and back (flow round 1216e, Owen and Kayla). It counts down by the page's clock, takes a sooner
+    // guess, and once run out says none again
+    const steady = (sent) => {
+      let kept = null;
+      return sent.map(([readyIn, at]) => { const now = steadyReady(kept, readyIn, at * 1000); kept = now.kept; return now.readyIn; });
+    };
+    assert.deepEqual(steady([[7, 0], [9, 2], [9, 4], [5, 5]]), [7, 5, 3, 2], 'Owen: 7, then the service said 9');
+    assert.deepEqual(steady([[4, 0], [undefined, 2], [5, 4], [undefined, 6], [3, 8]]), [4, 2, 0, 0, 0], 'Kayla: a few seconds, then none, then a few again');
+    assert.deepEqual(steady([[undefined, 0], [0, 2], [25, 4], [12, 6], [12, 8]]), [0, 0, 25, 12, 10], 'none until the service says, and a sooner guess taken');
+    assert.match(said2, /const steady = steadyReady\(readyIn, play\.readyIn, Date\.now\(\)\);\n\s+readyIn = steady\.kept;\n\s+const wait = waitingFor\(\{ \.\.\.play, readyIn: steady\.readyIn \}, 0, draws\.length\);/, 'what the page says');
     assert.match(said2, /if \(plain !== text && ownHeight\(words\) > Math\.max\(0, \.\.\.\[\.\.\.words\.parentElement\.children\]\.filter\(\(p\) => p !== words && !p\.hasAttribute\('data-hush'\)\)\.map\(ownHeight\)\) \+ 0\.5\) show\(plain\);/);
     assert.ok(told.every((words) => words.length <= 61 && words.length < ROOM.length), told.join(', '));
     const page = (state, who) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Your reel', reelwho: who, here: 'on', mic: 'off' } });
@@ -1101,7 +1112,7 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
-    assert.match(watch, /import \{ askedToPlay, askToPlay, endOf, LONG_NAME, readyWords, showOf, stepOf, waitingFor, wholeSentences \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ askedToPlay, askToPlay, endOf, LONG_NAME, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     // and not where it plays by itself (below): Press Play said to someone already watching it
@@ -1321,7 +1332,7 @@ describe('waiting for a reel that is being made', () => {
     assert.equal(waitingFor({ state: 'writing' }, 0, 1).words, 'Writing\u00a0it: one\u00a0scene so far.');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /const wait = waitingFor\(now, \(at - born\) \/ 1000, draws\.length\);/);
-    assert.match(watch, /const wait = waitingFor\(play, 0, draws\.length\);\n {6}if \(stop\?\.hidden === false && stopSays\) say\(stopSays\);\n {6}else say\(wait\.words, wait\.plain\);/);
+    assert.match(watch, /const wait = waitingFor\(\{ \.\.\.play, readyIn: steady\.readyIn \}, 0, draws\.length\);\n {6}if \(stop\?\.hidden === false && stopSays\) say\(stopSays\);\n {6}else say\(wait\.words, wait\.plain\);/);
     assert.deepEqual(waitingFor({ state: 'queued', ahead: 0 }), { sign: 'WRITTEN', words: 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.', part: 0.5 });
     assert.equal(waitingFor({ state: 'queued', ahead: 1 }).words, 'It is written. One\u00a0reel gets its voice first.');
     assert.equal(waitingFor({ state: 'queued', ahead: 3 }).words, 'It is written. 3\u00a0reels get their voice first.');
