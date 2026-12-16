@@ -8275,3 +8275,35 @@ they were not checked by speech-to-text this time.
 | The same on a 1280 x 800 laptop: before (left) and now (right). |
 | --- |
 | ![Two laptop pictures of the home page. Left, before: the big words, the box and the pension letter example beside it, nothing of Dev's. Right, now: the same, with Your newest reel: Why the sky is blue between the line under the big words and the box.](log/v399-newest-a-week-laptops.jpg) |
+
+### Version 400
+
+- **Make it waits for words, and the line is lit.** Every visitor and marker of flow round
+  1216f asked whether Make it was broken before anything was typed: off, it was drawn in the
+  box's tint with a grey edge, the only grey outline on the page and the same beige as the
+  things to try ("Make it's grey, is it broken?"). Gold still means it can make a reel now
+  (firstmate's call on that round's question 2), so with nothing in the box Make it is now a
+  cream key framed in ink, and on the home page the line itself is lit, framed in gold, until
+  it is pressed into; with the first letter the gold is Make it's (`is-empty` in
+  `site/js/notes.js`). The line keeps the room its gold needs whether lit or not, so nothing
+  moves when it goes, and the gold's outer edge is the column's. A link that cannot be read and
+  a day with no new reels still draw Make it off, as before, and beside a reel the line is not
+  lit: there the reel and Send it come first. Two versions were put to fresh markers who were
+  not told which was new (flow round 1216g): an outlined gold Make it, and the lit line; both
+  chose the lit line, Zoe (390 x 844) and Gareth (1280 x 800), Clear 5 and No friction 5 for
+  each, and both named today's grey as the one closest to broken. Over five runs in all, twelve
+  fresh markers, seven chose a new version over today's box; the last run, as shipped:
+  Zoe Clear 4 to 5 and Polish 3 to 4, Hannah (412 x 915) Clear 4 to 5 and No friction 4 to 5,
+  Gareth Clear 5 to 4, Polish 4 to 3, preferring today's. A blue frame inside the gold while it
+  was written in read as two frames to all three, and a gold that stayed solid lost the line's
+  black edge. Under 5: the gold going at the press into the line reads to some as the light
+  going out, and a cream key looks to some as if it could make a reel of nothing (pressed, it
+  puts the cursor in the line).
+
+| The home page's first screen on a 390 x 844 phone, nothing typed: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of Pixel Reel's home page. Left, before: under Make a reel, the white line A link, a question, anything in a thin dark frame, with a beige Make it with a grey edge. Right, now: the same line framed in thick gold outside its dark frame, and Make it a cream key with a dark frame.](log/v400-make-it-waits-phones.jpg) |
+
+| The same on a 1280 x 800 laptop: before (left) and now (right). |
+| --- |
+| ![Two laptop pictures of the home page. Left, before: the box under Make a reel with a beige, grey-edged Make it. Right, now: the box's line framed in gold, and Make it a cream key framed in ink.](log/v400-make-it-waits-laptops.jpg) |

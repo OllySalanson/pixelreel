@@ -798,6 +798,52 @@ describe('words typed before the page\'s scripts arrive', () => {
   });
 });
 
+describe('Make it, with nothing in the box yet', () => {
+  // flow round 1216f: drawn off, in the box's tint with a grey edge, every visitor and marker asked if it was broken.
+  // Flow round 1216g: it waits for words, and the home page's line is lit, chosen over an outlined gold Make it
+  it('waits for words, not off, until something is given, and gold still means it can make a reel', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const parts = {}, said = {}, classes = {}, heard = {};
+    const part = (id) => ({
+      id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
+      classList: { toggle(name, on) { classes[`${id}:${name}`] = on; } }, setAttribute(name, value) { said[`${id}:${name}`] = value; }, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
+    });
+    for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files']) parts[id] = part(id);
+    const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver', 'localStorage'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    Object.defineProperty(globalThis, 'localStorage', { value: storage(), configurable: true, writable: true });
+    Object.assign(globalThis, {
+      document: { getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElement: (tag) => part(tag), documentElement: { dataset: {} }, addEventListener() {} },
+      getComputedStyle: () => ({ visibility: 'visible' }),
+      addEventListener() {},
+      MutationObserver: class { observe() {} }
+    });
+    const type = (words) => { parts['mynotes-box'].value = words; for (const fn of heard['mynotes-box:input']) fn({}); };
+    try {
+      startNotes('make', { first: true }).ready();
+      assert.equal(classes['mynotes-make:is-empty'], true, 'empty, Make it waits for words');
+      assert.equal(said['mynotes-make:aria-disabled'], 'true', 'though it cannot make a reel yet, and says so');
+      type('Why do cats purr?');
+      assert.equal(classes['mynotes-make:is-empty'], false, 'with words in, it no longer waits');
+      assert.equal(said['mynotes-make:aria-disabled'], 'false', 'and is gold, ready to make a reel of them');
+      type('https://www.youtube.com/watch?v=abc');
+      assert.equal(classes['mynotes-make:is-empty'], false, 'a link that cannot be read is not waiting for words');
+      assert.equal(said['mynotes-make:aria-disabled'], 'true', 'and is off: no reel can be made of it');
+      type('   ');
+      assert.equal(classes['mynotes-make:is-empty'], true, 'spaces alone are nothing given');
+    } finally {
+      for (const [name, had] of was) {
+        if (had) Object.defineProperty(globalThis, name, had);
+        else delete globalThis[name];
+      }
+    }
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.mynotes-make\.is-empty:not\(:disabled\) \{ --bg: #fffcf2; --lip: #c9c4a3; --fg: #141b2d; --edge: #141b2d; \}/, 'a cream key framed in ink, not the box\'s grey');
+    assert.match(css, /\n\.mynotes\[data-first\]:not\(\.is-listening\) \.mynotes-add:has\(\.mynotes-make\.is-empty:not\(:disabled\)\):not\(:focus-within\) \{[^}]*var\(--gold\)/, 'and the home page\'s line lit in gold until it is pressed into: then the keyboard\'s blue alone, never two frames');
+    assert.match(css, /\n\.mynotes\[data-first\] \.mynotes-add \{ margin: var\(--u\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 2\); \}/, 'with room for its gold kept, lit or not, so nothing moves, and the gold\'s edge the column\'s');
+  });
+});
+
 describe('the box beside a reel still being made', () => {
   /** Just enough of a reel's page for the box (notesHtml) to wake in, in Node: each part keeps what is said to it. */
   function page() {

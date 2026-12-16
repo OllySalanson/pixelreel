@@ -503,6 +503,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     make.disabled = busy || !followable || micBusy;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
     make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused }) || (paused && !(trying && picked()))));
+    // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
+    // a reel yet. Drawn off, as it still is for what cannot be made, every visitor of flow round 1216f asked if it was broken
+    make.classList.toggle('is-empty', !words && !link && !clipped && !paused);
     mic.disabled = micBusy;
     filer.disabled = busy;
     if (trying) {
