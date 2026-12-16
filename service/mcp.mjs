@@ -455,6 +455,8 @@ const failure = (str) => ({ ...text(str), isError: true });
 const links = (baseUrl, id) => ({ watch: `${baseUrl}/r/${id}`, video: `${baseUrl}/r/${id}/video.mp4` });
 
 /** A tool result that says `words`, and carries `data` for clients that read data: some show Claude only that, so the words go in it too. */
+// where a reel was made from (madeOf in daybook.mjs) is kept for Olly's counts, never handed to whoever asks after the reel
+const withoutMade = ({ made: _made, ...status }) => status;
 const told = (words, data) => ({ ...text(words), structuredContent: { ...data, message: words } });
 
 /** "1 scene" or "6 scenes". */
@@ -482,7 +484,7 @@ function describe(status, baseUrl) {
   // its delete key, only when it is made: nobody is ever told it again
   const key = status.key ? `; its delete key, for delete_reel, is ${status.key}` : '';
   return told(said + kept + extra + `\n(reel id ${status.id}${key}; kept until whoever made it deletes it, and only people with the link can watch.)`,
-    { ...status, watch, ...(status.video === 'ready' ? { video } : {}) });
+    { ...withoutMade(status), watch, ...(status.video === 'ready' ? { video } : {}) });
 }
 
 /**

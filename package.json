@@ -34,6 +34,7 @@
     "library": "node scripts/library.mjs",
     "bank": "node scripts/bank.mjs",
     "ready": "node scripts/ready.mjs",
+    "reels": "node scripts/reels.mjs",
     "zones": "node scripts/zones.mjs"
   },
   "devDependencies": {

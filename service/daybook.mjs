@@ -5,7 +5,8 @@
 // library had, what the critic made of it, how many web searches its writer made, which
 // are paid for one by one, and, for a typed question, whether it was given a kept reel for the
 // same words or for a question that meant the same, and what checking that cost (alike.mjs).
-// Never what was said, a caption, a label, or anything the visitor gave.
+// And where it was made from (since 16 Dec 2026; madeOf): which way it was asked for, and the visitor's country or UK
+// nation as the reel used it, never an address. Never what was said, a caption, a label, or anything the visitor gave.
 import { CAST } from '../src/stage.js';
 
 /** The folder in the store. */
@@ -33,15 +34,35 @@ export function plainName(text) {
   return name && name.length <= 40 && /^[\p{L}\p{N} ']+$/u.test(name) ? name : null;
 }
 
+/**
+ * The ways a reel is asked for: the website's box (/try), Claude's connector (make_reel), the
+ * Pixel Reel button in a browser's toolbar (extension/), and Olly's own things to try, kept
+ * ready (npm run ready -- make, makeKept in server.mjs).
+ */
+export const WAYS = ['website', 'connector', 'browser button', 'examples'];
+
+/**
+ * Where a reel was made from, as its status and the day book keep it: { way, place }. `way` is
+ * one of WAYS, else 'unknown'; `place` the country (GB, US) or UK nation (GB-SCT) the reel
+ * answered for (whereOf in try.mjs), else 'unknown', for a visitor who chose Anywhere or whose
+ * browser said nothing, and for every reel made through Claude, which is told no place.
+ */
+export function madeOf(made) {
+  const way = WAYS.includes(made?.way) ? made.way : 'unknown';
+  const place = typeof made?.place === 'string' && /^[A-Z]{2}(-[A-Z]{3})?$/.test(made.place) ? made.place : 'unknown';
+  return { way, place };
+}
+
 /** What a web search costs, in US cents: $10 for 1,000, besides the tokens of what it finds (SEARCHER in writer.mjs). */
 export const SEARCH_CENTS = 1;
 
 /**
  * What the day book keeps of a reel (reel.json, parsed): never its words. `searches` is how many web searches its writer made.
  * `kept` is how a typed question was matched to a kept reel, { match: 'same words' or 'same meaning', cents }, where `cents`
- * is what checking its meaning cost: on a reel made because no kept one meant the same, `kept` is { cents } alone.
+ * is what checking its meaning cost: on a reel made because no kept one meant the same, `kept` is { cents } alone. `made` is
+ * where it was made from (madeOf): kept as `way` and `place`.
  */
-export function entryOf(raw, { how = 'connector', wishes = [], topic = null, searches = 0, kept = null } = {}) {
+export function entryOf(raw, { how = 'connector', wishes = [], topic = null, searches = 0, kept = null, made = null } = {}) {
   const kinds = {}, things = new Set(), own = new Set();
   for (const scene of raw.scenes ?? []) {
     const p = scene.picture, kind = p?.type ?? 'card';
@@ -55,6 +76,7 @@ export function entryOf(raw, { how = 'connector', wishes = [], topic = null, sea
   return {
     title, how, topic: topicOf(topic) ?? 'unknown', scenes: (raw.scenes ?? []).length, kinds, things: [...things].sort(), own: [...own].sort(),
     wishes: [...new Set((Array.isArray(wishes) ? wishes : []).map(plainName).filter(Boolean))].slice(0, 5),
+    ...(made ? madeOf(made) : {}),
     ...(searches > 0 ? { searches } : {}),
     ...(keptOf(kept) ? { kept: keptOf(kept) } : {})
   };
@@ -88,6 +110,23 @@ export function topicsOf(entries) {
   const count = new Map();
   for (const e of entries) count.set(e.topic ?? 'unknown', (count.get(e.topic ?? 'unknown') ?? 0) + 1);
   return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([topic, reels]) => ({ topic, reels }));
+}
+
+/**
+ * Where the reels of `entries` were made from (madeOf): { reels, before, places, ways }, `places` and `ways` each a list of
+ * { name, reels }, most first. `before` is how many were made before that was kept (16 Dec 2026), which neither counts.
+ */
+export function whereFrom(entries) {
+  const places = new Map(), ways = new Map();
+  let before = 0;
+  for (const e of entries) {
+    if (!e.way) { before++; continue; }
+    const { way, place } = madeOf(e);
+    places.set(place, (places.get(place) ?? 0) + 1);
+    ways.set(way, (ways.get(way) ?? 0) + 1);
+  }
+  const most = (count) => [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, reels]) => ({ name, reels }));
+  return { reels: entries.length, before, places: most(places), ways: most(ways) };
 }
 
 /** A day's summary: how many reels, what about, which had the right drawings, the web searches made for them, and the drawings to make. */

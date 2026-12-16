@@ -325,6 +325,8 @@ async function handleTry(req, res, context) {
   // where the visitor is, as their page says or as is guessed from their browser, for the reel to answer for (whenAndWhere
   // in writer.mjs): every kind of reel, one made again or following another too, is for whoever asks for it now
   source.where = whereOf(req.headers);
+  // and where it is made from, kept with it and in the day book (madeOf in daybook.mjs): the way it was asked for, and that place
+  const made = { way: button ? 'browser button' : 'website', place: source.where.place };
   const caller = callerOf(req, trustProxy);
   // One of the things to try, or a question somebody typed before that is nobody's own, in English with Peter reading:
   // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
@@ -337,7 +339,7 @@ async function handleTry(req, res, context) {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
     if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
     // none kept for its words, one may be for a question that means the same: what checking cost is counted with the reel made instead
-    const kept = await context.saved.give(source.notes[0], { place: source.where.place, onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, onCheck: (cents) => { matched += cents; } });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key }); return; }
     limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
   }
@@ -356,7 +358,7 @@ async function handleTry(req, res, context) {
   try {
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      owned: true, from, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
+      owned: true, from, made, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
     limits?.tries.undo(caller);   // nothing has reached Claude yet
@@ -475,7 +477,7 @@ function pauseFor({ pause, log }) {
 async function makeKept(context, question) {
   let begun;
   try {
-    begun = await context.reels.begin(WRITING_TITLE, { notes: [question], quiet: true });
+    begun = await context.reels.begin(WRITING_TITLE, { notes: [question], quiet: true, made: { way: 'examples' } });
   } catch (err) {
     if (!(err instanceof BusyError)) throw err;
     return null;

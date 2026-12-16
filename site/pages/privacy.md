@@ -22,7 +22,10 @@ Pixel Reel keeps as little as it can, for as short a time as it can.
 - **A line in a notebook, for longer:** for each reel made, the first few words of its title,
   how many scenes it has, which kinds of picture it used, and what it is about in a word or two
   (such as cooking or bills). Never what the reel says. This is how Pixel Reel learns which
-  pictures are missing, and it is kept after the reel is gone.
+  pictures are missing, and it is kept after the reel is gone. It also says where the reel
+  was made from: the country it answered for (such as France, or Scotland), and whether it
+  was made on this website, in Claude, or with the Pixel Reel button. Never your town, and
+  never your internet address.
 - **A picture it had to draw:** when a reel needs a picture of something Pixel Reel has none
   of, such as a submarine, Claude draws one, told only the name of the thing. That picture
   and its name are kept after the reel is gone, so the next reel that needs one has it.
@@ -82,7 +85,8 @@ seen by whoever might get the link.
 - Your country, at the top of every page, is kept on your own device. Until you choose one,
   your device works it out from its time zone and language, by itself. When you make a reel
   it goes with what you give it (such as "Scotland", or nowhere, if you chose Anywhere), with
-  your time zone, so that the reel answers for where you are. If your question's reel is one
+  your time zone, so that the reel answers for where you are. The country (never the time
+  zone) is kept with the reel, and in the notebook above. If your question's reel is one
   anybody could have asked for, the country is kept with its copy, so that it is given only
   to people in the same country.
 - If you choose how much drawing a reel gets (Drawing, under the box), that choice is kept
@@ -123,7 +127,9 @@ press it on.
 
 - It can see the page only when you press it, and only the page's address. It never reads
   what is on the page, your other tabs, or your history.
-- When you press it, it sends that address to Pixel Reel, and nothing else. Claude reads the
+- When you press it, it sends that address to Pixel Reel, and nothing else, but for the
+  languages your browser asks every website for, which say roughly which country you are in.
+  That country is kept with the reel, as one made with the button. Claude reads the
   page from the address, as it would a link you gave on this website, so a page you need to
   sign in to see cannot be read.
 - The reel opens on this website, in a new tab, like any other reel made here. The key that

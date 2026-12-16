@@ -195,7 +195,7 @@ describe('the reels service', () => {
     assert.ok(isId(made.id));
     assert.deepEqual({ ...made, id: '' }, {
       id: '', title: 'Tea', scenes: 2, state: 'recording', seconds: 10,
-      created: '2026-11-22T10:00:00.000Z', video: 'none'
+      created: '2026-11-22T10:00:00.000Z', video: 'none', made: { way: 'connector', place: 'unknown' }
     });
     await reels.idle();
     const ready = await reels.status(made.id);

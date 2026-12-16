@@ -102,6 +102,8 @@ describe('the pictures switch', () => {
     assert.deepEqual(entry.wishes, ['gas meter', 'smart meter']);
     assert.equal(entry.topic, 'bills');
     assert.equal(entry.how, 'connector');
+    assert.deepEqual([entry.way, entry.place], ['connector', 'unknown'], 'made through Claude, which is told no place');
+    assert.equal(made.structuredContent.made, undefined, 'and Claude is not handed where it was made from');
     assert.ok(!JSON.stringify(entry).includes(reel.scenes[1].say), 'the day book keeps none of its words');
     const again = await client.callTool({ name: 'get_reel', arguments: { id } });
     assert.ok(again.structuredContent.reel.scenes[1].picture.moves.every((m) => m.at === undefined), 'get_reel gives the moves as written');
