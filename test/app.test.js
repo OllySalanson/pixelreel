@@ -58,7 +58,7 @@ const PAGE = (title, files = []) => `<!doctype html><title>${title}</title>${fil
  * kept in `timers`, to be run by hand.
  */
 function worker(site = {}) {
-  const caches = fakeCaches(), handlers = {}, asked = [], timers = [], held = [];
+  const caches = fakeCaches(), handlers = {}, asked = [], checked = [], timers = [], held = [];
   const world = {
     site: {
       '/offline': PAGE('Not online', ['/site/css/site.css', '/site/fonts/lexend.woff2', '/site/art/what-is-pixel-reel.mp4', 'https://elsewhere.example/site/js/x.js']),
@@ -67,9 +67,10 @@ function worker(site = {}) {
     },
     online: true, slow: new Set(), claimed: false, skipped: false, preloading: false
   };
-  const fetch = async (what, _options) => {
+  const fetch = async (what, options = {}) => {
     const path = pathOf(what);
     asked.push(path);
+    if (options.cache) checked.push(path);
     if (world.slow.has(path)) await new Promise((go) => held.push(go));
     if (!world.online) throw new TypeError('Failed to fetch');
     const answer = world.site[path];
@@ -108,7 +109,7 @@ function worker(site = {}) {
     return answer && Object.assign(answer, { settled: () => Promise.all(waits) });
   };
   const visit = (path, options = {}) => ask(path, { mode: 'navigate', ...options });
-  return { world, caches, asked, timers, tell, ask, visit, release: () => held.splice(0).forEach((go) => go()) };
+  return { world, caches, asked, checked, timers, tell, ask, visit, release: () => held.splice(0).forEach((go) => go()) };
 }
 
 const titleOf = async (res) => /<title>([^<]*)/.exec(await res.text())[1];
@@ -213,6 +214,14 @@ describe('the service worker', () => {
       release();
       assert.equal(await (await offline).text(), 'new', `${file}: the kept copy when the fetch fails`);
     }
+  });
+
+  it("checks every script and styles with the service past the browser's own copy, so an old one is never run beside a new page", async () => {
+    // the service once said to keep them for an hour, and a visitor back soon after a deploy
+    // got the new page with an old script: the Your country key did nothing when pressed
+    const { checked, ask } = worker({ '/src/kit.js': 'kit()', '/site/art/logo.png': 'logo' });
+    for (const file of ['/site/js/main.js', '/src/kit.js', '/site/css/site.css', '/site/art/logo.png']) await ask(file, { client: 'home' });
+    assert.deepEqual(checked, ['/site/js/main.js', '/src/kit.js', '/site/css/site.css'], 'not a picture, which can wait its day');
   });
 
   it('gives a page shown from its kept copy the scripts and styles it was kept with, and a picture still only waits four seconds', async () => {

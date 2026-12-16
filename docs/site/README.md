@@ -144,7 +144,12 @@ any other app (an installable web app). Three things make it one:
   their addresses carry no version, so a kept one may be from any earlier release, and a
   page given some old and some new stops working. They are waited for however slow the
   line, and come from the kept copies only with no connection, or for a page that was
-  itself shown from its kept copy, so a page always runs one version of the site. A page
+  itself shown from its kept copy, so a page always runs one version of the site. For the
+  same reason the service has a browser check every page, script and styles with it each
+  time (`no-cache`, answered "you have it" while unchanged; `service/static.mjs`), and the
+  worker asks for them past the browser's own copy: kept for an hour, a visitor back within
+  the hour of a deploy got the new page with the old scripts, and the new Your country key
+  did nothing when pressed (16 Dec 2026). A page
   never kept is answered with `/offline`. It never
   keeps what the service says not to (`no-store`, as a made reel's page is), and leaves
   `/mcp`, `/try` and video alone. Change how it keeps things, and change the number at the
@@ -8416,3 +8421,30 @@ chosen. Not on a real phone.
 | Your country on a 390 x 844 phone, now. |
 | --- |
 | ![A phone picture of the Your country panel: Your country and Done, then Reels answer for where you are., Find it with an empty box, and the list from Anywhere, Afghanistan, Aland Islands down to Antigua and Barbuda.](log/v404-your-country.jpg) |
+
+### Version 405
+
+The Your country key did nothing for a visitor who had been to the site before (Olly, in
+Brave, the evening Version 403 went live): only the globe, no name, and a press opened
+nothing, until a forced reload. The service had told browsers to keep its scripts and styles
+for an hour and its pages for five minutes. From five minutes to an hour after a deploy, a
+returning visitor got the new page, which has the key, with the old `main.js`, which never
+started it. Shown here by visiting the site as it was the day before, putting Version 403 in
+its place on the same address, and visiting again after five minutes.
+
+- **Every page, script and styles is checked each time.** The service now says `no-cache`
+  for them (with their tag, so an unchanged one costs only "you have it", all at once, as
+  every page names its scripts ahead), and the service worker asks for scripts and styles
+  past the browser's own copy, which also mends a copy an older service said to keep for an
+  hour. Pictures still keep a day, and fonts and recordings for good.
+
+The same visit with the fix in both versions, at once with no wait: UK beside the globe, and
+the panel opens, on a 1280 x 800 laptop and a 390 x 780 phone. Not on a real phone.
+
+| On a 1280 x 800 laptop, after a deploy: before the fix (top) and with it, pressed (bottom). |
+| --- |
+| ![Two laptop pictures of the home page. Top, before: the bar ends in a small key with only a globe on it, and nothing opens. Bottom, now: the key says UK, and the Your country panel is open at United Kingdom, with England, Scotland and Wales under it.](log/v405-country-after-a-deploy-laptops.jpg) |
+
+| On a 390 x 780 phone, with the fix: Your country open after a press. |
+| --- |
+| ![A phone picture of the Your country panel: Your country and Done, Find it, and the list at United Kingdom, chosen, with England, Scotland, Wales and Northern Ireland under it.](log/v405-country-after-a-deploy-phone.jpg) |

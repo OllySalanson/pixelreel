@@ -560,11 +560,6 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
 }
 
 /**
- * One of the site's own pages, which loads only the site's own files. Each is put together
- * once and kept, compressed (unless `fresh`, when it is made again each time, for working on
- * the site), and a browser that already has it is told so.
- */
-/**
  * The languages a reel can be asked for in, as the choices of the make-one box: English and
  * each of `languages` (those besides English that Peter can read here), each called what the
  * people who speak it call it. Nothing at all where English is the only one.
@@ -572,7 +567,13 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
 export const languageChoices = (languages = []) => (languages.length ? ['english', ...languages].map((language) =>
   `<label><input type="radio" name="language" value="${language}"${language === 'english' ? ' checked' : ''}><span lang="${LANG_CODES[language] ?? 'en'}">${escapeHtml(OWN_NAMES[language] ?? languageName(language))}</span></label>`).join('\n          ') : '');
 
-
+/**
+ * One of the site's own pages, which loads only the site's own files. Each is put together
+ * once and kept, compressed (unless `fresh`, when it is made again each time, for working on
+ * the site), and a browser that already has it is told so. A browser checks with the service
+ * every time, as it does for the site's scripts and styles (service/static.mjs), so a page is
+ * never one version and its scripts another.
+ */
 function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, writer, hearing, reels, counting }, extra = {}) {
   let page = fresh ? null : pages.get(name);
   if (!page) {
@@ -582,7 +583,7 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
     page.tag = tagOf(page.bytes);
     if (!fresh) pages.set(name, page);
   }
-  const keep = status !== 200 ? 'no-store' : fresh ? 'no-cache' : 'public, max-age=300';
+  const keep = status !== 200 ? 'no-store' : 'no-cache';
   const headers = { ...SAFE, ...extra, 'content-type': 'text/html; charset=utf-8', 'cache-control': keep, 'content-security-policy': sitePolicy(counting), etag: page.tag };
   if (status === 200 && req.headers['if-none-match'] === page.tag) { res.writeHead(304, headers).end(); return; }
   sendSqueezed(req, res, status, page, headers);
