@@ -2689,7 +2689,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -2699,7 +2699,7 @@ describe('before the page is drawn', () => {
       }
     };
     const page = {
-      watchers: [], heard: {}, html: { dataset: {}, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
+      watchers: [], heard: {}, html: { dataset: opened ? { opened } : {}, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-sound' ? sound : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
@@ -3007,6 +3007,18 @@ describe('before the page is drawn', () => {
     assert.equal(short(390, 844), undefined, 'a phone');
     assert.equal(short(844, 390), undefined, 'a phone on its side, which fills the screen as a reel plays');
     assert.equal(boot().page.html.dataset.short, undefined, 'nor where the window cannot be measured');
+    // a page opened while its reel is made, the wait's words and the making's steps under them, with the usual letters at
+    // 1366 x 650: its steps 26 pixels under the foot, and Back, Pause and Next 2 as it played (flow round 1216c, Priti)
+    const making = (width, height, saved = null) => boot({ screen: { width, height }, saved, opened: 'making' }).page.html.dataset.short;
+    assert.equal(making(1366, 650), '');
+    assert.equal(making(1366, 657), '', 'a 1366 x 768 laptop with fewer bars');
+    assert.equal(making(1536, 730), undefined, 'room enough on a 1920 x 1080 screen at 125%');
+    assert.equal(making(1280, 800), undefined, 'nor with the usual letters on a 1280 x 800 laptop');
+    assert.equal(making(1280, 800, bigger), '', 'but bigger, the steps there 14 pixels under its foot');
+    assert.equal(making(390, 844), undefined, 'a phone');
+    assert.equal(short(1366, 657), undefined, 'where one opened once made keeps the box beside it');
+    const opened = (reelstate) => /<html lang="en-GB"( data-opened="making")?>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reelstate, reeltitle: 'Tea' } }))?.[1] ?? 'not';
+    assert.deepEqual(['queued', 'writing', 'recording', 'ready', 'failed', ''].map(opened), [' data-opened="making"', ' data-opened="making"', ' data-opened="making"', 'not', 'not', 'not'], 'as the service says from the first');
     // and again when the window or the letters change
     const { page } = boot({ screen: { width: 1366, height: 800 } });
     assert.equal(page.html.dataset.short, undefined);

@@ -7715,14 +7715,14 @@ they were not checked by speech-to-text this time.
 
 - **Whoever comes back the next day finds their newest reel over the box.** "Your newest reel:"
   and its name, over the home page's box, was there for an hour after the reel was asked for,
-  so Dev, back the next morning, met a first screen with nothing of his on it: his reels were a
-  scroll down on a computer and under Menu on a phone, and a fresh marker took him on a phone to
-  wonder whether last night's reel was gone. Now it is there for a day (`NEWEST_MS` in
+  so Dev, back the next morning, met a first screen with nothing of Dev's on it: Dev's reels were
+  a scroll down on a computer and under Menu on a phone, and a fresh marker thought Dev, on a
+  phone, would wonder whether last night's reel was gone. Now it is there for a day (`NEWEST_MS` in
   `site/js/notes.js`), and with it the tick-box to ask more about it, which still asks that the
   reel was watched in the last ten minutes. On the flow stand, a reel made and its time put back
   14 hours, the home page at 390 by 844 and 1280 by 800: before, no line; now, the line. Marked
-  by a fresh marker: Come back from 2 on a phone and 3 on a computer to 4 on both ("it shows Dev
-  his own reel on the first screen and gets him to it in one press"), wanting a picture of it.
+  by a fresh marker: Come back from 2 on a phone and 3 on a computer to 4 on both (Dev's own reel
+  on the first screen, one press away), wanting a picture of it.
 
 | The home page the next morning, 14 hours after Dev made Why the sky is blue: on a phone before and now, then a computer before and now. |
 | --- |
@@ -7794,3 +7794,26 @@ they were not checked by speech-to-text this time.
 | A reel's page at 320 by 700 with the biggest letters: before (left), Sound on against its key's right edge; now (right), Sound on on two lines inside it. |
 | --- |
 | ![Two pictures of a reel's player on a small phone: Why the sky is blue, Sound will start. Use Next and Back any time., and Back, Play, Next and Sound on two by two. Left, Sound on reaches the key's right edge. Right, Sound and on on two lines, inside the key.](log/v380-sound-key.jpg) |
+
+### Version 381
+
+- **A reel's page opened while it is made fits a short laptop's screen too.** Version 376 put a
+  reel's words and buttons beside its picture where a computer's screen is too short for them one
+  under another, measured with a reel already made. A page opened while its reel is made needs
+  more: the wait's words, the making's steps under them, and room for those words kept as the reel
+  begins, so nothing moves. With the usual letters at 1366 x 650, the screen of a 1366 x 768
+  laptop less the browser's bars, the steps stood 26 pixels under its foot while Priti waited,
+  and Back, Pause and Next 2 pixels under it as Priti's reel played, the frame under them cut (flow
+  round 1216c, on a real reel). The service now marks such a page from the first
+  (`data-opened="making"`), and boot.js gives it 5rem more room before it puts the words beside
+  the picture: measured at all 27 settings at 1366 x 650, it needs 0.2 to 4.9rem more. Now at
+  1366 x 650 the page that waited is drawn as Maureen's is, and stays so as the reel plays; at
+  all 27 settings, its foot is in sight at 1366 x 650 and 1536 x 730, and at 1280 x 720 at all
+  but the biggest OpenDyslexic spaced wider and widest, 22 and 28 pixels under, as before, where
+  the words already stood beside the picture. A page opened once its reel is made is as before,
+  the box beside the reel with the usual letters. Marked by a fresh marker: before, Wait 4, Watch
+  3 and Polish 2 ("the bottom edge cuts off the buttons"); now 5, 5 and 4.
+
+| A made reel's page at 1366 x 650 with the usual letters, opened while its reel was made: before (left), the making's steps at the foot of the screen and the frame under them out of sight, then the reel's buttons cut by it; now (right), its words and buttons beside its picture, all in sight, as it is made and as it plays. |
+| --- |
+| ![Four pictures of a reel's page on a laptop. Top left, before: the picture, then the reel's name, Writing it: 3 scenes so far, Stop and change my question, and the steps Read, Write, Voice, Draw and Ready at the very foot of the screen, with Ask more about it beside. Top right, now: a bigger picture, with the name, Writing it: 2 scenes so far, Stop and change my question and the steps beside it, and Ask more about it under the player. Bottom left, before: That is your reel. Send it, Make another, and Back, Again, Next and Sound on cut by the foot of the screen. Bottom right, now: a sunset in the picture, its words beside it, and Back, Pause, Next and Sound on beside the picture, all in sight.](log/v381-waited-page-short.jpg) |
