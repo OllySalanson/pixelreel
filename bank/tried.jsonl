@@ -18,6 +18,7 @@
 {"name":"ancient-coin","tries":[{"seen":"a gold coin","drawing":"2d57c975"},{"seen":"a round wooden plaque with an owl, not sure","drawing":"6c468a07"},{"seen":"three coins","drawing":"64e1416e"},{"seen":"a flowerpot with a sunflower and a garden trowel in soil","drawing":"a845486d"}]}
 {"name":"antelope","tries":[{"seen":"not sure: maybe a gazelle","drawing":"7fa7aaff"}]}
 {"name":"antibody","tries":[{"seen":"a purple Y-shaped slingshot or pipe with red ends","drawing":"a43be78d"}]}
+{"name":"ape","tries":[{"seen":"an orangutan hanging from a branch","drawing":"151c53b2"}]}
 {"name":"app-icon","tries":[{"seen":"a green button with a star","drawing":"e7fba432"}]}
 {"name":"appendix","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"apricot","tries":[{"seen":"a peach","drawing":"83ca9f95"},{"seen":"a peach","drawing":"6ab3b0e3"}]}
@@ -26,6 +27,7 @@
 {"name":"army-boot","tries":[{"seen":"a brown boot","drawing":"4506f928"},{"seen":"a black lace-up boot with grass or moss on top","drawing":"ee069eb6"},{"seen":"a pair of green wellington boots and a hat","drawing":"f7596b3e"}]}
 {"name":"arrowhead","tries":[{"seen":"a pile of grey sand or a rock","drawing":"00352fbc"}]}
 {"name":"artery","tries":[{"seen":"not sure: maybe a red windpipe or lungs","drawing":"658998f2"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
+{"name":"ash","tries":[{"seen":"a smoking campfire or grill with antlers, not sure","drawing":"71309951"}]}
 {"name":"asparagus","tries":[{"seen":"a bamboo fence","drawing":"f364ea63"}]}
 {"name":"aspirin","tries":[{"seen":"a glass of water, a jar of honey and a white bell or whisk","drawing":"ab3d0231"}]}
 {"name":"baboon","tries":[{"seen":"a monkey with pink face","drawing":"510f760f"}]}
@@ -46,7 +48,7 @@
 {"name":"ball-bearing","tries":[{"seen":"a wheel rim","drawing":"e795f8f9"}]}
 {"name":"ball-gown","tries":[{"seen":"a purple sparkly dress","drawing":"17ca1cfa"}]}
 {"name":"ballot-paper","tries":[{"seen":"a checklist on paper","drawing":"53d7b1ad"},{"seen":"a letter or envelope on a printer","drawing":"c04d8360"}]}
-{"name":"banana-skin","tries":[{"seen":"a peeled banana","drawing":"a4749060"}]}
+{"name":"banana-skin","tries":[{"seen":"a peeled banana","drawing":"a4749060"},{"seen":"a yellow bird or spread wings on a grey rock, not sure","drawing":"ae194d20"}]}
 {"name":"bandana","tries":[{"seen":"a red diamond medal on a ribbon","drawing":"9edbcd27"}]}
 {"name":"bank-statement","tries":[{"seen":"a list or spreadsheet","drawing":"e726c945"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"bar-magnet","tries":[{"seen":"a magnet","drawing":"159c9256"},{"seen":"a battery","drawing":"53c30fca"}]}
@@ -123,8 +125,8 @@
 {"name":"buckle","tries":[{"seen":"a metal and wooden pipe wrench or tube","drawing":"33e8fd96"}]}
 {"name":"buddhist-temple","tries":[{"seen":"a pagoda temple","drawing":"b65c5750"},{"seen":"a Chinese pagoda","drawing":"7f3e5e16"}]}
 {"name":"budgie","tries":[{"seen":"a green parrot","drawing":"d2440e81"},{"seen":"a blue parrot","drawing":"10af256f"}]}
-{"name":"bung","tries":[{"seen":"a test tube with blue liquid next to a grey mortar bowl","drawing":"e4ebcd11"}]}
 {"name":"bullfrog","tries":[{"seen":"a frog","drawing":"9abe9035"}]}
+{"name":"bung","tries":[{"seen":"a test tube with blue liquid next to a grey mortar bowl","drawing":"e4ebcd11"}]}
 {"name":"burnt-toast","tries":[{"seen":"a hot chocolate brownie","drawing":"08b71082"}]}
 {"name":"burst-pipe","tries":[{"seen":"a water fountain","drawing":"11469958"},{"seen":"a tap pouring water onto a wrench","drawing":"d219e13e"},{"seen":"a fountain spraying water","drawing":"06b874d9"}]}
 {"name":"bus-seat","tries":[{"seen":"a colourful patterned rug or cabinet","drawing":"a8f2f24a"}]}
@@ -205,6 +207,7 @@
 {"name":"collar","tries":[{"seen":"an open envelope","drawing":"9df39103"}]}
 {"name":"collared-shirt","tries":[{"seen":"a white shirt","drawing":"991a13c2"},{"seen":"a light blue shirt","drawing":"93fa3af0"}]}
 {"name":"coloured-paper","tries":[{"seen":"a rainbow fan of colours","drawing":"543b9882"}]}
+{"name":"coloured-powder","tries":[{"seen":"colourful paint splashes in a rainbow","drawing":"d5da6df1"}]}
 {"name":"concave-lens","tries":[{"seen":"an hourglass with speed lines (not sure)","drawing":"5f33579a"}]}
 {"name":"conch","tries":[{"seen":"a seashell with a pink creature or tongue","drawing":"26751893"}]}
 {"name":"concorde","tries":[{"seen":"a white passenger jet airliner","drawing":"4112725a"},{"seen":"a white jet plane seen from above","drawing":"5252dc80"}]}
@@ -222,6 +225,7 @@
 {"name":"coriander","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
 {"name":"corn-kernel","tries":[{"seen":"a corn cob and a yellow pear-shaped fruit","drawing":"cd6144a4"}]}
 {"name":"corner-flag","tries":[{"seen":"a golf hole with a flag on the green","drawing":"7073558a"},{"seen":"a golf hole with a flag on a green","drawing":"75ef9e27"}]}
+{"name":"corner-shop","tries":[{"seen":"a market shop with a striped awning","drawing":"13b87674"}]}
 {"name":"cotton-wool","tries":[{"seen":"a pillow","drawing":"bd72ef16"},{"seen":"not sure: maybe a pillow or bread","drawing":"dd4dbc6c"}]}
 {"name":"counterweight","tries":[{"seen":"an orange tower crane","drawing":"87a9c56e"}]}
 {"name":"counting-blocks","tries":[{"seen":"a row of paint pots","drawing":"5c99889c"}]}
@@ -287,7 +291,6 @@
 {"name":"doner-kebab","tries":[{"seen":"a bowl of salad","drawing":"d44c28d3"}]}
 {"name":"door-handle","tries":[{"seen":"a try square","drawing":"ebcd8d5f"},{"seen":"a toolbox","drawing":"27f8fb31"},{"seen":"a brown wooden door","drawing":"0fe9fb14"}]}
 {"name":"door-hanger","tries":[{"seen":"a blue bottle with a moon label","drawing":"1ba15181"}]}
-{"name":"door-knocker","tries":[{"seen":"a framed picture of a golden lion","drawing":"49f178ad"}]}
 {"name":"doorbell","tries":[{"seen":"a fridge with its door open","drawing":"dfabcd61"}]}
 {"name":"double-bass","tries":[{"seen":"a cello","drawing":"c4475d22"},{"seen":"a cello","drawing":"b4a7d52a"}]}
 {"name":"double-bed","tries":[{"seen":"a bed","drawing":"699bd63f"},{"seen":"a bed","drawing":"c54e355f"}]}
@@ -300,6 +303,7 @@
 {"name":"drawing-board","tries":[{"seen":"an artist's easel with a canvas","drawing":"24456f4a"}]}
 {"name":"dreidel","tries":[{"seen":"a blue spinning top","drawing":"26673e36"}]}
 {"name":"driverless-car","tries":[{"seen":"a police car","drawing":"b3eb5f9b"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
+{"name":"drum-pad","tries":[{"seen":"a colour palette tablet with a stylus","drawing":"fbb453c9"}]}
 {"name":"duct-tape","tries":[{"seen":"not sure: maybe a coil of wire","drawing":"231c83d8"},{"seen":"not sure: maybe a pipe or vacuum fan","drawing":"cbbef56c"}]}
 {"name":"dungeon","tries":[{"seen":"a castle gate","drawing":"d2207b94"}]}
 {"name":"dust","tries":[{"seen":"a tray of gray rocks with a brush and a purple jellyfish-lik","drawing":"d7b0948a"}]}
@@ -307,6 +311,7 @@
 {"name":"dust-sheet","tries":[{"seen":"a red armchair with a lamp","drawing":"d2ac2cb7"}]}
 {"name":"duvet","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"a bed with white pillows in a wooden frame","drawing":"719193af"}]}
 {"name":"dyke","tries":[{"seen":"a hill or mound of dirt next to water with a small house","drawing":"ba5569b1"}]}
+{"name":"ear-defenders","tries":[{"seen":"a pair of yellow headphones","drawing":"f05c4d17"}]}
 {"name":"earbuds","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"earpiece","tries":[{"seen":"a coiled black cable with a plug","drawing":"3cbdd98c"}]}
 {"name":"earth-wire","tries":[{"seen":"a heraldic shield with a sword or tools (not sure)","drawing":"b3226bf8"}]}
@@ -326,9 +331,11 @@
 {"name":"electron","tries":[{"seen":"not sure: maybe a no-entry sign on a chain","drawing":"2f117d2e"},{"seen":"a blue ball or atom","drawing":"c2e34d75"},{"seen":"a speeding blue ball with a minus sign","drawing":"ffc85aad"}]}
 {"name":"elephant-calf","tries":[{"seen":"an elephant","drawing":"f21f21ef"}]}
 {"name":"elliptical-galaxy","tries":[{"seen":"a glowing galaxy","drawing":"40d75a1f"}]}
+{"name":"encyclopaedia","tries":[{"seen":"a book with a globe on the cover","drawing":"a21db3c8"}]}
 {"name":"endoscope","tries":[{"seen":"a grey tap or hose with a sparking nozzle","drawing":"3d283c4f"},{"seen":"a pink donut on a screen with a curved gray arm and cable (n","drawing":"5915e691"}]}
 {"name":"engine-oil","tries":[{"seen":"a blue oil can and a red tow truck","drawing":"718b9c33"}]}
 {"name":"enzyme","tries":[{"seen":"a purple blob with an orange ball, like a piggy bank or a ba","drawing":"c18574bb"}]}
+{"name":"equator","tries":[{"seen":"a globe with a red band and a lit fuse","drawing":"7a63bec8"}]}
 {"name":"equipment-cabinet","tries":[{"seen":"a server rack with cables","drawing":"d0cc25a9"}]}
 {"name":"espresso","tries":[{"seen":"a cup of coffee","drawing":"9e6b437f"},{"seen":"a cup of coffee","drawing":"a902b176"}]}
 {"name":"ethernet-cable","tries":[{"seen":"not sure: maybe a cable plug","drawing":"6a205a14"},{"seen":"not sure: maybe a plug or cable end","drawing":"99f6baa2"}]}
@@ -347,6 +354,7 @@
 {"name":"felt-mat","tries":[{"seen":"a flat garden bed of grass with flowers, a slab of turf","drawing":"76af01f5"}]}
 {"name":"felt-tip-pens","tries":[{"seen":"a box of paints","drawing":"8f3f7c64"},{"seen":"coloured pencils","drawing":"1d32a28b"}]}
 {"name":"fence-post","tries":[{"seen":"a wooden signpost","drawing":"a8cbebf5"},{"seen":"a wooden fence with a mailbox and grass","drawing":"0283540b"}]}
+{"name":"fermenter","tries":[{"seen":"a round metal robot or machine with a cap","drawing":"3607b263"}]}
 {"name":"fibre-optic-cable","tries":[{"seen":"a plug with prongs","drawing":"de529309"},{"seen":"a cable plug with wires","drawing":"f0b813be"}]}
 {"name":"fig-leaf","tries":[{"seen":"a green leaf with a purple plum","drawing":"388412ca"}]}
 {"name":"fig-tree","tries":[{"seen":"a tree with purple grapes","drawing":"5710e1ed"},{"seen":"an aubergine (eggplant) plant with purple fruit","drawing":"d84f90a8"}]}
@@ -429,6 +437,7 @@
 {"name":"glucose-molecule","tries":[{"seen":"a molecule model","drawing":"1f669f19"}]}
 {"name":"gnat","tries":[{"seen":"mosquitoes on a yellow patch","drawing":"1fd1cef8"}]}
 {"name":"goalkeeper-glove","tries":[{"seen":"a pair of gloves","drawing":"0ddce02b"},{"seen":"a glove","drawing":"740111de"}]}
+{"name":"gold-foil","tries":[{"seen":"a piece of chocolate with a glowing orange wrapper","drawing":"b4172653"}]}
 {"name":"gold-nugget","tries":[{"seen":"a golden dish of food on a grey plate","drawing":"291c211d"}]}
 {"name":"golden-ball","tries":[{"seen":"a yellow flower on a stand, or a fan","drawing":"c65675f2"}]}
 {"name":"golden-boot","tries":[{"seen":"a yellow ice skate","drawing":"f8161c93"},{"seen":"a yellow sneaker on a shoe box with a soccer ball","drawing":"5bc2bba3"}]}
@@ -445,6 +454,7 @@
 {"name":"great-white-shark","tries":[{"seen":"a shark","drawing":"83342ef0"}]}
 {"name":"greek-helmet","tries":[{"seen":"not sure: maybe an old helmet","drawing":"8a7b3070"}]}
 {"name":"green-stone","tries":[{"seen":"a framed picture of a green tree","drawing":"cbf0b094"}]}
+{"name":"greenhouse-effect","tries":[{"seen":"the earth hit by a fiery meteor","drawing":"440c781f"}]}
 {"name":"grit-bin","tries":[{"seen":"a yellow box or drawer","drawing":"280c763e"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"gritter","tries":[{"seen":"a dump truck","drawing":"27753cb8"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"guide-dog","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"a camel or dog with a saddle","drawing":"08c72699"}]}
@@ -531,6 +541,7 @@
 {"name":"jump-leads","tries":[{"seen":"not sure, a magnet-like pair of clamps; looks most like a re","drawing":"ee14f0eb"},{"seen":"a blue and a green car crashing head on","drawing":"224dbcae"}]}
 {"name":"jumping-spider","tries":[{"seen":"a brown spider","drawing":"ffb258b3"}]}
 {"name":"jungle-tree","tries":[{"seen":"a weeping willow tree","drawing":"6c04c35e"},{"seen":"a weeping willow tree with a red parrot","drawing":"7e34bec3"}]}
+{"name":"junk-model","tries":[{"seen":"a little robot on a shelf","drawing":"6d45009d"}]}
 {"name":"kestrel","tries":[{"seen":"an eagle","drawing":"dcd89eff"}]}
 {"name":"keyhole-camera","tries":[{"seen":"a computer monitor with a hand-cranked grinder, not sure","drawing":"e29fff01"}]}
 {"name":"kidney-stone","tries":[{"seen":"a kidney bean with a pipe or tap","drawing":"e3c0b923"},{"seen":"a cut-open red steak or meat with a spiky brown center and a","drawing":"b1740677"},{"seen":"a spiked wooden club or mace with a pink doughnut","drawing":"39892c03"}]}
@@ -551,6 +562,7 @@
 {"name":"landfill","tries":[{"seen":"a yellow digger on a pile of rocks","drawing":"83a3fc98"},{"seen":"not sure, a cluttered pile of junk and a wheel","drawing":"c9accffe"}]}
 {"name":"landing-gear","tries":[{"seen":"a white airplane on a conveyor belt with black wheels","drawing":"b20a035b"}]}
 {"name":"lasagne","tries":[{"seen":"a slice of layer cake","drawing":"8b386893"},{"seen":"a slice of cake","drawing":"cb2806e5"}]}
+{"name":"laser-cutter","tries":[{"seen":"a laptop showing a star","drawing":"113788ae"}]}
 {"name":"latch","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"lathe","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
 {"name":"law-book","tries":[{"seen":"a judge's gavel and scales of justice with books","drawing":"3df63ca2"}]}
@@ -564,6 +576,7 @@
 {"name":"ledger","tries":[{"seen":"an open book or diary with a pen","drawing":"563050ef"}]}
 {"name":"leg-warmers","tries":[{"seen":"a pair of stripy socks","drawing":"799a6949"}]}
 {"name":"leggings","tries":[{"seen":"purple trousers","drawing":"63a3435f"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
+{"name":"lemming","tries":[{"seen":"a sleeping hamster","drawing":"36660680"}]}
 {"name":"lemon-battery","tries":[{"seen":"a magic lamp","drawing":"329b79bb"}]}
 {"name":"lentil-plant","tries":[{"seen":"a potted plant with a bowl of food","drawing":"fff1e343"}]}
 {"name":"lentils","tries":[{"seen":"a spoon of orange spice","drawing":"a1c845bd"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
@@ -572,6 +585,7 @@
 {"name":"lift-button","tries":[{"seen":"a wall power socket with a light switch panel and a metal do","drawing":"46d7e367"},{"seen":"a cabinet or wall panel with two yellow warning buttons, not","drawing":"1d7bd5bd"}]}
 {"name":"light-spectrum","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"a rainbow","drawing":"79737e9d"}]}
 {"name":"lighting-desk","tries":[{"seen":"a stage or shop display with colored cones and little figure","drawing":"1f6d8339"}]}
+{"name":"lighting-rig","tries":[{"seen":"a shelf of coloured potion bottles in a cabinet","drawing":"c1706840"}]}
 {"name":"lightning-conductor","tries":[{"seen":"a house split by lightning or a crack","drawing":"66f08be3"},{"seen":"a house with lightning on its chimney","drawing":"777616c0"}]}
 {"name":"lily","tries":[{"seen":"a pink flower","drawing":"a10cea62"},{"seen":"a daffodil","drawing":"c4bd3cdb"}]}
 {"name":"limestone","tries":[{"seen":"a lump of dough or a cream coloured rock","drawing":"f7cf422a"}]}
@@ -676,6 +690,7 @@
 {"name":"night-vision-goggles","tries":[{"seen":"binoculars with green lenses","drawing":"4b912aa1"},{"seen":"an alien head next to a framed picture of a green cat","drawing":"e144d38d"}]}
 {"name":"nightie","tries":[{"seen":"a pink baby vest","drawing":"a208ea01"}]}
 {"name":"noodle-pot","tries":[{"seen":"a bowl of hot noodles with a fork","drawing":"6170c147"},{"seen":"a red bucket with a grey watering can","drawing":"8a600382"}]}
+{"name":"north-pole","tries":[{"seen":"a polar bear by a striped pole","drawing":"aff24a69"}]}
 {"name":"north-star","tries":[{"seen":"a bright shining star","drawing":"c4c572d5"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"nose-clip","tries":[{"seen":"goggles and a small orange crab or helmet","drawing":"699c8c72"}]}
 {"name":"note-card","tries":[{"seen":"a paper sheet with lines and a pen","drawing":"228aa78b"}]}
@@ -715,6 +730,7 @@
 {"name":"paint-tray","tries":[{"seen":"a pile of books","drawing":"0f1a40d8"}]}
 {"name":"paint-tube","tries":[{"seen":"a red-tipped paintbrush or trowel","drawing":"3e415e74"},{"seen":"a barbecue grill with a bottle and food","drawing":"dbf4034c"}]}
 {"name":"pan-lid","tries":[{"seen":"a food cover dome","drawing":"6970a7b6"}]}
+{"name":"paper-cone","tries":[{"seen":"a bucket of colourful sprinkles on a stand","drawing":"1304651a"}]}
 {"name":"paper-plate","tries":[{"seen":"a layered cake with a rainbow bottle","drawing":"6874b6ba"},{"seen":"a stack of plates with a pot of forks","drawing":"137637f4"}]}
 {"name":"paper-scrap","tries":[{"seen":"not sure, looks like small white and red items such as a mus","drawing":"bce23314"}]}
 {"name":"paperclip","tries":[{"seen":"a fingerprint","drawing":"427e2c68"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
@@ -740,6 +756,7 @@
 {"name":"pepper-plant","tries":[{"seen":"a climbing vine with red berries","drawing":"46ffcada"},{"seen":"a vine-covered post beside a wooden statue, like an Easter I","drawing":"4ec3531a"}]}
 {"name":"peppercorns","tries":[{"seen":"a pile of coal lumps","drawing":"a3edcb7f"},{"seen":"a cannon firing cannonballs","drawing":"506d0741"}]}
 {"name":"persian-cat","tries":[{"seen":"a white cat","drawing":"77262a18"}]}
+{"name":"pew","tries":[{"seen":"a wooden bench","drawing":"42c2fb87"}]}
 {"name":"ph-scale","tries":[{"seen":"a colour spectrum","drawing":"ea8d36a9"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"phone-case","tries":[{"seen":"a pink box with a blue ball and a yellow down arrow","drawing":"a7c80cd9"}]}
 {"name":"phone-charger","tries":[{"seen":"not sure: maybe a plug or lamp","drawing":"15632123"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"},{"seen":"a hand-held fan or a hair dryer with a phone; not sure, most","drawing":"abcf9133"}]}
@@ -791,6 +808,7 @@
 {"name":"pot-of-face-cream","tries":[{"seen":"a pink cupcake with cream and a small cupcake","drawing":"8b413a6d"},{"seen":"a green jar or tub with a lid, with a teal blob beside it","drawing":"c736a2c3"}]}
 {"name":"potato-pancake","tries":[{"seen":"a golden bread loaf or pastry","drawing":"f2942841"},{"seen":"a stack of pancakes with a bread roll","drawing":"54efd503"}]}
 {"name":"pothole","tries":[{"seen":"a bowl on a grey stove or table","drawing":"71c86692"},{"seen":"a grey wall or machine with a brown hole or burnt patch","drawing":"2a2ae586"},{"seen":"a red car crashed tilted next to a traffic cone","drawing":"8660eb13"}]}
+{"name":"potters-wheel","tries":[{"seen":"a chocolate fountain with a pot and a red cherry on top","drawing":"48bbdedf"}]}
 {"name":"pouch","tries":[{"seen":"a clay pot with a tied top and coloured crosses","drawing":"4d2a6f8e"}]}
 {"name":"power-bank","tries":[{"seen":"not sure: maybe a USB stick","drawing":"eafeb31a"},{"seen":"a router","drawing":"0b9721b1"}]}
 {"name":"power-line","tries":[{"seen":"a bird on wires between two wooden fence posts","drawing":"2a250ca8"},{"seen":"two wooden posts with a broken wire or cobweb between them o","drawing":"3387a789"}]}
@@ -828,7 +846,7 @@
 {"name":"questionnaire","tries":[{"seen":"a checklist on a clipboard","drawing":"84fc37a6"},{"seen":"a quiz or checklist sheet with a pencil","drawing":"8f8ef6a5"}]}
 {"name":"quinoa","tries":[{"seen":"a bowl of noodles or spaghetti","drawing":"519bb689"}]}
 {"name":"quinoa-plant","tries":[{"seen":"a red flower plant","drawing":"43a18034"}]}
-{"name":"quran","tries":[{"seen":"a green book on an easel stand","drawing":"9c9f6a96"}]}
+{"name":"quran","tries":[{"seen":"a green book on an easel stand","drawing":"9c9f6a96"},{"seen":"an open book on a stand over a patterned rug","drawing":"a56e0695"}]}
 {"name":"racing-helmet","tries":[{"seen":"a red cap","drawing":"dd1717be"}]}
 {"name":"radar-dish","tries":[{"seen":"a satellite dish","drawing":"1fb5c939"},{"seen":"a radio tower with a satellite dish and signal waves","drawing":"82267500"},{"seen":"a gas bottle with a scale and a small screen, not sure","drawing":"2493a0ce"}]}
 {"name":"radiator-valve","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not sure: maybe a light bulb and a pipe","drawing":"8b17f401"}]}
@@ -933,6 +951,7 @@
 {"name":"selfie-stick","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
 {"name":"semi-detached-house","tries":[{"seen":"a house","drawing":"7cb59636"},{"seen":"a house","drawing":"03f0146b"}]}
 {"name":"septic-tank","tries":[{"seen":"a cutaway of a grassy block of ground with rooms","drawing":"6d6590a6"},{"seen":"a digger or pipe filling a truck with soil, a house beside i","drawing":"231988a2"}]}
+{"name":"sequin","tries":[{"seen":"colourful dice or cubes on a purple tray with sparkles","drawing":"956a226b"}]}
 {"name":"sequin-glove","tries":[{"seen":"a chainmail glove","drawing":"a00ffcda"}]}
 {"name":"sequin-jacket","tries":[{"seen":"a pink patterned shirt on a hanger","drawing":"cc3d0a6f"}]}
 {"name":"sewage-works","tries":[{"seen":"a reel-to-reel tape recorder","drawing":"8aa39c25"},{"seen":"a village with a waterfall and river","drawing":"fc25d891"}]}
@@ -949,7 +968,6 @@
 {"name":"shelf-bracket","tries":[{"seen":"a set square triangle","drawing":"98f96c00"},{"seen":"a set square on wood","drawing":"7c7f154d"}]}
 {"name":"shelter","tries":[{"seen":"a thatched hut in the rain","drawing":"d8020c2c"}]}
 {"name":"sheriff-badge","tries":[{"seen":"a brown glove with a sun emblem, not sure","drawing":"1faf7856"}]}
-{"name":"shoe-rack","tries":[{"seen":"a shelf of hats","drawing":"81a85353"}]}
 {"name":"shoe-sole","tries":[{"seen":"a striped brown tail and a brown stump or nut","drawing":"94b38307"},{"seen":"a blue patterned sock and a sneaker","drawing":"abce0f89"}]}
 {"name":"shoelace","tries":[{"seen":"a white bow","drawing":"f578ce23"},{"seen":"a blue sneaker with a red bow","drawing":"606b1e94"},{"seen":"a red snake or hose curled next to a grey sneaker","drawing":"6eaf23ca"}]}
 {"name":"shopping-centre","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
@@ -982,12 +1000,14 @@
 {"name":"snooker-ball","tries":[{"seen":"a red ball","drawing":"7b436c25"}]}
 {"name":"snooker-cue","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
 {"name":"snowboard","tries":[{"seen":"a skateboard","drawing":"c54168a4"},{"seen":"a skateboard","drawing":"0280d627"}]}
+{"name":"snowshoes","tries":[{"seen":"two pine cones standing on snow","drawing":"263a5035"}]}
 {"name":"socket-wrench","tries":[{"seen":"a spanner","drawing":"a96201da"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"solar-inverter","tries":[{"seen":"not sure: maybe an electric meter or charger","drawing":"0c66f0d5"},{"seen":"not sure: maybe a fuse box on a brick wall","drawing":"35ff7435"}]}
 {"name":"solar-sail","tries":[{"seen":"a glowing square object in a starry night sky","drawing":"2a07cba6"}]}
 {"name":"solid-particles","tries":[{"seen":"a grid of blue squares","drawing":"e1fb5b83"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"solid-state-drive","tries":[{"seen":"not sure: maybe a display panel or hard drive","drawing":"73b45322"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"sorting-machine","tries":[{"seen":"a rack of red, blue and green bottles","drawing":"6c6f9b5d"}]}
+{"name":"sound-meter","tries":[{"seen":"a speaker with a satellite dish and sound waves","drawing":"0773e359"}]}
 {"name":"space-capsule","tries":[{"seen":"a lamp with orange shades over water","drawing":"da755548"},{"seen":"a sneaker or shoe with a blue and red sole","drawing":"32f7685d"}]}
 {"name":"space-junk","tries":[{"seen":"the Earth with a satellite and a scroll","drawing":"97993b44"},{"seen":"a rocket launching from a launch pad","drawing":"76153142"}]}
 {"name":"space-pen","tries":[{"seen":"a magnifying glass over a document with a feather quill","drawing":"77e018dd"}]}
@@ -1010,6 +1030,7 @@
 {"name":"sports-drink","tries":[{"seen":"a baby bottle","drawing":"d21cfd19"}]}
 {"name":"spray-nozzle","tries":[{"seen":"a yellow megaphone-like nozzle spraying water","drawing":"600ef942"}]}
 {"name":"spring-roll","tries":[{"seen":"a burrito or wrap on a plate","drawing":"cdc70d3b"},{"seen":"a plate of sliced grilled food with sauce","drawing":"033251fa"}]}
+{"name":"sprinkle","tries":[{"seen":"a doughnut with a small screen on top","drawing":"9c686e3f"}]}
 {"name":"spy-plane","tries":[{"seen":"a grey propeller airplane","drawing":"f4c5d232"},{"seen":"a black stealth fighter jet","drawing":"b8e52517"},{"seen":"an aeroplane seen from above over a field with houses","drawing":"74664de8"}]}
 {"name":"spyglass","tries":[{"seen":"a telescope on a pier","drawing":"c57e964a"}]}
 {"name":"squirrel-monkey","tries":[{"seen":"a monkey","drawing":"47cdda3f"},{"seen":"a monkey sitting by a fishing rod or whip","drawing":"48ba54bb"}]}
@@ -1030,6 +1051,7 @@
 {"name":"stem-cell","tries":[{"seen":"an eye with three small organs hanging below","drawing":"63032ea5"}]}
 {"name":"stencil","tries":[{"seen":"a sheet with shapes and a pencil, a shape-sorting worksheet","drawing":"cf686fbc"}]}
 {"name":"stock-cube","tries":[{"seen":"a block of brown cake or fudge on a yellow plate","drawing":"15af1239"},{"seen":"a steaming pot of orange stew or casserole with a lid","drawing":"7bbaa7b9"}]}
+{"name":"stoma","tries":[{"seen":"a green circuit board with a hole in the middle","drawing":"633e0010"}]}
 {"name":"stone-axe","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"a grey stone or egg","drawing":"b02dbe3e"}]}
 {"name":"stone-carving","tries":[{"seen":"a metal safe or hatch","drawing":"c67ff77b"}]}
 {"name":"stopcock","tries":[{"seen":"a pipe with a red tap (valve)","drawing":"fe65f49f"},{"seen":"a tap / valve with a red handle","drawing":"28b45ca2"}]}
@@ -1053,7 +1075,6 @@
 {"name":"supermarket","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"suspension-bridge","tries":[{"seen":"a bridge over water","drawing":"9ea3755d"}]}
 {"name":"sweat-drop","tries":[{"seen":"a water droplet","drawing":"c3528227"}]}
-{"name":"sweet-shop","tries":[{"seen":"a shop front with a striped awning and a window of goods","drawing":"f7f78a26"}]}
 {"name":"swimming-cap","tries":[{"seen":"a red cap","drawing":"0eb6bb47"},{"seen":"swimming goggles","drawing":"54bf1912"}]}
 {"name":"swimming-trunks","tries":[{"seen":"orange shorts","drawing":"f2b8d46a"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"sycamore-seed","tries":[{"seen":"a seed sprouting leaves","drawing":"36a35aad"},{"seen":"not sure: maybe a seed or bean","drawing":"bc44b861"}]}
@@ -1168,6 +1189,7 @@
 {"name":"warthog","tries":[{"seen":"a hippo or wild boar","drawing":"b69e9e8d"}]}
 {"name":"wash-bag","tries":[{"seen":"a green-blue box or tray","drawing":"48dac609"}]}
 {"name":"wastepaper-bin","tries":[{"seen":"a bucket of popcorn with a piece dropped","drawing":"5bddea72"}]}
+{"name":"water-balloon","tries":[{"seen":"a water drop and a water splash","drawing":"a833008a"}]}
 {"name":"water-buffalo","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"a bull with horns behind a brick wall","drawing":"66023ddb"}]}
 {"name":"water-butt","tries":[{"seen":"a red and white pole with a green bin, not sure","drawing":"0fe7ef88"}]}
 {"name":"water-clock","tries":[{"seen":"a water well or tank with a bucket in a wooden frame","drawing":"3c3766b9"}]}
