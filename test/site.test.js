@@ -1285,7 +1285,10 @@ describe('waiting for a reel that is being made', () => {
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 0 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 1 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 1 of 6.', part: 0.5 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 3 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 4 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 4 of 6.', part: 0.75 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 9 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 6 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 6 of 6.', part: 1 }, 'never past the last scene');
-    assert.deepEqual(waitingFor({ state: 'recording' }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice. Not long now.', part: 0.75 }, 'a recorder that does not say how far it has got');
+    assert.deepEqual(waitingFor({ state: 'recording' }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice. Not long now.', part: 0.5 }, 'a recorder that does not say how far it has got, or not yet');
+    // the bar never goes back: from where the voice begins, every line recorded moves it on (flow round 1216c, Jade, Sean and Priti)
+    const parts = [{ state: 'queued' }, { state: 'recording' }, ...[0, 1, 2, 3, 4, 5].map((recorded) => ({ state: 'recording', lines: 6, recorded }))].map((play) => waitingFor(play).part);
+    assert.deepEqual(parts.map((part) => Math.round(part * 100)), [50, 50, 50, 58, 67, 75, 83, 92]);
     // enough is recorded to play, and it waits only for pictures nobody had, which are being drawn (Drawing, in My notes)
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 2, drawing: 2 }), { sign: 'DRAWING', words: 'Drawing 2\u00a0pictures for it. Not long now.', part: 0.5 + 0.5 * 2 / 6 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 6, drawing: 1 }), { sign: 'DRAWING', words: 'Drawing one\u00a0picture for it. Not long now.', part: 0.95 }, 'never the whole bar while it is not ready');

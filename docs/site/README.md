@@ -7754,3 +7754,24 @@ they were not checked by speech-to-text this time.
 | At 320 by 700 with the biggest letters, scrolled a little: before, while made and once ready (the box under the player went up 40 pixels); now, while made and once ready (nothing moves). |
 | --- |
 | ![Four pictures of a reel's player on a small phone. In each, Why the sky is blue in gold. First, before: Writing it: 2 scenes so far, Stop and change my question, and the steps, with the cream box's top near the foot. Second, before, ready: 0:42 under the name, Your reel is ready. Press Play to watch it., Back, Play, Next and Sound on two by two, and the cream box higher, with Ask more in sight. Third and fourth, now: the same, with the foot of the player and the cream box at the same height in both.](log/v378-nothing-moves-320.jpg) |
+
+### Version 379
+
+- **The bar under the picture moves on with every scene given its voice.** While a reel is
+  made, the bar under its picture fills as it goes, and never goes back: to about half while it
+  is written, then half the rest a scene at a time as its voice is added. But the service says
+  how many scenes there are only once the first has its voice, and until then the bar went to
+  three quarters; from there the count, half and a share for each scene done, could not move it
+  until more than half the scenes had their voice. So the bar leapt from 45 to 75 as the voice
+  began and stood still for the next 10 to 20 seconds while the words under it counted "scene 2
+  of 6", "scene 3 of 6": all three fresh markers of the round's real reels, made on the website's
+  own code (Jade, Sean and Priti), said the wait looked stuck. Now the voice begins at half, where
+  the count begins too, and the bar moves on as each scene is done. On the flow stand at four
+  times live's pace, at 390 by 844: before, 45, 75, 75, 75; now, 45, 50, 58. Marked by a fresh
+  marker on the pictures: Speed and Polish from 2 ("the bar leaps, then freezes for 12 seconds,
+  which is just what makes a parent on a phone think it has hung") to 4 ("it keeps moving and
+  matches the words"), still wanting a time in seconds.
+
+| As the writing ends, as the voice begins, and at scene 2 of 6, at 390 by 844: before (left three: 45, 75 and 75), and now (right three: 45, 50 and 58). |
+| --- |
+| ![Six pictures of a reel's player while it is made: Reelie at an easel, the strip of scenes, the yellow bar, How a volcano works and the words. Left three, before: Writing it: 6 scenes so far with the bar under half; Pixel Reel is adding the voice. Not long now. with the bar at three quarters; and the voice at scene 2 of 6 with the bar still at three quarters. Right three, now: the same words with the bar under half, at half, and a little past half.](log/v379-voice-bar.jpg) |
