@@ -186,15 +186,15 @@ describe('the room a new drawing has', () => {
   });
 
   it('is not limited for a thing only sent, nor where the widest drawing fits, nor in a scene that does not play', () => {
-    // an anvil with room to spare; one beside a house 27 across, with every spot taken so nothing can step aside; and one in a scene that never played
+    // a thing the bank never lists (so never drawn), with room to spare; one beside a house 27 across, with every spot taken so nothing can step aside; and one in a scene that never played
     const { raw, missing } = fill(reel(
-      stage([{ id: 'a', is: 'anvil', spot: 'left' }, { id: 'b', is: 'kettle', spot: 'right' }], [{ do: 'send', what: 'sextant', from: 'a', to: 'b' }]),
-      stage([{ id: 'c', is: 'anvil', spot: 'far-left' }, { id: 'h', is: 'house', spot: 'left' }, { id: 'k', is: 'kettle', spot: 'middle' }, { id: 't', is: 'tree', spot: 'right' }, { id: 'w', is: 'woman', spot: 'far-right' }]),
-      stage([{ id: 'c', is: 'anvil', spot: 'middle' }, { id: 'd', is: 'anvil', spot: 'middle' }])
+      stage([{ id: 'a', is: 'planimeter', spot: 'left' }, { id: 'b', is: 'kettle', spot: 'right' }], [{ do: 'send', what: 'pantograph', from: 'a', to: 'b' }]),
+      stage([{ id: 'c', is: 'planimeter', spot: 'far-left' }, { id: 'h', is: 'house', spot: 'left' }, { id: 'k', is: 'kettle', spot: 'middle' }, { id: 't', is: 'tree', spot: 'right' }, { id: 'w', is: 'woman', spot: 'far-right' }]),
+      stage([{ id: 'c', is: 'planimeter', spot: 'middle' }, { id: 'd', is: 'planimeter', spot: 'middle' }])
     ), bank);
-    assert.deepEqual(missing, ['anvil', 'sextant']);
-    assert.deepEqual(roomFor(raw, missing), { anvil: 18 }, 'the anvil as wide as there is beside the house; the sextant is only sent');
-    assert.deepEqual(roomFor(fill(reel(stage([{ id: 'a', is: 'anvil', spot: 'left' }])), bank).raw, ['anvil']), {});
-    assert.deepEqual(roomFor({ title: 'Not a reel' }, ['anvil']), {});
+    assert.deepEqual(missing, ['planimeter', 'pantograph']);
+    assert.deepEqual(roomFor(raw, missing), { planimeter: 18 }, 'the planimeter as wide as there is beside the house; the pantograph is only sent');
+    assert.deepEqual(roomFor(fill(reel(stage([{ id: 'a', is: 'planimeter', spot: 'left' }])), bank).raw, ['planimeter']), {});
+    assert.deepEqual(roomFor({ title: 'Not a reel' }, ['planimeter']), {});
   });
 });
