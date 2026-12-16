@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, KEPT, keepReel, keptReels, keptSays, keptWords, reelPoster } from '../site/js/kept.js';
+import { forgetReel, isKept, KEEP_WORDS, KEPT, keepReel, keptReels, keptSays, keptWords, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -473,7 +473,9 @@ describe('a reel kept on the device', () => {
 
   it('has a button on its page, out of sight until the reel is ready and there is somewhere to keep it', () => {
     const page = sitePage('reel', ORIGIN, { values: { reelid: ID, reeltitle: 'Tea' } });
-    assert.match(page, /<button class="btn btn-paper btn-two" type="button" id="watch-keep" hidden><span class="on">Save<\/span><span>Take it off<\/span><\/button>/);
+    assert.match(page, /<button class="btn btn-paper btn-two" type="button" id="watch-keep" hidden><span class="on">Save to Your reels<\/span><span>Take it off<\/span><\/button>/);
+    // where it goes, as kept.js says it too: Save alone had fresh markers ask where to (flow round, 16 Dec 2026)
+    assert.equal(KEEP_WORDS, 'Save to Your reels');
     // what it says keeps its room from the first, as tall as the longest it says (keptSays, below)
     assert.match(page, /<div class="foot-says" data-room="Saved in Your reels on this computer\.">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
   });
@@ -482,7 +484,7 @@ describe('a reel kept on the device', () => {
     // "Remove it from this computer" was wider than "Keep it on this computer", and pushed Make another reel to a row
     // of its own, moving everything under it 45 pixels where the column is narrow (round 75, Jo)
     const kept = readFileSync(root('site/js/kept.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(kept, /keepIt\.textContent = 'Save';\n {2}takeIt\.textContent = 'Take it off';/);
+    assert.match(kept, /keepIt\.textContent = KEEP_WORDS;\n {2}takeIt\.textContent = 'Take it off';/);
     assert.match(kept, /const show = \(\) => \{ keepIt\.classList\.toggle\('on', !kept\); takeIt\.classList\.toggle\('on', kept\); \};/);
     assert.match(kept, /if \(button\.children\.length !== 2\) \{/, 'a page kept from before has them made');
     assert.doesNotMatch(kept, /button\.textContent =/, 'never its words wholesale, which would take both away');

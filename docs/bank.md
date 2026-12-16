@@ -122,10 +122,10 @@ Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, wh
 2. The drawing is checked for faults, and sent back once to be mended if it has any.
 3. A second Claude (`claude-sonnet-5-5`) is shown the drawing without its name and says what
    it is. If it does not name the thing (by its name, or a word the lists find it by), the
-   drawing is made again, told what it was taken for, and looked at again: twice at most at
-   medium effort, three times at high. Olly liked these drawings best of nine ways to draw in
+   drawing is made again, told what it was taken for, and looked at again: twice at most.
+   Olly liked these drawings best of nine ways to draw in
    a blind test (the effort lab, 15 Dec 2026), where more goes mattered more than more thought.
-4. The picture takes its card's place in the reel. At medium effort the reel waits for each
+4. The picture takes its card's place in the reel. The reel waits for each
    picture to be checked, 20 seconds at most, about when Peter's first line is ready:
    known without its name, or else drawn again, told what it was taken for. Nobody watching
    is shown a drawing before then. A drawing known at its first go takes about 15 seconds;
@@ -133,10 +133,8 @@ Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, wh
    drawn once, and an ion taken for "a lion" was shown as a lion until the finished reel had
    the one drawn again (flow round 1216c, 16 Dec 2026). A drawing nobody knew even the last
    time still goes in: a fresh reader took a plain card moving in its place for a broken
-   picture (the same round). At high effort the reel waits for the last and best of each.
-   Either way it waits only so long: after that, at medium, a picture still being checked
-   keeps its card until the finished reel, which has it; at high, it goes in as it was first
-   drawn. One not drawn at all keeps its card.
+   picture (the same round). It waits only so long: after that, a picture still being checked
+   keeps its card until the finished reel, which has it. One not drawn at all keeps its card.
 
 A drawing is often wider than its card, so two cards that stood side by side may no longer
 fit. Before anything is drawn, the service works out how wide each new thing may be where it
@@ -156,12 +154,6 @@ the drawing as it was drawn. One wide drawing never costs a whole reel, nor its 
 In the effort lab of 15 Dec 2026 seven drawings were left out as too wide in 27 reels; every
 one of them now goes in (`test/fixtures/white-cards.json`).
 
-At high effort the drawer is also told what the picture is for: the thing's label and the
-name of the scene it is first in ("Air tank, in a scene called Blowing the tanks"), so a
-valve in a reel about radiators is a radiator's. That picture is the reel's own and is never
-kept: the bank holds a thing as it is by itself, and nothing shaped by one reel's words is
-handed to another.
-
 A picture that was known without its name is kept for every later reel, in the store beside
 the reels (`bank/drawn/<name>.json`), kept for good.
 Only a name and a drawing are kept, never anything of the reel it was drawn for, and only a
@@ -178,18 +170,17 @@ lab, and its trebuchet was left a card). What the library or the bank has never 
 place: only what nobody has a picture of is drawn. Whatever the drawer will not or cannot
 draw keeps its card.
 
-How much is drawn is the reel's **drawing effort** (`DRAWS` in `service/drawer.mjs`):
-
-| Effort | What is drawn | The reel waits for | Costs about |
-| --- | --- | --- | --- |
-| `low` | Nothing: only pictures there are already. A missing thing keeps its card. | nothing | nothing |
-| `medium` (unless said) | Up to 6 missing things (a person gives its place to the next), each drawn again up to twice if it was not known. | each picture checked (known, or drawn again): 20 seconds at most, about as long as the wait for Peter's first line | about 7 US cents a picture |
-| `high` | Up to 10, each for the scene it is in, with up to three more goes. None is kept in the bank. | the last and best of each: 90 seconds at most | 7 to 20 US cents a picture |
-
-A visitor chooses it under the box beside a reel: **Drawing**, Low, Medium or High, Medium
-unless chosen, kept on their device (`EFFORTS` in `site/js/given.js`, sent to `/try` as
-`effort` when it is not Medium). The home page's box has no choice, so a first reel is drawn
-at Medium. A reel made through the connector is drawn at medium.
+Every reel is drawn the one way (`DRAW` in `service/drawer.mjs`), whoever made it and however:
+up to 6 missing things (a person gives its place to the next), each drawn again up to twice
+if it was not known, the reel waiting for each to be checked, 20 seconds at most, about as
+long as the wait for Peter's first line, at about 7 US cents a picture. Nobody chooses how
+much is drawn. A visitor once could, under the box beside a reel (Drawing: Low, Medium or
+High), and all five visitors of a usability test stopped on it, four asking whether the most
+cost money (12 Dec 2026); High drew each thing for its scene, and so kept none of them in the
+bank. With the bank, and a blind test that said how hard to draw, Olly took the choice away
+(16 Dec 2026): what the library or the bank has is used, and what it lacks is drawn and kept
+for the next reel. An `effort` sent to `/try` by a page or a button from before then is
+ignored.
 
 Tried on the real service on 11 Dec 2026: "How does a submarine dive?" had its submarine
 and its gas cylinder drawn and was played 16 seconds after it was asked for, 2 seconds after

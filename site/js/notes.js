@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, EFFORT_KEPT, EFFORT_SAYS, EFFORTS, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, readEffort, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService } from './hearing.js';
 import { readNarrator } from './voice.js';
@@ -306,16 +306,14 @@ const LANGUAGE = 'pixelreel-language';
  * What to send to make a reel from `notes` (notesOf): the next reel after reel `id`, or with
  * `first`, a first reel from the home page, read by whoever was chosen on this device, in the
  * language chosen last (the service keeps a reel it follows in that reel's own). `data` is the
- * photo or PDF given with them, if there is one: its bytes in base64. `effort` is how much
- * drawing was chosen (EFFORTS in given.js): it is sent only when it is not Medium.
+ * photo or PDF given with them, if there is one: its bytes in base64.
  */
-export function noteRequest(id, notes, { first = false, storage = null, data = null, effort = 'medium' } = {}) {
+export function noteRequest(id, notes, { first = false, storage = null, data = null } = {}) {
   const clipped = data ? { file: { data } } : {};
-  const drawn = effort === 'low' || effort === 'high' ? { effort } : {};   // how much drawing, where it is not the usual (Drawing, under the box)
-  if (!first) return { next: id, notes, ...clipped, ...drawn };
+  if (!first) return { next: id, notes, ...clipped };
   let language = null;
   try { language = storage?.getItem(LANGUAGE) || null; } catch { /* nothing kept */ }
-  return { notes, ...clipped, ...(language && language !== 'english' ? { language } : {}), ...(storage && readNarrator(storage) ? { narrator: readNarrator(storage) } : {}), ...drawn };
+  return { notes, ...clipped, ...(language && language !== 'english' ? { language } : {}), ...(storage && readNarrator(storage) ? { narrator: readNarrator(storage) } : {}) };
 }
 
 /**
@@ -449,7 +447,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const tries = [...trying?.querySelectorAll('button[data-try-note]') ?? []];
   const turn = document.getElementById('mynotes-turn'), turnSays = document.getElementById('mynotes-try-says');   // other things to try
   const paper = document.getElementById('mynotes-paper'), globe = document.getElementById('mynotes-link'), crossed = document.getElementById('mynotes-cross');
-  const draws = [...document.querySelectorAll('#mynotes-draw input')];   // Drawing: Low, Medium, High, where the service draws
   const storage = deviceStorage();
   const most = first ? TEXT_MAX : NOTE_MAX;
   const kept = keptAs(readNotes(storage, id), { first });   // what was left in it last time
@@ -461,8 +458,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let clipped = null;     // the photo or PDF given with it: { file, type, name, thumb }
   let listening = null;   // the microphone, while it is on
   let micBusy = false;    // while the browser asks whether it may be used, and while the last words said are written down
-  let chosen = 'medium';      // Drawing: how much the next reel gets (EFFORTS in given.js)
-  let toldDrawing = false;    // while what the box says is what the choice of Drawing said
   // the things to try, offered whatever is in the box, once a reel cannot be made of it (offerReady); and what the
   // visitor had in the box while one of them is picked over it, to come back when it is taken out again
   let offering = false, aside = null;
@@ -503,9 +498,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const refused = words && cannotRead(box.value);
     if (refused) says.textContent = refused;
     else if (UNREAD_SAYS.includes(says.textContent)) says.textContent = '';
-    // what a choice of Drawing said goes with the next thing done in the box: it was about the choice, and is read by then
-    if (toldDrawing && says.textContent === EFFORT_SAYS[chosen]) says.textContent = '';
-    toldDrawing = false;
     // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable || micBusy;
@@ -790,10 +782,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
     // it (NOTE_MAX, as the box beside a reel takes): a reel of its own then, as the service would turn it away
     const follows = more && notes.every((note) => note.length <= NOTE_MAX) ? more : null;
-    step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(draws.length ? { drawing: drawing() } : {}), ...(follows ? { more: true } : {}) });
+    step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(follows ? { more: true } : {}) });
     try {
       const data = clip ? await base64Of(clip.file) : null;
-      const asked = follows ? noteRequest(follows.id, notes, { data, effort: drawing() }) : noteRequest(id, notes, { first, storage, data, effort: drawing() });
+      const asked = follows ? noteRequest(follows.id, notes, { data }) : noteRequest(id, notes, { first, storage, data });
       const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(asked) });
       const answer = await res.json().catch(() => ({}));
       if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true });
@@ -851,28 +843,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (document.readyState === 'complete') show();
     else addEventListener('load', show, { once: true });
   }
-  // Drawing: how much the next reel gets, kept on this device and the same under every box. The one chosen is marked
-  // by what the page itself says (data-draw, site.css), which boot.js has said already before the page was drawn, so
-  // someone who chose High does not see Medium first. Choosing one says what it does, and makes nothing.
-  chosen = draws.length ? readEffort(storage) : 'medium';
-  const drawing = () => chosen;
-  const showDrawing = () => {
-    document.documentElement.dataset.draw = chosen;
-    for (const one of draws) one.checked = one.value === chosen;
-  };
-  if (draws.length) showDrawing();
-  for (const one of draws) {
-    one.addEventListener('change', () => {
-      if (!one.checked || !EFFORTS.includes(one.value)) return;
-      chosen = one.value;
-      try { storage?.setItem(EFFORT_KEPT, chosen); } catch { /* nowhere to keep it: it holds for this page */ }
-      showDrawing();
-      says.textContent = EFFORT_SAYS[chosen];
-      toldDrawing = true;
-      step('drawing_chosen', { drawing: chosen });
-    });
-  }
-
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at: the reel waits for it
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

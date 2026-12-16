@@ -24,8 +24,9 @@ its own model and effort, as the service does, unless `--model` names another. A
 has no picture of is first set beside the pictures named in its own words, as the service does,
 and Claude Haiku says if one shows the same thing (`service/match.mjs`, about a hundredth of a cent
 a reel, kept in its `bank.matched` and `bank.matchCents`); one that is not is shown as the plain card
-that stands for it, and `--draw medium` (or `high`) has it drawn as the service draws it, at 2 to 3
-US cents more a picture.
+that stands for it, and `--draw` has it drawn as the service draws it, at about 7 US cents more a
+picture. (Runs before 16 Dec 2026 named how much: `--draw medium`, the one way the service draws
+now, or `high`.)
 `sheet` draws each scene as it stands near the end of its line, at the picture's own size.
 
 Keep the topics as they are: a run is only worth comparing with another on the same words.

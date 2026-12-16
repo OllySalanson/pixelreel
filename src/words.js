@@ -4,68 +4,71 @@
 // are the few around it. Data only. English is what everything falls back to. The other
 // languages were written without anyone who speaks them reading them over.
 
-/** The words of the player itself. */
+/**
+ * The words of the player itself. The Sound key says what a press does: soundOff while the sound is on, soundOn while it
+ * is off ("Sound: on" was read as a state by some and as a button by others, flow round of 16 Dec 2026).
+ */
 export const WORDS = {
   english: {
     play: 'Play', pause: 'Pause', replay: 'Replay', again: 'Play again', back: 'Back', next: 'Next',
-    soundOn: 'Sound: on', soundOff: 'Sound: off', press: 'Press Play', scene: 'Scene {n} of {of}',
+    soundOff: 'Turn sound off', soundOn: 'Turn sound on', press: 'Press Play', scene: 'Scene {n} of {of}',
     pictures: 'Pictures for: {title}', dot: 'Scene {n}: {title}', position: 'Position in the reel', where: '{at} of {total}, scene {n}: {title}',
     intro: 'Sound will start. Use Next and Back any time.',
-    quiet: 'The sound is off. Press Sound to have it read aloud. Use Next and Back any time.',
+    quiet: 'The sound is off. Turn it on to have it read aloud. Use Next and Back any time.',
     still: 'This line is still being recorded. It plays in a moment.',
     device: "Read in this device's own voice. For our storyteller's warm recorded voice, add Pixel Reel to Claude: {link}"
   },
   french: {
     play: 'Lire', pause: 'Pause', replay: 'Revoir', again: 'Revoir', back: 'Retour', next: 'Suivant',
-    soundOn: 'Son : oui', soundOff: 'Son : non', press: 'Appuyez sur Lire', scene: 'Scène {n} sur {of}',
+    soundOff: 'Couper le son', soundOn: 'Activer le son', press: 'Appuyez sur Lire', scene: 'Scène {n} sur {of}',
     pictures: 'Images pour : {title}', dot: 'Scène {n} : {title}', position: 'Position dans le reel', where: '{at} sur {total}, scène {n} : {title}',
     intro: 'Le son va démarrer. Utilisez Suivant et Retour à tout moment.',
-    quiet: "Le son est coupé. Appuyez sur Son pour l'entendre à voix haute. Utilisez Suivant et Retour à tout moment.",
+    quiet: "Le son est coupé. Activez-le pour l'entendre à voix haute. Utilisez Suivant et Retour à tout moment.",
     still: "Cette phrase est encore en cours d'enregistrement. Elle arrive dans un instant.",
     device: 'Lu avec la voix de cet appareil. Pour la voix enregistrée de notre conteur, ajoutez Pixel Reel à Claude : {link}'
   },
   german: {
     play: 'Start', pause: 'Pause', replay: 'Nochmal', again: 'Nochmal', back: 'Zurück', next: 'Weiter',
-    soundOn: 'Ton: an', soundOff: 'Ton: aus', press: 'Start drücken', scene: 'Szene {n} von {of}',
+    soundOff: 'Ton ausschalten', soundOn: 'Ton einschalten', press: 'Start drücken', scene: 'Szene {n} von {of}',
     pictures: 'Bilder zu: {title}', dot: 'Szene {n}: {title}', position: 'Position im Reel', where: '{at} von {total}, Szene {n}: {title}',
     intro: 'Der Ton startet gleich. Weiter und Zurück gehen jederzeit.',
-    quiet: 'Der Ton ist aus. Drücken Sie Ton, dann wird vorgelesen. Weiter und Zurück gehen jederzeit.',
+    quiet: 'Der Ton ist aus. Schalten Sie ihn ein, dann wird vorgelesen. Weiter und Zurück gehen jederzeit.',
     still: 'Dieser Satz wird noch aufgenommen. Er kommt gleich.',
     device: 'Mit der Stimme dieses Geräts vorgelesen. Für die aufgenommene Stimme unseres Erzählers fügen Sie Pixel Reel zu Claude hinzu: {link}'
   },
   spanish: {
     play: 'Reproducir', pause: 'Pausa', replay: 'Repetir', again: 'Repetir', back: 'Atrás', next: 'Siguiente',
-    soundOn: 'Sonido: sí', soundOff: 'Sonido: no', press: 'Pulsa Reproducir', scene: 'Escena {n} de {of}',
+    soundOff: 'Silenciar', soundOn: 'Activar sonido', press: 'Pulsa Reproducir', scene: 'Escena {n} de {of}',
     pictures: 'Imágenes de: {title}', dot: 'Escena {n}: {title}', position: 'Posición en el reel', where: '{at} de {total}, escena {n}: {title}',
     intro: 'El sonido va a empezar. Usa Siguiente y Atrás cuando quieras.',
-    quiet: 'El sonido está apagado. Pulsa Sonido para oírlo en voz alta. Usa Siguiente y Atrás cuando quieras.',
+    quiet: 'El sonido está apagado. Actívalo para oírlo en voz alta. Usa Siguiente y Atrás cuando quieras.',
     still: 'Esta frase todavía se está grabando. Llega en un momento.',
     device: 'Leído con la voz de este dispositivo. Para la voz grabada de nuestro narrador, añade Pixel Reel a Claude: {link}'
   },
   italian: {
     play: 'Riproduci', pause: 'Pausa', replay: 'Rivedi', again: 'Rivedi', back: 'Indietro', next: 'Avanti',
-    soundOn: 'Audio: sì', soundOff: 'Audio: no', press: 'Premi Riproduci', scene: 'Scena {n} di {of}',
+    soundOff: 'Disattiva audio', soundOn: 'Attiva audio', press: 'Premi Riproduci', scene: 'Scena {n} di {of}',
     pictures: 'Immagini per: {title}', dot: 'Scena {n}: {title}', position: 'Posizione nel reel', where: '{at} di {total}, scena {n}: {title}',
     intro: "L'audio sta per partire. Usa Avanti e Indietro quando vuoi.",
-    quiet: "L'audio è spento. Premi Audio per sentirlo ad alta voce. Usa Avanti e Indietro quando vuoi.",
+    quiet: "L'audio è spento. Attivalo per sentirlo ad alta voce. Usa Avanti e Indietro quando vuoi.",
     still: 'Questa frase è ancora in registrazione. Arriva tra un attimo.',
     device: 'Letto con la voce di questo dispositivo. Per la voce registrata del nostro narratore, aggiungi Pixel Reel a Claude: {link}'
   },
   portuguese: {
     play: 'Iniciar', pause: 'Pausa', replay: 'Rever', again: 'Rever', back: 'Voltar', next: 'Seguinte',
-    soundOn: 'Som: sim', soundOff: 'Som: não', press: 'Toque em Iniciar', scene: 'Cena {n} de {of}',
+    soundOff: 'Desativar som', soundOn: 'Ativar som', press: 'Toque em Iniciar', scene: 'Cena {n} de {of}',
     pictures: 'Imagens de: {title}', dot: 'Cena {n}: {title}', position: 'Posição no reel', where: '{at} de {total}, cena {n}: {title}',
     intro: 'O som vai começar. Use Seguinte e Voltar quando quiser.',
-    quiet: 'O som está desligado. Toque em Som para ouvir em voz alta. Use Seguinte e Voltar quando quiser.',
+    quiet: 'O som está desligado. Ative-o para ouvir em voz alta. Use Seguinte e Voltar quando quiser.',
     still: 'Esta frase ainda não foi gravada. Chega num instante.',
     device: 'Lido com a voz deste aparelho. Para a voz gravada do nosso narrador, adicione o Pixel Reel ao Claude: {link}'
   },
   dutch: {
     play: 'Afspelen', pause: 'Pauze', replay: 'Opnieuw', again: 'Opnieuw', back: 'Terug', next: 'Volgende',
-    soundOn: 'Geluid: aan', soundOff: 'Geluid: uit', press: 'Druk op Afspelen', scene: 'Scène {n} van {of}',
+    soundOff: 'Geluid uitzetten', soundOn: 'Geluid aanzetten', press: 'Druk op Afspelen', scene: 'Scène {n} van {of}',
     pictures: 'Beelden bij: {title}', dot: 'Scène {n}: {title}', position: 'Positie in de reel', where: '{at} van {total}, scène {n}: {title}',
     intro: 'Het geluid gaat beginnen. Gebruik Volgende en Terug wanneer je wilt.',
-    quiet: 'Het geluid staat uit. Druk op Geluid om het te laten voorlezen. Gebruik Volgende en Terug wanneer je wilt.',
+    quiet: 'Het geluid staat uit. Zet het aan om het te laten voorlezen. Gebruik Volgende en Terug wanneer je wilt.',
     still: 'Deze zin wordt nog opgenomen. Hij komt zo.',
     device: 'Voorgelezen met de stem van dit apparaat. Voor de opgenomen stem van onze verteller voegt u Pixel Reel toe aan Claude: {link}'
   }

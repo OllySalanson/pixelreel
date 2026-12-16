@@ -4,7 +4,7 @@
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
-import { BOX_ASKS, DOCX_TYPE, EFFORT_WORDS, EFFORTS, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
@@ -269,6 +269,22 @@ export function spriteSvg(rows, { colours = {}, scale = 4 } = {}) {
 const FULL_ICONS = '<svg class="ico on" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="M0 0h3v1h-2v2h-1zM6 0h3v3h-1v-2h-2zM0 6h1v2h2v1h-3zM8 6h1v3h-3v-1h2z"/></svg>' +
   '<svg class="ico" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="M2 0h1v3h-3v-1h2zM6 0h1v2h2v1h-3zM0 6h3v3h-1v-2h-2zM6 6h3v1h-2v2h-1z"/></svg>';
 
+/**
+ * What the Sound key says: what a press does, never how the sound is. "Sound on" was read as a state by some fresh markers
+ * and as a button by others (flow round, 16 Dec 2026). The first while the sound is on, the second while it is off, each
+ * with a picture of the sound as it is (SOUND_ICONS); player.js shows the one that fits, and boot.js before it wakes.
+ */
+export const SOUND_WORDS = { on: 'Turn sound off', off: 'Turn sound on' };
+
+/** The Sound key's words, all but the first in a part of their own, which goes under it where four keys share a row only so (pairKeys, player.js). */
+const soundHtml = (words) => words.replace(/ (.*)/, ' <span>$1</span>');
+
+/** A speaker with its sound coming out, while the sound is on; with a cross where the sound was, while it is off. */
+const SOUND_ICONS = {
+  on: ['....X.....', '...XX...X.', '..XXX.X..X', 'XXXXX..X.X', 'XXXXX..X.X', 'XXXXX..X.X', 'XXXXX..X.X', '..XXX.X..X', '...XX...X.', '....X.....'],
+  off: ['....X.....', '...XX.....', '..XXX.....', 'XXXXX.X..X', 'XXXXX..XX.', 'XXXXX..XX.', 'XXXXX.X..X', '..XXX.....', '...XX.....', '....X.....']
+};
+
 const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z"/></svg>';
 
 /**
@@ -325,7 +341,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <button class="reel-back" type="button"${keyOff}>Back</button>
     <button class="reel-play" type="button"${keyOff}><span class="on">Play</span><span>Pause</span><span>Again</span></button>
     <button class="reel-next" type="button"${keyOff}>Next</button>
-    <button class="reel-sound" type="button" aria-pressed="true"${keyOff}><span class="on">Sound on</span><span>Sound off</span></button>${waiting ? `
+    <button class="reel-sound" type="button"${keyOff}><span class="on">${keyIcon(SOUND_ICONS.on)}${soundHtml(SOUND_WORDS.on)}</span><span>${keyIcon(SOUND_ICONS.off)}${soundHtml(SOUND_WORDS.off)}</span></button>${waiting ? `
     ${stepsHtml(stepOf({ state: waiting.state }))}` : ''}
   </div>
   <noscript><p class="reel-off">This reel needs JavaScript switched on to play.</p></noscript>
@@ -449,18 +465,15 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
  * (nothing a visitor picks makes a reel by itself: Olly, 26 Nov 2026). TRY_MORE wait under them, out of sight, for
  * someone who has made a reel of one already, or who presses the arrow round at the end of Try one's row: that shows the
  * next ones instead, and makes nothing (Olly, 12 Dec 2026). What it shows is said, out of sight, to a screen reader.
- * Where the service draws the pictures it lacks (`draws`), a line of three under the box beside a reel says how much
- * drawing the next reel gets: Low, Medium or High (EFFORTS in given.js), Medium unless chosen (Olly, 11 Dec 2026). They
- * are radio buttons, so the arrow keys move between them and a screen reader says "Drawing, Medium, 2 of 3", and
- * choosing one makes nothing. The home page's box has none, so a first reel is drawn at Medium: all five visitors of a
- * usability test stopped on it before their first reel, and four asked whether High cost money (12 Dec 2026). Beside a
- * reel, someone has seen what Medium draws.
- * Straight under the box and what it says (and under Drawing beside a reel), the three promises (PROMISES), labels in
+ * How much is drawn is chosen by nobody: Drawing (Low, Medium, High) under the box beside a reel had all five visitors of a
+ * usability test stop on it, four asking whether the most cost money (12 Dec 2026), and with the bank and a blind test of
+ * how to draw, every reel is drawn one way (Olly, 16 Dec 2026; DRAW in service/drawer.mjs).
+ * Straight under the box and what it says, the three promises (PROMISES), labels in
  * one line: the wary looked for them at the moment of making and found them three to six screens down the home page, or
  * not at all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo, Maureen). Beside a reel only whoever
  * was sent it sees them (`mynotes-own`, as boot.js says).
  */
-export function notesHtml(first = false, { shown = false, draws = false, again = ' hidden' } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name])}</button>`;
@@ -476,13 +489,7 @@ export function notesHtml(first = false, { shown = false, draws = false, again =
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" hidden>
   </form>${first ? `
-  <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS} <span class="whole" id="mynotes-more-name"></span></span></label>` : ''}${draws && !first ? `
-  <div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">
-    <span class="mynotes-draw-title" id="mynotes-draw-title">Drawing</span>
-    <span class="mynotes-draw-set">
-      ${EFFORTS.map((effort) => `<label class="mynotes-draw-one"><input type="radio" name="mynotes-draw" value="${effort}"${effort === 'medium' ? ' checked' : ''}><span>${EFFORT_WORDS[effort]}</span></label>`).join('\n      ')}
-    </span>
-  </div>` : ''}
+  <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS} <span class="whole" id="mynotes-more-name"></span></span></label>` : ''}
   <p class="mynotes-says" id="mynotes-says" role="status"></p>
   <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know">
     ${PROMISES.map(([icon, words]) => `<li>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${words}</span></li>`).join('\n    ')}
@@ -520,7 +527,7 @@ function art(kind, name, scale, values = {}) {
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
-  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', draws: values.draws === 'on', again: values.againshown });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown });
   if (kind === 'peek') return peekHtml(name);
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -670,7 +677,8 @@ export function postersHtml({ links = false, except = null } = {}) {
  * the whole reel through once, with no sound, so that the first screen shows what comes back (all three markers of the
  * flow round marked the first screen down for showing no reel, 15 Dec 2026). Pressed, it plays over the page with its
  * sound, as any poster does (theatre.js). It is a reel made already, so playing it costs nothing, and the reel to watch
- * first, which the page asks for anyway. Phones keep the box alone, as Olly chose (site.css), and never draw it.
+ * first, which the page asks for anyway. Where the box is alone in its column (a phone), it is over the box, smaller, as Olly
+ * chose (16 Dec 2026), but for a phone 320 wide or bigger letters on one, which keep the box alone and never draw it (site.css).
  */
 export function peekHtml(name) {
   // it says it is an example where a poster says what kind of reel it is: a fresh marker took "Your pension letter" for
@@ -719,7 +727,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', draws: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, ...values };
+  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: Olly's, 11 Dec 2026)
@@ -735,7 +743,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), howreels: `${HOW[links.here === 'on' ? 'on' : 'off'].reel} site-how-more`, deletereel: links.here === 'on' ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time.' });
   // the questions on How it works, answered for a service that makes reels itself or not
   Object.assign(links, links.here === 'on'
-    ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save, and it plays with no internet.' }
+    ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' }
     : { needclaude: 'Yes. Claude writes the scenes, so you need a Claude account. The free plan works.', keepreel: 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.' });
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');

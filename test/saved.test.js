@@ -216,7 +216,7 @@ describe('the things to try, kept ready', () => {
     assert.equal(asked.length, 9, 'the writer was never asked');
     assert.equal(reels.queue.length, 0);
     assert.ok(await store.get(`saved/${keyOf(TRY_ONE[1])}/${entry.at}/reel.json`), 'the kept one is still there after theirs were deleted');
-    // the Drawing chosen makes no difference to a kept one: it has the most there is already
+    // an effort an old page still sends (Drawing: Low, Medium, High, gone since 16 Dec 2026) makes no difference
     assert.equal((await (await fetch(`${local}/r/${(await (await tryWith(local, { notes: [TRY_MORE[0]], effort: 'low' })).json()).id}/play.json`)).json()).state, 'ready');
     assert.equal(asked.length, 9);
   });
@@ -643,9 +643,8 @@ describe('a question somebody typed', () => {
     // what is kept: the reel under a hash, with the question's words tidied for one that means the same to be matched to it
     // (alike.mjs), and never the notes as typed or who asked
     const entry = JSON.parse(await store.get(`saved/${keyOf('why is the sky blue')}/entry.json`));
-    assert.deepEqual(Object.keys(entry), ['key', 'at', 'print', 'effort', 'made', 'question', 'title', 'scenes', 'seconds', 'topic']);
+    assert.deepEqual(Object.keys(entry), ['key', 'at', 'print', 'made', 'question', 'title', 'scenes', 'seconds', 'topic']);
     assert.equal(entry.question, 'why is the sky blue');
-    assert.equal(entry.effort, 'medium');
     for (const key of await store.list('saved')) assert.doesNotMatch(key, /notes|owner|status/);
     // the first asker's reel is theirs to delete, and the kept copy goes on answering
     assert.equal((await fetch(`${local}/r/${first.id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', 'x-reel-key': first.key } })).status, 200);
@@ -721,20 +720,14 @@ describe('a question somebody typed', () => {
     assert.ok(await changed.give(TRY_ONE[0]));
   });
 
-  it('is not given with less drawing than was asked for, and the one with more takes its place', async () => {
-    const { store, asked, server } = service('typed-effort', { kept: { typed: true }, general: () => true });
+  it('is given whatever drawing an old page asks for, as every reel is drawn the one way', async () => {
+    const { asked, server } = service('typed-effort', { kept: { typed: true }, general: () => true });
     const local = await listening(server);
     const ask = async (effort) => { await tryWith(local, { notes: ['Why is the sky blue?'], ...(effort ? { effort } : {}) }); await server.kept(); };
-    const kept = async () => JSON.parse(await store.get(`saved/${keyOf('Why is the sky blue?')}/entry.json`));
     await ask();
     await ask('low');
-    assert.equal(asked.length, 1, 'Low is glad of a Medium one');
     await ask('high');
-    assert.equal(asked.length, 2, 'High has its own made');
-    assert.equal((await kept()).effort, 'high');
-    await ask();
-    await ask('high');
-    assert.equal(asked.length, 2, 'and that one answers everybody');
+    assert.equal(asked.length, 1, 'the one kept answers everybody');
   });
 
   it('is kept only so many times in a day', async () => {
@@ -837,7 +830,7 @@ describe('a question that means the same as one kept', () => {
     assert.equal(JSON.parse(await store.get(`daybook/${day()}/${made.id}.json`)).kept, undefined);
   });
 
-  it('is not given one with less drawing than it asks for, nor one made by the reel maker as it was, and finds the kept ones after a restart', async () => {
+  it('is not given one made by the reel maker as it was, and finds the kept ones after a restart', async () => {
     const clock = { now: Date.UTC(2026, 11, 13) };
     const { judge, asked: checked } = judgeOf();
     const { asked, server } = service('alike-kept', { kept: { typed: true, judge, now: () => clock.now }, general: () => true });
@@ -847,7 +840,7 @@ describe('a question that means the same as one kept', () => {
     await server.kept();
     await tryWith(local, { notes: [typed], effort: 'high' });
     await server.kept();
-    assert.deepEqual([asked.length, checked.length], [2, 0], 'High has its own made: a Medium one is not even set beside it');
+    assert.deepEqual([asked.length, checked.length], [1, 1], 'an effort an old page sends changes nothing: it is given the one kept');
 
     // a service started afresh reads what is kept, and its words, from the store
     const [volcano, erupts] = PAIRS.same[2];
@@ -855,13 +848,13 @@ describe('a question that means the same as one kept', () => {
     await server.kept();
     const later = new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now });
     assert.ok(await later.give(erupts), 'matched by meaning after a restart');
-    assert.deepEqual(checked.map(({ before }) => before), [[tidy(volcano)]], 'set beside the kept question, tidied, and only the one like it');
+    assert.deepEqual(checked.slice(1).map(({ before }) => before), [[tidy(volcano)]], 'set beside the kept question, tidied, and only the one like it');
 
     clock.now += 400 * DAY;
     assert.ok(await new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now }).give(erupts), 'more than a year on, still given: nothing goes after 30 days');
     const changed = new Saved({ reels: server.saved.reels, print: 'another', typed: true, judge, now: () => clock.now });
     assert.equal(await changed.give(erupts), null, 'made by the reel maker as it was, nothing is given');
-    assert.equal(await changed.sweep(), 3);
+    assert.equal(await changed.sweep(), 2);
     assert.equal(changed.index.size, 0, 'and what is swept goes from the index');
   });
 });

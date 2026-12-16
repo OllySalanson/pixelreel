@@ -117,7 +117,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
 export const INTRO = 'Sound will start. Use Next and Back any time.';
 
 /** What the player says instead while the sound is off, as on a page with no recordings: it must not promise sound. */
-export const QUIET_INTRO = 'The sound is off. Press Sound to have it read aloud. Use Next and Back any time.';
+export const QUIET_INTRO = 'The sound is off. Turn it on to have it read aloud. Use Next and Back any time.';
 
 /** A plain title card, for scenes that do not draw their own picture. */
 export function defaultDraw(t, px, scene) {

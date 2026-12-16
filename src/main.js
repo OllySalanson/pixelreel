@@ -81,7 +81,12 @@ async function start() {
   $('back').textContent = words.back;
   $('next').textContent = words.next;
   [words.play, words.pause, words.replay].forEach((label, i) => { playBtn.children[i].textContent = label; });
-  [words.soundOn, words.soundOff].forEach((label, i) => { muteBtn.children[i].textContent = label; });
+  // the Sound key says what a press does, each of its words after a picture of the sound as it is (index.html), all but the
+  // first in a part of their own, which goes under it where that keeps the four keys on one row (pairKeys)
+  [words.soundOff, words.soundOn].forEach((label, i) => {
+    const said = muteBtn.children[i], [first, ...rest] = label.split(' ');
+    said.replaceChildren(said.querySelector('svg'), rest.length ? `${first} ` : first, ...(rest.length ? [Object.assign(document.createElement('span'), { textContent: rest.join(' ') })] : []));
+  });
   document.body.dataset.opens = reel.opens;
   $('heading').textContent = reel.title;
   $('note').textContent = reel.note;
@@ -205,8 +210,7 @@ async function start() {
       if (j === state.index) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
     });
     showLabel(playBtn, state.playing ? words.pause : state.ended ? words.replay : words.play);
-    showLabel(muteBtn, state.muted ? words.soundOff : words.soundOn);
-    muteBtn.setAttribute('aria-pressed', String(!state.muted));
+    showLabel(muteBtn, state.muted ? words.soundOn : words.soundOff);
     bigPlay.hidden = !(intro || state.ended);
     $('bigplay-label').textContent = state.ended ? words.again : words.play;
     paintCaption();
@@ -240,14 +244,22 @@ async function start() {
   // scrollbar (the buttons wrap onto a second row in a narrower player, say), the picture
   // shrinks a little more, but only when that makes the whole page fit: a window too short
   // for any size of player keeps the bigger picture and scrolls.
-  // Back, Play, Next and Sound share one row where they fit. Where they do not (a chat on a
-  // phone, longer words in another language, bigger letters), they go in two even rows of
-  // two, rather than leave Sound alone on a row under the other three.
+  // Back, Play, Next and Sound share one row where they fit, if need be with Sound's words on
+  // two lines (Turn, then sound off: stacked), as one row a line taller is shorter than two.
+  // Where they do not (a chat on a phone, longer words in another language, bigger letters),
+  // they go in two even rows of two, rather than leave Sound alone on a row under the other three.
   function pairKeys() {
     const controls = document.querySelector('.controls');
-    controls.classList.remove('paired');
-    const tops = new Set([...controls.querySelectorAll(':scope > button')].map((key) => key.offsetTop));
-    controls.classList.toggle('paired', tops.size > 1);
+    controls.classList.remove('stacked', 'paired');
+    // on one row where each overlaps the first from top to foot: they are centred in it, so a taller one starts higher
+    const keys = [...controls.querySelectorAll(':scope > button')];
+    const oneRow = () => keys.every((key) => key.offsetTop < keys[0].offsetTop + keys[0].offsetHeight && keys[0].offsetTop < key.offsetTop + key.offsetHeight);
+    if (oneRow()) return;
+    controls.classList.add('stacked');
+    if (oneRow()) return;
+    controls.classList.replace('stacked', 'paired');
+    // and in a pair, where Sound's words still take two lines, broken there too, not wherever they fall
+    if (muteBtn.offsetHeight > playBtn.offsetHeight + 2) controls.classList.add('stacked');
   }
 
   function fitCaption() {

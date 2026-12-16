@@ -66,8 +66,8 @@ npm run service
 | `PIXELREEL_MATCH_PER_DAY` | `1000` | How many reels the look is made for in a day, which bounds what it costs: about a fifth of a US cent a look. |
 | `PIXELREEL_MATCH_MODEL` | `claude-sonnet-5-5` | The model that looks, at low effort. Claude Haiku costs a tenth as much, but one match in six it made showed a near thing (`service/match.mjs`). |
 | `PIXELREEL_DRAW` | on, with the stage and a credential for the Claude API | `0` turns the drawer off: a thing the picture bank has no picture of keeps the plain card that stands for it. See [bank.md](bank.md). |
-| `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: about 7 US cents a picture at Medium. Past it, a missing thing keeps its card until tomorrow. |
-| `PIXELREEL_DRAW_MODEL` | `claude-sonnet-5-5` | The model that draws, as hard as each effort says (`DRAWS` in `service/drawer.mjs`). |
+| `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: about 7 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
+| `PIXELREEL_DRAW_MODEL` | `claude-sonnet-5-5` | The model that draws, as hard as `DRAW` in `service/drawer.mjs` says. |
 | `PIXELREEL_READY` | off (`1` in the image) | `1` has the service keep the reel of a typed question that is nobody's own for the next to ask it, and say at each start which of the home page's things to try are out of date. Those are made on Olly's Claude login with `npm run ready -- make`, never by the service; a kept one is handed out whether this is set or not. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
 It records one reel at a time, and carries on with any waiting after a restart. Stopping it
@@ -1009,13 +1009,10 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`pixelreel-notes:<id>`, and `pixelreel-notes:make` on the home page) as it is written,
   so a page left and come back to still has it, until Make it sends it. Nothing in it is
   sent before then.
-- **How much drawing.** Under the box beside a reel, Drawing: Low, Medium or High
-  (docs/bank.md, "When the bank has no picture"), Medium unless chosen, kept in the browser
-  (`pixelreel-draw`). The home page's box has none: a first reel is drawn at Medium.
-  Anything sent to `/try` as JSON may carry it as `effort` (`low` or `high`; anything else is
-  medium, never an error). It is the service's business, not Claude's: the writer is never
-  told. It is there only where the
-  service draws (`Reels.drawer`).
+- **How much drawing.** Nobody chooses: every reel is drawn the one way (`DRAW` in
+  `service/drawer.mjs`; docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
+  or High under the box beside a reel was taken away on 16 Dec 2026. An `effort` still sent
+  to `/try` by a page or a button from before then is ignored, never an error.
 - **The whole chain.** `POST /try` with `{ next, notes }` (and `file`, when something is
   clipped on). The new reel's status names the
   one it `follows`, and its notes are kept beside it (`notes.json`), so a reel made from
@@ -1220,9 +1217,6 @@ made, so the next to type it does not wait (`Saved.later`):
 - **How long.** Until the reel maker changes: one made by the reel maker as it was before
   (another print) is not given, and every start clears them (`sweep`). Nothing else removes
   them. (Until 13 Dec 2026 they also went 30 days after they were made, as reels did.)
-- **Drawing.** A kept reel says how much drawing it was made with. It is not given to
-  somebody who asked for more (High, of one made at Medium): theirs is made, and takes its
-  place. A thing to try is made at High, so it answers everybody.
 - **A brake.** At most 200 are kept in a day (`typedPerDay`, counted in
   `saved/made/<day>.json`).
 
@@ -1361,7 +1355,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered; `more`, true when it asked more about the reel just watched from the home page), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

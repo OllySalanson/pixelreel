@@ -138,7 +138,7 @@ export function createMatcher({ client = new Anthropic({ timeout: 10000, maxRetr
 /**
  * A few words on the scene each of `names` is first in, in a reel that has been handed its
  * pictures (fill in bank.mjs): its label there and the scene's title ("Fanning bee, in a
- * scene called Drying the nectar"), for the drawer to draw it for at high effort, and for the
+ * scene called Drying the nectar"), for the
  * look to judge by. A name on no stage has none.
  */
 export function scenesOf(raw, names) {

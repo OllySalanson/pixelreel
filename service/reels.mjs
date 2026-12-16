@@ -12,8 +12,8 @@ import { clipLookup, ReelError } from '../src/reel.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
 import { withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
-import { DRAWS } from './drawer.mjs';
-import { matchedIn, scenesOf } from './match.mjs';
+import { DRAW } from './drawer.mjs';
+import { matchedIn } from './match.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, plainName } from './daybook.mjs';
@@ -224,11 +224,10 @@ export class Reels {
    * `narrator` is who reads it, by first name: one of `narrators`, or Peter.
    * `wishes` are the things it wished the library had, and `topic` what it is about (one of
    * TOPICS in daybook.mjs): both are kept in the day book, and in its status for counting.
-   * `effort` is how much drawing it is given (EFFORTS in drawer.mjs): see pictured().
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
-  async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false, effort = 'medium' } = {}) {
-    const pictured = await this.pictured(given, effort);
+  async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
+    const pictured = await this.pictured(given);
     const { missing, unplaced, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
     const who = narrator && narrator !== 'peter' ? narrator : null;
@@ -264,31 +263,29 @@ export class Reels {
    * itself, from the picture bank (fill in bank.mjs): { raw, missing, unplaced, drawing }. `missing` are
    * the names the bank had no picture of, each with a plain card to stand for it, and `unplaced`
    * the places a stage named that nobody has, each such stage plain instead; `drawing`
-   * says which of them will be drawn while the reel is recorded, as { names, effort }, or is
-   * null when none will: `effort` is 'low' (only pictures there are already), 'medium' or
-   * 'high' (DRAWS in drawer.mjs), and nothing is drawn where the service has no drawer.
-   * `names` are as many as the effort draws (its `most`, the reel's drawing places), and `more`
+   * says which of them will be drawn while the reel is recorded, as { names }, or is null when
+   * none will, as where the service has no drawer. Every reel is drawn the one way (DRAW in
+   * drawer.mjs): `names` are as many as it draws (its `most`, the reel's drawing places), and `more`
    * the rest, in turn, for a place one of them gives up by turning out to be a person, who is
    * never drawn (drawMissing). A name with less room where it stands than the widest drawing
    * takes has it in `room`, in letters across, for the drawer to keep to (roomFor in
-   * layout.mjs). At high effort it has `about` too: for each name, a few words on the scene it
-   * is first in, for the drawer to draw it for. Before that, a name the bank lacks that is a
+   * layout.mjs). Before that, a name the bank lacks that is a
    * picture there is under another name ("flying bee" is the bee: matched()) is that picture,
    * and is not missing.
    */
-  async pictured(raw, effort = 'medium') {
+  async pictured(raw) {
     if (!this.bank || this.pictures === 'cards') return { raw, missing: [], unplaced: [], drawing: null };
     let { raw: filled, missing, unplaced = [] } = await this.bank.fill(raw);
     const matched = missing.length ? await this.matched(filled, missing) : null;
     if (matched?.size) ({ raw: filled, missing, unplaced = [] } = await this.bank.fill(raw, { matched }));
-    const how = this.drawer ? DRAWS[effort] : null, names = how ? missing.slice(0, how.most) : [];
+    const names = this.drawer ? missing.slice(0, DRAW.most) : [];
     if (!names.length) return { raw: filled, missing, unplaced, drawing: null };
-    const more = missing.slice(how.most), room = roomFor(filled, missing);
+    const more = missing.slice(DRAW.most), room = roomFor(filled, missing);
     return {
       raw: filled,
       missing,
       unplaced,
-      drawing: { names, effort, ...(more.length ? { more } : {}), ...(Object.keys(room).length ? { room } : {}), ...(effort === 'high' ? { about: scenesOf(filled, missing) } : {}) }
+      drawing: { names, ...(more.length ? { more } : {}), ...(Object.keys(room).length ? { room } : {}) }
     };
   }
 
@@ -467,12 +464,12 @@ export class Reels {
    * Throws a ReelError, leaving the reel still waiting to be written, if they have problems.
    * `language` is the language its words are in, for the narrator to read it in: one of
    * `languages`, or English; `narrator` is who reads it: one of `narrators`, or Peter;
-   * `effort` is how much drawing it is given (pictured()), and `searches` how many web searches its writer made, and `matched` what a
+   * `searches` how many web searches its writer made, and `matched` what a
    * check of whether a reel was kept for a question that meant the same cost, in cents (alike.mjs), for the day book. Null if the reel has gone, or is
    * no longer waiting for its scenes. A reel that looked something up on the web comes with `checked` (site/js/checked.js):
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
    */
-  async write(id, given, { language = null, narrator = null, effort = 'medium', searches = 0, matched = 0 } = {}) {
+  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0 } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
@@ -492,7 +489,7 @@ export class Reels {
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
     // the website's reels are all one format, the service's to name: one named wrongly ("pixelreel") is not written again for that
     const named = takes ? rest : given, formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
-    const pictured = await this.pictured(formatted, effort);
+    const pictured = await this.pictured(formatted);
     // a slip in where things stand is mended here, rather than the whole reel written again (layout.mjs)
     const { missing, unplaced, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
     if (unplaced.length) this.log(`${id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
@@ -825,40 +822,35 @@ export class Reels {
   /**
    * Draws the pictures reel `id` is waiting for (`drawing`, as pictured() gave it) while it is
    * recorded, each as wide as its `room` at most. Each takes the place of the card that stood for it; one that is known without
-   * its name is kept in the bank for every later reel, unless it was drawn for its scene
-   * (`drawing.about`, at high effort), which makes it this reel's own; and a name that turns
+   * its name is kept in the bank for every later reel; and a name that turns
    * out to be a person becomes the outline of one, and gives its drawing place to the next
    * name in `drawing.more`: a place is for a thing that is drawn. Gives { inTime, pictures }: `inTime` resolves once
-   * every picture is drawn and looked at, or the reel has waited as long as its effort allows
-   * (DRAWS in drawer.mjs), after which it may be played. What goes in is what its effort waits
-   * for: at medium, only a picture that has been checked (known without its name, or drawn
-   * again, told what it was taken for), so one still being checked when the wait is up keeps
-   * its card until the finished reel; at high, the last and best of each, and a picture still
-   * being looked at or drawn again when the wait is up goes in as it was first drawn. One not
+   * every picture is drawn and looked at, or the reel has waited as long as DRAW allows
+   * (drawer.mjs), after which it may be played. What goes in is only a picture that has been
+   * checked (known without its name, or drawn again, told what it was taken for), so one still
+   * being checked when the wait is up keeps its card until the finished reel. One not
    * drawn at all keeps its card. `pictures` are the
    * best there are so far, by name, late ones too: the finished reel has those. Never
    * throws. `inTurn(work, what)` runs work that changes the reel after whatever else is
    * changing it.
    */
   drawMissing(id, drawing, inTurn) {
-    const pictures = {}, how = DRAWS[drawing?.effort];
-    if (!how || !this.drawer || !drawing.names?.length) return { inTime: Promise.resolve(), pictures };
-    const asked = [...drawing.names], more = [...(drawing.more ?? [])], checked = how.waits === 'checked';
-    // at high effort, the first drawing of each stands in for it until a better one comes, should the wait be up before; at
-    // medium, never one nobody has checked: an ion taken for "a lion" was shown as one (flow round 1216c)
-    const onDraft = (name) => (checked ? () => {} : (picture) => { pictures[name] = picture; });
+    // a reel being drawn as the service changed may still say how much drawing it was given (`effort`): it is drawn the one way
+    const pictures = {};
+    if (!this.drawer || !drawing?.names?.length) return { inTime: Promise.resolve(), pictures };
+    const asked = [...drawing.names], more = [...(drawing.more ?? [])];
     /** Draws `name` in one of the reel's drawing places; a person gives the place to the next in line. */
     const draw = async (name) => {
       let person = false;
       try {
-        const about = drawing.about?.[name] ?? '', room = drawing.room?.[name];
-        const made = await this.drawer(name, { effort: drawing.effort, about, ...(room ? { room } : {}), onDraft: onDraft(name) });
+        // never one nobody has checked goes in: an ion taken for "a lion" was shown as one (flow round 1216c)
+        const room = drawing.room?.[name];
+        const made = await this.drawer(name, room ? { room } : {});
         if (made?.person) { pictures[name] = 'person'; person = true; }
         if (!made?.picture) return;
         pictures[name] = made.picture;
-        // one drawn for a scene (high effort) is this reel's own: the bank keeps a thing as it is by itself, and nothing
-        // shaped by one reel's words is handed to another
-        if (made.known && !about) await this.bank.keep({ ...made.picture, name, seen: made.seen });
+        // and every one that is known is kept for the next reel that names it
+        if (made.known) await this.bank.keep({ ...made.picture, name, seen: made.seen });
       } catch (err) {
         this.log(`${id}: ${name} could not be drawn: ${err.stack ?? err}`);
       } finally {
@@ -870,13 +862,13 @@ export class Reels {
       }
     };
     const all = Promise.all(drawing.names.map((name) => draw(name)));
-    const inTime = Promise.race([all, this.wait(how.wait * 1000)]).then(() => inTurn(async () => {
+    const inTime = Promise.race([all, this.wait(DRAW.wait * 1000)]).then(() => inTurn(async () => {
       const raw = await this.reel(id);
       if (!raw || !(await this.status(id))) return;   // deleted meanwhile
       if (Object.keys(pictures).length) await this.put(id, 'reel.json', JSON.stringify(this.fitted(id, raw, pictures)));
       const late = asked.filter((name) => !Object.hasOwn(pictures, name));
       if (late.length) this.log(`${id}: not drawn in time, or not at all: ${late.join(', ')}`);
-      if (more.length) this.log(`${id}: no place left to draw ${more.join(', ')}: ${drawing.names.length} a reel at ${drawing.effort} effort`);
+      if (more.length) this.log(`${id}: no place left to draw ${more.join(', ')}: ${DRAW.most} a reel`);
       await this.update(id, { drawing: undefined });
     }, 'put its drawn pictures in'));
     return { inTime, pictures };

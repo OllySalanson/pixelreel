@@ -71,7 +71,6 @@ export function timeless(question) {
 }
 
 const SAVED = 'saved';
-const RANK = { low: 0, medium: 1, high: 2 };
 const waitFor = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 export class Saved {
@@ -101,7 +100,7 @@ export class Saved {
 
   /**
    * Every question a reel is kept for whose words are kept with it, by key: { key, words, question,
-   * effort, entry }. Read from the store once, the first time it is needed, and kept up to date as
+   * entry }. Read from the store once, the first time it is needed, and kept up to date as
    * reels are kept and go: the service is one copy (docs/deploy.md), and the one other thing that
    * changes them, build() on Olly's machine, only makes things to try again, which give() reads afresh.
    */
@@ -153,19 +152,19 @@ export class Saved {
   /**
    * A reel of the asker's own from the one kept for `question`, ready at once: its status,
    * with the `key` to delete it with. `notes` are what they asked, as they wrote it. Null if
-   * none is kept, so it is made the usual way: nor is one given that had less drawing than
-   * `effort` asks for, or a typed question's made by the reel maker as it was (which goes). With none kept
+   * none is kept, so it is made the usual way: nor is a typed question's made by the reel maker
+   * as it was (which goes; one kept when a visitor could choose less drawing was, as the drawer
+   * is part of the reel maker's print, printOf in server.mjs). With none kept
    * for its own words, one kept for a question that means the same is given (alike()), and
    * `onCheck(cents)` is told what a check of meaning cost when one was made and found none, for
    * the reel made instead to count it. Never throws.
    */
-  async give(question, { notes = [question], effort = 'medium', onCheck = () => {} } = {}) {
+  async give(question, { notes = [question], onCheck = () => {} } = {}) {
     try {
       let entry = await this.kept(question);
       if (entry && !this.fresh(entry)) { await this.gone(entry.key); entry = null; }
-      if (entry && (RANK[entry.effort ?? 'high'] ?? 2) < (RANK[effort] ?? 1)) return null;
       if (entry) return await this.reels.adopt(`${SAVED}/${entry.key}/${entry.at}`, entry, { notes, owned: true, kept: { match: 'same words' } });
-      const meant = await this.alike(question, effort);
+      const meant = await this.alike(question);
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? ((await this.entryAt(meant.entry.key)) ?? meant.entry) : null;
       if (now) return await this.reels.adopt(`${SAVED}/${now.key}/${now.at}`, now, { notes, owned: true, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } });
@@ -182,7 +181,7 @@ export class Saved {
    * reel could be made for anyone (no credit left), so their reel's page plays it at once instead of sending them back to
    * the home page, where the things to try had nothing to do with what they asked (flow round, 16 Dec 2026). Nearest is
    * the one sharing the most of its key words (wordsOf in alike.mjs); where as many are shared, a thing to try, in their
-   * order, before a question somebody typed. Only one kept with at least the usual drawing, as it is handed over (give()).
+   * order, before a question somebody typed. Only one that could be handed over (give()).
    * Claude is not asked: no reel could be made just then, and it is a nearest topic, not the same question. Null with
    * none sharing a key word: a reel about why cats knead blankets, offered to a parent asking about a school letter, was
    * marked a poor next step (flow round 1216d, Rosa), so the page only says the words are kept. Never throws.
@@ -190,7 +189,6 @@ export class Saved {
   async nearest(asked = '') {
     try {
       const mine = new Set(wordsOf(asked)), shared = (question) => wordsOf(question).filter((word) => mine.has(word)).length;
-      const enough = (entry) => this.fresh(entry) && (RANK[entry.effort ?? 'high'] ?? 2) >= RANK.medium;
       // the things to try as they are in the store now: they are made on another machine (build()), so the index may not know them
       const tried = await Promise.all(this.examples.map(async (question) => ((await this.kept(question)) ? question : null)));
       let best = null;
@@ -198,7 +196,7 @@ export class Saved {
         if (question && shared(question) > (best?.shared ?? 0)) best = { question, shared: shared(question) };
       });
       for (const one of (await this.indexed()).values()) {
-        if (!one.entry.example && enough(one.entry) && shared(one.question) > (best?.shared ?? 0)) best = { question: one.question, shared: shared(one.question) };
+        if (!one.entry.example && this.fresh(one.entry) && shared(one.question) > (best?.shared ?? 0)) best = { question: one.question, shared: shared(one.question) };
       }
       return best?.question ?? null;
     } catch (err) {
@@ -214,18 +212,17 @@ export class Saved {
   }
 
   /**
-   * The reel kept for a question that means the same as `question`, with at least the drawing
-   * `effort` asks for: { entry, cents } (what the check cost, 0 if none was needed), { cents }
+   * The reel kept for a question that means the same as `question`: { entry, cents } (what the check cost, 0 if none was needed), { cents }
    * when a check found none, or null when no check was made. Only where typed questions are
    * kept and there is a judge, and only for a question that is nobody's own and timeless by
    * rule, as one is that may be kept: the few kept questions most like it (likely() in
    * alike.mjs) are set beside it by Claude (the judge), and it is matched to one only if Claude
    * says it asks the same thing.
    */
-  async alike(question, effort = 'medium') {
+  async alike(question) {
     if (!this.typed || !this.judge || !impersonal(question) || !timeless(question)) return null;
     const index = await this.indexed(), mine = tidy(question);
-    const enough = (one) => one && this.fresh(one.entry) && (RANK[one.entry.effort ?? 'high'] ?? 2) >= (RANK[effort] ?? 1);
+    const enough = (one) => one && this.fresh(one.entry);
     const known = index.get(this.meant.get(mine));
     if (enough(known)) return { entry: known.entry, cents: 0 };   // found before, so not asked again
     const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== mine));
@@ -247,14 +244,14 @@ export class Saved {
    * nobody had a picture of and nobody could draw, which stand as plain cards. Null if the
    * reel is not ready.
    */
-  async keep(question, id, { example = false, effort = 'high' } = {}) {
+  async keep(question, id, { example = false } = {}) {
     const key = keyOf(question), at = String(this.now()), before = await this.kept(question);
     const of = await this.reels.lend(id, `${SAVED}/${key}/${at}`);
     if (!of) return null;
     const cards = plainCards(await this.reels.reel(id));
     // a thing to try is the site's own words; a typed question's are kept, tidied, for another that means the same to be
     // matched to it (alike()): it is nobody's own, by rule and by Claude, or it would not be kept at all
-    const entry = { key, at, print: this.print, effort, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question) }), ...of, ...(cards.length ? { cards } : {}) };
+    const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question) }), ...of, ...(cards.length ? { cards } : {}) };
     await this.store.put(`${SAVED}/${key}/entry.json`, JSON.stringify(entry));
     for (const old of await this.store.folders(`${SAVED}/${key}`)) {
       if (old !== at && old !== before?.at) await this.store.remove(`${SAVED}/${key}/${old}`);
@@ -328,19 +325,18 @@ export class Saved {
    * Keeps a visitor's reel `id` as the one for the `question` they typed, once it is recorded,
    * if the question is nobody's own (impersonal) and does not hang on what day it is
    * (timeless), and Claude said the same of the reel it wrote (`general`); and only where
-   * typed questions are kept, none is kept for it already with as much drawing, and not too
-   * many have been today. `effort` is the drawing it was
-   * made with. Their reel stays their own: what is kept is a copy. Does its work after
+   * typed questions are kept, none is kept for it already, and not too
+   * many have been today. Their reel stays their own: what is kept is a copy. Does its work after
    * returning (settled() waits for it), and never throws.
    */
-  later(question, id, { general = false, effort = 'medium' } = {}) {
+  later(question, id, { general = false } = {}) {
     if (!this.typed || !general || !impersonal(question) || !timeless(question)) return;
     const job = (async () => {
       const before = await this.kept(question);
-      if (before?.example || (this.fresh(before) && (RANK[before.effort ?? 'high'] ?? 2) >= (RANK[effort] ?? 1))) return;
+      if (before?.example || this.fresh(before)) return;
       const status = await this.finished(id);
       if (status?.state !== 'ready' || !(await this.allowed('typed', this.typedPerDay))) return;
-      if (await this.keep(question, id, { effort })) this.log(`saved: a typed question's reel is kept for the next to ask it (${status.scenes} scenes, ${status.seconds} seconds)`);
+      if (await this.keep(question, id)) this.log(`saved: a typed question's reel is kept for the next to ask it (${status.scenes} scenes, ${status.seconds} seconds)`);
     })().catch((err) => { this.log(`saved: a typed question's reel could not be kept: ${err.stack ?? err}`); }).finally(() => { this.keeping.delete(job); });
     this.keeping.add(job);
   }

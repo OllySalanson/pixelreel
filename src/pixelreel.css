@@ -62,10 +62,14 @@ button:hover { background: var(--btn-hi); }
 button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 button.big { background: var(--go); min-width: 116px; }
 /* a button whose words change stacks them all and shows one, so it is always as wide as the longest */
-button.labels { display: inline-grid; justify-items: center; }
+button.labels { display: inline-grid; justify-items: center; align-content: center; }   /* its words in its middle, made as tall as Sound (stacked) */
 button.labels > span { grid-area: 1 / 1; }
 button.labels > span:not(.on) { visibility: hidden; }
 button.big:hover { background: var(--go-hi); }
+/* the Sound key's words, each after a picture of the sound as it is: a speaker sounding, or crossed out */
+.controls.stacked > button { align-self: stretch; }   /* all as tall as Sound, then */
+.controls.stacked #mute > span > span { display: block; }   /* Turn, then sound off under it, where that keeps the keys on one row, or they take two lines anyway (main.js) */
+#mute svg { display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.125em; fill: currentColor; }
 .dots { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
 .dot { width: 16px; height: 16px; padding: 0; background: #33506e; border: 2px solid var(--cream); border-radius: 0; }
 .dots.many { gap: 4px; }
