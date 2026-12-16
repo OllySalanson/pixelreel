@@ -380,11 +380,23 @@ export function startWatching() {
   // anyone reading the page again (round 139, Lee, with a screen reader). Gone, it is not said: an emptied line says nothing
   root.addEventListener('reelplay', () => { if (says.textContent === readySaid) says.textContent = ''; });
 
+  // how tall a line under the picture is by itself, at their width: in their grid each is as tall as the tallest
+  const ownHeight = (p) => {
+    p.style.position = 'absolute';
+    p.style.width = `${p.parentElement.clientWidth}px`;
+    const tall = p.getBoundingClientRect().height;
+    p.style.position = p.style.width = '';
+    return tall;
+  };
   // said aloud to a screen reader only when it changes, not every time the service is asked
-  const say = (text) => {
+  const say = (text, plain = text) => {
     if (says.textContent !== text) says.textContent = text;
     // each sentence kept whole where it fits, as the page was drawn with them (wholeSentences)
-    words.replaceChildren(...wholeSentences(text).flatMap((sentence, i) => [...(i ? [' '] : []), Object.assign(document.createElement('span'), { className: 'whole', textContent: sentence })]));
+    const show = (line) => words.replaceChildren(...wholeSentences(line).flatMap((sentence, i) => [...(i ? [' '] : []), Object.assign(document.createElement('span'), { className: 'whole', textContent: sentence })]));
+    show(text);
+    // the words without their "Not long now." where with it they take more room than the rest keep (waitingWords): a
+    // line taller, everything under them moved down as it came, and up as the reel began
+    if (plain !== text && ownHeight(words) > Math.max(0, ...[...words.parentElement.children].filter((p) => p !== words && !p.hasAttribute('data-hush')).map(ownHeight)) + 0.5) show(plain);
   };
 
   // The same reel written again, simpler or shorter, where the service can write one itself:
@@ -523,7 +535,9 @@ export function startWatching() {
         playable(false);
         requestAnimationFrame(draw);
       } else if (calm()) requestAnimationFrame(draw);   // held still, the picture is drawn again only when there is news
-      say(stop?.hidden === false && stopSays ? stopSays : waitingFor(play, 0, draws.length).words);
+      const wait = waitingFor(play, 0, draws.length);
+      if (stop?.hidden === false && stopSays) say(stopSays);
+      else say(wait.words, wait.plain);
     }
     setTimeout(look, play.state === 'unreachable' ? AGAIN_MS * 2 : AGAIN_MS);
   }

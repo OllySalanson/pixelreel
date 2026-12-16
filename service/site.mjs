@@ -309,7 +309,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   <div class="reel-cap">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${[...(reel?.scenes ?? []).map((scene) => escapeHtml(scene.caption ?? '')), ...(waiting ? waitRoom(waiting.who) : [])].map((html) => `<p>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(keepStarts(HUSHED))}</p>` : ''}</div>${waiting ? `
+    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(keepStarts(HUSHED))}</p>` : ''}</div>${waiting ? `
     <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
@@ -351,7 +351,8 @@ const wholeHtml = (line) => wholeSentences(line).map((sentence) => `<span class=
 
 /**
  * All a made reel's page may say under its picture while it waits, read by `who`, and once it can be played, as markup:
- * the wait's words as watch.js says them, so the room kept for each is the room it takes.
+ * the wait's words as watch.js says them, so the room kept for each is the room it takes. Marked (data-wait), the player
+ * keeps them once the reel the page waited for opens, so the room stays as the wait had it (player.js, setWords).
  */
 const waitRoom = (who) => [...waitingWords(who).map(wholeHtml), ...[READY, ROOM, STILL].map((words) => escapeHtml(words))];
 
