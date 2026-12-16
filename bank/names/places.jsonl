@@ -1,0 +1,20 @@
+{"name":"laboratory","says":"a science laboratory: benches of flasks and test tubes, and shelves of bottles","words":["lab","science lab","science laboratory","chemistry lab","research lab","science room"]}
+{"name":"sports-stadium","says":"inside a sports stadium: a green pitch, stands full of people and floodlights","words":["inside a stadium","football pitch","football field","soccer pitch","rugby pitch","sports pitch","playing field","stadium"]}
+{"name":"workshop","says":"a workshop: a workbench, tools hung on the wall and a vice","words":["garage workshop","workbench","shed workshop","repair shop","art studio","craft workshop"]}
+{"name":"factory-floor","says":"inside a factory: a conveyor belt, big machines and pipes","words":["inside a factory","factory hall","production line","assembly line","warehouse floor","plant floor","factory","in a factory"]}
+{"name":"farmyard","says":"a farm: a red barn, a fence and fields","words":["on a farm","farm field","farmland","barnyard","farm fields","countryside farm","farm","at the farm"]}
+{"name":"film-studio","says":"a film studio: big lights on stands, a camera and a backdrop","words":["film set","movie set","tv studio","television studio","photo studio","on set"]}
+{"name":"concert-stage","says":"on stage: red curtains, spotlights and a dark hall","words":["on stage","theatre show","concert","music stage","school play","gig","show stage","stage"]}
+{"name":"outer-space","says":"outer space: a black sky full of stars, and a planet","words":["space","in space","deep space","the stars","night sky in space","among the stars"]}
+{"name":"inside-the-body","says":"inside the body: a red blood vessel with blood cells floating by","words":["bloodstream","inside a blood vessel","in the blood","inside the human body","inside body","in the body"]}
+{"name":"forest-path","says":"in a forest: tall tree trunks, a leafy roof and a path","words":["in the forest","in the woods","deep forest","forest floor","woodland path","in a wood"]}
+{"name":"riverside","says":"by a river: water flowing past, reeds and trees","words":["riverbank","by the river","lakeside","lake shore","by a lake","pond side"]}
+{"name":"bathroom","says":"a bathroom: tiled walls, a mirror and a towel rail","words":["toilet room","washroom","in the bathroom","shower room","loo"]}
+{"name":"chapel","says":"inside a church: tall coloured windows, arches and wooden pews","words":["inside a church","church inside","church hall","cathedral inside","place of worship","nave","in church"]}
+{"name":"gymnasium","says":"a sports hall: a wooden court with lines, a hoop and high windows","words":["gym","sports hall","basketball court","indoor court","school gym","netball court","badminton court"]}
+{"name":"throne-room","says":"a palace throne room: a throne, a red carpet, banners and pillars","words":["inside a palace","palace hall","royal hall","great hall","ballroom","castle hall","royal court"]}
+{"name":"recording-studio","says":"a recording studio: a mixing desk, a microphone and padded walls","words":["music studio","sound studio","radio studio","home studio","studio booth"]}
+{"name":"server-room","says":"a server room: rows of tall racks of computers with blinking lights","words":["computer room","server hall","in the cloud","machine room"]}
+{"name":"mountain-valley","says":"high in the mountains: snowy peaks, rocks and pine trees","words":["in the mountains","mountain path","mountain side","alps","high mountains","snowy mountains"]}
+{"name":"airfield","says":"at the airport: a runway, a control tower and a plane waiting","words":["at the airport","airport runway","airport apron","aircraft hangar","hangar","flight line"]}
+{"name":"courtroom","says":"a courtroom: the judge's high bench, wooden panels and a witness box","words":["in court","court case","trial","law courtroom","crown courtroom","tribunal"]}

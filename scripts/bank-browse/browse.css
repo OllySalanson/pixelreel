@@ -116,6 +116,11 @@ canvas { display: block; image-rendering: pixelated; flex: none; }
 .tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 4px 7px; border: 0; background: var(--card-pic); cursor: pointer; text-align: center; }
 .tile-pic { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: calc(var(--rows) * var(--px)); }
 .pic-px { width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); }
+/* a place is a whole scene (107 by 61): its tiles are as wide as one at the stage's own size, and it fills them */
+.tiles.is-places { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(107 * var(--px) + 8px)), 1fr)); }
+.tile.is-place .tile-pic { height: auto; }
+.pic-px.is-place { width: min(100%, calc(var(--w) * var(--px))); height: auto; }
+.tile.is-place .tile-empty { min-height: calc(61 * var(--px)); }
 .tile-name { font-size: 0.8125rem; line-height: 1.25; }
 .tile-name.is-long, .tile-empty.is-long { font-size: 0.6875rem; }
 .tile-empty { display: grid; place-items: center; width: 100%; min-height: calc(var(--rows) * var(--px) + 1.25rem); padding: 0.25rem; font-size: 0.875rem; line-height: 1.3; color: var(--grey-ink); font-weight: 600; }
@@ -144,6 +149,7 @@ canvas { display: block; image-rendering: pixelated; flex: none; }
 .key-close .icon { width: calc(var(--w) * 2px); height: calc(var(--h) * 2px); }
 .look-pic { display: flex; align-items: flex-end; justify-content: center; height: calc(var(--rows) * var(--big) + 2rem); padding: 1rem; background: var(--card-pic); }
 .look-px { width: calc(var(--w) * var(--big)); height: calc(var(--h) * var(--big)); }
+.look-px.is-place { width: auto; max-width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .look-pic-left, .look-pic-gave-up { align-items: center; background: transparent; outline: 3px dashed var(--grey); outline-offset: -3px; }
 .look-pic-gave-up { background: var(--red-tint); outline-color: var(--red); }
 .look-pic.is-flagged { background: var(--orange-tint); box-shadow: inset 0 0 0 4px var(--orange); }

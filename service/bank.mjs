@@ -17,7 +17,7 @@ import { PEOPLE, THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
-import { CAST, DRAWN_MAX, isThingName, STAGE_MAX } from '../src/stage.js';
+import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, PLACE_SIZE, PLACES, STAGE_MAX } from '../src/stage.js';
 import { laidOut } from './layout.mjs';
 
 /** The bank kept in this repository: its lists of names, and its pictures. */
@@ -28,6 +28,15 @@ export const PICTURE_MIN = { cols: 6, rows: 6 };
 
 /** The most other words a picture is found by. */
 export const WORDS_MAX = 8;
+
+/**
+ * The group of the bank that holds places, not things: each picture in it is as big as the whole
+ * picture (PLACE_SIZE in src/stage.js) and is drawn behind a stage, never stood on one.
+ */
+export const PLACE_GROUP = 'places';
+
+/** The most colours of its own a place may add to the palette. */
+export const PLACE_COLOURS = 8;
 
 const NAME = /^[a-z][a-z0-9-]{1,39}$/;
 
@@ -162,14 +171,53 @@ export function shrunk(picture, cols) {
   return trimmed({ ...rest, rows: out.map((row) => row.join('')), ...(kept && Object.keys(kept).length ? { colours: kept } : {}) });
 }
 
+/** What is wrong with the colours of its own a picture adds (`own`) and the letters of its `rows`, as messages. */
+function colourFaults(own, rows) {
+  const faults = [];
+  if (own === null || typeof own !== 'object' || Array.isArray(own)) return ['"colours" must be letters and the colours they stand for, such as { "h": "#6b3e2e" }'];
+  const letters = new Set(rows.join(''));
+  for (const [letter, colour] of Object.entries(own)) {
+    if ([...letter].length !== 1 || letter === '.' || letter === ' ') faults.push(`colours: "${letter}" must be one letter`);
+    else if (Object.hasOwn(PALETTE, letter)) faults.push(`colours: "${letter}" is a palette letter already; give the colour a letter the palette does not use`);
+    else if (!/^#[0-9a-f]{6}$/i.test(String(colour))) faults.push(`colours: "${letter}" must stand for a colour such as "#6b3e2e"`);
+    else if (!letters.has(letter)) faults.push(`colours: "${letter}" is not used in the rows`);
+  }
+  const odd = [...letters].filter((ch) => ch !== '.' && !Object.hasOwn(PALETTE, ch) && !Object.hasOwn(own, ch));
+  if (odd.length) faults.push(`${odd.map((ch) => `"${ch}"`).join(', ')} ${odd.length === 1 ? 'is not a palette letter' : 'are not palette letters'}: add ${odd.length === 1 ? 'it' : 'them'} to colours`);
+  return faults;
+}
+
+/**
+ * Everything wrong with a place (a picture in the places group), as messages for whoever drew
+ * it: [] when it can go in the bank. It fills the whole picture behind a stage (PLACE_SIZE), so
+ * it is exactly that big and nothing in it is see-through.
+ */
+function placeFaults(picture) {
+  const faults = [], rows = picture.rows, { cols, rows: high } = PLACE_SIZE;
+  if (!NAME.test(String(picture.name ?? ''))) faults.push('"name" must be small letters, numbers and dashes, such as football-stadium');
+  else if (Object.hasOwn(PLACES, picture.name)) faults.push(`the player has a place called ${picture.name} built in already`);
+  if (!Array.isArray(rows) || !rows.every((row) => typeof row === 'string')) return [...faults, `"rows" must be ${high} rows of ${cols} letters`];
+  if (rows.length !== high) faults.push(`a place is exactly ${high} rows, and this has ${rows.length}`);
+  const odd = rows.map((row, i) => ([...row].length === cols ? null : `row ${i + 1} has ${[...row].length}`)).filter(Boolean);
+  if (odd.length) faults.push(`every row of a place is exactly ${cols} letters: ${odd.slice(0, 6).join(', ')}${odd.length > 6 ? ` and ${odd.length - 6} more` : ''}`);
+  if (rows.some((row) => row.includes('.'))) faults.push('a place is behind everything, so none of it is see-through: give every "." a colour');
+  const own = picture.colours === undefined ? {} : picture.colours;
+  faults.push(...colourFaults(own, rows));
+  if (own && typeof own === 'object' && Object.keys(own).length > PLACE_COLOURS) faults.push(`a place adds ${PLACE_COLOURS} colours of its own at most`);
+  if (new Set(rows.join('')).size < 4) faults.push('there is almost nothing drawn');
+  return faults;
+}
+
 /**
  * Everything wrong with a picture, as messages for whoever drew it: [] when it can go in the
  * bank. The same rules the library's own drawings keep (scripts/drawer.mjs), and the size a
  * reel's own drawings may be (DRAWN_MAX in src/stage.js), since that is how a reel carries one.
+ * A place (`place`: one in the places group, or as big as one) keeps the rules of a place (placeFaults).
  */
-export function pictureFaults(picture) {
+export function pictureFaults(picture, { place = isPlaceDrawing(picture) } = {}) {
   const faults = [];
   if (picture === null || typeof picture !== 'object' || Array.isArray(picture)) return ['a picture is { "name", "rows" }'];
+  if (place) return placeFaults(picture);
   if (!NAME.test(String(picture.name ?? ''))) faults.push('"name" must be small letters, numbers and dashes, such as honey-jar');
   else if (builtIn(picture.name)) faults.push(`the player has a ${picture.name} built in already`);
   const rows = picture.rows;
@@ -182,31 +230,19 @@ export function pictureFaults(picture) {
     faults.push(`every row must be the same length: most have ${usual}, but ${widths.map((w, i) => (w === usual ? null : `row ${i + 1} has ${w}`)).filter(Boolean).join(', ')}`);
   }
   if (width > DRAWN_MAX.cols || Math.min(...widths) < PICTURE_MIN.cols) faults.push(`a row is ${PICTURE_MIN.cols} to ${DRAWN_MAX.cols} letters`);
-  const own = picture.colours === undefined ? {} : picture.colours;
-  if (own === null || typeof own !== 'object' || Array.isArray(own)) faults.push('"colours" must be letters and the colours they stand for, such as { "h": "#6b3e2e" }');
-  else {
-    const letters = new Set(rows.join(''));
-    for (const [letter, colour] of Object.entries(own)) {
-      if ([...letter].length !== 1 || letter === '.' || letter === ' ') faults.push(`colours: "${letter}" must be one letter`);
-      else if (Object.hasOwn(PALETTE, letter)) faults.push(`colours: "${letter}" is a palette letter already; give the colour a letter the palette does not use`);
-      else if (!/^#[0-9a-f]{6}$/i.test(String(colour))) faults.push(`colours: "${letter}" must stand for a colour such as "#6b3e2e"`);
-      else if (!letters.has(letter)) faults.push(`colours: "${letter}" is not used in the rows`);
-    }
-    const odd = [...letters].filter((ch) => ch !== '.' && !Object.hasOwn(PALETTE, ch) && !Object.hasOwn(own, ch));
-    if (odd.length) faults.push(`${odd.map((ch) => `"${ch}"`).join(', ')} ${odd.length === 1 ? 'is not a palette letter' : 'are not palette letters'}: add ${odd.length === 1 ? 'it' : 'them'} to colours`);
-  }
+  faults.push(...colourFaults(picture.colours === undefined ? {} : picture.colours, rows));
   if (!rows.join('').includes('k')) faults.push('outline it in k, black, as every picture is');
   if (new Set(widths).size === 1 && trimmed({ rows }).rows.join('\n') !== rows.join('\n')) faults.push('there is an empty row or column at its edge: it stands on its bottom row and fills its box');
   if (rows.join('').replace(/\./g, '').length < 20) faults.push('there is almost nothing drawn');
   return faults;
 }
 
-/** Everything wrong with an entry in a list of names: [] when it can be drawn from. */
-export function nameFaults(entry) {
+/** Everything wrong with an entry in a list of names (`place`: in the places group): [] when it can be drawn from. */
+export function nameFaults(entry, { place = false } = {}) {
   const faults = [];
   if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) return ['an entry is { "name", "says", "words" }'];
   if (!NAME.test(String(entry.name ?? ''))) faults.push('"name" must be small letters, numbers and dashes, such as honey-jar');
-  else if (builtIn(entry.name)) faults.push(`the player has a ${entry.name} built in already`);
+  else if (place ? Object.hasOwn(PLACES, entry.name) : builtIn(entry.name)) faults.push(place ? `the player has a place called ${entry.name} built in already` : `the player has a ${entry.name} built in already`);
   if (typeof entry.says !== 'string' || !entry.says.trim() || entry.says.length > 80) faults.push('"says" is what it is, in a few plain words');
   const words = entry.words ?? [];
   if (!Array.isArray(words) || words.length > WORDS_MAX || !words.every((word) => typeof word === 'string' && plain(word) && plain(word) === word.trim())) {
@@ -244,15 +280,41 @@ export function readPictures(dir = BANK_DIR) {
   }));
 }
 
+/** Whether a line of the bank is a place, not a thing: a picture as big as one, or a name in the places group. */
+const isPlace = (line) => isPlaceDrawing(line) || line?.group === PLACE_GROUP;
+
+/** The places the bank in this repository has pictures of, read once: see bankPlaces. */
+let placesHere = null;
+
+/**
+ * The places the bank in `dir` (this repository's unless given) has pictures of, as
+ * [{ name, says }] by name, for whoever writes a reel to choose from (service/mcp.mjs): only
+ * places that are drawn, as a reel can only be in one it can be handed. This repository's are
+ * read once, as they change only with the code.
+ */
+export function bankPlaces(dir = BANK_DIR) {
+  if (dir === BANK_DIR && placesHere) return placesHere;
+  const read = (folder) => { const file = join(dir, folder, `${PLACE_GROUP}.jsonl`); return existsSync(file) ? readLines(file) : []; };
+  const says = new Map(read('names').map((entry) => [entry.name, entry.says]));
+  const places = read('pictures').filter((picture) => typeof picture.name === 'string' && says.has(picture.name) && isPlaceDrawing(picture))
+    .map((picture) => ({ name: picture.name, says: says.get(picture.name) })).sort((a, b) => (a.name < b.name ? -1 : 1));
+  if (dir === BANK_DIR) placesHere = places;
+  return places;
+}
+
 /**
  * A bank of `pictures` to look things up in, with the lists of `names` it should hold (both
- * read from bank/ unless given; pictures given alone come with no lists).
+ * read from bank/ unless given; pictures given alone come with no lists). Its places (the
+ * places group, PLACE_GROUP) are looked up apart from its things, each by words of their own:
+ * a stage stands in a place, and a thing stands on it.
  *   find(wanted)   the picture for a name as someone wrote it ("Honey jar", "tea bags", "teabag"),
  *                  as { name, says, rows, colours? }, or null. Never a near thing: a bee or nothing.
  *                  It is for names the player does not draw itself (builtIn): ask the player first.
+ *   findPlace(wanted)  the same for a place ("Science lab" is the laboratory), or null
  *   named(wanted)  what the lists call a thing as someone wrote it, whether or not it has a
  *                  picture yet: { name, says, words }, or null. "Transmission towers" is the
  *                  pylon, so a picture drawn for one is the pylon's, and found by all its words.
+ *   places         the places it has pictures of, as [{ name, says }], for whoever writes a reel to choose from
  *   add(picture)   takes one more picture, found by its name and its name's words on the
  *                  lists: one the service drew (keptBank)
  *   size           how many pictures it has
@@ -260,9 +322,11 @@ export function readPictures(dir = BANK_DIR) {
  */
 export function createBank(pictures, names) {
   if (pictures === undefined) { pictures = readPictures(); names ??= readNames(); }
-  const byKey = new Map(), listed = new Map(), clashes = [];
+  // a word may name a thing and a place both ("football pitch" is a pitch to stand on a stage, and a stadium to be in), so each has its own
+  const keys = { thing: new Map(), place: new Map() }, lists = { thing: new Map(), place: new Map() }, clashes = [];
+  const kindOf = (line) => (isPlace(line) ? 'place' : 'thing');
   const file = (key, picture, what) => {
-    const there = byKey.get(key);
+    const byKey = keys[kindOf(picture)], there = byKey.get(key);
     if (there && there !== picture) clashes.push(`${what} is both ${there.name} and ${picture.name}`);
     else byKey.set(key, picture);
   };
@@ -270,38 +334,44 @@ export function createBank(pictures, names) {
   for (const picture of pictures) for (const key of filedUnder(picture.name)) file(key, picture, `"${picture.name}"`);
   for (const picture of pictures) for (const word of picture.words ?? []) for (const key of filedUnder(word)) file(key, picture, `"${word}"`);
   // the lists the same way; two names that claim one word are the lists' fault to mend (bankFaults), and the first keeps it here
-  const entries = (names ?? []).filter((entry) => !nameFaults(entry).length);
-  for (const entry of entries) for (const key of filedUnder(entry.name)) if (!listed.has(key)) listed.set(key, entry);
-  for (const entry of entries) for (const word of entry.words ?? []) for (const key of filedUnder(word)) if (!listed.has(key)) listed.set(key, entry);
+  const entries = (names ?? []).filter((entry) => !nameFaults(entry, { place: entry.group === PLACE_GROUP }).length);
+  const list = (key, entry) => { const listed = lists[kindOf(entry)]; if (!listed.has(key)) listed.set(key, entry); };
+  for (const entry of entries) for (const key of filedUnder(entry.name)) list(key, entry);
+  for (const entry of entries) for (const word of entry.words ?? []) for (const key of filedUnder(word)) list(key, entry);
   const named = (wanted) => {
     for (const key of keysOf(wanted)) {
-      const entry = listed.get(key);
+      const entry = lists.thing.get(key);
       if (entry) return { name: entry.name, says: entry.says, words: [...(entry.words ?? [])] };
     }
     return null;
   };
   const handed = (picture) => ({ name: picture.name, says: picture.says, rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) });
+  /** The picture of kind `kind` ('thing' or 'place') that `wanted` names, by its own name or words, or by what the lists call it. */
+  const lookUp = (wanted, kind) => {
+    const byKey = keys[kind];
+    for (const key of keysOf(wanted)) {
+      const picture = byKey.get(key);
+      if (picture) return handed(picture);
+    }
+    // by what the lists call it: a picture taken in by its name alone (add) is found by its name's words too
+    const entry = keysOf(wanted).map((key) => lists[kind].get(key)).find(Boolean), picture = entry && byKey.get(filedUnder(entry.name)[0]);
+    return picture?.name === entry?.name && picture ? handed(picture) : null;
+  };
   let size = pictures.length;
   return {
     get size() { return size; },
     clashes: [...new Set(clashes)],
     named,
+    places: pictures.filter(isPlace).map((picture) => ({ name: picture.name, says: picture.says ?? picture.name.replace(/-/g, ' ') })).sort((a, b) => (a.name < b.name ? -1 : 1)),
     /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already. True if it was taken. */
     add(picture) {
-      if (filedUnder(picture.name).some((key) => byKey.has(key))) return false;
-      for (const key of filedUnder(picture.name)) byKey.set(key, picture);
+      if (filedUnder(picture.name).some((key) => keys.thing.has(key))) return false;
+      for (const key of filedUnder(picture.name)) keys.thing.set(key, picture);
       size++;
       return true;
     },
-    find(wanted) {
-      for (const key of keysOf(wanted)) {
-        const picture = byKey.get(key);
-        if (picture) return handed(picture);
-      }
-      // by what the lists call it: a picture taken in by its name alone (add) is found by its name's words too
-      const entry = named(wanted), picture = entry && byKey.get(filedUnder(entry.name)[0]);
-      return picture?.name === entry?.name && picture ? handed(picture) : null;
-    }
+    find: (wanted) => lookUp(wanted, 'thing'),
+    findPlace: (wanted) => lookUp(wanted, 'place')
   };
 }
 
@@ -353,21 +423,60 @@ const asLabel = (name) => { const words = name.replace(/-/g, ' '); return words[
 const stagesOf = (raw) => (Array.isArray(raw?.scenes) ? raw.scenes : []).map((scene) => scene?.picture).filter((p) => p?.type === 'stage')
   .map((p) => ({ things: Array.isArray(p.things) ? p.things : [], moves: Array.isArray(p.moves) ? p.moves : [] }));
 
+/** The place a stage falls back on when the one it names is nowhere: the plain dark blue, which is honest, as a card is. */
+export const NO_PLACE = 'plain';
+
+/**
+ * Hands a reel (reel.json, parsed) the places its stages name that the player does not draw
+ * itself, from `bank`: { raw, found, unplaced }, as fill() says. Places alone, so whoever only
+ * changes where a stage is (the critic) can have the bank's place without anything else of
+ * fill's. The reel given is not changed.
+ */
+export function placesFilled(given, bank) {
+  if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], unplaced: [] };
+  const raw = structuredClone(given), own = raw.drawings !== null && typeof raw.drawings === 'object' && !Array.isArray(raw.drawings) ? raw.drawings : {};
+  const drawings = { ...own }, found = [], unplaced = [];
+  /** The place a stage names, as the player or the bank has it ("Science lab" is the laboratory, handed to the reel), or NO_PLACE. */
+  const placed = (value) => {
+    if (isPlaceName(value, drawings)) return value;
+    const built = keysOf(value).map((key) => key.replace(/ /g, '-')).find((key) => Object.hasOwn(PLACES, key));
+    if (built) return built;
+    const picture = bank.findPlace?.(value);
+    // a reel carries DRAWN_MAX.places places at most, and DRAWN_MAX.count drawings in all: past either, the stage is plain
+    const room = () => Object.keys(drawings).length < DRAWN_MAX.count && Object.values(drawings).filter(isPlaceDrawing).length < DRAWN_MAX.places;
+    if (picture && (Object.hasOwn(drawings, picture.name) || room())) {
+      if (!Object.hasOwn(drawings, picture.name)) {
+        drawings[picture.name] = { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) };
+        found.push(picture.name);
+      }
+      if (isPlaceDrawing(drawings[picture.name])) return picture.name;
+    }
+    const name = bankName(value) ?? value.trim().slice(0, 40);
+    if (!unplaced.includes(name)) unplaced.push(name);
+    return NO_PLACE;
+  };
+  for (const scene of Array.isArray(raw.scenes) ? raw.scenes : []) if (scene?.picture?.type === 'stage' && typeof scene.picture.place === 'string') scene.picture.place = placed(scene.picture.place);
+  if (found.length) raw.drawings = drawings;
+  return { raw, found, unplaced };
+}
+
 /**
  * Hands a reel (reel.json, parsed) the pictures its stages name that the player does not draw
- * itself: { raw, found, missing }.
+ * itself: { raw, found, missing, unplaced }.
  *   raw       the reel with "drawings" for every such name, each name written as the bank
  *             writes it ("Honey jars" is honey-jar). The reel given is not changed.
- *   found     the names `bank` had a picture for
+ *   found     the names `bank` had a picture for, places among them
  *   missing   the names nobody has a picture of: each has STAND_IN to stand for it, and a
  *             label that says what it is, until it is drawn (withPictures)
+ *   unplaced  the places a stage named that neither the player nor the bank has: each stage
+ *             in one is in NO_PLACE instead, as the bank never draws a place while a reel waits
  * A name the reel brings a drawing for is the reel's own business, and a name that is not a
  * plain name is left as it is, for the checks to answer.
  */
 export function fill(given, bank) {
-  if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [] };
-  const raw = structuredClone(given), own = raw.drawings !== null && typeof raw.drawings === 'object' && !Array.isArray(raw.drawings) ? raw.drawings : {};
-  const drawings = { ...own }, found = [], missing = [], cards = new Map();
+  if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [] };
+  const { raw, found, unplaced } = placesFilled(given, bank);
+  const drawings = { ...(raw.drawings ?? {}) }, missing = [], cards = new Map();
   const named = (value) => {
     if (typeof value !== 'string' || isThingName(value, drawings)) return value;
     const keys = keysOf(value);
@@ -396,7 +505,7 @@ export function fill(given, bank) {
     for (const move of moves) if (move !== null && typeof move === 'object' && move.what !== undefined) move.what = named(move.what);
   }
   if (found.length || missing.length) raw.drawings = drawings;
-  return { raw, found, missing };
+  return { raw, found, missing, unplaced };
 }
 
 /** The names in a reel (reel.json, parsed) that still have the plain card for a picture (fill): nobody drew them. */
@@ -492,6 +601,7 @@ const FRESH_MS = 60_000;
  * the service has drawn since), and reads a picture only when a reel names it: however many
  * are kept, a service that has just woken reads a list and the few pictures its reel needs.
  *   find(wanted)    as the bank's, with the kept pictures too
+ *   findPlace(wanted), places   as the bank's: the service never draws a place, so none is kept
  *   keep(picture)   keeps a picture the service drew ({ name, says, rows, colours?, seen }), for every later reel
  *   fill(raw)       as fill(), with the kept pictures too
  *   named(wanted)   as the bank's
@@ -532,7 +642,7 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     const done = (async () => {
       try {
         const picture = JSON.parse(await store.get(fileOf(name)));
-        if (picture?.name !== name || pictureFaults(picture).length) throw new Error('it is not a sound picture of that name');
+        if (picture?.name !== name || pictureFaults(picture, { place: false }).length) throw new Error('it is not a sound picture of that name');
         bank.add(picture);
       } catch (err) {
         log(`bank: ${fileOf(name)} could not be read: ${err.message}`);
@@ -547,6 +657,8 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     get size() { return bank.size + waiting.size + reading.size; },
     ready,
     named: (wanted) => bank.named?.(wanted) ?? null,
+    findPlace: (wanted) => bank.findPlace?.(wanted) ?? null,
+    get places() { return bank.places ?? []; },
     async find(wanted) {
       await ready();
       if (!bank.find(wanted) && !keptName(wanted)) await refresh();
@@ -557,7 +669,7 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     async keep(picture) {
       const kept = { name: picture.name, says: picture.says, rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}), seen: picture.seen, day: new Date(now()).toISOString().slice(0, 10) };
       await ready();
-      if (pictureFaults(kept).length || waiting.has(kept.name) || reading.has(kept.name) || !bank.add(kept)) return false;   // the one it has is kept
+      if (pictureFaults(kept, { place: false }).length || waiting.has(kept.name) || reading.has(kept.name) || !bank.add(kept)) return false;   // the one it has is kept
       for (const under of filedUnder(kept.name)) keptAs.set(under, kept.name);
       try {
         await store.put(fileOf(kept.name), JSON.stringify(kept));

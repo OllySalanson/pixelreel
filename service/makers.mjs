@@ -3,7 +3,7 @@
 // makes the reels kept ready on Olly's Claude login (scripts/ready.mjs): so the two make reels
 // alike from the same settings, and a reel the command makes has the print the service looks
 // for (printOf in saved.mjs).
-import { createBank, keptBank } from './bank.mjs';
+import { createBank, keptBank, placesFilled } from './bank.mjs';
 import { PICTURE_MODES } from './mcp.mjs';
 import { SearchAllowance } from './limits.mjs';
 
@@ -26,20 +26,22 @@ export async function reelMakers(env, { store, log = () => {}, client = null }) 
   // The critic looks at every reel's pictures while Peter records, and mends what is wrong
   // (service/critic.mjs). It needs a credential for the Claude API and the stage switched on;
   // PIXELREEL_CRITIC=0 turns it off, and PIXELREEL_CRITIC_PER_DAY (default 100) bounds what it costs.
+  // The picture bank hands every reel the pictures its stages name that the player lacks (bank.mjs):
+  // the ones in bank/, and the ones drawn here, which are kept in the store beside the reels.
+  // It asks the store which pictures are kept once the service answers: every reel that needs it waits for that, nobody else.
+  const bank = pictures === 'stage' ? keptBank(store, createBank(), { log }) : null;
   let critic = null;
   if (pictures === 'stage' && env.PIXELREEL_CRITIC !== '0') {
     try {
       const { createCritic } = await import('./critic.mjs');
-      critic = createCritic({ ...asks('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay: Number(env.PIXELREEL_CRITIC_PER_DAY) || 100, log });
+      // a stage the critic moves to one of the bank's places is handed that place, as the writer's are
+      const placed = (raw) => placesFilled(raw, bank).raw;
+      critic = createCritic({ ...asks('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay: Number(env.PIXELREEL_CRITIC_PER_DAY) || 100, placed, log });
       log(`the critic looks at every reel's pictures, at most ${Number(env.PIXELREEL_CRITIC_PER_DAY) || 100} a day`);
     } catch (err) {
       log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  // The picture bank hands every reel the pictures its stages name that the player lacks (bank.mjs):
-  // the ones in bank/, and the ones drawn here, which are kept in the store beside the reels.
-  // It asks the store which pictures are kept once the service answers: every reel that needs it waits for that, nobody else.
-  const bank = pictures === 'stage' ? keptBank(store, createBank(), { log }) : null;
   // A thing the bank lacks is drawn while Peter records (drawer.mjs). It needs a credential for the
   // Claude API; PIXELREEL_DRAW=0 turns it off, so a missing thing keeps its plain card, and
   // PIXELREEL_DRAW_PER_DAY (default 200) bounds what it costs.

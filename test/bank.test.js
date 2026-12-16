@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
-import { DRAWN_MAX, drawingsProblems } from '../src/stage.js';
-import { bankName, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, pictureFaults, readNames, readPictures, shrunk, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
+import { bankName, bankPlaces, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, shrunk, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { bankCounts, bankFaults, brief, flag, gaveUp, home, listNames, printOf, readCoverage, readFlags, readTray, sheetPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
+import { bankCounts, bankFaults, brief, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
 const realCanvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -15,6 +15,9 @@ const realCanvas = await import('@napi-rs/canvas').catch(() => null);
 const BEE = ['..WW....', '.WWWkk..', 'kykykyk.', 'kykykykk', '.kkkkk..', '..k.k...'];
 const bee = (more = {}) => ({ name: 'bee', rows: BEE, colours: { W: '#dff3ff' }, ...more });
 const jar = (more = {}) => ({ name: 'honey-jar', rows: ['.kkkkkk.', '.krrrrk.', 'kkkkkkkk', 'kyyyyyyk', 'kyywyyyk', 'kyyyyyyk', 'kkkkkkkk'], ...more });
+// a place fills the whole picture: sky, a red barn wall, the line of the ground, grass
+const FARM = Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 20 ? 'b' : i < 48 ? 'r' : i === 48 ? 'k' : 'g').repeat(PLACE_SIZE.cols));
+const farmyard = (more = {}) => ({ name: 'farmyard', rows: FARM, ...more });
 
 describe('the picture bank\'s lookup', () => {
   const bank = createBank([
@@ -123,6 +126,29 @@ describe('a picture\'s faults', () => {
   });
 });
 
+describe('a place\'s faults', () => {
+  it('finds none in a sound place, and holds it to the size of the whole picture with nothing see-through', () => {
+    assert.ok(isPlaceDrawing(farmyard()));
+    assert.deepEqual(pictureFaults(farmyard()), []);
+    assert.deepEqual(pictureFaults(farmyard({ colours: { a: '#8a1c2d' }, rows: FARM.map((row, i) => (i === 30 ? `a${row.slice(1)}` : row)) })), []);
+    const at = (rows, more = {}) => pictureFaults(farmyard({ rows, ...more }), { place: true });
+    assert.deepEqual(at(FARM.slice(1)), [`a place is exactly ${PLACE_SIZE.rows} rows, and this has ${PLACE_SIZE.rows - 1}`]);
+    assert.deepEqual(at(FARM.map((row, i) => (i === 2 ? row.slice(1) : row))), [`every row of a place is exactly ${PLACE_SIZE.cols} letters: row 3 has ${PLACE_SIZE.cols - 1}`]);
+    assert.deepEqual(at(FARM.map((row, i) => (i === 2 ? `.${row.slice(1)}` : row))), ['a place is behind everything, so none of it is see-through: give every "." a colour']);
+    const many = Object.fromEntries([...'afhijlmqu'].map((letter, i) => [letter, `#10203${i}`]));
+    assert.deepEqual(at(FARM.map((row, i) => (i < 9 ? `${'afhijlmqu'[i]}${row.slice(1)}` : row)), { colours: many }), [`a place adds ${PLACE_COLOURS} colours of its own at most`]);
+    assert.deepEqual(at(FARM.map(() => 'g'.repeat(PLACE_SIZE.cols))), ['there is almost nothing drawn']);
+    assert.deepEqual(pictureFaults(farmyard({ name: 'kitchen' })), ['the player has a place called kitchen built in already']);
+    assert.deepEqual(pictureFaults(bee(), { place: true }).slice(0, 1), [`a place is exactly ${PLACE_SIZE.rows} rows, and this has ${BEE.length}`], 'a small drawing in the places group is no place');
+  });
+
+  it('checks a place\'s name against the player\'s places, not its things', () => {
+    assert.deepEqual(nameFaults({ name: 'kitchen', says: 'a kitchen' }, { place: true }), ['the player has a place called kitchen built in already']);
+    assert.deepEqual(nameFaults({ name: 'kitchen', says: 'a kitchen' }), []);
+    assert.deepEqual(nameFaults({ name: 'kettle', says: 'by the kettle' }, { place: true }), []);
+  });
+});
+
 describe('what somebody saw, shown a picture without its name', () => {
   const entry = { name: 'honey-jar', words: ['jar of honey', 'honey pot'] };
 
@@ -182,13 +208,13 @@ describe('a reel and the bank', () => {
 
   it('leaves alone a reel with nothing to hand it, a drawing the reel brings, and what is not a plain name', () => {
     const plain = reel(stage([{ id: 'k', is: 'kettle', spot: 'left' }]), { type: 'big', text: 'TEA' });
-    assert.deepEqual(fill(plain, bank()), { raw: plain, found: [], missing: [] });
+    assert.deepEqual(fill(plain, bank()), { raw: plain, found: [], missing: [], unplaced: [] });
     const own = { ...reel(stage([{ id: 'b', is: 'bee', spot: 'left' }, { id: 'x', is: 'What is this?!', spot: 'right' }, { id: 'o', rows: BEE, spot: 'middle' }, { id: 'n', is: 7, spot: 'far-left' }])), drawings: { bee: { rows: ['kk', 'kk'] } } };
     const { raw, found, missing } = fill(own, bank());
     assert.deepEqual([found, missing], [[], ['what-is-this']], 'a name is made plain where it can be');
     assert.deepEqual(raw.drawings.bee, { rows: ['kk', 'kk'] }, 'the reel\'s own bee, not the bank\'s');
     assert.deepEqual(raw.scenes[0].picture.things.map((th) => th.is), ['bee', 'what-is-this', undefined, 7]);
-    for (const odd of [null, 'a reel', [], { scenes: 'none' }, { scenes: [null, { picture: { type: 'stage', things: 'none' } }] }]) assert.deepEqual(fill(odd, bank()), { raw: odd, found: [], missing: [] });
+    for (const odd of [null, 'a reel', [], { scenes: 'none' }, { scenes: [null, { picture: { type: 'stage', things: 'none' } }] }]) assert.deepEqual(fill(odd, bank()), { raw: odd, found: [], missing: [], unplaced: [] });
     assert.equal(fill(reel(stage([{ id: 'k', is: 'Kettles', spot: 'left' }])), bank()).raw.scenes[0].picture.things[0].is, 'kettle', 'the player\'s own kettle, however it was written');
   });
 
@@ -241,6 +267,59 @@ describe('a reel and the bank', () => {
     assert.deepEqual(withPicturesThatFit(raw, { capsule: wide(8), lander: 'person' }).raw, withPictures(raw, { capsule: wide(8), lander: 'person' }));
     const broken = { ...raw, title: '' };
     assert.deepEqual(withPicturesThatFit(broken, { capsule: wide(26) }), { raw: withPictures(broken, { capsule: wide(26) }), moved: [], shrunk: [], unfit: [] }, 'one that never played gets them all: there is nothing to keep');
+  });
+});
+
+describe('a reel and the bank\'s places', () => {
+  const barn = { name: 'barn', says: 'a barn', words: ['farm'], rows: jar().rows };
+  const bank = () => createBank([
+    { ...bee(), says: 'a bee' }, barn,
+    { ...farmyard(), group: PLACE_GROUP, says: 'a farm', words: ['farm', 'on a farm'] },
+    { ...farmyard({ name: 'laboratory' }), group: PLACE_GROUP, says: 'a laboratory', words: ['science lab'] }
+  ]);
+  const stage = (place, things = [{ id: 'b', is: 'bee', spot: 'left' }]) => ({ type: 'stage', place, things, moves: [{ do: 'pulse', on: things[0].id }] });
+  const reel = (...pictures) => ({ format: 'pixelreel/1', title: 'Farms', scenes: pictures.map((picture, i) => ({ title: `Scene ${i + 1}`, caption: 'A farm.', say: 'Bees live on farms.', picture })) });
+
+  it('looks places up apart from things, each by its own words', () => {
+    const b = bank();
+    assert.deepEqual(b.clashes, [], '"farm" finds the barn among things and the farmyard among places, and that is no clash');
+    assert.equal(b.find('farm')?.name, 'barn');
+    assert.equal(b.findPlace('Farm')?.name, 'farmyard');
+    assert.equal(b.findPlace('Science labs')?.name, 'laboratory');
+    assert.equal(b.findPlace('bee'), null, 'a thing is no place');
+    assert.equal(b.find('farmyard'), null, 'and a place no thing');
+    assert.deepEqual(b.places, [{ name: 'farmyard', says: 'a farm' }, { name: 'laboratory', says: 'a laboratory' }]);
+  });
+
+  it('stands a stage in the place it names from the bank, and one it names that nobody has drawn in the plain', () => {
+    const given = reel(stage('On a farm'), stage('farmyard'), stage('kitchen'), stage('moon base'), stage('Science lab'));
+    const before = structuredClone(given), { raw, found, missing, unplaced } = fill(given, bank());
+    assert.deepEqual(given, before, 'the reel given is not changed');
+    assert.deepEqual(raw.scenes.map((scene) => scene.picture.place), ['farmyard', 'farmyard', 'kitchen', NO_PLACE, 'laboratory']);
+    assert.deepEqual([found, missing, unplaced], [['farmyard', 'laboratory', 'bee'], [], ['moon-base']]);
+    assert.deepEqual(Object.keys(raw.drawings), ['farmyard', 'laboratory', 'bee']);
+    assert.deepEqual(raw.drawings.farmyard, { rows: FARM });
+    assert.ok(reelFromData(raw), 'the reel plays, with no bank to hand');
+  });
+
+  it('hands the critic the places alone, and leaves alone a place the reel brings or the player has', () => {
+    const own = reel(stage('farmyard'), stage('park'));
+    own.drawings = { farmyard: { rows: FARM.map((row) => row.replace(/b/g, 't')) } };
+    const { raw, found, unplaced } = placesFilled(own, bank());
+    assert.deepEqual([raw, found, unplaced], [own, [], []]);
+    const moved = placesFilled(reel(stage('farm')), bank());
+    assert.deepEqual([moved.raw.scenes[0].picture.place, moved.found, moved.raw.scenes[0].picture.things[0].is], ['farmyard', ['farmyard'], 'bee'], 'its things are fill\'s business');
+    for (const odd of [null, [], 'reel', { scenes: 'no' }]) assert.deepEqual(placesFilled(odd, bank()).found, []);
+  });
+
+  it('hands over no more places than a reel may carry', () => {
+    const names = ['barnyard', 'paddock', 'orchard', 'meadow', 'vineyard'];
+    const many = createBank(names.map((name) => ({ ...farmyard({ name }), group: PLACE_GROUP, says: name })));
+    const { raw, found, unplaced } = fill(reel(...names.map((name) => stage(name))), many);
+    assert.equal(found.length, DRAWN_MAX.places);
+    assert.deepEqual(unplaced, ['vineyard']);
+    assert.equal(raw.scenes[4].picture.place, NO_PLACE);
+    assert.ok(reelFromData(raw));
   });
 });
 
@@ -675,6 +754,41 @@ describe('npm run bank', () => {
     assert.deepEqual([...png.subarray(1, 4)], [0x50, 0x4e, 0x47]);
     const blind = await sheetPng([bee()], { number: () => 7 });
     assert.ok(blind.length > 500);
+    const { Image } = realCanvas, size = (buffer) => { const image = new Image(); image.src = buffer; return [image.width, image.height]; };
+    assert.deepEqual(size(await sheetPng([farmyard(), farmyard()])), [2 * (PLACE_SIZE.cols * 4 + 30) + 10, PLACE_SIZE.rows * 4 + 46 + 10], 'places two a row, each whole');
+    assert.deepEqual(size(await stagedPng([farmyard()], { perRow: 1 })), [320 * 2 + 20 + 10, 180 * 2 + 40 + 10], 'and each as a scene, with things standing in it');
+  });
+
+  it('tells whoever draws a place its size, where things stand on it, and the names', () => {
+    const told = placeBrief([{ name: 'farmyard', says: 'a farm' }]);
+    assert.match(told, new RegExp(`exactly ${PLACE_SIZE.cols} letters across and ${PLACE_SIZE.rows}\\s+rows down`));
+    assert.match(told, /Rows 49 to 60 \(counting from 0\) are the ground or floor: things stand on row 49/);
+    assert.match(told, /have their feet at row 21/);
+    assert.match(told, /## The places to draw\n\n- farmyard: a farm\n/);
+    assert.ok(!placeBrief().includes('The places to draw'));
+  });
+
+  it('lists places apart from things: a place may be found by a word a thing has, and never takes a thing\'s name', () => {
+    const dir = fresh('places');
+    const { added, left, dropped } = listNames({
+      places: [{ name: 'farmyard', says: 'a farm', words: ['farm', 'honey pot'] }, { name: 'kitchen', says: 'a kitchen' }, { name: 'bee', says: 'a bee place' }, { name: 'barnyard', says: 'a barnyard', words: ['farm'] }],
+      animals: [{ name: 'farmyard', says: 'a farm animal' }, { name: 'barn-owl', says: 'a barn owl', words: ['farm'] }]
+    }, { dir });
+    assert.equal(added, 3);
+    assert.deepEqual(left, [
+      { name: 'kitchen', why: 'the player has a place called kitchen built in already' },
+      { name: 'bee', why: 'the lists have a thing called that already' },
+      { name: 'farmyard', why: 'the lists have a place called that already' }
+    ]);
+    assert.deepEqual(dropped, [{ name: 'barnyard', word: 'farm', why: 'farmyard is found by it' }], 'two places never share a word, though a place and a thing may');
+    assert.deepEqual(readNames(dir).filter((e) => e.group === PLACE_GROUP).map((e) => [e.name, e.words]), [['farmyard', ['farm', 'honey pot']], ['barnyard', []]]);
+    assert.deepEqual(readNames(dir).find((e) => e.name === 'barn-owl').words, ['farm']);
+    assert.deepEqual(bankFaults(dir), []);
+    const tray = trayOf(dir, [farmyard()]);
+    assert.deepEqual(take(tray, { dir, seen: { 1: 'a farm' }, by }).taken, ['farmyard']);
+    assert.deepEqual(bankFaults(dir), []);
+    assert.equal(createBank(readPictures(dir)).findPlace('farm').name, 'farmyard');
+    assert.deepEqual(bankPlaces(dir), [{ name: 'farmyard', says: 'a farm' }]);
   });
 });
 
@@ -696,8 +810,17 @@ describe('the bank in this repository', () => {
   it('finds each of its pictures by its name, and each as a drawing a reel may carry', () => {
     const bank = createBank(pictures);
     for (const picture of pictures) {
-      assert.equal(bank.find(picture.name)?.name, picture.name);
+      const place = picture.group === PLACE_GROUP;
+      assert.equal((place ? bank.findPlace : bank.find)(picture.name)?.name, picture.name);
+      assert.equal(isPlaceDrawing(picture), place, `${picture.name} is a place only if it is in the places group`);
       assert.deepEqual(drawingsProblems({ [picture.name]: { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) } }), [], picture.name);
     }
+  });
+
+  it('offers whoever writes a reel each place it has drawn, with what it is', () => {
+    const drawn = pictures.filter((picture) => picture.group === PLACE_GROUP);
+    assert.ok(drawn.length >= 20);
+    assert.deepEqual(bankPlaces().map((place) => place.name), drawn.map((picture) => picture.name).sort());
+    assert.ok(bankPlaces().every((place) => place.says === names.find((entry) => entry.name === place.name).says));
   });
 });

@@ -95,16 +95,18 @@ ${pictureRules()}`;
 /**
  * A reel's pictures put right by the critic's `reply`, with every word as it was: { mended } if
  * they will play, or { problems } saying why not. A slip in where things stand is mended here,
- * as it is in what the writer writes (laidOut in layout.mjs), rather than sent back.
+ * as it is in what the writer writes (laidOut in layout.mjs), rather than sent back. `placed`
+ * hands the reel any place from the picture bank its stages now name (placesFilled in
+ * bank.mjs), so the critic may move a stage to one.
  */
-export function mendedReel(raw, reply, { partly = false } = {}) {
+export function mendedReel(raw, reply, { partly = false, placed = (reel) => reel } = {}) {
   const pictures = Array.isArray(reply?.pictures) ? reply.pictures : [];
   if (pictures.length !== raw.scenes.length) return { problems: [`"pictures" must have one picture for each of the ${raw.scenes.length} scenes, in order`] };
   const given = (i) => pictures[i] && typeof pictures[i] === 'object';
-  const offered = laidOut({ ...raw, scenes: raw.scenes.map((scene, i) => (given(i) ? { ...scene, picture: pictures[i] } : scene)) }).raw;
+  const offered = laidOut(placed({ ...raw, scenes: raw.scenes.map((scene, i) => (given(i) ? { ...scene, picture: pictures[i] } : scene)) })).raw;
   // with `partly`, each scene takes its mended picture only if that picture plays, and keeps its own otherwise
-  const fits = (i) => given(i) && (!partly || !pictureProblems(offered.scenes[i].picture, Object.keys(raw.images ?? {}), raw.drawings ?? {}).length);
-  const mended = { ...raw, scenes: raw.scenes.map((scene, i) => (fits(i) ? offered.scenes[i] : scene)) };
+  const fits = (i) => given(i) && (!partly || !pictureProblems(offered.scenes[i].picture, Object.keys(raw.images ?? {}), offered.drawings ?? {}).length);
+  const mended = { ...raw, ...(offered.drawings ? { drawings: offered.drawings } : {}), scenes: raw.scenes.map((scene, i) => (fits(i) ? offered.scenes[i] : scene)) };
   if (partly && mended.scenes.every((scene, i) => scene === raw.scenes[i])) return { problems: ['no mended picture would play'] };
   try {
     reelFromData(mended);
@@ -122,7 +124,7 @@ export function mendedReel(raw, reply, { partly = false } = {}) {
  * the reel goes on as it was. `perDay` bounds how many looks a day there are; `log` is told what
  * each cost.
  */
-export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', effort = 'low', perDay = 100, now = () => Date.now(), log = () => {} } = {}) {
+export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', effort = 'low', perDay = 100, placed = (reel) => reel, now = () => Date.now(), log = () => {} } = {}) {
   const used = { day: '', count: 0 };
   async function look(raw, { id = '' } = {}) {
     const day = new Date(now()).toISOString().slice(0, 10);
@@ -148,9 +150,9 @@ export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRet
         if (round === 1) faults = Array.isArray(reply.faults) ? reply.faults.filter((f) => typeof f === 'string') : [];
         if (Array.isArray(reply.wishes)) wishes = reply.wishes.filter((w) => typeof w === 'string').slice(0, 5);
         if (!faults.length) break;
-        ({ mended = null, problems = [] } = mendedReel(raw, reply));
+        ({ mended = null, problems = [] } = mendedReel(raw, reply, { placed }));
         // the second time, every picture that plays is kept, and a scene whose picture still would not keeps its own
-        if (!mended && round === 2) ({ mended = null } = mendedReel(raw, reply, { partly: true }));
+        if (!mended && round === 2) ({ mended = null } = mendedReel(raw, reply, { partly: true, placed }));
         if (mended || round === 2) break;
         // one chance to put its pictures right, as the writer has
         messages.push({ role: 'assistant', content: text }, { role: 'user', content: `Those pictures have problems. Fix every one, changing pictures only, and reply with the whole JSON again:\n- ${problems.join('\n- ')}` });

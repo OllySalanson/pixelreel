@@ -12,16 +12,19 @@
 //   npm run bank -- brief [--group animals-land] [--most 40] [--skip 40]
 //       what whoever draws is told: the palette, the house style, the library's own drawings
 //       to match, and the next names to draw (after the first --skip of them, for handing a
-//       group out in several lots). Made from the code, so it is never out of step. A name whose
+//       group out in several lots). Made from the code, so it is never out of step; --group places
+//       gives the brief for places, which are whole pictures behind a stage. A name whose
 //       drawings were twice taken for something else is left out (bank/tried.jsonl, which take
 //       keeps): --again asks for those too. --flagged asks for the pictures flagged to be drawn
 //       again (bank/flags.jsonl) instead.
 //   npm run bank -- faults tray.jsonl
 //       what is wrong with each drawing in a tray (a file of drawings, one a line).
-//   npm run bank -- sheet tray.jsonl --out sheet.png [--blind]
+//   npm run bank -- sheet tray.jsonl --out sheet.png [--blind | --staged]
 //   npm run bank -- sheet --group animals-land --out sheet.png
 //       the drawings on one page, to look at. --blind writes numbered pages without names
 //       (sheet-01.png, sheet-02.png), for somebody who has not been told what they are.
+//       Places (the places group) go on pages of their own; --staged draws each place as a
+//       scene, with things standing in front of it.
 //   npm run bank -- take tray.jsonl --seen seen.jsonl [--pass cow,pig] [--again] [--by "who drew them"]
 //       puts a tray's drawings in the bank: each must be free of faults and on a list of names,
 //       and must have been known without its name (seen.jsonl: { "n": 3, "seen": "a cow" }, n
@@ -53,8 +56,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
-import { DRAWN_MAX } from '../src/stage.js';
-import { BANK_DIR, createBank, filedUnder, namesIt, nameFaults, pictureFaults, readLines, readNames, readPictures, trimmed, WORDS_MAX } from '../service/bank.mjs';
+import { AIR, DRAWN_MAX, GROUND, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
+import { BANK_DIR, createBank, filedUnder, namesIt, nameFaults, PLACE_COLOURS, PLACE_GROUP, pictureFaults, readLines, readNames, readPictures, trimmed, WORDS_MAX } from '../service/bank.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -76,7 +79,7 @@ export function bankFaults(dir = BANK_DIR) {
   for (const entry of names) {
     const where = `names/${entry.group}: ${entry.name ?? entry.broken ?? '?'}`;
     if (entry.broken !== undefined) { faults.push(`names/${entry.group}: a line is not JSON: ${entry.broken}`); continue; }
-    for (const fault of nameFaults(entry)) faults.push(`${where}: ${fault}`);
+    for (const fault of nameFaults(entry, { place: entry.group === PLACE_GROUP })) faults.push(`${where}: ${fault}`);
     if (listed.has(entry.name)) faults.push(`${where}: is listed in ${listed.get(entry.name).group} too`);
     else listed.set(entry.name, entry);
   }
@@ -84,7 +87,8 @@ export function bankFaults(dir = BANK_DIR) {
   for (const picture of pictures) {
     const where = `pictures/${picture.group}: ${picture.name ?? picture.broken ?? '?'}`;
     if (picture.broken !== undefined) { faults.push(`pictures/${picture.group}: a line is not JSON: ${picture.broken}`); continue; }
-    for (const fault of [...pictureFaults(picture), ...nameFaults(picture)]) faults.push(`${where}: ${fault}`);
+    const place = picture.group === PLACE_GROUP;
+    for (const fault of [...pictureFaults(picture, { place }), ...(place ? [] : nameFaults(picture))]) faults.push(`${where}: ${fault}`);
     if (drawn.has(picture.name)) faults.push(`${where}: is in the bank twice`);
     drawn.add(picture.name);
     const entry = listed.get(picture.name);
@@ -131,26 +135,29 @@ export const printOf = (drawing) => createHash('sha256').update(JSON.stringify([
  * the player or a list has it), and each word dropped (another thing is found by it).
  */
 export function listNames(proposed, { dir = BANK_DIR } = {}) {
-  const lists = new Map(), listed = new Map(), claimed = new Map(), left = [], dropped = [];
+  const lists = new Map(), listed = new Map(), left = [], dropped = [];
+  // a place and a thing may be found by the same word (createBank), so each kind claims words of its own
+  const claimed = { thing: new Map(), place: new Map() }, kindOf = (group) => (group === PLACE_GROUP ? 'place' : 'thing');
   let added = 0, widened = 0;
-  const claim = (text, name) => { for (const key of filedUnder(text)) claimed.set(key, name); };
-  const holder = (text) => filedUnder(text).map((key) => claimed.get(key)).find(Boolean);
+  const claim = (text, name, group) => { for (const key of filedUnder(text)) claimed[kindOf(group)].set(key, name); };
+  const holder = (text, group) => filedUnder(text).map((key) => claimed[kindOf(group)].get(key)).find(Boolean);
   for (const entry of readNames(dir).filter((e) => e.broken === undefined)) {
     entry.words = [...(entry.words ?? [])];
     lists.set(entry.group, [...(lists.get(entry.group) ?? []), entry]);
     listed.set(entry.name, entry);
-    claim(entry.name, entry.name);
-    for (const word of entry.words ?? []) claim(word, entry.name);
+    claim(entry.name, entry.name, entry.group);
+    for (const word of entry.words ?? []) claim(word, entry.name, entry.group);
   }
   // every proposed name is claimed before any word, so a thing keeps its own name over another's word for it
   const fresh = [], again = [];
   for (const [group, entries] of Object.entries(proposed)) {
     for (const entry of entries) {
-      const name = entry?.name ?? entry?.broken ?? '?', faults = entry?.broken !== undefined ? ['this line is not JSON'] : nameFaults({ ...entry, words: [] });
+      const name = entry?.name ?? entry?.broken ?? '?', faults = entry?.broken !== undefined ? ['this line is not JSON'] : nameFaults({ ...entry, words: [] }, { place: group === PLACE_GROUP });
+      if (!faults.length && listed.has(entry.name) && kindOf(listed.get(entry.name).group) !== kindOf(group)) { left.push({ name, why: `the lists have a ${kindOf(listed.get(entry.name).group)} called that already` }); continue; }
       if (!faults.length && listed.has(entry.name)) { again.push(entry); continue; }   // listed already: it may still gain a word
-      const why = faults.length ? faults.join('; ') : holder(entry.name) ? `${holder(entry.name)} is found by that name` : null;
+      const why = faults.length ? faults.join('; ') : holder(entry.name, group) ? `${holder(entry.name, group)} is found by that name` : null;
       if (why) { left.push({ name, why }); continue; }
-      claim(entry.name, entry.name);
+      claim(entry.name, entry.name, group);
       const taken = { group, name: entry.name, says: entry.says.trim(), words: [] };
       listed.set(entry.name, taken);
       fresh.push({ entry, taken });
@@ -161,10 +168,10 @@ export function listNames(proposed, { dir = BANK_DIR } = {}) {
     let gained = 0;
     for (const word of Array.isArray(words) ? words : []) {
       const fault = nameFaults({ name: taken.name, says: taken.says, words: [word] }).length ? 'it is not a plain word in small letters' : null;
-      const other = fault ? null : holder(word);
+      const other = fault ? null : holder(word, taken.group);
       if (fault || other) { if (other !== taken.name) dropped.push({ name: taken.name, word: String(word), why: fault ?? `${other} is found by it` }); continue; }
       if (taken.words.length >= WORDS_MAX) { dropped.push({ name: taken.name, word, why: `a name is found by ${WORDS_MAX} other words at most` }); continue; }
-      claim(word, taken.name);
+      claim(word, taken.name, taken.group);
       taken.words.push(word);
       gained++;
     }
@@ -254,6 +261,73 @@ A thing you cannot make recognisable at this size, leave out, and say so.
 ${names.length ? `\n## The names to draw\n\n${names.map((entry) => `- ${entry.name}: ${entry.says}`).join('\n')}\n` : ''}`;
 }
 
+/**
+ * What whoever draws places is told, with the `names` to draw ([{ name, says }]): a place is
+ * not a thing, but the whole picture behind a stage (PLACE_SIZE in src/stage.js).
+ */
+export function placeBrief(names = []) {
+  const { cols, rows, scale } = PLACE_SIZE, ground = Math.ceil((GROUND - PLACE_SIZE.y) / scale), air = Math.ceil((AIR - PLACE_SIZE.y) / scale);
+  return `# Drawing places for Pixel Reel's picture bank
+
+Pixel Reel makes short narrated pixel-art explainers. Each scene is a little stage: people and
+things stand in a row along the ground, in five spots, with short labels under them, and a
+place behind them. You are drawing places: a laboratory, a football stadium, a farm. When a
+question is about an experiment, its scene is in a laboratory, not an office.
+
+A place is one picture the size of the whole scene: exactly ${cols} letters across and ${rows}
+rows down, one letter a pixel, shown three screen pixels to one of its own, as the things in
+front of it are.
+
+## The letters
+
+There is nothing see-through: every letter is a colour. The palette: ${Object.entries(PALETTE).map(([letter, colour]) => `${letter} ${colour} ${LETTERS[letter] ?? ''}`.trim()).join(', ')}.
+
+For a colour the palette lacks, add it to "colours" under a letter the palette does not use:
+"colours": { "P": "#f29ac0", "h": "#6f7c8a" }. ${PLACE_COLOURS} of your own at most.
+
+## Where things stand on it
+
+- Rows ${ground} to ${rows - 1} (counting from 0) are the ground or floor: things stand on row ${ground}, and
+  their labels are written over rows ${ground + 1} to ${rows - 1}. Keep the floor plain (one or two
+  flat colours, a few lines at most), so a label on it can be read.
+- Things in the air (a cloud, a plane, a letter on its way) have their feet at row ${air}.
+- Things in front are 10 to 30 letters wide and up to 26 tall, so rows ${ground - 26} to ${ground - 1} are mostly hidden
+  behind them in the middle of the picture. Put what says which place it is above that, high
+  on the wall or in the sky (rows 0 to ${ground - 27}), and at the left and right edges.
+
+## The style
+
+- Flat colours with a little shading in the darker shade of the same colour, and black (k)
+  outlines round the things in the place (a window, a bench, a goal), as Pixel Reel's own
+  places and things have.
+- Calmer and less bright than the things in front, so they stand out against it: muted
+  walls and skies, the strongest colours kept for small details.
+- Known at a glance: draw the few things that say which place it is (a laboratory's benches
+  of flasks and a fume cupboard; a stadium's stands of crowd, floodlights and pitch lines),
+  big and simple. One view, straight on, as a stage set would be.
+- No words, letters or numbers in it, no brand, no real building, and no people: a crowd far
+  off is coloured dots, never faces.
+- Every row exactly ${cols} letters. Count them. This is the fault made most often.
+
+## What to write
+
+A tray: a file with one JSON object a line (JSON Lines), nothing else in it:
+
+{"name":"laboratory","rows":["...${cols} letters...", ...${rows} rows],"colours":{"P":"#f29ac0"}}
+
+"name" is the name you were given, unchanged; "colours" only if you added letters. Drawing it
+with a short program of your own that writes the rows is fine, as long as what comes out is a
+drawing in the house style.
+
+## How to work
+
+1. npm run bank -- faults your-tray.jsonl          and mend every fault it names.
+2. npm run bank -- sheet your-tray.jsonl --out your-sheet.png          and look at the PNG,
+   with a thing or two in front (npm run bank -- sheet your-tray.jsonl --staged --out staged.png).
+   Would somebody know which place it is without being told? Do the things in front stand out?
+${names.length ? `\n## The places to draw\n\n${names.map((entry) => `- ${entry.name}: ${entry.says}`).join('\n')}\n` : ''}`;
+}
+
 let canvasModule = null;
 async function canvas() {
   if (!canvasModule) {
@@ -263,15 +337,18 @@ async function canvas() {
   return canvasModule;
 }
 
-/** Drawings on one page as a PNG: each on a pale card, standing on one line, with its name, or with `number(i)` when it is given. */
-export async function sheetPng(drawn, { number = null, perRow = 6, scale = 5 } = {}) {
+/** Drawings on one page as a PNG: each on a pale card, standing on one line, with its name, or with `number(i)` when it is given. Places (isPlaceDrawing) are two to a row, at four screen pixels to one of theirs. */
+export async function sheetPng(drawn, { number = null, perRow, scale } = {}) {
   const { createCanvas } = await canvas();
-  const cw = DRAWN_MAX.cols * scale + 30, ch = DRAWN_MAX.rows * scale + 46;
+  const places = drawn.length > 0 && drawn.every(isPlaceDrawing), most = places ? PLACE_SIZE : DRAWN_MAX;
+  perRow ??= places ? 2 : 6;
+  scale ??= places ? 4 : 5;
+  const cw = most.cols * scale + 30, ch = most.rows * scale + 46;
   const c = createCanvas(perRow * cw + 10, Math.ceil(drawn.length / perRow) * ch + 10), g = c.getContext('2d');
   g.fillStyle = '#b9c6d2';
   g.fillRect(0, 0, c.width, c.height);
   drawn.forEach((d, n) => {
-    const x = 10 + (n % perRow) * cw, y = 10 + Math.floor(n / perRow) * ch, left = x + Math.round((cw - 10 - d.rows[0].length * scale) / 2), top = y + 8 + (DRAWN_MAX.rows - d.rows.length) * scale;
+    const x = 10 + (n % perRow) * cw, y = 10 + Math.floor(n / perRow) * ch, left = x + Math.round((cw - 10 - d.rows[0].length * scale) / 2), top = y + 8 + (most.rows - d.rows.length) * scale;
     g.fillStyle = '#dfe7ee';
     g.fillRect(x, y, cw - 10, ch - 10);
     d.rows.forEach((row, j) => [...row].forEach((letter, i) => {
@@ -283,7 +360,40 @@ export async function sheetPng(drawn, { number = null, perRow = 6, scale = 5 } =
     g.font = '20px "Orange Kid"';
     g.textBaseline = 'top';
     g.textAlign = 'center';
-    g.fillText(number ? String(number(n)) : d.name, x + (cw - 10) / 2, y + DRAWN_MAX.rows * scale + 12);
+    g.fillText(number ? String(number(n)) : d.name, x + (cw - 10) / 2, y + most.rows * scale + 12);
+  });
+  return c.toBuffer('image/png');
+}
+
+/**
+ * Places on one page as a PNG, each as a scene: a stage in it with a few things standing in front
+ * and their labels, drawn by the player's own kit, so whoever draws a place can see whether
+ * what stands on it still stands out. With its name under it.
+ */
+export async function stagedPng(drawn, { perRow = 2, scale = 2 } = {}) {
+  const { createCanvas } = await canvas();
+  const { createKit } = await import('../src/kit.js');
+  const cw = 320 * scale + 20, ch = 180 * scale + 40;
+  const c = createCanvas(perRow * cw + 10, Math.ceil(drawn.length / perRow) * ch + 10), g = c.getContext('2d');
+  g.fillStyle = '#b9c6d2';
+  g.fillRect(0, 0, c.width, c.height);
+  drawn.forEach((d, n) => {
+    const x = 10 + (n % perRow) * cw, y = 10 + Math.floor(n / perRow) * ch;
+    g.save();
+    g.translate(x, y);
+    g.scale(scale, scale);
+    g.beginPath(); g.rect(0, 0, 320, 180); g.clip();
+    const things = [
+      { id: 'a', is: 'woman', spot: 'far-left', label: 'Sam' }, { id: 'b', is: 'laptop', spot: 'left', label: 'A laptop' },
+      { id: 'c', is: 'kettle', spot: 'right' }, { id: 'd', is: 'man', spot: 'far-right', label: 'Alex' }, { id: 'e', is: 'letter', spot: 'middle', up: true, label: 'Up high' }
+    ];
+    createKit(g).picture({ type: 'stage', place: d.name, things, moves: [{ do: 'pulse', on: 'b' }] }, 3, { [d.name]: { rows: d.rows, ...(d.colours ? { colours: d.colours } : {}) } });
+    g.restore();
+    g.fillStyle = '#1a1a1a';
+    g.font = '20px "Orange Kid"';
+    g.textBaseline = 'top';
+    g.textAlign = 'center';
+    g.fillText(d.name, x + 160 * scale, y + 180 * scale + 8);
   });
   return c.toBuffer('image/png');
 }
@@ -411,12 +521,17 @@ export function readCoverage(dir = BANK_DIR) {
   };
 }
 
-/** A tray's drawings, each with its number (its line, from 1) and its faults, trimmed of empty edges. */
-export function readTray(file) {
+/**
+ * A tray's drawings, each with its number (its line, from 1) and its faults, trimmed of empty
+ * edges. A place (a name the lists of the bank in `dir` have in the places group) is kept as it is.
+ */
+export function readTray(file, { dir = BANK_DIR } = {}) {
+  const places = new Set(readNames(dir).filter((entry) => entry.group === PLACE_GROUP).map((entry) => entry.name));
   return readLines(file).map((line, i) => {
     if (line.broken !== undefined) return { n: i + 1, name: `line ${i + 1}`, faults: ['this line is not JSON'] };
-    const picture = Array.isArray(line.rows) && line.rows.every((row) => typeof row === 'string') && line.rows.length ? trimmed(line) : line;
-    return { ...picture, n: i + 1, faults: pictureFaults(picture) };
+    const place = places.has(line.name) || isPlaceDrawing(line);
+    const picture = !place && Array.isArray(line.rows) && line.rows.every((row) => typeof row === 'string') && line.rows.length ? trimmed(line) : line;
+    return { ...picture, n: i + 1, faults: pictureFaults(picture, { place }) };
   });
 }
 
@@ -499,7 +614,8 @@ export function gaveUp(names, { dir = BANK_DIR } = {}) {
  */
 export function home(kept, { dir = BANK_DIR } = {}) {
   const listed = new Map();
-  for (const entry of readNames(dir).filter((entry) => entry.broken === undefined)) {
+  // what the service draws is a thing, never a place, so only the things' names and words find it
+  for (const entry of readNames(dir).filter((entry) => entry.broken === undefined && entry.group !== PLACE_GROUP)) {
     for (const text of [entry.name, ...(entry.words ?? [])]) for (const under of filedUnder(text)) if (!listed.has(under)) listed.set(under, entry.name);
   }
   const has = new Set(readPictures(dir).filter((picture) => picture.broken === undefined).map((picture) => picture.name));
@@ -519,7 +635,7 @@ export function home(kept, { dir = BANK_DIR } = {}) {
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { group: { type: 'string' }, most: { type: 'string' }, skip: { type: 'string' }, out: { type: 'string' }, blind: { type: 'boolean' }, seen: { type: 'string' }, pass: { type: 'string' }, again: { type: 'boolean' }, flagged: { type: 'boolean' }, by: { type: 'string' }, dir: { type: 'string' }, port: { type: 'string' }, 'no-open': { type: 'boolean' } }
+    options: { group: { type: 'string' }, most: { type: 'string' }, skip: { type: 'string' }, out: { type: 'string' }, blind: { type: 'boolean' }, staged: { type: 'boolean' }, seen: { type: 'string' }, pass: { type: 'string' }, again: { type: 'boolean' }, flagged: { type: 'boolean' }, by: { type: 'string' }, dir: { type: 'string' }, port: { type: 'string' }, 'no-open': { type: 'boolean' } }
   });
   const [command, ...rest] = positionals, dir = values.dir ?? BANK_DIR;
   const names = () => readNames(dir).filter((entry) => entry.broken === undefined), pictures = () => readPictures(dir).filter((picture) => picture.broken === undefined);
@@ -548,21 +664,30 @@ async function main() {
     const tried = readTried(dir), last = (entry) => tried.get(entry.name)?.findLast((one) => !one.drawing.startsWith('none-'))?.seen;
     const told = (entry) => (flags.has(entry.name) ? { ...entry, says: `${entry.says} (the bank's drawing of it was flagged as not good enough: make this one plainly better)` }
       : last(entry) ? { ...entry, says: `${entry.says} (a drawing of it was taken for "${last(entry)}": make this one plainly not that)` } : entry);
-    process.stdout.write(brief(next.map(told)));
+    process.stdout.write((values.group === PLACE_GROUP ? placeBrief : brief)(next.map(told)));
   } else if (command === 'faults') {
-    const tray = readTray(rest[0]), bad = tray.filter((drawing) => drawing.faults.length);
+    const tray = readTray(rest[0], { dir }), bad = tray.filter((drawing) => drawing.faults.length);
     for (const drawing of bad) console.log(`${drawing.name}: ${drawing.faults.join('; ')}`);
     console.log(`${tray.length} drawings, ${bad.length} with faults`);
     process.exitCode = bad.length ? 1 : 0;
   } else if (command === 'sheet') {
     if (!values.out) throw new Error('say where the sheet goes: --out sheet.png');
-    const drawn = (rest[0] ? readTray(rest[0]) : pictures().filter((picture) => !values.group || picture.group === values.group).map((picture, i) => ({ ...picture, n: i + 1, faults: [] }))).filter((drawing) => !drawing.faults.length);
-    if (!values.blind) {
-      writeFileSync(values.out, await sheetPng(drawn));
+    const drawn = (rest[0] ? readTray(rest[0], { dir }) : pictures().filter((picture) => !values.group || picture.group === values.group).map((picture, i) => ({ ...picture, n: i + 1, faults: [] }))).filter((drawing) => !drawing.faults.length);
+    // places are far bigger than things: they go on pages of their own, a few to a page
+    const places = drawn.filter(isPlaceDrawing), things = drawn.filter((drawing) => !isPlaceDrawing(drawing));
+    if (values.staged) {
+      writeFileSync(values.out, await stagedPng(places));
+      console.log(`${values.out}: ${places.length} places, each with things standing in it`);
+    } else if (!values.blind) {
+      writeFileSync(values.out, await sheetPng(things.length ? things : places));
+      if (things.length && places.length) writeFileSync(values.out.replace(/(\.png)?$/, '-places.png'), await sheetPng(places));
       console.log(`${values.out}: ${drawn.length} drawings`);
     } else {
-      for (let at = 0; at < drawn.length; at += 24) {
-        const page = drawn.slice(at, at + 24), file = values.out.replace(/(\.png)?$/, `-${String(at / 24 + 1).padStart(2, '0')}.png`);
+      const pages = [];
+      for (let at = 0; at < things.length; at += 24) pages.push(things.slice(at, at + 24));
+      for (let at = 0; at < places.length; at += 6) pages.push(places.slice(at, at + 6));
+      for (const [i, page] of pages.entries()) {
+        const file = values.out.replace(/(\.png)?$/, `-${String(i + 1).padStart(2, '0')}.png`);
         writeFileSync(file, await sheetPng(page, { number: (i) => page[i].n }));
         console.log(`${file}: numbers ${page.map((drawing) => drawing.n).join(', ')}`);
       }
@@ -570,7 +695,7 @@ async function main() {
   } else if (command === 'take') {
     if (!values.by) throw new Error('say who drew them: --by "Claude Fable 5.2, in a Claude Code session"');
     const seen = Object.fromEntries((values.seen ? readLines(values.seen) : []).filter((line) => Number.isInteger(line.n) && typeof line.seen === 'string').map((line) => [line.n, line.seen]));
-    const { taken, left } = take(readTray(rest[0]), { dir, seen, pass: (values.pass ?? '').split(',').map((name) => name.trim()).filter(Boolean), again: values.again, by: values.by });
+    const { taken, left } = take(readTray(rest[0], { dir }), { dir, seen, pass: (values.pass ?? '').split(',').map((name) => name.trim()).filter(Boolean), again: values.again, by: values.by });
     for (const { name, why } of left) console.log(`not taken: ${name}: ${why}`);
     console.log(`${taken.length} taken into the bank, ${left.length} not`);
     const faults = bankFaults(dir);
@@ -597,7 +722,7 @@ async function main() {
     process.exitCode = faults.length ? 1 : 0;
   } else if (command === 'find') {
     const bank = createBank(pictures());
-    for (const wanted of rest) console.log(`${wanted}: ${bank.find(wanted)?.name ?? 'not in the bank'}`);
+    for (const wanted of rest) console.log(`${wanted}: ${bank.find(wanted)?.name ?? (bank.findPlace(wanted) ? `the place ${bank.findPlace(wanted).name}` : 'not in the bank')}`);
   } else if (command === 'browse') {
     const { browse } = await import('./bank-browse.mjs');
     await browse({ dir, port: values.port, open: !values['no-open'] });
