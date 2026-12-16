@@ -3,7 +3,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { daySummary, entryOf, handleDaybook, hadRight, NO_MAIL, plainName, sendSummary, summaryHtml, summaryText, topicOf, wantedOver } from '../service/daybook.mjs';
+import { daySummary, entryOf, madeOf, whereFrom, handleDaybook, hadRight, NO_MAIL, plainName, sendSummary, summaryHtml, summaryText, topicOf, wantedOver } from '../service/daybook.mjs';
 import { EXAMPLE_REEL, EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { addToLibrary, drawingProblems, libraryHas, libraryName, LIBRARY_FILE, recognised } from '../scripts/drawer.mjs';
@@ -39,6 +39,26 @@ describe('the day book', () => {
     for (const scene of EXAMPLE_STAGE_REEL.scenes) assert.ok(!JSON.stringify(entry).includes(scene.say));
     assert.equal(plainName('Smart  Meter'), 'smart meter');
     assert.equal(plainName('<script>'), null);
+  });
+
+  it('keeps where a reel was made from: one of a few ways, and a country or UK nation, never anything else', () => {
+    assert.deepEqual(madeOf({ way: 'website', place: 'GB-SCT' }), { way: 'website', place: 'GB-SCT' });
+    assert.deepEqual(madeOf({ way: 'browser button', place: 'US' }), { way: 'browser button', place: 'US' });
+    assert.deepEqual(madeOf({ way: 'connector' }), { way: 'connector', place: 'unknown' });
+    assert.deepEqual(madeOf({ way: 'by fax', place: '203.0.113.9' }), { way: 'unknown', place: 'unknown' }, 'never an address');
+    assert.deepEqual(madeOf(null), { way: 'unknown', place: 'unknown' });
+    const entry = entryOf(EXAMPLE_REEL, { how: 'website', made: { way: 'website', place: 'FR' } });
+    assert.deepEqual([entry.way, entry.place], ['website', 'FR']);
+    assert.equal('way' in entryOf(EXAMPLE_REEL), false, 'nothing said of a reel whose making nobody told');
+    const counted = whereFrom([
+      { way: 'website', place: 'GB' }, { way: 'website', place: 'GB-SCT' }, { way: 'browser button', place: 'GB' },
+      { way: 'connector', place: 'unknown' }, { how: 'website' }
+    ]);
+    assert.deepEqual(counted, {
+      reels: 5, before: 1,
+      places: [{ name: 'GB', reels: 2 }, { name: 'GB-SCT', reels: 1 }, { name: 'unknown', reels: 1 }],
+      ways: [{ name: 'website', reels: 2 }, { name: 'browser button', reels: 1 }, { name: 'connector', reels: 1 }]
+    }, 'one made before it was kept is counted apart');
   });
 
   it('keeps what a reel is about as one of a few topics, and nothing else', () => {

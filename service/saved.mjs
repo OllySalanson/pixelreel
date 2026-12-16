@@ -182,17 +182,18 @@ export class Saved {
    * is part of the reel maker's print, printOf in server.mjs). With none kept
    * for its own words, one kept for a question that means the same is given (alike()), and
    * `onCheck(cents)` is told what a check of meaning cost when one was made and found none, for
-   * the reel made instead to count it. Only one kept for the asker's `place` (a typed question's) is given (keyOf). Never throws.
+   * the reel made instead to count it. Only one kept for the asker's `place` (a typed question's) is given (keyOf). `made` is
+   * where the reel given is made from, for its status and the day book (madeOf in daybook.mjs). Never throws.
    */
-  async give(question, { notes = [question], place = null, onCheck = () => {} } = {}) {
+  async give(question, { notes = [question], place = null, made = null, onCheck = () => {} } = {}) {
     try {
       let entry = await this.keptFor(question, place);
       if (entry && !this.fresh(entry)) { await this.gone(entry.key); entry = null; }
-      if (entry) return await this.reels.adopt(`${SAVED}/${entry.key}/${entry.at}`, entry, { notes, owned: true, kept: { match: 'same words' } });
+      if (entry) return await this.reels.adopt(`${SAVED}/${entry.key}/${entry.at}`, entry, { notes, owned: true, made, kept: { match: 'same words' } });
       const meant = await this.alike(question, place);
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? ((await this.entryAt(meant.entry.key)) ?? meant.entry) : null;
-      if (now) return await this.reels.adopt(`${SAVED}/${now.key}/${now.at}`, now, { notes, owned: true, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } });
+      if (now) return await this.reels.adopt(`${SAVED}/${now.key}/${now.at}`, now, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } });
       if (meant?.cents) onCheck(meant.cents);
       return null;
     } catch (err) {

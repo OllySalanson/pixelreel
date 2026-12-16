@@ -782,6 +782,8 @@ describe('a question that means the same as one kept', () => {
     assert.deepEqual(JSON.parse(await store.get(`daybook/${day()}/${again.id}.json`)).kept, { match: 'same meaning' });
     const own = await (await tryWith(local, { notes: [PAIRS.same[0][0]] })).json();
     assert.deepEqual(JSON.parse(await store.get(`daybook/${day()}/${own.id}.json`)).kept, { match: 'same words' });
+    // made from a kept copy, it is still the visitor's: asked for on the website, from where they are
+    assert.deepEqual((({ way, place }) => ({ way, place }))(JSON.parse(await store.get(`daybook/${day()}/${own.id}.json`))), { way: 'website', place: 'GB' });
     assert.equal(checked.length, PAIRS.same.length);
     assert.equal(asked.length, PAIRS.same.length);
   });

@@ -16,7 +16,7 @@ import { DRAW } from './drawer.mjs';
 import { matchedIn } from './match.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
-import { DAYBOOK, dayOf, entryOf, gapsOf, plainName } from './daybook.mjs';
+import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName } from './daybook.mjs';
 import { narrationMs, timeline } from '../src/timing.js';
 import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { NOTE_MAX } from '../site/js/given.js';
@@ -246,6 +246,7 @@ export class Reels {
     if (spoken) status.language = spoken;
     if (who) status.narrator = who;
     if (drawing) status.drawing = drawing;
+    status.made = madeOf({ way: 'connector' });   // Claude is told no place, so the reel answers for none
     const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic });
     if (unplaced.length) this.log(`${status.id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     await this.save(status);
@@ -339,10 +340,12 @@ export class Reels {
    * to keep ready, saved.mjs): every visitor's reel is recorded before it. Throws a BusyError
    * if too many jobs are waiting.
    */
-  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null } = {}) {
+  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null } = {}) {
     if (this.queue.length >= this.maxQueue) throw new BusyError();
     const status = this.blank(title, 'writing');
     if (quiet) status.quiet = true;
+    // where it is made from (madeOf in daybook.mjs): which way it was asked for, and the place it answers for
+    if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
     if (from) status.from = from;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
@@ -383,7 +386,7 @@ export class Reels {
    * as made from a kept copy, with what `kept` says of how it was found: { match, cents }
    * (entryOf in daybook.mjs). Null if no whole reel is kept there.
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null } = {}) {
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null } = {}) {
     const names = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!names.includes('reel.json') || !names.includes('audio/manifest.json')) return null;
     const status = { ...this.blank(String(of?.title ?? ''), 'ready'), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
@@ -403,6 +406,7 @@ export class Reels {
     }
     if (names.includes('video.mp4')) status.video = 'ready';
     if (notes) await this.put(id, NOTES, JSON.stringify(notes.map(cutNote)));
+    if (made) status.made = madeOf(made);
     const noted = this.noted(status, raw, { how: 'a kept copy', topic: of?.topic ?? null, kept });
     if (of?.missing?.length) status.missing = of.missing;
     // what it taught, as the copy's maker said; and it is from a question, as every reel handed out so is (saved.mjs)
@@ -517,11 +521,11 @@ export class Reels {
 
   /**
    * What the day book keeps of a reel (entryOf in daybook.mjs): never its words. `how` it was
-   * made: by the connector or the website. Its topic, and the drawings it was missing, go in
+   * made: by the connector or the website, and where from (`made` in its status, madeOf). Its topic, and the drawings it was missing, go in
    * `status` too, for counting on its page (site/js/count.js).
    */
   noted(status, raw, { how, wishes = null, topic = null, searches = 0, kept = null }) {
-    const entry = entryOf(raw, { how, wishes, topic, searches, kept });
+    const entry = entryOf(raw, { how, wishes, topic, searches, kept, made: status.made ?? null });
     if (entry.topic !== 'unknown') status.topic = entry.topic;
     const gaps = gapsOf(entry);
     if (gaps.length) status.missing = gaps;

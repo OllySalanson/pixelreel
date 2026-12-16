@@ -8405,3 +8405,14 @@ chosen. Not on a real phone.
 | Your country on a phone, with "scot" typed (left), and on a laptop with Scotland chosen (right). |
 | --- |
 | ![Two pictures of the Your country panel. Left, a phone: Your country and Done, Reels answer for where you are. It is kept on this device, and goes only with a reel you make., Find it with scot typed, and one row, Scotland. Right, a laptop: the same head over a list scrolled to United Kingdom, with England, Scotland in gold, Wales and Northern Ireland set in under it, then United States.](log/v403-your-country.jpg) |
+
+### Version 404
+
+- **Your country says one thing.** Its lead is "Reels answer for where you are." alone: "It
+  is kept on this device, and goes only with a reel you make." went (Olly, 16 Dec 2026), and
+  was no longer the whole truth, as the country a reel answered for is now kept with it
+  (docs/service.md, "What it keeps, and for how long"; the privacy page says so).
+
+| Your country on a 390 x 844 phone, now. |
+| --- |
+| ![A phone picture of the Your country panel: Your country and Done, then Reels answer for where you are., Find it with an empty box, and the list from Anywhere, Afghanistan, Aland Islands down to Antigua and Barbuda.](log/v404-your-country.jpg) |

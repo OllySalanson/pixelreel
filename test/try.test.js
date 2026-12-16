@@ -1360,6 +1360,23 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(JSON.parse(await reels.store.get(noted)).topic, 'cooking');
   });
 
+  it('keeps where a reel was made from: the website, and the place it answered for', async () => {
+    const made = async (headers) => {
+      answers = [tea];
+      const { id } = await (await ask('tea', headers)).json();
+      await server.written();
+      await reels.idle();
+      const [noted] = (await reels.store.list('daybook')).filter((key) => key.endsWith(`${id}.json`));
+      const { way, place } = JSON.parse(await reels.store.get(noted));
+      assert.deepEqual((await reels.status(id)).made, { way, place }, 'in its status too');
+      assert.equal((await playOf(id)).made, undefined, 'never handed to whoever watches it');
+      return { way, place };
+    };
+    assert.deepEqual(await made({ 'x-reel-place': 'GB-SCT' }), { way: 'website', place: 'GB-SCT' });
+    assert.deepEqual(await made({ 'x-reel-place': 'anywhere' }), { way: 'website', place: 'unknown' }, 'Anywhere is kept as no place');
+    assert.deepEqual(await made({}), { way: 'website', place: 'unknown' }, 'nor is one guessed from where the request came from');
+  });
+
   it('gives Claude one chance to put a reel right', async () => {
     answers = [{ title: 'No scenes' }, tea];
     const res = await ask('tea'), { id } = await res.clone().json();
@@ -1728,6 +1745,7 @@ describe('make it right here, over HTTP', () => {
     const status = await outcome(res);
     assert.equal(status.state, 'ready', 'and the reel is made like any other');
     assert.deepEqual(calls.at(-1)[0], { ...words('https://example.com/a-page'), language: null, narrator: null, where: { place: 'US', zone: null } }, 'for where its language says its visitor is');
+    assert.deepEqual(status.made, { way: 'browser button', place: 'US' }, 'kept as made by the button, from there');
     const before = calls.length;
     const refused = await ask('https://example.com/a-page', { origin: other, 'sec-fetch-site': 'cross-site' });
     assert.equal(refused.status, 403);

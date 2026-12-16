@@ -1372,6 +1372,15 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
   the accounts are worked out with the business plan; there are no accounts yet, and nothing
   of that is built. A reel made before then still has an `expires` in its `status.json`, which
   `Reels.status` drops, so it is kept like any other.
+- Where each reel was made from, since 16 Dec 2026 (`madeOf` in `service/daybook.mjs`): `made` in its
+  `status.json` and `way` and `place` in its line in the day book. `way` is `website`, `connector`, `browser button`
+  (the toolbar button, `extension/`) or `examples` (`npm run ready -- make`, whose day book stays in its scratch folder);
+  a visitor given a kept copy is counted by the way they asked. `place` is the country or UK nation the reel answered
+  for (`whereOf` in `service/try.mjs`), else `unknown`: Anywhere, a browser that said nothing, and every connector reel,
+  as Claude is told no place. Never an address, a time zone or anything a visitor wrote, and never handed back (not in
+  `play.json`, nor to Claude). Reels made before have neither. `npm run reels -- where [--from <day>] [--to <day>]`
+  counts the live bucket's by place and by way over those days (a week to today unless told; `--data <dir>` for a
+  local service).
 - The home page's things to try are reels of the service's own, kept under `saved/` for as
   long as they are offered ([Things to try, kept ready](#things-to-try-kept-ready)). They
   were asked for by nobody, so they hold nothing of anybody's. A visitor who presses one is
