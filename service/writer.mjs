@@ -183,7 +183,11 @@ function linksIn(source) {
  * Where a reel the website writes comes from, for its end to say (endOf in site/js/reels.js): the kind of thing the
  * visitor gave, never its words, and the websites of the pages it names: { what: 'question' }, { what: 'page', sites },
  * { what: 'document' }, { what: 'picture' } or { what: 'writing' }. A reel made again from another is from what that
- * one was (handleTry in server.mjs), and one from the notes left on another is from the question asked there.
+ * one was (handleTry in server.mjs), and one from the notes left on another is from the question asked there. Words put
+ * in the home page's box that are more than a few (fewWords: longer than a question runs to, or on more than one line,
+ * which only a paste puts there, as Enter makes the reel) are writing, as a pasted letter or a web page's words are:
+ * taken for a question, a business's own words pasted in ended "Your answer: Book online, pay after the clean." (flow
+ * round 1216f, Rachel).
  */
 export function fromOf(source) {
   if (source.file) return { what: called(source.file) };
@@ -191,7 +195,8 @@ export function fromOf(source) {
   if (source.kind === 'picture') return { what: 'picture' };
   if (source.kind === 'text') return { what: source.word ? 'document' : 'writing' };
   const sites = [...new Set(linksIn(source).map(siteOf).filter(Boolean))];
-  return sites.length ? { what: 'page', sites: sites.slice(0, PAGES_MOST) } : { what: 'question' };
+  if (sites.length) return { what: 'page', sites: sites.slice(0, PAGES_MOST) };
+  return source.kind === 'notes' && source.notes.some((note) => !fewWords(note)) ? { what: 'writing' } : { what: 'question' };
 }
 
 /** A web address's website, as people say it: "which.co.uk", with no "www.". Null if it is not one. */

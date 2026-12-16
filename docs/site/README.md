@@ -8171,3 +8171,28 @@ they were not checked by speech-to-text this time.
 | The same moment on a 1366 x 650 laptop: before (left) and now (right). |
 | --- |
 | ![Two pictures of the same wait on a laptop, the words beside the picture. Before: Pixel Reel is adding the voice: ready in about 15 seconds. Now: Pixel Reel is adding the voice: scene 5 of 6.](log/v395-steady-countdown-laptops.jpg) |
+
+### Version 396
+
+- **Pasted writing's reel says where it is from, not "Your answer:".** Rachel runs a small
+  cleaning business. She pasted her web page's words into the home page's box, with "Explain my
+  cleaning business for my website:" on top, and her reel on the live site ended "Your answer:
+  Book online, pay after the clean." She had asked nothing: anything put in the box that was not
+  a link or a file was taken for a question (flow round 1216f). The service already tells a
+  few words from writing for the links in them (`fewWords`: past 600 letters, or on more than one
+  line, which only a paste puts there, as Enter makes the reel); now it tells them apart for the
+  end too (`fromOf` in `service/writer.mjs`). A pasted letter, a page's words or a transcript ends
+  with what it taught and "From your writing." ("From some writing." to whoever was sent it),
+  as writing given as a file always has; a question typed, however long its sentences, still
+  ends "Your answer:". Marked by a fresh marker as Rachel, not told which was new: before, Clear
+  2 and Polish 2 ("Your answer suggests a question she never asked and makes the reel look
+  broken"); now, Clear 4 and Polish 4, and she would rather have now. Under 5: "From your
+  writing." is plainer than a label saying what the line is.
+
+| The end of a reel made from a pasted web page's words, at 390 x 844: before (left) and now (right). The flow stand's stand-in writes an example reel, so its name is about tea. |
+| --- |
+| ![Two phone pictures of a reel's end: That is your reel and Make another over the picture, then How to make a proper cup of tea in gold. Left, before: Your answer: Water on the bag, milk last. Right, now: Water on the bag, milk last. From your writing., the last three words quieter.](log/v396-pasted-writing-phones.jpg) |
+
+| The same on a 1366 x 650 laptop, the words beside the picture: before (left) and now (right). |
+| --- |
+| ![Two pictures of the words beside a reel's end on a laptop. Left, before: How to make a proper cup of tea, then Your answer: Water on the bag, milk last. Right, now: the same name, then Water on the bag, milk last. From your writing.](log/v396-pasted-writing-laptops.jpg) |
