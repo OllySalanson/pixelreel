@@ -6,14 +6,18 @@
 #   and, with VOICE_LANGUAGES="french spanish", its models for other languages (about 220 MB each)
 # With "kokoro" (scripts/setup-voices.sh kokoro) it also gets Kokoro, the engine the
 # example reels were recorded with: kokoro-onnx, and its model files (about 350 MB) in models/.
-# Needs Python 3.10 to 3.13 and curl. Set KOKORO_HOME to keep the Kokoro models somewhere else.
+# Needs Python 3.11 to 3.13 and curl. Set KOKORO_HOME to keep the Kokoro models somewhere else.
+# Every package is installed at the exact version scripts/voice-versions.txt names, so a new
+# release upstream cannot change what this gets (docs/voices.md, "Its versions").
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 MODELS=${KOKORO_HOME:-"$ROOT/models"}
 PYTHON=${PYTHON:-python3}
 RELEASE=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
-PIP="$ROOT/.venv/bin/python -m pip install --quiet"
+pip_install() {
+  "$ROOT/.venv/bin/python" -m pip install --quiet --constraint "$ROOT/scripts/voice-versions.txt" "$@"
+}
 
 case "${1:-}" in
   "") KOKORO=no ;;
@@ -25,15 +29,15 @@ if [ ! -x "$ROOT/.venv/bin/python" ]; then
   echo "Making a Python environment in .venv"
   "$PYTHON" -m venv "$ROOT/.venv"
 fi
-"$ROOT/.venv/bin/python" -m pip install --quiet --upgrade pip
+pip_install --upgrade pip
 
 if [ "$(uname -s)" = Linux ]; then
   # PyPI's PyTorch for Linux brings gigabytes of GPU libraries; Pocket TTS only needs the CPU one
   echo "Installing PyTorch for the CPU"
-  $PIP --index-url https://download.pytorch.org/whl/cpu "torch>=2.5"
+  pip_install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5"
 fi
 echo "Installing Pocket TTS and soundfile"
-$PIP "pocket-tts>=4,<5" "soundfile>=0.12"
+pip_install "pocket-tts>=4,<5" "soundfile>=0.12"
 echo "Getting the Pocket TTS model and the peter_yearsley voice"
 "$ROOT/.venv/bin/python" -c "from pocket_tts import TTSModel; TTSModel.load_model().get_state_for_audio_prompt('peter_yearsley')"
 # Other narrators, such as VOICE_NAMES="anna stuart_bell": each voice is a small file, fetched once.
@@ -73,7 +77,7 @@ fi
 
 if [ "$KOKORO" = yes ]; then
   echo "Installing kokoro-onnx"
-  $PIP "kokoro-onnx>=0.4,<1"
+  pip_install "kokoro-onnx>=0.4,<1"
   mkdir -p "$MODELS"
   for f in kokoro-v1.0.onnx voices-v1.0.bin; do
     if [ -s "$MODELS/$f" ]; then

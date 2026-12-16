@@ -18,12 +18,13 @@ ENV HF_HOME=/opt/huggingface
 # with PIXELREEL_LANGUAGES and PIXELREEL_NARRATORS: keep the two in step (docs/deploy.md).
 ARG VOICE_LANGUAGES="french german spanish italian portuguese dutch"
 ARG VOICE_NAMES="anna vera stuart_bell charles paul"
-COPY scripts/setup-voices.sh scripts/setup-voices.sh
+# every Python package at the exact version scripts/voice-versions.txt names (docs/voices.md, "Its versions")
+COPY scripts/setup-voices.sh scripts/voice-versions.txt scripts/
 RUN VOICE_LANGUAGES="$VOICE_LANGUAGES" VOICE_NAMES="$VOICE_NAMES" sh scripts/setup-voices.sh && chmod -R a+rX /opt/huggingface
 
 # My notes' microphone, for browsers that cannot write down what is said themselves (Brave,
 # Firefox): faster-whisper and its base.en model, about 150 MB (scripts/hear.py, service/hear.mjs)
-RUN .venv/bin/python -m pip install --quiet "faster-whisper>=1.1,<2" \
+RUN .venv/bin/python -m pip install --quiet --constraint scripts/voice-versions.txt "faster-whisper>=1.1,<2" \
   && .venv/bin/python -c "from faster_whisper import WhisperModel; WhisperModel('base.en', device='cpu', compute_type='int8')" \
   && chmod -R a+rX /opt/huggingface
 
