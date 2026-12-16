@@ -7554,3 +7554,33 @@ they were not checked by speech-to-text this time.
 | The same on a 390 phone: before (left) and now (right). |
 | --- |
 | ![Two phone pictures of a reel's page. Left, before: the reel's first picture with a big gold Play, and Your reel is ready. Press Play to watch it. under it. Right, now: the reel playing by itself at 0:32 of 0:44, Lava cools into rock, and the mountain grows., with Pause lit gold.](log/v371-waited-plays-phone.jpg) |
+
+### Version 372
+
+- **Stop says what it does, under the picture: Stop and change my question.** Stop sat in the
+  top corner of the wait's picture (12 Dec 2026, from usability test N1, when Maureen pressed
+  Enter half way through her question). Two fresh markers in the last flow round asked "Stop
+  what? Would she lose her reel?", and longer words there covered part of Reelie's head on a
+  phone. Now it is a key of the player under the picture, under what the wait says, framed as
+  the keys under it are. Three wordings were shown to fresh markers as Maureen, Tia and Raj
+  (who pasted the wrong page's link): "Stop making this reel" and "Stop and go back" left
+  Maureen afraid for her words, and "Stop and change my question" did not (ranked first; its
+  cost a moment's pause for Tia, who wants no reel at all). It tucks into the last line of the
+  room the words keep, which is always free while the reel is written, as what the wait says
+  then, and what Stop says if it did not work (now short: "That did not work. Try again."), is
+  at most half the longest caption that room is kept for. Its room is kept from the first, on
+  a page drawn for whoever asked for the reel, and once it goes, so nothing under the picture
+  moves when it comes or goes: the player is 24 pixels taller on a laptop, and as tall as
+  before on a phone but for a two-line Stop. Looked at on the flow stand at 320 by 700, 390 by
+  844, 1280 by 800 and 1366 by 650: never over the wait's words at any of the 27 Easier reading
+  settings, on the first screen at all four, nothing under it moved when it went, and
+  `scripts/site-fit.js` all well. Pressed, it still goes back to the box with the words in it.
+  Marked by a fresh marker before and after as Maureen (2 then 3) and Tia (3 then 4).
+
+| On a 1280 by 800 computer while a reel is written: before (left: Stop in the picture's corner) and now (right: Stop and change my question under the words). |
+| --- |
+| ![Two pictures of a reel's page while it is written: Reelie beside an easel on a night sky, the strip of scenes, then the reel's name and Writing it: 3 scenes so far. Left, before: a small Stop in the picture's top left corner. Right, now: nothing over the picture, and a dark blue key Stop and change my question, framed in cream, under Writing it, over the steps Read, Write, Voice, Draw and Ready.](log/v372-stop-change.jpg) |
+
+| The same on a 390 phone: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of a reel's page while it is written. Left, before: Stop in the picture's top left corner, by Reelie's head. Right, now: the picture clear, and Stop and change my question across the caption under Writing it: 3 scenes so far., over the steps.](log/v372-stop-change-phone.jpg) |

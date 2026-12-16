@@ -3,13 +3,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { startComfort } from '../site/js/comfort.js';
-import { chime, madeBar, watched, WATCHED_MS } from '../site/js/watch.js';
+import { chime, madeBar, STOP_SAYS, watched, WATCHED_MS } from '../site/js/watch.js';
 import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking } from '../site/js/making.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
@@ -1060,8 +1060,20 @@ describe('waiting for a reel that is being made', () => {
       assert.match(drawn, /<button class="reel-big" type="button" hidden>/, state);
       assert.equal((drawn.match(/<button class="reel-(back|play|next|sound|full)" type="button"[^>]* disabled>/g) ?? []).length, 5, `${state}: its four buttons, and the one to fill the screen, off`);
     }
-    // and Stop over the wait's picture, out of sight, for watch.js to show whoever asked for it while it is written (usability test N1)
-    assert.match(player(page('writing')), /<button class="reel-full"[^\n]*\n {4}<button class="reel-stop" type="button" hidden>Stop<\/button>\n {2}<\/div>/);
+    // and Stop under what the wait says, out of sight, for watch.js to show whoever asked for it while it is written (usability
+    // test N1), saying what it stops: "Stop" over the picture read as losing the reel, and covered Reelie (16 Dec 2026)
+    assert.match(player(page('writing')), /<button class="reel-full"[^\n]*\n {2}<\/div>/, 'nothing over the picture but the button to fill the screen');
+    assert.match(player(page('writing')), /<div class="reel-words" aria-hidden="true">[^\n]*<\/div>\n {4}<button class="reel-stop" type="button" hidden>Stop and change my question<\/button>\n {2}<\/div>/);
+    assert.equal(STOP_WORDS, 'Stop and change my question', 'what it does, so that whoever pressed Enter too soon knows their words are not lost');
+    // what it says if it did not work goes where the wait's words go, and is no longer than they are while it writes, so the
+    // line kept free under them for Stop stays free; the room is kept from the first where the page was drawn for whoever asked
+    const longest = Math.max(...['writing', 'writing'].map((state, i) => waitingFor({ state, written: i ? 12 : 0 }).words.length));
+    for (const words of Object.values(STOP_SAYS)) assert.ok(words.length <= longest, words);
+    assert.ok(2 * longest <= ROOM.length, 'a line free under the longest of them, in the room a scene\'s longest caption keeps');
+    const siteCss = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(siteCss, /\n\.reel-stop \{ grid-column: 1 \/ -1; justify-self: start; max-width: 100%; margin-top: calc\(var\(--u\) \* 3 - 1\.375rem \* 1\.45\);/, 'tucked into the last line of the words\' room');
+    assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
+    assert.match(siteCss, /\n\.reel-words \{ grid-column: 1 \/ -1; display: grid; margin-top: 0\.3rem; font-size: 1\.375rem; line-height: 1\.45; \}/, 'the line Stop tucks into');
     const made = player(page('ready'));
     assert.doesNotMatch(made, /reel-stop/, 'nothing to stop once it is made');
     assert.match(made, /^<div class="reel big-shown">/, 'the big Play over its picture, and the key under it plain, as player.js leaves it');

@@ -67,6 +67,12 @@ function whenSeen(fn) {
  */
 export const WATCHED_MS = 60000;
 
+/**
+ * What the page says when Stop did not work, in the wait's words while it is shown: each no longer than what the wait says
+ * while it writes, so the line kept free under them for Stop stays free (.reel-stop in site.css).
+ */
+export const STOP_SAYS = { offline: 'You are not online. Try again.', unreached: 'That did not reach Pixel Reel.', failed: 'That did not work. Try again.' };
+
 /** Whether someone was at the page lately: pressed, scrolled or typed in it in the last WATCHED_MS (or opened it then). */
 export function watched(touched, now) {
   return now - touched < WATCHED_MS;
@@ -221,7 +227,7 @@ export function startWatching() {
   // as it wakes, for what wakes Send shows every one (send.js)
   if (holder.dataset.state === 'writing' || holder.dataset.state === 'failed') for (const send of sends) send.hidden = true;
 
-  // Stop, over the wait's picture while Claude writes a reel asked for from a box on this device, for whoever asked: it is
+  // Stop, under the wait's picture while Claude writes a reel asked for from a box on this device, for whoever asked: it is
   // deleted, and what it was asked with goes back in the home page's box, to go on writing. Enter pressed for a new line made
   // a reel of half a sentence, which played by itself and stayed in Your reels, with nothing to call it off (usability test
   // N1, 12 Dec 2026, Maureen)
@@ -241,7 +247,7 @@ export function startWatching() {
       return;
     }
     stop.disabled = false;
-    stopSays = done === 'unreached' ? unreached(navigator.onLine) : 'That did not work. Try again in a minute.';
+    stopSays = done === 'unreached' ? STOP_SAYS[navigator.onLine === false ? 'offline' : 'unreached'] : STOP_SAYS.failed;
     say(stopSays);
   });
 

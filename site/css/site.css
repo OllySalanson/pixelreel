@@ -395,14 +395,20 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 .reel-full .ico { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .reel-full .ico:not(.on) { display: none; }
 .reel.is-waiting .reel-full, .reel.is-sorry .reel-full { display: none; }
-/* Stop, in the top corner of the wait's picture, over its night sky, while Claude writes a reel asked for on this device
-   (watch.js): in sight on a phone's first screen, where under the reel it was two screens down, and laid over the picture,
-   so nothing moves when it goes (usability test N1, Maureen). Framed as the button that fills the screen is */
-.reel-stop { position: absolute; top: calc(var(--u) * 2); left: calc(var(--u) * 2); z-index: 3; min-height: 2.75rem; padding: 0.4rem 1rem; font-weight: 700; font-size: 1.0625rem; line-height: 1.2; color: var(--cream); background: var(--night); border: 0; cursor: pointer;
+/* Stop and change my question (STOP_WORDS): under the wait's picture, under what the wait says, while Claude writes a reel
+   asked for on this device (watch.js), on a phone's first screen (usability test N1, Maureen). Over the picture's corner, as
+   Stop alone, it read as losing the reel ("Stop what? Would she lose her reel?"), and longer words there covered Reelie's head
+   on a phone (flow round, 16 Dec 2026). It tucks into the last line of the words' room: what the wait says while it writes, and what
+   Stop says if it did not work (STOP_SAYS), is at most half as long as a scene's longest caption (ROOM in reels.js), which
+   is always in that room, so there is always a line free under it. Where the page was drawn for whoever asked for it while
+   it was written (boot.js says, before the page is drawn), its room is kept from the first and once it goes, so nothing
+   under the picture moves when it comes or goes. Framed as the keys under it are */
+.reel-stop { grid-column: 1 / -1; justify-self: start; max-width: 100%; margin-top: calc(var(--u) * 3 - 1.375rem * 1.45); margin-bottom: calc(var(--u) * 2); min-height: 2.75rem; padding: 0.4rem 1rem; font-weight: 700; font-size: 1.0625rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
-@media (hover: hover) { .reel-stop:hover { background: var(--dusk); } }
+@media (hover: hover) { .reel-stop:hover { background: #2f5d8a; } }
 .reel-stop:disabled { opacity: 0.6; cursor: default; }
 .reel-stop[hidden], html:not([data-scripts]) .reel-stop { display: none; }
+html[data-scripts][data-made] #watch[data-state="writing"] .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden] */
 /* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page */
 .reel canvas { touch-action: pan-y; }
 /* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,
