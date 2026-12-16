@@ -1356,6 +1356,39 @@ holds it to the letter), a stage sent to `make_reel` is turned away as it was th
 reel already made, stage or not, still plays. `--update-env-vars PIXELREEL_PICTURES=stage` (or
 `--remove-env-vars PIXELREEL_PICTURES`) switches the stage back on.
 
+## What Claude is told, kept to hand
+
+The writer, the critic and the drawer each tell Claude the same long words for every reel: the
+writer about 9,600 tokens (the reel format, the stage, the library, how to answer), the critic
+about 6,900, the drawer about 2,200. Each request marks those words to be kept to hand
+(`service/cached.mjs`, the API's prompt caching), so a request that finds them kept reads them
+back for a twentieth of their price (a fortieth on the drawer's Claude Fable) instead of reading
+them afresh. Keeping them costs a quarter more than reading them, once, or twice their price to
+keep them for an hour; each read starts the time again.
+
+- **The writer** keeps them for five minutes. A reel sent back to be mended, and a turn carried
+  on after a page fetch paused it, come seconds later and read them back, and so does the next
+  visitor's reel if it comes within five minutes. Its log line says how many were read back
+  and kept (`try: notes, 9857 tokens in, 1222 out, 0 of them read back and 9599 newly kept to
+  hand (claude-sonnet-5-5)`), and "tokens in" counts all of them.
+- **The critic** keeps them for an hour. From 22 November to 16 December 2026 a third of its
+  looks on the live site came between five minutes and an hour after the one before (52 of 102
+  within five minutes, 35 within the hour, 15 later), which makes the hour the cheaper keep:
+  priced over those 103 looks, its words cost 50 cents kept for an hour, 92 kept for five
+  minutes, and 143 not kept at all. The writer's 97 calls cost about the same either way (81
+  cents), so it keeps the cheaper default.
+- **The drawer** has kept them for five minutes since it began.
+
+Measured on 16 December 2026, the same three questions made into reels one after another on a
+local service, twice, the calls priced at the API's prices with and without the marks: the
+writer cost 3.4 US cents a reel before and 2.3 after, the critic 12.9 before and 11.1 after,
+about 2.8 cents a reel saved, with every word Claude is told the same, so every reel is too.
+A reel nobody else made within the hour costs more instead (about 2 cents, the price of keeping
+the words), and only what is the same to the byte is read back: so put nothing that changes from
+reel to reel (the day, the visitor's words, an id, a list in a changing order) into what a stage
+is told. The day goes in the request (`whenAndWhere`), after the words kept. The test bench
+prices what was kept from these log lines (`usageCents` in `scripts/bench.mjs`).
+
 ## The critic
 
 While Peter records a reel, the critic (`service/critic.mjs`) looks at its pictures. First the

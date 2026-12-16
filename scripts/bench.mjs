@@ -53,21 +53,29 @@ export function tokensFrom(lines) {
   return { in: inTokens, out: outTokens };
 }
 
-/** What a token the API kept to hand costs to read back, and to keep, beside a token read afresh (Claude Fable 5.2's prices, 11 Dec 2026). */
-const KEPT = { read: 0.025, keep: 1.25 };
+/**
+ * What a token the API kept to hand costs to read back, beside a token read afresh, on each model
+ * (a fortieth on Claude Fable 5.2, a twentieth on Claude Sonnet 5.5 and Claude Opus 5.5, a tenth
+ * elsewhere), and to keep: a quarter more for five minutes, twice for an hour (cached.mjs).
+ */
+const READ_BACK = { 'claude-fable-5-2': 0.025, 'claude-sonnet-5-5': 0.05, 'claude-opus-5-5': 0.05 };
+const KEEP = { minutes: 1.25, hour: 2 };
 
 /**
- * What the drawer's log lines cost in US cents, each priced on the model it names
- * ("drawer: bee, 2900 tokens in, 640 out (claude-fable-5-2), 2165 of them read back and 0
- * newly kept to hand").
+ * What log lines cost in US cents, each priced on the model it names: the writer's, the
+ * critic's and the drawer's ("drawer: bee, 2900 tokens in, 640 out (claude-fable-5-2), 2165 of
+ * them read back and 0 newly kept to hand"), where every token in is counted, and those kept
+ * to hand are priced as such (cached.mjs). A line that names no model is priced as `model`.
  */
-export function drawerCents(lines) {
+export function usageCents(lines, model = 'claude-sonnet-5-5') {
   let total = 0;
   for (const line of lines) {
-    const m = /^drawer: .*?(\d+) tokens in, (\d+) out \(([^)]+)\)(?:, (\d+) of them read back and (\d+) newly kept to hand)?/.exec(line);
+    const m = /(\d+) tokens in, (\d+) out/.exec(line);
     if (!m) continue;
-    const read = Number(m[4] ?? 0), kept = Number(m[5] ?? 0);
-    total += cents(m[3], { in: Number(m[1]) - read - kept + read * KEPT.read + kept * KEPT.keep, out: Number(m[2]) });
+    const named = /\((claude-[a-z0-9-]+)\)/.exec(line)?.[1] ?? model;
+    const k = /(\d+) of them read back and (\d+) newly kept to hand( for an hour)?/.exec(line);
+    const read = Number(k?.[1] ?? 0), kept = Number(k?.[2] ?? 0);
+    total += cents(named, { in: Number(m[1]) - read - kept + read * (READ_BACK[named] ?? 0.1) + kept * (k?.[3] ? KEEP.hour : KEEP.minutes), out: Number(m[2]) });
   }
   return Math.round(total * 10) / 10;
 }
@@ -150,10 +158,10 @@ async function write(run, { model, effort, only, pictures, draw }) {
         if (one?.picture) { made[name] = one.picture; drawn.names.push(`${name}${one.known ? '' : ` (taken for "${one.seen}")`}`); }
       }));
       reel = withPictures(reel, made);
-      Object.assign(drawn, { seconds: Math.round((Date.now() - began) / 100) / 10, log: drawLogs.slice(from), cents: drawerCents(drawLogs.slice(from)) });
+      Object.assign(drawn, { seconds: Math.round((Date.now() - began) / 100) / 10, log: drawLogs.slice(from), cents: usageCents(drawLogs.slice(from)) });
     }
     const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs);
-    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((cents(model, tokens) + drawn.cents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, draw, drawn } } : {}), ...(error ? { error } : {}), reel };
+    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((usageCents(logs, model) + drawn.cents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, draw, drawn } } : {}), ...(error ? { error } : {}), reel };
     writeFileSync(join(dir, `${topic}.json`), `${JSON.stringify(kept, null, 1)}\n`);
     const banked = found.length || missing.length ? `  [bank: ${found.join(', ') || 'none'}; ${drawn.names.length ? `drawn: ${drawn.names.join(', ')}` : `missing: ${missing.join(', ') || 'none'}`}]` : '';
     console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(kept.cents).padStart(5)} c  ${error ? `FAILED: ${error}` : `${kindsOf(reel).join(' ')}${problems.length ? `  (${problems.length} problems left)` : ''}${banked}`}`);
@@ -170,10 +178,10 @@ async function look(run, { model, effort, only }) {
     const logs = [], started = Date.now();
     const critic = createCritic({ model, effort, log: (line) => logs.push(line) });
     const { raw, faults } = await critic(one.reel, { id: topic });
-    const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs);
-    const looked = { ...one, looked: { model, effort, seconds, tokens, cents: cents(model, tokens), faults, mended: raw !== one.reel, log: logs }, reel: raw, cents: Math.round((one.cents + cents(model, tokens)) * 10) / 10, problems: benchProblems(raw) };
+    const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs), spent = usageCents(logs, model);
+    const looked = { ...one, looked: { model, effort, seconds, tokens, cents: spent, faults, mended: raw !== one.reel, log: logs }, reel: raw, cents: Math.round((one.cents + spent) * 10) / 10, problems: benchProblems(raw) };
     writeFileSync(join(dir, `${topic}.json`), `${JSON.stringify(looked, null, 1)}\n`);
-    console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(cents(model, tokens)).padStart(5)} c  ${faults.length} faults${raw !== one.reel ? ', mended' : ''}`);
+    console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(spent).padStart(5)} c  ${faults.length} faults${raw !== one.reel ? ', mended' : ''}`);
   }
 }
 

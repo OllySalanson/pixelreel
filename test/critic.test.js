@@ -9,6 +9,13 @@ import { PLACE_SIZE } from '../src/stage.js';
 import { EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { AN_HOUR } from '../service/cached.mjs';
+
+/** What the critic was told: one block of words, kept to hand by the API for an hour (cached.mjs). */
+const toldOf = (request) => {
+  assert.deepEqual(request.system.map((block) => [block.type, block.cache_control]), [['text', AN_HOUR]], 'the words are marked to be kept to hand for an hour');
+  return request.system[0].text;
+};
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-critic-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -80,9 +87,9 @@ describe('the critic', () => {
     assert.deepEqual(raw.scenes.map((s) => [s.title, s.caption, s.say]), reel.scenes.map((s) => [s.title, s.caption, s.say]));
     const shown = client.asked[0].messages[0].content;
     assert.equal(shown.filter((c) => c.type === 'image').length, reel.scenes.length * 2, 'two frames a scene');
-    assert.match(client.asked[0].system, /Change pictures only: never a scene's title, caption or say/);
-    assert.match(client.asked[0].system, /a second of something the place shows already/);
-    assert.match(client.asked[0].system, /a speech bubble, or a thing, for something nobody in the reel has or does/);
+    assert.match(toldOf(client.asked[0]), /Change pictures only: never a scene's title, caption or say/);
+    assert.match(toldOf(client.asked[0]), /a second of something the place shows already/);
+    assert.match(toldOf(client.asked[0]), /a speech bubble, or a thing, for something nobody in the reel has or does/);
   });
 
   it('keeps the words even when the reply changes them', () => {
@@ -120,6 +127,27 @@ describe('the critic', () => {
     assert.match(lines[0], /all but one picture that would not do \(scene 2: picture.place must be one of/);
     const hopeless = standIn([{ faults: ['a'], pictures: reel.scenes.map((s) => ({ ...s.picture, place: 'moon' })) }]);
     assert.equal((await createCritic({ client: hopeless })(reel)).raw, reel, 'and with none that play, the reel stays as it was');
+  });
+
+  it('has what it is told kept to hand for an hour, the same for every reel and every round, and logs what that saved', async () => {
+    const broken = better().map((p, i) => (i === 1 ? { ...p, place: 'moon' } : p));
+    const client = standIn([{ faults: ['a'], pictures: broken }, { faults: ['a'], pictures: better() }, { faults: [], pictures: [] }]);
+    const usages = [
+      { input_tokens: 9000, output_tokens: 900, cache_read_input_tokens: 0, cache_creation_input_tokens: 6000, cache_creation: { ephemeral_1h_input_tokens: 6000 } },
+      { input_tokens: 9500, output_tokens: 800, cache_read_input_tokens: 6000, cache_creation_input_tokens: 0 },
+      { input_tokens: 8000, output_tokens: 20, cache_read_input_tokens: 6000, cache_creation_input_tokens: 0 }
+    ];
+    const create = client.messages.create;
+    client.messages.create = async (request) => ({ ...await create(request), usage: usages[client.asked.length - 1] });
+    const lines = [];
+    const look = createCritic({ client, log: (line) => lines.push(line) });
+    await look(reel, { id: 'one' });
+    await look(structuredClone(EXAMPLE_STAGE_REEL), { id: 'two' });
+    assert.equal(client.asked.length, 3, 'two rounds for the first reel, one for the next');
+    assert.ok(client.asked.every((request) => toldOf(request) === toldOf(client.asked[0])), 'the words kept are the same to the byte every time');
+    assert.ok(client.asked.every((request) => !JSON.stringify(request.system).includes(JSON.stringify(reel.scenes[0].title))), 'and nothing of any one reel is in them');
+    assert.equal(lines[0], 'critic: one 30500 tokens in, 1700 out (stand-in), 6000 of them read back and 6000 newly kept to hand for an hour; 1 faults');
+    assert.equal(lines[1], 'critic: two 14000 tokens in, 20 out (stand-in), 6000 of them read back and 0 newly kept to hand; 0 faults');
   });
 
   it('mends a slip in where its things stand itself, rather than send its pictures back to be put right', async () => {

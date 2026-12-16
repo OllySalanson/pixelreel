@@ -9,6 +9,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
 import { fewWords, isLink, PAUSED_SAYS } from '../site/js/given.js';
+import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { TOPICS } from './daybook.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { formatGuide } from './mcp.mjs';
@@ -91,12 +92,10 @@ export const PAGE_READER = 'web_fetch_20250910';
 
 /** What a reply took, for the log: every kind of token that is paid for, so that the cost can be worked out from the line alone. */
 function took(usage) {
-  const cached = (usage.cache_creation_input_tokens ?? 0) || (usage.cache_read_input_tokens ?? 0)
-    ? `, ${usage.cache_creation_input_tokens ?? 0} written to the cache, ${usage.cache_read_input_tokens ?? 0} read from it` : '';
   const fetched = fetchesIn(usage);
   const pages = fetched ? `, ${fetched} ${fetched === 1 ? 'page' : 'pages'} fetched` : '';
   const searches = searchesIn(usage);
-  return `${usage.input_tokens} tokens in, ${usage.output_tokens} out${cached}${pages}${searches ? `, ${searches} web ${searches === 1 ? 'search' : 'searches'}` : ''}`;
+  return `${tokensIn(usage)} tokens in, ${usage.output_tokens} out${keptSays(usage)}${pages}${searches ? `, ${searches} web ${searches === 1 ? 'search' : 'searches'}` : ''}`;
 }
 
 /** How many pages a reply fetched, as the API counts them (one turned away too). */
@@ -407,7 +406,9 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         output_config: { effort },
-        system,
+        // the same words for every reel of its kind, kept to hand by the API between reels (cached.mjs): reels come
+        // minutes apart, and a reel sent back to be mended, or a turn carried on after a pause, comes seconds after
+        system: keptToHand(system),
         ...(offered.length ? { tools: offered } : {}),
         messages
       }).on('text', (_more, text) => {

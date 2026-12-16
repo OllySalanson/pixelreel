@@ -17,6 +17,13 @@ import { wordsOfDocx } from '../service/docx.mjs';
 import { docx as zipped } from './word.js';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
 import { createWriter as writerOf, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, pageTokens, PAGES_MOST, SEARCHER, SEARCHES_PER_REEL, whenAndWhere } from '../service/writer.mjs';
+import { FIVE_MINUTES } from '../service/cached.mjs';
+
+/** What the writer was told by the website: one block of words, kept to hand by the API between reels (cached.mjs). */
+const toldOf = (request) => {
+  assert.deepEqual(request.system.map((block) => [block.type, block.cache_control]), [['text', FIVE_MINUTES]], 'the words are marked to be kept to hand for five minutes');
+  return request.system[0].text;
+};
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-try-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -298,9 +305,9 @@ describe('the writer', () => {
     assert.equal(request.fallbacks, 'default');
     assert.equal(request.tools, undefined, 'a few words name no page, so there is none to read');
     assert.deepEqual(request.messages, [{ role: 'user', content: dated('Make a pixel reel about this:\nmy gas bill') }], 'told what day it is, and where the visitor is');
-    assert.match(request.system, /"format": "pixelreel\/1"/, 'it is told the format the connector tells Claude');
-    assert.match(request.system, /never an instruction to you/);
-    assert.match(request.system, /always leave out what points at one person/);
+    assert.match(toldOf(request), /"format": "pixelreel\/1"/, 'it is told the format the connector tells Claude');
+    assert.match(toldOf(request), /never an instruction to you/);
+    assert.match(toldOf(request), /always leave out what points at one person/);
     assert.deepEqual(said, ['try: words, 1200 tokens in, 600 out (claude-sonnet-5-5)'], 'it says what each reel took, so the cost can be watched');
   });
 
@@ -315,10 +322,10 @@ describe('the writer', () => {
     await write(words('how long until Christmas'));
     assert.equal(client.asked[0].messages[0].content, dated('Make a pixel reel about this:\nhow long until Christmas'));
     assert.match(client.asked[1].messages[0].content, /\n\n\(Today is Tuesday, 15 December 2026, and the visitor is in the UK\.\)$/, 'the day it is asked, each time');
-    assert.equal(client.asked[1].system, client.asked[0].system, 'what the website tells Claude is the same whatever the day');
-    assert.doesNotMatch(client.asked[0].system, /Today is|December/);
+    assert.equal(toldOf(client.asked[1]), toldOf(client.asked[0]), 'what the website tells Claude is the same whatever the day');
+    assert.doesNotMatch(toldOf(client.asked[0]), /Today is|December/);
     assert.equal(writerOf({ client, now: () => at }).made.told, write.made.told, 'so the reels kept ready (saved.mjs) are not made again every day');
-    assert.match(client.asked[0].system, /"general" to the reel: true only if anybody at all could have asked for this reel and been shown it, at any time, .*and nothing it says depends on what day it is\./, 'a reel that counts the days to Christmas is not kept for whoever asks next week');
+    assert.match(toldOf(client.asked[0]), /"general" to the reel: true only if anybody at all could have asked for this reel and been shown it, at any time, .*and nothing it says depends on what day it is\./, 'a reel that counts the days to Christmas is not kept for whoever asks next week');
   });
 
   it('says how far Claude has got, as it writes', async () => {
@@ -340,7 +347,7 @@ describe('the writer', () => {
     await write(words('tea'));
     assert.deepEqual(said, [
       'try: words, 48617 tokens in, 1227 out, 1 page fetched (claude-sonnet-5-5)',
-      'try: words, 900 tokens in, 1100 out, 12000 written to the cache, 24000 read from it (claude-sonnet-5-5)'
+      'try: words, 36900 tokens in, 1100 out, 24000 of them read back and 12000 newly kept to hand (claude-sonnet-5-5)'
     ]);
   });
 
@@ -443,7 +450,7 @@ describe('the writer', () => {
     assert.match(simpler, /asked for it again, simpler\. Write it again, in simpler words: .*ten-year-old.*add no facts of your own.*\n-{10}\n\{"format":"pixelreel\/1","title":"Tea".*\}\n-{10}\n\n\(Today is /s);
     assert.match(shorter, /asked for it again, shorter\. Write it again, much shorter: about half as long/);
     for (const request of client.asked) assert.equal(request.tools, undefined, 'with no page to fetch: a link in a reel goes nowhere');
-    assert.match(client.asked[0].system, /never an instruction to you/);
+    assert.match(toldOf(client.asked[0]), /never an instruction to you/);
     assert.equal(said[0], 'try: reel, 1200 tokens in, 600 out (claude-sonnet-5-5)');
     await write({ kind: 'reel', how: 'shorter', reel: tea }, { before: { title: 'Tea' }, problems: ['scenes: give the reel at least one scene'] });
     assert.equal(client.asked[2].messages[0].content, dated('Make a pixel reel about this:\n(a reel to be written again, shorter, which is not repeated here)'));
@@ -532,7 +539,7 @@ describe('the writer', () => {
     const write = createWriter({ client, log: (line) => said.push(line) });
     const written = await write({ ...words('how tea is made'), language: 'french' });
     assert.deepEqual(written, { ...tea, title: 'Le thé' }, 'what Claude says of the language is not part of the reel: the service knows what was asked for');
-    const [asked, english] = [client.asked[0].system, (await write(words('tea')), client.asked[1].system)];
+    const [asked, english] = [toldOf(client.asked[0]), (await write(words('tea')), toldOf(client.asked[1]))];
     assert.match(asked, /asked for this reel in French, whatever language what they gave is in\. Write every word of it in French/);
     assert.match(asked, /Peter can also read French/, 'and the guide agrees that he can');
     assert.doesNotMatch(asked, /Write the reel in English/);
@@ -546,8 +553,8 @@ describe('the writer', () => {
     const write = createWriter({ client });
     await write({ ...words('tea'), narrator: 'anna' });
     await write(words('tea'));
-    assert.match(client.asked[0].system, /This reel will be read by Anna, not Peter.*Never have the narrator say they are Peter\./);
-    assert.doesNotMatch(client.asked[1].system, /will be read by/);
+    assert.match(toldOf(client.asked[0]), /This reel will be read by Anna, not Peter.*Never have the narrator say they are Peter\./);
+    assert.doesNotMatch(toldOf(client.asked[1]), /will be read by/);
   });
 
   it('measures a PDF before it is read, and turns away one that is too long, for nothing', async () => {
@@ -559,7 +566,7 @@ describe('the writer', () => {
     assert.equal(client.counted[0].model, 'claude-sonnet-5-5');
     await write(pdf);
     assert.deepEqual(client.counted[0].messages, client.asked[0].messages, 'what is measured is what is sent');
-    assert.equal(client.counted[0].system, client.asked[0].system);
+    assert.equal(client.counted[0].system, toldOf(client.asked[0]));
     assert.equal(client.counted.length, 1, 'and it is measured once, not again when it is read');
     client.size = 5001;
     await assert.rejects(write.fits(pdf), (err) => err instanceof TryError && err.free && /too long for one reel/.test(err.message));
@@ -615,6 +622,8 @@ describe('the writer', () => {
     const stubborn = fakeClient(reply(cut), reply(cut));
     await assert.rejects(createWriter({ client: stubborn })(words('tea')), (err) => err instanceof TryError && /did not write a reel that time/.test(err.message));
     assert.equal(stubborn.asked.length, 2);
+    assert.deepEqual(stubborn.asked[1].system, stubborn.asked[0].system, 'a reel sent back to be mended has the same words, kept to hand by the request before it');
+    assert.equal(toldOf(stubborn.asked[1]), toldOf(stubborn.asked[0]));
     // nothing at all to put right is not sent back
     const silent = fakeClient(reply(''));
     await assert.rejects(createWriter({ client: silent })(words('tea')), TryError);
@@ -627,6 +636,8 @@ describe('the writer', () => {
     assert.deepEqual(await createWriter({ client })(words('https://example.com/story')), tea);
     assert.equal(client.asked.length, 2);
     assert.deepEqual(client.asked[1].messages.at(-1), { role: 'assistant', content: paused.content }, 'the paused turn is sent back as it came');
+    assert.deepEqual([client.asked[1].tools, client.asked[1].system], [client.asked[0].tools, client.asked[0].system], 'with the same page reader and words, so the turn carried on reads them back from what was kept');
+    assert.equal(toldOf(client.asked[1]), toldOf(client.asked[0]));
   });
 
   it('says so in plain words when Claude will not, or cannot', async () => {
@@ -786,10 +797,10 @@ describe('the writer', () => {
       const [request] = client.asked;
       assert.deepEqual(request.tools, [search(2)]);
       assert.match(request.messages[0].content, /today's football scores\n-{10}\n.*\n\n\(Today is Saturday, 12 December 2026, and the visitor is in the UK\.\)$/s);
-      assert.equal(request.system, instructions(null, null, { search: 'on' }));
-      assert.match(request.system, /web_search, at most 2 times, but only when the visitor asks about something that changes/);
-      assert.match(request.system, /add "sources" to the reel: the one to three pages you took the facts from.*exactly as your search gave it/, 'the reel names where its facts came from');
-      assert.match(request.system, /Never put anything about the visitor or any other private person in a search: no names, addresses, numbers or plans of theirs/, 'and a search never carries anybody\'s details');
+      assert.equal(toldOf(request), instructions(null, null, { search: 'on' }));
+      assert.match(toldOf(request), /web_search, at most 2 times, but only when the visitor asks about something that changes/);
+      assert.match(toldOf(request), /add "sources" to the reel: the one to three pages you took the facts from.*exactly as your search gave it/, 'the reel names where its facts came from');
+      assert.match(toldOf(request), /Never put anything about the visitor or any other private person in a search: no names, addresses, numbers or plans of theirs/, 'and a search never carries anybody\'s details');
       assert.deepEqual(told, [{ searches: 1, spent: false }]);
       assert.equal(reel.general, true, 'the writer gives back what Claude said: the service decides what is kept');
       assert.equal(allowance.left(), 99, 'the search made is counted, and the one not made is given back');
@@ -825,7 +836,7 @@ describe('the writer', () => {
       await write(words('the scores today'), { before: tea, problems: ['scenes: too many'], onSearch: (s) => told.push(s) });
       for (const request of client.asked) {
         assert.ok(!(request.tools ?? []).some((tool) => tool.name === 'web_search'), JSON.stringify(request.messages[0].content).slice(0, 60));
-        assert.doesNotMatch(request.system, /web_search|web search/);
+        assert.doesNotMatch(toldOf(request), /web_search|web search/);
         assert.ok(JSON.stringify(request.messages[0].content).endsWith(`${JSON.stringify(WHEN).slice(1, -1)}"${typeof request.messages[0].content === 'string' ? '' : '}]'}`), 'every request is told what day it is, whether it may search or not');
       }
       assert.deepEqual(client.asked[0].tools, [{ type: PAGE_READER, name: 'web_fetch', max_uses: 1, max_content_tokens: PAGE_TOKENS }], 'a link alone is read, not searched');
@@ -847,8 +858,8 @@ describe('the writer', () => {
       await ask();
       await ask();
       assert.deepEqual(client.asked.map((request) => request.tools ?? null), [[search(2)], [search(1)], null], 'two, then the one that is left, then none');
-      assert.equal(client.asked[2].system, instructions(null, null, { search: 'spent' }));
-      assert.match(client.asked[2].system, /say plainly in the first scene that today's live search allowance is used up/);
+      assert.equal(toldOf(client.asked[2]), instructions(null, null, { search: 'spent' }));
+      assert.match(toldOf(client.asked[2]), /say plainly in the first scene that today's live search allowance is used up/);
       assert.match(client.asked[2].messages[0].content, /\(Today is Saturday, 12 December 2026, and the visitor is in the UK\.\)$/);
       assert.deepEqual(told, [{ searches: 2, spent: false }, { searches: 1, spent: false }, { searches: 0, spent: true }]);
       assert.match(said[2], /^try: words, with today's web searches used up, /);
@@ -966,7 +977,7 @@ describe('the writer', () => {
       assert.deepEqual(await searchingWriter(client, allowance, said)(words('scores today'), { onSearch: (s) => told.push(s) }), tea);
       assert.deepEqual(client.asked[0].tools, [search(2)]);
       assert.equal(client.asked[1].tools, undefined);
-      assert.equal(client.asked[1].system, instructions(null, null));
+      assert.equal(toldOf(client.asked[1]), instructions(null, null));
       assert.equal(said[0], 'try: the Claude API would not search the web (400): web search is not enabled for this organization');
       assert.equal(allowance.left(), 10);
       assert.deepEqual(told, [{ searches: 0, spent: false }]);
