@@ -693,12 +693,15 @@ describe('the way back to the newest reel made here, on the home page', () => {
     assert.equal(moreAbout([], now), null);
   });
 
-  it('is none for a reel only opened here, or made more than a day ago', () => {
+  it('is none for a reel only opened here, or made more than a week ago', () => {
     assert.equal(newestMade([{ id, title: 'Sent to me', name: '', key: '', made: 0 }], asked, now), null);
     assert.equal(newestMade([{ id, title: 'Old', name: '', key: 'k', made: now - NEWEST_MS - 1 }], asked, now), null);
     // made last night and come back to this morning: it is there (flow round 1216b, Dev, the next day)
-    assert.equal(NEWEST_MS, 24 * 60 * 60 * 1000);
+    assert.equal(NEWEST_MS, 7 * 24 * 60 * 60 * 1000);
     assert.deepEqual(newestMade([{ id, title: 'Last night', name: '', key: 'k', made: now - 14 * 60 * 60 * 1000 }], asked, now), { id, called: 'Last night' });
+    // and come back the next evening, 26 hours on, or a few days later: still there (flow round 1216f, Dev: "Did it forget me?")
+    assert.deepEqual(newestMade([{ id, title: 'Yesterday', name: '', key: 'k', made: now - 26 * 60 * 60 * 1000 }], asked, now), { id, called: 'Yesterday' });
+    assert.deepEqual(newestMade([{ id, title: 'Last weekend', name: '', key: 'k', made: now - 6 * 24 * 60 * 60 * 1000 }], asked, now), { id, called: 'Last weekend' });
     assert.equal(newestMade([], asked, now), null);
   });
 
