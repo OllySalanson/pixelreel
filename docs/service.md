@@ -1090,7 +1090,9 @@ it, and nothing said is kept.
 - **The service** (`service/hear.mjs`) hands each piece to one Python
   (`scripts/hear.py --serve`), started as soon as a page that will record opens (it sends
   `POST /hear` with nothing in it, answered 204), or else the first time anyone speaks
-  (2.6 seconds to load on the service, 16 Dec 2026), and stopped after 15 minutes unused,
+  (2.6 seconds to load on the service, 16 Dec 2026, and the first piece heard after it 1.3
+  seconds slower than the next, so it hears a second of hum once before it says it is ready),
+  and stopped after 15 minutes unused,
   to give back its memory (about 300 MB). One
   piece is heard at a time; with 6 waiting, more are turned away and the page says the
   note could not be heard. Measured on a development machine with 2 threads: 5 seconds of
