@@ -4969,55 +4969,57 @@ const WORDS = {
 };
 
 /**
- * What the player in a chat says while a reel is being recorded, or cannot be shown. Who reads it is the narrator chosen
- * by name, or else the storyteller: not Peter, a name nobody had met (15 Dec 2026).
+ * What the player in a chat says while a reel is being recorded, or cannot be shown. It says what is being done, the voice
+ * added to the reel, and names nobody: "Peter has read 2 of 6 lines" named a reader nobody had met (15 Dec 2026), and a
+ * storyteller reading was a real person reading their text to a fresh marker, where "Adding the voice" was the reel
+ * getting its voice (16 Dec 2026), as on a reel's own page (waitingFor in site/js/reels.js).
  */
 const APP_WORDS = {
   english: {
-    recording: 'Recording the voice', soon: 'The reel plays here as soon as it is ready.',
-    read: '{who} has read {done} of {of} lines. The reel plays here in a moment.', storyteller: 'Our storyteller',
+    recording: 'Adding the voice', soon: 'The reel plays here as soon as it is ready.',
+    read: 'Voice: {done} of {of} lines. The reel plays here in a moment.',
     turn: 'Waiting its turn', turnWords: 'Another reel is being recorded first. Yours plays here as soon as it is ready.',
     open: 'Open it in its own page', failed: 'This reel could not be made',
     gone: 'No reel here', goneWords: 'It has been deleted.'
   },
   french: {
-    recording: 'Enregistrement de la voix', soon: "Le reel se lance ici dès qu'il est prêt.",
-    read: '{who} lit le texte : {done} sur {of}. Le reel se lance ici dans un instant.', storyteller: 'Notre conteur',
+    recording: 'Ajout de la voix', soon: "Le reel se lance ici dès qu'il est prêt.",
+    read: 'Voix : {done} lignes sur {of}. Le reel se lance ici dans un instant.',
     turn: 'En attente', turnWords: "Un autre reel est enregistré d'abord. Le vôtre se lance ici dès qu'il est prêt.",
     open: "L'ouvrir dans sa propre page", failed: "Ce reel n'a pas pu être créé",
     gone: 'Pas de reel ici', goneWords: 'Il a été supprimé.'
   },
   german: {
-    recording: 'Die Stimme wird aufgenommen', soon: 'Das Reel spielt hier, sobald es fertig ist.',
-    read: '{who} liest vor: {done} von {of}. Das Reel spielt hier gleich.', storyteller: 'Unser Erzähler',
+    recording: 'Die Stimme kommt dazu', soon: 'Das Reel spielt hier, sobald es fertig ist.',
+    read: 'Stimme: {done} von {of} Zeilen. Das Reel spielt hier gleich.',
     turn: 'Wartet, bis es an der Reihe ist', turnWords: 'Zuerst wird ein anderes Reel aufgenommen. Ihres spielt hier, sobald es fertig ist.',
     open: 'Auf eigener Seite öffnen', failed: 'Dieses Reel konnte nicht erstellt werden',
     gone: 'Hier ist kein Reel', goneWords: 'Es wurde gelöscht.'
   },
   spanish: {
-    recording: 'Grabando la voz', soon: 'El reel se reproduce aquí en cuanto esté listo.',
-    read: '{who} está leyendo: {done} de {of}. El reel se reproduce aquí en un momento.', storyteller: 'Nuestro narrador',
+    recording: 'Añadiendo la voz', soon: 'El reel se reproduce aquí en cuanto esté listo.',
+    read: 'Voz: {done} de {of} líneas. El reel se reproduce aquí en un momento.',
     turn: 'Esperando su turno', turnWords: 'Primero se está grabando otro reel. El tuyo se reproduce aquí en cuanto esté listo.',
     open: 'Abrirlo en su propia página', failed: 'No se pudo crear este reel',
     gone: 'Aquí no hay ningún reel', goneWords: 'Se ha borrado.'
   },
   italian: {
-    recording: 'Registrazione della voce', soon: 'Il reel parte qui appena è pronto.',
-    read: '{who} sta leggendo: {done} di {of}. Il reel parte qui tra un attimo.', storyteller: 'Il nostro narratore',
+    recording: 'Aggiunta della voce', soon: 'Il reel parte qui appena è pronto.',
+    read: 'Voce: {done} di {of} righe. Il reel parte qui tra un attimo.',
     turn: 'In attesa del suo turno', turnWords: 'Prima viene registrato un altro reel. Il tuo parte qui appena è pronto.',
     open: 'Aprilo nella sua pagina', failed: 'Non è stato possibile creare questo reel',
     gone: "Qui non c'è nessun reel", goneWords: 'È stato eliminato.'
   },
   portuguese: {
-    recording: 'Gravação da voz', soon: 'O reel começa aqui assim que estiver pronto.',
-    read: '{who} está a ler: {done} de {of}. O reel começa aqui num instante.', storyteller: 'O nosso narrador',
+    recording: 'A juntar a voz', soon: 'O reel começa aqui assim que estiver pronto.',
+    read: 'Voz: {done} de {of} linhas. O reel começa aqui num instante.',
     turn: 'À espera da sua vez', turnWords: 'Outro reel é gravado primeiro. O seu começa aqui assim que estiver pronto.',
     open: 'Abrir na sua própria página', failed: 'Não foi possível criar este reel',
     gone: 'Não há nenhum reel aqui', goneWords: 'Foi apagado.'
   },
   dutch: {
-    recording: 'De stem wordt opgenomen', soon: 'De reel speelt hier af zodra hij klaar is.',
-    read: '{who} leest voor: {done} van {of}. De reel speelt hier zo af.', storyteller: 'Onze verteller',
+    recording: 'De stem komt erbij', soon: 'De reel speelt hier af zodra hij klaar is.',
+    read: 'Stem: {done} van {of} regels. De reel speelt hier zo af.',
     turn: 'Wacht op zijn beurt', turnWords: 'Eerst wordt een andere reel opgenomen. De jouwe speelt hier af zodra hij klaar is.',
     open: 'Openen op een eigen pagina', failed: 'Deze reel kon niet worden gemaakt',
     gone: 'Hier is geen reel', goneWords: 'Hij is verwijderd.'

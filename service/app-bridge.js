@@ -92,9 +92,7 @@
   /** What to show while a reel is not ready yet: [heading, words]. */
   function waiting(state) {
     if (state.state === 'queued') return [t('turn'), t('turnWords')];
-    // who reads it: a narrator chosen by name (the service says anna: written Anna), or else the storyteller
-    const who = typeof state.narrator === 'string' && state.narrator ? state.narrator[0].toUpperCase() + state.narrator.slice(1) : t('storyteller');
-    if (state.lines) return [t('recording'), t('read', { who, done: state.recorded, of: state.lines })];
+    if (state.lines) return [t('recording'), t('read', { done: state.recorded, of: state.lines })];
     return [t('recording'), t('soon')];
   }
 

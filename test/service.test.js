@@ -1463,7 +1463,7 @@ describe('the service over HTTP', async () => {
     assert.equal(made.isError, undefined);
     const { id, watch } = made.structuredContent;
     assert.equal(watch, `https://reels.example/r/${id}`, 'links use the address people reach the service at');
-    assert.match(words(made), /^"Tea" is made \(2 scenes, about 0:10\) and (waiting its turn: another reel is being recorded first|the storyteller is recording the voice now)\. It can be played within seconds, in the chat where the player shows or at https:\/\/reels\.example\/r\/[\w-]{22}, while the rest is recorded\./, 'it says truly how long the wait is: none to speak of, in the chat or at the link');
+    assert.match(words(made), /^"Tea" is made \(2 scenes, about 0:10\) and (waiting its turn: another reel is being recorded first|its voice is being added now)\. It can be played within seconds, in the chat where the player shows or at https:\/\/reels\.example\/r\/[\w-]{22}, while the rest is recorded\./, 'it says truly how long the wait is: none to speak of, in the chat or at the link');
     assert.match(words(made), /answer in one or two short sentences, with the link on a line of its own\. Do not list the scenes\. There is no need to check on it\./);
     const one = await client.callTool({ name: 'make_reel', arguments: { ...tea, scenes: tea.scenes.slice(0, 1) } });
     assert.match(words(one), /^"Tea" is made \(1 scene, about 0:05\)/, 'one scene is not "1 scenes"');
@@ -1729,7 +1729,7 @@ describe('the service over HTTP', async () => {
         /- The narrator is Peter\. If the person asks for a different voice, they can have Anna, Stuart: set "narrator"\. Do not offer the choice unless they ask about the voice\./);
       const made = await choosing.callTool({ name: 'make_reel', arguments: { ...tea, narrator: 'anna' } });
       assert.equal(made.isError, undefined);
-      assert.match(words(made), /and Anna is recording the voice now/);
+      assert.match(words(made), /and Anna's voice is being added now/);
       assert.equal(made.structuredContent.narrator, 'anna');
       assert.equal((await (await fetch(`${at}/r/${made.structuredContent.id}/play.json`)).json()).narrator, 'Anna', 'the player is told who is reading');
       // a name as Claude writes it, with its capital, is the same narrator
@@ -1907,8 +1907,8 @@ describe('the service over HTTP', async () => {
 
     // the page in the chat carries its own words, and is told which language a reel is in
     const page = playerHtml('https://reels.example');
-    assert.match(page, /window\.pixelreelAppWords = \{"english":\{"recording":"Recording the voice"/);
-    assert.match(page, /"french":\{"recording":"Enregistrement de la voix"/);
+    assert.match(page, /window\.pixelreelAppWords = \{"english":\{"recording":"Adding the voice"/);
+    assert.match(page, /"french":\{"recording":"Ajout de la voix"/);
     assert.match(page, /window\.pixelreelLangCodes = \{"english":"en","french":"fr"/, 'and the code of each language, which it tells a screen reader');
     assert.match(page, /if \(code\) document\.documentElement\.lang = code;/);
     assert.match(page, /const language = reel\.language \?\? document\.body\.dataset\.language, words = wordsFor\(language\);/, 'a reel that names its own language comes first');
@@ -1942,7 +1942,7 @@ describe('the service over HTTP', async () => {
       let play;
       do { play = await (await fetch(`${at}/r/${id}/play.json`)).json(); } while (!play.lines);
       assert.deepEqual([play.state, play.recorded, play.lines], ['recording', 1, 2]);
-      assert.match(words(await client.callTool({ name: 'get_reel', arguments: { id } })), /and the storyteller is recording the voice now \(1 of 2 lines done\)/);
+      assert.match(words(await client.callTool({ name: 'get_reel', arguments: { id } })), /and its voice is being added now \(1 of 2 lines done\)/);
       carryOn();
       await slow.idle();
       const ready = await (await fetch(`${at}/r/${id}/play.json`)).json();
@@ -1996,14 +1996,13 @@ describe('the service over HTTP', async () => {
 
   it('shows the count in the player in the chat, and does not say a new reel is waiting when it is not', async () => {
     const bridge = readFileSync(new URL('../service/app-bridge.js', import.meta.url), 'utf8');
-    // by whoever is reading it, a narrator by their name as it is written (the service says anna), or the storyteller in the
-    // reel's own language: "Peter", a name nobody had met, was in every language (flow round, 15 Dec 2026)
-    assert.match(bridge, /const who = typeof state\.narrator === 'string' && state\.narrator \? state\.narrator\[0\]\.toUpperCase\(\) \+ state\.narrator\.slice\(1\) : t\('storyteller'\);\n {4}if \(state\.lines\) return \[t\('recording'\), t\('read', \{ who, done: state\.recorded, of: state\.lines \}\)\];/);
-    assert.equal(APP_WORDS.english.read, '{who} has read {done} of {of} lines. The reel plays here in a moment.');
-    assert.equal(APP_WORDS.english.storyteller, 'Our storyteller');
+    // as the voice being added to the reel, by nobody: "Peter has read", a name nobody had met, was in every language, and
+    // "our storyteller has read" a person reading into a microphone there and then (flow rounds, 15 and 16 Dec 2026)
+    assert.match(bridge, /if \(state\.lines\) return \[t\('recording'\), t\('read', \{ done: state\.recorded, of: state\.lines \}\)\];/);
+    assert.equal(APP_WORDS.english.recording, 'Adding the voice');
+    assert.equal(APP_WORDS.english.read, 'Voice: {done} of {of} lines. The reel plays here in a moment.');
     for (const [language, said] of Object.entries(APP_WORDS)) {
-      assert.ok(said.storyteller, `${language}: the storyteller has a name in it`);
-      assert.match(said.read, /^\{who\} /, `${language}: and starts the line, so its capital is right`);
+      assert.doesNotMatch(`${said.recording} ${said.read}`, /\{who\}|Peter|storyteller/i, `${language}: nobody is named reading it`);
     }
     assert.match(bridge, /waiting\(\{ state: 'recording' \}\)/, 'a reel just made is shown as being recorded until the service says otherwise');
     assert.match(bridge, /className: 'lines'/, 'with a square for each line');

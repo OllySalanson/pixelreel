@@ -56,8 +56,8 @@ html { font-size: calc(100% * var(--size)); scroll-behavior: smooth; scroll-padd
    own, so it is as easy to take hold of, and never shorter than five times its width: on the home page at the biggest,
    roomiest letters, as long as the page is then, it was a pale square 11 pixels tall (round 113). Where colours are
    forced, the system's own; where a browser cannot draw it so (Firefox), its colours. The reel laid over the page, on the
-   night too, has the same. The panels laid over the page have it in their own paper's colours, whichever is chosen: Make
-   it comfy is taller than any laptop's screen, and the Menu than a window snapped to half of one, and both scrolled with
+   night too, has the same. The panels laid over the page have it in their own paper's colours, whichever is chosen: Easier
+   reading is taller than any laptop's screen, and the Menu than a window snapped to half of one, and both scrolled with
    the browser's grey pill and its arrows on a paler strip (round 131, Lee). */
 :root { --scroll: var(--paper); --scroll-thumb: var(--ink-soft); --scroll-lit: var(--ink); }
 html[data-paper="night"], .theatre { --scroll: var(--night); --scroll-thumb: var(--mist); --scroll-lit: var(--cream); }
@@ -144,7 +144,7 @@ button, .btn, summary, label, input, select, textarea { touch-action: manipulati
 .btn-paper { --bg: #fffcf2; --lip: #c9c4a3; }
 /* on Dark paper, a paper button on the paper is the paper's own card, framed in its cream line as the bar's keys are: its
    cream, made for cream paper, was the brightest thing on the dark page, brighter than the gold button it stands second
-   to (Read this page to me, See every choice, Make it comfy's Done, the Menu's Close: round 152, Maureen). On a night
+   to (Read this page to me, See every choice, Easier reading's Done, the Menu's Close: round 152, Maureen). On a night
    band, and the reel laid over the page, it is cream on any paper, as it always was */
 html[data-paper="night"] .btn-paper:not(.night .btn-paper, .sky .btn-paper, .theatre .btn-paper) { --bg: var(--card); --lip: var(--tint); --fg: var(--ink); --edge: var(--line); }
 .btn-teal, .btn-reel { --bg: var(--teal); --lip: var(--teal-lip); }
@@ -163,8 +163,8 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .logo { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; text-decoration: none; color: inherit; margin-right: auto; }   /* the bar's, or the night's at the foot */
 .logo .px { width: 2.5rem; height: auto; }
 /* When the bar would not fit on one row, boot.js lets go of one thing at a time: the "now"
-   of "Make a pixel reel now", then "Make it comfy" beside Aa shortens to "Comfy", then the links (a Menu button takes
-   their place, and opens them as a list), the name beside Reelie, the "pixel", then the rest but "Make", then "Comfy";
+   of "Make a pixel reel now", then "Easier reading" beside Aa goes one word over the other, then the links (a Menu button
+   takes their place, and opens them as a list), the name beside Reelie, the "pixel", then the rest but "Make", then Aa's words;
    then Reelie and the Menu button take a little less room, and last of all the comfort box goes (the menu holds it).
    Each but the "pixel" is still there for a screen reader. Aa stays as long as it can, as whoever
    chose bigger letters with it looks for it where they found it (round P11 on a phone, Maureen).
@@ -184,11 +184,12 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) :is(.top-menu, .top-comfort, .top-make) { padding-inline: 0.25rem; }
 .top-menu { display: none; }
 .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-menu { display: inline-flex; }
-/* Aa's words, which the button's name (Make it comfy: change how this site looks) has already: the dialog's own, then
-   "Comfy" where there is less room, then none */
-.top-comfort-short { display: none; }
-.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-comfort-long, .top-in:is([data-tight="8"], [data-tight="9"]) .top-comfort-words { display: none; }
-.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-comfort-short { display: inline; }
+/* Aa's words, which the button's name (Easier reading: change how this site looks) has already: the dialog's own, on
+   one line, then one over the other where there is less room, as wide as Comfy was, then none. Make it comfy was vague to
+   a fresh marker, and Comfy alone meant nothing; Easier reading said what it is for, and the panel bore it out (16 Dec 2026) */
+.top-comfort-words { display: inline-flex; column-gap: 0.3em; }
+.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-comfort-words { flex-direction: column; font-size: 0.9375rem; line-height: 1.05; text-align: left; }   /* Make's size on a phone */
+.top-in:is([data-tight="8"], [data-tight="9"]) .top-comfort-words { display: none; }
 .top-in:is([data-tight="8"], [data-tight="9"]) .top-comfort { padding-inline: 0.25rem; }
 .top-nav { display: flex; gap: 0.25rem; }
 .top-nav a { padding: 0.5rem 0.8rem; font-size: 1.0625rem; font-weight: 500; text-decoration: none; color: var(--bar-soft); }
@@ -273,7 +274,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
    starting on the page's line, under the name in the bar; the poster has the rest, up to a small one's width, at the
    box's top and ending on the page's line, under Aa. Where the box would have to narrow for it, the box is alone, as Olly
    chose for a phone, and the poster is never drawn: hidden, it is never seen, so its reel is not drawn. That is measured
-   in the reader's own letters (a container's rem is Make it comfy's size, a media query's the browser's): 1152 pixels
+   in the reader's own letters (a container's rem is Easier reading's size, a media query's the browser's): 1152 pixels
    at the usual size, where at 1024 its things to try broke onto two lines each and the poster's name onto three, and
    1498 at the biggest, where at 1280 the box lost a third of its width to a poster of a word a line */
 .hero { container: hero / inline-size; }
@@ -284,6 +285,10 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   .hero-in > .hero-peek { display: block; grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: min(100%, 22rem); }
   .hero-in:has(> .make-newest) > .hero-peek { grid-row: 3; }   /* beside the box, not the way to the newest reel over it */
   .hero-peek .poster { --cast: inherit; }   /* the sky's shadow, as the box casts: the night's, cast on the morning, was a black slab */
+  /* its Play bigger than a poster's in a grid, a button's height: a fresh marker found it small and would have pressed
+     the whole poster and hoped (16 Dec 2026) */
+  .hero-peek .poster:has(> .shot[data-reel]) { --play: 2.75rem; }
+  .hero-peek .poster-kind { color: var(--cream); }   /* An example, in the title's cream: the kind's teal was a link */
 }
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
@@ -304,7 +309,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .examples-new { display: none; }
 :root[data-mine] .examples-new { display: inline; }
 :root[data-mine] .examples-more { display: none; }
-/* "Something" in OpenDyslexic at the bigger Make it comfy sizes is wider than a 320 phone's column: the heading shrinks with
+/* "Something" in OpenDyslexic at the bigger Easier reading sizes is wider than a 320 phone's column: the heading shrinks with
    the screen there, as a reel's sheet's title does (#sheet-title), so the word stays whole */
 #examples-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
 /* in the box's column, so what is under it starts where it does: at the page's own width, they started 220 pixels left of
@@ -402,7 +407,7 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 .reel canvas { touch-action: pan-y; }
 /* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,
    pulse): a square of night with the mark in cream, as the key that fills the screen is drawn, there and gone in
-   steps. It takes no press, so a second press reaches the picture under it; held still (Make it comfy, or the device)
+   steps. It takes no press, so a second press reaches the picture under it; held still (Easier reading, or the device)
    it is never shown. */
 .reel-pulse { position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; place-items: center; width: 4rem; height: 4rem; margin: -2rem 0 0 -2rem; color: var(--cream); background: var(--night); pointer-events: none; opacity: 0;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
@@ -521,19 +526,46 @@ html.reel-filling { overflow: hidden; }
 .reel-keys button > span:not(.on) { visibility: hidden; }
 /* While a reel is made, the steps of the making stand over its buttons, which are switched off and out of sight but keep
    their room, so nothing under the picture moves when it can be played (watch.js; stepsHtml in service/site.mjs): each a
-   small picture, the ones done lit, and the word of the step it is at, in gold. The rest say theirs to a screen reader only */
+   small picture with its word under it, on one line run through them all, a tick in place of the picture once it is done,
+   and the step it is at the brightest, its word bold. Pictures alone, or with only the word of the step it was at, were a
+   row of keys to fresh markers, the speaker a volume key and the Play at the end a button to press (2 of 5 on a 390 phone),
+   and short dashes between them, on a phone, a row of tabs (16 Dec 2026). Each step draws the line from its picture half
+   way to the next on either side (under its picture, which keeps the panel's navy round it) */
 .reel-keys { position: relative; }
 .reel-steps { display: none; }
 .reel.is-waiting:not(.is-sorry) .reel-keys > button { visibility: hidden; }
-.reel.is-waiting:not(.is-sorry) .reel-steps { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.625rem; padding: inherit; overflow: hidden; color: var(--cream); }
-.reel-steps li { display: flex; align-items: center; gap: 0.625rem; max-width: none; opacity: 0.4; }
-.reel-steps li[data-done] { opacity: 0.7; }
-.reel-steps li[aria-current] { opacity: 1; font-weight: 700; font-size: 1.125rem; }   /* lit in cream, not gold: in this row, where the reel's buttons will be, gold is the one to press (Play, Again), and a gold Record with its microphone, over the box's own, was taken for a button to record yourself (flow round, 15 Dec 2026); it is Voice, with a speaker, now */
-.reel-steps li + li::before { content: ''; width: 0.75rem; height: var(--u); background: currentColor; }
-.reel-steps .ico { width: 1.25rem; height: 1.375rem; fill: currentColor; }
-.reel-steps li:not([aria-current]) > span, .reel-steps.crowded span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.reel-steps.crowded { gap: 0.5rem; padding-inline: 0; }
-.reel-steps.crowded li + li::before { display: none; }
+.reel.is-waiting:not(.is-sorry) .reel-steps { --join: 1.25rem; --clear: 0.3125rem; --ico: 1.375rem; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: var(--join); padding: inherit; overflow: hidden; color: var(--cream); }
+.reel-steps li { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; max-width: none; font-size: 1rem; line-height: 1.2; opacity: 0.7; }
+/* done in teal, and the line teal up to the step it is at, as a track fills: done and to come, both a paler cream, were
+   "almost the same grey" (two fresh markers, 16 Dec 2026), the ticks alone telling them apart */
+.reel-steps li[data-done] { opacity: 1; color: var(--teal); }
+.reel-steps li[aria-current]::before { background: var(--teal); }
+.reel-steps li[aria-current]::after { opacity: 0.7; }
+.reel-steps li[aria-current] { opacity: 1; font-weight: 700; }   /* lit in cream, not gold: in this row, where the reel's buttons will be, gold is the one to press (Play, Again), and a gold Record with its microphone, over the box's own, was taken for a button to record yourself (flow round, 15 Dec 2026); it is Voice, with a speaker, now */
+.reel-steps li::before, .reel-steps li::after { content: ''; position: absolute; z-index: -1; top: calc(var(--ico) / 2 - var(--u) / 2); height: var(--u); background: currentColor; }
+.reel-steps li::before { left: calc(var(--join) / -2); right: 50%; }
+.reel-steps li::after { left: 50%; right: calc(var(--join) / -2); }
+.reel-steps li:first-child::before, .reel-steps li:last-child::after { content: none; }
+.reel-steps .ico { width: calc(var(--ico) * 10 / 11); height: var(--ico); fill: currentColor; background: var(--navy); box-shadow: 0 0 0 var(--clear) var(--navy); }
+.reel-steps li:not([data-done]) .ico-done, .reel-steps li[data-done] .ico:not(.ico-done) { display: none; }
+/* Where that is too wide for the row (a phone, or the bigger letters), the steps stand closer, from edge to edge of the
+   row (snug), then closer still, in smaller words (smaller); only where even that will not fit (OpenDyslexic
+   at the biggest on a phone) does the step it is at alone keep its word, the rest saying theirs to a screen reader
+   (crowded), and if even that will not fit, its word goes to a screen reader too (bare): player.js, fitSteps. The line
+   under the picture says the same in words */
+/* where the player is wide (a computer), bigger and further apart: at the phone's size there, "small and squeezed", and an
+   eye skipped over it (a fresh marker, 16 Dec 2026). Never on a phone, and not with the biggest letters at 1280; no taller
+   than the keys it stands in for, so nothing moves when they come */
+@container reel (min-width: 34rem) {
+  .reel.is-waiting:not(.is-sorry) .reel-steps { --join: 2.5rem; --ico: 1.75rem; }
+  .reel-steps li { gap: 0.125rem; font-size: 1.25rem; }
+}
+.reel.is-waiting:not(.is-sorry) .reel-steps.snug { --join: 0.75rem; padding-inline: 0; }
+.reel.is-waiting:not(.is-sorry) .reel-steps.smaller { --join: 0.5rem; }
+.reel-steps.smaller li { font-size: 0.8125rem; }
+.reel.is-waiting:not(.is-sorry) .reel-steps.crowded { --join: 1rem; }   /* with no words between them, room for the line */
+.reel-steps.crowded:not(.bare) li:not([aria-current]) { padding-bottom: calc(1.2em + 0.25rem); }   /* as tall as the one with its word, so the pictures and the line stay level */
+.reel-steps.crowded li:not([aria-current]) > span, .reel-steps.bare span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The sound switched off is kept for the next reel and the next visit (keepSound, reels.js), and boot.js marks the
    page with it before anything is drawn: the Sound key says Sound off from the first, not Sound on until the script
    wakes, and words before Play that promise sound ("Sound will start.") give way to ones that do not, as long and
@@ -1245,7 +1277,7 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
    then Low, Medium and High side by side in one quiet frame, as the things to try have, each 44 pixels to press. The
    one chosen is cream with dark letters, the others cream letters on the dark: told apart by light and dark, and not a
    block of gold, which in this box is the button that makes the reel. They are real radio buttons, laid under their
-   words, as Make it comfy's are. Which is marked is what the page says (data-draw: boot.js before the page is drawn,
+   words, as Easier reading's are. Which is marked is what the page says (data-draw: boot.js before the page is drawn,
    then notes.js), or the one checked. Where the letters are too big for one line, the three go under the name
    together; where the box is as wide as the page (a phone on its side), they stay as wide as they are beside a player.
    Its room above is the box's frame's and a pixel more. */
@@ -1401,7 +1433,7 @@ dialog { color: var(--ink); }
   .theatre-foot .btn { flex: none; min-height: 2.75rem; padding-block: 0.3rem; font-size: 1.0625rem; white-space: nowrap; }
 }
 
-/* ---------------------------------------------------------------- make it comfy */
+/* ---------------------------------------------------------------- easier reading */
 /* a panel at the right, over the page, with a line at its left between the two (the menu's is the same). Where it fills the
    screen, on a phone, there is no page beside it and no line: the line stood down the screen's left edge, a 4 pixel dark
    strip, and its words 4 pixels further from that edge than from the other (round P1 on a phone, Sam). The line goes
@@ -1411,7 +1443,7 @@ dialog { color: var(--ink); }
 .comfort-in { --pad: 1.5rem; padding: var(--pad); display: grid; gap: 1.5rem; container-type: inline-size; }   /* its room, for "OpenDyslexic" to fit (below) */
 /* the panel's name takes two lines before Done (or Close) leaves its row, which it does only where not even the name's
    longest word fits beside it (Menu in OpenDyslexic at its roomiest on the narrowest phones): at the biggest letters on a
-   phone, Done went under Make it comfy as it was pressed, from the top right to the left (round P7 on a phone, Maureen) */
+   phone, Done went under Easier reading as it was pressed, from the top right to the left (round P7 on a phone, Maureen) */
 .comfort-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .comfort-head h2 { flex: 1 1 0; text-wrap: balance; }
 /* and it stays at the top of the panel as what is under it scrolls, so Done, or the menu's Close, is always in sight: the
@@ -1422,11 +1454,16 @@ dialog { color: var(--ink); }
 .comfort, .menu, .send { scroll-padding-top: 9rem; }
 .comfort { overflow-anchor: none; }   /* comfort.js keeps the choice pressed where it was, and the browser's own keeping would add to it */
 .comfort-head[data-under] { box-shadow: 0 var(--u) 0 0 var(--line); }
-.comfort-head h2 { font-size: min(2rem, 100cqi / 4); }   /* as big as the panel has room for "comfy" in (3.2 to 3.9 of its letters across): on a phone zoomed to 200% with the biggest letters, it held the panel wider than the screen (round P20 on a phone) */
-/* in OpenDyslexic, whose letters are wide, Make it comfy's shares its row with Done at every size and spacing, as it does in
-   the others: it was two rows in it at every size, and the head that stays at the top of the panel a third of a 650 pixel
-   screen at the biggest (round 113) */
-:root[data-font="opendyslexic"] .comfort .comfort-head h2 { font-size: min(1.4rem, 100cqi / 4.9); }   /* "comfy" is 4.3 to 4.7 of these across */
+.comfort-head h2 { font-size: min(2rem, 100cqi / 4); }   /* as big as the panel has room for its longest word in (3.2 to 3.9 of its letters across): on a phone zoomed to 200% with the biggest letters, it held the panel wider than the screen (round P20 on a phone) */
+/* Easier reading's title shares its row with Done at every size and spacing, as big as the room beside Done has for
+   "reading" (3.6 to 3.9 of its letters across, 5 in OpenDyslexic), the title being a container no wider than that room: in
+   OpenDyslexic it was two rows at every size, and the head that stays at the top of the panel a third of a 650 pixel screen
+   at the biggest (round 113), and on a 320 phone Done went under the longer title in 15 of the 27 settings (16 Dec 2026).
+   Never smaller than the words under it, though: where it would be (OpenDyslexic at the biggest at 320), Done goes under it */
+.comfort .comfort-head h2 { container-type: inline-size; min-width: calc(1.125rem * 4.1); }
+.comfort .comfort-head h2 > span { display: block; font-size: min(2rem, 100cqi / 4.1); }
+:root[data-font="opendyslexic"] .comfort .comfort-head h2 { min-width: calc(1.125rem * 5.1); }
+:root[data-font="opendyslexic"] .comfort .comfort-head h2 > span { font-size: min(1.4rem, 100cqi / 5.1); }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
 .pick { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); min-width: 0; }
 .pick legend { padding: 0; margin-bottom: 0.75rem; font-weight: 700; font-size: 1.25rem; }
@@ -1460,7 +1497,7 @@ dialog { color: var(--ink); }
 
 /* ---------------------------------------------------------------- the menu */
 /* Where the bar across the top has no room for its links, they are here: a list of big rows,
-   a picture and a few words each, in a panel like Make it comfy's. */
+   a picture and a few words each, in a panel like Easier reading's. */
 :is(.menu, .send) { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 26rem) * 100, var(--u)) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
 :is(.menu, .send)::backdrop { background: rgba(4, 7, 14, 0.55); }
 :is(.menu-in, .send-in) { --pad: 1.5rem; display: grid; gap: 1.25rem; padding: var(--pad); }
@@ -1483,7 +1520,7 @@ dialog { color: var(--ink); }
 .menu-list [aria-current="page"] { background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), inset calc(var(--u) * 2) 0 0 0 var(--gold); }
 .menu-list [aria-current="page"]::after { content: 'You are here'; content: 'You are here' / ''; flex: none; padding: 0.2rem 0.5rem 0.25rem; font: 1.25rem/1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); }
 /* the words sit beside the picture while their longest one has room there, and go under it when it has not */
-.menu-list span:last-child { flex: 1 1 9ch; text-wrap: balance; }   /* as Make it comfy's: not "Make a pixel / reel" or "Add to your / phone" at the biggest letters on a phone (round P7) */
+.menu-list span:last-child { flex: 1 1 9ch; text-wrap: balance; }   /* as Easier reading's: not "Make a pixel / reel" or "Add to your / phone" at the biggest letters on a phone (round P7) */
 /* and where one row's have not, every row's go under its picture, so the rows look alike (lineUpRows, menu.js) */
 .menu-list.words-under span:last-child { flex-basis: 100%; }
 .menu-list .px { flex: none; width: 2.25rem; height: auto; }
@@ -1491,7 +1528,7 @@ dialog { color: var(--ink); }
 .menu .btn-big { width: calc(100% - var(--u) * 2); padding-inline: 1rem; }   /* the menu's width whatever its room, which only says when its words break: at 1.75rem a side, Add Pixel Reel to Claude kept one line by less than a pixel beside a scrollbar 15 pixels wide, and broke beside Windows' 17 or this site's 16 (round 131, Lee) */
 
 /* ---------------------------------------------------------------- press words to hear them */
-/* With it on (Make it comfy), words that a press reads show a hand to a mouse, which is also
+/* With it on (Easier reading), words that a press reads show a hand to a mouse, which is also
    what has a phone send the press at all. What is being read has an edge round it until
    the voice has finished. */
 html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:is(a, button, label, .reel, dialog, .letter, [aria-hidden="true"]) *, [aria-hidden="true"]) { cursor: pointer; }
@@ -1511,7 +1548,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 /* (a class of its own: .sheet is the press kit's page of facts) */
 .steps.storyboard { max-width: none; }
 .sheet-part .head .btn { margin-top: 1.5rem; }
-/* the heading is the reel's own title, written by Claude: on a phone at the bigger Make it comfy sizes it shrinks with the
+/* the heading is the reel's own title, written by Claude: on a phone at the bigger Easier reading sizes it shrinks with the
    screen, so that a long word in it ("lighthouses") stays whole rather than break in two; ordinary settings are unchanged */
 #sheet-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
 .sheet-scan h3 { font-size: 1.375rem; }
@@ -1767,7 +1804,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .doc li { font-size: 1rem; }   /* so "OpenDyslexic", in bold on the credits page, fits at the biggest, widest, roomiest letters */
   .box { padding-inline: 0.9rem; }
   .box-title { font-size: 1.0625rem; }   /* so "connector" fits the pretend box at the biggest, widest, roomiest letters */
-  .pick span { padding-inline: 0.75rem; font-size: 1rem; }   /* so "OpenDyslexic" fits Make it comfy when it is the one chosen, at the biggest, widest letters, with room for a scrollbar */
+  .pick span { padding-inline: 0.75rem; font-size: 1rem; }   /* so "OpenDyslexic" fits Easier reading when it is the one chosen, at the biggest, widest letters, with room for a scrollbar */
   /* and, where the panel is narrower still (a phone zoomed in: 390 at 150% is 260 wide), "OpenDyslexic", one word in its own
      wide letters (9.2 of them across, 10.3 at the roomiest), is drawn as big as its card has room for: it ran past the panel's
      edge by 7 to 29 pixels with the biggest letters, and by 23 at 200% with room between them, with a scrollbar sideways (round P20 on a phone) */
@@ -1789,7 +1826,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 
 /* Windows high contrast (forced colours) takes away box-shadows, and with them the pixel edges
    that show these are things to press: there they get a real border instead. Their gold and
-   blue go too, so what is chosen (a Make it comfy option, a narrator, a way to try) is shown in
+   blue go too, so what is chosen (a Easier reading option, a narrator, a way to try) is shown in
    the screen's own highlight colours, and how far a reel has played in its highlight. */
 @media (forced-colors: active) {
   .btn, .top-menu, .top-comfort, .reel-big, .reel-full, .reel-keys button, .poster,
@@ -1803,6 +1840,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   /* where each scene starts, as on the bar in its own colours: without them the empty bar was a box to type in, its
      mark at the start a cursor (round 106, Maureen); half dark and half light, they show on the black and the highlight */
   .reel-seek .tick { forced-color-adjust: none; background: linear-gradient(90deg, Canvas 50%, CanvasText 50%); opacity: 1; }
+  /* the line through the steps while a reel is made is drawn as a background, which was put out, leaving the steps apart */
+  .reel-steps li::before, .reel-steps li::after, .reel-steps li[aria-current]::before { forced-color-adjust: none; background: CanvasText; }
+  .reel-steps .ico { background: Canvas; box-shadow: 0 0 0 var(--clear) Canvas; }   /* a picture keeps its own colours here, so its navy stood as a dark box */
   /* the reel's mark before Make a pixel reel about this and Watch this whole page is drawn in the words' colour as a
      background, which was put out with the button's own, leaving a gap before the words */
   .btn-reel::before { forced-color-adjust: none; background: ButtonText; }

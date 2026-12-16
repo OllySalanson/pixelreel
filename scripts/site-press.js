@@ -1,5 +1,5 @@
 // Presses through a page of the website in a browser, as a visitor would, and says what
-// did not do what it should: the menu, Make it comfy from its key across the top, pressing
+// did not do what it should: the menu, Easier reading from its key across the top, pressing
 // words to hear them, "Read this page to me", a reel opening over the page, the big Play
 // button, and Sound on and off. It works whatever of those the page has, so it can be run on
 // any page. No test can do this (the tests never run the pages), and
@@ -36,18 +36,18 @@
     }
   }
 
-  // Make it comfy, from its key across the top (or the menu's row, where the bar has let go of it): a choice made in it is in
+  // Easier reading, from its key across the top (or the menu's row, where the bar has let go of it): a choice made in it is in
   // force at once, and choosing the usual one again puts it back
   const comfort = document.getElementById('comfort'), pick = (name, value) => comfort.querySelector(`input[name="${name}"][value="${value}"]`);
   const comfy = [...document.querySelectorAll('[data-open="comfort"]')].find((key) => key.offsetWidth > 0);
-  check('there is no way to Make it comfy across the top', Boolean(comfy) || opener.offsetWidth > 0);
+  check('there is no key to Easier reading across the top', Boolean(comfy) || opener.offsetWidth > 0);
   if (comfy && comfort) {
-    did.push('Make it comfy');
+    did.push('Easier reading');
     comfy.click();
-    check('Aa did not open Make it comfy', comfort.open);
+    check('Aa did not open Easier reading', comfort.open);
     pick('size', '2').click();
     await wait(60);
-    check('Bigger, chosen in Make it comfy, was not put in force', root.dataset.size === '2');
+    check('Bigger, chosen in Easier reading, was not put in force', root.dataset.size === '2');
     pick('size', '1').click();
     await wait(60);
     check('Normal, chosen again, did not put the letters back', root.dataset.size === undefined);
@@ -74,7 +74,7 @@
     }
     comfort.close();
   }
-  check('trying Make it comfy left something changed on this device', localStorage.getItem('pixelreel-comfort') === kept);
+  check('trying Easier reading left something changed on this device', localStorage.getItem('pixelreel-comfort') === kept);
 
   // "Read this page to me": it reads the page, says "Stop reading" while it does, and a second press stops it
   const reader = [...document.querySelectorAll('button[data-read-page]')].find((button) => button.offsetWidth > 0);

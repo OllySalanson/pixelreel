@@ -85,15 +85,20 @@ function pairKeys(keys) {
 }
 
 /**
- * The steps over the buttons while a reel is made (watch.js), where the word of the step it is
- * at will not fit beside their pictures (a narrow phone, the biggest letters spaced widest):
- * `crowded`, they are only the pictures, and the word is said to a screen reader alone. The
- * line under the picture says the same in words.
+ * The steps over the buttons while a reel is made (watch.js), fitted to their row, each way
+ * keeping words for as long as it can (site.css): `snug`, closer together from edge to edge,
+ * then `smaller`, closer still in smaller words; then `crowded`, only the step it is at with its
+ * word (OpenDyslexic at the biggest, on a phone); and last `bare`, without even that word,
+ * which is said to a screen reader alone. The line under the picture says the same in words.
  */
 function fitSteps(steps) {
   if (!steps) return;
-  steps.classList.remove('crowded');
-  if (steps.scrollWidth > steps.clientWidth + 1) steps.classList.add('crowded');
+  const ways = ['snug', 'smaller', 'crowded', 'bare'];
+  steps.classList.remove(...ways);
+  for (const way of ways) {
+    if (steps.scrollWidth <= steps.clientWidth + 1) return;
+    steps.classList.add(way);
+  }
 }
 
 /**
@@ -187,7 +192,7 @@ export class ReelPlayer {
     this.fullKey = find('reel-full');
     this.audio = new Audio();
     this.audio.preload = 'auto';
-    this.clock = pacedClock();   // the reel's own clock, which Peter's pace (Make it comfy) slows or quickens
+    this.clock = pacedClock();   // the reel's own clock, which Peter's pace (Easier reading) slows or quickens
     this.show = null;          // what is loaded: see loadReel
     this.player = null;
     this.intro = true;         // nobody has pressed anything yet
@@ -235,7 +240,7 @@ export class ReelPlayer {
     this.setPace();
   }
 
-  /** Reads at the pace chosen in Make it comfy, from this moment on, even in the middle of a line. */
+  /** Reads at the pace chosen in Easier reading, from this moment on, even in the middle of a line. */
   setPace() {
     const rate = rateOf(document.documentElement.dataset.pace);
     if (rate === this.clock.rate) return;
@@ -750,7 +755,7 @@ export class ReelPlayer {
     // the reel's name before it starts and once it has ended, as a player names what it plays; the scene's in between
     this.title.textContent = this.intro || state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
     // Under the picture go a few words, which Peter enlarges on. Every word he says goes
-    // there instead for anyone who asks for it in Make it comfy (to read along, or because
+    // there instead for anyone who asks for it in Easier reading (to read along, or because
     // they cannot hear him). Sound on and off change only the sound: swapping the words with
     // it changed their size and moved everything below them.
     const all = document.documentElement.dataset.words === 'all';
@@ -987,10 +992,10 @@ export class ReelPlayer {
 
   /**
    * The picture's clock: the narration's while playing, or paused part of the way through; otherwise, before
-   * Play or paused at a scene's start, the scene's finished picture, still, as Make it comfy's Still shows it.
+   * Play or paused at a scene's start, the scene's finished picture, still, as Easier reading's Still shows it.
    * The picture moves only while the reel plays: it looped through its scene while it waited for Play, as if
-   * it were playing (Olly, 9 Dec 2026). Held `still` (the device asks for less motion, or Still is chosen in Make
-   * it comfy), it is each scene's finished picture while the reel plays too, changing only from one scene to the
+   * it were playing (Olly, 9 Dec 2026). Held `still` (the device asks for less motion, or Still is chosen in Easier
+   * reading), it is each scene's finished picture while the reel plays too, changing only from one scene to the
    * next: playing, its hills panned, its title rose and its stars twinkled for whoever had asked for none of it
    * (round 126, Priya).
    */

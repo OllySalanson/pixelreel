@@ -11,7 +11,7 @@
   } catch {
     // nothing saved, or nowhere to save it: the page keeps its usual look
   }
-  // A phone (or computer) set to dark gets Dark paper, wherever no paper has been chosen in Make it comfy: a choice made
+  // A phone (or computer) set to dark gets Dark paper, wherever no paper has been chosen in Easier reading: a choice made
   // there always wins. Left cream, the page was the brightest thing on a dark phone, and a browser that darkens pages
   // itself turned the gold buttons' letters pale and the pictures' colours inside out (round P21 on a phone). Dark paper
   // followed is marked as followed, so comfort.js never keeps it as chosen, and it changes as the phone does.
@@ -133,8 +133,8 @@
     fit();
   });
   read.observe(root, { childList: true, subtree: true });
-  // Then whenever the room or the letters change, or the space between them: Roomy in Make it
-  // comfy left Aa on a second row, and held sideways at 844 x 390 the reel's picture under the
+  // Then whenever the room or the letters change, or the space between them: Roomy in Easier
+  // reading left Aa on a second row, and held sideways at 844 x 390 the reel's picture under the
   // foot of the screen, until the page was opened again (round P9 on a phone).
   addEventListener('resize', fit);
   document.fonts?.addEventListener('loadingdone', fit);

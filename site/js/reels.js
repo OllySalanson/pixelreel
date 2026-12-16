@@ -97,14 +97,6 @@ export function keepStarts(line) {
 export const wholeSentences = (line) => sentencesOf(line).map((sentence) => sentence.trim()).filter(Boolean);
 
 /**
- * Who reads a reel aloud, to a visitor, where nobody else was chosen: no name. "Peter is reading it aloud" named someone
- * nobody had met, and all three markers of the flow round asked who Peter was (15 Dec 2026), as two visitors had taken a
- * name for a stranger reading their letter (12 Dec 2026); and a name is the voice's, which is to change. The voice's own
- * id is still peter, and he is named where the voices are chosen by name (Meet Peter, on How it works).
- */
-export const STORYTELLER = 'Our storyteller';
-
-/**
  * What a reel's page shows while the reel is not ready: { sign, words, part }. `play` is
  * what the service says of it (its state, and how far it has got); `waited` is how many
  * seconds the page has been waiting, and `shown` how many scenes' pictures it already shows (which
@@ -112,16 +104,21 @@ export const STORYTELLER = 'Our storyteller';
  * pictures). `sign` is a word or two for the screen, `words` a
  * plain sentence, and `part` how much of the making is done, from 0 to 1 (null when it
  * cannot be known). Making a reel is two jobs, each about half of the wait: Claude writes
- * it, which gives no sign of how far along it is, then Peter records it, a scene at a time.
- * The words say what is being done, not who does it, and the reel is read aloud rather than
- * recorded: four of five visitors did not know Claude, two took the names for a stranger
- * reading their letter, and "recording" had one ask if it was recording her (12 Dec 2026).
- * Whoever reads it is the storyteller (STORYTELLER), not Peter, unless the visitor chose
- * someone else by name.
+ * it, which gives no sign of how far along it is, then its voice is added, a scene at a time.
+ * The words say what is being done, and by nobody but Pixel Reel itself: four of five visitors
+ * did not know Claude, two took the names for a stranger reading their letter, and "recording" had
+ * one ask if it was recording her (12 Dec 2026). "Peter is reading it aloud" named a reader nobody
+ * had met, and "Our storyteller is reading it aloud" was a real person reading their text into a
+ * microphone to a fresh marker (16 Dec 2026), as "Our storyteller's voice is being recorded" was;
+ * "Recording the voice", with the box's microphone just under it, was them being recorded, and
+ * "Adding the voice" left one asking if they had to add it. "Pixel Reel is adding the voice: scene
+ * 2 of 6. Not long now." said the site was doing it, there was nothing to do, and not for long
+ * (4 of 5, over 3 for each of the others). A narrator the visitor chose by name is named as theirs
+ * ("Pixel Reel is adding Anna’s voice"), and "Not long now." goes where there is no room for it.
  */
 export function waitingFor(play, waited = 0, shown = 0) {
-  // who is reading it: the service names anyone but Peter, who is chosen by name only among the others
-  const who = typeof play.narrator === 'string' && /^[A-Z][a-z]{1,15}$/.test(play.narrator) ? play.narrator : STORYTELLER;
+  // whose voice it is given: the service names a narrator chosen by name, never the usual one
+  const named = typeof play.narrator === 'string' && /^[A-Z][a-z]{1,15}$/.test(play.narrator) ? `${play.narrator}’s voice` : null;
   switch (play.state) {
     case 'writing': {
       // with no news the bar creeps towards half way, quickly at first, and never gets there by itself;
@@ -136,11 +133,11 @@ export function waitingFor(play, waited = 0, shown = 0) {
     case 'queued':
       return {
         sign: 'WRITTEN',
-        words: play.ahead > 0 ? `It is written. ${together(play.ahead === 1 ? 'One reel' : `${play.ahead} reels`)} to record first.` : `It is written. ${together(`${who} reads`)} it aloud next.`,
+        words: play.ahead > 0 ? `It is written. ${play.ahead === 1 ? `${together('One reel')} gets its voice first.` : `${together(`${play.ahead} reels`)} get their voice first.`}` : `It is written. ${together('Pixel Reel')} adds ${named ?? together('the voice')} next.`,
         part: 0.5
       };
     case 'recording': {
-      // the service counts the lines Peter has said, of how many: one a scene, as a rule
+      // the service counts the lines that have their voice, of how many: one a scene, as a rule
       const known = play.lines > 0 && Number.isInteger(play.recorded);
       const done = known ? Math.min(play.recorded, play.lines) : 0;
       // enough is recorded to play, and it waits only for pictures nobody had, which are being drawn (drawing effort, in the box)
@@ -148,9 +145,11 @@ export function waitingFor(play, waited = 0, shown = 0) {
         // (never the whole bar: with every scene recorded it is still not ready)
         return { sign: 'DRAWING', words: `Drawing ${together(play.drawing === 1 ? 'one picture' : `${play.drawing} pictures`)} for it. Not long now.`, part: known ? Math.min(0.95, 0.5 + 0.5 * done / play.lines) : 0.75 };
       }
-      return known
-        ? { sign: 'RECORDING', words: `${who} is reading ${together('it aloud:')} scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, part: 0.5 + 0.5 * done / play.lines }
-        : { sign: 'RECORDING', words: `${who} is reading ${together('it aloud.')} Not long now.`, part: 0.75 };
+      const adding = `${together('Pixel Reel')} is adding ${named ?? together('the voice')}`;
+      if (!known) return { sign: 'RECORDING', words: `${adding}. Not long now.`, part: 0.75 };
+      // "Not long now." where the room kept for a scene's words has it, as it has for the usual voice (not "Charles’s")
+      const counted = `${adding}: scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, reassured = `${counted} Not long now.`;
+      return { sign: 'RECORDING', words: reassured.length < ROOM.length ? reassured : counted, part: 0.5 + 0.5 * done / play.lines };
     }
     default:
       return { sign: 'ONE MOMENT', words: `Trying to reach ${together('Pixel Reel.')} One moment.`, part: null };
@@ -159,12 +158,12 @@ export function waitingFor(play, waited = 0, shown = 0) {
 
 /**
  * The steps of making a reel, in the order they happen: Claude reads what was given and
- * writes the scenes, the storyteller reads them aloud (Voice), the pictures nobody had are drawn
- * (while the voice is recorded, and the reel waits for them after: Drawing, in the box), and it plays.
+ * writes the scenes, its voice is added (Voice), the pictures nobody had are drawn (while the
+ * voice is added, and the reel waits for them after: Drawing, in the box), and it plays.
  * Voice, with a speaker, not Record with a microphone: beside the box's own microphone, even in cream, a bold Record
  * read as "record yourself" to a fresh marker (flow round, 15 Dec 2026).
  */
-export const STEPS = [['read', 'Read'], ['write', 'Write'], ['voice', 'Voice'], ['draw', 'Draw'], ['play', 'Play']];
+export const STEPS = [['read', 'Read'], ['write', 'Write'], ['voice', 'Voice'], ['draw', 'Draw'], ['ready', 'Ready']];
 
 /**
  * Which of STEPS a reel is at, by what the service says of it (play.json): its index, or
@@ -267,7 +266,7 @@ export const LONG_NAME = 'Your pension letter, in plain words';
 
 /**
  * Every sentence a reel's page may say while it waits, each at its longest (as many scenes and
- * reels as there might be, read by `who`, a narrator's first name, or null for the storyteller): the page has them all in
+ * reels as there might be, read by `who`, a narrator's first name, or null for the usual voice): the page has them all in
  * its words, out of sight, so that they keep room for the longest and none of them moves what is under them.
  */
 export function waitingWords(who = null) {

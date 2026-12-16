@@ -463,13 +463,15 @@ const scenesOf = (count) => `${count} ${count === 1 ? 'scene' : 'scenes'}`;
 function describe(status, baseUrl) {
   const { watch, video } = links(baseUrl, status.id);
   const about = `${scenesOf(status.scenes)}, about ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}`;
-  // a narrator chosen by name, or the storyteller, whom Claude passes on to the person: not Peter, a name they never met (15 Dec 2026)
-  const who = status.narrator ? languageName(status.narrator) : 'the storyteller';
+  // what is being done, which Claude passes on to the person, as their reel's page says it: its voice added, a narrator's
+  // they chose by name; "Peter is recording" named someone they never met, and a storyteller recording was a real person
+  // reading their text to a fresh marker (16 Dec 2026)
+  const voice = status.narrator ? `${languageName(status.narrator)}'s voice` : 'its voice';
   const plays = `It can be played within seconds, in the chat where the player shows or at ${watch}, while the rest is recorded.`;
   const said = {
     writing: `"${status.title}" is still being written. It plays by itself at ${watch}, as soon as it is written and its first lines are recorded.`,
     queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${plays}\n${HAND_OVER} There is no need to check on it.`,
-    recording: `"${status.title}" is made (${about}) and ${who} is recording the voice now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
+    recording: `"${status.title}" is made (${about}) and ${voice} is being added now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     ready: `"${status.title}" is ready: ${scenesOf(status.scenes)}, ${clockTime(status.seconds * 1000)}. Watch it at ${watch}\n${HAND_OVER}`,
     failed: `"${status.title}" could not be made. ${status.error ?? ''}`.trim()
   }[status.state];

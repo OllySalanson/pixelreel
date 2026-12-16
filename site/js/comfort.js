@@ -1,4 +1,4 @@
-// Make it comfy: lets a reader change the letters, their size and spacing, the colour of the
+// Easier reading: lets a reader change the letters, their size and spacing, the colour of the
 // paper, whether pictures move, how fast Peter reads, whether every word he says is written
 // under the pictures, whether a ruler keeps their place, and whether a press on any words
 // reads them aloud (aloud.js). Each choice is an attribute on

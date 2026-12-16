@@ -1,4 +1,4 @@
-// The reading ruler (Make it comfy): a clear band across the page, with the rest dimmed, to
+// The reading ruler (Easier reading): a clear band across the page, with the rest dimmed, to
 // keep a reader's place on the line. It follows the pointer, a finger, or whatever the
 // keyboard has reached, and gets out of the way of a reel that is playing.
 
@@ -124,7 +124,7 @@ export function startRuler() {
     x = null;   // the band goes to what the keyboard reached, as it is
     soon();
   });
-  // a press may have started or stopped a reel, and Make it comfy may have switched the ruler
+  // a press may have started or stopped a reel, and Easier reading may have switched the ruler
   // and once the page has scrolled under a pointer held still, it lines up with the words now there
   for (const kind of ['click', 'keyup', 'comfort', 'resize', 'scrollend']) addEventListener(kind, soon);
   place();

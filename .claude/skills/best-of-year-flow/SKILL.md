@@ -46,7 +46,7 @@ Drawn from the lists above, for a free tool a stranger meets once:
 5. **Polish on phone and desktop.** Pixel perfect at 390 x 844, 320 x 700, 1280 x 800 and
    1366 x 650: nothing cut off, overlapping, jumping, misaligned or off the first screen that
    should be on it.
-6. **Open to everyone.** Keyboard, screen reader, Make it comfy at its biggest and in
+6. **Open to everyone.** Keyboard, screen reader, Easier reading at its biggest and in
    OpenDyslexic, high contrast, Still, sound off. The site's own rules in
    `docs/site/README.md` ("Who it is built for") are part of this bar.
 7. **No dead ends, no jargon.** Every screen has one obvious next step, and every word is
@@ -69,7 +69,7 @@ means 5 in every cell, for every persona.
 
 ## The visitors
 
-Walk as each of them, in a fresh browser (no Make it comfy, no reels, nothing kept), and
+Walk as each of them, in a fresh browser (no Easier reading, no reels, nothing kept), and
 think as they would. Do not know what you know about the site.
 
 1. **Sam, a curious first-timer on a phone.** 390 x 844, an iPhone's user agent, touch.
@@ -80,8 +80,8 @@ think as they would. Do not know what you know about the site.
    to get through, and looking for a reason to cut it. Reads no more than a line at a time,
    tries the obvious thing first, then tries to break it (a long link, a PDF, a YouTube link,
    pressing things twice, going back). Wants the screenshot that sells it.
-3. **Maureen, a visitor in her seventies who is not technical.** 1366 x 650 laptop, Make it
-   comfy at the biggest letters. Has never heard of Claude. Wary of any button that might
+3. **Maureen, a visitor in her seventies who is not technical.** 1366 x 650 laptop, Easier
+   reading at the biggest letters. Has never heard of Claude. Wary of any button that might
    buy, sign up or send something. Reads every word, slowly, and gets lost if the screen
    changes shape under her.
 4. **Dev, a returning maker.** Made a reel on this phone yesterday (make one first, in the

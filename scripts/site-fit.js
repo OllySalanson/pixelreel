@@ -1,7 +1,7 @@
-// Checks a page of the website in a browser, at every setting of Make it comfy: that the bar
+// Checks a page of the website in a browser, at every setting of Easier reading: that the bar
 // across the top is on one row, that no word is cut in two at the end of a line, that no
 // words sit on a pattern in the night scenes, and that nothing is wider than the screen. It
-// opens each panel that lies over the page (the menu, Make it comfy, a reel over the page)
+// opens each panel that lies over the page (the menu, Easier reading, a reel over the page)
 // and checks those too. Paste it into the console of a page (or hand it to a
 // browser driver) at each screen width you care about. It answers with what it found.
 // docs/site/README.md says when to run it.
