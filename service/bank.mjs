@@ -65,20 +65,29 @@ function forms(word) {
   return out;
 }
 
-/**
- * The keys a name is looked up by, likeliest first: as written, then with its last word as
- * one of a thing or as several, each also run together ("tea bag" is teabag). The bank files
- * every picture under its name and its words as written and run together (filedUnder).
- */
-export function keysOf(text) {
-  const words = plain(text).split(' ').filter(Boolean);
+/** The keys of one way of writing a name: as written, then with its last word as one of a thing or as several, each also run together. */
+function keysOfWords(words) {
   if (!words.length) return [];
   const keys = [];
   for (const last of forms(words.at(-1))) {
     const all = [...words.slice(0, -1), last];
     keys.push(all.join(' '), all.join(''));
   }
-  return [...new Set(keys)];
+  return keys;
+}
+
+/**
+ * The keys a name is looked up by, likeliest first: as written, then with its last word as
+ * one of a thing or as several, each also run together ("tea bag" is teabag). The bank files
+ * every picture under its name and its words as written and run together (filedUnder).
+ * After those, the name without a "the" in front or an "'s" ("the Brazilian flag" and
+ * "Brazil's flag" are the Brazilian flag and the Brazil flag), never instead of them.
+ */
+export function keysOf(text) {
+  const words = plain(text).split(' ').filter(Boolean);
+  const owned = plain(String(text ?? '').replace(/['’]s\b/gi, '')).split(' ').filter(Boolean);
+  const bare = (list) => (list[0] === 'the' && list.length > 1 ? list.slice(1) : list);
+  return [...new Set([words, owned, bare(words), bare(owned)].flatMap(keysOfWords))];
 }
 
 /** The keys a picture's own name or word is filed under: as written, and run together. */

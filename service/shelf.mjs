@@ -13,6 +13,7 @@ export const GROUP_TITLES = {
   body: 'The body',
   buildings: 'Buildings',
   clothes: 'Clothes',
+  'country-flags': 'Flags of the world',
   energy: 'Energy',
   'food-fresh': 'Fresh food',
   'food-made': 'Food and drink',

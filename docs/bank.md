@@ -41,7 +41,8 @@ that it is nobody's in particular.
 the tea bag: a name is found however it is written (capitals, dashes, spaces, run together),
 as one of a thing or as several (bees, tomatoes, leaves), and by any of its words (honeybee).
 It never answers with a near thing. A bee or nothing: standing something in is what the bank
-is there to stop.
+is there to stop. A "the" in front or an "'s" is looked past, only once the name as written
+has found nothing: "the Brazilian flag" and "Brazil's flag" are both Brazil's flag.
 
     npm run bank -- find "tea bags" honeybee wasp
 
@@ -272,6 +273,33 @@ other names for them is a change to `fill`, not to the lists.
     npm run bank -- gave-up engine dish-rack          # names whoever drew could not make look like themselves
     npm run bank -- check                             # everything wrong with the bank
     npm run bank -- browse                            # every picture on one page (below)
+
+### Flags
+
+The `country-flags` group is every country's flag, made by code and drawn by nobody, so each is the
+flag exactly (Olly, 16 Dec 2026: "we definitely need all the country's flags"): every
+sovereign country (the 193 members of the United Nations, its two observers, Kosovo and
+Taiwan), England, Scotland, Wales, Northern Ireland (the Ulster Banner, as flag sets and
+sport use, though it has had no official standing since 1973), the European Union and the
+United Nations. Each is `flag-<country>` ("flag-brazil"), says "the flag of Brazil", and is
+found as "Brazil flag", "flag of Brazil" and "Brazilian flag" (a word two countries share,
+such as "Congolese" or "Korean", finds neither).
+
+They come from **flag-icons 7.8.0** (https://github.com/lipis/flag-icons), a dev dependency,
+under the MIT licence: "Copyright (c) 2013 Panayiotis Lipiridis", its full notice in
+`node_modules/flag-icons/LICENSE`, and each picture's `by` names it. `scripts/flags.mjs`
+(`COUNTRIES`, its words) draws each 4:3 flag on a canvas and gives each of the bank's pixels
+the colour most of its patch is, one of the flag's own, so nothing is blended; then outlines
+it on a pole, 24 by 23. Flags whose stars are too small for any pixel to be mostly star (the
+European Union, the United States, Venezuela, Honduras) are mended in its `SIMPLER`, by hand,
+in their own colours. After any change, look at all of them on one sheet before taking them:
+
+    npm run flags -- --out flags/                        # flags/flags.jsonl and flags/tray.jsonl
+    npm run bank -- sheet flags/tray.jsonl --out flags.png
+    npm run flags -- --take                              # lists them and takes them in, replacing the bank's
+
+`--take` goes through the bank's own `list` and `take`, each flag passed by eye, as nothing
+was drawn to be known blind. `test/flags.test.js` holds the bank to what the script makes.
 
 ### Bringing them home
 
