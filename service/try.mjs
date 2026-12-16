@@ -169,8 +169,11 @@ function docxOf(bytes) {
   return { kind: 'docx', text: tidyText(words) };
 }
 
-/** A file given by itself, with nothing asked of it: a Word document is its words, as if they had been pasted (kind 'text'). */
-const alone = (file) => (file.kind === 'docx' ? { kind: 'text', text: file.text } : file);
+/**
+ * A file given by itself, with nothing asked of it: a Word document is its words, as if they had been pasted (kind 'text'),
+ * marked `word` so that the reel's end says it is from a document (fromOf in writer.mjs).
+ */
+const alone = (file) => (file.kind === 'docx' ? { kind: 'text', text: file.text, word: true } : file);
 
 /** A TryError if the notes and the Word document given with them are, together, more than one piece of writing may be. */
 function together(notes, file) {

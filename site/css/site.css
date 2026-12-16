@@ -519,6 +519,9 @@ html.reel-filling { overflow: hidden; }
 .reel.all-words .reel-words { font-size: 1.1875rem; line-height: 1.5; }   /* every word Peter says: more of them, so a little smaller */
 .reel.all-words .reel-words > p { text-wrap: pretty; }
 .reel-words span.now { color: var(--gold); }   /* the sentence being said, to keep a reader's place (follow.js) */
+/* what a made reel's end says under its last picture (fitEnd, player.js): what it taught, then, quieter, what it was
+   made from ("From your question."), never taller than the room its other words keep */
+.reel-words > p[data-end] .end-from { color: var(--mist); }
 .reel-keys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem + var(--u)); }
 /* the buttons share out each row between them, so they are big, and tidy on one row, two and
    two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three */

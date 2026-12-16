@@ -1,6 +1,7 @@
 // Loads the reels the site plays: /reels/<name>/reel.json and its recordings. They are
 // plain data, checked by the player's own checks, so nothing in them ever runs.
 import { reelFromData } from '../../src/format.js';
+import { checkedOf } from './checked.js';
 import { sentencesOf } from './follow.js';
 import { clipLookup } from '../../src/reel.js';
 import { narrationMs, timeline } from '../../src/timing.js';
@@ -284,3 +285,28 @@ export function waitingWords(who = null) {
     .map((play) => { const wait = waitingFor({ ...play, narrator: who }); return wait.plain ?? wait.words; });
 }
 
+
+/** What a reel was made from, as its end says it to whoever made it and to whoever was sent it (endOf). */
+const FROM_WORDS = {
+  question: ['From your question.', 'From a question.'],
+  document: ['From your document.', 'From a document.'],
+  picture: ['From your picture.', 'From a picture.'],
+  writing: ['From your writing.', 'From some writing.']
+};
+
+/** Names in a row as English lists them: "A", "A and B", "A, B and C". */
+const listed = (names) => new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(names);
+
+/**
+ * What a made reel's end says under its last picture, from what its page knows of it (play.json): `taught`, the one thing
+ * it teaches in its writer's words, and `from`, what it was made from, as whoever is looking (`maker`, or whoever was
+ * sent it) would say it: "From your question.", "From which.co.uk.", or the sites a reel that looked something up on the
+ * web took its facts from. Null where the page knows neither: an example, or a reel made in a chat. Every marker who saw a
+ * reel's end called it plain, and one wanted "a one-line answer to keep" (flow round 1216c).
+ */
+export function endOf({ taught = null, from = null, checked = null } = {}, maker = false) {
+  const sure = checkedOf(checked), line = typeof taught === 'string' ? taught.replace(/\s+/g, ' ').trim() : '';
+  const sites = sure ? sure.from.map((source) => source.site) : from?.what === 'page' && Array.isArray(from.sites) ? from.sites.filter((site) => typeof site === 'string' && site) : [];
+  const said = sites.length ? `From ${listed(sites)}.` : FROM_WORDS[from?.what]?.[maker ? 0 : 1] ?? '';
+  return line || said ? { taught: line, from: said } : null;
+}
