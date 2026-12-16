@@ -600,7 +600,11 @@ it teaches, a sentence of six short words that the writer adds beside `topic` (s
 pictures only, so the cards are told as before; one over 80 letters is left out), and `from`,
 what it was made from, which the service knows without Claude (`fromOf` in
 `service/writer.mjs`): `{ what: 'question' }`, `{ what: 'page', sites }` (the websites only,
-never the address), `document`, `picture` or `writing`, never the visitor's own words. The page
+never the address), `document`, `picture` or `writing`, never the visitor's own words. Words in
+the home page's box that are more than a few (`fewWords`: past 600 letters, or on more than one
+line, which only a paste puts there, as Enter makes the reel) are writing, not a question: a
+small business's own web page pasted in ended "Your answer: Book online, pay after the clean."
+(flow round 1216f). The page
 says it to whoever is looking ("From your document.", or "From a document." to whoever was
 sent it), and a reel that looked something up is from the sites its search gave (`checked`).
 A question's reel says what it taught as its answer instead: "Your answer:" in front of it

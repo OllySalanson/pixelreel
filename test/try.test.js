@@ -1219,6 +1219,14 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(await made(await ask('which kettle? https://www.which.co.uk/reviews/kettles/article/how-to-buy and https://kettles.example/a?b=1')),
       [{ what: 'page', sites: ['which.co.uk', 'kettles.example'] }, 'Kettles all boil alike.']);
     assert.deepEqual((await made(await give('application/json', JSON.stringify({ text: 'Dear Sam,\n\nYour bill is due.' }))))[0], { what: 'writing' });
+    // words pasted into the home page's box are writing too, not a question: on more than one line (Enter makes the reel,
+    // so only a paste puts a second line there), or longer than a question runs to; what was typed is still a question,
+    // however many sentences it has (flow round 1216f: a business's own words ended "Your answer: Book online...")
+    const box = (notes) => give('application/json', JSON.stringify({ notes }));
+    assert.deepEqual((await made(await box(['Explain my business for my website:\nMopsy Cleaning, Bristol. Book online, pay after the clean.'])))[0], { what: 'writing' });
+    assert.deepEqual((await made(await box([`Dear tenant, ${'your rent goes up in April. '.repeat(30)}`])))[0], { what: 'writing' }, 'one long line, pasted');
+    assert.deepEqual((await made(await box(['My landlord says I must pay for the boiler. Is that right?'])))[0], { what: 'question' });
+    assert.deepEqual((await made(await box(['https://www.which.co.uk/reviews/kettles', 'Which of these is the quietest?\nAnd the cheapest?'])))[0], { what: 'page', sites: ['which.co.uk'] }, 'a link with words about it is still from its page');
     assert.deepEqual((await made(await give('application/pdf', PDF)))[0], { what: 'document' });
     assert.deepEqual((await made(await give('application/vnd.openxmlformats-officedocument.wordprocessingml.document', DOCX)))[0], { what: 'document' }, 'a Word document is its words, but still a document');
     assert.deepEqual((await made(await give('image/jpeg', JPEG)))[0], { what: 'picture' });
