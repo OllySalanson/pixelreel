@@ -2340,6 +2340,13 @@ describe('the player\'s four buttons', () => {
     }
   });
 
+  it('have a little less room inside them at their sides on the narrowest phones, where their words take two lines', () => {
+    // flow round 1216c, Kai: "Sound" alone, in the biggest OpenDyslexic spaced widest at 320, was 90 pixels in a room of 88
+    // inside its key's padding; with 2.6 more at each side, every key's words are inside it at all 27 settings at 320 to 390
+    const narrow = readFileSync(root('site/css/site.css'), 'utf8').split('@media (max-width: 23.5rem) {')[1].split('\n}\n')[0];
+    assert.match(narrow, /\n {2}\.reel-keys\.wordy button \{ padding-inline: 0\.125rem; \}/);
+  });
+
   it('wrap as they will only where a single word is too wide even so', () => {
     assert.equal(pair(row({ tight: true, wordyFits: false })), 'one row, or as they will');
     const keys = row();

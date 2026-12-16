@@ -1904,6 +1904,11 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 /* on the narrowest phones the player's buttons are a touch smaller, to stay on one row */
 @media (max-width: 23.5rem) {
   .reel-keys button { font-size: 0.875rem; }
+  /* and two by two with their words on two lines (wordy, pairKeys in site/js/player.js), a little less room inside them at
+     their sides: "Sound" alone, in the biggest OpenDyslexic spaced widest at 320, was 90 pixels in a room of 88 inside its
+     key's padding (flow round 1216c, Kai). With 2.6 more at each side, every key's words are inside it at all 27 settings at
+     320, 360 and 390 */
+  .reel-keys.wordy button { padding-inline: 0.125rem; }
   /* the narrators' cards a little less room at their sides, so A woman's voice and Hear Charles each stay on one line at 360:
      they were 2 and 1.3 pixels short of it, "voice" alone under A woman's in two cards (round P6 on a phone, Sam) */
   .voice { padding-inline: 0.65rem; }
