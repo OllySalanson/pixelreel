@@ -1,7 +1,7 @@
 // The critic: before anyone watches a reel, its pictures are looked at. First the free checks,
 // rules a computer can test in no time (a label too long to sit under its thing, a move whose
 // cue Peter never says, a person who moves spot between scenes, a second sun, rings through a label). Then one look: Claude is shown
-// each scene drawn as it will play, twice, with what Peter says, and mends any picture that shows
+// each scene drawn as it will play, once near the end of its line, with what Peter says, and mends any picture that shows
 // the wrong thing, a thing standing for something it is not, or anything hard to read. It works
 // while Peter records, and may change pictures only: never a word, so the recording stands.
 // Every look costs money, so the service runs it only where it has a credential for the Claude
@@ -76,7 +76,7 @@ function pictureRules() {
 }
 
 /** What the critic is told. */
-const CRITIC = `You are the critic for Pixel Reel: short pixel-art explainers, one idea a scene, read aloud by Peter. You are shown each scene's picture as it will play, drawn twice (part of the way through, and at the end), with what Peter says over it, then the whole reel as JSON. Many who watch find reading hard, so the pictures must explain by themselves.
+const CRITIC = `You are the critic for Pixel Reel: short pixel-art explainers, one idea a scene, read aloud by Peter. You are shown each scene's picture as it will play, drawn once, near the end of its line, with what Peter says over it, then the whole reel as JSON. Many who watch find reading hard, so the pictures must explain by themselves.
 
 For each scene, ask: could someone who cannot read the labels tell what is happening, and is it what Peter says? Look for:
 - a thing standing for something it is not (a music note for an answer, a house for a computer, a cross on something that is not wrong);
@@ -125,7 +125,7 @@ export function mendedReel(raw, reply, { partly = false, placed = (reel) => reel
  * the reel goes on as it was. `perDay` bounds how many looks a day there are; `log` is told what
  * each cost.
  */
-export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', effort = 'low', perDay = 100, placed = (reel) => reel, now = () => Date.now(), log = () => {} } = {}) {
+export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, placed = (reel) => reel, now = () => Date.now(), log = () => {} } = {}) {
   const used = { day: '', count: 0 };
   async function look(raw, { id = '' } = {}) {
     const day = new Date(now()).toISOString().slice(0, 10);
@@ -134,7 +134,9 @@ export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRet
     if (used.count >= perDay) { log(`critic: ${id} not looked at: ${perDay} looks today already`); return { raw, faults: checks }; }
     used.count++;
     try {
-      const scenes = await drawScenes(raw, { parts: [0.5, 0.95], scale: 2 });
+      // one frame a scene, near the end of its line, at its own size: Claude Haiku looking once found as much as
+      // looking twice at twice the size, for a fraction of Claude Sonnet's price (the effort lab, 15 Dec 2026)
+      const scenes = await drawScenes(raw);
       const content = [];
       scenes.forEach((scene, i) => {
         content.push({ type: 'text', text: `Scene ${i + 1}, "${raw.scenes[i].title}". Peter says: "${raw.scenes[i].say ?? raw.scenes[i].caption}"` });

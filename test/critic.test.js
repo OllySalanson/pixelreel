@@ -86,7 +86,9 @@ describe('the critic', () => {
     assert.equal(raw.scenes[1].picture.things.find((th) => th.id === 'reelie').spot, 'far-left');
     assert.deepEqual(raw.scenes.map((s) => [s.title, s.caption, s.say]), reel.scenes.map((s) => [s.title, s.caption, s.say]));
     const shown = client.asked[0].messages[0].content;
-    assert.equal(shown.filter((c) => c.type === 'image').length, reel.scenes.length * 2, 'two frames a scene');
+    assert.equal(shown.filter((c) => c.type === 'image').length, reel.scenes.length, 'one frame a scene, near its end');
+    assert.deepEqual([client.asked[0].model, client.asked[0].output_config], ['claude-haiku-5-5', { effort: 'low' }]);
+    assert.match(toldOf(client.asked[0]), /drawn once, near the end of its line/);
     assert.match(toldOf(client.asked[0]), /Change pictures only: never a scene's title, caption or say/);
     assert.match(toldOf(client.asked[0]), /a second of something the place shows already/);
     assert.match(toldOf(client.asked[0]), /a speech bubble, or a thing, for something nobody in the reel has or does/);

@@ -1,7 +1,7 @@
 // Draws the pictures a reel names that nobody has yet, while Peter records (docs/bank.md).
 // The picture bank cannot hold everything, so a thing it lacks is drawn then and there:
 // Claude draws it in the house style, a second Claude is shown it without its name and says
-// what it is, and one that was not known is drawn once more, told what it was taken for. A
+// what it is, and one that was not known is drawn again, told what it was taken for. A
 // picture that was known joins the bank for every later reel (keptBank in bank.mjs). It costs
 // a few cents a picture on the service's Claude key, so it is bounded twice: so many pictures
 // a reel (DRAWS), and so many a day (perDay).
@@ -26,11 +26,13 @@ export { EFFORTS };
  * is up keeping its card until the finished reel; or the 'last' and best of each, a picture
  * still being drawn when the wait is up going in as it was first drawn. Medium used to wait
  * only for each picture's first drawing, and an ion taken for "a lion" was shown as one until
- * the finished reel (flow round 1216c). Low draws nothing.
+ * the finished reel (flow round 1216c). Low draws nothing. Claude Sonnet thinking hard, with
+ * two more goes, drew what Olly liked best in a blind test of nine ways to draw (the effort lab,
+ * 15 Dec 2026): more goes mattered more than more thought, and one go more was too few.
  */
 export const DRAWS = {
-  medium: { effort: 'low', again: 1, most: 6, waits: 'checked', wait: 20 },
-  high: { effort: 'medium', again: 2, most: 10, waits: 'last', wait: 90 }
+  medium: { effort: 'high', again: 2, most: 6, waits: 'checked', wait: 20 },
+  high: { effort: 'high', again: 3, most: 10, waits: 'last', wait: 90 }
 };
 
 /** What the drawer is told of a thing with less room where it stands than the widest drawing may take (roomFor in layout.mjs). */
@@ -89,7 +91,7 @@ async function png(picture, scale = 6) {
  * each drawing that has no faults as soon as it is made, before anybody has looked at it:
  * the best there is so far, for whoever cannot wait for the last.
  */
-export function createDrawer({ client = new Anthropic({ timeout: 60_000, maxRetries: 1 }), model = 'claude-fable-5-2', looker = 'claude-sonnet-5-5', perDay = 200, listed = () => null, now = () => Date.now(), log = () => {} } = {}) {
+export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', looker = 'claude-sonnet-5-5', perDay = 200, listed = () => null, now = () => Date.now(), log = () => {} } = {}) {
   const used = { day: '', count: 0 }, system = drawerSystem();
   const text = (response) => response.content.filter((block) => block.type === 'text').map((block) => block.text).join('');
 
