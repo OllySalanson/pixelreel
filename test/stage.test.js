@@ -490,6 +490,23 @@ describe('what happens on a stage: the events', () => {
     assert.equal(drawnAt(scene([{ do: 'burst', on: 'a', at: 1 }], air), 1.6).n, 0, 'a firework is gone with its bang');
     assert.ok(drawnAt(scene([{ do: 'burst', on: 'a', at: 1, again: true }], air), 1.6).n > 0, 'unless it bursts again and again');
     assert.equal(drawnAt(scene([{ do: 'burst', on: 'a', at: 1 }]), 1.6).n, still.n, 'a volcano stays');
+    const smoke = (what) => drawnAt(scene([{ do: 'burst', on: 'a', at: 1, ...(what ? { what } : {}) }]), 1.8).g.rects.filter((r) => String(r.c).startsWith('rgba(40,40,46')).length;
+    assert.ok(smoke(null) > 0 && smoke('fire') > 0, 'lava, or fire, comes with dark smoke');
+    assert.equal(smoke('wide'), 0, 'a bottle\'s spray does not');
+  });
+
+  it('puts a count or a meter beside a thing up in the sky with no room above it, never over it', () => {
+    const HIGH = { rows: Array.from({ length: 18 }, () => 'zzzzzz'), colours: { z: '#123456' } };
+    const drawnOf = (moves, spot) => {
+      const g = fakeContext();
+      createKit(g).picture({ type: 'stage', place: 'outside', things: [{ id: 'a', is: 'high', spot, up: true }], moves }, 3, { high: HIGH });
+      const mine = g.rects.filter((r) => r.c === '#123456');
+      return { g, left: Math.min(...mine.map((r) => r.x)), right: Math.max(...mine.map((r) => r.x + r.w)) };
+    };
+    const counted = drawnOf([{ do: 'count', on: 'a', to: 4, after: ' days', at: 0.5 }], 'far-right'), plate = counted.g.texts.find((tx) => tx.str === '4 days');
+    assert.ok(plate.x < counted.left, `a count left of a thing at the right: ${plate.x} to ${counted.left}`);
+    const metered = drawnOf([{ do: 'meter', on: 'a', to: 0.5, at: 0.5 }], 'far-left'), bar = metered.g.rects.find((r) => r.c === '#fdf6e3' && r.h === 7 && r.w >= 44);
+    assert.ok(bar.x >= metered.right && bar.y >= 0, `a meter right of a thing at the left: ${bar.x} from ${metered.right}`);
   });
 
   it('cheers everyone on the stage, each jumping in turn, when a cheer names nobody', () => {

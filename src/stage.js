@@ -927,14 +927,16 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
       }
     }
     if (m.do === 'rise' && behind) {
-      const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id);
-      for (let n = 0; n < 7; n++) {
-        const life = (since * 0.55 + n / 7) % 1, born = since - life / 0.55;
+      // a picture rises fewer at a time and further, so each is seen by itself
+      const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id), many = drawing ? 4 : 7, sway = drawing ? 9 : 6;
+      for (let n = 0; n < many; n++) {
+        const life = (since * 0.55 + n / many) % 1, born = since - life / 0.55;
         if (born < 0) continue;
-        const px0 = th.x + (noise(seed + n) - 0.5) * th.w * 0.4 + Math.sin(life * 5 + n) * 6, py0 = th.top + 2 - life * 46;
+        const px0 = th.x + (noise(seed + n) - 0.5) * th.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = th.top + 2 - life * (drawing ? 64 : 46);
         if (drawing) {
-          const cols = Math.max(...drawing.rows.map((r) => r.length)), rowsN = drawing.rows.length, k = Math.min(1, 6 / Math.max(cols, rowsN));
-          if (life < 0.85) warped(px, drawing.rows, Math.round(px0 - (cols * 3) / 2), Math.round(py0 - rowsN * 3), 3, false, drawing.colours ?? null, k, 0, Math.floor(cols / 2), rowsN);
+          // as small as what falls or bursts out: eight of its pixels at most, two to one, as a send's icon is
+          const cols = Math.max(...drawing.rows.map((r) => r.length)), rowsN = drawing.rows.length, k = Math.min(1, 8 / Math.max(cols, rowsN));
+          if (life < 0.85) warped(px, drawing.rows, Math.round(px0 - cols), Math.round(py0 - rowsN * 2), 2, false, drawing.colours ?? null, k, 0, Math.floor(cols / 2), rowsN);
         } else puff(px, Math.round(px0), Math.round(py0), Math.round(3 + life * 7), 1 - life);
       }
     }
@@ -1008,6 +1010,8 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
 
 /** Fireworks' colours, a pair to a burst. */
 const SPARKS = [['#ffcc4d', '#fdf6e3'], ['#ff7eb6', '#ffcc4d'], ['#55d6be', '#fdf6e3'], ['#d63a3a', '#ffcc4d'], ['#8e5bd6', '#ff7eb6']];
+/** What a burst on the ground throws out that comes with dark smoke: a volcano's or a blast's, not a bottle's spray. */
+const FIERY = ['fire', 'flame', 'lava', 'magma', 'rock', 'ash', 'spark', 'coal'];
 
 /**
  * A burst on thing `th`, `since` seconds after the move: in the air, a firework's ring of
@@ -1039,8 +1043,8 @@ function bursting(px, m, th, since, drawn) {
       px.rect(n % 3 ? c1 : c2, Math.round(bx) - 2, Math.round(by) - 2, 4, 4);
     } else px.rect([RED, '#ff8c2a', GOLD, '#ff8c2a'][n % 4], Math.round(bx) - 1, Math.round(by) - 1, 4, 4);
   }
-  // dark smoke rising after it, from the ground
-  if (now > 0.25 && !air) for (let n = 0; n < 5; n++) {
+  // dark smoke rising after it, from the ground, where what bursts out is fire (a fizzy drink's spray has none)
+  if (now > 0.25 && !air && (m.what === undefined || FIERY.includes(m.what))) for (let n = 0; n < 5; n++) {
     const up = (now - 0.25) * 16;
     puff(px, Math.round(cx + (n - 2) * 7 + Math.sin(now * 2 + n) * 2), Math.round(cy - up - (n % 2) * 5), Math.round(5 + (now - 0.25) * 5), clamp01(1 - (now - 0.25) / 2.2), true);
   }
@@ -1055,6 +1059,17 @@ function cheered(t, px, th, at) {
     const sx = Math.round(th.x + (n - 1) * (th.w / 2 + 2)), sy = Math.round(th.top + th.pose.dy - 8 - (n === 1 ? 6 : 0) + Math.sin(t * 5 + n + seed) * 2);
     if (Math.floor(t * 4 + n) % 3 !== 0) { px.rect(INK, sx - 3, sy - 1, 7, 3); px.rect(INK, sx - 1, sy - 3, 3, 7); px.rect(GOLD, sx - 2, sy, 5, 1); px.rect(GOLD, sx, sy - 2, 1, 5); }
   }
+}
+
+/**
+ * Where a plate `w` by `h` (a meter, a count) goes for thing `th`: `rise` above its top, or,
+ * where that is past the top of the picture (a thing up in the sky), beside it, on whichever
+ * side has room, so it never covers the thing.
+ */
+function plateAt(px, th, w, h, rise) {
+  if (th.top - rise >= 2) return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.top - rise };
+  const left = Math.round(th.x - th.w / 2 - 4 - w), y = Math.max(2, Math.round(th.cy - h / 2));
+  return { x: left >= 2 ? left : Math.min(px.W - w - 2, Math.round(th.x + th.w / 2 + 4)), y };
 }
 
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
@@ -1151,7 +1166,7 @@ export function drawStage(t, px, p, look = () => null, drawn = {}) {
       for (let c = 0; c < n; c++) { const y = th.feet - 5 - c * 5; px.rect(INK, x - 1, y - 1, 16, 6); px.rect(GOLD, x, y, 14, 4); px.rect('#c98a12', x, y + 3, 14, 1); }
     }
     if (m.do === 'meter') {
-      const w = Math.max(44, th.w), x = Math.round(th.x - w / 2), y = th.top - 12;
+      const w = Math.max(44, th.w), { x, y } = plateAt(px, th, w, 7, 12);
       const k = px.tween(t, at, 2, 0, m.to ?? 1, 'linear');
       px.rect(INK, x - 1, y - 1, w + 2, 9); px.rect(LIGHT, x, y, w, 7); px.rect(GREEN, x, y, Math.round(w * k), 7);
     }
@@ -1160,7 +1175,7 @@ export function drawStage(t, px, p, look = () => null, drawn = {}) {
       const shownV = whole ? String(Math.round(v)) : v.toFixed(2);
       // on a plate as wide as the number at its end, so it does not shift as it counts
       const end = `${m.before ?? ''}${whole ? m.to : m.to.toFixed(2)}${m.after ?? ''}`, w = px.textW(end, 20) + 12;
-      const x = px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y = Math.max(2, th.top - 28);
+      const { x, y } = plateAt(px, th, w, 24, 28);
       px.window(x, y, w, 24, NAVY);
       px.text(`${m.before ?? ''}${shownV}${m.after ?? ''}`, x + w / 2, y + 2, 20, GOLD, 'center', INK);
     }
