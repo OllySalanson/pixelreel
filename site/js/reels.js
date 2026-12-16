@@ -125,6 +125,20 @@ export function secondsWords(seconds) {
   return minutes === 1 ? 'about a minute' : `about ${together(`${minutes} minutes`)}`;
 }
 
+/**
+ * The time a reel's wait says it can be played in, kept steady: `kept` is the time last said ({ at, seconds }, or null),
+ * `readyIn` the service's own word now (in seconds, or none), and `at` the page's clock (in milliseconds). It counts down by
+ * the page's clock, takes the service's word only where that is sooner, and once it has run out says no time again, so it
+ * never goes back up. On the live site it went from "ready in about 10 seconds" to "about 10" again by the service's next
+ * guess, and from "a few seconds" to "Not long now." and back as the service had a guess or had none (flow round 1216e,
+ * Owen and Kayla). Gives { kept, readyIn }: what to keep for next time, and the time to say now (0 for none).
+ */
+export function steadyReady(kept, readyIn, at) {
+  const left = kept ? kept.seconds - (at - kept.at) / 1000 : Infinity;
+  if (readyIn > 0 && readyIn < left) return { kept: { at, seconds: readyIn }, readyIn };
+  return { kept, readyIn: kept && left > 0 ? Math.ceil(left) : 0 };
+}
+
 export function waitingFor(play, waited = 0, shown = 0) {
   // whose voice it is given: the service names a narrator chosen by name, never the usual one
   const named = typeof play.narrator === 'string' && /^[A-Z][a-z]{1,15}$/.test(play.narrator) ? `${play.narrator}’s voice` : null;

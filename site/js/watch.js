@@ -13,7 +13,7 @@ import { startSendIt } from './sendit.js';
 import { startWebsite } from './website.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, endOf, LONG_NAME, readyWords, showOf, stepOf, waitingFor, wholeSentences } from './reels.js';
+import { askedToPlay, askToPlay, endOf, LONG_NAME, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -364,6 +364,7 @@ export function startWatching() {
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g), made = madeBar(root.querySelector('.reel-seek'));
   root.addEventListener('reelplay', made.gone);
   let waiting = !ready, now = { state: 'unreachable' }, part = 0, sorry = null, again = null;
+  let readyIn = null;   // the time the wait last said it would be ready in, counted down by the page (steadyReady)
   // the pictures of its scenes, as far as the service has them, Reelie drawing them in turn, and the mark of those it has
   // (play.json's `pictures`): asked for with it, they come only when they have changed
   let draws = [], seen = '';
@@ -572,7 +573,10 @@ export function startWatching() {
         playable(false);
         requestAnimationFrame(draw);
       } else if (calm()) requestAnimationFrame(draw);   // held still, the picture is drawn again only when there is news
-      const wait = waitingFor(play, 0, draws.length);
+      // in how many seconds it can be played, never more than the wait said before
+      const steady = steadyReady(readyIn, play.readyIn, Date.now());
+      readyIn = steady.kept;
+      const wait = waitingFor({ ...play, readyIn: steady.readyIn }, 0, draws.length);
       if (stop?.hidden === false && stopSays) say(stopSays);
       else say(wait.words, wait.plain);
     }

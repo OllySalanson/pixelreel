@@ -8148,3 +8148,26 @@ they were not checked by speech-to-text this time.
 | Now, at 320 x 700 (left), on three lines in the room the words keep, and on a 1366 x 650 laptop (right). |
 | --- |
 | ![Two pictures. Left: a phone, That is your reel and Make another over the picture, and under the reel's name Your answer: Air bounces blue light the most, on three lines. Right: a laptop, the same words beside the picture.](log/v394-your-answer-more.jpg) |
+
+### Version 395
+
+- **The time a reel's wait says never goes back up.** While Peter records, the wait says when
+  the reel can be played, from the service's guess each time the page asks: on the live site
+  it said "ready in about 10 seconds" for a laptop's reel and then 10 again by a later, longer
+  guess (flow round 1216e, Owen: 7 seconds, then 9), and on a phone "a few seconds", then "Not
+  long now." where the service had no guess, then "a few seconds" again, over 14 seconds
+  (Kayla). Now the page counts the time it said down by its own clock, takes the service's
+  guess only where it is sooner, and once it has run out says "Not long now." with the scene
+  being voiced, until the reel can be played (`steadyReady` in `site/js/reels.js`). Fed the
+  same run of guesses (7, 9, 9, none, 5, 12, none, 3, two seconds apart) on the flow stand,
+  the wait said before: about 10, 10, 10, Not long now, a few, about 15, Not long now, a few;
+  and now: about 10, a few, a few, a few, then Not long now to the end. Not marked by a fresh
+  marker.
+
+| The wait at the same moment, after the service's guess went from 5 seconds to 12, on a 390 x 844 phone: before (left) and now (right). |
+| --- |
+| ![Two pictures of a reel's wait on a phone, Reelie at the easel, under the picture Why the sky is blue and Read, Write, Voice, Draw, Ready. Before: Pixel Reel is adding the voice: ready in about 15 seconds. Now: Pixel Reel is adding the voice: scene 5 of 6. Not long now.](log/v395-steady-countdown-phones.jpg) |
+
+| The same moment on a 1366 x 650 laptop: before (left) and now (right). |
+| --- |
+| ![Two pictures of the same wait on a laptop, the words beside the picture. Before: Pixel Reel is adding the voice: ready in about 15 seconds. Now: Pixel Reel is adding the voice: scene 5 of 6.](log/v395-steady-countdown-laptops.jpg) |
