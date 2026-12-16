@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
-import { bankName, bankPlaces, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, shrunk, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { bankName, bankPlaces, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, shrunk, SPELLINGS, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { bankCounts, bankFaults, brief, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
@@ -164,6 +164,31 @@ describe('what somebody saw, shown a picture without its name', () => {
     assert.ok(!namesIt({ name: 'bee', words: [] }, 'hamburger bun with sausage, yellow striped'));
     assert.ok(!namesIt({ name: 'ant', words: [] }, 'an elephant'), 'a word inside another word is not that word');
     assert.ok(!namesIt({ name: 'cat', words: [] }, 'caterpillar'));
+  });
+
+  it('names it spelled the American way too, and the other way round', () => {
+    assert.ok(namesIt({ name: 'aeroplane-wing', words: [] }, 'Airplane wing with engine'), 'the drawer drew a right wing again for this');
+    for (const [name, seen] of [['tyre', 'a stack of tires'], ['grey-cloud', 'a gray cloud'], ['multi-storey', 'a multi-story car park'], ['snowplough', 'snowplow'], ['jewellery', 'jewelry box'], ['plough', 'a horse and plow'], ['metre-stick', 'a meter stick'], ['doughnut', 'pink donuts']]) assert.ok(namesIt({ name, words: [] }, seen), `${name}: ${seen}`);
+    assert.ok(namesIt({ name: 'colour-wheel', words: [] }, 'a color wheel'));
+    assert.ok(namesIt({ name: 'airplane', words: [] }, 'an aeroplane'), 'either way round');
+    assert.ok(namesIt({ name: 'sanitiser', words: ['hand gel'] }, 'Hand sanitizer bottle'));
+  });
+
+  it('never takes one word for another that only looks like its other spelling', () => {
+    assert.ok(!namesIt({ name: 'flour', words: [] }, 'a wooden floor'), 'no rule like -our for -or');
+    assert.ok(!namesIt({ name: 'cheque', words: [] }, 'a check mark'), 'a cheque is not a check mark');
+    assert.ok(!namesIt({ name: 'draught', words: [] }, 'a draft letter'));
+    assert.ok(!namesIt({ name: 'aeroplane-wing', words: [] }, 'an airplane'), 'every word is still wanted');
+  });
+
+  it('keeps its spellings to whole British words, each with one American spelling that is not itself British', () => {
+    for (const [british, american] of Object.entries(SPELLINGS)) {
+      assert.match(british, /^[a-z]+$/, british);
+      assert.match(american, /^[a-z]+$/, american);
+      assert.notEqual(british, american, british);
+      assert.ok(!Object.hasOwn(SPELLINGS, american), `${american} is not British too`);
+    }
+    for (const two of ['cheque', 'draught', 'programme', 'tonne']) assert.ok(!Object.hasOwn(SPELLINGS, two), `${two} is another thing than its American spelling`);
   });
 });
 

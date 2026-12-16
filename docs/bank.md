@@ -121,10 +121,12 @@ Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, wh
    lists say it is where they have it ("a pylon: an electricity pylon carrying power lines").
 2. The drawing is checked for faults, and sent back once to be mended if it has any.
 3. A second Claude (`claude-sonnet-5-5`) is shown the drawing without its name and says what
-   it is. If it does not name the thing (by its name, or a word the lists find it by), the
-   drawing is made again, told what it was taken for, and looked at again: twice at most.
-   Olly liked these drawings best of nine ways to draw in
-   a blind test (the effort lab, 15 Dec 2026), where more goes mattered more than more thought.
+   it is. If it does not name the thing (by its name, or a word the lists find it by, spelled
+   either way: an "airplane wing" names the aeroplane-wing, as "jewelry" does the jewellery;
+   `SPELLINGS` in `service/bank.mjs`), the drawing is made again, told what it was taken
+   for, and looked at again: twice at most. Olly liked these drawings best of nine ways to
+   draw in a blind test (the effort lab, 15 Dec 2026), where more goes mattered more than
+   more thought.
 4. The picture takes its card's place in the reel. The reel waits for each
    picture to be checked, 20 seconds at most, about when Peter's first line is ready:
    known without its name, or else drawn again, told what it was taken for. Nobody watching
@@ -210,7 +212,7 @@ Every picture, whoever draws it, goes the same way:
    the palette has, an outline, a size the stage can show, no empty edge.
 3. **Looked at without its name.** `npm run bank -- sheet tray.jsonl --blind --out look.png`
    draws numbered pages. Somebody who has not been told what the drawings are says what each
-   one is. A drawing they did not know is not taken: it is drawn again, or looked at by eye
+   one is, in either spelling ("gray" names grey). A drawing they did not know is not taken: it is drawn again, or looked at by eye
    and passed by name (`--pass`) when their answer was as good as right ("air conditioner"
    for the outdoor box of a heat pump); its line then says what it was taken for, and that
    it was passed by eye.
