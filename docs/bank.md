@@ -107,12 +107,17 @@ The service draws it (`service/drawer.mjs`), on its own Claude key, while Peter 
 3. A second Claude (`claude-sonnet-5-5`) is shown the drawing without its name and says what
    it is. If it does not name the thing (by its name, or a word the lists find it by), the
    drawing is made again, told what it was taken for, and looked at again.
-4. The picture takes its card's place in the reel. At medium effort the reel may be played
-   as soon as each picture has been drawn once, which is two or three seconds, about when
-   Peter's first line is ready: the looking and any drawing again go on behind it, and the
-   finished reel has the last and best of each. At high effort the reel waits for those.
-   Either way it waits only so long: after that a picture goes in as it was first drawn,
-   and one not drawn at all keeps its card.
+4. The picture takes its card's place in the reel. At medium effort the reel waits for each
+   picture to be checked, which is a few seconds, about when Peter's first line is ready:
+   known without its name, or else drawn again, told what it was taken for. Nobody watching
+   is shown a drawing before then. It used to be played as soon as each picture had been
+   drawn once, and an ion taken for "a lion" was shown as a lion until the finished reel had
+   the one drawn again (flow round 1216c, 16 Dec 2026). A drawing nobody knew even the second
+   time still goes in: a fresh reader took a plain card moving in its place for a broken
+   picture (the same round). At high effort the reel waits for the last and best of each.
+   Either way it waits only so long: after that, at medium, a picture still being checked
+   keeps its card until the finished reel, which has it; at high, it goes in as it was first
+   drawn. One not drawn at all keeps its card.
 
 A drawing is often wider than its card, so two cards that stood side by side may no longer
 fit. Before anything is drawn, the service works out how wide each new thing may be where it
@@ -159,7 +164,7 @@ How much is drawn is the reel's **drawing effort** (`DRAWS` in `service/drawer.m
 | Effort | What is drawn | The reel waits for | Costs about |
 | --- | --- | --- | --- |
 | `low` | Nothing: only pictures there are already. A missing thing keeps its card. | nothing | nothing |
-| `medium` (unless said) | Up to 6 missing things (a person gives its place to the next), each drawn again once if it was not known. | each picture's first drawing: 2 or 3 seconds (12 at most), inside the wait for Peter's first line | 1 to 3 US cents a picture |
+| `medium` (unless said) | Up to 6 missing things (a person gives its place to the next), each drawn again once if it was not known. | each picture checked (known, or drawn again): a few seconds (20 at most), about as long as the wait for Peter's first line | 1 to 3 US cents a picture |
 | `high` | Up to 10, each for the scene it is in, with more thought and up to two more goes. None is kept in the bank. | the last and best of each: 90 seconds at most | 3 to 14 US cents a picture |
 
 A visitor chooses it under the box beside a reel: **Drawing**, Low, Medium or High, Medium

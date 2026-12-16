@@ -20,13 +20,16 @@ export { EFFORTS };
 /**
  * What each effort means: how hard Claude thinks over a drawing (`effort`), how many times
  * one nobody knew is drawn again (`again`), how many pictures one reel may have drawn
- * (`most`), and what a reel waits for before it may be played (`waits`): each picture as it
- * is 'first' drawn, with the looking and any drawing again going on behind it for the
- * finished reel, or the 'last' and best of each; and for `wait` seconds at most. Low draws
- * nothing.
+ * (`most`), and what a reel waits for before it may be played (`waits`), for `wait` seconds
+ * at most: each picture once it is 'checked', known by somebody shown it without its name or
+ * else drawn again, told what it was taken for, a picture still being checked when the wait
+ * is up keeping its card until the finished reel; or the 'last' and best of each, a picture
+ * still being drawn when the wait is up going in as it was first drawn. Medium used to wait
+ * only for each picture's first drawing, and an ion taken for "a lion" was shown as one until
+ * the finished reel (flow round 1216c). Low draws nothing.
  */
 export const DRAWS = {
-  medium: { effort: 'low', again: 1, most: 6, waits: 'first', wait: 12 },
+  medium: { effort: 'low', again: 1, most: 6, waits: 'checked', wait: 20 },
   high: { effort: 'medium', again: 2, most: 10, waits: 'last', wait: 90 }
 };
 
