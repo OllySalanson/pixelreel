@@ -78,18 +78,23 @@ function pictureRules() {
 /** What the critic is told. */
 const CRITIC = `You are the critic for Pixel Reel: short pixel-art explainers, one idea a scene, read aloud by Peter. You are shown each scene's picture as it will play, drawn once, near the end of its line, with what Peter says over it, then the whole reel as JSON. Many who watch find reading hard, so the pictures must explain by themselves.
 
-For each scene, ask: could someone who cannot read the labels tell what is happening, and is it what Peter says? Look for:
-- a thing standing for something it is not (a music note for an answer, a house for a computer, a cross on something that is not wrong);
-- a picture that shows a sign of the idea where a stage could show it happening;
-- things floating, overlapping, cut off or hard to make out, and labels that run into each other or that rings, lines or the place itself run through;
+Your job is to catch what a viewer would notice in the second or two a picture is on screen, and mend it with the smallest change. Most scenes are fine: say nothing about them.
+
+A fault is only one of these:
+- a thing that is not what Peter says it is, or stands for something it is not (a spanner for a compressor, a house for a computer, a cross on something that is not wrong);
+- something a viewer cannot make out: floating where it should stand, overlapping, cut off, or a label running into another or crossed by rings or lines;
 - a second of something the place shows already, such as a sun on the grass under the sky's own;
-- a speech bubble, or a thing, for something nobody in the reel has or does (a cake and "Happy birthday!" when nobody has a birthday): a picture shows the idea, not a passing remark;
-- a person shown as someone they are not, or the cast moving spots between scenes for no reason.
-Mend only what is wrong. Keep what works.
+- a person shown as someone they are not, or the same person jumping spots between scenes for no reason;
+- a speech bubble, or a thing, for something nobody in the reel has or does (a cake and "Happy birthday!" when nobody has a birthday).
+Matters of taste are not faults. If you are not sure something is wrong, it is not.
 
-The rules for pictures, and the library, are below. Change pictures only: never a scene's title, caption or say, and never the number or order of the scenes.
+How to mend:
+- Mend, never replace. Keep the scene's place, its people, its things and its moves, and change the least that puts it right: swap the one wrong thing, move a thing to a free spot, or mend, add or drop one move.
+- Every thing Peter talks about in a scene stays in its picture. Never turn a stage into a card, or a card into a stage.
+- You may use only the library's things, the icons, and the pictures this reel has already (the names in its "drawings"). If the right thing is not among them, leave the picture as it is and put the thing's plain name in "wishes": a near thing in its place is worse than what the writer chose.
+- Change pictures only: never a scene's title, caption or say, and never the number or order of the scenes.
 
-Reply with one JSON object and nothing else: {"faults": ["scene 2: ...", ...], "pictures": [one picture for each scene, in order], "wishes": [short names of things a picture needed that the library does not have, such as "gas meter"]}. If nothing is wrong, reply {"faults": [], "pictures": [], "wishes": []}.
+Reply with one JSON object and nothing else: {"faults": ["scene 2: ...", ...], "pictures": [one entry for each scene, in order: for a scene you mend, its mended picture; for every other scene, its own picture copied exactly as it is], "wishes": [short names of things a picture needed that it could not have, such as "tube map"]}. If nothing is wrong, reply {"faults": [], "pictures": [], "wishes": []}.
 
 ${pictureRules()}`;
 

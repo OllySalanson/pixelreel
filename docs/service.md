@@ -1415,13 +1415,25 @@ prices what was kept from these log lines (`usageCents` in `scripts/bench.mjs`).
 
 While Peter records a reel, the critic (`service/critic.mjs`) looks at its pictures. First the
 free checks: a move whose cue Peter never says, a label too long for its place, the cast moving
-spots between scenes, a second sun under the sky's own, an alarm's rings through its label. Then one look: Claude Haiku is shown every scene drawn once as it will play, near the end of its line,
-with what Peter says, and mends the pictures that show the wrong thing or are hard to read. It
-changes pictures only, never a word, so the recording stands; a mended picture that would not
-play is dropped, and the scene keeps its own. Whatever goes wrong, the reel goes on as it was.
-Each look is logged as `critic:` with what it took. On the test bench it found faults in all
-ten reels and mended them, at about 5 cents and 11 seconds a look, inside the time Peter takes
-to record. Once Peter is done, a reel waits at most 20 seconds more for its answer (`CRITIC_WAIT`
+spots between scenes, a second sun under the sky's own, an alarm's rings through its label. Then
+one look: Claude Haiku is shown every scene drawn once as it will play, near the end of its line,
+with what Peter says. It mends only what a viewer would notice in the second or two a picture is
+on screen (a thing standing for something it is not, something that cannot be made out, a second
+of something the place shows, a person shown as someone they are not, a bubble for nothing), with
+the least change that puts it right, and hands back every other scene's picture as it was: never
+a stage turned into a card, and never a near thing put in for one the reel has no picture of
+(that goes in its `wishes`). It changes pictures only, never a word, so the recording stands; a
+mended picture that would not play is dropped, and the scene keeps its own. Whatever goes wrong,
+the reel goes on as it was. Each look is logged as `critic:` with what it took.
+
+On the test bench (`npm run bench -- look <run> --login`, 16 Dec 2026: 32 reels, each looked at
+twice), it changed 93 of the 408 scenes it was shown, none of them to another kind of picture,
+and two looks at one reel agreed on 189 scenes in 204, at about a third of a US cent and 12
+seconds a look, inside the time Peter takes to record. The critic before it, told to mend "the
+pictures that show the wrong thing or are hard to read", changed 160, put another kind of picture
+in 6 (a card for a stage, say), and agreed with itself on 164, at 0.40 US cents and 17 seconds a
+look.
+Once Peter is done, a reel waits at most 20 seconds more for its answer (`CRITIC_WAIT`
 in `service/reels.mjs`) and then goes on as it was written, the late answer dropped: the job line
 records one reel at a time, so a slow Claude would otherwise hold every reel behind it. It is off
 with `PIXELREEL_PICTURES=cards`.
