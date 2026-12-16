@@ -38,6 +38,10 @@ test('the bench says what the service would say of a reel, and which pictures it
   const beside = apart({ ...EXAMPLE_REEL, topic: 'nature', wishes: ['bee'] });
   assert.deepEqual([beside.filed, beside.wishes, benchProblems(beside.reel)], ['nature', ['bee'], []]);
   assert.deepEqual(apart(EXAMPLE_REEL), { reel: EXAMPLE_REEL, wishes: [], filed: null });
+  // and so is what the website's writer now says of every reel: whether it is general, what it checked, what it taught
+  const said = apart({ ...EXAMPLE_REEL, topic: 'nature', general: true, checked: { day: '16 December 2026', pages: [] }, taught: 'Bees make honey.' });
+  assert.deepEqual(said, { reel: EXAMPLE_REEL, wishes: [], filed: 'nature' });
+  assert.deepEqual(benchProblems(said.reel), []);
 });
 
 test('a document is handed to the writer as writing, and a question as a note on the make page', () => {

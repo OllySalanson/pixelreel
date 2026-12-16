@@ -3,14 +3,15 @@
 // begin q-), written into reels by the website's own writer and drawn side by side, so a
 // change to the pictures, or to what Claude is told, is seen and not guessed. See bench/README.md.
 //
-//   npm run bench -- write <run> [--pictures stage|cards] [--model m] [--effort e] [--draw low|medium|high] [--only topic,topic]
+//   npm run bench -- write <run> [--pictures stage|cards] [--model m] [--effort e] [--draw low|medium|high] [--only topic,topic] [--login]
 //       has the writer (service/writer.mjs) write every topic, with the service's own checks
 //       and its one round of putting a reel right, hands each reel its pictures from the
 //       picture bank as the service does, and keeps each reel, its time and its cost in
 //       bench/runs/<run>/. With --draw medium or high, a thing the bank lacks is drawn as
 //       the service draws it (service/drawer.mjs); unless said, nothing is drawn and a card
 //       stands for it. It costs money: about 2 to 10 US cents a topic, and 2 to 3 more for
-//       each picture drawn. It needs ANTHROPIC_API_KEY.
+//       each picture drawn. It needs ANTHROPIC_API_KEY, or --login: every call through claude -p
+//       on Olly's Claude login (scripts/claude-login.mjs), which spends none of the website's credit.
 //   npm run bench -- look <run>
 //       has the critic (service/critic.mjs) look at every reel of a run, as the service does
 //       while Peter records, and keeps what it made of them in bench/runs/<run>-looked/.
@@ -97,8 +98,13 @@ export function benchProblems(raw) {
   }
 }
 
-/** A reel the writer gave, apart from what it says beside it, as the service takes them apart (Reels.write): the things it wished for, the topic it files the reel under, and an "improves" that is not its to say. */
-export const apart = ({ wishes = [], topic = null, improves: _connectors, ...reel }) => ({ reel, wishes, filed: topic });
+/**
+ * A reel the writer gave, apart from what it says beside it, as the service takes them apart (Reels.write): the things
+ * it wished for, the topic it files the reel under, whether it is general, what it checked on the web, what it taught,
+ * and an "improves" that is not its to say. Left in, "general" and "taught" were a problem in every reel, so the bench
+ * asked for every reel twice where the service asks once.
+ */
+export const apart = ({ wishes = [], topic = null, improves: _connectors, general: _general, checked: _checked, taught: _taught, ...reel }) => ({ reel, wishes, filed: topic });
 
 /**
  * A topic as the website would hand it to the writer: a document is writing a visitor gave,
@@ -109,18 +115,30 @@ export const sourceOf = (topic, text) => (topic.startsWith('q-') ? { kind: 'note
 /** The kinds of picture a reel chose, a scene at a time. */
 export const kindsOf = (reel) => (reel?.scenes ?? []).map((scene) => scene.picture?.type ?? 'card');
 
-async function write(run, { model, effort, only, pictures, draw }) {
+/** The login's clients for a bench run, after a check that it is the login and not a key: { client(stage), meter, done() }. */
+async function loginAsks() {
+  const { checkLogin, loginAsker, loginClient, loginSettings, newMeter } = await import('./claude-login.mjs');
+  const settings = loginSettings(), meter = newMeter(), ask = loginAsker({ settings: settings.dir, meter });
+  const checked = await checkLogin({ ask });
+  if (checked.problems.length) { ask.remove(); settings.remove(); throw new Error(`not on Olly's login: ${checked.problems.join('; ')}`); }
+  console.log(`on Olly's login (${checked.plan}, key source ${checked.keySource}, weekly use ${Math.round(checked.weekly * 100)}%)`);
+  return { client: (stage) => loginClient(stage, ask), meter, done: () => { ask.remove(); settings.remove(); } };
+}
+
+async function write(run, { model, effort, only, pictures, draw, login }) {
   const { createWriter } = await import('../service/writer.mjs');
+  // --login: every Claude call through claude -p on Olly's login, never an API key (scripts/claude-login.mjs)
+  const onLogin = login ? await loginAsks() : null;
   const dir = join(RUNS, run);
   mkdirSync(dir, { recursive: true });
   // as the service does: a reel is handed the pictures its stages name, from the bank, before it is checked
   const bank = pictures === 'stage' ? createBank() : null;
   const drawLogs = [];
-  const drawer = bank && draw !== 'low' ? (await import('../service/drawer.mjs')).createDrawer({ listed: bank.named, log: (line) => drawLogs.push(line) }) : null;
+  const drawer = bank && draw !== 'low' ? (await import('../service/drawer.mjs')).createDrawer({ ...(onLogin ? { client: onLogin.client('drawer') } : {}), listed: bank.named, log: (line) => drawLogs.push(line) }) : null;
   for (const topic of only ?? topicNames()) {
     const text = readFileSync(join(TOPICS, `${topic}.txt`), 'utf8');
     const logs = [];
-    const writer = createWriter({ model, effort, pictures, log: (line) => logs.push(line) });
+    const writer = createWriter({ ...(onLogin ? { client: onLogin.client('writer') } : {}), model, effort, pictures, log: (line) => logs.push(line) });
     const source = sourceOf(topic, text);
     const started = Date.now();
     let reel = null, given, problems = [], rounds = 1, error = null, wishes = [], filed = null, firstProblems = [], found = [], missing = [], written = 0;
@@ -161,10 +179,14 @@ async function write(run, { model, effort, only, pictures, draw }) {
       Object.assign(drawn, { seconds: Math.round((Date.now() - began) / 100) / 10, log: drawLogs.slice(from), cents: usageCents(drawLogs.slice(from)) });
     }
     const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs);
-    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((usageCents(logs, model) + drawn.cents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, draw, drawn } } : {}), ...(error ? { error } : {}), reel };
+    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((usageCents(logs, model) + drawn.cents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, draw, drawn } } : {}), ...(error ? { error } : {}), ...(onLogin ? { keySources: [...onLogin.meter.keySources] } : {}), reel };
     writeFileSync(join(dir, `${topic}.json`), `${JSON.stringify(kept, null, 1)}\n`);
     const banked = found.length || missing.length ? `  [bank: ${found.join(', ') || 'none'}; ${drawn.names.length ? `drawn: ${drawn.names.join(', ')}` : `missing: ${missing.join(', ') || 'none'}`}]` : '';
     console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(kept.cents).padStart(5)} c  ${error ? `FAILED: ${error}` : `${kindsOf(reel).join(' ')}${problems.length ? `  (${problems.length} problems left)` : ''}${banked}`}`);
+  }
+  if (onLogin) {
+    onLogin.done();
+    console.log(`${onLogin.meter.calls} calls on the login, key sources ${[...onLogin.meter.keySources].join(', ')}, weekly use ${Math.round((onLogin.meter.weekly ?? 0) * 100)}%${onLogin.meter.stopped ? `; stopped: ${onLogin.meter.stopped}` : ''}`);
   }
 }
 
@@ -248,14 +270,14 @@ async function sheet(runs, { out, only }) {
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string', default: 'claude-sonnet-5-5' }, effort: { type: 'string', default: 'low' }, draw: { type: 'string', default: 'low' }, only: { type: 'string' }, out: { type: 'string' } }
+    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string', default: 'claude-sonnet-5-5' }, effort: { type: 'string', default: 'low' }, draw: { type: 'string', default: 'low' }, only: { type: 'string' }, out: { type: 'string' }, login: { type: 'boolean', default: false } }
   });
   const [command, ...names] = positionals, only = values.only?.split(',').map((t) => t.trim()).filter(Boolean);
   for (const topic of only ?? []) if (!topicNames().includes(topic)) throw new Error(`there is no topic called ${topic}; there are ${topicNames().join(', ')}`);
   if (command === 'write' && names.length === 1) return write(names[0], { ...values, only });
   if (command === 'look' && names.length === 1) return look(names[0], { ...values, only });
   if (command === 'sheet' && names.length >= 1) return sheet(names, { out: values.out, only });
-  console.error('npm run bench -- write <run> [--model m] [--effort e] [--only topics]\nnpm run bench -- sheet <run> [<run> ...] [--out file.png] [--only topics]');
+  console.error('npm run bench -- write <run> [--model m] [--effort e] [--only topics] [--login]\nnpm run bench -- sheet <run> [<run> ...] [--out file.png] [--only topics]');
   process.exitCode = 2;
 }
 
