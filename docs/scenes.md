@@ -232,7 +232,13 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   side clear and cannot stand at either end), `flip`, and a person's `skin`, `hair` and
   `wears`, which says what they do: `everyday`, `doctor-coat`, `nurse`, `scrubs`, `hi-vis`,
   `builder`, `suit`, `chef`, `apron`, `overalls`, `police`, `firefighter`, `postie`,
-  `school-uniform`, `winter-coat`, `sports-kit`, `cap` or `sun-hat` (`WEARS` in `src/library.js`).
+  `school-uniform`, `winter-coat`, `sports-kit`, `cap`, `sun-hat`, `spacesuit`, `camouflage`,
+  `royal-robe`, `armour`, `judge`, `officer`, `habit`, `referee`, `ball-gown`, `period-coat`,
+  `clergy`, `ancient-robe`, `racing-suit`, `superhero`, `period-dress`, `graduate`, `wizard`,
+  `prisoner`, `paramedic`, `toga`, `protective-suit`, `hospital-gown`, `wedding-dress`, `pyjamas`,
+  `american-football`, `goalkeeper` or `away-kit` (`WEARS` in `src/library.js`: each is put
+  together from the person's own rows, so it fits every person, and `npm run library -- outfits
+  --look` shows them all to a reader who is not told their names, as the bank's pictures are).
   The people are `woman`, `man`, `girl`, `boy`, `baby`, `older-woman`, `older-man` and
   `person` (an outline: anyone at all). Each gets a look of their own from their label unless
   the reel says, and an older person grey hair.

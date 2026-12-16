@@ -13,15 +13,22 @@
 //       without its name and says what it sees, and they go on one sheet for Olly.
 //   npm run library -- add library-week.json [--skip name,name]
 //       writes the drawings Olly said yes to into src/library.js.
+//   npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look]
+//       what people wear (WEARS), each on two people (a woman and a man, unless asked), on numbered pages without their
+//       names (outfits-01.png, ...) and key.json, which says which number is which. --look shows
+//       each page to a fresh Claude on Olly's login (scripts/claude-login.mjs, never an API key),
+//       which says who each is, and says which were known: by one of the outfit's `who` words.
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createKit, H, W } from '../src/kit.js';
 import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { drawPicture, SKINS } from '../src/pictures.js';
-import { PLACES } from '../src/stage.js';
+import { GROUND, PLACES, SPOTS } from '../src/stage.js';
+import { namesIt } from '../service/bank.mjs';
+import { checkLogin, loginAsker, loginSettings, newMeter } from './claude-login.mjs';
 import { addToLibrary, blindLook, drawingProblems, drawThing, libraryHas, libraryName } from './drawer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -129,6 +136,67 @@ ${placeCards.length ? `<h2>Places</h2>\n<div class="grid wide">${placeCards.map(
 `;
 }
 
+/** What a reader shown the outfits without their names is asked. */
+export const OUTFIT_LOOK = 'Each numbered box shows two people dressed the same way. For each number, say who someone dressed like this is, ' +
+  'or what they are dressed for, in four words at most. Reply with one line of JSON for each number, such as {"n": 1, "seen": "your answer"}, and nothing else.';
+
+/**
+ * The outfits `names` on numbered pages without their names, six to a page, each worn by two
+ * `people` of different skins on a plain stage, as the player draws them: { pages, key },
+ * `pages` PNGs and `key` the outfit at each number.
+ */
+export async function outfitPages(names = Object.keys(WEARS).filter((name) => WEARS[name]), { people = ['woman', 'man'], per = 6, cols = 3 } = {}) {
+  const { createCanvas } = await canvas();
+  // a cell is 140 by 100 picture pixels: the left and middle spots, from above the tallest hat to the ground
+  const cellW = 140, cellH = 100, scale = 3, left = SPOTS.left - 39, top = GROUND - 94, skins = Object.keys(SKINS);
+  const pages = [], key = {};
+  for (let start = 0; start < names.length; start += per) {
+    const these = names.slice(start, start + per), rows = Math.ceil(these.length / cols);
+    const c = createCanvas(Math.min(cols, these.length) * cellW * scale, rows * cellH * scale), g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    for (const [k, name] of these.entries()) {
+      const n = start + k + 1, x = (k % cols) * cellW * scale, y = Math.floor(k / cols) * cellH * scale;
+      key[n] = name;
+      const things = people.slice(0, 2).map((is, p) => ({ id: `p${p}`, is, spot: ['left', 'middle'][p], wears: name, ...(PEOPLE[is].outline ? {} : { skin: skins[(n + p) % 3] }) }));
+      g.save();
+      g.beginPath();
+      g.rect(x, y, cellW * scale, cellH * scale);
+      g.clip();
+      g.setTransform(scale, 0, 0, scale, x - left * scale, y - top * scale);
+      drawPicture({ type: 'stage', place: 'plain', things, moves: [{ do: 'pulse', on: 'p0', at: 99 }] }, 6, createKit(g));
+      g.restore();
+      g.fillStyle = '#ffcc4d';
+      g.fillRect(x + 8, y + 8, 48, 34);
+      g.fillStyle = '#1a1a1a';
+      g.font = 'bold 26px sans-serif';
+      g.fillText(String(n), x + 14, y + 35);
+      g.strokeStyle = '#24476b';
+      g.lineWidth = 2;
+      g.strokeRect(x + 1, y + 1, cellW * scale - 2, cellH * scale - 2);
+    }
+    pages.push(c.toBuffer('image/png'));
+  }
+  return { pages, key };
+}
+
+/**
+ * What a reader on Olly's login (`ask`, loginAsker) says of each numbered outfit on `pages`,
+ * and whether it is known (`key` says which outfit each number is): [{ n, name, seen, known }].
+ */
+export async function lookAtOutfits(pages, key, ask, { model = 'claude-sonnet-5-5' } = {}) {
+  const seen = {};
+  for (const page of pages) {
+    const { result } = await ask('looker', {
+      model, output_config: { effort: 'low' }, system: '',
+      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: page.toString('base64') } }, { type: 'text', text: OUTFIT_LOOK }] }]
+    });
+    for (const line of String(result.result ?? '').split('\n')) {
+      try { const said = JSON.parse(line.trim()); if (Number.isInteger(said?.n) && typeof said.seen === 'string') seen[said.n] = said.seen.trim().slice(0, 60); } catch { /* not a line of JSON */ }
+    }
+  }
+  return Object.entries(key).map(([n, name]) => ({ n: Number(n), name, seen: seen[n] ?? '', known: namesIt({ name, words: WEARS[name].who ?? [] }, seen[n] ?? '') }));
+}
+
 /** The admin key, to read the day book: PIXELREEL_BOTTLE_READER, or the live service's own secret. */
 function adminKey() {
   if (process.env.PIXELREEL_BOTTLE_READER) return process.env.PIXELREEL_BOTTLE_READER;
@@ -147,14 +215,15 @@ async function wantedFrom(service, days) {
 const USAGE = `npm run library -- sheet [--only name,name] [--new name,name] [--out sheet.html] [--title "..."]
 npm run library -- wanted [--service https://pixelreel.pro] [--days 7]
 npm run library -- week [--names "gas meter,wheelchair"] [--most 8] [--days 7] [--out library-week.json]
-npm run library -- add library-week.json [--skip name,name]`;
+npm run library -- add library-week.json [--skip name,name]
+npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look]`;
 
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
       only: { type: 'string' }, new: { type: 'string' }, out: { type: 'string' }, title: { type: 'string' }, service: { type: 'string', default: 'https://pixelreel.pro' },
-      days: { type: 'string', default: '7' }, names: { type: 'string' }, most: { type: 'string', default: '8' }, skip: { type: 'string' }
+      days: { type: 'string', default: '7' }, names: { type: 'string' }, most: { type: 'string', default: '8' }, skip: { type: 'string' }, look: { type: 'boolean', default: false }, people: { type: 'string' }
     }
   });
   const list = (text) => text?.split(',').map((x) => x.trim()).filter(Boolean);
@@ -193,6 +262,29 @@ async function main() {
     const sheet = out.replace(/\.json$/, '') + '.html';
     writeFileSync(sheet, await sheetHtml({ things: Object.keys(drafts), people: [], places: [], drafts, fresh: Object.keys(drafts), title: values.title ?? `New drawings for Pixel Reel, week of ${new Date().toISOString().slice(0, 10)}` }));
     console.log(`${out}\n${sheet}`);
+  } else if (command === 'outfits') {
+    const names = list(values.only) ?? Object.keys(WEARS).filter((name) => WEARS[name]);
+    for (const name of names) if (!WEARS[name]) throw new Error(`nobody wears anything called ${name}: it is one of ${Object.keys(WEARS).filter((n) => WEARS[n]).join(', ')}`);
+    const people = list(values.people) ?? ['woman', 'man'];
+    for (const is of people) if (!PEOPLE[is]) throw new Error(`there is nobody called ${is}: people are ${Object.keys(PEOPLE).join(', ')}`);
+    const out = values.out ?? 'outfits', { pages, key } = await outfitPages(names, { people });
+    mkdirSync(out, { recursive: true });
+    pages.forEach((page, i) => writeFileSync(join(out, `outfits-${String(i + 1).padStart(2, '0')}.png`), page));
+    writeFileSync(join(out, 'key.json'), `${JSON.stringify(key, null, 1)}\n`);
+    console.log(`${pages.length} pages of ${names.length} outfits in ${out}/, and which is which in key.json`);
+    if (!values.look) return;
+    const login = loginSettings(), ask = loginAsker({ settings: login.dir, meter: newMeter(), log: (line) => console.log(line) });
+    try {
+      const check = await checkLogin({ ask });
+      if (check.problems.length) throw new Error(`not looked at: ${check.problems.join('; ')}`);
+      const looks = await lookAtOutfits(pages, key, ask);
+      writeFileSync(join(out, 'seen.jsonl'), looks.map((look) => JSON.stringify(look)).join('\n') + '\n');
+      for (const look of looks) console.log(`${String(look.n).padStart(3)} ${look.name}: "${look.seen}"${look.known ? '' : '  NOT KNOWN'}`);
+      console.log(`${looks.filter((look) => look.known).length} of ${looks.length} known without their names`);
+    } finally {
+      login.remove();
+      ask.remove();
+    }
   } else if (command === 'add' && file) {
     const drafts = JSON.parse(readFileSync(file, 'utf8')), skip = new Set(list(values.skip) ?? []);
     const chosen = Object.fromEntries(Object.entries(drafts).filter(([name, d]) => !skip.has(name) && !drawingProblems(d).length));
