@@ -8252,3 +8252,26 @@ they were not checked by speech-to-text this time.
 | The same panel at the side of a 1366 x 650 laptop: before, now, and after the press. |
 | --- |
 | ![Three pictures of the panel at the right of a dimmed reel's page on a laptop: before, four ways on; now, five, the last Put it on my website with a small computer; and Code copied with the code and Copy it again.](log/v398-send-website-laptops.jpg) |
+
+### Version 399
+
+- **Your newest reel stays over the box for a week.** Dev made Why the sky is blue on a phone
+  and came back 26 hours later to find it, show a friend and make another (flow round 1216f, on
+  the flow stand with the reel's times put back). The line over the home page's box was there
+  for a day (Version 377), so Dev met a first screen with nothing of Dev's on it, the pension
+  letter example where the reel was expected, and Dev's reels a scroll and a half down: "Did it
+  forget me? Where's the one I made yesterday? Is it under Menu?" Decided under Pixel Reel's
+  go-ahead: now it is there for a week (`NEWEST_MS` in `site/js/notes.js`), so the next day, or
+  a few days on, finds it; the tick-box to ask more about it still asks that the reel was
+  watched in the last ten minutes. Marked by a fresh marker as Dev, the phone's first screen
+  before and now, not told which was new: Clear 1 to 4, No friction 2 to 4, No dead ends 2 to
+  4, and Dev would rather have now. Under 5: the line is plain underlined words, not a picture
+  or a button, and nothing on that screen leads to the rest of Dev's reels.
+
+| The home page 26 hours after Dev made Why the sky is blue, on a 390 x 844 phone: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of Pixel Reel's home page. Left, before: Watch it. Don't read it., the line under it, the pension letter example, then the box headed Make a reel. Right, now: the same, with Your newest reel: Why the sky is blue and an arrow, underlined, in the example's place over the box.](log/v399-newest-a-week-phones.jpg) |
+
+| The same on a 1280 x 800 laptop: before (left) and now (right). |
+| --- |
+| ![Two laptop pictures of the home page. Left, before: the big words, the box and the pension letter example beside it, nothing of Dev's. Right, now: the same, with Your newest reel: Why the sky is blue between the line under the big words and the box.](log/v399-newest-a-week-laptops.jpg) |
