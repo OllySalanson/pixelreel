@@ -79,6 +79,17 @@ export const WATCHED_MS = 60000;
  */
 export const INSTEAD_LINK = 'Watch this one instead';
 
+/**
+ * Whether the end of a reel may leave Send it to the one under the reel (`box`, where it is on a screen `width` by `height`):
+ * only on a phone (narrower than 40rem, as site.css has it), out of a full screen (`full`, which covers it, or it is not
+ * shown), and with its words whole on the screen, which end three quarters of the way down it. On a short phone, waited on
+ * from the first, the room kept under the picture for a long name while Claude wrote (LONG_NAME) leaves its foot under the
+ * screen's, 10 pixels at 375 x 667: as a page goes on under its foot, it is plainly there.
+ */
+export function sendInSight(box, { width, height, full = false }) {
+  return width < 40 * 16 && !full && box.top >= 0 && box.top + (box.bottom - box.top) * 3 / 4 <= height;
+}
+
 export const STOP_SAYS = { offline: 'You are not online. Try again.', unreached: 'That did not reach Pixel Reel.', failed: 'That did not work. Try again.' };
 
 /** Whether someone was at the page lately: pressed, scrolled or typed in it in the last WATCHED_MS (or opened it then). */
@@ -175,6 +186,25 @@ export function startWatching() {
   }
   // Send it, at the end and under the reel: on a computer its panel, seen only out of full screen
   startSendIt(holder, { leaveFull: () => player.leaveFull() });
+  // On a phone the end offers no Send it of its own where the big gold one under the reel is on the screen as the reel ends:
+  // two golds saying Send it at once was a picky judge's one thing there (flow round 1216d, Dev). Where that one is not in
+  // sight (bigger letters, a full screen, a phone on its side) the end keeps its own. Decided as the end comes, before it is
+  // drawn, so nothing on it moves, and again on leaving a full screen; by a class (site.css), as what shows Send it while
+  // the reel is made sets every one's hidden
+  const footSend = holder.querySelector('.watch-foot [data-send-it]');
+  if (footSend && holder.querySelector('.reel-end [data-send-it]')) {
+    const placeSend = () => {
+      root.classList.toggle('send-under', sendInSight(footSend.getBoundingClientRect(), { width: innerWidth, height: innerHeight, full: root.classList.contains('is-full') || footSend.hidden }));
+      player.markEndOver();
+    };
+    root.addEventListener('reelend', placeSend);
+    let full = root.classList.contains('is-full');
+    new MutationObserver(() => {
+      if (root.classList.contains('is-full') === full) return;
+      full = !full;
+      placeSend();
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  }
   // and Put it on my website, beside it under the reel
   startWebsite(holder);
   // a reel made from the notes left on another leads back to that one

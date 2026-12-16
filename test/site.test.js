@@ -9,7 +9,7 @@ import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } f
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { startComfort } from '../site/js/comfort.js';
-import { chime, madeBar, STOP_SAYS, watched, WATCHED_MS } from '../site/js/watch.js';
+import { chime, madeBar, sendInSight, STOP_SAYS, watched, WATCHED_MS } from '../site/js/watch.js';
 import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking } from '../site/js/making.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
@@ -730,6 +730,28 @@ describe('making a reel starts on the home page', () => {
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end :is\(\[data-send\], \[data-another\]\)'\)\) offer\.remove\(\);/, 'one or the other, never both');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-end-do \{ display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0\.75rem; \}/);
+  });
+
+  it('has no Send it of its own at a reel\'s end on a phone where the one under the reel is on the screen as it ends', () => {
+    // two golds saying Send it at once at the end, on a phone, was a picky judge's one thing there (flow round 1216d, Dev);
+    // with bigger letters the one under the reel is a screen down there, and filling the screen it is not seen
+    const phone = { width: 320, height: 700 };
+    assert.equal(sendInSight({ top: 604, bottom: 660 }, phone), true, 'on the screen: the end leaves it to that one');
+    assert.equal(sendInSight({ top: 621, bottom: 677 }, { width: 375, height: 667 }), true, 'its words whole on the screen, its foot under it, as a page goes on');
+    assert.equal(sendInSight({ top: 612, bottom: 668 }, { width: 360, height: 640 }), false, 'its words cut by the screen\'s foot: the end keeps its own');
+    assert.equal(sendInSight({ top: 700, bottom: 756 }, phone), false, 'all of it under the foot');
+    assert.equal(sendInSight({ top: 852, bottom: 908 }, phone), false, 'the biggest letters');
+    assert.equal(sendInSight({ top: -60, bottom: -4 }, phone), false, 'scrolled past');
+    assert.equal(sendInSight({ top: 162, bottom: 218 }, { ...phone, full: true }), false, 'filling the screen, which covers it');
+    assert.equal(sendInSight({ top: 610, bottom: 666 }, { width: 1280, height: 800 }), false, 'a computer, as before');
+    assert.equal(sendInSight({ top: 300, bottom: 356 }, { width: 844, height: 390 }), false, 'a phone on its side');
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /root\.classList\.toggle\('send-under', sendInSight\(footSend\.getBoundingClientRect\(\), \{ width: innerWidth, height: innerHeight, full: root\.classList\.contains\('is-full'\) \|\| footSend\.hidden \}\)\);\n\s+player\.markEndOver\(\);/, 'the end measured again');
+    assert.match(watch, /root\.addEventListener\('reelend', placeSend\);/, 'as the end comes, before it is drawn');
+    assert.match(watch, /if \(root\.classList\.contains\('is-full'\) === full\) return;\n\s+full = !full;\n\s+placeSend\(\);/, 'and on leaving a full screen');
+    // by a class, not hidden: what shows Send it while the reel is made sets every one's hidden, and would undo it
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel\.send-under \.reel-end \[data-send-it\] \{ display: none; \}\n/);
+    assert.match(watch, /for \(const send of sends\) send\.hidden = soon;/);
   });
 
   it('has the home page\'s box offer to ask more about a reel just watched, ticked under it', () => {
@@ -3371,6 +3393,16 @@ describe('a reel\'s own page says what a reel is', () => {
     assert.ok(short.includes(`\n  ${which}.watch:has(.watch-what) { padding-top: 1.25rem; }`), 'and on a short phone, as there');
     assert.ok(css.indexOf(upright) > css.indexOf('\n@media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }'), 'after the rules for every screen, so they are the ones taken');
     assert.doesNotMatch(which, /\[data-size="2"\] |\[data-space="3"\] \.|\[data-font="opendyslexic"\] \./, 'not with one of the three alone, where it takes two lines and the player fits under it');
+  });
+
+  it('is left to a screen reader on a short phone held upright for whoever made the reel, so Send it under the reel is on the screen at its end', () => {
+    // Send it under the reel, the only one at its end on a phone, ended 14 pixels under the foot of a 320 x 700 screen and 40
+    // under a 360 x 640 one (flow round 1216e); whoever was sent the reel keeps the line, which was made for them (round P8)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const short = /\n@media \(max-width: 40rem\) and \(orientation: portrait\) and \(max-height: 45rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.ok(short.includes('\n  html[data-made] .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }'), 'hidden, but read');
+    assert.ok(short.includes('\n  html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }'), 'with the room over the player a short phone has without it');
+    assert.ok(css.indexOf(short) > css.indexOf('\n@media (max-width: 40rem) and (orientation: portrait) and (max-height: 42.5rem) {'), 'after the rules for the bigger letters');
   });
 
   it('is left to a screen reader with the same letters on a short laptop screen, where it pushed the line under the reel\'s name under the foot', () => {

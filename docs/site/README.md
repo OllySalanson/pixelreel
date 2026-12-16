@@ -8091,3 +8091,32 @@ they were not checked by speech-to-text this time.
 | Your reels, before (left) and now (right): one gold button. |
 | --- |
 | ![Two pictures of Your reels on a laptop. Left, before: the bar's Make a pixel reel and Make another reel are both gold. Right, now: the bar's Make a pixel reel is white, and only Make another reel is gold.](log/v392-your-reels-bar.jpg) |
+
+### Version 393
+
+- **One Send it at a reel's end on a phone.** At a reel's end on a phone, whoever made it saw two
+  gold Send its at once: one on the end over the picture, one big under the reel, which a picky
+  judge called the one thing at the end (flow round 1216d, Dev). Olly's pick: on a phone, the
+  end has no Send it of its own, and the big one under the reel stays. As the reel ends, the
+  page measures where that one is: where its words are whole on the screen, the end leaves Send
+  it to it, and says That is your reel over Make another; where it is not (bigger letters, a
+  phone whose browser shows less of the page, a full screen, which keeps the end's own until it
+  is left), the end keeps its own, so there is always one in sight. On a computer, and a phone on
+  its side, nothing changed. And on a short phone held upright (under 720 pixels tall), whoever
+  made the reel no longer has "A pixel reel: a short cartoon, read aloud." over it, as with the
+  biggest letters: they have seen the site say what a reel is, and at 320 x 700 Send it under the
+  reel ended 14 pixels under the screen's foot. Measured on a maker's reel at 320 x 700, 360 x
+  640, 375 x 667, 390 x 844 and 412 x 915 at four letter settings: one Send it in sight at each.
+  Marked by a fresh marker, as Dev, before and now: Polish 2 to 4, Clear 4 to 3, and Dev would
+  rather have now. Under 5: Back, Next and Sound still stand under the end; and waited on from
+  the first, the room kept under the picture for a long name while Claude writes leaves Send it
+  under the reel cut by the foot of a 375 x 667 screen (its words whole), and half under a 360
+  x 640 one, where the end keeps its own.
+
+| The end of a reel its maker made, on a 390 x 844 phone before and now (left two, the top 700 pixels), and a 320 x 700 one before and now (right two). |
+| --- |
+| ![Four pictures of a reel's page at its end, Why the sky is blue. Before, on each phone: That is your reel, a gold Send it and Make another on the end, and a big gold Send it under the reel too. Now: That is your reel and Make another on the end, and only the big gold Send it under the reel. At 320 x 700, now, the line A pixel reel, a short cartoon, read aloud is gone from over the player, and the big Send it is whole on the screen.](log/v393-one-send-it-phones.jpg) |
+
+| Unchanged: a 1366 x 650 laptop (left), where Send it under the reel is under the screen's foot, and a phone filling the screen with the reel (right). |
+| --- |
+| ![Two pictures. Left: a laptop, the reel's end with That is your reel, a gold Send it and Make another over the picture, its words and buttons beside it. Right: a phone with the reel filling the screen, That is your reel, a gold Send it and Make another.](log/v393-one-send-it-kept.jpg) |
