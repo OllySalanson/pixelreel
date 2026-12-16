@@ -152,7 +152,7 @@ const reels = new Reels({
   store: new DiskStore(data), record, log,
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   drawer: async () => null,   // nothing here lacks a picture, but the service is as it is where pictures are drawn
-  narrators: listed('PIXELREEL_NARRATORS', Object.keys(NARRATORS)),
+  narrators: listed('PIXELREEL_NARRATORS', Object.keys(NARRATORS).filter((n) => NARRATORS[n].engine === 'pocket')),
   languages: listed('PIXELREEL_LANGUAGES', [])
 });
 const limits = {

@@ -57,14 +57,14 @@ const listed = (words) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} 
 
 /**
  * The choices every prompt offers besides its own, where the service has them to offer:
- * who reads the reel (`narrators`, besides Peter) and the language it is in (`languages`,
+ * who reads the reel (`narrators`, besides Peter; `usual` reads unless another is asked for) and the language it is in (`languages`,
  * besides English). A person picking a prompt sees them as boxes to fill in or leave empty.
  */
-function choices({ narrators = [], languages = [] } = {}) {
+function choices({ narrators = [], languages = [], usual = 'peter' } = {}) {
   return [
     ...(narrators.length ? [{
       name: 'voice',
-      description: `Who reads it aloud: ${listed(['Peter', ...narrators.map(named)])}. Leave it empty for Peter.`,
+      description: `Who reads it aloud: ${listed([...new Set([usual, ...narrators, 'peter'])].map(named))}. Leave it empty for ${named(usual)}.`,
       required: false,
       words: (voice) => ` Have it read by ${voice}.`
     }] : []),

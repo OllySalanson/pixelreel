@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "hugh_32",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Hugh. I can read your pixel reel to you, if you like.",
+      "file": "8a927ee650479977.mp3",
+      "seconds": 4.22
+    }
+  ]
+}

@@ -8,8 +8,11 @@ Pixel Reel stands on the shoulders of some generous people.
 
 ## The voices
 
+- **Imogen's, Benjamin's, Beatrice's, Hugh's, Edmund's, Catriona's and Wren's voices** are
+  [Speechify](https://speechify.ai/)'s own, recorded through its text-to-speech API under
+  Speechify's API terms.
 - **[Pocket TTS](https://github.com/kyutai-labs/pocket-tts)** by Kyutai is the speech model
-  that records every narrator. Its code is released under the MIT licence, and its model
+  that records Peter and the other narrators. Its code is released under the MIT licence, and its model
   under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Peter's voice and Stuart's**, `peter_yearsley` and `stuart_bell`, come from
   [Voice-Zero](https://github.com/OwenTyme/voice-zero)'s selection of public domain LibriVox

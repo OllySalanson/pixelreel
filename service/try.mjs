@@ -336,13 +336,15 @@ export function whereOf(headers = {}) {
 }
 
 /**
- * Who a visitor asked to have read their reel, by first name: null for Peter, or for nobody
- * asked for. `offered` are the narrators besides Peter that read here; anyone else is a TryError.
+ * Who a visitor asked to have read their reel, by first name: 'peter' for Peter, or null for
+ * nobody asked for, and for a narrator who no longer reads here (a choice kept on their
+ * device from before), so the usual narrator reads (Reels.reader). `offered` are the
+ * narrators besides Peter that read here; anything that is not a first name is a TryError.
  */
 export function narratorOf(asked, offered = []) {
-  if (asked === undefined || asked === null || asked === '' || asked === 'peter') return null;
-  if (typeof asked !== 'string' || !offered.includes(asked)) throw new TryError('That narrator does not read here. Choose another.');
-  return asked;
+  if (asked === undefined || asked === null || asked === '') return null;
+  if (typeof asked !== 'string' || !/^[a-z]{1,16}$/.test(asked)) throw new TryError('That narrator does not read here. Choose another.');
+  return asked === 'peter' || offered.includes(asked) ? asked : null;
 }
 
 /**

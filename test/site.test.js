@@ -2688,6 +2688,21 @@ describe('who reads', () => {
     assert.doesNotMatch(peter.scenes.map((scene) => `${scene.title} ${scene.caption} ${scene.say}`).join(' '), /there's only me|one voice|every pixel reel/i);
   });
 
+  it('puts Imogen first, chosen, where Speechify\'s voices read, and Peter last', () => {
+    const imogen = narratorsHtml(['imogen', 'benjamin', 'wren'], 'imogen');
+    assert.deepEqual([...imogen.matchAll(/name="narrator" value="([a-z]+)"( checked)?/g)].map(([, name, on]) => `${name}${on ? '*' : ''}`), ['imogen*', 'benjamin', 'wren', 'peter']);
+    assert.match(imogen, /id="voices" data-usual="imogen"/);
+    assert.match(imogen, /data-hear="voice-imogen">Hear Imogen</);
+    const how = sitePage('how', 'https://reels.example', { narrators: ['imogen', 'benjamin', 'wren'], usual: 'imogen' });
+    assert.match(how, /<p>Yes\. Imogen reads it unless you choose Benjamin, Wren or Peter\. Pixel Reel cannot copy anybody else's voice\.<\/p>/);
+    assert.match(how, /<p class="lead">Peter can read your pixel reel, if you would rather hear him than Imogen\. He is warm\./);
+    assert.match(narratorsHtml(['anna']), /id="voices" data-usual="peter"/, 'Peter is first where he is the usual narrator');
+    for (const narrator of ['imogen', 'benjamin', 'beatrice', 'hugh', 'edmund', 'catriona', 'wren']) {
+      assert.equal(NARRATORS[narrator].hello, `voice-${narrator}`);
+      assert.equal(JSON.parse(readFileSync(root(`reels/voice-${narrator}/audio/manifest.json`), 'utf8')).engine, 'speechify', `${narrator}'s hello is in their own voice`);
+    }
+  });
+
   it('credits where every narrator\'s voice comes from, with the licence it is used under', () => {
     const credits = html.credits;
     for (const [narrator, { from }] of Object.entries(NARRATORS)) {
@@ -2714,13 +2729,17 @@ describe('who reads', () => {
 
   it('keeps the choice on the device, and takes nothing odd from it', () => {
     const kept = new Map(), storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) };
-    assert.equal(readNarrator(storage), null, 'Peter, until someone chooses');
+    assert.equal(readNarrator(storage), null, 'the usual narrator, until someone chooses');
     keepNarrator(storage, 'anna');
     assert.equal(kept.get(VOICE), '{"narrator":"anna"}');
     assert.equal(readNarrator(storage), 'anna');
     keepNarrator(storage, 'peter');
-    assert.equal(kept.has(VOICE), false, 'choosing Peter keeps nothing');
-    for (const odd of ['not json', '{"narrator":"<b>"}', '{"narrator":7}', '{"narrator":"peter"}', '[]', 'null']) {
+    assert.equal(kept.has(VOICE), false, 'choosing Peter, where he is the usual narrator, keeps nothing');
+    keepNarrator(storage, 'peter', 'imogen');
+    assert.equal(readNarrator(storage), 'peter', 'where Imogen is, choosing Peter is kept');
+    keepNarrator(storage, 'imogen', 'imogen');
+    assert.equal(kept.has(VOICE), false, 'and choosing Imogen there keeps nothing');
+    for (const odd of ['not json', '{"narrator":"<b>"}', '{"narrator":7}', '[]', 'null']) {
       kept.set(VOICE, odd);
       assert.equal(readNarrator(storage), null, odd);
     }
@@ -5603,7 +5622,8 @@ describe('what a screen reader says on the site', () => {
 
   it('announces who reads the reels only when someone else is chosen', () => {
     const voice = readFileSync(root('site/js/voice.js'), 'utf8');
-    assert.match(voice, /const words = `\$\{chosen \? narratorName\(chosen\) : 'Peter'\} will read the reels you make\.`;\n {4}if \(says\.textContent !== words\) says\.textContent = words;/);
+    assert.match(voice, /const words = `\$\{narratorName\(chosen \?\? usual\)\} will read the reels you make\.`;\n {4}if \(says\.textContent !== words\) says\.textContent = words;/);
     assert.match(narratorsHtml(['peter', 'anna']), /<p class="said" id="voices-said" role="status">Peter will read the reels you make\.<\/p>/, 'the page comes with Peter\'s');
+    assert.match(narratorsHtml(['imogen', 'benjamin'], 'imogen'), /<p class="said" id="voices-said" role="status">Imogen will read the reels you make\.<\/p>/, 'or the usual narrator\'s');
   });
 });

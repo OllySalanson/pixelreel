@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "catriona",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Catriona. I can read your pixel reel to you, if you like.",
+      "file": "e29e35408925dd10.mp3",
+      "seconds": 4.54
+    }
+  ]
+}

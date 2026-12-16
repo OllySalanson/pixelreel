@@ -69,19 +69,51 @@ export const isId = (id) => typeof id === 'string' && ID.test(id);
  * voice peter_yearsley), telling `onLine(done, of, clip)` as each line is recorded: how many
  * are done of how many, and the recording ({ text, file, seconds }), by then in the folder's
  * audio/. Its last argument may name the `language` the words are in, if not English, and the
- * `voice` to read them in, if not the usual one. With a `speaker` (a WarmVoice's, service/voice.mjs) the lines are spoken by a voice kept loaded.
+ * `voice` to read them in, if not the usual one: a NARRATORS value, { engine, voice }. With a
+ * `speaker` (a WarmVoice's, service/voice.mjs) the lines are spoken by a voice kept loaded.
+ *
+ * A reel Speechify cannot read (no key, its allowance used up, no answer) is read by Peter
+ * instead, every line of it, so a reel is never left silent: it resolves to { peter: true } then,
+ * and { characters } with what Speechify billed otherwise.
  */
 export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null } = {}) => {
-  const { main } = await import('../scripts/voices.mjs');
-  const choices = [...(language ? ['--lang', language] : []), ...(voice ? ['--voice', voice] : [])];
-  await main([dir, ...choices], { log, onClip: (clip, { done, of }) => onLine(done, of, clip), ...(speaker ? { speaker } : {}) });
+  const { main, SpeechifyError } = await import('../scripts/voices.mjs');
+  const run = (choices) => main([dir, ...choices], { log, onClip: (clip, { done, of }) => onLine(done, of, clip), ...(speaker ? { speaker } : {}) });
+  const lang = language ? ['--lang', language] : [];
+  if (voice?.engine !== 'speechify') return run([...lang, ...(voice ? ['--voice', voice.voice] : [])]);
+  try {
+    return await run(['--engine', 'speechify', '--voice', voice.voice]);
+  } catch (err) {
+    if (!(err instanceof SpeechifyError)) throw err;
+    log(`Speechify could not read it (${err.message}), so Peter reads it`);
+    await run(['--engine', 'pocket', ...lang]);
+    return { peter: true };
+  }
 };
 
 /**
  * The narrators besides Peter that a service may offer, by the first name people ask for
- * them by, and the Pocket TTS voice each one is. All speak British English.
+ * them by, and the voice each one is: Pocket TTS's, as Peter is, or Speechify's (read by its
+ * API, where PIXELREEL_SPEECHIFY_KEY is set). All speak British English.
  */
-export const NARRATORS = { anna: 'anna', vera: 'vera', stuart: 'stuart_bell', charles: 'charles', paul: 'paul' };
+export const NARRATORS = {
+  anna: { engine: 'pocket', voice: 'anna' },
+  vera: { engine: 'pocket', voice: 'vera' },
+  stuart: { engine: 'pocket', voice: 'stuart_bell' },
+  charles: { engine: 'pocket', voice: 'charles' },
+  paul: { engine: 'pocket', voice: 'paul' },
+  // Speechify's, chosen from its British voices (Olly, 16 Dec 2026): Imogen reads unless someone chooses another
+  imogen: { engine: 'speechify', voice: 'imogen_32' },
+  benjamin: { engine: 'speechify', voice: 'benjamin' },
+  beatrice: { engine: 'speechify', voice: 'beatrice_32' },
+  hugh: { engine: 'speechify', voice: 'hugh_32' },
+  edmund: { engine: 'speechify', voice: 'edmund_32' },
+  catriona: { engine: 'speechify', voice: 'catriona' },
+  wren: { engine: 'speechify', voice: 'wren' }
+};
+
+/** The narrators offered where Speechify reads, Imogen first: she reads unless someone chooses another. */
+export const SPEECHIFY_NARRATORS = Object.keys(NARRATORS).filter((narrator) => NARRATORS[narrator].engine === 'speechify');
 
 /** A language's name, or a narrator's, as it is written in a sentence: french is French, anna is Anna. */
 export const languageName = (language) => language[0].toUpperCase() + language.slice(1);
@@ -145,6 +177,7 @@ export class Reels {
    * @param {(raw: object) => Promise<Uint8Array>} [options.picture]   draws a reel's picture for link previews, as a PNG
    * @param {string[]} [options.languages]   the languages besides English the narrator can read here (those whose voice models are to hand)
    * @param {string[]} [options.narrators]   the narrators besides Peter that may be asked for here, by first name (see NARRATORS)
+   * @param {string} [options.usual]   who reads a reel when nobody chose: 'peter', or one of `narrators`
    * @param {Function} [options.critic]   looks at a reel's pictures while it is recorded, and may mend them (createCritic in critic.mjs)
    * @param {object} [options.bank]   the picture bank: hands a reel the pictures its stages name that the player lacks, and keeps the ones drawn here (keptBank in bank.mjs)
    * @param {Function} [options.drawer]   draws a picture the bank lacks, while the reel is recorded (createDrawer in drawer.mjs)
@@ -152,8 +185,8 @@ export class Reels {
    * @param {(ms: number) => Promise<void>} [options.wait]   resolves after so long: how long a reel waits for its drawings, and for the critic (CRITIC_WAIT)
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, bank = null, drawer = null, matcher = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, pictures, critic, bank, drawer, matcher, wait, videoAfterVoice, log });
+  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, bank = null, drawer = null, matcher = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, bank, drawer, matcher, wait, videoAfterVoice, log });
     this.queue = [];
     this.running = null;
     this.notes = new Map();   // how far each reel that is still being written has got: note()
@@ -178,6 +211,17 @@ export class Reels {
     const took = [...this.firstLines].sort((a, b) => a - b)[Math.floor(this.firstLines.length / 2)];
     const left = took - (this.now() - status.since) / 1000;
     return left > 0 ? Math.ceil(left) : null;
+  }
+
+  /**
+   * Who reads a reel in `language` (null or 'english' for English) that `narrator` was asked to
+   * read: that narrator, by first name, if offered here, 'peter' for Peter, or the usual
+   * narrator where none was asked for, or one no longer offered (a choice kept on a device from
+   * before). Speechify reads English only, so a reel in another language is Peter's.
+   */
+  reader(narrator, language = null) {
+    const who = narrator === 'peter' ? 'peter' : this.narrators.includes(narrator) && NARRATORS[narrator] ? narrator : this.usual;
+    return language && language !== 'english' && NARRATORS[who]?.engine === 'speechify' ? 'peter' : who;
   }
 
   /**
@@ -230,11 +274,11 @@ export class Reels {
     const pictured = await this.pictured(given);
     const { missing, unplaced, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
-    const who = narrator && narrator !== 'peter' ? narrator : null;
-    if (who && !(this.narrators.includes(who) && NARRATORS[who])) {
-      throw new ReelError([`narrator: the narrators here are ${['Peter', ...this.narrators.map(languageName)].join(', ')}, not ${JSON.stringify(narrator)}. Leave it out for Peter.`]);
+    if (narrator && narrator !== 'peter' && !(this.narrators.includes(narrator) && NARRATORS[narrator])) {
+      throw new ReelError([`narrator: the narrators here are ${[...new Set([this.usual, 'peter', ...this.narrators])].map(languageName).join(', ')}, not ${JSON.stringify(narrator)}. Leave it out for ${languageName(this.usual)}.`]);
     }
     const spoken = language && language !== 'english' ? language : null;
+    const reader = this.reader(narrator || null, spoken), who = reader === 'peter' ? null : reader;
     if (spoken && !this.languages.includes(spoken)) {
       throw new ReelError([`language: Peter reads ${['English', ...this.languages.map(languageName)].join(', ')} here, not ${JSON.stringify(language)}. Write the reel in English, and tell the person so.`]);
     }
@@ -506,7 +550,8 @@ export class Reels {
     this.drafts.delete(id);
     const written = { ...status, ...this.measure(reel), state: 'queued' };
     if (language && language !== 'english' && this.languages.includes(language)) written.language = language;
-    if (narrator && narrator !== 'peter' && this.narrators.includes(narrator) && NARRATORS[narrator]) written.narrator = narrator;
+    const reader = this.reader(narrator, written.language ?? null);
+    if (reader !== 'peter') written.narrator = reader;
     if (drawing) written.drawing = drawing;
     if (general === true) written.general = true;
     if (checked) written.checked = checked;
@@ -957,7 +1002,8 @@ export class Reels {
         };
         try {
           try {
-            await this.record(dir, (line) => this.log(`${id}: ${line}`), onLine, { language: status.language ?? null, voice: NARRATORS[status.narrator] ?? null });
+            const recorded = await this.record(dir, (line) => this.log(`${id}: ${line}`), onLine, { language: status.language ?? null, voice: NARRATORS[status.narrator] ?? null });
+            if (recorded?.peter) await this.update(id, { narrator: undefined });   // Speechify could not read it: Peter did
           } finally {
             await progress;
           }

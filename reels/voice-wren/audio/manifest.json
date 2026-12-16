@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "wren",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Wren. I can read your pixel reel to you, if you like.",
+      "file": "43e201a9157527fe.mp3",
+      "seconds": 4.04
+    }
+  ]
+}

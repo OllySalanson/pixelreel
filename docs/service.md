@@ -30,6 +30,7 @@ pages are drafts, still to be approved, and the privacy page still needs a conta
 - [The player in the chat](#the-player-in-the-chat)
 - [Other languages](#other-languages)
 - [Other narrators](#other-narrators)
+- [Speechify's voices](#speechifys-voices)
 - [Playing while it records](#playing-while-it-records)
 - [Make it right here](#make-it-right-here)
 - [The box](#the-box)
@@ -55,7 +56,8 @@ npm run service
 | `PIXELREEL_PYTHON` | `.venv/bin/python` | The Python with Pocket TTS installed, as for `npm run voices`. |
 | `PIXELREEL_LISTED` | off | `1` lets search engines list the website. Off, every page asks them not to. Reels are never listed. |
 | `PIXELREEL_LANGUAGES` | none (all six in the image) | Other languages Peter may read, such as `french,spanish`. Off, every reel is in English. See [Other languages](#other-languages). |
-| `PIXELREEL_NARRATORS` | none (all five in the image) | Narrators besides Peter that may be asked for, such as `anna,stuart`. Off, Peter reads every reel. See [Other narrators](#other-narrators). |
+| `PIXELREEL_NARRATORS` | none (all five in the image) | Narrators besides Peter that may be asked for, such as `anna,stuart`. Off, Peter reads every reel. See [Other narrators](#other-narrators). Not used with `PIXELREEL_SPEECHIFY_KEY`. |
+| `PIXELREEL_SPEECHIFY_KEY` | none | Speechify's API key, a secret ([deploy.md](deploy.md#speechifys-voices-imogen)). Set, Imogen reads every reel, Speechify's other voices are the choice, and Peter reads any reel Speechify cannot. See [Speechify's voices](#speechifys-voices). |
 | `PIXELREEL_WARM_VOICE` | on | `0` loads the voice afresh for each reel, instead of once when the service starts. Saves about 1 GB of memory, and makes every reel wait longer. |
 | `PIXELREEL_KEEP_LANGUAGES` | `2` | How many languages besides English the loaded voice holds at once. Each is about 450 MB of memory; fewer means a reel in a language not held waits for its model to load. |
 | `PIXELREEL_PICTURES` | `stage` | `cards` switches the pictures back to the cards alone, exactly as before the stage: what Claude is told, and what `make_reel` and Make it right here take. Reels already made with a stage still play. See [The stage, and switching back](#the-stage-and-switching-back). |
@@ -304,6 +306,35 @@ to offer the choice unprompted: Peter stays the narrator unless someone asks.
   language are the same.
 - The player in the chat names whoever is reading ("Anna has read 3 of 7 lines"). The reel's
   own page on the website still says Peter.
+
+## Speechify's voices
+
+**Off until `PIXELREEL_SPEECHIFY_KEY` is set. Olly chose Imogen by ear (16 Dec 2026).**
+
+With Speechify's key, Imogen (Speechify's `imogen_32`, model `simba-3.5`) reads every reel
+that nobody chose a voice for, and the choice is Benjamin, Beatrice, Hugh, Edmund, Catriona,
+Wren or Peter, in place of `PIXELREEL_NARRATORS`' (`NARRATORS` and `SPEECHIFY_NARRATORS` in
+`service/reels.mjs`). Each line is one request to Speechify's API (`speakSpeechify` in
+`scripts/voices.mjs`), about a second each, so a reel's voice is ready far sooner than
+Peter's.
+
+- **Peter, when Speechify cannot.** No key, a refusal (its allowance used up: the free plan
+  pauses), an error, or no answer in 30 seconds for a line, and Peter reads the whole reel
+  again, every line, so no reel is silent or in two voices (`recordWith`). The log says
+  "Speechify could not read it (...), so Peter reads it", and the reel no longer names Imogen.
+- **English only.** A reel in another language is Peter's, in that language.
+- **What it costs.** Speechify bills by the letter; the line that ends `of speech.` says how
+  many it billed for that reel ("Speechify billed 539 characters.", for the 45-second volcano
+  reel). Words a change to a reel kept are not billed again.
+- **Captions.** Each scene's caption is shown for its whole line, and the pictures are timed to
+  the words by `service/pacing.mjs`, as with Peter: Speechify's own word timings
+  (`speech_marks`) are not needed, and not kept.
+- **The choice on the website** puts Imogen's card first and chosen, and Peter's last. A
+  choice of Peter is kept on the device; one of a narrator no longer offered (Anna, kept from
+  before) gives way to Imogen. Claude is told who reads, as for any narrator.
+- **Not changed yet.** The website's own reels (How it works, Meet Peter) and the kept-ready
+  things to try are still Peter's: they are recorded in the repository and in the store, and
+  remaking them is a choice for Olly.
 
 ## Playing while it records
 
