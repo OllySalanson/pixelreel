@@ -94,7 +94,7 @@ function pixels(rows, colourOf, className) {
 }
 
 /** A picture of the bank's, as drawn: its own colours, then the palette's. */
-const picture = (thing, className = 'pic-px') => pixels(thing.rows, (letter) => (letter === '.' ? null : thing.colours?.[letter] ?? palette[letter] ?? null), className);
+const picture = (thing, className = 'pic-px') => pixels(thing.rows, (letter) => (letter === '.' ? null : thing.colours?.[letter] ?? palette[letter] ?? null), `${className}${thing.place ? ' is-place' : ''}`);
 
 /** One of the page's icons in a colour. */
 const icon = (name, colour, className = 'icon') => pixels(ICONS[name], (letter) => (letter === '#' ? colour : null), className);
@@ -238,7 +238,7 @@ const ORDER = { drawn: 0, left: 1, 'gave-up': 2 };
 const long = (said) => said.split(' ').some((word) => word.length > 11);
 
 function tile(thing) {
-  const button = el('button', `tile tile-${thing.state}${thing.flagged ? ' is-flagged' : ''}`);
+  const button = el('button', `tile tile-${thing.state}${thing.flagged ? ' is-flagged' : ''}${thing.place ? ' is-place' : ''}`);
   button.type = 'button';
   button.dataset.name = thing.name;
   const said = words(thing.name);
@@ -277,7 +277,8 @@ function drawAlbum() {
       chip.setAttribute('aria-label', `Coverage ${percent(covered.have, covered.of)}%`);
       head.append(chip);
     }
-    const tiles = el('div', 'tiles');
+    // places are each as big as a whole scene, so they have tiles of their own size
+    const tiles = el('div', things.length && things.every((thing) => thing.place) ? 'tiles is-places' : 'tiles');
     tiles.append(...things.sort((a, b) => ORDER[a.state] - ORDER[b.state] || (a.name < b.name ? -1 : 1)).map(tile));
     section.append(head, tiles);
     sections.push(section);

@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../src/palette.js';
 import { DRAWN_MAX } from '../src/stage.js';
-import { BANK_DIR, readNames, readPictures } from '../service/bank.mjs';
+import { BANK_DIR, PLACE_GROUP, readNames, readPictures } from '../service/bank.mjs';
 import { bankCounts, COVERAGE, FLAGS, flag, leftOut, printOf, readCoverage, readFlags, readTried } from './bank.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '..');
@@ -43,14 +43,15 @@ const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-sr
  *                     { group, name, says, words, state } where state is 'drawn' (with its rows,
  *                     colours, by, day, seen and print, `drawing`, and `flagged`, when, if it is
  *                     flagged), 'left' (still to draw) or 'gave-up' (no brief asks for it any more);
- *                     `tries` is what drawings of it that nobody knew were taken for
+ *                     `tries` is what drawings of it that nobody knew were taken for, and
+ *                     `place` is there for a place (the places group), as big as a whole scene
  *   coverage          readCoverage(), or null
  */
 export function bankView(dir = BANK_DIR) {
   const pictures = new Map(readPictures(dir).filter((picture) => picture.broken === undefined && Array.isArray(picture.rows)).map((picture) => [picture.name, picture]));
   const tried = readTried(dir), out = leftOut(dir), flags = readFlags(dir);
   const things = readNames(dir).filter((entry) => entry.broken === undefined && typeof entry.name === 'string').map(({ group, name, says, words }) => {
-    const thing = { group, name, says: String(says ?? ''), words: Array.isArray(words) ? words : [] }, picture = pictures.get(name);
+    const thing = { group, name, says: String(says ?? ''), words: Array.isArray(words) ? words : [], ...(group === PLACE_GROUP ? { place: true } : {}) }, picture = pictures.get(name);
     const tries = (tried.get(name) ?? []).map((one) => String(one.seen ?? ''));
     if (tries.length && !picture) thing.tries = tries;
     if (!picture) return { ...thing, state: out.has(name) ? 'gave-up' : 'left' };

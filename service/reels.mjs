@@ -221,7 +221,7 @@ export class Reels {
    */
   async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false, effort = 'medium' } = {}) {
     const pictured = await this.pictured(given, effort);
-    const { missing, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
+    const { missing, unplaced, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
     const who = narrator && narrator !== 'peter' ? narrator : null;
     if (who && !(this.narrators.includes(who) && NARRATORS[who])) {
@@ -239,7 +239,8 @@ export class Reels {
     if (spoken) status.language = spoken;
     if (who) status.narrator = who;
     if (drawing) status.drawing = drawing;
-    const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic });
+    const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic });
+    if (unplaced.length) this.log(`${status.id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     await this.save(status);
     if (laid.length) this.log(`${status.id}: laid out by the service: ${layoutInShort(laid)}`);
     const key = owned ? await this.keyFor(status.id) : null;
@@ -252,8 +253,9 @@ export class Reels {
 
   /**
    * A reel (reel.json, parsed) with the pictures its stages name that the player does not draw
-   * itself, from the picture bank (fill in bank.mjs): { raw, missing, drawing }. `missing` are
-   * the names the bank had no picture of, each with a plain card to stand for it; `drawing`
+   * itself, from the picture bank (fill in bank.mjs): { raw, missing, unplaced, drawing }. `missing` are
+   * the names the bank had no picture of, each with a plain card to stand for it, and `unplaced`
+   * the places a stage named that nobody has, each such stage plain instead; `drawing`
    * says which of them will be drawn while the reel is recorded, as { names, effort }, or is
    * null when none will: `effort` is 'low' (only pictures there are already), 'medium' or
    * 'high' (DRAWS in drawer.mjs), and nothing is drawn where the service has no drawer.
@@ -265,14 +267,15 @@ export class Reels {
    * is first in, for the drawer to draw it for.
    */
   async pictured(raw, effort = 'medium') {
-    if (!this.bank || this.pictures === 'cards') return { raw, missing: [], drawing: null };
-    const { raw: filled, missing } = await this.bank.fill(raw);
+    if (!this.bank || this.pictures === 'cards') return { raw, missing: [], unplaced: [], drawing: null };
+    const { raw: filled, missing, unplaced = [] } = await this.bank.fill(raw);
     const how = this.drawer ? DRAWS[effort] : null, names = how ? missing.slice(0, how.most) : [];
-    if (!names.length) return { raw: filled, missing, drawing: null };
+    if (!names.length) return { raw: filled, missing, unplaced, drawing: null };
     const more = missing.slice(how.most), room = roomFor(filled, missing);
     return {
       raw: filled,
       missing,
+      unplaced,
       drawing: { names, effort, ...(more.length ? { more } : {}), ...(Object.keys(room).length ? { room } : {}), ...(effort === 'high' ? { about: scenesOf(filled, missing) } : {}) }
     };
   }
@@ -463,7 +466,8 @@ export class Reels {
     const named = takes ? rest : given, formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
     const pictured = await this.pictured(formatted, effort);
     // a slip in where things stand is mended here, rather than the whole reel written again (layout.mjs)
-    const { missing, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
+    const { missing, unplaced, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
+    if (unplaced.length) this.log(`${id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     const raw = checked ? withChecked(laid, checked, this.languages.includes(language) ? language : 'english') : laid;
     if (steps.length) this.log(`${id}: laid out by the service: ${layoutInShort(steps)}`);
     const reel = this.check(raw);
@@ -478,7 +482,7 @@ export class Reels {
     if (general === true) written.general = true;
     if (checked) written.checked = checked;
     await this.put(id, 'reel.json', JSON.stringify(raw));
-    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null });
+    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null });
     await this.save(written);
     await this.book(id, noted);
     this.enqueue({ id, kind: 'voice', ...(written.quiet ? { quiet: true } : {}) });

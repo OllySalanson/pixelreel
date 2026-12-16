@@ -14,6 +14,7 @@ import { CAST, MARKS, MOVES, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
 import { ReelError } from '../src/reel.js';
 import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
+import { bankPlaces } from './bank.mjs';
 import { LIMITS } from './limits.mjs';
 import { promptList, promptMessages, WHAT_TO_PUT_IN } from './prompts.mjs';
 import { BusyError, languageName } from './reels.mjs';
@@ -146,6 +147,8 @@ function reelInput(languages = [], narrators = [], pictures = 'stage') {
     move.what = { type: 'string', maxLength: NAME_MAX, description: 'The thing that is sent, named as "is" names a thing: never a person.' };
     delete thing.rows;
     delete thing.colours;
+    // a place by name, the bank's among them: the service hands the reel the bank's picture of it, as it does a thing's
+    stage.properties.place = { enum: placesTold().map(([name]) => name), description: `Where it happens: ${placesTold().map(([name, says]) => `${name}: ${says}.`).join(' ')}` };
   }
   // where Claude picks an icon, what an icon is for: left to itself it made an apple stand for cracking an egg
   for (const picture of reel.$defs.picture.oneOf) {
@@ -306,6 +309,16 @@ function exampleJson(example = EXAMPLE_REEL) {
 /** The most letters in the name of a thing on a stage. */
 const NAME_MAX = 40;
 
+/**
+ * The places a stage can be in, as [name, what it is like]: the player's own (PLACES in
+ * src/stage.js), then those the picture bank has (bankPlaces), which the service hands the
+ * reel (bank.mjs), then plain, for what happens nowhere in particular.
+ */
+function placesTold() {
+  const own = Object.entries(PLACES).filter(([name]) => name !== 'plain'), banked = bankPlaces().map(({ name, says }) => [name, `${says[0].toUpperCase()}${says.slice(1)}`]);
+  return [...own, ...banked, ['plain', PLACES.plain]].map(([name, says]) => [name, says.replace(/\.$/, '')]);
+}
+
 /** What Claude says the reel is about, broadly: one of TOPICS, so Olly can see what reels are made about, and never anything the person wrote. */
 const TOPIC_INPUT = {
   enum: TOPICS,
@@ -330,7 +343,7 @@ function STAGE_GUIDE() {
     'Give every move a "cue": the words Peter says as it happens, copied from "say". The service times the move to them, so the letter flies as Peter says "sends a letter".',
     '',
     `A stage is { "type": "stage", "place", "things", "moves" }:`,
-    `- place, one of: ${Object.entries(PLACES).map(([name, says]) => `${name} (${says.replace(/\.$/, '')})`).join('; ')}.`,
+    `- place: where it happens, one of: ${placesTold().map(([name, says]) => `${name} (${says})`).join('; ')}.`,
     `- things: 1 to ${STAGE_MAX.things}, each { "id": a short name of its own, "is": what it is, "spot": ${Object.keys(SPOTS).join(', ')} }, one thing to a spot on the ground, and one more in the air above it with "up": true (a cloud, a letter on its way, a plane). Optional: "label" (${STAGE_MAX.label} words at most), "size": "big" (needs the spots either side clear, and not at either end), "flip": true to face the other way.`,
     `- People are ${Object.keys(PEOPLE).join(', ')} (person is an outline: anyone at all). A person takes "skin" (${Object.keys(SKINS).join(', ')}), "hair" (${Object.keys(HAIRS).join(', ')}) and "wears", which says what they do: ${Object.entries(WEARS).filter(([, w]) => w).map(([name, w]) => `${name} (${w.says})`).join(', ')}. Show people as who they are: a woman as woman, a man as man, an older person as older-woman or older-man. Set skin and hair only from what you were told; left out, each gets a look of their own, the same in every scene for the same label. When you do not know who someone is, use person, never a man by default.`,
     `- The library, by what things are about: ${Object.entries(THING_GROUPS).map(([group, names]) => `${group}: ${names.join(', ')}`).join('. ')}. Any icon (below) can stand on a stage too. And reelie.`,

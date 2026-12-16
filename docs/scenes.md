@@ -38,7 +38,7 @@ export default {
 | `captions` | no | `'plain'` (the default) or `'typewriter'`. See [Typewriter captions](#typewriter-captions). |
 | `language` | no | The language the reel's words are in: `'english'` (the default), `'french'`, `'german'`, `'spanish'`, `'italian'`, `'portuguese'` or `'dutch'` (in any case, or its code such as `'fr'`). The player's own buttons and words are then in it too, and a browser reads it aloud in a voice of that language. Leave it out for any other language. |
 | `images` | no | Pictures the scenes can show, as `name: 'path'`, relative to the reel's folder. |
-| `drawings` | no | Drawings of the reel's own for its [stages](#ready-made-pictures), by name, for things the library does not have: `{ bee: { rows: [...], colours: { ... } } }`. See **stage**. |
+| `drawings` | no | Drawings of the reel's own for its [stages](#ready-made-pictures), by name, for things and places the library does not have: `{ bee: { rows: [...], colours: { ... } } }`. See **stage**. |
 
 `npm run new my-reel` writes a starter file; `npm run new my-reel -- --from notes.md` writes
 one [from a script](sharing.md#make-a-reel-from-a-script).
@@ -222,7 +222,8 @@ picture: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.
 it, and up to six `moves` between them, each landing on the words the narrator says.
 
 - `place`: `home`, `office`, `surgery`, `shop`, `school`, `kitchen`, `bedroom`, `cafe`, `park`,
-  `festival`, `station`, `outside`, `street`, `night`, `sea` or `plain` (`PLACES` in `src/stage.js` says what each looks like).
+  `festival`, `station`, `outside`, `street`, `night`, `sea` or `plain` (`PLACES` in `src/stage.js` says what each looks like),
+  or one of the reel's own `drawings` that is a place (below).
 - `things`: each `{ "id", "is", "spot" }`. `is` is `reelie` (the film reel who presents), a
   person or a thing from the library (`src/library.js`; `npm run library -- sheet` draws
   them all on one page), or an icon; `spot` is `far-left`, `left`, `middle`, `right` or `far-right`, one thing to a spot
@@ -254,6 +255,14 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `what: 'bee'`. A drawing's name is small letters, numbers and dashes; it is up to 30 letters
   across and 26 rows down, every row the same length, as the library's own are; a reel
   carries 24 at most; and where it has the name of a library thing, the reel's own is drawn.
+- A place the player does not have can be drawn by the reel too: a drawing in `drawings`
+  exactly 107 letters across and 61 rows down (`PLACE_SIZE` in `src/stage.js`), with no `.`,
+  as nothing behind the things is see-through, named as the stage's `place`. It fills the
+  whole picture at the one pixel size, three picture pixels to one of its own, and its row 49
+  is the ground, where things stand (row 21 is where a thing in the air has its feet). A reel
+  carries 4 places at most. The labels on it are in ink or cream, whichever its own pixels
+  behind them show best. The picture bank has places drawn this way ([bank.md](bank.md),
+  "Places"), which the service hands a reel that names one.
 
 ```js
 picture: { type: 'stage', place: 'street',

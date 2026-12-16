@@ -3,7 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { createBank, placesFilled } from '../service/bank.mjs';
 import { createCritic, freeChecks, mendedReel } from '../service/critic.mjs';
+import { PLACE_SIZE } from '../src/stage.js';
 import { EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -88,6 +90,19 @@ describe('the critic', () => {
     const { mended } = mendedReel(reel, { ...reply });
     assert.equal(mended.scenes[1].say, reel.scenes[1].say);
     assert.deepEqual(mendedReel(reel, { pictures: better().slice(1) }).problems, ['"pictures" must have one picture for each of the 6 scenes, in order']);
+  });
+
+  it('may move a stage to a place from the picture bank, which the reel is handed', async () => {
+    const LAB = Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 49 ? 'e' : i === 49 ? 'k' : 'c').repeat(PLACE_SIZE.cols));
+    const bank = createBank([{ name: 'laboratory', group: 'places', says: 'a laboratory', words: ['science lab'], rows: LAB }]);
+    const moved = better().map((p, i) => (i === 1 ? { ...p, place: 'science lab' } : p));
+    const client = standIn([{ faults: ['scene 2 happens in a laboratory'], pictures: moved }]);
+    const { raw } = await createCritic({ client, placed: (reel) => placesFilled(reel, bank).raw })(reel);
+    assert.equal(raw.scenes[1].picture.place, 'laboratory');
+    assert.deepEqual(raw.drawings, { laboratory: { rows: LAB } });
+    assert.deepEqual(raw.scenes.map((s) => s.say), reel.scenes.map((s) => s.say));
+    // with no bank to hand it, a place the player lacks will not play, and the picture is put right or left as it was
+    assert.match(mendedReel(reel, { pictures: moved }).problems[0], /picture\.place must be one of/);
   });
 
   it('gives its pictures one chance to be put right, and otherwise leaves the reel as it was', async () => {

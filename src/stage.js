@@ -7,6 +7,8 @@ import { ICONS } from './icons.js';
 import { PEOPLE, personRows, THINGS, WEARS } from './library.js';
 import { PALETTE } from './palette.js';
 
+const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
 const INK = '#1a1a1a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d', TEAL = '#55d6be';
 const RED = '#d63a3a', GREEN = '#3fa34d', NAVY = '#13203a';
 
@@ -34,6 +36,23 @@ export const PLACES = {
   sea: 'The seaside: sky, a strip of sand and the sea.',
   plain: 'A plain dark blue, for things that have no place.'
 };
+
+/**
+ * A place a reel brings of its own, from the picture bank (docs/bank.md): a drawing as big as the
+ * whole picture, at the one pixel size (three picture pixels to one of its own), drawn behind
+ * the things. Its first column and row sit just off the picture's edge, so its row 49 starts on
+ * the ground (GROUND) and its row 21 where a thing in the air has its feet (AIR).
+ */
+export const PLACE_SIZE = { cols: 107, rows: 61, scale: 3, x: -1, y: -1 };
+
+/** True for one of a reel's own drawings that is a place: as big as the whole picture (PLACE_SIZE), not a thing. */
+export const isPlaceDrawing = (d) => isPlain(d) && Array.isArray(d.rows) && d.rows.length === PLACE_SIZE.rows && d.rows.every((r) => typeof r === 'string' && r.length === PLACE_SIZE.cols);
+
+/** The reel's own drawings that are things, by name: those that are places (isPlaceDrawing) left out. */
+const thingsOf = (drawn) => Object.fromEntries(Object.entries(drawn).filter(([, d]) => !isPlaceDrawing(d)));
+
+/** True for a place a stage can be: one of PLACES, or one of the reel's own drawings that is a place. */
+export const isPlaceName = (name, drawn = {}) => typeof name === 'string' && (Object.hasOwn(PLACES, name) || (Object.hasOwn(drawn, name) && isPlaceDrawing(drawn[name])));
 
 /** The spots a thing can stand in, left to right, and their middles. */
 export const SPOTS = { 'far-left': 36, left: 98, middle: 160, right: 222, 'far-right': 284 };
@@ -75,13 +94,12 @@ const EVERY = 1.6, FIRST = 0.8;
 
 const words = (s) => String(s ?? '').trim().split(/\s+/).filter(Boolean).length;
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
-const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * True for a name a thing can be: one of the cast, a person or a thing in the library, an icon,
- * or one of the reel's own drawings (`drawn`, the reel's "drawings" by name).
+ * or one of the reel's own drawings (`drawn`, the reel's "drawings" by name) that is not a place.
  */
-export const isThingName = (name, drawn = {}) => CAST.includes(name) || Object.hasOwn(PEOPLE, name) || Object.hasOwn(THINGS, name) || Object.hasOwn(ICONS, name) || Object.hasOwn(drawn, name);
+export const isThingName = (name, drawn = {}) => CAST.includes(name) || Object.hasOwn(PEOPLE, name) || Object.hasOwn(THINGS, name) || Object.hasOwn(ICONS, name) || (Object.hasOwn(drawn, name) && !isPlaceDrawing(drawn[name]));
 
 /** How many letters must be added, dropped, changed or swapped with the next to make one word the other. */
 function editDistance(a, b) {
@@ -102,7 +120,7 @@ function editDistance(a, b) {
  */
 export function nearestThing(name, drawn = {}) {
   if (typeof name !== 'string') return null;
-  const names = [...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...Object.keys(ICONS), ...Object.keys(drawn)];
+  const names = [...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...Object.keys(ICONS), ...Object.keys(thingsOf(drawn))];
   const plain = name.trim().toLowerCase().replace(/[\s_]+/g, '-');
   for (const tried of [plain, plain.replace(/e?s$/, ''), plain.replace(/s$/, '')]) if (names.includes(tried)) return tried;
   if (plain.length < 4) return null;
@@ -119,7 +137,7 @@ export function nearestThing(name, drawn = {}) {
  * library's, or the icon of that name. A reel that brings a drawing means it, so its own comes first.
  */
 export function drawingOf(name, drawn = {}) {
-  if (Object.hasOwn(drawn, name)) return drawn[name];
+  if (Object.hasOwn(drawn, name)) return isPlaceDrawing(drawn[name]) ? null : drawn[name];
   return PEOPLE[name] ?? THINGS[name] ?? (Object.hasOwn(ICONS, name) ? { rows: ICONS[name] } : null);
 }
 
@@ -159,9 +177,10 @@ export const OWN_MAX = { rows: 24, cols: 24 };
 
 /**
  * A reel's own named drawings (its "drawings"): the most rows and letters in a row of one, which
- * is as big as the library's own are drawn, and how many a reel may carry.
+ * is as big as the library's own are drawn, how many a reel may carry, and how many of those
+ * may be places (PLACE_SIZE), which are far bigger.
  */
-export const DRAWN_MAX = { rows: 26, cols: 30, count: 24 };
+export const DRAWN_MAX = { rows: 26, cols: 30, count: 24, places: 4 };
 
 /** A name one of a reel's own drawings can have: as the library's are, small letters, numbers and dashes. */
 const DRAWN_NAME = /^[a-z][a-z0-9-]{0,39}$/;
@@ -176,9 +195,9 @@ const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count'
  * `drawn` is the reel's own drawings by name, which a thing may be and a move may send.
  */
 export function stageProblems(p, looks = () => [], drawn = {}) {
-  const own = Object.keys(drawn);
+  const own = Object.keys(thingsOf(drawn)), places = Object.keys(drawn).filter((name) => isPlaceDrawing(drawn[name]));
   const problems = [];
-  if (!Object.hasOwn(PLACES, p.place)) problems.push(`picture.place must be one of: ${Object.keys(PLACES).join(', ')}`);
+  if (!isPlaceName(p.place, drawn)) problems.push(`picture.place must be one of: ${Object.keys(PLACES).join(', ')}${places.length ? `, or one of this reel's own places (${places.join(', ')})` : ''}`);
   if (!Array.isArray(p.things) || p.things.length < 1 || p.things.length > STAGE_MAX.things) {
     return [...problems, `picture.things must be a list of 1 to ${STAGE_MAX.things} things, such as [{ "id": "bank", "is": "bank", "spot": "left" }]`];
   }
@@ -192,7 +211,8 @@ export function stageProblems(p, looks = () => [], drawn = {}) {
     ids.add(th.id);
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));
-    } else if (!isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is, drawn) ? ` (did you mean "${nearestThing(th.is, drawn)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    } else if (isPlaceName(th.is, drawn) && !isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is a place, not a thing to stand on a stage: make it the stage's place`);
+    else if (!isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is, drawn) ? ` (did you mean "${nearestThing(th.is, drawn)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
     if (!Object.hasOwn(SPOTS, th.spot)) { problems.push(`${where}.spot must be one of: ${SPOT_NAMES.join(', ')}`); return; }
     if (th.up !== undefined && typeof th.up !== 'boolean') problems.push(`${where}.up must be true or false`);
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);
@@ -283,8 +303,9 @@ function ownProblems(th, where, max = OWN_MAX) {
  */
 export function drawingsProblems(drawn) {
   if (!isPlain(drawn)) return ['drawings must be drawings by name, such as { "bee": { "rows": ["..kk..", ".kyyk."] } }'];
-  const names = Object.keys(drawn), problems = [];
+  const names = Object.keys(drawn), problems = [], places = names.filter((name) => isPlaceDrawing(drawn[name]));
   if (names.length > DRAWN_MAX.count) problems.push(`drawings: a reel carries ${DRAWN_MAX.count} drawings at most, and this has ${names.length}`);
+  if (places.length > DRAWN_MAX.places) problems.push(`drawings: a reel carries ${DRAWN_MAX.places} places at most, and this has ${places.length} (${places.join(', ')})`);
   for (const name of names) {
     const where = `drawings.${name}`, d = drawn[name];
     if (!DRAWN_NAME.test(name)) problems.push(`drawings: "${name}" cannot be a drawing's name; use small letters, numbers and dashes, such as "honey-jar"`);
@@ -292,7 +313,8 @@ export function drawingsProblems(drawn) {
     else if (!isPlain(d)) problems.push(`${where} must be { "rows": [...] }, with "colours" for any letters of its own`);
     else {
       for (const key of Object.keys(d)) if (key !== 'rows' && key !== 'colours') problems.push(`${where}: a drawing takes rows and colours, not ${key}`);
-      problems.push(...ownProblems(d, where, DRAWN_MAX));
+      if (isPlaceDrawing(d)) problems.push(...ownProblems(d, where, PLACE_SIZE), ...(d.rows.some((r) => r.includes('.')) ? [`${where}: a place is behind everything, so none of it is see-through: give every "." a colour`] : []));
+      else problems.push(...ownProblems(d, where, DRAWN_MAX).map((problem) => problem.replace(/(rows must be 1 to \d+ rows of 1 to \d+ letters)/, `$1 (or, for a place, exactly ${PLACE_SIZE.rows} rows of ${PLACE_SIZE.cols})`)));
     }
   }
   return problems;
@@ -310,10 +332,37 @@ export function moveTimes(moves) {
 // ---------------------------------------------------------------------------------------
 // The places
 
-/** Draws the place `kind` behind the things; `moon` false leaves the night sky's own moon out, for a reel that brings one. */
-function place(t, px, kind, { moon = true } = {}) {
+/** Each run of one letter along each row of a place the reel brings, as [colour, x, y, w], worked out once a drawing. */
+const placeRuns = new WeakMap();
+
+/**
+ * Draws a place the reel brings (isPlaceDrawing) to fill the picture, one rectangle for each
+ * run of a colour along a row rather than one a pixel, as it is drawn every frame.
+ */
+function ownPlace(px, d) {
+  if (!placeRuns.has(d)) {
+    const runs = [], { scale: sc, x: x0, y: y0 } = PLACE_SIZE;
+    d.rows.forEach((row, j) => {
+      for (let i = 0; i < row.length;) {
+        let end = i + 1;
+        while (end < row.length && row[end] === row[i]) end++;
+        runs.push([d.colours?.[row[i]] || PALETTE[row[i]] || row[i], x0 + i * sc, y0 + j * sc, (end - i) * sc]);
+        i = end;
+      }
+    });
+    placeRuns.set(d, runs);
+  }
+  for (const [c, x, y, w] of placeRuns.get(d)) px.rect(c, x, y, w, PLACE_SIZE.scale);
+}
+
+/**
+ * Draws the place `kind` behind the things: one of PLACES, or one of the reel's own drawings
+ * (`drawn`) that is a place. `moon` false leaves the night sky's own moon out, for a reel that brings one.
+ */
+function place(t, px, kind, { moon = true, drawn = {} } = {}) {
   const { W, H } = px;
-  if (kind === 'night') {
+  if (Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind])) ownPlace(px, drawn[kind]);
+  else if (kind === 'night') {
     px.sky('#0b1220', '#2f5d8a'); px.stars(t); if (moon) px.moon(284, 24);
     px.hills('#1f3b5e', GROUND + 4, 22, 0, 2);
     px.rect('#142a45', 0, GROUND, W, H - GROUND);
@@ -515,6 +564,42 @@ export const PALE_BEHIND = {
   air: new Set(['office', 'surgery', 'shop', 'school', 'kitchen', 'cafe', 'park', 'station', 'outside', 'street', 'sea'])
 };
 
+/** How light a colour (#rgb or #rrggbb) is, as WCAG measures it, and how far apart two lightnesses are. */
+function lightness(colour) {
+  const hex = String(colour).replace('#', ''), full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+}
+const apart = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+/** Where a place the reel brings is pale behind a label (as PALE_BEHIND says of PLACES), worked out once a drawing. */
+const paleOwn = new WeakMap();
+
+/**
+ * Whether a label `where` ('ground' or 'air') is written in ink on place `kind`: where what lies
+ * behind it is pale. For one of the reel's own places, the middle lightness of the rows a label
+ * is written on, right across, decides it, as test/stage.test.js measures PALE_BEHIND: ink where it
+ * stands out at least twice as well as the label's light colour does.
+ */
+function paleBehind(kind, where, drawn) {
+  const d = Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind]) ? drawn[kind] : null;
+  if (!d) return PALE_BEHIND[where].has(kind);
+  if (!paleOwn.has(d)) {
+    const ink = lightness(INK), pale = {};
+    for (const [at, top, light] of [['ground', GROUND + 4, CREAM], ['air', AIR + 3, LIGHT]]) {
+      const behind = [];
+      for (let j = Math.floor((top - PLACE_SIZE.y) / PLACE_SIZE.scale); j <= Math.floor((top + 9 - PLACE_SIZE.y) / PLACE_SIZE.scale); j++) {
+        for (const letter of d.rows[j] ?? '') behind.push(lightness(d.colours?.[letter] || PALETTE[letter] || '#000000'));
+      }
+      behind.sort((a, b) => a - b);
+      const mid = behind[behind.length >> 1] ?? 0;
+      pale[at] = apart(mid, ink) >= 2 * apart(mid, lightness(light));
+    }
+    paleOwn.set(d, pale);
+  }
+  return paleOwn.get(d)[where];
+}
+
 /** The least gap between a label and the picture's edge. */
 const LABEL_MARGIN = 3;
 
@@ -562,7 +647,7 @@ export function drawStage(t, px, p, look = () => null, drawn = {}) {
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
   // a moon of the reel's own takes the sky's place, so there are never two
-  place(t, px, p.place, { moon: !p.things.some((th) => th.is === 'moon') });
+  place(t, px, p.place, { moon: !p.things.some((th) => th.is === 'moon'), drawn });
 
   // behind the things: streams and waves
   p.moves.forEach((m, i) => {
@@ -609,7 +694,7 @@ export function drawStage(t, px, p, look = () => null, drawn = {}) {
     if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never below the picture
     lines.forEach((line, i) => {
       const half = px.textW(line, size) / 2, x = Math.round(px.clamp(th.x, LABEL_MARGIN + half, px.W - LABEL_MARGIN - half));
-      if (PALE_BEHIND[th.up ? 'air' : 'ground'].has(p.place)) px.text(line, x, y + i * size, size, INK, 'center', LIGHT);
+      if (paleBehind(p.place, th.up ? 'air' : 'ground', drawn)) px.text(line, x, y + i * size, size, INK, 'center', LIGHT);
       else px.text(line, x, y + i * size, size, th.up ? LIGHT : CREAM, 'center', INK);
     });
   }

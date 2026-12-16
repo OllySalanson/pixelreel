@@ -11,6 +11,7 @@ import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
+import { PLACE_SIZE, PLACES } from '../src/stage.js';
 import { markdownHtml, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
 import { bareCss, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
@@ -676,6 +677,23 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual([ready.state, ready.drawing, ready.missing], ['ready', undefined, undefined]);
     assert.deepEqual((await reels.reel(made.id)).drawings, kept.drawings, 'the finished reel carries its bee, so it plays anywhere');
     assert.deepEqual(asked, []);
+  });
+
+  it('stands a stage in a place from the bank, and one nobody has drawn in the plain, noting it for the lists', async () => {
+    const FIELD = Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 49 ? 'b' : i === 49 ? 'k' : 'g').repeat(PLACE_SIZE.cols));
+    const store = freshStore(), lines = [];
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank([bee, { name: 'farmyard', group: 'places', says: 'a farm', words: ['farm'], rows: FIELD }])), log: (line) => lines.push(line) });
+    const at = (place) => { const raw = bees([{ id: 'b', is: 'bee', spot: 'left' }]); raw.scenes[0].picture.place = place; return raw; };
+    const made = await reels.create(at('Farm'));
+    const kept = await reels.reel(made.id);
+    assert.equal(kept.scenes[0].picture.place, 'farmyard');
+    assert.deepEqual(kept.drawings, { farmyard: { rows: FIELD }, bee: { rows: BEE, colours: { W: '#dff3ff' } } }, 'the reel carries its place, so it plays anywhere');
+    assert.equal(made.missing, undefined);
+    const lost = await reels.create(at('moon base'));
+    assert.equal((await reels.reel(lost.id)).scenes[0].picture.place, 'plain');
+    assert.deepEqual(lost.missing, ['moon base'], 'a place nobody has drawn is counted with what the bank lacked');
+    assert.ok(lines.includes(`${lost.id}: no place called moon-base, so its stage is plain`), lines.join('\n'));
+    await reels.idle();
   });
 
   it('draws a thing the bank lacks while the reel is recorded, and keeps it for the next reel', async () => {
@@ -1388,12 +1406,19 @@ describe('the service over HTTP', async () => {
       assert.match(slot.description, /^An icon must show the very thing its label names/);
     }
     assert.equal(icons.properties.items.items.properties.icon.enum.length, ICON_NAMES.length, 'and every icon is still offered');
+    // a stage is in one of the player's places or one of the picture bank's, which the service hands the reel
+    const place = pictures.find((p) => p.title === 'stage').properties.place;
+    assert.deepEqual(place.enum.slice(0, Object.keys(PLACES).length - 1), Object.keys(PLACES).filter((name) => name !== 'plain'));
+    assert.ok(['laboratory', 'sports-stadium', 'courtroom'].every((name) => place.enum.includes(name)), 'the bank\'s places among them');
+    assert.equal(place.enum.at(-1), 'plain', 'and plain last, for what happens nowhere in particular');
+    assert.match(place.description, /laboratory: A science laboratory: benches of flasks and test tubes, and shelves of bottles\./);
     await client.close();
   });
 
   it('gives a guide with a finished reel in it, which is itself a good reel', async () => {
     // with the stage, its example is a stage reel, within the limits here
     const staged = formatGuide(), stageExample = JSON.parse(staged.slice(staged.indexOf('{"format"')));
+    assert.match(staged, /^- place: where it happens, one of: home \(.*; laboratory \(A science laboratory: benches of flasks and test tubes, and shelves of bottles\);.*; plain \(A plain dark blue, for things that have no place\)\.$/m, 'the bank\'s places are offered beside the player\'s');
     assert.deepEqual(stageExample, EXAMPLE_STAGE_REEL);
     assert.deepEqual(limitProblems(reelFromData(stageExample), stageExample), []);
     assert.ok(stageExample.scenes.filter((s) => s.picture.type === 'stage').length >= stageExample.scenes.length / 2, 'most of its scenes are a stage');

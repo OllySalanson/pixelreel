@@ -5,7 +5,7 @@
 import { HAIRS, ICON_NAMES, PERSON_ICONS, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } from './pictures.js';
 import { PALETTE } from './palette.js';
 import { PEOPLE, THINGS, WEARS } from './library.js';
-import { CAST, DRAWN_MAX, MARKS, MOVES, OWN_MAX, PLACES, SIZES, SPOTS, STAGE_MAX } from './stage.js';
+import { CAST, DRAWN_MAX, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX } from './stage.js';
 import { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } from './reel.js';
 import { TRANSITIONS } from './transitions.js';
 
@@ -165,7 +165,7 @@ const DRAWN = { type: 'string', pattern: '^[a-z][a-z0-9-]{0,39}$', description: 
 
 /** The fields of a stage picture, as a schema: stage.js is the final word. */
 const STAGE_SCHEMAS = {
-  place: { enum: Object.keys(PLACES), description: Object.entries(PLACES).map(([name, says]) => `${name}: ${says}`).join(' ') },
+  place: { anyOf: [{ enum: Object.keys(PLACES) }, DRAWN], description: `${Object.entries(PLACES).map(([name, says]) => `${name}: ${says}`).join(' ')} Or one of the reel's own drawings that is a place (${PLACE_SIZE.cols} by ${PLACE_SIZE.rows}).` },
   things: {
     type: 'array',
     minItems: 1,
@@ -260,7 +260,7 @@ export function reelSchema() {
       },
       drawings: {
         type: 'object',
-        description: 'Drawings of the reel\'s own, by name, for things the library does not have: a thing on a stage is one by naming it in "is", and a move sends one by naming it in "what". Draw each once here, and use it in every scene that needs it.',
+        description: `Drawings of the reel's own, by name, for things the library does not have: a thing on a stage is one by naming it in "is", and a move sends one by naming it in "what". Draw each once here, and use it in every scene that needs it. A drawing exactly ${PLACE_SIZE.cols} by ${PLACE_SIZE.rows}, with nothing see-through, is a place instead: a stage is in it by naming it in "place" (${DRAWN_MAX.places} at most).`,
         maxProperties: DRAWN_MAX.count,
         propertyNames: { pattern: DRAWN.pattern },
         additionalProperties: {
@@ -268,7 +268,13 @@ export function reelSchema() {
           additionalProperties: false,
           required: ['rows'],
           properties: {
-            rows: { type: 'array', minItems: 1, maxItems: DRAWN_MAX.rows, items: { type: 'string', minLength: 1, maxLength: DRAWN_MAX.cols }, description: `Rows of palette letters (as a sprite's), up to ${DRAWN_MAX.cols} by ${DRAWN_MAX.rows}, every row the same length, outlined in k.` },
+            rows: {
+              anyOf: [
+                { type: 'array', minItems: 1, maxItems: DRAWN_MAX.rows, items: { type: 'string', minLength: 1, maxLength: DRAWN_MAX.cols } },
+                { type: 'array', minItems: PLACE_SIZE.rows, maxItems: PLACE_SIZE.rows, items: { type: 'string', minLength: PLACE_SIZE.cols, maxLength: PLACE_SIZE.cols, pattern: '^[^.]*$' } }
+              ],
+              description: `Rows of palette letters (as a sprite's), up to ${DRAWN_MAX.cols} by ${DRAWN_MAX.rows}, every row the same length, outlined in k; or for a place, exactly ${PLACE_SIZE.cols} by ${PLACE_SIZE.rows}, none of it see-through.`
+            },
             colours: KIND_SCHEMAS.colours
           }
         }

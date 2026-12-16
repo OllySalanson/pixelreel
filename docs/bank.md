@@ -67,6 +67,35 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
 `get_reel` hands a reel back without these pictures, as it was written, so a reel that is
 changed and sent again gets them afresh.
 
+## Places
+
+The player has sixteen places of its own (`PLACES` in `src/stage.js`): a kitchen, a street,
+a park. A question about an experiment needs a laboratory, one about a match a stadium, one
+about a trial a courtroom, so the bank holds places too: the `places` group, drawn from what
+a study of a thousand real questions asked for most (December 2026).
+
+A place is a picture as big as the whole scene: 107 pixels across and 61 down
+(`PLACE_SIZE`), at the one pixel size, with nothing see-through and 8 colours of its own at
+most. Its row 49 is the ground the things stand on, its floor is kept plain so their labels
+can be read, and what says which place it is sits high on the wall and at the edges, where
+nothing stands in front of it. A reel carries it as one of its `"drawings"`, as it carries a
+bee, and names it as its stage's `place` ([scenes.md](scenes.md)); a reel carries 4 at most.
+
+Whoever writes a reel is offered every place the bank has drawn beside the player's own, by
+name and what it is (`bankPlaces`, read into the guide and `make_reel`'s list of places in
+`service/mcp.mjs`), and the critic may move a stage to one. The service looks a place up
+apart from things (`findPlace`), each by words of its own, since one word may name both: a
+football pitch is a pitch to stand on a stage, and a stadium to be in. A place nobody has
+drawn is never drawn while a reel waits, as a thing is: its stage is `plain`, and the name
+is noted with what the bank lacked, so the lists can follow what people ask for.
+
+Places go in as every picture does (below), with a brief of their own (`brief --group
+places`) and one more sheet, `sheet tray.jsonl --staged`, that shows each place as a scene
+with people and things standing in it and their labels, to see that what stands on it still
+stands out. The first twenty were drawn on 16 Dec 2026 in a Claude Code session on Olly's
+subscription, each as a small program that sets its pixels, and all twenty were known
+without their names.
+
 ## When the bank has no picture
 
 The service draws it (`service/drawer.mjs`), on its own Claude key, while Peter records:
@@ -202,6 +231,7 @@ other names for them is a change to `fill`, not to the lists.
     npm run bank -- todo                              # each group: listed, drawn, left
     npm run bank -- brief --group animals-land        # the brief, and the next names to draw
     npm run bank -- sheet --group animals-land --out animals.png
+    npm run bank -- sheet tray.jsonl --staged --out staged.png  # places, each as a scene with things in it
     npm run bank -- gave-up engine dish-rack          # names whoever drew could not make look like themselves
     npm run bank -- check                             # everything wrong with the bank
     npm run bank -- browse                            # every picture on one page (below)

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { AIR, DRAWN_MAX, drawingsProblems, GROUND, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
+import { AIR, DRAWN_MAX, drawingsProblems, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
 
@@ -273,6 +273,39 @@ describe('a reel\'s own drawings', () => {
     assert.ok(problems.some((p) => /"Hive" cannot be a drawing's name/.test(p)), problems.join('\n'));
   });
 
+  // a place the reel brings: as big as the whole picture, a pale sky over dark grass, every pixel a colour
+  const meadow = (sky = 'a', ground = 'g') => ({ rows: Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 49 ? sky : i === 49 ? 'k' : ground).repeat(PLACE_SIZE.cols)), colours: { a: '#cfe6f2' } });
+
+  it('may be a place for a stage to be in, as big as the whole picture, drawn behind its things', () => {
+    assert.ok(isPlaceDrawing(meadow()) && !isPlaceDrawing(bee));
+    assert.ok(isPlaceName('meadow', { meadow: meadow() }) && isPlaceName('park') && !isPlaceName('bee', { bee }));
+    assert.ok(!isThingName('meadow', { meadow: meadow() }), 'a place is no thing to stand on a stage');
+    assert.equal(nearestThing('meadows', { meadow: meadow(), bee }), null, 'nor offered as one');
+    const raw = told(hive({ place: 'meadow' }), { bee, meadow: meadow() });
+    assert.deepEqual(problemsOf(raw), []);
+    const g = fakeContext();
+    reelFromData(raw).scenes[0].draw(6, createKit(g));
+    const first = g.rects.findIndex((r) => r.c === '#cfe6f2'), wings = g.rects.findIndex((r) => r.c === '#dff3ff');
+    assert.deepEqual(g.rects[first], { x: PLACE_SIZE.x, y: PLACE_SIZE.y, w: PLACE_SIZE.cols * PLACE_SIZE.scale, h: PLACE_SIZE.scale, c: '#cfe6f2' }, 'each run of one colour along a row is one rectangle, from just off the top left corner');
+    assert.ok(first < wings, 'behind the bee');
+    assert.ok(!g.rects.some((r) => r.c === '#d8c49a'), 'and in place of the park, whose path is not drawn');
+  });
+
+  it('says what is wrong with a place: its size, a see-through pixel, too many, or standing it on a stage', () => {
+    assert.deepEqual(drawingsProblems({ meadow: meadow() }), []);
+    const hole = meadow(); hole.rows[3] = `.${hole.rows[3].slice(1)}`;
+    assert.deepEqual(drawingsProblems({ meadow: hole }), ['drawings.meadow: a place is behind everything, so none of it is see-through: give every "." a colour']);
+    const narrow = { rows: meadow().rows.map((row) => row.slice(1)), colours: { a: '#cfe6f2' } };
+    assert.match(drawingsProblems({ meadow: narrow })[0], new RegExp(`rows must be 1 to ${DRAWN_MAX.rows} rows of 1 to ${DRAWN_MAX.cols} letters \\(or, for a place, exactly ${PLACE_SIZE.rows} rows of ${PLACE_SIZE.cols}\\)`));
+    const five = Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((n) => [`meadow-${n}`, meadow()]));
+    assert.deepEqual(drawingsProblems(five), [`drawings: a reel carries ${DRAWN_MAX.places} places at most, and this has 5 (${Object.keys(five).join(', ')})`]);
+    assert.match(problemsOf(told(hive({ place: 'bee' }), { bee, meadow: meadow() }))[0], /picture\.place must be one of: home, .*plain, or one of this reel's own places \(meadow\)/);
+    assert.match(problemsOf(told(hive({ place: 'meadow' }), { bee }))[0], /picture\.place must be one of: home, .*plain$/);
+    const standing = told(hive({ things: [{ id: 'bee', is: 'meadow', spot: 'left' }, { id: 'flower', is: 'flowers', spot: 'right' }] }), { meadow: meadow() });
+    assert.match(problemsOf(standing)[0], /picture\.things\[0\]: "meadow" is a place, not a thing to stand on a stage: make it the stage's place/);
+    assert.deepEqual(stageProblems(hive({ place: 'meadow' }), () => [], { bee, meadow: meadow() }), []);
+  });
+
   it('is in the format\'s schema, where a thing may be one by name', () => {
     const schema = reelSchema(), stageOf = schema.$defs.picture.oneOf.find((p) => p.title === 'stage');
     assert.equal(schema.properties.drawings.type, 'object');
@@ -280,6 +313,11 @@ describe('a reel\'s own drawings', () => {
     const is = stageOf.properties.things.items.properties.is, what = stageOf.properties.moves.items.properties.what;
     assert.ok(is.anyOf[0].enum.includes('house') && what.anyOf[0].enum.includes('letter'), 'what the player has built in is still named');
     for (const field of [is, what]) assert.ok(new RegExp(field.anyOf[1].pattern).test('honey-jar') && !new RegExp(field.anyOf[1].pattern).test('Honey jar'));
+    const place = stageOf.properties.place;
+    assert.deepEqual(place.anyOf[0].enum, Object.keys(PLACES), 'and a place may be the player\'s or one the reel brings');
+    assert.ok(new RegExp(place.anyOf[1].pattern).test('sports-stadium'));
+    const rows = schema.properties.drawings.additionalProperties.properties.rows;
+    assert.deepEqual(rows.anyOf.map((shape) => [shape.minItems, shape.maxItems, shape.items.maxLength]), [[1, DRAWN_MAX.rows, DRAWN_MAX.cols], [PLACE_SIZE.rows, PLACE_SIZE.rows, PLACE_SIZE.cols]]);
   });
 });
 
@@ -302,5 +340,18 @@ describe('a stage label on its place', () => {
         assert.equal(PALE_BEHIND[where].has(place), inInk, `a label ${where === 'air' ? 'in the air' : 'on the ground'} in the ${place} reads ${inInk ? 'better in ink' : 'as well in cream'}`);
       }
     }
+  });
+
+  it('is in ink or cream on a place the reel brings by the same measure, read from its own pixels', () => {
+    // pale sky over dark grass, and the other way about
+    const place = (sky, ground) => ({ rows: Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 49 ? 'a' : i === 49 ? 'k' : 'f').repeat(PLACE_SIZE.cols)), colours: { a: sky, f: ground } });
+    const things = [{ id: 'g', is: 'phone', spot: 'left', label: 'On the ground' }, { id: 'u', is: 'cloud', spot: 'right', up: true, label: 'In the air' }];
+    const inks = (drawing) => {
+      const g = fakeContext();
+      createKit(g).picture({ type: 'stage', place: 'here', things, moves: [{ do: 'pulse', on: 'g' }] }, 5, { here: drawing });
+      return things.map((th) => g.texts.filter((t) => t.str === th.label).at(-1).c);
+    };
+    assert.deepEqual(inks(place('#e8f1f6', '#1f3d22')), ['#ebeac5', '#1a1a1a'], 'cream on dark grass, ink on a pale sky');
+    assert.deepEqual(inks(place('#14213d', '#d9c9a0')), ['#1a1a1a', '#fdf6e3'], 'ink on a sandy floor, light on a night sky');
   });
 });

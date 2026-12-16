@@ -123,6 +123,18 @@ describe('the bank browser (npm run bank -- browse)', () => {
     rmSync(join(dir, 'coverage.json'));
   });
 
+  it('marks a place, which the page shows as a whole scene, in tiles of its own size', () => {
+    const own = mkdtempSync(join(tmpdir(), 'pixelreel-browse-places-'));
+    try {
+      mkdirSync(join(own, 'names'));
+      writeFileSync(join(own, 'names', 'animals.jsonl'), lines([{ name: 'bee', says: 'a bee', words: [] }]));
+      writeFileSync(join(own, 'names', 'places.jsonl'), lines([{ name: 'farmyard', says: 'a farm', words: [] }]));
+      assert.deepEqual(bankView(own).things.map((thing) => [thing.name, thing.place]), [['bee', undefined], ['farmyard', true]]);
+    } finally {
+      rmSync(own, { recursive: true, force: true });
+    }
+  });
+
   it('listens on this computer only, on the next port when its own is taken', async () => {
     const taken = createServer();
     await new Promise((resolve) => taken.listen(0, '127.0.0.1', resolve));
