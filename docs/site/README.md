@@ -7975,3 +7975,18 @@ they were not checked by speech-to-text this time.
 | 1024 x 700, the biggest OpenDyslexic spaced widest: before (left), Next and Sound on cut by the screen's foot, and now (right), the whole player in sight. |
 | --- |
 | ![Two pictures of a reel's page, How to read your gas meter, its words and buttons beside its picture. Left, before: a bigger picture, Sound on over two lines, and Next and Sound on cut by the foot of the screen. Right, now: a smaller picture, the name on one line, Back, Play, Next and Sound on two by two, and the frame's foot in sight.](log/v388-player-fits-measured.jpg) |
+
+### Version 389
+
+- **On the narrowest phones a reel's keys keep their words inside them at every setting.**
+  Version 380 put each key's words inside its padding, all but one: in the biggest OpenDyslexic
+  spaced widest at 320, where the keys go two by two with their words on two lines, "Sound"
+  alone was 90 pixels in a room of 88 (flow round 1216c, Kai). Now such keys have a little less
+  room inside them at their sides on the narrowest phones (`.reel-keys.wordy`, 0.125rem in place
+  of 0.25rem): swept at all 27 settings at 320, 360 and 390, every key's words are inside its
+  padding. By eye it is one to three pixels; measured, it is the last key whose words ran into
+  its edge.
+
+| 320 x 700, the biggest OpenDyslexic spaced widest: a reel's keys, before (left) and now (right), "Sound" clear of its key's edge. |
+| --- |
+| ![Two pictures of a reel's keys on a narrow phone, Back, Play, Next and Sound on two by two, Sound on over two lines. Left, before: Sound reaching its key's right edge. Right, now: Sound with a little room at each side.](log/v389-sound-inside-key.jpg) |
