@@ -1649,7 +1649,8 @@ describe('make it right here, over HTTP', () => {
 
   it('turns away anything but a short request from its own page', async () => {
     const before = calls.length;
-    assert.equal((await fetch(`${local}/try`)).status, 405);
+    assert.equal((await fetch(`${local}/try`, { method: 'PUT' })).status, 405);
+    assert.deepEqual(await (await fetch(`${local}/try`)).json(), { paused: false }, 'read, it only says whether a reel can be asked for now');
     assert.equal((await ask('tea', { origin: 'https://elsewhere.example' })).status, 403);
     assert.equal((await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"about":"tea"}' })).status, 403, 'nor one that does not say where it is from');
     assert.equal((await ask('tea', { 'sec-fetch-site': 'cross-site' })).status, 403);
@@ -1700,9 +1701,14 @@ describe('make it right here, over HTTP', () => {
     logged.length = 0;
     answers = [new TryError(PAUSED_SAYS, { free: true, paused: true })];
     calls.length = 0;
+    // read before anything is asked: a reel can be made (the box says nothing as it comes)
+    const now = async () => { const res = await fetch(`${local}/try`); assert.equal(res.headers.get('cache-control'), 'no-store'); return res.json(); };
+    assert.deepEqual(await now(), { paused: false });
     const first = await (await ask('tea', from)).json();
     await server.written();
     await reels.idle();
+    // and now none can, so the box says so as it comes, before anything is written in it (notes.js); asking costs nothing
+    assert.deepEqual(await now(), { paused: true, error: PAUSED_SAYS });
     // the reel it was asked for fails, and its page is told none could be made, so it offers the ready ones (watch.js)
     const play = await (await fetch(`${local}/r/${first.id}/play.json`)).json();
     assert.deepEqual([play.state, play.error, play.paused], ['failed', PAUSED_SAYS, true]);
@@ -1716,6 +1722,7 @@ describe('make it right here, over HTTP', () => {
     assert.equal(logged.filter((line) => /no new reels for 10 minutes: the Claude API turned the service itself away/.test(line)).length, 1, 'said once in the log');
     // ten minutes on, the next asks Claude again: once the account is put right, reels are made again with nothing restarted
     pausedAt += 600_000;
+    assert.deepEqual(await now(), { paused: false });
     const again = await ask('a volcano', from);
     assert.equal(again.status, 200);
     await server.written();

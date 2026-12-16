@@ -698,6 +698,11 @@ pause too, so the first visitor after a start is told at once. The log says `try
 API turned the service itself away (<status>): ...` for each call so answered, and `try: no new
 reels for 10 minutes: ...` once a pause. After ten minutes the next reel asks Claude again, so
 once the account is put right reels are made again within ten minutes, with nothing restarted.
+While the pause holds, `GET /try` says so (`{ "paused": true, "error": PAUSED_SAYS }`, and
+`{ "paused": false }` otherwise, never kept by a browser), and every box that makes reels asks
+it as the page comes, so the line is said before anything is written in it, with Make it not
+gold (`startNotes` in `site/js/notes.js`): it costs nothing, and asks Claude nothing. The first
+visitor after a quiet spell still finds out on the reel's page, as nobody knows until Claude answers.
 The critic and the drawer, turned away the same way, let a reel go on as written, with plain
 cards where pictures were missing.
 
