@@ -1,4 +1,4 @@
-// Peter's pace: how fast a reel is read, chosen in Make it comfy (Slower, Usual, Quicker).
+// Peter's pace: how fast a reel is read, chosen in Easier reading (Slower, Usual, Quicker).
 // A player keeps time on a clock of its own, the reel's. Read slower, a second of the reel
 // takes longer than a second on the wall; the voice is played at the same rate, so the
 // pictures stay with the words. Nothing here touches the page, so Node can test it.

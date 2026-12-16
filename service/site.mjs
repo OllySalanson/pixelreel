@@ -94,7 +94,7 @@ const QUIET = {
 - Google is never sent anything you wrote or said, a reel's words or title, or the link to a reel.
 - Google Analytics keeps a cookie on your device, to tell one visit from another. It is never
   used for adverts. In Europe outside the UK, there is no cookie.
-- To stop the counting, choose Off under Count my visits, in Make it comfy. If your browser
+- To stop the counting, choose Off under Count my visits, in Easier reading. If your browser
   is set to "Do not track", or to Global Privacy Control, it is never counted.
 - Google's own privacy policy says what Google does with what it counts.
 - Apart from Google Analytics, it loads nothing from anywhere else.`
@@ -318,20 +318,24 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
 
 /**
  * The steps of making a reel (STEPS in site/js/reels.js), for under the picture of a reel being made, over the player's
- * buttons while they are switched off (site.css): each a small picture, and its word, which only the step it is at shows.
- * watch.js moves `aria-current` on as the making does.
+ * buttons while they are switched off (site.css): each a small picture with its word under it, and a tick for a step that
+ * is done, which site.css shows in place of its picture. watch.js moves `aria-current` and `data-done` on as the making does.
  */
 export function stepsHtml(at = 0) {
-  return `<ol class="reel-steps" aria-label="Making it">${STEPS.map(([name, word], i) => `<li data-step="${name}"${i === at ? ' aria-current="step"' : i < at ? ' data-done' : ''}>${keyIcon(STEP_ICONS[name])}<span>${word}</span></li>`).join('')}</ol>`;
+  return `<ol class="reel-steps" aria-label="Making it">${STEPS.map(([name, word], i) => `<li data-step="${name}"${i === at ? ' aria-current="step"' : i < at ? ' data-done' : ''}>${keyIcon(STEP_ICONS[name])}${keyIcon(STEP_ICONS.done, 'ico-done')}<span>${word}</span></li>`).join('')}</ol>`;
 }
 
-/** The steps' pictures: a page of words, a pencil, a microphone, a picture and Play. */
+/**
+ * The steps' pictures: a page of words, a pencil, a speaker (not a microphone, which the box under it has), a picture, and a
+ * flag at the end, not Play, which a fresh marker would have pressed (16 Dec 2026); and the tick a step done shows instead.
+ */
 const STEP_ICONS = {
   read: ['XXXXXXX...', 'X.....XX..', 'X.XXX.XXX.', 'X........X', 'X.XXXXXX.X', 'X........X', 'X.XXXXX..X', 'X........X', 'X.XXXXXX.X', 'X........X', 'XXXXXXXXXX'],
   write: ['.......XX.', '......XXXX', '.....XXXX.', '....XXXX..', '...XXXX...', '..XXXX....', '.XXXX.....', '.XXX......', 'XXX.......', 'XX........'],
-  record: ['...XXXX...', '...XXXX...', '...XXXX...', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX..XX..XX', 'XXX....XXX', '.XXXXXXXX.', '....XX....', '..XXXXXX..'],
+  voice: ['....X.....', '...XX...X.', '..XXX.X..X', 'XXXXX..X.X', 'XXXXX..X.X', 'XXXXX..X.X', 'XXXXX..X.X', '..XXX.X..X', '...XX...X.', '....X.....'],
   draw: ['XXXXXXXXXX', 'X........X', 'X.XX.....X', 'X.XX..X..X', 'X....XXX.X', 'X...XXXXXX', 'X..XXXXXXX', 'X.XXXXXXXX', 'XXXXXXXXXX'],
-  play: ['XX........', 'XXXX......', 'XXXXXX....', 'XXXXXXXX..', 'XXXXXXXXXX', 'XXXXXXXX..', 'XXXXXX....', 'XXXX......', 'XX........']
+  ready: ['XXXXXXXXXX', 'XXXXXXXXX.', 'XXXXXXXX..', 'XXXXXXXXX.', 'XXXXXXXXXX', 'XX........', 'XX........', 'XX........', 'XX........', 'XX........'],
+  done: ['..........', '........XX', '.......XXX', '......XXX.', 'XX...XXX..', 'XXX.XXX...', '.XXXXX....', '..XXX.....', '...X......', '..........']
 };
 
 /** A line under a reel's picture as its sentences, each kept whole where it fits (wholeSentences), as watch.js says the wait's. */
@@ -344,10 +348,10 @@ const wholeHtml = (line) => wholeSentences(line).map((sentence) => `<span class=
 const waitRoom = (who) => [...waitingWords(who).map(wholeHtml), ...[READY, ROOM, STILL].map((words) => escapeHtml(words))];
 
 /** A small picture for a key with no word on it: `rows` of pixels ('X' is one), drawn in the colour of the words round it. */
-function keyIcon(rows) {
+function keyIcon(rows, more = '') {
   let d = '';
   rows.forEach((row, y) => { for (const run of row.matchAll(/X+/g)) d += `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`; });
-  return `<svg class="ico" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+  return `<svg class="ico${more ? ` ${more}` : ''}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 }
 
 /**
@@ -380,7 +384,7 @@ const HOW = {
     reel: 'site-how-here',
     steps: [
       ['Ask for a reel', 'Type a question, or paste a link or a whole letter. Nothing to sign up for.', ['/#make', 'Make one now']],
-      ['Wait a minute', 'Claude writes the scenes. Peter reads them out.'],
+      ['Wait a minute', 'Claude writes the scenes. Our storyteller reads them out.'],
       ['Press play', 'It plays right here. Send the link to anyone you like.']
     ],
     aside: 'Use Claude? Add Pixel Reel to it, and ask for a reel in any chat too. <a href="/claude">Show me how</a>'
@@ -489,8 +493,9 @@ export function notesHtml(first = false, { shown = false, draws = false, again =
 /** The picture for {{icon:name:scale}} (an everyday icon) or {{sprite:name:scale}} (one of the site's own). */
 function art(kind, name, scale, values = {}) {
   // {{player:empty}} is for the script to fill in; {{player:named}} too, but it says the page's reel's name (`reeltitle`, already made safe) from the start, so the title is the same before and after
-  // a made reel's page drawn while the reel is made keeps room in its words for all the wait may say (`reelwho` reads it)
-  const waiting = name === 'named' && ['queued', 'writing', 'recording'].includes(values.reelstate) ? { state: values.reelstate, who: values.reelwho || 'Peter' } : null;
+  // a made reel's page drawn while the reel is made keeps room in its words for all the wait may say (`reelwho` reads it:
+  // a narrator chosen by name, or nobody, for the usual voice)
+  const waiting = name === 'named' && ['queued', 'writing', 'recording'].includes(values.reelstate) ? { state: values.reelstate, who: values.reelwho || null } : null;
   // and it is drawn with its buttons off unless the page says its reel is made: one being made, or that could not be.
   // One made already keeps room, out of sight, for words as long as a scene's longest, as the player keeps it (`held`):
   // the page holds none of its words, and drawn with only its first line it grew a line as its script put them in,
@@ -498,6 +503,7 @@ function art(kind, name, scale, values = {}) {
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', draws: values.draws === 'on', again: values.againshown });
+  if (kind === 'peek') return peekHtml(name);
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
   return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4 });
@@ -505,9 +511,9 @@ function art(kind, name, scale, values = {}) {
 
 /**
  * Puts `values` where `text` says {{name}}, pixel art where it says {{icon:name:scale}} or
- * {{sprite:name:scale}}, a player where it says {{player:reel-name}}, and the box where it
- * says {{mynotes:next}} ({{mynotes:first}} on the home page). A name with no value is left as
- * it is, to be noticed.
+ * {{sprite:name:scale}}, a player where it says {{player:reel-name}}, the box where it
+ * says {{mynotes:next}} ({{mynotes:first}} on the home page), and an example playing beside it
+ * where it says {{peek:reel-name}}. A name with no value is left as it is, to be noticed.
  */
 const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
   (name ? art(key, name, scale, values) : key in values ? values[key] : all));
@@ -639,6 +645,26 @@ export function postersHtml({ links = false, except = null } = {}) {
 }
 
 /**
+ * {{peek:name}}: on a computer, beside the box at the top of the home page, example `name` as a poster whose picture plays
+ * the whole reel through once, with no sound, so that the first screen shows what comes back (all three markers of the
+ * flow round marked the first screen down for showing no reel, 15 Dec 2026). Pressed, it plays over the page with its
+ * sound, as any poster does (theatre.js). It is a reel made already, so playing it costs nothing, and the reel to watch
+ * first, which the page asks for anyway. Phones keep the box alone, as Olly chose (site.css), and never draw it.
+ */
+export function peekHtml(name) {
+  // it says it is an example where a poster says what kind of reel it is: a fresh marker took "Your pension letter" for
+  // their own, and its kind, A letter, in the kind's teal, for a link (16 Dec 2026)
+  const { scene } = EXAMPLES.find((reel) => reel.name === name), title = reelTitle(name), kind = 'An example';
+  return `<div class="hero-peek">
+      <button class="poster" type="button" data-reel="${name}" aria-label="${escapeHtml(posterName(title, kind, 'About a minute'))}">
+        <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-whole data-hover width="960" height="540" aria-hidden="true"></canvas>
+        <span class="poster-title">${escapeHtml(title)}</span>
+        <span class="poster-meta"><span class="poster-kind">${kind}</span><span data-length="${name}">About a minute</span></span>
+      </button>
+    </div>`;
+}
+
+/**
  * The QR code a page shows where it says {{name}}: made only for a page that asks for it,
  * and nothing at all for an address too long to make one of (site/js/qr.js says how long),
  * where the page goes without (site.css hides the words that went with it).
@@ -676,7 +702,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, links.here === 'on' ? { ownhref: '/#make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
   Object.assign(links, reelFoot(links));
   // what the press kit says Pixel Reel is, and what it needs: Claude, unless the website makes reels itself
-  const reelIs = 'it comes back as a pixel reel: a short pixel-art cartoon with one idea in each scene, big plain captions, and a warm narrator called Peter.';
+  const reelIs = 'it comes back as a pixel reel: a short pixel-art cartoon with one idea in each scene, big plain captions, and a warm British storyteller.';
   Object.assign(links, links.here === 'on'
     ? { pressabout: `Pixel Reel is free. Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
@@ -783,7 +809,7 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
     counting,
     path: `/watch/${name}`,
     title: `${title} - Pixel Reel`,
-    description: `${endsItself(title) ? title : `${title}.`} A pixel reel: a short cartoon with a warm voice. Press Play, and Peter will read it to you.`,
+    description: `${endsItself(title) ? title : `${title}.`} A pixel reel: a short cartoon with a warm voice. Press Play, and our storyteller will read it to you.`,
     image: `${baseUrl}/watch/${name}/card.png`,
     imagealt: reelPictureAlt(title),
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,

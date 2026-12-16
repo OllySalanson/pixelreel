@@ -1,4 +1,4 @@
-// Wakes the website up: the players, the theatre, the scenery and pictures, Make it comfy, the menu,
+// Wakes the website up: the players, the theatre, the scenery and pictures, Easier reading, the menu,
 // the box that writes what to say to Claude (or makes the reel), the list of reels made here,
 // the page a shared reel is watched on, what makes it an app on a phone, and counting visits where the service says to. Without it the pages still read and link.
 import { startAloud } from './aloud.js';

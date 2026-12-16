@@ -480,7 +480,7 @@ The visitor is taken to the reel's own page straight away, and waits there with 
 watch. The service asks Claude to write the scenes through the Claude API after it has
 answered, and the page says what is being done and how far along it is: a sign ("Writing",
 then "Recording"), a bar that fills, and one plain sentence ("Writing it: 3 scenes so far.",
-then "Peter is reading it aloud: scene 4 of 6."). Claude's reply is read as it is written,
+then "Pixel Reel is adding the voice: scene 4 of 6."). Claude's reply is read as it is written,
 so the page has the reel's name and a count of its scenes long before it is finished. When
 the voice is recorded, the reel plays there. If it cannot be made, the page says
 why in plain words, and "Try something else" leads back to the box, with the words that were
@@ -1269,7 +1269,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
   `ad_personalization` are denied, Google signals off). Analytics cookies are allowed, except
   in the EEA and Switzerland (`ASK_FIRST`), where the site asks nobody, so Google gets
   cookieless pings only. A browser with Do Not Track or Global Privacy Control is not counted
-  at all, and anyone can switch it off in Make it comfy (Count my visits, kept on the device).
+  at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device).
 - **The events**, with `page` (which page) on each:
 
 | Event | When | Params |

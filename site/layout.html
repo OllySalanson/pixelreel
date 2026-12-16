@@ -52,7 +52,8 @@
     <a class="top-menu" href="#more" data-open="menu">Menu</a>
     <a class="btn btn-gold top-make" href="/#make"><span>Make<span class="top-make-what"> a<span class="top-make-more"> pixel</span> reel</span><span class="top-make-now"> now</span></span></a>
     <!-- Add to Claude is in the menu and at the foot, not the bar: it made people think they needed Claude (the site flow report, 11 Dec 2026) -->
-    <button class="top-comfort" type="button" data-open="comfort" aria-haspopup="dialog" aria-label="Make it comfy: change how this site looks"><span class="aa" aria-hidden="true">Aa</span></button>
+    <!-- Aa with the dialog's own words, Easier reading, one over the other where there is less room (site.css): alone, nobody knew what it was (15 Dec 2026), and Make it comfy was vague (16 Dec 2026) -->
+    <button class="top-comfort" type="button" data-open="comfort" aria-haspopup="dialog" aria-label="Easier reading: change how this site looks"><span class="aa" aria-hidden="true">Aa</span><span class="top-comfort-words" aria-hidden="true"><span>Easier</span> <span>reading</span></span></button>
   </div>
 </header>
 
@@ -88,7 +89,7 @@
 <dialog class="comfort" id="comfort" aria-labelledby="comfort-title">
   <form method="dialog" class="comfort-in">
     <div class="comfort-head">
-      <h2 id="comfort-title">Make it comfy</h2>
+      <h2 id="comfort-title"><span>Easier reading</span></h2>
       <button class="btn btn-paper btn-small" value="close">Done</button>
     </div>
     <p class="comfort-lead">Change how this site looks and sounds, to suit you. It is remembered on this device only.</p>
@@ -136,7 +137,7 @@
       <legend>Press words to hear them</legend>
       <label><input type="radio" name="aloud" value="off" checked><span>Off</span></label>
       <label><input type="radio" name="aloud" value="on"><span>On</span></label>
-      <p class="pick-note">Press any words on the site, and they are read to you. In your device's own voice, not Peter's.</p>
+      <p class="pick-note">Press any words on the site, and they are read to you. In your device's own voice, not our storyteller's.</p>
     </fieldset>
 
     <fieldset class="pick">
@@ -184,7 +185,7 @@
       <a href="/how#questions">{{icon:question:3}}<span>Questions</span></a>
       <a href="/yours">{{icon:book:3}}<span>Your reels</span></a>
       <a href="/app" data-not-app>{{icon:phone:3}}<span>Add to your phone</span></a>
-      <button type="button" data-open="comfort"><span class="aa" aria-hidden="true">Aa</span><span>Make it comfy</span></button>
+      <button type="button" data-open="comfort"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
       <a href="/claude">{{icon:plug:3}}<span>Add to Claude</span></a>
     </nav>
   </div>

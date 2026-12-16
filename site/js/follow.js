@@ -1,5 +1,5 @@
 // Following the words. When every word the narrator says is written under the picture (the
-// sound is off, or "Every word" is chosen in Make it comfy), the sentence being said is
+// sound is off, or "Every word" is chosen in Easier reading), the sentence being said is
 // marked as it is said, so a reader keeps their place without hunting for it. A recording
 // does not say when each sentence starts, so it is worked out: each sentence is given a
 // share of the line's time in proportion to its letters. That is near enough for a

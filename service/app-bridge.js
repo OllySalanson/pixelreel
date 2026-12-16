@@ -92,7 +92,7 @@
   /** What to show while a reel is not ready yet: [heading, words]. */
   function waiting(state) {
     if (state.state === 'queued') return [t('turn'), t('turnWords')];
-    if (state.lines) return [t('recording'), t('read', { who: state.narrator ?? 'Peter', done: state.recorded, of: state.lines })];
+    if (state.lines) return [t('recording'), t('read', { done: state.recorded, of: state.lines })];
     return [t('recording'), t('soon')];
   }
 

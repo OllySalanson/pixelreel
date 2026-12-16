@@ -28,7 +28,7 @@ Pixel Reel stands on the shoulders of some generous people.
   to read. By Bonnie Shaver-Troup, Thomas Jockin and the Lexend Project Authors.
 - **[Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/)**, by the Braille
   Institute, and **[OpenDyslexic](https://opendyslexic.org/)**, by Abbie Gonzalez, are the
-  other letters you can pick in Make it comfy.
+  other letters you can pick in Easier reading.
 - **Orange Kid**, the pixel letters in the reels, is by Ray Larabie of
   [Typodermic Fonts](https://typodermicfonts.com/) (CC0).
 

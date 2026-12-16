@@ -632,7 +632,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
   });
   box.addEventListener('input', grown);
-  // and it is measured again when its width or its letters change (the screen is turned, Make it comfy, a font arriving)
+  // and it is measured again when its width or its letters change (the screen is turned, Easier reading, a font arriving)
   if (typeof ResizeObserver === 'function') new ResizeObserver(grow).observe(form);
   new MutationObserver(grow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
   document.fonts?.ready.then(grow);

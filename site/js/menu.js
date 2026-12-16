@@ -1,6 +1,6 @@
 // The menu: where the bar across the top has no room for its links (a phone, or big letters),
 // boot.js lets go of them and a Menu button takes their place. It opens them as a list of big
-// rows, with Make it comfy and, last, the way to add Pixel Reel to Claude.
+// rows, with Easier reading and, last, the way to add Pixel Reel to Claude.
 /**
  * Whether a link leads to the page someone is on: the same page, and not to a part of it (a
  * link to "/#examples" or to the box, "/#make", leads somewhere on the home page, which is not
@@ -44,7 +44,7 @@ export function lineUpRows(list) {
 
 /**
  * A line under a panel's head once anything has gone under it: the head stays at the top as the panel scrolls (site.css,
- * .comfort-head), Make it comfy's and the menu's. Said by this rather than by the scroll itself in the styles, as less
+ * .comfort-head), Easier reading's and the menu's. Said by this rather than by the scroll itself in the styles, as less
  * motion, when asked, stops every animation there, and this is not one.
  */
 export function lineUnderHead(dialog) {
@@ -70,7 +70,7 @@ export function startMenu(page = document) {
   }
   // Anything pressed in it closes it, and so does a press on the dimmed page beside it. A
   // link to a part of this page would otherwise scroll there behind it. It listens on the
-  // way down, so that it has closed before Make it comfy opens.
+  // way down, so that it has closed before Easier reading opens.
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog || e.target.closest('a, button')) dialog.close();
   }, true);

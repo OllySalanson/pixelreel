@@ -6,7 +6,7 @@
 // words after "?" or "#". A made reel is counted by its topic (one word the writer chose from
 // a fixed list), how many scenes it has and which drawings the library was missing.
 // Nothing is counted for anyone whose browser asks not to be tracked, or who switched counting
-// off in Make it comfy; and nothing in a browser cookie is used for adverts (consent mode).
+// off in Easier reading; and nothing in a browser cookie is used for adverts (consent mode).
 // The top half touches no page, so Node can test it.
 
 /** Where a visitor's "do not count me" is kept, on their own device. */
@@ -128,7 +128,7 @@ export function firstTime(id) {
   }
 }
 
-/** The switch in Make it comfy: shown only where visits are counted, and it is the visitor's to keep. */
+/** The switch in Easier reading: shown only where visits are counted, and it is the visitor's to keep. */
 function startSwitch(id) {
   const part = document.querySelector('[data-needs-count]');
   if (!part) return;

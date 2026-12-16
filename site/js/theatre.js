@@ -98,7 +98,7 @@ export function startHearing() {
       try {
         const { reel, clipFor } = await loadReel(button.dataset.hear);
         audio.src = clipFor(reel.scenes[0]).url;
-        audio.playbackRate = rateOf(document.documentElement.dataset.pace);   // at the pace chosen in Make it comfy
+        audio.playbackRate = rateOf(document.documentElement.dataset.pace);   // at the pace chosen in Easier reading
         await audio.play();
         // Stop is shorter: the button keeps its width while it says it, so nothing beside or under it moves
         // (beside the radio, the button after it came up beside Stop, and all under them 40 pixels with it)

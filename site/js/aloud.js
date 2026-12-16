@@ -1,4 +1,4 @@
-// Press words to hear them: a choice in Make it comfy. With it on, a press on any heading,
+// Press words to hear them: a choice in Easier reading. With it on, a press on any heading,
 // paragraph or line of the site reads it aloud, in the device's own voice (the reels keep
 // Peter's), and a press on a question reads the question and its answer. A second press,
 // or anything else that starts to talk, stops it. Sound still only ever starts on a press.
@@ -234,7 +234,7 @@ export function startAloud() {
     if (wholePage) { wholePage = false; label(); }   // a press on some words takes over from the whole page
     aloud.say(found.words, found.block);
   });
-  // Choosing it, in Make it comfy or with a button on the page, says so aloud, so it is plain
+  // Choosing it, in Easier reading or with a button on the page, says so aloud, so it is plain
   // at once that it works; switching it off stops it. (A choice is always a press.)
   let was = on();
   addEventListener('comfort', () => {

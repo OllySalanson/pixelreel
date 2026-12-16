@@ -301,7 +301,7 @@ export const OWN_NAMES = { english: 'English', french: 'Français', german: 'Deu
  */
 export function languageOf(asked, offered = []) {
   if (asked === undefined || asked === null || asked === '' || asked === 'english') return null;
-  if (typeof asked !== 'string' || !offered.includes(asked)) throw new TryError('Peter cannot read that language here. Choose another.');
+  if (typeof asked !== 'string' || !offered.includes(asked)) throw new TryError('Our storyteller cannot read that language here. Choose another.');
   return asked;
 }
 
