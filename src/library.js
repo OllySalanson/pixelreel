@@ -255,7 +255,7 @@ export const WEARS = {
   firefighter: { C: '#2b2b33', T: '#2b2b33', A: '#f2e12b', add: ['stripe'], hat: 'helmet', says: 'a firefighter', who: ['firefighter', 'fireman', 'firewoman'] },
   postie: { C: '#d63a3a', T: '#1f2d4a', A: '#1f2d4a', Z: '#7a4a24', add: ['sash', 'bag'], hat: 'cap', says: 'someone delivering the post or parcels', who: ['postman', 'postwoman', 'postal', 'post', 'mail', 'delivery', 'courier'] },
   'school-uniform': { C: '#24476b', T: '#5a5f6a', A: '#d63a3a', add: ['tie'], says: 'a pupil at school', who: ['pupil', 'student', 'school', 'schoolboy', 'schoolgirl', 'schoolchild'] },
-  'winter-coat': { C: '#2f5a8f', A: '#2b3a52', Z: '#264a78', gloves: 'A', add: ['coat', 'sleeves', 'gloves', 'quilted', 'fur-hood'], says: 'someone out in the cold', who: ['winter', 'cold', 'snow', 'arctic', 'polar', 'ski', 'skier', 'parka'] },
+  'winter-coat': { C: '#6b7a3a', A: '#3a3a2a', Z: '#55622e', gloves: 'A', add: ['coat', 'sleeves', 'gloves', 'quilted', 'fur-hood'], says: 'someone out in the cold', who: ['winter', 'cold', 'snow', 'arctic', 'polar', 'ski', 'skier', 'parka'] },
   'sports-kit': { C: '#d63a3a', T: '#f4f4ee', add: ['shorts'], says: 'someone playing sport, in red', who: ['footballer', 'football', 'soccer', 'player', 'athlete', 'sport'] },
   cap: { A: '#1f4e9c', hat: 'cap', says: 'everyday clothes and a cap', who: ['cap', 'casual'] },
   'sun-hat': { hat: 'sun-hat', says: 'everyday clothes and a sun hat: summer, a festival, the beach', who: ['sun hat', 'summer', 'beach', 'tourist', 'holiday'] },
@@ -263,7 +263,8 @@ export const WEARS = {
   camouflage: { C: '#6b7a3a', T: '#6b7a3a', U: '#3a2f24', A: '#454f26', Z: '#a08f5c', add: ['trousers', 'sleeves', 'camo'], hat: 'army-helmet', says: 'a soldier', who: ['soldier', 'army', 'military', 'troops'] },
   'royal-robe': { C: '#6a2a8a', A: '#f4f4ee', add: ['robe', 'sleeves', 'ermine'], hat: 'crown', says: 'a king or a queen', who: ['king', 'queen', 'royal', 'royalty', 'monarch', 'prince', 'princess', 'emperor', 'empress'] },
   armour: { C: '#a9b3bf', T: '#a9b3bf', U: '#6f7a88', A: '#6f7a88', Z: '#d63a3a', gloves: 'A', add: ['trousers', 'sleeves', 'gloves', 'plates', 'emblem', 'helm'], hat: 'plume', says: 'a knight, or a soldier long ago', who: ['knight', 'armour', 'armor', 'medieval', 'warrior'] },
-  judge: { C: '#2b2b33', A: '#f4f4ee', add: ['robe', 'sleeves', 'bands', 'wig'], says: 'a judge', who: ['judge'] },
+  judge: { C: '#b02a30', A: '#f4f4ee', add: ['robe', 'sleeves', 'bands', 'wig'], says: 'a judge', who: ['judge', 'justice'] },
+  barrister: { C: '#24242c', T: '#3a404c', A: '#f4f4ee', add: ['coat', 'sleeves', 'bands', 'short-wig'], says: 'a barrister in court, for the prosecution or the defence', who: ['barrister', 'lawyer', 'prosecutor', 'prosecution', 'defence', 'counsel', 'advocate', 'attorney', 'solicitor'] },
   officer: { C: '#1f2d4a', T: '#1f2d4a', A: '#ffcc4d', add: ['trousers', 'sleeves', 'buttons'], hat: 'officer-cap', says: 'a pilot, a ship\u2019s captain or an officer in uniform', who: ['pilot', 'captain', 'officer', 'admiral', 'navy', 'naval', 'sailor'] },
   habit: { C: '#6b4a2a', A: '#d8c8a0', add: ['robe', 'sleeves', 'belt', 'hood'], says: 'a monk or a nun', who: ['monk', 'nun', 'friar'] },
   referee: { C: '#f4f4ee', T: '#1a1a1a', A: '#1a1a1a', add: ['stripes'], says: 'a referee', who: ['referee', 'umpire', 'ref'] },
@@ -273,7 +274,7 @@ export const WEARS = {
   'ancient-robe': { C: '#e0d2b0', A: '#9a4a2a', U: '#7a4a24', add: ['robe', 'sleeves', 'sash'], says: 'someone in ancient or Bible times', who: ['ancient', 'biblical', 'bible', 'roman', 'greek', 'shepherd', 'robe'] },
   'racing-suit': { C: '#d63a3a', T: '#d63a3a', A: '#f4f4ee', gloves: 'k', add: ['trousers', 'sleeves', 'gloves', 'stripe', 'crash-helmet'], says: 'a racing driver', who: ['racing', 'racer', 'race', 'driver', 'formula', 'f1', 'motorcyclist', 'biker'] },
   superhero: { C: '#1f4e9c', T: '#1f4e9c', U: '#d63a3a', A: '#d63a3a', Z: '#ffcc4d', gloves: 'A', add: ['trousers', 'sleeves', 'gloves', 'emblem', 'mask', 'cape'], says: 'a superhero', who: ['superhero', 'hero'] },
-  'period-dress': { C: '#2f4a3a', A: '#f4f4ee', Z: '#c8a46a', add: ['gown', 'sleeves', 'collar'], hat: 'bonnet', says: 'someone from long ago, such as the 1800s, in a long dress', who: ['victorian', '1800s', '19th century', 'edwardian', 'tudor', 'pioneer', 'puritan', 'pilgrim', 'historical', 'period', 'olden', 'noblewoman'] },
+  'period-dress': { C: '#2f4a3a', A: '#f4f4ee', Z: '#c8a46a', add: ['gown', 'sleeves', 'collar'], hat: 'bonnet', says: 'someone from long ago, such as the 1800s, in a long dress', who: ['victorian', '1800s', '19th century', 'edwardian', 'tudor', 'pioneer', 'puritan', 'pilgrim', 'historical', 'period', 'olden', 'old-fashioned', 'noblewoman'] },
   graduate: { C: '#2b2b33', Z: '#2b2b33', add: ['robe', 'sleeves'], hat: 'mortarboard', says: 'a graduate', who: ['graduate', 'graduation', 'academic', 'professor'] },
   wizard: { C: '#4a2f8a', A: '#ffcc4d', add: ['robe', 'sleeves', 'stars'], hat: 'pointed', says: 'a witch or a wizard', who: ['wizard', 'witch', 'sorcerer', 'sorceress', 'mage', 'magician'] },
   prisoner: { C: '#ff7a1a', T: '#ff7a1a', add: ['trousers', 'patch'], says: 'a prisoner', who: ['prisoner', 'inmate', 'convict', 'prison', 'jail'] },
@@ -291,7 +292,7 @@ export const WEARS = {
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
 const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'sleeves', 'gloves', 'coat', 'stripe', 'stripes', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'tie', 'apron', 'straps',
   'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'bands', 'cravat', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'veil', 'mask', 'cape'];
+  'wig', 'short-wig', 'veil', 'mask', 'cape'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -373,7 +374,8 @@ function enclose(b, { shell, rim = null, glass = null, window = 'face', hair = f
       if (!inside(i, j) || shows(i, j) || (hair && rows[i][j] === 'H')) continue;
       const face = i >= w0 && i <= w1 && j >= faceL && j <= faceR;
       const outer = rim && (!inside(i - 1, j) || !inside(i, j - 1) || !inside(i, j + 1));
-      rows[i][j] = outer ? rim : face ? (glass ?? shell) : shell;
+      // an outline has no face to show: what it wears shows a dark opening where its face would be, unless it has glass
+      rows[i][j] = outer ? rim : face ? (glass ?? (faceLetters === 'F' ? 'k' : shell)) : shell;
     }
   }
 }
@@ -509,6 +511,7 @@ const PART = {
     put(b, b.mouthRow - 1, mid, 'A');
   },
   veil(b) {
+    if (b.faceLetters === 'F') return;   // round an outline's pale head, it is only a fringe of black and white
     for (const i of range(b.top, b.firstTop + 4)) {
       const [l, r] = span(b.rows[i], 'SkRHCFw');
       put(b, i, l - 1, 'w', '.'); put(b, i, r + 1, 'w', '.');
@@ -521,6 +524,12 @@ const PART = {
       if (i < eyeRow && (rows[i][j] === 'S' || rows[i][j] === 'F')) rows[i][j] = 'w';
     }
     for (const i of range(eyeRow - 1, mouthRow + 2)) for (const j of [faceL - 1, faceR + 1]) put(b, i, j, (i - eyeRow) % 2 === 0 ? 'e' : 'w', '.HS');
+  },
+  // a barrister's wig: white over the top of the head, with a grey roll at each side
+  'short-wig'(b) {
+    const { rows, top, eyeRow, faceL, faceR } = b;
+    for (const i of range(top, eyeRow)) for (const j of range(0, b.width)) if ('HSF'.includes(rows[i][j]) && !moustache(b, i, j)) rows[i][j] = 'w';
+    for (const i of [eyeRow - 1, eyeRow]) for (const j of [faceL - 1, faceR + 1]) put(b, i, j, i === eyeRow ? 'e' : 'w', '.H');
   },
   mask(b) { const { rows, eyeRow, faceL, faceR } = b; for (const j of range(faceL, faceR + 1)) rows[eyeRow][j] = rows[eyeRow][j] === 'k' ? 'w' : 'k'; },
   cape(b) {

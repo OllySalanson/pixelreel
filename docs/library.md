@@ -8,6 +8,26 @@ The library is what the player can draw with nothing handed to it. Everything el
 might need (a bee, a tea bag, a wind turbine) is in the picture bank, which a reel carries its
 pictures from: [bank.md](bank.md).
 
+## What people wear
+
+A person's `wears` (45 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig and
+a referee's stripes) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
+nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
+helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
+whichever person wears it (`personRows`). So a new outfit fits every person, a child, an older
+person and the faceless outline too, and their own skin, hair and face stay theirs. Each says
+whom it is for (`says`, in the writer's guide) and the words for them (`who`).
+
+`npm run library -- outfits` draws them as numbered pages, two people to an outfit and no names,
+and with `--look` shows those pages to Claude Sonnet on Olly's login (never the website's key),
+which says who each person is; an outfit is known when the answer names it or one of its `who`
+words, as a bank picture is. `--only spacesuit,judge` and `--people older-woman,boy` choose
+which. On 16 Dec 2026 all 45 were known on a woman and a man, 43 on an older woman and a boy,
+and 39 on the outline and a girl, where most misses were a child in a grown-up's job; a run
+differs from the last by two or three. Look at the pages too: a reader who knows an outfit can
+still miss a fault in it, and a fresh reader of whole reels found one no blind look could (the
+judge and the barristers were one black figure on the outline, so the judge is in red).
+
 ## Every day: the day book
 
 Every reel made, by the connector or the website, gets a line in the day book
