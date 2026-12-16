@@ -7880,3 +7880,23 @@ they were not checked by speech-to-text this time.
 | The end of a reel its visitor made: before (left two: a 390 x 844 phone, a 1366 x 650 laptop) and now (right two: the same sizes), each a different reel. |
 | --- |
 | ![Four pictures of a reel's end. Before, on a phone and a laptop: That is your reel., Send it and Make another over the picture, and under it the reel's name over blank words. Now, on a phone: under the name, Purring doesn't always mean happy. From your question. On a laptop: VAT registration starts above 90,000 pounds in twelve months. From your question.](log/v384-what-it-taught.jpg) |
+
+### Version 385
+
+- **While the voice is added, the wait says in how many seconds the reel can play.** After
+  Claude has written a reel, its page said "Pixel Reel is adding the voice. Not long now." for 10
+  to 20 seconds, with nothing to say how long; a fresh marker wanted a time (flow round 1216c).
+  Now it says "Pixel Reel is adding the voice: ready in about 20 seconds.", then 15, 10 and "a
+  few seconds". Before the first line has its voice, the service goes by how long the last few
+  reels' first lines took (the middle of the last five, `Reels.firstLineIn`), less the wait so
+  far; after it, by the recorder's own pace, as it works out when a reel can start playing
+  (`secondsToStart` in `service/ahead.mjs`, beside `staysAhead`). Where neither can say (the first
+  reel after a restart, or a recorder slower than it was), it says "Not long now." as before. The
+  words are no longer than the room already kept under the picture, and give way to the old ones
+  where they would take a line more. On the flow stand at a third of live's pace, on the page's
+  own clock: 20, 15, 10, a few seconds, then it played. Marked by a fresh marker, before and now:
+  Speed 2 to 4, and Tia and Gwen would each rather have now.
+
+| The wait while the voice is added: before (left two: a 390 x 844 phone, a 1366 x 650 laptop) and now (right two: the same sizes), each a different reel. |
+| --- |
+| ![Four pictures of a reel's page while it is made, Reelie at an easel and the steps Read, Write, Voice, Draw, Ready under it. Before: Pixel Reel is adding the voice. Not long now. Now: Pixel Reel is adding the voice: ready in about 20 seconds, on the phone, and about 25 seconds on the laptop.](log/v385-ready-in-seconds.jpg) |

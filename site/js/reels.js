@@ -117,6 +117,14 @@ export const wholeSentences = (line) => sentencesOf(line).map((sentence) => sent
  * (4 of 5, over 3 for each of the others). A narrator the visitor chose by name is named as theirs
  * ("Pixel Reel is adding Anna’s voice"), and "Not long now." goes where there is no room for it.
  */
+/** A wait of `seconds`, as the wait says it: "a few seconds", "about 15 seconds" (to the next five), "about 2 minutes". */
+export function secondsWords(seconds) {
+  if (seconds <= 5) return 'a few seconds';
+  if (seconds <= 55) return `about ${together(`${Math.ceil(seconds / 5) * 5} seconds`)}`;
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return minutes === 1 ? 'about a minute' : `about ${together(`${minutes} minutes`)}`;
+}
+
 export function waitingFor(play, waited = 0, shown = 0) {
   // whose voice it is given: the service names a narrator chosen by name, never the usual one
   const named = typeof play.narrator === 'string' && /^[A-Z][a-z]{1,15}$/.test(play.narrator) ? `${play.narrator}’s voice` : null;
@@ -151,11 +159,16 @@ export function waitingFor(play, waited = 0, shown = 0) {
       // and at three quarters the bar, which never goes back, stood still from there until more than half the lines had
       // their voice, while the words counted "scene 2 of 6" under it; three of three fresh markers took it for stuck
       // (flow round 1216c, Jade, Sean and Priti)
-      if (!known) return { sign: 'RECORDING', words: `${adding}. Not long now.`, part: 0.5 };
+      // in how many seconds it can be played, where the service can say (`readyIn`: by the recorder's pace, or before the
+      // first line by how long the last few reels' took): "Not long now." alone left a fresh marker wanting a time (flow
+      // round 1216c). Never where it would be longer than the room kept for a scene's words
+      const soon = play.readyIn > 0 ? `${adding}: ready in ${secondsWords(play.readyIn)}.` : '', timed = soon.length < ROOM.length ? soon : '';
+      if (!known) return { sign: 'RECORDING', words: timed || `${adding}. Not long now.`, ...(timed ? { plain: `${adding}. Not long now.` } : {}), part: 0.5 };
       // "Not long now." where the room kept for a scene's words has it, as it has for the usual voice (not "Charles’s"); and
       // `plain`, the words without it, the room the wait keeps (waitingWords), said where it would take a line more (watch.js)
       const counted = `${adding}: scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, reassured = `${counted} Not long now.`;
-      return { sign: 'RECORDING', words: reassured.length < ROOM.length ? reassured : counted, plain: counted, part: 0.5 + 0.5 * done / play.lines };
+      // the count where the time would take a line more (watch.js)
+      return { sign: 'RECORDING', words: timed || (reassured.length < ROOM.length ? reassured : counted), plain: counted, part: 0.5 + 0.5 * done / play.lines };
     }
     default:
       return { sign: 'ONE MOMENT', words: `Trying to reach ${together('Pixel Reel.')} One moment.`, part: null };

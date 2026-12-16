@@ -546,7 +546,10 @@ For a page that is waiting, `/r/<id>/play.json` gives the reel's `state` (`writi
 `queued`, `recording` and `ready`, or `failed` with an `error`) and how far it has got:
 `written` (scenes so far, with the reel's `title` once Claude has written it) while it is
 being written, `ahead` (jobs before it) while it is queued, and `recorded` of `lines` while
-Peter records. How far the writing has got is kept in memory only (`Reels.note`).
+Peter records, with `readyIn`, in how many seconds it can be played, where the service can say:
+before the first line, how long the last few reels' first lines took less the wait so far
+(`Reels.firstLineIn`, kept in memory only), and after it, by the recorder's pace
+(`secondsToStart` in `service/ahead.mjs`). How far the writing has got is kept in memory only (`Reels.note`).
 A reel that was still being written when the service restarted is marked `failed`, since
 nothing would ever finish it.
 

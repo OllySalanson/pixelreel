@@ -25,7 +25,7 @@ import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
-import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, READY_SENT, readyWords, ROOM, showOf, SOUND_KEPT, soundKeptOff, STEPS, stepOf, STILL, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, STEPS, stepOf, STILL, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -1010,6 +1010,15 @@ describe('waiting for a reel that is being made', () => {
     // picture went up 31 pixels as the reel began (flow round, 16 Dec 2026)
     assert.equal(told[4], 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.');
     assert.deepEqual(waitingFor({ state: 'recording', lines: 12, recorded: 11 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.', part: 0.5 + 0.5 * 11 / 12 });
+    // and in how many seconds it may be played, where the service can say: "Not long now." alone left a fresh marker
+    // wanting a time (flow round 1216c); the count where it would take a line more
+    assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 1, readyIn: 12 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: ready in about 15\u00a0seconds.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 2 of 6.', part: 0.5 + 0.5 / 6 });
+    assert.equal(waitingFor({ state: 'recording', lines: 6, recorded: 1, readyIn: 3, narrator: 'Charles' }).words, 'Pixel\u00a0Reel is adding Charles’s voice: ready in a few seconds.');
+    assert.deepEqual(['1', '5', '6', '55', '56', '89', '91', '150'].map((n) => secondsWords(Number(n))), ['a few seconds', 'a few seconds', 'about 10\u00a0seconds', 'about 55\u00a0seconds', 'about a minute', 'about a minute', 'about 2\u00a0minutes', 'about 3\u00a0minutes']);
+    assert.ok(waitingFor({ state: 'recording', lines: 12, recorded: 1, readyIn: 150, narrator: 'Charles' }).words.length < ROOM.length, 'never longer than the room kept for a scene\'s words');
+    // before the first line, as long as the last few reels' first lines took, less the wait so far (Reels.firstLineIn)
+    assert.deepEqual(waitingFor({ state: 'recording', readyIn: 14 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: ready in about 15\u00a0seconds.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice. Not long now.', part: 0.5 });
+    assert.deepEqual(waitingFor({ state: 'recording' }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice. Not long now.', part: 0.5 }, 'and where the service cannot say, as before');
     const said2 = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(said2, /if \(plain !== text && ownHeight\(words\) > Math\.max\(0, \.\.\.\[\.\.\.words\.parentElement\.children\]\.filter\(\(p\) => p !== words && !p\.hasAttribute\('data-hush'\)\)\.map\(ownHeight\)\) \+ 0\.5\) show\(plain\);/);
     assert.ok(told.every((words) => words.length <= 61 && words.length < ROOM.length), told.join(', '));

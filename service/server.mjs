@@ -175,6 +175,9 @@ async function handleReel(req, res, id, rest, context) {
     const early = status.state === 'recording' ? await reels.early(id) : null;
     if (early) Object.assign(play, { reel: early.reel, clips: early.clips.map(clipAt), guesses: early.guesses, playable: early.playable });
     if (early?.drawing) play.drawing = early.drawing;   // it could be played but for the pictures still being drawn for it: how many
+    // or not yet for its voice: in how many seconds it could be, as the recorder's pace says, or before its first line, as the last few reels' took
+    const soon = early ? early.readyIn : status.state === 'recording' ? reels.firstLineIn(status) : null;
+    if (soon) play.readyIn = soon;
     // while it is written, how many scenes so far, and its name once it has one; while it waits its turn, how many jobs are before it
     if (status.state === 'writing' || status.state === 'queued') Object.assign(play, reels.progress(id));
     // and for the reel's own page, which says which it has drawn (?seen=, the mark of the pictures it has, or nothing): the

@@ -33,3 +33,26 @@ export function staysAhead(lines, pace, { spent = 0, margin = MARGIN } = {}) {
   }
   return true;
 }
+
+/**
+ * How many seconds from now a player could start and not catch the recorder up, as staysAhead
+ * reckons it: 0 if it could start now. Null where nothing can be promised: no line is recorded,
+ * so there is no pace to go by, or the recorder is overdue with the line in hand. The wait says
+ * it ("ready in about 10 seconds", waitingFor in site/js/reels.js), where it said only "Not long
+ * now." and a fresh marker wanted a time (flow round 1216c).
+ */
+export function secondsToStart(lines, pace, { spent = 0, margin = MARGIN } = {}) {
+  if (!lines.length || !lines[0].ready) return null;
+  if (lines.every((line) => line.ready)) return 0;
+  if (!(pace > 0) || !Number.isFinite(pace)) return null;
+  let playAt = 0, readyAt = -Math.max(0, spent), most = 0;
+  for (const line of lines) {
+    if (!line.ready) {
+      readyAt += line.seconds * pace * margin;
+      if (readyAt < 0) return null;   // it should have been done by now
+      most = Math.max(most, readyAt - playAt);
+    }
+    playAt += (Math.max(MIN_SCENE_MS, line.seconds * 1000) + GAP_MS) / 1000;
+  }
+  return most;
+}
