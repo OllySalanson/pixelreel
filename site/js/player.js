@@ -101,6 +101,9 @@ function fitSteps(steps) {
   }
 }
 
+/** What a name the page gives while a reel is made is measured beside: a length, whose room is kept beside it though none shows yet (min-width, site.css). */
+const LENGTH_ROOM = '0:00';
+
 /**
  * Of the times a reel `total` milliseconds long shows while it plays, "0:00 / 0:47" to "0:47 / 0:47",
  * the one that takes most room by `width`: the pixel font's figures are not all one width ("0:11 / 0:47"
@@ -867,10 +870,10 @@ export class ReelPlayer {
    * one shown.) What room is spare goes after the words, as it does while a reel is made.
    * Each name is measured beside the time it is shown with: the reel's own beside its length, as
    * before Play and at the end; a scene's beside the widest of the times it may have; and the names
-   * the page gave it while the reel was made beside none. Measured beside the time as it happened
-   * to be, what was asked for, on one line while the reel was made, took two beside "0:05 / 0:47",
-   * and leaving full screen, which measures again, moved everything under the picture down 37
-   * pixels (round 112, 1280 x 800).
+   * the page gave it while the reel was made beside the room a length takes, kept for it though none
+   * is shown yet. Measured beside the time as it happened to be, what was asked for, on one line
+   * while the reel was made, took two beside "0:05 / 0:47", and leaving full screen, which measures
+   * again, moved everything under the picture down 37 pixels (round 112, 1280 x 800).
    */
   holdCaption() {
     const cap = this.title.parentElement, reel = this.show?.reel;
@@ -895,7 +898,7 @@ export class ReelPlayer {
         measure([reel.title], clockTime(total));
         measure(reel.scenes.map((scene, i) => `${i + 1}. ${scene.title}`), widestTime(total, widthIn(this.time)));
       }
-      measure(this.names, '');
+      measure(this.names, LENGTH_ROOM);
       return { most, named };
     };
     const beside = tallest(), named = beside.named;
@@ -903,6 +906,11 @@ export class ReelPlayer {
     // A name three lines tall beside its time has the whole width, with the time under it, where
     // that takes less room: with the biggest letters on a phone, "3. Read / left / to right" beside
     // "0:19 / 0:39" (round P11 on a phone, Maureen). On two lines it stays beside it, as everywhere.
+    // So does a name the page gave while the reel was made, which has the room of a time beside it
+    // (min-width, site.css), and the room under it for one: kept beside, a long name's room while
+    // Claude wrote (LONG_NAME) was 40 pixels more than the reel's own, with the time under them, and
+    // everything under the picture went up as it began (320 x 700, the biggest letters: flow round
+    // 1216b, Kai).
     this.title.textContent = 'x';
     if (named > 2.5 * this.title.getBoundingClientRect().height) {
       cap.classList.add('time-under');
