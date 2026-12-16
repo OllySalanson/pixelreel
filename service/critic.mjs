@@ -11,6 +11,7 @@ import { reelFromData } from '../src/format.js';
 import { pictureProblems } from '../src/pictures.js';
 import { ReelError } from '../src/reel.js';
 import { SPOTS } from '../src/stage.js';
+import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { drawScenes } from './frames.mjs';
 import { laidOut } from './layout.mjs';
 import { formatGuide } from './mcp.mjs';
@@ -140,11 +141,14 @@ export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRet
         for (const frame of scene.frames) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: frame.toBuffer('image/png').toString('base64') } });
       });
       content.push({ type: 'text', text: `${checks.length ? `The free checks found:\n- ${checks.join('\n- ')}\n\n` : ''}The reel, as JSON:\n${JSON.stringify(raw)}` });
-      const messages = [{ role: 'user', content }], took = { in: 0, out: 0 };
+      const messages = [{ role: 'user', content }];
+      let took = null, answered = '';
       let faults = [], mended = null, problems = [], wishes = [];
       for (let round = 1; round <= 2; round++) {
-        const response = await client.messages.create({ model, max_tokens: 12000, output_config: { effort }, system: CRITIC, messages });
-        took.in += response.usage.input_tokens; took.out += response.usage.output_tokens; took.model = response.model;
+        // the same words for every reel, kept to hand by the API (cached.mjs) for an hour, not five minutes: on the live site a
+        // third of the critic's looks came between five minutes and an hour after the one before (its log, 22 Nov to 16 Dec 2026)
+        const response = await client.messages.create({ model, max_tokens: 12000, output_config: { effort }, system: keptToHand(CRITIC, AN_HOUR), messages });
+        took = addedUsage(took, response.usage); answered = response.model;
         const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
         const reply = replyJson(text);
         if (round === 1) faults = Array.isArray(reply.faults) ? reply.faults.filter((f) => typeof f === 'string') : [];
@@ -158,7 +162,7 @@ export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRet
         messages.push({ role: 'assistant', content: text }, { role: 'user', content: `Those pictures have problems. Fix every one, changing pictures only, and reply with the whole JSON again:\n- ${problems.join('\n- ')}` });
       }
       const kept = mended && problems.length ? `, all but ${problems.length === 1 ? 'one picture' : 'some pictures'} that would not do (${problems.slice(0, 3).join('; ')})` : '';
-      log(`critic: ${id} ${took.in} tokens in, ${took.out} out (${took.model}); ${faults.length} faults${faults.length && !mended ? `, but its pictures would not do (${problems.slice(0, 3).join('; ')}), so the reel stays as it was` : kept}`);
+      log(`critic: ${id} ${tokensIn(took)} tokens in, ${took.output_tokens} out (${answered})${keptSays(took)}; ${faults.length} faults${faults.length && !mended ? `, but its pictures would not do (${problems.slice(0, 3).join('; ')}), so the reel stays as it was` : kept}`);
       return { raw: mended ?? raw, faults, wishes };
     } catch (err) {
       log(`critic: ${id} could not look: ${err.message}`);

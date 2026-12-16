@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { apart, benchProblems, cents, drawerCents, kindsOf, readRun, sourceOf, tokensFrom, topicNames } from '../scripts/bench.mjs';
+import { apart, benchProblems, cents, kindsOf, readRun, sourceOf, tokensFrom, topicNames, usageCents } from '../scripts/bench.mjs';
 import { drawScenes, pacedForPeter, sceneSeconds } from '../service/frames.mjs';
 import { EXAMPLE_REEL } from '../service/mcp.mjs';
 import { told } from './told.js';
@@ -20,10 +20,14 @@ test('the bench reads the tokens from the writer\'s log and prices them', () => 
   assert.deepEqual(tokens, { in: 4710, out: 1200 });
   assert.equal(cents('claude-sonnet-5-5', { in: 1e6, out: 0 }), 200);
   assert.equal(cents('claude-opus-5-5', { in: 0, out: 1e6 }), 2000);
-  assert.equal(drawerCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2)', 'drawer: a look at bee, 500 tokens in, 10 out (claude-sonnet-5-5)', 'drawer: bee not drawn: a brand', 'try: text, 100 tokens in, 3 out (x)']), 5.3,
-    'each of the drawer\'s lines at the price of the model it names');
-  assert.equal(drawerCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2), 2000 of them read back and 0 newly kept to hand']), 3.6, 'what the API kept to hand is read back for a fortieth');
-  assert.equal(drawerCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2), 0 of them read back and 2000 newly kept to hand']), 5.6, 'and keeping it costs a quarter more, once');
+  assert.equal(usageCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2)', 'drawer: a look at bee, 500 tokens in, 10 out (claude-sonnet-5-5)', 'drawer: bee not drawn: a brand']), 5.3,
+    'each line at the price of the model it names');
+  assert.equal(usageCents(['try: text, 10000 tokens in, 1000 out']), 3, 'and one that names none at the price of the model it was asked of');
+  assert.equal(usageCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2), 2000 of them read back and 0 newly kept to hand']), 3.6, 'what the API kept to hand is read back for a fortieth on Fable');
+  assert.equal(usageCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2), 0 of them read back and 2000 newly kept to hand']), 5.6, 'and keeping it costs a quarter more, once');
+  // the writer's line has what was kept before the model; the critic's keeps its words for an hour, which costs twice
+  assert.equal(usageCents(['try: notes, 10000 tokens in, 1000 out, 8000 of them read back and 0 newly kept to hand (claude-sonnet-5-5)']), 1.5, 'a twentieth on Sonnet');
+  assert.equal(usageCents(['critic: abc 10000 tokens in, 1000 out (claude-sonnet-5-5), 0 of them read back and 5000 newly kept to hand for an hour; 0 faults']), 4, 'kept for an hour at twice the price');
 });
 
 test('the bench says what the service would say of a reel, and which pictures it chose', () => {

@@ -11,6 +11,7 @@ import { PALETTE } from '../src/palette.js';
 import { DRAWN_MAX } from '../src/stage.js';
 import { EFFORTS } from '../site/js/given.js';
 import { namesIt, pictureFaults, trimmed } from './bank.mjs';
+import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { replyJson } from './try.mjs';
 
 /** How much drawing a reel is given: none (only pictures there are already), quick, or careful. The page that offers the choice reads the same list (site/js/given.js). */
@@ -96,12 +97,11 @@ export function createDrawer({ client = new Anthropic({ timeout: 60_000, maxRetr
       // a request declined on safety grounds is offered to a fallback model before it is given up on
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
       // the same words for every picture, marked so the API may keep them to hand between pictures
-      system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
+      system: keptToHand(system),
       messages
     });
     // what the model was told is the same every time, so the API keeps it to hand, and reading it back costs a fortieth
-    const read = response.usage.cache_read_input_tokens ?? 0, kept = response.usage.cache_creation_input_tokens ?? 0;
-    log(`drawer: ${name}, ${response.usage.input_tokens + read + kept} tokens in, ${response.usage.output_tokens} out (${response.model})${read || kept ? `, ${read} of them read back and ${kept} newly kept to hand` : ''}`);
+    log(`drawer: ${name}, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}`);
     if (response.stop_reason === 'refusal') return { no: 'Claude would not draw it' };
     const said = text(response);
     let reply;
