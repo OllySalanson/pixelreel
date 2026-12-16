@@ -501,15 +501,26 @@ describe('the button that makes the reel, above a phone\'s keyboard', () => {
     assert.equal(clearOfKeyboard({ ...phone, head: 0, viewTop: 40, boxTop: 300, makeBottom: 500 }), 101, 'a view the browser has moved down the page counts from where it is');
     assert.equal(clearOfKeyboard(), 0);
   });
-  it('is asked for only while the line has the keyboard and a keyboard is up: when it comes, and when the line grows', () => {
+  it('is asked for only while the line has the keyboard: when a phone\'s keyboard comes, and when the line grows, on a computer too', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.ok(KEYBOARD_LEAST >= 100 && KEYBOARD_LEAST <= 200, 'more than a browser\'s own bar, less than any keyboard');
-    assert.match(notes, /if \(!view \|\| document\.activeElement !== box \|\| view\.height > innerHeight - KEYBOARD_LEAST\) return;/);
+    assert.match(notes, /if \(!view \|\| document\.activeElement !== box\) return;/);
+    assert.match(notes, /if \(!grew && view\.height > innerHeight - KEYBOARD_LEAST\) return;/, 'the view growing smaller moves the page only for a keyboard');
     assert.match(notes, /if \(getComputedStyle\(make\)\.visibility === 'hidden'\) return;/, 'not for a button kept out of sight');
     assert.match(notes, /if \(by\) scrollBy\(\{ top: by, behavior: calm\(\) \? 'auto' : 'smooth' \}\);/, 'at once where less motion is asked for');
-    assert.match(notes, /view\?\.addEventListener\('resize', aboveKeyboard\);/);
-    assert.match(notes, /box\.addEventListener\('input', \(\) => \{ if \(box\.offsetHeight > tall\) aboveKeyboard\(\); tall = box\.offsetHeight; \}\);/);
-    assert.ok(notes.indexOf('    grow();\n    if (box.selectionEnd') < notes.indexOf('if (box.offsetHeight > tall) aboveKeyboard();'), 'asked after the line has grown');
+    assert.match(notes, /view\?\.addEventListener\('resize', \(\) => makeInSight\(\)\);/);
+    assert.match(notes, /const grown = \(\) => \{ if \(box\.offsetHeight > tall\) makeInSight\(\{ grew: true \}\); tall = box\.offsetHeight; \};/);
+    assert.match(notes, /box\.addEventListener\('input', grown\);/);
+    assert.ok(notes.indexOf('    grow();\n    if (box.selectionEnd') < notes.indexOf("box.addEventListener('input', grown);"), 'asked after the line has grown');
+    // a paragraph pasted anywhere on the page (Ctrl and V on a laptop) is put in the line by the page, with no input to hear
+    const put = notes.slice(notes.indexOf('  function put('), notes.indexOf('  // A phone\'s keyboard lies over'));
+    assert.ok(put.indexOf('grow();') < put.indexOf('grown();'), 'put in by the page, the line is measured, then the button kept in sight');
+  });
+  it('keeps the button in sight on a computer when a pasted paragraph grows the line past the foot of the screen', () => {
+    // flow round of 16 Dec 2026, Aisha: a shop's paragraph pasted in at 1366 by 650 left Make it at 643 to 687
+    const laptop = { viewTop: 0, viewHeight: 650, head: 72 };
+    assert.equal(clearOfKeyboard({ ...laptop, boxTop: 411, makeBottom: 687 }), 45, 'its foot, and a little air, above the foot of the screen');
+    assert.equal(clearOfKeyboard({ ...laptop, boxTop: 404, makeBottom: 600 }), 0, 'in sight already, as at 1280 by 800: nothing moves');
   });
 });
 
