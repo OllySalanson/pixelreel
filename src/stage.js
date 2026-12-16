@@ -638,6 +638,7 @@ function pose(t, th, things) {
       if (th.top + out.dy + th.h < 0 || th.x + out.dx + th.w / 2 < 0 || th.x + out.dx - th.w / 2 > 320) out.shown = false;
     } else if (e.do === 'break') {
       out.broken = clamp01(since / (LASTS.crack + LASTS.shatter));
+      if (th.up && since > LASTS.crack) out.labelled = false;   // its pieces fall to the ground, and its label is not left in the sky
     } else if (e.do === 'shake' || e.do === 'hit') {
       const long = e.do === 'hit' ? 0.6 : LASTS.shake, now = e.again ? since % (long * 2) : since;
       if (now < long) { out.dx += jitter(3, 1); out.dy += jitter(1, 2); out.shaking = true; }
@@ -943,8 +944,8 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
     if (m.do === 'launch' && behind && th.pose.shown !== false) {
       const plane = th.w > th.h * 1.3, climbing = since > (plane ? 0.2 : LASTS.rumble), seed = seedOf(th.id);
       if (!plane) {
-        // smoke billowing out along the ground, then a trail behind it
-        for (let n = 0; n < 8; n++) {
+        // smoke billowing out along the ground (not where it starts up in the sky), then a trail behind it
+        if (!th.up) for (let n = 0; n < 8; n++) {
           const k = clamp01(since / 1.2), side = n % 2 ? 1 : -1, spread = (8 + n * 5) * k;
           puff(px, Math.round(th.x + side * spread), th.feet - 4 - (n % 3) * 3, Math.round(4 + 5 * k), clamp01(1 - (since - 2.2) / 1.6));
         }

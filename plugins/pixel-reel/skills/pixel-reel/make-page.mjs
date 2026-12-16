@@ -4243,7 +4243,7 @@ const easeOut = (k) => 1 - (1 - k) ** 2;
 const seedOf = (id) => [...String(id)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 9973, 7);
 
 /** How long each event takes, in seconds. */
-const TAKES_LONG = { grow: 1.6, shrink: 1.6, rumble: 0.6, climb: 1.6, crack: 0.5, shatter: 0.9, shake: 0.8, rush: 0.45, hit: 0.3, back: 0.6, burst: 1.6 };
+const LASTS = { grow: 1.6, shrink: 1.6, rumble: 0.6, climb: 1.6, crack: 0.5, shatter: 0.9, shake: 0.8, rush: 0.45, hit: 0.3, back: 0.6 };
 
 /** Whether thing `th` is a person or one of the cast, who cheer when a cheer names nobody. */
 const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
@@ -4270,7 +4270,7 @@ function layout(t, p, times, drawn) {
       if (to < th.x && th.walking) th.facing = -1;
     }
     if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, into: m.to });
-    if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + TAKES_LONG.rush });
+    if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + LASTS.rush });
   });
   for (const th of things.values()) {
     th.x = Math.max(2 + th.w / 2, Math.min(320 - 2 - th.w / 2, th.x));   // never past the picture's edge
@@ -4295,19 +4295,19 @@ function pose(t, th, things) {
     const since = t - e.at;
     if (e.do === 'grow') {
       if (since < 0) { out.shown = false; out.labelled = false; continue; }
-      out.k *= easeOut(clamp01(since / TAKES_LONG.grow));
-      if (since < TAKES_LONG.grow * 0.7) out.labelled = false;
+      out.k *= easeOut(clamp01(since / LASTS.grow));
+      if (since < LASTS.grow * 0.7) out.labelled = false;
     }
     if (since < 0) continue;
     if (e.do === 'shrink') {
-      const k = clamp01(since / TAKES_LONG.shrink);
+      const k = clamp01(since / LASTS.shrink);
       out.k *= 1 - k * k;
       if (k >= 1) { out.shown = false; out.labelled = false; }
     } else if (e.do === 'launch') {
-      const plane = th.w > th.h * 1.3, climb = since - (plane ? 0.2 : TAKES_LONG.rumble);
+      const plane = th.w > th.h * 1.3, climb = since - (plane ? 0.2 : LASTS.rumble);
       if (climb < 0) { out.dx += jitter(1); continue; }
       out.labelled = false;
-      const k = climb / TAKES_LONG.climb;
+      const k = climb / LASTS.climb;
       if (plane) {
         const dir = th.flip ? -1 : 1;
         out.dx += Math.round(dir * k * k * 220);
@@ -4315,14 +4315,15 @@ function pose(t, th, things) {
       } else out.dy -= Math.round(k * k * (th.feet + 30));
       if (th.top + out.dy + th.h < 0 || th.x + out.dx + th.w / 2 < 0 || th.x + out.dx - th.w / 2 > 320) out.shown = false;
     } else if (e.do === 'break') {
-      out.broken = clamp01(since / (TAKES_LONG.crack + TAKES_LONG.shatter));
+      out.broken = clamp01(since / (LASTS.crack + LASTS.shatter));
+      if (th.up && since > LASTS.crack) out.labelled = false;   // its pieces fall to the ground, and its label is not left in the sky
     } else if (e.do === 'shake' || e.do === 'hit') {
-      const long = e.do === 'hit' ? 0.6 : TAKES_LONG.shake, now = e.again ? since % (long * 2) : since;
+      const long = e.do === 'hit' ? 0.6 : LASTS.shake, now = e.again ? since % (long * 2) : since;
       if (now < long) { out.dx += jitter(3, 1); out.dy += jitter(1, 2); out.shaking = true; }
     } else if (e.do === 'crash') {
       const into = things.get(e.into);
       if (!into) continue;
-      const dir = Math.sign(into.x - th.x) || 1, reach = into.x - dir * (into.w / 2 + th.w / 2 - 2) - th.x, { rush, hit, back } = TAKES_LONG;
+      const dir = Math.sign(into.x - th.x) || 1, reach = into.x - dir * (into.w / 2 + th.w / 2 - 2) - th.x, { rush, hit, back } = LASTS;
       if (since < rush) out.dx += Math.round(reach * (since / rush) ** 2);
       else if (since < rush + hit) { out.dx += Math.round(reach); out.dy += jitter(1, 3); out.shaking = true; }
       else out.dx += Math.round(reach * (1 - easeOut(clamp01((since - rush - hit) / back))));
@@ -4379,8 +4380,8 @@ function breaking(px, th, k, x, y, whole, colours, flip) {
   const crack = [];
   let at = Math.floor(cols / 2);
   for (let j = 0; j < rows.length; j++) { at = Math.max(1, Math.min(cols - 2, at + Math.round(noise(seed + j) * 2 - 1))); crack.push(at); }
-  const across = Math.max(1, Math.round(rows.length * 0.45)), all = TAKES_LONG.crack + TAKES_LONG.shatter;
-  const cracking = clamp01((k * all) / TAKES_LONG.crack);
+  const across = Math.max(1, Math.round(rows.length * 0.45)), all = LASTS.crack + LASTS.shatter;
+  const cracking = clamp01((k * all) / LASTS.crack);
   if (cracking < 1) {
     whole(0, 0);
     const down = Math.round(rows.length * Math.min(1, cracking * 1.4));
@@ -4392,7 +4393,7 @@ function breaking(px, th, k, x, y, whole, colours, flip) {
     }
     return;
   }
-  const s = clamp01((k * all - TAKES_LONG.crack) / TAKES_LONG.shatter), ground = th.up ? GROUND : th.feet;
+  const s = clamp01((k * all - LASTS.crack) / LASTS.shatter), ground = th.up ? GROUND : th.feet;
   for (const [side, upper] of [[-1, true], [1, true], [-1, false], [1, false]]) {
     // the piece: its own letters, and nothing else
     const piece = rows.map((r, j) => [...r].map((ch, i) => ((upper ? j < across : j >= across) && (side < 0 ? i < crack[j] : i > crack[j]) ? ch : '.')).join(''));
@@ -4605,22 +4606,24 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
       }
     }
     if (m.do === 'rise' && behind) {
-      const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id);
-      for (let n = 0; n < 7; n++) {
-        const life = (since * 0.55 + n / 7) % 1, born = since - life / 0.55;
+      // a picture rises fewer at a time and further, so each is seen by itself
+      const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id), many = drawing ? 4 : 7, sway = drawing ? 9 : 6;
+      for (let n = 0; n < many; n++) {
+        const life = (since * 0.55 + n / many) % 1, born = since - life / 0.55;
         if (born < 0) continue;
-        const px0 = th.x + (noise(seed + n) - 0.5) * th.w * 0.4 + Math.sin(life * 5 + n) * 6, py0 = th.top + 2 - life * 46;
+        const px0 = th.x + (noise(seed + n) - 0.5) * th.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = th.top + 2 - life * (drawing ? 64 : 46);
         if (drawing) {
-          const cols = Math.max(...drawing.rows.map((r) => r.length)), rowsN = drawing.rows.length, k = Math.min(1, 6 / Math.max(cols, rowsN));
-          if (life < 0.85) warped(px, drawing.rows, Math.round(px0 - (cols * 3) / 2), Math.round(py0 - rowsN * 3), 3, false, drawing.colours ?? null, k, 0, Math.floor(cols / 2), rowsN);
+          // as small as what falls or bursts out: eight of its pixels at most, two to one, as a send's icon is
+          const cols = Math.max(...drawing.rows.map((r) => r.length)), rowsN = drawing.rows.length, k = Math.min(1, 8 / Math.max(cols, rowsN));
+          if (life < 0.85) warped(px, drawing.rows, Math.round(px0 - cols), Math.round(py0 - rowsN * 2), 2, false, drawing.colours ?? null, k, 0, Math.floor(cols / 2), rowsN);
         } else puff(px, Math.round(px0), Math.round(py0), Math.round(3 + life * 7), 1 - life);
       }
     }
     if (m.do === 'launch' && behind && th.pose.shown !== false) {
-      const plane = th.w > th.h * 1.3, climbing = since > (plane ? 0.2 : TAKES_LONG.rumble), seed = seedOf(th.id);
+      const plane = th.w > th.h * 1.3, climbing = since > (plane ? 0.2 : LASTS.rumble), seed = seedOf(th.id);
       if (!plane) {
-        // smoke billowing out along the ground, then a trail behind it
-        for (let n = 0; n < 8; n++) {
+        // smoke billowing out along the ground (not where it starts up in the sky), then a trail behind it
+        if (!th.up) for (let n = 0; n < 8; n++) {
           const k = clamp01(since / 1.2), side = n % 2 ? 1 : -1, spread = (8 + n * 5) * k;
           puff(px, Math.round(th.x + side * spread), th.feet - 4 - (n % 3) * 3, Math.round(4 + 5 * k), clamp01(1 - (since - 2.2) / 1.6));
         }
@@ -4630,7 +4633,7 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
     if (behind) return;
     if (m.do === 'launch' && th.pose.shown !== false && th.w <= th.h * 1.3) {
       // its fire, under it
-      const flick = 0.75 + 0.25 * Math.sin(t * 31), long = Math.round((since < TAKES_LONG.rumble ? 10 : 26) * flick), fx = Math.round(th.x) + th.pose.dx, fy = th.feet + th.pose.dy - 2;
+      const flick = 0.75 + 0.25 * Math.sin(t * 31), long = Math.round((since < LASTS.rumble ? 10 : 26) * flick), fx = Math.round(th.x) + th.pose.dx, fy = th.feet + th.pose.dy - 2;
       const half = Math.max(4, Math.round(th.w / 6));
       for (const [c, wide, k] of [[RED, half + 2, 1], ['#ff8c2a', half, 0.8], [GOLD, Math.max(2, half - 2), 0.55], [LIGHT, Math.max(1, half - 4), 0.3]]) {
         for (let yy = 0; yy < Math.round(long * k); yy += 3) { const w = Math.max(1, Math.round(wide * (1 - yy / (long * k + 1)))); px.rect(c, fx - w, fy + yy, w * 2, 3); }
@@ -4638,14 +4641,14 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
     }
     if (m.do === 'burn') flames(t, px, th, clamp01(since / 0.8), x, y);
     if (m.do === 'burst') bursting(px, m, th, since, drawn);
-    if (m.do === 'crash' && since >= TAKES_LONG.rush && since < TAKES_LONG.rush + 1.2) {
+    if (m.do === 'crash' && since >= LASTS.rush && since < LASTS.rush + 1.2) {
       const into = things.get(m.to);
       if (!into) return;
-      const dir = Math.sign(into.x - th.x) || 1, k = (since - TAKES_LONG.rush) / 0.5, hx = Math.round(into.x - dir * (into.w / 2)), hy = Math.round(Math.max(th.top, into.top) + Math.min(th.h, into.h) * 0.45);
+      const dir = Math.sign(into.x - th.x) || 1, k = (since - LASTS.rush) / 0.5, hx = Math.round(into.x - dir * (into.w / 2)), hy = Math.round(Math.max(th.top, into.top) + Math.min(th.h, into.h) * 0.45);
       if (k < 1.4) bang(px, hx, hy, Math.round(20 * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 1.2)));
       // bits knocked off, flying up and falling to the ground
       for (let n = 0; n < 8; n++) {
-        const tt = since - TAKES_LONG.rush, ang = -Math.PI / 2 + (noise(n * 5.3) - 0.5) * 2.4, v = 50 + noise(n * 2.9) * 50;
+        const tt = since - LASTS.rush, ang = -Math.PI / 2 + (noise(n * 5.3) - 0.5) * 2.4, v = 50 + noise(n * 2.9) * 50;
         const bx = hx + Math.cos(ang) * v * tt, by = Math.min(GROUND - 2, hy + Math.sin(ang) * v * tt + 160 * tt * tt);
         px.rect(INK, Math.round(bx) - 1, Math.round(by) - 1, 4, 4); px.rect(n % 2 ? '#c9ced6' : GOLD, Math.round(bx), Math.round(by), 2, 2);
       }
@@ -4686,6 +4689,8 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
 
 /** Fireworks' colours, a pair to a burst. */
 const SPARKS = [['#ffcc4d', '#fdf6e3'], ['#ff7eb6', '#ffcc4d'], ['#55d6be', '#fdf6e3'], ['#d63a3a', '#ffcc4d'], ['#8e5bd6', '#ff7eb6']];
+/** What a burst on the ground throws out that comes with dark smoke: a volcano's or a blast's, not a bottle's spray. */
+const FIERY = ['fire', 'flame', 'lava', 'magma', 'rock', 'ash', 'spark', 'coal'];
 
 /**
  * A burst on thing `th`, `since` seconds after the move: in the air, a firework's ring of
@@ -4717,8 +4722,8 @@ function bursting(px, m, th, since, drawn) {
       px.rect(n % 3 ? c1 : c2, Math.round(bx) - 2, Math.round(by) - 2, 4, 4);
     } else px.rect([RED, '#ff8c2a', GOLD, '#ff8c2a'][n % 4], Math.round(bx) - 1, Math.round(by) - 1, 4, 4);
   }
-  // dark smoke rising after it, from the ground
-  if (now > 0.25 && !air) for (let n = 0; n < 5; n++) {
+  // dark smoke rising after it, from the ground, where what bursts out is fire (a fizzy drink's spray has none)
+  if (now > 0.25 && !air && (m.what === undefined || FIERY.includes(m.what))) for (let n = 0; n < 5; n++) {
     const up = (now - 0.25) * 16;
     puff(px, Math.round(cx + (n - 2) * 7 + Math.sin(now * 2 + n) * 2), Math.round(cy - up - (n % 2) * 5), Math.round(5 + (now - 0.25) * 5), clamp01(1 - (now - 0.25) / 2.2), true);
   }
@@ -4733,6 +4738,17 @@ function cheered(t, px, th, at) {
     const sx = Math.round(th.x + (n - 1) * (th.w / 2 + 2)), sy = Math.round(th.top + th.pose.dy - 8 - (n === 1 ? 6 : 0) + Math.sin(t * 5 + n + seed) * 2);
     if (Math.floor(t * 4 + n) % 3 !== 0) { px.rect(INK, sx - 3, sy - 1, 7, 3); px.rect(INK, sx - 1, sy - 3, 3, 7); px.rect(GOLD, sx - 2, sy, 5, 1); px.rect(GOLD, sx, sy - 2, 1, 5); }
   }
+}
+
+/**
+ * Where a plate `w` by `h` (a meter, a count) goes for thing `th`: `rise` above its top, or,
+ * where that is past the top of the picture (a thing up in the sky), beside it, on whichever
+ * side has room, so it never covers the thing.
+ */
+function plateAt(px, th, w, h, rise) {
+  if (th.top - rise >= 2) return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.top - rise };
+  const left = Math.round(th.x - th.w / 2 - 4 - w), y = Math.max(2, Math.round(th.cy - h / 2));
+  return { x: left >= 2 ? left : Math.min(px.W - w - 2, Math.round(th.x + th.w / 2 + 4)), y };
 }
 
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
@@ -4829,7 +4845,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
       for (let c = 0; c < n; c++) { const y = th.feet - 5 - c * 5; px.rect(INK, x - 1, y - 1, 16, 6); px.rect(GOLD, x, y, 14, 4); px.rect('#c98a12', x, y + 3, 14, 1); }
     }
     if (m.do === 'meter') {
-      const w = Math.max(44, th.w), x = Math.round(th.x - w / 2), y = th.top - 12;
+      const w = Math.max(44, th.w), { x, y } = plateAt(px, th, w, 7, 12);
       const k = px.tween(t, at, 2, 0, m.to ?? 1, 'linear');
       px.rect(INK, x - 1, y - 1, w + 2, 9); px.rect(LIGHT, x, y, w, 7); px.rect(GREEN, x, y, Math.round(w * k), 7);
     }
@@ -4838,7 +4854,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
       const shownV = whole ? String(Math.round(v)) : v.toFixed(2);
       // on a plate as wide as the number at its end, so it does not shift as it counts
       const end = `${m.before ?? ''}${whole ? m.to : m.to.toFixed(2)}${m.after ?? ''}`, w = px.textW(end, 20) + 12;
-      const x = px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y = Math.max(2, th.top - 28);
+      const { x, y } = plateAt(px, th, w, 24, 28);
       px.window(x, y, w, 24, NAVY);
       px.text(`${m.before ?? ''}${shownV}${m.after ?? ''}`, x + w / 2, y + 2, 20, GOLD, 'center', INK);
     }

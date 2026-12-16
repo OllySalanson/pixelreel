@@ -445,6 +445,9 @@ describe('what happens on a stage: the events', () => {
     assert.equal(drawnAt(scene(up), 4).n, 0, 'and gone out of the top');
     const plane = drawnAt(scene(up, [{ id: 'a', is: 'wide', spot: 'left' }]), 2.2), parked = drawnAt(scene([{ do: 'pulse', on: 'a', at: 9 }], [{ id: 'a', is: 'wide', spot: 'left' }]), 3);
     assert.ok(plane.box.left > parked.box.left + 20 && plane.box.top < parked.box.top, 'forward and up');
+    const billow = (things) => drawnAt(scene(up, things), 1.4).g.rects.filter((r) => String(r.c).startsWith('rgba(236,240,244')).length;
+    assert.ok(billow() > 0, 'smoke billows along the ground as it starts');
+    assert.equal(billow([{ id: 'a', is: 'tall', spot: 'middle', up: true }]), 0, 'but not in the air, where one up in the sky starts');
   });
 
   it('cracks a thing and breaks it into pieces that lie on the ground, keeping every bit of it', () => {
@@ -455,6 +458,9 @@ describe('what happens on a stage: the events', () => {
     assert.ok(Math.abs(broken.n - still.n) <= still.n * 0.25, `its pieces are all of it: ${broken.n} of ${still.n}`);
     assert.ok(broken.box.bottom <= GROUND + 3 && broken.box.top > still.box.top + 6, 'lying low, on the ground');
     assert.ok(broken.box.right - broken.box.left > still.box.right - still.box.left, 'spread wider than it stood');
+    assert.ok(labelled(broken), 'and its label stays with them');
+    const high = (t) => drawnAt(scene(moves, [{ id: 'a', is: 'tall', spot: 'middle', up: true, label: 'Rocket' }]), t);
+    assert.ok(labelled(high(1.2)) && !labelled(high(4)), 'but one up in the sky falls from its label, which goes');
   });
 
   it('shakes a thing for a moment, or again and again, with lines either side', () => {
