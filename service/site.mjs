@@ -536,7 +536,10 @@ const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?
  * device knows (boot.js says so, for site.css). Where reels are made here, Want one of your own? is not under it: whoever was
  * sent it has the box beside it, to make one of their own (`ownshown`). As a made reel's page opened, they came in four goes over half a second, Keep last, between
  * two that were there, and the section under them moved down 169 pixels (round 108). On the page of a reel still being
- * made, those that come once it is made are there from the first too, out of sight, keeping their room (`data-coming`,
+ * made, Send it is there out of sight, keeping its room, until the reel can be played (watch.js): while its voice was
+ * added it was the big gold under the reel on a phone, the one thing on the screen asking for a press while there was
+ * nothing to do but wait (flow round 1216d, Tia). Those that come once it is made are there from the first too, out of
+ * sight, keeping their room (`data-coming`,
  * site.css): they came
  * as Peter's last line was recorded, while the reel could already be played, and the section under them moved down 169
  * pixels again (round 126, Priya).
@@ -545,7 +548,7 @@ function reelFoot({ reelstate = '', here = 'off', reelchecked = '' }) {
   const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
   return {
-    sendshown: shown(reelstate !== 'writing' && reelstate !== 'failed'), keeproom: 'Saved in Your reels on this computer.',
+    sendshown: shown(!making && reelstate !== 'failed'), keeproom: 'Saved in Your reels on this computer.',
     keepshown: shown(made, true), ownshown: here === 'on' ? ' hidden' : '',
     againshown: shown(made && here === 'on', here === 'on'), checkedshown: shown(Boolean(reelchecked)), keptshown: shown(made, true)
   };

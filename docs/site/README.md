@@ -7900,3 +7900,23 @@ they were not checked by speech-to-text this time.
 | The wait while the voice is added: before (left two: a 390 x 844 phone, a 1366 x 650 laptop) and now (right two: the same sizes), each a different reel. |
 | --- |
 | ![Four pictures of a reel's page while it is made, Reelie at an easel and the steps Read, Write, Voice, Draw, Ready under it. Before: Pixel Reel is adding the voice. Not long now. Now: Pixel Reel is adding the voice: ready in about 20 seconds, on the phone, and about 25 seconds on the laptop.](log/v385-ready-in-seconds.jpg) |
+
+### Version 386
+
+- **Send it comes once the reel can be played.** Since Version 382 put it under the reel on a
+  phone, the big gold Send it showed there while the reel's voice was still being added: the
+  one thing on the screen asking for a press, while there was nothing to do but wait. A fresh
+  marker, as Tia (a 390 x 844 phone), called it the loudest thing on the screen, inviting her to
+  send a reel that was not finished (flow round 1216d). Now it is out of sight while the reel is
+  queued, written and recorded, keeping its room so nothing under it moves, and comes the moment
+  the reel can be played (`watch.js`, and `sendshown` in `service/site.mjs` for the page as it is
+  drawn). Its link still works as soon as the reel is written, for whoever has it. On a laptop
+  it was under the foot of the screen through the wait, so nothing there changes. On the flow
+  stand, on the page's own clock: Send it out of sight from the first second to 17.2 seconds,
+  through "Pixel Reel is adding the voice: ready in a few seconds.", and shown at 19.3 seconds,
+  as the reel began. Marked by a fresh marker, before and now: Calm 2 to 4, and Tia would rather
+  have now.
+
+| A 390 x 844 phone while a reel's voice is added: before (left), now (middle), and now once it plays (right), Send it where its room was kept. |
+| --- |
+| ![Three pictures of a reel's page, How to read your gas meter, Reelie at an easel and the steps Read, Write, Voice, Draw and Ready. Left, before: Pixel Reel is adding the voice: ready in about 20 seconds, and a big gold Send it under the reel. Middle, now: ready in a few seconds, and nothing under the reel. Right: the reel playing, Why bother? So your bill is right, not a guess, with Send it and Save under it.](log/v386-send-once-playable.jpg) |

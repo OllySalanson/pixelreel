@@ -1158,12 +1158,13 @@ describe('waiting for a reel that is being made', () => {
     assert.match(made, /<p id="watch-kept"><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
     assert.doesNotMatch(made, /watch-another|watch-again/, 'Make another is at its end, and the remakes are under the box beside it');
     assert.match(made, /id="watch-retry" href="\/#make" hidden>/);
-    // a reel being written has nothing to send yet; one being recorded can be sent; what comes once it is made is there, out
-    // of sight, keeping its room (round 126, Priya: it came as Peter's last line was recorded, and moved all under it 169 pixels)
+    // a reel being made is not offered to send until it can be played (flow round 1216d, Tia: while its voice was added, the
+    // big gold Send it under it was the one thing on a phone's screen asking for a press); what comes once it is made is
+    // there, out of sight, keeping its room (round 126, Priya: it came as Peter's last line was recorded, and moved all under
+    // it 169 pixels)
     const coming = (html, ...ids) => { for (const id of ids) assert.match(html, new RegExp(`id="${id}"[^>]* data-coming>`), id); };
-    assert.match(foot({ reelstate: 'writing' }), /data-send="Tea" hidden>Send it/);
     for (const state of ['queued', 'writing', 'recording']) {
-      if (state !== 'writing') assert.match(foot({ reelstate: state }), /data-send="Tea">Send it/, state);
+      assert.match(foot({ reelstate: state }), /data-send="Tea" hidden>Send it/, state);
       coming(foot({ reelstate: state }), 'watch-keep', 'watch-kept');
       coming(foot({ reelstate: state, here: 'off' }), 'watch-keep', 'watch-kept');
     }
@@ -1182,6 +1183,8 @@ describe('waiting for a reel that is being made', () => {
     assert.match(script, /for \(const send of sends\) send\.hidden = false;\n[^\n]*\n[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]:not\(#watch-keep\)'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}\n {6}document\.getElementById\('watch-kept'\)\.hidden = false;/);
     assert.match(script, /for \(const send of sends\) send\.hidden = true;[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\], #watch-again\[data-coming\]'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}/);
     assert.match(keeping, /show\(\);\n {4}button\.hidden = false;\n {4}delete button\.dataset\.coming;/);
+    // Send it, out of sight but keeping its room (.watch-foot button[data-send][hidden]), comes as the reel can be played
+    assert.match(script, /const soon = \['queued', 'writing'\]\.includes\(play\.state\) \|\| \(play\.state === 'recording' && !started && !play\.playable\);\n {4}for \(const send of sends\) send\.hidden = soon;\n {4}if \(started\) \{/);
     // a service that does not write reels says the same
     assert.match(foot({ reelstate: 'ready', here: 'off' }), /<p id="watch-kept">/);
     assert.equal(again({ reelstate: 'ready', here: 'off' }), '<div class="mynotes-again" id="watch-again" hidden>');
@@ -1581,8 +1584,8 @@ describe('passing a reel on', () => {
     for (const page of Object.values(html)) assert.doesNotMatch(page, /<button [^>]*data-send="[^"]*"[^>]* hidden>/, 'none waits for the scripts to be seen');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\nhtml:not\(\[data-scripts\]\) button\[data-send\], html:not\(\[data-scripts\]\) \.reel-full \{ display: none !important; \}/, 'without the scripts it could not send');
-    // and a reel's page being written, or that could not be made, keeps its Send out of sight as it wakes
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {2}if \(holder\.dataset\.state === 'writing' \|\| holder\.dataset\.state === 'failed'\) for \(const send of sends\) send\.hidden = true;/);
+    // and a reel's page being made, or that could not be made, keeps its Send out of sight as it wakes
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {2}if \(\['queued', 'writing', 'recording', 'failed'\]\.includes\(holder\.dataset\.state\)\) for \(const send of sends\) send\.hidden = true;/);
   });
 });
 
