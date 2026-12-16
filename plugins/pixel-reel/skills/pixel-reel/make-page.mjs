@@ -4565,7 +4565,7 @@ function falling(t, px, m, i, since, from, drawn) {
     const x = lane + (kind === 'rain' ? (y - top) * 0.12 : heavy ? 0 : Math.sin(go * 2.2 + n) * 6);
     if (kind === 'rain') {
       if (y > GROUND - 3) { px.rect('#cfe6f2', Math.round(x) - 2, GROUND - 2, 5, 1); continue; }   // a splash where it lands
-      px.rect('#2f6fa8', Math.round(x), Math.round(y), 2, 8); px.rect('#9fd4f5', Math.round(x) + 1, Math.round(y) + 1, 1, 6);
+      px.rect('#2f6fa8', Math.round(x), Math.round(y), 3, 9); px.rect('#9fd4f5', Math.round(x) + 1, Math.round(y) + 1, 1, 7);
     } else if (kind === 'snow') {
       px.rect('#9fb3c8', Math.round(x) - 2, Math.round(y) - 1, 5, 3); px.rect('#9fb3c8', Math.round(x) - 1, Math.round(y) - 2, 3, 5);
       px.rect(LIGHT, Math.round(x) - 1, Math.round(y), 3, 1); px.rect(LIGHT, Math.round(x), Math.round(y) - 1, 1, 3);
@@ -4654,11 +4654,12 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
       }
     }
     if ((m.do === 'shake' || m.do === 'crash') && th.pose.shaking && th.pose.shown) {
-      // lines either side, as a thing shaking is drawn
+      // lines either side, as a thing shaking is drawn, as long as the thing is big
+      const long = Math.round(Math.max(12, Math.min(26, th.h * 0.45)));
       for (const side of [-1, 1]) {
         for (const off of [4, 9]) {
-          const lx = Math.round(th.x + th.pose.dx + side * (th.w / 2 + off)) - 1, ly = Math.round(th.cy - 6 + (off === 9 ? 2 : 0));
-          px.rect(INK, lx - 1, ly - 1, 4, off === 9 ? 10 : 14); px.rect(LIGHT, lx, ly, 2, off === 9 ? 8 : 12);
+          const h = off === 9 ? Math.round(long * 0.7) : long, lx = Math.round(th.x + th.pose.dx + side * (th.w / 2 + off)) - 1, ly = Math.round(th.cy - h / 2);
+          px.rect(INK, lx - 1, ly - 1, 4, h + 2); px.rect(LIGHT, lx, ly, 2, h);
         }
       }
     }
@@ -4747,7 +4748,7 @@ function cheered(t, px, th, at) {
  */
 function plateAt(px, th, w, h, rise, things) {
   if (th.top - rise >= 2) return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.top - rise };
-  const y = Math.max(2, Math.round(th.cy - h / 2)), sides = [Math.round(th.x - th.w / 2 - 4 - w), Math.round(th.x + th.w / 2 + 4)];
+  const y = Math.max(2, Math.round(th.cy - h / 2)), sides = [Math.round(th.x - th.w / 2 - 6 - w), Math.round(th.x + th.w / 2 + 6)];
   const clear = (x) => x >= 2 && x + w <= px.W - 2 && ![...things.values()].some((o) => o !== th && o.pose?.shown !== false &&
     o.x - o.w / 2 < x + w && o.x + o.w / 2 > x && o.top < y + h && o.feet > y);
   const side = sides.find(clear);
