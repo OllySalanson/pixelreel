@@ -164,9 +164,10 @@ export const FULL_SAYS = 'That is all the new reels for today.';
  * What the box, and the page of a reel that could not be made, say when the Claude API turns the service itself away
  * (its account has no credit left, or its key is refused): Pixel Reel's own fault, which no visitor can mend and trying
  * again does not, so it never says "Try again in a minute" (it did, on 15 Dec 2026, every time). One line, with the
- * reels that are ready offered under it, as for a full day (service/server.mjs, "paused").
+ * reels that are ready offered under it, as for a full day (service/server.mjs, "paused"). It says sorry itself, as it is
+ * Pixel Reel's fault and a reel's page says it alone: a plain bold line read as cold (flow round of 16 Dec 2026).
  */
-export const PAUSED_SAYS = 'Pixel Reel cannot make new reels just now.';
+export const PAUSED_SAYS = 'Sorry, Pixel Reel cannot make new reels just now.';
 
 /**
  * How the box begins when the visitor has made as many reels as they may in an hour: the service says how many and when

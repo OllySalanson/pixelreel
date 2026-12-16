@@ -151,18 +151,22 @@ const UNMADE = 'pixelreel-unmade';
  * Reel `id`'s page says how it went: made, and what it was asked with is done with; or not,
  * and it goes back in the home page's box (before anything written since), for "Try something
  * else" to start from, and that box says so once (cameBack). Nothing happens for a reel that
- * was not asked for on the home page.
+ * was not asked for on the home page. Not made because no reel could be made for anyone just
+ * then (`paused`: no credit left), it goes back as it was, a link too, and the box says nothing
+ * of it: the link was not at fault, and said to have not worked it left the box (flow round of
+ * 16 Dec 2026, a shop's link lost). What went back: a list, empty for nothing.
  */
-export function settleAsked(storage, id, made) {
+export function settleAsked(storage, id, made, { paused = false } = {}) {
   let asked;
   try { asked = JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'); } catch { asked = null; }
-  if (!Array.isArray(asked)) return;
+  if (!Array.isArray(asked)) return [];
   try { storage.removeItem(askedKey(id)); } catch { /* nowhere to keep them */ }
-  if (made) return;
+  if (made) return [];
   const back = asked.filter((note) => typeof note === 'string' && note.trim());
   const now = readNotes(storage, 'make');
   writeNotes(storage, 'make', [...back.filter((note) => !now.includes(note)), ...now].slice(0, NOTES_MAX));
-  try { storage.setItem(UNMADE, JSON.stringify(back)); } catch { /* nowhere to keep it: the box says nothing of it */ }
+  if (!paused) try { storage.setItem(UNMADE, JSON.stringify(back)); } catch { /* nowhere to keep it: the box says nothing of it */ }
+  return back;
 }
 
 /** Whether reel `id` was asked for from a box that keeps what it was asked with on this device (sentFirst), and has not been settled: Stop can put that back. */
@@ -194,8 +198,28 @@ export function cameBack(storage) {
  */
 export const LINK_SAYS = 'That link did not work. Try words instead.';
 
-/** What the things to try are called while they are offered in place of a reel that cannot be made (the day's are all made, or a link did not work): each is kept ready, so it plays at once. */
-export const READY_TITLE = 'Ready now';
+/**
+ * What the things to try are called while they are offered in place of a reel that cannot be made (the day's are all made,
+ * or a link did not work): each is kept ready, so it plays at once. Not "Ready now", which under "cannot make new reels
+ * just now" read as the opposite (flow round of 16 Dec 2026, Mark).
+ */
+export const READY_TITLE = 'Ready to watch';
+
+/**
+ * Said after PAUSED_SAYS where the visitor's own words or link wait in the box for when reels can be made again (settleAsked,
+ * keep): all three fresh visitors took "just now" as the end of it, their question gone (flow round of 16 Dec 2026).
+ */
+export const KEPT_SAYS = 'Your words are kept for later.';
+
+/**
+ * What the page of a reel that could not be made says: `error` is why, from the service. Where no reel could be made for
+ * anyone (`paused`), that says sorry itself (PAUSED_SAYS), and `kept` says the words asked with went back in the box.
+ */
+export const failedSays = (error, { paused = false, kept = false } = {}) => {
+  const why = String(error ?? '').trim();
+  if (paused && /^Sorry\b/.test(why)) return kept ? `${why} ${KEPT_SAYS}` : why;
+  return `Sorry, this reel could not be made. ${why}`.trim();
+};
 /**
  * What the box beside a reel still being made says when Enter is pressed in it: Make it is out of sight until the reel can
  * be followed (site.css), and Enter pressed nothing, saying nothing (whole-jobs bug hunt, 12 Dec 2026, Sam). Its words stay.
@@ -434,6 +458,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // the things to try, offered whatever is in the box, once a reel cannot be made of it (offerReady); and what the
   // visitor had in the box while one of them is picked over it, to come back when it is taken out again
   let offering = false, aside = null;
+  // once the service has said no reel can be made for anyone just now (offerReady): Make it is not gold for the visitor's
+  // own words, which would only be turned away again, but is for a thing to try picked over them, which still plays
+  let paused = false;
   panel.hidden = false;
   // each step towards a reel is counted (count.js), from the home page or from the box beside a reel, never what was written
   const counted = new Set();
@@ -471,7 +498,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable || micBusy;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
-    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused })));
+    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused }) || (paused && !(trying && picked()))));
     mic.disabled = micBusy;
     filer.disabled = busy;
     if (trying) {
@@ -776,12 +803,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   /**
    * Says `line` (the day's reels are all made, the visitor's `hour` is used up, a link did not work, or no reel can be made just
    * now: `paused`) and offers what can be watched instead, so a reel that cannot be made is never a dead end (Olly, 11 Dec 2026). On the
-   * home page that is the things to try, each kept ready, called Ready now and shown whatever is in the box; a press of one puts
+   * home page that is the things to try, each kept ready, called Ready to watch (READY_TITLE) and shown whatever is in the box; a press of one puts
    * that aside. Elsewhere it is a way to them.
    */
-  function offerReady(line, { paused = false, hour = false } = {}) {
+  function offerReady(line, { paused: none = false, hour = false } = {}) {
+    // no reel can be made for anyone just now: what the visitor gave waits in the box (keep), and the box says so
+    if (none) {
+      paused = true;
+      if (link || box.value.trim()) line = `${line} ${KEPT_SAYS}`;   // a photo or PDF waits in the box, but is not kept on the device
+    }
     if (!trying) {
-      sayWithReady(says, line, document, readyHref({ paused, hour }));
+      sayWithReady(says, line, document, readyHref({ paused: none, hour }));
+      settle();
       return;
     }
     offering = true;
@@ -1028,7 +1061,7 @@ export function startMaking() {
   notes.ready();
   // sent here for the reels that are ready (readyHref), from a page that has none, as the day's are all made, as the
   // visitor's hour is used up, or as no reel can be made just now
-  if (Object.hasOwn(READY_SAYS, location.hash)) notes.offer(READY_SAYS[location.hash]);
+  if (Object.hasOwn(READY_SAYS, location.hash)) notes.offer(READY_SAYS[location.hash], { paused: location.hash === PAUSED_HREF.slice(1), hour: location.hash === HOUR_HREF.slice(1) });
   // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
   // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to
   // its place alone, the theatre stayed open over it, and the keyboard was wherever it had been
