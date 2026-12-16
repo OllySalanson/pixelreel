@@ -1424,6 +1424,8 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
 }
 /* listening: the microphone is white on red, and the frame it is writing into is red too. Nothing flashes: the words arriving show that it hears. */
 .mynotes-mic.on .ico { fill: #fff; background: var(--red); }
+/* pressed to stop: it is not off, only finishing writing down the last words said, which takes a moment at most */
+.mynotes-key.mynotes-mic.is-finishing:disabled { opacity: 1; }
 :root .mynotes.is-listening .mynotes-add { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--red), 0 var(--u) 0 0 var(--red), calc(var(--u) * -1) 0 0 0 var(--red), var(--u) 0 0 0 var(--red); }
 /* Ask more about "the reel": a tick-box under the home page's box for a few minutes after a reel made here was watched
    (moreAbout, notes.js). Ticked, Make it makes the next of that reel, and nothing else changes. Two choices in the heading's

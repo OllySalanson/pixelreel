@@ -1,8 +1,10 @@
 // the box's microphone, where the browser's own speech recognition does not work (Brave has
 // the name with nothing behind it; Firefox has none): the page records what is said and sends
-// it to the service a few seconds at a time (POST /hear, service/hear.mjs), which writes it
-// down. The words so far are shown as they come back, and put right as more is heard. Only
-// the Listener and downsample() are needed by Node, which tests them; the rest runs in a page.
+// it to the service as it is said (POST /hear, service/hear.mjs), which writes it down. The
+// words so far are shown as they come back, and put right as more is heard: the next piece
+// goes as soon as the last is back, so they keep up with the speaker as well as the service
+// can. Only the Listener and downsample() are needed by Node, which tests them; the rest runs
+// in a page.
 
 /** Samples a second the service takes: mono, 16-bit. */
 export const RATE = 16_000;
@@ -15,6 +17,18 @@ export const CUT_WITHIN = 3;
 
 /** Under this, in seconds, there is nothing yet worth sending. */
 const LEAST = 0.4;
+
+/** The first piece, in seconds: the first words are on their way as soon as there is a word or two to hear. */
+export const FIRST = 0.9;
+
+/** How much more, in seconds, must be recorded before the words so far are asked for again. */
+export const STEP = 0.5;
+
+/** A pause this long, in seconds, and the words before it are written down for good. */
+const PAUSE = 1;
+
+/** How often, in ms, the page looks whether there is more to send. Nothing is sent while a piece is on its way. */
+export const TICK = 100;
 
 /** Quieter than this everywhere (of 32,767), and nothing was said. */
 const HUSH = 400;
@@ -45,13 +59,18 @@ export function quietest(pcm, from, to) {
 
 const join = (...parts) => parts.map((part) => part.trim()).filter(Boolean).join(' ');
 
+const quietFrom = (pcm, from = 0) => !pcm.subarray(from).some((sample) => Math.abs(sample) > HUSH);
+
 /**
  * What is said, as it is said. add() takes the samples recorded (16-bit, at RATE); step(),
- * called every second or so, sends what has not been written down for good to `send(pcm)`,
- * which resolves to its words. What runs past CUT_AFTER seconds is cut at a pause and written
- * down for good, so no piece sent is ever long, and the words so far are always quick to
- * come back. `onText(words)` is told every change. finish() sends the rest and resolves to
- * all of it.
+ * called every TICK, sends what has not been written down for good to `send(pcm)`, which
+ * resolves to its words: the first piece once FIRST seconds are recorded, and each next as
+ * soon as the last is back and STEP seconds more are recorded, unless nothing more was said
+ * (a pause sends nothing, and after PAUSE the words before it are written down for good).
+ * What runs past CUT_AFTER seconds is cut at a pause and written down for good, so no piece
+ * sent is ever long, and the words so far are always quick to come back. `onText(words)` is
+ * told every change. finish() sends the rest, unless nothing more was said after the words so
+ * far were heard, and resolves to all of it.
  */
 export class Listener {
   constructor({ send, onText = () => {} }) {
@@ -59,6 +78,9 @@ export class Listener {
     this.kept = '';     // written down for good
     this.guess = '';    // what the rest is heard as, so far
     this.tail = new Int16Array(0);   // recorded, and not yet written down for good
+    this.asked = 0;     // how much of the tail was last sent
+    this.guessed = 0;   // how much of the tail the guess heard
+    this.begun = false;
     this.busy = null;
     this.failed = null;
   }
@@ -72,38 +94,60 @@ export class Listener {
 
   get text() { return join(this.kept, this.guess); }
 
-  /** Sends what there is, unless a piece is still on its way. */
+  /** Sends what there is, unless a piece is still on its way, or too little more has been recorded since the last. */
   step() {
-    if (this.busy || this.failed || this.tail.length < LEAST * RATE) return this.busy;
+    if (this.busy || this.failed) return this.busy;
+    if (quietFrom(this.tail, this.asked)) {
+      // nothing said since the last piece was sent: its words stand, and nothing is sent. After a second of quiet they
+      // are written down for good as they are, and the quiet let go, so what is said next is sent on its own
+      if (this.tail.length - this.guessed > PAUSE * RATE) {
+        this.kept = join(this.kept, this.guess);
+        this.guess = '';
+        this.tail = this.tail.slice(this.tail.length - RATE / 2);
+        this.asked = this.guessed = 0;
+      }
+      return null;
+    }
     if (this.tail.length > CUT_AFTER * RATE) {
       const cut = quietest(this.tail, this.tail.length - CUT_WITHIN * RATE, this.tail.length);
       const piece = this.tail.slice(0, cut);
       this.tail = this.tail.slice(cut);
+      this.asked = this.guessed = 0;
       return this.ask(piece, true);
     }
+    if (this.tail.length < (this.begun ? LEAST : FIRST) * RATE || this.tail.length - this.asked < STEP * RATE) return null;
     return this.ask(this.tail, false);
   }
 
   ask(piece, forGood) {
-    const heard = this.tail.length;
-    const quiet = !piece.some((sample) => Math.abs(sample) > HUSH);
-    this.busy = (quiet ? Promise.resolve('') : this.send(piece)).then((words) => {
+    const heard = this.tail.length, before = this.text;
+    this.begun = true;
+    if (!forGood) this.asked = heard;
+    this.busy = (quietFrom(piece) ? Promise.resolve('') : this.send(piece)).then((words) => {
       if (forGood) {
         this.kept = join(this.kept, words);
         this.guess = '';
-      } else if (this.tail.length >= heard) this.guess = words;   // still the start of what is waiting
-      this.onText(this.text);
+      } else if (this.tail.length >= heard) {   // still the start of what is waiting
+        this.guess = words;
+        this.guessed = heard;
+      }
+      if (this.text !== before) this.onText(this.text);
     }, (err) => { this.failed = err; }).finally(() => { this.busy = null; });
     return this.busy;
   }
 
-  /** Writes down the rest for good, and resolves to everything said. Rejects if a piece could not be heard. */
+  /**
+   * Writes down the rest for good, and resolves to everything said. Rejects if a piece could not be heard. Where
+   * nothing was said after the words so far were heard (a speaker stops talking, then presses Done), they are kept
+   * as they are, at once: sent again, the whole of it took another second and a half to come back the same.
+   */
   async finish() {
     while (this.busy) await this.busy;
-    if (!this.failed && this.tail.length >= 0.15 * RATE) {
+    if (!this.failed) {
       const rest = this.tail;
       this.tail = new Int16Array(0);
-      await this.ask(rest, true);
+      if (rest.length < 0.15 * RATE || quietFrom(rest, this.guessed)) this.kept = join(this.kept, this.guess);
+      else await this.ask(rest, true);
     }
     if (this.failed) throw this.failed;
     this.guess = '';
@@ -115,17 +159,34 @@ export class Listener {
 export const canRecord = (scope = globalThis) => Boolean(scope.navigator?.mediaDevices?.getUserMedia && scope.AudioWorkletNode && scope.AudioContext);
 
 /**
+ * Has the service make ready to hear (POST /hear with nothing in it): its model takes a few seconds to load the first
+ * time, so a page that will record asks for it as it opens, not when the first words are sent. Never fails.
+ */
+export function wakeHearing(endpoint = '/hear') {
+  try {
+    fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: new Uint8Array(0) }).catch(() => {});
+  } catch {
+    // no fetch here: the first piece wakes it instead
+  }
+}
+
+/**
  * Starts recording, for the service to write down. Resolves to { stop() }, once the
  * microphone is on (the browser may ask first); stop() resolves to everything said.
  * `onText(words)` is told the words so far as they come back. `endpoint` is where to send it.
+ * Call it in the press itself: the sound is made ready while the browser opens the microphone.
  */
 export async function recordForService({ onText, endpoint = '/hear' }) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
   const context = new AudioContext();
-  const end = () => { for (const track of stream.getTracks()) track.stop(); context.close().catch(() => {}); };
+  let stream = null;
+  const end = () => { for (const track of stream?.getTracks() ?? []) track.stop(); context.close().catch(() => {}); };
   try {
+    const opening = navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    const loading = context.audioWorklet.addModule(new URL('./hear-worklet.js', import.meta.url));
+    loading.catch(() => {});   // the microphone may be refused first
+    stream = await opening;
+    await loading;
     await context.resume();   // a browser may hold a new one paused, after the wait for the microphone
-    await context.audioWorklet.addModule(new URL('./hear-worklet.js', import.meta.url));
   } catch (err) {
     end();
     throw err;
@@ -141,7 +202,7 @@ export async function recordForService({ onText, endpoint = '/hear' }) {
   const node = new AudioWorkletNode(context, 'pixelreel-hear');
   node.port.onmessage = (e) => listener.add(downsample(e.data, context.sampleRate));
   context.createMediaStreamSource(stream).connect(node);
-  const ticking = setInterval(() => listener.step(), 1200);
+  const ticking = setInterval(() => listener.step(), TICK);
   return {
     async stop() {
       clearInterval(ticking);

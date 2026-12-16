@@ -372,7 +372,8 @@ async function handleTry(req, res, context) {
 
 /**
  * POST /hear: a few seconds of something said aloud (mono 16-bit samples at 16,000 a second,
- * as site/js/hearing.js records them), written down: { text }. For browsers whose own speech
+ * as site/js/hearing.js records them), written down: { text }; with nothing in it, the model
+ * is made ready to hear, for a page that will record (204). For browsers whose own speech
  * recognition does not work (Brave, Firefox): the box on a reel's page, and Message in a
  * Bottle's Speak on any site it is on (`welcome` says which sites those are). Only where the
  * service was given a Hearing, and each caller only so often.
@@ -396,6 +397,7 @@ async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, log 
   if (pcm.length % 2) { sendJson(res, 400, { error: 'Not sound.' }); return; }
   const caller = callerOf(req, trustProxy);
   if (limits?.hearing?.hit(caller)) { sendJson(res, 429, { error: 'busy' }); return; }
+  if (!pcm.length) { hearing.warm?.(); res.writeHead(204, SAFE).end(); return; }
   try {
     sendJson(res, 200, { text: await hearing.hear(pcm) });
   } catch (err) {

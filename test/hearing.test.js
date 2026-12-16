@@ -7,7 +7,7 @@ import { HEAR_MAX_BYTES, HearError, Hearing } from '../service/hear.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { canRecord, CUT_AFTER, downsample, Listener, quietest, RATE } from '../site/js/hearing.js';
+import { canRecord, CUT_AFTER, downsample, FIRST, Listener, quietest, RATE, STEP, TICK } from '../site/js/hearing.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-hear-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -52,7 +52,65 @@ describe('a note said aloud, written down by the service', () => {
     await listener.step();
     assert.deepEqual(shown, ['why is', 'why is the sunset red']);
     assert.deepEqual(sent, [1.2 * RATE, 2.2 * RATE], 'each time, all that is not yet written down for good');
+    listener.add(sound(0.5));   // said after the words so far were heard: sent once more as it stops
     assert.equal(await listener.finish(), 'why is the sunset red and not blue');
+  });
+
+  it('sends the first piece as soon as there is a word or two to hear, and each next as soon as the last is back', async () => {
+    // Olly, 16 Dec 2026, in Brave: the words came every 2.4 seconds, as a piece went only on a tick every 1.2 and
+    // a tick while one was on its way was missed
+    assert.ok(FIRST <= 1 && STEP <= 0.5 && TICK <= 100, 'quick enough to keep up with the speaker');
+    const sent = [];
+    let answer;
+    const listener = new Listener({ send: (pcm) => { sent.push(pcm.length); return new Promise((ok) => { answer = ok; }); } });
+    listener.add(sound(FIRST - 0.1));
+    assert.equal(listener.step(), null, 'not a word to hear yet');
+    listener.add(sound(0.1));
+    const first = listener.step();
+    assert.deepEqual(sent, [FIRST * RATE]);
+    listener.add(sound(1));
+    assert.equal(listener.step(), first, 'one piece at a time');
+    answer('why');
+    await first;
+    listener.add(sound(STEP - 0.1));
+    listener.step();
+    assert.equal(sent.length, 2, 'the next goes once the last is back, with all that was said meanwhile');
+    assert.equal(sent[1], Math.round((FIRST + 1 + STEP - 0.1) * RATE));
+    assert.equal(listener.step(), listener.busy);
+    answer('why is');
+    await listener.busy;
+    listener.add(sound(STEP - 0.1));
+    assert.equal(listener.step(), null, 'and not again until there is more to hear');
+  });
+
+  it('keeps the words so far at once when nothing was said after they were heard', async () => {
+    // a speaker stops talking, then presses Done: everything was sent again, and took another second and a half
+    // to come back the same, while the key was drawn off
+    let sent = 0;
+    const listener = new Listener({ send: async () => { sent++; return 'why is the sky blue'; } });
+    listener.add(sound(2));
+    await listener.step();
+    listener.add(sound(1.5, 0));   // a pause before the press
+    assert.equal(await listener.finish(), 'why is the sky blue');
+    assert.equal(sent, 1);
+  });
+
+  it('sends nothing while the speaker pauses, and lets a long pause go without sending it', async () => {
+    const sent = [];
+    const listener = new Listener({ send: async (pcm) => { sent.push(pcm.length); return sent.length === 1 ? 'why is the sky blue' : 'and not red'; } });
+    listener.add(sound(2));
+    await listener.step();
+    for (let i = 0; i < 12; i++) {   // a pause of six seconds
+      listener.add(sound(0.5, 0));
+      await listener.step();
+    }
+    assert.equal(sent.length, 1, 'nothing sent while nothing is said');
+    assert.equal(listener.text, 'why is the sky blue');
+    listener.add(sound(1));
+    await listener.step();
+    assert.equal(sent.length, 2);
+    assert.ok(sent[1] <= 2 * RATE, `only what was said after the pause, and at most a second of the quiet before it, is sent: ${sent[1] / RATE}s`);
+    assert.equal(await listener.finish(), 'why is the sky blue and not red');
   });
 
   it('writes down a long note a piece at a time, cut at pauses, so no piece sent is long', async () => {
@@ -110,6 +168,23 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     assert.equal(hearing.child, null);
   });
 
+  it('makes ready to hear when a page that will record opens, and stops again if nobody speaks', async () => {
+    const said = [];
+    const hearing = new Hearing({ command: [process.execPath, fake], idle: 300, log: (l) => said.push(l) });
+    hearing.warm();
+    await hearing.ready;
+    assert.match(said[0], /^hear: base\.en loaded in/);
+    hearing.warm();   // a second page: the same one
+    assert.equal(await hearing.hear(new Int16Array(7)), '7 samples');
+    assert.equal(said.length, 1, 'loaded once');
+    await new Promise((done) => setTimeout(done, 400));
+    assert.equal(hearing.child, null, 'stopped after a while unused, to give back its memory');
+    const broken = new Hearing({ command: [process.execPath, fake, 'broken'] });
+    broken.warm();   // one that cannot start says so in the log, and the first piece tries again
+    await assert.rejects(broken.hear(new Int16Array(3)), HearError);
+    broken.stop();
+  });
+
   it('gives up on a stuck piece, and on a Python that will not start, and turns pieces away when too many wait', async () => {
     const stuck = new Hearing({ command: [process.execPath, fake], patience: 200 });
     await assert.rejects(stuck.hear(new Int16Array(2)), /took too long/);
@@ -141,6 +216,17 @@ describe('POST /hear', () => {
   });
   after(() => { for (const s of [server, off]) { s.close(); s.closeAllConnections(); } });
   const send = (body, origin = 'https://reels.example', base = local) => fetch(`${base}/hear`, { method: 'POST', headers: { 'content-type': 'application/octet-stream', ...(origin ? { origin } : {}) }, body });
+
+  it('makes ready to hear when asked with nothing, for a page that will record, without hearing anything', async () => {
+    let warmed = 0;
+    hearing.warm = () => { warmed++; };
+    const before = asked.length;
+    const res = await send(new Uint8Array(0));
+    assert.equal(res.status, 204);
+    assert.equal(warmed, 1);
+    assert.equal(asked.length, before, 'nothing heard');
+    assert.equal((await fetch(`${localOff}/hear`, { method: 'POST', headers: { origin: 'https://reels.example' }, body: new Uint8Array(0) })).status, 404, 'and nothing where nothing hears');
+  });
 
   it('writes down what was said, for the website\'s own page', async () => {
     const res = await send(new Uint8Array(3200));
