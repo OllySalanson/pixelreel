@@ -7678,3 +7678,35 @@ they were not checked by speech-to-text this time.
 | The same on a 320 phone: before (left pair), and now (right pair). |
 | --- |
 | ![Four phone pictures of a reel's page: the same, before and now.](log/v375-room-kept-phone.jpg) |
+
+### Version 376
+
+- **On a short laptop with bigger letters, a reel's words and keys stand beside its picture, so
+  Back, Pause and Next are in sight while it plays.** One part under another, the player went no
+  narrower than 32rem, the narrowest its four keys share a row at, so on a 1366 by 650 laptop with
+  the biggest letters the keys were 125 pixels under the screen's foot while a reel played, and
+  the words half under it; Maureen had to scroll to pause. No picture is small enough there to
+  keep words that big and the keys under it, so where the keys would be under the screen's foot
+  in the letters chosen (`data-short`, set before the page is drawn by `boot.js`: under about
+  40rem of those letters, more spaced widest or in OpenDyslexic) the reel's name, its words and
+  its keys go in a column beside the picture, the keys at its foot, on one row where they fit
+  and two by two where not; the picture is as big as leaves the player and the first of what is
+  under it on the screen; and the box goes under the player, as on a phone. A column taller than
+  its picture even so (OpenDyslexic, the biggest and roomiest, on a narrow laptop) leaves the
+  picture in the middle of its side on the night, as a full screen does. With the usual letters
+  at 1366 by 650 it all fits one part under another, and stays so, the box beside the reel: on
+  a fresh marker's pictures, the column there too gave a bigger picture but put the box below the
+  screen, which cost Dev a point. Measured on the flow stand at all 27 settings at 1366 by 650,
+  1366 by 600, 1536 by 730, 1280 by 720, 1280 by 800, 1440 by 760 and 1920 by 950: the keys in
+  sight at every one, where at 1366 by 650 they were under the foot at all but four. At 1024 by
+  700 in the biggest OpenDyslexic spaced widest they are still 25 pixels under it. A phone, and
+  any window under 992 pixels wide, is as it was. `scripts/site-fit.js` all well at 1366 by 650,
+  1536 by 730 and 1280 by 800.
+
+| Maureen on a 1366 by 650 laptop with the biggest letters, while her reel plays: before (left), and now (right). |
+| --- |
+| ![Two pictures of a reel's page with the biggest letters. Left, before: the picture of a sunset, the bar under it, then 6. And sunsets? and the words At sunset the light goes the long, cut by the foot of the screen, with no keys in sight; beside it Ask more about it, Drawing, Make a simpler one and Make a shorter one. Right, now: the picture, and beside it in the player 6. And sunsets?, At sunset the light goes the long way round, and the blue gets lost., and Back, Pause in gold, Next and Sound on on one row; Ask more about it under the player.](log/v376-short-laptop-player.jpg) |
+
+| Left: the same reel's page with the biggest letters while it is made, the steps of the making at the column's foot. Middle: the usual letters at 1366 by 650, as they were, with the box beside. Right: a 390 phone with the biggest letters, as it was. |
+| --- |
+| ![Three pictures. Left, a laptop: Reelie at an easel and a film strip in the picture, and beside it How a volcano works, Writing it: 3 scenes so far., and the steps Read, Write, Voice, Draw, Ready; Ask more about it under the player. Middle, a laptop with the usual letters: the picture, with Why the sky is blue and Back, Play, Next, Sound on under it, and Ask more about it beside. Right, a phone: the picture, the name and the words, the four keys two by two, and Ask more about it under them.](log/v376-short-laptop-more.jpg) |

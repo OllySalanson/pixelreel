@@ -1012,6 +1012,33 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 @media (max-height: 60rem) { .watch { padding-top: 1.75rem; } }
 @media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }
 .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
+/* On a computer's screen too short for a reel's player one part under another, its buttons under the screen's foot in the
+   letters chosen (data-short, boot.js: a 1366 x 768 laptop's, less the browser's bars, with bigger letters; or shorter),
+   its words and its buttons go in a column beside its picture, and the picture is as big as leaves the whole player on
+   the screen, with room under it (--over) for the first of what is under it. One part under another, the picture went no narrower than 32rem,
+   which its four buttons need on one row, and with the biggest letters at 1366 x 650 Back, Pause and Next were 125 pixels
+   under the screen's foot while a reel played: on a laptop that short no picture is small enough to keep words that big and
+   the buttons under it (flow round, 16 Dec 2026, Maureen). The column has the width the picture leaves, and never less than
+   the box's: as narrow as the box's, while a reel was made with the biggest letters its words and its steps were taller
+   than the picture, and stood a band under it. Its buttons stand at its foot, on one row where they fit and two by two
+   where not (pairKeys, player.js). The box goes under the player, in its frame, as on a phone, and for whoever was sent the
+   reel under what is under it, in a frame of its own, as on a phone (under "For whoever was sent a reel"); a column taller than its picture even so
+   (OpenDyslexic, the biggest and roomiest, on a narrow laptop) leaves the picture in the middle of its side, on the night,
+   as a full screen does. Not on a full screen, which has its own way to fit (.is-full) */
+html[data-short] .watch-in, html[data-short] .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --over: 15rem; width: min(100% - 2 * var(--gutter), var(--page)); }
+html[data-short] .watch .reel:not(.is-full) { display: grid; grid-template-columns: minmax(0, max(12rem, (100svh - var(--over)) * 16 / 9)) minmax(calc(23rem - var(--u) * 4), 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+html[data-short] .watch .reel:not(.is-full) > .reel-screen { display: grid; align-content: center; grid-area: 1 / 1 / 3 / 2; background: var(--night); }
+html[data-short] .watch .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }
+html[data-short] .watch .reel:not(.is-full) > :is(.reel-cap, .reel-keys) { grid-column: 2; border-left: var(--u) solid var(--frame); }
+html[data-short] .watch .reel:not(.is-full) > .reel-keys { grid-row: 2 / 4; align-content: end; }
+html[data-short] .watch-pair.watch-pair:has(> .mynotes:not([hidden])) { display: block; }
+html[data-short] .watch-pair.watch-pair > .mynotes { contain: none; border: 0; border-top: var(--u) solid var(--frame); }
+html[data-short]:not([data-made]) .watch-in.watch-in:has(> .watch-pair > .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); --shade: calc(var(--u) * 4); }
+html[data-short]:not([data-made]) .watch-pair.watch-pair:has(> .mynotes:not([hidden])) { display: contents; }
+html[data-short]:not([data-made]) .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: calc(var(--u) * 2) var(--shade) 0 calc(var(--u) * 2);
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
+html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; margin: calc(1.25rem + var(--u) * 2) var(--shade) var(--shade) calc(var(--u) * 2); border-top: 0;
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
 /* what to do with the reel, then the small print; room is kept for both, so nothing below jumps when they arrive.
    Its buttons stand as far under the frame's cream line as they stand apart, 20 pixels from colour to colour, their
    dark edges being the night's. The room the frame keeps under it for its shadow and this margin fall together, as

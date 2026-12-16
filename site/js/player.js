@@ -850,9 +850,12 @@ export class ReelPlayer {
     };
     this.root.classList.toggle('keys-under', false);
     let reach = measure();
+    // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)
+    const right = screen.getBoundingClientRect().right;
+    const under = (part) => { const box = part.getBoundingClientRect(); return box.top < reach && box.left < right - 1; };
     // reaching the buttons without it, it reaches them with it too, and then it is the way to watch again
-    if (keys.getBoundingClientRect().top < reach) { this.root.classList.toggle('keys-under', true); reach = measure(); }
-    for (const part of [this.seek, this.title, this.time, this.words, keys]) part.classList.toggle('is-under', part.getBoundingClientRect().top < reach);
+    if (under(keys)) { this.root.classList.toggle('keys-under', true); reach = measure(); }
+    for (const part of [this.seek, this.title, this.time, this.words, keys]) part.classList.toggle('is-under', under(part));
   }
 
   /**
