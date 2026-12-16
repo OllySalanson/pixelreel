@@ -7710,3 +7710,20 @@ they were not checked by speech-to-text this time.
 | Left: the same reel's page with the biggest letters while it is made, the steps of the making at the column's foot. Middle: the usual letters at 1366 by 650, as they were, with the box beside. Right: a 390 phone with the biggest letters, as it was. |
 | --- |
 | ![Three pictures. Left, a laptop: Reelie at an easel and a film strip in the picture, and beside it How a volcano works, Writing it: 3 scenes so far., and the steps Read, Write, Voice, Draw, Ready; Ask more about it under the player. Middle, a laptop with the usual letters: the picture, with Why the sky is blue and Back, Play, Next, Sound on under it, and Ask more about it beside. Right, a phone: the picture, the name and the words, the four keys two by two, and Ask more about it under them.](log/v376-short-laptop-more.jpg) |
+
+### Version 377
+
+- **Whoever comes back the next day finds their newest reel over the box.** "Your newest reel:"
+  and its name, over the home page's box, was there for an hour after the reel was asked for,
+  so Dev, back the next morning, met a first screen with nothing of his on it: his reels were a
+  scroll down on a computer and under Menu on a phone, and a fresh marker took him on a phone to
+  wonder whether last night's reel was gone. Now it is there for a day (`NEWEST_MS` in
+  `site/js/notes.js`), and with it the tick-box to ask more about it, which still asks that the
+  reel was watched in the last ten minutes. On the flow stand, a reel made and its time put back
+  14 hours, the home page at 390 by 844 and 1280 by 800: before, no line; now, the line. Marked
+  by a fresh marker: Come back from 2 on a phone and 3 on a computer to 4 on both ("it shows Dev
+  his own reel on the first screen and gets him to it in one press"), wanting a picture of it.
+
+| The home page the next morning, 14 hours after Dev made Why the sky is blue: on a phone before and now, then a computer before and now. |
+| --- |
+| ![Four pictures of the home page. Before, on a phone and on a computer: Watch it. Don't read it., then the box Make a reel, with nothing of Dev's in sight. Now, on both: Your newest reel: Why the sky is blue, underlined, between the words under the heading and the box.](log/v377-newest-for-a-day.jpg) |
