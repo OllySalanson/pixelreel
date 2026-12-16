@@ -7817,3 +7817,22 @@ they were not checked by speech-to-text this time.
 | A made reel's page at 1366 x 650 with the usual letters, opened while its reel was made: before (left), the making's steps at the foot of the screen and the frame under them out of sight, then the reel's buttons cut by it; now (right), its words and buttons beside its picture, all in sight, as it is made and as it plays. |
 | --- |
 | ![Four pictures of a reel's page on a laptop. Top left, before: the picture, then the reel's name, Writing it: 3 scenes so far, Stop and change my question, and the steps Read, Write, Voice, Draw and Ready at the very foot of the screen, with Ask more about it beside. Top right, now: a bigger picture, with the name, Writing it: 2 scenes so far, Stop and change my question and the steps beside it, and Ask more about it under the player. Bottom left, before: That is your reel. Send it, Make another, and Back, Again, Next and Sound on cut by the foot of the screen. Bottom right, now: a sunset in the picture, its words beside it, and Back, Pause, Next and Sound on beside the picture, all in sight.](log/v381-waited-page-short.jpg) |
+
+### Version 382
+
+- **On a phone, Send it is under the reel for whoever made it too.** Where the box goes under the
+  player rather than beside it (a phone, or a window narrower than 62rem), whoever was sent a reel
+  has had what is under the reel (Send it, Save and the small print) between the player and the
+  box since the usability test of 12 Dec 2026, and the box in a frame of its own. Whoever made
+  the reel still had the box straight under the player, in its frame, with its Drawing and its two
+  remakes, and Send it under all that: 1066 pixels down a 390 x 844 phone, where Dev scrolled two
+  screens to find it (flow round 1216c; decided under Pixel Reel's go-ahead). Now the page is laid
+  out the same for both: at 390 x 844 Send it stands at 673 to 729, on the first screen, and at
+  320 x 700 at 658, its top on the first screen. While Claude writes the reel, the row keeps its
+  room, unseen, as it did under the box, so nothing moves when Send it comes. A computer, with
+  the box beside the player, is as before. The layout check at all 27 settings at 390 and 320:
+  all well.
+
+| A reel's own page on a 390 x 844 phone, at the end of a reel its maker watched: before (left), the box under the reel and Send it out of sight under it; now (right), Send it and Save under the reel, on the first screen, and the box under them. |
+| --- |
+| ![Two pictures of a reel's page on a phone at a reel's end: That is your reel., Send it and Make another over the picture, then the reel's name and Back, Again, Next and Sound on. Left: under them, Ask more about it and its box. Right: under them, a big gold Send it and Save.](log/v382-send-it-higher.jpg) |

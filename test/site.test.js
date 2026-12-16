@@ -703,17 +703,19 @@ describe('making a reel starts on the home page', () => {
     assert.match(css, /@media print \{[^@]*\n {2}\.watch-pair \{ display: none !important; \}/);
   });
 
-  it('puts Send it under the player, and the box under it, for whoever was sent a reel, where the box is not beside the player', () => {
+  it('puts Send it under the player, and the box under it, where the box is not beside the player', () => {
     // under the box, the big gold Send it sat straight under its gold Make it: "Which one sends my question?" (the usability
-    // test of 12 Dec 2026, Jo, on a phone). Each gold has its own place: the reel's under the reel, the box's in the box
+    // test of 12 Dec 2026, Jo, on a phone). Each gold has its own place: the reel's under the reel, the box's in the box. And
+    // for whoever made it: under the box, its Send it was 1066 pixels down a 844-pixel phone (flow round 1216c, Dev)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const narrow = /\n@media screen and \(width < 62rem\) \{\n([\s\S]*?)\n\}\n/.exec(css)?.[1];
     assert.ok(narrow, 'only where the box goes under the player: beside it, Send it is under the player already');
-    assert.match(narrow, /^ {2}html:not\(\[data-made\]\) \.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/m, 'for whoever was sent it only: whoever made it sends from its end and under the box, as before');
+    assert.match(narrow, /^ {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/m, 'for whoever made it and whoever was sent it alike');
+    assert.doesNotMatch(narrow, /data-made/, 'whoever is looking');
     assert.match(narrow, /\.watch-pair:has\(> \.mynotes:not\(\[hidden\]\)\) \{ display: contents; \}/, 'the one frame round both goes');
     assert.match(narrow, /> \.reel \{ margin: calc\(var\(--u\) \* 2\) var\(--shade\) 0 calc\(var\(--u\) \* 2\);\s+box-shadow: 0 0 0 var\(--u\) var\(--frame\)/, 'the player has its own');
     assert.match(narrow, /\.watch-pair > \.mynotes \{ order: 1; [^}]*border-top: 0;\s+box-shadow: 0 0 0 var\(--u\) var\(--frame\)/, 'and so does the box, after what is under the reel');
-    assert.match(css, /\n@media screen and \(width < 40rem\) \{ html:not\(\[data-made\]\) \.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ --shade: calc\(var\(--u\) \* 3\); \} \}/, 'a phone\'s shadow, as a player alone has there');
+    assert.match(css, /\n@media screen and \(width < 40rem\) \{ \.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ --shade: calc\(var\(--u\) \* 3\); \} \}/, 'a phone\'s shadow, as a player alone has there');
     const page = readFileSync(root('site/pages/reel.html'), 'utf8');
     assert.ok(page.indexOf('class="watch-pair"') < page.indexOf('class="watch-foot"'), 'under the player and the box in the page itself, where the box is beside the player');
   });
