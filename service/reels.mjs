@@ -849,8 +849,9 @@ export class Reels {
         if (made?.person) { pictures[name] = 'person'; person = true; }
         if (!made?.picture) return;
         pictures[name] = made.picture;
-        // and every one that is known is kept for the next reel that names it
-        if (made.known) await this.bank.keep({ ...made.picture, name, seen: made.seen });
+        // and every one that is known without its name is kept for the next reel that names it: only a name somebody not told
+        // it said by themselves is kept (docs/bank.md), so a fair picture of a thing nobody names from a picture alone is not
+        if (made.known && !made.fair) await this.bank.keep({ ...made.picture, name, seen: made.seen });
       } catch (err) {
         this.log(`${id}: ${name} could not be drawn: ${err.stack ?? err}`);
       } finally {

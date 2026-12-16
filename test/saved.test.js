@@ -99,8 +99,9 @@ describe('a question, as it is compared', () => {
     const writer = createWriter({ client }), drawer = createDrawer({ client }), critic = createCritic({ client });
     assert.deepEqual(Object.keys(writer.made), ['told', 'model', 'effort']);
     assert.match(writer.made.told, /^You write pixel reels for the Pixel Reel website/);
-    assert.deepEqual(Object.keys(drawer.made), ['told', 'room', 'model', 'looker', 'how']);
+    assert.deepEqual(Object.keys(drawer.made), ['told', 'room', 'model', 'looker', 'how', 'ask']);
     assert.match(drawer.made.told, /^You draw pixel art for Pixel Reel/);
+    assert.match(drawer.made.ask.join('\n'), /^What is this pixel-art drawing of\?.*\nIs this pixel-art drawing a fair picture of \{what\}\?/, 'and what whoever looks at a drawing is asked, without its name or told it');
     assert.match(drawer.made.room, /at most \{room\} letters across/, 'and what it is told of a thing with little room');
     assert.deepEqual(Object.keys(critic.made), ['told', 'model', 'effort']);
     assert.ok(critic.made.told.length > 200);

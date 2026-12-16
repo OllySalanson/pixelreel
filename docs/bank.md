@@ -127,6 +127,15 @@ Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, wh
    for, and looked at again: twice at most. Olly liked these drawings best of nine ways to
    draw in a blind test (the effort lab, 15 Dec 2026), where more goes mattered more than
    more thought.
+   A thing nobody could name from a picture alone (an ion, a feeling, an idea) is looked at
+   told what it is instead, and asked whether the drawing is a fair picture of it; one called
+   unfair is made again, told what was wrong. The drawer says which kind a thing is with its
+   first sound drawing (`named`), and that holds for its later goes. Asked "what is this?", a
+   looker took a fair ion for a coin, and the ion drawn again, told so, was marked worse than
+   the first (flow round 1216d; Olly's pick). On Olly's login on 16 Dec 2026, an ion was drawn
+   once and called fair, a red ball with a plus, where the blind look had it drawn three times,
+   about 75 seconds, ending on an atom in brackets; a fresh reader, as a busy parent, marked the
+   ball Clear 5 and the atom 2 in a moving cartoon. A kettle is still looked at blind.
 4. The picture takes its card's place in the reel. The reel waits for each
    picture to be checked, 20 seconds at most, about when Peter's first line is ready:
    known without its name, or else drawn again, told what it was taken for. Nobody watching
@@ -161,8 +170,9 @@ the reels (`bank/drawn/<name>.json`), kept for good.
 Only a name and a drawing are kept, never anything of the reel it was drawn for, and only a
 name that somebody who was not told it said by themselves: a name that was somebody's own
 (a person, a pet, a place) is never said that way, so it is never kept. A drawing nobody
-knew is used in that reel and goes no further. However many are kept, a service that has
-just woken asks only which names there are, and reads a picture when a reel names it.
+knew is used in that reel and goes no further, and so is a fair picture of a thing nobody
+names from a picture alone, whose looker was told its name. However many are kept, a service
+that has just woken asks only which names there are, and reads a picture when a reel names it.
 
 The drawer never draws a brand, a logo, a character or anything unfit for a child, and never
 a person: a name that turns out to be one ("farmer") becomes the outline of a person, who
