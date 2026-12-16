@@ -71,6 +71,11 @@ aloud), and the command says which ones, so record first with `npm run voices`.
 
 ## Embed it in a page
 
+A reel made on pixelreel.pro, or by Claude with the connector, has **Put it on my website**
+under it: one press copies the line to paste into your page, a frame that plays the reel with
+its sound, as wide as your column and as tall as the player
+([docs/service.md](service.md#put-it-on-my-website)). For a reel you host yourself:
+
 Add `&embed` to a reel's address for just the player, sized to fit its frame, then drop it
 in an iframe:
 

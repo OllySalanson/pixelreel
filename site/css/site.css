@@ -105,7 +105,7 @@ canvas, svg { display: block; }
 canvas { letter-spacing: 0; word-spacing: 0; }   /* a canvas's own words take their spacing from here */
 [hidden] { display: none !important; }
 html:not([data-speech]) [data-needs-speech] { display: none !important; }   /* what needs the browser's voice: boot.js says, before the page is drawn, whether there is one, so nothing appears late and pushes the page down */
-html:not([data-scripts]) button[data-send], html:not([data-scripts]) .reel-full { display: none !important; }   /* and what needs the scripts, Send it and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
+html:not([data-scripts]) :is(button[data-send], button[data-website]), html:not([data-scripts]) .reel-full { display: none !important; }   /* and what needs the scripts, Send it and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
 html:not([data-made]) :is(#watch-again, .mynotes-mine), html[data-made] :is(#own, .mynotes-own) { display: none !important; }   /* and what a reel's page offers whoever made it, and not: boot.js says, before the page is drawn, whether that is who is looking (round 108) */
 .px { image-rendering: pixelated; flex: none; }
 button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: inherit; }
@@ -1062,7 +1062,7 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 .watch-foot { container-type: inline-size; --frame-room: calc(var(--u) * 4); }   /* the room the frame keeps at its right: a computer's 4, a phone's 3 */
 @container (width < 40rem) { .watch-foot .btn { width: calc(100% - var(--frame-room)); } }
 /* until its script wakes it the send button is not seen, but keeps its place, so nothing moves when it is */
-.watch-foot button[data-send][hidden] { display: inline-flex !important; visibility: hidden; }
+.watch-foot :is(button[data-send], button[data-website])[hidden] { display: inline-flex !important; visibility: hidden; }
 /* a button with two things to say, one at a time (Save, kept.js): both in one place, the one not said unseen, so it is
    as wide as the wider and nothing beside or under it moves when it changes */
 .btn.btn-two { display: inline-grid; place-items: center; }
@@ -1096,7 +1096,7 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
    Save's, so it is under Save: between Send it and Save, where a phone's own sheet says nothing for Send it, it was an empty
    blue band 54 pixels tall (usability test, 12 Dec 2026, Kayla and Jo) */
 @container (width < 40rem) {
-  .watch-foot > .row:has(> .foot-says) > :is(#watch-retry, [data-send]) { order: -1; }
+  .watch-foot > .row:has(> .foot-says) > :is(#watch-retry, [data-send], [data-website]) { order: -1; }
   .watch-foot > .row:has(> .foot-says) > .foot-says { order: 1; }
 }
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
@@ -1612,6 +1612,31 @@ dialog { color: var(--ink); }
 .pick .p-night { background: #101a2e; color: #f4f1dc; }
 .pick-note { flex-basis: 100%; margin-top: 0.25rem; font-size: 1.0625rem; color: var(--ink-soft); }
 .comfort-reset { justify-self: start; padding: 0.25rem 0; font-weight: 500; background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+
+/* ---------------------------------------------------------------- a made reel on another website */
+/* In that website's frame (/r/<id>/embed, embed.js): the player filling the frame, with no frame or shadow of its own, as
+   the frame is its edge, and the line that leads to Pixel Reel under it, on the night. The lines Put it on my website
+   copies make the frame about as tall as all that at its width (website.js): where it is taller, the room is under the
+   reel's words, over its buttons, as their own room is. The frame cannot scroll, so where it is shorter, the picture alone
+   is made as much smaller as it needs (--fit, fitScreen in player.js), in the middle of its sky: made narrower with it, the
+   words and buttons took more lines, and the whole was taller than before. Where even the smallest picture leaves it taller
+   (the browser's own letters set very large, in a narrow frame), it scrolls, rather than cutting the buttons off */
+html:has(> .page-embed) { scroll-behavior: auto; }
+.page-embed { background: var(--night); color: var(--cream); overflow: hidden auto; }
+.embed-in { display: flex; flex-direction: column; align-items: center; min-height: 100svh; }
+.embed-in > .reel { display: flex; flex-direction: column; flex: 1 0 auto; width: 100%; margin: 0; box-shadow: none; }
+.embed-in > .reel > .reel-screen > canvas { display: block; width: min(100%, max(8rem, (100svh - var(--fit, 0px)) * 16 / 9)); margin-inline: auto; }
+.embed-in > .reel > .reel-cap { flex: 1 0 auto; }
+.embed-from { max-width: none; margin: 0; padding: 0.35rem 0.75rem 0.5rem; font-size: 1rem; line-height: 1.3; }
+.embed-from a { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--cream); font-weight: 700; text-underline-offset: 0.2em; }
+.embed-from svg { flex: none; width: 1.5rem; height: auto; }
+
+/* Put it on my website's panel (website.js): Send it's, with the lines to paste in a box that shows them whole, in small
+   plain letters as code is, and selects them all at a press */
+.website-code { box-sizing: border-box; width: 100%; min-height: 7.5rem; padding: 0.5rem 0.75rem; font: 0.9375rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0; word-spacing: 0;
+  color: var(--ink); background: var(--paper); border: var(--u) solid var(--line); border-radius: 0; resize: vertical; overflow-wrap: anywhere; }
+.website-again { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.website-again > .watch-sent { margin: 0; }
 
 /* ---------------------------------------------------------------- the menu */
 /* Where the bar across the top has no room for its links, they are here: a list of big rows,

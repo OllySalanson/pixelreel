@@ -10,6 +10,7 @@ import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, PAUSED_HREF, READY_LINK, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
 import { startSendIt } from './sendit.js';
+import { startWebsite } from './website.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, endOf, LONG_NAME, readyWords, showOf, stepOf, waitingFor, wholeSentences } from './reels.js';
@@ -174,6 +175,8 @@ export function startWatching() {
   }
   // Send it, at the end and under the reel: on a computer its panel, seen only out of full screen
   startSendIt(holder, { leaveFull: () => player.leaveFull() });
+  // and Put it on my website, beside it under the reel
+  startWebsite(holder);
   // a reel made from the notes left on another leads back to that one
   const before = document.getElementById('watch-before');
   const leadBack = (follows) => {
@@ -230,7 +233,7 @@ export function startWatching() {
 
   // send.js works the buttons that pass the reel on: its link is good as soon as it is written, even while Peter is still
   // recording, though it is offered only once the reel can be played (look, below)
-  const sends = holder.querySelectorAll('button[data-send]');
+  const sends = holder.querySelectorAll('button[data-send], button[data-website]');   // and Put it on my website (website.js), with Send it
   // the page is drawn with nothing to send while the reel is made, or once it could not be made (reel.html), and is kept so
   // as it wakes, for what wakes Send shows every one (send.js)
   if (['queued', 'writing', 'recording', 'failed'].includes(holder.dataset.state)) for (const send of sends) send.hidden = true;
@@ -322,7 +325,7 @@ export function startWatching() {
     heading.textContent = name.textContent = title;
     player.keepNameRoom(title);   // what was asked for may have taken a line more: its room stays, so nothing under it moves up
     tab();
-    for (const send of sends) send.dataset.send = title;
+    for (const send of sends) send.dataset['website' in send.dataset ? 'website' : 'send'] = title;
   };
 
   // While waiting, Reelie keeps the screen warm, over a sign that says what is being done, and

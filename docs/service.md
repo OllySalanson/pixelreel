@@ -406,6 +406,40 @@ and its link in the words with it.
   asks for exactly this, a direct link to the file). WhatsApp reads only the picture. Telegram
   documents nothing about it: whether it plays has to be seen with a real link in the app.
 
+### Put it on my website
+
+A visitor who had made a reel wanted it on her own website (flow round, 16 Dec 2026, Aisha).
+Under a made reel, beside Send it, **Put it on my website** (`site/js/website.js`) copies at
+one press a line of HTML for another website's page, and opens a panel (`#website`, Send
+it's look) headed "Code copied" with the line to see and Copy it again. It is shown and
+hidden with Send it: once the reel can be played.
+
+- **The line** (`embedCode`) is a frame, `<iframe src="<service>/r/<id>/embed">`, in a `<div>`
+  as wide as the page's column up to 720 pixels. No script, which many website editors will
+  not take: its height is worked out in CSS from its width (`container-type: inline-size`
+  and `cqw`, `EMBED_HEIGHT`), as tall as the player at that width at the usual letters, from
+  measurements at 260 to 720 across. A browser older than 2023 uses its `height` attribute.
+  It allows `autoplay` and `fullscreen`, and is `loading="lazy"`.
+- **The page in the frame** (`/r/<id>/embed`: `embedPage` in `service/site.mjs`,
+  `site/embed.html`, `site/js/embed.js`) is only the player, filling the frame, and "Made
+  with Pixel Reel" under it, which opens pixelreel.pro in a tab of its own. It asks for
+  `play.json` as a reel's own page does: a reel still being made waits with Reelie under
+  "BEING MADE", asking every 5 seconds for half an hour at most, and plays once it is made;
+  one deleted says "THIS REEL HAS GONE" (with a 404). The frame cannot scroll, so the
+  player measures it (`fitScreen` in `site/js/player.js`): where all of it is taller than the
+  frame, only the picture is made smaller; where the frame is taller, the room is under the
+  reel's words. Where even the smallest picture does not fit (the browser's letters set very
+  large in a narrow frame), it scrolls rather than cutting the buttons off. Nothing else of
+  the site wakes there: no counting, no app, no box, no Bottle.
+- **Framing.** It is the one page any website may frame: it is sent with `EMBED_POLICY`
+  (`frame-ancestors *`). Every other page keeps `frame-ancestors 'none'`, so no website can
+  frame the box, Your reels, or a reel's own page, which may hold its delete key. It loads
+  only the service's own files, nothing of Google's, wherever visits are counted.
+- **Counted** as `reel_shared` with `method` `website`, when the line was copied.
+- Easier reading's choices reach the frame only where the browser lets a frame on another
+  website read what pixelreel.pro kept, which most no longer do: there it has the usual
+  letters, or the browser's own size.
+
 ## Make it right here
 
 **Off unless you switch it on, because every reel it makes is paid for.** (It is on at
@@ -1318,7 +1352,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | --- | --- | --- |
 | `reel_played`, `reel_completed` | A reel starts, or plays to its end (each play again counts again) | `reel` (a site reel's name, or `made`), `scenes`, and for a made reel `topic` and `missing` |
 | `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device | `reel: made`, `topic`, `scenes`, `missing` |
-| `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email` or `print`), `reel` |
+| `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
 | `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered; `more`, true when it asked more about the reel just watched from the home page), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |

@@ -15,7 +15,7 @@ import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called w
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
-import { addressMeant, addToClaudeLink, appManifest, checkedHtml, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, called, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
@@ -129,6 +129,13 @@ async function handleMcp(req, res, context) {
 async function handleReel(req, res, id, rest, context) {
   const { reels, baseUrl } = context;
   const status = await reels.status(id);
+  if (rest === 'embed') {
+    // the reel on another website, in that website's frame (Put it on my website): the one page any website may frame
+    // (EMBED_POLICY). One deleted says so there, in its place, rather than leaving a hole in that website's page
+    const page = embedPage(baseUrl, { id, title: status?.title ?? 'A pixel reel', lang: status && status.language !== 'english' ? LANG_CODES[status.language] ?? null : null });
+    sendSqueezed(req, res, status ? 200 : 404, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': EMBED_POLICY });
+    return;
+  }
   if (!status) {
     if (rest === 'play.json') { res.writeHead(404, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'access-control-allow-origin': '*' }).end('{"state":"gone"}'); return; }
     sendSitePage(req, res, 404, 'reel-gone', context, UNLISTED);
