@@ -120,6 +120,17 @@ describe('npm run ready', () => {
     assert.equal(said.length, at + 10, 'and a line for each of the rest, and nothing more');
   });
 
+  it('makes them on a day whose makings are past any cap: a remake never waits for tomorrow', async () => {
+    const { bucket, live, site } = await liveService();
+    const day = new Date().toISOString().slice(0, 10);
+    await live.put(`saved/made/${day}.json`, JSON.stringify({ made: 16, typed: 3 }));
+    const claude = fakeClaude();
+    const { said, done } = run(['make', '--site', site, TRY_MORE[0]], { live, home: home(), run: claude.run });
+    assert.equal(await done, 0, said.join('\n'));
+    assert.ok(bucket.objects.has(`saved/${keyOf(TRY_MORE[0])}/entry.json`));
+    assert.deepEqual(JSON.parse(bucket.objects.get(`saved/made/${day}.json`)), { made: 17, typed: 3 }, 'still counted, and the typed count left as it was');
+  });
+
   it('makes nothing for a service whose reel maker is another, asking Claude nothing', async () => {
     const { bucket, live, site } = await liveService({ PIXELREEL_CRITIC_MODEL: 'claude-opus-5-5' });
     const claude = fakeClaude();

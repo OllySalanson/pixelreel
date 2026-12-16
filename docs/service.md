@@ -1100,8 +1100,10 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   the reel maker as it is now ...`, each with the day it was made and its print) and goes on
   handing those out as they are, so there is never a gap. One not kept at all is written as
   anything typed is, and is not kept as a thing to try.
-- **Never over and over.** At most sixteen are made in a day, counted in the store
-  (`saved/made/<day>.json`): two whole sets.
+- **Never over and over.** Each run of `npm run ready -- make` makes each thing to try at most
+  once, and stops once a call takes the login's week past 90%. A day's makings are counted in
+  the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
+  for tomorrow (Olly, 16 Dec 2026).
 
 **Making them: `npm run ready`.** Run it on Olly's machine, from a checkout of the commit live
 serves, after a deploy that changed the reel maker (the live check says so: "3 of the 8
