@@ -7,7 +7,7 @@ import { after, describe, it } from 'node:test';
 import { STAND_IN, plainCards } from '../service/bank.mjs';
 import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
-import { KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
+import { KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
@@ -46,7 +46,7 @@ const fakeVideo = async (dir, out) => writeFile(out, 'an mp4');
 const fakePicture = async () => Buffer.from('a png');
 
 /** A service of its own, in a folder of its own, with a writer that notes what it was asked. */
-function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined, searched = () => null } = {}) {
+function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined, searched = () => null, pause = new Pause() } = {}) {
   const store = new DiskStore(join(tmp, name));
   const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture });
   const asked = [];
@@ -60,7 +60,7 @@ function service(name, { made = { told: 'as it is told now' }, kept = {}, limits
     return { ...reelOf(source.notes[0]), ...(says === undefined ? {} : { general: says }) };
   };
   writer.made = made;
-  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, kept: { every: 2, patience: 5000, ...kept } });
+  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { every: 2, patience: 5000, ...kept } });
   // the things to try made as npm run ready makes them (scripts/ready.mjs): the service itself never does
   const maker = () => keptReady({ reels, writer, log, make: true, every: 2, patience: 5000, ...kept });
   const ready = () => maker().prebuild();
@@ -240,6 +240,57 @@ describe('the things to try, kept ready', () => {
     const ready = await tryWith(local, { notes: [TRY_ONE[0]] });
     assert.equal(ready.status, 200);
     assert.equal((await reels.status((await ready.json()).id)).state, 'ready');
+  });
+
+  it('offer the one nearest to what was asked on the page of a reel that could not be made, to play there and then', async () => {
+    // a reel that failed because no reel could be made for anyone: Watch one that is ready went back to the home page,
+    // where the things to try had nothing to do with what was asked (flow round, 16 Dec 2026)
+    let away = false;
+    const pause = new Pause();
+    const general = (question) => {
+      if (away) throw new TryError(PAUSED_SAYS, { free: true, paused: true });
+      if (question === 'Why is the moon round?') throw new TryError('That did not work. Try again in a minute.', { free: true });
+      return true;
+    };
+    const { reels, asked, server, makeReady } = service('instead', { kept: { typed: true }, general, pause });
+    const local = await listening(server);
+    const failed = async (question) => {
+      const { id } = await (await tryWith(local, { notes: [question] })).json();
+      await server.kept();
+      await reels.idle();
+      pause.until = 0;   // as if the pause had run out, and the next reel was the first turned away again
+      return (await fetch(`${local}/r/${id}/play.json`)).json();
+    };
+    // with none kept, the page has only the home page to offer
+    away = true;
+    const none = await failed('How does a helicopter stay up?');
+    assert.deepEqual([none.state, none.paused, none.instead], ['failed', true, undefined]);
+    away = false;
+    await makeReady();
+    await failed('Do bees sting?');
+    assert.ok(await server.saved.kept('do bees sting'), 'a typed question is kept too');
+    away = true;
+    const near = await failed('How does a helicopter stay up?');
+    assert.deepEqual([near.state, near.error, near.paused, near.instead], ['failed', PAUSED_SAYS, true, TRY_ONE[1]], 'the one sharing most of its words');
+    assert.equal(await server.saved.nearest('what is an ISA and should I get one'), TRY_ONE[0], 'with none shared, the first thing to try');
+    assert.equal(await server.saved.nearest('why does my cat sneeze'), TRY_ONE[0]);
+    assert.equal(await server.saved.nearest('Why do bees buzz?'), TRY_ONE[3], 'a thing to try before a typed question that shares as many');
+    assert.equal(await server.saved.nearest('do bees sting people'), 'do bees sting', 'and a typed question that shares more');
+    assert.equal(await server.saved.nearest(''), TRY_ONE[0]);
+    // a press of it is a reel of the visitor's own, ready at once, while nothing else can be made: Claude is not asked
+    pause.hold();
+    const before = asked.length;
+    for (const question of [near.instead, 'do bees sting']) {
+      const press = await tryWith(local, { notes: [question] });
+      assert.equal(press.status, 200);
+      assert.equal((await reels.status((await press.json()).id)).state, 'ready');
+    }
+    assert.equal(asked.length, before);
+    pause.until = 0;
+    // and a reel that failed for any other reason offers nothing in its place: trying again may work
+    away = false;
+    const other = await failed('Why is the moon round?');
+    assert.deepEqual([other.state, other.paused, other.instead], ['failed', undefined, undefined]);
   });
 
   it('still play once the day\'s reels are all made, as they cost nothing, and use up none of the day', async () => {

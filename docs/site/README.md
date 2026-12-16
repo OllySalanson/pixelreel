@@ -7584,3 +7584,37 @@ they were not checked by speech-to-text this time.
 | The same on a 390 phone: before (left) and now (right). |
 | --- |
 | ![Two phone pictures of a reel's page while it is written. Left, before: Stop in the picture's top left corner, by Reelie's head. Right, now: the picture clear, and Stop and change my question across the caption under Writing it: 3 scenes so far., over the steps.](log/v372-stop-change-phone.jpg) |
+
+### Version 373
+
+- **After a reel no one could make, the ready one nearest to it, named, plays at one press.**
+  While the website's Claude account has no credit, every typed reel fails, and its page said
+  sorry with one gold button, Watch one that is ready. It went back to the home page, where
+  the things to try had nothing to do with what was asked, and a second press was needed
+  there. Now the service names the reel kept ready nearest to what was asked: the one sharing
+  the most of its key words, a thing to try before a question somebody typed, and with none
+  shared, the first thing to try. Claude is not asked. The button says Watch this one instead,
+  with that reel's question under it (How does a plane stay up?, for "how do planes land in
+  fog"), and a press gives the visitor a reel of their own from it, which plays by itself on
+  the next page, as a thing to try does. With none kept it is Watch one that is ready, to the
+  home page, as before, and a press that cannot get the one named goes there too. The words asked about still wait in the home
+  page's box. Fresh markers as Tia (from a TikTok advert, on a phone), Raj (a bike shop, on a
+  laptop) and Maureen: Tia, who would have left, now presses it (2 then 3). Of two first lines,
+  "this one" points at the name under it and "instead" says it is not the one asked for, where
+  Watch one that is ready left Maureen wondering if it was her fog reel, now ready.
+- **No blank band under the sorry.** While a reel is written the player keeps room under the
+  picture for a long name (so nothing moves when the name comes), and Stop's room too. A reel
+  that could not be made shows neither, and the room stood as a blank band under the sorry,
+  about two lines tall, pushing the button down. Now both go once the reel has failed: the
+  gold button is 56 pixels higher on a 390 phone. At 1366 by 650 the top half of it now shows on
+  the first screen, where before none of it did.
+  Looked at on the flow stand with every reel turned away, as the live site is now:
+  `scripts/site-fit.js` all well at 320 and 1366, all 27 settings.
+
+| On a 1280 by 800 computer, a reel that could not be made: before (left) and now (right). |
+| --- |
+| ![Two pictures of a reel's page that could not be made: Reelie on a night sky over NO REEL THIS TIME, then how do planes land in fog, Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later. Left, before: a blank band under the words, then a gold Watch one that is ready. Right, now: no band, and the gold button says Watch this one instead, with How does a plane stay up? under it.](log/v373-ready-instead.jpg) |
+
+| The same on a 390 phone: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of the same page. Left, before: a tall blank band under the sorry, and Watch one that is ready under it. Right, now: the caption ends under the sorry, and the gold button, higher, says Watch this one instead over How does a plane stay up?.](log/v373-ready-instead-phone.jpg) |

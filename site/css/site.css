@@ -139,6 +139,9 @@ button, .btn, summary, label, input, select, textarea { touch-action: manipulati
 @media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
 .btn:active { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
 .btn:focus-visible { outline-offset: calc(var(--u) * 3); }
+/* Watch one that is ready, once no reel could be made, with the name of the one it plays under it (playInstead, watch.js) */
+#watch-retry:has(> .retry-name) { flex-direction: column; gap: 0.15rem; }
+.retry-name { font-weight: 500; font-size: 1.0625rem; }
 .btn-big { min-height: 4.25rem; padding: 0.85rem 1.75rem; font-size: 1.375rem; }
 .btn-small { min-height: 2.75rem; padding: 0.4rem 1rem; font-size: 1.0625rem; }
 .btn-paper { --bg: #fffcf2; --lip: #c9c4a3; }

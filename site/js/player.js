@@ -933,6 +933,15 @@ export class ReelPlayer {
     this.holdCaption();
   }
 
+  /**
+   * No name is coming under the picture after all (the reel could not be made): the room kept for them goes. Kept for a long
+   * name while Claude wrote (LONG_NAME), it stood as a blank band under the sorry (flow round, 16 Dec 2026).
+   */
+  forgetNames() {
+    this.names = [];
+    this.holdCaption();
+  }
+
   pairKeys() { if (this.keys) pairKeys(this.keys); }
 
   /** Keeps the phone's screen on while this reel plays, and lets it go when it is paused or ends (awake.js). */
