@@ -200,12 +200,16 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
   if (!key) throw new SpeechifyError('there is no key for Speechify (PIXELREEL_SPEECHIFY_KEY)');
   for (const { text, wav } of lines) {
     let answer;
+    // a timer of its own, not AbortSignal.timeout: that one's never keeps Node waiting, so with nothing
+    // else to wait on (a socket never opened) Node 22 would end before the line was given up on
+    const giveUp = new AbortController();
+    const timer = setTimeout(() => giveUp.abort(new DOMException('The operation timed out.', 'TimeoutError')), patience);
     try {
       const res = await get(SPEECHIFY_SPEECH, {
         method: 'POST',
         headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
         body: JSON.stringify({ input: text, voice_id: voice, model, audio_format: 'wav' }),
-        signal: AbortSignal.timeout(patience)
+        signal: giveUp.signal
       });
       if (!res.ok) {
         // its error says why (an allowance used up, a voice it does not have) in a word or two: never the key
@@ -215,6 +219,8 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
       answer = await res.json();
     } catch (err) {
       throw err instanceof SpeechifyError ? err : new SpeechifyError(`Speechify did not answer (${err.name === 'TimeoutError' ? `nothing in ${patience / 1000} seconds` : err.message})`);
+    } finally {
+      clearTimeout(timer);
     }
     if (typeof answer?.audio_data !== 'string' || !answer.audio_data) throw new SpeechifyError('Speechify sent no audio');
     writeFileSync(wav, Buffer.from(answer.audio_data, 'base64'));
