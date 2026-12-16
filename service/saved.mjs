@@ -182,9 +182,10 @@ export class Saved {
    * reel could be made for anyone (no credit left), so their reel's page plays it at once instead of sending them back to
    * the home page, where the things to try had nothing to do with what they asked (flow round, 16 Dec 2026). Nearest is
    * the one sharing the most of its key words (wordsOf in alike.mjs); where as many are shared, a thing to try, in their
-   * order, before a question somebody typed; and with none shared, the first thing to try that is kept. Only one kept with
-   * at least the usual drawing, as it is handed over (give()). Claude is not asked: no reel could be made just then, and
-   * it is a nearest topic, not the same question. Null with none kept; never throws.
+   * order, before a question somebody typed. Only one kept with at least the usual drawing, as it is handed over (give()).
+   * Claude is not asked: no reel could be made just then, and it is a nearest topic, not the same question. Null with
+   * none sharing a key word: a reel about why cats knead blankets, offered to a parent asking about a school letter, was
+   * marked a poor next step (flow round 1216d, Rosa), so the page only says the words are kept. Never throws.
    */
   async nearest(asked = '') {
     try {
@@ -194,10 +195,10 @@ export class Saved {
       const tried = await Promise.all(this.examples.map(async (question) => ((await this.kept(question)) ? question : null)));
       let best = null;
       tried.forEach((question) => {
-        if (question && (!best || shared(question) > best.shared)) best = { question, shared: shared(question) };
+        if (question && shared(question) > (best?.shared ?? 0)) best = { question, shared: shared(question) };
       });
       for (const one of (await this.indexed()).values()) {
-        if (!one.entry.example && enough(one.entry) && shared(one.question) > (best?.shared ?? -1)) best = { question: one.question, shared: shared(one.question) };
+        if (!one.entry.example && enough(one.entry) && shared(one.question) > (best?.shared ?? 0)) best = { question: one.question, shared: shared(one.question) };
       }
       return best?.question ?? null;
     } catch (err) {

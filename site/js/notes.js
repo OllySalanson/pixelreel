@@ -241,8 +241,16 @@ export const readyHref = ({ paused = false, hour = false } = {}) => (paused ? PA
 /** What the home page's box says as it offers the reels that are ready, for each way to them (startMaking). */
 const READY_SAYS = { '#ready': FULL_SAYS, '#paused': PAUSED_SAYS, '#hour': HOUR_SAYS };
 
-/** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady, and a reel's page that could not be made). */
+/** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady). */
 export const READY_LINK = 'Watch one that is ready';
+
+/**
+ * The text of the way back from the page of a reel that could not be made because none can be just now (no credit left)
+ * and that has no reel kept ready about what was asked: to the home page's box, where the words wait (`kept`, settleAsked),
+ * or else to the start, as the page that was not found says. Not to the reels that are ready: a reel about cats, offered
+ * for a parent's school letter, was marked a poor next step (flow round 1216d, Rosa).
+ */
+export const pausedLink = (kept) => (kept ? 'Back to my words' : 'Back to the start');
 
 /**
  * Says `line` (the day's reels are all made, the visitor's hour is used up, a link did not work, or no reel can be made
