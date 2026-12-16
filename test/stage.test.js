@@ -501,7 +501,7 @@ describe('what happens on a stage: the events', () => {
     assert.equal(smoke('wide'), 0, 'a bottle\'s spray does not');
   });
 
-  it('sends a thing between two up in the sky under them where there is no room over them, so it stays in the picture', () => {
+  it('sends a thing between two up in the sky on a lower arc, so it stays in the picture', () => {
     const things = [{ id: 'a', is: 'high', spot: 'left', up: true }, { id: 'b', is: 'high', spot: 'right', up: true }];
     const sent = (rows) => {
       const g = fakeContext();
@@ -510,6 +510,21 @@ describe('what happens on a stage: the events', () => {
     };
     assert.ok(sent(18).length && sent(18).every((r) => r.y >= 0), `inside the picture: from ${Math.min(...sent(18).map((r) => r.y))}`);
     assert.ok(Math.min(...sent(8).map((r) => r.y)) < 62 - 24 - 10, 'and over them still where there is room');
+  });
+
+  it('shows a mark only while its thing is there, and inside the picture', () => {
+    // what a mark adds to the picture: the rects drawn with it that are not drawn without it
+    const added = (moves, things, t) => {
+      const draw = (with_) => { const g = fakeContext(); createKit(g).picture(scene(with_, things), t, drawn); return g.rects.map((r) => `${r.c} ${r.x} ${r.y} ${r.w} ${r.h}`); };
+      const plain = new Set(draw(moves.filter((m) => m.do !== 'mark')));
+      return draw(moves).filter((r) => !plain.has(r)).map((r) => { const [c, x, y, w, h] = r.split(' '); return { c, x: +x, y: +y, w: +w, h: +h }; });
+    };
+    const marked = [{ do: 'mark', on: 'a', with: 'warning', at: 0.5 }];
+    assert.ok(added(marked, undefined, 2).length > 0, 'on a thing that is there');
+    assert.equal(added([...marked, { do: 'leave', who: 'a', at: 1 }], undefined, 2).length, 0, 'not once it has gone');
+    assert.equal(added([...marked, { do: 'launch', who: 'a', at: 1 }], undefined, 5).length, 0, 'or flown away');
+    const edge = added(marked, [{ id: 'a', is: 'wide', spot: 'far-right' }], 2);
+    assert.ok(edge.length && edge.every((r) => r.x >= 0 && r.x + r.w <= 320), 'and never past the edge of the picture');
   });
 
   it('puts a count or a meter beside a thing up in the sky with no room above it, never over it', () => {

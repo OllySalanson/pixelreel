@@ -887,7 +887,7 @@ function falling(t, px, m, i, since, from, drawn) {
     const x = lane + (kind === 'rain' ? (y - top) * 0.12 : heavy ? 0 : Math.sin(go * 2.2 + n) * 6);
     if (kind === 'rain') {
       if (y > GROUND - 3) { px.rect('#cfe6f2', Math.round(x) - 2, GROUND - 2, 5, 1); continue; }   // a splash where it lands
-      px.rect('#2f6fa8', Math.round(x), Math.round(y), 2, 7); px.rect('#9fd4f5', Math.round(x), Math.round(y) + 1, 1, 5);
+      px.rect('#2f6fa8', Math.round(x), Math.round(y), 2, 8); px.rect('#9fd4f5', Math.round(x) + 1, Math.round(y) + 1, 1, 6);
     } else if (kind === 'snow') {
       px.rect('#9fb3c8', Math.round(x) - 2, Math.round(y) - 1, 5, 3); px.rect('#9fb3c8', Math.round(x) - 1, Math.round(y) - 2, 3, 5);
       px.rect(LIGHT, Math.round(x) - 1, Math.round(y), 3, 1); px.rect(LIGHT, Math.round(x), Math.round(y) - 1, 1, 3);
@@ -1084,8 +1084,8 @@ function flying(t, px, m, a, b, at, wall, drawn) {
   let k = k0;
   if (wall) k = k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
   const drawing = drawingOf(m.what, drawn), w = Math.max(...drawing.rows.map((r) => r.length)) * 2, h = drawing.rows.length * 2;
-  // it arcs over, or, between things up in the sky with no room over them, under, so it stays in the picture
-  const arc = Math.min(a.cy, b.cy) - 30 - h / 2 < 0 ? -30 : 30;
+  // it arcs over them, less high between things up in the sky, so it stays in the picture and off their labels
+  const arc = Math.max(0, Math.min(30, Math.min(a.cy, b.cy) - h / 2 - 2));
   const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * arc;
   px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
 }
@@ -1166,7 +1166,8 @@ export function drawStage(t, px, p, look = () => null, drawn = {}) {
       px.rect(INK, x - 5, top - 1, 10, h + 1); px.rect(RED, x - 4, top, 8, h);
       for (let y = top + 4; y < GROUND - 4; y += 10) px.rect(LIGHT, x - 4, y, 8, 3);
     }
-    if (!th) return;
+    // nothing is shown on a thing that is not there: not come yet, gone, grown not yet, or shrunk, launched or burst away
+    if (!th || t < th.from || t >= th.gone + 0.3 || th.pose.shown === false) return;
     if (m.do === 'pile') {
       // beside the thing, on whichever side has room
       const n = Math.min(m.count, Math.floor((t - at) / 0.3) + 1), x = th.x + th.w / 2 + 20 <= px.W ? Math.round(th.x + th.w / 2 + 4) : Math.round(th.x - th.w / 2 - 18);
@@ -1188,7 +1189,7 @@ export function drawStage(t, px, p, look = () => null, drawn = {}) {
     }
     if (m.do === 'mark') {
       if (px.tween(t, at, 0.3, 0, 1, 'back') < 0.5) return;
-      const cx = Math.round(th.x + th.w / 2 - 2), cy = th.top + 2;
+      const cx = px.clamp(Math.round(th.x + th.w / 2 - 2), 13, px.W - 13), cy = Math.max(13, th.top + 2);   // inside the picture
       px.circle(INK, cx, cy, 11); px.circle(LIGHT, cx, cy, 10);
       px.sprite(ICONS[m.with], cx - 8, cy - 8, 1);
     }
