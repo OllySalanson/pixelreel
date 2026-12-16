@@ -65,12 +65,12 @@ html[data-paper="night"], .theatre { --scroll: var(--night); --scroll-thumb: var
   :is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--scroll); }
   :is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--scroll-thumb); border: var(--u) solid var(--scroll); }
   :is(html, .theatre)::-webkit-scrollbar-thumb:hover, :is(html, .theatre)::-webkit-scrollbar-thumb:active { background: var(--scroll-lit); }
-  :is(html, .theatre, .comfort, .menu, .send)::-webkit-scrollbar-button { display: none; }
+  :is(html, .theatre, .comfort, .menu, .send, .place-list)::-webkit-scrollbar-button { display: none; }
   :is(html, .theatre)::-webkit-scrollbar-corner { background: var(--scroll); }
-  :is(.comfort, .menu, .send)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }
-  :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }
-  :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:active { background: var(--ink); }
-  @supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--scroll-thumb) var(--scroll); } .comfort, .menu, .send { scrollbar-color: var(--ink-soft) var(--card); } }
+  :is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }
+  :is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }
+  :is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar-thumb:active { background: var(--ink); }
+  @supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--scroll-thumb) var(--scroll); } .comfort, .menu, .send, .place-list { scrollbar-color: var(--ink-soft) var(--card); } }
 }
 /* a part of the page a link leads to (the bar's How it works, Examples and Questions) starts right under the bar and its
    shadow, as tall as boot.js measures it (--bar): with the room kept over anything brought into sight, a strip of the part
@@ -166,15 +166,15 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .logo { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; text-decoration: none; color: inherit; margin-right: auto; }   /* the bar's, or the night's at the foot */
 .logo .px { width: 2.5rem; height: auto; }
 /* When the bar would not fit on one row, boot.js lets go of one thing at a time: the "now"
-   of "Make a pixel reel now", then "Easier reading" beside Aa goes one word over the other, then the links (a Menu button
-   takes their place, and opens them as a list), the name beside Reelie, the "pixel", then the rest but "Make", then Aa's words;
-   then Reelie and the Menu button take a little less room, and last of all the comfort box goes (the menu holds it).
-   Each but the "pixel" is still there for a screen reader. Aa stays as long as it can, as whoever
-   chose bigger letters with it looks for it where they found it (round P11 on a phone, Maureen).
-   There were nine steps while a plug in the bar added Pixel Reel to Claude: it went to the menu
-   and the foot (the site flow report, 11 Dec 2026), and its two steps with it. Aa has its words since
-   all three markers of the flow round did not know what it meant (15 Dec 2026): two steps more */
-.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-nav, .top-in[data-tight="9"] .top-comfort { display: none; }
+   of "Make a pixel reel now", then the country's name gets a little smaller, then the links (a Menu button
+   takes their place, and opens them as a list), the name beside Reelie, the "pixel", then the rest but "Make", then the
+   country's picture; then Reelie and the Menu button take a little less room, and last of all the country's button goes
+   (the menu holds it). Each but the "pixel" is still there for a screen reader. The country stays as long as it can, as
+   Aa did (round P11 on a phone, Maureen): Easier reading was here until the country took its place, and is in the menu
+   and at the foot (Olly, 16 Dec 2026). There were nine steps while a plug in the bar added Pixel Reel to Claude: it went
+   to the menu and the foot (the site flow report, 11 Dec 2026), and its two steps with it. Aa had its words since all
+   three markers of the flow round did not know what it meant (15 Dec 2026): two steps more, which the country keeps */
+.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-nav, .top-in[data-tight="9"] .top-place { display: none; }
 .top-in[data-tight] .top-make-now,
 .top-in:is([data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo span,
 .top-in:is([data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-make-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -184,23 +184,23 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-make-more { display: none; }
 .top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo { padding-right: 0; }
 .top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo .px { width: 1.5rem; }
-.top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) :is(.top-menu, .top-comfort, .top-make) { padding-inline: 0.25rem; }
+.top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) :is(.top-menu, .top-place, .top-make) { padding-inline: 0.25rem; }
 .top-menu { display: none; }
 .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-menu { display: inline-flex; }
-/* Aa's words, which the button's name (Easier reading: change how this site looks) has already: the dialog's own, on
-   one line, then one over the other where there is less room, as wide as Comfy was, then none. Make it comfy was vague to
-   a fresh marker, and Comfy alone meant nothing; Easier reading said what it is for, and the panel bore it out (16 Dec 2026) */
-.top-comfort-words { display: inline-flex; column-gap: 0.3em; }
-.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-comfort-words { flex-direction: column; font-size: 0.9375rem; line-height: 1.05; text-align: left; }   /* Make's size on a phone */
-.top-in:is([data-tight="8"], [data-tight="9"]) .top-comfort-words { display: none; }
-.top-in:is([data-tight="8"], [data-tight="9"]) .top-comfort { padding-inline: 0.25rem; }
+/* The country reels are made for (place.js): a picture of the world and the country's short name, UK, France, Scotland,
+   which the button's name (Your country: United Kingdom. Change it) says whole. A little smaller where there is less room,
+   Make's size on a phone, and then the name alone */
+.top-place-name:empty { display: none; }
+.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-place-name { font-size: 0.9375rem; }
+.top-in:is([data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-place:has(.top-place-name:not(:empty)) .px { display: none; }
 .top-nav { display: flex; gap: 0.25rem; }
 .top-nav a { padding: 0.5rem 0.8rem; font-size: 1.0625rem; font-weight: 500; text-decoration: none; color: var(--bar-soft); }
 @media (hover: hover) { .top-nav a:hover { color: var(--bar-ink); text-decoration: underline; text-decoration-color: var(--bar-mark); } }
-.top-comfort, .top-menu { align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.8rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--bar-ink); background: var(--bar-key); border: 0; cursor: pointer;
+.top-place, .top-menu { align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.8rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--bar-ink); background: var(--bar-key); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--bar-key-edge), 0 var(--u) 0 0 var(--bar-key-edge), calc(var(--u) * -1) 0 0 0 var(--bar-key-edge), var(--u) 0 0 0 var(--bar-key-edge); margin: var(--u); }
-.top-comfort { display: inline-flex; min-width: 2.75rem; white-space: nowrap; }   /* its words as wide apart from its frame as Menu's */
-@media (hover: hover) { .top-comfort:hover, .top-menu:hover { background: var(--bar-key-lit); } }
+.top-place { display: inline-flex; min-width: 2.75rem; white-space: nowrap; }   /* its words as wide apart from its frame as Menu's */
+.top-place .px { flex: none; width: 1.5rem; height: auto; }
+@media (hover: hover) { .top-place:hover, .top-menu:hover { background: var(--bar-key-lit); } }
 /* the page someone is on, marked where the page is drawn (markHere in service/site.mjs): Your reels
    underlined in the bar's mark, and on the home page, where the box is, Make a pixel reel is not a second gold
    thing to press beside Make it, but the same button in the bar's own quiet colours */
@@ -222,7 +222,6 @@ html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky)
 html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *, .page-yours *):active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 .top-menu { text-decoration: none; }   /* it is written as a link (to the foot's links, for a page whose scripts never ran) */
-.top-comfort .aa { font-weight: 800; font-size: 1.25rem; color: var(--bar-mark); letter-spacing: 0; }
 .top .top-make { margin-block: 0; white-space: nowrap; }   /* its lip hangs into the bar, so its words line up with Menu, Claude and Aa */
 
 /* ---------------------------------------------------------------- night bands, and their scenery */
@@ -957,6 +956,13 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .foot { padding-block: 3.25rem clamp(11rem, 16vw, 13rem); overflow: hidden; }   /* room over the rule for the moon (four of the night's pixels above it and below it, landscape.js), and under the words for the hills, Reelie asleep and a few Zs */
 .foot-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem 4rem; border-top: var(--u) solid #22344f; padding-top: 3rem; }
 .foot-brand p { margin-top: 0.5rem; color: var(--mist); }
+/* Easier reading, under the site's own words: a key framed in cream on the night, Aa in gold, as the bar's Aa was where it
+   stood until the country took its place (Olly, 16 Dec 2026), big enough to find and press */
+.foot-comfort { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; margin: calc(1.25rem + var(--u)) var(--u) var(--u); padding: 0.35rem 1rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--cream); background: transparent; border: 0; cursor: pointer;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--cream), 0 var(--u) 0 0 var(--cream), calc(var(--u) * -1) 0 0 0 var(--cream), var(--u) 0 0 0 var(--cream); }
+.foot-comfort .aa { font-weight: 800; font-size: 1.25rem; color: var(--gold); letter-spacing: 0; }
+.foot-comfort:focus-visible { outline: var(--u) solid #ffffff; outline-offset: calc(var(--u) * 2); }
+@media (hover: hover) { .foot-comfort:hover { background: var(--navy); } }
 /* three across where there is room, so its nine links make three rows with none left over, and none of them runs to two lines */
 .foot-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.25rem 1.5rem; align-content: start; }
 .foot-nav a { padding: 0.4rem 0; font-weight: 500; color: var(--cream); text-decoration: none; }
@@ -1633,6 +1639,10 @@ dialog { color: var(--ink); }
 .comfort .comfort-head h2 > span { display: block; font-size: min(2rem, 100cqi / 4.1); }
 :root[data-font="opendyslexic"] .comfort .comfort-head h2 { min-width: calc(1.125rem * 5.1); }
 :root[data-font="opendyslexic"] .comfort .comfort-head h2 > span { font-size: min(1.4rem, 100cqi / 5.1); }
+/* "country", Your country's longest word, is a twentieth wider than "reading" in OpenDyslexic: at 320 with Bigger letters and
+   Roomy spacing it was cut in two (scripts/site-fit.js, 16 Dec 2026) */
+:root[data-font="opendyslexic"] .place .comfort-head h2 { min-width: calc(1.125rem * 5.4); }
+:root[data-font="opendyslexic"] .place .comfort-head h2 > span { font-size: min(1.4rem, 100cqi / 5.4); }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
 .pick { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); min-width: 0; }
 .pick legend { padding: 0; margin-bottom: 0.75rem; font-weight: 700; font-size: 1.25rem; }
@@ -1662,6 +1672,25 @@ dialog { color: var(--ink); }
 .pick .p-lilac { background: #efe9f9; color: #141b2d; }
 .pick .p-night { background: #101a2e; color: #f4f1dc; }
 .pick-note { flex-basis: 100%; margin-top: 0.25rem; font-size: 1.0625rem; color: var(--ink-soft); }
+/* Your country (place.js): the panel's head, its words and a box to find a country by stay where they are, and the list
+   of places under them scrolls by itself, so whatever is found shows under the box; the whole panel scrolls too where the
+   screen is too short for both. A place is a row on paper, the one chosen gold, as a choice is in Easier reading; the
+   United Kingdom's nations under it, set in */
+.place { overflow: auto; }
+.place .comfort-in { height: 100%; box-sizing: border-box; grid-template-rows: auto auto auto minmax(12rem, 1fr); gap: 1rem; }
+.place-find { display: grid; gap: 0.4rem; font-weight: 700; font-size: 1.125rem; }
+.place-find input { box-sizing: border-box; width: 100%; min-height: 2.75rem; margin: var(--u); width: calc(100% - 2 * var(--u)); padding: 0.4rem 0.75rem; font: 500 1.125rem/1.3 var(--font); letter-spacing: inherit; color: var(--ink); background: var(--paper); border: 0; border-radius: 0;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+.place-find input:focus-visible { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
+.place-list { position: relative; margin: 0; padding: var(--u); list-style: none; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: calc(var(--u) * 2); max-width: none;
+  border-block: var(--u) solid var(--line); }
+.place-list li { margin: 0; }
+.place-list button { display: block; width: 100%; min-height: 2.75rem; padding: 0.4rem 0.75rem; text-align: left; font: 500 1.125rem/1.3 var(--font); letter-spacing: inherit; color: var(--ink); background: var(--paper); border: 0; cursor: pointer; }
+.place-list .place-nation button { padding-inline-start: 2rem; }
+.place-list button[aria-pressed="true"] { background: var(--gold); color: #141b2d; font-weight: 700; }
+.place-list button:focus-visible { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * -2); }
+@media (hover: hover) { .place-list button:not([aria-pressed="true"]):hover { background: var(--tint); } }
+.place-none { grid-row: 4; align-self: start; margin: 0; padding: 0.75rem; font-weight: 700; }   /* where the list is, which is empty while it shows */
 .comfort-reset { justify-self: start; padding: 0.25rem 0; font-weight: 500; background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 
 /* ---------------------------------------------------------------- a made reel on another website */
@@ -1718,6 +1747,7 @@ html:has(> .page-embed) { scroll-behavior: auto; }
 /* and where one row's have not, every row's go under its picture, so the rows look alike (lineUpRows, menu.js) */
 .menu-list.words-under span:last-child { flex-basis: 100%; }
 .menu-list .px { flex: none; width: 2.25rem; height: auto; }
+.menu-list .menu-place { display: block; font-weight: 500; font-size: 1.0625rem; }   /* the country reels are made for (place.js), under Your country */
 .menu-list .aa { flex: none; width: 2.25rem; text-align: center; font-weight: 800; font-size: 1.5rem; letter-spacing: 0; }
 .menu .btn-big { width: calc(100% - var(--u) * 2); padding-inline: 1rem; }   /* the menu's width whatever its room, which only says when its words break: at 1.75rem a side, Add Pixel Reel to Claude kept one line by less than a pixel beside a scrollbar 15 pixels wide, and broke beside Windows' 17 or this site's 16 (round 131, Lee) */
 
@@ -1896,7 +1926,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .top-in { min-height: 4rem; gap: 0.25rem; }
   .logo { font-size: 1.0625rem; gap: 0.4rem; padding-right: 0.375rem; }
   .logo .px { width: 1.875rem; }
-  .top-comfort, .top-menu { padding-inline: 0.5rem; min-height: 2.75rem; }
+  .top-place, .top-menu { padding-inline: 0.5rem; min-height: 2.75rem; }
   .top .top-make { min-height: 2.75rem; padding: 0.3rem 0.45rem; font-size: 0.9375rem; white-space: nowrap; }
   .btn { width: calc(100% - var(--u) * 2); font-size: 1.125rem; padding-inline: 1rem; }
   .btn-big { font-size: 1.25rem; min-height: 4rem; }
@@ -2029,8 +2059,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
    blue go too, so what is chosen (a Easier reading option, a narrator, a way to try) is shown in
    the screen's own highlight colours, and how far a reel has played in its highlight. */
 @media (forced-colors: active) {
-  .btn, .top-menu, .top-comfort, .reel-big, .reel-full, .reel-keys button, .poster,
-  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .mynotes-try-one { border: 2px solid ButtonText; }
+  .btn, .top-menu, .top-place, .foot-comfort, .reel-big, .reel-full, .reel-keys button, .poster,
+  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .mynotes-try-one, .place-list button, .place-find input { border: 2px solid ButtonText; }
+  .place-list button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }
   .top .top-make[aria-current="page"] { border-color: Highlight; }   /* the page someone is on: its gold frame is gone here */

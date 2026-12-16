@@ -1,4 +1,4 @@
-// Wakes the website up: the players, the theatre, the scenery and pictures, Easier reading, the menu,
+// Wakes the website up: the players, the theatre, the scenery and pictures, Easier reading, the country reels are made for, the menu,
 // the box that writes what to say to Claude (or makes the reel), the list of reels made here,
 // the page a shared reel is watched on, the picture bank, what makes it an app on a phone, and counting visits where the service says to. Without it the pages still read and link.
 import { startAloud } from './aloud.js';
@@ -11,6 +11,7 @@ import { startCopying } from './maker.js';
 import { holdPart, lineUnderHead, startMenu } from './menu.js';
 import { startMine, startMineHere } from './mine.js';
 import { startOnePress } from './onepress.js';
+import { startPlace } from './place.js';
 import { startMaking } from './notes.js';
 import { ReelPlayer } from './player.js';
 import { startPosterMeta } from './posters.js';
@@ -28,9 +29,10 @@ import { startWatching } from './watch.js';
 startOnePress();   // before anything hears a click: the second of a double-click on a button is let go
 startCounting();   // first, so that it hears every reel played
 startComfort();
+startPlace();
 startMenu();
 holdPart();
-for (const panel of ['comfort', 'menu']) lineUnderHead(document.getElementById(panel));
+for (const panel of ['comfort', 'place', 'menu']) lineUnderHead(document.getElementById(panel));
 startApp();
 startRuler();
 startAloud();

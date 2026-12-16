@@ -25,11 +25,17 @@ People who find reading hard work. Every choice follows from that:
 - **Paper.** Dark ink on cream rather than black on white, which dazzles some readers.
   Words never sit on a pattern or a picture: even the stars keep clear of them.
 - **Buttons.** Every main thing to do is a big button that says what it does.
-- **Make it comfy.** A panel on every page, opened by the Aa key in the bar, changes the letters (Lexend, Atkinson
+- **Make it comfy.** A panel on every page, opened by Easier reading at the foot (and in the menu), changes the letters (Lexend, Atkinson
   Hyperlegible Next or OpenDyslexic), their size and spacing, the colour of the paper (cream,
   five tints or dark),
   whether pictures move, how fast a reel is read, whether every word he says is written
   under the pictures, and whether a press on any words reads them aloud. It is kept on the reader's device only.
+- **Your country.** The key at the right of the bar shows the country reels are made for (a
+  globe and its short name, such as UK) and opens a list to find another by a few letters,
+  with England, Scotland, Wales and Northern Ireland under the United Kingdom, and Anywhere.
+  Until one is chosen it is guessed from the device's time zone (`site/js/place.js`). It is
+  kept on the reader's device and goes with each reel they make (docs/service.md, "Told
+  what day it is, and where the visitor is").
 - **A ruler to keep your place.** Make it comfy can lay a clear band across the page, with
   the rest dimmed, that follows the pointer or a finger: the reading ruler many dyslexic
   readers use on paper. It gets out of the way of a reel that is playing.
@@ -235,8 +241,8 @@ over the page (the menu, Make it comfy, a reel over the page) and checks those t
 width in `ch`, which grows with the letters), not by a rule for one size of screen.
 
 It only looks. [`scripts/site-press.js`](../../scripts/site-press.js) presses: run the same
-way on any page, it works whatever that page has (the menu, Make it comfy through the Aa
-key, pressing words to hear them, "Read this page to me", a reel over the page, the big
+way on any page, it works whatever that page has (the menu, Make it comfy through its key
+at the foot, Your country, pressing words to hear them, "Read this page to me", a reel over the page, the big
 Play button) and says what did not do what it should. It makes no sound, and puts back what it changed. Run it after changing
 any of the site's scripts, since no test runs a page.
 
@@ -8356,3 +8362,46 @@ they were not checked by speech-to-text this time.
 | The same on a 1280 x 800 laptop: just pressed, 1.5 seconds on, and just stopped. Before (top) and now (bottom). |
 | --- |
 | ![Two rows of three pictures of the box on a laptop. Top, before: red with the line saying A link, a question, anything, twice; then, stopped, the microphone faded pink and Make it pale. Bottom, now: red with the line saying Listening…, twice; then, stopped, the words in full, the microphone dark and Make it gold.](log/v402-microphone-laptops.jpg) |
+
+### Version 403
+
+- **Your country, where Easier reading was.** Pixel Reel's visitors will come from everywhere,
+  and every reel was written for the UK: asked from the US where to find a lost birth
+  certificate, it sent an American to GOV.UK and ScotlandsPeople. Now the key at the right of
+  the bar shows the country reels are made for, a globe and its short name (UK, US,
+  Scotland), and opens Your country: a list of every country to find by a few letters, with
+  England, Scotland, Wales and Northern Ireland under the United Kingdom, and Anywhere at its
+  top (Olly, 16 Dec 2026). Until one is chosen the device guesses from its time zone, then
+  its language (`site/js/place.js`), and nothing is asked of anyone. The choice is kept on
+  the device and goes with each reel made (docs/service.md, "Told what day it is, and where
+  the visitor is"). In the menu its row says Your country with the name under it, smaller:
+  "Netherlands" beside it in OpenDyslexic at the biggest letters held the menu wider than a
+  320 phone. Where the bar has no room (tight step 9) the key goes and the menu's row stays.
+- **Easier reading at the foot.** It gave its place in the bar to the country, and is now a
+  key of its own at the foot of every page, under Watch it. Don't read it., as well as in the
+  menu. On a laptop the bar has room again for Make a pixel reel now.
+
+`scripts/site-fit.js` (27 settings) and `scripts/site-press.js` (which now chooses Wales in
+Your country and puts back what was there) say all well on the home page and How it works at
+320, 360, 390 and 1280 wide, with the United Kingdom, Netherlands and Northern Ireland
+chosen. Not on a real phone.
+
+| The foot of How it works on a 390 x 844 phone, under the bar: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of the top of How it works. Left, before: Reelie, Menu, a gold Make a reel and Aa Easier reading in the bar, then the foot's night with Pixel Reel, Watch it. Don't read it. and its links. Right, now: the same bar with a globe and UK where Easier reading was, and at the foot an Easier reading key framed in cream, with a gold Aa, under Watch it. Don't read it.](log/v403-easier-reading-at-the-foot-phones.jpg) |
+
+| The bar on a 1280 x 800 laptop: before (top) and now (bottom). |
+| --- |
+| ![Two laptop bars, one above the other. Top, before: Pixel Reel, How it works, Examples, Questions, Your reels, a gold Make a pixel reel and Aa Easier reading. Bottom, now: the same links, a gold Make a pixel reel now, and a small key with a globe and UK.](log/v403-the-country-in-the-bar-laptops.jpg) |
+
+| The top of How it works on a 390 x 844 phone: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of How it works' top. Left, before: Menu, a gold Make a reel and Aa Easier reading over Three steps. One of them is pressing play. Right, now: Menu, Make a reel and a globe with UK.](log/v403-the-country-in-the-bar-phones.jpg) |
+
+| The foot on a 1280 x 800 laptop: before (left) and now (right). |
+| --- |
+| ![Two pictures of the foot's night. Left, before: Pixel Reel and Watch it. Don't read it. beside its links. Right, now: the same, with an Easier reading key framed in cream, its Aa gold, under Watch it. Don't read it.](log/v403-easier-reading-at-the-foot-laptops.jpg) |
+
+| Your country on a phone, with "scot" typed (left), and on a laptop with Scotland chosen (right). |
+| --- |
+| ![Two pictures of the Your country panel. Left, a phone: Your country and Done, Reels answer for where you are. It is kept on this device, and goes only with a reel you make., Find it with scot typed, and one row, Scotland. Right, a laptop: the same head over a list scrolled to United Kingdom, with England, Scotland in gold, Wales and Northern Ireland set in under it, then United States.](log/v403-your-country.jpg) |

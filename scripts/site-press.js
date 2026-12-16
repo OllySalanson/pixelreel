@@ -1,5 +1,6 @@
 // Presses through a page of the website in a browser, as a visitor would, and says what
-// did not do what it should: the menu, Easier reading from its key across the top, pressing
+// did not do what it should: the menu, Easier reading from its key at the foot, the country reels are made for from its
+// key across the top (or the menu's row), pressing
 // words to hear them, "Read this page to me", a reel opening over the page, the big Play
 // button, and Turn sound off and on. It works whatever of those the page has, so it can be run on
 // any page. No test can do this (the tests never run the pages), and
@@ -36,11 +37,11 @@
     }
   }
 
-  // Easier reading, from its key across the top (or the menu's row, where the bar has let go of it): a choice made in it is in
-  // force at once, and choosing the usual one again puts it back
+  // Easier reading, from its key at the foot (Olly, 16 Dec 2026: the country took its place across the top): a choice made
+  // in it is in force at once, and choosing the usual one again puts it back
   const comfort = document.getElementById('comfort'), pick = (name, value) => comfort.querySelector(`input[name="${name}"][value="${value}"]`);
   const comfy = [...document.querySelectorAll('[data-open="comfort"]')].find((key) => key.offsetWidth > 0);
-  check('there is no key to Easier reading across the top', Boolean(comfy) || opener.offsetWidth > 0);
+  check('there is no key to Easier reading at the foot', Boolean(comfy));
   if (comfy && comfort) {
     did.push('Easier reading');
     comfy.click();
@@ -75,6 +76,30 @@
     comfort.close();
   }
   check('trying Easier reading left something changed on this device', localStorage.getItem('pixelreel-comfort') === kept);
+
+  // the country reels are made for (place.js), from its key across the top or, where the bar has let go of it, the menu's
+  // row: found by a few letters, chosen with a press, and shown on the key and kept on this device; and put back after
+  const place = document.getElementById('place'), placeKept = localStorage.getItem('pixelreel-place'), shownKept = localStorage.getItem('pixelreel-place-shown');
+  const placeKey = [...document.querySelectorAll('[data-open="place"]')].find((key) => key.offsetWidth > 0 && !key.closest('dialog')) ?? (opener.offsetWidth > 0 ? 'menu' : null);
+  check('there is no key to the country across the top, nor a Menu with it', Boolean(placeKey));
+  if (place && placeKey) {
+    did.push('the country');
+    if (placeKey === 'menu') { opener.click(); menu.querySelector('[data-open="place"]').click(); } else placeKey.click();
+    check('the country key did not open the list of countries', place.open);
+    check('the list does not show the country reels are made for now', Boolean(place.querySelector('.place-list button[aria-pressed="true"]')) || root.dataset.place === 'anywhere');
+    const find = place.querySelector('input[type="search"]');
+    find.value = 'wales';
+    find.dispatchEvent(new Event('input'));
+    const found = [...place.querySelectorAll('.place-list li')].filter((li) => !li.hidden);
+    check(`typing "wales" found ${found.length} places, not Wales alone`, found.length === 1 && found[0].textContent === 'Wales');
+    found[0]?.querySelector('button').click();
+    await wait(60);
+    check('choosing Wales did not close the list', !place.open);
+    check('choosing Wales did not show it on the key', [...document.querySelectorAll('[data-open="place"]')].every((key) => /Your country: Wales\./.test(key.getAttribute('aria-label'))));
+    check('choosing Wales did not keep it on this device', localStorage.getItem('pixelreel-place') === 'GB-WLS');
+  }
+  // (the key shows Wales until the page is opened again)
+  for (const [key, was] of [['pixelreel-place', placeKept], ['pixelreel-place-shown', shownKept]]) if (was === null) localStorage.removeItem(key); else localStorage.setItem(key, was);
 
   // "Read this page to me": it reads the page, says "Stop reading" while it does, and a second press stops it
   const reader = [...document.querySelectorAll('button[data-read-page]')].find((button) => button.offsetWidth > 0);

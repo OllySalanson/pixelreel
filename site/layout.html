@@ -52,8 +52,8 @@
     <a class="top-menu" href="#more" data-open="menu">Menu</a>
     <a class="btn btn-gold top-make" href="/#make"><span>Make<span class="top-make-what"> a<span class="top-make-more"> pixel</span> reel</span><span class="top-make-now"> now</span></span></a>
     <!-- Add to Claude is in the menu and at the foot, not the bar: it made people think they needed Claude (the site flow report, 11 Dec 2026) -->
-    <!-- Aa with the dialog's own words, Easier reading, one over the other where there is less room (site.css): alone, nobody knew what it was (15 Dec 2026), and Make it comfy was vague (16 Dec 2026) -->
-    <button class="top-comfort" type="button" data-open="comfort" aria-haspopup="dialog" aria-label="Easier reading: change how this site looks"><span class="aa" aria-hidden="true">Aa</span><span class="top-comfort-words" aria-hidden="true"><span>Easier</span> <span>reading</span></span></button>
+    <!-- where reels are made for: guessed, and shown, by place.js (boot.js shows what it showed last as the page opens). Easier reading was here, and is in the menu and at the foot (Olly, 16 Dec 2026) -->
+    <button class="top-place" type="button" data-open="place" aria-haspopup="dialog" aria-label="Your country: change it">{{icon:world:2}}<span class="top-place-name" data-place-name aria-hidden="true"></span></button>
   </div>
 </header>
 
@@ -67,6 +67,8 @@
     <div class="foot-brand">
       <a class="logo" href="/" aria-label="Pixel Reel, home">{{sprite:reelie:2}}<span>Pixel Reel</span></a>
       <p>Watch it. Don't read it.</p>
+      <!-- Easier reading, under the site's own words, where the bar had it until the country took its place (Olly, 16 Dec 2026); the menu has it too -->
+      <button class="foot-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
     </div>
     <nav class="foot-nav" id="more" aria-label="More pages">
       <!-- every page of the site is here, in whole rows of three (a test says so): the bar's and the menu's links too -->
@@ -175,6 +177,20 @@
   </form>
 </dialog>
 
+<!-- the list of places a reel can be made for (place.js fills it in) -->
+<dialog class="comfort place" id="place" aria-labelledby="place-title">
+  <form method="dialog" class="comfort-in">
+    <div class="comfort-head">
+      <h2 id="place-title"><span>Your country</span></h2>
+      <button class="btn btn-paper btn-small" value="close">Done</button>
+    </div>
+    <p class="comfort-lead">Reels answer for where you are. It is kept on this device, and goes only with a reel you make.</p>
+    <label class="place-find"><span>Find it</span><input type="search" name="place-find" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
+    <ul class="place-list" aria-label="Countries"></ul>
+    <p class="place-none" role="status" hidden>No country is called that.</p>
+  </form>
+</dialog>
+
 <dialog class="menu" id="menu" aria-labelledby="menu-title">
   <div class="menu-in">
     <div class="comfort-head">
@@ -190,6 +206,7 @@
       <a href="/yours">{{icon:book:3}}<span>Your reels</span></a>
       <a href="/app" data-not-app>{{icon:phone:3}}<span>Add to your phone</span></a>
       <button type="button" data-open="comfort"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
+      <button type="button" data-open="place" aria-haspopup="dialog">{{icon:world:3}}<span data-place-name>Your country</span></button>
       <a href="/claude">{{icon:plug:3}}<span>Add to Claude</span></a>
     </nav>
   </div>
