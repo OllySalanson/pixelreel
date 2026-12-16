@@ -824,6 +824,9 @@ export class ReelPlayer {
     this.root.classList.toggle('big-shown', !this.big.hidden);   // the Play key under the picture is plain then: one gold Play at a time
     this.big.lastElementChild.textContent = state.ended ? 'Play again' : 'Play';
     if (this.end) this.end.hidden = !state.ended;
+    // and while the page's own offer is over the last picture: its gold (Send it, Make your own, the next one) is the one
+    // to press, and a gold Again under it had Mia ask "which one?" and read as "make again" (flow rounds 1216f and 1216g)
+    this.root.classList.toggle('end-shown', Boolean(this.end) && state.ended);
     if (this.then) this.then.hidden = !(big && state.ended);
     this.markEndOver();
     this.placeThen();

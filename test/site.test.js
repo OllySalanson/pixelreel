@@ -2203,8 +2203,11 @@ describe('Next on the last scene of a reel', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), code = readFileSync(root('site/js/player.js'), 'utf8');
     // on a phone's first screen two gold Plays, one over the other, read as two things to press (round 50)
     assert.match(code, /this\.big\.hidden = [^\n]*\n {4}this\.root\.classList\.toggle\('big-shown', !this\.big\.hidden\);/);
-    assert.match(css, /\n\.reel\.big-shown \.reel-keys \.reel-play \{ color: var\(--cream\); background: var\(--dusk\); \}\n@media \(hover: hover\) \{ \.reel\.big-shown \.reel-keys \.reel-play:hover \{ background: #2f5d8a; \} \}/, 'as the other keys are, and their hover');
-    assert.ok(css.indexOf('.reel.big-shown .reel-keys .reel-play {') > css.indexOf('.reel-keys .reel-play:hover {'), 'after its own gold');
+    assert.match(css, /\n\.reel:is\(\.big-shown, \.end-shown\) \.reel-keys \.reel-play \{ color: var\(--cream\); background: var\(--dusk\); \}\n@media \(hover: hover\) \{ \.reel:is\(\.big-shown, \.end-shown\) \.reel-keys \.reel-play:hover \{ background: #2f5d8a; \} \}/, 'as the other keys are, and their hover');
+    assert.ok(css.indexOf('.reel:is(.big-shown, .end-shown) .reel-keys .reel-play {') > css.indexOf('.reel-keys .reel-play:hover {'), 'after its own gold');
+    // and at the end, while the page's own offer is over the picture, its gold is the one: a gold Again under Send it
+    // had Mia ask "which one?" (flow round 1216f), and Zoe and Gareth met the two again (flow round 1216g)
+    assert.match(code, /if \(this\.end\) this\.end\.hidden = !state\.ended;\n(?: {4}\/\/[^\n]*\n)* {4}this\.root\.classList\.toggle\('end-shown', Boolean\(this\.end\) && state\.ended\);/);
   });
 
   it('goes on to the next reel instead, where the page plays one after another', () => {

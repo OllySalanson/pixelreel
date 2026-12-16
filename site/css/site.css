@@ -626,9 +626,12 @@ html[data-sound="off"] .reel-words:has(> p.on[data-loud]) > p[data-hush] { visib
 @media (hover: hover) { .reel-keys .reel-play:hover { background: #ffd970; } }
 /* while the big Play is over the picture (before a reel is first played, and at its end on a page
    with no end of its own), the key under it does the same, so it is plain, as the others are: two
-   gold Plays, one over the other, read as two different things to press (round 50) */
-.reel.big-shown .reel-keys .reel-play { color: var(--cream); background: var(--dusk); }
-@media (hover: hover) { .reel.big-shown .reel-keys .reel-play:hover { background: #2f5d8a; } }
+   gold Plays, one over the other, read as two different things to press (round 50). And at the end
+   on a page with an end of its own, whose gold (Send it, Make your own, the next one) is what to do
+   next: a gold Again beside it had a visitor ask "which one?", and read as "make again" (flow rounds
+   1216f and 1216g, Mia, Zoe and Gareth) */
+.reel:is(.big-shown, .end-shown) .reel-keys .reel-play { color: var(--cream); background: var(--dusk); }
+@media (hover: hover) { .reel:is(.big-shown, .end-shown) .reel-keys .reel-play:hover { background: #2f5d8a; } }
 
 .reel-off { padding: 0 1.25rem 1rem; }
 
