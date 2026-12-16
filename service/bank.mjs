@@ -380,8 +380,43 @@ export function createBank(pictures, names) {
   };
 }
 
-/** Whether two words are the same word, one of a thing or several: tomato and tomatoes, shoe and shoes. */
-const sameWord = (a, b) => forms(a).some((form) => forms(b).includes(form));
+/**
+ * British words that American English spells another way, each with that spelling: the bank's
+ * names are British, and whoever looks at a drawing without its name may write either way (it
+ * took a plane's wing for an "Airplane wing", and the drawer drew it again). Whole words only:
+ * a rule like -our for -or would make "floor" flour. An American spelling that is also another
+ * word (tire, to get tired) is here only where no picture's name means that other word, and a
+ * pair that are two things (a cheque and a check mark, a draught and a draft, a TV programme
+ * and a program) is never here.
+ */
+export const SPELLINGS = {
+  aeroplane: 'airplane', aerofoil: 'airfoil', aluminium: 'aluminum', amoeba: 'ameba', amphitheatre: 'amphitheater',
+  anaemia: 'anemia', analogue: 'analog', archaeological: 'archeological', archaeologist: 'archeologist', archaeology: 'archeology',
+  armour: 'armor', armoured: 'armored', atomiser: 'atomizer', axe: 'ax', behaviour: 'behavior', calibre: 'caliber',
+  cancelled: 'canceled', catalogue: 'catalog', centre: 'center', chequered: 'checkered', chilli: 'chili', colour: 'color',
+  coloured: 'colored', colourful: 'colorful', colouring: 'coloring', cosy: 'cozy', counsellor: 'counselor', defence: 'defense',
+  dialogue: 'dialog', dialling: 'dialing', doughnut: 'donut', encyclopaedia: 'encyclopedia', faeces: 'feces', favourite: 'favorite',
+  fertiliser: 'fertilizer', fibre: 'fiber', flavour: 'flavor', foetus: 'fetus', fuelled: 'fueled', grey: 'gray',
+  haemoglobin: 'hemoglobin', harbour: 'harbor', honour: 'honor', humour: 'humor', jewelled: 'jeweled', jewellery: 'jewelry',
+  kerb: 'curb', labelled: 'labeled', labour: 'labor', leukaemia: 'leukemia', licence: 'license', liquidiser: 'liquidizer',
+  litre: 'liter', manoeuvre: 'maneuver', marshalling: 'marshaling', metre: 'meter', mitre: 'miter', modelling: 'modeling',
+  moisturiser: 'moisturizer', motorised: 'motorized', mould: 'mold', mouldy: 'moldy', moustache: 'mustache', neighbour: 'neighbor',
+  odour: 'odor', oesophagus: 'esophagus', oestrogen: 'estrogen', offence: 'offense', organiser: 'organizer', paediatric: 'pediatric',
+  parlour: 'parlor', pickaxe: 'pickax', plough: 'plow', ploughed: 'plowed', pyjama: 'pajama', pyjamas: 'pajamas', rumour: 'rumor',
+  sabre: 'saber', sanitiser: 'sanitizer', savoury: 'savory', sceptre: 'scepter', smoulder: 'smolder', snowplough: 'snowplow',
+  spectre: 'specter', stabiliser: 'stabilizer', storey: 'story', sulphur: 'sulfur', synthesiser: 'synthesizer', theatre: 'theater',
+  towelling: 'toweling', traveller: 'traveler', travelling: 'traveling', tumour: 'tumor', tunnelling: 'tunneling', tyre: 'tire',
+  vaporiser: 'vaporizer', vapour: 'vapor', watercolour: 'watercolor', woollen: 'woolen', yoghourt: 'yogurt', yoghurt: 'yogurt'
+};
+
+/** A word as American English spells it, where it spells it another way (SPELLINGS), else as it is. */
+const spelled = (word) => (Object.hasOwn(SPELLINGS, word) ? SPELLINGS[word] : word);
+
+/** Whether two words are the same word, one of a thing or several, spelled either way: tomato and tomatoes, tyre and tires. */
+const sameWord = (a, b) => {
+  const of = (word) => forms(word).map(spelled), mine = of(b);
+  return of(a).some((form) => mine.includes(form));
+};
 
 /**
  * Whether what somebody saw in a picture, shown it without its name, names the thing: every

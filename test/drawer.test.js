@@ -105,6 +105,14 @@ describe('the drawer', needsCanvas, () => {
     assert.deepEqual(said.filter((line) => line.includes('taken for')), ['drawer: tea-bag was taken for "a small house", so it is drawn again', 'drawer: tea-bag was taken for "a kite", so it is drawn again', 'drawer: tea-bag was taken for "a sail"']);
   });
 
+  it('knows a thing named in the other spelling, and does not draw it again', async () => {
+    const client = fakeClaude({ draws: [drawing({ says: 'an aeroplane wing' }), drawing({ says: 'an aeroplane wing' })], looks: ['Airplane wing with engine', 'a wing'] }), said = [];
+    const made = await createDrawer({ client, log: (line) => said.push(line) })('aeroplane-wing');
+    assert.deepEqual([made.known, made.seen], [true, 'Airplane wing with engine']);
+    assert.equal(client.sent.draws.length, 1, 'a right drawing is drawn once (it was drawn three times, and kept its card, on 16 Dec 2026)');
+    assert.ok(!said.some((line) => line.includes('taken for')));
+  });
+
   it('draws a thing on the bank\'s lists as what they say it is, and knows it by the words they find it by', async () => {
     const listed = (name) => (name === 'pylon' ? { says: 'an electricity pylon carrying power lines', words: ['power pylon', 'transmission tower'] } : name === 'kitten' ? { says: 'a kitten', words: ['young cat'] } : null);
     const client = fakeClaude({ draws: [drawing({ says: 'a tall tower' })], looks: ['Electricity transmission tower'] });
