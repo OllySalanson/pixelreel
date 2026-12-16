@@ -43,8 +43,12 @@ other (pip's `--constraint`), so a new release upstream cannot change what a bui
 16 December 2026, before they were pinned, a build took tokenizers 1.0.0 the minute its Linux
 copy came out. Pocket TTS 4.0.1 cannot read its words with it (its `Tokenizer` has no
 `get_vocab_size` or `encode` any more), so every deploy failed. A new Python package goes in
-the file too. To move to newer versions, do it on purpose, and on the image's Python (3.11: a
-newer Python picks versions 3.11 cannot install):
+the file too. On Linux only PyTorch itself comes from PyTorch's own index for the CPU: what it
+needs comes from PyPI with Pocket TTS, as that index holds just a few versions of each (its
+newest setuptools was 78.1.0, so with 79.0.1 pinned no image could be built). To move to newer
+versions, do it on purpose, and on the image's Python: Debian's 3.11. A newer Python picks
+versions 3.11 cannot install, and another 3.11 (such as uv's) starts each environment with
+newer pip and setuptools than Debian's, which hid that setuptools pin from its first check:
 
 ```sh
 grep '^#' scripts/voice-versions.txt > notes && mv notes scripts/voice-versions.txt   # only its notes

@@ -5,8 +5,9 @@
 # took tokenizers 1.0.0 the minute its Linux wheel came out; its Tokenizer has no get_vocab_size
 # or encode any more, Pocket TTS 4.0.1 asks only for tokenizers>=0.21, and every deploy failed.
 # These are what the last good build got (16 Dec 2026, 01:21 UTC, on the image's Python 3.11), and
-# kokoro-onnx's own as they were then; they install on Python 3.11 to 3.13, on Linux and on a Mac
-# with macOS 14 or later. To move to newer ones: docs/voices.md, "Its versions".
+# kokoro-onnx's own as they were then, but setuptools: that build took 78.1.0 from PyTorch's index,
+# and 79.0.1 comes from PyPI without 78.1.0's CVE-2025-47273. They install on Python 3.11 to 3.13,
+# on Linux and on a Mac with macOS 14 or later. To move to newer ones: docs/voices.md, "Its versions".
 # torch is written without its +cpu: the same pin then takes PyTorch's CPU build on Linux and its
 # only build elsewhere.
 annotated-doc==0.0.7
