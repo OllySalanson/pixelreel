@@ -87,13 +87,13 @@ export const measurementOf = (id) => (typeof id === 'string' && /^G-[A-Z0-9]{4,1
 /** What the site says of itself, at its foot, on the home page and in the privacy page, where visits are counted and where not. */
 const QUIET = {
   off: {
-    quiet: 'No cookies. No trackers. Nothing loaded from anywhere else.',
-    quietly: 'No cookies. No trackers. No adverts.',
+    quiet: '<p class="foot-small">No cookies. No trackers. Nothing loaded from anywhere else.</p>',
+    quietly: () => `<li>${art('icon', 'computer', 3)}<div class="words"><h3>A quiet website</h3><p>No cookies. No trackers. No adverts.</p></div></li>`,
     website: '- It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else.'
   },
   on: {
-    quiet: 'No adverts. Visits are counted, never your words.',
-    quietly: 'No adverts. Visits are counted, never your words.',
+    quiet: '',
+    quietly: () => '',
     website: `- It has no adverts.
 - It counts its visits with Google Analytics, so that Pixel Reel knows what is used. It counts
   which pages are opened, and which reels are played to the end.
@@ -722,12 +722,12 @@ const bankValues = (body) => (body.includes('{{bankdrawn}}') ? { bankdrawn: read
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
 export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], counting = null } = {}) {
-  const quiet = QUIET[counting ? 'on' : 'off'];
+  const { quietly, ...quiet } = QUIET[counting ? 'on' : 'off'];
   path ??= Object.keys(SITE_PAGES).find((p) => SITE_PAGES[p] === name) ?? '/';
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, ...values };
+  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: Olly's, 11 Dec 2026)
