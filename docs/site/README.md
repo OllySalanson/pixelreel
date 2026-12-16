@@ -7715,14 +7715,14 @@ they were not checked by speech-to-text this time.
 
 - **Whoever comes back the next day finds their newest reel over the box.** "Your newest reel:"
   and its name, over the home page's box, was there for an hour after the reel was asked for,
-  so Dev, back the next morning, met a first screen with nothing of his on it: his reels were a
-  scroll down on a computer and under Menu on a phone, and a fresh marker took him on a phone to
-  wonder whether last night's reel was gone. Now it is there for a day (`NEWEST_MS` in
+  so Dev, back the next morning, met a first screen with nothing of Dev's on it: Dev's reels were
+  a scroll down on a computer and under Menu on a phone, and a fresh marker thought Dev, on a
+  phone, would wonder whether last night's reel was gone. Now it is there for a day (`NEWEST_MS` in
   `site/js/notes.js`), and with it the tick-box to ask more about it, which still asks that the
   reel was watched in the last ten minutes. On the flow stand, a reel made and its time put back
   14 hours, the home page at 390 by 844 and 1280 by 800: before, no line; now, the line. Marked
-  by a fresh marker: Come back from 2 on a phone and 3 on a computer to 4 on both ("it shows Dev
-  his own reel on the first screen and gets him to it in one press"), wanting a picture of it.
+  by a fresh marker: Come back from 2 on a phone and 3 on a computer to 4 on both (Dev's own reel
+  on the first screen, one press away), wanting a picture of it.
 
 | The home page the next morning, 14 hours after Dev made Why the sky is blue: on a phone before and now, then a computer before and now. |
 | --- |
@@ -7803,7 +7803,7 @@ they were not checked by speech-to-text this time.
   more: the wait's words, the making's steps under them, and room for those words kept as the reel
   begins, so nothing moves. With the usual letters at 1366 x 650, the screen of a 1366 x 768
   laptop less the browser's bars, the steps stood 26 pixels under its foot while Priti waited,
-  and Back, Pause and Next 2 pixels under it as her reel played, the frame under them cut (flow
+  and Back, Pause and Next 2 pixels under it as Priti's reel played, the frame under them cut (flow
   round 1216c, on a real reel). The service now marks such a page from the first
   (`data-opened="making"`), and boot.js gives it 5rem more room before it puts the words beside
   the picture: measured at all 27 settings at 1366 x 650, it needs 0.2 to 4.9rem more. Now at
