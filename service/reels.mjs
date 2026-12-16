@@ -526,6 +526,16 @@ export class Reels {
     }
   }
 
+  /** What reel `id` was asked for with, as kept (begin()): its notes, each cut to a note's length, or none. */
+  async notesOf(id) {
+    try {
+      const kept = JSON.parse(await this.store.get(`reels/${id}/${NOTES}`) ?? '[]');
+      return Array.isArray(kept) ? kept.filter((note) => typeof note === 'string').map(cutNote) : [];
+    } catch {
+      return [];
+    }
+  }
+
   /**
    * Gives up on a reel started with begin(), saying why in words for whoever is waiting on its page; `paused` if no reel
    * could be made for anyone just then (the Claude API turned the service itself away), so its page offers the ready ones.

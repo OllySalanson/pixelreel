@@ -155,6 +155,11 @@ async function handleReel(req, res, id, rest, context) {
     const clipAt = (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
     if (status.state === 'failed') Object.assign(play, { error: status.error }, status.paused ? { paused: true } : {});
+    // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
+    if (status.state === 'failed' && status.paused) {
+      const instead = await context.saved?.nearest((await reels.notesOf(id)).join(' '));
+      if (instead) play.instead = instead;
+    }
     if (status.narrator) play.narrator = languageName(status.narrator);   // who reads it, when it is not Peter
     if (status.language) play.language = status.language;   // the language it is in, when it is not English: the player's own words follow it
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words

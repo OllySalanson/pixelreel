@@ -4,6 +4,7 @@ import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, HOUR_SAYS, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
+import { INSTEAD_LINK } from '../site/js/watch.js';
 import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, READY_LINK, readyHref, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
@@ -161,9 +162,19 @@ describe('the box', () => {
   it('offers the reels that are ready from the page of a reel that could not be made because none can be just now', () => {
     // "Try something else" put the same words back in the box, to fail again: every time, while the account had no credit (15 Dec 2026)
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /const retry = document\.getElementById\('watch-retry'\);\n\s+if \(play\.paused\) Object\.assign\(retry, \{ textContent: READY_LINK, href: PAUSED_HREF \}\);\n\s+retry\.hidden = false;/);
+    assert.match(watch, /const retry = document\.getElementById\('watch-retry'\);\n\s+if \(play\.paused\) Object\.assign\(retry, \{ textContent: READY_LINK, href: PAUSED_HREF \}\);\n\s+if \(play\.paused && typeof play\.instead === 'string' && play\.instead\.trim\(\)\) playInstead\(retry, play\.instead\.trim\(\)\);\n\s+retry\.hidden = false;/);
     assert.equal(READY_LINK, 'Watch one that is ready');
     assert.equal(PAUSED_HREF, '/#paused');
+    // and where the service names the one kept ready nearest to what was asked (Saved.nearest), it says which, and a press
+    // plays it then and there, as a thing to try does; if that cannot be had, the press goes to the home page as before
+    // (flow round, 16 Dec 2026: Tia went back to the home page, to things to try about nothing she asked)
+    const instead = watch.slice(watch.indexOf('const playInstead = '), watch.indexOf('// The tab says how the making goes'));
+    assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
+    assert.match(instead, /className: 'retry-name', textContent: question/);
+    assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
+    assert.match(instead, /body: JSON\.stringify\(\{ notes: \[question\] \}\)/);
+    assert.match(instead, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+location\.assign\(answer\.watch\);/);
+    assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);
   });
 
   // flow round of 16 Dec 2026: Tia, Mark and Aisha each met "Sorry, this reel could not be made. Pixel Reel cannot make new

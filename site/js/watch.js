@@ -71,6 +71,13 @@ export const WATCHED_MS = 60000;
  * What the page says when Stop did not work, in the wait's words while it is shown: each no longer than what the wait says
  * while it writes, so the line kept free under them for Stop stays free (.reel-stop in site.css).
  */
+/**
+ * What the gold button says over the name of the reel kept ready that it plays, on the page of a reel no one could make
+ * (playInstead): that it is another reel than the one asked for, which a fresh marker's Maureen asked of "Watch one that is
+ * ready" over How does a plane stay up?, having asked how planes land in fog (flow round, 16 Dec 2026).
+ */
+export const INSTEAD_LINK = 'Watch this one instead';
+
 export const STOP_SAYS = { offline: 'You are not online. Try again.', unreached: 'That did not reach Pixel Reel.', failed: 'That did not work. Try again.' };
 
 /** Whether someone was at the page lately: pressed, scrolled or typed in it in the last WATCHED_MS (or opened it then). */
@@ -234,7 +241,13 @@ export function startWatching() {
   const stop = root.querySelector('.reel-stop'), own = readMine(mine).find((reel) => reel.id === id && reel.key);
   const stoppable = Boolean(stop && own && askedHere(mine, id));
   let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
-  const stopShown = (state) => { if (stop) stop.hidden = !(stoppable && state === 'writing'); };
+  const stopShown = (state) => {
+    if (!stop) return;
+    // its room is kept once it goes, so nothing under the picture moves as a reel starts (.reel-stop in site.css); but one
+    // that could not be made brings nothing into it, and it stood as a blank band under the sorry (flow round, 16 Dec 2026)
+    if (state === 'failed' || state === 'gone') stop.remove();
+    else stop.hidden = !(stoppable && state === 'writing');
+  };
   stopShown(holder.dataset.state);
   stop?.addEventListener('click', async () => {
     stop.disabled = true;
@@ -250,6 +263,33 @@ export function startWatching() {
     stopSays = done === 'unreached' ? STOP_SAYS[navigator.onLine === false ? 'offline' : 'unreached'] : STOP_SAYS.failed;
     say(stopSays);
   });
+
+  // Watch one that is ready, once no reel could be made for anyone (no credit left): it named nothing and went back to the
+  // home page, where the things to try had nothing to do with what was asked, and a second press was needed there (flow
+  // round, 16 Dec 2026, Tia). Now it names the reel kept ready nearest to what was asked (`instead`, from the service), and
+  // a press gives the visitor a reel of their own from it, as a thing to try does, which plays as it comes. Kept ready, it
+  // costs nothing and is given while no reel can be made; if it cannot be had after all, the press goes where it went before.
+  const playInstead = (retry, question) => {
+    const words = Object.assign(document.createElement('span'), { className: 'retry-name', textContent: question });
+    retry.replaceChildren(Object.assign(document.createElement('span'), { textContent: INSTEAD_LINK }), words);
+    let going = false;
+    retry.addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (going) return;
+      going = true;
+      count('make_step', { step: 'instead_pressed' });
+      try {
+        const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ notes: [question] }) });
+        const answer = await res.json().catch(() => ({}));
+        if (!res.ok || !answer.watch) throw new Error(answer.error || 'none');
+        rememberMine(mine, answer);
+        try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
+        location.assign(answer.watch);
+      } catch {
+        location.assign(PAUSED_HREF);
+      }
+    });
+  };
 
   // The tab says how the making goes, for whoever has gone to another tab meanwhile: Making, then
   // Ready once it can be played, until it is played, or Not made. A page opened once the reel was
@@ -453,6 +493,7 @@ export function startWatching() {
       sorry = play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME';
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
       root.classList.add('is-sorry');   // there is nothing to play, so the buttons that play it go
+      player.forgetNames();   // nor any name to come, so the room kept for one goes
       if (maker) notes?.gone();   // nor anything to follow: whoever was sent it keeps the box, which makes one of their own
       requestAnimationFrame(draw);
       for (const send of sends) send.hidden = true;   // nothing to pass on
@@ -460,9 +501,11 @@ export function startWatching() {
       say(play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0 }));
       if (play.state === 'failed') {
         // no reel could be made for anyone just then (no credit left): something else would fail too, so it offers the
-        // reels that are ready, where the words asked about wait in the box for later (settleAsked)
+        // reels that are ready, where the words asked about wait in the box for later (settleAsked): the one nearest to
+        // what was asked, named, to play here and now (playInstead), or where the service has none, the home page's
         const retry = document.getElementById('watch-retry');
         if (play.paused) Object.assign(retry, { textContent: READY_LINK, href: PAUSED_HREF });
+        if (play.paused && typeof play.instead === 'string' && play.instead.trim()) playInstead(retry, play.instead.trim());
         retry.hidden = false;
       }
       return;

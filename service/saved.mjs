@@ -175,6 +175,35 @@ export class Saved {
     }
   }
 
+  /**
+   * The question of the reel kept ready nearest to what was `asked` (words, or a link): for whoever asked for a reel when no
+   * reel could be made for anyone (no credit left), so their reel's page plays it at once instead of sending them back to
+   * the home page, where the things to try had nothing to do with what they asked (flow round, 16 Dec 2026). Nearest is
+   * the one sharing the most of its key words (wordsOf in alike.mjs); where as many are shared, a thing to try, in their
+   * order, before a question somebody typed; and with none shared, the first thing to try that is kept. Only one kept with
+   * at least the usual drawing, as it is handed over (give()). Claude is not asked: no reel could be made just then, and
+   * it is a nearest topic, not the same question. Null with none kept; never throws.
+   */
+  async nearest(asked = '') {
+    try {
+      const mine = new Set(wordsOf(asked)), shared = (question) => wordsOf(question).filter((word) => mine.has(word)).length;
+      const enough = (entry) => this.fresh(entry) && (RANK[entry.effort ?? 'high'] ?? 2) >= RANK.medium;
+      // the things to try as they are in the store now: they are made on another machine (build()), so the index may not know them
+      const tried = await Promise.all(this.examples.map(async (question) => ((await this.kept(question)) ? question : null)));
+      let best = null;
+      tried.forEach((question) => {
+        if (question && (!best || shared(question) > best.shared)) best = { question, shared: shared(question) };
+      });
+      for (const one of (await this.indexed()).values()) {
+        if (!one.entry.example && enough(one.entry) && shared(one.question) > (best?.shared ?? -1)) best = { question: one.question, shared: shared(one.question) };
+      }
+      return best?.question ?? null;
+    } catch (err) {
+      this.log(`saved: the nearest reel kept ready could not be found: ${err.stack ?? err}`);
+      return null;
+    }
+  }
+
   /** Takes away what is kept under `key`. */
   async gone(key) {
     await this.store.remove(`${SAVED}/${key}`);

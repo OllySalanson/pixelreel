@@ -685,9 +685,14 @@ this from any other failure (`turnedAway` in `service/writer.mjs`: a 401, 402 or
 Reel cannot make new reels just now." (`PAUSED_SAYS` in `site/js/given.js`), costing the
 visitor nothing. The reel's page says that alone, with "Your words are kept for later." after it
 once what the reel was asked with is back in the home page's box (`failedSays`, `KEPT_SAYS` in
-`site/js/notes.js`), and its button is **Watch one that is ready**, to the home page's box at
-`/#paused`, which says the same, with the things to try under it called **Ready to watch**. A
-link goes back in the box too, as it was: it was not the link's fault (`settleAsked`). For ten
+`site/js/notes.js`), and its button is **Watch this one instead**, with the question of the reel
+kept ready nearest to what was asked under it: the one sharing the most of its key words, or the
+first thing to try where none does (`Saved.nearest` in `service/saved.mjs`, Claude not asked;
+`instead` in `play.json`). A press gives the visitor a reel of their own from it, as a thing to
+try does, which plays at once (`playInstead` in `site/js/watch.js`). With none kept it is **Watch
+one that is ready**, to the home page's box at `/#paused` (where a press that cannot get the one
+named goes too), which says the same, with the things to try under it called **Ready to watch**.
+A link goes back in the box too, as it was: it was not the link's fault (`settleAsked`). For ten
 minutes after, `/try` answers at once, asking Claude nothing, with `503` and `{ "error":
 PAUSED_SAYS, "full": true, "paused": true }`, so the box says the line, and that the words wait
 in it, with Ready to watch under it, and the remakes and the box beside a reel lead to
@@ -1285,7 +1290,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email` or `print`), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",
