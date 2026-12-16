@@ -1667,9 +1667,9 @@ describe("Peter's pace", () => {
 
 describe('what a reel offers at its end, taller than its picture', () => {
   // a picture from 100 to 246 on a 320 phone, the bar under it to 290, the reel's title under that
-  const at = (top, bottom = top + 20) => { const classes = new Set(); return { classes, classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, getBoundingClientRect: () => ({ top, bottom }) }; };
+  const at = (top, bottom = top + 20, left = 0) => { const classes = new Set(); return { classes, classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, getBoundingClientRect: () => ({ top, bottom, left }) }; };
   const reel = (natural, hidden = false) => {
-    const screen = { offsetHeight: 146, getBoundingClientRect: () => ({ top: 100, bottom: 246 }) };
+    const screen = { offsetHeight: 146, getBoundingClientRect: () => ({ top: 100, bottom: 246, left: 0, right: 260 }) };
     const end = { hidden, style: { minHeight: '' }, parentElement: screen,
       get offsetHeight() { return Math.max(natural, parseFloat(this.style.minHeight) || 0); },
       getBoundingClientRect() { return { top: 100, bottom: 100 + this.offsetHeight }; } };
@@ -1718,6 +1718,18 @@ describe('what a reel offers at its end, taller than its picture', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); \}\)/);
     assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); this\.wake\(\); \}\)/);
+  });
+
+  it('leaves the words and the buttons where they stand beside the picture, on a computer\'s short screen (data-short)', () => {
+    // the column beside the picture, from its right edge: the name at its top, the buttons at its foot, level with the bar's
+    const r = reel(300);
+    Object.assign(r, { title: at(110, 140, 264), time: at(110, 140, 264), words: at(150, 210, 264) });
+    r.playKey.parentElement = at(230, 290, 264);
+    mark(r);
+    assert.ok(r.root.classes.has('end-over'), 'taller than the picture, it reaches on over the bar under it');
+    assert.ok(r.seek.classes.has('is-under'));
+    for (const part of [r.title, r.time, r.words, r.playKey.parentElement]) assert.ok(!part.classes.has('is-under'), 'beside it, in sight');
+    assert.ok(!r.root.classes.has('keys-under'), 'and the buttons\' Again is the way to watch again');
   });
 });
 
@@ -2641,7 +2653,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -2662,7 +2674,9 @@ describe('before the page is drawn', () => {
       ...Object.fromEntries(Object.entries(hearing).filter(([name]) => name !== 'navigator')),
       ...(at ? { location: new URL(at, 'https://reels.example'), URLSearchParams } : {}),
       ...(asked ? { sessionStorage: { getItem: (key) => (key === 'pixelreel-play' ? asked.note : null) }, setTimeout: (run, ms) => asked.timers.push([run, ms]) } : {}),
-      ...(letters ? { setTimeout: (run, ms) => letters.timers.push([run, ms]) } : {})
+      ...(letters ? { setTimeout: (run, ms) => letters.timers.push([run, ms]) } : {}),
+      // the window's size, and the size of a rem in the letters chosen (Easier reading's sizes: 1, 1.15 and 1.3 of 16 pixels)
+      ...(screen ? { innerWidth: screen.width, innerHeight: screen.height, getComputedStyle: () => ({ fontSize: `${16 * ({ 2: 1.15, 3: 1.3 }[page.html.dataset.size] ?? 1)}px` }) } : {})
     };
     page.document = {
       documentElement: page.html, querySelector: (selector) => (selector === '.top-in' ? bar : selector === '.mynotes-try-list' ? list : selector === 'meta[name="theme-color"]' ? toolbar : null), getElementById: () => ({}),
@@ -2936,6 +2950,37 @@ describe('before the page is drawn', () => {
       again();
       assert.equal(bar.dataset.tight, '2');
     }
+  });
+
+  it('says when a computer\'s screen is too short for a reel\'s player one part under another, in the letters chosen', () => {
+    // the biggest letters at 1366 x 650, a 1366 x 768 laptop less the browser's bars: Back, Pause and Next were 125 pixels
+    // under its foot while a reel played (flow round, 16 Dec 2026, Maureen)
+    const short = (width, height, saved = null) => boot({ screen: { width, height }, saved }).page.html.dataset.short;
+    const biggest = JSON.stringify({ size: '3' }), bigger = JSON.stringify({ size: '2' });
+    assert.equal(short(1366, 650, biggest), '');
+    assert.equal(short(1366, 650, bigger), '');
+    assert.equal(short(1366, 650), undefined, 'the usual letters fit, with the box beside the reel');
+    assert.equal(short(1366, 600), '', 'not on a screen shorter still');
+    assert.equal(short(1366, 650, JSON.stringify({ space: '3' })), '', 'nor spaced widest, its lines taller');
+    assert.equal(short(1366, 700, JSON.stringify({ font: 'opendyslexic' })), '', 'nor in OpenDyslexic');
+    assert.equal(short(1536, 730), undefined, 'a 1920 x 1080 screen at 125%, the usual letters');
+    assert.equal(short(1536, 730, biggest), '', 'the biggest');
+    assert.equal(short(1280, 800, bigger), undefined, 'room enough with bigger letters');
+    assert.equal(short(1920, 1080, biggest), undefined, 'and with the biggest, on a screen this tall');
+    assert.equal(short(900, 600), undefined, 'a narrow window, which has the player one part under another as a phone does');
+    assert.equal(short(390, 844), undefined, 'a phone');
+    assert.equal(short(844, 390), undefined, 'a phone on its side, which fills the screen as a reel plays');
+    assert.equal(boot().page.html.dataset.short, undefined, 'nor where the window cannot be measured');
+    // and again when the window or the letters change
+    const { page } = boot({ screen: { width: 1366, height: 800 } });
+    assert.equal(page.html.dataset.short, undefined);
+    page.html.dataset.size = '3';
+    page.watchers[1].run();
+    assert.equal(page.html.dataset.short, '', 'the biggest letters chosen');
+    delete page.html.dataset.size;
+    page.heard.resize();
+    assert.equal(page.html.dataset.short, undefined);
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nhtml\[data-short\] \.watch \.reel:not\(\.is-full\) \{ display: grid; grid-template-columns: minmax\(0, max\(12rem, \(100svh - var\(--over\)\) \* 16 \/ 9\)\) minmax\(calc\(23rem - var\(--u\) \* 4\), 1fr\);/, 'site.css puts its words and buttons beside its picture there');
   });
 
   it('has a rule in the stylesheet for every step, and the stylesheet in before it measures', () => {

@@ -133,12 +133,28 @@
     fit();
   });
   read.observe(root, { childList: true, subtree: true });
+  // A computer's screen too short for a reel's player one part under another: its picture went no narrower than 32rem,
+  // the narrowest its four buttons share a row at, so under about 40rem of the letters chosen the buttons were under the
+  // screen's foot (with the biggest letters at 1366 x 650, Back, Pause and Next 125 pixels under it while a reel played:
+  // flow round, 16 Dec 2026, Maureen), and more with the roomiest spacing or OpenDyslexic, whose lines are taller. There
+  // site.css puts its words and buttons beside its picture. Measured at every one of the 27 settings, with a reel whose
+  // words take two lines; in rem, as the letters chosen grow it (a rule of the stylesheet's own measures in the browser's
+  // rem, whatever is chosen). With the usual letters at 1366 x 650 it all fits one part under another, the box beside it,
+  // which is kept: a fresh marker put the box beside the reel before a bigger picture with it under (Dev, who asks more).
+  const SHORT_REM = 40;
+  const short = () => {
+    const rem = parseFloat(globalThis.getComputedStyle?.(root).fontSize) || 16;
+    const room = SHORT_REM + (root.dataset.space === '3' ? 2.5 : 0) + (root.dataset.font === 'opendyslexic' ? 5.5 : 0);
+    if (globalThis.innerWidth >= 62 * 16 && innerWidth > innerHeight && innerHeight < room * rem) root.dataset.short = '';
+    else delete root.dataset.short;
+  };
+  short();
   // Then whenever the room or the letters change, or the space between them: Roomy in Easier
   // reading left Aa on a second row, and held sideways at 844 x 390 the reel's picture under the
   // foot of the screen, until the page was opened again (round P9 on a phone).
-  addEventListener('resize', fit);
+  addEventListener('resize', () => { fit(); short(); });
   document.fonts?.addEventListener('loadingdone', fit);
-  new MutationObserver(fit).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
 
   // How much drawing was chosen last (Drawing, in the box: Low, Medium or High), said before the
   // page is drawn, so the one chosen is marked from the start: site.css marks it by this, and
