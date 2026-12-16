@@ -716,6 +716,39 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual(asked, []);
   });
 
+  it('hands a thing the bank lacks a picture of the same thing under another name, and draws only what has none', async () => {
+    const looks = [];
+    const matcher = async (asked) => { looks.push(asked); return { pairs: new Map([['flying-bee', 'bee']]), cents: 0.01 }; };
+    const { reels, asked } = service({}, { matcher });
+    const made = await reels.create(bees([{ id: 'f', is: 'Flying bee', spot: 'left', label: 'Busy bee' }, { id: 'w', is: 'plane wing', spot: 'right' }]));
+    assert.deepEqual(looks.length, 1, 'one look for the whole reel');
+    assert.deepEqual(looks[0].map((thing) => [thing.name, thing.about]), [['flying-bee', 'Busy bee, in a scene called A bee'], ['plane-wing', 'Plane wing, in a scene called A bee']]);
+    assert.deepEqual(looks[0][0].pictures.map((picture) => picture.name), ['bee'], 'each set beside the pictures named in its own words');
+    assert.ok(looks[0][1].pictures.some((picture) => picture.name === 'plane'), 'the library\'s own things among them');
+    assert.deepEqual(made.drawing, { names: ['plane-wing'], effort: 'medium' });
+    assert.deepEqual(made.missing, ['plane wing'], 'only what has no picture is counted as lacking');
+    const kept = await reels.reel(made.id);
+    assert.deepEqual(kept.scenes[0].picture.things.map((th) => [th.is, th.label]), [['bee', 'Busy bee'], ['plane-wing', 'Plane wing']]);
+    assert.deepEqual(kept.drawings.bee, { rows: BEE, colours: { W: '#dff3ff' } });
+    await reels.idle();
+    assert.deepEqual(asked, [['plane-wing', 'medium']]);
+  });
+
+  it('draws as before when the look matches nothing or cannot be made, and makes none for a reel that lacks nothing', async () => {
+    let looks = 0;
+    for (const answer of [{ pairs: new Map(), cents: 0.01 }, null]) {
+      const { reels, asked } = service({}, { matcher: async () => { looks += 1; return answer; } });
+      const made = await reels.create(bees([{ id: 'f', is: 'Flying bee', spot: 'left' }]));
+      assert.deepEqual(made.drawing, { names: ['flying-bee'], effort: 'medium' });
+      await reels.idle();
+      assert.deepEqual(asked, [['flying-bee', 'medium']]);
+    }
+    const { reels } = service({}, { matcher: async () => { looks += 1; return null; } });
+    await reels.create(bees([{ id: 'b', is: 'bee', spot: 'left' }]));
+    await reels.idle();
+    assert.equal(looks, 2);
+  });
+
   it('stands a stage in a place from the bank, and one nobody has drawn in the plain, noting it for the lists', async () => {
     const FIELD = Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 49 ? 'b' : i === 49 ? 'k' : 'g').repeat(PLACE_SIZE.cols));
     const store = freshStore(), lines = [];

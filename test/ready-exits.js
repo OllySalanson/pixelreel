@@ -10,8 +10,8 @@ import { fakeClaude, fakeHome, fakePicture, fakeRecord, fakeVideo } from './read
 
 const [dir] = process.argv.slice(2);
 const never = () => ({});   // the site's own makers, for its print alone: never asked
-const { writer, drawer, critic } = await reelMakers({ ...process.env, PIXELREEL_TRY: '1' }, { store: new DiskStore(dir), client: never });
-const print = makerPrint(writer, { drawer, critic });
+const { writer, drawer, critic, matcher } = await reelMakers({ ...process.env, PIXELREEL_TRY: '1' }, { store: new DiskStore(dir), client: never });
+const print = makerPrint(writer, { drawer, critic, matcher });
 const fetch = async () => ({ ok: true, json: async () => ({ commit: 'abc1234', kept: { ready: 0, of: 8, print } }) });
 process.exitCode = await main(['make', TRY_MORE[0], '--data', dir, '--site', 'https://site.example'], {
   fetch, home: fakeHome(dir), run: fakeClaude().run, voice: () => true, record: fakeRecord, video: fakeVideo, picture: fakePicture, every: 2

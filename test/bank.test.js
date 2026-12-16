@@ -218,6 +218,19 @@ describe('a reel and the bank', () => {
     assert.equal(fill(reel(stage([{ id: 'k', is: 'Kettles', spot: 'left' }])), bank()).raw.scenes[0].picture.things[0].is, 'kettle', 'the player\'s own kettle, however it was written');
   });
 
+  it('hands a thing matched to a picture of the same thing that picture, keeping its own label, and it is not missing', () => {
+    const given = reel(stage([{ id: 'f', is: 'Flying bee', spot: 'left' }, { id: 'w', is: 'whistling kettle', spot: 'right', label: 'Kettle' }, { id: 'p', is: 'plane wing', spot: 'middle' }],
+      [{ do: 'send', what: 'flying bees', from: 'f', to: 'w', cue: 'bee' }]));
+    const matched = new Map([['flying-bee', 'bee'], ['whistling-kettle', 'kettle']]);
+    const { raw, found, missing } = fill(given, bank(), { matched });
+    assert.deepEqual([found, missing], [['bee'], ['plane-wing']]);
+    assert.deepEqual(raw.scenes[0].picture.things.map((th) => [th.is, th.label]), [['bee', undefined], ['kettle', 'Kettle'], ['plane-wing', 'Plane wing']],
+      'the writer\'s own label stays, and a matched thing is given no card\'s label; the player draws its own kettle');
+    assert.equal(raw.scenes[0].picture.moves[0].what, 'bee', 'one thing, however it is written each time');
+    assert.deepEqual(Object.keys(raw.drawings), ['bee', 'plane-wing']);
+    assert.deepEqual(fill(given, bank(), { matched: new Map([['flying-bee', 'no-such-picture']]) }).missing, ['flying-bee', 'whistling-kettle', 'plane-wing'], 'a match to a picture there is not is no match');
+  });
+
   it('wants no picture for rain, snow or confetti that falls, which the stage draws as the weather, but hands over a falling leaf', () => {
     const { raw, found, missing } = fill(reel(stage([{ id: 'k', is: 'kettle', spot: 'left' }, { id: 'h', is: 'hive', spot: 'right' }],
       [{ do: 'fall', what: 'Rain drops', cue: 'bee' }, { do: 'fall', what: 'snowflakes', cue: 'bee' }, { do: 'fall', what: 'confetti', cue: 'bee' }, { do: 'fall', what: 'honey pot', on: 'h', cue: 'bee' }, { do: 'burst', on: 'h', what: 'bees', cue: 'bee' }])), bank());

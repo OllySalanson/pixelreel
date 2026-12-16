@@ -62,6 +62,9 @@ npm run service
 | `PIXELREEL_CRITIC` | on, with the stage and a credential for the Claude API | `0` turns the critic off: nobody looks at a reel's pictures before it is watched. See [The critic](#the-critic). |
 | `PIXELREEL_CRITIC_PER_DAY` | `100` | How many reels the critic looks at in a day, which bounds what it costs: under half a US cent a look. |
 | `PIXELREEL_CRITIC_MODEL` | `claude-haiku-5-5` | The model that looks, at low effort. Claude Sonnet found a little more, for 25 times the price (the effort lab, 15 Dec 2026). |
+| `PIXELREEL_MATCH` | on, with the stage and a credential for the Claude API | `0` turns the look off: a thing the picture bank has no picture of is drawn even where it has one of the same thing under another name ("flying bee" for its bee). See [bank.md](bank.md), "When the bank has no picture". |
+| `PIXELREEL_MATCH_PER_DAY` | `1000` | How many reels the look is made for in a day, which bounds what it costs: about a fifth of a US cent a look. |
+| `PIXELREEL_MATCH_MODEL` | `claude-sonnet-5-5` | The model that looks, at low effort. Claude Haiku costs a tenth as much, but one match in six it made showed a near thing (`service/match.mjs`). |
 | `PIXELREEL_DRAW` | on, with the stage and a credential for the Claude API | `0` turns the drawer off: a thing the picture bank has no picture of keeps the plain card that stands for it. See [bank.md](bank.md). |
 | `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: about 7 US cents a picture at Medium. Past it, a missing thing keeps its card until tomorrow. |
 | `PIXELREEL_DRAW_MODEL` | `claude-sonnet-5-5` | The model that draws, as hard as each effort says (`DRAWS` in `service/drawer.mjs`). |
@@ -1128,8 +1131,8 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   another narrator, a file with it, a second note, or a reel that follows another is written
   afresh, as before. So is one whose kept reel is not made yet.
 - **They are made again when the reel maker changes, by the same command.** The writer, the
-  drawer and the critic each say what decides their work (`made`: what Claude is told, the
-  model, how much it thinks), and a print of the three (`printOf`) is kept with each reel.
+  drawer, the critic and the matcher each say what decides their work (`made`: what Claude is
+  told, the model, how much it thinks), and a print of the four (`printOf`) is kept with each reel.
   A deploy that changes any of it puts the kept ones out of date. The service never makes them
   again itself: each would be paid for with the website's Claude key, and on 15 Dec 2026 that
   key ran out of credit with four of the eight still to make. At every start it says in the
@@ -1153,8 +1156,8 @@ npm run ready -- make           # makes each that is not ready, and keeps it in 
 npm run ready -- make "Why is the sea salty?"   # only that one
 ```
 
-- **The service's own code, on this machine** (`scripts/ready.mjs`): the writer, drawer and
-  critic are made from the live service's settings (`service/makers.mjs`, which the service
+- **The service's own code, on this machine** (`scripts/ready.mjs`): the writer, drawer,
+  critic and matcher are made from the live service's settings (`service/makers.mjs`, which the service
   uses too; the settings read with `gcloud run services describe`, the image's `ENV` under
   them), and the reel is made as `/try` makes one (`keptReady` in `service/server.mjs`), Peter
   recorded and the video made here. It needs the voice, as `npm run voices` does

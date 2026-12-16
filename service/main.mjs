@@ -76,10 +76,10 @@ const wanted = (process.env.PIXELREEL_NARRATORS ?? '').split(',').map((n) => n.t
 const narrators = wanted.filter((n) => NARRATORS[n]);
 for (const n of wanted) if (n !== 'peter' && !NARRATORS[n]) log(`PIXELREEL_NARRATORS: there is no narrator "${n}"; there are ${Object.keys(NARRATORS).join(', ')}`);
 if (narrators.length) log(`${narrators.join(', ')} can narrate here too`);
-// What makes a reel: the critic, the picture bank, the drawer and the writer, as the settings say (makers.mjs), made
+// What makes a reel: the critic, the picture bank, the matcher, the drawer and the writer, as the settings say (makers.mjs), made
 // there for the command that makes the reels kept ready too (scripts/ready.mjs), so both make reels alike
-const { pictures, critic, bank, drawer, writer, searchesPerDay } = await reelMakers(process.env, { store, log });
-const reels = new Reels({ store, log, languages, narrators, pictures, critic, bank, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
+const { pictures, critic, bank, matcher, drawer, writer, searchesPerDay } = await reelMakers(process.env, { store, log });
+const reels = new Reels({ store, log, languages, narrators, pictures, critic, bank, matcher, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
 
 const setting = (name, fallback) => Number(process.env[name]) || fallback;
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance

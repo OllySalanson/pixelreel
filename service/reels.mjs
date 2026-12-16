@@ -13,6 +13,7 @@ import { secondsToStart, staysAhead } from './ahead.mjs';
 import { withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAWS } from './drawer.mjs';
+import { matchedIn, scenesOf } from './match.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, plainName } from './daybook.mjs';
@@ -28,26 +29,6 @@ import { frameLayout } from '../scripts/video.mjs';
  * as nobody's reel waits for another's critic.
  */
 export const CRITIC_WAIT = 20;
-
-/**
- * A few words on the scene each of `names` is first in, in a reel that has been handed its
- * pictures (fill in bank.mjs): its label there and the scene's title ("Fanning bee, in a
- * scene called Drying the nectar"), for the drawer to draw it for at high effort. A name on
- * no stage has none.
- */
-function scenesOf(raw, names) {
-  const about = {};
-  for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
-    const things = scene?.picture?.type === 'stage' && Array.isArray(scene.picture.things) ? scene.picture.things : [];
-    for (const thing of things) {
-      if (!names.includes(thing?.is) || Object.hasOwn(about, thing.is)) continue;
-      const label = typeof thing.label === 'string' ? thing.label.trim() : '', title = typeof scene.title === 'string' ? scene.title.trim() : '';
-      const words = [label, title && `in a scene called ${title}`].filter(Boolean).join(', ');
-      if (words) about[thing.is] = words.slice(0, 120);
-    }
-  }
-  return about;
-}
 
 /** Resolves after `ms`, and never keeps the service awake for it. */
 const waitFor = (ms) => new Promise((done) => { setTimeout(done, ms).unref(); });
@@ -167,11 +148,12 @@ export class Reels {
    * @param {Function} [options.critic]   looks at a reel's pictures while it is recorded, and may mend them (createCritic in critic.mjs)
    * @param {object} [options.bank]   the picture bank: hands a reel the pictures its stages name that the player lacks, and keeps the ones drawn here (keptBank in bank.mjs)
    * @param {Function} [options.drawer]   draws a picture the bank lacks, while the reel is recorded (createDrawer in drawer.mjs)
+   * @param {Function} [options.matcher]   finds, for a thing the bank lacks, a picture there is of the same thing under another name, so it is not drawn (createMatcher in match.mjs)
    * @param {(ms: number) => Promise<void>} [options.wait]   resolves after so long: how long a reel waits for its drawings, and for the critic (CRITIC_WAIT)
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, bank = null, drawer = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, pictures, critic, bank, drawer, wait, videoAfterVoice, log });
+  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], pictures = 'stage', critic = null, bank = null, drawer = null, matcher = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, pictures, critic, bank, drawer, matcher, wait, videoAfterVoice, log });
     this.queue = [];
     this.running = null;
     this.notes = new Map();   // how far each reel that is still being written has got: note()
@@ -290,11 +272,15 @@ export class Reels {
    * never drawn (drawMissing). A name with less room where it stands than the widest drawing
    * takes has it in `room`, in letters across, for the drawer to keep to (roomFor in
    * layout.mjs). At high effort it has `about` too: for each name, a few words on the scene it
-   * is first in, for the drawer to draw it for.
+   * is first in, for the drawer to draw it for. Before that, a name the bank lacks that is a
+   * picture there is under another name ("flying bee" is the bee: matched()) is that picture,
+   * and is not missing.
    */
   async pictured(raw, effort = 'medium') {
     if (!this.bank || this.pictures === 'cards') return { raw, missing: [], unplaced: [], drawing: null };
-    const { raw: filled, missing, unplaced = [] } = await this.bank.fill(raw);
+    let { raw: filled, missing, unplaced = [] } = await this.bank.fill(raw);
+    const matched = missing.length ? await this.matched(filled, missing) : null;
+    if (matched?.size) ({ raw: filled, missing, unplaced = [] } = await this.bank.fill(raw, { matched }));
     const how = this.drawer ? DRAWS[effort] : null, names = how ? missing.slice(0, how.most) : [];
     if (!names.length) return { raw: filled, missing, unplaced, drawing: null };
     const more = missing.slice(how.most), room = roomFor(filled, missing);
@@ -304,6 +290,16 @@ export class Reels {
       unplaced,
       drawing: { names, effort, ...(more.length ? { more } : {}), ...(Object.keys(room).length ? { room } : {}), ...(effort === 'high' ? { about: scenesOf(filled, missing) } : {}) }
     };
+  }
+
+  /**
+   * For the names `missing` of a reel the bank has filled (`filled`), the pictures there are of
+   * the same things under other names (the matcher, match.mjs): a Map from a name to a
+   * picture's, empty when there is no matcher or nothing matched (matchedIn).
+   */
+  async matched(filled, missing) {
+    if (!this.matcher || !this.bank.things) return new Map();
+    return (await matchedIn(filled, missing, { things: this.bank.things(), match: this.matcher }))?.pairs ?? new Map();
   }
 
   /**

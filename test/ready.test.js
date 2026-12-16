@@ -27,8 +27,8 @@ async function liveService(env = {}) {
   after(() => bucket.close());
   const live = new S3Store(bucket.options);
   const never = () => ({ messages: { create: () => { throw new Error('the service asked Claude') } }, beta: { messages: { create: () => { throw new Error('the service asked Claude') }, stream: () => { throw new Error('the service asked Claude') } } } });
-  const { pictures, critic, bank, drawer, writer } = await reelMakers({ PIXELREEL_TRY: '1', ...env }, { store: live, client: never });
-  const reels = new Reels({ store: live, record: fakeRecord, video: fakeVideo, picture: fakePicture, pictures, critic, bank, drawer });
+  const { pictures, critic, bank, matcher, drawer, writer } = await reelMakers({ PIXELREEL_TRY: '1', ...env }, { store: live, client: never });
+  const reels = new Reels({ store: live, record: fakeRecord, video: fakeVideo, picture: fakePicture, pictures, critic, bank, matcher, drawer });
   const server = createService({ reels, baseUrl: 'https://reels.example', writer, kept: { typed: true } });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   after(() => { server.close(); server.closeAllConnections(); });
@@ -45,7 +45,7 @@ describe('npm run ready', () => {
   it('makes the things to try on the login, and keeps each in the live store where the service looks', async () => {
     const { bucket, live, reels, writer, server, site } = await liveService();
     const print = server.saved.print;
-    assert.equal(print, makerPrint(writer, reels), 'the print of the service\'s writer, drawer and critic');
+    assert.equal(print, makerPrint(writer, reels), 'the print of the service\'s writer, drawer, critic and matcher');
     const claude = fakeClaude();
     const { said, done } = run(['make', '--site', site, TRY_MORE[0], TRY_MORE[1]], { live, home: home(), run: claude.run });
     assert.equal(await done, 0, said.join('\n'));
