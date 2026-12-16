@@ -146,7 +146,11 @@ export function waitingFor(play, waited = 0, shown = 0) {
         return { sign: 'DRAWING', words: `Drawing ${together(play.drawing === 1 ? 'one picture' : `${play.drawing} pictures`)} for it. Not long now.`, part: known ? Math.min(0.95, 0.5 + 0.5 * done / play.lines) : 0.75 };
       }
       const adding = `${together('Pixel Reel')} is adding ${named ?? together('the voice')}`;
-      if (!known) return { sign: 'RECORDING', words: `${adding}. Not long now.`, part: 0.75 };
+      // half way, where the voice begins, until it says how many lines: the first line's count comes with its recording,
+      // and at three quarters the bar, which never goes back, stood still from there until more than half the lines had
+      // their voice, while the words counted "scene 2 of 6" under it; three of three fresh markers took it for stuck
+      // (flow round 1216c, Jade, Sean and Priti)
+      if (!known) return { sign: 'RECORDING', words: `${adding}. Not long now.`, part: 0.5 };
       // "Not long now." where the room kept for a scene's words has it, as it has for the usual voice (not "Charles’s"); and
       // `plain`, the words without it, the room the wait keeps (waitingWords), said where it would take a line more (watch.js)
       const counted = `${adding}: scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, reassured = `${counted} Not long now.`;
