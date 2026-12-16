@@ -35,7 +35,7 @@ describe('the flow stand', () => {
     assert.match(said, /8 things to try are kept ready/);
     const version = await (await fetch(`http://localhost:${port}/version`)).json();
     assert.deepEqual([version.kept.ready, version.kept.of], [8, 8]);
-    const res = await fetch(`http://localhost:${port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: `http://localhost:${port}` }, body: JSON.stringify({ notes: ['Why do cats knead blankets?'] }) });
+    const res = await fetch(`http://localhost:${port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: `http://localhost:${port}`, 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: ['Why do cats knead blankets?'] }) });
     const answer = await res.json();
     assert.equal(res.status, 200, JSON.stringify(answer));
     assert.match(answer.watch, /^\/r\//, 'a thing to try is given at once, kept ready');

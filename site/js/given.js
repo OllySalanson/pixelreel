@@ -148,6 +148,14 @@ export const PAUSED_SAYS = 'Sorry, Pixel Reel cannot make new reels just now.';
  */
 export const HOUR_SAYS = 'No more reels just now.';
 
+/**
+ * What the service says to a page of the website that asks for a reel without saying where its visitor is (x-reel-place,
+ * placeHeaders in place.js): a page opened before Your country, still running its old scripts, which the box shows as it
+ * shows any answer that is not a reel. Guessed instead, a reel answered for the UK after its visitor had chosen Spain in
+ * another page (Olly, 16 Dec 2026). Reloaded, the page sends the country chosen (service/server.mjs).
+ */
+export const RELOAD_SAYS = 'Pixel Reel has changed since this page was opened. Reload the page, then ask again.';
+
 /** True for words that are a web address and nothing else. */
 export const isLink = (words) => /^(https?:\/\/|www\.)\S+$/i.test(words.trim());
 

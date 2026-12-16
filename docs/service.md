@@ -614,7 +614,12 @@ Where they are comes from the page, at no cost and with no question to Claude
 browser's time zone (`site/js/zones.js`, made from the time zone database by `npm run zones`)
 and then its language (`en-US`). The page sends both as `x-reel-place` and `x-reel-zone`
 with every `/try`, and the service checks them (`whereOf` in `service/try.mjs`): a place it
-does not know is guessed again from the zone and `accept-language`. The browser button sends
+does not know is guessed again from the zone and `accept-language`. A page of the website
+that sends no `x-reel-place` at all is running scripts from before Your country (a tab left
+open across that deploy, or a copy a browser kept), so it is answered 409, "Pixel Reel has
+changed since this page was opened. Reload the page, then ask again." (`RELOAD_SAYS` in
+`site/js/given.js`), shown in its box, and nothing is made: guessed instead, Olly's reel
+answered for the UK after he had chosen Spain in another page (16 Dec 2026). The browser button sends
 neither, as it promises to send only the page's address (`extension/store/listing.md`), so
 its reels go by the language its browser asks for (`en-US` is the US, `fr` nowhere). The service on Cloud
 Run is given no country of its own: a free location header there needs a load balancer,
