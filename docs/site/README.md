@@ -8196,3 +8196,33 @@ they were not checked by speech-to-text this time.
 | The same on a 1366 x 650 laptop, the words beside the picture: before (left) and now (right). |
 | --- |
 | ![Two pictures of the words beside a reel's end on a laptop. Left, before: How to make a proper cup of tea, then Your answer: Water on the bag, milk last. Right, now: the same name, then Water on the bag, milk last. From your writing.](log/v396-pasted-writing-laptops.jpg) |
+
+### Version 397
+
+- **With no credit, the box shows the reels that are ready under the sorry, from its top.**
+  Back on the home page from a reel that could not be made because the Claude account was out
+  of credit (Back to my words, `/#paused`), Mia's phone stopped part way down the page: the line
+  over the box was cut in half under the bar, "Free, No sign-up, Delete any time" sat right
+  under "Sorry, Pixel Reel cannot make new reels just now.", and the reels that are ready (the
+  one thing that still works) were pushed under the foot of the screen. Rachel, on a 1366 x 650
+  laptop, met the same in place on her second try, with the big words cut in half under the bar
+  (flow round 1216f). Decided under Pixel Reel's go-ahead: now, while the box can make nothing at
+  all (no credit, or the day's or the hour's reels all made, not a link that did not work), its
+  promises give way, as they do to Ask more about (Version 374), and where the reels that are
+  ready are not all in sight the page goes up until the box's top is just under the bar
+  (`scroll-margin-top`, as a part of the page a link leads to has), not only as far as they
+  need, which stopped it anywhere. On the 390 x 844 phone and the laptop the words kept, the
+  sorry and Ready to watch are now on one screen with nothing cut, and at the biggest letters
+  too. Marked by a fresh marker with the same brief as before: Polish 3 to 4 for Rachel (the
+  cut headline gone), 3 for Mia (now for the reel's own page); Next step still 2 for both. What
+  would raise it (a reel that is ready played from the reel's page, unrelated or not, or word
+  when reels are back) goes to Olly. `scripts/site-fit.js` all well at 320, 390, 1280 and
+  1366 by 650 at `/#paused`, all 27 settings; `scripts/site-press.js` all well.
+
+| Back on the home page from a reel that could not be made with no credit, on a 390 x 844 phone: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of Pixel Reel's home page under its bar. Left, before: the line Pixel Reel turns anything wordy into a short cartoon cut in half under the bar, the pension letter example, then the box headed Make a reel with why does my phone get so hot when it charges, Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later., then Free, No sign-up and Delete any time, then Ready to watch and Why do cats knead blankets?, with How does a plane stay up? at the foot of the screen. Right, now: the box's top just under the bar, the same words and sorry, then straight under it Ready to watch with both buttons, and Reelie saying Hello! below the box.](log/v397-no-credit-box-phones.jpg) |
+
+| The same in place on a 1366 x 650 laptop, a second try: before (left) and now (right). |
+| --- |
+| ![Two laptop pictures of the box. Left, before: the big words Don't read it. cut in half under the bar, then the box with What does a VAT return actually mean for a one-person cake business, the sorry, Free, No sign-up, Delete any time, and Ready to watch with its four buttons at the foot. Right, now: the box's top just under the bar, the sorry, and straight under it Ready to watch with its four buttons, all in sight with sky under them.](log/v397-no-credit-box-laptops.jpg) |

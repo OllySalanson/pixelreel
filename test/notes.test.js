@@ -212,6 +212,27 @@ describe('the box', () => {
     assert.match(notes, /settle\(\);\n\s+if \(still\) return; {3}\/\/ said as the page came/);
   });
 
+  // flow round 1216f: back from a reel that could not be made (no credit), Mia's phone stopped part way through the line over
+  // the box, cut in half under the bar, with "Free" right under the sorry and the reels that are ready pushed under the foot
+  it('gives the reels that are ready the promises\' room while the box can make nothing, and shows them from the box\'s top', () => {
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    const offer = notes.slice(notes.indexOf('function offerReady('), notes.indexOf('function offerMore('));
+    // nothing can be made from the box at all (no credit, the day's or the hour's reels all made), but a link that did not
+    // work leaves words that still make one, so its promises stay
+    assert.match(offer, /\{ paused: none = false, hour = false, still = false, open = false \} = \{\}/);
+    assert.match(offer, /offering = true;(\s*\/\/[^\n]*)*\s*panel\.toggleAttribute\('data-closed', !open\);/);
+    assert.match(notes, /offerReady\(LINK_SAYS, \{ open: true \}\);/);
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.mynotes\[data-closed\] > \.promises \{ display: none; \}/);
+    // brought into sight with the box's top just under the bar, only where they are not in sight already: only as far as
+    // they needed ('nearest') stopped the page anywhere, a line of words cut in two
+    assert.match(offer, /const show = \(\) => \{ if \(trying\.getBoundingClientRect\(\)\.bottom > innerHeight\) panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\); \};/);
+    assert.doesNotMatch(offer, /trying\.scrollIntoView/);
+    assert.match(css, /\n\.mynotes \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
+    // where the bar goes up with the page (a phone on its side), as the parts of the page a link leads to have
+    assert.match(css, /\n {2}section\[id\] \{ scroll-margin-top: 0; \}\n {2}\.mynotes \{ scroll-margin-top: 0; \}/);
+  });
+
   it('puts a link back in the home page\'s box as it was, saying nothing of it, when no reel could be made for anyone', () => {
     const s = storage();
     writeNotes(s, 'make', ['https://petalandstem.example/subscriptions', 'what do I tell customers']);

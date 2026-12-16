@@ -1266,6 +1266,10 @@ html:not([data-scripts]) :is(.bank-find, .bank-loading) { display: none; }   /* 
 html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream); --box-soft: var(--mist); --box-mark: var(--gold); --box-well: var(--night); --box-line: var(--frame);
   --box-chip: #1d3050; --box-chip-line: var(--dusk); --box-lit: var(--dusk); --box-off: var(--dusk); --box-off-edge: var(--deep); }
 .mynotes { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1.25rem 1.25rem; background: var(--box); color: var(--box-ink); }
+/* the box, brought up to show the reels that are ready under it (offerReady in notes.js), starts under the bar and its
+   shadow, as a part of the page a link leads to does (section[id]), with a little sky over it, so the page never stops part
+   way through the line before it */
+.mynotes { scroll-margin-top: calc(var(--bar, 6rem - var(--u)) + var(--u) - 6rem + 0.75rem); }
 .watch-pair:has(> .mynotes:not([hidden])) { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
 .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: 0; box-shadow: none; }
@@ -1434,6 +1438,10 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
 /* in the room of the box's promises (Free, No sign-up, Delete any time), which whoever has just watched a reel of their own
    knows: under them too, the panel ran 25 pixels past a 1280 x 800 screen, into the things to try */
 .mynotes:has(> .mynotes-more:not([hidden])) > .promises { display: none; }
+/* and while the box can make nothing at all (no credit, the day's or the hour's reels all made: offerReady in notes.js) and
+   offers the reels that are ready instead: "Free" right under "cannot make new reels" clashed, and the promises pushed
+   the reels that are ready, the one thing that still works, past the foot of a phone (flow round 1216f, Mia and Rachel) */
+.mynotes[data-closed] > .promises { display: none; }
 /* Make it, at the end of the box's row of keys: as small as a gold button with words is anywhere (btn-small), with room
    round it for its dark edge and its lip inside the frame. Readable before there is anything to make: not gold, but it can
    still be pressed, and puts the cursor in the line. */
@@ -1801,6 +1809,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .top { position: static; }
   html { scroll-padding-top: 1rem; }
   section[id] { scroll-margin-top: 0; }
+  .mynotes { scroll-margin-top: 0; }
   .first-reel .reel, .way-watch .reel { width: min(100%, calc((100svh - 2.5rem) * 16 / 9)); margin-inline: auto; }
   /* the top of the home page: the big words on one line, and the line under them smaller, so the box and Make it are on
      the first screen under the bar, clear of its foot at 740 x 360 (Make it was 50 pixels under it at 844 x 390) */
