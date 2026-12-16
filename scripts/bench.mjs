@@ -6,7 +6,8 @@
 //   npm run bench -- write <run> [--pictures stage|cards] [--model m] [--effort e] [--draw low|medium|high] [--only topic,topic] [--login]
 //       has the writer (service/writer.mjs) write every topic, with the service's own checks
 //       and its one round of putting a reel right, hands each reel its pictures from the
-//       picture bank as the service does, and keeps each reel, its time and its cost in
+//       picture bank as the service does (a thing it lacks matched to a picture of the same
+//       thing, service/match.mjs), and keeps each reel, its time and its cost in
 //       bench/runs/<run>/. With --draw medium or high, a thing the bank lacks is drawn as
 //       the service draws it (service/drawer.mjs); unless said, nothing is drawn and a card
 //       stands for it. It costs money: about 2 to 10 US cents a topic, and 2 to 3 more for
@@ -134,6 +135,9 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
   // as the service does: a reel is handed the pictures its stages name, from the bank, before it is checked
   const bank = pictures === 'stage' ? createBank() : null;
   const drawLogs = [];
+  // and, as the service does, a thing the bank lacks that is a picture there is under another name is that picture (match.mjs)
+  const { createMatcher, matchedIn } = await import('../service/match.mjs');
+  const matcher = bank ? createMatcher({ ...(onLogin ? { client: onLogin.client('matcher') } : {}), perDay: Infinity }) : null;
   const drawer = bank && draw !== 'low' ? (await import('../service/drawer.mjs')).createDrawer({ ...(onLogin ? { client: onLogin.client('drawer') } : {}), listed: bank.named, log: (line) => drawLogs.push(line) }) : null;
   for (const topic of only ?? topicNames()) {
     const text = readFileSync(join(TOPICS, `${topic}.txt`), 'utf8');
@@ -141,11 +145,16 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
     const writer = createWriter({ ...(onLogin ? { client: onLogin.client('writer') } : {}), model, effort, pictures, log: (line) => logs.push(line) });
     const source = sourceOf(topic, text);
     const started = Date.now();
-    let reel = null, given, problems = [], rounds = 1, error = null, wishes = [], filed = null, firstProblems = [], found = [], missing = [], written = 0;
+    let reel = null, given, problems = [], rounds = 1, error = null, wishes = [], filed = null, firstProblems = [], found = [], missing = [], matched = {}, matchCents = 0, written = 0;
     const laid = [];
     // and what the service mends itself, where things stand (layout.mjs), it mends here too, before the checks
-    const pictured = (given) => {
-      const filled = bank ? fill({ format: 'pixelreel/1', ...given }, bank) : { raw: { format: 'pixelreel/1', ...given }, found: [], missing: [] };
+    const pictured = async (given) => {
+      const whole = { format: 'pixelreel/1', ...given };
+      let filled = bank ? fill(whole, bank) : { raw: whole, found: [], missing: [] };
+      matched = {};
+      const looked = matcher && filled.missing.length ? await matchedIn(filled.raw, filled.missing, { things: bank.things(), match: matcher }) : null;
+      matchCents += looked?.cents ?? 0;
+      if (looked?.pairs.size) { matched = Object.fromEntries(looked.pairs); filled = fill(whole, bank, { matched: looked.pairs }); }
       ({ found, missing } = filled);
       const { raw, steps } = laidOut(filled.raw);
       laid.push(...steps);
@@ -153,13 +162,13 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
     };
     try {
       ({ reel: given, wishes, filed } = apart(await writer(source)));
-      reel = pictured(given);
+      reel = await pictured(given);
       problems = benchProblems(reel);
       if (problems.length) {
         rounds = 2;   // as the service does: one chance to put it right, from the reel as it was written
         firstProblems = problems;
         ({ reel: given, wishes, filed } = apart(await writer(source, { before: given, problems })));
-        reel = pictured(given);
+        reel = await pictured(given);
         problems = benchProblems(reel);
       }
       written = Math.round((Date.now() - started) / 100) / 10;
@@ -179,9 +188,10 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
       Object.assign(drawn, { seconds: Math.round((Date.now() - began) / 100) / 10, log: drawLogs.slice(from), cents: usageCents(drawLogs.slice(from)) });
     }
     const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs);
-    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((usageCents(logs, model) + drawn.cents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, draw, drawn } } : {}), ...(error ? { error } : {}), ...(onLogin ? { keySources: [...onLogin.meter.keySources] } : {}), reel };
+    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((usageCents(logs, model) + drawn.cents + matchCents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, matched, matchCents: Math.round(matchCents * 1e4) / 1e4, draw, drawn } } : {}), ...(error ? { error } : {}), ...(onLogin ? { keySources: [...onLogin.meter.keySources] } : {}), reel };
     writeFileSync(join(dir, `${topic}.json`), `${JSON.stringify(kept, null, 1)}\n`);
-    const banked = found.length || missing.length ? `  [bank: ${found.join(', ') || 'none'}; ${drawn.names.length ? `drawn: ${drawn.names.join(', ')}` : `missing: ${missing.join(', ') || 'none'}`}]` : '';
+    const alike = Object.entries(matched).map(([name, picture]) => `${name} is ${picture}`);
+    const banked = found.length || missing.length ? `  [bank: ${found.join(', ') || 'none'}${alike.length ? ` (${alike.join(', ')})` : ''}; ${drawn.names.length ? `drawn: ${drawn.names.join(', ')}` : `missing: ${missing.join(', ') || 'none'}`}]` : '';
     console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(kept.cents).padStart(5)} c  ${error ? `FAILED: ${error}` : `${kindsOf(reel).join(' ')}${problems.length ? `  (${problems.length} problems left)` : ''}${banked}`}`);
   }
   if (onLogin) {

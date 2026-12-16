@@ -98,7 +98,23 @@ without their names.
 
 ## When the bank has no picture
 
-The service draws it (`service/drawer.mjs`), on its own Claude key, while Peter records:
+First it looks for one of the same thing under another name (`service/match.mjs`): "flying bee"
+is the bee, "flu jab syringe" the syringe, "message in bottle" the message-bottle. Each such
+thing is set beside the pictures there are whose name, or one of the words that find them, is
+made of words of its own name, and Claude Sonnet, shown what each of those pictures shows and
+the thing's label and scene, says which, if any, shows that same thing. One that does is that
+picture, under the reel's own label, and is not drawn. A near thing never is: an oil well is
+not a well with a bucket, a plane's wing not the bank's bird's wing, so both are drawn. It is
+one call for a reel, about a fifth of a US cent, and only for a reel that lacks such a thing.
+
+On the 1,056 reels the writer wrote for real questions in the coverage study (16 Dec 2026, on
+Olly's login, two runs), one reel in seven needed a look, and the things a reel lacked fell
+from 0.45 to 0.42: about 0.1 US cents saved a reel, after the looks. Of its 30 matches, one
+was arguable (a watermill for a flour mill) and none showed another thing. Claude Haiku, at a
+tenth of the price, matched half as many again, but about one in six of its matches was a
+near thing (a fence for a fence post, a pin badge for a police badge), so it is not used.
+
+Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, while Peter records:
 
 1. Claude (`claude-sonnet-5-5`, thinking hard) is told the palette, the house
    style and a few of the library's drawings, and draws the thing by name, with what the

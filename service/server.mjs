@@ -482,8 +482,8 @@ async function makeKept(context, question) {
   return begun.id;
 }
 
-/** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer and critic each say decides their work. */
-export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null);
+/** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer, critic and matcher each say decides their work. */
+export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null, reels.matcher?.made ?? null);
 
 /**
  * The things to try under the box on the home page (TRY_ONE and TRY_MORE), kept ready for a
@@ -669,7 +669,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
   // The things to try in the box on the home page, each kept ready so that a press plays at once (saved.mjs), under the
-  // print of what decides a reel (what the writer, the drawer and the critic say of themselves). The service never makes
+  // print of what decides a reel (what the writer, the drawer, the critic and the matcher say of themselves). The service never makes
   // them: `npm run ready -- make` does, on Olly's Claude login (keptReady). `kept` is for typed questions, and a test to hurry it.
   context.saved = writer ? keptReady({ reels, writer, log, ...kept, make: false }) : null;
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches

@@ -315,6 +315,7 @@ export function bankPlaces(dir = BANK_DIR) {
  *                  picture yet: { name, says, words }, or null. "Transmission towers" is the
  *                  pylon, so a picture drawn for one is the pylon's, and found by all its words.
  *   places         the places it has pictures of, as [{ name, says }], for whoever writes a reel to choose from
+ *   things()       the things it has pictures of, as [{ name, says, words }], for finding one under another name (match.mjs)
  *   add(picture)   takes one more picture, found by its name and its name's words on the
  *                  lists: one the service drew (keptBank)
  *   size           how many pictures it has
@@ -358,8 +359,11 @@ export function createBank(pictures, names) {
     return picture?.name === entry?.name && picture ? handed(picture) : null;
   };
   let size = pictures.length;
+  const things = pictures.filter((picture) => !isPlace(picture)).map(({ name, says, words }) => ({ name, says, words: words ?? [] }));
   return {
     get size() { return size; },
+    /** Every picture of a thing it has, as { name, says, words }: for finding one of the same thing under another name (match.mjs). */
+    things: () => things,
     clashes: [...new Set(clashes)],
     named,
     places: pictures.filter(isPlace).map((picture) => ({ name: picture.name, says: picture.says ?? picture.name.replace(/-/g, ' ') })).sort((a, b) => (a.name < b.name ? -1 : 1)),
@@ -367,6 +371,7 @@ export function createBank(pictures, names) {
     add(picture) {
       if (filedUnder(picture.name).some((key) => keys.thing.has(key))) return false;
       for (const key of filedUnder(picture.name)) keys.thing.set(key, picture);
+      things.push({ name: picture.name, says: picture.says, words: [] });
       size++;
       return true;
     },
@@ -471,9 +476,11 @@ export function placesFilled(given, bank) {
  *   unplaced  the places a stage named that neither the player nor the bank has: each stage
  *             in one is in NO_PLACE instead, as the bank never draws a place while a reel waits
  * A name the reel brings a drawing for is the reel's own business, and a name that is not a
- * plain name is left as it is, for the checks to answer.
+ * plain name is left as it is, for the checks to answer. `matched` (a Map, match.mjs) names, for
+ * a name nobody has a picture of, a picture of the same thing under another name: the thing
+ * is that picture instead, keeping its own label, and is not missing.
  */
-export function fill(given, bank) {
+export function fill(given, bank, { matched = null } = {}) {
   if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [] };
   const { raw, found, unplaced } = placesFilled(given, bank);
   const drawings = { ...(raw.drawings ?? {}) }, missing = [], cards = new Map();
@@ -483,9 +490,14 @@ export function fill(given, bank) {
     // "Kettles" is the player's kettle
     const built = keys.map((key) => key.replace(/ /g, '-')).find(builtIn);
     if (built) return built;
-    const picture = bank.find(value);
+    let picture = bank.find(value);
     // a thing with no picture goes by what the lists call it ("power pylon" is the pylon), and is one thing however it is written each time: "Tea bags", then "tea bag"
-    const name = picture?.name ?? bank.named?.(value)?.name ?? cards.get(keys.find((key) => cards.has(key))) ?? bankName(value);
+    const own = picture?.name ?? bank.named?.(value)?.name ?? cards.get(keys.find((key) => cards.has(key))) ?? bankName(value);
+    // or by the picture of the same thing it was matched to ("flying bee" is the bee), however it is written each time: "Flying bees", then "flying bee"
+    const instead = !picture && own && matched ? (matched.get(own) ?? keys.map((key) => matched.get(key.replace(/ /g, '-'))).find(Boolean)) : undefined;
+    if (instead && builtIn(instead)) return instead;
+    if (instead) picture = bank.find(instead);
+    const name = picture?.name ?? own;
     if (!name) return value;
     if (!Object.hasOwn(drawings, name)) {
       if (Object.keys(drawings).length >= DRAWN_MAX.count) return value;   // more than a reel may carry: the checks say so
@@ -608,7 +620,8 @@ const FRESH_MS = 60_000;
  *   find(wanted)    as the bank's, with the kept pictures too
  *   findPlace(wanted), places   as the bank's: the service never draws a place, so none is kept
  *   keep(picture)   keeps a picture the service drew ({ name, says, rows, colours?, seen }), for every later reel
- *   fill(raw)       as fill(), with the kept pictures too
+ *   fill(raw, { matched })   as fill(), with the kept pictures too
+ *   things()        as the bank's, with the kept pictures too (those not read yet by their names alone)
  *   named(wanted)   as the bank's
  *   ready()         resolves once it knows which pictures are kept
  *   size            how many pictures there are, kept ones included
@@ -664,6 +677,7 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     named: (wanted) => bank.named?.(wanted) ?? null,
     findPlace: (wanted) => bank.findPlace?.(wanted) ?? null,
     get places() { return bank.places ?? []; },
+    things: () => [...(bank.things?.() ?? []), ...[...waiting].map((name) => ({ name, says: name.replace(/-/g, ' '), words: [] }))],
     async find(wanted) {
       await ready();
       if (!bank.find(wanted) && !keptName(wanted)) await refresh();
@@ -683,15 +697,17 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
       }
       return true;
     },
-    async fill(raw) {
+    async fill(raw, { matched = null } = {}) {
       await ready();
-      const first = fill(raw, bank);
+      // a kept picture something was matched to is read first, so it is found
+      if (matched?.size) await Promise.all([...new Set([...matched.values()].map(keptName).filter(Boolean))].map(read));
+      const first = fill(raw, bank, { matched });
       if (!first.missing.length) return first;
       if (!first.missing.some(keptName)) await refresh();
       const names = [...new Set(first.missing.map(keptName).filter(Boolean))];
       if (!names.length) return first;
       await Promise.all(names.map(read));
-      return fill(raw, bank);
+      return fill(raw, bank, { matched });
     }
   };
 }

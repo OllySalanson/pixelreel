@@ -86,7 +86,7 @@ Reply with the number of the earlier question that asks the same thing as the ne
 const ANSWER = { type: 'object', properties: { same: { type: 'integer' } }, required: ['same'], additionalProperties: false };
 
 /** What each model costs, in US dollars for a million tokens in and out. */
-export const PRICES = { 'claude-haiku-5-5': [0.10, 0.50] };
+export const PRICES = { 'claude-haiku-5-5': [0.10, 0.50], 'claude-sonnet-5-5': [2, 10] };
 
 /** What a check cost, in US cents, from its usage: thinking is counted as out. A model not in PRICES is priced as Haiku. */
 export function centsOf(usage, model = 'claude-haiku-5-5') {

@@ -10,8 +10,8 @@
 //                  reel maker's settings from this shell, to try this against `npm run service` (--site its address)
 //
 // The live service never makes them, as each would be paid for with the website's Claude key
-// (saved.mjs). This runs the service's own code on this machine: its writer, drawer and critic
-// (makers.mjs) with the live service's settings, each Claude call through claude -p on Olly's
+// (saved.mjs). This runs the service's own code on this machine: its writer, drawer, critic and
+// matcher (makers.mjs) with the live service's settings, each Claude call through claude -p on Olly's
 // login (claude-login.mjs), and Peter recorded and the video made here (it needs the voice, as
 // npm run voices does, and ffmpeg). Each reel is made in a scratch folder, and only what is
 // kept goes into the live store, under saved/, where the service looks: it is handed out at
@@ -177,10 +177,10 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
   const log = (line) => out(`${new Date().toISOString().slice(11, 19)} ${line}`);
   let reels = null;
   try {
-    const { pictures, critic, bank, drawer, writer } = await reelMakers(settings, { store: live, log, client: (stage) => loginClient(stage, ask) });
+    const { pictures, critic, bank, matcher, drawer, writer } = await reelMakers(settings, { store: live, log, client: (stage) => loginClient(stage, ask) });
     if (!writer) return stop('the writer could not be made');
     reels = new Reels({
-      store: new SplitStore({ local: new DiskStore(scratch), live }), log, pictures, critic, bank, drawer,
+      store: new SplitStore({ local: new DiskStore(scratch), live }), log, pictures, critic, bank, matcher, drawer,
       ...(record ? { record } : {}), ...(video ? { video } : {}), ...(picture ? { picture } : {}),
       wait: (ms) => wait(ms * SLOWER)
     });
