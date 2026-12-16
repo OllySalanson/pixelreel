@@ -218,6 +218,14 @@ describe('a reel and the bank', () => {
     assert.equal(fill(reel(stage([{ id: 'k', is: 'Kettles', spot: 'left' }])), bank()).raw.scenes[0].picture.things[0].is, 'kettle', 'the player\'s own kettle, however it was written');
   });
 
+  it('wants no picture for rain, snow or confetti that falls, which the stage draws as the weather, but hands over a falling leaf', () => {
+    const { raw, found, missing } = fill(reel(stage([{ id: 'k', is: 'kettle', spot: 'left' }, { id: 'h', is: 'hive', spot: 'right' }],
+      [{ do: 'fall', what: 'Rain drops', cue: 'bee' }, { do: 'fall', what: 'snowflakes', cue: 'bee' }, { do: 'fall', what: 'confetti', cue: 'bee' }, { do: 'fall', what: 'honey pot', on: 'h', cue: 'bee' }, { do: 'burst', on: 'h', what: 'bees', cue: 'bee' }])), bank());
+    assert.deepEqual(raw.scenes[0].picture.moves.map((m) => m.what), ['rain', 'snow', 'confetti', 'honey-jar', 'bee']);
+    assert.deepEqual([found, missing], [['beehive', 'honey-jar', 'bee'], []], 'and no card for the weather to be drawn');
+    assert.ok(reelFromData(raw));
+  });
+
   it('hands over no more pictures than a reel may carry', () => {
     const many = Array.from({ length: DRAWN_MAX.count + 3 }, (_, i) => `gadget ${100 + i}`);
     const scenes = [];

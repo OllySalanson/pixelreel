@@ -76,7 +76,21 @@ A drawing of your own that more than one scene needs, or that a move sends, is d
 - `say` (`who`, `text`): a speech bubble over a thing, four words at most.
 - `walk` (`who`, `to`): a thing walks to a free spot (or one whose thing has left).
 - `leave` (`who`): a thing fades away.
+- `fall` (`what`): many of `what` fall from the sky, or from `on` (a cloud, a tree), until the scene ends: rain, snow or confetti (what: rain, snow, confetti), leaves (leaf), money (banknote).
+- `rise` (`on`): puffs of steam or smoke rise from a thing until the scene ends: a kettle boils, a chimney smokes, water evaporates; with `what`, that rises instead (bubble, music note).
+- `grow` (`who`): a thing grows up from nothing to its full size: a plant, a tree, a new building (it is not there until now).
+- `shrink` (`who`): a thing shrinks away to nothing: ice melting, a candle burning down, savings running out.
+- `burst` (`on`): a thing bursts with a flash and a bang: a firework, a volcano erupting, an explosion; with `what`, it throws that out (water drops for a splash); again: true for one burst after another.
+- `launch` (`who`): a thing lifts off and flies up out of the picture: a rocket on its fire and smoke, a plane taking off.
+- `burn` (`on`): flames catch on a thing and burn until the scene ends: a house on fire, paper catching light, a campfire.
+- `break` (`who`): a thing cracks and falls to pieces: a glass smashing, a window breaking, a screen cracking.
+- `shake` (`who`): a thing shakes hard: an earthquake, a sneeze, a cough, a phone buzzing; again: true shakes it again and again.
+- `crash` (`who`, `to`): a thing rushes into another with a bang, and both shake: a car crash, a collision, a tackle.
+- `glow` (`on`): a thing lights up and shines until the scene ends: a bulb coming on, a lamp, a bright idea.
+- `spin` (`who`): a thing turns round and round until the scene ends: a wheel, a gear, a fan, the Earth.
+- `beat` (`who`): a thing throbs, bigger and smaller, until the scene ends: a heart beating.
+- `cheer` (): a thing jumps for joy, with stars over it, until the scene ends: someone winning, a crowd cheering (leave out who and every person on the stage cheers).
 
-`who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library, an icon or one of the reel's `drawings`; `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
+`who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library, an icon or one of the reel's `drawings` (or, for `fall`, `rain`, `snow`, `confetti`, drawn as the weather); `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
 
 The moves come one after another. To land one on the words, give it `at`: the seconds into the scene when it happens.

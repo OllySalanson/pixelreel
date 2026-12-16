@@ -144,7 +144,7 @@ function reelInput(languages = [], narrators = [], pictures = 'stage') {
   if (stage) {
     const thing = stage.properties.things.items.properties, move = stage.properties.moves.items.properties;
     thing.is = { type: 'string', maxLength: NAME_MAX, description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or any other everyday thing by its plain name, one to three words ("bee", "honey jar", "wind turbine").` };
-    move.what = { type: 'string', maxLength: NAME_MAX, description: 'The thing that is sent, named as "is" names a thing: never a person.' };
+    move.what = { type: 'string', maxLength: NAME_MAX, description: 'The thing that is sent, falls, rises or bursts out, named as "is" names a thing ("letter", "leaf"; rain, snow and confetti by those words): never a person.' };
     delete thing.rows;
     delete thing.colours;
     // a place by name, the bank's among them: the service hands the reel the bank's picture of it, as it does a thing's
@@ -340,6 +340,7 @@ function STAGE_GUIDE() {
     '- It costs money: pile coins, small or tall; or count the amount up, once, on the thing it belongs to.',
     '- A choice: the things side by side, then a tick on the one to choose and a cross on the other.',
     '- Something works, rings or is switched on: pulse it. Something new turns up: arrive. Something goes: leave. Someone goes somewhere: walk.',
+    '- Something happens to a thing: show it happening, not a sign for it. It grows or shrinks away, bursts or erupts, catches fire (burn), breaks, shakes, crashes into another, lights up (glow), spins, beats, or lifts off (launch). Rain, snow, leaves or confetti fall; steam or smoke rises. People win or celebrate: cheer.',
     'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
     'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
@@ -354,7 +355,7 @@ function STAGE_GUIDE() {
     '- Anything else, by its plain name: "is": "bee", "is": "tea bag", "is": "volcano". One thing a name, not a scene ("bee", not "bees round a hive").',
     `- moves: 1 to ${STAGE_MAX.moves}, in the order they happen, each { "do", "cue", ... }:`,
     ...Object.entries(MOVES).map(([name, m]) => `  - ${name} (${m.needs.join(', ')}): ${m.says}.`),
-    `  "who", "on" and "from" are a thing's id; "to" is a thing's id (a spot for walk, a number for count, 0 to 1 for meter); "what" is a thing, named as "is" names one; "with" is ${MARKS.join(', ')}.`,
+    `  "who", "on" and "from" are a thing's id; "to" is a thing's id (a spot for walk, a number for count, 0 to 1 for meter); "what" is a thing, named as "is" names one (or rain, snow or confetti, for fall); "with" is ${MARKS.join(', ')}.`,
     ''
   ];
 }

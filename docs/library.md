@@ -28,6 +28,23 @@ differs from the last by two or three. Look at the pages too: a reader who knows
 still miss a fault in it, and a fresh reader of whole reels found one no blind look could (the
 judge and the barristers were one black figure on the outline, so the judge is in red).
 
+## What happens
+
+The events a stage can show (rain falling, a tree growing, a volcano erupting, a rocket lifting
+off, a house on fire, a glass breaking, a car crash, a heart beating, people cheering: `fall`,
+`rise`, `grow`, `shrink`, `burst`, `launch`, `burn`, `break`, `shake`, `crash`, `glow`, `spin`,
+`beat` and `cheer` in `MOVES`, `src/stage.js`) are moves, not drawings: each is drawn by the
+player on whatever thing it happens to, so the library's and the bank's pictures all burn,
+break and spin, and the writer names them as it names any move ([scenes.md](scenes.md)).
+
+A blind look at one still cannot tell what is happening, so `npm run library -- moves` draws
+each in the uses the bank coverage study found most (`MOVE_LOOKS` in `scripts/library.mjs`: rain,
+snow and leaves falling, a kettle steaming, a firework and a volcano bursting, a plane and a
+rocket taking off) as a strip of four moments, on numbered pages with no labels, and with
+`--look` asks Claude Sonnet on Olly's login what is happening in each; one is known when the
+answer says one of its words. On 16 Dec 2026 all 20 were known. `--only fall,burst` chooses
+which.
+
 ## Every day: the day book
 
 Every reel made, by the connector or the website, gets a line in the day book

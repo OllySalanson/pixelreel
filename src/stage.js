@@ -81,7 +81,36 @@ export const MOVES = {
   pulse: { says: 'rings spread out from a thing: it is ringing, working, switched on', needs: ['on'] },
   say: { says: 'a speech bubble over a thing, four words at most', needs: ['who', 'text'] },
   walk: { says: 'a thing walks to a free spot (or one whose thing has left)', needs: ['who', 'to'] },
-  leave: { says: 'a thing fades away', needs: ['who'] }
+  leave: { says: 'a thing fades away', needs: ['who'] },
+  // what happens to a thing, or across the whole stage: the events
+  fall: { says: 'many of `what` fall from the sky, or from `on` (a cloud, a tree), until the scene ends: rain, snow or confetti (what: rain, snow, confetti), leaves (leaf), money (banknote)', needs: ['what'] },
+  rise: { says: 'puffs of steam or smoke rise from a thing until the scene ends: a kettle boils, a chimney smokes, water evaporates; with `what`, that rises instead (bubble, music note)', needs: ['on'] },
+  grow: { says: 'a thing grows up from nothing to its full size: a plant, a tree, a new building (it is not there until now)', needs: ['who'] },
+  shrink: { says: 'a thing shrinks away to nothing: ice melting, a candle burning down, savings running out', needs: ['who'] },
+  burst: { says: 'a thing bursts with a flash and a bang: a firework, a volcano erupting, an explosion; with `what`, it throws that out (water drops for a splash); again: true for one burst after another', needs: ['on'] },
+  launch: { says: 'a thing lifts off and flies up out of the picture: a rocket on its fire and smoke, a plane taking off', needs: ['who'] },
+  burn: { says: 'flames catch on a thing and burn until the scene ends: a house on fire, paper catching light, a campfire', needs: ['on'] },
+  break: { says: 'a thing cracks and falls to pieces: a glass smashing, a window breaking, a screen cracking', needs: ['who'] },
+  shake: { says: 'a thing shakes hard: an earthquake, a sneeze, a cough, a phone buzzing; again: true shakes it again and again', needs: ['who'] },
+  crash: { says: 'a thing rushes into another with a bang, and both shake: a car crash, a collision, a tackle', needs: ['who', 'to'] },
+  glow: { says: 'a thing lights up and shines until the scene ends: a bulb coming on, a lamp, a bright idea', needs: ['on'] },
+  spin: { says: 'a thing turns round and round until the scene ends: a wheel, a gear, a fan, the Earth', needs: ['who'] },
+  beat: { says: 'a thing throbs, bigger and smaller, until the scene ends: a heart beating', needs: ['who'] },
+  cheer: { says: 'a thing jumps for joy, with stars over it, until the scene ends: someone winning, a crowd cheering (leave out who and every person on the stage cheers)', needs: [] }
+};
+/** The moves that bring a thing in (it is not there before), and those that take it away (it is not there after). */
+export const BRINGS = new Set(['arrive', 'grow']);
+export const TAKES = new Set(['leave', 'shrink', 'launch']);
+/** What falls as the weather does, drawn as the weather is rather than as a picture: rain, snow and confetti, by the names a reel may give them. */
+export const WEATHER = {
+  rain: ['rain', 'raindrop', 'raindrops', 'rain-drop', 'rain-drops', 'water-drop', 'drop', 'droplet', 'drops'],
+  snow: ['snow', 'snowflake', 'snowflakes', 'snow-flake', 'snow-flakes'],
+  confetti: ['confetti']
+};
+/** The weather `name` falls as (rain, snow or confetti), however it is written, or null for anything else. */
+export const weatherOf = (name) => {
+  const plain = typeof name === 'string' ? name.trim().toLowerCase().replace(/[\s_]+/g, '-') : '';
+  return Object.keys(WEATHER).find((kind) => WEATHER[kind].includes(plain)) ?? null;
 };
 /** The badges a mark can be. */
 export const MARKS = ['tick', 'cross', 'question', 'warning', 'lock', 'clock', 'heart', 'star'];
@@ -248,7 +277,9 @@ export function stageProblems(p, looks = () => [], drawn = {}) {
       else if (!ids.has(m.to)) problems.push(`${where}.to must be the id of one of the things (${[...ids].join(', ')})`);
     }
     if (m.from !== undefined && m.from === m.to) problems.push(`${where}: a ${m.do} goes from one thing to another, not to itself`);
-    if (m.what !== undefined && (typeof m.what !== 'string' || !drawingOf(m.what, drawn) || Object.hasOwn(PEOPLE, m.what))) problems.push(`${where}.what must be a thing in the library or an icon, such as letter or money${own.length ? `, or one of this reel's own drawings (${own.join(', ')})` : ''}`);
+    if (m.do === 'cheer' && m.who === undefined && !p.things.some((th) => isPlain(th) && isSomeone(th))) problems.push(`${where}: a cheer with no "who" is everyone on the stage cheering, and nobody is on it: name the thing that cheers, or put people on the stage`);
+    if (m.do === 'crash' && m.who !== undefined && m.who === m.to) problems.push(`${where}: a crash is one thing running into another, not into itself`);
+    if (m.what !== undefined && !(m.do === 'fall' && weatherOf(m.what)) && (typeof m.what !== 'string' || !drawingOf(m.what, drawn) || Object.hasOwn(PEOPLE, m.what))) problems.push(`${where}.what must be a thing in the library or an icon, such as letter or money${own.length ? `, or one of this reel's own drawings (${own.join(', ')})` : ''}`);
     if (m.with !== undefined && !MARKS.includes(m.with)) problems.push(`${where}.with must be one of: ${MARKS.join(', ')}`);
     if (m.count !== undefined && (!Number.isInteger(m.count) || m.count < 1 || m.count > STAGE_MAX.coins)) problems.push(`${where}.count must be a whole number from 1 to ${STAGE_MAX.coins}`);
     if (m.text !== undefined && (!isText(m.text) || words(m.text) > STAGE_MAX.say)) problems.push(`${where}.text must be ${STAGE_MAX.say} words at most`);
@@ -271,7 +302,7 @@ function walkProblems(moves, taken) {
   moves.forEach((m, i) => {
     if (!isPlain(m)) return;
     const from = at.get(m.who);
-    if (m.do === 'leave' && from) at.delete(m.who);
+    if (TAKES.has(m.do) && from) at.delete(m.who);
     if (m.do !== 'walk' || !from || !Object.hasOwn(SPOTS, m.to)) return;
     const to = `${from.split(' ')[0]} ${m.to}`, there = [...at].find(([id, key]) => key === to && id !== m.who)?.[0];
     if (there) problems.push(`picture.moves[${i}]: "${m.who}" walks to ${m.to}, where "${there}" stands; walk it to a free spot, or have "${there}" leave first`);
@@ -526,16 +557,31 @@ function reelie(px, cx, feet, r, t, talking) {
 // ---------------------------------------------------------------------------------------
 // Drawing a stage
 
-/** Where every thing is at time t: its middle, its box, whether it is there yet, and how far it has faded. */
+/** A number from 0 to 1 that is always the same for the same `n`, for things scattered the same way every frame. */
+const noise = (n) => { const s = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+const clamp01 = (k) => Math.max(0, Math.min(1, k));
+const easeOut = (k) => 1 - (1 - k) ** 2;
+/** A number for a thing's id, so what happens to it is scattered its own way. */
+const seedOf = (id) => [...String(id)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 9973, 7);
+
+/** How long each event takes, in seconds. */
+const LASTS = { grow: 1.6, shrink: 1.6, rumble: 0.6, climb: 1.6, crack: 0.5, shatter: 0.9, shake: 0.8, rush: 0.45, hit: 0.3, back: 0.6 };
+
+/** Whether thing `th` is a person or one of the cast, who cheer when a cheer names nobody. */
+const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
+
+/** Where every thing is at time t: its middle, its box, whether it is there yet, how far it has faded, and what is happening to it (its pose). */
 function layout(t, p, times, drawn) {
   const things = new Map();
-  for (const th of p.things) {
+  p.things.forEach((th, index) => {
     const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
     const w = cast ? 14 * sc : Math.max(...rows.map((r) => r.length)) * sc, h = cast ? 15 * sc + 2 : rows.length * sc;
-    things.set(th.id, { ...th, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: 0, gone: Infinity, walking: false });
-  }
+    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: 0, gone: Infinity, walking: false, events: [] });
+  });
   p.moves.forEach((m, i) => {
-    const th = things.get(m.who), at = times[i];
+    const at = times[i];
+    if (m.do === 'cheer' && m.who === undefined) { for (const th of things.values()) if (isSomeone(th)) th.events.push({ do: 'cheer', at }); return; }
+    const th = things.get(m.who ?? m.on);
     if (!th) return;
     if (m.do === 'arrive') th.from = at;
     if (m.do === 'leave') th.gone = Math.min(th.gone, at);
@@ -545,13 +591,192 @@ function layout(t, p, times, drawn) {
       th.x = Math.round(th.x + (to - th.x) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
       if (to < th.x && th.walking) th.facing = -1;
     }
+    if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, into: m.to });
+    if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + LASTS.rush });
   });
   for (const th of things.values()) {
     th.x = Math.max(2 + th.w / 2, Math.min(320 - 2 - th.w / 2, th.x));   // never past the picture's edge
     th.top = th.feet - th.h;
     th.cy = th.top + th.h / 2;
+    const grows = th.events.find((e) => e.do === 'grow');
+    if (grows) th.grows = grows.at;
   }
+  for (const th of things.values()) th.pose = pose(t, th, things);
   return things;
+}
+
+/**
+ * What is happening to thing `th` at time t, from its events: how far it is moved (dx, dy),
+ * how big it is drawn (k, 1 as it is), how far it is turned (angle), how far it has broken
+ * (broken, 0 to 1, or null), whether it is shaking, and whether it is seen at all, and its label.
+ */
+function pose(t, th, things) {
+  const out = { dx: 0, dy: 0, k: 1, angle: 0, broken: null, shaking: false, shown: true, labelled: true };
+  const f = Math.floor(t * 30), jitter = (amp, salt = 0) => Math.round((noise(f * 7 + th.index * 13 + salt) * 2 - 1) * amp);
+  for (const e of th.events) {
+    const since = t - e.at;
+    if (e.do === 'grow') {
+      if (since < 0) { out.shown = false; out.labelled = false; continue; }
+      out.k *= easeOut(clamp01(since / LASTS.grow));
+      if (since < LASTS.grow * 0.7) out.labelled = false;
+    }
+    if (since < 0) continue;
+    if (e.do === 'shrink') {
+      const k = clamp01(since / LASTS.shrink);
+      out.k *= 1 - k * k;
+      if (k >= 1) { out.shown = false; out.labelled = false; }
+    } else if (e.do === 'launch') {
+      const plane = th.w > th.h * 1.3, climb = since - (plane ? 0.2 : LASTS.rumble);
+      if (climb < 0) { out.dx += jitter(1); continue; }
+      out.labelled = false;
+      const k = climb / LASTS.climb;
+      if (plane) {
+        const dir = th.flip ? -1 : 1;
+        out.dx += Math.round(dir * k * k * 220);
+        out.dy -= Math.round(Math.max(0, k - 0.25) ** 2 * 2.2 * (th.feet + 20));
+      } else out.dy -= Math.round(k * k * (th.feet + 30));
+      if (th.top + out.dy + th.h < 0 || th.x + out.dx + th.w / 2 < 0 || th.x + out.dx - th.w / 2 > 320) out.shown = false;
+    } else if (e.do === 'break') {
+      out.broken = clamp01(since / (LASTS.crack + LASTS.shatter));
+      if (th.up && since > LASTS.crack) out.labelled = false;   // its pieces fall to the ground, and its label is not left in the sky
+    } else if (e.do === 'shake' || e.do === 'hit') {
+      const long = e.do === 'hit' ? 0.6 : LASTS.shake, now = e.again ? since % (long * 2) : since;
+      if (now < long) { out.dx += jitter(3, 1); out.dy += jitter(1, 2); out.shaking = true; }
+    } else if (e.do === 'crash') {
+      const into = things.get(e.into);
+      if (!into) continue;
+      const dir = Math.sign(into.x - th.x) || 1, reach = into.x - dir * (into.w / 2 + th.w / 2 - 2) - th.x, { rush, hit, back } = LASTS;
+      if (since < rush) out.dx += Math.round(reach * (since / rush) ** 2);
+      else if (since < rush + hit) { out.dx += Math.round(reach); out.dy += jitter(1, 3); out.shaking = true; }
+      else out.dx += Math.round(reach * (1 - easeOut(clamp01((since - rush - hit) / back))));
+    } else if (e.do === 'burst') {
+      if (th.up && !e.again && since >= 0.12) { out.shown = false; out.labelled = false; }   // a firework, a balloon: gone with a bang
+    } else if (e.do === 'spin') {
+      out.angle += (since / 1.4) * 2 * Math.PI;
+    } else if (e.do === 'beat') {
+      const c = since % 0.9, bump = (at) => Math.max(0, 1 - Math.abs(c - at) / 0.11);
+      out.k *= 1 + 0.16 * Math.max(bump(0.06), 0.7 * bump(0.3));
+    } else if (e.do === 'cheer') {
+      out.dy -= Math.round(Math.abs(Math.sin(since * Math.PI * 2.2 + th.index * 0.9)) * 10);
+    }
+  }
+  return out;
+}
+
+/**
+ * Draws a drawing's rows made `k` times as big and turned by `angle` about the letter (ax, ay),
+ * which stays where it is: each letter still `sc` pixels, so a thing growing or spinning keeps
+ * the one pixel size, with fewer of them while it is small. (x, y) is where its top left would
+ * be drawn as it is.
+ */
+function warped(px, rows, x, y, sc, flip, colours, k, angle, ax, ay) {
+  if (k <= 0.02) return;
+  const h = rows.length, w = Math.max(...rows.map((r) => r.length)), cos = Math.cos(angle), sin = Math.sin(angle);
+  const reach = Math.ceil((angle ? Math.hypot(Math.max(ax, w - ax), Math.max(ay, h - ay)) : Math.max(ax, w - ax, ay, h - ay)) * k) + 1;
+  for (let v = -reach; v < reach; v++) {
+    for (let u = -reach; u < reach; u++) {
+      const cx = u + 0.5, cy = v + 0.5, sx = (cos * cx + sin * cy) / k + ax, sy = (-sin * cx + cos * cy) / k + ay;
+      const j = Math.floor(sy), i = Math.floor(sx);
+      if (j < 0 || j >= h || i < 0 || i >= rows[j].length) continue;
+      const ch = rows[j][flip ? rows[j].length - 1 - i : i];
+      if (ch === '.' || ch === ' ') continue;
+      px.rect(colours?.[ch] || PALETTE[ch] || ch, x + (ax + u) * sc, y + (ay + v) * sc, sc, sc);
+    }
+  }
+}
+
+/** A line of whole letters, `sc` pixels each, from letter (i0, j0) to (i1, j1) of a drawing at (x, y). */
+function blockLine(px, c, x, y, sc, i0, j0, i1, j1) {
+  const n = Math.max(Math.abs(i1 - i0), Math.abs(j1 - j0), 1);
+  for (let s = 0; s <= n; s++) px.rect(c, x + Math.round(i0 + ((i1 - i0) * s) / n) * sc, y + Math.round(j0 + ((j1 - j0) * s) / n) * sc, sc, sc);
+}
+
+/**
+ * Draws a thing breaking, `k` of the way (0 to 1): a crack runs down it and across, then it
+ * falls apart along the crack, in four pieces that tumble to the ground and lie there.
+ * `whole(dx, dy)` draws the thing as it is, moved; `colours` and `flip` are its own.
+ */
+function breaking(px, th, k, x, y, whole, colours, flip) {
+  const { sc } = th, rows = th.drawing.rows, cols = Math.max(...rows.map((r) => r.length)), seed = seedOf(th.id);
+  // where the crack runs, row by row, and the row it runs across
+  const crack = [];
+  let at = Math.floor(cols / 2);
+  for (let j = 0; j < rows.length; j++) { at = Math.max(1, Math.min(cols - 2, at + Math.round(noise(seed + j) * 2 - 1))); crack.push(at); }
+  const across = Math.max(1, Math.round(rows.length * 0.45)), all = LASTS.crack + LASTS.shatter;
+  const cracking = clamp01((k * all) / LASTS.crack);
+  if (cracking < 1) {
+    whole(0, 0);
+    const down = Math.round(rows.length * Math.min(1, cracking * 1.4));
+    for (let j = 0; j < down; j++) if (rows[j][crack[j]] !== '.') px.rect(INK, x + crack[j] * sc, y + j * sc, sc, sc);
+    if (cracking > 0.5) {
+      const reach = Math.round((cols / 2) * (cracking - 0.5) * 2), mid = crack[across];
+      blockLine(px, INK, x, y, sc, mid, across, Math.max(0, mid - reach), across + 1);
+      blockLine(px, INK, x, y, sc, mid, across, Math.min(cols - 1, mid + reach), across - 1);
+    }
+    return;
+  }
+  const s = clamp01((k * all - LASTS.crack) / LASTS.shatter), ground = th.up ? GROUND : th.feet;
+  for (const [side, upper] of [[-1, true], [1, true], [-1, false], [1, false]]) {
+    // the piece: its own letters, and nothing else
+    const piece = rows.map((r, j) => [...r].map((ch, i) => ((upper ? j < across : j >= across) && (side < 0 ? i < crack[j] : i > crack[j]) ? ch : '.')).join(''));
+    const used = [];
+    piece.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') used.push([i, j]); }));
+    if (!used.length) continue;
+    const i0 = Math.min(...used.map(([i]) => i)), i1 = Math.max(...used.map(([i]) => i)), j0 = Math.min(...used.map(([, j]) => j)), j1 = Math.max(...used.map(([, j]) => j));
+    const ax = Math.round((i0 + i1) / 2), ay = Math.round((j0 + j1) / 2), turn = side * (upper ? 0.6 + noise(seed + 70 + side) * 0.7 : 0.15 + noise(seed + 80 + side) * 0.2) * easeOut(s);
+    const half = ((Math.abs(Math.cos(turn)) * (j1 - j0 + 1) + Math.abs(Math.sin(turn)) * (i1 - i0 + 1)) * sc) / 2;
+    const drop = (ground - half - (y + (ay + 0.5) * sc)) * s * s, spread = (flip ? -side : side) * (upper ? 10 + noise(seed + 50 + side) * 10 : 3 + noise(seed + 60 + side) * 4) * easeOut(s);
+    // a flipped thing is drawn the other way round, so its pieces are too
+    const ix = flip ? cols - 1 - ax : ax;
+    warped(px, piece, Math.round(x + spread), Math.round(y + Math.max(0, drop)), sc, flip, colours, 1, flip ? -turn : turn, ix, ay);
+  }
+}
+
+/** A puff of steam (or of dark smoke): a soft circle with a grey edge, `r` big, faded by `level` (0 to 1). */
+function puff(px, x, y, r, level, dark = false) {
+  if (level <= 0 || r < 1) return;
+  px.circle(`rgba(${dark ? '40,40,46' : '110,120,132'},${(0.6 * level).toFixed(2)})`, x, y, r + 1);
+  px.circle(`rgba(${dark ? '92,92,100' : '236,240,244'},${(0.92 * level).toFixed(2)})`, x, y, r);
+}
+
+/** A comic bang: a bright star with points, `r` big, at x, y. */
+function bang(px, x, y, r) {
+  if (r < 2) return;
+  for (const [c, grow] of [[INK, 2], ['#ff8c2a', 1], [GOLD, 0]]) {
+    for (let a = 0; a < 8; a++) {
+      const ang = (a * Math.PI) / 4 + Math.PI / 8, long = a % 2 ? 0.75 : 1.1;
+      for (let s = 0; s <= 4; s++) px.circle(c, x + Math.cos(ang) * r * long * (0.45 + s * 0.14), y + Math.sin(ang) * r * long * (0.45 + s * 0.14), Math.max(1, (1 - s / 5) * r * 0.28) + grow);
+    }
+    px.circle(c, x, y, r * 0.6 + grow);
+  }
+  px.circle(LIGHT, x, y, Math.max(1, r * 0.3));
+}
+
+/** Flames over a thing, `k` of the way caught (0 to 1): tongues from low on it to well over its top, flickering, with dark smoke and sparks rising off them. */
+function flames(t, px, th, k, x, y) {
+  const base = Math.round(y + th.h * 0.62), tall = (th.h * 0.75 + 16) * k, seed = seedOf(th.id), step = 7;
+  const tongues = Math.max(2, Math.round((th.w - 4) / step));
+  // the smoke first, so the flames burn in front of it
+  for (let n = 0; n < 5 && k > 0.3; n++) {
+    const life = (t * 0.45 + n / 5) % 1;
+    puff(px, Math.round(th.x + (noise(seed + n * 7) - 0.5) * th.w * 0.6 + Math.sin(life * 4 + n) * 5), Math.round(base - tall - 4 - life * 40), Math.round(4 + life * 7), (1 - life) * k, true);
+  }
+  for (let n = 0; n < tongues; n++) {
+    const cx = x + 2 + (n + 0.5) * ((th.w - 4) / tongues), flick = 0.7 + 0.3 * Math.sin(t * 9 + n * 2.3 + seed) * Math.cos(t * 6.1 + n);
+    const top = Math.round(base - tall * flick * (0.55 + 0.45 * noise(seed + n)) * (n === 0 || n === tongues - 1 ? 0.7 : 1)), h = base - top;
+    if (h < 3) continue;
+    for (let yy = top; yy < base; yy += 3) {
+      const frac = (yy - top) / h, wide = 5 * Math.sqrt(frac) + 1;
+      px.rect(RED, Math.round(cx - wide), yy, Math.round(wide * 2), 3);
+      if (frac > 0.25) px.rect('#ff8c2a', Math.round(cx - wide * 0.65), yy, Math.max(1, Math.round(wide * 1.3)), 3);
+      if (frac > 0.55) px.rect(GOLD, Math.round(cx - wide * 0.3), yy, Math.max(1, Math.round(wide * 0.6)), 3);
+    }
+  }
+  // sparks rising off it
+  for (let n = 0; n < 6 && k > 0.5; n++) {
+    const life = (t * 0.8 + noise(seed + n * 3)) % 1, sx = x + noise(seed + n * 5) * th.w + Math.sin(t * 3 + n) * 3, sy = base - tall - life * 30;
+    px.rect(life < 0.6 ? GOLD : '#ff8c2a', Math.round(sx), Math.round(sy), 2, 2);
+  }
 }
 
 /**
@@ -612,18 +837,245 @@ function labelSize(px, label, room) {
 
 function drawThing(t, px, th, look, index) {
   if (t < th.from) return;
-  const fade = th.gone === Infinity ? 0 : px.clamp((t - th.gone) / 0.6, 0, 1);
-  if (fade >= 1) return;
-  const drop = Math.round(px.tween(t, th.from + index * 0.12, 0.55, -th.feet - 8, 0, 'bounce'));
+  const fade = th.gone === Infinity ? 0 : px.clamp((t - th.gone) / 0.6, 0, 1), pz = th.pose;
+  if (fade >= 1 || !pz.shown) return;
+  const drop = th.grows === undefined ? Math.round(px.tween(t, th.from + index * 0.12, 0.55, -th.feet - 8, 0, 'bounce')) : 0;
   const bob = th.walking ? -Math.abs(Math.round(Math.sin(t * 14) * 2)) : 0;
-  const x = Math.round(th.x - th.w / 2), y = th.top + drop + bob;
-  if (!th.up && drop === 0) px.rect('rgba(0,0,0,0.25)', x + 4, th.feet - 1, th.w - 8, 2);   // a shadow, so it stands on the ground
-  if (th.is === 'reelie') reelie(px, Math.round(th.x), th.feet + drop + bob, Math.round(th.w / 2) - 1, t, true);
-  else {
-    const drawing = th.drawing, own = th.rows ? null : look(th, index);
-    px.sprite(drawing.rows, x, y, th.sc, th.flip === true || th.facing === -1, own || drawing.colours ? { ...drawing.colours, ...own } : null);
+  const x = Math.round(th.x - th.w / 2) + pz.dx, y = th.top + drop + bob + pz.dy;
+  // a shadow, so it stands on the ground: as wide as it is drawn, and none while it is up off it
+  const shadow = Math.round((th.w - 8) * Math.min(1, pz.k));
+  if (!th.up && drop === 0 && pz.dy > -6 && shadow > 0 && pz.broken === null) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
+  if (th.is === 'reelie') {
+    const r = Math.round(th.w / 2) - 1, at = Math.round(th.x) + pz.dx, feet = th.feet + drop + bob + pz.dy;
+    if (pz.k === 1) reelie(px, at, feet, r, t, true);
+    else px.zoom(pz.k, at, th.up ? feet - r : feet, () => reelie(px, at, feet, r, t, true));
+  } else {
+    const drawing = th.drawing, own = th.rows ? null : look(th, index), flip = th.flip === true || th.facing === -1;
+    const colours = own || drawing.colours ? { ...drawing.colours, ...own } : null;
+    const whole = (dx, dy) => px.sprite(drawing.rows, x + dx, y + dy, th.sc, flip, colours);
+    if (pz.broken !== null) breaking(px, th, pz.broken, x, y, whole, colours, flip);
+    else if (pz.k !== 1 || pz.angle) {
+      // grows and shrinks from its feet (or its middle, up in the air); turns about its middle
+      const cols = Math.round(th.w / th.sc), rows = Math.round(th.h / th.sc), round = pz.angle !== 0 || th.up;
+      warped(px, drawing.rows, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
+    } else whole(0, 0);
   }
   if (fade > 0) px.dither('#13203a', x - 2, y - 2, th.w + 4, th.h + 4, fade);
+}
+
+
+/**
+ * Many of `m.what` falling from the top of the picture, or from thing `from` (a cloud, a
+ * tree), down to the ground, again and again until the scene ends, `since` seconds after the
+ * move. Rain, snow and confetti are drawn as the weather is; anything else as its picture,
+ * small, a heavy thing (taller than it is wide) falling fast and straight and a light one
+ * drifting and turning.
+ */
+function falling(t, px, m, i, since, from, drawn) {
+  const kind = weatherOf(m.what), drawing = kind ? null : drawingOf(m.what, drawn);
+  if (!kind && !drawing) return;
+  const cols = drawing ? Math.max(...drawing.rows.map((r) => r.length)) : 1, rowsN = drawing ? drawing.rows.length : 1;
+  const heavy = kind === 'rain' || (drawing && rowsN > cols * 1.15), speed = kind === 'rain' ? 230 : heavy ? 140 : kind === 'snow' ? 34 : 44;
+  const many = Math.round((kind === 'rain' ? 42 : kind ? 34 : 11) * (from ? 0.4 : 1));
+  const left = from ? from.x - from.w / 2 - 4 : 0, wide = from ? from.w + 8 : 320;
+  const top = from ? Math.round(from.up ? from.top + from.h * 0.7 : from.top + from.h * 0.3) : -10, span = GROUND - top + 10;
+  for (let n = 0; n < many; n++) {
+    const start = noise(n * 3.7 + i) * (heavy ? 0.5 : 1.6), go = since - start;
+    if (go < 0) continue;
+    const fallen = go * speed * (0.85 + 0.3 * noise(n * 1.3)), round = Math.floor(fallen / span), y = top + (fallen % span);
+    const lane = left + ((n + noise(n + i * 7 + round * 3)) / many) * wide;
+    const x = lane + (kind === 'rain' ? (y - top) * 0.12 : heavy ? 0 : Math.sin(go * 2.2 + n) * 6);
+    if (kind === 'rain') {
+      if (y > GROUND - 3) { px.rect('#cfe6f2', Math.round(x) - 2, GROUND - 2, 5, 1); continue; }   // a splash where it lands
+      px.rect('#2f6fa8', Math.round(x), Math.round(y), 3, 9); px.rect('#9fd4f5', Math.round(x) + 1, Math.round(y) + 1, 1, 7);
+    } else if (kind === 'snow') {
+      px.rect('#9fb3c8', Math.round(x) - 2, Math.round(y) - 1, 5, 3); px.rect('#9fb3c8', Math.round(x) - 1, Math.round(y) - 2, 3, 5);
+      px.rect(LIGHT, Math.round(x) - 1, Math.round(y), 3, 1); px.rect(LIGHT, Math.round(x), Math.round(y) - 1, 1, 3);
+    } else if (kind === 'confetti') {
+      const turn = Math.floor(go * 9 + n) % 3;
+      px.rect(['#ffcc4d', '#55d6be', '#d63a3a', '#8e5bd6', '#ff8c2a', '#3fa34d'][n % 6], Math.round(x), Math.round(y), [4, 2, 1][turn], [1, 2, 4][turn]);
+    } else {
+      // small: two picture pixels to one of its own, and no more than 8 of them across
+      const k = Math.min(1, 8 / Math.max(cols, rowsN));
+      warped(px, drawing.rows, Math.round(x - cols), Math.round(y - rowsN), 2, n % 2 === 1, drawing.colours ?? null, k, heavy ? 0 : Math.sin(go * 3 + n) * 0.6, Math.floor(cols / 2), Math.floor(rowsN / 2));
+    }
+  }
+}
+
+/**
+ * Draws what happens to thing `th` behind it (`behind`, true) or over it: the moves `on` it
+ * whose pictures are not the thing itself (a glow, flames, a burst, puffs rising), and the
+ * marks of what it does (a launch's fire and smoke, a shake's lines, a cheer's stars).
+ */
+function drawEvents(t, px, p, times, things, behind, drawn) {
+  p.moves.forEach((m, i) => {
+    const at = times[i], since = t - at;
+    if (since < 0) return;
+    const th = things.get(m.on ?? m.who);
+    if (m.do === 'fall' && !behind) falling(t, px, m, i, since, th ?? null, drawn);
+    if (m.do === 'cheer' && m.who === undefined) {
+      if (!behind) for (const one of things.values()) if (isSomeone(one)) cheered(t, px, one, at);
+      return;
+    }
+    if (!th || t < th.from || (th.grows !== undefined && t < th.grows)) return;
+    const x = Math.round(th.x - th.w / 2) + th.pose.dx, y = th.top + th.pose.dy;
+    if (m.do === 'glow' && behind) {
+      const k = clamp01(since / 0.3), r = Math.round(Math.max(th.w, th.h) * 0.62 + 6), cx = Math.round(th.x), cy = Math.round(th.cy);
+      for (const [rr, a] of [[r + 10, 0.16], [r + 3, 0.2], [r - 5, 0.24]]) px.circle(`rgba(255,226,110,${(a * k).toFixed(2)})`, cx, cy, rr);
+      for (let a = 0; a < 8; a++) {
+        const ang = (a * Math.PI) / 4, from = r + 2, long = (6 + Math.round(2 * Math.sin(t * 6 + a))) * k;
+        for (let s = 0; s < long; s += 3) px.rect(GOLD, Math.round(cx + Math.cos(ang) * (from + s)) - 1, Math.round(cy + Math.sin(ang) * (from + s)) - 1, 3, 3);
+      }
+    }
+    if (m.do === 'rise' && behind) {
+      // a picture rises fewer at a time and further, so each is seen by itself
+      const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id), many = drawing ? 4 : 7, sway = drawing ? 9 : 6;
+      for (let n = 0; n < many; n++) {
+        const life = (since * 0.55 + n / many) % 1, born = since - life / 0.55;
+        if (born < 0) continue;
+        const px0 = th.x + (noise(seed + n) - 0.5) * th.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = th.top + 2 - life * (drawing ? 64 : 46);
+        if (drawing) {
+          // as small as what falls or bursts out: eight of its pixels at most, two to one, as a send's icon is
+          const cols = Math.max(...drawing.rows.map((r) => r.length)), rowsN = drawing.rows.length, k = Math.min(1, 8 / Math.max(cols, rowsN));
+          if (life < 0.85) warped(px, drawing.rows, Math.round(px0 - cols), Math.round(py0 - rowsN * 2), 2, false, drawing.colours ?? null, k, 0, Math.floor(cols / 2), rowsN);
+        } else puff(px, Math.round(px0), Math.round(py0), Math.round(3 + life * 7), 1 - life);
+      }
+    }
+    if (m.do === 'launch' && behind && th.pose.shown !== false) {
+      const plane = th.w > th.h * 1.3, climbing = since > (plane ? 0.2 : LASTS.rumble), seed = seedOf(th.id);
+      if (!plane) {
+        // smoke billowing out along the ground (not where it starts up in the sky), then a trail behind it
+        if (!th.up) for (let n = 0; n < 8; n++) {
+          const k = clamp01(since / 1.2), side = n % 2 ? 1 : -1, spread = (8 + n * 5) * k;
+          puff(px, Math.round(th.x + side * spread), th.feet - 4 - (n % 3) * 3, Math.round(4 + 5 * k), clamp01(1 - (since - 2.2) / 1.6));
+        }
+        if (climbing) for (let n = 0; n < 6; n++) puff(px, Math.round(th.x + Math.sin(n * 2 + seed) * 3), Math.round(th.feet + th.pose.dy + n * 12), 4 + n, clamp01(1 - (since - 1.2 - n * 0.15) / 1.8));
+      } else if (climbing) for (let n = 0; n < 4; n++) puff(px, Math.round(x + (th.flip ? th.w + n * 6 : -n * 6)), Math.round(y + th.h * 0.6 + n * 2), 2 + n, clamp01(0.9 - n * 0.2));
+    }
+    if (behind) return;
+    if (m.do === 'launch' && th.pose.shown !== false && th.w <= th.h * 1.3) {
+      // its fire, under it
+      const flick = 0.75 + 0.25 * Math.sin(t * 31), long = Math.round((since < LASTS.rumble ? 10 : 26) * flick), fx = Math.round(th.x) + th.pose.dx, fy = th.feet + th.pose.dy - 2;
+      const half = Math.max(4, Math.round(th.w / 6));
+      for (const [c, wide, k] of [[RED, half + 2, 1], ['#ff8c2a', half, 0.8], [GOLD, Math.max(2, half - 2), 0.55], [LIGHT, Math.max(1, half - 4), 0.3]]) {
+        for (let yy = 0; yy < Math.round(long * k); yy += 3) { const w = Math.max(1, Math.round(wide * (1 - yy / (long * k + 1)))); px.rect(c, fx - w, fy + yy, w * 2, 3); }
+      }
+    }
+    if (m.do === 'burn') flames(t, px, th, clamp01(since / 0.8), x, y);
+    if (m.do === 'burst') bursting(px, m, th, since, drawn);
+    if (m.do === 'crash' && since >= LASTS.rush && since < LASTS.rush + 1.2) {
+      const into = things.get(m.to);
+      if (!into) return;
+      const dir = Math.sign(into.x - th.x) || 1, k = (since - LASTS.rush) / 0.5, hx = Math.round(into.x - dir * (into.w / 2)), hy = Math.round(Math.max(th.top, into.top) + Math.min(th.h, into.h) * 0.45);
+      if (k < 1.4) bang(px, hx, hy, Math.round(20 * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 1.2)));
+      // bits knocked off, flying up and falling to the ground
+      for (let n = 0; n < 8; n++) {
+        const tt = since - LASTS.rush, ang = -Math.PI / 2 + (noise(n * 5.3) - 0.5) * 2.4, v = 50 + noise(n * 2.9) * 50;
+        const bx = hx + Math.cos(ang) * v * tt, by = Math.min(GROUND - 2, hy + Math.sin(ang) * v * tt + 160 * tt * tt);
+        px.rect(INK, Math.round(bx) - 1, Math.round(by) - 1, 4, 4); px.rect(n % 2 ? '#c9ced6' : GOLD, Math.round(bx), Math.round(by), 2, 2);
+      }
+    }
+    if ((m.do === 'shake' || m.do === 'crash') && th.pose.shaking && th.pose.shown) {
+      // lines either side, as a thing shaking is drawn, as long as the thing is big
+      const long = Math.round(Math.max(12, Math.min(26, th.h * 0.45)));
+      for (const side of [-1, 1]) {
+        for (const off of [4, 9]) {
+          const h = off === 9 ? Math.round(long * 0.7) : long, lx = Math.round(th.x + th.pose.dx + side * (th.w / 2 + off)) - 1, ly = Math.round(th.cy - h / 2);
+          px.rect(INK, lx - 1, ly - 1, 4, h + 2); px.rect(LIGHT, lx, ly, 2, h);
+        }
+      }
+    }
+    if (m.do === 'cheer') cheered(t, px, th, at);
+    if (m.do === 'spin' && th.pose.shown) {
+      // two curved arrows round it, going round with it, as a turning thing is drawn
+      const r = Math.round(Math.max(th.w, th.h) / 2 + 6), cx = Math.round(th.x + th.pose.dx), cy = Math.round(th.cy + th.pose.dy), turn = th.pose.angle;
+      for (const half of [0, Math.PI]) {
+        for (let a = 0; a < 1.3; a += 0.12) { const ang = turn + half + a; px.rect(INK, Math.round(cx + Math.cos(ang) * r) - 2, Math.round(cy + Math.sin(ang) * r) - 2, 4, 4); }
+        for (let a = 0; a < 1.3; a += 0.12) { const ang = turn + half + a; px.rect(LIGHT, Math.round(cx + Math.cos(ang) * r) - 1, Math.round(cy + Math.sin(ang) * r) - 1, 2, 2); }
+        const tip = turn + half + 1.35, tx = Math.round(cx + Math.cos(tip) * r), ty = Math.round(cy + Math.sin(tip) * r);
+        px.rect(INK, tx - 3, ty - 3, 7, 7); px.rect(LIGHT, tx - 2, ty - 2, 5, 5);
+      }
+    }
+    if (m.do === 'beat' && th.pose.shown) {
+      // short lines out from it on each beat, as a throbbing thing is drawn
+      const c = since % 0.9;
+      if (c < 0.18 || (c > 0.26 && c < 0.4)) {
+        const cx = Math.round(th.x), cy = Math.round(th.cy), r = Math.round(Math.max(th.w, th.h) / 2 + 5);
+        for (const ang of [-2.6, -3.14, 2.6, -0.55, 0, 0.55]) {
+          for (let d = 0; d < 8; d += 2) px.rect(INK, Math.round(cx + Math.cos(ang) * (r + d)) - 2, Math.round(cy + Math.sin(ang) * (r + d)) - 2, 4, 4);
+          for (let d = 0; d < 8; d += 2) px.rect(LIGHT, Math.round(cx + Math.cos(ang) * (r + d)) - 1, Math.round(cy + Math.sin(ang) * (r + d)) - 1, 2, 2);
+        }
+      }
+    }
+  });
+}
+
+/** Fireworks' colours, a pair to a burst. */
+const SPARKS = [['#ffcc4d', '#fdf6e3'], ['#ff7eb6', '#ffcc4d'], ['#55d6be', '#fdf6e3'], ['#d63a3a', '#ffcc4d'], ['#8e5bd6', '#ff7eb6']];
+/** What a burst on the ground throws out that comes with dark smoke: a volcano's or a blast's, not a bottle's spray. */
+const FIERY = ['fire', 'flame', 'lava', 'magma', 'rock', 'ash', 'spark', 'coal'];
+
+/**
+ * A burst on thing `th`, `since` seconds after the move: in the air, a firework's ring of
+ * sparks (and the thing is gone, as a firework or a balloon is); on the ground, a flash at
+ * its top and a fountain thrown up from it, with dark smoke, as a volcano erupts. With
+ * `m.what`, what is thrown out is that picture, small.
+ */
+function bursting(px, m, th, since, drawn) {
+  const every = 2.2, now = m.again ? since % every : since, round = m.again ? Math.floor(since / every) : 0;
+  if (now > 2.6) return;
+  const air = th.up === true, cx = Math.round(th.x + th.pose.dx), cy = Math.round(air ? th.cy : th.top + 3);
+  const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id) + round * 17;
+  const cols = drawing ? Math.max(...drawing.rows.map((r) => r.length)) : 0, rowsN = drawing ? drawing.rows.length : 0, k = drawing ? Math.min(1, 8 / Math.max(cols, rowsN)) : 1;
+  if (now < 0.4) bang(px, cx, cy, Math.round(Math.min(air ? 12 : 14, th.w / 2 + 4) * Math.min(1, now / 0.1) * (1 - Math.max(0, now - 0.2) / 0.25)));
+  const many = drawing ? 10 : air ? 28 : 30, [c1, c2] = SPARKS[seed % SPARKS.length];
+  for (let n = 0; n < many; n++) {
+    const ang = air ? (n / many) * 2 * Math.PI + noise(seed + n) * 0.2 : -Math.PI / 2 + (noise(seed + n * 2.1) - 0.5) * 1.4;
+    const v = air ? 150 + (n % 2) * 45 : 90 + noise(seed + n * 4.3) * 90, fall = air ? 18 : 150, life = air ? 1.5 : 1.1 + noise(seed + n) * 0.6;
+    if (now > life) continue;
+    // a firework's sparks fly out fast and hang; what a volcano throws flies up and falls back
+    const out = (tt) => (air ? (1 - Math.exp(-3 * tt)) / 3 : tt), at = (tt) => [cx + Math.cos(ang) * v * out(tt), cy + Math.sin(ang) * v * out(tt) + fall * tt * tt];
+    const [bx, by] = at(now);
+    if (by > GROUND + 4) continue;
+    if (drawing) { warped(px, drawing.rows, Math.round(bx - cols), Math.round(by - rowsN), 2, false, drawing.colours ?? null, k, 0, Math.floor(cols / 2), Math.floor(rowsN / 2)); continue; }
+    if (air) {
+      // a spark and its trail, flickering as it dies
+      if (now > 0.9 && Math.floor(now * 20 + n) % 3 === 0) continue;
+      for (const back of [0.16, 0.08]) { const [tx, ty] = at(Math.max(0, now - back)); px.rect(c2, Math.round(tx) - 1, Math.round(ty) - 1, 2, 2); }
+      px.rect(n % 3 ? c1 : c2, Math.round(bx) - 2, Math.round(by) - 2, 4, 4);
+    } else px.rect([RED, '#ff8c2a', GOLD, '#ff8c2a'][n % 4], Math.round(bx) - 1, Math.round(by) - 1, 4, 4);
+  }
+  // dark smoke rising after it, from the ground, where what bursts out is fire (a fizzy drink's spray has none)
+  if (now > 0.25 && !air && (m.what === undefined || FIERY.includes(m.what))) for (let n = 0; n < 5; n++) {
+    const up = (now - 0.25) * 16;
+    puff(px, Math.round(cx + (n - 2) * 7 + Math.sin(now * 2 + n) * 2), Math.round(cy - up - (n % 2) * 5), Math.round(5 + (now - 0.25) * 5), clamp01(1 - (now - 0.25) / 2.2), true);
+  }
+}
+
+/** A cheer's stars and confetti over thing `th`, from time `at`. */
+function cheered(t, px, th, at) {
+  if (!th.pose.shown) return;
+  px.confetti(t, at, Math.round(th.x), th.top - 6, 18);
+  const seed = seedOf(th.id);
+  for (let n = 0; n < 3; n++) {
+    const sx = Math.round(th.x + (n - 1) * (th.w / 2 + 2)), sy = Math.round(th.top + th.pose.dy - 8 - (n === 1 ? 6 : 0) + Math.sin(t * 5 + n + seed) * 2);
+    if (Math.floor(t * 4 + n) % 3 !== 0) { px.rect(INK, sx - 3, sy - 1, 7, 3); px.rect(INK, sx - 1, sy - 3, 3, 7); px.rect(GOLD, sx - 2, sy, 5, 1); px.rect(GOLD, sx, sy - 2, 1, 5); }
+  }
+}
+
+/**
+ * Where a plate `w` by `h` (a meter, a count) goes for thing `th`: `rise` above its top, or,
+ * where that is past the top of the picture (a thing up in the sky), beside it, on a side
+ * inside the picture that no other of `things` is on, or else under its label: never over it.
+ */
+function plateAt(px, th, w, h, rise, things) {
+  if (th.top - rise >= 2) return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.top - rise };
+  const y = Math.max(2, Math.round(th.cy - h / 2)), sides = [Math.round(th.x - th.w / 2 - 6 - w), Math.round(th.x + th.w / 2 + 6)];
+  const clear = (x) => x >= 2 && x + w <= px.W - 2 && ![...things.values()].some((o) => o !== th && o.pose?.shown !== false &&
+    o.x - o.w / 2 < x + w && o.x + o.w / 2 > x && o.top < y + h && o.feet > y);
+  const side = sides.find(clear);
+  if (side !== undefined) return { x: side, y };
+  return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.feet + 14 };
 }
 
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
@@ -632,8 +1084,10 @@ function flying(t, px, m, a, b, at, wall, drawn) {
   if (k0 < 0 || k0 > 1) return;
   let k = k0;
   if (wall) k = k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
-  const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * 30, drawing = drawingOf(m.what, drawn);
-  const w = Math.max(...drawing.rows.map((r) => r.length)) * 2, h = drawing.rows.length * 2;
+  const drawing = drawingOf(m.what, drawn), w = Math.max(...drawing.rows.map((r) => r.length)) * 2, h = drawing.rows.length * 2;
+  // it arcs over them, less high between things up in the sky, so it stays in the picture and off their labels
+  const arc = Math.max(0, Math.min(30, Math.min(a.cy, b.cy) - h / 2 - 2));
+  const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * arc;
   px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
 }
 
@@ -678,10 +1132,14 @@ export function drawStage(t, px, p, look = () => null, drawn = {}) {
     }
   });
 
+  // behind the things: a glow, puffs rising, a launch's smoke
+  drawEvents(t, px, p, times, things, true, drawn);
   [...things.values()].forEach((th, i) => drawThing(t, px, th, look, i));
+  // over the things, under the labels: what falls, flames, a burst, a bang, a shake's lines, a cheer's stars
+  drawEvents(t, px, p, times, things, false, drawn);
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity);
+  const shown = [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled);
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && o.feet === th.feet).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
@@ -709,14 +1167,15 @@ export function drawStage(t, px, p, look = () => null, drawn = {}) {
       px.rect(INK, x - 5, top - 1, 10, h + 1); px.rect(RED, x - 4, top, 8, h);
       for (let y = top + 4; y < GROUND - 4; y += 10) px.rect(LIGHT, x - 4, y, 8, 3);
     }
-    if (!th) return;
+    // nothing is shown on a thing that is not there: not come yet, gone, grown not yet, or shrunk, launched or burst away
+    if (!th || t < th.from || t >= th.gone + 0.3 || th.pose.shown === false) return;
     if (m.do === 'pile') {
       // beside the thing, on whichever side has room
       const n = Math.min(m.count, Math.floor((t - at) / 0.3) + 1), x = th.x + th.w / 2 + 20 <= px.W ? Math.round(th.x + th.w / 2 + 4) : Math.round(th.x - th.w / 2 - 18);
       for (let c = 0; c < n; c++) { const y = th.feet - 5 - c * 5; px.rect(INK, x - 1, y - 1, 16, 6); px.rect(GOLD, x, y, 14, 4); px.rect('#c98a12', x, y + 3, 14, 1); }
     }
     if (m.do === 'meter') {
-      const w = Math.max(44, th.w), x = Math.round(th.x - w / 2), y = th.top - 12;
+      const w = Math.max(44, th.w), { x, y } = plateAt(px, th, w, 7, 12, things);
       const k = px.tween(t, at, 2, 0, m.to ?? 1, 'linear');
       px.rect(INK, x - 1, y - 1, w + 2, 9); px.rect(LIGHT, x, y, w, 7); px.rect(GREEN, x, y, Math.round(w * k), 7);
     }
@@ -725,13 +1184,13 @@ export function drawStage(t, px, p, look = () => null, drawn = {}) {
       const shownV = whole ? String(Math.round(v)) : v.toFixed(2);
       // on a plate as wide as the number at its end, so it does not shift as it counts
       const end = `${m.before ?? ''}${whole ? m.to : m.to.toFixed(2)}${m.after ?? ''}`, w = px.textW(end, 20) + 12;
-      const x = px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y = Math.max(2, th.top - 28);
+      const { x, y } = plateAt(px, th, w, 24, 28, things);
       px.window(x, y, w, 24, NAVY);
       px.text(`${m.before ?? ''}${shownV}${m.after ?? ''}`, x + w / 2, y + 2, 20, GOLD, 'center', INK);
     }
     if (m.do === 'mark') {
       if (px.tween(t, at, 0.3, 0, 1, 'back') < 0.5) return;
-      const cx = Math.round(th.x + th.w / 2 - 2), cy = th.top + 2;
+      const cx = px.clamp(Math.round(th.x + th.w / 2 - 2), 13, px.W - 13), cy = Math.max(13, th.top + 2);   // inside the picture
       px.circle(INK, cx, cy, 11); px.circle(LIGHT, cx, cy, 10);
       px.sprite(ICONS[m.with], cx - 8, cy - 8, 1);
     }

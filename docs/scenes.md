@@ -251,6 +251,27 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `warning`, `lock`, `clock`, `heart` or `star`) a badge; `pulse` (`on`) rings; `say`
   (`who`, `text` of four words at most) a speech bubble; `walk` (`who`, `to` a spot); and
   `leave` (`who`).
+- The rest of the moves are events: something happening to a thing, or across the stage, which
+  a sign could only stand for. `fall` (`what`, `on?`): many of it fall from the top of the
+  picture, or from `on` (a cloud, a tree), until the scene ends; `rain`, `snow` and `confetti`
+  (however written: "raindrops", "snowflakes") are drawn as the weather is, and anything else
+  as its picture, small, a heavy thing straight down and a light one drifting. `rise` (`on`,
+  `what?`): puffs of steam or smoke rise from it, or its `what` does (bubbles, music notes).
+  `grow` (`who`) brings a thing in from nothing, growing up from where it stands; `shrink`
+  (`who`) takes it away to nothing. `burst` (`on`, `what?`, `again?`): on the ground a flash
+  at its top, a fountain thrown up and dark smoke (a volcano), and it stays; in the air a
+  firework's ring of sparks, and it is gone (a firework, a balloon), unless `again`. `launch`
+  (`who`): a thing taller than it is wide lifts straight off on its fire and smoke, a wider one
+  takes off forwards like a plane, and either is gone out of the picture. `burn` (`on`)
+  flames and dark smoke over it; `break` (`who`) a crack down and across it, then four pieces
+  tumbling to lie on the ground; `shake` (`who`, `again?`) a moment's shaking with lines
+  either side; `crash` (`who`, `to`) runs one into the other with a bang, shakes both and
+  takes it back to its spot; `glow` (`on`) a halo and rays; `spin` (`who`) turns it round with
+  curved arrows; `beat` (`who`) throbs; and `cheer` (`who?`) jumps for joy with stars and
+  confetti, everyone on the stage when it names nobody. A thing growing, turning or breaking
+  keeps the one pixel size: it is drawn with fewer or more of its own pixels, never smaller
+  ones. `npm run library -- moves --look` shows each in its common uses, as a strip of four
+  moments, to a reader not told what happens ([library.md](library.md), "What happens").
 - Each move's `cue` is the words the narrator says as it happens. The service times the move
   to them once the voice is recorded; `at` (seconds) sets it by hand. With neither, the
   moves come one after another.
