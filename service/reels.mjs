@@ -798,24 +798,30 @@ export class Reels {
    * (`drawing.about`, at high effort), which makes it this reel's own; and a name that turns
    * out to be a person becomes the outline of one, and gives its drawing place to the next
    * name in `drawing.more`: a place is for a thing that is drawn. Gives { inTime, pictures }: `inTime` resolves once
-   * the reel has what its effort waits for (DRAWS in drawer.mjs: each picture as it is first
-   * drawn, or the last and best of each), or has waited as long as its effort allows, after
-   * which it may be played: a picture that is still being looked at or drawn again by then
-   * goes in as it was first drawn, and one not drawn at all keeps its card. `pictures` are
-   * the best there are so far, by name, late ones too: the finished reel has those. Never
+   * every picture is drawn and looked at, or the reel has waited as long as its effort allows
+   * (DRAWS in drawer.mjs), after which it may be played. What goes in is what its effort waits
+   * for: at medium, only a picture that has been checked (known without its name, or drawn
+   * again, told what it was taken for), so one still being checked when the wait is up keeps
+   * its card until the finished reel; at high, the last and best of each, and a picture still
+   * being looked at or drawn again when the wait is up goes in as it was first drawn. One not
+   * drawn at all keeps its card. `pictures` are the
+   * best there are so far, by name, late ones too: the finished reel has those. Never
    * throws. `inTurn(work, what)` runs work that changes the reel after whatever else is
    * changing it.
    */
   drawMissing(id, drawing, inTurn) {
     const pictures = {}, how = DRAWS[drawing?.effort];
     if (!how || !this.drawer || !drawing.names?.length) return { inTime: Promise.resolve(), pictures };
-    const firsts = [], asked = [...drawing.names], more = [...(drawing.more ?? [])];
+    const asked = [...drawing.names], more = [...(drawing.more ?? [])], checked = how.waits === 'checked';
+    // at high effort, the first drawing of each stands in for it until a better one comes, should the wait be up before; at
+    // medium, never one nobody has checked: an ion taken for "a lion" was shown as one (flow round 1216c)
+    const onDraft = (name) => (checked ? () => {} : (picture) => { pictures[name] = picture; });
     /** Draws `name` in one of the reel's drawing places; a person gives the place to the next in line. */
-    const draw = async (name, first) => {
+    const draw = async (name) => {
       let person = false;
       try {
         const about = drawing.about?.[name] ?? '', room = drawing.room?.[name];
-        const made = await this.drawer(name, { effort: drawing.effort, about, ...(room ? { room } : {}), onDraft: (picture) => { pictures[name] = picture; first(); } });
+        const made = await this.drawer(name, { effort: drawing.effort, about, ...(room ? { room } : {}), onDraft: onDraft(name) });
         if (made?.person) { pictures[name] = 'person'; person = true; }
         if (!made?.picture) return;
         pictures[name] = made.picture;
@@ -828,20 +834,12 @@ export class Reels {
         if (person && more.length) {
           const next = more.shift();
           asked.push(next);
-          await draw(next, first);
+          await draw(next);
         }
       }
     };
-    const all = Promise.all(drawing.names.map(async (name) => {
-      let first;
-      firsts.push(new Promise((done) => { first = done; }));
-      try {
-        await draw(name, first);
-      } finally {
-        first();   // drawn or not, there is nothing more to wait for
-      }
-    }));
-    const inTime = Promise.race([how.waits === 'first' ? Promise.all(firsts) : all, this.wait(how.wait * 1000)]).then(() => inTurn(async () => {
+    const all = Promise.all(drawing.names.map((name) => draw(name)));
+    const inTime = Promise.race([all, this.wait(how.wait * 1000)]).then(() => inTurn(async () => {
       const raw = await this.reel(id);
       if (!raw || !(await this.status(id))) return;   // deleted meanwhile
       if (Object.keys(pictures).length) await this.put(id, 'reel.json', JSON.stringify(this.fitted(id, raw, pictures)));

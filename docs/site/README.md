@@ -7836,3 +7836,24 @@ they were not checked by speech-to-text this time.
 | A reel's own page on a 390 x 844 phone, at the end of a reel its maker watched: before (left), the box under the reel and Send it out of sight under it; now (right), Send it and Save under the reel, on the first screen, and the box under them. |
 | --- |
 | ![Two pictures of a reel's page on a phone at a reel's end: That is your reel., Send it and Make another over the picture, then the reel's name and Back, Again, Next and Sound on. Left: under them, Ask more about it and its box. Right: under them, a big gold Send it and Save.](log/v382-send-it-higher.jpg) |
+
+### Version 383
+
+- **On Medium, a reel never shows a drawing before it has been checked.** Where nobody had a
+  picture of a thing, the drawer draws it while Peter records, and a second Claude, shown the
+  drawing without its name, says what it is; one it does not name is drawn again, told what it
+  was taken for. At Medium the reel could be played as soon as each picture had been drawn once,
+  before anybody had looked at it: in Jade's real reel a drawing of an ion was taken for "a
+  lion", and Jade saw the lion while her reel played (flow round 1216c; decided under Pixel
+  Reel's go-ahead, even though the reel starts later). Now Medium waits for each picture's check,
+  as long as Peter's first line takes or 20 seconds at most, and shows what it gives: the drawing
+  if it was known, or the one drawn again. A picture still being checked when the wait is up
+  keeps its plain card until the finished reel. High is as it was. In a real reel on the login
+  ("why does my phone battery die so fast when it is cold outside"), the ion was taken for "a coin
+  with a plus sign", drawn again and taken for "an atom with charged particles"; left, what
+  played before, and right, what plays now. A plain card in its place, tried first, read as a
+  broken picture to a fresh reader.
+
+| The second scene of that reel as it played at Medium, the ion leaving the left battery: before (left), the drawing nobody had checked; now (right), the one drawn again once it was not named. |
+| --- |
+| ![Two pictures of a pixel-art scene: a phone in a gold ring above two batteries, One side and Other side. Left: a gold coin with a black plus over the left battery. Right: a red dot with a white plus inside thin rings and two blue dots, over the left battery.](log/v383-medium-waits-for-check.jpg) |
