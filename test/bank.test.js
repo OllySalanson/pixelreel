@@ -83,6 +83,9 @@ describe('the picture bank\'s lookup', () => {
     for (const not of ['', 'x', '42', 'a'.repeat(41), null]) assert.equal(bankName(not), null, String(not));
     assert.ok(builtIn('lightbulb') && builtIn('house') && builtIn('woman') && builtIn('reelie') && !builtIn('bee'), 'and knows what the player draws by itself');
     assert.deepEqual(keysOf('Tea bags'), ['tea bags', 'teabags', 'tea bag', 'teabag', 'tea bagss', 'teabagss', 'tea bagses', 'teabagses']);
+    assert.deepEqual(keysOf("the bee's knees").slice(0, 2), ['the bees knees', 'thebeesknees'], 'as written first');
+    assert.ok(keysOf("the bee's knees").includes('bee knees') && keysOf('The tea bags').includes('tea bag'), 'then without "the" or "\'s"');
+    assert.deepEqual(keysOf('the'), ['the', 'thes', 'thees'], 'and "the" alone is a word');
   });
 });
 
