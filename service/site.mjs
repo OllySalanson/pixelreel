@@ -279,9 +279,17 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * so too one that could not be made), and the name it has while Claude writes it out of sight,
  * for the script to put what was asked for in its place (round 108: for a moment as the page
  * opened, a reel being made looked ready to play, and was called Your reel, then all of that
- * changed at once). It has Stop too, out of sight, which the script shows over the picture to whoever asked for the
- * reel on this device while Claude writes it (usability test N1).
+ * changed at once). It has Stop too, out of sight, which the script shows under what the wait says to whoever asked for
+ * the reel on this device while Claude writes it (usability test N1; STOP_WORDS).
  */
+/**
+ * What the button that stops a reel being written says: what it does, which is to throw the reel away and go back to the box
+ * with what was asked still in it. "Stop" alone, over the wait's picture, had fresh markers ask "Stop what? Would she lose her
+ * reel?"; of three wordings shown to fresh markers, "Stop making this reel" and "Stop and go back" left Maureen, who pressed
+ * Enter too soon, afraid for her words, and this one did not (flow round, 16 Dec 2026).
+ */
+export const STOP_WORDS = 'Stop and change my question';
+
 export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting) } = {}) {
   const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
@@ -295,14 +303,14 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
-    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>${waiting ? `
-    <button class="reel-stop" type="button" hidden>Stop</button>` : ''}
+    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>
   </div>
   <div class="reel-seek" role="slider" tabindex="0" aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
   <div class="reel-cap">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
-    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${[...(reel?.scenes ?? []).map((scene) => escapeHtml(scene.caption ?? '')), ...(waiting ? waitRoom(waiting.who) : [])].map((html) => `<p>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(keepStarts(HUSHED))}</p>` : ''}</div>
+    <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${intro}</p>${[...(reel?.scenes ?? []).map((scene) => escapeHtml(scene.caption ?? '')), ...(waiting ? waitRoom(waiting.who) : [])].map((html) => `<p>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${escapeHtml(keepStarts(HUSHED))}</p>` : ''}</div>${waiting ? `
+    <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">
