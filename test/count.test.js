@@ -81,7 +81,9 @@ describe('a page that counts', () => {
     const plain = sitePage('home', AT), counted = sitePage('home', AT, { counting: ID });
     assert.match(plain, /No cookies\. No trackers\. Nothing loaded from anywhere else\./);
     assert.doesNotMatch(counted, /No trackers/, 'it would not be true');
-    assert.match(counted, /<p class="foot-small">No adverts\. Visits are counted, never your words\.<\/p>/);
+    assert.doesNotMatch(counted, /foot-small|Visits are counted/, 'its foot says nothing of counting');
+    assert.doesNotMatch(sitePage('how', AT, { counting: ID }), /A quiet website/);
+    assert.match(sitePage('how', AT), /A quiet website<\/h3><p>No cookies\. No trackers\. No adverts\./);
     assert.match(counted, /<legend>Count my visits<\/legend>/);
     const privacy = sitePage('privacy', AT, { counting: ID });
     assert.match(privacy, /It counts its visits with Google Analytics/);
