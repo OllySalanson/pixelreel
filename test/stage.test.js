@@ -501,11 +501,22 @@ describe('what happens on a stage: the events', () => {
     assert.equal(smoke('wide'), 0, 'a bottle\'s spray does not');
   });
 
+  it('sends a thing between two up in the sky under them where there is no room over them, so it stays in the picture', () => {
+    const things = [{ id: 'a', is: 'high', spot: 'left', up: true }, { id: 'b', is: 'high', spot: 'right', up: true }];
+    const sent = (rows) => {
+      const g = fakeContext();
+      createKit(g).picture({ type: 'stage', place: 'outside', things, moves: [{ do: 'send', what: 'tall', from: 'a', to: 'b', at: 0.5 }] }, 1.2, { ...drawn, high: { rows: Array.from({ length: rows }, () => 'yyyyyy'), colours: { y: '#654321' } } });
+      return g.rects.filter((r) => r.c === '#123456');
+    };
+    assert.ok(sent(18).length && sent(18).every((r) => r.y >= 0), `inside the picture: from ${Math.min(...sent(18).map((r) => r.y))}`);
+    assert.ok(Math.min(...sent(8).map((r) => r.y)) < 62 - 24 - 10, 'and over them still where there is room');
+  });
+
   it('puts a count or a meter beside a thing up in the sky with no room above it, never over it', () => {
     const HIGH = { rows: Array.from({ length: 18 }, () => 'zzzzzz'), colours: { z: '#123456' } };
-    const drawnOf = (moves, spot) => {
+    const drawnOf = (moves, spot, others = []) => {
       const g = fakeContext();
-      createKit(g).picture({ type: 'stage', place: 'outside', things: [{ id: 'a', is: 'high', spot, up: true }], moves }, 3, { high: HIGH });
+      createKit(g).picture({ type: 'stage', place: 'outside', things: [{ id: 'a', is: 'high', spot, up: true }, ...others], moves }, 3, { high: HIGH, other: { rows: Array.from({ length: 18 }, () => 'zzzzzzzzzzzz'), colours: { z: '#654321' } } });
       const mine = g.rects.filter((r) => r.c === '#123456');
       return { g, left: Math.min(...mine.map((r) => r.x)), right: Math.max(...mine.map((r) => r.x + r.w)) };
     };
@@ -513,6 +524,8 @@ describe('what happens on a stage: the events', () => {
     assert.ok(plate.x < counted.left, `a count left of a thing at the right: ${plate.x} to ${counted.left}`);
     const metered = drawnOf([{ do: 'meter', on: 'a', to: 0.5, at: 0.5 }], 'far-left'), bar = metered.g.rects.find((r) => r.c === '#fdf6e3' && r.h === 7 && r.w >= 44);
     assert.ok(bar.x >= metered.right && bar.y >= 0, `a meter right of a thing at the left: ${bar.x} from ${metered.right}`);
+    const beside = drawnOf([{ do: 'meter', on: 'a', to: 0.5, at: 0.5 }], 'middle', [{ id: 'f', is: 'other', spot: 'left', up: true }]), free = beside.g.rects.find((r) => r.c === '#fdf6e3' && r.h === 7 && r.w >= 44);
+    assert.ok(free.x >= beside.right - 6, `on the side with nothing else up there: ${free.x} from ${beside.right}`);
   });
 
   it('cheers everyone on the stage, each jumping in turn, when a cheer names nobody', () => {

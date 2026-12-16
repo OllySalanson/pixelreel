@@ -4742,13 +4742,17 @@ function cheered(t, px, th, at) {
 
 /**
  * Where a plate `w` by `h` (a meter, a count) goes for thing `th`: `rise` above its top, or,
- * where that is past the top of the picture (a thing up in the sky), beside it, on whichever
- * side has room, so it never covers the thing.
+ * where that is past the top of the picture (a thing up in the sky), beside it, on a side
+ * inside the picture that no other of `things` is on, or else under its label: never over it.
  */
-function plateAt(px, th, w, h, rise) {
+function plateAt(px, th, w, h, rise, things) {
   if (th.top - rise >= 2) return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.top - rise };
-  const left = Math.round(th.x - th.w / 2 - 4 - w), y = Math.max(2, Math.round(th.cy - h / 2));
-  return { x: left >= 2 ? left : Math.min(px.W - w - 2, Math.round(th.x + th.w / 2 + 4)), y };
+  const y = Math.max(2, Math.round(th.cy - h / 2)), sides = [Math.round(th.x - th.w / 2 - 4 - w), Math.round(th.x + th.w / 2 + 4)];
+  const clear = (x) => x >= 2 && x + w <= px.W - 2 && ![...things.values()].some((o) => o !== th && o.pose?.shown !== false &&
+    o.x - o.w / 2 < x + w && o.x + o.w / 2 > x && o.top < y + h && o.feet > y);
+  const side = sides.find(clear);
+  if (side !== undefined) return { x: side, y };
+  return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.feet + 14 };
 }
 
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
@@ -4757,8 +4761,10 @@ function flying(t, px, m, a, b, at, wall, drawn) {
   if (k0 < 0 || k0 > 1) return;
   let k = k0;
   if (wall) k = k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
-  const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * 30, drawing = drawingOf(m.what, drawn);
-  const w = Math.max(...drawing.rows.map((r) => r.length)) * 2, h = drawing.rows.length * 2;
+  const drawing = drawingOf(m.what, drawn), w = Math.max(...drawing.rows.map((r) => r.length)) * 2, h = drawing.rows.length * 2;
+  // it arcs over, or, between things up in the sky with no room over them, under, so it stays in the picture
+  const arc = Math.min(a.cy, b.cy) - 30 - h / 2 < 0 ? -30 : 30;
+  const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * arc;
   px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
 }
 
@@ -4845,7 +4851,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
       for (let c = 0; c < n; c++) { const y = th.feet - 5 - c * 5; px.rect(INK, x - 1, y - 1, 16, 6); px.rect(GOLD, x, y, 14, 4); px.rect('#c98a12', x, y + 3, 14, 1); }
     }
     if (m.do === 'meter') {
-      const w = Math.max(44, th.w), { x, y } = plateAt(px, th, w, 7, 12);
+      const w = Math.max(44, th.w), { x, y } = plateAt(px, th, w, 7, 12, things);
       const k = px.tween(t, at, 2, 0, m.to ?? 1, 'linear');
       px.rect(INK, x - 1, y - 1, w + 2, 9); px.rect(LIGHT, x, y, w, 7); px.rect(GREEN, x, y, Math.round(w * k), 7);
     }
@@ -4854,7 +4860,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
       const shownV = whole ? String(Math.round(v)) : v.toFixed(2);
       // on a plate as wide as the number at its end, so it does not shift as it counts
       const end = `${m.before ?? ''}${whole ? m.to : m.to.toFixed(2)}${m.after ?? ''}`, w = px.textW(end, 20) + 12;
-      const { x, y } = plateAt(px, th, w, 24, 28);
+      const { x, y } = plateAt(px, th, w, 24, 28, things);
       px.window(x, y, w, 24, NAVY);
       px.text(`${m.before ?? ''}${shownV}${m.after ?? ''}`, x + w / 2, y + 2, 20, GOLD, 'center', INK);
     }
