@@ -929,6 +929,28 @@ describe('a reel\'s pictures from the picture bank', () => {
     await reels.idle();
   });
 
+  it('plays a fair picture of a thing nobody names from a picture alone, and never keeps it for the next reel', async () => {
+    // only a name somebody not told it said by themselves is kept, so a name that was somebody's own never is (docs/bank.md);
+    // a fair picture's looker was told it (flow round 1216e)
+    const { record, letGo } = steppedRecord(6);
+    const ION = ['kwwk', 'kkkk', 'kkkk', 'kwwk'];
+    const { store, reels } = service({ ion: { picture: { name: 'ion', says: 'an ion', rows: ION }, known: true, seen: 'Yes', fair: true } },
+      { record, wait: () => new Promise(() => {}) });
+    const made = await reels.create(bees([{ id: 'i', is: 'ion', spot: 'left' }]));
+    await letGo();
+    await letGo();
+    for (;;) {
+      const status = await reels.status(made.id);
+      if (status.recorded === 2 && !status.drawing) break;
+      await new Promise((ok) => setImmediate(ok));
+    }
+    assert.deepEqual((await reels.early(made.id)).reel.drawings.ion, { rows: ION }, 'in its reel');
+    await letGo();
+    await reels.idle();
+    assert.deepEqual((await reels.reel(made.id)).drawings, { ion: { rows: ION } });
+    assert.equal(await store.get('bank/drawn/ion.json').catch(() => null), null, 'and not kept');
+  });
+
   it('plays a reel with its card when the wait for its picture is up, and puts the picture in the finished reel once known', async () => {
     const { record, letGo } = steppedRecord(6);
     let better, waited;

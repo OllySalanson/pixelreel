@@ -42,6 +42,7 @@ describe('what the drawer is told', () => {
     assert.match(told, /kettle: \{"rows":\[/);
     assert.match(told, /a brand, a logo/);
     assert.match(told, /People are never drawn here/);
+    assert.match(told, /"named": true or false \}\. "named" says whether somebody shown a good drawing of the thing, and not told what it is, would say its name: true for a kettle, a fox or a volcano; false for a thing a drawing can only stand for, such as an ion/);
     assert.equal(told, drawerSystem(), 'the same every time, so the API can keep it to hand');
   });
 
@@ -103,6 +104,33 @@ describe('the drawer', needsCanvas, () => {
     assert.deepEqual(await createDrawer({ client: never, log: (line) => said.push(line) })('tea-bag'), { picture: { name: 'tea-bag', rows: TEA_BAG, says: 'a tea bag' }, known: false, seen: 'a sail' },
       'it is drawn again twice: the last drawing is handed over, and said not to be known');
     assert.deepEqual(said.filter((line) => line.includes('taken for')), ['drawer: tea-bag was taken for "a small house", so it is drawn again', 'drawer: tea-bag was taken for "a kite", so it is drawn again', 'drawer: tea-bag was taken for "a sail"']);
+  });
+
+  it('asks whether a thing nobody names from a picture alone is a fair picture of it, told what it is', async () => {
+    // asked "what is this?", a looker took a fair ion for a coin, and the ion drawn again, told so, was marked worse than the
+    // first (flow round 1216d; Olly's pick)
+    const client = fakeClaude({ draws: [drawing({ says: 'an atom with an electric charge', named: false })], looks: ['Yes.'] }), said = [];
+    const made = await createDrawer({ client, log: (line) => said.push(line) })('ion');
+    assert.deepEqual(made, { picture: { name: 'ion', rows: TEA_BAG, says: 'an atom with an electric charge' }, known: true, seen: 'Yes', fair: true });
+    const [look] = client.sent.looks;
+    assert.equal(look.messages[0].content[1].text, 'Is this pixel-art drawing a fair picture of an ion (an atom with an electric charge)? Answer yes, or no and what is wrong with it, in ten words at most, and nothing else.');
+    assert.ok(said.includes('drawer: ion is a thing nobody names from a picture alone, so it is looked at told what it is'));
+    // a thing anybody names keeps the look without its name
+    const kettle = fakeClaude({ draws: [drawing({ named: true })], looks: ['a tea bag'] });
+    assert.deepEqual(Object.keys(await createDrawer({ client: kettle })('tea-bag')), ['picture', 'known', 'seen']);
+    assert.ok(!kettle.sent.looks[0].messages[0].content[1].text.includes('tea'));
+  });
+
+  it('draws a picture that was called unfair again, told what was wrong, and never lets a drawing choose its own look', async () => {
+    const client = fakeClaude({ draws: [drawing({ named: false }), drawing({ named: true })], looks: ['No: a coin with a plus sign, no atom', 'yes, a charged atom'] }), said = [];
+    const made = await createDrawer({ client, log: (line) => said.push(line) })('ion');
+    assert.deepEqual([made.known, made.fair, made.seen], [true, true, 'yes, a charged atom']);
+    assert.equal(client.sent.draws[1].messages[2].content, 'Somebody told that drawing is an ion said it is not a fair picture of one: "No: a coin with a plus sign, no atom". Draw it again so that it is: the parts anybody who knows what an ion is would expect, clear and simple. Reply with the whole JSON again.');
+    assert.match(client.sent.looks[1].messages[0].content[1].text, /^Is this pixel-art drawing a fair picture of an ion/, 'the second drawing said it could be named, and was looked at as the first was');
+    assert.ok(said.includes('drawer: ion was not called a fair picture: "No: a coin with a plus sign, no atom", so it is drawn again'));
+    // never called fair: the last is handed over, not known
+    const never = fakeClaude({ draws: [drawing({ named: false }), drawing(), drawing()], looks: ['no, a coin', 'no, a coin', 'no, a coin'] });
+    assert.deepEqual(await createDrawer({ client: never })('ion'), { picture: { name: 'ion', rows: TEA_BAG, says: 'a tea bag' }, known: false, seen: 'no, a coin', fair: true });
   });
 
   it('knows a thing named in the other spelling, and does not draw it again', async () => {
