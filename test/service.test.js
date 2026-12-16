@@ -1463,7 +1463,7 @@ describe('the service over HTTP', async () => {
     assert.equal(made.isError, undefined);
     const { id, watch } = made.structuredContent;
     assert.equal(watch, `https://reels.example/r/${id}`, 'links use the address people reach the service at');
-    assert.match(words(made), /^"Tea" is made \(2 scenes, about 0:10\) and (waiting its turn: another reel is being recorded first|Peter is recording the voice now)\. It can be played within seconds, in the chat where the player shows or at https:\/\/reels\.example\/r\/[\w-]{22}, while the rest is recorded\./, 'it says truly how long the wait is: none to speak of, in the chat or at the link');
+    assert.match(words(made), /^"Tea" is made \(2 scenes, about 0:10\) and (waiting its turn: another reel is being recorded first|the storyteller is recording the voice now)\. It can be played within seconds, in the chat where the player shows or at https:\/\/reels\.example\/r\/[\w-]{22}, while the rest is recorded\./, 'it says truly how long the wait is: none to speak of, in the chat or at the link');
     assert.match(words(made), /answer in one or two short sentences, with the link on a line of its own\. Do not list the scenes\. There is no need to check on it\./);
     const one = await client.callTool({ name: 'make_reel', arguments: { ...tea, scenes: tea.scenes.slice(0, 1) } });
     assert.match(words(one), /^"Tea" is made \(1 scene, about 0:05\)/, 'one scene is not "1 scenes"');
@@ -1490,7 +1490,8 @@ describe('the service over HTTP', async () => {
     assert.match(html, new RegExp(`<meta property="og:type" content="video\\.other">\\n[\\s\\S]*<meta property="og:image:alt" [^>]+>\\n<meta property="og:video" content="https://reels\\.example/r/${id}/video\\.mp4">\\n<meta property="og:video:secure_url" content="https://reels\\.example/r/${id}/video\\.mp4">\\n<meta property="og:video:type" content="video/mp4">\\n<meta property="og:video:width" content="1280">\\n<meta property="og:video:height" content="1080">\\n<meta name="twitter:card"`));
     assert.doesNotMatch(waitingHtml, /og:video/, 'never before it is made: an app keeps the first preview it draws');
     assert.match(waitingHtml, /<meta property="og:type" content="website">/);
-    assert.match(html, /<meta property="og:description" content="A pixel reel: a short cartoon with a warm voice\. Press Play, and Peter will read it to you\.">/);
+    // our storyteller, not Peter, a name nobody who is sent a reel has met (flow round, 15 Dec 2026)
+    assert.match(html, /<meta property="og:description" content="A pixel reel: a short cartoon with a warm voice\. Press Play, and our storyteller will read it to you\.">/);
     const card = await fetch(`${local}/r/${id}/card.png`);
     assert.equal(card.status, 200);
     assert.equal(card.headers.get('content-type'), 'image/png');
@@ -1941,7 +1942,7 @@ describe('the service over HTTP', async () => {
       let play;
       do { play = await (await fetch(`${at}/r/${id}/play.json`)).json(); } while (!play.lines);
       assert.deepEqual([play.state, play.recorded, play.lines], ['recording', 1, 2]);
-      assert.match(words(await client.callTool({ name: 'get_reel', arguments: { id } })), /Peter is recording the voice now \(1 of 2 lines done\)/);
+      assert.match(words(await client.callTool({ name: 'get_reel', arguments: { id } })), /and the storyteller is recording the voice now \(1 of 2 lines done\)/);
       carryOn();
       await slow.idle();
       const ready = await (await fetch(`${at}/r/${id}/play.json`)).json();
@@ -1995,8 +1996,15 @@ describe('the service over HTTP', async () => {
 
   it('shows the count in the player in the chat, and does not say a new reel is waiting when it is not', async () => {
     const bridge = readFileSync(new URL('../service/app-bridge.js', import.meta.url), 'utf8');
-    assert.match(bridge, /t\('read', \{ who: state\.narrator \?\? 'Peter', done: state\.recorded, of: state\.lines \}\)/, 'by whoever is reading it');
+    // by whoever is reading it, a narrator by their name as it is written (the service says anna), or the storyteller in the
+    // reel's own language: "Peter", a name nobody had met, was in every language (flow round, 15 Dec 2026)
+    assert.match(bridge, /const who = typeof state\.narrator === 'string' && state\.narrator \? state\.narrator\[0\]\.toUpperCase\(\) \+ state\.narrator\.slice\(1\) : t\('storyteller'\);\n {4}if \(state\.lines\) return \[t\('recording'\), t\('read', \{ who, done: state\.recorded, of: state\.lines \}\)\];/);
     assert.equal(APP_WORDS.english.read, '{who} has read {done} of {of} lines. The reel plays here in a moment.');
+    assert.equal(APP_WORDS.english.storyteller, 'Our storyteller');
+    for (const [language, said] of Object.entries(APP_WORDS)) {
+      assert.ok(said.storyteller, `${language}: the storyteller has a name in it`);
+      assert.match(said.read, /^\{who\} /, `${language}: and starts the line, so its capital is right`);
+    }
     assert.match(bridge, /waiting\(\{ state: 'recording' \}\)/, 'a reel just made is shown as being recorded until the service says otherwise');
     assert.match(bridge, /className: 'lines'/, 'with a square for each line');
     assert.match(bridge, /if \(heading \+ words\[0\] !== announced\)/, 'and says each thing that happens once to a screen reader, not every line');

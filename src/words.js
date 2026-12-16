@@ -13,7 +13,7 @@ export const WORDS = {
     intro: 'Sound will start. Use Next and Back any time.',
     quiet: 'The sound is off. Press Sound to have it read aloud. Use Next and Back any time.',
     still: 'This line is still being recorded. It plays in a moment.',
-    device: "Read in this device's own voice. For Peter's warm recorded voice, add Pixel Reel to Claude: {link}"
+    device: "Read in this device's own voice. For our storyteller's warm recorded voice, add Pixel Reel to Claude: {link}"
   },
   french: {
     play: 'Lire', pause: 'Pause', replay: 'Revoir', again: 'Revoir', back: 'Retour', next: 'Suivant',
@@ -22,7 +22,7 @@ export const WORDS = {
     intro: 'Le son va démarrer. Utilisez Suivant et Retour à tout moment.',
     quiet: "Le son est coupé. Appuyez sur Son pour l'entendre à voix haute. Utilisez Suivant et Retour à tout moment.",
     still: "Cette phrase est encore en cours d'enregistrement. Elle arrive dans un instant.",
-    device: 'Lu avec la voix de cet appareil. Pour la voix enregistrée de Peter, ajoutez Pixel Reel à Claude : {link}'
+    device: 'Lu avec la voix de cet appareil. Pour la voix enregistrée de notre conteur, ajoutez Pixel Reel à Claude : {link}'
   },
   german: {
     play: 'Start', pause: 'Pause', replay: 'Nochmal', again: 'Nochmal', back: 'Zurück', next: 'Weiter',
@@ -31,7 +31,7 @@ export const WORDS = {
     intro: 'Der Ton startet gleich. Weiter und Zurück gehen jederzeit.',
     quiet: 'Der Ton ist aus. Drücken Sie Ton, dann wird vorgelesen. Weiter und Zurück gehen jederzeit.',
     still: 'Dieser Satz wird noch aufgenommen. Er kommt gleich.',
-    device: 'Mit der Stimme dieses Geräts vorgelesen. Für Peters aufgenommene Stimme fügen Sie Pixel Reel zu Claude hinzu: {link}'
+    device: 'Mit der Stimme dieses Geräts vorgelesen. Für die aufgenommene Stimme unseres Erzählers fügen Sie Pixel Reel zu Claude hinzu: {link}'
   },
   spanish: {
     play: 'Reproducir', pause: 'Pausa', replay: 'Repetir', again: 'Repetir', back: 'Atrás', next: 'Siguiente',
@@ -40,7 +40,7 @@ export const WORDS = {
     intro: 'El sonido va a empezar. Usa Siguiente y Atrás cuando quieras.',
     quiet: 'El sonido está apagado. Pulsa Sonido para oírlo en voz alta. Usa Siguiente y Atrás cuando quieras.',
     still: 'Esta frase todavía se está grabando. Llega en un momento.',
-    device: 'Leído con la voz de este dispositivo. Para la voz grabada de Peter, añade Pixel Reel a Claude: {link}'
+    device: 'Leído con la voz de este dispositivo. Para la voz grabada de nuestro narrador, añade Pixel Reel a Claude: {link}'
   },
   italian: {
     play: 'Riproduci', pause: 'Pausa', replay: 'Rivedi', again: 'Rivedi', back: 'Indietro', next: 'Avanti',
@@ -49,7 +49,7 @@ export const WORDS = {
     intro: "L'audio sta per partire. Usa Avanti e Indietro quando vuoi.",
     quiet: "L'audio è spento. Premi Audio per sentirlo ad alta voce. Usa Avanti e Indietro quando vuoi.",
     still: 'Questa frase è ancora in registrazione. Arriva tra un attimo.',
-    device: 'Letto con la voce di questo dispositivo. Per la voce registrata di Peter, aggiungi Pixel Reel a Claude: {link}'
+    device: 'Letto con la voce di questo dispositivo. Per la voce registrata del nostro narratore, aggiungi Pixel Reel a Claude: {link}'
   },
   portuguese: {
     play: 'Iniciar', pause: 'Pausa', replay: 'Rever', again: 'Rever', back: 'Voltar', next: 'Seguinte',
@@ -58,7 +58,7 @@ export const WORDS = {
     intro: 'O som vai começar. Use Seguinte e Voltar quando quiser.',
     quiet: 'O som está desligado. Toque em Som para ouvir em voz alta. Use Seguinte e Voltar quando quiser.',
     still: 'Esta frase ainda não foi gravada. Chega num instante.',
-    device: 'Lido com a voz deste aparelho. Para a voz gravada de Peter, adicione o Pixel Reel ao Claude: {link}'
+    device: 'Lido com a voz deste aparelho. Para a voz gravada do nosso narrador, adicione o Pixel Reel ao Claude: {link}'
   },
   dutch: {
     play: 'Afspelen', pause: 'Pauze', replay: 'Opnieuw', again: 'Opnieuw', back: 'Terug', next: 'Volgende',
@@ -67,57 +67,60 @@ export const WORDS = {
     intro: 'Het geluid gaat beginnen. Gebruik Volgende en Terug wanneer je wilt.',
     quiet: 'Het geluid staat uit. Druk op Geluid om het te laten voorlezen. Gebruik Volgende en Terug wanneer je wilt.',
     still: 'Deze zin wordt nog opgenomen. Hij komt zo.',
-    device: 'Voorgelezen met de stem van dit apparaat. Voor de opgenomen stem van Peter voegt u Pixel Reel toe aan Claude: {link}'
+    device: 'Voorgelezen met de stem van dit apparaat. Voor de opgenomen stem van onze verteller voegt u Pixel Reel toe aan Claude: {link}'
   }
 };
 
-/** What the player in a chat says while a reel is being recorded, or cannot be shown. */
+/**
+ * What the player in a chat says while a reel is being recorded, or cannot be shown. Who reads it is the narrator chosen
+ * by name, or else the storyteller: not Peter, a name nobody had met (15 Dec 2026).
+ */
 export const APP_WORDS = {
   english: {
     recording: 'Recording the voice', soon: 'The reel plays here as soon as it is ready.',
-    read: '{who} has read {done} of {of} lines. The reel plays here in a moment.',
+    read: '{who} has read {done} of {of} lines. The reel plays here in a moment.', storyteller: 'Our storyteller',
     turn: 'Waiting its turn', turnWords: 'Another reel is being recorded first. Yours plays here as soon as it is ready.',
     open: 'Open it in its own page', failed: 'This reel could not be made',
     gone: 'No reel here', goneWords: 'It has been deleted.'
   },
   french: {
     recording: 'Enregistrement de la voix', soon: "Le reel se lance ici dès qu'il est prêt.",
-    read: '{who} lit le texte : {done} sur {of}. Le reel se lance ici dans un instant.',
+    read: '{who} lit le texte : {done} sur {of}. Le reel se lance ici dans un instant.', storyteller: 'Notre conteur',
     turn: 'En attente', turnWords: "Un autre reel est enregistré d'abord. Le vôtre se lance ici dès qu'il est prêt.",
     open: "L'ouvrir dans sa propre page", failed: "Ce reel n'a pas pu être créé",
     gone: 'Pas de reel ici', goneWords: 'Il a été supprimé.'
   },
   german: {
     recording: 'Die Stimme wird aufgenommen', soon: 'Das Reel spielt hier, sobald es fertig ist.',
-    read: '{who} liest vor: {done} von {of}. Das Reel spielt hier gleich.',
+    read: '{who} liest vor: {done} von {of}. Das Reel spielt hier gleich.', storyteller: 'Unser Erzähler',
     turn: 'Wartet, bis es an der Reihe ist', turnWords: 'Zuerst wird ein anderes Reel aufgenommen. Ihres spielt hier, sobald es fertig ist.',
     open: 'Auf eigener Seite öffnen', failed: 'Dieses Reel konnte nicht erstellt werden',
     gone: 'Hier ist kein Reel', goneWords: 'Es wurde gelöscht.'
   },
   spanish: {
     recording: 'Grabando la voz', soon: 'El reel se reproduce aquí en cuanto esté listo.',
-    read: '{who} está leyendo: {done} de {of}. El reel se reproduce aquí en un momento.',
+    read: '{who} está leyendo: {done} de {of}. El reel se reproduce aquí en un momento.', storyteller: 'Nuestro narrador',
     turn: 'Esperando su turno', turnWords: 'Primero se está grabando otro reel. El tuyo se reproduce aquí en cuanto esté listo.',
     open: 'Abrirlo en su propia página', failed: 'No se pudo crear este reel',
     gone: 'Aquí no hay ningún reel', goneWords: 'Se ha borrado.'
   },
   italian: {
     recording: 'Registrazione della voce', soon: 'Il reel parte qui appena è pronto.',
-    read: '{who} sta leggendo: {done} di {of}. Il reel parte qui tra un attimo.',
+    read: '{who} sta leggendo: {done} di {of}. Il reel parte qui tra un attimo.', storyteller: 'Il nostro narratore',
     turn: 'In attesa del suo turno', turnWords: 'Prima viene registrato un altro reel. Il tuo parte qui appena è pronto.',
     open: 'Aprilo nella sua pagina', failed: 'Non è stato possibile creare questo reel',
     gone: "Qui non c'è nessun reel", goneWords: 'È stato eliminato.'
   },
   portuguese: {
     recording: 'Gravação da voz', soon: 'O reel começa aqui assim que estiver pronto.',
-    read: 'Leitura de {who}: {done} de {of}. O reel começa aqui num instante.',
+    read: '{who} está a ler: {done} de {of}. O reel começa aqui num instante.', storyteller: 'O nosso narrador',
     turn: 'À espera da sua vez', turnWords: 'Outro reel é gravado primeiro. O seu começa aqui assim que estiver pronto.',
     open: 'Abrir na sua própria página', failed: 'Não foi possível criar este reel',
     gone: 'Não há nenhum reel aqui', goneWords: 'Foi apagado.'
   },
   dutch: {
     recording: 'De stem wordt opgenomen', soon: 'De reel speelt hier af zodra hij klaar is.',
-    read: '{who} leest voor: {done} van {of}. De reel speelt hier zo af.',
+    read: '{who} leest voor: {done} van {of}. De reel speelt hier zo af.', storyteller: 'Onze verteller',
     turn: 'Wacht op zijn beurt', turnWords: 'Eerst wordt een andere reel opgenomen. De jouwe speelt hier af zodra hij klaar is.',
     open: 'Openen op een eigen pagina', failed: 'Deze reel kon niet worden gemaakt',
     gone: 'Hier is geen reel', goneWords: 'Hij is verwijderd.'

@@ -209,11 +209,15 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage' } 
     {
       name: 'make_reel',
       title: 'Make a pixel reel',
-      description: 'Makes a pixel reel: a short pixel-art explainer that plays like a little cartoon, one idea a scene, read aloud by Peter, a warm recorded British narrator. ' +
+      // whoever reads is a warm British storyteller, not Peter, a name that meant nothing to the person who saw it and is the
+      // voice's own, which is to change (15 Dec 2026); the cards keep their words exactly as before (test/fixtures/cards-told.json)
+      description: (pictures === 'cards' ? 'Makes a pixel reel: a short pixel-art explainer that plays like a little cartoon, one idea a scene, read aloud by Peter, a warm recorded British narrator. '
+        : 'Makes a pixel reel: a short pixel-art explainer that plays like a little cartoon, one idea a scene, read aloud by a warm recorded British storyteller. ') +
         `${WHEN}\n` +
-        'The reel is this tool\'s input: 5 to 7 scenes, about 40 seconds in all, or the number or length the person asked for. Each scene has a title, one short caption, what Peter says (12 to 25 plain words) and a picture. ' +
+        (pictures === 'cards' ? 'The reel is this tool\'s input: 5 to 7 scenes, about 40 seconds in all, or the number or length the person asked for. Each scene has a title, one short caption, what Peter says (12 to 25 plain words) and a picture. '
+          : 'The reel is this tool\'s input: 5 to 7 scenes, about 40 seconds in all, or the number or length the person asked for. Each scene has a title, one short caption, what the narrator says (12 to 25 plain words) and a picture. ') +
         (pictures === 'cards' ? 'Open on a title picture, mix the pictures, and label a picture\'s items with words Peter says, so each arrives as he says it. reel_format has the full guide and a finished reel.\n'
-          : 'Open on a title picture, then show each idea happening on a stage: a place, the people and things in it, and moves between them, each cued to the words Peter says. reel_format has the full guide, the library and a finished reel.\n') +
+          : 'Open on a title picture, then show each idea happening on a stage: a place, the people and things in it, and moves between them, each cued to the words the narrator says. reel_format has the full guide, the library and a finished reel.\n') +
         'To change a reel you made, send the whole reel again with "improves" set to its id: only the lines you changed are recorded again.\n' +
         // since the reel's page plays while it records too, the stage says so; the cards keep their words (test/fixtures/cards-told.json)
         (pictures === 'cards' ? 'It answers at once with a link. The reel can be played within seconds in the chat, where the player shows, while the rest of the voice is recorded; at the link it plays once the voice is finished, which takes about as long as the reel lasts. '
@@ -459,7 +463,8 @@ const scenesOf = (count) => `${count} ${count === 1 ? 'scene' : 'scenes'}`;
 function describe(status, baseUrl) {
   const { watch, video } = links(baseUrl, status.id);
   const about = `${scenesOf(status.scenes)}, about ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}`;
-  const who = status.narrator ? languageName(status.narrator) : 'Peter';
+  // a narrator chosen by name, or the storyteller, whom Claude passes on to the person: not Peter, a name they never met (15 Dec 2026)
+  const who = status.narrator ? languageName(status.narrator) : 'the storyteller';
   const plays = `It can be played within seconds, in the chat where the player shows or at ${watch}, while the rest is recorded.`;
   const said = {
     writing: `"${status.title}" is still being written. It plays by itself at ${watch}, as soon as it is written and its first lines are recorded.`,

@@ -200,9 +200,9 @@ If any is flagged, stop and fix it in `service/mcp.mjs` first.
 
 - **Description** (2,000 at most; this is about 1,150):
 
-  > Pixel Reel turns something wordy into a short pixel-art explainer that plays like a little cartoon, read aloud by Peter, a warm British narrator. It is made for people who would rather watch than read, and dyslexic readers first.
+  > Pixel Reel turns something wordy into a short pixel-art explainer that plays like a little cartoon, read aloud by a warm British storyteller. It is made for people who would rather watch than read, and dyslexic readers first.
   >
-  > Ask Claude for a pixel reel about anything: a letter or a bill, a document or a web page, how something works, or what a chat worked out. Claude writes the scenes, one idea at a time, each with a short caption, a picture and a line or two for Peter to say. The reel plays right in the chat within seconds, while the rest of the voice is recorded, and it has its own link to send to someone else.
+  > Ask Claude for a pixel reel about anything: a letter or a bill, a document or a web page, how something works, or what a chat worked out. Claude writes the scenes, one idea at a time, each with a short caption, a picture and a line or two for the storyteller to say. The reel plays right in the chat within seconds, while the rest of the voice is recorded, and it has its own link to send to someone else.
   >
   > Ask for a change ("make the last scene funnier") and only the changed lines are recorded again. Ask for a video to send on WhatsApp. Ask Claude, in the chat where it was made, to delete a reel and it is gone at once, with its recordings. Nobody else can delete it.
   >

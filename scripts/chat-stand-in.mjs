@@ -49,7 +49,7 @@ writeFileSync(out, `<!doctype html>
 <div style="max-width:720px;margin:24px auto;padding:0 16px">
 <p>Make me a pixel reel: ${reel.title.replace(/[<&]/g, '')}</p>
 <iframe id="app" sandbox="allow-scripts allow-same-origin allow-forms" style="width:100%;height:120px;border:0;border-radius:12px;background:#0b1220"></iframe>
-<p>Your reel is made. It plays here once Peter has started reading.</p>
+<p>Your reel is made. It plays here once the storyteller has started reading.</p>
 </div>
 <script>
 const frame = document.getElementById('app');

@@ -97,6 +97,14 @@ export function keepStarts(line) {
 export const wholeSentences = (line) => sentencesOf(line).map((sentence) => sentence.trim()).filter(Boolean);
 
 /**
+ * Who reads a reel aloud, to a visitor, where nobody else was chosen: no name. "Peter is reading it aloud" named someone
+ * nobody had met, and all three markers of the flow round asked who Peter was (15 Dec 2026), as two visitors had taken a
+ * name for a stranger reading their letter (12 Dec 2026); and a name is the voice's, which is to change. The voice's own
+ * id is still peter, and he is named where the voices are chosen by name (Meet Peter, on How it works).
+ */
+export const STORYTELLER = 'Our storyteller';
+
+/**
  * What a reel's page shows while the reel is not ready: { sign, words, part }. `play` is
  * what the service says of it (its state, and how far it has got); `waited` is how many
  * seconds the page has been waiting, and `shown` how many scenes' pictures it already shows (which
@@ -105,13 +113,15 @@ export const wholeSentences = (line) => sentencesOf(line).map((sentence) => sent
  * plain sentence, and `part` how much of the making is done, from 0 to 1 (null when it
  * cannot be known). Making a reel is two jobs, each about half of the wait: Claude writes
  * it, which gives no sign of how far along it is, then Peter records it, a scene at a time.
- * The words say what is being done, not who does it, and Peter reads aloud rather than
- * records: four of five visitors did not know Claude, two took the names for a stranger
+ * The words say what is being done, not who does it, and the reel is read aloud rather than
+ * recorded: four of five visitors did not know Claude, two took the names for a stranger
  * reading their letter, and "recording" had one ask if it was recording her (12 Dec 2026).
+ * Whoever reads it is the storyteller (STORYTELLER), not Peter, unless the visitor chose
+ * someone else by name.
  */
 export function waitingFor(play, waited = 0, shown = 0) {
-  // who is reading it: the service names anyone but Peter
-  const who = typeof play.narrator === 'string' && /^[A-Z][a-z]{1,15}$/.test(play.narrator) ? play.narrator : 'Peter';
+  // who is reading it: the service names anyone but Peter, who is chosen by name only among the others
+  const who = typeof play.narrator === 'string' && /^[A-Z][a-z]{1,15}$/.test(play.narrator) ? play.narrator : STORYTELLER;
   switch (play.state) {
     case 'writing': {
       // with no news the bar creeps towards half way, quickly at first, and never gets there by itself;
@@ -149,10 +159,12 @@ export function waitingFor(play, waited = 0, shown = 0) {
 
 /**
  * The steps of making a reel, in the order they happen: Claude reads what was given and
- * writes the scenes, Peter records them, the pictures nobody had are drawn (while he records,
- * and the reel waits for them after: Drawing, in the box), and it plays.
+ * writes the scenes, the storyteller reads them aloud (Voice), the pictures nobody had are drawn
+ * (while the voice is recorded, and the reel waits for them after: Drawing, in the box), and it plays.
+ * Voice, with a speaker, not Record with a microphone: beside the box's own microphone, even in cream, a bold Record
+ * read as "record yourself" to a fresh marker (flow round, 15 Dec 2026).
  */
-export const STEPS = [['read', 'Read'], ['write', 'Write'], ['record', 'Record'], ['draw', 'Draw'], ['play', 'Play']];
+export const STEPS = [['read', 'Read'], ['write', 'Write'], ['voice', 'Voice'], ['draw', 'Draw'], ['play', 'Play']];
 
 /**
  * Which of STEPS a reel is at, by what the service says of it (play.json): its index, or
@@ -255,10 +267,10 @@ export const LONG_NAME = 'Your pension letter, in plain words';
 
 /**
  * Every sentence a reel's page may say while it waits, each at its longest (as many scenes and
- * reels as there might be, read by `who`): the page has them all in its words, out of sight, so
- * that they keep room for the longest and none of them moves what is under them.
+ * reels as there might be, read by `who`, a narrator's first name, or null for the storyteller): the page has them all in
+ * its words, out of sight, so that they keep room for the longest and none of them moves what is under them.
  */
-export function waitingWords(who = 'Peter') {
+export function waitingWords(who = null) {
   const many = 12;
   return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, { state: 'recording', drawing: many }, {}]
     .map((play) => waitingFor({ ...play, narrator: who }).words);

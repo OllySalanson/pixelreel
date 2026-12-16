@@ -198,7 +198,10 @@ man's voice or a woman's, a button to hear them say hello, and one to choose the
   the service can read more than English, and is said in the same words: "Make me a pixel
   reel in French, read by Anna, about this: my gas bill".
 - A reel's own page names whoever is reading while it waits ("Anna is reading it aloud:
-  scene 3 of 6"), from what the service says of the reel.
+  scene 3 of 6"), from what the service says of the reel. Where nobody is named, it says
+  "Our storyteller", never Peter, a name the visitor has not met (`STORYTELLER` in
+  `site/js/reels.js`; the player in a chat has it in each language). Peter is named only
+  where he is met among the others: Meet Peter, his hello, the cards and the questions.
 - **Where each voice comes from is on the credits page, and has to be.** Peter's and
   Stuart's are modelled on public domain readings (Voice-Zero, CC0). Anna's, Vera's,
   Charles's and Paul's are modelled on recordings from the CSTR VCTK Corpus, whose licence
@@ -7359,3 +7362,104 @@ they were not checked by speech-to-text this time.
 | On a 390 phone, the same paste: before (left) and now (right), the same. |
 | --- |
 | ![Two phone pictures of the home page, the box's line holding the last eight lines of the shop's page, ending and someone needs to be home or you can name a safe place., with the paperclip, the microphone and a gold Make it under it, and Free, No sign-up, Delete any time under that: the same in both.](log/v365-paste-in-sight-phone.jpg) |
+
+### Version 366
+
+- **While a reel is made, "Our storyteller" reads it, not Peter.** The line under the
+  picture named a reader nobody had met: "Peter is reading it aloud. Not long now." All
+  three visitors walked on 15 December 2026 stopped at it ("who is Peter?"), and Olly chose
+  "our storyteller" in its place. Now, wherever nobody is named, the wait says "Our
+  storyteller is reading it aloud.", "It is written. Our storyteller reads it aloud next."
+  (`STORYTELLER` in `site/js/reels.js`), the page of a reel being made says the same before
+  its script wakes, and a reel's page and link preview say "Press Play, and our storyteller
+  will read it to you." A narrator someone chose is still named ("Anna is reading it
+  aloud"). The player in a chat says it in the reel's own language ("Our storyteller has
+  read 1 of 6 lines", "Notre conteur...", `storyteller` in `APP_WORDS`), and a narrator
+  chosen there is now written with a capital, as Anna, not anna. Claude is told "a warm
+  recorded British storyteller" in `make_reel`'s description and "the storyteller is
+  recording the voice now" in its result, and the skill's words say the same; what Claude
+  is told about writing a reel is as it was, so the kept-ready reels are not made again.
+  Peter is still met by name where he is one voice among others to choose from (How it
+  works' Meet Peter, Hear Peter say hello, the narrators' cards, the questions). On a 390
+  phone the line takes three lines where it took two, inside the room already kept for the
+  longest a wait may say, so nothing under it moves. Looked at on the flow stand at 390 by
+  844 and 1280 by 800, and in the chat stand-in.
+
+| On a 390 phone while it is read aloud: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of a reel's page while it is made: Reelie by an easel, a film strip of scenes, and under the picture How a volcano works in gold. Left, before: Peter is reading it aloud. Not long now. on two lines. Right, now: Our storyteller is reading it aloud. Not long now. on three lines. The row of step pictures sits at the same height in both, a microphone on the left and a speaker on the right.](log/v364-storyteller-phone.jpg) |
+
+| On a computer: before (top) and now (bottom), on one line in both. |
+| --- |
+| ![Two strips of the foot of a reel's player at 1280 by 800. Top, before: How a volcano works, then Peter is reading it aloud. Not long now. Bottom, now: How a volcano works, then Our storyteller is reading it aloud. Not long now.](log/v364-storyteller.jpg) |
+
+### Version 367
+
+- **The step where the voice is recorded is Voice, with a speaker.** Under the picture of a
+  reel being made, the steps light up in turn (Version 338), and the third was "Record" with
+  a microphone. Lit in cream since Version 361, it was still read as "record yourself" by a
+  marker who had not seen it before, with the box's own microphone just under it. Olly chose
+  "Voice", and a speaker in place of the microphone: a cone and two waves, drawn to the same
+  ten by ten grid and weight as the others, and unlike anything the box has (`STEPS` in
+  `site/js/reels.js`, `voice` in `STEP_ICONS` in `service/site.mjs`). On a 390 phone the row
+  is pictures only, as before: with its word, Voice, it is four pixels too wide there
+  (Record was more).
+
+| On a computer while it is read aloud: before (left) and now (right). |
+| --- |
+| ![Two strips of the row of steps at 1280 by 800, a page, a pencil, then the step lit up, a picture and a play arrow, joined by dashes. Left, before: a microphone and Record in bold cream. Right, now: a speaker with two sound waves and Voice in bold cream.](log/v365-voice-step.jpg) |
+
+| On a 390 phone, the pictures alone: before (left) and now (right). |
+| --- |
+| ![Two close strips of five small step pictures on a phone: a page, a pencil, then, lit up brightest, a microphone on the left and a speaker on the right, then a picture and a play arrow.](log/v365-voice-step-phone.jpg) |
+
+### Version 368
+
+- **On a computer, a reel plays quietly beside the box.** The first screen was the box
+  alone (Version 337), and all three visitors walked on 15 December 2026 said
+  it showed no reel: nothing on it said what comes back. Olly chose a small example beside
+  the box on a computer, playing with no sound, and the box alone on a phone. It is the
+  pension letter's poster (`{{peek:pension-letter}}`, `peekHtml` in `service/site.mjs`), an
+  example the site has, whose reel the page already asks for first, so it costs nothing and
+  fetches nothing more. Its picture is the whole reel (`data-whole` in `site/js/shots.js`),
+  scene by scene on the player's own clock, once through and then still on its poster
+  scene; under the pointer, or with the keyboard on it, it plays again. It starts only after
+  the page has loaded and the browser is idle, never with Still chosen, and never makes a
+  sound: pressed, it plays over the page with its sound, as any poster does. It stands at
+  the box's top, the box keeping its own width, starting under the name in the bar and the
+  poster ending under Aa; where the box would have to narrow for it, the box is alone, as on
+  a phone, and the poster is not drawn. That is measured in the reader's own letters (a
+  container query on `.hero`, whose rem is Make it comfy's size): from 1152 pixels at the
+  usual size, where at 1024 the things to try broke onto two lines each, and from 1498 at
+  the biggest, where at 1280 the box lost a third of its width. Measured over 16 loads each
+  at 1280 by 800, before and after alternating in both orders: first paint 290 and 298 ms,
+  load 389 and 367 ms, no long task before load in either, and no request more. Looked at
+  on the flow stand at 1024, 1100, 1152, 1280, 1366 and 1920 wide, on Dark paper, with
+  Still, and at the biggest letters in OpenDyslexic spaced widest.
+
+| On a computer: before (left) and now (right). |
+| --- |
+| ![Two pictures of the home page's first screen at 1280 by 800. Left, before: Watch it. Don't read it., the words under it and the Make a reel box, with the sky to its right empty but for the sun and clouds. Right, now: the same, with a dark poster beside the box, its top level with the box's: a letter with ONCE A YEAR under it on a night sky, then Your pension letter, in plain words, A letter, 41 seconds and a small gold Play.](log/v366-beside-the-box.jpg) |
+
+### Version 369
+
+- **Aa says what it opens: Make it comfy, or Comfy where there is less room.** The key at
+  the right of the bar was Aa alone, and none of the three visitors walked on 15 December
+  2026 knew what it did; one took it for a font picker. Olly chose its dialog's own words,
+  Make it comfy, where there is room, and Comfy beside the Aa on a narrow phone. The bar lets
+  go of things one at a time as before (`site/js/boot.js`, now nine steps): "now" first,
+  then Make it comfy becomes Comfy, then the links go to the Menu, and so on, Comfy staying
+  until Make is all that is left of its button's words, and Aa alone only just before it
+  goes to the menu. At 1280 it reads Make a pixel reel and Aa Make it comfy; at 1180 Comfy
+  with the links; at 412 to 375 Make a reel and Aa Comfy; at 360 and 320 Make and Aa Comfy.
+  The button is still named "Make it comfy: change how this site looks" for a screen reader.
+  `scripts/site-fit.js` says the bar is on one row at 320, 390, 1100 and 1280 at all 27
+  settings.
+
+| On a computer: before (top) and now (bottom). |
+| --- |
+| ![Two strips of the bar across the top at 1280 wide. Top, before: Pixel Reel, the links How it works, Examples, Questions and Your reels, the button Make a pixel reel now and a small box with Aa in it. Bottom, now: the same links, Make a pixel reel, and a box with Aa and the words Make it comfy.](log/v367-comfy.jpg) |
+
+| On a 390 phone: before (left) and now (right). |
+| --- |
+| ![Two strips of the bar across the top of a phone. Left, before: Reelie, Menu, Make a pixel reel and Aa. Right, now: Reelie, Menu, Make a reel and Aa Comfy.](log/v367-comfy-phone.jpg) |

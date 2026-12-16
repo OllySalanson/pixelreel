@@ -163,32 +163,39 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .logo { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; text-decoration: none; color: inherit; margin-right: auto; }   /* the bar's, or the night's at the foot */
 .logo .px { width: 2.5rem; height: auto; }
 /* When the bar would not fit on one row, boot.js lets go of one thing at a time: the "now"
-   of "Make a pixel reel now", then its links (a Menu button takes their place, and opens them
-   as a list), the name beside Reelie, the "pixel", then the rest but "Make"; then Reelie and the
-   Menu button take a little less room, and last of all the comfort box goes (the menu holds it).
+   of "Make a pixel reel now", then "Make it comfy" beside Aa shortens to "Comfy", then the links (a Menu button takes
+   their place, and opens them as a list), the name beside Reelie, the "pixel", then the rest but "Make", then "Comfy";
+   then Reelie and the Menu button take a little less room, and last of all the comfort box goes (the menu holds it).
    Each but the "pixel" is still there for a screen reader. Aa stays as long as it can, as whoever
    chose bigger letters with it looks for it where they found it (round P11 on a phone, Maureen).
    There were nine steps while a plug in the bar added Pixel Reel to Claude: it went to the menu
-   and the foot (the site flow report, 11 Dec 2026), and its two steps with it */
-.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-nav, .top-in[data-tight="7"] .top-comfort { display: none; }
+   and the foot (the site flow report, 11 Dec 2026), and its two steps with it. Aa has its words since
+   all three markers of the flow round did not know what it meant (15 Dec 2026): two steps more */
+.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-nav, .top-in[data-tight="9"] .top-comfort { display: none; }
 .top-in[data-tight] .top-make-now,
-.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .logo span,
-.top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-make-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.top-in:is([data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo span,
+.top-in:is([data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-make-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* the "pixel" goes for a screen reader too, so that the words on the button are its name's first words: seen as Make a reel,
    it was named Make a pixel reel now, and someone who presses by saying what they see ("Tap Make a reel") missed it
    (round P5 on a phone). Named Make a reel now, it starts with them, and with Make, all that is left of them last of all */
-.top-in:is([data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-make-more { display: none; }
-.top-in:is([data-tight="6"], [data-tight="7"]) .logo { padding-right: 0; }
-.top-in:is([data-tight="6"], [data-tight="7"]) .logo .px { width: 1.5rem; }
-.top-in:is([data-tight="6"], [data-tight="7"]) :is(.top-menu, .top-comfort, .top-make) { padding-inline: 0.25rem; }
+.top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-make-more { display: none; }
+.top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo { padding-right: 0; }
+.top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo .px { width: 1.5rem; }
+.top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) :is(.top-menu, .top-comfort, .top-make) { padding-inline: 0.25rem; }
 .top-menu { display: none; }
-.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-menu { display: inline-flex; }
+.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-menu { display: inline-flex; }
+/* Aa's words, which the button's name (Make it comfy: change how this site looks) has already: the dialog's own, then
+   "Comfy" where there is less room, then none */
+.top-comfort-short { display: none; }
+.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-comfort-long, .top-in:is([data-tight="8"], [data-tight="9"]) .top-comfort-words { display: none; }
+.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-comfort-short { display: inline; }
+.top-in:is([data-tight="8"], [data-tight="9"]) .top-comfort { padding-inline: 0.25rem; }
 .top-nav { display: flex; gap: 0.25rem; }
 .top-nav a { padding: 0.5rem 0.8rem; font-size: 1.0625rem; font-weight: 500; text-decoration: none; color: var(--bar-soft); }
 @media (hover: hover) { .top-nav a:hover { color: var(--bar-ink); text-decoration: underline; text-decoration-color: var(--bar-mark); } }
 .top-comfort, .top-menu { align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.8rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--bar-ink); background: var(--bar-key); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--bar-key-edge), 0 var(--u) 0 0 var(--bar-key-edge), calc(var(--u) * -1) 0 0 0 var(--bar-key-edge), var(--u) 0 0 0 var(--bar-key-edge); margin: var(--u); }
-.top-comfort { display: inline-flex; min-width: 2.75rem; padding-inline: 0.25rem; }
+.top-comfort { display: inline-flex; min-width: 2.75rem; white-space: nowrap; }   /* its words as wide apart from its frame as Menu's */
 @media (hover: hover) { .top-comfort:hover, .top-menu:hover { background: var(--bar-key-lit); } }
 /* the page someone is on, marked where the page is drawn (markHere in service/site.mjs): Your reels
    underlined in the bar's mark, and on the home page, where the box is, Make a pixel reel is not a second gold
@@ -260,6 +267,24 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* where the service cannot write a reel itself, the way to make one is through Claude, in the box's place, from the start */
 .make-elsewhere { max-width: none; }
 #make[data-here="on"] .make-elsewhere { display: none; }
+/* On a computer, beside the box: the reel to watch first, as a poster playing once with no sound (shots.js, data-whole),
+   so that the first screen shows what comes back; all three markers of the flow round marked it down for showing no reel
+   (15 Dec 2026). The words and the box take the first column, as wide as they were alone where there is room, the box
+   starting on the page's line, under the name in the bar; the poster has the rest, up to a small one's width, at the
+   box's top and ending on the page's line, under Aa. Where the box would have to narrow for it, the box is alone, as Olly
+   chose for a phone, and the poster is never drawn: hidden, it is never seen, so its reel is not drawn. That is measured
+   in the reader's own letters (a container's rem is Make it comfy's size, a media query's the browser's): 1152 pixels
+   at the usual size, where at 1024 its things to try broke onto two lines each and the poster's name onto three, and
+   1498 at the biggest, where at 1280 the box lost a third of its width to a poster of a word a line */
+.hero { container: hero / inline-size; }
+.hero-peek { display: none; }
+@container hero (min-width: 72rem) {
+  .hero-in:has(> .hero-peek) { grid-template-columns: minmax(0, 46rem) minmax(15rem, 1fr); column-gap: clamp(2rem, 3vw, 3.5rem); width: min(100% - 2 * var(--gutter), var(--page)); }
+  .hero-in:has(> .hero-peek) > * { grid-column: 1; }
+  .hero-in > .hero-peek { display: block; grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: min(100%, 22rem); }
+  .hero-in:has(> .make-newest) > .hero-peek { grid-row: 3; }   /* beside the box, not the way to the newest reel over it */
+  .hero-peek .poster { --cast: inherit; }   /* the sky's shadow, as the box casts: the night's, cast on the morning, was a black slab */
+}
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
 @media (max-height: 51rem) and (min-width: 60.0625rem) {
@@ -503,7 +528,7 @@ html.reel-filling { overflow: hidden; }
 .reel.is-waiting:not(.is-sorry) .reel-steps { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.625rem; padding: inherit; overflow: hidden; color: var(--cream); }
 .reel-steps li { display: flex; align-items: center; gap: 0.625rem; max-width: none; opacity: 0.4; }
 .reel-steps li[data-done] { opacity: 0.7; }
-.reel-steps li[aria-current] { opacity: 1; font-weight: 700; font-size: 1.125rem; }   /* lit in cream, not gold: in this row, where the reel's buttons will be, gold is the one to press (Play, Again), and a gold Record with its microphone, over the box's own, was taken for a button to record yourself (flow round, 15 Dec 2026) */
+.reel-steps li[aria-current] { opacity: 1; font-weight: 700; font-size: 1.125rem; }   /* lit in cream, not gold: in this row, where the reel's buttons will be, gold is the one to press (Play, Again), and a gold Record with its microphone, over the box's own, was taken for a button to record yourself (flow round, 15 Dec 2026); it is Voice, with a speaker, now */
 .reel-steps li + li::before { content: ''; width: 0.75rem; height: var(--u); background: currentColor; }
 .reel-steps .ico { width: 1.25rem; height: 1.375rem; fill: currentColor; }
 .reel-steps li:not([aria-current]) > span, .reel-steps.crowded span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1508,7 +1533,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* and the parts of the home page and How it works that are only things to press or to watch */
   #ways, #examples, #first, #mine-here, .voices, .specimen { display: none !important; }
   /* and the box: there is nothing to type in on paper */
-  .mynotes, .make-elsewhere { display: none !important; }
+  .mynotes, .make-elsewhere, .hero-peek { display: none !important; }
   .watch-pair { display: none !important; }   /* the frame round the player and the notes, with nothing left in it */
   :root:root { --paper: #fff; --tint: #fff; --card: #fff; --ink: #000; --ink-soft: #222; --line: #000; color-scheme: light; }
   html { font-size: calc(75% * var(--size)); }   /* the reader's own size on paper too: at the biggest letters a reel's sheet printed as small as anyone's (round 147) */
