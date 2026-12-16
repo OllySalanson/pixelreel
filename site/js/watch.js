@@ -12,7 +12,7 @@ import { askedFor, askedHere, failedSays, PAUSED_HREF, READY_LINK, readyHref, sa
 import { startSendIt } from './sendit.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, LONG_NAME, readyWords, showOf, stepOf, waitingFor, wholeSentences } from './reels.js';
+import { askedToPlay, askToPlay, endOf, LONG_NAME, readyWords, showOf, stepOf, waitingFor, wholeSentences } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -446,7 +446,8 @@ export function startWatching() {
     made.done();
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
-    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited }));
+    // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
+    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end: endOf(play, maker) }));
     if (coming) player.takeClips(clips, true, play.guesses);
     begun = true;
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };

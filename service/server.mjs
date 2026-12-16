@@ -18,6 +18,7 @@ import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, called, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
+import { fromOf } from './writer.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -166,6 +167,8 @@ async function handleReel(req, res, id, rest, context) {
     // a reel that looked something up on the web: the day, and the pages it took its facts from, for its page to say (watch.js)
     if (status.checked) play.checked = status.checked;
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
+    // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
+    if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
     // while the voice is being recorded: how many lines are done, of how many
     if (status.state === 'recording' && status.lines) Object.assign(play, { recorded: status.recorded, lines: status.lines });
     // and what there is to play already: a player may start before the last line is recorded, once `playable` says it would stay behind the recorder
@@ -283,11 +286,14 @@ async function handleTry(req, res, context) {
   // how much drawing the reel is to have, chosen under the box: the service's business, not the writer's
   const effort = effortOf(source.effort);
   delete source.effort;
+  // what it is made from, for its end to say: a reel made again is from what the first was
+  let from = null;
   if (source.kind === 'again') {
     // A reel to write again, simpler or shorter: Claude is given the reel itself, as it was
     // written (what it was made from was never kept), without the timings its recording gave it.
     const first = await reels.status(source.id), reel = first?.state === 'ready' ? await reels.reel(source.id) : null;
     if (!reel) { sendJson(res, 404, { error: 'That reel has gone, so it cannot be made again.' }); return; }
+    from = first.from ?? null;
     source = {
       kind: 'reel', how: source.how, reel: unpaced(reel), again: source.id,
       // named for what it is, beside the one it was made from (Your reels): "Why leap years? Simpler"
@@ -307,6 +313,7 @@ async function handleTry(req, res, context) {
       language: reels.languages.includes(first.language) ? first.language : null, narrator: reels.narrators.includes(first.narrator) ? first.narrator : null
     };
   }
+  if (source.kind !== 'reel') from = fromOf(source);
   const caller = callerOf(req, trustProxy);
   // One of the things to try, or a question somebody typed before that is nobody's own, in English with Peter reading:
   // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
@@ -338,7 +345,7 @@ async function handleTry(req, res, context) {
   try {
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      owned: true, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
+      owned: true, from, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
     limits?.tries.undo(caller);   // nothing has reached Claude yet

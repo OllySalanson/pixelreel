@@ -49,7 +49,8 @@ ${formatGuide(language ? [language] : [], [], { pictures })}
 
 How to answer:
 - Reply with one JSON object and nothing else: the reel. No words before or after it, and no code fence.${pictures === 'cards' ? '' : `\n- Add "topic" to the reel: what it is about, broadly, as the one of these that fits best: ${TOPICS.map((t) => `"${t}"`).join(', ')}.
-- Add "general" to the reel: true only if anybody at all could have asked for this reel and been shown it, at any time, because what the visitor gave and what the reel says are general knowledge, nothing in either is about the visitor, their own things or plans, or any private person, home or small business, and nothing it says depends on what day it is. If you are not sure, false.`}
+- Add "general" to the reel: true only if anybody at all could have asked for this reel and been shown it, at any time, because what the visitor gave and what the reel says are general knowledge, nothing in either is about the visitor, their own things or plans, or any private person, home or small business, and nothing it says depends on what day it is. If you are not sure, false.
+- Add "taught" to the reel: the one thing it teaches, as one plain sentence of at most six short words that the visitor could repeat to a friend, such as "Cold slows a battery down." It is shown when the reel ends, in the reel's language, on a phone's narrow screen.`}
 ${language
     ? `- The visitor has asked for this reel in ${languageName(language)}, whatever language what they gave is in. Write every word of it in ${languageName(language)}: the titles, the captions, what Peter says and the words in the pictures. Write it as someone who speaks ${languageName(language)} would say it, not as a translation, and set "language" to "${language}".`
     : '- Write the reel in English, whatever language what the visitor gave is in. Use British spelling.'}
@@ -176,6 +177,30 @@ function linksIn(source) {
   if (source.kind === 'words') return linksAmong(source.about);
   if (source.kind === 'notes' && !source.file) return source.notes.flatMap((note) => (isLink(note) ? [note.trim()] : fewWords(note) ? linksAmong(note) : []));
   return [];
+}
+
+/**
+ * Where a reel the website writes comes from, for its end to say (endOf in site/js/reels.js): the kind of thing the
+ * visitor gave, never its words, and the websites of the pages it names: { what: 'question' }, { what: 'page', sites },
+ * { what: 'document' }, { what: 'picture' } or { what: 'writing' }. A reel made again from another is from what that
+ * one was (handleTry in server.mjs), and one from the notes left on another is from the question asked there.
+ */
+export function fromOf(source) {
+  if (source.file) return { what: called(source.file) };
+  if (source.kind === 'pdf') return { what: 'document' };
+  if (source.kind === 'picture') return { what: 'picture' };
+  if (source.kind === 'text') return { what: source.word ? 'document' : 'writing' };
+  const sites = [...new Set(linksIn(source).map(siteOf).filter(Boolean))];
+  return sites.length ? { what: 'page', sites: sites.slice(0, PAGES_MOST) } : { what: 'question' };
+}
+
+/** A web address's website, as people say it: "which.co.uk", with no "www.". Null if it is not one. */
+function siteOf(link) {
+  try {
+    return new URL(whole(link)).hostname.replace(/^www\./, '') || null;
+  } catch {
+    return null;
+  }
 }
 
 /** A web address as Claude is given it: one typed without its "https://" is given one, so that it can be fetched. */

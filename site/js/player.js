@@ -118,6 +118,33 @@ function fitSteps(steps) {
   }
 }
 
+/**
+ * Writes what a reel's end says (`end`, from endOf in reels.js: what it taught, and what it was made from) into `line`, in
+ * the room the reel's other words keep under its picture (`words`) and no more, so nothing under the picture moves as the
+ * reel opens or ends: both where they fit, or else what it taught alone, or else what it was made from alone. Room for both
+ * from the first would have moved everything under the picture as a reel began, on a page that waited for it (flow round
+ * 1216c, Kai). What it taught is in the reel's language (`lang`), as its writer wrote it.
+ */
+export function fitEnd(line, words, end, lang = null) {
+  if (!line?.isConnected || !end) return;
+  const ways = [[end.taught, end.from], [end.taught, ''], ['', end.from]].filter(([taught, from]) => taught || from);
+  const write = ([taught, from]) => {
+    const parts = [];
+    if (taught) parts.push(Object.assign(document.createElement('span'), { className: 'end-taught', textContent: taught }, lang ? { lang } : {}));
+    if (taught && from) parts.push(' ');
+    if (from) parts.push(Object.assign(document.createElement('span'), { className: 'end-from', textContent: from }));
+    line.replaceChildren(...parts);
+  };
+  if (!words.offsetWidth) { write(ways[0]); return; }   // not to be seen (a full screen has no words under its picture): fitted when it is
+  line.hidden = true;
+  const room = words.getBoundingClientRect().height;
+  line.hidden = false;
+  for (const way of ways) {
+    write(way);
+    if (line.getBoundingClientRect().height <= room + 0.5) return;
+  }
+}
+
 /** What a name the page gives while a reel is made is measured beside: a length, whose room is kept beside it though none shows yet (min-width, site.css). */
 const LENGTH_ROOM = '0:00';
 
@@ -630,13 +657,15 @@ export class ReelPlayer {
 
   /**
    * Which of the lines under the picture shows: the reel's opening words, the scene's, or STILL
-   * while a scene waits for Peter's line. At the end, none: the last scene's words stayed under
-   * a picture that had given way to the end (round 65, Priya). They keep their room all the same.
+   * while a scene waits for Peter's line. At the end, what the end says where the page knows it
+   * (show.end), or none: the last scene's words stayed under a picture that had given way to the
+   * end (round 65, Priya). They keep their room all the same.
    */
   showWords(state = this.player.state) {
     this.still = Boolean(state.playing && this.narrator.lastSource === 'waiting');
     if (this.still && !this.live.textContent.includes(STILL)) this.live.textContent = `${this.live.textContent} ${STILL}`.trim();   // told to a screen reader too, after the scene's name
-    const on = this.intro ? 0 : state.ended ? -1 : this.still && this.show.coming ? this.lines.length - 1 : state.index + 1;
+    const ended = state.ended ? (this.endLine ? this.lines.indexOf(this.endLine) : -1) : null;
+    const on = this.intro ? 0 : ended ?? (this.still && this.show.coming ? this.lines.length - 1 : state.index + 1);
     this.lines.forEach((p, i) => p.classList.toggle('on', i === on));
   }
 
@@ -794,13 +823,17 @@ export class ReelPlayer {
       // (and the wait's own words, setWords)
       const kept = this.show.waited ? [ROOM, STILL] : this.show.coming ? [STILL] : [];
       const own = [reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption))];
-      this.setWords([...own, ...this.held, ...kept], 0, all);
-      for (const p of this.lines.slice(own.length, own.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
+      // and what the reel's end says, where the page knows it (show.end: endOf in reels.js), after the last scene's words
+      const ending = this.show.end ? [''] : [];
+      this.setWords([...own, ...ending, ...this.held, ...kept], 0, all);
+      this.endLine = ending.length ? this.lines[own.length] : null;
+      this.endLine?.setAttribute('data-end', '');
+      for (const p of this.lines.slice(own.length + ending.length, own.length + ending.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
       this.holdCaption();
     }
     this.showWords(state);
     if (state.ended && !this.wasEnded) {
-      this.live.textContent = 'The end.';
+      this.live.textContent = this.endLine?.textContent ? `The end. ${this.endLine.textContent}` : 'The end.';
       this.played = false;   // played again, it is counted again
       this.tell('reelend');
       this.onEnd();
@@ -893,6 +926,7 @@ export class ReelPlayer {
    * again, moved everything under the picture down 37 pixels (round 112, 1280 x 800).
    */
   holdCaption() {
+    fitEnd(this.endLine, this.words, this.show?.end, this.show?.lang);
     const cap = this.title.parentElement, reel = this.show?.reel;
     cap.style.minHeight = '';
     cap.classList.remove('time-under');

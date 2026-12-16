@@ -7857,3 +7857,26 @@ they were not checked by speech-to-text this time.
 | The second scene of that reel as it played at Medium, the ion leaving the left battery: before (left), the drawing nobody had checked; now (right), the one drawn again once it was not named. |
 | --- |
 | ![Two pictures of a pixel-art scene: a phone in a gold ring above two batteries, One side and Other side. Left: a gold coin with a black plus over the left battery. Right: a red dot with a white plus inside thin rings and two blue dots, over the left battery.](log/v383-medium-waits-for-check.jpg) |
+
+### Version 384
+
+- **The end of a reel says what it taught, and what it was made from.** At the end of a reel made
+  here, its last picture gives way to "That is your reel." (or "The end." for whoever was sent
+  it), and the words under it went blank: every fresh reader who reached the end called it plain,
+  and one wanted "a one-line answer to keep" (flow round 1216c; decided under Pixel Reel's
+  go-ahead). Now the words under it say the one thing it taught, in six short words or so that
+  the writer adds beside the reel (`taught`, its own words in the reel's language), and, quieter,
+  what it was made from, which the service knows without asking Claude: "From your question.",
+  "From which.co.uk.", "From your document.", or to whoever was sent it "From a question.", and
+  for a reel that looked something up, the sites its search gave. "Purring doesn't always mean
+  happy. From your question." It takes only the room the reel's words already keep, so nothing
+  under the picture moves as the reel ends: where both do not fit, what it taught alone, else
+  where it is from alone (at 320 with the biggest letters, what it taught; in OpenDyslexic spaced
+  widest, where it is from). A screen reader hears it after "The end." An example, or a reel
+  made in a chat, ends as before. Marked by a fresh marker, before and now, at a 390 phone and a
+  1366 x 650 laptop: Clear 3 to 4, Delight 2 to 4, Polish 2 to 3, and Gwen, Tia and Jo would
+  each rather have now.
+
+| The end of a reel its visitor made: before (left two: a 390 x 844 phone, a 1366 x 650 laptop) and now (right two: the same sizes), each a different reel. |
+| --- |
+| ![Four pictures of a reel's end. Before, on a phone and a laptop: That is your reel., Send it and Make another over the picture, and under it the reel's name over blank words. Now, on a phone: under the name, Purring doesn't always mean happy. From your question. On a laptop: VAT registration starts above 90,000 pounds in twelve months. From your question.](log/v384-what-it-taught.jpg) |

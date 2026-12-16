@@ -550,6 +550,21 @@ Peter records. How far the writing has got is kept in memory only (`Reels.note`)
 A reel that was still being written when the service restarted is marked `failed`, since
 nothing would ever finish it.
 
+Once it is written, `play.json` also says what its end shows under its last picture (`endOf`
+in `site/js/reels.js`, written by `fitEnd` in `site/js/player.js`), in place of "That is your
+reel" alone, which every fresh reader called plain (flow round 1216c): `taught`, the one thing
+it teaches, a sentence of six short words that the writer adds beside `topic` (stage
+pictures only, so the cards are told as before; one over 80 letters is left out), and `from`,
+what it was made from, which the service knows without Claude (`fromOf` in
+`service/writer.mjs`): `{ what: 'question' }`, `{ what: 'page', sites }` (the websites only,
+never the address), `document`, `picture` or `writing`, never the visitor's own words. The page
+says it to whoever is looking ("From your question.", or "From a question." to whoever was
+sent it), and a reel that looked something up is from the sites its search gave (`checked`).
+A reel made again is from what the first was; a kept-ready reel handed out is from a question
+and says what it taught where its copy was made after this. Each is kept in the reel's status
+(`taught`, `from`). The end says both where they fit in the room the reel's words keep, else
+what it taught, else where it is from, so nothing under the picture moves.
+
 | Setting | Default | |
 | --- | --- | --- |
 | `PIXELREEL_TRY` | off | `1` switches it on. It also needs a credential for the Claude API, such as `ANTHROPIC_API_KEY`. |

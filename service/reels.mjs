@@ -143,6 +143,16 @@ function withChecked(raw, checked, language) {
   return { ...raw, scenes: [...raw.scenes.slice(0, -1), { ...last, ...said, caption: checkedLine(checked, language) }] };
 }
 
+/** The most letters the line a reel's end says it taught may have: one short sentence (the website writer is asked for six short words). */
+export const TAUGHT_MOST = 80;
+
+/** What the website's writer says a reel taught (`taught`), as its end says it: one line, or null where it gave none that will do. */
+export function taughtOf(taught) {
+  if (typeof taught !== 'string') return null;
+  const line = taught.replace(/\s+/g, ' ').trim();
+  return line && line.length <= TAUGHT_MOST ? line : null;
+}
+
 export class Reels {
   /**
    * @param {object} options
@@ -320,10 +330,12 @@ export class Reels {
    * to keep ready, saved.mjs): every visitor's reel is recorded before it. Throws a BusyError
    * if too many jobs are waiting.
    */
-  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false } = {}) {
+  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null } = {}) {
     if (this.queue.length >= this.maxQueue) throw new BusyError();
     const status = this.blank(title, 'writing');
     if (quiet) status.quiet = true;
+    // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
+    if (from) status.from = from;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
     // a reel made again, simpler or shorter: the one it was made from, for its page to lead back to (never part of a chain)
@@ -338,7 +350,7 @@ export class Reels {
    * Keeps a copy of ready reel `id` under `to` in the store, for adopt() to make reels of: what
    * it plays (its reel.json, recordings, picture and video) and nothing that is its own (its
    * status, its key, the notes it was made from). Gives what its status says of it, for whoever
-   * keeps the copy to hand back to adopt(): { title, scenes, seconds, topic, missing }. Null
+   * keeps the copy to hand back to adopt(): { title, scenes, seconds, topic, missing, taught }. Null
    * if it is not ready.
    */
   async lend(id, to) {
@@ -351,7 +363,7 @@ export class Reels {
       const bytes = await this.store.get(key);
       if (bytes) await this.store.put(`${to}/${name}`, bytes);
     }
-    return { title: status.title, scenes: status.scenes, seconds: status.seconds, ...(status.topic ? { topic: status.topic } : {}), ...(status.missing ? { missing: status.missing } : {}) };
+    return { title: status.title, scenes: status.scenes, seconds: status.seconds, ...(status.topic ? { topic: status.topic } : {}), ...(status.missing ? { missing: status.missing } : {}), ...(status.taught ? { taught: status.taught } : {}) };
   }
 
   /**
@@ -384,6 +396,9 @@ export class Reels {
     if (notes) await this.put(id, NOTES, JSON.stringify(notes.map(cutNote)));
     const noted = this.noted(status, raw, { how: 'a kept copy', topic: of?.topic ?? null, kept });
     if (of?.missing?.length) status.missing = of.missing;
+    // what it taught, as the copy's maker said; and it is from a question, as every reel handed out so is (saved.mjs)
+    if (taughtOf(of?.taught)) status.taught = taughtOf(of.taught);
+    status.from = { what: 'question' };
     await this.save(status);
     const key = owned ? await this.keyFor(id) : null;
     await this.book(id, noted);
@@ -451,14 +466,15 @@ export class Reels {
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
     // nor is "improves", which is the connector's: the writer reads of it in the guide, and now and then says it of a reel it is putting right
     // nor "checked", the website writer's word of what it looked up, and when (only the writer's: Claude's own is never passed on)
-    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'improves') || Object.hasOwn(given, 'checked') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
+    // nor "taught", the website writer's one line of what the reel teaches, which its end says (taughtOf): kept in its status
+    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'improves') || Object.hasOwn(given, 'checked') || Object.hasOwn(given, 'taught') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
     // stopped by whoever asked for it while it was written (DELETE, Stop on its page): nothing more is drawn for it
     if ((await this.status(id))?.state !== 'writing') {
       this.notes.delete(id);
       this.drafts.delete(id);
       return null;
     }
-    const { wishes = null, topic = null, general = null, checked: said = null, ...rest } = takes ? given : {};
+    const { wishes = null, topic = null, general = null, checked: said = null, taught = null, ...rest } = takes ? given : {};
     delete rest.improves;
     const checked = checkedOf(said);
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
@@ -481,6 +497,7 @@ export class Reels {
     if (drawing) written.drawing = drawing;
     if (general === true) written.general = true;
     if (checked) written.checked = checked;
+    if (taughtOf(taught)) written.taught = taughtOf(taught);
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null });
     await this.save(written);

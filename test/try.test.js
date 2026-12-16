@@ -167,9 +167,9 @@ describe('what a visitor asks for', () => {
     assert.match(DOCX_WORDS, /^Harbour Lettings\n.*\nNow \| £950 a month\n.*\n- Pay the new rent from 1 March\.\n/s);
     // by itself, whatever it is called, it is some writing to explain, as if its words had been pasted
     for (const type of ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/octet-stream', undefined]) {
-      assert.deepEqual(sourceOf(type, DOCX), { kind: 'text', text: DOCX_WORDS }, type);
+      assert.deepEqual(sourceOf(type, DOCX), { kind: 'text', text: DOCX_WORDS, word: true }, type);
     }
-    assert.deepEqual(sourceOf('application/json', json({ file: clip(DOCX), language: 'french' })), { kind: 'text', text: DOCX_WORDS, language: 'french', narrator: undefined });
+    assert.deepEqual(sourceOf('application/json', json({ file: clip(DOCX), language: 'french' })), { kind: 'text', text: DOCX_WORDS, word: true, language: 'french', narrator: undefined });
     // with notes, or on a reel, it is the document they are about, as a PDF is
     assert.deepEqual(sourceOf('application/json', json({ notes: ['When must I answer?'], file: clip(DOCX) })),
       { kind: 'notes', notes: ['When must I answer?'], file: docx, language: undefined, narrator: undefined });
@@ -326,6 +326,8 @@ describe('the writer', () => {
     assert.doesNotMatch(toldOf(client.asked[0]), /Today is|December/);
     assert.equal(writerOf({ client, now: () => at }).made.told, write.made.told, 'so the reels kept ready (saved.mjs) are not made again every day');
     assert.match(toldOf(client.asked[0]), /"general" to the reel: true only if anybody at all could have asked for this reel and been shown it, at any time, .*and nothing it says depends on what day it is\./, 'a reel that counts the days to Christmas is not kept for whoever asks next week');
+    // and the one thing it teaches, for its end to say (endOf, site/js/reels.js)
+    assert.match(toldOf(client.asked[0]), /\n- Add "taught" to the reel: the one thing it teaches, as one plain sentence of at most six short words that the visitor could repeat to a friend, .*It is shown when the reel ends, in the reel's language, on a phone's narrow screen\.$/m);
   });
 
   it('says how far Claude has got, as it writes', async () => {
@@ -1207,6 +1209,34 @@ describe('make it right here, over HTTP', () => {
   };
   const playOf = async (id, ask = '') => (await fetch(`${local}/r/${id}/play.json${ask}`)).json();
 
+  it("keeps for a reel's end what it taught, in its writer's words, and what it was made from, as the service knows it", async () => {
+    // every marker who saw a reel's end called it plain, and one wanted "a one-line answer to keep" (flow round 1216c)
+    answers = [{ ...tea, taught: '  Hot water   pulls the tea out faster. ' }];
+    const asked = await outcome(await ask('why does tea brew faster in hot water'));
+    assert.deepEqual([asked.taught, asked.from], ['Hot water pulls the tea out faster.', { what: 'question' }]);
+    const play = await playOf(asked.id);
+    assert.deepEqual([play.taught, play.from], ['Hot water pulls the tea out faster.', { what: 'question' }], 'for its page');
+    // a page, by its website and never its address; writing, a document or a picture, by what it is and never its words
+    const made = async (res) => { const status = await outcome(res); return [status.from, status.taught]; };
+    answers = [{ ...tea, taught: 'Kettles all boil alike.' }];
+    assert.deepEqual(await made(await ask('which kettle? https://www.which.co.uk/reviews/kettles/article/how-to-buy and https://kettles.example/a?b=1')),
+      [{ what: 'page', sites: ['which.co.uk', 'kettles.example'] }, 'Kettles all boil alike.']);
+    assert.deepEqual((await made(await give('application/json', JSON.stringify({ text: 'Dear Sam,\n\nYour bill is due.' }))))[0], { what: 'writing' });
+    assert.deepEqual((await made(await give('application/pdf', PDF)))[0], { what: 'document' });
+    assert.deepEqual((await made(await give('application/vnd.openxmlformats-officedocument.wordprocessingml.document', DOCX)))[0], { what: 'document' }, 'a Word document is its words, but still a document');
+    assert.deepEqual((await made(await give('image/jpeg', JPEG)))[0], { what: 'picture' });
+    // a line too long to be one, or none at all, is left out, and the reel is made all the same
+    for (const taught of ['That '.repeat(20), 7, '   ']) {
+      answers = [{ ...tea, taught }];
+      const status = await outcome(await ask('why is tea brown'));
+      assert.deepEqual([status.state, status.taught], ['ready', undefined]);
+    }
+    // the same reel made again, simpler, is from what the first was, and says what it teaches as it is written now
+    answers = [{ ...tea, taught: 'Heat makes tea quicker.' }];
+    const again = await made(await give('application/json', JSON.stringify({ again: asked.id, how: 'simpler' })));
+    assert.deepEqual(again, [{ what: 'question' }, 'Heat makes tea quicker.']);
+  });
+
   it('says what a reel that looked something up checked, and when: in its last caption, and under it on its page, with links', async () => {
     const checked = { on: '2026-12-12', from: [{ site: 'Sky Sports', url: 'https://www.skysports.com/football-scores-fixtures' }, { site: 'LiveScore', url: 'https://www.livescore.com/en/football/?a=1&b=<2>' }] };
     const scores = { ...tea, title: 'Scores today', scenes: [tea.scenes[0], { title: 'Check live', caption: 'From BBC Sport.', picture: { type: 'big', text: 'LIVE' } }] };
@@ -1355,7 +1385,7 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(calls.at(-1)[0], { kind: 'picture', type: 'image/jpeg', data: JPEG.toString('base64'), language: null, narrator: null });
     // a Word document is its words, as if they had been pasted
     assert.equal((await give('application/vnd.openxmlformats-officedocument.wordprocessingml.document', DOCX)).status, 200);
-    assert.deepEqual(calls.at(-1)[0], { kind: 'text', text: DOCX_WORDS, language: null, narrator: null });
+    assert.deepEqual(calls.at(-1)[0], { kind: 'text', text: DOCX_WORDS, word: true, language: null, narrator: null });
     await server.written();
     await reels.idle();
   });
