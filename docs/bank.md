@@ -188,6 +188,16 @@ half of the names asked for in a round came back known, so another round cost mo
 added. 267 names are left out for good (`bank/tried.jsonl`), and the other 1,718 are drawn
 when a visitor's reel first needs one, by the service ("When the bank has no picture").
 
+On 16 Dec 2026 the lists took 2,071 more names, in three more groups (`gear`, `landmarks`,
+`myth`), and more words for 875 names they had, from a study of what a thousand real
+questions (searches, school lessons, letters and bills, the most read pages) need drawn; Olly
+chose to take them all, and to draw them most wanted first. Left out of them: 33 that are the
+player's own things by another name (a television is its `tv`, a speech bubble its `speech`
+icon, a bicycle its `bike`), 16 that are people or would show a person's skin (a witch, a
+mermaid), and 7 that were a listed thing again, which gave it their words. The bank finds
+the player's own things only by their own names, so "television" is still a card; knowing
+other names for them is a change to `fill`, not to the lists.
+
     npm run bank -- list proposed/animals-land.jsonl  # add names to the lists, or words to a listed name
     npm run bank -- todo                              # each group: listed, drawn, left
     npm run bank -- brief --group animals-land        # the brief, and the next names to draw

@@ -1,18 +1,18 @@
-{"name":"hammer","says":"a hammer","words":["claw hammer"]}
-{"name":"saw","says":"a hand saw","words":["hand saw","wood saw"]}
+{"name":"hammer","says":"a hammer","words":["claw hammer","flat hammer"]}
+{"name":"saw","says":"a hand saw","words":["hand saw","wood saw","carpenters saw","carpentry saw","crosscut saw"]}
 {"name":"drill","says":"a power drill","words":["power drill","electric drill","cordless drill"]}
 {"name":"screw","says":"a screw","words":["wood screw"]}
 {"name":"nail","says":"a nail for hammering in","words":["metal nail","iron nail"]}
-{"name":"brick","says":"a brick","words":["house brick"]}
-{"name":"plank","says":"a plank of wood","words":["wooden plank","plank of wood","wooden board"]}
-{"name":"paint-tin","says":"a tin of paint","words":["tin of paint","paint can","paint pot","pot of paint"]}
+{"name":"brick","says":"a brick","words":["house brick","block brick","brick pile","clay brick"]}
+{"name":"plank","says":"a plank of wood","words":["wooden plank","plank of wood","wooden board","packed planks","wood plank"]}
+{"name":"paint-tin","says":"a tin of paint","words":["tin of paint","paint can","paint pot","pot of paint","paint bucket","paint"]}
 {"name":"wheelbarrow","says":"a wheelbarrow","words":["barrow"]}
-{"name":"spade","says":"a spade","words":["garden spade","digging spade"]}
+{"name":"spade","says":"a spade","words":["garden spade","digging spade","trench spade"]}
 {"name":"hose","says":"a garden hose","words":["garden hose","hosepipe"]}
-{"name":"tape-measure","says":"a tape measure","words":["measuring tape"]}
+{"name":"tape-measure","says":"a tape measure","words":["measuring tape","measure tape"]}
 {"name":"hard-hat","says":"a hard hat","words":["safety helmet","builders helmet","site helmet"]}
 {"name":"screwdriver","says":"a screwdriver","words":[]}
-{"name":"pliers","says":"a pair of pliers","words":[]}
+{"name":"pliers","says":"a pair of pliers","words":["plyers"]}
 {"name":"adjustable-spanner","says":"an adjustable spanner","words":["adjustable wrench","shifting spanner","wrench"]}
 {"name":"spirit-level","says":"a spirit level","words":["level","bubble level"]}
 {"name":"paint-roller","says":"a paint roller","words":["roller"]}
@@ -24,12 +24,12 @@
 {"name":"rake","says":"a garden rake","words":["garden rake","leaf rake"]}
 {"name":"shovel","says":"a shovel","words":[]}
 {"name":"garden-fork","says":"a garden fork","words":["digging fork"]}
-{"name":"garden-trowel","says":"a garden trowel","words":["hand trowel","trowel"]}
+{"name":"garden-trowel","says":"a garden trowel","words":["hand trowel","trowel","bricklayer trowel"]}
 {"name":"secateurs","says":"a pair of secateurs","words":["pruners","pruning shears","garden clippers"]}
-{"name":"garden-shears","says":"a pair of garden shears","words":["shears","hedge shears","hedge clippers"]}
-{"name":"axe","says":"an axe","words":["ax","wood axe","hatchet"]}
-{"name":"chisel","says":"a chisel","words":["wood chisel"]}
-{"name":"mallet","says":"a mallet","words":["wooden mallet","rubber mallet"]}
+{"name":"garden-shears","says":"a pair of garden shears","words":["shears","hedge shears","hedge clippers","gardening shears"]}
+{"name":"axe","says":"an axe","words":["ax","wood axe","hatchet","axe in log","axe in stump","battered axe"]}
+{"name":"chisel","says":"a chisel","words":["wood chisel","cold chisel"]}
+{"name":"mallet","says":"a mallet","words":["wooden mallet","rubber mallet","stake hammer","rubber hammer"]}
 {"name":"sledgehammer","says":"a sledgehammer","words":[]}
 {"name":"crowbar","says":"a crowbar","words":["pry bar","jemmy","wrecking bar"]}
 {"name":"pickaxe","says":"a pickaxe","words":["pick","pickax"]}
@@ -45,24 +45,24 @@
 {"name":"wire-brush","says":"a wire brush","words":[]}
 {"name":"pipe-wrench","says":"a pipe wrench","words":["plumbers wrench","monkey wrench"]}
 {"name":"socket-wrench","says":"a socket wrench","words":["ratchet","socket spanner","ratchet spanner"]}
-{"name":"hex-key","says":"a hex key","words":["hexagon key","flat pack key"]}
+{"name":"hex-key","says":"a hex key","words":["hexagon key","flat pack key","allen key","allen wrench","hex wrench"]}
 {"name":"metal-bolt","says":"a metal bolt","words":["threaded bolt","machine bolt"]}
 {"name":"metal-nut","says":"a metal nut","words":["hex nut"]}
-{"name":"metal-washer","says":"a flat metal washer","words":["washer ring","flat washer"]}
+{"name":"metal-washer","says":"a flat metal washer","words":["washer ring","flat washer","washer"]}
 {"name":"rubber-washer","says":"a small rubber ring that seals a tap","words":["tap washer","o ring","rubber seal"]}
 {"name":"wall-plug","says":"a wall plug for a screw","words":["wall anchor","screw plug"]}
 {"name":"hook","says":"a metal hook that screws into a wall","words":["screw hook","cup hook"]}
 {"name":"hinge","says":"a hinge","words":["door hinge"]}
-{"name":"door-handle","says":"a door handle","words":["doorknob"]}
+{"name":"door-handle","says":"a door handle","words":["doorknob","knob","knobs","round knob"]}
 {"name":"latch","says":"a latch","words":["door latch","gate latch","sliding bolt"]}
-{"name":"shelf-bracket","says":"a shelf bracket","words":["bracket","angle bracket"]}
+{"name":"shelf-bracket","says":"a shelf bracket","words":["bracket","angle bracket","parentheses","brackets","wall bracket"]}
 {"name":"string","says":"a ball of string","words":["ball of string","twine","garden twine"]}
 {"name":"cable-tie","says":"a cable tie","words":["zip tie","tie wrap"]}
 {"name":"duct-tape","says":"a roll of strong sticky tape","words":["gaffer tape","roll of tape"]}
 {"name":"oil-can","says":"an oil can","words":["oiler"]}
 {"name":"spray-can","says":"a spray can","words":["aerosol","aerosol can","spray paint","spray paint can"]}
 {"name":"drill-bit","says":"a drill bit","words":[]}
-{"name":"circular-saw","says":"a circular saw","words":["power saw","buzz saw"]}
+{"name":"circular-saw","says":"a circular saw","words":["power saw","buzz saw","rotary saw"]}
 {"name":"electric-jigsaw","says":"an electric jigsaw for cutting curves","words":["power jigsaw"]}
 {"name":"electric-sander","says":"an electric sander","words":["sander","power sander","orbital sander"]}
 {"name":"angle-grinder","says":"an angle grinder","words":["grinder","disc cutter"]}
@@ -70,7 +70,7 @@
 {"name":"table-saw","says":"a table saw","words":["bench saw","saw bench"]}
 {"name":"lathe","says":"a lathe","words":[]}
 {"name":"nail-gun","says":"a nail gun","words":["nailer"]}
-{"name":"staple-gun","says":"a staple gun","words":[]}
+{"name":"staple-gun","says":"a staple gun","words":["stapler pneumatic"]}
 {"name":"glue-gun","says":"a glue gun","words":["hot glue gun"]}
 {"name":"sealant-gun","says":"a sealant gun","words":["caulking gun","mastic gun","silicone gun"]}
 {"name":"soldering-iron","says":"a soldering iron","words":[]}
@@ -96,22 +96,22 @@
 {"name":"tile-cutter","says":"a tile cutter","words":[]}
 {"name":"plastering-trowel","says":"a plasterer's flat trowel","words":["plasterers trowel","plastering float"]}
 {"name":"breeze-block","says":"a breeze block","words":["concrete block","cinder block"]}
-{"name":"cement-bag","says":"a bag of cement","words":["bag of cement","sack of cement"]}
+{"name":"cement-bag","says":"a bag of cement","words":["bag of cement","sack of cement","concrete bag"]}
 {"name":"sand-pile","says":"a pile of builder's sand","words":["pile of sand","heap of sand","builders sand"]}
 {"name":"paving-slab","says":"a paving slab","words":["paving stone","flagstone","patio slab"]}
 {"name":"roof-tile","says":"a roof tile","words":["roofing tile"]}
-{"name":"wall-tile","says":"a wall tile","words":["ceramic tile","bathroom tile","tile"]}
-{"name":"wooden-beam","says":"a wooden beam","words":["beam","joist","timber beam"]}
+{"name":"wall-tile","says":"a wall tile","words":["ceramic tile","bathroom tile","tile","square tile"]}
+{"name":"wooden-beam","says":"a wooden beam","words":["beam","joist","timber beam","wood beam"]}
 {"name":"plywood-sheet","says":"a sheet of plywood","words":["plywood","sheet of plywood"]}
-{"name":"plasterboard","says":"a sheet of plasterboard","words":["drywall"]}
-{"name":"insulation-roll","says":"a roll of loft insulation","words":["loft insulation","roll of insulation"]}
+{"name":"plasterboard","says":"a sheet of plasterboard","words":["drywall","drywall sheet"]}
+{"name":"insulation-roll","says":"a roll of loft insulation","words":["loft insulation","roll of insulation","insulation"]}
 {"name":"glass-pane","says":"a pane of glass","words":["pane of glass","sheet of glass","window pane"]}
 {"name":"steel-girder","says":"a steel girder","words":["girder","steel beam","i beam"]}
 {"name":"floorboard","says":"a floorboard","words":[]}
 {"name":"corrugated-iron","says":"a sheet of corrugated iron","words":["corrugated sheet","tin roof sheet"]}
 {"name":"wire-mesh","says":"a piece of wire mesh","words":["chicken wire","wire netting"]}
-{"name":"barbed-wire","says":"a length of barbed wire","words":["barbwire"]}
-{"name":"fence-post","says":"a fence post","words":["wooden post"]}
+{"name":"barbed-wire","says":"a length of barbed wire","words":["barbwire","barbed coil"]}
+{"name":"fence-post","says":"a fence post","words":["wooden post","timber post"]}
 {"name":"rubble","says":"a pile of rubble","words":["pile of rubble","debris","wreckage"]}
 {"name":"sawhorse","says":"a sawhorse","words":["trestle"]}
 {"name":"brick-trowel","says":"a bricklayer's trowel","words":["bricklaying trowel","builders trowel"]}
@@ -132,19 +132,92 @@
 {"name":"leaf-blower","says":"a leaf blower","words":[]}
 {"name":"garden-cane","says":"a bamboo garden cane","words":["bamboo cane","plant stake"]}
 {"name":"compost-bag","says":"a bag of compost","words":["bag of compost","sack of compost"]}
-{"name":"scythe","says":"a scythe","words":[]}
+{"name":"scythe","says":"a scythe","words":["reaper scythe"]}
 {"name":"sickle","says":"a sickle","words":[]}
-{"name":"safety-goggles","says":"a pair of safety goggles","words":["goggles","safety glasses","eye protection"]}
+{"name":"safety-goggles","says":"a pair of safety goggles","words":["goggles","safety glasses","eye protection","eye shield","protection glasses","steampunk goggles","dark goggles"]}
 {"name":"ear-defenders","says":"a pair of ear defenders","words":["ear protectors"]}
 {"name":"dust-mask","says":"a dust mask","words":["filter mask"]}
-{"name":"work-gloves","says":"a pair of work gloves","words":["safety gloves","gardening gloves"]}
-{"name":"hi-vis-vest","says":"a hi-vis vest","words":["high visibility vest","hi vis jacket","safety vest","reflective vest"]}
+{"name":"work-gloves","says":"a pair of work gloves","words":["safety gloves","gardening gloves","thick gloves"]}
+{"name":"hi-vis-vest","says":"a hi-vis vest","words":["high visibility vest","hi vis jacket","safety vest","reflective vest","high vis coat","high vis jacket","high vis vest","reflective jacket"]}
 {"name":"safety-boots","says":"a pair of safety boots","words":["work boots","steel toe boots","steel toe cap boots"]}
 {"name":"knee-pads","says":"a pair of knee pads","words":[]}
 {"name":"safety-harness","says":"a safety harness","words":["harness","fall harness"]}
 {"name":"respirator","says":"a respirator mask with filters","words":["breathing mask"]}
 {"name":"welding-mask","says":"a welding mask","words":["welding helmet","welders mask"]}
-{"name":"fire-extinguisher","says":"a fire extinguisher","words":[]}
+{"name":"fire-extinguisher","says":"a fire extinguisher","words":["extinguisher"]}
 {"name":"fire-blanket","says":"a fire blanket","words":[]}
 {"name":"safety-barrier","says":"a safety barrier","words":["barrier","roadworks barrier"]}
 {"name":"hazard-tape","says":"a strip of hazard tape","words":["barrier tape","warning tape","caution tape"]}
+{"name":"air-compressor","says":"a tank with a motor and hose that squashes air","words":["compressor"]}
+{"name":"air-hose","says":"a coiled hose with a metal nozzle for blowing air","words":["air line","air tube","breathing tube"]}
+{"name":"anvil","says":"a heavy iron anvil with a pointed end","words":["anvil impact"]}
+{"name":"bee-smoker","says":"a metal can with bellows that puffs smoke to calm bees","words":["beekeeper smoker","hive smoker"]}
+{"name":"bellows","says":"some bellows with two handles that puff air at a fire","words":["fire bellows"]}
+{"name":"cement-bucket","says":"a bucket full of wet grey cement","words":["bucket of cement"]}
+{"name":"chain","says":"a chain of linked metal rings","words":["chains"]}
+{"name":"chimney-brush","says":"a round bristly brush on a long rod","words":["sweeps brush"]}
+{"name":"chopping-block","says":"a thick tree stump for chopping wood on","words":[]}
+{"name":"clippers","says":"some electric clippers for cutting hair short","words":["hair clippers"]}
+{"name":"combination-lock","says":"a padlock with a dial of numbers","words":["dial padlock","combination padlock"]}
+{"name":"concrete-slab","says":"a thick flat grey block of concrete","words":["cement slab"]}
+{"name":"crosshead-screw","says":"a screw with a cross shaped slot in its head","words":["cross screw","phillips screw"]}
+{"name":"detonator","says":"a box with a plunger handle for setting off a blast","words":["blasting box","plunger box"]}
+{"name":"dog-whistle","says":"a slim silver whistle for calling a dog","words":[]}
+{"name":"dowel","says":"a short round wooden peg","words":["wooden dowel","dowel rod","wooden peg"]}
+{"name":"dye-vat","says":"a big tub of coloured dye with cloth in it","words":["dyeing vat","dye tub"]}
+{"name":"dynamite","says":"some red sticks of dynamite with a fuse","words":["sticks of dynamite"]}
+{"name":"fertiliser-bag","says":"a big sack of fertiliser with a leaf on it","words":["fertilizer bag","bag of fertiliser"]}
+{"name":"fire-axe","says":"a red axe with a pick on the back","words":["fire ax","firefighter axe"]}
+{"name":"flathead-screw","says":"a screw with one straight slot in its head","words":["slotted screw"]}
+{"name":"garden-cart","says":"a small garden cart with wheels and a pull handle","words":["lawn cart"]}
+{"name":"gauge","says":"a round dial with a needle pointing to a mark","words":["measuring gauge"]}
+{"name":"hammer-and-nails","says":"a hammer beside some nails","words":["hammer nails"]}
+{"name":"hammer-and-pick","says":"a hammer and a pickaxe crossed over","words":[]}
+{"name":"hammer-and-spanner","says":"a hammer and a spanner crossed over","words":["hammer and wrench"]}
+{"name":"hex-screw","says":"a screw with a six sided hole in its head","words":["hex socket screw","allen screw"]}
+{"name":"honeycomb-frame","says":"a wooden frame full of golden honeycomb","words":["honey frame","beehive frame"]}
+{"name":"hose-spray","says":"a hose end squirting a fan of water","words":["hose sprayer","hose spray gun"]}
+{"name":"hydraulic-press","says":"a heavy machine that pushes down to squash things flat","words":[]}
+{"name":"laser-cutter","says":"a machine cutting a sheet with a thin red beam","words":["laser cutting machine"]}
+{"name":"lasso","says":"a rope with a big loop for catching cattle","words":["lariat"]}
+{"name":"litter-picker","says":"a long stick with a trigger and a grabber for rubbish","words":["litter grabber"]}
+{"name":"lock-pick","says":"some thin bent metal tools in a keyhole","words":["lockpicks"]}
+{"name":"machete","says":"a long wide blade with a short handle","words":[]}
+{"name":"machine","says":"a metal box with cogs, dials and levers","words":[]}
+{"name":"metal-bar","says":"a straight grey bar of metal","words":["steel bar","iron bar"]}
+{"name":"metal-rod","says":"a long thin round stick of metal","words":["iron rod","steel rod"]}
+{"name":"metal-sheet","says":"a thin flat shiny piece of metal","words":["metal plate","sheet metal","sheet of metal"]}
+{"name":"milk-bucket","says":"a metal bucket full of fresh milk","words":["milking bucket","milk pail"]}
+{"name":"milk-churn","says":"a tall metal milk churn with a lid","words":["milk can"]}
+{"name":"moisture-meter","says":"a hand held gadget with two prongs that checks for damp","words":["damp meter","moisture tester"]}
+{"name":"net","says":"a net of knotted criss-cross string","words":[]}
+{"name":"nozzle","says":"a narrow tip that squirts liquid or air out","words":[]}
+{"name":"nut-and-bolt","says":"a metal bolt with a six-sided nut on it","words":[]}
+{"name":"pegboard","says":"a board full of holes with tools hung on pegs","words":[]}
+{"name":"penknife","says":"a red pocket knife with its blades folded out","words":["pocketknife","swiss army knife"]}
+{"name":"pincers","says":"some pincers with round jaws for pulling out nails","words":[]}
+{"name":"pipe-joint","says":"a pipe fitting shaped like the letter T","words":["tee pipe","t joint"]}
+{"name":"pole","says":"a long straight round pole","words":[]}
+{"name":"reel","says":"a round reel with line wound around it","words":["spool","plastic spool"]}
+{"name":"rivet","says":"a short metal pin with a round head that joins metal","words":[]}
+{"name":"rock-hammer","says":"a small hammer with a pointed pick for breaking rocks","words":["geology hammer","geological hammer"]}
+{"name":"rope","says":"a coil of thick twisted rope","words":["rope coil","nylon rope"]}
+{"name":"safety-ruler","says":"a metal ruler with a raised guard to protect fingers","words":["safety rule","cutting ruler"]}
+{"name":"saw-blade","says":"a round metal saw blade with sharp teeth","words":["circular sawblade"]}
+{"name":"sawdust","says":"a little pile of tiny wood crumbs","words":["wood dust"]}
+{"name":"shepherds-crook","says":"a long wooden stick with a hooked top","words":["crook","wooden staff"]}
+{"name":"spray-nozzle","says":"a small tip that sprays a fine mist","words":["spray tip","sprayer nozzle"]}
+{"name":"stake","says":"a wooden post with a pointed end","words":["wooden stake","wood stake"]}
+{"name":"star-screw","says":"a screw with a star shaped hole in its head","words":["torx screw"]}
+{"name":"suction-hose","says":"a thick ribbed hose that sucks things up","words":["vacuum hose"]}
+{"name":"temperature-gauge","says":"a round dial with a needle showing how hot it is","words":["temperature dial","temp gauge"]}
+{"name":"ticket-punch","says":"a hand tool that clips a hole in a ticket","words":[]}
+{"name":"timber","says":"a stack of cut wooden planks","words":["lumber"]}
+{"name":"tool-bag","says":"a sturdy bag with tools poking out","words":[]}
+{"name":"tyre-lever","says":"a flat-ended metal lever for taking off tyres","words":["tire iron","tire lever"]}
+{"name":"voltage-tester","says":"a screwdriver-like tool that lights up to find electricity","words":[]}
+{"name":"water-jet","says":"a strong thin stream of water shooting out","words":["jet of water"]}
+{"name":"watering-pipe","says":"a pipe with little holes dripping water on plants","words":["irrigation pipe"]}
+{"name":"whip","says":"a long curling leather whip with a handle","words":[]}
+{"name":"wine-press","says":"a wooden tub with a big screw that squashes grapes","words":["grape press"]}
+{"name":"wrecking-ball","says":"a heavy iron ball swinging on a chain","words":[]}

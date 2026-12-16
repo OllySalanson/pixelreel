@@ -1,76 +1,76 @@
-{"name":"tyrannosaurus","says":"a tyrannosaurus","words":["t rex","tyrannosaurus rex"]}
-{"name":"triceratops","says":"a triceratops","words":[]}
+{"name":"tyrannosaurus","says":"a tyrannosaurus","words":["t rex","tyrannosaurus rex","dinosaur rex"]}
+{"name":"triceratops","says":"a triceratops","words":["triceratops head"]}
 {"name":"stegosaurus","says":"a stegosaurus","words":[]}
-{"name":"diplodocus","says":"a diplodocus","words":[]}
+{"name":"diplodocus","says":"a diplodocus","words":["sauropod"]}
 {"name":"velociraptor","says":"a velociraptor","words":[]}
-{"name":"pterodactyl","says":"a pterodactyl, a flying reptile","words":[]}
+{"name":"pterodactyl","says":"a pterodactyl, a flying reptile","words":["pterodactylus"]}
 {"name":"brachiosaurus","says":"a brachiosaurus","words":[]}
 {"name":"ankylosaurus","says":"an ankylosaurus with its club tail","words":[]}
 {"name":"spinosaurus","says":"a spinosaurus with a sail on its back","words":[]}
-{"name":"plesiosaur","says":"a plesiosaur, a long-necked sea reptile","words":["plesiosaurus"]}
-{"name":"dinosaur-skeleton","says":"a dinosaur skeleton in a museum","words":["dinosaur bones","dinosaur fossil"]}
+{"name":"plesiosaur","says":"a plesiosaur, a long-necked sea reptile","words":["plesiosaurus","sea reptile","marine reptile"]}
+{"name":"dinosaur-skeleton","says":"a dinosaur skeleton in a museum","words":["dinosaur bones","dinosaur fossil","sauropod skeleton"]}
 {"name":"dinosaur-egg","says":"a dinosaur egg hatching","words":[]}
 {"name":"mammoth","says":"a woolly mammoth","words":["woolly mammoth","wooly mammoth"]}
-{"name":"sabre-tooth-cat","says":"a sabre-toothed cat","words":["sabre toothed tiger","saber toothed tiger","sabretooth","smilodon"]}
+{"name":"sabre-tooth-cat","says":"a sabre-toothed cat","words":["sabre toothed tiger","saber toothed tiger","sabretooth","smilodon","saber tooth","saber toothed cat head"]}
 {"name":"trilobite","says":"a trilobite","words":[]}
-{"name":"pyramid","says":"an Egyptian pyramid","words":["egyptian pyramid"]}
-{"name":"mummy","says":"an Egyptian mummy","words":["egyptian mummy"]}
+{"name":"pyramid","says":"an Egyptian pyramid","words":["egyptian pyramid","great pyramid"]}
+{"name":"mummy","says":"an Egyptian mummy","words":["egyptian mummy","mummy head"]}
 {"name":"sarcophagus","says":"a painted mummy case","words":["mummy case","egyptian coffin"]}
-{"name":"sphinx","says":"a sphinx statue","words":[]}
+{"name":"sphinx","says":"a sphinx statue","words":["egyptian sphinx","greek sphinx"]}
 {"name":"pharaoh-mask","says":"a pharaoh's golden mask","words":["pharaohs mask","golden death mask"]}
 {"name":"hieroglyphs","says":"a row of Egyptian hieroglyphs","words":["hieroglyphics","hieroglyph"]}
 {"name":"stone-axe","says":"a stone hand axe","words":["hand axe","flint axe","stone age axe"]}
 {"name":"cave-painting","says":"a cave painting of animals","words":["cave art","rock painting"]}
-{"name":"spear","says":"a spear","words":[]}
+{"name":"spear","says":"a spear","words":["barbed spear","stone spear","thrown spear"]}
 {"name":"bow-and-arrow","says":"a bow and arrow","words":["archery bow"]}
 {"name":"amphora","says":"an amphora","words":["greek vase","roman jar"]}
-{"name":"stone-column","says":"a stone column","words":["greek column","roman column"]}
+{"name":"stone-column","says":"a stone column","words":["greek column","roman column","ancient columns"]}
 {"name":"roman-helmet","says":"a Roman soldier's helmet","words":["legionary helmet","centurion helmet"]}
 {"name":"roman-shield","says":"a Roman soldier's curved shield","words":["legionary shield","scutum"]}
 {"name":"chariot","says":"a chariot","words":["roman chariot","war chariot"]}
-{"name":"oil-lamp","says":"an ancient oil lamp","words":["clay lamp","roman lamp"]}
-{"name":"longship","says":"a Viking longship","words":["viking longship","viking ship","longboat","viking boat"]}
-{"name":"viking-helmet","says":"a Viking helmet","words":[]}
+{"name":"oil-lamp","says":"an ancient oil lamp","words":["clay lamp","roman lamp","kerosene lamp","kerosine lamp","oil lantern"]}
+{"name":"longship","says":"a Viking longship","words":["viking longship","viking ship","longboat","viking boat","drakkar"]}
+{"name":"viking-helmet","says":"a Viking helmet","words":["horned helmet","horned helm"]}
 {"name":"round-shield","says":"a round wooden shield","words":["viking shield"]}
-{"name":"knights-helmet","says":"a knight's helmet","words":["knight helmet","medieval helmet"]}
-{"name":"sword","says":"a sword","words":[]}
-{"name":"suit-of-armour","says":"a suit of armour","words":["knights armour","armour","suit of armor","armor"]}
-{"name":"castle-gate","says":"a castle gate with its portcullis","words":["portcullis","castle gatehouse","gatehouse"]}
-{"name":"catapult","says":"a siege catapult","words":["siege catapult","mangonel"]}
-{"name":"cannon","says":"an old cannon","words":[]}
-{"name":"throne","says":"a throne","words":[]}
-{"name":"scroll","says":"a scroll","words":["parchment scroll","parchment","rolled parchment","paper scroll"]}
+{"name":"knights-helmet","says":"a knight's helmet","words":["knight helmet","medieval helmet","black knight helm","visored helm"]}
+{"name":"sword","says":"a sword","words":["ancient sword","broadsword","handed sword","piercing sword","pointy sword","rusty sword","shining sword","short sword"]}
+{"name":"suit-of-armour","says":"a suit of armour","words":["knights armour","armour","suit of armor","armor","layered armor","leather armor","spiked armor","armour and cloak"]}
+{"name":"castle-gate","says":"a castle gate with its portcullis","words":["portcullis","castle gatehouse","gatehouse","medieval gate","portculis"]}
+{"name":"catapult","says":"a siege catapult","words":["siege catapult","mangonel","slingshot"]}
+{"name":"cannon","says":"an old cannon","words":["cannon shot","pirate cannon"]}
+{"name":"throne","says":"a throne","words":["stone throne","throne king"]}
+{"name":"scroll","says":"a scroll","words":["parchment scroll","parchment","rolled parchment","paper scroll","scroll unfurled","tied scroll","old scroll","treaty scroll"]}
 {"name":"quill-and-ink","says":"a quill pen and ink pot","words":["quill and inkwell","feather pen and ink"]}
-{"name":"treasure-chest","says":"a treasure chest","words":["chest of gold","pirate chest"]}
+{"name":"treasure-chest","says":"a treasure chest","words":["chest of gold","pirate chest","locked chest","golden chest","money chest"]}
 {"name":"treasure-map","says":"a treasure map","words":["pirate map"]}
-{"name":"pirate-flag","says":"a pirate flag","words":["jolly roger","skull and crossbones flag"]}
+{"name":"pirate-flag","says":"a pirate flag","words":["jolly roger","skull and crossbones flag","skull flag"]}
 {"name":"spinning-wheel","says":"a spinning wheel","words":[]}
 {"name":"steam-engine","says":"an old steam engine with a flywheel","words":["stationary steam engine"]}
-{"name":"penny-farthing","says":"a penny-farthing","words":["high wheeler"]}
+{"name":"penny-farthing","says":"a penny-farthing","words":["high wheeler","velocipede"]}
 {"name":"gramophone","says":"a gramophone with its horn","words":["phonograph","wind up gramophone"]}
-{"name":"old-telephone","says":"an old telephone with a dial","words":["rotary phone","rotary telephone","dial telephone","old phone"]}
-{"name":"typewriter","says":"a typewriter","words":[]}
-{"name":"printing-press","says":"an early printing press","words":["hand press"]}
+{"name":"old-telephone","says":"an old telephone with a dial","words":["rotary phone","rotary telephone","dial telephone","old phone","candlestick phone","rotary dial telephone"]}
+{"name":"typewriter","says":"a typewriter","words":["typewriter keyboard"]}
+{"name":"printing-press","says":"an early printing press","words":["hand press","printing machine"]}
 {"name":"sundial","says":"a sundial","words":[]}
 {"name":"canopic-jar","says":"a canopic jar","words":[]}
 {"name":"shaduf","says":"a shaduf lifting water","words":["shadoof"]}
 {"name":"arrowhead","says":"a flint arrowhead","words":["flint arrowhead"]}
 {"name":"roundhouse","says":"an Iron Age roundhouse","words":["iron age house","celtic roundhouse"]}
 {"name":"cartwheel","says":"an old wooden cart wheel","words":["wooden wheel","wagon wheel"]}
-{"name":"clay-pot","says":"an ancient clay pot","words":["earthenware pot","ancient pot"]}
+{"name":"clay-pot","says":"an ancient clay pot","words":["earthenware pot","ancient pot","clayware","clay jar","earthenware jar"]}
 {"name":"clay-tablet","says":"a clay tablet of early writing","words":["cuneiform tablet","cuneiform"]}
 {"name":"greek-helmet","says":"an ancient Greek helmet with a crest","words":["spartan helmet","hoplite helmet","corinthian helmet"]}
 {"name":"trojan-horse","says":"the wooden horse of Troy","words":["wooden horse","wooden horse of troy"]}
-{"name":"laurel-wreath","says":"a laurel wreath","words":["olive wreath","victory wreath","laurels"]}
+{"name":"laurel-wreath","says":"a laurel wreath","words":["olive wreath","victory wreath","laurels","laurel crown","laurels trophy"]}
 {"name":"lyre","says":"a lyre","words":[]}
-{"name":"mosaic","says":"a Roman mosaic","words":["mosaic floor"]}
+{"name":"mosaic","says":"a Roman mosaic","words":["mosaic floor","mosaic tile","mosaic piece","tessera"]}
 {"name":"ancient-coin","says":"an ancient coin","words":["roman coin","old coin"]}
 {"name":"roman-numerals","says":"a row of Roman numerals","words":["roman numbers"]}
 {"name":"battle-axe","says":"a battle axe","words":["viking axe","war axe"]}
 {"name":"rune-stone","says":"a stone carved with runes","words":["runes"]}
 {"name":"lance","says":"a jousting lance","words":[]}
 {"name":"crossbow","says":"a crossbow","words":[]}
-{"name":"coat-of-arms","says":"a coat of arms","words":["heraldic shield","family crest","crest"]}
+{"name":"coat-of-arms","says":"a coat of arms","words":["heraldic shield","family crest","crest","club crest"]}
 {"name":"stocks","says":"a set of wooden stocks","words":["pillory"]}
 {"name":"shackles","says":"a pair of iron shackles","words":["manacles","leg irons","fetters"]}
 {"name":"plague-doctor-mask","says":"a plague doctor's beaked mask","words":["plague mask","plague doctor"]}
@@ -78,13 +78,13 @@
 {"name":"illuminated-manuscript","says":"a medieval book with decorated letters","words":["medieval manuscript","manuscript"]}
 {"name":"wooden-plough","says":"an old wooden plough","words":["ox plough","old plough","wooden plow"]}
 {"name":"waterwheel","says":"a waterwheel","words":["mill wheel"]}
-{"name":"loom","says":"a weaving loom","words":["hand loom","weaving frame"]}
+{"name":"loom","says":"a weaving loom","words":["hand loom","weaving frame","textile loom","weaving loom"]}
 {"name":"cauldron","says":"a cauldron over a fire","words":["cooking pot over a fire"]}
-{"name":"flaming-torch","says":"a flaming torch","words":["burning torch","fire torch"]}
+{"name":"flaming-torch","says":"a flaming torch","words":["burning torch","fire torch","primitive torch"]}
 {"name":"spyglass","says":"a brass spyglass","words":["hand telescope","pirate telescope","old telescope"]}
 {"name":"sextant","says":"a sextant","words":[]}
 {"name":"gunpowder-barrel","says":"a barrel of gunpowder","words":["powder keg","gunpowder"]}
-{"name":"mine-cart","says":"a mine cart on rails","words":["coal cart","coal truck","coal tub","mine wagon"]}
+{"name":"mine-cart","says":"a mine cart on rails","words":["coal cart","coal truck","coal tub","mine wagon","mine truck"]}
 {"name":"miners-lamp","says":"a miner's safety lamp","words":["safety lamp","miner lamp"]}
 {"name":"pocket-watch","says":"a pocket watch on a chain","words":["fob watch"]}
 {"name":"telegraph-key","says":"a telegraph key","words":["morse key","telegraph"]}
@@ -94,9 +94,9 @@
 {"name":"writing-slate","says":"a school slate and chalk","words":["school slate","chalk slate"]}
 {"name":"mangle","says":"a mangle for wringing washing","words":["wringer"]}
 {"name":"chamber-pot","says":"a chamber pot","words":[]}
-{"name":"water-pump","says":"an old hand pump for water","words":[]}
-{"name":"tin-helmet","says":"a soldier's tin helmet","words":["soldiers helmet","army helmet","war helmet"]}
-{"name":"gas-mask","says":"a gas mask","words":[]}
+{"name":"water-pump","says":"an old hand pump for water","words":["manual water pump","pump"]}
+{"name":"tin-helmet","says":"a soldier's tin helmet","words":["soldiers helmet","army helmet","war helmet","brodie helmet","combat helmet","military helmet"]}
+{"name":"gas-mask","says":"a gas mask","words":["gas helmet"]}
 {"name":"air-raid-shelter","says":"a wartime air raid shelter","words":["bomb shelter"]}
 {"name":"ration-book","says":"a wartime ration book","words":["ration card"]}
 {"name":"old-radio","says":"an old wooden radio","words":["wireless","wireless set","valve radio"]}
@@ -106,3 +106,141 @@
 {"name":"moai-statue","says":"a giant stone head statue","words":["moai","easter island head","stone head"]}
 {"name":"coin-hoard","says":"a pot of buried coins","words":["hoard","buried treasure","treasure hoard"]}
 {"name":"ruins","says":"a ruin of broken columns","words":["ancient ruins"]}
+{"name":"altar","says":"a stone table with a cloth and candles for worship","words":["stone altar"]}
+{"name":"ancient-armour","says":"a suit of old bronze armour with a chest plate and leather strips","words":["ancient armor"]}
+{"name":"ancient-egyptian-dress","says":"a long white pleated dress with a wide jewelled collar","words":["egyptian dress"]}
+{"name":"ancient-robe","says":"a long loose robe tied with a rope belt, like in old stories","words":["ancient robes","biblical robes","biblical robe"]}
+{"name":"animal-skin","says":"a furry animal skin stretched out flat","words":["animal hide","animal skins","hide","pelt"]}
+{"name":"arrow","says":"an arrow with a sharp tip and feathers at the end","words":["arrows"]}
+{"name":"astrolabe","says":"a round brass tool with rings and a pointer for reading the stars","words":[]}
+{"name":"aztec-sun-stone","says":"a big round carved stone with a face in the middle","words":["aztec calendar sun","aztec calendar stone","aztec calendar","sun stone"]}
+{"name":"barricade","says":"a pile of wood, barrels and furniture blocking a street","words":[]}
+{"name":"battering-ram","says":"a big log on wheels for bashing down castle gates","words":["siege ram"]}
+{"name":"bird-fossil","says":"a stone with the bones and feathers of an ancient bird","words":["archaeopteryx fossil"]}
+{"name":"blowpipe","says":"a long thin wooden pipe for blowing darts","words":["blowgun","dart pipe"]}
+{"name":"blunderbuss","says":"an old short gun with a wide trumpet-shaped end","words":[]}
+{"name":"bomb","says":"a round black bomb with a burning fuse","words":["rolling bomb"]}
+{"name":"bow","says":"a curved wooden bow with a tight string for shooting arrows","words":[]}
+{"name":"broken-pot","says":"a clay pot smashed into pieces","words":["broken pottery"]}
+{"name":"broken-sword","says":"a sword with its blade snapped in two","words":["fragmented sword","shattered sword"]}
+{"name":"buddha-statue","says":"a golden statue of the Buddha sitting cross-legged","words":["statue of buddha"]}
+{"name":"burial-mound","says":"a grassy hump of earth with a grave inside","words":["tumulus"]}
+{"name":"cannonball","says":"a heavy black iron ball fired from a cannon","words":[]}
+{"name":"clay-furnace","says":"a chimney-shaped clay oven with fire glowing inside","words":["clay smelting furnace","bloomery"]}
+{"name":"club","says":"a thick wooden stick that is fat and knobbly at one end","words":["wooden club","cudgel","wood club"]}
+{"name":"coffin","says":"a long wooden box for burying someone","words":["casket"]}
+{"name":"colonial-dress","says":"a long old-time dress with a full skirt, apron and white cap","words":[]}
+{"name":"counting-stone","says":"some small smooth pebbles set out in rows for counting","words":["counting pebble"]}
+{"name":"crested-helmet","says":"a metal helmet with a tall red brush crest on top","words":["plumed helmet"]}
+{"name":"crook-and-flail","says":"a striped hooked staff and a flail crossed, as held by a pharaoh","words":["crook flail"]}
+{"name":"crown-of-thorns","says":"a ring of twisted branches with sharp thorns","words":["thorn crown"]}
+{"name":"cutlass","says":"a pirate's short curved sword with a guard round the hand","words":[]}
+{"name":"dagger","says":"a short pointed knife with a handle like a sword","words":["broad dagger","daggers","plain dagger"]}
+{"name":"dig-trench","says":"a neat long hole in the ground where people dig up old things","words":["archaeology trench","archaeological trench","excavation trench"]}
+{"name":"dinosaur-skull","says":"a huge dinosaur skull with lots of sharp teeth","words":["t rex skull"]}
+{"name":"display-case","says":"a glass case on a stand with an old treasure inside","words":["glass case","museum case","showcase"]}
+{"name":"dolmen","says":"some tall standing stones with a big flat stone on top","words":[]}
+{"name":"drinking-horn","says":"a curved animal horn used as a cup","words":["beer horn","mead horn"]}
+{"name":"egyptian-collar","says":"a wide round collar of blue and gold beads","words":["broad collar","usekh collar"]}
+{"name":"egyptian-temple","says":"a sandy stone temple with tall painted pillars","words":[]}
+{"name":"eye-of-horus","says":"an Egyptian painted eye with a curly line under it","words":["wadjet eye","udjat eye"]}
+{"name":"figurehead","says":"a carved wooden lady on the front of a ship","words":["ship figurehead"]}
+{"name":"flail","says":"a stick with a spiked ball swinging on a chain","words":[]}
+{"name":"flint","says":"a sharp grey stone making a spark","words":["flint spark"]}
+{"name":"galley-ship","says":"a long old ship with a sail and rows of oars","words":["galley"]}
+{"name":"gas-lamp","says":"an old lamp on a black post with a flame inside glass","words":["gaslight"]}
+{"name":"giant-crossbow","says":"a huge crossbow on wheels that shoots big bolts","words":["ballista"]}
+{"name":"gladiator-helmet","says":"a metal helmet with a face grille and a crest","words":["gladiators helmet"]}
+{"name":"goblet","says":"a fancy metal cup on a stem with jewels","words":["chalice","jeweled chalice","pouring chalice","jewelled chalice"]}
+{"name":"gold-collar","says":"a wide gold collar worn round the neck and shoulders","words":["golden collar"]}
+{"name":"greek-armour","says":"a bronze chest plate, crested helmet and round shield","words":["greek armor","hoplite armour"]}
+{"name":"guy-fawkes-mask","says":"a white smiling mask with a thin moustache and pointed beard","words":[]}
+{"name":"halberd","says":"a long pole with an axe blade and a spike on top","words":[]}
+{"name":"hill-fort","says":"a hill ringed with earth banks and ditches","words":[]}
+{"name":"holy-book","says":"a thick book with gold edges resting on cushions","words":["holy book on cushions","sacred book"]}
+{"name":"holy-grail","says":"a glowing golden cup from old legends","words":["grail"]}
+{"name":"horn-of-plenty","says":"a curly horn spilling over with fruit and vegetables","words":["cornucopia"]}
+{"name":"lion-skin","says":"a golden lion's pelt with its mane and paws","words":["lion pelt","lion hide"]}
+{"name":"longbow","says":"a very tall wooden bow as tall as an archer","words":[]}
+{"name":"mace","says":"a heavy club with a spiky metal head","words":["flanged mace","spiked mace"]}
+{"name":"manger","says":"a wooden feeding trough filled with straw","words":[]}
+{"name":"mask","says":"a carved and painted face mask for ceremonies","words":["ceremonial mask","tribal mask","wooden mask","carved mask"]}
+{"name":"mastodon","says":"a big hairy elephant-like beast with long tusks","words":[]}
+{"name":"maypole","says":"a tall pole with coloured ribbons for dancing round","words":[]}
+{"name":"medieval-hood","says":"a cloth hood with a short cape and a long pointed tip","words":[]}
+{"name":"medieval-robe","says":"a long gown with wide sleeves and a belt from castle times","words":["medieval robes","medieval dress","medieval gown"]}
+{"name":"medieval-tent","says":"a round striped tent with a pointed top and a flag","words":["medieval pavilion"]}
+{"name":"millstone","says":"a big round flat stone with a hole, for grinding grain","words":["grinding stone","quern stone"]}
+{"name":"mud-brick","says":"a rough brown brick of dried mud with bits of straw","words":["adobe brick"]}
+{"name":"musket","says":"a long old gun with a wooden stock","words":[]}
+{"name":"old-book","says":"a worn brown book with yellow pages and a cracked spine","words":["antique book","ancient book"]}
+{"name":"old-fashioned-coat","says":"a long coat with big cuffs and rows of buttons from long ago","words":["period coat","frock coat"]}
+{"name":"old-fashioned-gown","says":"a long full gown with lace and puffed sleeves from long ago","words":["period gown"]}
+{"name":"old-key","says":"a rusty old key with a looped handle","words":["antique key","skeleton key"]}
+{"name":"old-map","says":"a yellow curling map with a compass and faded lands","words":["antique map","ancient map"]}
+{"name":"old-photo","says":"a faded brown photograph with a white border","words":["old photograph","vintage photo","sepia photo"]}
+{"name":"orb","says":"a golden ball with a cross on top, held by kings and queens","words":["royal orb","sovereigns orb"]}
+{"name":"painted-pot","says":"a clay pot painted with patterns","words":["painted pottery"]}
+{"name":"papyrus","says":"a rolled sheet of tan reed paper with old writing","words":["papyrus scroll"]}
+{"name":"pedestal","says":"a stone column base for showing something off","words":["plinth"]}
+{"name":"peg-leg","says":"a pirate's leg ending in a wooden peg","words":["wooden leg","wooden pegleg"]}
+{"name":"pharaohs-crown","says":"a tall red and white crown of an Egyptian king","words":["hedjet white crown","pschent double crown","pharaoh crown","pschent","double crown","hedjet","white crown"]}
+{"name":"pirate-hook","says":"a metal hook worn in place of a pirate's hand","words":["hook hand","pirates hook"]}
+{"name":"popes-crown","says":"a tall pointed crown with three gold bands and a cross","words":["pope crown","papal tiara","papal crown"]}
+{"name":"powdered-wig","says":"a white curly wig tied back with a black ribbon","words":["white wig","periwig"]}
+{"name":"prayer-beads","says":"a loop of beads with a tassel for counting prayers","words":[]}
+{"name":"quiver","says":"a leather holder full of arrows","words":["quiver of arrows"]}
+{"name":"reed-boat","says":"a boat made of bundled reeds with curved-up ends","words":["papyrus boat"]}
+{"name":"reed-pen","says":"a pen cut from a reed with a slanted inky tip","words":[]}
+{"name":"roman-armour","says":"a Roman soldier's armour made of metal strips","words":["legionary armour","roman armor"]}
+{"name":"roman-sandal","says":"a leather sandal with straps laced up the leg","words":["gladiator sandals","gladiator sandal","roman sandals"]}
+{"name":"roman-sword","says":"a short straight Roman sword with a round knob on the handle","words":["gladius"]}
+{"name":"sabre","says":"a long curved sword used by soldiers on horses","words":["saber","sabers","sabres"]}
+{"name":"sabre-toothed-tiger-skull","says":"a cat skull with two very long curved fangs","words":["skull sabertooth","sabertooth skull","sabre tooth skull","smilodon skull"]}
+{"name":"samurai-sword","says":"a long thin curved Japanese sword with a wrapped handle","words":["katana"]}
+{"name":"scabbard","says":"a long cover that holds a sword blade","words":["sword sheath"]}
+{"name":"scarab","says":"a golden beetle charm from ancient Egypt","words":["gold scarab","scarab beetle amulet","scarab beetle"]}
+{"name":"sceptre","says":"a golden rod with a jewel on top, held by a king or queen","words":["scepter"]}
+{"name":"scroll-and-quill","says":"a paper scroll with a feather pen","words":["scroll quill"]}
+{"name":"siege-tower","says":"a tall wooden tower on wheels for climbing castle walls","words":[]}
+{"name":"spindle","says":"a wooden stick wound with thread for spinning wool","words":[]}
+{"name":"spinning-machine","says":"a wooden frame with wheels and rows of spools making thread","words":["spinning jenny","spinning frame"]}
+{"name":"stone-carving","says":"a stone slab with figures and patterns cut into it","words":["carved stone","stone relief"]}
+{"name":"stone-tablet","says":"a flat stone slab with writing carved on it","words":["stone tablets"]}
+{"name":"stone-wheel","says":"a chunky round wheel made of stone","words":[]}
+{"name":"straw-bed","says":"a simple bed of yellow straw with a rough blanket","words":["bed of straw","straw mattress"]}
+{"name":"suffragette-sash","says":"a purple, white and green sash for votes for women","words":["suffragettes sash","votes for women sash"]}
+{"name":"sword-in-stone","says":"a sword stuck fast in a big rock","words":["sword in the stone","excalibur"]}
+{"name":"tapestry","says":"a woven cloth picture hanging on a wall","words":[]}
+{"name":"tar-barrel","says":"a wooden barrel with sticky black tar dripping over the side","words":["barrel of tar"]}
+{"name":"tea-chest","says":"a large wooden crate with metal edges for carrying tea","words":["tea crate"]}
+{"name":"threshing-machine","says":"a big old wooden farm machine that knocks grain from stalks","words":["thresher"]}
+{"name":"throwing-star","says":"a flat metal star with sharp points for throwing","words":["shuriken","ninja star"]}
+{"name":"toga","says":"a long white cloth draped over one shoulder","words":["chiton","roman toga"]}
+{"name":"tomahawk","says":"a small light axe with a wooden handle and feathers","words":[]}
+{"name":"tomb","says":"a stone burial place with a heavy lid","words":["empty stone tomb"]}
+{"name":"torah-ark","says":"a tall cupboard with curtains holding Torah scrolls","words":["holy ark","aron kodesh"]}
+{"name":"torah-scroll","says":"a long scroll of Hebrew writing rolled on two wooden poles","words":["sefer torah"]}
+{"name":"torc","says":"a twisted gold neck ring open at the front","words":["torque"]}
+{"name":"treaty","says":"a long paper with writing, signatures and a red wax seal","words":["peace treaty"]}
+{"name":"trebuchet","says":"a tall wooden machine with a swinging arm that flings rocks","words":[]}
+{"name":"trench","says":"a long deep ditch in the mud lined with sandbags","words":[]}
+{"name":"trident","says":"a long spear with three points","words":["harpoon trident"]}
+{"name":"trireme","says":"an ancient warship with three rows of oars","words":[]}
+{"name":"turnip-lantern","says":"a hollow turnip with a carved face glowing from inside","words":["turnip jack o lantern","neep lantern"]}
+{"name":"urn","says":"a tall rounded vase with a lid","words":["egyptian urns","funeral urn"]}
+{"name":"victorian-nurse-uniform","says":"a long dark dress with a white apron and frilly cap","words":["victorian nurse dress","victorian nurse outfit"]}
+{"name":"viking-longhouse","says":"a long wooden house with a curved thatched roof","words":["longhouse"]}
+{"name":"viking-royal-dress","says":"a rich long tunic with a fur cloak and gold brooches","words":[]}
+{"name":"wanted-poster","says":"a poster with a face, offering a reward for catching them","words":["wanted reward","reward poster"]}
+{"name":"war-grave","says":"a plain white headstone with a red poppy beside it","words":["soldiers grave","military grave"]}
+{"name":"war-hammer","says":"a long-handled hammer with a spike, for battle","words":[]}
+{"name":"water-clock","says":"a pot that drips water into another to tell the time","words":["clepsydra"]}
+{"name":"waterskin","says":"a leather bag with a stopper for carrying water","words":[]}
+{"name":"wax-tablet","says":"a wooden frame filled with wax for scratching words into","words":[]}
+{"name":"wide-collar","says":"a broad flat white collar that spreads over the shoulders","words":["wide white collar"]}
+{"name":"wimple","says":"a cloth covering the head and neck, leaving the face showing","words":[]}
+{"name":"wooden-bucket","says":"a bucket made of wooden planks with metal bands","words":["wood bucket"]}
+{"name":"wooden-fort-wall","says":"a wall of tall pointed logs standing side by side","words":["palisade"]}
+{"name":"yoke","says":"a wooden bar that joins two oxen at the neck","words":["ox yoke"]}
+{"name":"ziggurat","says":"a huge stepped temple of brown bricks with stairs up it","words":[]}
