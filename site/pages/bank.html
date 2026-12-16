@@ -1,0 +1,41 @@
+<!--
+title: Picture bank - Pixel Reel
+description: Every picture a pixel reel can draw, all in one place, and more every week.
+-->
+
+<!-- The picture bank, for anyone to look through (bank.js): the index of every picture comes first, for the search, and each
+     group's pictures as the page comes to them (service/shelf.mjs), so the page is quick however big the bank grows. A way to
+     send in pixel art comes later, with accounts (Olly, 16 Dec 2026). -->
+<section class="section bank" aria-labelledby="bank-title">
+  <div class="wrap">
+    <div class="head">
+      <h1 id="bank-title">Picture bank</h1>
+      <p class="lead">Every picture a pixel reel can use. <span class="whole">{{bankdrawn}} drawn so far,</span> <span class="whole">and more every week.</span></p>
+    </div>
+
+    <form class="bank-find" id="bank-find" role="search">
+      <input class="bank-find-box" id="bank-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Find a picture" placeholder="Find a picture">
+    </form>
+    <p class="bank-found" id="bank-found" role="status"></p>
+    <nav class="bank-groups" id="bank-groups" aria-label="Groups of pictures"></nav>
+    <div class="bank-album" id="bank-album">
+      <p class="bank-loading" id="bank-loading">Getting the pictures</p>
+    </div>
+    <div class="bank-none" id="bank-none" hidden>
+      <p class="bank-none-says" id="bank-none-says">Nobody has drawn that yet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- one picture, large, with what it is and the words that find it -->
+<dialog class="bank-look" id="bank-look" aria-labelledby="bank-look-name">
+  <div class="bank-look-in">
+    <div class="comfort-head">
+      <h2 id="bank-look-name">A picture</h2>
+      <button class="btn btn-paper btn-small" type="button" data-close>Close</button>
+    </div>
+    <div class="bank-look-pic" id="bank-look-pic"></div>
+    <p class="bank-look-says" id="bank-look-says"></p>
+    <p class="bank-look-words" id="bank-look-words"></p>
+  </div>
+</dialog>

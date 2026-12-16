@@ -78,6 +78,7 @@ narrator ([Who reads](#who-reads)).
 | `site/js/` | `main.js` wakes the page up; `player.js` is the player; `theatre.js` plays a reel over the page; `shots.js` draws reel pictures as illustrations; `scenery.js` and `landscape.js` draw the scenes behind the bands of sky and night (a morning on every paper but Dark); `comfort.js` is Make it comfy; `boot.js` runs before the page is drawn, to put its settings back, to say whether this device has reels of its own (for the home page's greeting), and to keep the bar across the top on one row; `signal.js` is the test card on a page that is not there; `maker.js` writes what to say to Claude; `watch.js` is the page a shared reel is watched on; `send.js` copies words and passes a reel on; `count.js` counts visits with Google Analytics, where the service says to; `ruler.js` is the reading ruler; `pace.js` is the clock that lets Peter read slower or quicker; `sprites.js` is the site's own pixel art. |
 | `site/js/menu.js` | The menu a Menu button opens, where the bar across the top has no room for its links (`boot.js` decides): the same links as big rows, with Make it comfy and the way to add Pixel Reel to Claude. A link added to the bar goes in the menu too (a test says so). |
 | `site/js/aloud.js` | Press words to hear them: works out what a press reads (never a button, a link or a player), and says it with the browser's own voice a sentence at a time, at the pace chosen. It takes its turn with the players, so only one thing talks. |
+| `site/js/bank.js`, `service/shelf.mjs` | The picture bank's page (`/bank`): every picture drawn so far, searched, each group's pictures fetched as the page comes near it ([bank.md](../bank.md#on-the-website)). |
 | `site/js/qr.js` | Makes a QR code from an address, with nothing loaded from anywhere else. The service draws it into a page where the page says `{{scan}}`: the code that opens the page about the phone. |
 | `site/js/app.js`, `site/js/sw.js` | Pixel Reel as an app on a phone: [below](#on-a-phones-home-screen). |
 | `site/js/sheet.js` | The whole reel on one page, under the player on a reel's page: every scene's finished picture with its few words, to glance over and to print. The print rules at the foot of `site.css` leave nothing else on the paper. |
@@ -7920,3 +7921,31 @@ they were not checked by speech-to-text this time.
 | A 390 x 844 phone while a reel's voice is added: before (left), now (middle), and now once it plays (right), Send it where its room was kept. |
 | --- |
 | ![Three pictures of a reel's page, How to read your gas meter, Reelie at an easel and the steps Read, Write, Voice, Draw and Ready. Left, before: Pixel Reel is adding the voice: ready in about 20 seconds, and a big gold Send it under the reel. Middle, now: ready in a few seconds, and nothing under the reel. Right: the reel playing, Why bother? So your bill is right, not a guess, with Send it and Save under it.](log/v386-send-once-playable.jpg) |
+
+### Version 387
+
+- **The picture bank, for anyone to look through.** Olly wanted a page of every picture a reel
+  can use, linked from the foot of every page (16 Dec 2026). `/bank` shows the 2,051 drawn so
+  far, group by group under names a visitor reads ("Birds, bugs and sea life", "Food and
+  drink"), each on the pale card the bank's pictures are drawn for, three screen pixels to one,
+  as on a reel's stage. A box finds a picture by any word that finds it ("helmet" finds the
+  police hat), and says so when nobody has drawn one yet; a press shows a picture large with
+  what it is and its other words. The page is sent the bank in two goes, every name at once
+  and each group's pictures only as the page comes near it, so it stays quick as the bank
+  grows. A tile is never narrower than the longest word of any name, measured in the letters
+  and spacing chosen (in OpenDyslexic a name stood past its tile at 22 of the 27 settings), and
+  three go across a phone of 375 pixels or more. The foot gained Picture bank, and How it works
+  and Examples beside it, so its links still make whole rows of three. A way to send in pixel
+  art waits for accounts (Olly, 16 Dec 2026).
+
+| The foot of a page: before (left two: a 390 x 844 phone, a 1280 x 800 computer) and now (right two: the same sizes). |
+| --- |
+| ![Four pictures of the foot of the press kit. Before: Make a pixel reel, Questions, Add to your phone, Press kit, Privacy, Terms, Credits, Add to Claude, The code. Now: How it works, Examples and Picture bank among them, in four rows of three on the computer.](log/v387-picture-bank-foot.jpg) |
+
+| The picture bank on a 1280 x 800 computer: before (left, the address was Nothing here), and now (the top, and the first group). |
+| --- |
+| ![Three pictures. Before: a page saying Nothing here. Now: Picture bank, every picture a pixel reel can use, 2,051 drawn so far, a box to find a picture and the groups as buttons; then Animals, 101, nine pictures across: antler, arctic fox, badger, bat, bear.](log/v387-picture-bank-computer.jpg) |
+
+| The picture bank on a 390 x 844 phone: the top, the first group three across, the places, and a picture pressed. |
+| --- |
+| ![Four pictures of the page on a phone: its top with the groups in one row to move along; animals three across; places, each as wide as the screen (airfield, bathroom, chapel); and the giraffe large in a panel with Close, A giraffe.](log/v387-picture-bank-phone.jpg) |
