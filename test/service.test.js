@@ -2389,7 +2389,7 @@ describe('the service over HTTP', async () => {
     assert.equal(css.status, 200);
     assert.equal(css.headers.get('content-type'), 'text/css; charset=utf-8');
     assert.equal(css.headers.get('content-encoding'), 'gzip');
-    assert.equal(css.headers.get('cache-control'), 'public, max-age=3600');
+    assert.equal(css.headers.get('cache-control'), 'no-cache');
     assert.equal((await fetch(`${local}/site/css/site.css`, { headers: { 'if-none-match': css.headers.get('etag') } })).status, 304);
     const styles = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), sent = await css.text();
     assert.equal(sent, bareCss(styles), 'the styles are sent without their notes');
@@ -2401,6 +2401,8 @@ describe('the service over HTTP', async () => {
       assert.equal(res.status, 200, path);
       assert.equal(res.headers.get('content-type'), type, path);
     }
+    const art = await fetch(`${local}/site/art/favicon.svg`);
+    assert.equal(art.headers.get('cache-control'), 'public, max-age=86400', 'a picture is checked again after a day');
     const font = await fetch(`${local}/site/fonts/lexend.woff2`);
     assert.equal(font.headers.get('content-type'), 'font/woff2');
     assert.equal(font.headers.get('cache-control'), 'public, max-age=31536000, immutable', 'a font never changes under the same name');
@@ -2412,6 +2414,20 @@ describe('the service over HTTP', async () => {
     for (const bad of ['/package.json', '/site/layout.html', '/site/pages/home.html', '/site/pages/privacy.md', '/reels/showreel/reel.js', '/service/main.mjs',
       '/src/../package.json', '/site/js/..%2F..%2Fpackage.json', '/site/css/', '/src/pixelreel.css', '/reels/pixel-reel/', '/.gitignore', '/site/art/.hidden.png']) {
       assert.equal((await fetch(`${local}${bad}`)).status, 404, bad);
+    }
+  });
+
+  it('has a browser check every page, script and styles with the service each time, so a page never runs with an older copy of its scripts', async () => {
+    // kept for an hour, a visitor back within the hour of a deploy got the new page with the old
+    // scripts, and the new Your country key in the bar did nothing when pressed (16 Dec 2026)
+    const page = await fetch(`${local}/`);
+    const named = [...(await page.text()).matchAll(/(?:href|src)="(\/(?:site|src)\/[^"]+\.(?:js|css))"/g)].map(([, file]) => file);
+    assert.ok(named.includes('/site/js/main.js') && named.includes('/site/js/place.js') && named.includes('/src/kit.js') && named.includes('/site/css/site.css'),
+      'the page names every script it runs ahead, so checking them all costs one round, not one for each step of imports');
+    for (const path of ['/', '/how', '/watch/gas-meter', ...named, '/sw.js', '/reels/pixel-reel/reel.json', '/reels/pixel-reel/audio/manifest.json']) {
+      const res = await fetch(`${local}${path}`);
+      assert.equal(res.headers.get('cache-control'), 'no-cache', path);
+      assert.equal((await fetch(`${local}${path}`, { headers: { 'if-none-match': res.headers.get('etag') } })).status, 304, `${path}: and a browser that has it is only told so`);
     }
   });
 

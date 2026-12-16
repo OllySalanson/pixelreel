@@ -18,22 +18,28 @@ const TYPES = {
 };
 const TEXT = new Set(['.css', '.js', '.json', '.svg', '.txt', '.webmanifest']);
 
-const HOUR = 3600, DAY = 24 * HOUR, YEAR = 365 * DAY;
+const DAY = 24 * 3600, YEAR = 365 * DAY;
 const NAME = '[A-Za-z0-9][A-Za-z0-9._-]*';
 
 /**
  * What may be served: the address it must match, and how long a browser may keep it. Fonts
  * and recordings never change under the same name (a clip is named after its words), so
- * they are kept for good; the rest is checked again after a while.
+ * they are kept for good, and pictures are checked again after a day. Scripts, styles and a
+ * reel's words and the list of its recordings (0) are checked with the service every time
+ * (a tag that has not changed costs only a "you have it"), as they must be of one version
+ * with the page and with each other: kept for an hour, a visitor back within the hour of a
+ * deploy got the new page with the old scripts, and the new Your country key in the bar did
+ * nothing when pressed (16 Dec 2026). Every page names all its scripts ahead (modulepreload),
+ * so they are all checked at once.
  */
 const RULES = [
   [new RegExp(`^/site/fonts/${NAME}\\.woff2$`), YEAR],
-  [new RegExp(`^/site/(?:css|js)/${NAME}\\.(?:css|js)$`), HOUR],
+  [new RegExp(`^/site/(?:css|js)/${NAME}\\.(?:css|js)$`), 0],
   [new RegExp(`^/site/art/${NAME}\\.(?:png|jpg|webp|svg|ico|webmanifest|mp3|mp4)$`), DAY],
-  [new RegExp(`^/src/${NAME}\\.js$`), HOUR],
+  [new RegExp(`^/src/${NAME}\\.js$`), 0],
   [/^\/fonts\/orange-kid\.woff2$/, YEAR],
-  [/^\/reels\/[a-z0-9][a-z0-9-]{0,63}\/reel\.json$/, HOUR],
-  [/^\/reels\/[a-z0-9][a-z0-9-]{0,63}\/audio\/manifest\.json$/, HOUR],
+  [/^\/reels\/[a-z0-9][a-z0-9-]{0,63}\/reel\.json$/, 0],
+  [/^\/reels\/[a-z0-9][a-z0-9-]{0,63}\/audio\/manifest\.json$/, 0],
   [/^\/reels\/[a-z0-9][a-z0-9-]{0,63}\/audio\/[A-Za-z0-9_-]{1,64}\.mp3$/, YEAR]
 ];
 
@@ -122,7 +128,7 @@ export function sendSqueezed(req, res, status, entry, headers) {
 export function sendStatic(req, res, path, safe = {}, fresh = false) {
   const file = staticFile(path);
   if (!file) return false;
-  const keep = fresh ? 'no-cache' : `public, max-age=${file.keep}${file.keep >= YEAR ? ', immutable' : ''}`;
+  const keep = fresh || !file.keep ? 'no-cache' : `public, max-age=${file.keep}${file.keep >= YEAR ? ', immutable' : ''}`;
   const headers = { ...safe, 'content-type': file.type, etag: file.tag, 'cache-control': keep };
   if (req.headers['if-none-match'] === file.tag) { res.writeHead(304, headers).end(); return true; }
   if (file.br) sendSqueezed(req, res, 200, file, headers);

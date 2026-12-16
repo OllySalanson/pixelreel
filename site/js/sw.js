@@ -4,7 +4,8 @@
 // With a connection everything still comes from the service, as fresh as ever: a kept copy
 // is for when there is none, or when it is too slow to wait for. Scripts and styles are
 // always waited for, however slow, as a page must run one version of the site, never a mix
-// of old files and new: only a page shown from its kept copy has kept ones. A page the service says
+// of old files and new (so they are checked with the service past the browser's own copy
+// too): only a page shown from its kept copy has kept ones. A page the service says
 // not to keep (no-store, as a made reel's is) is never kept by this. A made reel is kept
 // only when someone asks for it to be (site/js/kept.js puts it in REELS): then this answers
 // from that copy when the service cannot be reached, until the day the reel is deleted.
@@ -81,10 +82,15 @@ function shownOld(client) {
   for (const old of oldPages) if (oldPages.size > MOST_OLD) oldPages.delete(old);
 }
 
-/** A file a page loads: a script or styles is waited for, unless its page is a kept copy (see isCode). */
+/**
+ * A file a page loads: a script or styles is waited for, unless its page is a kept copy (see
+ * isCode), and is checked with the service past any copy the browser itself holds, which an
+ * older version of the service may have said to keep for an hour: the new page with an old
+ * script once left the Your country key in the bar doing nothing when pressed (16 Dec 2026).
+ */
 function file(event, path) {
-  const wait = !isCode(path) ? WAIT_MS : oldPages.has(event.clientId) ? 0 : Infinity;
-  return freshOrKept(event, path, fetch(event.request), wait);
+  const code = isCode(path), wait = !code ? WAIT_MS : oldPages.has(event.clientId) ? 0 : Infinity;
+  return freshOrKept(event, path, code ? fetch(event.request, { cache: 'no-cache' }) : fetch(event.request), wait);
 }
 
 /** A page: fresh if it can be, the kept copy if not, and the "not online" page if it was never kept. */
