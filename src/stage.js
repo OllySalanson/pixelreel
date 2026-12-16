@@ -565,7 +565,7 @@ const easeOut = (k) => 1 - (1 - k) ** 2;
 const seedOf = (id) => [...String(id)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 9973, 7);
 
 /** How long each event takes, in seconds. */
-const TAKES_LONG = { grow: 1.6, shrink: 1.6, rumble: 0.6, climb: 1.6, crack: 0.5, shatter: 0.9, shake: 0.8, rush: 0.45, hit: 0.3, back: 0.6, burst: 1.6 };
+const LASTS = { grow: 1.6, shrink: 1.6, rumble: 0.6, climb: 1.6, crack: 0.5, shatter: 0.9, shake: 0.8, rush: 0.45, hit: 0.3, back: 0.6 };
 
 /** Whether thing `th` is a person or one of the cast, who cheer when a cheer names nobody. */
 const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
@@ -592,7 +592,7 @@ function layout(t, p, times, drawn) {
       if (to < th.x && th.walking) th.facing = -1;
     }
     if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, into: m.to });
-    if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + TAKES_LONG.rush });
+    if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + LASTS.rush });
   });
   for (const th of things.values()) {
     th.x = Math.max(2 + th.w / 2, Math.min(320 - 2 - th.w / 2, th.x));   // never past the picture's edge
@@ -617,19 +617,19 @@ function pose(t, th, things) {
     const since = t - e.at;
     if (e.do === 'grow') {
       if (since < 0) { out.shown = false; out.labelled = false; continue; }
-      out.k *= easeOut(clamp01(since / TAKES_LONG.grow));
-      if (since < TAKES_LONG.grow * 0.7) out.labelled = false;
+      out.k *= easeOut(clamp01(since / LASTS.grow));
+      if (since < LASTS.grow * 0.7) out.labelled = false;
     }
     if (since < 0) continue;
     if (e.do === 'shrink') {
-      const k = clamp01(since / TAKES_LONG.shrink);
+      const k = clamp01(since / LASTS.shrink);
       out.k *= 1 - k * k;
       if (k >= 1) { out.shown = false; out.labelled = false; }
     } else if (e.do === 'launch') {
-      const plane = th.w > th.h * 1.3, climb = since - (plane ? 0.2 : TAKES_LONG.rumble);
+      const plane = th.w > th.h * 1.3, climb = since - (plane ? 0.2 : LASTS.rumble);
       if (climb < 0) { out.dx += jitter(1); continue; }
       out.labelled = false;
-      const k = climb / TAKES_LONG.climb;
+      const k = climb / LASTS.climb;
       if (plane) {
         const dir = th.flip ? -1 : 1;
         out.dx += Math.round(dir * k * k * 220);
@@ -637,14 +637,14 @@ function pose(t, th, things) {
       } else out.dy -= Math.round(k * k * (th.feet + 30));
       if (th.top + out.dy + th.h < 0 || th.x + out.dx + th.w / 2 < 0 || th.x + out.dx - th.w / 2 > 320) out.shown = false;
     } else if (e.do === 'break') {
-      out.broken = clamp01(since / (TAKES_LONG.crack + TAKES_LONG.shatter));
+      out.broken = clamp01(since / (LASTS.crack + LASTS.shatter));
     } else if (e.do === 'shake' || e.do === 'hit') {
-      const long = e.do === 'hit' ? 0.6 : TAKES_LONG.shake, now = e.again ? since % (long * 2) : since;
+      const long = e.do === 'hit' ? 0.6 : LASTS.shake, now = e.again ? since % (long * 2) : since;
       if (now < long) { out.dx += jitter(3, 1); out.dy += jitter(1, 2); out.shaking = true; }
     } else if (e.do === 'crash') {
       const into = things.get(e.into);
       if (!into) continue;
-      const dir = Math.sign(into.x - th.x) || 1, reach = into.x - dir * (into.w / 2 + th.w / 2 - 2) - th.x, { rush, hit, back } = TAKES_LONG;
+      const dir = Math.sign(into.x - th.x) || 1, reach = into.x - dir * (into.w / 2 + th.w / 2 - 2) - th.x, { rush, hit, back } = LASTS;
       if (since < rush) out.dx += Math.round(reach * (since / rush) ** 2);
       else if (since < rush + hit) { out.dx += Math.round(reach); out.dy += jitter(1, 3); out.shaking = true; }
       else out.dx += Math.round(reach * (1 - easeOut(clamp01((since - rush - hit) / back))));
@@ -701,8 +701,8 @@ function breaking(px, th, k, x, y, whole, colours, flip) {
   const crack = [];
   let at = Math.floor(cols / 2);
   for (let j = 0; j < rows.length; j++) { at = Math.max(1, Math.min(cols - 2, at + Math.round(noise(seed + j) * 2 - 1))); crack.push(at); }
-  const across = Math.max(1, Math.round(rows.length * 0.45)), all = TAKES_LONG.crack + TAKES_LONG.shatter;
-  const cracking = clamp01((k * all) / TAKES_LONG.crack);
+  const across = Math.max(1, Math.round(rows.length * 0.45)), all = LASTS.crack + LASTS.shatter;
+  const cracking = clamp01((k * all) / LASTS.crack);
   if (cracking < 1) {
     whole(0, 0);
     const down = Math.round(rows.length * Math.min(1, cracking * 1.4));
@@ -714,7 +714,7 @@ function breaking(px, th, k, x, y, whole, colours, flip) {
     }
     return;
   }
-  const s = clamp01((k * all - TAKES_LONG.crack) / TAKES_LONG.shatter), ground = th.up ? GROUND : th.feet;
+  const s = clamp01((k * all - LASTS.crack) / LASTS.shatter), ground = th.up ? GROUND : th.feet;
   for (const [side, upper] of [[-1, true], [1, true], [-1, false], [1, false]]) {
     // the piece: its own letters, and nothing else
     const piece = rows.map((r, j) => [...r].map((ch, i) => ((upper ? j < across : j >= across) && (side < 0 ? i < crack[j] : i > crack[j]) ? ch : '.')).join(''));
@@ -939,7 +939,7 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
       }
     }
     if (m.do === 'launch' && behind && th.pose.shown !== false) {
-      const plane = th.w > th.h * 1.3, climbing = since > (plane ? 0.2 : TAKES_LONG.rumble), seed = seedOf(th.id);
+      const plane = th.w > th.h * 1.3, climbing = since > (plane ? 0.2 : LASTS.rumble), seed = seedOf(th.id);
       if (!plane) {
         // smoke billowing out along the ground, then a trail behind it
         for (let n = 0; n < 8; n++) {
@@ -952,7 +952,7 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
     if (behind) return;
     if (m.do === 'launch' && th.pose.shown !== false && th.w <= th.h * 1.3) {
       // its fire, under it
-      const flick = 0.75 + 0.25 * Math.sin(t * 31), long = Math.round((since < TAKES_LONG.rumble ? 10 : 26) * flick), fx = Math.round(th.x) + th.pose.dx, fy = th.feet + th.pose.dy - 2;
+      const flick = 0.75 + 0.25 * Math.sin(t * 31), long = Math.round((since < LASTS.rumble ? 10 : 26) * flick), fx = Math.round(th.x) + th.pose.dx, fy = th.feet + th.pose.dy - 2;
       const half = Math.max(4, Math.round(th.w / 6));
       for (const [c, wide, k] of [[RED, half + 2, 1], ['#ff8c2a', half, 0.8], [GOLD, Math.max(2, half - 2), 0.55], [LIGHT, Math.max(1, half - 4), 0.3]]) {
         for (let yy = 0; yy < Math.round(long * k); yy += 3) { const w = Math.max(1, Math.round(wide * (1 - yy / (long * k + 1)))); px.rect(c, fx - w, fy + yy, w * 2, 3); }
@@ -960,14 +960,14 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
     }
     if (m.do === 'burn') flames(t, px, th, clamp01(since / 0.8), x, y);
     if (m.do === 'burst') bursting(px, m, th, since, drawn);
-    if (m.do === 'crash' && since >= TAKES_LONG.rush && since < TAKES_LONG.rush + 1.2) {
+    if (m.do === 'crash' && since >= LASTS.rush && since < LASTS.rush + 1.2) {
       const into = things.get(m.to);
       if (!into) return;
-      const dir = Math.sign(into.x - th.x) || 1, k = (since - TAKES_LONG.rush) / 0.5, hx = Math.round(into.x - dir * (into.w / 2)), hy = Math.round(Math.max(th.top, into.top) + Math.min(th.h, into.h) * 0.45);
+      const dir = Math.sign(into.x - th.x) || 1, k = (since - LASTS.rush) / 0.5, hx = Math.round(into.x - dir * (into.w / 2)), hy = Math.round(Math.max(th.top, into.top) + Math.min(th.h, into.h) * 0.45);
       if (k < 1.4) bang(px, hx, hy, Math.round(20 * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 1.2)));
       // bits knocked off, flying up and falling to the ground
       for (let n = 0; n < 8; n++) {
-        const tt = since - TAKES_LONG.rush, ang = -Math.PI / 2 + (noise(n * 5.3) - 0.5) * 2.4, v = 50 + noise(n * 2.9) * 50;
+        const tt = since - LASTS.rush, ang = -Math.PI / 2 + (noise(n * 5.3) - 0.5) * 2.4, v = 50 + noise(n * 2.9) * 50;
         const bx = hx + Math.cos(ang) * v * tt, by = Math.min(GROUND - 2, hy + Math.sin(ang) * v * tt + 160 * tt * tt);
         px.rect(INK, Math.round(bx) - 1, Math.round(by) - 1, 4, 4); px.rect(n % 2 ? '#c9ced6' : GOLD, Math.round(bx), Math.round(by), 2, 2);
       }
