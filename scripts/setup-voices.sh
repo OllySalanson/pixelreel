@@ -32,12 +32,16 @@ fi
 pip_install --upgrade pip
 
 if [ "$(uname -s)" = Linux ]; then
-  # PyPI's PyTorch for Linux brings gigabytes of GPU libraries; Pocket TTS only needs the CPU one
+  # PyPI's PyTorch for Linux brings gigabytes of GPU libraries; Pocket TTS only needs the CPU one.
+  # Only torch itself comes from PyTorch's index: it holds just a few versions of what torch needs
+  # (its newest setuptools is 78.1.0, so the pinned 79.0.1 failed every deploy on 16 Dec 2026), and
+  # those come from PyPI in the next step, as Pocket TTS needs torch.
   echo "Installing PyTorch for the CPU"
-  pip_install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5"
+  pip_install --no-deps --index-url https://download.pytorch.org/whl/cpu "torch>=2.5"
 fi
 echo "Installing Pocket TTS and soundfile"
 pip_install "pocket-tts>=4,<5" "soundfile>=0.12"
+"$ROOT/.venv/bin/python" -m pip check
 echo "Getting the Pocket TTS model and the peter_yearsley voice"
 "$ROOT/.venv/bin/python" -c "from pocket_tts import TTSModel; TTSModel.load_model().get_state_for_audio_prompt('peter_yearsley')"
 # Other narrators, such as VOICE_NAMES="anna stuart_bell": each voice is a small file, fetched once.

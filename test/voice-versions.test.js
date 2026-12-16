@@ -67,4 +67,13 @@ describe('the voice\'s Python packages are pinned', () => {
     const copied = DOCKERFILE.search(/^COPY scripts\/setup-voices\.sh scripts\/voice-versions\.txt scripts\/$/m);
     assert.ok(copied > 0 && copied < DOCKERFILE.indexOf('sh scripts/setup-voices.sh'), 'the image has the versions before it sets up the voice');
   });
+
+  it('takes only torch from PyTorch\'s index, and what torch needs from PyPI with Pocket TTS', () => {
+    // PyTorch's index holds just a few versions of what torch needs: on 16 Dec 2026 its newest
+    // setuptools was 78.1.0, so with 79.0.1 pinned pip could not install torch and no image built.
+    const fromIndex = SETUP.split('\n').filter((line) => line.includes('download.pytorch.org'));
+    assert.deepEqual(fromIndex, ['  pip_install --no-deps --index-url https://download.pytorch.org/whl/cpu "torch>=2.5"']);
+    assert.ok(SETUP.indexOf(fromIndex[0]) < SETUP.indexOf('pip_install "pocket-tts'), 'torch is there before Pocket TTS asks for it');
+    assert.match(SETUP, /\npip_install "pocket-tts[^\n]*\n"\$ROOT\/\.venv\/bin\/python" -m pip check\n/, 'a build missing anything torch needs stops there');
+  });
 });
