@@ -390,8 +390,8 @@ export const goesOn = ({ ctrlKey = false, metaKey = false } = {}, before = '') =
 
 /**
  * How many pixels the page goes up so that the button that makes the reel is in sight above a
- * phone's keyboard: the button's foot (`makeBottom`) to the foot of what the keyboard leaves
- * showing (`viewTop`, `viewHeight`: the visual viewport), and never so far that the line being
+ * phone's keyboard, or the foot of the screen: the button's foot (`makeBottom`) to the foot of what
+ * the keyboard leaves showing (`viewTop`, `viewHeight`: the visual viewport), and never so far that the line being
  * written in (`boxTop`) goes under the top bar (`head` pixels of it showing). 0 when the
  * button is in sight already. All from the top of the page as it is laid out on the screen.
  */
@@ -571,6 +571,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (box.value.trim()) stepOnce('note_added', { how });
       grow();
       settle();
+      grown();   // pasted anywhere on the page, or dropped: no input for the line to hear
     }
     keep();
   }
@@ -578,16 +579,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // A phone's keyboard lies over the foot of the page, and the page does not know: the line is kept in sight by the
   // browser, and the button that makes the reel, under the line, was left behind the keyboard (overnight round 8, a
   // teenager in a hurry). While the line has the keyboard, the page goes up just far enough to show the button too:
-  // when the keyboard comes, and when the line grows.
+  // when a phone's keyboard comes, and when the line grows with what is written or pasted in, on a computer too (a
+  // shop's paragraph pasted in on a 1366 by 650 laptop grew the line past the foot of the screen, and Make it with it:
+  // flow round of 16 Dec 2026, Aisha).
   const view = globalThis.visualViewport;
-  function aboveKeyboard() {
-    if (!view || document.activeElement !== box || view.height > innerHeight - KEYBOARD_LEAST) return;
+  function makeInSight({ grew = false } = {}) {
+    if (!view || document.activeElement !== box) return;
+    if (!grew && view.height > innerHeight - KEYBOARD_LEAST) return;   // no keyboard came: a browser's own bar, or a window made smaller
     if (getComputedStyle(make).visibility === 'hidden') return;   // beside a reel still being made
     const top = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
     const by = clearOfKeyboard({ boxTop: box.getBoundingClientRect().top, makeBottom: make.getBoundingClientRect().bottom, viewTop: view.offsetTop, viewHeight: view.height, head: Math.max(0, top - view.offsetTop) });
     if (by) scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
   }
-  view?.addEventListener('resize', aboveKeyboard);
+  view?.addEventListener('resize', () => makeInSight());
+  // once the line has grown with what was written or pasted in, the button under it has gone down
+  let tall = 0;
+  const grown = () => { if (box.offsetHeight > tall) makeInSight({ grew: true }); tall = box.offsetHeight; };
 
   // The line grows with what is in it a whole line at a time, up to eight, then scrolls, so it
   // shows whole lines at the usual letters and at the biggest: it grew to 240 pixels, which
@@ -624,8 +631,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     settle();
     keep();
   });
-  let tall = 0;
-  box.addEventListener('input', () => { if (box.offsetHeight > tall) aboveKeyboard(); tall = box.offsetHeight; });   // once it has grown: the button under it has gone down
+  box.addEventListener('input', grown);
   // and it is measured again when its width or its letters change (the screen is turned, Make it comfy, a font arriving)
   if (typeof ResizeObserver === 'function') new ResizeObserver(grow).observe(form);
   new MutationObserver(grow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });

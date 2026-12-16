@@ -7334,3 +7334,28 @@ they were not checked by speech-to-text this time.
 | On a computer, a question typed in the ten minutes after: before (left) and now (right). |
 | --- |
 | ![Two pictures of the home page's box at 1280 by 800. Left, before: my son has to learn the water cycle for a test tomorrow in the line, Make it gold, Pixel Reel cannot make new reels just now. under it and Ready now over four things to try. Right, now: the shop's link kept from before over the same words, Make it cream, Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later. under it, and Ready to watch over the things to try.](log/v364-no-credit.jpg) |
+
+### Version 365
+
+- **A paragraph pasted into the box on a laptop keeps Make it in sight.** The line grows
+  with what is in it, up to eight lines, and on a phone the page goes up as it grows, so the
+  button under it stays above the keyboard. On a computer it did not, as there is no
+  keyboard to lie over the page. On a 1366 by 650 laptop, Aisha pasted her shop's
+  subscriptions page (eight lines) into the box. The line grew past the foot of the screen
+  and took Make it with it, to 643 to 687 pixels down a screen 650 high, a sliver of gold
+  at the very foot. Her marker: "she has to scroll to find the button". Now, once the line
+  has grown with what was written, pasted or dropped in, on a computer too, the page goes up
+  just far enough to show Make it, never taking the line under the top bar (`makeInSight`
+  in `site/js/notes.js`). There it went up 45 pixels, Make it at 598 to 642. A paste
+  anywhere on the page is heard too: it puts the words in the line itself, so the line
+  never hears it as typing. Measured on the flow stand at 1366 by 650, 1280 by 800, 390 by
+  844 and 320 by 700, pasted into the line and onto the page. Only the first moved: at the
+  others Make it was in sight already, and stays where it was.
+
+| On a 1366 by 650 laptop, the shop's page pasted in: before (left) and now (right). |
+| --- |
+| ![Two pictures of the home page at 1366 by 650. Left, before: under Watch it. Don't read it., the box's line holds eight lines about flower subscriptions, ending and someone needs to be home or you can name a safe place., and reaches the foot of the screen, with only the top edge of a gold button showing under it. Right, now: the page has gone up a little, Watch it. cut by the top bar, and the same eight lines end above the paperclip, the microphone and a gold Make it, all in sight.](log/v365-paste-in-sight.jpg) |
+
+| On a 390 phone, the same paste: before (left) and now (right), the same. |
+| --- |
+| ![Two phone pictures of the home page, the box's line holding the last eight lines of the shop's page, ending and someone needs to be home or you can name a safe place., with the paperclip, the microphone and a gold Make it under it, and Free, No sign-up, Delete any time under that: the same in both.](log/v365-paste-in-sight-phone.jpg) |
