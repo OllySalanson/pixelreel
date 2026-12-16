@@ -1251,9 +1251,17 @@ describe('waiting for a reel that is being made', () => {
     player('Why the sky is blue').holdCaption();
     assert.ok(!classes.has('time-under'), 'on two lines beside it, it stays there');
     assert.equal(cap.style.minHeight, '60px');
-    player('Why the sky is blue', ['What makes the sky look blue to us?']).holdCaption();
-    assert.ok(!classes.has('time-under'), 'a long name with no time beside it, what was asked for, is no reason to move it');
-    assert.equal(cap.style.minHeight, '120px');
+    // What was asked for, shown while the reel was made, has the room of a time beside it and one under it: kept beside it on
+    // four lines while the reel's own names went under theirs, its room was more than the reel kept, and everything under the
+    // picture went up 40 pixels as it began (320 x 700, the biggest letters: flow round 1216b, Kai)
+    const asked = ['What makes the sky look blue to us?'];
+    const waiting = Object.assign(Object.create(ReelPlayer.prototype), { title, time, names: asked, show: { waited: true } });
+    waiting.holdCaption();
+    assert.ok(classes.has('time-under'), 'a long name the page gave while the reel was made has the whole width too');
+    assert.equal(cap.style.minHeight, '90px', 'two lines and the room of a time under them, not the 120 four lines beside it take');
+    player('Why the sky is blue', asked).holdCaption();
+    assert.ok(classes.has('time-under'));
+    assert.equal(cap.style.minHeight, '90px', 'as the reel begins, nothing under the picture moves');
     const code = readFileSync(root('site/js/player.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(code, /if \(under < most - 0\.5\) most = under;\n {6}else cap\.classList\.remove\('time-under'\);/);
     assert.match(css, /\n\.reel-cap\.time-under \{ grid-template-columns: minmax\(0, 1fr\); \}\n\.reel-cap\.time-under \.reel-time \{ text-align: left; \}/);
@@ -2021,9 +2029,11 @@ describe('the names under a reel\'s picture', () => {
     // round 112, 1280 x 800: what was asked for, on one line beside no time while the reel was made, took two beside 0:05 / 0:47
     // once it played; leaving full screen measured it there, and everything under the picture moved down 37 pixels
     const cap = { style: { minHeight: '' }, classList: { add() {}, remove() {} } }, title = { textContent: 'Why the sky is blue', offsetWidth: 300, parentElement: cap }, time = { textContent: '' };
-    cap.getBoundingClientRect = () => ({ height: 100 + 31 * Math.ceil((title.textContent.length + time.textContent.length) / 45) });   // 45 letters to a line, the time's among them
-    title.getBoundingClientRect = () => ({ height: 31 * Math.ceil((title.textContent.length + time.textContent.length) / 45) });
-    const r = { title, time, cap, names: ['What do the new rules on AI chatbots mean?', 'Why the sky is blue'], show: { line: { total: 47000 }, reel: { title: 'Why the sky is blue', scenes: [{ title: 'Light' }] } } };
+    // 45 letters to a line, the time's among them, and never fewer than four of them, as its room is kept with none in it (min-width, site.css)
+    const room = () => title.textContent.length + Math.max(4, time.textContent.length);
+    cap.getBoundingClientRect = () => ({ height: 100 + 31 * Math.ceil(room() / 45) });
+    title.getBoundingClientRect = () => ({ height: 31 * Math.ceil(room() / 45) });
+    const r = { title, time, cap, names: ['What do the new rules on chatbots mean?', 'Why the sky is blue'], show: { line: { total: 47000 }, reel: { title: 'Why the sky is blue', scenes: [{ title: 'Light' }] } } };
     hold(r);
     assert.equal(r.cap.style.minHeight, '131px', 'what was asked for, beside no time as it was shown: one line');
     time.textContent = '0:05 / 0:47';

@@ -7727,3 +7727,30 @@ they were not checked by speech-to-text this time.
 | The home page the next morning, 14 hours after Dev made Why the sky is blue: on a phone before and now, then a computer before and now. |
 | --- |
 | ![Four pictures of the home page. Before, on a phone and on a computer: Watch it. Don't read it., then the box Make a reel, with nothing of Dev's in sight. Now, on both: Your newest reel: Why the sky is blue, underlined, between the words under the heading and the box.](log/v377-newest-for-a-day.jpg) |
+
+### Version 378
+
+- **On a small phone with the biggest letters, nothing under a reel's picture moves as it
+  begins.** While a reel is made, the room under its picture is kept for a long name
+  (`LONG_NAME`) and what was asked for, measured beside no time; once the reel came, a name of
+  its own that took three lines beside its time had the whole width with the time under it, and
+  the long name's room went with it. At 320 by 700 with the biggest letters the room went from
+  451 pixels to 411, and everything under the picture, the box among it, went up 40 pixels as the
+  reel began (Version 375 left it). Now the names given while the reel is made are measured
+  beside the room a time keeps (it is kept beside them though none shows yet) and with the room
+  of one under them, so a long name there has the whole width too: the room is 440 from Make it
+  to playing. On the flow stand, the room recorded every 50 milliseconds from Make it to playing:
+  before, it shrank 40 pixels at 320 by 700 with the biggest letters, 10 with bigger ones, 11 at
+  360 by 740 and 40 in the biggest OpenDyslexic spaced widest; now it moves at none of them, nor
+  at 320 with the usual letters, 390 by 844, 1280 by 800 and 1366 by 650 with the biggest. The
+  room while it is made is no more than it was anywhere, and at most 29 pixels more once it
+  plays. Left as it was: at 1366 by 650 in the biggest OpenDyslexic spaced widest, with the words
+  beside the picture (Version 376), the room grows 41 pixels as a reel begins, a scene's name
+  beside its time being taller there than the long name. `scripts/site-fit.js` all well at 320
+  and 390 on a page that waited, all 27 settings.
+  Marked by a fresh marker: the moment it is ready from 3 (Polish) and 2 (Open to everyone) to 4
+  and 5 ("the panel keeps its size when the reel is ready, so Kai doesn't lose their place").
+
+| At 320 by 700 with the biggest letters, scrolled a little: before, while made and once ready (the box under the player went up 40 pixels); now, while made and once ready (nothing moves). |
+| --- |
+| ![Four pictures of a reel's player on a small phone. In each, Why the sky is blue in gold. First, before: Writing it: 2 scenes so far, Stop and change my question, and the steps, with the cream box's top near the foot. Second, before, ready: 0:42 under the name, Your reel is ready. Press Play to watch it., Back, Play, Next and Sound on two by two, and the cream box higher, with Ask more in sight. Third and fourth, now: the same, with the foot of the player and the cream box at the same height in both.](log/v378-nothing-moves-320.jpg) |
