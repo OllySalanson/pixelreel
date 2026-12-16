@@ -40,7 +40,7 @@ import { join } from 'node:path';
 import { createJudge, wordsOf } from '../service/alike.mjs';
 import { NARRATORS, Reels } from '../service/reels.mjs';
 import { campaignDays, KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
-import { createService } from '../service/server.mjs';
+import { createService, keptReady } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
 import { DiskStore } from '../service/store.mjs';
@@ -153,10 +153,11 @@ const limits = {
 const alike = process.env.PIXELREEL_FLOW_ALIKE;
 const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
 const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept });
-// the things to try, made before the stand opens and without its waits, so that a press of one plays at once
+// the things to try, made before the stand opens and without its waits, so that a press of one plays at once: by the
+// stand-in writer, as npm run ready makes live's on Olly's login (keptReady), never by the service itself
 if ((process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1')) === '1') {
   hurry = true;
-  const made = await server.prebuild();
+  const made = await keptReady({ reels, writer, log, make: true }).prebuild();
   hurry = false;
   log(`${made} things to try are kept ready: a press of one plays at once`);
 }
