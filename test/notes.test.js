@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
@@ -933,7 +933,7 @@ describe('putting right a word the microphone heard wrong', () => {
     class Speech {
       constructor() { speech.push(this); this.on = false; }
       start() { this.on = true; }
-      stop() { this.on = false; }
+      stop() { this.on = false; if (!Speech.stuck) queueMicrotask(() => this.onend?.()); }   // as a browser says it has stopped, a moment later
       abort() { this.on = false; }
       hears(words) { this.onresult?.({ results: [[{ transcript: words }]] }); }
     }
@@ -1009,6 +1009,33 @@ describe('putting right a word the microphone heard wrong', () => {
     const [heard] = speech;
     for (const key of ['Tab', 'Shift', 'Control', 'Alt', 'Meta']) fire('mynotes-box', 'keydown', { key });
     assert.equal(heard.on, true);
+  }));
+
+  it('stops listening as Done is pressed, and never stays finishing where a browser does not say it has stopped', () => withPage(async ({ parts, fire, speech }) => {
+    const { FINISH_MOST } = await import('../site/js/notes.js');
+    const mic = parts['mynotes-mic'];
+    fire('mynotes-mic', 'click');
+    speech[0].hears(misheard);
+    fire('mynotes-mic', 'click');
+    assert.equal(mic.classList.contains('on'), false, 'no longer red, as it is pressed');
+    assert.equal(mic.title, 'One moment');
+    await new Promise((done) => setImmediate(done));
+    assert.equal(mic.title, 'Speak', 'once the browser says it has stopped');
+    assert.equal(mic.disabled, false);
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      speech[0].constructor.stuck = true;
+      fire('mynotes-mic', 'click');
+      fire('mynotes-mic', 'click');
+      assert.equal(mic.title, 'One moment');
+      mock.timers.tick(FINISH_MOST);
+      assert.equal(mic.title, 'Speak', 'given up on, keeping what is in the line');
+      assert.equal(mic.disabled, false);
+      assert.equal(parts['mynotes-box'].value, misheard);
+    } finally {
+      speech[0].constructor.stuck = false;
+      mock.timers.reset();
+    }
   }));});
 
 describe('the microphone in Brave, where the service hears what is said', () => {

@@ -336,6 +336,9 @@ export const ABOUT_HINT = 'A question about it';
 
 export const canMake = ({ link = false, clipped = false, words = false } = {}) => link || clipped || words;
 
+/** The longest, in ms, the microphone may take to write down the last words said once pressed to stop. */
+export const FINISH_MOST = 8000;
+
 /** What an empty line says while the microphone listens: the words said are written there. */
 export const LISTENING_HINT = 'Listening…';
 
@@ -461,6 +464,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let clipped = null;     // the photo or PDF given with it: { file, type, name, thumb }
   let listening = null;   // the microphone, while it is on
   let finishing = false;  // while the last words said are written down, after the microphone was pressed to stop
+  let givingUp = null;    // the most finishing may take
   // the things to try, offered whatever is in the box, once a reel cannot be made of it (offerReady); and what the
   // visitor had in the box while one of them is picked over it, to come back when it is taken out again
   let offering = false, aside = null;
@@ -682,8 +686,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function stopListening({ thenMake = false } = {}) {
     makeAfter = makeAfter || thenMake;
     if (!listening) return;
+    const was = listening;
+    // never left finishing: a browser that does not say it has stopped, or words that do not come back, are given up on,
+    // keeping what is in the line
+    clearTimeout(givingUp);
+    givingUp = setTimeout(() => { if (listening === was) { listening = null; was.abort(); stopped(); } }, FINISH_MOST);
     winding();
-    listening.stop();
+    was.stop();
   }
   /** What a line looks like while it listens, or not: said again whenever that changes. */
   function looks() {
@@ -722,6 +731,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function stopped() {
     listening = null;
     finishing = false;
+    clearTimeout(givingUp);
     looks();
     if (makeAfter) { makeAfter = false; make.click(); }
   }
