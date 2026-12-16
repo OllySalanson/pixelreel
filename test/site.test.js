@@ -2302,6 +2302,29 @@ describe('the player\'s four buttons', () => {
     assert.equal(pair(row({ tight: true })), 'paired wordy', 'its words too wide for its half, as the browser shows it');
   });
 
+  it('take two lines in a pair where a button\'s words would stand past its padding on one, every word it may say', () => {
+    // flow round 1216c, Kai: at 320 with the biggest letters, Sound on 2 pixels from its key's edge and Sound off 1 past it,
+    // over the frame, as its scrollWidth leaves out the padding after them and is rounded (99 to a key 98 wide)
+    const keys = row(), sound = keys.children[3];
+    const said = (words, wordy) => ({ words, wordy });
+    sound.children = [said(91, 60), said(93.6, 55)];   // Sound on, Sound off: as wide on one line, and on two
+    Object.defineProperty(sound, 'scrollWidth', { get: () => 99 });
+    Object.defineProperty(sound, 'clientWidth', { get: () => 98 });
+    const look = globalThis.getComputedStyle, page = globalThis.document;
+    globalThis.getComputedStyle = () => ({ paddingLeft: '5.2px', paddingRight: '5.2px' });
+    globalThis.document = { createRange: () => ({ selectNodeContents(part) { this.part = part; }, getBoundingClientRect() { return { width: this.part.words ? (keys.classes.has('wordy') ? this.part.wordy : this.part.words) : 40 }; } }) };
+    try {
+      assert.equal(pair(keys), 'paired wordy');
+      sound.children = [said(80, 50), said(87, 52)];
+      assert.equal(pair(keys), 'paired', 'inside its padding on one line, it stays there');
+      sound.children = [said(80, 50), said(88.5, 52)];
+      assert.equal(pair(keys), 'paired wordy', 'and Sound off counts, though not shown: a press shows it');
+    } finally {
+      globalThis.getComputedStyle = look;
+      if (page === undefined) delete globalThis.document; else globalThis.document = page;
+    }
+  });
+
   it('wrap as they will only where a single word is too wide even so', () => {
     assert.equal(pair(row({ tight: true, wordyFits: false })), 'one row, or as they will');
     const keys = row();

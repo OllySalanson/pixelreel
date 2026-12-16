@@ -7775,3 +7775,22 @@ they were not checked by speech-to-text this time.
 | As the writing ends, as the voice begins, and at scene 2 of 6, at 390 by 844: before (left three: 45, 75 and 75), and now (right three: 45, 50 and 58). |
 | --- |
 | ![Six pictures of a reel's player while it is made: Reelie at an easel, the strip of scenes, the yellow bar, How a volcano works and the words. Left three, before: Writing it: 6 scenes so far with the bar under half; Pixel Reel is adding the voice. Not long now. with the bar at three quarters; and the voice at scene 2 of 6 with the bar still at three quarters. Right three, now: the same words with the bar under half, at half, and a little past half.](log/v379-voice-bar.jpg) |
+
+### Version 380
+
+- **A reel's keys keep their words inside them on a small phone with bigger letters.** Where the
+  four keys under a reel do not share a row they go two by two, and a key whose words will not fit
+  on one line there takes two (Version 139's "wordy"). Whether they fit was measured by the key's
+  scrollWidth, which is rounded and leaves out the padding after the words, so at 320 with the
+  biggest letters "Sound on" stood on one line 2 pixels from its key's edge and "Sound off", which
+  shares its room, a pixel past it, over the frame; a fresh marker marked the player down for it
+  ("squeezed against its button's right border"). Now the words themselves are measured, every
+  one a key may say, against the room inside its padding. On the flow stand at all 27 settings at
+  320, 360 and 390: before, words past a key's padding at six settings (up to 6 pixels); now at
+  none, but the biggest OpenDyslexic spaced widest at 320, where "Sound" alone is wider than the
+  room, as before; no row of keys is any taller. Marked by a fresh marker: Polish from 2 ("the n
+  runs into the right border with no padding") to 4 ("every label fits inside its button").
+
+| A reel's page at 320 by 700 with the biggest letters: before (left), Sound on against its key's right edge; now (right), Sound on on two lines inside it. |
+| --- |
+| ![Two pictures of a reel's player on a small phone: Why the sky is blue, Sound will start. Use Next and Back any time., and Back, Play, Next and Sound on two by two. Left, Sound on reaches the key's right edge. Right, Sound and on on two lines, inside the key.](log/v380-sound-key.jpg) |

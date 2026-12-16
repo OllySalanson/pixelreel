@@ -76,12 +76,29 @@ function pairKeys(keys) {
   const shown = [...keys.children].filter((button) => button.tagName === 'BUTTON' && button.offsetWidth);   // not the steps over them while a reel is made (watch.js)
   if (shown.length !== 4 || new Set(shown.map((button) => button.offsetTop)).size === 1) return;
   // a button too narrow for its words, or one so wide for them that its column pushes the
-  // pair out past the player's edge
-  const fits = () => keys.scrollWidth <= keys.clientWidth + 1 && shown.every((button) => button.scrollWidth <= button.clientWidth + 1);
+  // pair out past the player's edge; on one line in a pair, its words inside its padding (wordsIn)
+  const fits = (inside) => keys.scrollWidth <= keys.clientWidth + 1 && shown.every((button) => (inside ? wordsIn(button) : button.scrollWidth <= button.clientWidth + 1));
   keys.classList.add('paired');
-  if (fits()) return;
+  if (fits(true)) return;
   keys.classList.add('wordy');
-  if (!fits()) keys.classList.remove('paired', 'wordy');
+  if (!fits(false)) keys.classList.remove('paired', 'wordy');
+}
+
+/**
+ * Whether every word `button` may say stands inside its padding: Sound on and Sound off share
+ * its room, as Play, Pause and Again do. Its scrollWidth leaves out the padding after them, and
+ * is rounded, so a pair at 320 with the biggest letters kept Sound on on one line 2 pixels from
+ * its key's edge and Sound off past it, over the frame (flow round 1216c, Kai). Where the words
+ * cannot be measured, its scrollWidth.
+ */
+function wordsIn(button) {
+  const look = globalThis.getComputedStyle?.(button), range = globalThis.document?.createRange?.();
+  if (!look || !range) return button.scrollWidth <= button.clientWidth + 1;
+  const room = button.clientWidth - parseFloat(look.paddingLeft) - parseFloat(look.paddingRight);
+  return (button.children?.length ? [...button.children] : [button]).every((part) => {
+    range.selectNodeContents(part);
+    return range.getBoundingClientRect().width <= room + 0.5;
+  });
 }
 
 /**
