@@ -8307,3 +8307,25 @@ they were not checked by speech-to-text this time.
 | The same on a 1280 x 800 laptop: before (left) and now (right). |
 | --- |
 | ![Two laptop pictures of the home page. Left, before: the box under Make a reel with a beige, grey-edged Make it. Right, now: the box's line framed in gold, and Make it a cream key framed in ink.](log/v400-make-it-waits-laptops.jpg) |
+
+### Version 401
+
+- **One gold at a reel's end.** At the end of a reel on its own page, the player's Play key
+  says Again, and it was gold, beside the gold of what the page offers next (Send it, Make
+  your own, the next one). Mia asked "which one?" and read Again as "make again" (flow round
+  1216f), and Zoe (390 x 844) and Gareth (1366 x 650) met the two golds at the end of their
+  live reels (flow round 1216g). Now, while the page's own offer is over the last picture,
+  Again is plain, as the other keys are, as it already was while the big Play was over the
+  picture (round 50): `end-shown` in `site/js/player.js`. Marked by fresh markers, the end
+  before and now, not told which was new: as Zoe, Clear 3 to 4 and Polish 3 to 4 ("Send it is
+  the only yellow button, so getting to her friends is one obvious tap"); as Gareth, Clear 3
+  to 4; both would rather have now. Under 5: Send it does not say where it sends, and Make
+  another, cream on the dark picture, is the first thing the eye meets on a phone.
+
+| The end of a reel made on a 390 x 844 phone: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of a reel's end. Left, before: That is your reel. and Make another over the picture, and under it the keys Back, a gold Again, Next and Turn sound off, then a gold Send it under the player. Right, now: the same, with Again dark blue like Back, so Send it is the only gold.](log/v401-one-gold-at-the-end-phones.jpg) |
+
+| The same on a 1366 x 650 laptop: before (left) and now (right). |
+| --- |
+| ![Two laptop pictures of a reel's end. Left, before: a gold Send it and a cream Make another over the picture, and beside it the keys Back, a gold Again, Next and Turn sound off. Right, now: the same, with Again dark blue, so Send it is the only gold.](log/v401-one-gold-at-the-end-laptops.jpg) |
