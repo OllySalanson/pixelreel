@@ -1,8 +1,8 @@
 // Send it, under a made reel and at its end (/r/<id>): the one button for passing the reel on. On a phone it opens the
 // phone's own way of sending things, with the reel itself as a video once the page has it, so it plays inside WhatsApp
 // or a message, and its link with it. On a computer, which has no such way, it copies the link at once and opens a panel
-// saying so (#send), with the other ways on: WhatsApp, Email, Download video, a code for a phone's camera, and Print the
-// pictures. A phone opens the panel too, where its own way cannot be had. The top half touches no page, so Node can test it.
+// saying so (#send), with the other ways on: WhatsApp, Email, Download video, a code for a phone's camera, Print the
+// pictures, and Put it on my website. A phone opens the panel too, where its own way cannot be had. The top half touches no page, so Node can test it.
 import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
 import { unreached } from './mine.js';
@@ -51,6 +51,8 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const id = holder.dataset.watch, heading = document.getElementById('send-title'), says = document.getElementById('send-says');
   const link = document.getElementById('send-link');
   const rows = panel.querySelector('.send-list'), video = panel.querySelector('[data-send-by="video"]'), printer = panel.querySelector('[data-send-by="print"]');
+  // Put it on my website, as its own button under the reel does it (startWebsite, website.js), wherever there is one
+  const site = panel.querySelector('[data-send-by="website"]'), onSite = holder.querySelector('button[data-website]');
   const title = () => buttons[0].dataset.send || document.title;
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
   const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
@@ -103,6 +105,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     panel.querySelector('[data-send-by="email"]').href = links.email;
     video.hidden = !ready;   // made once its voice is
     printer.hidden = document.getElementById('sheet')?.hidden ?? true;   // the pictures, once the page has drawn them (sheet.js)
+    if (site) site.hidden = !onSite || onSite.hidden;   // shown with Send it (watch.js), so here with it
     panel.showModal();
     lineUpRows(rows);
   };
@@ -132,6 +135,11 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     panel.close();
     counted('print');
     print();
+  });
+  // its own panel in this one's place: the code copied at the same press, and counted there
+  site?.addEventListener('click', () => {
+    panel.close();
+    onSite?.click();
   });
   video.addEventListener('click', async () => {
     if (busy) return;
