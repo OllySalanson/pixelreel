@@ -9,12 +9,17 @@ change to the pictures or to what Claude is told, they are written again and dra
 last run, so better is seen, not guessed.
 
     ANTHROPIC_API_KEY=... npm run bench -- write <run>      # about 35 US cents with Sonnet
+    npm run bench -- write <run> --login                    # the same, on Olly's Claude login: no API key
     npm run bench -- sheet <before> <after>                 # bench/runs/<before>-vs-<after>.png
 
 `write` uses the website's own writer (`service/writer.mjs`) with the service's checks and its
 one round of putting a reel right, hands each reel its pictures from the picture bank as the
 service does (docs/bank.md), and keeps each reel with its time and cost in `runs/<run>/`.
-`--model`, `--effort` and `--only gas-bill,q-bees-honey` change what is run. A thing the bank
+`--model`, `--effort` and `--only gas-bill,q-bees-honey` change what is run. `--login` asks every
+Claude call through `claude -p` on Olly's login (`scripts/claude-login.mjs`, as `npm run ready` does),
+after a check that it is the login and not a key, and keeps the key sources each reel's calls used: it
+spends none of the website's credit, but its tokens in carry Claude Code's own (about 585 a call).
+Its time is `claude -p`'s, slower than the API's. A thing the bank
 has no picture of is shown as the plain card that stands for it; `--draw medium` (or `high`)
 has it drawn as the service draws it, at 2 to 3 US cents more a picture.
 `sheet` draws each scene as it stands near the end of its line, at the picture's own size.
