@@ -598,12 +598,15 @@ pictures only, so the cards are told as before; one over 80 letters is left out)
 what it was made from, which the service knows without Claude (`fromOf` in
 `service/writer.mjs`): `{ what: 'question' }`, `{ what: 'page', sites }` (the websites only,
 never the address), `document`, `picture` or `writing`, never the visitor's own words. The page
-says it to whoever is looking ("From your question.", or "From a question." to whoever was
+says it to whoever is looking ("From your document.", or "From a document." to whoever was
 sent it), and a reel that looked something up is from the sites its search gave (`checked`).
-A reel made again is from what the first was; a kept-ready reel handed out is from a question
-and says what it taught where its copy was made after this. Each is kept in the reel's status
-(`taught`, `from`). The end says both where they fit in the room the reel's words keep, else
-what it taught, else where it is from, so nothing under the picture moves.
+A question's reel says what it taught as its answer instead: "Your answer:" in front of it
+("The answer:" to whoever was sent it), and no "From your question." after it, which a fresh
+reader took for a label left over (flow round 1216d). A reel made again is from what the first
+was; a kept-ready reel handed out is from a question and says what it taught where its copy
+was made after this. Each is kept in the reel's status (`taught`, `from`). The end says all of
+it where it fits in the room the reel's words keep, else what it taught with "Your answer:",
+else what it taught, else where it is from, so nothing under the picture moves.
 
 | Setting | Default | |
 | --- | --- | --- |

@@ -5202,28 +5202,31 @@ describe('the sound switched off, kept for the next reel', () => {
     assert.deepEqual(children.map((p) => p.classList.on), [false, false, false, false], 'or nothing, where the page knows nothing of it');
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /this\.live\.textContent = this\.endLine\?\.textContent \? `The end\. \$\{this\.endLine\.textContent\}` : 'The end\.';/, 'said to a screen reader too');
-    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-words > p\[data-end\] \.end-from \{ color: var\(--mist\); \}\n/);
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-words > p\[data-end\] :is\(\.end-label, \.end-from\) \{ color: var\(--mist\); \}\n/);
   });
 
   it("says what it taught and what it was made from as whoever is looking would, and nothing where its page knows neither", () => {
     const taught = 'Cold slows a battery, so it shows less.';
-    assert.deepEqual(endOf({ taught, from: { what: 'question' } }, true), { taught, from: 'From your question.' });
-    assert.deepEqual(endOf({ taught, from: { what: 'question' } }), { taught, from: 'From a question.' }, 'to whoever was sent it');
-    assert.deepEqual(endOf({ taught: ' Tea  is  leaves. ', from: { what: 'document' } }), { taught: 'Tea is leaves.', from: 'From a document.' });
-    assert.deepEqual(endOf({ from: { what: 'picture' } }, true), { taught: '', from: 'From your picture.' }, 'a reel kept ready before it was asked what it taught');
-    assert.deepEqual(endOf({ from: { what: 'writing' } }), { taught: '', from: 'From some writing.' });
-    assert.deepEqual(endOf({ taught, from: { what: 'page', sites: ['which.co.uk'] } }, true), { taught, from: 'From which.co.uk.' }, 'a page by its website, to anybody');
+    // a question's reel says what it taught as its answer, and not "From your question.", which read as a label left over
+    // (flow round 1216d; Olly's pick)
+    assert.deepEqual(endOf({ taught, from: { what: 'question' } }, true), { label: 'Your answer:', taught, from: '' });
+    assert.deepEqual(endOf({ taught, from: { what: 'question' } }), { label: 'The answer:', taught, from: '' }, 'to whoever was sent it, who did not ask it');
+    assert.deepEqual(endOf({ from: { what: 'question' } }, true), { label: '', taught: '', from: 'From your question.' }, 'one made before it was asked what it taught: no answer to label');
+    assert.deepEqual(endOf({ taught: ' Tea  is  leaves. ', from: { what: 'document' } }), { label: '', taught: 'Tea is leaves.', from: 'From a document.' });
+    assert.deepEqual(endOf({ from: { what: 'picture' } }, true), { label: '', taught: '', from: 'From your picture.' }, 'a reel kept ready before it was asked what it taught');
+    assert.deepEqual(endOf({ from: { what: 'writing' } }), { label: '', taught: '', from: 'From some writing.' });
+    assert.deepEqual(endOf({ taught, from: { what: 'page', sites: ['which.co.uk'] } }, true), { label: '', taught, from: 'From which.co.uk.' }, 'a page by its website, to anybody');
     assert.deepEqual(endOf({ taught, from: { what: 'page', sites: ['a.example', 'b.example', 'c.example'] } }).from, 'From a.example, b.example and c.example.');
-    // a reel that looked something up is from the pages its search gave, as its last caption says
+    // a reel that looked something up is from the pages its search gave, as its last caption says, answer or not
     const checked = { on: '2026-12-12', from: [{ site: 'Sky Sports', url: 'https://www.skysports.com/' }, { site: 'LiveScore', url: 'https://www.livescore.com/' }] };
-    assert.deepEqual(endOf({ taught, from: { what: 'question' }, checked }, true), { taught, from: 'From Sky Sports and LiveScore.' });
-    assert.deepEqual(endOf({ taught, checked: { on: '2026-12-12', from: [] } }, true), { taught, from: '' }, 'and from nothing it can name, where none came back');
-    assert.deepEqual(endOf({ taught: 'Tea.' }), { taught: 'Tea.', from: '' });
+    assert.deepEqual(endOf({ taught, from: { what: 'question' }, checked }, true), { label: 'Your answer:', taught, from: 'From Sky Sports and LiveScore.' });
+    assert.deepEqual(endOf({ taught, checked: { on: '2026-12-12', from: [] } }, true), { label: '', taught, from: '' }, 'and from nothing it can name, where none came back');
+    assert.deepEqual(endOf({ taught: 'Tea.' }), { label: '', taught: 'Tea.', from: '' });
     for (const none of [{}, { taught: '' }, { from: { what: 'reel' } }, { taught: 7, from: { what: 'page', sites: [] } }]) assert.equal(endOf(none, true), null, JSON.stringify(none));
     assert.equal(endOf(), null, 'an example, or a reel made in a chat');
   });
 
-  it("writes what the end says in the room its other words keep under the picture, both, else what it taught, else where it is from", () => {
+  it("writes what the end says in the room its other words keep under the picture, all of it, else what it taught, else where it is from", () => {
     // a line as tall as its words: 30 pixels for every 40 letters
     const tall = (parts) => Math.ceil(parts.map((part) => (typeof part === 'string' ? part : part.textContent)).join('').length / 40) * 30;
     const line = { isConnected: true, hidden: false, parts: [], replaceChildren(...parts) { this.parts = parts; }, getBoundingClientRect() { return { height: this.hidden ? 0 : tall(this.parts) }; } };
@@ -5240,6 +5243,13 @@ describe('the sound switched off, kept for the next reel', () => {
       assert.deepEqual(fit(30, { taught: 'A'.repeat(60), from: 'From your question.' }), ['end-from: From your question.'], 'and where that is too long for one, where it is from');
       assert.deepEqual(fit(30, { taught: '', from: 'From your question.' }), ['end-from: From your question.']);
       assert.deepEqual(fit(0, end, 0), ['end-taught: Cold slows a battery, so it shows less.', ' ', 'end-from: From your question.'], 'not to be seen: all of it, measured when it is');
+      // an answer: what goes in front of it, where it fits, and else what it taught alone
+      const answer = { label: 'Your answer:', taught: 'Cold slows a battery.', from: '' };
+      assert.deepEqual(fit(30, answer), ['end-label: Your answer:', ' ', 'end-taught: Cold slows a battery.'], 'one line kept: the whole answer');
+      assert.deepEqual(fit(30, { ...answer, taught: 'Cold slows a battery, so it shows less.' }), ['end-taught: Cold slows a battery, so it shows less.'], 'what it taught, where the two do not fit');
+      const searched = { label: 'Your answer:', taught: 'Cold slows a battery.', from: 'From Sky Sports.' };
+      assert.deepEqual(fit(60, searched), ['end-label: Your answer:', ' ', 'end-taught: Cold slows a battery.', ' ', 'end-from: From Sky Sports.'], 'and the sites a search gave after it');
+      assert.deepEqual(fit(30, searched), ['end-label: Your answer:', ' ', 'end-taught: Cold slows a battery.'], 'which go first');
       assert.equal(line.hidden, false);
     } finally {
       globalThis.document = was;

@@ -127,20 +127,26 @@ function fitSteps(steps) {
 }
 
 /**
- * Writes what a reel's end says (`end`, from endOf in reels.js: what it taught, and what it was made from) into `line`, in
- * the room the reel's other words keep under its picture (`words`) and no more, so nothing under the picture moves as the
- * reel opens or ends: both where they fit, or else what it taught alone, or else what it was made from alone. Room for both
- * from the first would have moved everything under the picture as a reel began, on a page that waited for it (flow round
- * 1216c, Kai). What it taught is in the reel's language (`lang`), as its writer wrote it.
+ * Writes what a reel's end says (`end`, from endOf in reels.js: what it taught, as an answer where it answered a question,
+ * and what it was made from) into `line`, in the room the reel's other words keep under its picture (`words`) and no
+ * more, so nothing under the picture moves as the reel opens or ends: all of it where it fits, or else what it taught with
+ * what goes in front of it, or else what it taught alone, or else what it was made from alone. Room for all of it from the
+ * first would have moved everything under the picture as a reel began, on a page that waited for it (flow round 1216c,
+ * Kai). What it taught is in the reel's language (`lang`), as its writer wrote it.
  */
 export function fitEnd(line, words, end, lang = null) {
   if (!line?.isConnected || !end) return;
-  const ways = [[end.taught, end.from], [end.taught, ''], ['', end.from]].filter(([taught, from]) => taught || from);
-  const write = ([taught, from]) => {
+  const label = end.label ?? '';
+  const ways = [[label, end.taught, end.from], [label, end.taught, ''], ['', end.taught, ''], ['', '', end.from]]
+    .filter(([, taught, from]) => taught || from)
+    .filter((way, i, all) => all.findIndex((other) => other.join('\n') === way.join('\n')) === i);
+  const write = (way) => {
     const parts = [];
-    if (taught) parts.push(Object.assign(document.createElement('span'), { className: 'end-taught', textContent: taught }, lang ? { lang } : {}));
-    if (taught && from) parts.push(' ');
-    if (from) parts.push(Object.assign(document.createElement('span'), { className: 'end-from', textContent: from }));
+    for (const [className, text] of [['end-label', way[0]], ['end-taught', way[1]], ['end-from', way[2]]]) {
+      if (!text) continue;
+      if (parts.length) parts.push(' ');
+      parts.push(Object.assign(document.createElement('span'), { className, textContent: text }, className === 'end-taught' && lang ? { lang } : {}));
+    }
     line.replaceChildren(...parts);
   };
   if (!words.offsetWidth) { write(ways[0]); return; }   // not to be seen (a full screen has no words under its picture): fitted when it is
