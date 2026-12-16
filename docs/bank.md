@@ -100,19 +100,22 @@ without their names.
 
 The service draws it (`service/drawer.mjs`), on its own Claude key, while Peter records:
 
-1. Claude (`claude-fable-5-2`, thinking as little as it can) is told the palette, the house
+1. Claude (`claude-sonnet-5-5`, thinking hard) is told the palette, the house
    style and a few of the library's drawings, and draws the thing by name, with what the
    lists say it is where they have it ("a pylon: an electricity pylon carrying power lines").
 2. The drawing is checked for faults, and sent back once to be mended if it has any.
 3. A second Claude (`claude-sonnet-5-5`) is shown the drawing without its name and says what
    it is. If it does not name the thing (by its name, or a word the lists find it by), the
-   drawing is made again, told what it was taken for, and looked at again.
+   drawing is made again, told what it was taken for, and looked at again: twice at most at
+   medium effort, three times at high. Olly liked these drawings best of nine ways to draw in
+   a blind test (the effort lab, 15 Dec 2026), where more goes mattered more than more thought.
 4. The picture takes its card's place in the reel. At medium effort the reel waits for each
-   picture to be checked, which is a few seconds, about when Peter's first line is ready:
+   picture to be checked, 20 seconds at most, about when Peter's first line is ready:
    known without its name, or else drawn again, told what it was taken for. Nobody watching
-   is shown a drawing before then. It used to be played as soon as each picture had been
+   is shown a drawing before then. A drawing known at its first go takes about 15 seconds;
+   one drawn again often takes longer, and comes in the finished reel. It used to be played as soon as each picture had been
    drawn once, and an ion taken for "a lion" was shown as a lion until the finished reel had
-   the one drawn again (flow round 1216c, 16 Dec 2026). A drawing nobody knew even the second
+   the one drawn again (flow round 1216c, 16 Dec 2026). A drawing nobody knew even the last
    time still goes in: a fresh reader took a plain card moving in its place for a broken
    picture (the same round). At high effort the reel waits for the last and best of each.
    Either way it waits only so long: after that, at medium, a picture still being checked
@@ -164,8 +167,8 @@ How much is drawn is the reel's **drawing effort** (`DRAWS` in `service/drawer.m
 | Effort | What is drawn | The reel waits for | Costs about |
 | --- | --- | --- | --- |
 | `low` | Nothing: only pictures there are already. A missing thing keeps its card. | nothing | nothing |
-| `medium` (unless said) | Up to 6 missing things (a person gives its place to the next), each drawn again once if it was not known. | each picture checked (known, or drawn again): a few seconds (20 at most), about as long as the wait for Peter's first line | 1 to 3 US cents a picture |
-| `high` | Up to 10, each for the scene it is in, with more thought and up to two more goes. None is kept in the bank. | the last and best of each: 90 seconds at most | 3 to 14 US cents a picture |
+| `medium` (unless said) | Up to 6 missing things (a person gives its place to the next), each drawn again up to twice if it was not known. | each picture checked (known, or drawn again): 20 seconds at most, about as long as the wait for Peter's first line | about 7 US cents a picture |
+| `high` | Up to 10, each for the scene it is in, with up to three more goes. None is kept in the bank. | the last and best of each: 90 seconds at most | 7 to 20 US cents a picture |
 
 A visitor chooses it under the box beside a reel: **Drawing**, Low, Medium or High, Medium
 unless chosen, kept on their device (`EFFORTS` in `site/js/given.js`, sent to `/try` as

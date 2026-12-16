@@ -60,11 +60,11 @@ npm run service
 | `PIXELREEL_KEEP_LANGUAGES` | `2` | How many languages besides English the loaded voice holds at once. Each is about 450 MB of memory; fewer means a reel in a language not held waits for its model to load. |
 | `PIXELREEL_PICTURES` | `stage` | `cards` switches the pictures back to the cards alone, exactly as before the stage: what Claude is told, and what `make_reel` and Make it right here take. Reels already made with a stage still play. See [The stage, and switching back](#the-stage-and-switching-back). |
 | `PIXELREEL_CRITIC` | on, with the stage and a credential for the Claude API | `0` turns the critic off: nobody looks at a reel's pictures before it is watched. See [The critic](#the-critic). |
-| `PIXELREEL_CRITIC_PER_DAY` | `100` | How many reels the critic looks at in a day, which bounds what it costs: about 5 US cents a look. |
-| `PIXELREEL_CRITIC_MODEL` | `claude-sonnet-5-5` | The model that looks. |
+| `PIXELREEL_CRITIC_PER_DAY` | `100` | How many reels the critic looks at in a day, which bounds what it costs: under half a US cent a look. |
+| `PIXELREEL_CRITIC_MODEL` | `claude-haiku-5-5` | The model that looks, at low effort. Claude Sonnet found a little more, for 25 times the price (the effort lab, 15 Dec 2026). |
 | `PIXELREEL_DRAW` | on, with the stage and a credential for the Claude API | `0` turns the drawer off: a thing the picture bank has no picture of keeps the plain card that stands for it. See [bank.md](bank.md). |
-| `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: 2 to 3 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
-| `PIXELREEL_DRAW_MODEL` | `claude-fable-5-2` | The model that draws. |
+| `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: about 7 US cents a picture at Medium. Past it, a missing thing keeps its card until tomorrow. |
+| `PIXELREEL_DRAW_MODEL` | `claude-sonnet-5-5` | The model that draws, as hard as each effort says (`DRAWS` in `service/drawer.mjs`). |
 | `PIXELREEL_READY` | off (`1` in the image) | `1` has the service keep the reel of a typed question that is nobody's own for the next to ask it, and say at each start which of the home page's things to try are out of date. Those are made on Olly's Claude login with `npm run ready -- make`, never by the service; a kept one is handed out whether this is set or not. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
 It records one reel at a time, and carries on with any waiting after a restart. Stopping it
@@ -1382,7 +1382,7 @@ The writer, the critic and the drawer each tell Claude the same long words for e
 writer about 9,600 tokens (the reel format, the stage, the library, how to answer), the critic
 about 6,900, the drawer about 2,200. Each request marks those words to be kept to hand
 (`service/cached.mjs`, the API's prompt caching), so a request that finds them kept reads them
-back for a twentieth of their price (a fortieth on the drawer's Claude Fable) instead of reading
+back for a twentieth of their price (a tenth on the critic's Claude Haiku) instead of reading
 them afresh. Keeping them costs a quarter more than reading them, once, or twice their price to
 keep them for an hour; each read starts the time again.
 
@@ -1403,6 +1403,8 @@ Measured on 16 December 2026, the same three questions made into reels one after
 local service, twice, the calls priced at the API's prices with and without the marks: the
 writer cost 3.4 US cents a reel before and 2.3 after, the critic 12.9 before and 11.1 after,
 about 2.8 cents a reel saved, with every word Claude is told the same, so every reel is too.
+(That was with Claude Sonnet as the critic and Claude Fable as the drawer; since 16 December
+2026 they are Claude Haiku and Claude Sonnet, whose words are kept to hand the same way.)
 A reel nobody else made within the hour costs more instead (about 2 cents, the price of keeping
 the words), and only what is the same to the byte is read back: so put nothing that changes from
 reel to reel (the day, the visitor's words, an id, a list in a changing order) into what a stage
@@ -1413,7 +1415,7 @@ prices what was kept from these log lines (`usageCents` in `scripts/bench.mjs`).
 
 While Peter records a reel, the critic (`service/critic.mjs`) looks at its pictures. First the
 free checks: a move whose cue Peter never says, a label too long for its place, the cast moving
-spots between scenes, a second sun under the sky's own, an alarm's rings through its label. Then one look: Claude is shown every scene drawn twice as it will play,
+spots between scenes, a second sun under the sky's own, an alarm's rings through its label. Then one look: Claude Haiku is shown every scene drawn once as it will play, near the end of its line,
 with what Peter says, and mends the pictures that show the wrong thing or are hard to read. It
 changes pictures only, never a word, so the recording stands; a mended picture that would not
 play is dropped, and the scene keeps its own. Whatever goes wrong, the reel goes on as it was.
