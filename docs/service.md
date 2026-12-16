@@ -391,7 +391,8 @@ and its link in the words with it.
   panel (`#send`, the menu's from the same side), headed "Link copied", with the other ways
   on: WhatsApp (`wa.me`, in a tab of its own) and Email, each with the same words and link,
   Download video, a code for a phone's camera (where there is a mouse, as every code on the
-  site), and Print the pictures (the page's printed sheet, once it is drawn). A phone opens
+  site), Print the pictures (the page's printed sheet, once it is drawn), and Put it on my
+  website (below), which closes it and opens that one's own panel. A phone opens
   the panel too where its own way fails, and where the link could not be copied the panel
   says what it is.
 - **A reel made before this**, or one whose video could not be made, has none: Download video
@@ -415,7 +416,10 @@ A visitor who had made a reel wanted it on her own website (flow round, 16 Dec 2
 Under a made reel, beside Send it, **Put it on my website** (`site/js/website.js`) copies at
 one press a line of HTML for another website's page, and opens a panel (`#website`, Send
 it's look) headed "Code copied" with the line to see and Copy it again. It is shown and
-hidden with Send it: once the reel can be played.
+hidden with Send it: once the reel can be played. Send it's panel has it too, last of its ways
+on (`sendit.js`): on a laptop the button under the reel was a scroll under the box beside it,
+and a visitor who made her reel for her business's website looked for it there (flow round
+1216f, Rachel).
 
 - **The line** (`embedCode`) is a frame, `<iframe src="<service>/r/<id>/embed">`, in a `<div>`
   as wide as the page's column up to 720 pixels. No script, which many website editors will

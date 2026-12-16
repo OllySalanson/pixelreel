@@ -8226,3 +8226,29 @@ they were not checked by speech-to-text this time.
 | The same in place on a 1366 x 650 laptop, a second try: before (left) and now (right). |
 | --- |
 | ![Two laptop pictures of the box. Left, before: the big words Don't read it. cut in half under the bar, then the box with What does a VAT return actually mean for a one-person cake business, the sorry, Free, No sign-up, Delete any time, and Ready to watch with its four buttons at the foot. Right, now: the box's top just under the bar, the sorry, and straight under it Ready to watch with its four buttons, all in sight with sky under them.](log/v397-no-credit-box-laptops.jpg) |
+
+### Version 398
+
+- **Put it on my website is in Send it's panel too.** Rachel runs a small cleaning business and
+  made a reel to put on her own website (flow round 1216f, a live reel on a 1366 x 650 laptop).
+  At its end she pressed Send it, the one gold button there, and its panel offered WhatsApp,
+  Email, Download video and Print the pictures, but nothing for a website. Put it on my website
+  (Version 390) was under the reel, a scroll down under the box beside it, and her marker gave
+  Share a 2: "her goal is to put the reel on her website. That isn't offered in the end screen
+  or in the Send it panel." Decided under Pixel Reel's go-ahead: now it is the panel's last way
+  on, with a small computer, shown wherever the button under the reel is. A press closes the
+  panel and opens that button's own, Code copied, the code copied at the same press. Marked by a
+  fresh marker as Rachel, the panel before and now, not told which was new: Clear 3 to 4, No
+  friction 3 to 4, No dead ends 3 to 5, and she would rather have now. Under 5: the panel is
+  headed Link copied, which reads as though the link is the way onto a website, and the way that
+  is comes last. `scripts/site-fit.js` all well on a reel's page at 320, 390, 1280 and 1366 by
+  650, all 27 settings; `scripts/site-press.js` all well; at the biggest, roomiest
+  OpenDyslexic letters on a 320 phone its row stacks as the others do.
+
+| Send it's panel on a 390 x 844 phone that cannot share (where a phone gets the panel): before (left), now (middle), and after a press of Put it on my website (right). |
+| --- |
+| ![Three phone pictures of a cream panel. Left, before: Link copied and Close, the reel's link, then four rows each with a small picture: WhatsApp, Email, Download video, Print the pictures. Middle, now: the same, and a fifth row with a small blue computer screen, Put it on my website. Right: the panel that opens from it, Code copied, Paste it into your web page, where the reel should go., a box of code and a gold Copy it again.](log/v398-send-website-phones.jpg) |
+
+| The same panel at the side of a 1366 x 650 laptop: before, now, and after the press. |
+| --- |
+| ![Three pictures of the panel at the right of a dimmed reel's page on a laptop: before, four ways on; now, five, the last Put it on my website with a small computer; and Code copied with the code and Copy it again.](log/v398-send-website-laptops.jpg) |

@@ -58,10 +58,17 @@ describe('Send it', () => {
     assert.match(panel, /<h2 id="send-title">Link copied<\/h2>\s*<button class="btn btn-paper btn-small" type="button" data-close>Close<\/button>/);
     assert.match(panel, /<p class="send-says" id="send-says" role="status"><\/p>/);
     const rows = [...panel.matchAll(/<(a|button) [^>]*data-send-by="([a-z]+)"[^>]*>(<svg class="px"[\s\S]*?<\/svg>)<span>([^<]+)<\/span><\/\1>/g)].map(([, , by, , words]) => [by, words]);
-    assert.deepEqual(rows, [['whatsapp', 'WhatsApp'], ['email', 'Email'], ['video', 'Download video'], ['print', 'Print the pictures']]);
+    assert.deepEqual(rows, [['whatsapp', 'WhatsApp'], ['email', 'Email'], ['video', 'Download video'], ['print', 'Print the pictures'], ['website', 'Put it on my website']]);
     assert.match(panel, /<a href="https:\/\/wa\.me\/" target="_blank" rel="noopener" data-send-by="whatsapp">/, 'its own tab, the reel still here');
     assert.match(panel, /<button type="button" data-send-by="video" hidden>/, 'shown once the reel is made (sendit.js)');
     assert.match(panel, /<button type="button" data-send-by="print" hidden>/, 'shown once the page has drawn its pictures');
+    // Put it on my website too, as its own button under the reel does it: on a laptop that was a scroll under the box
+    // beside the reel, and Rachel, who made her reel for her own website, looked for it here (flow round 1216f)
+    assert.match(panel, /<button type="button" data-send-by="website" hidden>/, 'shown where the page has that button (sendit.js)');
+    const sendit = read('site/js/sendit.js');
+    assert.match(sendit, /const site = panel\.querySelector\('\[data-send-by="website"\]'\), onSite = holder\.querySelector\('button\[data-website\]'\);/);
+    assert.match(sendit, /if \(site\) site\.hidden = !onSite \|\| onSite\.hidden;/);
+    assert.match(sendit, /site\?\.addEventListener\('click', \(\) => \{\n\s+panel\.close\(\);\n\s+onSite\?\.click\(\);\n\s+\}\);/, 'its own panel in this one\'s place, the code copied at the same press');
     // the code for a phone's camera, of the reel's own address, never its key: shown only where there is a mouse (.scan)
     assert.match(panel, /<div class="scan send-scan">\s*<svg class="qr"[^>]* aria-label="A QR code\. It opens this page on a phone\.">/);
     assert.match(panel, /<h3>Watch it on your phone<\/h3>\s*<p>Point its camera at this square\.<\/p>/);
@@ -111,7 +118,7 @@ describe('Send it', () => {
         return new Response('', { status: 404 });
       };
       const button = Object.assign(new EventTarget(), { dataset: { send: 'Tea' } });
-      const holder = Object.assign(new EventTarget(), { dataset: { watch: 'AbCd', state: 'writing' }, querySelectorAll: () => [button] });
+      const holder = Object.assign(new EventTarget(), { dataset: { watch: 'AbCd', state: 'writing' }, querySelectorAll: () => [button], querySelector: () => null });
       mock.timers.enable({ apis: ['setTimeout', 'Date'] });
       startSendIt(holder);
       const settle = () => new Promise((done) => setImmediate(done));
