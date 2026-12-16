@@ -15,8 +15,10 @@
 // were made under another print (review()), and goes on handing those out as they are. They are
 // made on Olly's Claude login, on his own machine, by `npm run ready -- make`
 // (scripts/ready.mjs), which runs this same code with the service's reel makers and keeps each
-// in the live store, where the service finds it at the next press (build()). At most so many
-// are made in a day, counted in the store, so no fault can make them over and over.
+// in the live store, where the service finds it at the next press (build()). Each run makes each
+// at most once, and the login's weekly use stops it (ready.mjs), so no fault can make them over
+// and over. A day's makings are counted in the store, and a Saved stops at its `perDay` of them,
+// which ready.mjs sets to no end, so a remake never waits for tomorrow.
 //
 // A question a visitor types is kept the same way, once its reel is made, if nothing in it
 // is anybody's own and its answer does not hang on what day it is: the rules here say so of the

@@ -18,7 +18,9 @@
 // the next press. It makes them only for the print the site names, so it is run from a
 // checkout of the commit live serves, after a deploy. Before the first reel it checks the
 // login (no API key, the Max plan, under 90% of the week's use) and stops if a call takes the
-// week past that. The live bucket is reached with the service's own key, read with gcloud.
+// week past that. That is its brake, with each run making each thing to try at most once: the
+// store's count of a day's makings (Saved.perDay) does not stop it, so a remake need never wait
+// for tomorrow. The live bucket is reached with the service's own key, read with gcloud.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -182,7 +184,8 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
       ...(record ? { record } : {}), ...(video ? { video } : {}), ...(picture ? { picture } : {}),
       wait: (ms) => wait(ms * SLOWER)
     });
-    const saved = keptReady({ reels, writer, log, make: true, every, patience });
+    // no cap on a day's makings here: each run makes each thing to try at most once, and the login's meter stops it (more, below)
+    const saved = keptReady({ reels, writer, log, make: true, every, patience, perDay: Infinity });
     out(`${asked.site} (commit ${String(version.commit ?? 'unknown').slice(0, 7)}): ${version.kept.ready} of ${version.kept.of} things to try kept ready by its reel maker, ${version.kept.print}`);
     out(`this checkout's reel maker: ${saved.print}${saved.print === version.kept.print ? ', the same' : ''}`);
     if (saved.print !== version.kept.print) {
