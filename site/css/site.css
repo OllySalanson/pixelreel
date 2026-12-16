@@ -1170,21 +1170,23 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   /* as tall as the player, and no taller: many notes scroll within it */
   .watch-pair > .mynotes { contain: size; border: 0; border-left: var(--u) solid var(--frame); }
 }
-/* For whoever was sent a reel, where the box goes under the player rather than beside it, what is under the reel (Send it,
-   Save and the small print) stands between them, and the box in a frame of its own under that: under the box, the big gold
-   Send it sat straight under its gold Make it, and someone sent a reel who had written a question asked "Which one sends
-   my question?" (the usability test of 12 Dec 2026, Jo). So each gold has its own place: the reel's under the reel, and
-   the box's in the box. Its frame is the home page's box's (.hero .mynotes), as far under the small print as the row is
+/* Where the box goes under the player rather than beside it, what is under the reel (Send it, Save and the small print)
+   stands between them, and the box in a frame of its own under that. For whoever was sent a reel: under the box, the big
+   gold Send it sat straight under its gold Make it, and someone sent a reel who had written a question asked "Which one
+   sends my question?" (the usability test of 12 Dec 2026, Jo). So each gold has its own place: the reel's under the reel,
+   and the box's in the box. And for whoever made it: under the box, with its Drawing and its two remakes, Send it was 1066
+   pixels down a 844-pixel phone, and Dev scrolled two screens to find it (flow round 1216c); under the reel it is on the
+   first screen. Its frame is the home page's box's (.hero .mynotes), as far under the small print as the row is
    under the player; the player's frame its own, as alone, with no room under it but the row's, as the two fell together */
 @media screen and (width < 62rem) {
-  html:not([data-made]) .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); --shade: calc(var(--u) * 4); }
-  html:not([data-made]) .watch-pair:has(> .mynotes:not([hidden])) { display: contents; }
-  html:not([data-made]) .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: calc(var(--u) * 2) var(--shade) 0 calc(var(--u) * 2);
+  .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); --shade: calc(var(--u) * 4); }
+  .watch-pair:has(> .mynotes:not([hidden])) { display: contents; }
+  .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: calc(var(--u) * 2) var(--shade) 0 calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
-  html:not([data-made]) .watch-pair > .mynotes { order: 1; margin: calc(1.25rem + var(--u) * 2) var(--shade) var(--shade) calc(var(--u) * 2); border-top: 0;
+  .watch-pair > .mynotes { order: 1; margin: calc(1.25rem + var(--u) * 2) var(--shade) var(--shade) calc(var(--u) * 2); border-top: 0;
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
 }
-@media screen and (width < 40rem) { html:not([data-made]) .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --shade: calc(var(--u) * 3); } }   /* a phone's shadow, as its player's alone */
+@media screen and (width < 40rem) { .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --shade: calc(var(--u) * 3); } }   /* a phone's shadow, as its player's alone */
 .mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--box-mark); }
 /* Beside a reel the box is straight under its name, and any room to spare is at the panel's foot, under Simpler and
    Shorter: sat at the foot as a chat's box does, it left the panel's top empty, 302 pixels between its name and the box at
