@@ -18,6 +18,11 @@
 //       names (outfits-01.png, ...) and key.json, which says which number is which. --look shows
 //       each page to a fresh Claude on Olly's login (scripts/claude-login.mjs, never an API key),
 //       which says who each is, and says which were known: by one of the outfit's `who` words.
+//   npm run library -- moves [--only fall,burst] [--out moves/] [--look]
+//       the moves that show something happening (MOVE_LOOKS: rain falling, a rocket lifting off),
+//       each as a strip of four moments on numbered pages with nothing that names it, and
+//       key.json. --look asks a fresh Claude on Olly's login what is happening in each, and
+//       says which were known: by one of the look's words.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -27,7 +32,7 @@ import { createKit, H, W } from '../src/kit.js';
 import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { drawPicture, SKINS } from '../src/pictures.js';
 import { GROUND, PLACES, SPOTS } from '../src/stage.js';
-import { namesIt } from '../service/bank.mjs';
+import { createBank, namesIt } from '../service/bank.mjs';
 import { checkLogin, loginAsker, loginSettings, newMeter } from './claude-login.mjs';
 import { addToLibrary, blindLook, drawingProblems, drawThing, libraryHas, libraryName } from './drawer.mjs';
 
@@ -197,6 +202,122 @@ export async function lookAtOutfits(pages, key, ask, { model = 'claude-sonnet-5-
   return Object.entries(key).map(([n, name]) => ({ n: Number(n), name, seen: seen[n] ?? '', known: namesIt({ name, words: WEARS[name].who ?? [] }, seen[n] ?? '') }));
 }
 
+/**
+ * Each move that shows something happening (an event), in the uses the study found most, as
+ * a stage with no labels, the moments to draw it at, and the words that say what is going on,
+ * which a reader's answer is matched against. `pictures` are the bank's, which the service
+ * would hand the reel by name (fill in service/bank.mjs).
+ */
+export const MOVE_LOOKS = [
+  { move: 'fall', use: 'rain', pictures: ['water-drop'], times: [1.1, 1.9, 2.9, 4.1], words: ['rain', 'raining', 'rainy', 'rainfall', 'downpour', 'drizzle', 'shower', 'wet weather'],
+    stage: { place: 'street', things: [{ id: 'a', is: 'woman', spot: 'left' }, { id: 'b', is: 'house', spot: 'right' }], moves: [{ do: 'fall', what: 'water-drop', at: 1.2 }] } },
+  { move: 'fall', use: 'snow', pictures: ['snowflake'], times: [1.1, 2.3, 3.5, 4.9], words: ['snow', 'snowing', 'snowfall', 'snowflakes', 'snowy', 'blizzard'],
+    stage: { place: 'park', things: [{ id: 'a', is: 'boy', spot: 'middle', wears: 'winter-coat' }], moves: [{ do: 'fall', what: 'snowflake', at: 1.2 }] } },
+  { move: 'fall', use: 'leaves', pictures: ['leaf'], times: [1.1, 2.3, 3.5, 4.9], words: ['leaves falling', 'leaf falling', 'falling leaves', 'autumn', 'fall', 'leaves drop', 'leaves blowing', 'shedding'],
+    stage: { place: 'park', things: [{ id: 'a', is: 'tree', spot: 'middle', size: 'big' }], moves: [{ do: 'fall', what: 'leaf', on: 'a', at: 1.2 }] } },
+  { move: 'rise', use: 'steam', pictures: [], times: [1.1, 2.1, 3.1, 4.3], words: ['steam', 'steaming', 'steamy', 'boil', 'boiling', 'boils', 'smoke', 'smoking'],
+    stage: { place: 'kitchen', things: [{ id: 'a', is: 'kettle', spot: 'middle' }], moves: [{ do: 'rise', on: 'a', at: 1.2 }] } },
+  { move: 'grow', use: 'a tree', pictures: [], times: [1, 1.6, 2.1, 3.3], words: ['grow', 'growing', 'grows', 'sprout', 'sprouting', 'sprouts'],
+    stage: { place: 'outside', things: [{ id: 'a', is: 'tree', spot: 'middle', size: 'big' }], moves: [{ do: 'grow', who: 'a', at: 1.2 }] } },
+  { move: 'shrink', use: 'ice melting', pictures: ['ice-cube'], times: [1, 1.7, 2.3, 3.1], words: ['melt', 'melting', 'melts', 'shrink', 'shrinking', 'shrinks', 'disappear', 'disappearing', 'vanish', 'vanishing'],
+    stage: { place: 'kitchen', things: [{ id: 'a', is: 'ice-cube', spot: 'middle' }], moves: [{ do: 'shrink', who: 'a', at: 1.2 }] } },
+  { move: 'burst', use: 'a volcano', pictures: ['volcano'], times: [1, 1.3, 1.6, 2.3], words: ['erupt', 'erupting', 'erupts', 'eruption', 'explode', 'exploding', 'explodes', 'explosion', 'burst', 'bursting', 'blast', 'blowing up', 'blows up'],
+    stage: { place: 'outside', things: [{ id: 'a', is: 'volcano', spot: 'middle', size: 'big' }], moves: [{ do: 'burst', on: 'a', at: 1.2 }] } },
+  { move: 'burst', use: 'a firework', pictures: [], times: [1, 1.3, 1.6, 2.3], words: ['firework', 'fireworks', 'explode', 'exploding', 'explodes', 'explosion', 'burst', 'bursting', 'bang', 'blast', 'blowing up', 'blows up'],
+    stage: { place: 'night', things: [{ id: 'a', is: 'rocket', spot: 'middle', up: true }], moves: [{ do: 'burst', on: 'a', at: 1.2 }] } },
+  { move: 'launch', use: 'a rocket', pictures: [], times: [1, 1.6, 2.3, 2.9], words: ['launch', 'launching', 'launches', 'lift off', 'lifting off', 'lifts off', 'liftoff', 'blast off', 'blasting off', 'blasts off', 'take off', 'taking off', 'takes off', 'takeoff'],
+    stage: { place: 'outside', things: [{ id: 'a', is: 'rocket', spot: 'middle', size: 'big' }], moves: [{ do: 'launch', who: 'a', at: 1.2 }] } },
+  { move: 'launch', use: 'a plane', pictures: [], times: [1, 1.6, 2.2, 2.7], words: ['take off', 'taking off', 'takes off', 'takeoff', 'launch', 'launching', 'lift off', 'lifting off', 'flying away', 'flies away', 'flying off'],
+    stage: { place: 'outside', things: [{ id: 'a', is: 'plane', spot: 'left' }], moves: [{ do: 'launch', who: 'a', at: 1.2 }] } },
+  { move: 'burn', use: 'a house on fire', pictures: [], times: [1, 1.5, 2.3, 3.3], words: ['fire', 'burning', 'burn', 'burns', 'burnt', 'flames', 'flaming', 'ablaze', 'blaze', 'alight'],
+    stage: { place: 'street', things: [{ id: 'a', is: 'house', spot: 'middle' }], moves: [{ do: 'burn', on: 'a', at: 1.2 }] } },
+  { move: 'break', use: 'a glass', pictures: ['glass'], times: [1, 1.45, 1.85, 2.7], words: ['break', 'breaking', 'breaks', 'broken', 'broke', 'smash', 'smashing', 'smashes', 'smashed', 'shatter', 'shattering', 'shatters', 'shattered', 'crack', 'cracking', 'cracks', 'cracked'],
+    stage: { place: 'kitchen', things: [{ id: 'a', is: 'glass', spot: 'middle' }], moves: [{ do: 'break', who: 'a', at: 1.2 }] } },
+  { move: 'break', use: 'a phone', pictures: [], times: [1, 1.45, 1.85, 2.7], words: ['break', 'breaking', 'breaks', 'broken', 'broke', 'smash', 'smashing', 'smashes', 'smashed', 'shatter', 'shattering', 'shatters', 'shattered', 'crack', 'cracking', 'cracks', 'cracked'],
+    stage: { place: 'home', things: [{ id: 'a', is: 'phone', spot: 'middle' }], moves: [{ do: 'break', who: 'a', at: 1.2 }] } },
+  { move: 'shake', use: 'a phone buzzing', pictures: [], times: [1, 1.3, 1.6, 1.9], words: ['shake', 'shaking', 'shakes', 'vibrate', 'vibrating', 'vibrates', 'buzz', 'buzzing', 'buzzes', 'ring', 'ringing', 'rings', 'tremble', 'trembling', 'shudder', 'shuddering', 'wobble', 'wobbling', 'jiggle', 'jiggling'],
+    stage: { place: 'home', things: [{ id: 'a', is: 'phone', spot: 'middle' }], moves: [{ do: 'shake', who: 'a', at: 1.2, again: true }] } },
+  { move: 'shake', use: 'an earthquake', pictures: [], times: [1, 1.3, 1.6, 1.9], words: ['earthquake', 'quake', 'tremor', 'shake', 'shaking', 'shakes', 'tremble', 'trembling', 'shudder', 'shuddering', 'wobble', 'wobbling', 'rattle', 'rattling'],
+    stage: { place: 'street', things: [{ id: 'a', is: 'house', spot: 'left' }, { id: 'b', is: 'flats', spot: 'right' }], moves: [{ do: 'shake', who: 'a', at: 1.2 }, { do: 'shake', who: 'b', at: 1.2 }] } },
+  { move: 'crash', use: 'a car crash', pictures: [], times: [1, 1.5, 1.8, 2.6], words: ['crash', 'crashing', 'crashes', 'crashed', 'collide', 'colliding', 'collides', 'collision', 'hit', 'hits', 'hitting', 'smash', 'smashing', 'bump', 'bumping', 'accident', 'pile up', 'ram', 'rams', 'ramming'],
+    stage: { place: 'street', things: [{ id: 'a', is: 'car', spot: 'far-left' }, { id: 'b', is: 'van', spot: 'right', flip: true }], moves: [{ do: 'crash', who: 'a', to: 'b', at: 1.2 }] } },
+  { move: 'glow', use: 'a light bulb', pictures: [], times: [1, 1.4, 1.9, 2.7], words: ['light', 'lights', 'lit', 'lighting', 'light up', 'lights up', 'glow', 'glowing', 'glows', 'shine', 'shining', 'shines', 'bright', 'idea', 'switched on', 'turned on', 'turns on', 'illuminated'],
+    stage: { place: 'home', things: [{ id: 'a', is: 'lightbulb', spot: 'middle' }], moves: [{ do: 'glow', on: 'a', at: 1.2 }] } },
+  { move: 'spin', use: 'a wheel', pictures: ['wheel'], times: [1.2, 1.4, 1.6, 1.8], words: ['spin', 'spinning', 'spins', 'turn', 'turning', 'turns', 'rotate', 'rotating', 'rotates', 'rotation', 'roll', 'rolling', 'rolls', 'whirl', 'whirling', 'twirl', 'twirling'],
+    stage: { place: 'plain', things: [{ id: 'a', is: 'wheel', spot: 'middle', size: 'big' }], moves: [{ do: 'spin', who: 'a', at: 1.2 }] } },
+  { move: 'beat', use: 'a heart', pictures: [], times: [1.2, 1.26, 1.5, 2.1], words: ['beat', 'beating', 'beats', 'heartbeat', 'pulse', 'pulsing', 'pulses', 'pulsating', 'throb', 'throbbing', 'pump', 'pumping', 'pounding'],
+    stage: { place: 'plain', things: [{ id: 'a', is: 'heart', spot: 'middle', size: 'big' }], moves: [{ do: 'beat', who: 'a', at: 1.2 }] } },
+  { move: 'cheer', use: 'people cheering', pictures: [], times: [1, 1.3, 1.55, 1.9], words: ['cheer', 'cheering', 'cheers', 'celebrate', 'celebrating', 'celebrates', 'celebration', 'jump', 'jumping', 'jumps', 'joy', 'joyful', 'party', 'partying', 'win', 'winning', 'excited', 'excitement', 'dance', 'dancing', 'hooray', 'happy'],
+    stage: { place: 'festival', things: [{ id: 'a', is: 'woman', spot: 'left' }, { id: 'b', is: 'man', spot: 'middle' }, { id: 'c', is: 'girl', spot: 'right' }], moves: [{ do: 'cheer', at: 1.2 }] } }
+];
+
+/** What a reader shown the moves without their names is asked. */
+export const MOVE_LOOK = 'Each numbered strip is a short animation: four moments from it, left to right, in order. For each number, say what is happening, ' +
+  'in six words at most. Reply with one line of JSON for each number, such as {"n": 1, "seen": "your answer"}, and nothing else.';
+
+/**
+ * The moves' looks (MOVE_LOOKS, or those for `moves`) on numbered pages, three strips to a
+ * page, each four frames of a stage drawn as the player draws it, with nothing that names
+ * what happens: { pages, key }, `key` the look at each number. `bank` gives the bank's
+ * pictures by name (createBank in service/bank.mjs).
+ */
+export async function movePages(bank, { moves = null, per = 3, looks = MOVE_LOOKS } = {}) {
+  const { createCanvas } = await canvas();
+  const chosen = looks.filter((look) => !moves || moves.includes(look.move)), scale = 1, frameW = W * scale, frameH = H * scale, gap = 10, band = 44;
+  const pages = [], key = {};
+  for (let start = 0; start < chosen.length; start += per) {
+    const these = chosen.slice(start, start + per);
+    const c = createCanvas(band + 4 * frameW + 3 * gap, these.length * (frameH + gap)), g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, c.width, c.height);
+    for (const [k, look] of these.entries()) {
+      const n = start + k + 1, y = k * (frameH + gap);
+      key[n] = look;
+      const drawn = Object.fromEntries(look.pictures.map((name) => {
+        const picture = bank.find(name);
+        if (!picture) throw new Error(`the bank has no picture of ${name}`);
+        return [name, { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) }];
+      }));
+      look.times.forEach((t, f) => {
+        const x = band + f * (frameW + gap);
+        g.save();
+        g.beginPath();
+        g.rect(x, y, frameW, frameH);
+        g.clip();
+        g.setTransform(scale, 0, 0, scale, x, y);
+        drawPicture({ type: 'stage', ...look.stage }, t, createKit(g), drawn);
+        g.restore();
+      });
+      g.fillStyle = '#ffcc4d';
+      g.fillRect(2, y + 4, band - 6, 34);
+      g.fillStyle = '#1a1a1a';
+      g.font = 'bold 24px sans-serif';
+      g.fillText(String(n), 6, y + 30);
+    }
+    pages.push(c.toBuffer('image/png'));
+  }
+  return { pages, key };
+}
+
+/**
+ * What a reader on Olly's login (`ask`, loginAsker) says is happening in each numbered strip
+ * on `pages`, and whether it is known (`key` says which look each number is): [{ n, move, use, seen, known }].
+ */
+export async function lookAtMoves(pages, key, ask, { model = 'claude-sonnet-5-5' } = {}) {
+  const seen = {};
+  for (const page of pages) {
+    const { result } = await ask('looker', {
+      model, output_config: { effort: 'low' }, system: '',
+      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: page.toString('base64') } }, { type: 'text', text: MOVE_LOOK }] }]
+    });
+    for (const line of String(result.result ?? '').split('\n')) {
+      try { const said = JSON.parse(line.trim()); if (Number.isInteger(said?.n) && typeof said.seen === 'string') seen[said.n] = said.seen.trim().slice(0, 60); } catch { /* not a line of JSON */ }
+    }
+  }
+  return Object.entries(key).map(([n, look]) => ({ n: Number(n), move: look.move, use: look.use, seen: seen[n] ?? '', known: namesIt({ name: look.words[0], words: look.words.slice(1) }, seen[n] ?? '') }));
+}
+
 /** The admin key, to read the day book: PIXELREEL_BOTTLE_READER, or the live service's own secret. */
 function adminKey() {
   if (process.env.PIXELREEL_BOTTLE_READER) return process.env.PIXELREEL_BOTTLE_READER;
@@ -216,7 +337,8 @@ const USAGE = `npm run library -- sheet [--only name,name] [--new name,name] [--
 npm run library -- wanted [--service https://pixelreel.pro] [--days 7]
 npm run library -- week [--names "gas meter,wheelchair"] [--most 8] [--days 7] [--out library-week.json]
 npm run library -- add library-week.json [--skip name,name]
-npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look]`;
+npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look]
+npm run library -- moves [--only fall,burst] [--out moves/] [--look]`;
 
 async function main() {
   const { positionals, values } = parseArgs({
@@ -280,6 +402,27 @@ async function main() {
       const looks = await lookAtOutfits(pages, key, ask);
       writeFileSync(join(out, 'seen.jsonl'), looks.map((look) => JSON.stringify(look)).join('\n') + '\n');
       for (const look of looks) console.log(`${String(look.n).padStart(3)} ${look.name}: "${look.seen}"${look.known ? '' : '  NOT KNOWN'}`);
+      console.log(`${looks.filter((look) => look.known).length} of ${looks.length} known without their names`);
+    } finally {
+      login.remove();
+      ask.remove();
+    }
+  } else if (command === 'moves') {
+    const moves = list(values.only) ?? null;
+    for (const move of moves ?? []) if (!MOVE_LOOKS.some((look) => look.move === move)) throw new Error(`there is no look at a move called ${move}: they are ${[...new Set(MOVE_LOOKS.map((look) => look.move))].join(', ')}`);
+    const out = values.out ?? 'moves', { pages, key } = await movePages(await createBank(), { moves });
+    mkdirSync(out, { recursive: true });
+    pages.forEach((page, i) => writeFileSync(join(out, `moves-${String(i + 1).padStart(2, '0')}.png`), page));
+    writeFileSync(join(out, 'key.json'), `${JSON.stringify(Object.fromEntries(Object.entries(key).map(([n, look]) => [n, `${look.move}: ${look.use}`])), null, 1)}\n`);
+    console.log(`${pages.length} pages of ${Object.keys(key).length} moves in ${out}/, and which is which in key.json`);
+    if (!values.look) return;
+    const login = loginSettings(), ask = loginAsker({ settings: login.dir, meter: newMeter(), log: (line) => console.log(line) });
+    try {
+      const check = await checkLogin({ ask });
+      if (check.problems.length) throw new Error(`not looked at: ${check.problems.join('; ')}`);
+      const looks = await lookAtMoves(pages, key, ask);
+      writeFileSync(join(out, 'seen.jsonl'), looks.map((look) => JSON.stringify(look)).join('\n') + '\n');
+      for (const look of looks) console.log(`${String(look.n).padStart(3)} ${look.move} (${look.use}): "${look.seen}"${look.known ? '' : '  NOT KNOWN'}`);
       console.log(`${looks.filter((look) => look.known).length} of ${looks.length} known without their names`);
     } finally {
       login.remove();

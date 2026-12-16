@@ -17,7 +17,7 @@ import { PEOPLE, THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
-import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, PLACE_SIZE, PLACES, STAGE_MAX } from '../src/stage.js';
+import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, PLACE_SIZE, PLACES, STAGE_MAX, weatherOf } from '../src/stage.js';
 import { laidOut } from './layout.mjs';
 
 /** The bank kept in this repository: its lists of names, and its pictures. */
@@ -502,7 +502,12 @@ export function fill(given, bank) {
       // a card says nothing by itself: its label does
       if (missing.includes(thing.is) && thing.label === undefined && thing.is.split('-').length <= STAGE_MAX.label) thing.label = asLabel(thing.is);
     }
-    for (const move of moves) if (move !== null && typeof move === 'object' && move.what !== undefined) move.what = named(move.what);
+    for (const move of moves) {
+      if (move === null || typeof move !== 'object' || move.what === undefined) continue;
+      // rain, snow and confetti fall as the weather does, drawn by the stage itself: no picture is wanted for them
+      if (move.do === 'fall' && weatherOf(move.what)) move.what = weatherOf(move.what);
+      else move.what = named(move.what);
+    }
   }
   if (found.length || missing.length) raw.drawings = drawings;
   return { raw, found, missing, unplaced };

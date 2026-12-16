@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { AIR, DRAWN_MAX, drawingsProblems, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, stageProblems } from '../src/stage.js';
+import { AIR, DRAWN_MAX, drawingsProblems, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
 
@@ -103,11 +103,16 @@ describe('the stage', () => {
     }
     // the rest of the moves, one stage each
     for (const move of all) {
-      const m = { do: move, ...{ arrive: { who: 'a' }, send: { what: 'letter', from: 'a', to: 'b' }, flow: { from: 'a', to: 'b' }, wave: { from: 'a', to: 'b' }, block: { from: 'a', to: 'b' }, pile: { on: 'a', count: 10 }, meter: { on: 'a', to: 0.5 }, count: { on: 'a', to: 3, after: ' days' }, mark: { on: 'a', with: 'tick' }, pulse: { on: 'a' }, say: { who: 'a', text: 'Hello' }, walk: { who: 'a', to: 'far-right' }, leave: { who: 'a' } }[move] };
-      const p = stage({ things: [{ id: 'a', is: 'phone', spot: 'left' }, { id: 'b', is: 'computer', spot: 'right' }], moves: [m] });
-      assert.deepEqual(pictureProblems(p), [], move);
-      const g = fakeContext(), px = createKit(g);
-      for (const t of [0, 1, 2, 3, 9]) px.picture(p, t);
+      const m = { do: move, ...{ arrive: { who: 'a' }, send: { what: 'letter', from: 'a', to: 'b' }, flow: { from: 'a', to: 'b' }, wave: { from: 'a', to: 'b' }, block: { from: 'a', to: 'b' }, pile: { on: 'a', count: 10 }, meter: { on: 'a', to: 0.5 }, count: { on: 'a', to: 3, after: ' days' }, mark: { on: 'a', with: 'tick' }, pulse: { on: 'a' }, say: { who: 'a', text: 'Hello' }, walk: { who: 'a', to: 'far-right' }, leave: { who: 'a' },
+        fall: { what: 'letter' }, rise: { on: 'a' }, grow: { who: 'a' }, shrink: { who: 'a' }, burst: { on: 'a', again: true }, launch: { who: 'a' }, burn: { on: 'a' }, break: { who: 'a' }, shake: { who: 'a', again: true }, crash: { who: 'a', to: 'b' }, glow: { on: 'a' }, spin: { who: 'a' }, beat: { who: 'a' }, cheer: {} }[move] };
+      assert.ok(Object.keys(m).length > 1 || move === 'cheer', `${move} is tried`);
+      for (const things of [[{ id: 'a', is: 'phone', spot: 'left' }, { id: 'b', is: 'computer', spot: 'right' }, { id: 'c', is: 'reelie', spot: 'far-left' }], [{ id: 'a', is: 'cloud', spot: 'far-left', up: true }, { id: 'b', is: 'woman', spot: 'right', flip: true, label: 'Ana' }]]) {
+        const p = stage({ things, moves: [m] });
+        assert.deepEqual(pictureProblems(p), [], move);
+        const g = fakeContext(), px = createKit(g);
+        for (const t of [0, 0.7, 1, 1.3, 2, 3, 9]) px.picture(p, t);
+        assert.equal(g.depth, 0, `${move} leaves the canvas as it found it`);
+      }
     }
   });
 
@@ -353,5 +358,161 @@ describe('a stage label on its place', () => {
     };
     assert.deepEqual(inks(place('#e8f1f6', '#1f3d22')), ['#ebeac5', '#1a1a1a'], 'cream on dark grass, ink on a pale sky');
     assert.deepEqual(inks(place('#14213d', '#d9c9a0')), ['#1a1a1a', '#fdf6e3'], 'ink on a sandy floor, light on a night sky');
+  });
+});
+
+describe('what happens on a stage: the events', () => {
+  // a drawing of the reel's own, in a colour nothing else on the stage is, so what is drawn of it can be found
+  const TALL = { rows: Array.from({ length: 10 }, () => 'zzzzzz'), colours: { z: '#123456' } };
+  const WIDE = { rows: Array.from({ length: 4 }, () => 'zzzzzzzzzzzz'), colours: { z: '#123456' } };
+  const drawn = { tall: TALL, wide: WIDE };
+  const scene = (moves, things = [{ id: 'a', is: 'tall', spot: 'middle', label: 'Rocket' }, { id: 'b', is: 'woman', spot: 'right' }]) => ({ type: 'stage', place: 'outside', things, moves });
+  /** What is drawn of the thing in its own colour at time t: { n } rects, and the box round them, or null where none is. */
+  const drawnAt = (p, t) => {
+    const g = fakeContext();
+    createKit(g).picture(p, t, drawn);
+    const mine = g.rects.filter((r) => r.c === '#123456');
+    if (!mine.length) return { n: 0, box: null, texts: g.texts, g };
+    const box = { left: Math.min(...mine.map((r) => r.x)), right: Math.max(...mine.map((r) => r.x + r.w)), top: Math.min(...mine.map((r) => r.y)), bottom: Math.max(...mine.map((r) => r.y + r.h)) };
+    return { n: mine.reduce((sum, r) => sum + r.w * r.h, 0), box, texts: g.texts, g };
+  };
+  const labelled = (got) => got.texts.some((tx) => tx.str === 'Rocket');
+  const still = drawnAt(scene([{ do: 'pulse', on: 'b', at: 9 }]), 3);
+
+  it('every event is a move a writer is told of, and needs only what it says it does', () => {
+    for (const move of ['fall', 'rise', 'grow', 'shrink', 'burst', 'launch', 'burn', 'break', 'shake', 'crash', 'glow', 'spin', 'beat', 'cheer']) assert.ok(MOVES[move]?.says, move);
+    assert.deepEqual(pictureProblems(scene([{ do: 'crash', who: 'a', to: 'a' }]), [], drawn), ['picture.moves[0]: a crash is one thing running into another, not into itself']);
+    assert.deepEqual(pictureProblems(scene([{ do: 'cheer' }], [{ id: 'a', is: 'tall', spot: 'middle' }]), [], drawn),
+      ['picture.moves[0]: a cheer with no "who" is everyone on the stage cheering, and nobody is on it: name the thing that cheers, or put people on the stage']);
+    assert.deepEqual(pictureProblems(scene([{ do: 'cheer' }, { do: 'cheer', who: 'a' }]), [], drawn), []);
+  });
+
+  it('lets rain, snow and confetti fall however they are written, and nothing else that is not a picture', () => {
+    for (const what of ['rain', 'Rain drops', 'raindrop', 'snowflakes', 'snow', 'confetti', 'water-drop', 'letter', 'tall']) assert.deepEqual(pictureProblems(scene([{ do: 'fall', what }]), [], drawn), [], what);
+    assert.equal(weatherOf('Rain drops'), 'rain');
+    assert.equal(weatherOf('leaf'), null);
+    assert.match(pictureProblems(scene([{ do: 'fall', what: 'hailstorm of frogs' }]), [], drawn)[0], /what must be a thing in the library/);
+    assert.match(pictureProblems(scene([{ do: 'send', what: 'confetti', from: 'a', to: 'b' }]), [], drawn)[0], /what must be a thing in the library/, 'only for a fall');
+  });
+
+  it('draws the rain falling from the top of the picture down to the ground, and from a cloud only under it', () => {
+    const rain = (moves, things) => {
+      const g = fakeContext();
+      createKit(g).picture(scene(moves, things), 3, drawn);
+      return g.rects.filter((r) => r.c === '#2f6fa8');
+    };
+    const all = rain([{ do: 'fall', what: 'rain', at: 0.5 }]);
+    assert.ok(all.length > 20, `rain all over: ${all.length} drops`);
+    assert.ok(all.every((r) => r.y >= -12 && r.y + r.h <= GROUND + 2), 'between the sky and the ground');
+    assert.ok(Math.min(...all.map((r) => r.x)) < 60 && Math.max(...all.map((r) => r.x)) > 260, 'across the whole picture');
+    const cloud = rain([{ do: 'fall', what: 'rain', on: 'c', at: 0.5 }], [{ id: 'c', is: 'cloud', spot: 'left', up: true }, { id: 'b', is: 'woman', spot: 'right' }]);
+    assert.ok(cloud.length > 4 && cloud.every((r) => r.x > SPOTS.left - 40 && r.x < SPOTS.left + 50), 'only under the cloud');
+    assert.equal(rain([{ do: 'fall', what: 'rain', at: 5 }]).length, 0, 'and none before its cue');
+  });
+
+  it('draws a picture that falls as many of it, small, at the one pixel size in twos', () => {
+    const got = drawnAt(scene([{ do: 'fall', what: 'wide', at: 0.5 }], [{ id: 'b', is: 'woman', spot: 'right' }]), 4);
+    const mine = got.g.rects.filter((r) => r.c === '#123456');
+    assert.ok(mine.length > 10 && mine.every((r) => r.w === 2 && r.h === 2), `${mine.length} pieces of it, two pixels to its one`);
+  });
+
+  it('grows a thing from nothing at its cue, and only labels it once it has grown', () => {
+    const moves = [{ do: 'grow', who: 'a', at: 1 }];
+    assert.equal(drawnAt(scene(moves), 0.9).n, 0, 'not there before');
+    assert.ok(!labelled(drawnAt(scene(moves), 0.9)));
+    const half = drawnAt(scene(moves), 1.4);
+    assert.ok(half.n > 0 && half.n < still.n, `smaller on its way: ${half.n} of ${still.n}`);
+    assert.equal(half.box.bottom, still.box.bottom, 'growing up from where it stands');
+    const grown = drawnAt(scene(moves), 4);
+    assert.deepEqual([grown.n, grown.box], [still.n, still.box], 'and in the end just as it would be');
+    assert.ok(labelled(grown));
+  });
+
+  it('shrinks a thing away to nothing, and its label goes with it', () => {
+    const moves = [{ do: 'shrink', who: 'a', at: 1 }];
+    const going = drawnAt(scene(moves), 1.8);
+    assert.ok(going.n > 0 && going.n < still.n);
+    assert.equal(drawnAt(scene(moves), 3).n, 0);
+    assert.ok(!labelled(drawnAt(scene(moves), 3)));
+  });
+
+  it('launches a tall thing straight up on its fire, and a wide one away like a plane, until it is gone', () => {
+    const up = [{ do: 'launch', who: 'a', at: 1 }];
+    const climbing = drawnAt(scene(up), 2.3);
+    assert.ok(climbing.box.top < still.box.top - 10 && Math.abs(climbing.box.left - still.box.left) <= 1, 'straight up');
+    assert.ok(climbing.g.rects.some((r) => r.c === '#d63a3a' && r.y >= climbing.box.bottom - 3), 'on its fire');
+    assert.ok(!labelled(climbing), 'its label stays behind no more');
+    assert.equal(drawnAt(scene(up), 4).n, 0, 'and gone out of the top');
+    const plane = drawnAt(scene(up, [{ id: 'a', is: 'wide', spot: 'left' }]), 2.2), parked = drawnAt(scene([{ do: 'pulse', on: 'a', at: 9 }], [{ id: 'a', is: 'wide', spot: 'left' }]), 3);
+    assert.ok(plane.box.left > parked.box.left + 20 && plane.box.top < parked.box.top, 'forward and up');
+  });
+
+  it('cracks a thing and breaks it into pieces that lie on the ground, keeping every bit of it', () => {
+    const moves = [{ do: 'break', who: 'a', at: 1, cue: 'smash' }];
+    const cracked = drawnAt(scene(moves), 1.4);
+    assert.ok(cracked.g.rects.some((r) => r.c === '#1a1a1a' && r.x >= still.box.left && r.x < still.box.right && r.y >= still.box.top && r.y < still.box.bottom), 'a crack across it');
+    const broken = drawnAt(scene(moves), 4);
+    assert.ok(Math.abs(broken.n - still.n) <= still.n * 0.25, `its pieces are all of it: ${broken.n} of ${still.n}`);
+    assert.ok(broken.box.bottom <= GROUND + 3 && broken.box.top > still.box.top + 6, 'lying low, on the ground');
+    assert.ok(broken.box.right - broken.box.left > still.box.right - still.box.left, 'spread wider than it stood');
+  });
+
+  it('shakes a thing for a moment, or again and again, with lines either side', () => {
+    const at = (moves, t) => drawnAt(scene(moves), t).box.left;
+    const shook = [1.05, 1.1, 1.2, 1.3, 1.4].map((t) => at([{ do: 'shake', who: 'a', at: 1 }], t));
+    assert.ok(new Set(shook).size > 1, `it moves: ${shook}`);
+    assert.equal(at([{ do: 'shake', who: 'a', at: 1 }], 3), still.box.left, 'and is still once it has shaken');
+    const again = [3.05, 3.1, 3.2, 3.3].map((t) => at([{ do: 'shake', who: 'a', at: 1, again: true }], t));
+    assert.ok(new Set(again).size > 1, 'again and again');
+  });
+
+  it('runs one thing into another with a bang, shakes them both, and takes it back to its spot', () => {
+    const moves = [{ do: 'crash', who: 'a', to: 'b', at: 1 }];
+    const hit = drawnAt(scene(moves, [{ id: 'a', is: 'tall', spot: 'left' }, { id: 'b', is: 'woman', spot: 'right' }]), 1.5);
+    const before = drawnAt(scene(moves, [{ id: 'a', is: 'tall', spot: 'left' }, { id: 'b', is: 'woman', spot: 'right' }]), 0.9);
+    assert.ok(hit.box.right > before.box.right + 80, 'across to the other');
+    assert.ok(hit.g.rects.some((r) => r.c === '#ffcc4d'), 'with a bang');
+    const back = drawnAt(scene(moves, [{ id: 'a', is: 'tall', spot: 'left' }, { id: 'b', is: 'woman', spot: 'right' }]), 4);
+    assert.deepEqual(back.box, before.box, 'and back where it stood');
+  });
+
+  it('turns a thing round, makes it beat, and keeps it doing so until the scene ends', () => {
+    const quarter = drawnAt(scene([{ do: 'spin', who: 'a', at: 1 }]), 1 + 1.4 / 4);
+    const w = (got) => got.box.right - got.box.left, h = (got) => got.box.bottom - got.box.top;
+    assert.ok(w(quarter) > h(quarter), `a quarter turn lays a tall thing on its side: ${w(quarter)} by ${h(quarter)}`);
+    const beats = [1.5, 1.06, 9.5, 9.16].map((t) => drawnAt(scene([{ do: 'beat', who: 'a', at: 1 }]), t).n);
+    assert.ok(beats[0] === still.n && beats[1] > beats[0] && beats[3] > beats[2], `bigger on each beat, and as it is between: ${beats}`);
+  });
+
+  it('bursts a thing in the air into a firework and nothing, and one on the ground with its smoke, leaving it there', () => {
+    const air = [{ id: 'a', is: 'tall', spot: 'middle', up: true, label: 'Rocket' }];
+    assert.ok(drawnAt(scene([{ do: 'burst', on: 'a', at: 1 }], air), 0.9).n > 0);
+    assert.equal(drawnAt(scene([{ do: 'burst', on: 'a', at: 1 }], air), 1.6).n, 0, 'a firework is gone with its bang');
+    assert.ok(drawnAt(scene([{ do: 'burst', on: 'a', at: 1, again: true }], air), 1.6).n > 0, 'unless it bursts again and again');
+    assert.equal(drawnAt(scene([{ do: 'burst', on: 'a', at: 1 }]), 1.6).n, still.n, 'a volcano stays');
+  });
+
+  it('cheers everyone on the stage, each jumping in turn, when a cheer names nobody', () => {
+    const p = { type: 'stage', place: 'outside', things: [{ id: 'a', is: 'woman', spot: 'left' }, { id: 'b', is: 'man', spot: 'right' }, { id: 'c', is: 'tall', spot: 'middle' }], moves: [{ do: 'cheer', at: 1 }] };
+    const feet = (t, colour) => { const g = fakeContext(); createKit(g).picture(p, t, drawn); return Math.max(...g.rects.filter((r) => r.c === colour).map((r) => r.y + r.h)); };
+    const thing = [1.1, 1.2, 1.3].map((t) => feet(t, '#123456'));
+    assert.deepEqual(new Set(thing).size, 1, 'a thing that is not someone does not cheer');
+    const g = fakeContext();
+    createKit(g).picture(p, 1.2, drawn);
+    assert.ok(g.rects.length > drawnAt({ ...p, moves: [{ do: 'pulse', on: 'c', at: 9 }] }, 1.2).g.rects.length, 'stars and confetti over them');
+  });
+
+  it('times a growing thing before what happens to it, and one that lifts off or shrinks away after', () => {
+    const say = 'It grows, it shakes, and then it lifts off and is gone.';
+    const [grow, shake] = paceStage(scene([{ do: 'grow', who: 'a', cue: 'it shakes' }, { do: 'shake', who: 'a', cue: 'It grows' }]), say, 5).moves.map((m) => m.at);
+    assert.ok(shake >= grow + 0.2, `nothing happens to a thing before it grows: ${[grow, shake]}`);
+    const [shook, gone] = paceStage(scene([{ do: 'shake', who: 'a', cue: 'lifts off' }, { do: 'launch', who: 'a', cue: 'It grows' }]), say, 5).moves.map((m) => m.at);
+    assert.ok(gone >= shook + 0.2, `or after it has lifted off: ${[shook, gone]}`);
+  });
+
+  it('frees a spot when what stood there shrinks away or lifts off, for another to walk to', () => {
+    const things = [{ id: 'a', is: 'tall', spot: 'middle' }, { id: 'b', is: 'woman', spot: 'right' }];
+    assert.equal(pictureProblems(scene([{ do: 'walk', who: 'b', to: 'middle' }], things), [], drawn).length, 1);
+    for (const go of ['launch', 'shrink', 'leave']) assert.deepEqual(pictureProblems(scene([{ do: go, who: 'a' }, { do: 'walk', who: 'b', to: 'middle' }], things), [], drawn), [], go);
   });
 });

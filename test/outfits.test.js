@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { WEARS } from '../src/library.js';
-import { lookAtOutfits, OUTFIT_LOOK, outfitPages } from '../scripts/library.mjs';
+import { MOVES } from '../src/stage.js';
+import { createBank } from '../service/bank.mjs';
+import { lookAtMoves, lookAtOutfits, MOVE_LOOK, MOVE_LOOKS, movePages, OUTFIT_LOOK, outfitPages } from '../scripts/library.mjs';
 
 const canvas = await import('@napi-rs/canvas').then(() => true, () => false);
 
@@ -33,5 +35,47 @@ describe('npm run library -- outfits', () => {
     assert.equal(image.type, 'image');
     assert.equal(words.text, OUTFIT_LOOK);
     for (const name of Object.keys(WEARS)) assert.ok(!OUTFIT_LOOK.toLowerCase().includes(name.replace(/-/g, ' ')), `the reader is not told of ${name}`);
+  });
+});
+
+describe('npm run library -- moves', () => {
+  it('has a look at every event, each a stage the player can draw, with words for what is happening', async () => {
+    const { pictureProblems } = await import('../src/pictures.js');
+    const bank = createBank();
+    const events = ['fall', 'rise', 'grow', 'shrink', 'burst', 'launch', 'burn', 'break', 'shake', 'crash', 'glow', 'spin', 'beat', 'cheer'];
+    assert.deepEqual([...new Set(MOVE_LOOKS.map((look) => look.move))].sort(), [...events].sort());
+    for (const look of MOVE_LOOKS) {
+      assert.ok(MOVES[look.move], look.move);
+      const drawn = Object.fromEntries(look.pictures.map((name) => [name, bank.find(name)]));
+      assert.deepEqual(pictureProblems({ type: 'stage', ...look.stage }, [], drawn), [], `${look.move}: ${look.use}`);
+      assert.equal(look.times.length, 4);
+      assert.ok(look.words.length > 2 && look.stage.things.every((th) => th.label === undefined), 'nothing on it names what happens');
+    }
+  });
+
+  it('puts the moves on numbered pages, three strips to a page, and keeps which number is which', { skip: !canvas && 'needs @napi-rs/canvas (npm install)' }, async () => {
+    const { pages, key } = await movePages(createBank(), { moves: ['fall', 'grow'] });
+    assert.equal(pages.length, 2);
+    assert.deepEqual(Object.values(key).map((look) => look.move), ['fall', 'fall', 'fall', 'grow']);
+    for (const page of pages) assert.equal(page.subarray(1, 4).toString(), 'PNG');
+  });
+
+  it('asks a reader what is happening, without saying, and knows each by the words for it', async () => {
+    const asked = [];
+    const ask = async (stage, params) => {
+      asked.push({ stage, params });
+      return { result: { result: '{"n": 1, "seen": "Rain falls on a street"}\n{"n": 2, "seen": "A rocket on a hill"}' } };
+    };
+    const rain = MOVE_LOOKS.find((look) => look.use === 'rain'), rocket = MOVE_LOOKS.find((look) => look.use === 'a rocket');
+    const looks = await lookAtMoves([Buffer.from('page')], { 1: rain, 2: rocket, 3: rain }, ask);
+    assert.deepEqual(looks, [
+      { n: 1, move: 'fall', use: 'rain', seen: 'Rain falls on a street', known: true },
+      { n: 2, move: 'launch', use: 'a rocket', seen: 'A rocket on a hill', known: false },
+      { n: 3, move: 'fall', use: 'rain', seen: '', known: false }
+    ]);
+    const [image, words] = asked[0].params.messages[0].content;
+    assert.equal(image.type, 'image');
+    assert.equal(words.text, MOVE_LOOK);
+    for (const move of new Set(MOVE_LOOKS.map((look) => look.move))) assert.ok(!MOVE_LOOK.toLowerCase().split(/\W+/).includes(move), `the reader is not told of ${move}`);
   });
 });
