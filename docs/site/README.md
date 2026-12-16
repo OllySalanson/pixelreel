@@ -7505,3 +7505,30 @@ they were not checked by speech-to-text this time.
 | On a 390 phone, the dialog it opens, now. |
 | --- |
 | ![The top of the dialog on a phone: the title Easier reading on two lines, the Done button beside it, and under them Change how this site looks and sounds, to suit you. It is remembered on this device only.](log/v369-easier-reading-title.jpg) |
+
+### Version 370
+
+- **While no reel can be made, the box says so before anything is written in it.** Version
+  364 had the box say "Sorry, Pixel Reel cannot make new reels just now." once Make it was
+  pressed. Marked again on 16 December 2026, all three visitors still did all the work
+  first: Mark typed his son's question and Aisha pasted her shop's page under a gold Make it,
+  only to be turned away. Their markers: "Why did it let me type it all if it doesn't work?"
+  and "say so on the box before she pastes". Now every box that makes reels asks the
+  service as the page comes (`GET /try`, which says whether the pause holds and costs
+  nothing). While it holds, the box says the line at once, with the things to try under it
+  as Ready to watch, and Make it is not gold for anything written in it. A press still asks,
+  as the pause ends by itself after ten minutes. Said as the page comes, it does not move the
+  page down to the things to try, as the same line after a press does. The line arrives a
+  moment after the page is drawn, which moves what is under it down a line, but only while
+  no reel can be made. The first visitor after a quiet spell still finds out on the reel's
+  page, as nobody knows until Claude answers. Looked at on the flow stand with the Claude
+  API turning it away (`PIXELREEL_FLOW_AWAY=1`), once the pause held, at 390 by 844 and
+  1366 by 650.
+
+| On a 390 phone during the pause: landing before and now (first two), then a question written, before and now (last two). |
+| --- |
+| ![Four phone pictures of the home page. First, before: the empty box, Make it cream, Free, No sign-up, Delete any time, and Try one over Why do cats knead blankets? and How does a plane stay up?. Second, now: the same, with Sorry, Pixel Reel cannot make new reels just now. under the box and Ready to watch over the things to try. Third, before: my son has to learn the water cycle for a test tomorrow in the box, Make it gold, and Reelie saying Hello! by a cottage under it. Fourth, now: the same words with Make it cream, the sorry line under the box and Ready to watch under that.](log/v370-said-first-phone.jpg) |
+
+| On a 1366 by 650 laptop during the pause, landing: before (left) and now (right). |
+| --- |
+| ![Two pictures of the home page at 1366 by 650 under Watch it. Don't read it., the example Your pension letter, in plain words beside the box. Left, before: the empty box with Make it cream, Free, No sign-up, Delete any time, and Try one over two things to try. Right, now: Sorry, Pixel Reel cannot make new reels just now. under the box, then Free, No sign-up, Delete any time, and Ready to watch.](log/v370-said-first.jpg) |

@@ -812,7 +812,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * home page that is the things to try, each kept ready, called Ready to watch (READY_TITLE) and shown whatever is in the box; a press of one puts
    * that aside. Elsewhere it is a way to them.
    */
-  function offerReady(line, { paused: none = false, hour = false } = {}) {
+  function offerReady(line, { paused: none = false, hour = false, still = false } = {}) {
     // no reel can be made for anyone just now: what the visitor gave waits in the box (keep), and the box says so
     if (none) {
       paused = true;
@@ -828,6 +828,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const title = document.getElementById('mynotes-try-title');
     if (title) title.textContent = READY_TITLE;
     settle();
+    if (still) return;   // said as the page came: it stays where the visitor is reading
     // on a phone they were under the foot of the screen, after the line: the page goes up just far enough to show them,
     // once it has loaded, as its own jump to the box (/#make) came after and took it back to the top
     const show = () => trying.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
@@ -1027,6 +1028,15 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   draw();
   grow();
+  // While no reel can be made for anyone (the Claude API turned the service away a moment ago: Pause, limits.mjs), the box
+  // says so as it comes, before anything is written in it, with Make it not gold: said only once Make it was pressed, it let
+  // Mark type and Aisha paste her shop's page for nothing (flow round of 16 Dec 2026). The first to ask after a quiet spell
+  // still finds out on the reel's page, as nobody knows until Claude answers. Not reached, nothing is said.
+  if (panel.closest('[data-here]')?.dataset.here === 'on') {
+    fetch('/try', { cache: 'no-store' }).then((res) => (res.ok ? res.json() : null))
+      .then((now) => { if (now?.paused && !busy) offerReady(now.error || PAUSED_SAYS, { paused: true, still: true }); })
+      .catch(() => { /* not reached: Make it says why, if it is pressed */ });
+  }
   // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home
   // page, and leaves the box: left in it, with Make it gold, it asked to be paid for again. Words that came with it stay.
   const back = trying ? cameBack(storage) : [];

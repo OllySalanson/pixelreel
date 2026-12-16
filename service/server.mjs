@@ -228,7 +228,14 @@ async function handleTry(req, res, context) {
     return;
   }
   for (const [name, value] of Object.entries(button ?? {})) res.setHeader(name, value);
-  if (req.method !== 'POST') { res.setHeader('allow', 'POST'); sendJson(res, 405, { error: 'Ask with POST.' }); return; }
+  // Read, it says whether a reel can be asked for now: not while the Claude API turns the service itself away (Pause), so
+  // the box says so as it comes, before anything is written in it (notes.js). Nothing else is said, and nothing is counted.
+  if (req.method === 'GET') {
+    const paused = context.pause.held();
+    res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(paused ? { paused, error: PAUSED_SAYS } : { paused }));
+    return;
+  }
+  if (req.method !== 'POST') { res.setHeader('allow', 'GET, POST'); sendJson(res, 405, { error: 'Ask with POST.' }); return; }
   // Only the website's own page may ask, so no other site can spend this service's money. A
   // browser says where a request comes from; anything that does not say is turned away too.
   const elsewhere = !button && (req.headers.origin !== new URL(baseUrl).origin ||

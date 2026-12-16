@@ -188,6 +188,15 @@ describe('the box', () => {
     assert.equal(READY_TITLE, 'Ready to watch');
   });
 
+  // flow round of 16 Dec 2026, marked again: all three markers still had Mark type and Aisha paste for nothing first
+  it('says no reel can be made as the box comes, before anything is written in it, without moving the page', () => {
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    // asked of the service (GET /try, which says { paused, error } and costs nothing) wherever the box makes reels
+    assert.match(notes, /if \(panel\.closest\('\[data-here\]'\)\?\.dataset\.here === 'on'\) \{\n\s+fetch\('\/try', \{ cache: 'no-store' \}\)\.then\(\(res\) => \(res\.ok \? res\.json\(\) : null\)\)\n\s+\.then\(\(now\) => \{ if \(now\?\.paused && !busy\) offerReady\(now\.error \|\| PAUSED_SAYS, \{ paused: true, still: true \}\); \}\)\n\s+\.catch\(/);
+    // said as the page comes, it does not take the page down to the things to try, as an offer after a press does
+    assert.match(notes, /settle\(\);\n\s+if \(still\) return; {3}\/\/ said as the page came/);
+  });
+
   it('puts a link back in the home page\'s box as it was, saying nothing of it, when no reel could be made for anyone', () => {
     const s = storage();
     writeNotes(s, 'make', ['https://petalandstem.example/subscriptions', 'what do I tell customers']);
