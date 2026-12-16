@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, PAUSED_HREF, READY_LINK, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
+import { askedFor, askedHere, failedSays, PAUSED_HREF, READY_LINK, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
 import { startSendIt } from './sendit.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
@@ -413,8 +413,9 @@ export function startWatching() {
     // if whoever is watching made this reel, their list of reels learns its name; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
     // the notes it was asked for with on the home page are done with once it is made, and go back there if it was not
-    if (play.state === 'ready' || play.state === 'failed' || play.state === 'gone') settleAsked(mine, id, play.state === 'ready');
-    else if (play.state !== 'unreachable' && play.state !== 'writing') updateMine(mine, id, { title: play.title });
+    const settled = play.state === 'ready' || play.state === 'failed' || play.state === 'gone';
+    const back = settled ? settleAsked(mine, id, play.state === 'ready', { paused: play.paused === true }) : [];
+    if (!settled && play.state !== 'unreachable' && play.state !== 'writing') updateMine(mine, id, { title: play.title });
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
     // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.
     if (play.about && readMine(mine).some((reel) => reel.id === id && reel.key) && firstTime(id)) count('reel_made', aboutReel({ name: id, ...play.about }));
@@ -446,7 +447,7 @@ export function startWatching() {
       requestAnimationFrame(draw);
       for (const send of sends) send.hidden = true;   // nothing to pass on
       for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
-      say(play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : `Sorry, this reel could not be made. ${play.error ?? ''}`.trim());
+      say(play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0 }));
       if (play.state === 'failed') {
         // no reel could be made for anyone just then (no credit left): something else would fail too, so it offers the
         // reels that are ready, where the words asked about wait in the box for later (settleAsked)

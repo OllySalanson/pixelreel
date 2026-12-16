@@ -654,7 +654,7 @@ pause fetches no more than were left.
 
 When everyone together has made the day's reels, the box never just says no. It says so in
 one line ("That is all the new reels for today.", `FULL_SAYS` in `site/js/given.js`) where
-it would have said anything else, and under it the things to try, called **Ready now**,
+it would have said anything else, and under it the things to try, called **Ready to watch**,
 whatever is in the box. Each is kept ready ([Things to try, kept ready](#things-to-try-kept-ready)),
 so it still plays at once: it costs nothing, so a full day does not turn it away. Pressing
 one puts what the visitor had in the box aside (a link, their words, a photo), and taking it
@@ -664,7 +664,7 @@ box beside a reel, which has no things to try, says the same line with **Watch o
 ready**, which opens the home page's box with them (`/#ready`). `/try` answers such a day
 with `429` and `{ "error": FULL_SAYS, "full": true }`. A visitor's own hour, used up, is
 the same, in its own line ("No more reels just now. That is 5 in the last hour from here.
-Try again in 60 minutes.") with Ready now under it: `{ "error": ..., "full": true, "hour": true }`;
+Try again in 60 minutes.") with Ready to watch under it: `{ "error": ..., "full": true, "hour": true }`;
 beside a reel, its Watch one that is ready opens the home page's box at `/#hour`, which says
 "No more reels just now." (`HOUR_SAYS`), not that the day's are all made (`readyHref` in
 [`site/js/notes.js`](../site/js/notes.js)).
@@ -672,7 +672,7 @@ The things to try count towards neither, so they always play.
 
 A link that could not be made into a reel comes back to the home page's box (Try something
 else on its page) and is said in one line too, "That link did not work. Try words
-instead.", with Ready now under it. The link leaves the box: left in it, with Make it gold,
+instead.", with Ready to watch under it. The link leaves the box: left in it, with Make it gold,
 it asked to be paid for again. Words that came with it stay. It is said once (`cameBack` in
 `site/js/notes.js`).
 
@@ -680,14 +680,19 @@ it asked to be paid for again. Words that came with it stay. It is said once (`c
 left, or its key is refused, no reel can be written for anyone, and trying again does not help
 (15 Dec 2026: every reel typed failed, each saying "Try again in a minute."). The writer knows
 this from any other failure (`turnedAway` in `service/writer.mjs`: a 401, 402 or 403, a
-`billing_error`, or the 400 that says the credit balance is too low) and says "Pixel Reel
-cannot make new reels just now." (`PAUSED_SAYS` in `site/js/given.js`), costing the visitor
-nothing. The reel's page says it under "Sorry, this reel could not be made." and its button is
-**Watch one that is ready**, to the home page's box at `/#paused`, which says the same line with
-Ready now under it, the visitor's words back in the box. For ten minutes after, `/try` answers
-at once, asking Claude nothing, with `503` and `{ "error": PAUSED_SAYS, "full": true,
-"paused": true }`, so the box says the line with Ready now under it, and the remakes and the
-box beside a reel lead to `/#paused` ([`Pause`](../service/limits.mjs)). The things to try
+`billing_error`, or the 400 that says the credit balance is too low) and says "Sorry, Pixel
+Reel cannot make new reels just now." (`PAUSED_SAYS` in `site/js/given.js`), costing the
+visitor nothing. The reel's page says that alone, with "Your words are kept for later." after it
+once what the reel was asked with is back in the home page's box (`failedSays`, `KEPT_SAYS` in
+`site/js/notes.js`), and its button is **Watch one that is ready**, to the home page's box at
+`/#paused`, which says the same, with the things to try under it called **Ready to watch**. A
+link goes back in the box too, as it was: it was not the link's fault (`settleAsked`). For ten
+minutes after, `/try` answers at once, asking Claude nothing, with `503` and `{ "error":
+PAUSED_SAYS, "full": true, "paused": true }`, so the box says the line, and that the words wait
+in it, with Ready to watch under it, and the remakes and the box beside a reel lead to
+`/#paused` ([`Pause`](../service/limits.mjs)). Once the box has said it, Make it is not gold
+for the visitor's own words, which would only be turned away again, though a press still asks
+(after ten minutes it may be made), and it is gold for a thing to try picked over them. The things to try
 still play. A thing to try made ready at a start that is turned away the same way holds the
 pause too, so the first visitor after a start is told at once. The log says `try: the Claude
 API turned the service itself away (<status>): ...` for each call so answered, and `try: no new

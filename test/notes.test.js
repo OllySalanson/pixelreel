@@ -4,7 +4,7 @@ import { sitePage } from '../service/site.mjs';
 import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, HOUR_SAYS, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, READY_LINK, readyHref, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, READY_LINK, readyHref, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -131,7 +131,7 @@ describe('the box', () => {
     assert.deepEqual(says.parts, ['That is all the new reels for today. ', { tag: 'a', className: 'mynotes-ready', textContent: 'Watch one that is ready', href: '/#ready' }]);
     // no reel can be made just now (the Claude API turned the service away): the way to the ready ones says so where it leads
     sayWithReady(says, PAUSED_SAYS, doc, PAUSED_HREF);
-    assert.deepEqual(says.parts, ['Pixel Reel cannot make new reels just now. ', { tag: 'a', className: 'mynotes-ready', textContent: 'Watch one that is ready', href: '/#paused' }]);
+    assert.deepEqual(says.parts, ['Sorry, Pixel Reel cannot make new reels just now. ', { tag: 'a', className: 'mynotes-ready', textContent: 'Watch one that is ready', href: '/#paused' }]);
     // the service says a full day with `full` (429 { error: FULL_SAYS, full: true }), the visitor's hour used up with `hour`
     // too (429 { error: 'No more reels just now. ...', full: true, hour: true }), and no reel for now with `paused` (503
     // { error: PAUSED_SAYS, full: true, paused: true }): the remakes under a reel take it as the box does
@@ -139,12 +139,12 @@ describe('the box', () => {
     assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(answer\.error \|\| '[^']+'\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true \}\);\n\s+rememberMine\(mine, answer\);/);
     assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else remakeSays\.textContent = /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused, hour \}\)\);/);
+    assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour \}\)\);/);
     assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true \}/);
     assert.match(notes, /if \(err\.full\) offerReady\(err\.message, err\);/);
     // and the home page's box, come to by any of the ways, says the line that fits
     assert.match(notes, /const READY_SAYS = \{ '#ready': FULL_SAYS, '#paused': PAUSED_SAYS, '#hour': HOUR_SAYS \};/);
-    assert.match(notes, /if \(Object\.hasOwn\(READY_SAYS, location\.hash\)\) notes\.offer\(READY_SAYS\[location\.hash\]\);/);
+    assert.match(notes, /if \(Object\.hasOwn\(READY_SAYS, location\.hash\)\) notes\.offer\(READY_SAYS\[location\.hash\], \{ paused: location\.hash === PAUSED_HREF\.slice\(1\), hour: location\.hash === HOUR_HREF\.slice\(1\) \}\);/);
   });
 
   it('sends a visitor whose hour is used up to the reels that are ready with the hour\'s words, not the full day\'s', () => {
@@ -164,6 +164,45 @@ describe('the box', () => {
     assert.match(watch, /const retry = document\.getElementById\('watch-retry'\);\n\s+if \(play\.paused\) Object\.assign\(retry, \{ textContent: READY_LINK, href: PAUSED_HREF \}\);\n\s+retry\.hidden = false;/);
     assert.equal(READY_LINK, 'Watch one that is ready');
     assert.equal(PAUSED_HREF, '/#paused');
+  });
+
+  // flow round of 16 Dec 2026: Tia, Mark and Aisha each met "Sorry, this reel could not be made. Pixel Reel cannot make new
+  // reels just now." and took their question as gone; Aisha's shop link was, and the box then left Make it gold to fail again
+  it('says sorry once, and that the words wait for later, when no reel can be made for anyone just now, with Make it not gold', () => {
+    // the page of the reel: one sorry, from the line itself, and the words kept when they went back to the box
+    assert.equal(PAUSED_SAYS, 'Sorry, Pixel Reel cannot make new reels just now.');
+    assert.equal(KEPT_SAYS, 'Your words are kept for later.');
+    assert.equal(failedSays(PAUSED_SAYS, { paused: true, kept: true }), 'Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later.');
+    assert.equal(failedSays(PAUSED_SAYS, { paused: true }), 'Sorry, Pixel Reel cannot make new reels just now.');
+    // anything else, and a reel that failed before the line said sorry itself, as before
+    assert.equal(failedSays('Claude could not write that reel. Try again, or try other words.', { kept: true }), 'Sorry, this reel could not be made. Claude could not write that reel. Try again, or try other words.');
+    assert.equal(failedSays('Pixel Reel cannot make new reels just now.', { paused: true, kept: true }), 'Sorry, this reel could not be made. Pixel Reel cannot make new reels just now.');
+    assert.equal(failedSays(undefined), 'Sorry, this reel could not be made.');
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /const back = settled \? settleAsked\(mine, id, play\.state === 'ready', \{ paused: play\.paused === true \}\) : \[\];/);
+    assert.match(watch, /failedSays\(play\.error, \{ paused: play\.paused === true, kept: back\.length > 0 \}\)/);
+    // the box: the line says the words wait, only when there are some of the visitor's own, and Make it is not gold for them,
+    // but is for a thing to try picked over them, which still plays; what the things to try are called does not say "now"
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /if \(none\) \{\n\s+paused = true;\n\s+if \(link \|\| box\.value\.trim\(\)\) line = `\$\{line\} \$\{KEPT_SAYS\}`;/);
+    assert.equal(READY_TITLE, 'Ready to watch');
+  });
+
+  it('puts a link back in the home page\'s box as it was, saying nothing of it, when no reel could be made for anyone', () => {
+    const s = storage();
+    writeNotes(s, 'make', ['https://petalandstem.example/subscriptions', 'what do I tell customers']);
+    sentFirst(s, 'r1', ['https://petalandstem.example/subscriptions', 'what do I tell customers']);
+    assert.deepEqual(settleAsked(s, 'r1', false, { paused: true }), ['https://petalandstem.example/subscriptions', 'what do I tell customers']);
+    assert.deepEqual(readNotes(s, 'make'), ['https://petalandstem.example/subscriptions', 'what do I tell customers']);
+    assert.deepEqual(cameBack(s), [], 'the link was not at fault: the box says nothing of it, and keeps it');
+    // settled already (the page loaded again), or made: nothing goes back
+    assert.deepEqual(settleAsked(s, 'r1', false, { paused: true }), []);
+    sentFirst(s, 'r2', ['tides']);
+    assert.deepEqual(settleAsked(s, 'r2', true), []);
+    // any other failure is said once, as before
+    sentFirst(s, 'r3', ['https://petalandstem.example/']);
+    assert.deepEqual(settleAsked(s, 'r3', false), ['https://petalandstem.example/']);
+    assert.deepEqual(cameBack(s), ['https://petalandstem.example/']);
   });
 
   it('keeps Make it out of sight beside a reel still being made, in its place, and there from the start beside one made', () => {
@@ -662,7 +701,7 @@ describe('a link in the line that cannot be read (a video, a site that turns the
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) says\.textContent = refused;\n {4}else if \(UNREAD_SAYS\.includes\(says\.textContent\)\) says\.textContent = '';/);
-    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused \}\)\)\);/);
+    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused \}\) \|\| \(paused && !\(trying && picked\(\)\)\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
     assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ says\.textContent = refused; box\.select\(\); return; \}/, 'and pressed, it makes nothing');
     assert.match(js, /if \(cannotRead\(note\)\) \{ put\(words\); return; \}/, 'and shared from a phone, it waits in the line to be said');

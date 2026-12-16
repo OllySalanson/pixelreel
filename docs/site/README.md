@@ -7306,3 +7306,31 @@ they were not checked by speech-to-text this time.
 | On a computer: before (left) and now (right), the same one line. |
 | --- |
 | ![Two close pictures of the home page at 1280 by 800: under the words at the top, the underlined link Your newest reel: Your pension letter, in plain words > on one line over the box, the same in both.](log/v363-newest-line.jpg) |
+
+### Version 364
+
+- **When no reel can be made, it says sorry once, keeps what was asked, and says so.** With
+  the website's Claude account out of credit, a reel's page said "Sorry, this reel could not
+  be made. Pixel Reel cannot make new reels just now.", and the home page's box after it the
+  second sentence alone, in bold, with Make it still gold for the same words, to be turned
+  away again, and the things to try under it called Ready now: "Ready now" under "cannot make
+  new reels just now" read as the opposite. A link given was lost on the way back, as a link
+  that came back unmade was taken to be one that did not work. All three visitors walked on
+  16 December 2026 (Tia, Mark and Aisha) took their question as gone, and each marker gave
+  that step 1. Now the line says sorry itself, "Sorry, Pixel Reel cannot make new reels just
+  now." (`PAUSED_SAYS` in `site/js/given.js`), and once the visitor's words or link are back
+  in the box, "Your words are kept for later." after it (`KEPT_SAYS`, `failedSays` in
+  `site/js/notes.js`); a link goes back as it was (`settleAsked`); Make it is not gold for
+  the visitor's own words while the box says it, though a press still asks, and is gold for
+  a thing to try picked over them; and the things to try are called **Ready to watch**, here
+  and wherever else they are offered instead (`READY_TITLE`). Looked at on the flow stand
+  with the Claude API turning it away (`PIXELREEL_FLOW_AWAY=1`) at 390 by 844 and 1280 by
+  800, with a shop's link and with words.
+
+| On a 390 phone, a shop's link given with no credit left: the reel's page before and now (first two), then the home page's box its button leads to, before and now (last two). |
+| --- |
+| ![Four phone pictures. First, before: a reel's page with NO REEL THIS TIME over Reelie, Subscriptions, on petalandstem.example, then Sorry, this reel could not be made. Pixel Reel cannot make new reels just now., and a gold Watch one that is ready. Second, now: the same page saying Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later. Third, before: the home page's box, empty, saying Pixel Reel cannot make new reels just now., then Free, No sign-up, Delete any time and Ready now with two things to try. Fourth, now: the box holds the shop's link, petalandstem.example, subscriptions, with A question about it under it, and says Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later., Make it cream, and the things to try under Ready to watch.](log/v364-no-credit-phone.jpg) |
+
+| On a computer, a question typed in the ten minutes after: before (left) and now (right). |
+| --- |
+| ![Two pictures of the home page's box at 1280 by 800. Left, before: my son has to learn the water cycle for a test tomorrow in the line, Make it gold, Pixel Reel cannot make new reels just now. under it and Ready now over four things to try. Right, now: the shop's link kept from before over the same words, Make it cream, Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later. under it, and Ready to watch over the things to try.](log/v364-no-credit.jpg) |
