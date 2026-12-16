@@ -1140,12 +1140,16 @@ export function startOwn() {
   return notes;
 }
 
-/** How long after it was asked for a reel made on this device is offered over the box on the home page. */
-export const NEWEST_MS = 60 * 60 * 1000;
+/**
+ * How long after it was asked for a reel made on this device is offered over the box on the home page: a day, so whoever
+ * comes back the next morning finds it there. It was an hour, and Dev, back the next day, met a first screen with nothing
+ * of his on it, his reels a scroll down on a computer and under Menu on a phone (flow round 1216b, 16 Dec 2026).
+ */
+export const NEWEST_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The reel made on this device that the home page offers a way back to, over the box: the newest of `reels` (readMine's list) asked for
- * here in the last hour, as { id, called }, called by its name, or while it is written and has none, by what it was asked
+ * here in the last day (NEWEST_MS), as { id, called }, called by its name, or while it is written and has none, by what it was asked
  * for (`asked`, askedFor); or null. The browser's Back, pressed while a reel was written or once it was made, came back
  * to the page with nothing in the box and no word of it, as if it had gone, and Make it ready to make it again
  * (round 155, Priya). Its own page says how far it has got.
