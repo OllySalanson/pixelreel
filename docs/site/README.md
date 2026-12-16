@@ -7650,3 +7650,31 @@ they were not checked by speech-to-text this time.
 | On a 1280 by 800 computer: before (left) and ticked (right). |
 | --- |
 | ![Two pictures of the home page on a computer. Left, before: under the box, Free, No sign-up, Delete any time, then Try one. Right, now: under the box, a ticked box beside Ask more about "Why the sky is blue", then Try one, and the panel no taller.](log/v374-ask-more-home.jpg) |
+
+### Version 375
+
+- **Nothing under a reel's picture moves as it begins to play, and its keys are higher.** The
+  words under the picture keep room for the longest thing the wait may say, each sentence kept
+  whole, so nothing moves as the wait's words change. The longest, "Pixel Reel is adding the
+  voice: scene 12 of 12. Not long now.", took three lines on a 1366 by 650 laptop and a 320
+  phone, where the most the player keeps once the reel opens is two. So all through the wait
+  the keys under the picture (and the steps of the making) were a line lower than they needed
+  to be, below the foot of a 1366 by 650 screen; then, as the reel began, they went up 31
+  pixels there and 27 at 320 by 700, under the visitor's hand or eye. Now the wait keeps room
+  for the count without its "Not long now.", which it says only where it fits that room: "scene
+  2 of 6. Not long now." still fits at 320, 390 and 1280, as most counts do. And a page that
+  waited keeps the wait's own lines, out of sight, once the reel opens, so even where the wait
+  is taller than the reel's words in other letters, nothing under them moves. On the flow stand
+  from Make it to play: nothing moved at 320 by 700, 390 by 844, 1280 by 800 or 1366 by 650,
+  and the keys were 31 pixels higher at 1366 by 650 and 27 at 320 by 700 all through the wait;
+  at 390 and 1280 they are where they were. Still to do: at 320 with the biggest letters the
+  room shrinks 40 pixels as the reel opens, for another reason: the time goes under the reel's
+  name there, which is shorter than the room the wait kept for the name.
+
+| On a 1366 by 650 laptop, the wait, then the reel begun: before (left pair), and now (right pair). |
+| --- |
+| ![Four pictures of a reel's page on a laptop. Left pair, before: while Pixel Reel adds the voice, the steps of the making are cut by the foot of the screen; once the reel plays its keys are higher. Right pair, now: the steps and then the keys are at that higher place from the first.](log/v375-room-kept.jpg) |
+
+| The same on a 320 phone: before (left pair), and now (right pair). |
+| --- |
+| ![Four phone pictures of a reel's page: the same, before and now.](log/v375-room-kept-phone.jpg) |

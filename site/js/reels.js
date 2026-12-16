@@ -147,9 +147,10 @@ export function waitingFor(play, waited = 0, shown = 0) {
       }
       const adding = `${together('Pixel Reel')} is adding ${named ?? together('the voice')}`;
       if (!known) return { sign: 'RECORDING', words: `${adding}. Not long now.`, part: 0.75 };
-      // "Not long now." where the room kept for a scene's words has it, as it has for the usual voice (not "Charles’s")
+      // "Not long now." where the room kept for a scene's words has it, as it has for the usual voice (not "Charles’s"); and
+      // `plain`, the words without it, the room the wait keeps (waitingWords), said where it would take a line more (watch.js)
       const counted = `${adding}: scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, reassured = `${counted} Not long now.`;
-      return { sign: 'RECORDING', words: reassured.length < ROOM.length ? reassured : counted, part: 0.5 + 0.5 * done / play.lines };
+      return { sign: 'RECORDING', words: reassured.length < ROOM.length ? reassured : counted, plain: counted, part: 0.5 + 0.5 * done / play.lines };
     }
     default:
       return { sign: 'ONE MOMENT', words: `Trying to reach ${together('Pixel Reel.')} One moment.`, part: null };
@@ -267,11 +268,15 @@ export const LONG_NAME = 'Your pension letter, in plain words';
 /**
  * Every sentence a reel's page may say while it waits, each at its longest (as many scenes and
  * reels as there might be, read by `who`, a narrator's first name, or null for the usual voice): the page has them all in
- * its words, out of sight, so that they keep room for the longest and none of them moves what is under them.
+ * its words, out of sight, so that they keep room for the longest and none of them moves what is under them. The count
+ * of scenes keeps room without its "Not long now." (`plain`), said only where it fits (watch.js): each sentence kept
+ * whole, "Pixel Reel is adding the voice: scene 12 of 12. Not long now." took three lines on a 1366 x 650 laptop and a
+ * 320 phone, a line more than a reel keeps, and everything under the picture went up 31 pixels as the reel began
+ * (flow round, 16 Dec 2026).
  */
 export function waitingWords(who = null) {
   const many = 12;
   return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, { state: 'recording', drawing: many }, {}]
-    .map((play) => waitingFor({ ...play, narrator: who }).words);
+    .map((play) => { const wait = waitingFor({ ...play, narrator: who }); return wait.plain ?? wait.words; });
 }
 

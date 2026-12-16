@@ -1003,14 +1003,20 @@ describe('waiting for a reel that is being made', () => {
     // wait may say, with "Not long now.", still short of the room a reel keeps
     const told = waitingWords();
     assert.equal(told[2], 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.', 'the voice, when nobody is named');
-    assert.equal(told[4], 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12. Not long now.');
+    // the count of scenes keeps room without its "Not long now.", which is said only where it fits (watch.js): each sentence
+    // kept whole, it took three lines at 1366 x 650 and 320 x 700, a line more than a reel keeps, and everything under the
+    // picture went up 31 pixels as the reel began (flow round, 16 Dec 2026)
+    assert.equal(told[4], 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.');
+    assert.deepEqual(waitingFor({ state: 'recording', lines: 12, recorded: 11 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.', part: 0.5 + 0.5 * 11 / 12 });
+    const said2 = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(said2, /if \(plain !== text && ownHeight\(words\) > Math\.max\(0, \.\.\.\[\.\.\.words\.parentElement\.children\]\.filter\(\(p\) => p !== words && !p\.hasAttribute\('data-hush'\)\)\.map\(ownHeight\)\) \+ 0\.5\) show\(plain\);/);
     assert.ok(told.every((words) => words.length <= 61 && words.length < ROOM.length), told.join(', '));
     const page = (state, who) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Your reel', reelwho: who, here: 'on', mic: 'off' } });
     const words = (html) => /<div class="reel-words" aria-hidden="true">([\s\S]*?)<\/div>/.exec(html)[1];
     // each sentence of the wait's words kept whole where it fits (wholeSentences), as watch.js says them, in the room kept too
     const whole = (line) => wholeSentences(line).map((sentence) => `<span class="whole">${sentence}</span>`).join(' ');
-    assert.equal(words(page('writing', 'Charles')), `<p class="on">${whole('Writing\u00a0it: about half a minute.')}</p>${[...said.map(whole), READY, ROOM, STILL].map((one) => `<p>${one}</p>`).join('')}`, 'the first words the right ones, not "Sound will start" until the script wakes');
-    assert.match(words(page('recording', 'Anna')), /^<p class="on"><span class="whole">Pixel\u00a0Reel is adding Anna’s voice\.<\/span> <span class="whole">Not long now\.<\/span><\/p><p><span class="whole">Writing\u00a0it: about half a minute\.<\/span><\/p>/);
+    assert.equal(words(page('writing', 'Charles')), `<p class="on">${whole('Writing\u00a0it: about half a minute.')}</p>${[...said.map(whole), READY, ROOM, STILL].map((one) => `<p data-wait>${one}</p>`).join('')}`, 'the first words the right ones, not "Sound will start" until the script wakes');
+    assert.match(words(page('recording', 'Anna')), /^<p class="on"><span class="whole">Pixel\u00a0Reel is adding Anna’s voice\.<\/span> <span class="whole">Not long now\.<\/span><\/p><p data-wait><span class="whole">Writing\u00a0it: about half a minute\.<\/span><\/p>/);
     // a page opened once it is made has nothing to wait for, but keeps room for words as long as a scene's longest, as the player
     // keeps it (held), holding none of the reel's own: drawn with its first line alone, it grew a line as its script put them in (round 108)
     assert.equal(words(page('ready', 'Anna')), `<p class="on" data-loud>Sound will start. Use\u00a0Next and Back any time.</p><p data-held>${ROOM}</p><p data-hush>The sound is off. Use\u00a0Next and Back any time.</p>`);
@@ -1034,7 +1040,7 @@ describe('waiting for a reel that is being made', () => {
     // aloud. Not long now." on a phone, half the first line empty (flow round, 15 Dec 2026)
     assert.deepEqual(wholeSentences('Pixel\u00a0Reel is adding the\u00a0voice: scene 2 of 6. Not long now.'), ['Pixel\u00a0Reel is adding the\u00a0voice: scene 2 of 6.', 'Not long now.']);
     assert.deepEqual(wholeSentences('Writing\u00a0it: about half a minute.'), ['Writing\u00a0it: about half a minute.']);
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {4}words\.replaceChildren\(\.\.\.wholeSentences\(text\)\.flatMap\(\(sentence, i\) => \[\.\.\.\(i \? \[' '\] : \[\]\), Object\.assign\(document\.createElement\('span'\), \{ className: 'whole', textContent: sentence \}\)\]\)\);/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {4}const show = \(line\) => words\.replaceChildren\(\.\.\.wholeSentences\(line\)\.flatMap\(\(sentence, i\) => \[\.\.\.\(i \? \[' '\] : \[\]\), Object\.assign\(document\.createElement\('span'\), \{ className: 'whole', textContent: sentence \}\)\]\)\);/);
     assert.match(html, /<p id="watch-kept"\{\{keptshown\}\}><span class="whole">Only people with this link can watch\.<\/span> <span class="whole">It stays until whoever made it deletes it\.<\/span><\/p>/);
   });
 
@@ -1180,7 +1186,14 @@ describe('waiting for a reel that is being made', () => {
     // the reel's name on one: everything under the picture moved down 28 pixels, and up 31
     const page = sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: 'writing', reeltitle: 'Your reel', reelwho: 'Peter', here: 'on', mic: 'off' } });
     const words = /<div class="reel-words" aria-hidden="true">([\s\S]*?)<\/div>/.exec(page)[1];
-    assert.ok(words.endsWith(`<p>${READY}</p><p>${ROOM}</p><p>${STILL}</p>`), 'the wait keeps room for what the player says once it is ready, and for a scene\'s words, as for its own');
+    assert.ok(words.endsWith(`<p data-wait>${READY}</p><p data-wait>${ROOM}</p><p data-wait>${STILL}</p>`), 'the wait keeps room for what the player says once it is ready, and for a scene\'s words, as for its own');
+    // and the player keeps all the wait said, once the reel the page waited for opens: each sentence kept whole, its longest
+    // ("Pixel Reel is adding the voice: scene 12 of 12. Not long now.") took a line more than any kept for a reel, and at
+    // 1366 x 650 everything under the picture went up 31 pixels as the reel began (flow round, 16 Dec 2026)
+    const kept = readFileSync(root('site/js/player.js'), 'utf8');
+    assert.match(kept, /this\.waitRoom = \[\.\.\.this\.words\.children\]\.filter\(\(p\) => p\.hasAttribute\('data-wait'\)\);/);
+    assert.match(kept, /\}\)\);\n {4}if \(this\.show\?\.waited\) this\.words\.append\(\.\.\.this\.waitRoom\);/, 'after the reel\'s own lines, in every setWords');
+    assert.match(kept, /get lines\(\) \{ return \[\.\.\.this\.words\.children\]\.filter\(\(p\) => !p\.hasAttribute\('data-hush'\) && !p\.hasAttribute\('data-wait'\)\); \}/, 'never a line of the reel\'s: the one still being recorded is still the last');
     assert.ok(ROOM.length >= 66 && ROOM.split(' ').length > 12, 'as long as the longest a scene is given (12 words at most; the longest of the reels here, 68 letters)');
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s\) => \(all \? s\.say \?\? s\.caption : s\.caption\)\)\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.this\.held, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
@@ -1257,13 +1270,13 @@ describe('waiting for a reel that is being made', () => {
     assert.equal(waitingFor({ state: 'writing' }, 0, 1).words, 'Writing\u00a0it: one\u00a0scene so far.');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /const wait = waitingFor\(now, \(at - born\) \/ 1000, draws\.length\);/);
-    assert.match(watch, /: waitingFor\(play, 0, draws\.length\)\.words\);/);
+    assert.match(watch, /const wait = waitingFor\(play, 0, draws\.length\);\n {6}if \(stop\?\.hidden === false && stopSays\) say\(stopSays\);\n {6}else say\(wait\.words, wait\.plain\);/);
     assert.deepEqual(waitingFor({ state: 'queued', ahead: 0 }), { sign: 'WRITTEN', words: 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.', part: 0.5 });
     assert.equal(waitingFor({ state: 'queued', ahead: 1 }).words, 'It is written. One\u00a0reel gets its voice first.');
     assert.equal(waitingFor({ state: 'queued', ahead: 3 }).words, 'It is written. 3\u00a0reels get their voice first.');
-    assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 0 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 1 of 6. Not long now.', part: 0.5 });
-    assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 3 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 4 of 6. Not long now.', part: 0.75 });
-    assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 9 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 6 of 6. Not long now.', part: 1 }, 'never past the last scene');
+    assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 0 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 1 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 1 of 6.', part: 0.5 });
+    assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 3 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 4 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 4 of 6.', part: 0.75 });
+    assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 9 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 6 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 6 of 6.', part: 1 }, 'never past the last scene');
     assert.deepEqual(waitingFor({ state: 'recording' }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice. Not long now.', part: 0.75 }, 'a recorder that does not say how far it has got');
     // enough is recorded to play, and it waits only for pictures nobody had, which are being drawn (Drawing, in My notes)
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 2, drawing: 2 }), { sign: 'DRAWING', words: 'Drawing 2\u00a0pictures for it. Not long now.', part: 0.5 + 0.5 * 2 / 6 });

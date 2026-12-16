@@ -199,6 +199,11 @@ export class ReelPlayer {
     this.names = [];           // names the page gave it before it opened, while the reel was made (keepNameRoom)
     // words the page gave it to keep room for, never shown (a made reel's page: words as long as its longest scene's)
     this.held = [...this.words.children].filter((p) => p.hasAttribute('data-held')).map((p) => p.textContent);
+    // and all the wait said, or might have, each sentence kept whole (data-wait, playerHtml): kept once the reel the page
+    // waited for opens, never shown. Its longest, "Pixel Reel is adding the voice: scene 12 of 12. Not long now.", is a
+    // line taller than any kept for a reel at 1366 x 650 and 320 x 700, and everything under the picture went up 31
+    // pixels as the reel began (flow round, 16 Dec 2026)
+    this.waitRoom = [...this.words.children].filter((p) => p.hasAttribute('data-wait'));
     this.visible = false;
     this.ticking = false;
     this.scrubbing = null;
@@ -570,6 +575,7 @@ export class ReelPlayer {
       if (i && i <= (this.show?.reel.scenes.length ?? 0) && this.show.lang) p.lang = this.show.lang;   // the reel's own lines, in its language; the player's own (the first, and STILL) are in English
       return p;
     }));
+    if (this.show?.waited) this.words.append(...this.waitRoom);
     // Words that promise sound have the quiet ones with them, shown in their place while the sound is off
     // (site.css, by the page's mark): they would be untrue. A reel's own words before Play stay as they are.
     // The quiet ones come last and are no line of the reel's (lines), so every other keeps its place.
@@ -583,8 +589,8 @@ export class ReelPlayer {
     }
   }
 
-  /** The lines under the picture, in the order setWords was given them: all but the quiet words, which stand in for the first. */
-  get lines() { return [...this.words.children].filter((p) => !p.hasAttribute('data-hush')); }
+  /** The lines under the picture, in the order setWords was given them: all but the quiet words, which stand in for the first, and the wait's, kept for their room. */
+  get lines() { return [...this.words.children].filter((p) => !p.hasAttribute('data-hush') && !p.hasAttribute('data-wait')); }
 
   /**
    * Marks the sentence being said, when every word the narrator says is written under the
@@ -765,6 +771,7 @@ export class ReelPlayer {
       // a reel opened while Peter is still recording it has one more line, said while a scene waits for his, and
       // last; one the page waited for keeps it even if he has finished, and the room for long words, never shown,
       // as the wait kept the room of both (playerHtml, service/site.mjs), so nothing under them moves as it opens
+      // (and the wait's own words, setWords)
       const kept = this.show.waited ? [ROOM, STILL] : this.show.coming ? [STILL] : [];
       const own = [reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption))];
       this.setWords([...own, ...this.held, ...kept], 0, all);
