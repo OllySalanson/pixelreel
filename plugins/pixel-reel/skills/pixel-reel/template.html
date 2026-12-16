@@ -1796,15 +1796,16 @@ const PEOPLE = {
       '..UUUU.UUUU..'
     ]
   },
+  // F is the outline's head and T its legs: everyday, both are the colour of its top, so it is one colour all over
   person: {
     outline: true,
     rows: [
       '.....kkk.....',
-      '....kCCCk....',
-      '...kCCCCCk...',
-      '...kCCCCCk...',
-      '...kCCCCCk...',
-      '....kCCCk....',
+      '....kFFFk....',
+      '...kFFFFFk...',
+      '...kFFFFFk...',
+      '...kFFFFFk...',
+      '....kFFFk....',
       '.....kkk.....',
       '...kkkkkkk...',
       '..kCCCCCCCk..',
@@ -1814,54 +1815,101 @@ const PEOPLE = {
       '.kCkCCCCCkCk.',
       '.kCkCCCCCkCk.',
       '..kkCCCCCkk..',
-      '...kCCCCCk...',
-      '...kCCkCCk...',
-      '...kCCkCCk...',
-      '...kCCkCCk...',
-      '...kCCkCCk...',
-      '...kCCkCCk...',
-      '...kCCkCCk...',
+      '...kTTTTTk...',
+      '...kTTkTTk...',
+      '...kTTkTTk...',
+      '...kTTkTTk...',
+      '...kTTkTTk...',
+      '...kTTkTTk...',
+      '...kTTkTTk...',
       '...kkk.kkk...'
     ]
   }
 };
 
-/** Hats, as rows drawn over the top of a person's head: A and Z are the hat's own colours. */
+/** Hats, as rows drawn over the top of a person's head: C, A and Z are the outfit's own colours. */
 const HATS = {
   chef: ['.kkkkk.', 'kwwwwwk', 'kwwwwwk', 'kwwwwwk', '.kwwwk.', 'kkkkkkk'],
   'hard-hat': ['..kkkkk..', '.kyyyyyk.', 'kyyyyyyyk', 'kkkkkkkkk'],
   helmet: ['..kkkkk...', '.kyyyyyk..', 'kyyykyyyk.', 'kkkkkkkkkk'],
   peaked: ['.kkkkkkk.', 'kBBBBBBBk', 'kwkwkwkwk', 'kkkkkkkkk'],
-  woolly: ['...kk...', '..kwwk..', '.kkggkk.', 'kgggGggk', 'kGGGGGGk'],
+  woolly: ['...kk...', '..kwwk..', '.kkAAkk.', 'kAAAAAAk', 'kyAyAyAk'],
   cap: ['..kkkk...', '.kAAAAk..', 'kAAAAAAkk', 'kkkkkkkkk'],
-  'sun-hat': ['...kkkkk...', '..kyyyyyk..', '.kkrrrrrkk.', 'kyyyyyyyyyk', '.kkkkkkkkk.']
+  'sun-hat': ['...kkkkk...', '..kyyyyyk..', '.kkbbbbbkk.', 'kyyyyyyyyyk', '.kkkkkkkkk.'],
+  crown: ['ky.kyk.yk', 'kyykyykyk', 'kyyyyyyyk', 'kyrybyryk', 'kkkkkkkkk'],
+  'army-helmet': ['..kkkkk..', '.kAAZAAk.', 'kAZAAAZAk', 'kkkkkkkkk'],
+  'officer-cap': ['.kkkkkkk.', 'kwwwwwwwk', 'kBBByBBBk', 'kkkkkkkkk'],
+  tricorn: ['...kkkkk...', '.kkNNNNNkk.', 'kNNNNNNNNNk', 'kkNNNNNNNkk', '.kkkkkkkkk.'],
+  bonnet: ['..kkkkkk..', '.kZZZZZZk.', 'kZZZZZZZZk', 'kZAAAAAAZk', 'kk......kk'],
+  nightcap: ['...kkkkkkk.', '..kAAAAAAAk', '.kAAAAkkkwk', 'kAAAAAk.kk.', 'kkkkkkk....'],
+  mortarboard: ['kkkkkkkkkkk', 'keeeeeeeeek', 'kkkkkkkkkky', '..kZZZZZk.y'],
+  pointed: ['....kk.....', '...kCCk....', '...kCCk....', '..kCCyCk...', '..kCyyyCk..', '.kCCCCCCk..', 'kkkkkkkkkkk'],
+  wreath: ['.gGgGgGg.', 'gG.....Gg'],
+  plume: ['..rr.', '.rRr.', '.rr..', '..k..'],
+  'nurse-cap': ['.kkkkk.', 'kwwrwwk', 'kwrrrwk', 'kkkkkkk']
 };
 
 /**
- * What a person can wear, which says what they do: the colours of their top (C) and trousers or
- * skirt (T), an accent (A) where the clothes have one, what is added (a long coat, an apron, a
- * stripe, a tie, a collar, straps), and a hat. A person with no `wears` is in everyday clothes.
+ * What a person can wear, which says what they do: the colours of their top (C), trousers or
+ * skirt (T), shoes (U), an accent (A) and a second (Z), the parts added (PARTS, in their own
+ * order), gloves (a letter their hands are drawn in), and a hat. `says` is what the writer is
+ * told it is for, and `who` the words for whom it shows, any one of which a reader shown it
+ * without its name must say (npm run library -- outfits --look). A person with no `wears` is in
+ * everyday clothes.
  */
 const WEARS = {
   everyday: null,
-  'doctor-coat': { C: '#f4f4ee', T: '#2b3a52', add: ['coat'], says: 'a doctor' },
-  nurse: { C: '#2b5fa8', T: '#2b3a52', A: '#f4f4ee', add: ['collar'], says: 'a nurse' },
-  scrubs: { C: '#3aa6a0', T: '#3aa6a0', says: 'anyone working at a hospital, a dentist or a vet' },
-  'hi-vis': { C: '#f2e12b', T: '#2b3a52', A: '#8a96a8', add: ['stripe'], says: 'someone working by a road or a railway, a steward' },
-  builder: { C: '#ff8c2a', T: '#4a4f5a', A: '#c9ced6', add: ['stripe'], hat: 'hard-hat', says: 'a builder or an engineer on a site' },
-  suit: { C: '#24476b', T: '#1c2f4a', A: '#d63a3a', add: ['tie'], says: 'someone at work in an office, a bank or a council' },
-  chef: { C: '#f4f4ee', T: '#3a3a44', hat: 'chef', says: 'a chef or a cook' },
-  apron: { A: '#2f7d5a', add: ['apron'], says: 'someone serving in a shop, a cafe or a kitchen' },
-  overalls: { T: '#3b6fb6', add: ['straps'], says: 'a mechanic, a farmer, a plumber, someone doing a job with their hands' },
-  police: { C: '#1f2d4a', T: '#1f2d4a', A: '#f4f4ee', add: ['collar'], hat: 'peaked', says: 'a police officer' },
-  firefighter: { C: '#2b2b33', T: '#2b2b33', A: '#f2e12b', add: ['stripe'], hat: 'helmet', says: 'a firefighter' },
-  postie: { C: '#d63a3a', T: '#1f2d4a', says: 'someone delivering the post or parcels' },
-  'school-uniform': { C: '#24476b', T: '#5a5f6a', A: '#d63a3a', add: ['tie'], says: 'a pupil at school' },
-  'winter-coat': { C: '#7a4a24', add: ['coat'], hat: 'woolly', says: 'someone out in the cold' },
-  'sports-kit': { C: '#d63a3a', T: '#f4f4ee', says: 'someone playing sport' },
-  cap: { A: '#1f4e9c', hat: 'cap', says: 'everyday clothes and a cap' },
-  'sun-hat': { hat: 'sun-hat', says: 'everyday clothes and a sun hat: summer, a festival, the beach' }
+  'doctor-coat': { C: '#f4f4ee', T: '#2b3a52', A: '#8fb8e8', add: ['coat', 'shirt', 'stethoscope'], says: 'a doctor or a scientist', who: ['doctor', 'scientist', 'surgeon', 'medic', 'lab'] },
+  nurse: { C: '#2b5fa8', T: '#2b3a52', A: '#f4f4ee', add: ['collar'], hat: 'nurse-cap', says: 'a nurse', who: ['nurse'] },
+  scrubs: { C: '#3aa6a0', T: '#3aa6a0', says: 'anyone working at a hospital, a dentist or a vet', who: ['nurse', 'doctor', 'surgeon', 'dentist', 'vet', 'medic', 'medical', 'hospital', 'healthcare'] },
+  'hi-vis': { C: '#f2e12b', T: '#2b3a52', A: '#8a96a8', add: ['stripe'], says: 'someone working by a road or a railway, a steward', who: ['worker', 'hi vis', 'high vis', 'safety', 'steward', 'road', 'railway', 'construction'] },
+  builder: { C: '#ff8c2a', T: '#4a4f5a', A: '#c9ced6', add: ['stripe'], hat: 'hard-hat', says: 'a builder or an engineer on a site', who: ['builder', 'construction', 'engineer', 'site'] },
+  suit: { C: '#3a404c', T: '#3a404c', A: '#d63a3a', add: ['tie', 'lapels'], says: 'someone at work in an office, a bank or a council', who: ['business', 'businessman', 'businesswoman', 'office', 'banker', 'manager', 'executive', 'politician', 'lawyer'] },
+  chef: { C: '#f4f4ee', T: '#3a3a44', hat: 'chef', says: 'a chef or a cook', who: ['chef', 'cook', 'baker'] },
+  apron: { A: '#f4f4ee', add: ['apron'], says: 'someone serving in a shop, a cafe or a kitchen', who: ['shop', 'shopkeeper', 'cafe', 'waiter', 'waitress', 'barista', 'server', 'cook', 'kitchen', 'baker'] },
+  overalls: { T: '#3b6fb6', add: ['straps'], says: 'a mechanic, a farmer, a plumber, someone doing a job with their hands', who: ['mechanic', 'farmer', 'plumber', 'painter', 'handyman', 'worker'] },
+  police: { C: '#1f2d4a', T: '#1f2d4a', A: '#f4f4ee', add: ['collar'], hat: 'peaked', says: 'a police officer', who: ['police', 'policeman', 'policewoman', 'police officer', 'cop'] },
+  firefighter: { C: '#2b2b33', T: '#2b2b33', A: '#f2e12b', add: ['stripe'], hat: 'helmet', says: 'a firefighter', who: ['firefighter', 'fireman', 'firewoman'] },
+  postie: { C: '#d63a3a', T: '#1f2d4a', A: '#1f2d4a', Z: '#7a4a24', add: ['sash', 'bag'], hat: 'cap', says: 'someone delivering the post or parcels', who: ['postman', 'postwoman', 'postal', 'post', 'mail', 'delivery', 'courier'] },
+  'school-uniform': { C: '#24476b', T: '#5a5f6a', A: '#d63a3a', add: ['tie'], says: 'a pupil at school', who: ['pupil', 'student', 'school', 'schoolboy', 'schoolgirl', 'schoolchild'] },
+  'winter-coat': { C: '#6b7a3a', A: '#3a3a2a', Z: '#55622e', gloves: 'A', add: ['coat', 'sleeves', 'gloves', 'quilted', 'fur-hood'], says: 'someone out in the cold', who: ['winter', 'cold', 'snow', 'arctic', 'polar', 'ski', 'skier', 'parka'] },
+  'sports-kit': { C: '#d63a3a', T: '#f4f4ee', add: ['shorts'], says: 'someone playing sport, in red', who: ['footballer', 'football', 'soccer', 'player', 'athlete', 'sport'] },
+  cap: { A: '#1f4e9c', hat: 'cap', says: 'everyday clothes and a cap', who: ['cap', 'casual'] },
+  'sun-hat': { hat: 'sun-hat', says: 'everyday clothes and a sun hat: summer, a festival, the beach', who: ['sun hat', 'summer', 'beach', 'tourist', 'holiday'] },
+  spacesuit: { C: '#f4f4ee', T: '#f4f4ee', U: '#8a96a8', A: '#d63a3a', Z: '#1f4e9c', gloves: 'e', add: ['trousers', 'sleeves', 'gloves', 'panel', 'space-helmet'], says: 'an astronaut', who: ['astronaut', 'spaceman', 'spacewoman', 'cosmonaut', 'space'] },
+  camouflage: { C: '#6b7a3a', T: '#6b7a3a', U: '#3a2f24', A: '#454f26', Z: '#a08f5c', add: ['trousers', 'sleeves', 'camo'], hat: 'army-helmet', says: 'a soldier', who: ['soldier', 'army', 'military', 'troops'] },
+  'royal-robe': { C: '#6a2a8a', A: '#f4f4ee', add: ['robe', 'sleeves', 'ermine'], hat: 'crown', says: 'a king or a queen', who: ['king', 'queen', 'royal', 'royalty', 'monarch', 'prince', 'princess', 'emperor', 'empress'] },
+  armour: { C: '#a9b3bf', T: '#a9b3bf', U: '#6f7a88', A: '#6f7a88', Z: '#d63a3a', gloves: 'A', add: ['trousers', 'sleeves', 'gloves', 'plates', 'emblem', 'helm'], hat: 'plume', says: 'a knight, or a soldier long ago', who: ['knight', 'armour', 'armor', 'medieval', 'warrior'] },
+  judge: { C: '#b02a30', A: '#f4f4ee', add: ['robe', 'sleeves', 'bands', 'wig'], says: 'a judge', who: ['judge', 'justice'] },
+  barrister: { C: '#24242c', T: '#3a404c', A: '#f4f4ee', add: ['coat', 'sleeves', 'bands', 'short-wig'], says: 'a barrister in court, for the prosecution or the defence', who: ['barrister', 'lawyer', 'prosecutor', 'prosecution', 'defence', 'counsel', 'advocate', 'attorney', 'solicitor'] },
+  officer: { C: '#1f2d4a', T: '#1f2d4a', A: '#ffcc4d', add: ['trousers', 'sleeves', 'buttons'], hat: 'officer-cap', says: 'a pilot, a ship\u2019s captain or an officer in uniform', who: ['pilot', 'captain', 'officer', 'admiral', 'navy', 'naval', 'sailor'] },
+  habit: { C: '#6b4a2a', A: '#d8c8a0', add: ['robe', 'sleeves', 'belt', 'hood'], says: 'a monk or a nun', who: ['monk', 'nun', 'friar'] },
+  referee: { C: '#f4f4ee', T: '#1a1a1a', A: '#1a1a1a', add: ['stripes'], says: 'a referee', who: ['referee', 'umpire', 'ref'] },
+  'ball-gown': { C: '#c2407a', add: ['gown'], says: 'someone dressed for a ball or a red carpet', who: ['gown', 'ball', 'evening dress', 'princess', 'red carpet', 'film star', 'celebrity', 'formal', 'party'] },
+  'period-coat': { C: '#5a3a5a', T: '#d8c8a0', A: '#f4f4ee', Z: '#ffcc4d', add: ['breeches', 'coat', 'sleeves', 'cravat', 'buttons', 'wig'], hat: 'tricorn', says: 'someone from the 1700s', who: ['1700s', '18th century', 'colonial', 'georgian', 'founding father', 'revolution', 'historical', 'period'] },
+  clergy: { C: '#2b2b33', A: '#f4f4ee', Z: '#ffcc4d', add: ['robe', 'sleeves', 'dog-collar', 'pendant'], says: 'a vicar or a priest', who: ['priest', 'vicar', 'pastor', 'minister', 'clergy', 'clergyman', 'reverend', 'preacher'] },
+  'ancient-robe': { C: '#e0d2b0', A: '#9a4a2a', U: '#7a4a24', add: ['robe', 'sleeves', 'sash'], says: 'someone in ancient or Bible times', who: ['ancient', 'biblical', 'bible', 'roman', 'greek', 'shepherd', 'robe'] },
+  'racing-suit': { C: '#d63a3a', T: '#d63a3a', A: '#f4f4ee', gloves: 'k', add: ['trousers', 'sleeves', 'gloves', 'stripe', 'crash-helmet'], says: 'a racing driver', who: ['racing', 'racer', 'race', 'driver', 'formula', 'f1', 'motorcyclist', 'biker'] },
+  superhero: { C: '#1f4e9c', T: '#1f4e9c', U: '#d63a3a', A: '#d63a3a', Z: '#ffcc4d', gloves: 'A', add: ['trousers', 'sleeves', 'gloves', 'emblem', 'mask', 'cape'], says: 'a superhero', who: ['superhero', 'hero'] },
+  'period-dress': { C: '#2f4a3a', A: '#f4f4ee', Z: '#c8a46a', add: ['gown', 'sleeves', 'collar'], hat: 'bonnet', says: 'someone from long ago, such as the 1800s, in a long dress', who: ['victorian', '1800s', '19th century', 'edwardian', 'tudor', 'pioneer', 'puritan', 'pilgrim', 'historical', 'period', 'olden', 'old-fashioned', 'noblewoman'] },
+  graduate: { C: '#2b2b33', Z: '#2b2b33', add: ['robe', 'sleeves'], hat: 'mortarboard', says: 'a graduate', who: ['graduate', 'graduation', 'academic', 'professor'] },
+  wizard: { C: '#4a2f8a', A: '#ffcc4d', add: ['robe', 'sleeves', 'stars'], hat: 'pointed', says: 'a witch or a wizard', who: ['wizard', 'witch', 'sorcerer', 'sorceress', 'mage', 'magician'] },
+  prisoner: { C: '#ff7a1a', T: '#ff7a1a', add: ['trousers', 'patch'], says: 'a prisoner', who: ['prisoner', 'inmate', 'convict', 'prison', 'jail'] },
+  paramedic: { C: '#2f6b3a', T: '#2f6b3a', A: '#e8f040', Z: '#f4f4ee', add: ['trousers', 'stripe', 'cross'], says: 'a paramedic', who: ['paramedic', 'ambulance', 'emt', 'medic', 'rescue'] },
+  toga: { C: '#f4f4ee', A: '#8a2a3a', U: '#7a4a24', add: ['knee', 'sash'], hat: 'wreath', says: 'an ancient Roman or Greek', who: ['roman', 'greek', 'toga', 'ancient', 'senator', 'emperor'] },
+  'protective-suit': { C: '#f2e12b', T: '#f2e12b', gloves: 'k', add: ['trousers', 'sleeves', 'gloves', 'hazmat'], says: 'someone kept safe from chemicals or germs', who: ['hazmat', 'protective', 'hazard', 'chemical', 'biohazard', 'decontamination', 'cleanroom', 'beekeeper'] },
+  'hospital-gown': { C: '#a8d0e6', Z: '#5a8ab0', U: '#a8d0e6', add: ['knee', 'dots'], says: 'a patient in hospital', who: ['patient', 'hospital'] },
+  'wedding-dress': { C: '#fdf6e3', add: ['gown', 'veil'], says: 'a bride', who: ['bride', 'wedding'] },
+  pyjamas: { C: '#8fb8e8', T: '#8fb8e8', A: '#4a78b8', U: '#8a5a3a', add: ['trousers', 'sleeves', 'stripes'], hat: 'nightcap', says: 'someone ready for bed', who: ['pyjamas', 'pajamas', 'sleep', 'sleepy', 'bed', 'bedtime', 'sleepwear', 'nightcap', 'nightwear'] },
+  'american-football': { C: '#1f4e9c', T: '#e8dcc0', A: '#c3c9d0', add: ['trousers', 'pads', 'football-helmet'], says: 'an American football player', who: ['american football', 'football player', 'quarterback', 'nfl', 'gridiron'] },
+  goalkeeper: { C: '#ff8c2a', T: '#1a1a1a', gloves: 'w', add: ['shorts', 'sleeves', 'big-gloves'], says: 'a goalkeeper', who: ['goalkeeper', 'keeper', 'goalie'] },
+  'away-kit': { C: '#2b6fd6', T: '#f4f4ee', add: ['shorts'], says: 'someone playing sport for the other team, in blue', who: ['footballer', 'football', 'soccer', 'player', 'athlete', 'sport'] }
 };
+
+/** The order parts are put on in: what changes a person's shape first, then what goes over it. */
+const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'sleeves', 'gloves', 'coat', 'stripe', 'stripes', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'tie', 'apron', 'straps',
+  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'bands', 'cravat', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'hazmat', 'crash-helmet', 'football-helmet',
+  'wig', 'short-wig', 'veil', 'mask', 'cape'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -1870,6 +1918,263 @@ function span(row, letters) {
   return first < 0 ? null : [first, last];
 }
 
+/** The runs of `row` holding any of `letters`, left to right: [[first, last], ...]. */
+function runs(row, letters) {
+  const found = [];
+  [...row].forEach((ch, j) => {
+    if (!letters.includes(ch)) return;
+    if (found.length && found.at(-1)[1] === j - 1) found.at(-1)[1] = j;
+    else found.push([j, j]);
+  });
+  return found;
+}
+
+/** The numbers from `a` up to, but not including, `b`. */
+const range = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, k) => a + k);
+
+/**
+ * Where a person's head, face, top, arms, hands, bare legs and shoes are, from their rows
+ * (arrays of letters, `pad` columns and rows of room added round them).
+ */
+function bodyOf(rows) {
+  const width = rows[0].length, mid = (width - 1) / 2;
+  const top = rows.findIndex((r) => r.some((ch) => ch !== '.'));
+  const torso = range(0, rows.length).filter((i) => rows[i].includes('C'));
+  const firstTop = torso[0], lastTop = torso.at(-1);
+  const shoes = rows.findIndex((r) => r.includes('U'));
+  const end = shoes < 0 ? rows.findLastIndex((r) => r.some((ch) => ch !== '.')) : shoes;
+  const lastT = rows.findLastIndex((r) => r.includes('T'));
+  const clothed = Math.max(lastTop, lastT);   // bare legs are under the last row of clothes
+  const arms = [], legs = [];
+  for (const i of range(firstTop, end)) rows[i].forEach((ch, j) => { if (ch === 'S') (i <= clothed ? arms : legs).push([i, j]); });
+  const hands = arms.filter(([i, j]) => !arms.some(([i2, j2]) => i2 > i && (j2 < mid) === (j < mid)));
+  // the face: skin, eyes and mouth (or an outline's head) above the top
+  const head = range(top, firstTop), faceLetters = head.some((i) => rows[i].includes('S')) ? 'SkR' : 'F';
+  const eyeRow = faceLetters === 'F' ? head[Math.floor(head.length / 2)] : head.find((i) => rows[i].includes('k') && rows[i].includes('S'));
+  const [faceL, faceR] = span(rows[eyeRow], faceLetters);
+  const mouthRow = head.find((i) => rows[i].includes('R')) ?? Math.min(eyeRow + 2, firstTop - 1);
+  return { rows, width, mid, top, torso, firstTop, lastTop, shoes, end, lower: range(lastTop + 1, end), arms, hands, legs, head, faceLetters, eyeRow, faceL, faceR, mouthRow };
+}
+
+/** True for hair under the eyes with skin both sides of it, in its row: a moustache, which stays a person's own. */
+function moustache(b, i, j) {
+  const skin = span(b.rows[i], 'S');
+  return b.rows[i][j] === 'H' && i > b.eyeRow && skin !== null && j > skin[0] && j < skin[1];
+}
+
+/** Sets row `i`, column `j` of `b` to `ch`, if it is in the rows and `only` (letters it may cover) allows. */
+function put(b, i, j, ch, only = null) {
+  const now = b.rows[i]?.[j];
+  if (now === undefined || (only !== null && !only.includes(now))) return;
+  b.rows[i][j] = ch;
+}
+
+/**
+ * A helmet or a hood all round the head, the face showing through it: `shell` its letter, `rim`
+ * its outline's, `glass` what is round the face in it (or the shell), `window` the face or
+ * just the eyes. Hair under it is hidden.
+ */
+function enclose(b, { shell, rim = null, glass = null, window = 'face', hair = false }) {
+  const { rows, top, firstTop, faceL, faceR, eyeRow, mouthRow, faceLetters } = b;
+  const edge = rim ? 1 : 0, r0 = top - 1 - edge, r1 = firstTop - 1, c0 = faceL - 1 - edge, c1 = faceR + 1 + edge;
+  const w0 = window === 'eyes' ? eyeRow : eyeRow - 1, w1 = { eyes: eyeRow, face: mouthRow, chin: mouthRow + 1 }[window];
+  // what shows through: skin, eyes and mouth, and a moustache under the eyes
+  const shows = (i, j) => i >= w0 && i <= w1 && j >= faceL && j <= faceR && faceLetters !== 'F' && ('SkR'.includes(rows[i][j]) || moustache(b, i, j));
+  const inside = (i, j) => {
+    if (i < r0 || i > r1 || j < c0 || j > c1) return false;
+    const fromSide = Math.min(j - c0, c1 - j), fromTop = i - r0;
+    return !(fromTop === 0 && fromSide < 2) && !(fromTop === 1 && fromSide < 1);
+  };
+  if (!hair) for (const i of range(0, rows.length)) for (const j of range(0, b.width)) if (rows[i][j] === 'H' && !shows(i, j)) rows[i][j] = i >= firstTop ? 'C' : '.';
+  for (const i of range(r0, r1 + 1)) {
+    for (const j of range(c0, c1 + 1)) {
+      if (!inside(i, j) || shows(i, j) || (hair && rows[i][j] === 'H')) continue;
+      const face = i >= w0 && i <= w1 && j >= faceL && j <= faceR;
+      const outer = rim && (!inside(i - 1, j) || !inside(i, j - 1) || !inside(i, j + 1));
+      // an outline has no face to show: what it wears shows a dark opening where its face would be, unless it has glass
+      rows[i][j] = outer ? rim : face ? (glass ?? (faceLetters === 'F' ? 'k' : shell)) : shell;
+    }
+  }
+}
+
+/** A long garment from the waist down: `spread` columns wider each side at the hem, down to the shoes or (`floor`) over them, or to the knee. */
+function skirt(b, { spread = 0, floor = false, knee = false, shorts = false, leg = 'S' } = {}) {
+  const { rows, lower, lastTop, legs, shoes, mid } = b, outline = b.faceLetters === 'F';
+  if (outline && (knee || shorts)) return;   // an outline has no skin to show: its legs stay as they are
+  const [l, r] = span(rows[lastTop], 'C');
+  const firstLeg = legs.length ? legs[0][0] : Infinity;
+  // bare legs, or the legs of trousers, shown under a knee-length one: two wide, or as wide as they are
+  const legRuns = (legs.length ? runs(rows[firstLeg], 'S') : runs(rows[lower.at(-1)] ?? [], 'T').map(([a, z]) => (z - a >= 2 ? (a < mid ? [a + 1, z] : [a, z - 1]) : [a, z])));
+  for (const i of lower) for (const j of range(0, b.width)) if (rows[i][j] === 'T' || (rows[i][j] === 'S' && i >= firstLeg) || (outline && rows[i][j] === 'k')) rows[i][j] = '.';
+  const hemRows = floor && shoes >= 0 ? [...lower, shoes] : lower, long = knee || shorts ? Math.ceil(lower.length / 2) : hemRows.length;
+  hemRows.forEach((i, k) => {
+    if (k >= long) { for (const [a, z] of legRuns) for (const j of range(a, z + 1)) put(b, i, j, leg, '.'); return; }
+    if (shorts) {
+      // shorts: the hips, then a leg each, a column wider than the leg under it
+      const wide = legRuns.map(([a, z]) => [a < mid ? a - 1 : a, a < mid ? z : z + 1]);
+      for (const [a, z] of k === 0 ? [[wide[0][0], wide.at(-1)[1]]] : wide) for (const j of range(a, z + 1)) put(b, i, j, 'T', '.');
+      return;
+    }
+    const out = Math.round((spread * (k + 1)) / long);
+    for (const j of range(l - out, r + out + 1)) put(b, i, j, 'C', '.U');
+  });
+  // an outline's garment is outlined too, as the rest of it is
+  if (outline) {
+    const edge = hemRows.flatMap((i) => range(0, b.width).filter((j) => rows[i][j] === '.' && [rows[i][j - 1], rows[i][j + 1], rows[i - 1]?.[j]].includes('C')).map((j) => [i, j]));
+    for (const [i, j] of edge) rows[i][j] = 'k';
+  }
+}
+
+/** What each part does to a person (`b`, from bodyOf) wearing outfit `o`. */
+const PART = {
+  // two legs of trousers to the shoes, over bare legs or a skirt
+  trousers(b) {
+    const { rows, legs, lower, mid } = b;
+    if (!legs.length) return;
+    const firstLeg = legs[0][0];
+    const spans = runs(rows[firstLeg], 'S').map(([l, r]) => (r - l >= 2 ? [l, r] : l < mid ? [l - 1, r] : [l, r + 1]));
+    for (const i of lower) for (const j of range(0, b.width)) if (rows[i][j] === 'T' || (rows[i][j] === 'S' && i >= firstLeg)) rows[i][j] = '.';
+    const hips = Math.min(2, lower.length - 1);
+    lower.forEach((i, k) => {
+      for (const [l, r] of k < hips ? [[spans[0][0], spans.at(-1)[1]]] : spans) for (const j of range(l, r + 1)) put(b, i, j, 'T', '.');
+    });
+  },
+  robe: (b) => skirt(b, { spread: 1 }),
+  gown: (b) => skirt(b, { spread: 3, floor: true }),
+  knee: (b) => skirt(b, { spread: 1, knee: true }),
+  sleeves(b) { for (const [i, j] of b.arms) if (!b.hands.some(([hi, hj]) => hi === i && hj === j)) put(b, i, j, 'C'); },
+  shorts: (b) => skirt(b, { shorts: true }),
+  breeches: (b) => skirt(b, { shorts: true, leg: 'w' }),
+  gloves(b, o) { for (const [i, j] of b.hands) put(b, i, j, o.gloves ?? 'A'); },
+  // a goalkeeper's: the hand, the cuff above it and a thumb out to the side
+  'big-gloves'(b, o) { for (const [i, j] of b.hands) { const out = j < b.mid ? -1 : 1; put(b, i, j, o.gloves); put(b, i - 1, j, o.gloves); put(b, i, j + out, o.gloves, '.'); put(b, i - 1, j + out, o.gloves, '.'); } },
+  lapels(b) { const mid = Math.round(b.mid), [, i1] = b.torso; put(b, i1, mid - 1, 'w', 'C'); put(b, i1, mid + 1, 'w', 'C'); },
+  coat(b) { for (const i of b.rows.map((r, i) => (r.includes('T') ? i : -1)).filter((i) => i >= 0).slice(0, 3)) b.rows[i] = b.rows[i].map((ch) => (ch === 'T' ? 'C' : ch)); },
+  // a band across the middle of the top: low on a grown-up, on the last row of a child's short top
+  stripe(b) { const { torso } = b; for (const i of torso.slice(Math.min(3, torso.length - 1), Math.min(3, torso.length - 1) + 2)) b.rows[i] = b.rows[i].map((ch) => (ch === 'C' ? 'A' : ch)); },
+  stripes(b) { for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) if ((j - Math.round(b.mid)) % 2 !== 0) put(b, i, j, 'A', 'C'); },
+  hoops(b) { for (const i of [...b.torso, ...b.lower]) if ((i - b.firstTop) % 2 === 1) for (const j of range(0, b.width)) put(b, i, j, 'A', 'CT'); },
+  camo(b) {
+    const tile = ['AA..Z.', '.A.ZZ.', '..Z..A', 'Z...AA', 'ZZ.A..', '.Z.A..'];
+    for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) { const ch = tile[i % 6][j % 6]; if (ch !== '.') put(b, i, j, ch, 'CT'); }
+  },
+  quilted(b) { for (const i of [...b.torso, ...b.lower]) if ((i - b.firstTop) % 2 === 1) for (const j of range(0, b.width)) put(b, i, j, 'Z', 'C'); },
+  stars(b) { for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) if ((i * 5 + j * 3) % 11 === 0) put(b, i, j, 'A', 'C'); },
+  dots(b) { for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) if ((i + j) % 2 === 0 && i % 2 === 1) put(b, i, j, 'Z', 'C'); },
+  plates(b) { for (const i of [...b.torso, ...b.lower]) if ((i - b.firstTop) % 3 === 2) for (const j of range(0, b.width)) put(b, i, j, 'A', 'CT'); },
+  collar(b) { const { firstTop: i, mid } = b; for (const j of [mid - 1, mid, mid + 1]) put(b, i, Math.round(j), 'A'); },
+  tie(b) { const { firstTop: i, torso } = b, mid = Math.round(b.mid); put(b, i, mid - 1, 'w'); put(b, i, mid + 1, 'w'); for (const t of torso.slice(0, 4)) put(b, t, mid, 'A'); },
+  apron(b) { bib(b, 'apron'); },
+  straps(b) { bib(b, 'straps'); },
+  buttons(b, o) { const mid = Math.round(b.mid), gold = o.Z ? 'Z' : 'A'; for (const k of [1, 3, 5]) if (k < b.torso.length - 1) { put(b, b.torso[k], mid - 1, gold, 'C'); put(b, b.torso[k], mid + 1, gold, 'C'); } },
+  belt(b) { for (const j of range(0, b.width)) put(b, b.lastTop, j, 'A', 'C'); },
+  sash(b) { const [l] = span(b.rows[b.firstTop], 'C'); b.torso.forEach((i, k) => { put(b, i, l + k + 1, 'A', 'C'); put(b, i, l + k + 2, 'A', 'C'); }); },
+  panel(b) { const mid = Math.round(b.mid), i = b.torso[2] ?? b.lastTop; put(b, i, mid - 1, 'A', 'C'); put(b, i, mid, 'Z', 'C'); put(b, i, mid + 1, 'e', 'C'); },
+  patch(b) { const mid = Math.round(b.mid); for (const i of b.torso.slice(1, 3)) for (const j of [mid + 1, mid + 2]) put(b, i, j, 'w', 'C'); },
+  bag(b) { const [, r] = span(b.rows[b.lastTop], 'C'); for (const i of [b.lastTop - 1, b.lastTop, b.lastTop + 1]) for (const j of [r - 1, r, r + 1]) put(b, i, j, 'Z', 'CTS.'); },
+  cross(b) { const mid = Math.round(b.mid), [i0, i1, i2] = b.torso; put(b, i0, mid, 'Z', 'C'); for (const j of [mid - 1, mid, mid + 1]) put(b, i1, j, 'Z', 'C'); put(b, i2, mid, 'Z', 'C'); },
+  pendant(b) { const mid = Math.round(b.mid), [, , i2, i3, i4, i5] = b.torso; for (const i of [i2, i3, i4, i5]) put(b, i, mid, 'Z', 'C'); put(b, i3, mid - 1, 'Z', 'C'); put(b, i3, mid + 1, 'Z', 'C'); },
+  shirt(b) { const mid = Math.round(b.mid), [i0, i1] = b.torso; put(b, i0, mid, 'A', 'C'); put(b, i1, mid, 'A', 'C'); },
+  stethoscope(b) {
+    const mid = Math.round(b.mid), [i0, i1, i2, i3] = b.torso;
+    for (const i of [i0, i1, i2]) put(b, i, mid - 2, 'k', 'C');
+    put(b, i0, mid + 2, 'k', 'C'); put(b, i1, mid + 2, 'k', 'C');
+    put(b, i3, mid - 2, 'e', 'C'); put(b, i3, mid - 1, 'e', 'C');
+  },
+  scarf(b) {
+    const mid = Math.round(b.mid), [i0, i1, i2] = b.torso;
+    for (const j of range(0, b.width)) put(b, i0, j, 'A', 'CZ');
+    put(b, i1, mid - 2, 'A'); put(b, i2, mid - 2, 'A');
+  },
+  emblem(b) { const mid = Math.round(b.mid), [, i1, i2, i3] = b.torso; put(b, i1, mid, 'Z', 'C'); for (const j of [mid - 1, mid, mid + 1]) put(b, i2, j, 'Z', 'C'); put(b, i3, mid, 'Z', 'C'); },
+  bands(b) { const mid = Math.round(b.mid), [i0, i1, i2] = b.torso; for (const j of [mid - 1, mid, mid + 1]) put(b, i0, j, 'A'); put(b, i1, mid, 'A'); put(b, i2, mid, 'A'); },
+  'dog-collar'(b) { put(b, b.firstTop - 1, Math.round(b.mid), 'A', 'S'); put(b, b.firstTop, Math.round(b.mid), 'A'); },
+  cravat(b) { const mid = Math.round(b.mid), [i0, i1] = b.torso; for (const j of [mid - 1, mid, mid + 1]) put(b, i0, j, 'A'); put(b, i1, mid, 'A'); },
+  ermine(b) {
+    const mid = Math.round(b.mid);
+    for (const j of range(0, b.width)) put(b, b.firstTop, j, 'A', 'C');
+    [...b.torso, ...b.lower].forEach((i, k) => put(b, i, mid, k % 3 === 1 ? 'k' : 'A', 'C'));
+    const hem = b.lower.at(-1);
+    if (hem !== undefined) for (const j of range(0, b.width)) put(b, hem, j, j % 3 === 1 ? 'k' : 'A', 'C');
+  },
+  pads(b) { for (const i of b.torso.slice(0, 2)) { const [l, r] = span(b.rows[i], 'C'); put(b, i, l - 1, 'C', '.'); put(b, i, r + 1, 'C', '.'); } },
+  'space-helmet': (b) => enclose(b, { shell: 'w', rim: 'e', glass: 'B' }),
+  helm(b) {
+    enclose(b, { shell: 'C', rim: 'A', window: 'face' });
+    for (const i of [b.eyeRow - 1, b.eyeRow, b.eyeRow + 1]) put(b, i, Math.round(b.mid), 'A');
+  },
+  hood: (b) => enclose(b, { shell: 'C', window: 'chin' }),
+  // a hood whose fur lining rings the face: the hood's own pixels next to the face
+  'fur-hood'(b) {
+    const { rows } = b, face = (i, j) => 'SkR'.includes(rows[i]?.[j] ?? '.') && i < b.firstTop;
+    enclose(b, { shell: 'C', window: 'chin' });
+    const fur = [];
+    for (const i of range(b.top - 1, b.firstTop)) for (const j of range(0, b.width)) {
+      if (rows[i][j] === 'C' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([di, dj]) => face(i + di, j + dj))) fur.push([i, j]);
+    }
+    for (const [i, j] of fur) rows[i][j] = 'c';
+  },
+  hazmat: (b) => enclose(b, { shell: 'C', rim: 'k', glass: 'e', window: 'face' }),
+  'crash-helmet'(b) {
+    enclose(b, { shell: 'A', rim: 'k', glass: 'k', window: 'eyes' });
+    for (const i of range(b.top - 1, b.eyeRow - 1)) put(b, i, Math.round(b.mid), 'C', 'A');
+  },
+  'football-helmet'(b) {
+    const mid = Math.round(b.mid);
+    enclose(b, { shell: 'C', rim: 'k', window: 'face' });
+    // a stripe over the top, and a guard of bars over the mouth
+    for (const i of range(b.top - 1, b.eyeRow - 1)) put(b, i, mid, 'w', 'C');
+    for (const j of range(b.faceL, b.faceR + 1)) put(b, b.mouthRow, j, 'A');
+    put(b, b.mouthRow - 1, mid, 'A');
+  },
+  veil(b) {
+    if (b.faceLetters === 'F') return;   // round an outline's pale head, it is only a fringe of black and white
+    for (const i of range(b.top, b.firstTop + 4)) {
+      const [l, r] = span(b.rows[i], 'SkRHCFw');
+      put(b, i, l - 1, 'w', '.'); put(b, i, r + 1, 'w', '.');
+    }
+  },
+  wig(b) {
+    const { rows, top, firstTop, eyeRow, mouthRow, faceL, faceR } = b;
+    for (const i of range(top, firstTop + 1)) for (const j of range(0, b.width)) {
+      if (rows[i][j] === 'H' && !moustache(b, i, j)) rows[i][j] = 'w';
+      if (i < eyeRow && (rows[i][j] === 'S' || rows[i][j] === 'F')) rows[i][j] = 'w';
+    }
+    for (const i of range(eyeRow - 1, mouthRow + 2)) for (const j of [faceL - 1, faceR + 1]) put(b, i, j, (i - eyeRow) % 2 === 0 ? 'e' : 'w', '.HS');
+  },
+  // a barrister's wig: white over the top of the head, with a grey roll at each side
+  'short-wig'(b) {
+    const { rows, top, eyeRow, faceL, faceR } = b;
+    for (const i of range(top, eyeRow)) for (const j of range(0, b.width)) if ('HSF'.includes(rows[i][j]) && !moustache(b, i, j)) rows[i][j] = 'w';
+    for (const i of [eyeRow - 1, eyeRow]) for (const j of [faceL - 1, faceR + 1]) put(b, i, j, i === eyeRow ? 'e' : 'w', '.H');
+  },
+  mask(b) { const { rows, eyeRow, faceL, faceR } = b; for (const j of range(faceL, faceR + 1)) rows[eyeRow][j] = rows[eyeRow][j] === 'k' ? 'w' : 'k'; },
+  cape(b) {
+    for (const i of [...b.torso.slice(1), ...b.lower.slice(0, -1)]) {
+      const [l, r] = span(b.rows[i], 'CTSAZ');
+      put(b, i, l - 1, 'A', '.'); put(b, i, r + 1, 'A', '.');
+    }
+  }
+};
+
+/** An apron over the front, or overalls' straps and bib: what both do to the top and the legs. */
+function bib(b, add) {
+  const { rows, torso } = b, legs = rows.map((r, i) => (r.includes('T') ? i : -1)).filter((i) => i >= 0);
+  for (const [n, i] of [...torso, ...legs].entries()) {
+    const [l, r] = span(rows[i].join(''), 'CT') ?? [0, -1];
+    for (let j = l + 2; j <= r - 2; j++) {
+      if (add === 'apron' && n >= 1) put(b, i, j, rows[i][j] === 'C' || rows[i][j] === 'T' ? 'A' : rows[i][j]);
+      if (add === 'straps' && torso.includes(i)) {
+        const k = torso.indexOf(i);
+        if (k >= 3 || j === l + 2 || j === r - 2) put(b, i, j, rows[i][j] === 'C' ? 'T' : rows[i][j]);
+      }
+    }
+  }
+}
+
+/** The room put round a person while they are dressed, taken off again where nothing went in it. */
+const ROOM = 2;
+
 const dressedRows = new Map();
 
 /** A person's rows as they look in what they wear: the clothes added, and their hat on. Kept once made. */
@@ -1877,40 +2182,27 @@ function personRows(name, wears = null) {
   const key = `${name} ${wears}`;
   if (dressedRows.has(key)) return dressedRows.get(key);
   const outfit = WEARS[wears] ?? null;
-  let rows = PEOPLE[name].rows.map((r) => [...r]);
-  const torso = rows.map((r, i) => (r.includes('C') ? i : -1)).filter((i) => i >= 0);
-  const legs = rows.map((r, i) => (r.includes('T') ? i : -1)).filter((i) => i >= 0);
-  const set = (i, j, ch) => { if (rows[i]?.[j] !== undefined) rows[i][j] = ch; };
-  for (const add of outfit?.add ?? []) {
-    const chest = torso[0], mid = Math.round(rows[chest].reduce((sum, ch, j) => sum + (ch === 'C' ? j : 0), 0) / rows[chest].filter((ch) => ch === 'C').length);
-    if (add === 'coat') for (const i of legs.slice(0, 3)) rows[i] = rows[i].map((ch) => (ch === 'T' ? 'C' : ch));
-    // a band across the middle of the top: low on a grown-up, on the last row of a child's short top
-    if (add === 'stripe') for (const i of torso.slice(Math.min(3, torso.length - 1), Math.min(3, torso.length - 1) + 2)) rows[i] = rows[i].map((ch) => (ch === 'C' ? 'A' : ch));
-    if (add === 'collar') { set(chest, mid - 1, 'A'); set(chest, mid, 'A'); set(chest, mid + 1, 'A'); }
-    if (add === 'tie') { set(chest, mid - 1, 'w'); set(chest, mid + 1, 'w'); for (const i of torso.slice(0, 4)) set(i, mid, 'A'); }
-    if (add === 'apron' || add === 'straps') {
-      for (const [n, i] of [...torso, ...legs].entries()) {
-        const [l, r] = span(rows[i].join(''), 'CT') ?? [0, -1];
-        for (let j = l + 2; j <= r - 2; j++) {
-          if (add === 'apron' && n >= 1) set(i, j, rows[i][j] === 'C' || rows[i][j] === 'T' ? 'A' : rows[i][j]);
-          if (add === 'straps' && torso.includes(i)) {
-            const k = torso.indexOf(i);
-            if (k >= 3 || j === l + 2 || j === r - 2) set(i, j, rows[i][j] === 'C' ? 'T' : rows[i][j]);
-          }
-        }
-      }
-    }
-  }
+  const own = PEOPLE[name].rows, wide = own[0].length + 2 * ROOM;
+  let rows = [...Array.from({ length: ROOM }, () => '.'.repeat(wide)), ...own.map((r) => '.'.repeat(ROOM) + r + '.'.repeat(ROOM))].map((r) => [...r]);
+  const b = { ...bodyOf(rows), o: outfit };
+  for (const part of PARTS) if (outfit?.add?.includes(part)) PART[part](b, outfit);
+  // the room taken off again: as much as nothing went in, on each side and above
+  const used = (j) => rows.some((r) => r[j] !== '.');
+  let left = 0, right = 0, above = 0;
+  while (left < ROOM && !used(left)) left++;
+  while (right < ROOM && !used(wide - 1 - right)) right++;
+  while (above < ROOM && rows[above].every((ch) => ch === '.')) above++;
+  rows = rows.slice(above).map((r) => r.slice(left, wide - right));
   const hat = HATS[outfit?.hat];
   if (hat) {
     const top = rows.findIndex((r) => r.some((ch) => ch !== '.'));
     const cols = rows.slice(top, top + 3).flatMap((r) => r.map((ch, j) => (ch === '.' ? -1 : j)).filter((j) => j >= 0));
     const cx = (Math.min(...cols) + Math.max(...cols)) / 2, hw = hat[0].length;
-    let left = Math.round(cx - (hw - 1) / 2), hatTop = top + 1 - (hat.length - 1);
-    const padL = Math.max(0, -left), padR = Math.max(0, left + hw - rows[0].length), padT = Math.max(0, -hatTop);
+    let hatLeft = Math.round(cx - (hw - 1) / 2), hatTop = top + 1 - (hat.length - 1);
+    const padL = Math.max(0, -hatLeft), padR = Math.max(0, hatLeft + hw - rows[0].length), padT = Math.max(0, -hatTop);
     rows = [...Array.from({ length: padT }, () => Array(rows[0].length).fill('.')), ...rows].map((r) => [...Array(padL).fill('.'), ...r, ...Array(padR).fill('.')]);
-    left += padL; hatTop += padT;
-    hat.forEach((line, i) => [...line].forEach((ch, j) => { if (ch !== '.') rows[hatTop + i][left + j] = ch; }));
+    hatLeft += padL; hatTop += padT;
+    hat.forEach((line, i) => [...line].forEach((ch, j) => { if (ch !== '.') rows[hatTop + i][hatLeft + j] = ch; }));
   }
   const done = rows.map((r) => r.join(''));
   dressedRows.set(key, done);
@@ -4751,8 +5043,10 @@ function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
   const h = hash(String(th.label ?? th.id ?? th.is).trim().toLowerCase()), wears = WEARS[th.wears] ?? null;
-  const clothes = { C: wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: INK, ...(wears?.A ? { A: wears.A } : {}) };
-  if (person.outline) return { C: wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length] };
+  const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
+  // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
+  if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
+  const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
   const skin = th.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
   return { S: SKINS[skin], H: HAIRS[th.hair ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }

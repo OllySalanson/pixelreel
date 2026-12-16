@@ -7,7 +7,8 @@ import { HAIRS, pictureProblems, SKINS, stageLook } from '../src/pictures.js';
 import { SPOTS } from '../src/stage.js';
 import { fakeContext } from './fake-canvas.js';
 
-const PERSON_LETTERS = ['S', 'H', 'C', 'T', 'U'];
+// skin, hair, top, trousers, shoes, and an outline's head
+const PERSON_LETTERS = ['S', 'H', 'C', 'T', 'U', 'F'];
 
 describe('the library', () => {
   it('draws every thing from rows of one length, in colours it knows', () => {
@@ -61,6 +62,60 @@ describe('the library', () => {
     }
     assert.ok(pictureProblems({ type: 'stage', place: 'home', things: [{ id: 'h', is: 'house', spot: 'left', wears: 'suit' }], moves: [{ do: 'pulse', on: 'h' }] })
       .some((p) => p.includes('only a person wears')));
+  });
+
+  it('draws every outfit on every person in colours their look gives, each colour it names showing, and narrow enough for a spot', () => {
+    for (const [wears, outfit] of Object.entries(WEARS)) {
+      if (!outfit) continue;
+      assert.ok(outfit.says && outfit.who?.length, `${wears} says whom it is for, and the words for them`);
+      for (const name of Object.keys(PEOPLE)) {
+        const rows = personRows(name, wears), look = stageLook({ id: 'a', is: name, wears });
+        for (const ch of new Set(rows.join(''))) assert.ok(ch === '.' || look[ch] || PALETTE[ch], `${name} in ${wears}: "${ch}" has a colour`);
+        assert.ok(rows[0].length <= 17, `${name} in ${wears} is ${rows[0].length} across, and fits a spot`);
+      }
+      const shown = new Set(['woman', 'man'].flatMap((name) => [...personRows(name, wears).join('')]));
+      for (const slot of ['A', 'Z', 'U']) if (outfit[slot]) assert.ok(shown.has(slot), `${wears}: its ${slot} is drawn somewhere`);
+    }
+  });
+
+  it('keeps who people are in what they wear: their skin and eyes show, under any helmet or hood', () => {
+    for (const [wears, outfit] of Object.entries(WEARS)) {
+      if (!outfit) continue;
+      for (const name of Object.keys(PEOPLE).filter((n) => !PEOPLE[n].outline)) {
+        // the face is in the top of them, above their hands
+        const rows = personRows(name, wears), top = rows.slice(0, Math.floor(rows.length * 0.55));
+        assert.ok(top.join('').includes('S'), `${name} in ${wears}: their skin shows`);
+        const eyes = top.some((r, i) => [...r].some((ch, j) => 'kw'.includes(ch) && [r[j - 1], r[j + 1], top[i - 1]?.[j], top[i + 1]?.[j]].includes('S')));
+        assert.ok(eyes, `${name} in ${wears}: their eyes show`);
+      }
+    }
+  });
+
+  it('dresses an outline on its body, one colour all over unless what it wears says otherwise', () => {
+    const plain = stageLook({ id: 'p', is: 'person' });
+    assert.equal(plain.F, plain.C, 'its head the colour of its top');
+    assert.equal(plain.T, plain.C, 'and its legs');
+    for (const wears of ['hi-vis', 'suit', 'apron']) {
+      const rows = personRows('person', wears), body = rows.findIndex((r) => r.includes('C'));
+      assert.ok(!rows.slice(0, body).join('').match(/[AT]/), `${wears}: nothing of it on the outline's head`);
+      assert.ok(stageLook({ id: 'p', is: 'person', wears }).A, `${wears}: its accent has a colour`);
+    }
+    const gown = personRows('person', 'ball-gown');
+    assert.ok(gown.at(-2).includes('kC'), 'a long garment on an outline is outlined too');
+  });
+
+  it('dresses a person over their own rows: what is not long or a helmet leaves their shape as it was', () => {
+    assert.deepEqual(personRows('man', 'police'), ['...kkkkkkk...', '..kBBBBBBBk..', '..kwkwkwkwk..', '..kkkkkkkkk..', '...HSSSSSH...', '...SSkSkSS...', '...SSSSSSS...',
+      '...SSSRSSS...', '....SSSSS....', '.....SSS.....', '...CCAAACC...', '..CCCCCCCCC..', '.CCCCCCCCCCC.', '.CCCCCCCCCCC.', '.SCCCCCCCCCS.', '.S.CCCCCCC.S.', '...CCCCCCC...',
+      '...TTTTTTT...', '...TTTTTTT...', '...TTT.TTT...', '...TTT.TTT...', '...TTT.TTT...', '...TTT.TTT...', '..UUUU.UUUU..']);
+    assert.deepEqual(personRows('woman', 'builder'), ['....kkkkk....', '...kyyyyyk...', '..kyyyyyyyk..', '..kkkkkkkkk..', '..HHHHHHHHH..', '..HHSSSSSHH..', '..HSSkSkSSH..',
+      '..HSSSSSSSH..', '..HHSSRSSHH..', '..HHHSSSHHH..', '..HHH.S.HHH..', '...HCCCCCH...', '..CCCCCCCCC..', '.SCCCCCCCCCS.', '.SAAAAAAAAAS.', '.S.AAAAAAA.S.', '.S.CCCCCCC.S.',
+      '...TTTTTTT...', '..TTTTTTTTT..', '..TTTTTTTTT..', '.TTTTTTTTTTT.', '....SS.SS....', '....SS.SS....', '....SS.SS....', '...UUU.UUU...']);
+    const legs = (name, wears) => personRows(name, wears).slice(-4, -1).join('');
+    assert.ok(!legs('woman', 'spacesuit').includes('S'), 'a spacesuit covers her legs');
+    assert.ok(legs('woman', 'toga').includes('S'), 'a toga shows them');
+    assert.ok(legs('man', 'sports-kit').includes('S'), 'and so do shorts');
+    assert.ok(!legs('girl', 'ball-gown').includes('U'), 'a gown reaches the floor');
   });
 
   it('can put every thing and every person on a stage', () => {

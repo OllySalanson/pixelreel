@@ -468,8 +468,10 @@ export function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
   const h = hash(String(th.label ?? th.id ?? th.is).trim().toLowerCase()), wears = WEARS[th.wears] ?? null;
-  const clothes = { C: wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: INK, ...(wears?.A ? { A: wears.A } : {}) };
-  if (person.outline) return { C: wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length] };
+  const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
+  // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
+  if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
+  const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
   const skin = th.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
   return { S: SKINS[skin], H: HAIRS[th.hair ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
