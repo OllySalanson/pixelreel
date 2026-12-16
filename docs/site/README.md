@@ -8120,3 +8120,31 @@ they were not checked by speech-to-text this time.
 | Unchanged: a 1366 x 650 laptop (left), where Send it under the reel is under the screen's foot, and a phone filling the screen with the reel (right). |
 | --- |
 | ![Two pictures. Left: a laptop, the reel's end with That is your reel, a gold Send it and Make another over the picture, its words and buttons beside it. Right: a phone with the reel filling the screen, That is your reel, a gold Send it and Make another.](log/v393-one-send-it-kept.jpg) |
+
+### Version 394
+
+- **"Your answer:" at the end of a question's reel.** A made reel's end says, under its last
+  picture, what it taught, then, quieter, what it was made from: "Air bounces blue light the
+  most. From your question." A fresh marker took "From your question." for a label left over
+  (flow round 1216d). Olly's pick: a question's reel now says what it taught as its answer,
+  "Your answer:" in front of it, quieter, and no "From your question." after it; whoever was
+  sent the reel, who did not ask it, sees "The answer:" (`endOf` in `site/js/reels.js`,
+  `fitEnd` in `site/js/player.js`). A reel made from a document, a picture, some writing or a
+  web page still says where it is from, and one that looked something up still names the sites
+  its search gave, after the answer. Where the room the reel's words keep is too small for the
+  label, what it taught stands alone, as before. A question's reel made before its writer said
+  what it taught still says "From your question.", as it has nothing to label. The flow stand's
+  stand-in writer now says what each example teaches, as the real one does. Marked by two fresh
+  markers, before and now, at 390 x 844: as Nadia, Clear 3 to 5, Keep 4 and 4, Polish 3 to 4,
+  and she would rather have now ("when I skim I know at once that the next words are the
+  answer"); as Kayla, both 4, 4 and 3, and she would rather have before, the answer with no
+  label in front. Both called "From your question." a leftover. Under 5: six short words are a
+  fact more than a why, which Nadia would have fuller.
+
+| The end of a question's reel at 390 x 844, the top 640 pixels: for whoever asked it, before and now (left two), and for whoever was sent it, before and now (right two). |
+| --- |
+| ![Four pictures of a reel's end, Why the sky is blue. Before, for whoever asked it: Air bounces blue light the most. From your question. Now: Your answer: Air bounces blue light the most, Your answer quieter. Before, for whoever was sent it: the same, From a question. Now: The answer: Air bounces blue light the most.](log/v394-your-answer.jpg) |
+
+| Now, at 320 x 700 (left), on three lines in the room the words keep, and on a 1366 x 650 laptop (right). |
+| --- |
+| ![Two pictures. Left: a phone, That is your reel and Make another over the picture, and under the reel's name Your answer: Air bounces blue light the most, on three lines. Right: a laptop, the same words beside the picture.](log/v394-your-answer-more.jpg) |

@@ -310,16 +310,22 @@ const FROM_WORDS = {
 /** Names in a row as English lists them: "A", "A and B", "A, B and C". */
 const listed = (names) => new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(names);
 
+/** What goes in front of what a question's reel taught, to whoever asked it and to whoever was sent it (endOf). */
+const ANSWER_WORDS = ['Your answer:', 'The answer:'];
+
 /**
  * What a made reel's end says under its last picture, from what its page knows of it (play.json): `taught`, the one thing
  * it teaches in its writer's words, and `from`, what it was made from, as whoever is looking (`maker`, or whoever was
- * sent it) would say it: "From your question.", "From which.co.uk.", or the sites a reel that looked something up on the
+ * sent it) would say it: "From your document.", "From which.co.uk.", or the sites a reel that looked something up on the
  * web took its facts from. Null where the page knows neither: an example, or a reel made in a chat. Every marker who saw a
- * reel's end called it plain, and one wanted "a one-line answer to keep" (flow round 1216c).
+ * reel's end called it plain, and one wanted "a one-line answer to keep" (flow round 1216c). A question's reel says what
+ * it taught as its answer (`label`), "Your answer:" in front of it, and not "From your question." after it, which read
+ * as a label left over (flow round 1216d; Olly's pick); it still names the sites a search gave it.
  */
 export function endOf({ taught = null, from = null, checked = null } = {}, maker = false) {
   const sure = checkedOf(checked), line = typeof taught === 'string' ? taught.replace(/\s+/g, ' ').trim() : '';
   const sites = sure ? sure.from.map((source) => source.site) : from?.what === 'page' && Array.isArray(from.sites) ? from.sites.filter((site) => typeof site === 'string' && site) : [];
-  const said = sites.length ? `From ${listed(sites)}.` : FROM_WORDS[from?.what]?.[maker ? 0 : 1] ?? '';
-  return line || said ? { taught: line, from: said } : null;
+  const answer = line && from?.what === 'question';
+  const said = sites.length ? `From ${listed(sites)}.` : answer ? '' : FROM_WORDS[from?.what]?.[maker ? 0 : 1] ?? '';
+  return line || said ? { label: answer ? ANSWER_WORDS[maker ? 0 : 1] : '', taught: line, from: said } : null;
 }

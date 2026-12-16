@@ -63,6 +63,14 @@ const EXAMPLES = [
   ['blue-sky', /sky|blue|light|sun|colour|color|why/i],
   ['pension-letter', /pension|letter|statement|money|tax/i]
 ];
+/** The one thing each example teaches, as the real writer adds it beside its topic for the reel's end to say (taughtOf, service/reels.mjs). */
+const TAUGHT = {
+  volcano: 'Melted rock pushes up and out.',
+  'cup-of-tea': 'Water on the bag, milk last.',
+  'offside-rule': 'It counts when the ball is played.',
+  'blue-sky': 'Air bounces blue light the most.',
+  'pension-letter': 'It shows what you have saved.'
+};
 let turn = 0;
 const examplePicked = (asked) => (EXAMPLES.find(([, words]) => words.test(asked)) ?? EXAMPLES[turn++ % EXAMPLES.length])[0];
 const read = async (name, file) => JSON.parse(await readFile(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
@@ -88,12 +96,12 @@ async function writer(source, { onProgress = () => {} } = {}) {
   }
   // as the real writer gives back a reel whose search found pages (service/writer.mjs): the day in Britain, and those it named
   if (/\b(today|tonight|latest|scores|news)\b/i.test(askedIn(source))) {
-    return { ...reel, checked: { on: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), from: [
+    return { ...reel, taught: TAUGHT[name], checked: { on: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), from: [
       { site: 'Sky Sports', url: 'https://www.skysports.com/football-scores-fixtures' },
       { site: 'BBC Sport', url: 'https://www.bbc.co.uk/sport/football/scores-fixtures' }
     ] } };
   }
-  return { ...reel, general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
+  return { ...reel, taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
 }
 
 /** Stands in for Claude Haiku saying which kept question asks the same: one with the very same key words, at no cost. */
