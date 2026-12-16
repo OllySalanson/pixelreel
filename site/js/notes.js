@@ -820,7 +820,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * home page that is the things to try, each kept ready, called Ready to watch (READY_TITLE) and shown whatever is in the box; a press of one puts
    * that aside. Elsewhere it is a way to them.
    */
-  function offerReady(line, { paused: none = false, hour = false, still = false } = {}) {
+  function offerReady(line, { paused: none = false, hour = false, still = false, open = false } = {}) {
     // no reel can be made for anyone just now: what the visitor gave waits in the box (keep), and the box says so
     if (none) {
       paused = true;
@@ -832,14 +832,21 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       return;
     }
     offering = true;
+    // where no reel can be made from the box at all (not a link that did not work, as words still make one), its promises
+    // (Free, No sign-up, Delete any time) give way (site.css): right under the sorry, "Free" clashed with it, and pushed the
+    // reels that are ready, the one thing that still works, down past the foot of a phone (flow round 1216f, Mia and Rachel)
+    panel.toggleAttribute('data-closed', !open);
     says.textContent = line;
     const title = document.getElementById('mynotes-try-title');
     if (title) title.textContent = READY_TITLE;
     settle();
     if (still) return;   // said as the page came: it stays where the visitor is reading
-    // on a phone they were under the foot of the screen, after the line: the page goes up just far enough to show them,
-    // once it has loaded, as its own jump to the box (/#make) came after and took it back to the top
-    const show = () => trying.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+    // on a phone they were under the foot of the screen, after the line: where they are, the page goes up until the box's
+    // top is just under the bar (its scroll-margin-top, site.css), which shows them with the words kept and what was said,
+    // once it has loaded, as its own jump to the box (/#make) came after and took it back to the top. Only just far enough
+    // to show them, the page stopped part way through the line over the box, cut in half under the bar, which a fresh marker
+    // took for broken (flow round 1216f, Mia and Rachel)
+    const show = () => { if (trying.getBoundingClientRect().bottom > innerHeight) panel.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); };
     if (document.readyState === 'complete') show();
     else addEventListener('load', show, { once: true });
   }
@@ -1030,7 +1037,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     link = null;
     draw();
     keep();
-    offerReady(LINK_SAYS);
+    offerReady(LINK_SAYS, { open: true });
   }
   /** Shows the tick-box to ask more about the reel just watched (moreAbout), named, or takes it away, keeping it ticked while it is the same reel. */
   function offerMore() {

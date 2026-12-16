@@ -759,7 +759,9 @@ place: a reel about cats offered for a school letter was marked a poor next step
 1216d), so the button is **Back to my words**, or **Back to the start** where the words were not
 kept on that device (`pausedLink` in `site/js/notes.js`), to the home page's box at `/#paused`
 (where a press that cannot get the one named goes too), which says the same, with the things to
-try under it called **Ready to watch**.
+try under it called **Ready to watch**, in the room of the box's promises (Free, No sign-up,
+Delete any time), which give way while the box can make nothing, and the page brought up to the
+box's top where they are not all in sight (flow round 1216f).
 A link goes back in the box too, as it was: it was not the link's fault (`settleAsked`). For ten
 minutes after, `/try` answers at once, asking Claude nothing, with `503` and `{ "error":
 PAUSED_SAYS, "full": true, "paused": true }`, so the box says the line, and that the words wait
