@@ -33,6 +33,26 @@ export const DRAW = { effort: 'high', again: 2, most: 6, wait: 20 };
 /** What the drawer is told of a thing with less room where it stands than the widest drawing may take (roomFor in layout.mjs). */
 const ROOM = 'Draw it at most {room} letters across, to fit beside the other things in its scene.';
 
+/** The most other names the drawer may give a thing it draws ("also"), each of at most so many words. */
+const ALSO_MAX = 4, ALSO_WORDS = 3;
+
+/** Words that say what any drawing is, not what it shows: another name made of only these names nothing ("blue icon"). */
+const VAGUE = new Set(['icon', 'symbol', 'sign', 'picture', 'image', 'drawing', 'pixel', 'art', 'thing', 'object', 'shape', 'logo', 'emoji', 'graphic', 'illustration', 'cartoon', 'item', 'a', 'an', 'the', 'of', 'with', 'and',
+  'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'black', 'white', 'grey', 'gray', 'gold', 'golden', 'silver', 'big', 'small', 'little', 'round', 'square']);
+
+/**
+ * The other names the drawer gave a thing ("also"): plain, each of a few words, at most
+ * ALSO_MAX, and none made only of words any drawing could be called (VAGUE), so that a look
+ * that says "a blue icon" names nothing.
+ */
+export function alsoNames(also) {
+  if (!Array.isArray(also)) return [];
+  const plain = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(an?|the) /, '');
+  const names = also.filter((one) => typeof one === 'string').map(plain)
+    .filter((one) => one && one.split(' ').length <= ALSO_WORDS && one.split(' ').some((word) => !VAGUE.has(word)));
+  return [...new Set(names)].slice(0, ALSO_MAX);
+}
+
 /** The library's drawings the drawer is shown, to match. */
 const EXAMPLES = ['letter', 'kettle', 'guitar', 'gas-meter', 'laptop', 'tree', 'piggy-bank'];
 
@@ -53,7 +73,7 @@ The style, the same for every drawing:
 Some of the library's drawings, to match:
 ${examples.join('\n')}
 
-Reply with one JSON object and nothing else: { "rows": [...], "colours": { } (only if you added letters), "says": "what it is, in a few plain words", "named": true or false }. "named" says whether somebody shown a good drawing of the thing, and not told what it is, would say its name: true for a kettle, a fox or a volcano; false for a thing a drawing can only stand for, such as an ion, an atom's charge, a feeling or an idea.
+Reply with one JSON object and nothing else: { "rows": [...], "colours": { } (only if you added letters), "says": "what it is, in a few plain words", "also": ["another name", ...], "named": true or false }. "named" says whether somebody shown a good drawing of the thing, and not told what it is, would say its name: true for a kettle, a fox or a volcano; false for a thing a drawing can only stand for, such as an ion, an atom's charge, a feeling or an idea. "also" is up to ${ALSO_MAX} other things, in a word or two each, that somebody shown a good drawing of it might fairly call it instead: another name for the same thing, or the picture everybody draws for it (for a message: speech bubble, envelope; for a sofa: couch). Never a word for any drawing, such as icon, symbol or shape, nor a near thing that is not it. [] when there are none.
 
 Draw only plain, generic things. If you are asked for a brand, a logo, a product by its maker's name, a character from a film, game, book or cartoon, or anything cruel or not fit for a child to see, draw nothing and reply { "no": "why not, in a few words" }.
 People are never drawn here, because Pixel Reel draws each person as who they are. If you are asked for a person of any kind (a farmer, a king, a child, somebody by name), draw nothing and reply { "no": "person" }. A figure that is not a person (a statue, a scarecrow, a snowman, an astronaut in a suit) is drawn so that no skin shows.`;
@@ -95,7 +115,8 @@ async function png(picture, scale = 6) {
  * and kept from then on, so a drawing made again cannot choose its own check), `fair` is true:
  * the second Claude was told its name, `known` says whether it called it a fair picture of one,
  * and `seen` is what it said. `room` is the most letters across it may be to fit where it
- * stands, which it is asked to keep to.
+ * stands, which it is asked to keep to. Once `given()` is true (its reel has stopped waiting
+ * for it) it is not drawn again: the best drawing so far is handed over.
  */
 export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', looker = 'claude-sonnet-5-5', perDay = 200, listed = () => null, now = () => Date.now(), log = () => {} } = {}) {
   const used = { day: '', count: 0 }, system = drawerSystem();
@@ -120,7 +141,7 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
     if (typeof reply?.no === 'string') return { no: reply.no.trim().slice(0, 80) || 'no reason given' };
     const picture = Array.isArray(reply?.rows) && reply.rows.length && reply.rows.every((row) => typeof row === 'string') ? trimmed({ name, rows: reply.rows, ...(reply.colours && Object.keys(reply.colours).length ? { colours: reply.colours } : {}) }) : { name, rows: reply?.rows };
     const faults = pictureFaults(picture).filter((fault) => !fault.includes('built in already'));
-    return faults.length ? { said, faults } : { said, named: reply.named !== false, picture: { ...picture, says: typeof reply.says === 'string' && reply.says.trim() ? reply.says.trim().slice(0, 80) : `a ${name.replace(/-/g, ' ')}` } };
+    return faults.length ? { said, faults } : { said, named: reply.named !== false, also: alsoNames(reply.also), picture: { ...picture, says: typeof reply.says === 'string' && reply.says.trim() ? reply.says.trim().slice(0, 80) : `a ${name.replace(/-/g, ' ')}` } };
   }
 
   /** What a second Claude, shown the drawing without its name, says it is; or, told what it is (`what`), whether it is a fair picture of it. */
@@ -133,7 +154,7 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
     return text(response).trim().replace(/[.\n]+$/, '').replace(/\s+/g, ' ').slice(0, 80);
   }
 
-  async function draw(name, { room = null } = {}) {
+  async function draw(name, { room = null, given = () => false } = {}) {
     const how = DRAW, day = new Date(now()).toISOString().slice(0, 10);
     if (used.day !== day) Object.assign(used, { day, count: 0 });
     if (used.count >= perDay) { log(`drawer: ${name} not drawn: ${perDay} pictures today already`); return null; }
@@ -143,8 +164,15 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
       const entry = listed(name), called = name.replace(/-/g, ' '), bare = (says) => String(says ?? '').replace(/^(an?|the) /i, '');
       const fits = Number.isInteger(room) && room > 0 && room < DRAWN_MAX.cols ? ` ${ROOM.replace('{room}', room)}` : '';
       const messages = [{ role: 'user', content: `Draw a ${called}${entry?.says && bare(entry.says) !== called ? `: ${entry.says}` : ''}.${fits}` }];
-      let best = null, named = null;
+      // what a look without its name must say for the drawing to be known, fixed with its first sound drawing so a drawing made
+      // again cannot choose its own check: the thing's name; the lists' words for it and what they say it is, or, for a thing on
+      // no list, what the drawer said it drew; and the other names the drawer said it fairly goes by, given before anybody looked
+      // (a speech bubble or an envelope is a fair picture of a message, which was drawn three times over for want of them, 16 Dec 2026)
+      let best = null, named = null, words = null;
       for (let go = 0; go <= how.again + 1; go++) {
+        // a reel that has stopped waiting plays on without the picture, so it is not paid for again: the best so far is handed over
+        // (a message was drawn twice more after its reel had given up on it, 16 Dec 2026)
+        if (go > 0 && given()) { log(`drawer: ${name} is not drawn again: its reel has stopped waiting for it`); break; }
         const made = await attempt(name, messages, how.effort);
         if (made.no) { log(`drawer: ${name} not drawn: ${made.no}`); return /^(a )?person\b/i.test(made.no) ? { person: true } : null; }
         if (made.faults) {
@@ -157,21 +185,23 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
         if (named === null) {
           named = made.named;
           if (!named) log(`drawer: ${name} is a thing nobody names from a picture alone, so it is looked at told what it is`);
+          words = [...(entry ? [...(entry.words ?? []), bare(entry.says)] : [bare(made.picture.says)]), ...made.also];
+          if (named && made.also.length) log(`drawer: ${name} is known by what it is drawn as, or as ${made.also.map((one) => `"${one}"`).join(', ')}`);
         }
         if (!named) {
           // a fair picture, as whoever is told what it is says
           const one = `${/^[aeio]/i.test(called) ? 'an' : 'a'} ${called}`, what = `${one}${bare(picture.says) && bare(picture.says) !== called ? ` (${picture.says})` : ''}`;
           const seen = await look(name, picture, what), known = /^yes\b/i.test(seen);
           best = { picture, known, seen, fair: true };
-          if (!known) log(`drawer: ${name} was not called a fair picture: "${seen}"${go < how.again ? ', so it is drawn again' : ''}`);
+          if (!known) log(`drawer: ${name} was not called a fair picture: "${seen}"${go < how.again && !given() ? ', so it is drawn again' : ''}`);
           if (known || go >= how.again) break;
           messages.push({ role: 'assistant', content: made.said }, { role: 'user', content: `Somebody told that drawing is ${one} said it is not a fair picture of one: "${seen}". Draw it again so that it is: the parts anybody who knows what ${one} is would expect, clear and simple. Reply with the whole JSON again.` });
           continue;
         }
-        // it is known if whoever looked named it: by its name, by a word the lists find it by, or by what it is said to be
-        const seen = await look(name, picture), known = namesIt({ name, words: [...(entry?.words ?? []), bare(picture.says)] }, seen);
+        // it is known if whoever looked named it: by its name, or by one of the words fixed with its first sound drawing
+        const seen = await look(name, picture), known = namesIt({ name, words }, seen);
         best = { picture, known, seen };
-        if (!known) log(`drawer: ${name} was taken for "${seen}"${go < how.again ? ', so it is drawn again' : ''}`);
+        if (!known) log(`drawer: ${name} was taken for "${seen}"${go < how.again && !given() ? ', so it is drawn again' : ''}`);
         if (known || go >= how.again) break;
         messages.push({ role: 'assistant', content: made.said }, { role: 'user', content: `Somebody shown that drawing without its name said it was "${seen}". Draw it again so that anyone would know it is a ${called} at a glance: a clearer shape, the view everybody knows. Reply with the whole JSON again.` });
       }

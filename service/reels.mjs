@@ -839,13 +839,16 @@ export class Reels {
     const pictures = {};
     if (!this.drawer || !drawing?.names?.length) return { inTime: Promise.resolve(), pictures };
     const asked = [...drawing.names], more = [...(drawing.more ?? [])];
+    // once the reel stops waiting it plays on without what is still being drawn, so nothing is drawn again for it (drawer.mjs)
+    let given = false;
+    const waited = this.wait(DRAW.wait * 1000).then(() => { given = true; });
     /** Draws `name` in one of the reel's drawing places; a person gives the place to the next in line. */
     const draw = async (name) => {
       let person = false;
       try {
         // never one nobody has checked goes in: an ion taken for "a lion" was shown as one (flow round 1216c)
         const room = drawing.room?.[name];
-        const made = await this.drawer(name, room ? { room } : {});
+        const made = await this.drawer(name, { ...(room ? { room } : {}), given: () => given });
         if (made?.person) { pictures[name] = 'person'; person = true; }
         if (!made?.picture) return;
         pictures[name] = made.picture;
@@ -863,7 +866,7 @@ export class Reels {
       }
     };
     const all = Promise.all(drawing.names.map((name) => draw(name)));
-    const inTime = Promise.race([all, this.wait(DRAW.wait * 1000)]).then(() => inTurn(async () => {
+    const inTime = Promise.race([all, waited]).then(() => inTurn(async () => {
       const raw = await this.reel(id);
       if (!raw || !(await this.status(id))) return;   // deleted meanwhile
       if (Object.keys(pictures).length) await this.put(id, 'reel.json', JSON.stringify(this.fitted(id, raw, pictures)));

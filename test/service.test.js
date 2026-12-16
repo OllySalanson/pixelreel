@@ -696,7 +696,7 @@ describe('a reel\'s pictures from the picture bank', () => {
   /** A service with a bank that has a bee, and a drawer that draws as `draws` says: { name: what the drawer gives, or a function that resolves to it }. */
   const service = (draws = null, more = {}) => {
     const store = freshStore(), asked = [];
-    const drawer = draws && (async (name) => { asked.push(name); const made = draws[name]; return typeof made === 'function' ? made() : made ?? null; });
+    const drawer = draws && (async (name, options) => { asked.push(name); const made = draws[name]; return typeof made === 'function' ? made(options) : made ?? null; });
     const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank([bee])), drawer, ...more });
     return { store, reels, asked };
   };
@@ -851,8 +851,8 @@ describe('a reel\'s pictures from the picture bank', () => {
 
   it('lets a reel be played once it has waited long enough, and still puts in a picture that comes late', async () => {
     const { record, letGo } = steppedRecord(6);
-    let drawn, waited;
-    const { reels } = service({ 'tea-bag': () => new Promise((ok) => { drawn = () => ok(teaBag); }) }, { record, wait: (ms) => new Promise((ok) => { waited = () => ok(ms); }) });
+    let drawn, waited, told;
+    const { reels } = service({ 'tea-bag': (options) => new Promise((ok) => { told = options; drawn = () => ok(teaBag); }) }, { record, wait: (ms) => new Promise((ok) => { waited = () => ok(ms); }) });
     const until = async (id, check) => {
       for (;;) {
         const status = await reels.status(id);
@@ -865,8 +865,10 @@ describe('a reel\'s pictures from the picture bank', () => {
     await letGo();
     await until(made.id, (s) => s.recorded === 2);
     assert.equal((await reels.early(made.id)).playable, false);
+    assert.equal(told.given(), false, 'the drawer may draw again while the reel waits');
     waited();
     await until(made.id, (s) => !s.drawing);
+    assert.equal(told.given(), true, 'and is told once it waits no more, so it draws nothing more for it');
     const early = await reels.early(made.id);
     assert.equal(early.playable, true, 'it has waited as long as the drawing allows');
     assert.deepEqual(early.reel.drawings['tea-bag'], STAND_IN, 'with the card still standing for what is not drawn yet');

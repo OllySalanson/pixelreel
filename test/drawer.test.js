@@ -141,6 +141,43 @@ describe('the drawer', needsCanvas, () => {
     assert.ok(!said.some((line) => line.includes('taken for')));
   });
 
+  it('knows a thing by another fair name it goes by, given with its first sound drawing, and nothing vaguer', async () => {
+    // a message drawn as a speech bubble, then as an envelope, was drawn three times and went without (16 Dec 2026)
+    const also = ['speech bubble', 'chat bubble', 'An envelope', 'blue icon', 'symbol'];
+    for (const seen of ['Blue speech bubble icon', 'A sealed envelope (mail icon)', 'Speech bubble with text']) {
+      const client = fakeClaude({ draws: [drawing({ says: 'a message to someone', also })], looks: [seen] }), said = [];
+      const made = await createDrawer({ client, log: (line) => said.push(line) })('message');
+      assert.deepEqual([made.known, made.seen], [true, seen], seen);
+      assert.equal(client.sent.draws.length, 1, `${seen}: a fair picture is drawn once`);
+      assert.ok(said.includes('drawer: message is known by what it is drawn as, or as "speech bubble", "chat bubble", "envelope"'), 'a word for any drawing is no name for it');
+    }
+    // a wrong drawing is still drawn again, and a look that names only what any drawing is names nothing
+    const wrong = fakeClaude({ draws: [drawing({ says: 'a message', also }), drawing(), drawing()], looks: ['a coffee mug', 'Blue icon', 'a sail'] });
+    assert.deepEqual(Object.values(await createDrawer({ client: wrong })('message')).slice(1), [false, 'a sail']);
+    assert.equal(wrong.sent.draws.length, 3);
+    // the names it goes by are fixed with the first sound drawing: one drawn again, told what it was taken for, cannot add that
+    const sly = fakeClaude({ draws: [drawing({ says: 'a message', also: [] }), drawing({ says: 'a coffee mug', also: ['coffee mug'] }), drawing({ also: ['coffee mug'] })], looks: ['a coffee mug', 'a coffee mug', 'a coffee mug'] });
+    assert.equal((await createDrawer({ client: sly })('message')).known, false);
+    // without the other names, as before, a speech bubble was not a message
+    const before = fakeClaude({ draws: [drawing({ says: 'a chat message' }), drawing({ says: 'a chat message' }), drawing({ says: 'a chat message' })], looks: ['Blue speech bubble icon', 'A sealed envelope (mail icon)', 'Speech bubble with text'] });
+    assert.equal((await createDrawer({ client: before })('message')).known, false);
+    // a thing on the bank's lists goes by other fair names too: a phone with chat bubbles is a text message (16 Dec 2026, on Olly's login)
+    const listed = (name) => (name === 'text-message' ? { says: 'a text message: chat bubbles on a phone', words: ['sms', 'chat message'] } : null);
+    const phone = fakeClaude({ draws: [drawing({ also: ['phone with chat bubbles', 'chat bubble'] })], looks: ['Phone with chat bubbles'] });
+    assert.equal((await createDrawer({ client: phone, listed })('text-message')).known, true);
+  });
+
+  it('draws nothing again for a reel that has stopped waiting, and hands over the best so far', async () => {
+    // a message was drawn twice more after its reel had given up on it (16 Dec 2026)
+    let given = false;
+    const client = fakeClaude({ draws: [drawing()], looks: ['a small house'] }), said = [];
+    const looked = client.messages.create;
+    client.messages.create = async (request) => { given = true; return looked(request); };
+    const made = await createDrawer({ client, log: (line) => said.push(line) })('tea-bag', { given: () => given });
+    assert.deepEqual([made.known, made.seen, client.sent.draws.length], [false, 'a small house', 1]);
+    assert.deepEqual(said.filter((line) => /taken for|not drawn again/.test(line)), ['drawer: tea-bag was taken for "a small house"', 'drawer: tea-bag is not drawn again: its reel has stopped waiting for it']);
+  });
+
   it('draws a thing on the bank\'s lists as what they say it is, and knows it by the words they find it by', async () => {
     const listed = (name) => (name === 'pylon' ? { says: 'an electricity pylon carrying power lines', words: ['power pylon', 'transmission tower'] } : name === 'kitten' ? { says: 'a kitten', words: ['young cat'] } : null);
     const client = fakeClaude({ draws: [drawing({ says: 'a tall tower' })], looks: ['Electricity transmission tower'] });

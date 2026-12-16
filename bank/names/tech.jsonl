@@ -53,7 +53,7 @@
 {"name":"cloud-storage","says":"a cloud with an arrow going up into it: files kept online","words":["the cloud","cloud upload","online storage","cloud backup","cloud computing"]}
 {"name":"cursor","says":"a mouse pointer arrow","words":["mouse pointer","arrow cursor","mouse cursor","pointer arrow"]}
 {"name":"password-box","says":"a password box filled with dots","words":["password field","login box","password","sign in box"]}
-{"name":"text-message","says":"a text message: chat bubbles on a phone","words":["text","sms","chat message","instant message","phone message"]}
+{"name":"text-message","says":"a text message: chat bubbles on a phone","words":["text","sms","chat message","instant message","phone message","message"]}
 {"name":"home-screen","says":"a phone home screen with a grid of apps","words":["phone home screen","app grid","apps on a phone","app screen"]}
 {"name":"video-call","says":"a video call: faces in boxes on a screen","words":["video chat","video meeting","online meeting","video conference"]}
 {"name":"video-player","says":"a video on a screen with a play button","words":["online video","video clip","streaming video","video"]}

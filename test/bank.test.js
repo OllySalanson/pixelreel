@@ -863,6 +863,12 @@ describe('the bank in this repository', () => {
     }
   });
 
+  it('has a picture for a common word a reel names, so it is never drawn afresh', () => {
+    // "message" was drawn three times over on the website for want of one, twice on 16 Dec 2026
+    const bank = createBank(pictures);
+    for (const wanted of ['message', 'messages', 'Message']) assert.equal(bank.find(wanted)?.name, 'text-message', wanted);
+  });
+
   it('offers whoever writes a reel each place it has drawn, with what it is', () => {
     const drawn = pictures.filter((picture) => picture.group === PLACE_GROUP);
     assert.ok(drawn.length >= 20);
