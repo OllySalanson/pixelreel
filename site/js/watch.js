@@ -60,8 +60,12 @@ function whenSeen(fn) {
   document.addEventListener('visibilitychange', seen);
 }
 
-/** How long since the page was last pressed, scrolled or typed in, for a reel to start by itself: no longer, and nobody is watching. */
-export const WATCHED_MS = 20000;
+/**
+ * How long since the page was last pressed, scrolled or typed in, for a reel to start by itself: no longer, and nobody is watching.
+ * A minute: the wait says "about half a minute", and at 20 seconds a visitor who sat and waited as told was asked to press
+ * Play for a reel that took 35 (flow round, 16 Dec 2026, Tia). One still left alone for longer waits with its Play and a chime.
+ */
+export const WATCHED_MS = 60000;
 
 /** Whether someone was at the page lately: pressed, scrolled or typed in it in the last WATCHED_MS (or opened it then). */
 export function watched(touched, now) {

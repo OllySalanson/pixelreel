@@ -7532,3 +7532,25 @@ they were not checked by speech-to-text this time.
 | On a 1366 by 650 laptop during the pause, landing: before (left) and now (right). |
 | --- |
 | ![Two pictures of the home page at 1366 by 650 under Watch it. Don't read it., the example Your pension letter, in plain words beside the box. Left, before: the empty box with Make it cream, Free, No sign-up, Delete any time, and Try one over two things to try. Right, now: Sorry, Pixel Reel cannot make new reels just now. under the box, then Free, No sign-up, Delete any time, and Ready to watch.](log/v370-said-first.jpg) |
+
+### Version 371
+
+- **A reel starts by itself for whoever waited as told.** Version 349 started a reel by
+  itself only for someone who had pressed, scrolled or typed in its page in the last 20
+  seconds. The wait says "about half a minute", so whoever sat and watched it for that long
+  was told "Your reel is ready. Press Play to watch it." with a chime: Tia's real reel took
+  35 seconds (flow round, 16 Dec 2026), and two of the three real reels that round waited
+  for a press. Now the time is a minute (`WATCHED_MS`). A reel ready a minute after the last
+  touch still waits with its Play and the chime, so somebody who has gone off to drain the
+  pasta still comes back to the start of it, unless it was ready within that minute. Decided
+  under Pixel Reel's go-ahead, 16 Dec 2026. Looked at on the flow stand at half its speed
+  (`PIXELREEL_FLOW_PACE=2`, ready about 25 seconds after Make it, as live's are), Make it
+  pressed and the page left alone, at 390 by 844 and 1280 by 800.
+
+| On a 1280 by 800 computer, Make it pressed and the page left alone for 45 seconds: before (left) and now (right). |
+| --- |
+| ![Two pictures of a reel's page. Left, before: the reel's first picture, THE SKY, Why is it blue?, with a big gold Play, and under it Why the sky is blue, Your reel is ready. Press Play to watch it. Right, now: the reel has played through by itself and shows That is your reel. with Send it and Make another, its bar full.](log/v371-waited-plays.jpg) |
+
+| The same on a 390 phone: before (left) and now (right). |
+| --- |
+| ![Two phone pictures of a reel's page. Left, before: the reel's first picture with a big gold Play, and Your reel is ready. Press Play to watch it. under it. Right, now: the reel playing by itself at 0:32 of 0:44, Lava cools into rock, and the mountain grows., with Pause lit gold.](log/v371-waited-plays-phone.jpg) |
