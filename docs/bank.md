@@ -316,6 +316,23 @@ file with any fault is not shown at all, so nothing half right is.
 of `of` (`of` at least 1). `groups`, `day` and `about` (a line of 120 letters at most) may
 be left out. Anything else in the file is left alone, and nothing reads it but the page.
 
+## On the website
+
+Anyone can look through the bank at `/bank` on the website (the Picture bank, at the foot of
+every page): every picture drawn so far, group by group under names a visitor reads ("Birds,
+bugs and sea life" is `animals-air-water`: `GROUP_TITLES` in `service/shelf.mjs`, which a test
+holds to have every group), found by any word that finds it, and shown large with a press. It
+shows nothing a visitor need not see: no names still to draw, none given up on, nobody who
+drew a picture and nothing a reader took it for. `npm run bank -- browse` is for that (above).
+
+The bank is large, so the page is sent it in two goes: `/bank/index.json`, every name and its
+words, for the search, and `/bank/<group>.json`, a group's pictures, only as the page comes
+near that group (`site/js/bank.js`). The service reads them from the bank's files once, as
+it starts serving them: a picture taken into the bank shows there once it is deployed.
+
+A way to send in pixel art comes later, with accounts (Olly, 16 Dec 2026), so the page asks
+for no email.
+
 ## The bank and the library
 
 The library stays as it is: the people (who take any skin and hair), the places, and the

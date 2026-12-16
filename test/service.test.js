@@ -1408,7 +1408,7 @@ describe('the site pages', () => {
   });
 
   it('has a page for each address', () => {
-    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/offline']);
+    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/bank', '/offline']);
   });
 });
 
@@ -2311,6 +2311,24 @@ describe('the service over HTTP', async () => {
     const version = await fetch(`${local}/version`);
     assert.equal(version.headers.get('cache-control'), 'no-store');
     assert.deepEqual(await version.json(), { commit: null });
+  });
+
+  it('serves the picture bank to its page in two goes: every name first, then a group\'s pictures as the page comes to it', async () => {
+    const index = await fetch(`${local}/bank/index.json`);
+    assert.equal(index.status, 200);
+    assert.match(index.headers.get('content-type'), /^application\/json/);
+    assert.equal(index.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const { drawn, groups } = await index.json();
+    assert.ok(drawn > 0 && groups.length > 0);
+    assert.equal(JSON.stringify(groups).includes('"rows"'), false, 'no picture in the index');
+    const { group, things: [[name]] } = groups[0];
+    const pictures = await fetch(`${local}/bank/${group}.json`);
+    assert.equal(pictures.status, 200);
+    const tag = pictures.headers.get('etag');
+    assert.ok(Array.isArray((await pictures.json()).pictures[name].rows), 'and each group\'s pictures by name');
+    assert.equal((await fetch(`${local}/bank/${group}.json`, { headers: { 'if-none-match': tag } })).status, 304, 'once, for a browser that has them');
+    assert.equal((await fetch(`${local}/bank/no-such-group.json`)).status, 404);
+    assert.equal((await fetch(`${local}/bank/../package.json`)).status, 404);
   });
 
   it('serves its own pages, with the connector address filled in', async () => {
