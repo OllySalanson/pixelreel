@@ -228,11 +228,12 @@ export function startWatching() {
   name.textContent = heading.textContent;
   player.keepNameRoom(name.textContent);
 
-  // send.js works the buttons that pass the reel on: its link is good as soon as it is written, even while Peter is still recording
+  // send.js works the buttons that pass the reel on: its link is good as soon as it is written, even while Peter is still
+  // recording, though it is offered only once the reel can be played (look, below)
   const sends = holder.querySelectorAll('button[data-send]');
-  // the page is drawn with nothing to send while the reel is written, or once it could not be made (reel.html), and is kept so
+  // the page is drawn with nothing to send while the reel is made, or once it could not be made (reel.html), and is kept so
   // as it wakes, for what wakes Send shows every one (send.js)
-  if (holder.dataset.state === 'writing' || holder.dataset.state === 'failed') for (const send of sends) send.hidden = true;
+  if (['queued', 'writing', 'recording', 'failed'].includes(holder.dataset.state)) for (const send of sends) send.hidden = true;
 
   // Stop, under the wait's picture while Claude writes a reel asked for from a box on this device, for whoever asked: it is
   // deleted, and what it was asked with goes back in the home page's box, to go on writing. Enter pressed for a new line made
@@ -523,7 +524,11 @@ export function startWatching() {
       }
       return;
     }
-    for (const send of sends) send.hidden = play.state === 'writing';   // there is nothing to send until it is written
+    // there is nothing to send until it is written, and it is not offered until it can be played: while its voice was added
+    // a big gold Send it under the reel was the one thing on a phone's screen asking for a press, while there was nothing to
+    // do but wait (flow round 1216d, Tia). Its link is good as soon as it is written, so it comes as the reel can be played
+    const soon = ['queued', 'writing'].includes(play.state) || (play.state === 'recording' && !started && !play.playable);
+    for (const send of sends) send.hidden = soon;
     if (started) {
       if (play.state === 'recording' && play.clips) player.takeClips(local(play.clips), true, play.guesses);
     } else if (play.state === 'recording' && play.playable && play.reel && play.clips) {
