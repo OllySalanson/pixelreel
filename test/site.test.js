@@ -1332,9 +1332,11 @@ describe('waiting for a reel that is being made', () => {
 
   it('starts a reel by itself only for someone at the page, and otherwise waits with its Play and a soft chime', () => {
     // 12 Dec 2026 usability test: Sam was draining pasta and came back to two thirds of the reel gone; Maureen was startled
-    assert.equal(WATCHED_MS, 20000);
-    assert.ok(watched(1000, 1000 + 19999), 'pressed, scrolled or typed in under 20 seconds ago: someone is there');
-    assert.ok(!watched(1000, 1000 + 20000), 'not for 20 seconds: nobody is');
+    // a minute, not 20 seconds: the wait says about half a minute, and Tia, who waited as told, was asked to press Play (16 Dec 2026)
+    assert.equal(WATCHED_MS, 60000);
+    assert.ok(watched(1000, 1000 + 35000), 'Make it pressed 35 seconds ago, and the reel ready: someone waited for it');
+    assert.ok(watched(1000, 1000 + 59999), 'pressed, scrolled or typed in under a minute ago: someone is there');
+    assert.ok(!watched(1000, 1000 + 60000), 'not for a minute: nobody is');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /for \(const kind of \['pointerdown', 'keydown', 'wheel', 'scroll', 'input'\]\) addEventListener\(kind, touch, \{ capture: true, passive: true \}\);/);
     assert.match(watch, /const asked = waited && pressed && may, itself = asked && \(document\.hidden \|\| watched\(touched, performance\.now\(\)\)\);/, 'a hidden tab still waits to be looked at, and then plays');
