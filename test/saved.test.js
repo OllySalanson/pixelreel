@@ -272,11 +272,13 @@ describe('the things to try, kept ready', () => {
     away = true;
     const near = await failed('How does a helicopter stay up?');
     assert.deepEqual([near.state, near.error, near.paused, near.instead], ['failed', PAUSED_SAYS, true, TRY_ONE[1]], 'the one sharing most of its words');
-    assert.equal(await server.saved.nearest('what is an ISA and should I get one'), TRY_ONE[0], 'with none shared, the first thing to try');
-    assert.equal(await server.saved.nearest('why does my cat sneeze'), TRY_ONE[0]);
+    // with none shared, none: a reel about cats offered for a school letter was marked a poor next step (flow round 1216d, Rosa)
+    assert.equal(await server.saved.nearest('what is an ISA and should I get one'), null, 'nothing related: none offered');
+    assert.equal(await server.saved.nearest('school letter says the trip deposit is due friday'), null);
+    assert.equal(await server.saved.nearest('why does my cat sneeze'), TRY_ONE[0], 'a cat for a cat');
     assert.equal(await server.saved.nearest('Why do bees buzz?'), TRY_ONE[3], 'a thing to try before a typed question that shares as many');
     assert.equal(await server.saved.nearest('do bees sting people'), 'do bees sting', 'and a typed question that shares more');
-    assert.equal(await server.saved.nearest(''), TRY_ONE[0]);
+    assert.equal(await server.saved.nearest(''), null);
     // a press of it is a reel of the visitor's own, ready at once, while nothing else can be made: Claude is not asked
     pause.hold();
     const before = asked.length;

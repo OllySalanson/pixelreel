@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, PAUSED_HREF, READY_LINK, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
+import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
 import { startSendIt } from './sendit.js';
 import { startWebsite } from './website.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
@@ -517,11 +517,11 @@ export function startWatching() {
       for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
       say(play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0 }));
       if (play.state === 'failed') {
-        // no reel could be made for anyone just then (no credit left): something else would fail too, so it offers the
-        // reels that are ready, where the words asked about wait in the box for later (settleAsked): the one nearest to
-        // what was asked, named, to play here and now (playInstead), or where the service has none, the home page's
+        // no reel could be made for anyone just then (no credit left): something else would fail too. Where a reel kept
+        // ready is about what was asked, it is named, to play here and now (playInstead); where none is, the page says the
+        // words asked about wait in the box for later (settleAsked) and leads back to them, offering nothing unasked
         const retry = document.getElementById('watch-retry');
-        if (play.paused) Object.assign(retry, { textContent: READY_LINK, href: PAUSED_HREF });
+        if (play.paused) Object.assign(retry, { textContent: pausedLink(back.length > 0), href: PAUSED_HREF });
         if (play.paused && typeof play.instead === 'string' && play.instead.trim()) playInstead(retry, play.instead.trim());
         retry.hidden = false;
       }

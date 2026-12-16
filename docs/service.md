@@ -738,12 +738,15 @@ Reel cannot make new reels just now." (`PAUSED_SAYS` in `site/js/given.js`), cos
 visitor nothing. The reel's page says that alone, with "Your words are kept for later." after it
 once what the reel was asked with is back in the home page's box (`failedSays`, `KEPT_SAYS` in
 `site/js/notes.js`), and its button is **Watch this one instead**, with the question of the reel
-kept ready nearest to what was asked under it: the one sharing the most of its key words, or the
-first thing to try where none does (`Saved.nearest` in `service/saved.mjs`, Claude not asked;
-`instead` in `play.json`). A press gives the visitor a reel of their own from it, as a thing to
-try does, which plays at once (`playInstead` in `site/js/watch.js`). With none kept it is **Watch
-one that is ready**, to the home page's box at `/#paused` (where a press that cannot get the one
-named goes too), which says the same, with the things to try under it called **Ready to watch**.
+kept ready nearest to what was asked under it: the one sharing the most of its key words
+(`Saved.nearest` in `service/saved.mjs`, Claude not asked; `instead` in `play.json`). A press
+gives the visitor a reel of their own from it, as a thing to try does, which plays at once
+(`playInstead` in `site/js/watch.js`). Where none shares a key word, nothing is offered in its
+place: a reel about cats offered for a school letter was marked a poor next step (flow round
+1216d), so the button is **Back to my words**, or **Back to the start** where the words were not
+kept on that device (`pausedLink` in `site/js/notes.js`), to the home page's box at `/#paused`
+(where a press that cannot get the one named goes too), which says the same, with the things to
+try under it called **Ready to watch**.
 A link goes back in the box too, as it was: it was not the link's fault (`settleAsked`). For ten
 minutes after, `/try` answers at once, asking Claude nothing, with `503` and `{ "error":
 PAUSED_SAYS, "full": true, "paused": true }`, so the box says the line, and that the words wait

@@ -8017,3 +8017,23 @@ they were not checked by speech-to-text this time.
 | Aisha's garden blog on phones: 320 x 700 (left), 390 x 844 (middle) and 300 x 700 (right), the frame as tall as the player in each. |
 | --- |
 | ![Three pictures of the same blog on phones, each with the reel's frame: How to read your gas meter, Play over its picture, its words, Back, Play, Next and Sound on (two by two on the narrower two), and Made with Pixel Reel at its foot, then the blog's next line.](log/v390-put-it-on-my-website-phones.jpg) |
+
+### Version 391
+
+- **With no credit and nothing related ready, a reel's page leads back to the words kept.** When
+  no reel can be made for anyone (the Claude account out of credit), the page of a reel that
+  could not be made named the reel kept ready nearest to what was asked, and with none sharing a
+  word it named the first thing to try all the same: a parent asking about a school letter was
+  offered "Watch this one instead: Why do cats knead blankets?", which a fresh marker called
+  tone-deaf (flow round 1216d, Rosa: Next step 1). Decided under Pixel Reel's go-ahead: now a
+  reel kept ready is offered only when it shares a key word with what was asked
+  (`Saved.nearest`, `service/saved.mjs`), and otherwise the page says the words are kept and its
+  gold button says "Back to my words", to the home page's box where they wait (or "Back to the
+  start", as the page that was not found says, where none were kept on this device). Marked by a
+  fresh marker, as Nadia on a 412 x 915 phone, before and now: Kind 3 to 4, Next step 2 to 3,
+  and she would rather have now. Under 5: "just now" does not say when reels will be back, which
+  nobody knows while the account is empty.
+
+| A 412 x 915 phone, a school letter asked about while no reel can be made: before (left), now (middle), and where Back to my words goes (right). |
+| --- |
+| ![Three pictures. Left and middle: a reel's page, Reelie under NO REEL THIS TIME, the question, and Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later. Left, before: a gold Watch this one instead, Why do cats knead blankets? Middle, now: a gold Back to my words. Right: the home page, the question back in the box, the same sorry under it, and the things to try, Ready to watch.](log/v391-back-to-my-words.jpg) |
