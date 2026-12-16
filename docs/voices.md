@@ -24,8 +24,9 @@ speech model from Kyutai. It runs offline on an ordinary CPU, nothing is sent an
 default narrator, `peter_yearsley`, is a warm British storyteller made from public domain
 LibriVox readings.
 
-**Install once.** You need Python 3.10 to 3.13, `curl` and [ffmpeg](https://ffmpeg.org/)
-(`sudo apt install ffmpeg` or `brew install ffmpeg`). Then:
+**Install once.** You need Python 3.11 to 3.13, `curl` and [ffmpeg](https://ffmpeg.org/)
+(`sudo apt install ffmpeg` or `brew install ffmpeg`), and on a Mac, Apple silicon and macOS 14
+or later. Then:
 
 ```sh
 scripts/setup-voices.sh
@@ -35,6 +36,25 @@ This makes a Python environment in `.venv/` with `pocket-tts`, PyTorch for the C
 `soundfile` (about 1 GB in all), and downloads the model (about 220 MB) into the Hugging Face
 cache, `~/.cache/huggingface`. `.venv/` is ignored by git. Set `PIXELREEL_PYTHON` to use a
 Python you already have.
+
+**Its versions.** `scripts/voice-versions.txt` names the exact version of every Python package
+the voice uses, and `scripts/setup-voices.sh` and the image install each at that version and no
+other (pip's `--constraint`), so a new release upstream cannot change what a build gets. On
+16 December 2026, before they were pinned, a build took tokenizers 1.0.0 the minute its Linux
+copy came out. Pocket TTS 4.0.1 cannot read its words with it (its `Tokenizer` has no
+`get_vocab_size` or `encode` any more), so every deploy failed. A new Python package goes in
+the file too. To move to newer versions, do it on purpose, and on the image's Python (3.11: a
+newer Python picks versions 3.11 cannot install):
+
+```sh
+grep '^#' scripts/voice-versions.txt > notes && mv notes scripts/voice-versions.txt   # only its notes
+docker build -t pixelreel .
+docker run --rm --user root --entrypoint sh pixelreel -c \
+  '.venv/bin/python -m pip install --quiet "kokoro-onnx>=0.4,<1" && .venv/bin/python -m pip freeze --all' \
+  | sed 's/+cpu$//' >> scripts/voice-versions.txt
+```
+
+Then build the image again with them, record a reel with it and listen to it before it is deployed.
 
 **Record.**
 
