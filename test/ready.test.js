@@ -81,7 +81,7 @@ describe('npm run ready', () => {
 
     // and the service hands them out at the next press, ready at once, asking Claude nothing
     for (const question of [TRY_MORE[0], 'why is the sea salty']) {
-      const res = await fetch(`${site}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example' }, body: JSON.stringify({ notes: [question] }) });
+      const res = await fetch(`${site}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: [question] }) });
       assert.equal(res.status, 200);
       const play = await (await fetch(`${site}/r/${(await res.json()).id}/play.json`)).json();
       assert.deepEqual([play.state, play.title, play.clips.length], ['ready', 'Why is the sea salty', 2]);

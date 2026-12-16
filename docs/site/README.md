@@ -8448,3 +8448,20 @@ the panel opens, on a 1280 x 800 laptop and a 390 x 780 phone. Not on a real pho
 | On a 390 x 780 phone, with the fix: Your country open after a press. |
 | --- |
 | ![A phone picture of the Your country panel: Your country and Done, Find it, and the list at United Kingdom, chosen, with England, Scotland, Wales and Northern Ireland under it.](log/v405-country-after-a-deploy-phone.jpg) |
+
+### Version 406
+
+A reel answered for the UK after Olly had chosen Spain in Your country (16 Dec 2026). He
+asked from a page whose scripts were from before Your country (the cached copy Version 405
+mends, or a tab left open across the deploy), which said nothing of where he was, and the
+service guessed the UK from his browser's languages.
+
+- **A page that says nothing of where is asked to reload.** The website's page always sends
+  the country chosen, so the service now answers one that sends none with "Pixel Reel has
+  changed since this page was opened. Reload the page, then ask again.", which the box shows
+  as it shows any answer that is not a reel, keeping the question in it. Nothing is made, and
+  nothing is guessed. Only the browser button is still guessed for, as it sends no place.
+
+| On a 1280 x 800 laptop: Spain chosen, and the box sending what the old scripts sent. Before, a reel was made for wherever the browser seemed to be; now the box says to reload. |
+| --- |
+| ![The home page with Spain beside the globe in the bar, the birth certificate question in the box, and under it in bold: Pixel Reel has changed since this page was opened. Reload the page, then ask again.](log/v406-reload-old-page.jpg) |

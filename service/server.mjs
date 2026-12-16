@@ -9,7 +9,7 @@ import { ReelError } from '../src/reel.js';
 import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
-import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS } from '../site/js/given.js';
+import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { Pause } from './limits.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
@@ -279,6 +279,11 @@ async function handleTry(req, res, context) {
     sendJson(res, 400, { error: err.message });
     return;
   }
+  // The website's own page always says where its visitor is (x-reel-place, placeHeaders in site/js/place.js; "anywhere"
+  // for Anywhere). One that says nothing runs scripts from before Your country: a tab left open across that deploy, or one
+  // a browser kept. Guessed from its browser, as for the toolbar button (whereOf), the reel answered for the UK although
+  // the visitor had chosen Spain in the bar (Olly, 16 Dec 2026), so such a page is asked to reload, which sends the choice.
+  if (!button && req.headers['x-reel-place'] === undefined) { sendJson(res, 409, { error: RELOAD_SAYS }); return; }
   try {
     // the language and the narrator asked for come in the JSON, or beside a file; a reel written again keeps its own
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);

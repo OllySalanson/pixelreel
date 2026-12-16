@@ -324,7 +324,8 @@ export function isZone(zone) {
  * the UK's nation (GB-SCT) the page sent as chosen or guessed (x-reel-place, place.js), or null for Anywhere, or, where
  * it sent none, guessed here as the page would guess it: from the browser's time zone (x-reel-zone), then the languages
  * it asks for (Accept-Language), which is all the browser's toolbar button gives (it promises to send the page's address
- * and nothing else: extension/store/listing.md). Null where nothing says. `zone` is that time zone, for the day it is
+ * and nothing else: extension/store/listing.md). Null where nothing says. A page of the website always sends one, and
+ * one that does not is asked to reload before anything is guessed (handleTry in server.mjs). `zone` is that time zone, for the day it is
  * there, or null. Nothing is looked up anywhere: it costs nothing.
  */
 export function whereOf(headers = {}) {

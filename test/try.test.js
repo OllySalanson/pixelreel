@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
-import { PAUSED_SAYS } from '../site/js/given.js';
+import { PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
@@ -1205,8 +1205,9 @@ describe('make it right here, over HTTP', () => {
   // a writer that a test is holding back is let go when the test ends, however it ends: a check that fails must not leave the rest waiting for ever
   const holding = [];
   afterEach(() => { for (const release of holding.splice(0)) release(); });
-  const ask = (about, headers = {}) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', ...headers }, body: JSON.stringify({ about }) });
-  const give = (type, body, headers = {}) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': type, origin: 'https://reels.example', ...headers }, body });
+  // the website's page always says where its visitor is (placeHeaders in site/js/place.js): Anywhere, unless a test says
+  const ask = (about, headers = {}) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', ...headers }, body: JSON.stringify({ about }) });
+  const give = (type, body, headers = {}) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': type, origin: 'https://reels.example', 'x-reel-place': 'anywhere', ...headers }, body });
 
   it('is not there at all unless the service was given a writer', async () => {
     const res = await fetch(`${localOff}/try`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"about":"tea"}' });
@@ -1303,7 +1304,7 @@ describe('make it right here, over HTTP', () => {
     assert.match(page, /<p class="watch-checked" id="watch-checked"><span class="whole">Checked on 12 December\.<\/span> From: <a href="https:\/\/www\.skysports\.com\/football-scores-fixtures" rel="nofollow noopener noreferrer">Sky Sports<\/a> and <a href="https:\/\/www\.livescore\.com\/en\/football\/\?a=1&amp;b=&lt;2&gt;" rel="nofollow noopener noreferrer">LiveScore<\/a>\.<\/p>/);
     // in the reel's own language, where it has one
     answers = [{ ...scores, checked: { on: '2026-12-12', from: checked.from.slice(0, 1) } }];
-    const french = await outcome(await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example' }, body: JSON.stringify({ about: 'les scores', language: 'french' }) }));
+    const french = await outcome(await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere' }, body: JSON.stringify({ about: 'les scores', language: 'french' }) }));
     assert.equal((await reels.reel(french.id)).scenes.at(-1).caption, 'Vérifié le 12 décembre. Source : Sky Sports.');
     // and a reel that looked nothing up says nothing of it
     answers = [scores];
@@ -1377,7 +1378,27 @@ describe('make it right here, over HTTP', () => {
     };
     assert.deepEqual(await made({ 'x-reel-place': 'GB-SCT' }), { way: 'website', place: 'GB-SCT' });
     assert.deepEqual(await made({ 'x-reel-place': 'anywhere' }), { way: 'website', place: 'unknown' }, 'Anywhere is kept as no place');
-    assert.deepEqual(await made({}), { way: 'website', place: 'unknown' }, 'nor is one guessed from where the request came from');
+    assert.deepEqual(await made({ 'x-reel-place': 'XX' }), { way: 'website', place: 'unknown' }, 'nor is one guessed from where the request came from');
+  });
+
+  // Olly chose Spain in the bar and asked how to find a lost birth certificate, and his reel was the UK's (16 Dec 2026): the
+  // page he asked from ran scripts from before Your country, which said nothing of where he was, and the service guessed
+  // the UK from his browser's languages. The choice is on the device, so only a page that sends it can be answered for it.
+  it('asks a page of the website that says nothing of where its visitor is to reload, and guesses nothing', async () => {
+    answers = [tea];
+    calls.length = 0;
+    const before = (await reels.store.list('reels')).length;
+    const old = await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'accept-language': 'en-GB,en;q=0.9' }, body: JSON.stringify({ notes: ["What do I do if I need to find a birth certificate and I can't find it?"] }) });
+    assert.equal(old.status, 409);
+    assert.deepEqual(await old.json(), { error: RELOAD_SAYS }, 'said in the box, as the old page shows any answer that is not a reel');
+    assert.equal((await reels.store.list('reels')).length, before, 'and nothing is begun, so nothing is written for the UK');
+    assert.equal(calls.length, 0, 'nor is Claude asked');
+    // reloaded, the page says Spain, chosen, whatever its browser's languages say
+    const { id } = await (await ask("What do I do if I need to find a birth certificate and I can't find it?", { 'x-reel-place': 'ES', 'accept-language': 'en-GB,en;q=0.9' })).json();
+    await server.written();
+    await reels.idle();
+    assert.equal(calls[0][0].where.place, 'ES', 'the writer is told Spain');
+    assert.deepEqual((await reels.status(id)).made, { way: 'website', place: 'ES' });
   });
 
   it('gives Claude one chance to put a reel right', async () => {
@@ -1703,7 +1724,7 @@ describe('make it right here, over HTTP', () => {
     // sent a piece at a time, so that nothing says how big it is until it is too big
     let left = PDF_MAX / (1024 * 1024) + 2;
     const pieces = new ReadableStream({ pull(send) { if (left-- > 0) send.enqueue(new Uint8Array(1024 * 1024)); else send.close(); } }, { highWaterMark: 1 });
-    const piecemeal = await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/pdf', origin: 'https://reels.example' }, body: pieces, duplex: 'half' }).catch(() => null);
+    const piecemeal = await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/pdf', origin: 'https://reels.example', 'x-reel-place': 'anywhere' }, body: pieces, duplex: 'half' }).catch(() => null);
     if (piecemeal) assert.equal(piecemeal.status, 413);
     const long = await give('application/json', JSON.stringify({ text: 'x'.repeat(TEXT_MAX + 1) }));
     assert.equal(long.status, 400);
