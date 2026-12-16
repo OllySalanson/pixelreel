@@ -4,7 +4,7 @@
 {"name":"flute","says":"a flute","words":[]}
 {"name":"recorder","says":"a recorder","words":["descant recorder"]}
 {"name":"saxophone","says":"a saxophone","words":["sax"]}
-{"name":"electric-guitar","says":"an electric guitar","words":[]}
+{"name":"electric-guitar","says":"an electric guitar","words":["guitar electric"]}
 {"name":"cello","says":"a cello","words":["violoncello"]}
 {"name":"harp","says":"a harp","words":[]}
 {"name":"clarinet","says":"a clarinet","words":[]}
@@ -16,24 +16,24 @@
 {"name":"cymbals","says":"a pair of cymbals","words":["cymbal"]}
 {"name":"metronome","says":"a metronome","words":[]}
 {"name":"music-stand","says":"a music stand","words":[]}
-{"name":"record","says":"a vinyl record","words":["vinyl","vinyl record","lp","gramophone record"]}
-{"name":"sheet-music","says":"a sheet of music","words":["music score","music sheet"]}
+{"name":"record","says":"a vinyl record","words":["vinyl","vinyl record","lp","gramophone record","phonograph record","phonograph recording","music album"]}
+{"name":"sheet-music","says":"a sheet of music","words":["music score","music sheet","musical score"]}
 {"name":"treble-clef","says":"a treble clef","words":["g clef"]}
-{"name":"crotchet","says":"a crotchet, a single music note","words":["quarter note","music note","single note"]}
-{"name":"spotlight","says":"a stage spotlight","words":["stage light","theatre light"]}
+{"name":"crotchet","says":"a crotchet, a single music note","words":["quarter note","music note","single note","musical note","musical notes"]}
+{"name":"spotlight","says":"a stage spotlight","words":["stage light","theatre light","stage spotlight"]}
 {"name":"film-camera","says":"a film camera with two reels on top","words":["movie camera","cine camera"]}
-{"name":"clapperboard","says":"a clapperboard","words":["film slate","clapper"]}
-{"name":"theatre-masks","says":"a pair of theatre masks, happy and sad","words":["comedy and tragedy masks","drama masks","theater masks"]}
-{"name":"stage-curtain","says":"a pair of red stage curtains","words":["theatre curtain","stage curtains","theater curtain"]}
+{"name":"clapperboard","says":"a clapperboard","words":["film slate","clapper","film clapperboard","film clapper"]}
+{"name":"theatre-masks","says":"a pair of theatre masks, happy and sad","words":["comedy and tragedy masks","drama masks","theater masks","masks theater","performing arts","stage mask"]}
+{"name":"stage-curtain","says":"a pair of red stage curtains","words":["theatre curtain","stage curtains","theater curtain","front curtain"]}
 {"name":"puppet","says":"a glove puppet","words":["glove puppet","hand puppet"]}
 {"name":"string-puppet","says":"a puppet on strings","words":["marionette"]}
 {"name":"ticket-booth","says":"a ticket booth","words":["box office","ticket office","ticket kiosk"]}
-{"name":"film-reel","says":"a reel of film","words":["movie reel","film spool"]}
+{"name":"film-reel","says":"a reel of film","words":["movie reel","film spool","film"]}
 {"name":"film-strip","says":"a strip of film","words":["film frames"]}
 {"name":"film-projector","says":"a film projector","words":["movie projector","cinema projector"]}
-{"name":"cinema-screen","says":"a cinema screen","words":["movie screen","big screen"]}
-{"name":"megaphone","says":"a megaphone","words":["loudhailer","bullhorn"]}
-{"name":"firework","says":"a firework bursting","words":["fireworks","firework rocket"]}
+{"name":"cinema-screen","says":"a cinema screen","words":["movie screen","big screen","stage screen","giant screen","film screen"]}
+{"name":"megaphone","says":"a megaphone","words":["loudhailer","bullhorn","acoustic megaphone"]}
+{"name":"firework","says":"a firework bursting","words":["fireworks","firework rocket","firecracker"]}
 {"name":"grand-piano","says":"a grand piano","words":[]}
 {"name":"double-bass","says":"a double bass","words":["upright bass","contrabass"]}
 {"name":"french-horn","says":"a French horn","words":[]}
@@ -65,17 +65,17 @@
 {"name":"taiko-drum","says":"a Japanese taiko drum on its stand","words":["taiko","japanese drum"]}
 {"name":"dhol","says":"a dhol, a two-headed drum on a strap","words":["dhol drum","bhangra drum"]}
 {"name":"singing-bowl","says":"a singing bowl with its striker","words":["tibetan bowl","himalayan bowl"]}
-{"name":"pipe-organ","says":"a pipe organ","words":["church organ"]}
+{"name":"pipe-organ","says":"a pipe organ","words":["church organ","organ"]}
 {"name":"drumsticks","says":"a pair of drumsticks","words":[]}
 {"name":"violin-bow","says":"a violin bow","words":[]}
 {"name":"guitar-pick","says":"a guitar pick","words":["plectrum"]}
-{"name":"conductors-baton","says":"a conductor's baton","words":["conducting baton"]}
+{"name":"conductors-baton","says":"a conductor's baton","words":["conducting baton","baton"]}
 {"name":"tuning-fork","says":"a tuning fork","words":[]}
 {"name":"bass-clef","says":"a bass clef","words":["f clef"]}
-{"name":"compact-disc","says":"a compact disc","words":["cd"]}
+{"name":"compact-disc","says":"a compact disc","words":["cd","optical disk","dvd","dvd disc","digital versatile disc","digital video disc"]}
 {"name":"cassette-tape","says":"a cassette tape","words":["cassette","audio cassette"]}
 {"name":"jukebox","says":"a jukebox","words":[]}
-{"name":"mixing-desk","says":"a sound mixing desk","words":["sound desk","mixing console"]}
+{"name":"mixing-desk","says":"a sound mixing desk","words":["sound desk","mixing console","dj mixer","dj mixing desk","disc jockey mixer"]}
 {"name":"dj-decks","says":"a set of DJ decks","words":["turntables","dj turntables"]}
 {"name":"music-box","says":"a music box with its handle","words":["musical box"]}
 {"name":"guitar-amp","says":"a guitar amplifier","words":["amplifier","amp"]}
@@ -87,15 +87,57 @@
 {"name":"theatre-seat","says":"a folding theatre seat","words":["cinema seat","theater seat"]}
 {"name":"red-carpet","says":"a red carpet between rope posts","words":[]}
 {"name":"opera-glasses","says":"a pair of opera glasses","words":["theatre binoculars"]}
-{"name":"ballet-shoes","says":"a pair of ballet shoes","words":["ballet slippers","pointe shoes"]}
-{"name":"magic-wand","says":"a magic wand","words":["wand","magicians wand"]}
+{"name":"ballet-shoes","says":"a pair of ballet shoes","words":["ballet slippers","pointe shoes","ballerina shoes"]}
+{"name":"magic-wand","says":"a magic wand","words":["wand","magicians wand","crystal wand","fairy wand","wand sparkles","star wand"]}
 {"name":"rabbit-in-hat","says":"a rabbit in a magician's top hat","words":["magicians hat","magic hat"]}
 {"name":"trapeze","says":"a circus trapeze","words":[]}
 {"name":"dressing-room-mirror","says":"a dressing room mirror ringed with bulbs","words":["make up mirror","vanity mirror"]}
 {"name":"carnival-mask","says":"a carnival mask for the eyes","words":["masquerade mask","venetian mask"]}
 {"name":"green-screen","says":"a green screen for filming","words":["chroma key screen"]}
-{"name":"boom-microphone","says":"a boom microphone on a pole","words":["boom mic"]}
+{"name":"boom-microphone","says":"a boom microphone on a pole","words":["boom mic","microphone boom"]}
 {"name":"storyboard","says":"a storyboard of sketched scenes","words":[]}
 {"name":"lighting-rig","says":"a stage lighting rig","words":["stage lights","lighting truss"]}
 {"name":"sparkler","says":"a lit sparkler","words":[]}
 {"name":"dragon-puppet","says":"a dancing dragon puppet carried on poles","words":["dancing dragon","dragon dance puppet"]}
+{"name":"album-cover","says":"a square picture from the front of a music album","words":["album art","album artwork"]}
+{"name":"ballet-barre","says":"a long rail that ballet dancers hold","words":["barre"]}
+{"name":"bass-guitar","says":"a long-necked electric guitar with four thick strings","words":["bass","electric bass","electric bass guitar"]}
+{"name":"bugle","says":"a small brass horn with no buttons","words":["bugle call"]}
+{"name":"choir-robe","says":"a long loose gown with a collar worn for singing in a choir","words":["choir gown","choral robe"]}
+{"name":"conga-drum","says":"a tall narrow wooden drum played with the hands","words":["conga","tumbadora"]}
+{"name":"cornet","says":"a short brass horn like a small trumpet","words":[]}
+{"name":"cowbell","says":"a metal bell that hangs from a cow's neck","words":[]}
+{"name":"dance-floor","says":"a floor of bright coloured squares for dancing on","words":["disco floor"]}
+{"name":"devil-mask","says":"a red devil mask with horns","words":[]}
+{"name":"drum-machine","says":"a box with rows of buttons that makes drum beats","words":["beat machine","rhythm machine"]}
+{"name":"drum-pad","says":"a flat box of square rubber pads you tap to make drum sounds","words":["pad controller","beat pad"]}
+{"name":"film-poster","says":"a tall poster with a picture and title advertising a film","words":["movie poster","cinema poster"]}
+{"name":"glitterball-trophy","says":"a trophy topped with a sparkly mirrored ball","words":["mirrorball trophy","disco ball trophy"]}
+{"name":"gramophone-trophy","says":"a golden trophy shaped like an old record player with a horn","words":["golden gramophone","gramophone award"]}
+{"name":"guitar-string","says":"a thin coiled wire with a little ring on the end for a guitar","words":[]}
+{"name":"hand-bell","says":"a brass bell with a wooden handle to ring by hand","words":[]}
+{"name":"harmonium","says":"a small wooden box organ with keys and bellows","words":["pump organ","reed organ"]}
+{"name":"harpsichord","says":"an old keyboard instrument shaped like a small piano","words":[]}
+{"name":"hunting-horn","says":"a curved horn blown on a hunt","words":[]}
+{"name":"hymn-book","says":"a closed book with a cross and a music note on the cover","words":["hymnal","book of hymns"]}
+{"name":"lighting-desk","says":"a desk of sliders and buttons that works stage lights","words":["lighting board","lighting console","light board"]}
+{"name":"marimba","says":"a row of wooden bars over tubes, hit with mallets","words":[]}
+{"name":"microphone-stand","says":"a microphone on a tall stand","words":["mic stand","mike stand"]}
+{"name":"music-stave","says":"some five straight lines that music notes are written on","words":["stave","staff","musical stave","musical staff","music staff"]}
+{"name":"oboe","says":"a long black woodwind pipe with silver keys","words":[]}
+{"name":"organ-pipe","says":"a tall metal tube with a slot that sounds a note in an organ","words":["pipe organ pipe"]}
+{"name":"oud","says":"a pear-shaped wooden string instrument with a short bent neck","words":["ud","arabic lute"]}
+{"name":"piano-key","says":"a long white key from a piano with black keys beside it","words":["piano keys","ivories"]}
+{"name":"piano-stool","says":"a padded seat for playing the piano","words":["music stool","piano bench"]}
+{"name":"quaver","says":"a music note with a little flag on its stem","words":["double quaver","eighth note"]}
+{"name":"record-sleeve","says":"a square card cover with a black record peeping out","words":["record cover","vinyl sleeve","record jacket"]}
+{"name":"script","says":"some pages with the lines for a play","words":["screenplay"]}
+{"name":"shofar","says":"a curly ram's horn that is blown like a trumpet","words":["ram horn trumpet"]}
+{"name":"song-sheet","says":"a page of song words with music notes","words":["lyric sheet"]}
+{"name":"sousaphone","says":"a huge brass horn that wraps around the player","words":[]}
+{"name":"stage","says":"a wooden stage with red curtains","words":["theatre stage"]}
+{"name":"studio-light","says":"a bright lamp on a tall stand for taking photos","words":["photo light","studio lamp","photography light"]}
+{"name":"synthesiser","says":"an electronic keyboard covered in knobs and sliders","words":["synthesizer","synth"]}
+{"name":"tightrope","says":"a thin rope stretched high between two posts","words":["high wire"]}
+{"name":"viola","says":"a stringed instrument like a big violin, with a bow","words":[]}
+{"name":"vuvuzela","says":"a long plastic horn blown at football matches","words":["vuvuzelas"]}

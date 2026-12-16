@@ -1,17 +1,17 @@
 {"name":"wind-turbine","says":"a wind turbine with three blades","words":["wind generator","wind power turbine"]}
-{"name":"solar-panel","says":"a solar panel tilted to the sun","words":["solar cell panel","pv panel","photovoltaic panel","solar module"]}
+{"name":"solar-panel","says":"a solar panel tilted to the sun","words":["solar cell panel","pv panel","photovoltaic panel","solar module","solar array","solar power","solar thermal collector"]}
 {"name":"pylon","says":"an electricity pylon carrying power lines","words":["electricity pylon","power pylon","transmission tower","power line tower"]}
-{"name":"power-station","says":"a power station with tall chimneys","words":["power plant","electricity station","generating station"]}
+{"name":"power-station","says":"a power station with tall chimneys","words":["power plant","electricity station","generating station","coal power station"]}
 {"name":"cooling-tower","says":"a wide cooling tower with steam rising","words":["power station cooling tower","steam tower"]}
-{"name":"oil-rig","says":"an oil rig standing in the sea","words":["oil platform","offshore rig","drilling platform","gas rig"]}
+{"name":"oil-rig","says":"an oil rig standing in the sea","words":["oil platform","offshore rig","drilling platform","gas rig","offshore platform"]}
 {"name":"gas-flame","says":"a ring of blue gas flame from a hob","words":["gas hob flame","blue flame","gas ring","gas burner flame"]}
 {"name":"heat-pump","says":"a heat pump: a box with a big fan, outside a house","words":["air source heat pump","heat pump unit"]}
-{"name":"hot-water-tank","says":"a hot water tank in its insulating jacket","words":["hot water cylinder","immersion tank","water cylinder","immersion heater tank"]}
+{"name":"hot-water-tank","says":"a hot water tank in its insulating jacket","words":["hot water cylinder","immersion tank","water cylinder","immersion heater tank","water heater"]}
 {"name":"thermostat","says":"a heating thermostat dial on a wall","words":["room thermostat","heating dial","heating thermostat","temperature control"]}
 {"name":"smart-meter","says":"a smart meter display showing energy use","words":["in home display","energy monitor","smart meter display","smart energy meter"]}
 {"name":"fuse-box","says":"a fuse box with a row of switches","words":["consumer unit","fuseboard","breaker box","electrical panel"]}
 {"name":"light-switch","says":"a light switch on a wall","words":["wall switch","switch","rocker switch"]}
-{"name":"pipe","says":"a length of copper pipe with a bend","words":["water pipe","copper pipe","pipework","plumbing pipe"]}
+{"name":"pipe","says":"a length of copper pipe with a bend","words":["water pipe","copper pipe","pipework","plumbing pipe","lead pipe","piping","straight pipe","water tube"]}
 {"name":"stopcock","says":"a stopcock: the tap that shuts off the water","words":["stop tap","stop valve","mains water tap","water shut off valve"]}
 {"name":"water-tower","says":"a water tower on tall legs","words":["water tank tower","elevated water tank"]}
 {"name":"drain","says":"a drain grate in the ground","words":["drain cover","road drain","storm drain","drain grate"]}
@@ -25,11 +25,11 @@
 {"name":"fuse","says":"a small plug fuse","words":["plug fuse","cartridge fuse","electrical fuse"]}
 {"name":"circuit-breaker","says":"a circuit breaker switch from a fuse box","words":["trip switch","mcb","rcd"]}
 {"name":"open-plug","says":"a plug opened to show its three wires and its fuse","words":["plug wiring","inside a plug","wiring a plug","wired plug"]}
-{"name":"electric-cable","says":"an electric cable cut to show its three coloured wires","words":["mains cable","electrical cable","flex","three core cable","electric wire"]}
+{"name":"electric-cable","says":"an electric cable cut to show its three coloured wires","words":["mains cable","electrical cable","flex","three core cable","electric wire","power cord","power lead"]}
 {"name":"nuclear-power-station","says":"a nuclear power station with a domed reactor","words":["nuclear plant","nuclear power plant","atomic power station","nuclear station"]}
 {"name":"substation","says":"an electricity substation behind a fence","words":["electrical substation","electricity substation","transformer station"]}
 {"name":"transformer","says":"an electricity transformer with cooling fins","words":["electrical transformer","power transformer","pole transformer"]}
-{"name":"generator","says":"a portable generator that makes electricity","words":["electricity generator","backup generator","portable generator","diesel generator"]}
+{"name":"generator","says":"a portable generator that makes electricity","words":["electricity generator","backup generator","portable generator","diesel generator","power generator","electric generator"]}
 {"name":"turbine","says":"a turbine: a wheel of curved blades on a shaft","words":["steam turbine","turbine wheel","turbine blades","water turbine"]}
 {"name":"solar-roof","says":"a house roof covered in solar panels","words":["rooftop solar","solar panels on a roof","roof solar panels","solar roof panels"]}
 {"name":"solar-farm","says":"a solar farm: rows of solar panels in a field","words":["solar park","solar field","field of solar panels","solar power station"]}
@@ -43,7 +43,7 @@
 {"name":"pipe-lagging","says":"a pipe wrapped in foam lagging","words":["pipe insulation","lagged pipe","foam pipe cover","lagging"]}
 {"name":"energy-saving-bulb","says":"an energy-saving light bulb with a spiral tube","words":["cfl bulb","low energy bulb","compact fluorescent bulb","spiral bulb"]}
 {"name":"led-bulb","says":"an LED light bulb","words":["led light bulb","led lamp"]}
-{"name":"electric-heater","says":"a plug-in electric heater glowing orange","words":["fan heater","portable heater","space heater","plug in heater","electric fire"]}
+{"name":"electric-heater","says":"a plug-in electric heater glowing orange","words":["fan heater","portable heater","space heater","plug in heater","electric fire","heater"]}
 {"name":"storage-heater","says":"a night storage heater on a wall","words":["night storage heater","electric storage heater","storage radiator"]}
 {"name":"gas-fire","says":"a gas fire glowing in a living room wall","words":["gas fireplace","gas heater","living room gas fire"]}
 {"name":"underfloor-heating","says":"a floor cut away to show its heating pipes","words":["floor heating","underfloor pipes","heated floor"]}
@@ -63,7 +63,7 @@
 {"name":"dripping-tap","says":"a tap with a drip falling from it","words":["leaking tap","leaky tap","dripping faucet","leaky faucet"]}
 {"name":"limescale","says":"a tap crusted with white limescale","words":["hard water scale","kettle scale","furred up tap"]}
 {"name":"ballcock","says":"a ballcock: the float and arm inside a toilet cistern","words":["float valve","ball valve","cistern float","ball float"]}
-{"name":"water-tank","says":"a cold water tank from a loft","words":["cold water tank","loft tank","header tank","storage tank"]}
+{"name":"water-tank","says":"a cold water tank from a loft","words":["cold water tank","loft tank","header tank","storage tank","steel tank"]}
 {"name":"drainpipe","says":"a drainpipe down a wall","words":["downpipe","rainwater pipe","downspout"]}
 {"name":"manhole-cover","says":"a round manhole cover in the road","words":["manhole","inspection cover","sewer cover","drain lid"]}
 {"name":"sewer","says":"a sewer pipe under the street","words":["sewer pipe","sewer tunnel","sewage pipe","sewerage"]}
@@ -77,7 +77,7 @@
 {"name":"pipeline","says":"a big pipeline on supports","words":["gas pipeline","oil pipeline","gas main"]}
 {"name":"drilling-rig","says":"a drilling rig with a tall derrick","words":["derrick","drill rig","oil derrick","gas drilling rig","fracking rig"]}
 {"name":"gas-holder","says":"a round gas holder in its metal frame","words":["gasometer","gas storage tank"]}
-{"name":"coal","says":"a heap of black coal","words":["lump of coal","coal lumps","pile of coal","coals"]}
+{"name":"coal","says":"a heap of black coal","words":["lump of coal","coal lumps","pile of coal","coals","coal pile"]}
 {"name":"log-pile","says":"a stack of firewood logs","words":["firewood","woodpile","stack of logs"]}
 {"name":"nuclear-reactor","says":"a nuclear reactor cut open to show its glowing core","words":["reactor","reactor core","atomic reactor","reactor vessel"]}
 {"name":"fuel-rod","says":"a bundle of nuclear fuel rods","words":["nuclear fuel rod","uranium rod","fuel rods","nuclear fuel"]}
@@ -88,3 +88,17 @@
 {"name":"grid-battery","says":"a row of big battery containers storing electricity for the grid","words":["battery storage site","grid storage","battery farm","grid scale battery"]}
 {"name":"timer-plug","says":"a plug-in timer switch with a dial","words":["timer switch","socket timer","plug in timer","timer socket"]}
 {"name":"dimmer-switch","says":"a dimmer switch with a round knob","words":["dimmer","light dimmer","dimmer knob"]}
+{"name":"backup-battery","says":"a box-shaped battery with a plug for when power goes off","words":["battery backup"]}
+{"name":"charging-battery","says":"a battery filling up with a lightning bolt on it","words":["battery charging"]}
+{"name":"earth-wire","says":"a wire with green and yellow stripes","words":["ground wire"]}
+{"name":"embers","says":"some glowing orange bits left from a fire","words":["burning embers"]}
+{"name":"fireball","says":"a ball of fire with a flaming tail","words":[]}
+{"name":"flame","says":"a soft flickering orange and yellow flame","words":["fluffy flame"]}
+{"name":"furnace","says":"a very hot oven with a fire glowing inside","words":[]}
+{"name":"gas-pipe","says":"a yellow pipe with a valve and a little flame sign","words":["gas line"]}
+{"name":"green-energy","says":"a green leaf with a lightning bolt for clean power","words":["green power"]}
+{"name":"live-wire","says":"a brown wire with a bare end giving off sparks","words":[]}
+{"name":"low-battery","says":"a nearly empty battery with one red bar","words":["battery low"]}
+{"name":"power-line","says":"wires strung between tall poles","words":["power cable","electricity line","overhead line"]}
+{"name":"steam-pipe","says":"a metal pipe with puffs of white steam","words":[]}
+{"name":"uranium-pellet","says":"a small dark metal cylinder with a green glow","words":["fuel pellet"]}

@@ -4,23 +4,23 @@
 {"name":"right-arrow","says":"an arrow pointing right","words":["arrow right","forward arrow"]}
 {"name":"plus-sign","says":"a plus sign","words":["plus","add sign","addition sign"]}
 {"name":"minus-sign","says":"a minus sign","words":["minus","subtract sign","take away sign"]}
-{"name":"equals-sign","says":"an equals sign","words":["equals","equal sign"]}
+{"name":"equals-sign","says":"an equals sign","words":["equals","equal sign","heavy equals sign"]}
 {"name":"percent-sign","says":"a percent sign","words":["percent","percentage sign"]}
-{"name":"pie-chart","says":"a pie chart","words":["pie graph"]}
-{"name":"rising-line","says":"a graph line going up","words":["line going up","line graph","upward trend","rising graph"]}
-{"name":"falling-line","says":"a graph line going down","words":["line going down","downward trend","falling graph"]}
-{"name":"recycling-sign","says":"the recycling sign of three arrows","words":["recycle sign","recycling symbol","recycling arrows"]}
-{"name":"no-entry-sign","says":"a no entry sign","words":["no entry"]}
-{"name":"target","says":"a target with a bullseye","words":["bullseye","archery target"]}
+{"name":"pie-chart","says":"a pie chart","words":["pie graph","chart pie"]}
+{"name":"rising-line","says":"a graph line going up","words":["line going up","line graph","upward trend","rising graph","chart increasing","chart increasing with yen","price chart","curve graph"]}
+{"name":"falling-line","says":"a graph line going down","words":["line going down","downward trend","falling graph","chart decreasing"]}
+{"name":"recycling-sign","says":"the recycling sign of three arrows","words":["recycle sign","recycling symbol","recycling arrows","recycle"]}
+{"name":"no-entry-sign","says":"a no entry sign","words":["no entry","prohibited","blocked sign"]}
+{"name":"target","says":"a target with a bullseye","words":["bullseye","archery target","target arrows","target poster","target shot","target mark"]}
 {"name":"thought-bubble","says":"a thought bubble","words":["thinking bubble","thought cloud"]}
 {"name":"thumbs-up","says":"a thumbs up","words":["thumb up"]}
 {"name":"thumbs-down","says":"a thumbs down","words":["thumb down"]}
 {"name":"handshake","says":"a handshake","words":["shaking hands"]}
 {"name":"peace-dove","says":"a dove with an olive branch","words":["dove of peace"]}
 {"name":"rosette","says":"a prize rosette","words":["award ribbon","medal ribbon","prize ribbon"]}
-{"name":"footprint","says":"a bare footprint","words":["footprints"]}
+{"name":"footprint","says":"a bare footprint","words":["footprints","boot prints","footsteps"]}
 {"name":"fingerprint","says":"a fingerprint","words":["thumbprint"]}
-{"name":"jigsaw","says":"a jigsaw of four pieces fitted together","words":["jigsaw puzzle"]}
+{"name":"jigsaw","says":"a jigsaw of four pieces fitted together","words":["jigsaw puzzle","puzzle"]}
 {"name":"globe-grid","says":"a globe of grid lines, the sign for the internet","words":["internet sign","internet globe","web globe","wireframe globe"]}
 {"name":"snowflake","says":"a snowflake","words":["snow crystal"]}
 {"name":"spiral","says":"a spiral","words":["swirl"]}
@@ -33,24 +33,24 @@
 {"name":"rectangle","says":"a rectangle","words":["oblong"]}
 {"name":"two-way-arrow","says":"an arrow pointing both ways","words":["double arrow","double headed arrow","both ways arrow"]}
 {"name":"circular-arrows","says":"a pair of arrows chasing round in a circle","words":["cycle arrows","loop arrows","refresh sign"]}
-{"name":"curved-arrow","says":"an arrow curving round to go back","words":["u turn arrow","return arrow","turn arrow"]}
+{"name":"curved-arrow","says":"an arrow curving round to go back","words":["u turn arrow","return arrow","turn arrow","right arrow curving down","right arrow curving left","right arrow curving up"]}
 {"name":"split-arrow","says":"an arrow splitting two ways","words":["forked arrow","branching arrow"]}
 {"name":"divide-sign","says":"a divide sign","words":["divide","division sign"]}
-{"name":"exclamation-mark","says":"an exclamation mark","words":["exclamation point"]}
+{"name":"exclamation-mark","says":"an exclamation mark","words":["exclamation point","red exclamation mark","white exclamation mark"]}
 {"name":"pound-sign","says":"a pound sign","words":["pound symbol","pounds"]}
-{"name":"dollar-sign","says":"a dollar sign","words":["dollar symbol","dollars"]}
+{"name":"dollar-sign","says":"a dollar sign","words":["dollar symbol","dollars","heavy dollar sign"]}
 {"name":"euro-sign","says":"a euro sign","words":["euro symbol","euros"]}
-{"name":"stop-sign","says":"a stop sign","words":[]}
+{"name":"stop-sign","says":"a stop sign","words":["stop"]}
 {"name":"not-allowed-sign","says":"a red circle with a line through it","words":["no sign","banned sign","prohibited sign","forbidden sign"]}
 {"name":"checklist","says":"a checklist with ticks","words":["tick list","to do list"]}
-{"name":"tick-box","says":"a ticked box","words":["ticked box","checkbox"]}
+{"name":"tick-box","says":"a ticked box","words":["ticked box","checkbox","check box with check"]}
 {"name":"five-stars","says":"a row of five stars","words":["star rating","five star rating"]}
 {"name":"timeline","says":"a timeline with dots along it","words":[]}
 {"name":"flow-chart","says":"a flow chart of boxes and arrows","words":["flow diagram"]}
 {"name":"venn-diagram","says":"a Venn diagram of two circles","words":["overlapping circles"]}
 {"name":"family-tree","says":"a family tree of boxes","words":["tree diagram"]}
 {"name":"network","says":"a network of dots joined by lines","words":["network diagram","nodes and links"]}
-{"name":"happy-face","says":"a happy face","words":["smiley","smiley face"]}
+{"name":"happy-face","says":"a happy face","words":["smiley","smiley face","smiling face","emoji","emoticon"]}
 {"name":"sad-face","says":"a sad face","words":["unhappy face"]}
 {"name":"angry-face","says":"an angry face","words":["cross face"]}
 {"name":"worried-face","says":"a worried face","words":["anxious face","nervous face"]}
@@ -69,27 +69,173 @@
 {"name":"zigzag","says":"a zigzag line","words":[]}
 {"name":"infinity-sign","says":"an infinity sign","words":["infinity","infinity symbol"]}
 {"name":"hashtag","says":"a hash sign","words":["hash","hash sign","number sign"]}
-{"name":"at-sign","says":"an at sign","words":["at symbol"]}
-{"name":"fire-exit-sign","says":"a green fire exit sign","words":["exit sign","emergency exit sign","fire exit"]}
-{"name":"toilet-sign","says":"a toilets sign","words":["toilets sign","restroom sign","wc sign","loo sign"]}
-{"name":"wheelchair-sign","says":"a wheelchair access sign","words":["disabled sign","accessibility sign","access sign"]}
-{"name":"info-sign","says":"an information sign, an i in a circle","words":["information sign","info"]}
+{"name":"at-sign","says":"an at sign","words":["at symbol","at"]}
+{"name":"fire-exit-sign","says":"a green fire exit sign","words":["exit sign","emergency exit sign","fire exit","exit"]}
+{"name":"toilet-sign","says":"a toilets sign","words":["toilets sign","restroom sign","wc sign","loo sign","men s room"]}
+{"name":"wheelchair-sign","says":"a wheelchair access sign","words":["disabled sign","accessibility sign","access sign","wheelchair symbol"]}
+{"name":"info-sign","says":"an information sign, an i in a circle","words":["information sign","info","information"]}
 {"name":"first-aid-sign","says":"a first aid sign, a white cross on green","words":["first aid cross"]}
-{"name":"radiation-sign","says":"a radiation warning sign","words":["radioactive sign","nuclear sign","radiation symbol"]}
-{"name":"skull-and-crossbones","says":"a skull and crossbones","words":["poison sign","toxic sign"]}
+{"name":"radiation-sign","says":"a radiation warning sign","words":["radioactive sign","nuclear sign","radiation symbol","nuclear","radiation","radiations","radioactive"]}
+{"name":"skull-and-crossbones","says":"a skull and crossbones","words":["poison sign","toxic sign","pirate skull","skull crossbones","skull crossed bones"]}
 {"name":"no-smoking-sign","says":"a no smoking sign","words":["no smoking"]}
 {"name":"placard","says":"a protest placard on a stick","words":["protest sign","picket sign","protest banner"]}
-{"name":"peace-sign","says":"a peace sign","words":["peace symbol"]}
+{"name":"peace-sign","says":"a peace sign","words":["peace symbol","peace"]}
 {"name":"scales-of-justice","says":"the scales of justice","words":["justice scales"]}
-{"name":"female-sign","says":"the sign for female","words":["female symbol","venus sign"]}
-{"name":"male-sign","says":"the sign for male","words":["male symbol","mars sign"]}
+{"name":"female-sign","says":"the sign for female","words":["female symbol","venus sign","gender female"]}
+{"name":"male-sign","says":"the sign for male","words":["male symbol","mars sign","gender male","male"]}
 {"name":"rainbow-flag","says":"a rainbow flag","words":["pride flag"]}
 {"name":"broken-chain","says":"a broken chain","words":["snapped chain"]}
 {"name":"qr-code","says":"a QR code","words":["qr"]}
 {"name":"compass-rose","says":"a compass rose showing north, south, east and west","words":["north arrow","compass points"]}
 {"name":"christian-cross","says":"a Christian cross","words":["latin cross"]}
 {"name":"crescent-and-star","says":"a crescent moon and star","words":["star and crescent","islamic crescent"]}
-{"name":"star-of-david","says":"a Star of David","words":["jewish star","magen david"]}
+{"name":"star-of-david","says":"a Star of David","words":["jewish star","magen david","of david"]}
 {"name":"om-symbol","says":"an Om symbol","words":["om","aum","om sign"]}
 {"name":"dharma-wheel","says":"a dharma wheel with eight spokes","words":["wheel of dharma","dharmachakra","buddhist wheel"]}
-{"name":"khanda","says":"a Khanda, the Sikh symbol","words":["sikh symbol"]}
+{"name":"khanda","says":"a Khanda, the Sikh symbol","words":["sikh symbol","khanda symbol"]}
+{"name":"age-rating-sign","says":"a round sign with a number showing how old you must be","words":["age rating symbol","age certificate","age restriction sign"]}
+{"name":"all-seeing-eye","says":"an eye inside a triangle with rays of light around it","words":["eye of providence"]}
+{"name":"amber-light","says":"a traffic light with the orange middle lamp lit","words":["traffic lights orange","amber traffic light","orange light","yellow light"]}
+{"name":"and-sign","says":"a curly sign that means and","words":["ampersand","and symbol"]}
+{"name":"ankh","says":"a gold cross with a loop on top","words":["key of life","egyptian cross"]}
+{"name":"apostrophe","says":"a small curved mark that sits high up between letters","words":[]}
+{"name":"aquarius-sign","says":"a star sign made of two wavy lines","words":["aquarius","zodiac aquarius","aquarius symbol"]}
+{"name":"area-chart","says":"a chart with coloured hills filled in under the lines","words":["chart area","area graph"]}
+{"name":"aries-sign","says":"a star sign shaped like a ram's curled horns","words":["aries","zodiac aries","aries symbol"]}
+{"name":"arrivals-sign","says":"a sign with a plane coming down to land","words":["airplane arrival","aeroplane arrival","arrivals"]}
+{"name":"awareness-ribbon","says":"a short ribbon crossed over into a loop","words":["reminder ribbon"]}
+{"name":"baby-sign","says":"a square sign with a little baby on it","words":["baby symbol"]}
+{"name":"baggage-sign","says":"a sign with a suitcase showing where to collect bags","words":["baggage claim","luggage claim sign"]}
+{"name":"banner","says":"a long cloth flag hanging from a pole with a ragged end","words":["knight banner","tattered banner"]}
+{"name":"biohazard-sign","says":"a yellow sign with three black curved hooks around a ring","words":["biohazard","biohazard symbol"]}
+{"name":"black-flag","says":"a plain black flag waving on a pole","words":[]}
+{"name":"blue-badge","says":"a blue parking card with a wheelchair sign","words":["disabled parking badge","blue badge permit","disabled parking permit"]}
+{"name":"blue-flag","says":"a blue flag waving on a pole","words":[]}
+{"name":"blue-ribbon","says":"a blue rosette with two ribbon tails","words":["blue rosette"]}
+{"name":"bluetooth-symbol","says":"a white pointed rune on a blue oval","words":["bluetooth sign","bluetooth logo","bluetooth icon"]}
+{"name":"bubble-chart","says":"a chart with round bubbles of different sizes","words":["chart bubble","bubble graph"]}
+{"name":"campsite-sign","says":"a sign with a tent on it","words":["camping sign","campground sign"]}
+{"name":"cancer-sign","says":"a star sign like two curls turned round each other","words":["zodiac cancer"]}
+{"name":"capricorn-sign","says":"a square star sign button with the looping Capricorn mark","words":["zodiac capricorn","capricorn symbol","capricorn"]}
+{"name":"cash-machine-sign","says":"a sign with the letters ATM and a bank card","words":["atm sign","cashpoint sign"]}
+{"name":"chevron","says":"some thick V-shaped stripes one above another","words":["chevrons"]}
+{"name":"church-symbol","says":"a map mark of a cross on a small black shape","words":["church map symbol"]}
+{"name":"cinema-sign","says":"a lit-up sign with bulbs and a film reel","words":["movie theater sign","movie theatre sign"]}
+{"name":"claw-marks","says":"some long ragged scratches side by side","words":["claw slashes","claw scratches"]}
+{"name":"clubs-symbol","says":"a black shape like three round leaves on a stalk","words":["card clubs","club suit","clubs","club symbol"]}
+{"name":"comma","says":"a small dot with a curly tail that sits low on a line","words":[]}
+{"name":"cone","says":"a solid shape with a round base and a pointed top","words":[]}
+{"name":"copyright-symbol","says":"a letter C inside a circle","words":["copyright","copyright sign"]}
+{"name":"crossbones","says":"some two white bones crossed in an X shape","words":["crossed bones"]}
+{"name":"crossed-swords","says":"some two swords crossed in an X shape","words":["crossed sabres","swords emblem","crossed sabers"]}
+{"name":"crosshairs","says":"a circle with two crossing lines for taking aim","words":["reticule","reticle"]}
+{"name":"crossing-sign","says":"a sign with a person walking over black and white stripes","words":["crosswalk sign","pedestrian crossing sign","zebra crossing sign"]}
+{"name":"crucifix","says":"a wooden cross with the figure of Jesus on it","words":[]}
+{"name":"danger-sign","says":"a warning sign with a skull and crossed bones","words":["skull symbol","skull sign","hazard sign"]}
+{"name":"deaf-sign","says":"a sign with an ear crossed by a slanted line","words":["hearing disabled","deaf symbol"]}
+{"name":"departures-sign","says":"a sign with a plane taking off","words":["airplane departure","aeroplane departure","departures"]}
+{"name":"diamonds-symbol","says":"a red pointed diamond shape from playing cards","words":["card diamonds","diamond suit"]}
+{"name":"diversion-sign","says":"a yellow sign with an arrow showing another way round","words":["detour","detour sign"]}
+{"name":"donut-chart","says":"a ring split into coloured parts","words":["chart donut","doughnut chart","ring chart"]}
+{"name":"drinking-water-sign","says":"a blue sign with a tap filling a glass","words":["potable water","potable water sign"]}
+{"name":"electricity-sign","says":"a yellow triangle with a black bolt for electricity","words":["lightning sign","high voltage sign","electric shock sign","electrical hazard sign","high voltage"]}
+{"name":"engine-warning-light","says":"an orange engine shape lit up on a car dashboard","words":["check engine light","engine light","engine management light"]}
+{"name":"error-sign","says":"a red circle with a white cross to show something went wrong","words":["error symbol","error icon"]}
+{"name":"explosive-sign","says":"a warning sign with a bursting explosion","words":["explosive materials","explosives sign"]}
+{"name":"fallout-shelter-sign","says":"a yellow sign with three black triangles in a circle","words":["fallout shelter"]}
+{"name":"fleur-de-lis","says":"a gold lily shape with three petals tied by a band","words":["fleur de lys"]}
+{"name":"fragile-sign","says":"a box label with a cracked wine glass, meaning handle with care","words":["fragile label","fragile sticker","fragile symbol"]}
+{"name":"full-stop","says":"a big round dot that ends a sentence","words":["period"]}
+{"name":"gantt-chart","says":"a chart of bars stepping along a timeline","words":["chart gantt"]}
+{"name":"gemini-sign","says":"a star sign like two upright posts joined top and bottom","words":["gemini","zodiac gemini","gemini symbol"]}
+{"name":"green-light","says":"a traffic light with the green bottom lamp lit","words":["traffic lights green","green traffic light"]}
+{"name":"grid","says":"some straight lines crossing to make rows of squares","words":["gridlines"]}
+{"name":"halal-sign","says":"a green round badge with the word halal in Arabic","words":["halal symbol","halal logo","halal mark"]}
+{"name":"half-mast-flag","says":"a flag flying halfway down its pole","words":["half staff flag","flag at half mast"]}
+{"name":"hammer-and-sickle","says":"a hammer crossed with a curved sickle","words":["hammer sickle"]}
+{"name":"hamsa","says":"a hand-shaped charm with an eye in the palm","words":["hamsa hand","hand of fatima"]}
+{"name":"hanging-sign","says":"a blank board hanging by two chains from a bracket","words":[]}
+{"name":"hearts-symbol","says":"a red heart with a small white shine for the card suit","words":["card hearts","hearts suit","card heart","heart suit"]}
+{"name":"histogram","says":"a chart of tall bars touching side by side","words":["chart histogram"]}
+{"name":"hot-surface-sign","says":"a yellow triangle with wavy heat lines over a flat surface","words":["hot surface","hot surface warning"]}
+{"name":"kiss-mark","says":"a red lipstick print of a pair of lips","words":["lipstick mark","lipstick kiss","kiss print"]}
+{"name":"ladies-toilet-sign","says":"a sign with a figure of a woman in a dress","words":["women s room","ladies room sign","womens toilet sign","womens restroom sign"]}
+{"name":"laser-warning-sign","says":"a yellow triangle with a bursting beam of light","words":["laser warning","laser sign"]}
+{"name":"laughing-face","says":"a yellow face laughing with a wide open mouth","words":["laughing emoji","laugh face"]}
+{"name":"left-luggage-sign","says":"a sign with a suitcase inside a locker and a key","words":["left luggage","baggage storage sign"]}
+{"name":"leo-sign","says":"a star sign like a loop with a long curly tail","words":["leo","zodiac leo","leo symbol"]}
+{"name":"less-than-sign","says":"a pointed sign opening to the right that means less than","words":["less than","less than symbol"]}
+{"name":"libra-sign","says":"a star sign like a setting sun over a straight line","words":["libra","zodiac libra","libra symbol"]}
+{"name":"litter-sign","says":"a sign with a person dropping rubbish into a bin","words":["litter in bin sign","use the bin sign"]}
+{"name":"lollipop-sign","says":"a round stop sign on a tall pole held by a crossing patrol","words":["stop sign lollipop","lollipop stick sign"]}
+{"name":"medical-symbol","says":"a winged staff with snakes twisted round it","words":["caduceus","rod of asclepius"]}
+{"name":"multiply-sign","says":"a bold X that means times","words":["multiply","times sign","multiplication sign","multiplication symbol","times symbol"]}
+{"name":"mute-sign","says":"a loudspeaker with a cross beside it","words":["muted speaker","mute symbol"]}
+{"name":"name-sign","says":"a hanging board with a name written on it","words":[]}
+{"name":"nameplate","says":"a small brass plate with a name on it, screwed at each end","words":[]}
+{"name":"no-cycling-sign","says":"a red circle sign with a bicycle on it","words":["no bicycles","no cycling","no bikes sign"]}
+{"name":"no-driving-sign","says":"a round road sign with a red ring around a crossed out car","words":["no cars sign","no vehicles sign"]}
+{"name":"no-littering-sign","says":"a red crossed circle over someone dropping rubbish","words":["no littering","no litter sign"]}
+{"name":"no-phones-sign","says":"a red crossed circle over a mobile phone","words":["no mobile phones","no phones","no cell phones"]}
+{"name":"no-vaping-sign","says":"a red crossed circle over a vape","words":["vaping ban sign","no vapes sign","no e cigarettes sign"]}
+{"name":"no-walking-sign","says":"a red circle sign with a walking person on it","words":["no pedestrians","no pedestrians sign","no walking"]}
+{"name":"not-equal-sign","says":"an equals sign with a slanted line through it","words":["not equal","not equal to","unequal sign","inequality sign","not equals sign"]}
+{"name":"octagon","says":"a flat shape with eight straight sides","words":[]}
+{"name":"octahedron","says":"a solid shape with eight triangle faces","words":[]}
+{"name":"ok-sign","says":"a hand with thumb and first finger making a circle","words":["hand ok","okay sign","ok hand"]}
+{"name":"olympic-rings","says":"some five linked rings in blue, yellow, black, green and red","words":["olympic symbol","olympics logo"]}
+{"name":"on-off-symbol","says":"a broken circle with a short line at the top","words":["power button symbol","power symbol","on off button"]}
+{"name":"open-padlock","says":"a padlock with its loop swung open","words":["unlocked","unlocked padlock"]}
+{"name":"over-18-sign","says":"a red circle with the number 18 for grown ups only","words":["18 sign","18 plus sign","adults only sign","over eighteens sign","no one under eighteen","over 18s sign","age 18 sign","18 age sign"]}
+{"name":"paragraph-mark","says":"a backwards P with two legs that marks a new paragraph","words":["pilcrow","paragraph sign","paragraph symbol"]}
+{"name":"parking-sign","says":"a blue sign with a big white letter P","words":["parking","car park sign"]}
+{"name":"peace-fingers","says":"a hand holding up two fingers in a V shape","words":["hand peace","peace sign hand","victory sign"]}
+{"name":"pennant","says":"a small triangle flag on a stick","words":["flag triangle","triangle flag","pennon"]}
+{"name":"phones-off-sign","says":"a sign with a mobile phone and the word off","words":["mobile phone off","switch off phones sign"]}
+{"name":"pi-sign","says":"a sign like a little table with two legs that means pi","words":["pi","pi symbol"]}
+{"name":"pink-ribbon","says":"a looped pink ribbon for breast cancer awareness","words":["breast cancer ribbon"]}
+{"name":"pisces-sign","says":"a star sign of two curves joined by a line","words":["pisces","zodiac pisces","pisces symbol"]}
+{"name":"plaque","says":"a shiny brass plate screwed to a wall","words":["brass plaque","award plaque"]}
+{"name":"police-tape","says":"a strip of yellow and black tape stretched across","words":["crime scene tape","cordon tape"]}
+{"name":"power-button","says":"a round button with a ring and a line for on and off","words":["power switch"]}
+{"name":"prayer-flag","says":"some small coloured square flags strung on a line","words":["prayer flags","tibetan prayer flag"]}
+{"name":"pub-sign","says":"a painted sign with a mug hanging outside a pub","words":["tavern sign","inn sign"]}
+{"name":"quiet-sign","says":"a sign with a face holding a finger to its lips","words":["whisper sign","silence sign","shush sign","quiet please sign"]}
+{"name":"radar-chart","says":"a web-shaped chart with a coloured shape inside","words":["chart radar","spider chart","web chart"]}
+{"name":"rating-sign","says":"a sign with a row of stars, some filled in gold","words":["rating stars"]}
+{"name":"red-light","says":"a traffic light with the red top lamp lit","words":["traffic lights red","red traffic light","stop light red"]}
+{"name":"red-ribbon","says":"a looped red ribbon worn to show support","words":["aids ribbon"]}
+{"name":"registered-sign","says":"a letter R inside a circle","words":["registered","registered symbol","registered trademark"]}
+{"name":"road-sign","says":"a sign on a post beside a road with an arrow","words":["traffic sign"]}
+{"name":"roadworks-sign","says":"a red triangle sign with a person digging","words":["construction","construction sign"]}
+{"name":"rupee-sign","says":"a money sign for the Indian rupee","words":["currency rupee","rupee symbol"]}
+{"name":"sagittarius-sign","says":"a star sign shaped like a slanted arrow","words":["sagittarius","zodiac sagittarius","sagittarius symbol"]}
+{"name":"sale-sign","says":"a bright red sign that says sale","words":["sales sign"]}
+{"name":"school-crossing-sign","says":"a warning sign with two children walking","words":["children crossing","children crossing sign"]}
+{"name":"scorpio-sign","says":"a star sign like a letter M with an arrow tail","words":["scorpio","zodiac scorpio","scorpio symbol"]}
+{"name":"scratch","says":"some thin jagged lines scraped across a surface","words":["scratch mark","scrape mark"]}
+{"name":"sheriff-badge","says":"a gold star badge with round tips","words":["sheriff star","sheriffs badge"]}
+{"name":"shield-tick","says":"a shield with a tick on it","words":["checked shield","shield check"]}
+{"name":"shop-sign","says":"a board hanging outside a shop to show what it is","words":["store sign","shopfront sign"]}
+{"name":"sign","says":"a blank board on a post","words":["signboard"]}
+{"name":"sos-button","says":"a red button with the letters SOS","words":["sos","emergency button"]}
+{"name":"spades-symbol","says":"a black spade shape with a white shine for the card suit","words":["card spades","spades suit","spade symbol","spade suit"]}
+{"name":"speed-limit-sign","says":"a round road sign with 30 inside a red ring","words":["30 speed limit sign","speed sign","30 sign"]}
+{"name":"square-root-sign","says":"a tick shape with a long line on top, used in maths","words":["square root symbol","radical sign","root sign"]}
+{"name":"sugar-skull","says":"a white skull painted with bright flowers and swirls","words":["calavera","candy skull"]}
+{"name":"taurus-sign","says":"a star sign like a circle with bull's horns","words":["taurus","zodiac taurus","taurus symbol"]}
+{"name":"taxi-sign","says":"a yellow lit sign that says taxi","words":[]}
+{"name":"thinking-face","says":"a yellow face with a hand on its chin, wondering","words":["thinking emoji","pondering face"]}
+{"name":"town-sign","says":"a road sign with a town's name where the town begins","words":["village sign","place name sign","city limit sign"]}
+{"name":"trademark-symbol","says":"some small raised letters TM","words":["trade mark","trademark sign"]}
+{"name":"transgender-symbol","says":"a circle with arrows and a cross sticking out","words":["gender transgender","trans symbol"]}
+{"name":"tudor-rose","says":"a red rose with a white rose inside it","words":["english rose emblem"]}
+{"name":"unsafe-water-sign","says":"a sign with a tap and glass crossed out in red","words":["non potable water","not drinking water sign"]}
+{"name":"virgo-sign","says":"a star sign like a letter M with a looped tail","words":["virgo","zodiac virgo","virgo symbol"]}
+{"name":"warning-light","says":"a flashing light that warns of trouble","words":["hazard light","warning lamp","warning beacon"]}
+{"name":"warning-triangle","says":"a red triangle stood on the road to warn of a broken down car","words":["hazard triangle","breakdown triangle","emergency triangle"]}
+{"name":"weight-limit-sign","says":"a round red-edged road sign showing the most weight allowed","words":["weight restriction sign","maximum weight sign"]}
+{"name":"welcome-sign","says":"a sign that says welcome","words":[]}
+{"name":"wifi-sign","says":"a sign board showing curved bars to say there is wifi","words":["free wifi sign","wifi zone sign"]}
+{"name":"wooden-sign","says":"a sign made of wooden planks on a post","words":["wood sign"]}
+{"name":"yin-yang","says":"a circle of swirling black and white halves, each with a dot","words":["yin and yang","taijitu"]}

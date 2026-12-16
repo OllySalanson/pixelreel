@@ -1,18 +1,18 @@
 {"name":"stethoscope","says":"a stethoscope","words":[]}
-{"name":"syringe","says":"a syringe","words":["hypodermic needle","injection needle","hypodermic"]}
-{"name":"plaster","says":"a sticking plaster","words":["sticking plaster","adhesive bandage","adhesive plaster"]}
-{"name":"bandage","says":"a roll of bandage","words":["roll of bandage","gauze bandage","crepe bandage"]}
-{"name":"wheelchair","says":"a wheelchair","words":[]}
+{"name":"syringe","says":"a syringe","words":["hypodermic needle","injection needle","hypodermic","hypodermic test","vaccine syringe","vaccine needle","vaccination needle"]}
+{"name":"plaster","says":"a sticking plaster","words":["sticking plaster","adhesive bandage","adhesive plaster","band aid","plaster bandage"]}
+{"name":"bandage","says":"a roll of bandage","words":["roll of bandage","gauze bandage","crepe bandage","arm bandage","bandage roll","knee bandage"]}
+{"name":"wheelchair","says":"a wheelchair","words":["manual wheelchair"]}
 {"name":"crutches","says":"a pair of crutches","words":["crutch"]}
-{"name":"inhaler","says":"an asthma inhaler","words":["asthma inhaler","puffer","asthma pump"]}
-{"name":"glasses","says":"a pair of glasses","words":["spectacles","eyeglasses","specs"]}
+{"name":"inhaler","says":"an asthma inhaler","words":["asthma inhaler","puffer","asthma pump","inhalator"]}
+{"name":"glasses","says":"a pair of glasses","words":["spectacles","eyeglasses","specs","glasses specs","round glasses"]}
 {"name":"hearing-aid","says":"a hearing aid","words":[]}
-{"name":"first-aid-kit","says":"a first aid kit","words":["first aid box","medical kit","first aid bag"]}
-{"name":"blood-pressure-monitor","says":"a blood pressure monitor with its cuff","words":["blood pressure cuff","blood pressure machine","sphygmomanometer"]}
+{"name":"first-aid-kit","says":"a first aid kit","words":["first aid box","medical kit","first aid bag","medical pack"]}
+{"name":"blood-pressure-monitor","says":"a blood pressure monitor with its cuff","words":["blood pressure cuff","blood pressure machine","sphygmomanometer","arm cuff"]}
 {"name":"walking-stick","says":"a walking stick","words":["cane","walking cane"]}
 {"name":"toothbrush","says":"a toothbrush","words":[]}
 {"name":"toothpaste","says":"a tube of toothpaste","words":["tube of toothpaste"]}
-{"name":"medicine-bottle","says":"a bottle of medicine","words":["bottle of medicine","cough syrup","cough mixture","liquid medicine"]}
+{"name":"medicine-bottle","says":"a bottle of medicine","words":["bottle of medicine","cough syrup","cough mixture","liquid medicine","medicine","medication","medicines"]}
 {"name":"medicine-spoon","says":"a spoonful of medicine","words":["spoon of medicine","dosing spoon"]}
 {"name":"pill-packet","says":"a blister pack of tablets","words":["blister pack","packet of pills","strip of tablets","packet of tablets"]}
 {"name":"pill-bottle","says":"a tub of tablets","words":["tablet bottle","bottle of pills","pill pot","pill tub"]}
@@ -21,21 +21,21 @@
 {"name":"eye-drops","says":"a bottle of eye drops","words":[]}
 {"name":"nasal-spray","says":"a nasal spray","words":["nose spray"]}
 {"name":"ointment-tube","says":"a tube of ointment","words":["tube of cream","ointment","antiseptic cream"]}
-{"name":"hand-sanitiser","says":"a bottle of hand sanitiser","words":["hand gel","hand sanitizer","sanitiser"]}
-{"name":"tissue-box","says":"a box of tissues","words":["tissues","box of tissues","paper hankies"]}
-{"name":"face-mask","says":"a face mask over nose and mouth","words":["surgical mask","medical mask"]}
+{"name":"hand-sanitiser","says":"a bottle of hand sanitiser","words":["hand gel","hand sanitizer","sanitiser","sanitiser bottle"]}
+{"name":"tissue-box","says":"a box of tissues","words":["tissues","box of tissues","paper hankies","facial tissue holder","tissue kleenex","tissue"]}
+{"name":"face-mask","says":"a face mask over nose and mouth","words":["surgical mask","medical mask","facial mask"]}
 {"name":"disposable-gloves","says":"a pair of disposable gloves","words":["surgical gloves","latex gloves","medical gloves"]}
 {"name":"vaccine-vial","says":"a small vial of vaccine","words":["vaccine","vial","vaccine bottle"]}
-{"name":"insulin-pen","says":"an insulin pen","words":["injection pen","insulin injector"]}
+{"name":"insulin-pen","says":"an insulin pen","words":["injection pen","insulin injector","injector pen","pen injector"]}
 {"name":"adrenaline-pen","says":"an adrenaline pen for allergic reactions","words":["auto injector","adrenaline auto injector","allergy pen"]}
 {"name":"blood-sugar-meter","says":"a blood sugar meter","words":["glucose meter","blood glucose monitor","glucometer"]}
 {"name":"peak-flow-meter","says":"a peak flow meter","words":[]}
 {"name":"pulse-oximeter","says":"a pulse oximeter clipped on a finger","words":["oximeter","finger clip","oxygen monitor"]}
-{"name":"drip","says":"a drip bag on a stand","words":["iv drip","drip stand","intravenous drip","iv bag"]}
+{"name":"drip","says":"a drip bag on a stand","words":["iv drip","drip stand","intravenous drip","iv bag","medical drip"]}
 {"name":"blood-bag","says":"a bag of donated blood","words":["bag of blood","blood donation","transfusion bag"]}
 {"name":"oxygen-mask","says":"an oxygen mask","words":[]}
-{"name":"oxygen-cylinder","says":"an oxygen cylinder","words":["oxygen tank","oxygen bottle"]}
-{"name":"defibrillator","says":"a defibrillator","words":["defib","aed"]}
+{"name":"oxygen-cylinder","says":"an oxygen cylinder","words":["oxygen tank","oxygen bottle","oxygen backpack"]}
+{"name":"defibrillator","says":"a defibrillator","words":["defib","aed","defibrilate"]}
 {"name":"heart-monitor","says":"a heart monitor showing a heartbeat","words":["ecg","heart rate monitor","ecg machine","ekg"]}
 {"name":"otoscope","says":"an otoscope for looking in ears","words":["ear scope","ear light"]}
 {"name":"tongue-depressor","says":"a tongue depressor","words":["tongue stick"]}
@@ -43,31 +43,31 @@
 {"name":"scalpel","says":"a scalpel","words":["surgeons knife","surgical knife"]}
 {"name":"tweezers","says":"a pair of tweezers","words":[]}
 {"name":"stitches","says":"a cut closed with stitches","words":["sutures","stitched cut"]}
-{"name":"doctors-bag","says":"a doctor's bag","words":["medical bag"]}
+{"name":"doctors-bag","says":"a doctor's bag","words":["medical bag","briefcase medical","medicine bag"]}
 {"name":"hospital-bed","says":"a hospital bed on wheels","words":[]}
 {"name":"stretcher","says":"a stretcher","words":["gurney"]}
-{"name":"x-ray","says":"an X-ray picture of bones","words":["x ray picture","radiograph"]}
+{"name":"x-ray","says":"an X-ray picture of bones","words":["x ray picture","radiograph","x ray film","chest x ray"]}
 {"name":"mri-scanner","says":"an MRI scanner","words":["mri machine","body scanner","mri"]}
-{"name":"ultrasound-scan","says":"an ultrasound picture of a baby","words":["baby scan","ultrasound picture","pregnancy scan","sonogram"]}
+{"name":"ultrasound-scan","says":"an ultrasound picture of a baby","words":["baby scan","ultrasound picture","pregnancy scan","sonogram","ultrasound"]}
 {"name":"blood-sample","says":"a tube of blood for testing","words":["blood test","blood test tube","tube of blood"]}
-{"name":"urine-sample","says":"a sample pot","words":["sample pot","specimen pot","urine pot"]}
+{"name":"urine-sample","says":"a sample pot","words":["sample pot","specimen pot","urine pot","urine sample pot"]}
 {"name":"swab","says":"a swab","words":["test swab","swab stick"]}
 {"name":"lateral-flow-test","says":"a lateral flow test","words":["rapid test","covid test","test cassette","antigen test"]}
 {"name":"pregnancy-test","says":"a pregnancy test","words":["pregnancy test stick"]}
-{"name":"plaster-cast","says":"a plaster cast on an arm","words":["cast","arm cast","leg cast"]}
+{"name":"plaster-cast","says":"a plaster cast on an arm","words":["cast","arm cast","leg cast","foot plaster"]}
 {"name":"arm-sling","says":"an arm in a sling","words":["sling","triangular bandage"]}
 {"name":"neck-brace","says":"a neck brace","words":["neck collar","cervical collar"]}
 {"name":"eye-patch","says":"an eye patch","words":[]}
 {"name":"wound-dressing","says":"a dressing for a wound","words":["dressing","gauze pad","gauze"]}
 {"name":"cotton-wool","says":"a ball of cotton wool","words":["cotton ball","cotton wool ball"]}
 {"name":"cotton-bud","says":"a cotton bud","words":["cotton swab","cotton buds"]}
-{"name":"ice-pack","says":"an ice pack","words":["cold pack","cold compress"]}
+{"name":"ice-pack","says":"an ice pack","words":["cold pack","cold compress","ice bag"]}
 {"name":"foil-blanket","says":"a foil blanket","words":["space blanket","emergency blanket","thermal blanket"]}
 {"name":"walking-frame","says":"a walking frame","words":["walker","frame"]}
 {"name":"mobility-scooter","says":"a mobility scooter","words":[]}
 {"name":"white-cane","says":"a white cane","words":["long cane","white stick"]}
 {"name":"prosthetic-leg","says":"a prosthetic leg","words":["artificial leg","false leg"]}
-{"name":"running-blade","says":"a running blade","words":["blade","prosthetic blade"]}
+{"name":"running-blade","says":"a running blade","words":["blade","prosthetic blade","cutting blade"]}
 {"name":"stairlift","says":"a stairlift","words":[]}
 {"name":"grab-rail","says":"a grab rail","words":["grab bar","handrail"]}
 {"name":"wheelchair-ramp","says":"a ramp for a wheelchair","words":[]}
@@ -81,7 +81,7 @@
 {"name":"mouthwash","says":"a bottle of mouthwash","words":["mouth rinse"]}
 {"name":"dental-mirror","says":"a dentist's mirror","words":["dentists mirror","mouth mirror"]}
 {"name":"dentists-chair","says":"a dentist's chair","words":["dental chair"]}
-{"name":"dental-braces","says":"a set of braces on teeth","words":["braces","teeth braces","orthodontic braces"]}
+{"name":"dental-braces","says":"a set of braces on teeth","words":["braces","teeth braces","orthodontic braces","suspenders"]}
 {"name":"dentures","says":"a set of false teeth","words":["false teeth"]}
 {"name":"tooth-filling","says":"a tooth with a filling","words":["filling"]}
 {"name":"nit-comb","says":"a nit comb","words":["lice comb","head lice comb"]}
@@ -102,3 +102,50 @@
 {"name":"dialysis-machine","says":"a dialysis machine","words":["kidney machine"]}
 {"name":"incubator","says":"an incubator for a baby","words":["baby incubator"]}
 {"name":"sharps-bin","says":"a yellow sharps bin","words":["sharps box","needle bin"]}
+{"name":"aspirin","says":"a round white aspirin tablet beside its small bottle","words":["aspirin tablet","aspirin pill"]}
+{"name":"bandaged-hand","says":"a hand wrapped up in a white bandage","words":["hand bandage"]}
+{"name":"bedpan","says":"a shallow pan used as a toilet by someone in bed","words":[]}
+{"name":"brain-scanner","says":"a big ring-shaped machine with a bed and a brain on its screen","words":["brain scan machine"]}
+{"name":"chest-patch","says":"a small round sticky patch on a chest","words":[]}
+{"name":"compression-stocking","says":"a long tight stocking that squeezes the leg","words":["compression sock","support stocking","flight sock"]}
+{"name":"cream-tube","says":"a squeezed tube with a blob of white cream coming out","words":["medicine tube"]}
+{"name":"ct-scanner","says":"a large white ring with a sliding bed going through it","words":["cat scanner","ct scan machine"]}
+{"name":"cut-finger","says":"a finger with a small red cut on it","words":["cut on finger","finger cut"]}
+{"name":"dentist-drill","says":"a thin silver drill with a tiny tip that dentists use","words":["dental drill","dentists drill","tooth drill"]}
+{"name":"dentists-lamp","says":"a dentist's bright lamp on a bendy arm","words":["dental light","dentist light","dental lamp","dentists light"]}
+{"name":"donor-card","says":"a small card with a red heart for giving organs or blood","words":["organ donor card"]}
+{"name":"drip-bag","says":"a clear bag of liquid hanging with a thin tube","words":[]}
+{"name":"electric-wheelchair","says":"a wheelchair with a motor and a joystick to steer it","words":["motorized wheelchair","motorised wheelchair","powered wheelchair","power chair"]}
+{"name":"endoscope","says":"a long bendy tube with a tiny light and camera on the end","words":[]}
+{"name":"eye-test-glasses","says":"a pair of round frames with lenses that slot in for testing eyes","words":["trial frames","optician glasses","eye test frames"]}
+{"name":"face-powder","says":"a round case of face powder with a soft puff","words":["powder compact"]}
+{"name":"face-wash","says":"a bottle of soapy wash for cleaning your face","words":["facial cleanser","facial wash","face cleanser"]}
+{"name":"food-traffic-light","says":"a food label with red, amber and green patches","words":["traffic light label","food traffic light label","nutrition traffic light"]}
+{"name":"height-chart","says":"a tall chart with marks for measuring how tall someone is","words":["growth chart","measuring chart"]}
+{"name":"iron-tablet","says":"a small dark red tablet beside a bottle marked for iron","words":["iron pill"]}
+{"name":"keyhole-camera","says":"a very thin rod with a tiny camera for looking through small cuts","words":["laparoscope"]}
+{"name":"lip-balm","says":"a little stick of balm for dry lips","words":["lip salve","chapstick","lip balm stick"]}
+{"name":"make-up","says":"some make-up, with a lipstick and colours for the face","words":["cosmetics"]}
+{"name":"massage-table","says":"a padded table with a face hole for having a massage","words":["massage bed","massage couch"]}
+{"name":"medical-book","says":"a thick book with a red cross on the cover","words":["medicine book","medical textbook"]}
+{"name":"medical-laser","says":"a machine arm that shines a thin red beam of light","words":["surgical laser"]}
+{"name":"medicine-box","says":"a small white box of medicine with a cross on it","words":["box of medicine","pill box packet"]}
+{"name":"medicine-cup","says":"a tiny clear cup with measuring lines and pink medicine","words":["dosing cup","measuring cup for medicine"]}
+{"name":"mouth-ulcer","says":"an open mouth with a small sore spot inside the lip","words":["canker sore"]}
+{"name":"operating-table","says":"a narrow padded bed on a stand under a big round lamp","words":["surgery table","operating bed"]}
+{"name":"ovulation-test","says":"a white test stick with a little window showing lines","words":["ovulation stick","ovulation kit"]}
+{"name":"pen-torch","says":"a thin torch shaped like a pen with a beam of light","words":["penlight","pen flashlight"]}
+{"name":"pot-of-face-cream","says":"a round jar of white face cream with its lid off","words":["cream jar","face cream","moisturiser jar"]}
+{"name":"shaving-foam","says":"a can squirting white foam for shaving","words":["shaving cream"]}
+{"name":"shaving-soap","says":"a round bar of soap in a bowl for making shaving lather","words":["shave soap"]}
+{"name":"shower-gel","says":"a squeezy bottle of soapy gel for the shower","words":["body wash","shower wash"]}
+{"name":"spot-patch","says":"a little round sticker covering a spot on the skin","words":["pimple patch","acne patch","zit patch"]}
+{"name":"sun-cream","says":"a bottle of sun cream with a sun on it","words":["sunscreen","sunscreen bottle","sun lotion","suntan lotion","sunblock"]}
+{"name":"swollen-ankle","says":"a puffy red ankle much bigger than usual","words":["puffy ankle"]}
+{"name":"test-kit","says":"a small box with a swab, a tube and a test strip","words":["testing kit"]}
+{"name":"tooth-crown","says":"a shiny cap fitting over the top of a tooth","words":["dental crown"]}
+{"name":"ultrasound-scanner","says":"a screen on a trolley with a handheld wand on a cord","words":["ultrasound machine","sonogram machine"]}
+{"name":"ventilator","says":"a machine with a screen and tubes that helps someone breathe","words":["breathing machine"]}
+{"name":"vitamin-pill","says":"a bright vitamin pill next to its bottle","words":["vitamins","vitamin tablet"]}
+{"name":"wasp-sting","says":"a red swollen bump where a wasp has stung","words":[]}
+{"name":"x-ray-machine","says":"a machine on an arm that takes pictures of bones","words":["x ray scanner"]}

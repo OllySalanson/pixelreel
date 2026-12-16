@@ -1,15 +1,15 @@
 {"name":"tractor","says":"a tractor","words":["farm tractor"]}
-{"name":"lorry","says":"a lorry","words":["truck","hgv","heavy goods vehicle"]}
+{"name":"lorry","says":"a lorry","words":["truck","hgv","heavy goods vehicle","articulated lorry","flatbed covered","lorry truck","semi trailer truck","tractor trailer"]}
 {"name":"fire-engine","says":"a fire engine","words":["fire truck","fire appliance"]}
-{"name":"police-car","says":"a police car","words":["patrol car","cop car","squad car"]}
+{"name":"police-car","says":"a police car","words":["patrol car","cop car","squad car","oncoming police car","police cruiser"]}
 {"name":"motorbike","says":"a motorbike","words":["motorcycle"]}
 {"name":"helicopter","says":"a helicopter","words":["chopper"]}
-{"name":"boat","says":"a small boat","words":[]}
+{"name":"boat","says":"a small boat","words":["watercraft","small boat"]}
 {"name":"ship","says":"a big ship","words":["vessel"]}
 {"name":"wheel","says":"a car wheel","words":["car wheel","wheels"]}
-{"name":"tyre","says":"a tyre","words":["tire","car tyre","tyres"]}
+{"name":"tyre","says":"a tyre","words":["tire","car tyre","tyres","rubber tyre"]}
 {"name":"engine","says":"a car engine","words":["car engine","petrol engine","combustion engine"]}
-{"name":"traffic-light","says":"a set of traffic lights","words":["traffic lights","traffic signal","stop light"]}
+{"name":"traffic-light","says":"a set of traffic lights","words":["traffic lights","traffic signal","stop light","horizontal traffic light","traffic lights ready to go","vertical traffic light"]}
 {"name":"road-cone","says":"a road cone","words":["traffic cone"]}
 {"name":"petrol-pump","says":"a petrol pump","words":["fuel pump","gas pump"]}
 {"name":"charging-point","says":"a charging point for an electric car","words":["car charger","ev charger","charging station","charge point"]}
@@ -19,39 +19,39 @@
 {"name":"double-decker-bus","says":"a double-decker bus","words":["double decker"]}
 {"name":"coach","says":"a long-distance coach","words":["motor coach","tour bus"]}
 {"name":"minibus","says":"a minibus","words":[]}
-{"name":"tram","says":"a tram","words":["streetcar","trolley"]}
+{"name":"tram","says":"a tram","words":["streetcar","trolley","light rail","tram car"]}
 {"name":"steam-train","says":"a steam train","words":["steam locomotive","steam loco"]}
-{"name":"underground-train","says":"an underground train","words":["tube train","subway train","metro","the tube"]}
+{"name":"underground-train","says":"an underground train","words":["tube train","subway train","metro","the tube","subway"]}
 {"name":"high-speed-train","says":"a high-speed train","words":["bullet train","fast train"]}
 {"name":"goods-train","says":"a goods train","words":["freight train"]}
-{"name":"hot-air-balloon","says":"a hot air balloon","words":[]}
-{"name":"rowing-boat","says":"a rowing boat with oars","words":["rowboat"]}
+{"name":"hot-air-balloon","says":"a hot air balloon","words":["air balloon"]}
+{"name":"rowing-boat","says":"a rowing boat with oars","words":["rowboat","dory"]}
 {"name":"sailing-boat","says":"a sailing boat","words":["sailboat","yacht"]}
 {"name":"canal-boat","says":"a canal boat","words":["narrowboat","barge","canal barge"]}
 {"name":"ferry","says":"a ferry","words":["car ferry","ferry boat"]}
-{"name":"cruise-ship","says":"a cruise ship","words":["cruise liner"]}
-{"name":"container-ship","says":"a container ship","words":["cargo ship","freighter"]}
-{"name":"submarine","says":"a submarine","words":["sub"]}
+{"name":"cruise-ship","says":"a cruise ship","words":["cruise liner","passenger ship"]}
+{"name":"container-ship","says":"a container ship","words":["cargo ship","freighter","cargo vessel"]}
+{"name":"submarine","says":"a submarine","words":["sub","mini submarine","yellow submarine"]}
 {"name":"bin-lorry","says":"a bin lorry","words":["dustcart","garbage truck","rubbish truck","refuse lorry"]}
-{"name":"digger","says":"a digger","words":["excavator","mechanical digger"]}
+{"name":"digger","says":"a digger","words":["excavator","mechanical digger","power shovel"]}
 {"name":"bulldozer","says":"a bulldozer","words":["dozer"]}
-{"name":"crane","says":"a building-site crane","words":["tower crane"]}
+{"name":"crane","says":"a building-site crane","words":["tower crane","cargo crane"]}
 {"name":"tipper-truck","says":"a tipper truck","words":["dump truck","dumper truck","tipper lorry"]}
 {"name":"cement-mixer-lorry","says":"a cement mixer lorry","words":["cement truck","concrete lorry","mixer lorry"]}
-{"name":"tanker-lorry","says":"a tanker lorry","words":["fuel tanker","tanker truck","road tanker"]}
+{"name":"tanker-lorry","says":"a tanker lorry","words":["fuel tanker","tanker truck","road tanker","tanker","tank truck"]}
 {"name":"tow-truck","says":"a tow truck","words":["breakdown truck","recovery truck","breakdown lorry"]}
 {"name":"pickup-truck","says":"a pickup truck","words":["pickup"]}
-{"name":"off-roader","says":"an off-road car","words":["four by four","off road car","suv"]}
+{"name":"off-roader","says":"an off-road car","words":["four by four","off road car","suv","off road vehicle"]}
 {"name":"sports-car","says":"a sports car","words":["fast car"]}
-{"name":"racing-car","says":"a racing car","words":["race car","formula car","grand prix car"]}
-{"name":"vintage-car","says":"an old-fashioned car","words":["classic car","old car","veteran car"]}
-{"name":"camper-van","says":"a camper van","words":["motorhome","rv"]}
+{"name":"racing-car","says":"a racing car","words":["race car","formula car","grand prix car","f car"]}
+{"name":"vintage-car","says":"an old-fashioned car","words":["classic car","old car","veteran car","model t"]}
+{"name":"camper-van","says":"a camper van","words":["motorhome","rv","camper","camping bus","recreational vehicle","rv truck","surfer van"]}
 {"name":"caravan","says":"a caravan","words":["touring caravan","travel trailer"]}
 {"name":"trailer","says":"a trailer to tow","words":["car trailer"]}
 {"name":"ice-cream-van","says":"an ice cream van","words":["ice cream truck"]}
 {"name":"milk-float","says":"a milk float","words":["milk van","milk truck"]}
-{"name":"school-bus","says":"a yellow school bus","words":[]}
-{"name":"combine-harvester","says":"a combine harvester","words":["combine"]}
+{"name":"school-bus","says":"a yellow school bus","words":["yellow bus"]}
+{"name":"combine-harvester","says":"a combine harvester","words":["combine","harvester"]}
 {"name":"plough","says":"a plough","words":["plow"]}
 {"name":"road-roller","says":"a road roller","words":["steamroller"]}
 {"name":"snowplough","says":"a snowplough","words":["snowplow"]}
@@ -60,33 +60,33 @@
 {"name":"quad-bike","says":"a quad bike","words":["quad","atv"]}
 {"name":"snowmobile","says":"a snowmobile","words":["snow scooter"]}
 {"name":"driverless-car","says":"a driverless car","words":["self driving car","autonomous car","robotaxi"]}
-{"name":"army-tank","says":"an army tank","words":["military tank","battle tank"]}
-{"name":"electric-scooter","says":"an electric scooter","words":["e scooter"]}
+{"name":"army-tank","says":"an army tank","words":["military tank","battle tank","tank","great war tank"]}
+{"name":"electric-scooter","says":"an electric scooter","words":["e scooter","scooter electric"]}
 {"name":"electric-bike","says":"an electric bike","words":["e bike"]}
 {"name":"tandem","says":"a tandem bike for two","words":["tandem bicycle","bicycle made for two"]}
 {"name":"tricycle","says":"a tricycle","words":["trike"]}
-{"name":"rickshaw","says":"a cycle rickshaw","words":["pedicab","cycle rickshaw"]}
+{"name":"rickshaw","says":"a cycle rickshaw","words":["pedicab","cycle rickshaw","pulled rickshaw"]}
 {"name":"tuk-tuk","says":"a tuk-tuk","words":["auto rickshaw"]}
-{"name":"horse-and-cart","says":"a horse and cart","words":["horse cart","horse drawn cart"]}
-{"name":"horse-drawn-carriage","says":"a horse-drawn carriage","words":["carriage","horse and carriage"]}
+{"name":"horse-and-cart","says":"a horse and cart","words":["horse cart","horse drawn cart","horse buggy","horse drawn vehicle"]}
+{"name":"horse-drawn-carriage","says":"a horse-drawn carriage","words":["carriage","horse and carriage","chaise","horse carriage","golden carriage","stagecoach"]}
 {"name":"sleigh","says":"a sleigh","words":["horse sleigh"]}
 {"name":"dog-sled","says":"a dog sled","words":["dog sledge","husky sled"]}
 {"name":"monorail","says":"a monorail train on its single rail","words":[]}
-{"name":"cable-car","says":"a cable car","words":["gondola lift","aerial tramway"]}
+{"name":"cable-car","says":"a cable car","words":["gondola lift","aerial tramway","mountain cableway","ropeway"]}
 {"name":"funicular","says":"a funicular railway climbing a slope","words":["cliff railway","cliff lift"]}
 {"name":"chairlift","says":"a chairlift","words":["ski lift"]}
 {"name":"goods-wagon","says":"a goods wagon","words":["freight wagon","freight car","railway wagon"]}
-{"name":"train-carriage","says":"a train carriage","words":["railway carriage","train car","passenger coach"]}
-{"name":"railway-track","says":"a stretch of railway track","words":["train track","rails","railroad track","railway line"]}
+{"name":"train-carriage","says":"a train carriage","words":["railway carriage","train car","passenger coach","railcar","railroad car","railway car"]}
+{"name":"railway-track","says":"a stretch of railway track","words":["train track","rails","railroad track","railway line","rail road","railway"]}
 {"name":"railway-signal","says":"a railway signal","words":["train signal"]}
 {"name":"level-crossing","says":"a level crossing with its barrier","words":["railway crossing","railroad crossing","grade crossing"]}
 {"name":"motorboat","says":"a motorboat","words":["speedboat","powerboat"]}
-{"name":"fishing-boat","says":"a fishing boat","words":["trawler"]}
-{"name":"oil-tanker","says":"an oil tanker ship","words":["tanker ship","supertanker"]}
+{"name":"fishing-boat","says":"a fishing boat","words":["trawler","boat fishing","fishing sailboat"]}
+{"name":"oil-tanker","says":"an oil tanker ship","words":["tanker ship","supertanker","gas tanker ship"]}
 {"name":"tugboat","says":"a tugboat","words":["tug"]}
 {"name":"lifeboat","says":"a lifeboat","words":["rescue boat"]}
 {"name":"hovercraft","says":"a hovercraft","words":[]}
-{"name":"sailing-ship","says":"an old sailing ship","words":["tall ship","galleon"]}
+{"name":"sailing-ship","says":"an old sailing ship","words":["tall ship","galleon","caravel","schooner","shooner sailboat"]}
 {"name":"ocean-liner","says":"an old ocean liner with tall funnels","words":["steamship","liner"]}
 {"name":"paddle-steamer","says":"a paddle steamer","words":["steamboat","riverboat","paddle boat"]}
 {"name":"gondola","says":"a gondola","words":["venetian gondola"]}
@@ -95,18 +95,18 @@
 {"name":"junk-boat","says":"a junk, a sailing boat with ribbed sails","words":["junk","chinese junk"]}
 {"name":"dhow","says":"a dhow, a sailing boat with a slanted sail","words":[]}
 {"name":"aircraft-carrier","says":"an aircraft carrier","words":[]}
-{"name":"warship","says":"a warship","words":["battleship","navy ship","destroyer"]}
+{"name":"warship","says":"a warship","words":["battleship","navy ship","destroyer","cruiser","dreadnought","iron hulled warship"]}
 {"name":"shipwreck","says":"a shipwreck on the sea bed","words":["wreck","sunken ship"]}
 {"name":"sail","says":"a sail on its mast","words":["sails"]}
 {"name":"rudder","says":"a ship's rudder","words":[]}
-{"name":"propeller","says":"a propeller","words":["prop","ships propeller"]}
+{"name":"propeller","says":"a propeller","words":["prop","ships propeller","boat propeller","propellor","small propeller"]}
 {"name":"shipping-container","says":"a shipping container","words":["container","cargo container","freight container"]}
-{"name":"airship","says":"an airship","words":["blimp","dirigible"]}
+{"name":"airship","says":"an airship","words":["blimp","dirigible","zeppelin"]}
 {"name":"glider","says":"a glider","words":["sailplane"]}
 {"name":"hang-glider","says":"a hang glider","words":[]}
 {"name":"biplane","says":"an old biplane","words":["double winged plane"]}
-{"name":"fighter-jet","says":"a fighter jet","words":["jet fighter","warplane","military jet"]}
-{"name":"seaplane","says":"a seaplane","words":["floatplane","flying boat"]}
+{"name":"fighter-jet","says":"a fighter jet","words":["jet fighter","warplane","military jet","attack aircraft","fighter aircraft"]}
+{"name":"seaplane","says":"a seaplane","words":["floatplane","flying boat","hydroplane"]}
 {"name":"propeller-plane","says":"a small propeller plane","words":["light aircraft","small plane","light plane"]}
 {"name":"jet-engine","says":"a jet engine","words":["turbofan","aircraft engine"]}
 {"name":"plane-wing","says":"an aeroplane wing with air flowing over it","words":["aerofoil","airfoil","aircraft wing"]}
@@ -114,36 +114,36 @@
 {"name":"flat-tyre","says":"a flat tyre","words":["puncture","flat tire"]}
 {"name":"piston","says":"a piston in its cylinder","words":[]}
 {"name":"spark-plug","says":"a spark plug","words":[]}
-{"name":"car-battery","says":"a car battery","words":[]}
+{"name":"car-battery","says":"a car battery","words":["automobile battery"]}
 {"name":"exhaust-pipe","says":"an exhaust pipe with fumes","words":["exhaust","tailpipe","exhaust fumes"]}
 {"name":"steering-wheel","says":"a steering wheel","words":[]}
-{"name":"gear-stick","says":"a gear stick","words":["gear lever","stick shift","gear shift"]}
+{"name":"gear-stick","says":"a gear stick","words":["gear lever","stick shift","gear shift","gear stick pattern"]}
 {"name":"brake-disc","says":"a brake disc and its pads","words":["disc brake","brake","brakes"]}
 {"name":"speedometer","says":"a speedometer","words":["speedo","speed dial"]}
 {"name":"fuel-gauge","says":"a fuel gauge","words":["petrol gauge","gas gauge"]}
 {"name":"headlight","says":"a car headlight","words":["headlights","car light"]}
-{"name":"wing-mirror","says":"a wing mirror","words":["side mirror","door mirror"]}
+{"name":"wing-mirror","says":"a wing mirror","words":["side mirror","door mirror","car mirror"]}
 {"name":"windscreen-wiper","says":"a windscreen wiper","words":["wiper","windshield wiper","wipers"]}
 {"name":"seat-belt","says":"a seat belt","words":["safety belt"]}
 {"name":"airbag","says":"a car airbag blown up","words":[]}
 {"name":"child-car-seat","says":"a child's car seat","words":["baby seat"]}
-{"name":"number-plate","says":"a number plate","words":["licence plate","license plate","registration plate"]}
+{"name":"number-plate","says":"a number plate","words":["licence plate","license plate","registration plate","vehicle registration plate"]}
 {"name":"l-plate","says":"a learner driver's plate","words":["learner plate","l plates"]}
-{"name":"driving-licence","says":"a driving licence","words":["drivers license","driving license","drivers licence"]}
+{"name":"driving-licence","says":"a driving licence","words":["drivers license","driving license","drivers licence","license"]}
 {"name":"parking-ticket","says":"a parking ticket stuck on a windscreen","words":["parking fine","penalty charge notice","parking penalty"]}
-{"name":"car-key","says":"a car key with its fob","words":["key fob","car keys"]}
+{"name":"car-key","says":"a car key with its fob","words":["key fob","car keys","ignition key"]}
 {"name":"sat-nav","says":"a sat nav","words":["gps","navigation"]}
 {"name":"car-jack","says":"a car jack","words":["jack"]}
 {"name":"jump-leads","says":"a pair of jump leads","words":["jumper cables","jump cables"]}
 {"name":"dipstick","says":"an engine oil dipstick","words":["oil dipstick"]}
 {"name":"engine-oil","says":"a bottle of engine oil","words":["motor oil","oil bottle"]}
-{"name":"petrol-can","says":"a petrol can","words":["jerry can","fuel can","gas can"]}
+{"name":"petrol-can","says":"a petrol can","words":["jerry can","fuel can","gas can","fuel"]}
 {"name":"caterpillar-track","says":"a caterpillar track","words":["tank track","crawler track","tracks"]}
-{"name":"crash-test-dummy","says":"a crash test dummy","words":[]}
-{"name":"blue-light","says":"a flashing blue emergency light","words":["emergency light","siren","flashing light"]}
+{"name":"crash-test-dummy","says":"a crash test dummy","words":["crash dummy"]}
+{"name":"blue-light","says":"a flashing blue emergency light","words":["emergency light","siren","flashing light","police light","police car light"]}
 {"name":"bike-wheel","says":"a bicycle wheel with spokes","words":["bicycle wheel","spoked wheel"]}
 {"name":"bike-chain","says":"a bicycle chain","words":["bicycle chain"]}
-{"name":"bike-pedal","says":"a bicycle pedal","words":["pedal","pedals","bicycle pedal"]}
+{"name":"bike-pedal","says":"a bicycle pedal","words":["pedal","pedals","bicycle pedal","control pedal"]}
 {"name":"bike-saddle","says":"a bicycle saddle","words":["bike seat","bicycle seat","bicycle saddle"]}
 {"name":"handlebars","says":"a bike's handlebars","words":["handlebar"]}
 {"name":"bike-gears","says":"a set of gears on a bike's back wheel","words":["bicycle gears","sprockets","derailleur"]}
@@ -152,7 +152,7 @@
 {"name":"inner-tube","says":"a bike's inner tube","words":[]}
 {"name":"puncture-kit","says":"a puncture repair kit","words":["puncture repair kit","patch kit"]}
 {"name":"stabilisers","says":"a pair of bike stabilisers","words":["training wheels","stabilizers"]}
-{"name":"speed-camera","says":"a speed camera","words":[]}
+{"name":"speed-camera","says":"a speed camera","words":["roadside pole camera"]}
 {"name":"zebra-crossing","says":"a zebra crossing","words":["pedestrian crossing","crosswalk"]}
 {"name":"roundabout","says":"a road roundabout seen from above","words":["traffic circle","rotary"]}
 {"name":"pothole","says":"a pothole in the road","words":[]}
@@ -163,3 +163,85 @@
 {"name":"golf-buggy","says":"a golf buggy","words":["golf cart","golf car"]}
 {"name":"food-truck","says":"a food truck with its hatch open","words":["burger van","catering van","food van"]}
 {"name":"go-kart","says":"a go-kart","words":["go cart","kart"]}
+{"name":"air-filter","says":"a pleated pad that cleans the air going into an engine","words":[]}
+{"name":"amphibious-vehicle","says":"a vehicle with wheels and a boat shape for land and water","words":[]}
+{"name":"armoured-vehicle","says":"a tough green army vehicle with thick metal sides","words":["armored combat vehicle","armoured combat vehicle","armored vehicle"]}
+{"name":"army-ambulance","says":"a green army truck with a red cross","words":["military ambulance"]}
+{"name":"army-lorry","says":"a green army lorry with a canvas cover on the back","words":["army truck","military lorry","military truck"]}
+{"name":"bike-brake","says":"a bike lever and pads that squeeze the wheel","words":["bike brakes","bicycle brake","cycle brake"]}
+{"name":"bomber-plane","says":"a large military plane dropping bombs","words":["bomber"]}
+{"name":"brake-pad","says":"a curved block that rubs to stop a wheel","words":[]}
+{"name":"brake-pedal","says":"a foot pedal that makes a car stop","words":["foot brake"]}
+{"name":"bus-seat","says":"a padded seat with a handle on top, as on a bus","words":[]}
+{"name":"camera-car","says":"a car with a big camera on its roof","words":["filming car"]}
+{"name":"car-bonnet","says":"the lifted lid over a car's engine","words":["car hood"]}
+{"name":"car-boot","says":"the open space at the back of a car for bags","words":["car trunk"]}
+{"name":"car-door","says":"a car door with a window and a handle","words":[]}
+{"name":"car-frame","says":"the bare metal skeleton of a car","words":["car chassis","chassis","car body frame"]}
+{"name":"cargo-plane","says":"a big grey plane with a back door for loading crates","words":["military cargo plane","cargo aircraft","freight plane","transport plane"]}
+{"name":"cart","says":"a wooden cart with big wheels","words":["wagon","old wagon"]}
+{"name":"catamaran","says":"a sailing boat with two hulls side by side","words":[]}
+{"name":"clutch-pedal","says":"a car pedal on a metal arm, pressed by a foot to change gear","words":[]}
+{"name":"coal-wagon","says":"a railway wagon heaped with black coal","words":["coal car"]}
+{"name":"cockpit","says":"a plane's front cabin with windows, dials and two control sticks","words":["flight deck"]}
+{"name":"concorde","says":"a long white jet with a pointed drooping nose and triangle wings","words":["concorde jet","concorde plane"]}
+{"name":"convertible-car","says":"a car with its roof folded down","words":["convertible","cabriolet"]}
+{"name":"crankshaft","says":"a zigzag metal rod that turns round inside an engine","words":[]}
+{"name":"crashed-car","says":"a car with a crumpled front, broken glass and a puff of smoke","words":["car crash","wrecked car","car wreck","smashed car"]}
+{"name":"dashboard","says":"a car's front panel with round dials and a steering wheel","words":["dash","instrument panel","fascia"]}
+{"name":"dirt-bike","says":"a motorbike with knobbly tyres and high mudguards","words":["scrambler bike","motocross bike"]}
+{"name":"electric-train","says":"a train that takes power from wires overhead","words":["electric locomotive"]}
+{"name":"estate-car","says":"a long car with a big boot space at the back","words":["station wagon"]}
+{"name":"fireboat","says":"a red boat spraying jets of water","words":[]}
+{"name":"flatbed-lorry","says":"a lorry with a flat open back","words":["flatbed","flatbed truck"]}
+{"name":"flying-car","says":"a car with wings flying in the sky","words":["hover car","air car"]}
+{"name":"gearbox","says":"a metal case with toothed cogs inside and a gear stick on top","words":["transmission"]}
+{"name":"guards-van","says":"the little railway carriage at the end of a goods train","words":["cabin car","caboose","brake van"]}
+{"name":"handcart","says":"a small cart pushed or pulled by hand","words":["pushcart"]}
+{"name":"hanging-railway","says":"a train hanging underneath a rail up high","words":["suspension railway"]}
+{"name":"hatchback","says":"a small car with a sloping back door that lifts up","words":["hatchback car"]}
+{"name":"hybrid-car","says":"a car with a green leaf, a battery and a petrol cap","words":["hybrid","hybrid vehicle"]}
+{"name":"jet-plane","says":"a fast plane with swept wings and jet engines","words":["jet","jet propelled plane","jet aeroplane","jet aircraft"]}
+{"name":"jet-ski","says":"a small water scooter splashing over waves","words":["water scooter"]}
+{"name":"kayak","says":"a narrow pointed boat with a two-ended paddle","words":[]}
+{"name":"landing-gear","says":"a plane's wheels on metal legs, let down for landing","words":["undercarriage","landing wheels"]}
+{"name":"loader","says":"a yellow digging machine with a big front bucket","words":[]}
+{"name":"mileometer","says":"a row of number wheels counting the miles driven","words":["odometer","milometer"]}
+{"name":"military-plane","says":"a grey-green aeroplane used by the air force","words":["military aircraft"]}
+{"name":"mountain-bike","says":"a sturdy bicycle with thick knobbly tyres","words":[]}
+{"name":"mountain-railway","says":"a little train climbing a steep mountain","words":[]}
+{"name":"outboard-motor","says":"a motor with a propeller that clips on a boat's back","words":["boat engine","outboard engine"]}
+{"name":"outrigger-boat","says":"a narrow boat with a float held out to one side on poles","words":["outrigger","outrigger canoe"]}
+{"name":"ox-cart","says":"a wooden cart pulled by an ox","words":["bullock cart"]}
+{"name":"paddle-wheel","says":"a big wheel with flat blades that pushes a boat","words":[]}
+{"name":"people-carrier","says":"a tall roomy car with lots of seats","words":["minivan","mpv"]}
+{"name":"petrol-nozzle","says":"a petrol pump handle with a metal spout and a black hose","words":["gas nozzle","fuel nozzle","petrol pump nozzle","gas pump nozzle"]}
+{"name":"pirate-ship","says":"a sailing ship with a skull and crossbones flag","words":[]}
+{"name":"plane-landing","says":"a plane coming down to the runway","words":["plane arrival"]}
+{"name":"plane-seat","says":"a padded seat with a seat belt beside a small round plane window","words":["aeroplane seat","airplane seat","aircraft seat","airline seat"]}
+{"name":"plane-taking-off","says":"a plane rising up from the runway","words":["plane departure","plane takeoff"]}
+{"name":"police-van","says":"a police van with blue lights on top","words":[]}
+{"name":"popemobile","says":"a white car with a tall glass box for the Pope to stand in","words":["pope car"]}
+{"name":"post-boat","says":"a boat carrying sacks of letters and parcels","words":["mail boat"]}
+{"name":"post-van","says":"a red van with a letter on its side","words":["mail van","mail truck","postal van","postal truck"]}
+{"name":"private-jet","says":"a small sleek white jet with engines by its tail","words":["business jet","private plane jet"]}
+{"name":"racing-bike","says":"a light bicycle with thin tyres and dropped handlebars","words":["aero bike","racing bicycle"]}
+{"name":"rear-light","says":"a red lamp on the back of a vehicle","words":["tail light","tail lamp","brake light"]}
+{"name":"rear-view-mirror","says":"a small mirror inside a car for seeing behind","words":[]}
+{"name":"rear-window","says":"the back window of a car with thin heating lines and a wiper","words":["back window","rear windscreen","back windscreen","rear windshield"]}
+{"name":"removal-van","says":"a big van loaded with furniture for moving house","words":["moving van"]}
+{"name":"rev-counter","says":"a car dial with a needle showing engine speed","words":["tachometer"]}
+{"name":"road-grader","says":"a long yellow machine with a blade in the middle to flatten roads","words":["grader","motor grader"]}
+{"name":"rotor-blade","says":"a long thin flat blade that spins on top of a helicopter","words":["helicopter blade","rotor"]}
+{"name":"saloon-car","says":"a car with four doors and a separate boot at the back","words":["sedan","sedan car"]}
+{"name":"sea-scooter","says":"a small motor a diver holds to be pulled underwater","words":["underwater scooter"]}
+{"name":"sinking-ship","says":"a ship tipping and going down into the sea","words":[]}
+{"name":"spy-plane","says":"a dark plane with very long wings and a camera underneath","words":["reconnaissance plane","surveillance plane"]}
+{"name":"tank-engine","says":"a small steam train engine with water tanks on its sides","words":["tank locomotive"]}
+{"name":"tow-rope","says":"a strong rope with hooks joining one car to pull another","words":["tow strap","towing rope","towline"]}
+{"name":"train-engine","says":"the engine at the front that pulls a train","words":["locomotive"]}
+{"name":"trolleybus","says":"a bus with poles up to electric wires","words":[]}
+{"name":"tyre-tracks","says":"some tyre patterns pressed into the ground","words":["tire tracks"]}
+{"name":"unicycle","says":"a cycle with just one wheel and a seat","words":[]}
+{"name":"wheel-nut","says":"a six sided metal nut that holds a car wheel on","words":["lug nut"]}
+{"name":"windscreen","says":"the big front window of a car with two wipers","words":["windshield","front window"]}

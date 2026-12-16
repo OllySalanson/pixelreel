@@ -2,14 +2,14 @@
 {"name":"bungalow","says":"a bungalow","words":["single storey house"]}
 {"name":"terraced-house","says":"a terraced house in its row","words":["terrace","row house","terraced houses"]}
 {"name":"semi-detached-house","says":"a semi-detached house","words":["semi","semi detached","duplex"]}
-{"name":"tower-block","says":"a tall tower block of flats","words":["high rise","high rise flats","apartment tower"]}
+{"name":"tower-block","says":"a tall tower block of flats","words":["high rise","high rise flats","apartment tower","block of flats","apartment block","apartment building"]}
 {"name":"skyscraper","says":"a skyscraper","words":[]}
-{"name":"office-block","says":"an office block","words":["office building","offices","office"]}
+{"name":"office-block","says":"an office block","words":["office building","offices","office","glass building"]}
 {"name":"factory","says":"a factory","words":["works","manufacturing plant"]}
 {"name":"warehouse","says":"a warehouse","words":["depot","storehouse","distribution centre"]}
 {"name":"library","says":"a library","words":["public library"]}
 {"name":"museum","says":"a museum","words":[]}
-{"name":"church","says":"a church","words":["parish church"]}
+{"name":"church","says":"a church","words":["parish church","domed church","chapel"]}
 {"name":"mosque","says":"a mosque","words":["masjid"]}
 {"name":"synagogue","says":"a synagogue","words":["shul"]}
 {"name":"hindu-temple","says":"a Hindu temple","words":["mandir"]}
@@ -20,12 +20,12 @@
 {"name":"windmill","says":"a windmill","words":[]}
 {"name":"barn","says":"a barn","words":[]}
 {"name":"farmhouse","says":"a farmhouse","words":[]}
-{"name":"bridge","says":"a stone arch bridge","words":["arch bridge","road bridge"]}
+{"name":"bridge","says":"a stone arch bridge","words":["arch bridge","road bridge","black bridge","bridge at night","cable stayed bridge","japanese bridge","tall bridge"]}
 {"name":"stadium","says":"a stadium","words":["football ground","arena","sports ground"]}
 {"name":"courthouse","says":"a courthouse","words":["court","law court","crown court","court building","magistrates court"]}
 {"name":"police-station","says":"a police station","words":[]}
 {"name":"fire-station","says":"a fire station","words":[]}
-{"name":"post-office","says":"a post office","words":[]}
+{"name":"post-office","says":"a post office","words":["japanese post office"]}
 {"name":"supermarket","says":"a supermarket","words":["grocery store","superstore"]}
 {"name":"pub","says":"a pub","words":["inn","public house","tavern","bar"]}
 {"name":"cafe","says":"a cafe","words":["coffee shop","tea room","caff"]}
@@ -33,23 +33,23 @@
 {"name":"hotel","says":"a hotel","words":[]}
 {"name":"cinema","says":"a cinema","words":["movie theater","picture house"]}
 {"name":"theatre","says":"a theatre","words":["theater","playhouse"]}
-{"name":"university","says":"a university","words":["college","uni"]}
-{"name":"railway-station","says":"a railway station","words":["train station","rail station"]}
+{"name":"university","says":"a university","words":["college","uni","university building"]}
+{"name":"railway-station","says":"a railway station","words":["train station","rail station","station"]}
 {"name":"airport","says":"an airport terminal","words":["airport terminal"]}
 {"name":"petrol-station","says":"a petrol station","words":["gas station","filling station","garage forecourt","service station"]}
-{"name":"garage","says":"a garage for a car","words":["car garage","lock up"]}
+{"name":"garage","says":"a garage for a car","words":["car garage","lock up","home garage","mechanic garage"]}
 {"name":"greenhouse","says":"a greenhouse","words":["glasshouse"]}
 {"name":"well","says":"a well with its bucket","words":["water well","wishing well"]}
 {"name":"dam","says":"a dam holding back water","words":["reservoir dam","hydroelectric dam"]}
-{"name":"tunnel","says":"a tunnel mouth in a hill","words":["tunnel entrance","road tunnel","railway tunnel"]}
-{"name":"pier","says":"a seaside pier","words":["jetty"]}
-{"name":"statue","says":"a statue on a plinth","words":["monument"]}
+{"name":"tunnel","says":"a tunnel mouth in a hill","words":["tunnel entrance","road tunnel","railway tunnel","rail tunnel"]}
+{"name":"pier","says":"a seaside pier","words":["jetty","wooden pier"]}
+{"name":"statue","says":"a statue on a plinth","words":["monument","bronze sculpture","golden statue"]}
 {"name":"cathedral","says":"a cathedral","words":["minster"]}
-{"name":"palace","says":"a palace","words":["royal palace"]}
-{"name":"parliament","says":"a parliament building","words":["parliament building","government building","capitol"]}
+{"name":"palace","says":"a palace","words":["royal palace","indian palace","imperial palace"]}
+{"name":"parliament","says":"a parliament building","words":["parliament building","government building","capitol","houses of parliament","palace of westminster"]}
 {"name":"prison","says":"a prison","words":["jail","gaol"]}
 {"name":"mansion","says":"a mansion","words":["stately home","manor house","country house"]}
-{"name":"log-cabin","says":"a log cabin","words":["cabin","wooden cabin"]}
+{"name":"log-cabin","says":"a log cabin","words":["cabin","wooden cabin","wood cabin","lodge"]}
 {"name":"igloo","says":"an igloo","words":["snow house"]}
 {"name":"yurt","says":"a yurt","words":["ger"]}
 {"name":"tipi","says":"a tipi","words":["teepee","tepee"]}
@@ -57,15 +57,15 @@
 {"name":"stilt-house","says":"a house on stilts","words":["house on stilts","stilted house"]}
 {"name":"houseboat","says":"a houseboat","words":["floating home"]}
 {"name":"treehouse","says":"a treehouse","words":[]}
-{"name":"beach-hut","says":"a beach hut","words":[]}
+{"name":"beach-hut","says":"a beach hut","words":["cabana"]}
 {"name":"chalet","says":"a mountain chalet","words":["alpine chalet","ski lodge"]}
 {"name":"timber-framed-house","says":"an old timber-framed house","words":["tudor house","half timbered house"]}
 {"name":"adobe-house","says":"a flat-roofed house of sun-dried mud","words":["mud brick house","adobe"]}
 {"name":"shack","says":"a tin-roofed shack","words":["shanty","tin shack"]}
 {"name":"mobile-home","says":"a static caravan","words":["static caravan","trailer home","park home"]}
 {"name":"cutaway-house","says":"a house cut open to show its rooms","words":["inside a house","house cross section"]}
-{"name":"half-built-house","says":"a house being built","words":["building site","house under construction","new build"]}
-{"name":"scaffolding","says":"a frame of scaffolding","words":["scaffold"]}
+{"name":"half-built-house","says":"a house being built","words":["building site","house under construction","new build","building construction"]}
+{"name":"scaffolding","says":"a frame of scaffolding","words":["scaffold","scaffold poles"]}
 {"name":"for-sale-sign","says":"a for sale sign outside a house","words":["for sale board","sold sign","estate agents board","to let sign"]}
 {"name":"floor-plan","says":"a floor plan of a home","words":["house plan"]}
 {"name":"village-hall","says":"a village hall","words":["community centre","community hall","church hall"]}
@@ -76,8 +76,8 @@
 {"name":"observatory","says":"an observatory with its dome","words":["observatory dome","telescope dome"]}
 {"name":"data-centre","says":"a data centre","words":["data center","server farm"]}
 {"name":"shopping-centre","says":"a shopping centre","words":["mall","shopping mall","shopping center"]}
-{"name":"market-stall","says":"a market stall","words":["stall","street stall"]}
-{"name":"swimming-pool","says":"a swimming pool","words":["pool","swimming baths","lido"]}
+{"name":"market-stall","says":"a market stall","words":["stall","street stall","market","shop stall"]}
+{"name":"swimming-pool","says":"a swimming pool","words":["pool","swimming baths","lido","water pool"]}
 {"name":"suspension-bridge","says":"a suspension bridge","words":[]}
 {"name":"footbridge","says":"a wooden footbridge","words":["wooden bridge"]}
 {"name":"viaduct","says":"a viaduct of tall arches","words":["railway viaduct"]}
@@ -87,24 +87,24 @@
 {"name":"drawbridge","says":"a castle drawbridge","words":[]}
 {"name":"canal-lock","says":"a canal lock","words":["lock gates","canal locks"]}
 {"name":"sea-wall","says":"a sea wall","words":["flood wall","flood defence","sea defence"]}
-{"name":"tower","says":"a stone tower","words":[]}
-{"name":"clock-tower","says":"a clock tower","words":[]}
+{"name":"tower","says":"a stone tower","words":["stone tower","white tower"]}
+{"name":"clock-tower","says":"a clock tower","words":["big clock tower"]}
 {"name":"bell-tower","says":"a bell tower","words":["belfry","campanile"]}
-{"name":"watchtower","says":"a watchtower","words":["lookout tower","guard tower"]}
-{"name":"castle-wall","says":"a castle wall with battlements","words":["battlements","rampart","city wall","fortified wall"]}
-{"name":"castle-ruin","says":"a ruined castle","words":["ruin","ruined castle"]}
-{"name":"fort","says":"a wooden fort","words":["stockade","stronghold"]}
+{"name":"watchtower","says":"a watchtower","words":["lookout tower","guard tower","guarded tower"]}
+{"name":"castle-wall","says":"a castle wall with battlements","words":["battlements","rampart","city wall","fortified wall","defensive wall","rempart"]}
+{"name":"castle-ruin","says":"a ruined castle","words":["ruin","ruined castle","ruined building"]}
+{"name":"fort","says":"a wooden fort","words":["stockade","stronghold","locked fortress","military fort"]}
 {"name":"factory-chimney","says":"a tall factory chimney with smoke","words":["smokestack","chimney stack"]}
 {"name":"city-skyline","says":"a row of tall city buildings","words":["skyline","city","cityscape"]}
 {"name":"mine","says":"a mine entrance","words":["mine shaft","mine entrance","coal mine","colliery"]}
-{"name":"watermill","says":"a watermill with its wheel","words":[]}
+{"name":"watermill","says":"a watermill with its wheel","words":["mill"]}
 {"name":"repair-garage","says":"a car repair garage","words":["mechanics","car workshop","mot garage","auto shop"]}
 {"name":"stable","says":"a stable","words":["stables","horse stable"]}
 {"name":"pigsty","says":"a pigsty","words":["pig pen","sty"]}
 {"name":"chicken-coop","says":"a chicken coop","words":["hen house","coop"]}
-{"name":"silo","says":"a grain silo","words":["grain store","grain elevator"]}
+{"name":"silo","says":"a grain silo","words":["grain store","grain elevator","round silo"]}
 {"name":"polytunnel","says":"a polytunnel","words":["hoop house"]}
-{"name":"scarecrow","says":"a scarecrow","words":[]}
+{"name":"scarecrow","says":"a scarecrow","words":["strawman"]}
 {"name":"hand-pump","says":"a village water pump worked by hand","words":["village pump"]}
 {"name":"bus-station","says":"a bus station","words":["coach station","bus depot"]}
 {"name":"control-tower","says":"an airport control tower","words":["air traffic control tower","air traffic control"]}
@@ -116,43 +116,43 @@
 {"name":"helipad","says":"a helicopter landing pad","words":["helicopter pad","landing pad"]}
 {"name":"bus-shelter","says":"a bus shelter","words":[]}
 {"name":"phone-box","says":"a telephone box","words":["telephone box","phone booth","call box","telephone booth"]}
-{"name":"public-toilet","says":"a public toilet block","words":["public toilets","public convenience","restroom","loos"]}
+{"name":"public-toilet","says":"a public toilet block","words":["public toilets","public convenience","restroom","loos","toilet block","restroom block"]}
 {"name":"bottle-bank","says":"a bottle bank","words":["recycling bank"]}
-{"name":"billboard","says":"a billboard","words":["advertising hoarding","hoarding","advert board"]}
+{"name":"billboard","says":"a billboard","words":["advertising hoarding","hoarding","advert board","advert sign"]}
 {"name":"kiosk","says":"a kiosk","words":["news stand","booth"]}
 {"name":"orthodox-church","says":"a church with onion domes","words":["onion dome church"]}
 {"name":"pagoda","says":"a pagoda","words":[]}
 {"name":"stupa","says":"a stupa","words":["buddhist stupa","dagoba"]}
-{"name":"torii-gate","says":"a torii, the gate of a Shinto shrine","words":["torii","shinto shrine","shrine gate"]}
+{"name":"torii-gate","says":"a torii, the gate of a Shinto shrine","words":["torii","shinto shrine","shrine gate","temple gate"]}
 {"name":"monastery","says":"a monastery on a hill","words":["abbey"]}
 {"name":"minaret","says":"a minaret","words":[]}
-{"name":"greek-temple","says":"an ancient temple with columns","words":["ancient temple","classical temple","roman temple"]}
-{"name":"stone-circle","says":"a circle of standing stones","words":["standing stones","henge"]}
+{"name":"greek-temple","says":"an ancient temple with columns","words":["ancient temple","classical temple","roman temple","temple","classical building"]}
+{"name":"stone-circle","says":"a circle of standing stones","words":["standing stones","henge","megalith","standing stone","menhir"]}
 {"name":"amphitheatre","says":"an ancient amphitheatre","words":["amphitheater","roman arena"]}
 {"name":"stained-glass-window","says":"a stained glass window","words":["church window"]}
-{"name":"gravestone","says":"a gravestone","words":["headstone","tombstone","grave"]}
+{"name":"gravestone","says":"a gravestone","words":["headstone","tombstone","grave","hasty grave","pirate grave"]}
 {"name":"war-memorial","says":"a war memorial","words":["cenotaph","memorial"]}
 {"name":"obelisk","says":"an obelisk","words":["stone needle"]}
-{"name":"totem-pole","says":"a totem pole","words":[]}
+{"name":"totem-pole","says":"a totem pole","words":["totem"]}
 {"name":"research-station","says":"a polar research station","words":["polar base","antarctic base"]}
 {"name":"border-post","says":"a border post with its barrier","words":["border crossing","checkpoint","border control","customs post"]}
-{"name":"circus-tent","says":"a circus tent","words":["big top"]}
+{"name":"circus-tent","says":"a circus tent","words":["big top","circus"]}
 {"name":"bandstand","says":"a park bandstand","words":[]}
 {"name":"ferris-wheel","says":"a big wheel at a funfair","words":["observation wheel"]}
 {"name":"roller-coaster","says":"a roller coaster","words":[]}
 {"name":"carousel","says":"a carousel","words":["merry go round","roundabout ride","fairground roundabout"]}
 {"name":"helter-skelter","says":"a helter-skelter","words":["fairground slide","spiral slide"]}
 {"name":"lifeguard-tower","says":"a lifeguard tower on a beach","words":["lifeguard hut"]}
-{"name":"window","says":"a window","words":["house window"]}
+{"name":"window","says":"a window","words":["house window","window frame"]}
 {"name":"roof","says":"a tiled roof","words":["rooftop","house roof"]}
-{"name":"stairs","says":"a flight of stairs","words":["staircase","steps","stairway"]}
+{"name":"stairs","says":"a flight of stairs","words":["staircase","steps","stairway","d stairs"]}
 {"name":"balcony","says":"a balcony","words":[]}
-{"name":"pillar","says":"a stone pillar","words":["column"]}
-{"name":"arch","says":"a stone arch","words":["archway"]}
+{"name":"pillar","says":"a stone pillar","words":["column","ionic column"]}
+{"name":"arch","says":"a stone arch","words":["archway","stone arch","stone archway"]}
 {"name":"dome","says":"a dome","words":["domed roof","cupola"]}
 {"name":"spire","says":"a church spire","words":["steeple"]}
-{"name":"brick-wall","says":"a brick wall","words":["wall","half built wall"]}
-{"name":"lift","says":"a lift","words":["elevator"]}
+{"name":"brick-wall","says":"a brick wall","words":["wall","half built wall","yellow wall","white wall","concrete wall"]}
+{"name":"lift","says":"a lift","words":["elevator","elevator car"]}
 {"name":"escalator","says":"an escalator","words":["moving stairs","moving staircase"]}
 {"name":"ramp","says":"a ramp for wheels","words":["access ramp"]}
 {"name":"geodesic-dome","says":"a dome made of triangles","words":["geodesic","biome dome"]}
@@ -169,7 +169,7 @@
 {"name":"dormer-window","says":"a dormer window in a roof","words":["dormer","loft conversion","loft window"]}
 {"name":"foundations","says":"a wall's foundations below the ground","words":["foundation","footings"]}
 {"name":"leaky-roof","says":"a roof with a missing tile and a drip","words":["leaking roof","hole in the roof","roof leak"]}
-{"name":"cracked-wall","says":"a house wall with a long crack","words":["subsidence","crack in the wall","wall crack"]}
+{"name":"cracked-wall","says":"a house wall with a long crack","words":["subsidence","crack in the wall","wall crack","crack"]}
 {"name":"eco-house","says":"a house with a grass roof and solar panels","words":["green home","low energy house","passive house"]}
 {"name":"beam-bridge","says":"a simple beam bridge on two supports","words":["plank bridge","slab bridge"]}
 {"name":"lifting-bridge","says":"a bridge that lifts to let ships through","words":["bascule bridge","opening bridge"]}
@@ -188,3 +188,65 @@
 {"name":"spiral-staircase","says":"a spiral staircase","words":["spiral stairs","winding stairs"]}
 {"name":"turret","says":"a castle turret with a pointed roof","words":["castle tower"]}
 {"name":"forge","says":"a blacksmith's forge with its anvil","words":["smithy","blacksmiths"]}
+{"name":"arched-door","says":"a wooden door with a pointed, curved top","words":["arabic door","arched doorway"]}
+{"name":"art-gallery","says":"a room with framed paintings hanging on the wall","words":["gallery"]}
+{"name":"awning","says":"a striped cloth cover sticking out over a window","words":[]}
+{"name":"bakery","says":"a shop with bread and cakes in the window","words":["bakers","bakers shop","bake shop"]}
+{"name":"barbers-shop","says":"a shop with a red, white and blue striped pole","words":["barbershop","barbers"]}
+{"name":"barracks","says":"a long plain building with rows of windows for soldiers","words":[]}
+{"name":"barred-window","says":"a window with upright iron bars across it","words":["window with bars","prison window","window bar","window bars"]}
+{"name":"boathouse","says":"a shed on the water with a boat inside","words":["boat shed"]}
+{"name":"bookshop","says":"a shop with books in the window","words":["bookstore"]}
+{"name":"broken-house","says":"a house with a cracked wall, holed roof and smashed window","words":["damaged house","ruined house","wrecked house"]}
+{"name":"broken-wall","says":"a brick wall with a hole and fallen bricks","words":[]}
+{"name":"building","says":"a tall building with rows of windows and a door","words":[]}
+{"name":"bunker","says":"a low thick concrete shelter with a narrow slit","words":["underground shelter"]}
+{"name":"butchers-shop","says":"a shop with sausages and meat hanging in the window","words":["butcher shop","butchers"]}
+{"name":"cliff-house","says":"a house built into the side of a rocky cliff","words":["cliff dwelling"]}
+{"name":"corner-shop","says":"a small shop on a street corner","words":["convenience store"]}
+{"name":"department-store","says":"a big shop with many floors of windows","words":[]}
+{"name":"dungeon","says":"a dark stone cell with a barred window and chains","words":[]}
+{"name":"exit-door","says":"a door with a green running-person sign above","words":["way out door","fire door"]}
+{"name":"farm","says":"a red barn and a farmhouse beside a field","words":[]}
+{"name":"flour-mill","says":"a tall mill building with sacks of flour outside","words":[]}
+{"name":"font","says":"a stone bowl on a pillar holding water for christenings","words":["baptismal font","baptism font"]}
+{"name":"football-stadium","says":"a green pitch with goals, stands and tall floodlights","words":["soccer stadium"]}
+{"name":"gold-mine","says":"a tunnel into rock with a cart full of gold","words":[]}
+{"name":"granary","says":"a store building full of grain, raised off the ground","words":[]}
+{"name":"graveyard","says":"some gravestones in the grass","words":["cemetery"]}
+{"name":"haunted-house","says":"a dark crooked house with glowing windows and bats","words":["spooky house"]}
+{"name":"house-frame","says":"the bare wooden beams of a house being built","words":["timber frame"]}
+{"name":"hut","says":"a small simple house with a straw roof","words":[]}
+{"name":"japanese-castle","says":"a tall white castle with layers of curved roofs","words":[]}
+{"name":"lift-button","says":"a metal panel with round up and down buttons","words":["elevator button"]}
+{"name":"meeting-house","says":"a plain hall with a wide door and a pointed roof","words":[]}
+{"name":"metal-tower","says":"a tall tower made of criss-cross metal bars","words":["steel tower","lattice tower"]}
+{"name":"old-house","says":"a worn old house with a crooked roof and chimney","words":[]}
+{"name":"pigeon-loft","says":"a wooden shed with little openings and pigeons on it","words":["pigeon house","pigeon coop"]}
+{"name":"planetarium","says":"a domed building with stars and planets","words":[]}
+{"name":"porch","says":"a little roofed entrance in front of a door","words":[]}
+{"name":"radio-mast","says":"a tall metal tower sending out radio waves","words":["radio tower","transmitting aerial","tv mast","tv tower","television mast","television tower","radio wave"]}
+{"name":"ranch-house","says":"a long low house with a porch and a wooden fence","words":["ranch home"]}
+{"name":"saloon","says":"a wooden wild west building with swinging doors","words":[]}
+{"name":"saloon-doors","says":"some short wooden swinging doors","words":["swing doors","batwing doors"]}
+{"name":"sawmill","says":"a shed with a big round saw cutting logs","words":["lumber mill"]}
+{"name":"school-gate","says":"an iron gate in front of a school building","words":["school gates"]}
+{"name":"secret-door","says":"a bookcase swinging open to show a hidden doorway","words":["hidden door"]}
+{"name":"security-gate","says":"a gate with a striped barrier arm and a guard post","words":[]}
+{"name":"shelter","says":"a simple roof on posts to keep off the rain","words":[]}
+{"name":"shoe-shop","says":"a shop with shoes in the window","words":["shoe store"]}
+{"name":"shrine","says":"a small holy place with a curved roof and candles","words":[]}
+{"name":"snack-stall","says":"a little stall with a striped roof selling snacks","words":["food stall","snack stand","snack bar"]}
+{"name":"steelworks","says":"a factory with tall chimneys and glowing hot metal","words":["steel mill","steel plant"]}
+{"name":"stone-bridge","says":"a stone bridge with rounded arches over water","words":["stone arch bridge"]}
+{"name":"stone-gate","says":"a gateway made of big stone pillars and blocks","words":["stone gateway"]}
+{"name":"storm-shelter","says":"a sturdy underground shelter with a slanted metal door","words":["storm cellar","tornado shelter"]}
+{"name":"sweet-shop","says":"a shop with jars of sweets and lollipops in the window","words":["confectionery store","candy store","candy shop"]}
+{"name":"thatched-roof","says":"a roof made of thick golden straw","words":["thatch","thatch roof"]}
+{"name":"tiled-roof","says":"a roof covered in rows of red tiles","words":["tile roof"]}
+{"name":"tower-house","says":"a tall narrow stone house like a small castle","words":[]}
+{"name":"toy-shop","says":"a shop with a teddy and toys in the window","words":["toy store"]}
+{"name":"triumphal-arch","says":"a huge stone arch built to celebrate a victory","words":[]}
+{"name":"wind-pump","says":"a metal tower with a many-bladed wheel that pumps water","words":[]}
+{"name":"wooden-house","says":"a house built of brown wooden planks","words":["timber house","wood house"]}
+{"name":"zoo-gate","says":"a big entrance arch with animal shapes on top","words":["zoo entrance"]}
