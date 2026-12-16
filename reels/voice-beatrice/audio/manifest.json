@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "beatrice_32",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Beatrice. I can read your pixel reel to you, if you like.",
+      "file": "c445a7cb14255da4.mp3",
+      "seconds": 4.73
+    }
+  ]
+}

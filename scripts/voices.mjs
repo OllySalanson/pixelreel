@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Records a reel's narration: npm run voices my-reel [-- --voice stuart_bell --all]
-// With Pocket TTS by default, Kokoro (--engine kokoro), or any other speech engine:
+// With Pocket TTS by default, Kokoro (--engine kokoro), Speechify's voices over its API
+// (--engine speechify, with PIXELREEL_SPEECHIFY_KEY), or any other speech engine:
 // --command "piper ... --output_file {out}". A reel keeps the narrator it was recorded with.
 //
 // Writes one small MP3 per scene into reels/<name>/audio/ plus manifest.json, which the
@@ -22,7 +23,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The speech engines npm run voices runs itself, and each one's own settings. */
 export const ENGINES = {
   pocket: { name: 'Pocket TTS', script: 'pocket_speak.py', voice: 'peter_yearsley' },
-  kokoro: { name: 'Kokoro', script: 'kokoro_tts.py', voice: 'bm_george', speed: 0.92, lang: 'en-gb' }
+  kokoro: { name: 'Kokoro', script: 'kokoro_tts.py', voice: 'bm_george', speed: 0.92, lang: 'en-gb' },
+  // Speechify's voices, read by its API (speakSpeechify): English only, and paid for by the letter
+  speechify: { name: 'Speechify', voice: 'imogen_32', model: 'simba-3.5' }
 };
 export const DEFAULTS = { engine: 'pocket', bitrate: '48k', threads: 2 };
 
@@ -33,17 +36,18 @@ export const POCKET_LANGUAGES = ['english', 'french', 'german', 'spanish', 'ital
 const KOKORO_VOICE = /^[a-z][fm]_[a-z]+$/;
 
 /** The file name a clip gets: the same words and the same narrator always give the same name. */
-export function clipFile(text, { engine, voice, speed, lang }) {
+export function clipFile(text, { engine, voice, speed, lang, model }) {
   // Kokoro and --command clips keep the names they had before there was a choice of engine
   // (and Pocket TTS's English clips the names they had before it spoke anything else)
-  const narrator = engine === 'pocket' ? `pocket|${voice}${lang ? `|${lang}` : ''}` : `${voice}|${speed}|${lang}`;
+  const narrator = engine === 'pocket' ? `pocket|${voice}${lang ? `|${lang}` : ''}` : engine === 'speechify' ? `speechify|${voice}|${model}` : `${voice}|${speed}|${lang}`;
   return createHash('sha256').update(`${narrator}|${text}`).digest('hex').slice(0, 16) + '.mp3';
 }
 
 /** The narrator a manifest says its clips were recorded with, or null when it was --command or unknown. */
 function recordedWith(manifest) {
-  const { engine, voice, speed, lang } = manifest ?? {};
+  const { engine, voice, speed, lang, model } = manifest ?? {};
   if (typeof voice !== 'string' || voice.startsWith('command: ')) return null;
+  if (engine === 'speechify') return typeof model === 'string' ? { engine, voice, model } : null;
   if (engine === 'pocket') return { engine, voice, ...(POCKET_LANGUAGES.includes(lang) && lang !== 'english' ? { lang } : {}) };
   if ((engine ?? 'kokoro') === 'kokoro' && speed > 0 && typeof lang === 'string') return { engine: 'kokoro', voice, speed, lang };
   return null;
@@ -72,6 +76,10 @@ export function narrator(options, manifest = null) {
   const before = recordedWith(manifest);
   const engine = wanted ?? (voice ? (KOKORO_VOICE.test(voice) ? 'kokoro' : 'pocket') : before?.engine ?? DEFAULTS.engine);
   const base = before?.engine === engine && !voice ? before : ENGINES[engine];
+  if (engine === 'speechify') {
+    if (speed || lang) throw new Error('Speechify reads English here, at its own pace: it takes no --speed or --lang.');
+    return { engine, voice: voice ?? base.voice, model: base.model };
+  }
   if (engine === 'pocket') {
     if (speed) throw new Error('Pocket TTS has no --speed. That is for Kokoro: add --engine kokoro.');
     if (lang !== undefined && !POCKET_LANGUAGES.includes(lang)) throw new Error(`--lang must be one of ${POCKET_LANGUAGES.join(', ')} for Pocket TTS.`);
@@ -168,8 +176,55 @@ export function speakWithCommand(lines, command, onDone) {
   }
 }
 
+/** A line Speechify could not read: no key, turned away (its allowance used up, say), or no answer in time. Whoever records may have another narrator read the reel instead. */
+export class SpeechifyError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'SpeechifyError';
+  }
+}
+
+/** Where Speechify's API reads a line aloud (docs.speechify.ai, "Create speech"). */
+export const SPEECHIFY_SPEECH = 'https://api.sws.speechify.com/v1/audio/speech';
+
+/** How long one line may take Speechify, in ms, before it is given up on: it takes about a second. */
+const SPEECHIFY_PATIENCE = 30_000;
+
+/**
+ * Has Speechify read `lines` ([{ text, wav }]) one after another, writing each as a WAV file where
+ * it says, and calling onDone(wav, seconds, { characters }) as each is written: `characters` is what
+ * Speechify counted to bill for it. The key is PIXELREEL_SPEECHIFY_KEY. Throws a SpeechifyError if a
+ * line cannot be read, having told onDone of the lines before it.
+ */
+export async function speakSpeechify(lines, { voice, model }, onDone, { key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch: get = globalThis.fetch, patience = SPEECHIFY_PATIENCE } = {}) {
+  if (!key) throw new SpeechifyError('there is no key for Speechify (PIXELREEL_SPEECHIFY_KEY)');
+  for (const { text, wav } of lines) {
+    let answer;
+    try {
+      const res = await get(SPEECHIFY_SPEECH, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ input: text, voice_id: voice, model, audio_format: 'wav' }),
+        signal: AbortSignal.timeout(patience)
+      });
+      if (!res.ok) {
+        // its error says why (an allowance used up, a voice it does not have) in a word or two: never the key
+        const said = await res.json().then((body) => body?.error?.code ?? body?.error?.message ?? body?.message, () => null);
+        throw new SpeechifyError(`Speechify said ${res.status}${typeof said === 'string' ? ` (${said.slice(0, 80)})` : ''}`);
+      }
+      answer = await res.json();
+    } catch (err) {
+      throw err instanceof SpeechifyError ? err : new SpeechifyError(`Speechify did not answer (${err.name === 'TimeoutError' ? `nothing in ${patience / 1000} seconds` : err.message})`);
+    }
+    if (typeof answer?.audio_data !== 'string' || !answer.audio_data) throw new SpeechifyError('Speechify sent no audio');
+    writeFileSync(wav, Buffer.from(answer.audio_data, 'base64'));
+    onDone(wav, undefined, { characters: Number(answer.billable_characters_count) || text.length });
+  }
+}
+
 /** Runs Pocket TTS or Kokoro over `lines` ([{ text, wav }]), calling onDone(wav, seconds) as each finishes. */
 export function speak(lines, settings, threads, onDone) {
+  if (settings.engine === 'speechify') return speakSpeechify(lines, settings, onDone);
   const engine = ENGINES[settings.engine];
   const modelDir = process.env.KOKORO_HOME || join(ROOT, 'models');
   const job = settings.engine === 'kokoro'
@@ -231,19 +286,21 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
   const save = (list, header = settings) => {
     writeFileSync(manifestPath, JSON.stringify({ ...header, clips: list }, null, 2) + '\n');
   };
+  let billed = 0;   // the letters Speechify counted, to pay for
   if (todo.length) {
     const ffmpeg = findFfmpeg();
     const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-'));
     const byWav = new Map(todo.map((c, i) => [join(tmp, `${i}.wav`), c]));
     const lines = [...byWav].map(([wav, c]) => ({ text: c.text, wav }));
     let done = 0;
-    const encode = (wav, seconds) => {
+    const encode = (wav, seconds, { characters = 0 } = {}) => {
+      billed += characters;
       const clip = byWav.get(wav);
       const enc = spawnSync(ffmpeg, ['-loglevel', 'error', '-y', '-i', wav, '-ac', '1', '-b:a', values.bitrate, join(audioDir, clip.file)], { stdio: 'inherit' });
       if (enc.status !== 0) throw new Error(`ffmpeg could not encode ${clip.file}`);
       clip.seconds = seconds ?? audioSeconds(ffmpeg, wav);
       log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"`);
-      onClip(clip, { done: ++done, of: todo.length });
+      onClip(clip, { done: ++done, of: todo.length, characters });
     };
     log(`Recording ${todo.length} of ${clips.length} ${clips.length === 1 ? 'clip' : 'clips'} with ${command ? 'your speech command' : `${ENGINES[settings.engine].name}, voice ${settings.voice}${settings.engine === 'pocket' && settings.lang ? `, in ${settings.lang}` : ''}`}...`);
     try {
@@ -266,7 +323,8 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
   for (const f of stale) rmSync(join(audioDir, f));
   save(clips);
   const total = clips.reduce((s, c) => s + c.seconds, 0);
-  log(`${clips.length} ${clips.length === 1 ? 'clip' : 'clips'} (${todo.length} new, ${stale.length} removed), ${total < 59.5 ? `${Math.max(1, Math.round(total))} seconds` : `${(total / 60).toFixed(1)} minutes`} of speech.`);
+  log(`${clips.length} ${clips.length === 1 ? 'clip' : 'clips'} (${todo.length} new, ${stale.length} removed), ${total < 59.5 ? `${Math.max(1, Math.round(total))} seconds` : `${(total / 60).toFixed(1)} minutes`} of speech.${settings.engine === 'speechify' ? ` Speechify billed ${billed} characters.` : ''}`);
+  return { characters: billed };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -269,6 +269,26 @@ no slower. A reel in another language waits about 12 seconds longer for its firs
 while its model loads.
 
 
+### Speechify's voices: Imogen
+
+Not on yet: it waits for Olly's word. With Speechify's API key in a secret, Imogen reads every
+reel, Speechify's other British voices are the choice in place of Anna and the rest, and
+Peter reads any reel Speechify cannot (see [service.md](service.md#speechifys-voices)). Nothing
+needs building in: the voices are Speechify's, reached over its API. With the key in a file
+(here `~/.config/speechify/key`), so that it is never typed or shown:
+
+```sh
+tr -d '\r\n' < ~/.config/speechify/key | gcloud secrets create pixelreel-speechify-key --data-file=- --project pixelreel-515501
+gcloud secrets add-iam-policy-binding pixelreel-speechify-key --project pixelreel-515501 \
+  --member serviceAccount:pixelreel-run@pixelreel-515501.iam.gserviceaccount.com --role roles/secretmanager.secretAccessor
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --update-secrets PIXELREEL_SPEECHIFY_KEY=pixelreel-speechify-key:latest
+```
+
+The service says so in its first lines ("Speechify's Imogen reads every reel"). To go back to
+Peter and the Pocket TTS narrators: `--remove-secrets PIXELREEL_SPEECHIFY_KEY`. What each reel
+cost is in the logs, on the line that ends `of speech.`: "Speechify billed 539 characters.".
+
 ### Switching on Make it right here
 
 It has been on at pixelreel.pro since 22 November 2026, with the key in the secret

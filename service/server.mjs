@@ -307,7 +307,7 @@ async function handleTry(req, res, context) {
       // named for what it is, beside the one it was made from (Your reels): "Why leap years? Simpler"
       title: againTitle(reel.title ?? first.title, source.how, { remade: Boolean(first.again) }),
       // it stays in the language it is in, and with whoever read it
-      language: reels.languages.includes(first.language) ? first.language : null, narrator: reels.narrators.includes(first.narrator) ? first.narrator : null
+      language: reels.languages.includes(first.language) ? first.language : null, narrator: reels.narrators.includes(first.narrator) ? first.narrator : 'peter'
     };
   }
   if (source.kind === 'follow') {
@@ -318,7 +318,7 @@ async function handleTry(req, res, context) {
     source = {
       kind: 'next', follows: source.id, chain, notes: source.notes, ...(source.file ? { file: source.file } : {}),
       // it carries on in the language it is in, and with whoever read it
-      language: reels.languages.includes(first.language) ? first.language : null, narrator: reels.narrators.includes(first.narrator) ? first.narrator : null
+      language: reels.languages.includes(first.language) ? first.language : null, narrator: reels.narrators.includes(first.narrator) ? first.narrator : 'peter'
     };
   }
   if (source.kind !== 'reel') from = fromOf(source);
@@ -460,7 +460,7 @@ async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy })
 /** What a reel is called on its page until Claude has given it a title. */
 export { WRITING_TITLE };
 
-/** True if what a visitor gave is one note and nothing else, for Peter to read in English: all that a kept reel can answer (saved.mjs). */
+/** True if what a visitor gave is one note and nothing else, for the usual narrator to read in English: all that a kept reel can answer (saved.mjs). */
 const oneQuestion = (source) => source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language && !source.narrator;
 
 /** Pauses Make it right here (Pause, limits.mjs), saying so in the log once a pause, not for every reel turned away in it. */
@@ -529,14 +529,17 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
   // or could not because the day's searches were used up, is never kept for the next to ask, whatever Claude says of it
   let searches = 0, dated = false;
   const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; };
+  // whoever reads it, the usual narrator unless another was chosen (Reels.reader): Claude is told who, so the narrator never says they are someone else
+  const reader = reels.reader?.(source.narrator ?? null, source.language ?? null) ?? 'peter';
+  const told = { ...source, narrator: reader === 'peter' ? null : reader };
   try {
-    let reel = named(await writer(source, { onProgress, onSearch })), written;
+    let reel = named(await writer(told, { onProgress, onSearch })), written;
     try {
       written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched });
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       log(`try: ${id} written again: ${problemsInShort(err.problems)}`);   // which checks Claude keeps failing, so what it is told can be mended
-      reel = named(await writer(source, { before: reel, problems: err.problems, onProgress, onSearch }));   // one chance to put it right
+      reel = named(await writer(told, { before: reel, problems: err.problems, onProgress, onSearch }));   // one chance to put it right
       written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched });
     }
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
@@ -578,7 +581,7 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
   let page = fresh ? null : pages.get(name);
   if (!page) {
     // "watch/<reel>" is the page of one of the site's own reels
-    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
+    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
     if (!fresh) pages.set(name, page);

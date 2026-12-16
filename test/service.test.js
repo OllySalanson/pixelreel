@@ -8,7 +8,7 @@ import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
-import { BusyError, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels } from '../service/reels.mjs';
+import { BusyError, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { PLACE_SIZE, PLACES } from '../src/stage.js';
@@ -466,12 +466,12 @@ describe('the reels service', () => {
     const usual = await reels.create(tea, { narrator: 'peter' });
     assert.equal(usual.narrator, undefined, 'Peter reads unless someone else is asked for');
     await reels.idle();
-    assert.deepEqual(asked, [{ language: null, voice: 'stuart_bell' }, { language: null, voice: null }], 'the recorder is told whose voice to use');
+    assert.deepEqual(asked, [{ language: null, voice: { engine: 'pocket', voice: 'stuart_bell' } }, { language: null, voice: null }], 'the recorder is told whose voice to use');
     await assert.rejects(reels.create(tea, { narrator: 'vera' }),
       (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Peter, Anna, Stuart, not "vera". Leave it out for Peter.');
     await assert.rejects(new Reels({ store: freshStore(), record, video: fakeVideo }).create(tea, { narrator: 'anna' }), /the narrators here are Peter, not "anna"/, 'with none offered, Peter it is');
     await assert.rejects(new Reels({ store: freshStore(), record, video: fakeVideo, narrators: ['nobody'] }).create(tea, { narrator: 'nobody' }), ReelError, 'a name that is no narrator cannot be asked for');
-    assert.deepEqual(Object.keys(NARRATORS), ['anna', 'vera', 'stuart', 'charles', 'paul']);
+    assert.deepEqual(Object.keys(NARRATORS), ['anna', 'vera', 'stuart', 'charles', 'paul', ...SPEECHIFY_NARRATORS]);
 
     // a change to a reel in another voice keeps none of its recordings: they are not in the new voice
     const changed = await reels.create(tea, { improves: made.id, narrator: 'anna' });
@@ -479,6 +479,38 @@ describe('the reels service', () => {
     const same = await reels.create(tea, { improves: made.id, narrator: 'stuart' });
     assert.equal(same.kept, 2, 'in the same voice it keeps them');
     await reels.idle();
+  });
+
+  it('has Imogen read every reel where Speechify reads, unless someone chooses another, and Peter any Speechify cannot', async () => {
+    assert.deepEqual(SPEECHIFY_NARRATORS, ['imogen', 'benjamin', 'beatrice', 'hugh', 'edmund', 'catriona', 'wren'], 'Imogen first');
+    const asked = [];
+    let refuse = false;
+    // the recorder as recordWith is, Speechify turning it away when told to: Peter reads instead, and it says so
+    const record = async (dir, log, onLine, options) => {
+      asked.push(options);
+      await thriftyRecord()(dir);
+      return options.voice?.engine === 'speechify' && refuse ? { peter: true } : { characters: 120 };
+    };
+    const reels = new Reels({ store: freshStore(), record, video: fakeVideo, narrators: SPEECHIFY_NARRATORS, usual: 'imogen', languages: ['french'] });
+    assert.equal(reels.usual, 'imogen');
+    const usual = await reels.create(tea);
+    assert.equal(usual.narrator, 'imogen', 'Imogen reads when nobody chooses, and the reel says so');
+    assert.equal((await reels.create(tea, { narrator: 'benjamin' })).narrator, 'benjamin');
+    assert.equal((await reels.create(tea, { narrator: 'peter' })).narrator, undefined, 'Peter, chosen by name');
+    assert.equal((await reels.create(tea, { language: 'french' })).narrator, undefined, 'Speechify reads English here: Peter reads French');
+    await assert.rejects(reels.create(tea, { narrator: 'anna' }),
+      (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Imogen, Peter, Benjamin, Beatrice, Hugh, Edmund, Catriona, Wren, not "anna". Leave it out for Imogen.');
+    await reels.idle();
+    assert.deepEqual(asked.map((o) => o.voice), [NARRATORS.imogen, NARRATORS.benjamin, null, null]);
+    assert.deepEqual([reels.reader(null), reels.reader('anna'), reels.reader('peter'), reels.reader('wren'), reels.reader('wren', 'french')], ['imogen', 'imogen', 'peter', 'wren', 'peter']);
+    // Speechify cannot read it (its allowance used up, say): Peter reads it, and the reel no longer says Imogen
+    refuse = true;
+    const fell = await reels.create(tea);
+    await reels.idle();
+    const after = await reels.status(fell.id);
+    assert.deepEqual([after.state, after.narrator], ['ready', undefined]);
+    // and without Speechify, Peter is the usual narrator, as he always was
+    assert.equal(new Reels({ store: freshStore(), record, video: fakeVideo, usual: 'imogen' }).usual, 'peter', 'a usual narrator who is not offered is not the usual one');
   });
 
   it('refuses a reel with problems, saying every one, and keeps nothing', async () => {

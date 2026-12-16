@@ -119,7 +119,7 @@ const TIMING = ['every', 'start'];
  * The reel.json format as make_reel's input: the format's own schema, without the fields the
  * service sets itself, and saying what makes a reel good where Claude will read it as it writes.
  */
-function reelInput(languages = [], narrators = [], pictures = 'stage') {
+function reelInput(languages = [], narrators = [], pictures = 'stage', usual = 'peter') {
   const UNTOLD = untold(pictures);
   const reel = reelSchema();
   delete reel.$schema;   // a tool's input is a plain object schema
@@ -170,8 +170,8 @@ function reelInput(languages = [], narrators = [], pictures = 'stage') {
   }
   if (narrators.length) {
     reel.properties.narrator = {
-      enum: ['peter', ...narrators],
-      description: 'Who reads the reel aloud. Leave it out for Peter; set it only when the person asks for another voice.'
+      enum: [...new Set([usual, 'peter', ...narrators])],
+      description: `Who reads the reel aloud. Leave it out for ${languageName(usual)}; set it only when the person asks for another voice.`
     };
   }
   if (pictures !== 'cards') Object.assign(reel.properties, { topic: TOPIC_INPUT });
@@ -190,14 +190,15 @@ function languageAdvice(languages) {
     `(titles, captions, what he says, the pictures' words) and set "language". In any other language, ${elsewhere}.`;
 }
 
-/** What the guide says about who reads: `narrators` are the ones besides Peter that may be asked for here. */
-function narratorAdvice(narrators) {
-  return `The narrator is Peter. If the person asks for a different voice, they can have ${narrators.map(languageName).join(', ')}: set "narrator". ` +
+/** What the guide says about who reads: `narrators` are the ones besides Peter that may be asked for here, and `usual` who reads when nobody asks. */
+function narratorAdvice(narrators, usual = 'peter') {
+  const others = [...narrators, 'peter'].filter((narrator, i, all) => narrator !== usual && all.indexOf(narrator) === i);
+  return `The narrator is ${languageName(usual)}. If the person asks for a different voice, they can have ${others.map(languageName).join(', ')}: set "narrator". ` +
     'Do not offer the choice unless they ask about the voice.';
 }
 
 /** The tools, as tools/list shows them. `languages` are the ones besides English that Peter can read here, and `narrators` who else may read. */
-export function toolList(languages = [], narrators = [], { pictures = 'stage' } = {}) {
+export function toolList(languages = [], narrators = [], { pictures = 'stage', usual = 'peter' } = {}) {
   return [
     {
       name: 'reel_format',
@@ -225,7 +226,7 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage' } 
         // with the stage, the description says what the tool does and leaves how to answer to its result, as Claude's directory asks;
         // the cards keep their words exactly as before (test/fixtures/cards-told.json)
         (pictures === 'cards' ? `Do not wait or check on it. ${HAND_OVER}` : 'There is no need to wait or check on it: the player and the page wait by themselves.'),
-      inputSchema: reelInput(languages, narrators, pictures),
+      inputSchema: reelInput(languages, narrators, pictures, usual),
       annotations: { title: 'Make a pixel reel', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       _meta: SHOWS_PLAYER
     },
@@ -399,7 +400,7 @@ export const EXAMPLE_STAGE_REEL = {
 };
 
 /** The guide reel_format returns: built from the pictures themselves, so it never drifts. `languages` are the ones besides English that Peter can read here. */
-export function formatGuide(languages = [], narrators = [], { pictures: mode = 'stage' } = {}) {
+export function formatGuide(languages = [], narrators = [], { pictures: mode = 'stage', usual = 'peter' } = {}) {
   const UNTOLD = untold(mode), staged = mode !== 'cards';
   const pictures = Object.entries(PICTURES).filter(([type]) => !UNTOLD.includes(type) && type !== 'stage').map(([type, { fields }]) => {
     const list = Object.entries(fields).filter(([key]) => !TIMING.includes(key)).map(([key, kind]) => `${key}${kind.endsWith('?') ? ' (optional)' : ''}`).join(', ');
@@ -417,7 +418,7 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
     '- It keeps private things private. Anyone with the link can watch, so when you explain someone\'s letter, bill or chat, leave out names, addresses and account or reference numbers unless they ask for them.',
     '- Plain dashes, no emoji.',
     `- ${languageAdvice(languages)}`,
-    ...(narrators.length ? [`- ${narratorAdvice(narrators)}`] : []),
+    ...(narrators.length ? [`- ${narratorAdvice(narrators, usual)}`] : []),
     '',
     'What to put in, by what you are given:',
     ...Object.values(WHAT_TO_PUT_IN).map((line) => `- ${line}`),
@@ -505,11 +506,11 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         `Write the reel with make_reel; reel_format has the full guide. ${HAND_OVER}`
     }
   );
-  const languages = reels.languages ?? [], narrators = reels.narrators ?? [], pictures = reels.pictures ?? 'stage';
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: toolList(languages, narrators, { pictures }) }));
-  server.setRequestHandler(ListPromptsRequestSchema, async () => ({ prompts: promptList({ narrators, languages }) }));
+  const languages = reels.languages ?? [], narrators = reels.narrators ?? [], pictures = reels.pictures ?? 'stage', usual = reels.usual ?? 'peter';
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: toolList(languages, narrators, { pictures, usual }) }));
+  server.setRequestHandler(ListPromptsRequestSchema, async () => ({ prompts: promptList({ narrators, languages, usual }) }));
   server.setRequestHandler(GetPromptRequestSchema, async ({ params }) => {
-    const prompt = promptMessages(params.name, params.arguments, { narrators, languages });
+    const prompt = promptMessages(params.name, params.arguments, { narrators, languages, usual });
     if (!prompt) throw new Error(`There is no prompt called ${params.name}`);
     return prompt;
   });
@@ -558,7 +559,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
     const id = reelId(args.id);   // the tools that take a reel take its id or its link
     switch (params.name) {
       case 'reel_format':
-        return text(formatGuide(languages, narrators, { pictures }));
+        return text(formatGuide(languages, narrators, { pictures, usual }));
       case 'make_reel': {
         const refused = limits?.reels.check(client);
         if (refused) return failure(`No more reels for now. ${refused}`);

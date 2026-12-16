@@ -240,10 +240,13 @@ describe('what a visitor asks for', () => {
   });
 
   it('takes Peter to be reading unless a narrator who reads here is asked for', () => {
-    for (const none of [undefined, null, '', 'peter']) assert.equal(narratorOf(none, ['anna']), null);
+    for (const none of [undefined, null, '']) assert.equal(narratorOf(none, ['anna']), null);
+    assert.equal(narratorOf('peter', ['anna']), 'peter', 'Peter chosen by name, where he is not the usual narrator');
     assert.equal(narratorOf('anna', ['anna', 'paul']), 'anna');
-    for (const not of ['vera', 'Anna', 7, ['anna'], 'constructor']) assert.throws(() => narratorOf(not, ['anna']), (err) => err instanceof TryError && /does not read here/.test(err.message));
-    assert.throws(() => narratorOf('anna'), TryError, 'nobody but Peter reads unless the service says so');
+    // one kept on a device from before, who no longer reads here: the usual narrator reads instead, rather than the box failing
+    for (const gone of ['vera', 'constructor']) assert.equal(narratorOf(gone, ['anna']), null);
+    assert.equal(narratorOf('anna'), null, 'nobody but the usual narrator reads unless the service says so');
+    for (const not of ['Anna', 7, ['anna'], 'a'.repeat(17)]) assert.throws(() => narratorOf(not, ['anna']), (err) => err instanceof TryError && /does not read here/.test(err.message));
     const json = (value) => Buffer.from(JSON.stringify(value));
     assert.deepEqual(sourceOf('application/json', json({ about: 'tea', narrator: 'anna' })), { kind: 'words', about: 'tea', language: undefined, narrator: 'anna' });
   });
@@ -1183,7 +1186,7 @@ describe('make it right here, over HTTP', () => {
   let answers = [];
   const writer = async (source, more = {}) => { calls.push([source, more]); const next = await (answers.shift() ?? tea); if (next instanceof Error) throw next; return next; };
   const spoken = [], voices = [];   // the language each reel was recorded in, and the voice it was read in
-  const recordIn = async (dir, log, onLine, { language = null, voice = null } = {}) => { spoken.push(language); voices.push(voice); await fakeRecord(dir); };
+  const recordIn = async (dir, log, onLine, { language = null, voice = null } = {}) => { spoken.push(language); voices.push(voice?.voice ?? null); await fakeRecord(dir); };
   const reels = new Reels({ store: new DiskStore(join(tmp, 'store')), record: recordIn, video: async () => {}, languages: ['french', 'spanish'], narrators: ['anna', 'stuart'] });
   const limits = { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) };
   const BUTTON = 'abcdefghijklmnopabcdefghijklmnop';   // the Pixel Reel button's extension ID
@@ -1651,11 +1654,14 @@ describe('make it right here, over HTTP', () => {
     // Peter, said or unsaid, is the usual way
     status = await outcome(await give('application/json', JSON.stringify({ about: 'tea', narrator: 'peter' })));
     assert.deepEqual([calls.at(-1)[0].narrator, status.narrator, voices.at(-1)], [null, undefined, null]);
-    // a narrator who does not read here is turned away before Claude is asked
+    // a narrator who does not read here (one kept on a device from before) gives way to the usual one, rather than the box failing
+    status = await outcome(await give('application/json', JSON.stringify({ about: 'tea', narrator: 'vera' })));
+    assert.deepEqual([calls.at(-1)[0].narrator, status.narrator, voices.at(-1)], [null, undefined, null]);
+    // and anything that is not a narrator's name is turned away before Claude is asked
     const before = calls.length;
-    const vera = await give('application/json', JSON.stringify({ about: 'tea', narrator: 'vera' }));
-    assert.equal(vera.status, 400);
-    assert.match((await vera.json()).error, /does not read here/);
+    const odd = await give('application/json', JSON.stringify({ about: 'tea', narrator: 'Vera!' }));
+    assert.equal(odd.status, 400);
+    assert.match((await odd.json()).error, /does not read here/);
     assert.equal(calls.length, before);
     // and a reel written again keeps whoever read it
     const first = await outcome(await give('application/json', JSON.stringify({ about: 'tea', narrator: 'anna' })));

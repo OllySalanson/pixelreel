@@ -28,6 +28,8 @@
 // (service/voice.mjs); PIXELREEL_WARM_VOICE=0 loads it afresh for each reel instead.
 // PIXELREEL_LANGUAGES (such as french,spanish) lets reels be made in other languages Peter can read.
 // PIXELREEL_NARRATORS (such as anna,stuart) lets someone ask for a narrator other than Peter.
+// PIXELREEL_SPEECHIFY_KEY (Speechify's API key) has Imogen read every reel, with Speechify's other
+// British voices to choose from in place of PIXELREEL_NARRATORS', and Peter when Speechify cannot.
 // PIXELREEL_PICTURES=cards puts the pictures back to the cards alone, as before the stage.
 // PIXELREEL_ANALYTICS (a Google Analytics measurement ID, G-...) counts the website's visits there.
 // PIXELREEL_EXTENSIONS lists the IDs of the Pixel Reel buttons for browsers (extension/, comma-separated)
@@ -45,7 +47,7 @@ import { resend } from 'message-in-a-bottle/mail';
 import { Hearing } from './hear.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, KEPT_PER_HOUR, RateLimit } from './limits.mjs';
 import { reelMakers } from './makers.mjs';
-import { NARRATORS, recordWith, Reels } from './reels.mjs';
+import { NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS } from './reels.mjs';
 import { createService } from './server.mjs';
 import { measurementOf } from './site.mjs';
 import { DiskStore, S3Store } from './store.mjs';
@@ -72,14 +74,19 @@ for (const l of asked) if (l !== 'english' && !languages.includes(l)) log(`PIXEL
 if (languages.length) log(`Peter also reads ${languages.join(', ')} here`);
 // Peter narrates. PIXELREEL_NARRATORS names others who may be asked for here (anna, vera, stuart, charles,
 // paul): only ones whose voices are to hand (docs/deploy.md).
-const wanted = (process.env.PIXELREEL_NARRATORS ?? '').split(',').map((n) => n.trim().toLowerCase()).filter(Boolean);
-const narrators = wanted.filter((n) => NARRATORS[n]);
-for (const n of wanted) if (n !== 'peter' && !NARRATORS[n]) log(`PIXELREEL_NARRATORS: there is no narrator "${n}"; there are ${Object.keys(NARRATORS).join(', ')}`);
-if (narrators.length) log(`${narrators.join(', ')} can narrate here too`);
+// With a key for Speechify, Imogen reads instead, and Speechify's other voices are the choice (docs/service.md, "Speechify's voices").
+const speechify = Boolean(process.env.PIXELREEL_SPEECHIFY_KEY);
+const pocketVoices = Object.keys(NARRATORS).filter((n) => NARRATORS[n].engine === 'pocket');
+const wanted = speechify ? [] : (process.env.PIXELREEL_NARRATORS ?? '').split(',').map((n) => n.trim().toLowerCase()).filter(Boolean);
+const narrators = speechify ? SPEECHIFY_NARRATORS : wanted.filter((n) => pocketVoices.includes(n));
+for (const n of wanted) if (n !== 'peter' && !pocketVoices.includes(n)) log(`PIXELREEL_NARRATORS: there is no narrator "${n}"; there are ${pocketVoices.join(', ')}`);
+if (speechify) log(`Speechify's Imogen reads every reel unless someone chooses ${narrators.slice(1).join(', ')} or Peter; Peter reads any Speechify cannot${process.env.PIXELREEL_NARRATORS ? ' (PIXELREEL_NARRATORS is not used with Speechify)' : ''}`);
+else if (narrators.length) log(`${narrators.join(', ')} can narrate here too`);
+const usual = speechify ? 'imogen' : 'peter';
 // What makes a reel: the critic, the picture bank, the matcher, the drawer and the writer, as the settings say (makers.mjs), made
 // there for the command that makes the reels kept ready too (scripts/ready.mjs), so both make reels alike
 const { pictures, critic, bank, matcher, drawer, writer, searchesPerDay } = await reelMakers(process.env, { store, log });
-const reels = new Reels({ store, log, languages, narrators, pictures, critic, bank, matcher, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
+const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, bank, matcher, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
 
 const setting = (name, fallback) => Number(process.env[name]) || fallback;
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance

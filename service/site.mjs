@@ -117,7 +117,8 @@ const siteFile = (path) => new URL(`../site/${path}`, import.meta.url);
  * Every narrator the site knows, by first name: the reel in reels/ whose first line is their
  * hello, for "Hear Anna", a few words on the voice, and where the recording the voice is
  * modelled on comes from (`from`, one of VOICE_SOURCES: Pocket TTS's own table of voices
- * says which). Peter comes first, and is who reads unless someone chooses otherwise.
+ * says which). Peter reads unless someone chooses otherwise, or Imogen where Speechify's
+ * voices read (service/reels.mjs, NARRATORS).
  */
 export const NARRATORS = {
   peter: { hello: 'site-peter', kind: "A man's voice", from: 'voice-zero' },
@@ -125,7 +126,14 @@ export const NARRATORS = {
   vera: { hello: 'voice-vera', kind: "A woman's voice", from: 'vctk' },
   stuart: { hello: 'voice-stuart', kind: "A man's voice", from: 'voice-zero' },
   charles: { hello: 'voice-charles', kind: "A man's voice", from: 'vctk' },
-  paul: { hello: 'voice-paul', kind: "A man's voice", from: 'vctk' }
+  paul: { hello: 'voice-paul', kind: "A man's voice", from: 'vctk' },
+  imogen: { hello: 'voice-imogen', kind: "A woman's voice", from: 'speechify' },
+  benjamin: { hello: 'voice-benjamin', kind: "A man's voice", from: 'speechify' },
+  beatrice: { hello: 'voice-beatrice', kind: "A woman's voice", from: 'speechify' },
+  hugh: { hello: 'voice-hugh', kind: "A man's voice", from: 'speechify' },
+  edmund: { hello: 'voice-edmund', kind: "A man's voice", from: 'speechify' },
+  catriona: { hello: 'voice-catriona', kind: "A woman's voice", from: 'speechify' },
+  wren: { hello: 'voice-wren', kind: "A woman's voice", from: 'speechify' }
 };
 
 /**
@@ -135,7 +143,8 @@ export const NARRATORS = {
  */
 export const VOICE_SOURCES = {
   'voice-zero': { name: 'Voice-Zero', licence: 'CC0' },
-  vctk: { name: 'CSTR VCTK Corpus', licence: 'CC BY 4.0' }
+  vctk: { name: 'CSTR VCTK Corpus', licence: 'CC BY 4.0' },
+  speechify: { name: 'Speechify', licence: "Speechify's API terms" }
 };
 
 const named = (narrator) => narrator[0].toUpperCase() + narrator.slice(1);
@@ -155,41 +164,54 @@ export function whoChoices(narrators = []) {
     `<label><input type="radio" name="who" value="${narrator}"${narrator === 'peter' ? ' checked' : ''}><span>${named(narrator)}</span></label>`).join('\n          ') : '';
 }
 
-/**
- * The part of the home page where someone chooses who reads to them: a card for Peter and
- * one for each of `narrators` (first names, as the service offers them), each with a button
- * to hear them say hello. Nothing at all where the service offers nobody but Peter.
- * site/js/voice.js remembers the choice.
- */
-export function narratorsHtml(narrators = []) {
+/** Everyone who may read here, the usual narrator first: `narrators` besides Peter, as the service offers them, and Peter. */
+const readers = (narrators, usual) => {
   const offered = narrators.filter((narrator) => narrator !== 'peter' && NARRATORS[narrator]);
-  if (!offered.length) return '';
-  const cards = ['peter', ...offered].map((narrator) => {
+  const first = offered.includes(usual) ? usual : 'peter';
+  return offered.length ? [first, ...offered.filter((narrator) => narrator !== first), ...(first === 'peter' ? [] : ['peter'])] : [];
+};
+
+/**
+ * The part of the home page where someone chooses who reads to them: a card for each of
+ * `narrators` (first names, as the service offers them) and Peter, the `usual` one first and
+ * chosen, each with a button to hear them say hello. Nothing at all where the service offers
+ * nobody but Peter. site/js/voice.js remembers the choice.
+ */
+export function narratorsHtml(narrators = [], usual = 'peter') {
+  const all = readers(narrators, usual);
+  if (!all.length) return '';
+  const first = all[0];
+  const cards = all.map((narrator) => {
     const name = named(narrator), { hello, kind } = NARRATORS[narrator];
     return `      <li class="voice">
         <p class="voice-name">${name}</p>
         <p class="voice-kind">${kind}</p>
         <button class="btn btn-teal btn-small" type="button" data-hear="${hello}">Hear ${name}</button>
-        <label class="voice-pick"><input type="radio" name="narrator" value="${narrator}"${narrator === 'peter' ? ' checked' : ''}><span><span class="voice-off">Choose<span class="sr-only"> ${name}</span></span><span class="voice-on">Chosen<span class="sr-only">: ${name}</span></span></span></label>
+        <label class="voice-pick"><input type="radio" name="narrator" value="${narrator}"${narrator === first ? ' checked' : ''}><span><span class="voice-off">Choose<span class="sr-only"> ${name}</span></span><span class="voice-on">Chosen<span class="sr-only">: ${name}</span></span></span></label>
       </li>`;
   });
-  return `  <fieldset class="wrap voices" id="voices">
+  return `  <fieldset class="wrap voices" id="voices" data-usual="${first}">
     <legend>Or choose who reads to you</legend>
     <p class="voices-lead">Press Hear to listen to each of them. Then choose the one you like best. Your choice is kept on this device.</p>
     <ul class="voices-list">
 ${cards.join('\n')}
     </ul>
-    <p class="said" id="voices-said" role="status">Peter will read the reels you make.</p>
+    <p class="said" id="voices-said" role="status">${named(first)} will read the reels you make.</p>
   </fieldset>`;
 }
 
-/** The answer to "Can another voice read it?", for the narrators the service offers besides Peter. */
-export const whoReads = (narrators = []) => {
-  const offered = narrators.filter((narrator) => narrator !== 'peter' && NARRATORS[narrator]).map(named);
-  return offered.length
-    ? `Yes. Peter reads it unless you choose ${oneOf(offered)}. Pixel Reel cannot copy anybody else's voice.`
+/** The answer to "Can another voice read it?", for the narrators the service offers besides Peter, and who reads unless another is chosen. */
+export const whoReads = (narrators = [], usual = 'peter') => {
+  const [first, ...others] = readers(narrators, usual);
+  return first
+    ? `Yes. ${named(first)} reads it unless you choose ${oneOf(others.map(named))}. Pixel Reel cannot copy anybody else's voice.`
     : "Not here, yet. Peter reads every reel. Pixel Reel cannot copy anybody's voice.";
 };
+
+/** How Meet Peter on How it works begins: whether he reads unless someone chooses otherwise, or is one of the voices to choose. */
+export const peterReads = (narrators = [], usual = 'peter') => (readers(narrators, usual)[0] ?? 'peter') === 'peter'
+  ? 'Peter reads your pixel reel, unless you would rather hear someone else.'
+  : `Peter can read your pixel reel, if you would rather hear him than ${named(usual)}.`;
 
 /** Inline Markdown: `code`, **bold**, *emphasis* and [links](address), on escaped text. */
 function inline(text) {
@@ -721,13 +743,13 @@ const bankValues = (body) => (body.includes('{{bankdrawn}}') ? { bankdrawn: read
  * for a page that stands for many, such as a reel's. `video` ({ url, width, height }) names
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], counting = null } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], usual = 'peter', counting = null } = {}) {
   const { quietly, ...quiet } = QUIET[counting ? 'on' : 'off'];
   path ??= Object.keys(SITE_PAGES).find((p) => SITE_PAGES[p] === name) ?? '/';
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators), who: whoChoices(narrators), whoreads: whoReads(narrators), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
+  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: Olly's, 11 Dec 2026)

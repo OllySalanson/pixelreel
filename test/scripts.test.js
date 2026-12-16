@@ -9,7 +9,8 @@ import { after, describe, it } from 'node:test';
 import { checkReel } from '../scripts/check-reel.mjs';
 import { parseScript, plainWords, reelSource } from '../scripts/from-script.mjs';
 import { createReel, readScript, titleFromName } from '../scripts/new-reel.mjs';
-import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, reelDir, speak } from '../scripts/voices.mjs';
+import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, reelDir, speak, SPEECHIFY_SPEECH, SpeechifyError, speakSpeechify } from '../scripts/voices.mjs';
+import { recordWith } from '../service/reels.mjs';
 import { normalizeReel } from '../src/reel.js';
 
 describe('npm run new', () => {
@@ -263,6 +264,18 @@ describe('npm run voices narrator', () => {
     assert.deepEqual(narrator({ engine: 'kokoro' }), { engine: 'kokoro', voice, speed, lang });
   });
 
+  it('has Speechify read a reel when asked, with Imogen unless another voice is named, and keeps it', () => {
+    assert.deepEqual(narrator({ engine: 'speechify' }), { engine: 'speechify', voice: 'imogen_32', model: 'simba-3.5' });
+    assert.deepEqual(narrator({ engine: 'speechify', voice: 'benjamin' }), { engine: 'speechify', voice: 'benjamin', model: 'simba-3.5' });
+    assert.deepEqual(narrator({}, { engine: 'speechify', voice: 'wren', model: 'simba-3.5', clips: [] }), { engine: 'speechify', voice: 'wren', model: 'simba-3.5' });
+    assert.deepEqual(narrator({ engine: 'pocket' }, { engine: 'speechify', voice: 'wren', model: 'simba-3.5', clips: [] }), { engine: 'pocket', voice: 'peter_yearsley' }, 'Peter, when Speechify cannot');
+    assert.throws(() => narrator({ engine: 'speechify', lang: 'french' }), /Speechify reads English here/);
+    const imogen = narrator({ engine: 'speechify' });
+    assert.notEqual(clipFile('One.', imogen), clipFile('One.', { ...imogen, voice: 'wren' }));
+    assert.notEqual(clipFile('One.', imogen), clipFile('One.', { ...imogen, model: 'simba-4' }), 'another model is another recording');
+    assert.notEqual(clipFile('One.', imogen), clipFile('One.', narrator({})));
+  });
+
   it('keeps the narrator a reel was recorded with, unless told otherwise', () => {
     assert.deepEqual(narrator({}, george), { engine: 'kokoro', voice: 'bm_george', speed: 0.92, lang: 'en-gb' }, 'a manifest from before Pocket TTS');
     assert.deepEqual(narrator({ speed: '1' }, george), { engine: 'kokoro', voice: 'bm_george', speed: 1, lang: 'en-gb' });
@@ -378,6 +391,97 @@ for (const { text, wav } of job.lines) {
   console.log(JSON.stringify({ wav, seconds: n / rate }));
 }
 `;
+
+/** A WAV file of a tone, `seconds` long: what Speechify sends, as far as anything here can tell. */
+function toneWav(seconds) {
+  const rate = 8000, n = Math.round(rate * seconds), b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20);
+  b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34);
+  b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 9) * 6000), 44 + i * 2);
+  return b;
+}
+
+describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pixelreel-speechify-'));
+  after(() => rmSync(dir, { recursive: true, force: true }));
+  const sent = [];
+  /** Speechify as its API answers: a line's audio and the letters it bills, or `refuse`'s status. */
+  const speechify = (refuse = 0) => async (url, request) => {
+    const body = JSON.parse(request.body);
+    sent.push({ url, auth: request.headers.authorization, ...body });
+    if (refuse) return new Response(JSON.stringify({ error: { code: 'quota_exceeded', message: 'Your allowance is used up' } }), { status: refuse });
+    return Response.json({ audio_data: toneWav(body.input.length * 0.05).toString('base64'), audio_format: 'wav', billable_characters_count: body.input.length });
+  };
+  const reelIn = (name) => {
+    const reel = join(dir, name);
+    mkdirSync(reel);
+    writeFileSync(join(reel, 'reel.js'), `export default { title: 'T', scenes: [
+      { title: 'A', caption: 'One.', say: 'Hello there.' }, { title: 'B', caption: 'Two.', say: 'Twenty characters!!!' }] };\n`);
+    return reel;
+  };
+  const manifest = (reel) => JSON.parse(readFileSync(join(reel, 'audio', 'manifest.json'), 'utf8'));
+
+  it('asks Speechify for each line, with the key, and says what it billed', async () => {
+    sent.length = 0;
+    const written = [];
+    await speakSpeechify([{ text: 'Hello there.', wav: join(dir, 'a.wav') }], { voice: 'imogen_32', model: 'simba-3.5' }, (wav, seconds, { characters }) => written.push([wav, characters]),
+      { key: 'k3y', fetch: speechify() });
+    assert.deepEqual(sent, [{ url: SPEECHIFY_SPEECH, auth: 'Bearer k3y', input: 'Hello there.', voice_id: 'imogen_32', model: 'simba-3.5', audio_format: 'wav' }]);
+    assert.deepEqual(written, [[join(dir, 'a.wav'), 12]]);
+    assert.ok(readFileSync(join(dir, 'a.wav')).length > 1000);
+    await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], ENGINES.speechify, () => {}, { key: '', fetch: speechify() }), SpeechifyError, 'no key');
+    await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], ENGINES.speechify, () => {}, { key: 'k3y', fetch: speechify(402) }),
+      (err) => err instanceof SpeechifyError && err.message === 'Speechify said 402 (quota_exceeded)');
+    await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], ENGINES.speechify, () => {}, { key: 'k3y', fetch: async () => { throw new Error('getaddrinfo ENOTFOUND'); } }),
+      (err) => err instanceof SpeechifyError && /did not answer \(getaddrinfo/.test(err.message));
+    await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], ENGINES.speechify, () => {}, { key: 'k3y', patience: 20, fetch: (url, { signal }) => new Promise((ok, fail) => signal.addEventListener('abort', () => fail(signal.reason))) }),
+      (err) => err instanceof SpeechifyError && /nothing in 0.02 seconds/.test(err.message), 'a line it takes too long over is given up on');
+  });
+
+  it('records a reel in Imogen\'s voice, keeping how many letters it billed in the log', async () => {
+    const reel = reelIn('imogen'), said = [], key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch = globalThis.fetch;
+    process.env.PIXELREEL_SPEECHIFY_KEY = 'k3y';
+    globalThis.fetch = speechify();
+    try {
+      const { characters } = await recordVoices([reel, '--engine', 'speechify'], { log: (line) => said.push(line) });
+      assert.equal(characters, 32);
+    } finally {
+      globalThis.fetch = fetch;
+      if (key === undefined) delete process.env.PIXELREEL_SPEECHIFY_KEY; else process.env.PIXELREEL_SPEECHIFY_KEY = key;
+    }
+    const m = manifest(reel);
+    assert.deepEqual([m.engine, m.voice, m.model], ['speechify', 'imogen_32', 'simba-3.5']);
+    assert.deepEqual(m.clips.map((c) => [c.text, c.seconds]), [['Hello there.', 0.6], ['Twenty characters!!!', 1]]);
+    assert.match(said.at(-1), /of speech\. Speechify billed 32 characters\.$/);
+  });
+
+  it('has Peter read every line when Speechify cannot, so a reel is never silent', async () => {
+    const reel = reelIn('fallback'), said = [], key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch = globalThis.fetch;
+    // Peter, as Pocket TTS reads: a tone for each line; Speechify turns the reel away after its first line
+    let lines = 0;
+    const peter = [];
+    const speaker = (todo, settings, threads, onDone) => {
+      if (settings.engine === 'speechify') return speak(todo, settings, threads, onDone);
+      for (const { text, wav } of todo) { writeFileSync(wav, toneWav(text.length * 0.05)); peter.push([settings.voice, text]); onDone(wav); }
+    };
+    process.env.PIXELREEL_SPEECHIFY_KEY = 'k3y';
+    globalThis.fetch = async (url, request) => (lines++ ? speechify(402)(url, request) : speechify()(url, request));
+    let recorded;
+    try {
+      recorded = await recordWith(speaker)(reel, (line) => said.push(line), () => {}, { voice: { engine: 'speechify', voice: 'imogen_32' } });
+    } finally {
+      globalThis.fetch = fetch;
+      if (key === undefined) delete process.env.PIXELREEL_SPEECHIFY_KEY; else process.env.PIXELREEL_SPEECHIFY_KEY = key;
+    }
+    assert.deepEqual(recorded, { peter: true });
+    assert.ok(said.includes('Speechify could not read it (Speechify said 402 (quota_exceeded)), so Peter reads it'), said.join('\n'));
+    assert.deepEqual(peter, [['peter_yearsley', 'Hello there.'], ['peter_yearsley', 'Twenty characters!!!']], 'every line, the one Speechify read too');
+    const m = manifest(reel);
+    assert.deepEqual([m.engine, m.voice, m.clips.length], ['pocket', 'peter_yearsley', 2]);
+    assert.equal(readdirSync(join(reel, 'audio')).filter((f) => f.endsWith('.mp3')).length, 2, 'Imogen\'s one line is cleared away');
+  });
+});
 
 describe('npm run voices with Pocket TTS and Kokoro', { skip: (!ffmpeg && 'needs ffmpeg') || (process.platform === 'win32' && 'needs a script it can run directly') }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'pixelreel-engines-'));

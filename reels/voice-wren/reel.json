@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Wren, one of the narrators",
+  "scenes": [
+    {
+      "title": "Wren",
+      "caption": "Hello. I'm Wren.",
+      "say": "Hello. I'm Wren. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "WREN",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}
