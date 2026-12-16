@@ -127,6 +127,13 @@ Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, wh
    for, and looked at again: twice at most. Olly liked these drawings best of nine ways to
    draw in a blind test (the effort lab, 15 Dec 2026), where more goes mattered more than
    more thought.
+   A thing on no list is also known by what the drawer said it drew, and any thing by up to
+   four other names the drawer gave with its first sound drawing, before anybody looked
+   (`also`): another name for the same thing, or the picture everybody draws for it. A message drawn as a speech bubble, then as an envelope,
+   was drawn three times and went without on 16 Dec 2026, as neither look said "message"; a
+   speech bubble or an envelope now names it. A name made only of words any drawing could be
+   called ("icon", "blue") is dropped, and a drawing made again cannot add a name, so one
+   taken for a coffee mug is still drawn again.
    A thing nobody could name from a picture alone (an ion, a feeling, an idea) is looked at
    told what it is instead, and asked whether the drawing is a fair picture of it; one called
    unfair is made again, told what was wrong. The drawer says which kind a thing is with its
@@ -146,6 +153,9 @@ Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, wh
    time still goes in: a fresh reader took a plain card moving in its place for a broken
    picture (the same round). It waits only so long: after that, a picture still being checked
    keeps its card until the finished reel, which has it. One not drawn at all keeps its card.
+   Once the reel stops waiting it is not drawn again: the best drawing so far goes in the
+   finished reel (a message was drawn twice more, about 4 cents, after its reel had played
+   on without it, 16 Dec 2026).
 
 A drawing is often wider than its card, so two cards that stood side by side may no longer
 fit. Before anything is drawn, the service works out how wide each new thing may be where it
