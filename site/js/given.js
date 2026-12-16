@@ -30,6 +30,12 @@ export const EFFORTS = ['low', 'medium', 'high'];
  */
 export const BOX_ASKS = { first: 'A link, a question, anything', next: 'A question about it' };
 
+/**
+ * What the tick-box under the home page's box says, before the name of the reel it would carry on, for a few minutes after a
+ * reel made on this device was watched (moreAbout in notes.js; notesHtml in service/site.mjs).
+ */
+export const MORE_SAYS = 'Ask more about';
+
 /** What each is called where it is chosen (Drawing, in the box: notesHtml in service/site.mjs). */
 export const EFFORT_WORDS = { low: 'Low', medium: 'Medium', high: 'High' };
 

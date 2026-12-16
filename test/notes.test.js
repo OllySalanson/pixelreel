@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { EFFORT_KEPT, EFFORT_SAYS, EFFORT_WORDS, EFFORTS, HOUR_SAYS, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, readEffort, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, READY_LINK, readyHref, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, READY_LINK, readyHref, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -406,7 +406,7 @@ describe('the box', () => {
     assert.match(boot, /const draw = localStorage\.getItem\('pixelreel-draw'\);\n {4}if \(draw === 'low' \|\| draw === 'high'\) root\.dataset\.draw = draw;/);
     assert.match(notes, /document\.documentElement\.dataset\.draw = chosen;\n {4}for \(const one of draws\) one\.checked = one\.value === chosen;/);
     assert.match(notes, /says\.textContent = EFFORT_SAYS\[chosen\];/);
-    assert.match(notes, /body: JSON\.stringify\(noteRequest\(id, notes, \{ first, storage, data, effort: drawing\(\) \}\)\)/);
+    assert.match(notes, /: noteRequest\(id, notes, \{ first, storage, data, effort: drawing\(\) \}\);\n\s+const res = await fetch\('\/try', \{ method: 'POST', headers: \{ 'content-type': 'application\/json' \}, body: JSON\.stringify\(asked\) \}\);/);
     assert.doesNotMatch(/one\.addEventListener\('change', \(\) => \{[\s\S]*?\n {4}\}\);/.exec(notes)[0], /makeFrom|make\.click/, 'choosing one makes nothing');
   });
 
@@ -424,7 +424,7 @@ describe('the box', () => {
     const lookedIn = (script) => [...readFileSync(new URL(`../site/js/${script}`, import.meta.url), 'utf8').matchAll(/getElementById\('([a-z-]+)'\)/g)].map(([, id]) => id);
     for (const id of lookedIn('watch.js')) assert.ok(page.includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
     // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty (and their arrow round), are the home page's own
-    const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn', 'mynotes-try-says'];
+    const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn', 'mynotes-try-says', 'mynotes-more', 'mynotes-more-on', 'mynotes-more-name'];   // and Ask more about, as beside a reel it asks more already
     for (const id of lookedIn('notes.js')) {
       assert.ok(make.includes(` id="${id}"`), `notes.js: the home page has nothing called ${id}`);
       if (!own.includes(id)) assert.ok(page.includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);
@@ -673,6 +673,21 @@ describe('the way back to the newest reel made here, on the home page', () => {
   it('is called by what was asked for while it is written and has no name yet, or by nothing', () => {
     assert.deepEqual(newestMade([{ id, title: 'Your reel', name: '', key: 'k', made: now - 3000 }], asked, now), { id, called: 'Why do airlines sell more seats than the plane has?' });
     assert.deepEqual(newestMade([{ id: other, title: 'Your reel', name: '', key: 'k', made: now - 3000 }], asked, now), { id: other, called: '' });
+  });
+
+  // flow round of 16 Dec 2026: back on the home page straight after a reel, a question about it made a new reel that knew
+  // nothing of the one before, where the box beside the reel would have carried it on
+  it('is offered to ask more about for ten minutes after it was watched here, once it is made', () => {
+    const watched = [{ id, title: 'Why the sky is blue', name: '', key: 'k', made: now - 120_000, seen: now - 60_000 }, { id: other, title: 'Older', name: '', key: 'k', made: now - 300_000, seen: now - 30_000 }];
+    assert.equal(MORE_MS, 10 * 60 * 1000);
+    assert.deepEqual(moreAbout(watched, now), { id, called: 'Why the sky is blue' }, 'the reel the line over the box names');
+    assert.deepEqual(moreAbout([{ ...watched[0], name: 'For Mum' }], now), { id, called: 'For Mum' });
+    assert.equal(moreAbout([{ ...watched[0], seen: now - MORE_MS }], now), null, 'not watched in the last ten minutes');
+    assert.equal(moreAbout([{ ...watched[0], seen: 0 }], now), null, 'nor ever watched here');
+    assert.equal(moreAbout([{ ...watched[0], title: 'Your reel' }], now), null, 'nor still being written');
+    assert.equal(moreAbout([{ ...watched[0], key: '' }], now), null, 'nor somebody else\'s, which has a box of its own');
+    assert.equal(moreAbout([{ ...watched[0], made: now - NEWEST_MS - 1 }], now), null, 'nor one the line over the box no longer names');
+    assert.equal(moreAbout([], now), null);
   });
 
   it('is none for a reel only opened here, or made more than an hour ago', () => {
