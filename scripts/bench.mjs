@@ -12,7 +12,7 @@
 //       stands for it. It costs money: about 2 to 10 US cents a topic, and 2 to 3 more for
 //       each picture drawn. It needs ANTHROPIC_API_KEY, or --login: every call through claude -p
 //       on Olly's Claude login (scripts/claude-login.mjs), which spends none of the website's credit.
-//   npm run bench -- look <run>
+//   npm run bench -- look <run> [--login] [--model m]
 //       has the critic (service/critic.mjs) look at every reel of a run, as the service does
 //       while Peter records, and keeps what it made of them in bench/runs/<run>-looked/.
 //   npm run bench -- sheet <before> <after> [--out file.png] [--only ...]
@@ -125,7 +125,7 @@ async function loginAsks() {
   return { client: (stage) => loginClient(stage, ask), meter, done: () => { ask.remove(); settings.remove(); } };
 }
 
-async function write(run, { model, effort, only, pictures, draw, login }) {
+async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures, draw, login }) {
   const { createWriter } = await import('../service/writer.mjs');
   // --login: every Claude call through claude -p on Olly's login, never an API key (scripts/claude-login.mjs)
   const onLogin = login ? await loginAsks() : null;
@@ -190,20 +190,26 @@ async function write(run, { model, effort, only, pictures, draw, login }) {
   }
 }
 
-async function look(run, { model, effort, only }) {
+async function look(run, { model, effort, only, login }) {
   const { createCritic } = await import('../service/critic.mjs');
+  // the critic's own model, as the service has it, unless one is named: the writer's was used, so a look cost what the live one no longer does
+  const onLogin = login ? await loginAsks() : null;
   const dir = join(RUNS, `${run}-looked`), kept = readRun(run);
   mkdirSync(dir, { recursive: true });
   for (const topic of only ?? Object.keys(kept)) {
     const one = kept[topic];
     if (!one?.reel) continue;
     const logs = [], started = Date.now();
-    const critic = createCritic({ model, effort, log: (line) => logs.push(line) });
+    const critic = createCritic({ ...(onLogin ? { client: onLogin.client('critic') } : {}), ...(model ? { model } : {}), effort, log: (line) => logs.push(line) });
     const { raw, faults } = await critic(one.reel, { id: topic });
-    const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs), spent = usageCents(logs, model);
-    const looked = { ...one, looked: { model, effort, seconds, tokens, cents: spent, faults, mended: raw !== one.reel, log: logs }, reel: raw, cents: Math.round((one.cents + spent) * 10) / 10, problems: benchProblems(raw) };
+    const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs), spent = usageCents(logs, model ?? 'claude-haiku-5-5');
+    const looked = { ...one, looked: { model: model ?? 'claude-haiku-5-5', effort, seconds, tokens, cents: spent, faults, mended: raw !== one.reel, log: logs }, reel: raw, cents: Math.round((one.cents + spent) * 10) / 10, problems: benchProblems(raw) };
     writeFileSync(join(dir, `${topic}.json`), `${JSON.stringify(looked, null, 1)}\n`);
     console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(spent).padStart(5)} c  ${faults.length} faults${raw !== one.reel ? ', mended' : ''}`);
+  }
+  if (onLogin) {
+    onLogin.done();
+    console.log(`${onLogin.meter.calls} calls on the login, key sources ${[...onLogin.meter.keySources].join(', ')}, weekly use ${Math.round((onLogin.meter.weekly ?? 0) * 100)}%`);
   }
 }
 
@@ -270,7 +276,7 @@ async function sheet(runs, { out, only }) {
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string', default: 'claude-sonnet-5-5' }, effort: { type: 'string', default: 'low' }, draw: { type: 'string', default: 'low' }, only: { type: 'string' }, out: { type: 'string' }, login: { type: 'boolean', default: false } }
+    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string' }, effort: { type: 'string', default: 'low' }, draw: { type: 'string', default: 'low' }, only: { type: 'string' }, out: { type: 'string' }, login: { type: 'boolean', default: false } }
   });
   const [command, ...names] = positionals, only = values.only?.split(',').map((t) => t.trim()).filter(Boolean);
   for (const topic of only ?? []) if (!topicNames().includes(topic)) throw new Error(`there is no topic called ${topic}; there are ${topicNames().join(', ')}`);

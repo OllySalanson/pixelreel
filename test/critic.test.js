@@ -92,6 +92,12 @@ describe('the critic', () => {
     assert.match(toldOf(client.asked[0]), /Change pictures only: never a scene's title, caption or say/);
     assert.match(toldOf(client.asked[0]), /a second of something the place shows already/);
     assert.match(toldOf(client.asked[0]), /a speech bubble, or a thing, for something nobody in the reel has or does/);
+    // it mends only what a viewer would notice, with the least change, and hands back every other scene as it was:
+    // told to leave a blank for those, it lost count and put a mend on the wrong scene 3 times in 30 (prompt lab, 15 Dec 2026)
+    assert.match(toldOf(client.asked[0]), /what a viewer would notice/);
+    assert.match(toldOf(client.asked[0]), /Mend, never replace/);
+    assert.match(toldOf(client.asked[0]), /If you are not sure something is wrong, it is not/);
+    assert.match(toldOf(client.asked[0]), /for every other scene, its own picture copied exactly as it is/);
   });
 
   it('keeps the words even when the reply changes them', () => {

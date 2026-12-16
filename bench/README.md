@@ -19,7 +19,8 @@ service does (docs/bank.md), and keeps each reel with its time and cost in `runs
 Claude call through `claude -p` on Olly's login (`scripts/claude-login.mjs`, as `npm run ready` does),
 after a check that it is the login and not a key, and keeps the key sources each reel's calls used: it
 spends none of the website's credit, but its tokens in carry Claude Code's own (about 585 a call).
-Its time is `claude -p`'s, slower than the API's. A thing the bank
+Its time is `claude -p`'s, slower than the API's. `look` takes `--login` too, and has the critic look with
+its own model and effort, as the service does, unless `--model` names another. A thing the bank
 has no picture of is shown as the plain card that stands for it; `--draw medium` (or `high`)
 has it drawn as the service draws it, at 2 to 3 US cents more a picture.
 `sheet` draws each scene as it stands near the end of its line, at the picture's own size.
