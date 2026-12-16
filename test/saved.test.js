@@ -73,7 +73,8 @@ async function listening(server) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
-const tryWith = (local, body, headers = {}) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', ...headers }, body: JSON.stringify(body) });
+// asked for from the UK (place.js), as every reel was before places were known, unless a test says another place
+const tryWith = (local, body, headers = {}) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'GB', ...headers }, body: JSON.stringify(body) });
 
 describe('a question, as it is compared', () => {
   it('is the same whatever its capitals, its spaces and its last question mark', () => {
@@ -278,7 +279,8 @@ describe('the things to try, kept ready', () => {
     assert.equal(await server.saved.nearest('school letter says the trip deposit is due friday'), null);
     assert.equal(await server.saved.nearest('why does my cat sneeze'), TRY_ONE[0], 'a cat for a cat');
     assert.equal(await server.saved.nearest('Why do bees buzz?'), TRY_ONE[3], 'a thing to try before a typed question that shares as many');
-    assert.equal(await server.saved.nearest('do bees sting people'), 'do bees sting', 'and a typed question that shares more');
+    assert.equal(await server.saved.nearest('do bees sting people', { place: 'GB' }), 'do bees sting', 'and a typed question that shares more, made for the same place');
+    assert.equal(await server.saved.nearest('do bees sting people', { place: 'US' }), TRY_ONE[3], 'never one made for another place, which a press would not be given');
     assert.equal(await server.saved.nearest(''), null);
     // a press of it is a reel of the visitor's own, ready at once, while nothing else can be made: Claude is not asked
     pause.hold();
@@ -644,7 +646,8 @@ describe('a question somebody typed', () => {
     // what is kept: the reel under a hash, with the question's words tidied for one that means the same to be matched to it
     // (alike.mjs), and never the notes as typed or who asked
     const entry = JSON.parse(await store.get(`saved/${keyOf('why is the sky blue')}/entry.json`));
-    assert.deepEqual(Object.keys(entry), ['key', 'at', 'print', 'made', 'question', 'title', 'scenes', 'seconds', 'topic']);
+    assert.deepEqual(Object.keys(entry), ['key', 'at', 'print', 'made', 'question', 'place', 'title', 'scenes', 'seconds', 'topic']);
+    assert.equal(entry.place, 'GB', 'and the place it was answered for: only a visitor there is given it');
     assert.equal(entry.question, 'why is the sky blue');
     for (const key of await store.list('saved')) assert.doesNotMatch(key, /notes|owner|status/);
     // the first asker's reel is theirs to delete, and the kept copy goes on answering
@@ -848,14 +851,79 @@ describe('a question that means the same as one kept', () => {
     await tryWith(local, { notes: [volcano] });
     await server.kept();
     const later = new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now });
-    assert.ok(await later.give(erupts), 'matched by meaning after a restart');
+    assert.ok(await later.give(erupts, { place: 'GB' }), 'matched by meaning after a restart');
     assert.deepEqual(checked.slice(1).map(({ before }) => before), [[tidy(volcano)]], 'set beside the kept question, tidied, and only the one like it');
 
     clock.now += 400 * DAY;
-    assert.ok(await new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now }).give(erupts), 'more than a year on, still given: nothing goes after 30 days');
+    assert.ok(await new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now }).give(erupts, { place: 'GB' }), 'more than a year on, still given: nothing goes after 30 days');
     const changed = new Saved({ reels: server.saved.reels, print: 'another', typed: true, judge, now: () => clock.now });
     assert.equal(await changed.give(erupts), null, 'made by the reel maker as it was, nothing is given');
     assert.equal(await changed.sweep(), 2);
     assert.equal(changed.index.size, 0, 'and what is swept goes from the index');
+  });
+  it('is only matched to one kept for the same place', async () => {
+    const { judge, asked: checked } = judgeOf();
+    const { asked, server } = service('alike-places', { kept: { typed: true, judge }, general: () => true });
+    const local = await listening(server);
+    const [kept, typed] = PAIRS.same[0];
+    await tryWith(local, { notes: [kept] }, { 'x-reel-place': 'GB-SCT' });
+    await server.kept();
+    await tryWith(local, { notes: [typed] }, { 'x-reel-place': 'US' });
+    await server.kept();
+    assert.deepEqual([asked.length, checked.length], [2, 0], 'made for Scotland, it is not set beside a question asked in the United States');
+    await tryWith(local, { notes: [typed] }, { 'x-reel-place': 'GB-SCT' });
+    assert.deepEqual([asked.length, checked.length], [2, 1], 'and is given to one asked in Scotland');
+  });
+});
+
+describe('a question somebody typed, from somewhere', () => {
+  it('is kept for the place it was answered for, and given only to a visitor there', async () => {
+    const { store, asked, server } = service('places', { kept: { typed: true }, general: () => true });
+    const local = await listening(server);
+    const question = 'How do you get a copy of a birth certificate?';
+    const from = async (place) => {
+      const answer = await (await tryWith(local, { notes: [question] }, place ? { 'x-reel-place': place } : { 'x-reel-place': '' })).json();
+      await server.kept();
+      return answer;
+    };
+    await from('GB-SCT');
+    await from('GB-SCT');
+    assert.equal(asked.length, 1, 'a second visitor in Scotland is given the one made there');
+    assert.deepEqual(asked[0].where, { place: 'GB-SCT', zone: null }, 'and the writer was told where the first was');
+    await from('GB-ENG');
+    await from('US');
+    assert.equal(asked.length, 3, 'one in England and one in the United States each have their own written');
+    await from('anywhere');
+    await from('anywhere');
+    assert.equal(asked.length, 4, 'one made for nowhere in particular is kept for whoever says nowhere');
+    assert.deepEqual(asked[3].where, { place: null, zone: null });
+    await from(null);
+    assert.equal(asked.length, 4, 'and for one whose browser says nothing of where they are');
+    const places = await Promise.all((await store.folders('saved')).filter((key) => key !== 'made').map(async (key) => JSON.parse(await store.get(`saved/${key}/entry.json`)).place));
+    assert.deepEqual(places.sort(), ['GB-ENG', 'GB-SCT', 'US', null].sort());
+    assert.ok(await store.get(`saved/${keyOf(question, 'GB-SCT')}/entry.json`));
+    assert.equal(await store.get(`saved/${keyOf(question)}/entry.json`), null, 'none was asked for from the UK as a whole');
+  });
+
+  it('kept before places were known was made for the UK, and is the UK\'s; a thing to try is everyone\'s', async () => {
+    const { store, asked, server, makeReady } = service('places-before', { kept: { typed: true }, general: () => true });
+    const local = await listening(server);
+    await tryWith(local, { notes: ['Why is the sky blue?'] });
+    await server.kept();
+    // as it was kept before: no place in its entry
+    const at = `saved/${keyOf('Why is the sky blue?')}/entry.json`, { place, ...before } = JSON.parse(await store.get(at));
+    assert.equal(place, 'GB');
+    await store.put(at, JSON.stringify(before));
+    const fresh = new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true });
+    assert.ok(await fresh.give('Why is the sky blue?', { place: 'GB' }), 'given in the UK');
+    assert.equal(await fresh.give('Why is the sky blue?', { place: 'FR' }), null, 'not in France');
+    assert.equal(await fresh.give('Why is the sky blue?', { place: null }), null, 'nor to one in no place');
+    await makeReady();
+    const writes = asked.length;
+    for (const place of ['US', 'GB-NIR', 'anywhere']) {
+      const press = await tryWith(local, { notes: [TRY_ONE[0]] }, { 'x-reel-place': place });
+      assert.equal((await server.saved.reels.status((await press.json()).id)).state, 'ready', place);
+    }
+    assert.equal(asked.length, writes, 'a thing to try is given wherever it is asked from');
   });
 });

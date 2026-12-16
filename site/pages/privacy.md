@@ -79,6 +79,12 @@ seen by whoever might get the link.
 {{website}}
 - If you change how it looks in Easier reading, choose who reads to you, or switch a reel's
   sound off, that choice is kept on your own device. It is never sent to Pixel Reel.
+- Your country, at the top of every page, is kept on your own device. Until you choose one,
+  your device works it out from its time zone and language, by itself. When you make a reel
+  it goes with what you give it (such as "Scotland", or nowhere, if you chose Anywhere), with
+  your time zone, so that the reel answers for where you are. If your question's reel is one
+  anybody could have asked for, the country is kept with its copy, so that it is given only
+  to people in the same country.
 - If you choose how much drawing a reel gets (Drawing, under the box), that choice is kept
   on your own device. When you make a reel, Low or High is sent with what you give it, as
   that one word.

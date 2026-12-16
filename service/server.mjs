@@ -18,7 +18,7 @@ import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
-import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
+import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { fromOf } from './writer.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
@@ -166,7 +166,7 @@ async function handleReel(req, res, id, rest, context) {
     if (status.state === 'failed') Object.assign(play, { error: status.error }, status.paused ? { paused: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
     if (status.state === 'failed' && status.paused) {
-      const instead = await context.saved?.nearest((await reels.notesOf(id)).join(' '));
+      const instead = await context.saved?.nearest((await reels.notesOf(id)).join(' '), { place: whereOf(req.headers).place });
       if (instead) play.instead = instead;
     }
     if (status.narrator) play.narrator = languageName(status.narrator);   // who reads it, when it is not Peter
@@ -322,6 +322,9 @@ async function handleTry(req, res, context) {
     };
   }
   if (source.kind !== 'reel') from = fromOf(source);
+  // where the visitor is, as their page says or as is guessed from their browser, for the reel to answer for (whenAndWhere
+  // in writer.mjs): every kind of reel, one made again or following another too, is for whoever asks for it now
+  source.where = whereOf(req.headers);
   const caller = callerOf(req, trustProxy);
   // One of the things to try, or a question somebody typed before that is nobody's own, in English with Peter reading:
   // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
@@ -334,7 +337,7 @@ async function handleTry(req, res, context) {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
     if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
     // none kept for its words, one may be for a question that means the same: what checking cost is counted with the reel made instead
-    const kept = await context.saved.give(source.notes[0], { onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, onCheck: (cents) => { matched += cents; } });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key }); return; }
     limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
   }
@@ -535,7 +538,7 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
       written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched });
     }
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
-    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated });
+    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, place: source.where?.place ?? null });
   } catch (err) {
     if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
     if (err instanceof ReelError) {

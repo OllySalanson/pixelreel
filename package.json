@@ -33,7 +33,8 @@
     "bench": "node scripts/bench.mjs",
     "library": "node scripts/library.mjs",
     "bank": "node scripts/bank.mjs",
-    "ready": "node scripts/ready.mjs"
+    "ready": "node scripts/ready.mjs",
+    "zones": "node scripts/zones.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

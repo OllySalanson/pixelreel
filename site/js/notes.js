@@ -11,6 +11,7 @@ import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LE
 import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
+import { placeHeaders } from './place.js';
 import { readNarrator } from './voice.js';
 
 /** Where what is in a reel's box is kept (`make` for the home page's). */
@@ -821,7 +822,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     try {
       const data = clip ? await base64Of(clip.file) : null;
       const asked = follows ? noteRequest(follows.id, notes, { data }) : noteRequest(id, notes, { first, storage, data });
-      const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(asked) });
+      const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify(asked) });
       const answer = await res.json().catch(() => ({}));
       if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true });
       rememberMine(mineStorage(), answer);

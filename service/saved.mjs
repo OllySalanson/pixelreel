@@ -28,7 +28,11 @@
 // is one who asks the same thing in other words (alike(), alike.mjs). What is kept is the reel,
 // under a hash of the question, and the question's words, tidied, for another to be matched to:
 // never who asked it. It is kept until the reel maker changes. Only where the service is
-// asked to (`typed`).
+// asked to (`typed`). A typed question's reel answers for where its visitor was (whenAndWhere in
+// writer.mjs: who keeps birth certificates in Scotland is not who does in the United States), so
+// it is kept for that place, and given only to a visitor in the same place, or to one in no place
+// for a reel made for none; those kept before places were known were all made for the UK, and are
+// the UK's. The things to try are general, and given to everyone.
 import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
@@ -38,8 +42,13 @@ const hex = (text) => createHash('sha256').update(text).digest('hex');
 /** A question as it is compared: capitals, spaces and the last question mark make no difference. */
 export const tidy = (question) => String(question ?? '').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim().replace(/[\s?!.]+$/u, '');
 
-/** Where a question's kept reel is, under saved/: a hash, so the store never has the question for a name. */
-export const keyOf = (question) => hex(tidy(question)).slice(0, 32);
+/**
+ * Where a question's kept reel is, under saved/: a hash, so the store never has the question for a name. A typed one's is
+ * for the place it was answered for (a country, or one of the UK's nations, as place.js has them; null for none): the
+ * UK's is where every reel was kept before places were known, all of which were made for the UK, and where the things to
+ * try are kept, which are for everyone.
+ */
+export const keyOf = (question, place = UK) => hex(place === UK ? tidy(question) : `${tidy(question)}\n${place ?? 'anywhere'}`).slice(0, 32);
 
 /** A print of what decides how a reel comes out: the same parts give the same print, and any change another. */
 export const printOf = (...parts) => hex(JSON.stringify(parts)).slice(0, 16);
@@ -71,6 +80,14 @@ export function timeless(question) {
 }
 
 const SAVED = 'saved';
+/** The place every typed question's reel was kept for before places were known (keyOf). */
+const UK = 'GB';
+
+/** Who a kept reel may be given to: a thing to try to everyone (undefined), a typed question's to its place (placeOf). */
+const placeOf = (entry) => (entry.example ? undefined : Object.hasOwn(entry, 'place') ? entry.place : UK);
+
+/** True if kept `entry` may be given to a visitor in `place`. */
+const isFor = (entry, place) => entry.example === true || placeOf(entry) === place;
 const waitFor = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 export class Saved {
@@ -136,8 +153,16 @@ export class Saved {
     return Boolean(entry) && (entry.example || entry.print === this.print);
   }
 
-  /** What is kept for a question, or null: { key, at, print, made, title, scenes, seconds, cards } (keep()). */
-  kept(question) { return this.entryAt(keyOf(question)); }
+  /** What is kept for a question, or null: { key, at, print, made, title, scenes, seconds, cards } (keep()). A typed one's for `place`. */
+  kept(question, place = UK) { return this.entryAt(keyOf(question, place)); }
+
+  /** What is kept for a question asked in `place` that may be given there: one kept for that place, or a thing to try. */
+  async keptFor(question, place) {
+    const own = await this.kept(question, place);
+    if (own || place === UK) return own;
+    const shared = await this.kept(question);
+    return shared?.example ? shared : null;
+  }
 
   /** What is kept under `key` in saved/, or null. */
   async entryAt(key) {
@@ -157,14 +182,14 @@ export class Saved {
    * is part of the reel maker's print, printOf in server.mjs). With none kept
    * for its own words, one kept for a question that means the same is given (alike()), and
    * `onCheck(cents)` is told what a check of meaning cost when one was made and found none, for
-   * the reel made instead to count it. Never throws.
+   * the reel made instead to count it. Only one kept for the asker's `place` (a typed question's) is given (keyOf). Never throws.
    */
-  async give(question, { notes = [question], onCheck = () => {} } = {}) {
+  async give(question, { notes = [question], place = null, onCheck = () => {} } = {}) {
     try {
-      let entry = await this.kept(question);
+      let entry = await this.keptFor(question, place);
       if (entry && !this.fresh(entry)) { await this.gone(entry.key); entry = null; }
       if (entry) return await this.reels.adopt(`${SAVED}/${entry.key}/${entry.at}`, entry, { notes, owned: true, kept: { match: 'same words' } });
-      const meant = await this.alike(question);
+      const meant = await this.alike(question, place);
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? ((await this.entryAt(meant.entry.key)) ?? meant.entry) : null;
       if (now) return await this.reels.adopt(`${SAVED}/${now.key}/${now.at}`, now, { notes, owned: true, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } });
@@ -184,9 +209,10 @@ export class Saved {
    * order, before a question somebody typed. Only one that could be handed over (give()).
    * Claude is not asked: no reel could be made just then, and it is a nearest topic, not the same question. Null with
    * none sharing a key word: a reel about why cats knead blankets, offered to a parent asking about a school letter, was
-   * marked a poor next step (flow round 1216d, Rosa), so the page only says the words are kept. Never throws.
+   * marked a poor next step (flow round 1216d, Rosa), so the page only says the words are kept. A question somebody typed
+   * only where its reel was made for the asker's `place`, as give() would give no other. Never throws.
    */
-  async nearest(asked = '') {
+  async nearest(asked = '', { place = null } = {}) {
     try {
       const mine = new Set(wordsOf(asked)), shared = (question) => wordsOf(question).filter((word) => mine.has(word)).length;
       // the things to try as they are in the store now: they are made on another machine (build()), so the index may not know them
@@ -196,7 +222,7 @@ export class Saved {
         if (question && shared(question) > (best?.shared ?? 0)) best = { question, shared: shared(question) };
       });
       for (const one of (await this.indexed()).values()) {
-        if (!one.entry.example && this.fresh(one.entry) && shared(one.question) > (best?.shared ?? 0)) best = { question: one.question, shared: shared(one.question) };
+        if (!one.entry.example && this.fresh(one.entry) && isFor(one.entry, place) && shared(one.question) > (best?.shared ?? 0)) best = { question: one.question, shared: shared(one.question) };
       }
       return best?.question ?? null;
     } catch (err) {
@@ -217,15 +243,15 @@ export class Saved {
    * kept and there is a judge, and only for a question that is nobody's own and timeless by
    * rule, as one is that may be kept: the few kept questions most like it (likely() in
    * alike.mjs) are set beside it by Claude (the judge), and it is matched to one only if Claude
-   * says it asks the same thing.
+   * says it asks the same thing. Only those that may be given in the asker's `place` are looked at.
    */
-  async alike(question) {
+  async alike(question, place = null) {
     if (!this.typed || !this.judge || !impersonal(question) || !timeless(question)) return null;
-    const index = await this.indexed(), mine = tidy(question);
-    const enough = (one) => one && this.fresh(one.entry);
+    const index = await this.indexed(), mine = `${place ?? ''}\n${tidy(question)}`;
+    const enough = (one) => one && this.fresh(one.entry) && isFor(one.entry, place);
     const known = index.get(this.meant.get(mine));
     if (enough(known)) return { entry: known.entry, cents: 0 };   // found before, so not asked again
-    const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== mine));
+    const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== tidy(question)));
     if (!few.length) return null;
     const judged = await this.judge(question, few.map((one) => one.question));
     if (!judged) return null;
@@ -242,16 +268,16 @@ export class Saved {
    * The copy it takes the place of stays until the next one is kept, as somebody may be being
    * given it this moment; any older than that go. Its `cards` are the things in it that
    * nobody had a picture of and nobody could draw, which stand as plain cards. Null if the
-   * reel is not ready.
+   * reel is not ready. A typed question's is kept for the `place` it was made for (keyOf).
    */
-  async keep(question, id, { example = false } = {}) {
-    const key = keyOf(question), at = String(this.now()), before = await this.kept(question);
+  async keep(question, id, { example = false, place = null } = {}) {
+    const key = example ? keyOf(question) : keyOf(question, place), at = String(this.now()), before = await this.entryAt(key);
     const of = await this.reels.lend(id, `${SAVED}/${key}/${at}`);
     if (!of) return null;
     const cards = plainCards(await this.reels.reel(id));
     // a thing to try is the site's own words; a typed question's are kept, tidied, for another that means the same to be
     // matched to it (alike()): it is nobody's own, by rule and by Claude, or it would not be kept at all
-    const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question) }), ...of, ...(cards.length ? { cards } : {}) };
+    const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place }), ...of, ...(cards.length ? { cards } : {}) };
     await this.store.put(`${SAVED}/${key}/entry.json`, JSON.stringify(entry));
     for (const old of await this.store.folders(`${SAVED}/${key}`)) {
       if (old !== at && old !== before?.at) await this.store.remove(`${SAVED}/${key}/${old}`);
@@ -326,17 +352,17 @@ export class Saved {
    * if the question is nobody's own (impersonal) and does not hang on what day it is
    * (timeless), and Claude said the same of the reel it wrote (`general`); and only where
    * typed questions are kept, none is kept for it already, and not too
-   * many have been today. Their reel stays their own: what is kept is a copy. Does its work after
-   * returning (settled() waits for it), and never throws.
+   * many have been today. It is kept for the `place` it was made for (keyOf). Their reel stays their own: what is kept is
+   * a copy. Does its work after returning (settled() waits for it), and never throws.
    */
-  later(question, id, { general = false } = {}) {
+  later(question, id, { general = false, place = null } = {}) {
     if (!this.typed || !general || !impersonal(question) || !timeless(question)) return;
     const job = (async () => {
-      const before = await this.kept(question);
+      const before = await this.keptFor(question, place);
       if (before?.example || this.fresh(before)) return;
       const status = await this.finished(id);
       if (status?.state !== 'ready' || !(await this.allowed('typed', this.typedPerDay))) return;
-      if (await this.keep(question, id)) this.log(`saved: a typed question's reel is kept for the next to ask it (${status.scenes} scenes, ${status.seconds} seconds)`);
+      if (await this.keep(question, id, { place })) this.log(`saved: a typed question's reel is kept for the next to ask it (${status.scenes} scenes, ${status.seconds} seconds)`);
     })().catch((err) => { this.log(`saved: a typed question's reel could not be kept: ${err.stack ?? err}`); }).finally(() => { this.keeping.delete(job); });
     this.keeping.add(job);
   }

@@ -1,6 +1,6 @@
 // Runs before the page is drawn, so that nothing jumps once it is. It puts back the comfort
 // settings chosen last time (see comfort.js), says whether this device has reels of its own,
-// and keeps the bar across the top on one row.
+// shows the place reels were made for last (place.js), and keeps the bar across the top on one row.
 {
   const root = document.documentElement;
   try {
@@ -130,6 +130,15 @@
   const read = new MutationObserver(() => {
     if (!document.getElementById('main')) return;
     read.disconnect();
+    // where reels are made for, as the bar's button showed it last (place.js shows it again, guessed afresh or as chosen): so
+    // the bar is fitted to it from the first moment, rather than to a bare picture that grows its name once the scripts run
+    try {
+      const shown = localStorage.getItem('pixelreel-place-shown');
+      const name = document.querySelector('.top-place-name');
+      if (name && shown && shown.length <= 16) name.textContent = shown;
+    } catch {
+      // never shown here: place.js names it
+    }
     fit();
   });
   read.observe(root, { childList: true, subtree: true });
@@ -153,12 +162,12 @@
     else delete root.dataset.short;
   };
   short();
-  // Then whenever the room or the letters change, or the space between them: Roomy in Easier
-  // reading left Aa on a second row, and held sideways at 844 x 390 the reel's picture under the
-  // foot of the screen, until the page was opened again (round P9 on a phone).
+  // Then whenever the room or the letters change, or the space between them, or the place reels are made for (its name is
+  // on a button in the bar): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
+  // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
   addEventListener('resize', () => { fit(); short(); });
   document.fonts?.addEventListener('loadingdone', fit);
-  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-place'] });
 
   // Things to try on the home page (Try one, with the box) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is

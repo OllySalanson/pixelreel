@@ -10,6 +10,7 @@ import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
 import { startSendIt } from './sendit.js';
+import { placeHeaders } from './place.js';
 import { startWebsite } from './website.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
@@ -313,7 +314,7 @@ export function startWatching() {
       going = true;
       count('make_step', { step: 'instead_pressed' });
       try {
-        const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ notes: [question] }) });
+        const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify({ notes: [question] }) });
         const answer = await res.json().catch(() => ({}));
         if (!res.ok || !answer.watch) throw new Error(answer.error || 'none');
         rememberMine(mine, answer);
@@ -443,7 +444,7 @@ export function startWatching() {
       remakeSays.textContent = 'One moment.';
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
-        const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ again: id, how: button.dataset.remake }) });
+        const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify({ again: id, how: button.dataset.remake }) });
         const answer = await res.json().catch(() => ({}));
         if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true });
         rememberMine(mine, answer);
@@ -494,7 +495,7 @@ export function startWatching() {
   async function look() {
     let play;
     try {
-      play = await (await fetch(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store' })).json();
+      play = await (await fetch(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: placeHeaders() })).json();   // where the visitor is, for a reel to play instead, if no reel could be made
     } catch {
       play = { state: 'unreachable' };
     }

@@ -3,6 +3,7 @@
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
 import { ABOUT_MAX, CHAIN_MAX, fewWords, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, wordsOfDocx } from './docx.mjs';
 
 export { ABOUT_MAX, CHAIN_MAX, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX };
@@ -306,6 +307,33 @@ export function languageOf(asked, offered = []) {
   return asked;
 }
 
+
+/** True if `zone` is a time zone this machine knows by that name (Europe/London, Asia/Calcutta). */
+export function isZone(zone) {
+  if (typeof zone !== 'string' || zone.length > 64 || !/^[A-Za-z][A-Za-z0-9_+\-/]*$/.test(zone)) return false;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Where a request for a reel says its visitor is, from its headers: { place, zone }. `place` is the country (GB, US) or
+ * the UK's nation (GB-SCT) the page sent as chosen or guessed (x-reel-place, place.js), or null for Anywhere, or, where
+ * it sent none, guessed here as the page would guess it: from the browser's time zone (x-reel-zone), then the languages
+ * it asks for (Accept-Language), which is all the browser's toolbar button gives (it promises to send the page's address
+ * and nothing else: extension/store/listing.md). Null where nothing says. `zone` is that time zone, for the day it is
+ * there, or null. Nothing is looked up anywhere: it costs nothing.
+ */
+export function whereOf(headers = {}) {
+  const asked = headers['x-reel-place'], zone = isZone(headers['x-reel-zone']) ? headers['x-reel-zone'] : null;
+  if (asked === ANYWHERE) return { place: null, zone };
+  if (isPlace(asked)) return { place: asked, zone };
+  const languages = String(headers['accept-language'] ?? '').split(',').map((tag) => tag.split(';')[0].trim()).filter(Boolean).slice(0, 8);
+  return { place: guessPlace({ zone, languages }), zone };
+}
 
 /**
  * Who a visitor asked to have read their reel, by first name: null for Peter, or for nobody

@@ -557,12 +557,45 @@ request, is checked against the narrators the service offers, and Claude is told
 read, so that the narrator never says they are Peter. A reel made simpler or shorter keeps
 whoever read it.
 
-**Told what day it is, and that the visitor is in the UK.** Claude cannot know either, and
+**Told what day it is, and where the visitor is.** Claude cannot know either, and
 a letter's deadline ("you have seventeen days left"), "how many days until Christmas", or
-which law or price is meant all need them. So every request ends with them ("(Today is
-Saturday, 12 December 2026, and the visitor is in the UK.)"; `whenAndWhere` in
-`service/writer.mjs`, the day as it is in Britain), after any file, whatever was given and
-whether or not it may search. They go in the request, not in what the website tells Claude
+which law, office or price is meant all need them. So every request ends with them
+(`whenAndWhere` in `service/writer.mjs`), after any file, whatever was given and whether or
+not it may search:
+
+- a country: "(Today is Saturday, 12 December 2026. Where the visitor is: United States. If
+  the answer differs between its parts, such as its nations or states, answer for most of it
+  and name the main difference in one short line at most.)";
+- one of the UK's nations: "(Today is Saturday, 12 December 2026. Where the visitor is:
+  Scotland, in the UK.)";
+- nowhere known: "(Today is Saturday, 12 December 2026. Answer generally, for anyone in any
+  country.)". Never that where they are is not known: told so, Claude may say so in the reel.
+  Told only to answer generally, it answered for the UK.
+
+The day is the visitor's, in their own time zone where it is known, else Britain's, and a
+question about now searches the web from their country, and nation, and time zone (the
+search's `user_location`; none where nothing is known).
+
+Where they are comes from the page, at no cost and with no question to Claude
+(`site/js/place.js`): the country they chose in Your country, at the top of every page
+(kept on the device as `pixelreel-place`: a country's two letters, `GB-ENG`, `GB-SCT`,
+`GB-WLS` or `GB-NIR` for one of the UK's nations, or `anywhere`), else a guess from the
+browser's time zone (`site/js/zones.js`, made from the time zone database by `npm run zones`)
+and then its language (`en-US`). The page sends both as `x-reel-place` and `x-reel-zone`
+with every `/try`, and the service checks them (`whereOf` in `service/try.mjs`): a place it
+does not know is guessed again from the zone and `accept-language`. The browser button sends
+neither, as it promises to send only the page's address (`extension/store/listing.md`), so
+its reels go by the language its browser asks for (`en-US` is the US, `fr` nowhere). The service on Cloud
+Run is given no country of its own: a free location header there needs a load balancer,
+which is paid for, so none is read. A reel made in Claude is written by the person's own
+Claude, which knows more of where they are than any guess, so `make_reel` takes no country.
+
+Before (16 December 2026, "What do I do if I need to find a birth certificate and I can't
+find it?" asked from the US), the reel told an American to use GOV.UK, ScotlandsPeople or
+nidirect. Now, written on Olly's login: England's names the General Register Office on
+GOV.UK; Scotland's any registration office there and ScotlandsPeople; the US's the vital
+records office of the state they were born in, through usa.gov; and nowhere known's the
+register office where the birth was registered, with not a word of where the visitor is. They go in the request, not in what the website tells Claude
 (`instructions`), as any change to that puts the things to try out of date until they are made
 again ([Things to try, kept ready](#things-to-try-kept-ready)): in it they would be out of date
 every day. Before (12 December 2026, a photo of a parking notice and "how many days have I got
@@ -1235,8 +1268,14 @@ made, so the next to type it does not wait (`Saved.later`):
   nothing the reel says depends on what day it is. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
-- **What is kept** is a copy of the reel under a hash of the tidied question
-  (`saved/<hash>/`), and the tidied question's words beside it, for one that means the same to
+- **For the place it was asked from.** "How do I get a passport?" has another answer in
+  Scotland, the US and nowhere known, so a copy is kept for its asker's place
+  ([Make it right here](#make-it-right-here), "Told what day it is, and where the visitor is"), is given, and
+  is matched to a question that means the same, only for a visitor from that same place. One
+  kept before places were (16 Dec 2026) is the UK's, as its writer was told the visitor was
+  there; the things to try are for everybody.
+- **What is kept** is a copy of the reel under a hash of the tidied question and its place
+  (`saved/<hash>/`; the UK's as before, under the question's alone), the place, and the tidied question's words beside it, for one that means the same to
   be matched to it ([A question that means the same](#a-question-that-means-the-same)): never
   the notes as typed, the key or who asked. The asker's reel
   stays their own, and deleting it leaves the copy.

@@ -1964,9 +1964,9 @@ describe('the page\'s scrollbar', () => {
       ':is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--scroll); }',
       ':is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--scroll-thumb); border: var(--u) solid var(--scroll); }',
       ':is(html, .theatre)::-webkit-scrollbar-thumb:hover, :is(html, .theatre)::-webkit-scrollbar-thumb:active { background: var(--scroll-lit); }',
-      ':is(html, .theatre, .comfort, .menu, .send)::-webkit-scrollbar-button { display: none; }',
+      ':is(html, .theatre, .comfort, .menu, .send, .place-list)::-webkit-scrollbar-button { display: none; }',
       ':is(html, .theatre)::-webkit-scrollbar-corner { background: var(--scroll); }',
-      '@supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--scroll-thumb) var(--scroll); } .comfort, .menu, .send { scrollbar-color: var(--ink-soft) var(--card); } }',
+      '@supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--scroll-thumb) var(--scroll); } .comfort, .menu, .send, .place-list { scrollbar-color: var(--ink-soft) var(--card); } }',
     ]) assert.ok(block.includes(`  ${rule}\n`), rule);
     assert.match(css, /\n:root \{ --scroll: var\(--paper\); --scroll-thumb: var\(--ink-soft\); --scroll-lit: var\(--ink\); \}\n/, 'the paper\'s');
     assert.match(css, /\nhtml\[data-paper="night"\], \.theatre \{ --scroll: var\(--night\); --scroll-thumb: var\(--mist\); --scroll-lit: var\(--cream\); \}\n/, 'mist on night, as it was, on Dark paper and over a reel, which is always night');
@@ -1974,13 +1974,13 @@ describe('the page\'s scrollbar', () => {
 
   it('is the panels\' too, in their own paper\'s colours, as wide and as long at least as the page\'s', () => {
     // Easier reading, taller than any laptop's screen, and the Menu, in a window snapped to half of one, scrolled with the
-    // browser's grey pill and its arrows on a paler strip (round 131, Lee)
+    // browser's grey pill and its arrows on a paler strip (round 131, Lee); Your country's list of countries too
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const block = `${css.split('\n@media (forced-colors: none) {\n')[1]?.split('\n}\n')[0] ?? ''}\n`;
     for (const rule of [
-      ':is(.comfort, .menu, .send)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }',
-      ':is(.comfort, .menu, .send)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }',
-      ':is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu, .send)::-webkit-scrollbar-thumb:active { background: var(--ink); }',
+      ':is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }',
+      ':is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }',
+      ':is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar-thumb:active { background: var(--ink); }',
     ]) assert.ok(block.includes(`  ${rule}\n`), rule);
     for (const panel of ['\\.comfort', ':is\\(\\.menu, \\.send\\)']) assert.match(css, new RegExp(`\\n${panel} \\{ position: fixed;[^}]*overflow: auto; \\}`), `${panel}: still the one that scrolls`);
   });
@@ -3053,10 +3053,11 @@ describe('before the page is drawn', () => {
     assert.equal(boot({ fitsFrom: 10 }).page.html.style.said['--bar'], '116.5px', 'or two, where nothing more can go');
   });
 
-  it('fits the bar again when the room or the letters change, or the space between them', () => {
+  it('fits the bar again when the room or the letters change, or the space between them, or the country on it', () => {
     const { bar, page } = boot({ fitsFrom: 2 });
-    // round P9 on a phone: Roomy in Easier reading left Aa on a second row until the page was opened again
-    assert.deepEqual([...page.watchers[1].options.attributeFilter], ['data-font', 'data-size', 'data-space']);
+    // round P9 on a phone: Roomy in Easier reading left Aa on a second row until the page was opened again; and the country's
+    // name on its button (place.js) is only known once the scripts run, the first time
+    assert.deepEqual([...page.watchers[1].options.attributeFilter], ['data-font', 'data-size', 'data-space', 'data-place']);
     for (const again of [page.heard.resize, page.heard.loadingdone, page.watchers[1].run]) {
       bar.dataset.tight = '4';
       again();
@@ -3141,10 +3142,14 @@ describe('before the page is drawn', () => {
     assert.doesNotMatch(layout, /top-add/);
     assert.match(layout, /<nav class="top-nav" aria-label="Main">\s*<a href="\/how">How it works<\/a>\s*<a href="\/#examples">Examples<\/a>\s*<a href="\/how#questions">Questions<\/a>\s*<a href="\/yours">Your reels<\/a>\s*<\/nav>/);
     assert.match(layout, /class="btn btn-gold top-make" href="\/#make"><span>Make<span class="top-make-what"> a<span class="top-make-more"> pixel<\/span> reel<\/span><span class="top-make-now"> now<\/span><\/span><\/a>/);
-    // Aa with the words of the dialog it opens, which the button is named by: alone, all three markers of the flow round
-    // took it for a font picker or nothing at all (15 Dec 2026), and its first words, Easier reading, were vague to a fresh
-    // marker and Comfy alone meant nothing; Easier reading said what it was for, 5 of 5, over Reading help (3), 16 Dec 2026
-    assert.match(layout, /<button class="top-comfort"[^>]*aria-label="Easier reading: [^"]*"><span class="aa" aria-hidden="true">Aa<\/span><span class="top-comfort-words" aria-hidden="true"><span>Easier<\/span> <span>reading<\/span><\/span><\/button>/, 'Aa and its words, named for a screen reader');
+    // the country reels are made for, where Aa was (Olly, 16 Dec 2026): a picture of the world and the country's short name,
+    // which place.js writes, named for a screen reader by the country's whole name
+    assert.match(layout, /<button class="top-place" type="button" data-open="place" aria-haspopup="dialog" aria-label="Your country: change it">\{\{icon:world:2\}\}<span class="top-place-name" data-place-name aria-hidden="true"><\/span><\/button>/, 'the country, named for a screen reader');
+    assert.doesNotMatch(layout, /top-comfort/, 'Easier reading is not in the bar');
+    // and Easier reading at the foot, Aa with the words of the dialog it opens: alone, all three markers of the flow round
+    // took Aa for a font picker or nothing at all (15 Dec 2026), and Comfy alone meant nothing; Easier reading said what it
+    // was for, 5 of 5, over Reading help (3), 16 Dec 2026
+    assert.match(layout, /<p>Watch it\. Don't read it\.<\/p>\n(\s*<!--[^\n]*-->\n)*\s*<button class="foot-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa<\/span><span>Easier reading<\/span><\/button>/, 'Aa and its words, under the site\'s own');
     assert.match(layout, /<h2 id="comfort-title"><span>Easier reading<\/span><\/h2>/, 'the same words as the dialog it opens');
     assert.doesNotMatch(readFileSync(root('site/layout.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), /comfy/i, 'and nothing on the page still calls it by its old name');
   });
@@ -3152,9 +3157,9 @@ describe('before the page is drawn', () => {
   it('stands its framed boxes a frame\'s width from Make', () => {
     // round P6 on a phone, Sam: their frames are drawn outside them and Make's dark edge all but vanishes into the bar
     const css = readFileSync(root('site/css/site.css'), 'utf8'), layout = readFileSync(root('site/layout.html'), 'utf8');
-    assert.match(css, /\n\.top-comfort, \.top-menu \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
+    assert.match(css, /\n\.top-place, \.top-menu \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
     assert.match(css, /\n\.top \.top-make \{ margin-block: 0;/, 'Make keeps the button\'s own margin at its sides, a frame\'s width');
-    assert.match(layout, /class="btn btn-gold top-make"[^\n]*<\/a>\n(\s*<!--[^\n]*-->\n)*\s*<button class="top-comfort"/, 'Aa straight after Make');
+    assert.match(layout, /class="btn btn-gold top-make"[^\n]*<\/a>\n(\s*<!--[^\n]*-->\n)*\s*<button class="top-place"/, 'the country straight after Make');
   });
 
   it('names the button that makes a reel with the words seen on it first, for someone who presses by saying them', () => {
@@ -4125,9 +4130,10 @@ describe('the box', () => {
 });
 
 describe('Easier reading', () => {
-  it('is opened by Aa across the top of every page, the part of the home page that tried it having gone (11 December 2026)', () => {
+  it('is opened by Aa at the foot of every page, and in the menu, the part of the home page that tried it having gone (11 December 2026)', () => {
     for (const name of pages) {
-      assert.match(html[name], /<button class="top-comfort" type="button" data-open="comfort" aria-haspopup="dialog" aria-label="Easier reading: change how this site looks">/, name);
+      assert.match(html[name], /<button class="foot-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa<\/span><span>Easier reading<\/span><\/button>/, name);
+      assert.match(/<dialog class="menu" id="menu"[^>]*>([\s\S]*?)<\/dialog>/.exec(html[name])?.[1] ?? '', /<button type="button" data-open="comfort">/, name);
       assert.doesNotMatch(html[name], /data-comfy|comfy-try/, name);
     }
     assert.doesNotMatch(readFileSync(root('site/js/comfort.js'), 'utf8'), /data-comfy/);
@@ -4136,6 +4142,29 @@ describe('Easier reading', () => {
 
   it('says aloud that words can now be pressed, however that was chosen', () => {
     assert.match(readFileSync(root('site/js/aloud.js'), 'utf8'), /if \(now && !was\) \{ hush\(\); aloud\.say\('On\. Press any words to hear them\.'/);
+  });
+});
+
+describe('your country', () => {
+  it('is a panel on every page, opened from the bar and the menu, with a box to find a country by and the list under it', () => {
+    for (const name of pages) {
+      const panel = /<dialog class="comfort place" id="place" aria-labelledby="place-title">([\s\S]*?)<\/dialog>/.exec(html[name])?.[1];
+      assert.ok(panel, name);
+      assert.match(panel, /<h2 id="place-title"><span>Your country<\/span><\/h2>\s*<button class="btn btn-paper btn-small" value="close">Done<\/button>/, name);
+      assert.match(panel, /<label class="place-find"><span>Find it<\/span><input type="search" name="place-find"[^>]*><\/label>\s*<ul class="place-list" aria-label="Countries"><\/ul>/, name);
+      assert.match(html[name], /<button class="top-place" type="button" data-open="place" aria-haspopup="dialog"/, name);
+    }
+    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nstartComfort\(\);\nstartPlace\(\);\n/);
+  });
+
+  it('goes with every reel the site asks for, and with the page that offers one ready when none can be made', () => {
+    for (const file of ['notes.js', 'watch.js']) {
+      const code = readFileSync(root(`site/js/${file}`), 'utf8');
+      const asks = code.match(/fetch\('\/try', \{ method: 'POST'[^\n]*/g) ?? [];
+      assert.ok(asks.length, file);
+      for (const ask of asks) assert.match(ask, /headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\) \}/, file);
+    }
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /fetch\(`\/r\/\$\{id\}\/play\.json\?seen=\$\{encodeURIComponent\(seen\)\}`, \{ cache: 'no-store', headers: placeHeaders\(\) \}\)/);
   });
 });
 
@@ -4598,16 +4627,15 @@ describe('the menu, where the bar has no room for its links', () => {
     }
   });
 
-  it('holds Easier reading, the last thing the bar lets go of', () => {
-    assert.match(menuOf(html.home), /<button type="button" data-open="comfort"><span class="aa" aria-hidden="true">Aa<\/span><span>Easier reading<\/span><\/button>/);
+  it('holds Easier reading and the country, the last thing the bar lets go of', () => {
+    assert.match(menuOf(html.home), /<button type="button" data-open="comfort"><span class="aa" aria-hidden="true">Aa<\/span><span>Easier reading<\/span><\/button>\s*<button type="button" data-open="place" aria-haspopup="dialog"><svg class="px"[^>]*>.*?<\/svg><span data-place-name>Your country<\/span><\/button>/);
     // round P11 on a phone, Maureen: Aa went before the plug, with the biggest letters at 360 and 390, bigger letters or
-    // OpenDyslexic at 360 and the usual letters at 320, just after it was used; Easier reading was the menu's eighth row
-    assert.match(css, /\[data-tight="9"\]\) \.top-nav, \.top-in\[data-tight="9"\] \.top-comfort \{ display: none; \}/, 'Aa last of all');
-    assert.match(css, /\n\.top-in:is\(\[data-tight="6"\], \[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.logo \.px \{ width: 1\.5rem; \}/, 'Reelie a little smaller before Aa goes');
-    assert.match(css, /\n\.top-in:is\(\[data-tight="6"\], \[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) :is\(\.top-menu, \.top-comfort, \.top-make\) \{ padding-inline: 0\.25rem; \}/, 'and Menu, Make and Aa a little narrower, so Aa stays at 360 with the most of all three');
-    // its words: Easier reading on one line, then one over the other in Make's letters from the step the links go, no wider
-    // than Comfy was, until Make is all that is left of its words, and Aa alone only then, just before it goes
-    assert.match(css, /\n\.top-comfort-words \{ display: inline-flex; column-gap: 0\.3em; \}\n\.top-in:is\(\[data-tight="2"\], \[data-tight="3"\], \[data-tight="4"\], \[data-tight="5"\], \[data-tight="6"\], \[data-tight="7"\]\) \.top-comfort-words \{ flex-direction: column; font-size: 0\.9375rem; line-height: 1\.05; text-align: left; \}[^\n]*\n\.top-in:is\(\[data-tight="8"\], \[data-tight="9"\]\) \.top-comfort-words \{ display: none; \}/);
+    // OpenDyslexic at 360 and the usual letters at 320, just after it was used; the country, in its place, stays as long
+    assert.match(css, /\[data-tight="9"\]\) \.top-nav, \.top-in\[data-tight="9"\] \.top-place \{ display: none; \}/, 'the country last of all');
+    assert.match(css, /\n\.top-in:is\(\[data-tight="6"\], \[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.logo \.px \{ width: 1\.5rem; \}/, 'Reelie a little smaller before it goes');
+    assert.match(css, /\n\.top-in:is\(\[data-tight="6"\], \[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) :is\(\.top-menu, \.top-place, \.top-make\) \{ padding-inline: 0\.25rem; \}/, 'and Menu, Make and the country a little narrower');
+    // its name in Make's letters from the step the links go, and its picture gone once Make is all that is left of its words
+    assert.match(css, /\n\.top-in:is\(\[data-tight="2"\],[^)]*\[data-tight="9"\]\) \.top-place-name \{ font-size: 0\.9375rem; \}\n\.top-in:is\(\[data-tight="7"\], \[data-tight="8"\], \[data-tight="9"\]\) \.top-place:has\(\.top-place-name:not\(:empty\)\) \.px \{ display: none; \}/);
     assert.match(css, /:where\(\.menu-list > \*\) \{ display: flex; \}/, 'a row that is no use on a home screen can still be hidden');
   });
 
@@ -4750,7 +4778,7 @@ describe('the head of Easier reading and of the menu', () => {
     assert.match(css, /\n\.comfort-head h2 \{ font-size: min\(2rem, 100cqi \/ 4\); \}/, 'and the other panels\' titles no bigger than the panel has room for, on a phone zoomed in');
     assert.match(css, /\n\.comfort-in \{[^}]*container-type: inline-size; \}/, 'that room the panel\'s own');
     assert.match(css, /\n {2}\.comfort \.pick \.f-opendyslexic \{ font-size: min\(1rem, \(100cqi - 2 \* var\(--u\) - 1\.5rem\) \/ 10\.4\); \}/, 'and "OpenDyslexic", one word in its own wide letters, as big as its card has room for');
-    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nfor \(const panel of \['comfort', 'menu'\]\) lineUnderHead\(document\.getElementById\(panel\)\);/);
+    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nfor \(const panel of \['comfort', 'place', 'menu'\]\) lineUnderHead\(document\.getElementById\(panel\)\);/);
   });
 
   it('keeps Done or Close on its row, the panel\'s name taking two lines first', () => {

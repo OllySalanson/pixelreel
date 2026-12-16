@@ -1,0 +1,185 @@
+// Where a visitor is, so that a reel answers for their own country: who issues a birth certificate, what a law says, what
+// day it is. It is guessed at no cost, from the browser's own time zone and then the languages it asks for, and shown on a
+// small button in the bar, which opens a list to choose another from (Anywhere too, for a reel that answers for everyone),
+// and the United Kingdom's four nations, whose answers often differ (Olly, 16 Dec 2026). What is chosen is kept on this
+// device only, and goes with every reel asked for (placeHeaders): the service tells the writer (whenAndWhere in
+// service/writer.mjs), and reads the same code on its side to check it (isPlace) and to guess for a request that says
+// nothing (guessPlace). Nothing here touches the page until it is asked, so Node can load it.
+import { ZONES } from './zones.js';
+
+/** The United Kingdom's nations, by their ISO 3166-2 codes, each a place of its own to choose. */
+export const NATIONS = { 'GB-ENG': 'England', 'GB-SCT': 'Scotland', 'GB-WLS': 'Wales', 'GB-NIR': 'Northern Ireland' };
+
+/** What is sent for a visitor who chose Anywhere: a reel that answers generally, guessed nowhere. */
+export const ANYWHERE = 'anywhere';
+
+/** Where a choice is kept on this device. */
+const KEY = 'pixelreel-place';
+
+/** Other words a visitor may look for a country by, besides its name and its code. */
+const ALSO = { GB: 'uk britain great britain', US: 'usa america united states', NL: 'holland', AE: 'uae emirates', CZ: 'czech republic', CI: 'ivory coast', MM: 'burma', SZ: 'swaziland', TR: 'turkey turkiye', KR: 'korea', KP: 'korea', CD: 'congo', CG: 'congo', VA: 'vatican' };
+
+let byZone = null;
+/** The country of each time zone, by every name a browser may give it (zones.js). */
+const zoneCountries = () => (byZone ??= new Map(Object.entries(ZONES).flatMap(([country, zones]) => zones.split(' ').map((zone) => [zone, country]))));
+
+/** True if `place` is a country (by its two-letter code) or one of the UK's nations. */
+export const isPlace = (place) => typeof place === 'string' && (Object.hasOwn(ZONES, place) || Object.hasOwn(NATIONS, place));
+
+/** The country a place is in: GB for Scotland. */
+export const countryOf = (place) => place.slice(0, 2);
+
+/**
+ * Where a browser is, by its time zone (`zone`, as Intl gives it) and, where that says nothing, the first of its
+ * `languages` that names a country (en-US, fr-CA): a country's code, or null. Never a nation: nothing a browser
+ * says tells Scotland from England.
+ */
+export function guessPlace({ zone = null, languages = [] } = {}) {
+  const fromZone = typeof zone === 'string' ? zoneCountries().get(zone) : null;
+  if (fromZone) return fromZone;
+  for (const tag of languages) {
+    let region = null;
+    try { region = new Intl.Locale(tag).region ?? null; } catch { /* not a language tag */ }
+    if (region && Object.hasOwn(ZONES, region)) return region;
+  }
+  return null;
+}
+
+let names = null;
+/** A place's name, in English: United Kingdom, Scotland, France. */
+export function placeName(place) {
+  if (NATIONS[place]) return NATIONS[place];
+  try { names ??= new Intl.DisplayNames(['en-GB'], { type: 'region' }); } catch { return place; }
+  return names.of(place) ?? place;
+}
+
+let shortNames = null;
+/** A place's name for the small button in the bar: the short one where there is one (UK, US), else as long as is shown whole. */
+export function shortName(place) {
+  if (place === 'GB-NIR') return 'N. Ireland';
+  if (NATIONS[place]) return NATIONS[place];
+  let short = place;
+  try { short = (shortNames ??= new Intl.DisplayNames(['en-GB'], { type: 'region', style: 'short' })).of(place) ?? place; } catch { /* the code, then */ }
+  return short.length > 12 ? place : short;
+}
+
+/** The browser's own time zone, or null. */
+export function ownZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch { return null; }
+}
+
+/** What was chosen on this device (a place, or ANYWHERE), or null if nothing was. */
+export function chosenPlace(storage = globalThis.localStorage) {
+  let kept = null;
+  try { kept = storage?.getItem(KEY) ?? null; } catch { /* nowhere to keep it */ }
+  return kept === ANYWHERE || isPlace(kept) ? kept : null;
+}
+
+/** Where reels are made for: what was chosen here, else the guess, else ANYWHERE. */
+export function currentPlace(storage = globalThis.localStorage) {
+  return chosenPlace(storage) ?? guessPlace({ zone: ownZone(), languages: globalThis.navigator?.languages ?? [] }) ?? ANYWHERE;
+}
+
+/** The headers that say where a reel is for, to go with every request for one (POST /try): the place, and the browser's time zone for the day. */
+export function placeHeaders(storage = globalThis.localStorage) {
+  const zone = ownZone();
+  return { 'x-reel-place': currentPlace(storage), ...(zone ? { 'x-reel-zone': zone } : {}) };
+}
+
+/** Every place to choose from, in the order of their names, each nation of the UK under it: [{ place, name, nation }]. */
+export function placeList() {
+  const countries = Object.keys(ZONES).map((place) => ({ place, name: placeName(place) })).sort((a, b) => a.name.localeCompare(b.name, 'en-GB'));
+  return countries.flatMap((one) => (one.place === 'GB' ? [one, ...Object.keys(NATIONS).map((place) => ({ place, name: NATIONS[place], nation: true }))] : [one]));
+}
+
+/** Letters as they are compared when looking for a place: no capitals, no accents. */
+const plain = (words) => words.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** True if a place's name, code or other words have a word starting with what was typed (`typed`), or are it. */
+export function placeMatches({ place, name }, typed) {
+  const looked = plain(typed).trim();
+  if (!looked) return true;
+  const words = plain(`${name} ${place.replace('-', ' ')} ${ALSO[place] ?? ''}`);
+  return words.split(/[^a-z]+/).some((word, i, all) => all.slice(i).join(' ').startsWith(looked));
+}
+
+/** Shows where reels are made for on every button that opens the list (data-open="place"), and on the page (data-place, which boot.js fits the bar to). */
+function show(place) {
+  const root = document.documentElement;
+  const name = place === ANYWHERE ? 'Anywhere' : placeName(place), short = place === ANYWHERE ? 'Anywhere' : shortName(place);
+  root.dataset.place = place;
+  for (const opener of document.querySelectorAll('[data-open="place"]')) {
+    opener.setAttribute('aria-label', `Your country: ${name}. Change it`);
+    const words = opener.querySelector('[data-place-name]');
+    // in the menu, the country's name goes under the row's own words, smaller: "Netherlands" beside them in OpenDyslexic at
+    // the biggest letters on a 320 phone held the menu wider than the screen (scripts/site-fit.js, 16 Dec 2026)
+    if (words && opener.closest('.menu')) words.replaceChildren('Your country', Object.assign(document.createElement('span'), { className: 'menu-place', textContent: short }));
+    else if (words) words.textContent = short;
+  }
+  try { localStorage.setItem(`${KEY}-shown`, short); } catch { /* it is shown again when the page is next opened */ }
+}
+
+/** Wakes the button in the bar and the list it opens. */
+export function startPlace() {
+  const dialog = document.getElementById('place');
+  if (!dialog) return;
+  const list = dialog.querySelector('.place-list'), find = dialog.querySelector('input[type="search"]'), none = dialog.querySelector('.place-none');
+  let shown = currentPlace();
+  show(shown);
+  const row = (place, name, nation = false) => {
+    const li = document.createElement('li');
+    if (nation) li.className = 'place-nation';
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
+    button.dataset.pick = place;
+    li.append(button);
+    return li;
+  };
+  // every place is in the list from the start, so the panel is the same however it is opened (scripts/site-fit.js opens it bare)
+  const rows = [{ place: ANYWHERE, name: 'Anywhere', li: row(ANYWHERE, 'Anywhere') }, ...placeList().map((one) => ({ ...one, li: row(one.place, one.name, one.nation) }))];
+  list.append(...rows.map((one) => one.li));
+  const mark = () => {
+    for (const button of list.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.pick === shown));
+  };
+  const filter = () => {
+    let any = false;
+    for (const one of rows) {
+      const hit = one.place === ANYWHERE ? !find.value.trim() || placeMatches({ place: ANYWHERE, name: 'Anywhere' }, find.value) : placeMatches(one, find.value);
+      one.li.hidden = !hit;
+      any ||= hit;
+    }
+    none.hidden = any;
+  };
+  const pick = (place) => {
+    shown = place;
+    try { localStorage.setItem(KEY, place); } catch { /* it lasts until the page is closed */ }
+    show(place);
+    mark();
+    dialog.close();
+  };
+  list.addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-pick]');
+    if (button) pick(button.dataset.pick);
+  });
+  find.addEventListener('input', filter);
+  // Enter in the search box picks the one place it has found, and does nothing while it has found more or none
+  find.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const found = rows.filter((one) => !one.li.hidden);
+    if (found.length === 1) pick(found[0].place);
+  });
+  // a press on the dimmed page beside the panel closes it
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  for (const opener of document.querySelectorAll('[data-open="place"]')) {
+    opener.addEventListener('click', () => {
+      find.value = '';
+      filter();
+      mark();
+      dialog.showModal();
+      // the place chosen now is in sight in the middle of the list, which scrolls by itself under the box to find one by
+      const chosen = list.querySelector('[aria-pressed="true"]')?.parentElement;
+      list.scrollTop = chosen ? chosen.offsetTop - (list.clientHeight - chosen.offsetHeight) / 2 : 0;
+      dialog.scrollTop = 0;
+    });
+  }
+}
