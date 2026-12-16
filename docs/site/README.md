@@ -7618,3 +7618,35 @@ they were not checked by speech-to-text this time.
 | The same on a 390 phone: before (left) and now (right). |
 | --- |
 | ![Two phone pictures of the same page. Left, before: a tall blank band under the sorry, and Watch one that is ready under it. Right, now: the caption ends under the sorry, and the gold button, higher, says Watch this one instead over How does a plane stay up?.](log/v373-ready-instead-phone.jpg) |
+
+### Version 374
+
+- **Straight after a reel, the home page's box asks more about it, at one tick.** Back on the
+  home page a minute after watching a reel of their own, a visitor with a question about it
+  ("why is the sunset red then", after Why the sky is blue) typed it into the box there, which
+  made a new reel knowing nothing of the one before. Only the box beside the reel asks more
+  about it. Now, for ten minutes after a reel made on this device was watched, a tick-box under
+  the home page's box says Ask more about "Why the sky is blue", the words of the box beside a
+  reel, with its name as the line over the box gives it. Ticked, Make it makes the next of that
+  reel, told the reels before it, as the box beside it does; nothing else changes, and nothing
+  starts. It stands in the place of the box's three promises (Free, No sign-up, Delete any
+  time), which whoever has just watched a reel of their own knows, so the panel is no taller:
+  under them too, it ran 25 pixels past a 1280 by 800 screen. Decided under Pixel Reel's
+  go-ahead.
+- **Tried first, and left: two choices in the heading's place.** Make a new reel (chosen) and
+  Ask more about it, then with the reel named, as Drawing's choices are drawn. Fresh markers as
+  Dev (who comes back often), Tia (from a TikTok advert) and Maureen found the dark choice the
+  strongest thing in the box, a button that did nothing, and the heading that says what the box
+  is for gone. As a tick-box under the box, Dev goes from 2 to 4, where the follow-on was out of
+  reach; Tia and Maureen, who would type straight in either way, from 4 to 3: one more thing to
+  read before Make it. The same in all three forms tried; this is the quietest.
+  `scripts/site-fit.js` all well at 320, 390, 1280 and 1366 by 650, all 27 settings, with it
+  shown.
+
+| On a 390 phone, back home a minute after watching Why the sky is blue: before, now, and ticked. |
+| --- |
+| ![Three phone pictures of the home page under Your newest reel: Why the sky is blue. Left, before: Make a reel, the box, then Free, No sign-up, Delete any time, and Try one. Middle, now: in the promises' place, an empty tick-box beside Ask more about "Why the sky is blue". Right: the same, ticked.](log/v374-ask-more-home-phone.jpg) |
+
+| On a 1280 by 800 computer: before (left) and ticked (right). |
+| --- |
+| ![Two pictures of the home page on a computer. Left, before: under the box, Free, No sign-up, Delete any time, then Try one. Right, now: under the box, a ticked box beside Ask more about "Why the sky is blue", then Try one, and the panel no taller.](log/v374-ask-more-home.jpg) |

@@ -461,6 +461,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // once the service has said no reel can be made for anyone just now (offerReady): Make it is not gold for the visitor's
   // own words, which would only be turned away again, but is for a thing to try picked over them, which still plays
   let paused = false;
+  // Ask more about (the reel), ticked under the home page's box for a few minutes after a reel made here was watched
+  // (moreAbout): Make it then makes the next of that reel, as the box beside it does, told the reels that led to it
+  const moreSet = first ? document.getElementById('mynotes-more') : null, moreTick = document.getElementById('mynotes-more-on');
+  let more = null;   // the reel asked more about, while it is ticked: { id, called }
   panel.hidden = false;
   // each step towards a reel is counted (count.js), from the home page or from the box beside a reel, never what was written
   const counted = new Set();
@@ -775,10 +779,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     busy = true;
     settle();
     says.textContent = 'One moment.';
-    step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(draws.length ? { drawing: drawing() } : {}) });
+    // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
+    // it (NOTE_MAX, as the box beside a reel takes): a reel of its own then, as the service would turn it away
+    const follows = more && notes.every((note) => note.length <= NOTE_MAX) ? more : null;
+    step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(draws.length ? { drawing: drawing() } : {}), ...(follows ? { more: true } : {}) });
     try {
       const data = clip ? await base64Of(clip.file) : null;
-      const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(noteRequest(id, notes, { first, storage, data, effort: drawing() })) });
+      const asked = follows ? noteRequest(follows.id, notes, { data, effort: drawing() }) : noteRequest(id, notes, { first, storage, data, effort: drawing() });
+      const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(asked) });
       const answer = await res.json().catch(() => ({}));
       if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true });
       rememberMine(mineStorage(), answer);
@@ -1046,6 +1054,28 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
     offerReady(LINK_SAYS);
   }
+  /** Shows the tick-box to ask more about the reel just watched (moreAbout), named, or takes it away, keeping it ticked while it is the same reel. */
+  function offerMore() {
+    if (!moreSet) return;
+    const about = moreAbout(readMine(mineStorage()));
+    if (more && about?.id !== more.id) chooseMore(false);
+    moreSet.hidden = !about;
+    if (about) document.getElementById('mynotes-more-name').textContent = `\u201c${about.called}\u201d`;
+  }
+  /** Asks more about the reel offered (`on`), or makes a new reel, as Make it then does (makeFrom). */
+  function chooseMore(on) {
+    more = on ? moreAbout(readMine(mineStorage())) : null;
+    moreTick.checked = Boolean(more);
+  }
+  if (moreSet) {
+    moreTick.addEventListener('change', () => chooseMore(moreTick.checked));
+    // a thing to try is a reel of its own, kept ready: picked, it is not asked as more about another
+    for (const one of tries) one.addEventListener('click', () => { if (more) chooseMore(false); });
+    offerMore();
+    addEventListener('pageshow', (e) => { if (e.persisted) offerMore(); });
+    document.addEventListener(MINE_LEARNT, offerMore);
+  }
+
   return {
     ready() {
       followable = true;
@@ -1125,6 +1155,21 @@ export function newestMade(reels, asked = () => '', now = Date.now()) {
   if (!reel) return null;
   const called = calledMine(reel);
   return { id: reel.id, called: called === WRITING_TITLE || called === 'A pixel reel' ? asked(reel.id) : called };
+}
+
+/** How long after a reel made on this device was last watched the home page's box offers to ask more about it (moreAbout). */
+export const MORE_MS = 10 * 60 * 1000;
+
+/**
+ * The reel the home page's box offers to ask more about: the one its line over the box names (newestMade), once it is
+ * made and has been watched here in the last ten minutes (`seen`, openedMine), as { id, called }; or null. Back on the
+ * home page straight after a reel, a question about it made a new reel that knew nothing of the one before, where the
+ * box beside the reel would have carried it on (flow round, 16 Dec 2026).
+ */
+export function moreAbout(reels, now = Date.now()) {
+  const newest = newestMade(reels, () => '', now), reel = newest && reels.find((one) => one.id === newest.id);
+  if (!newest?.called || !reel.seen || reel.seen <= now - MORE_MS || reel.seen > now) return null;
+  return newest;
 }
 
 /**

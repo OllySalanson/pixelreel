@@ -4,7 +4,7 @@
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
-import { BOX_ASKS, DOCX_TYPE, EFFORT_WORDS, EFFORTS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { BOX_ASKS, DOCX_TYPE, EFFORT_WORDS, EFFORTS, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
@@ -466,7 +466,8 @@ export function notesHtml(first = false, { shown = false, draws = false, again =
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" hidden>
-  </form>${draws && !first ? `
+  </form>${first ? `
+  <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS} <span class="whole" id="mynotes-more-name"></span></span></label>` : ''}${draws && !first ? `
   <div class="mynotes-draw" id="mynotes-draw" role="radiogroup" aria-labelledby="mynotes-draw-title">
     <span class="mynotes-draw-title" id="mynotes-draw-title">Drawing</span>
     <span class="mynotes-draw-set">

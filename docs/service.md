@@ -919,6 +919,17 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
 - **Make it takes what is there**: the link, the words in the line, and the photo or PDF.
   Pressed while words are being said, it finishes hearing them first, then makes the reel.
   It waits for a photo that is still being made smaller.
+- **Ask more, from the home page.** For ten minutes after a reel made on this device
+  was last watched (its page showed it ready: `seen`), a tick-box under the home page's box
+  says Ask more about "<its name>", in the place of the box's three promises, which whoever
+  has just watched a reel of their own knows (`moreAbout` and `MORE_MS` in `site/js/notes.js`,
+  the words `MORE_SAYS` in `site/js/given.js`, the same as the box beside a reel). Ticked, Make
+  it makes the next of that reel (`{ next, notes }`), as the box beside it does (but for a
+  letter longer than a question there may be, `NOTE_MAX`, which is a reel of its own); nothing else changes, and a thing to try pressed unticks it, as it
+  is a reel of its own. Back on the home page straight after a reel, a question about it made
+  a new reel that knew nothing of the one before (flow round of 16 December 2026). Two choices
+  in the heading's place were tried first: they were the strongest thing in the box, and took
+  away the Make a reel that says what it is for.
 - **Pressed with nothing to make a reel from**, the button puts the cursor in the line
   (it is `aria-disabled` then, not switched off). It is switched off only while a reel is
   being asked for, and beside a reel that is not ready to follow.
@@ -1290,7 +1301,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email` or `print`), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `drawing`: low, medium or high, where it is offered; `more`, true when it asked more about the reel just watched from the home page), `drawing_chosen` (`drawing`), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

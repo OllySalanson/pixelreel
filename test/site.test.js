@@ -23,6 +23,7 @@ import { speechHere } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
+import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
 import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, READY_SENT, readyWords, ROOM, showOf, SOUND_KEPT, soundKeptOff, STEPS, stepOf, STILL, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
@@ -727,6 +728,32 @@ describe('making a reel starts on the home page', () => {
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end :is\(\[data-send\], \[data-another\]\)'\)\) offer\.remove\(\);/, 'one or the other, never both');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-end-do \{ display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0\.75rem; \}/);
+  });
+
+  it('has the home page\'s box offer to ask more about a reel just watched, ticked under it', () => {
+    // flow round of 16 Dec 2026: back on the home page straight after a reel, a question about it made a new reel that knew
+    // nothing of the one before. Out of sight until notes.js finds such a reel (moreAbout), and named by it then; beside a
+    // reel the box asks more already
+    const home = notesHtml(true, { shown: true });
+    assert.match(home, /<h2 class="mynotes-title" id="mynotes-title">Make a reel<\/h2>\n {2}<form/, 'the heading as it was');
+    assert.match(home, /<\/form>\n {2}<label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"><\/span><span>Ask more about <span class="whole" id="mynotes-more-name"><\/span><\/span><\/label>\n {2}<p class="mynotes-says"/);
+    assert.equal(MORE_SAYS, 'Ask more about');
+    assert.doesNotMatch(notesHtml(false, { shown: true }), /mynotes-more/);
+    const notes = readFileSync(root('site/js/notes.js'), 'utf8');
+    assert.match(notes, /if \(about\) document\.getElementById\('mynotes-more-name'\)\.textContent = `\\u201c\$\{about\.called\}\\u201d`;/, 'by the name the line over the box gives it');
+    // ticked, Make it makes the next of that reel, and nothing else changes: two choices in the heading's place were the
+    // strongest thing in the box, and took away the Make a reel that says what it is for
+    assert.match(notes, /const asked = follows \? noteRequest\(follows\.id, notes, \{ data, effort: drawing\(\) \}\) : noteRequest\(id, notes, \{ first, storage, data, effort: drawing\(\) \}\);/);
+    assert.match(notes, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) : null;\n\s+moreTick\.checked = Boolean\(more\);\n\s+\}/);
+    // the box still takes a whole letter, ticked or not: one too long for a question about the reel (which the service
+    // would turn away with "A note can be 600 letters at most") is a reel of its own, never cut short
+    assert.match(notes, /const follows = more && notes\.every\(\(note\) => note\.length <= NOTE_MAX\) \? more : null;/);
+    assert.doesNotMatch(notes, /box\.maxLength = more/);
+    assert.match(notes, /for \(const one of tries\) one\.addEventListener\('click', \(\) => \{ if \(more\) chooseMore\(false\); \}\);/, 'a thing to try is a reel of its own');
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n\.mynotes-more \{ position: relative; display: flex; align-items: center; gap: 0\.75rem; min-height: 2\.75rem;/, 'big enough to press');
+    assert.match(css, /\n\.mynotes-more input \{ position: absolute; inset: 0;[^}]*opacity: 0;/, 'pressed anywhere on its words');
+    assert.match(css, /\n\.mynotes:has\(> \.mynotes-more:not\(\[hidden\]\)\) > \.promises \{ display: none; \}/, 'in the room of the promises, which whoever has just watched their own reel knows');
   });
 
   it('has the box beside a reel ask more about it for whoever made it, and make one of their own for whoever was sent it', () => {
@@ -3471,7 +3498,8 @@ describe('what the box says', () => {
     // alone at the top of the home page, with nothing beside it, it is said under the box, over the things to try
     assert.match(css, /\n\.mynotes\[data-first\] > \* \{ order: 0; \}\n/);
     // under the player (a phone) it is still said under the box: the panel grows downwards there, and the words are read in that order
-    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make it<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
+    // (with Ask more about between them, where it is offered: it belongs to the box)
+    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make it<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*(?:<label class="mynotes-more"[^\n]*<\/label>\s*)?<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
   });
 
   it('has its button at the end of the box\'s row of keys, small, with room for its edge and lip inside the frame', () => {
@@ -3807,7 +3835,8 @@ describe('the box', () => {
       assert.equal((box.match(/<button/g) ?? []).length, 3, `${name}: two small keys and one button with words`);
       assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>Make it<\/button>\s*<\/div>/, name);
       // no words of instruction: its name, and the one button (what the line is for is its placeholder, which goes as it is written in)
-      assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), `${called} Make it`, name);
+      // (and on the home page Ask more about, out of sight but for a few minutes after a reel made there)
+      assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<label class="mynotes-more"[\s\S]*?<\/label>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), `${called} Make it`, name);
       // the pictures the script puts in it: a PDF's, a link's, and the X
       assert.match(box, /<template id="mynotes-paper"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-link"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-cross"><svg class="ico"[^>]*><path d="[^"]+"\/><\/svg><\/template>/, name);
     }

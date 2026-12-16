@@ -1305,6 +1305,22 @@ html[data-draw='medium'] .mynotes-draw-one input[value='medium'] + span,
 html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weight: 700; color: var(--box-on-ink); background: var(--box-on); }
 .mynotes-draw-one input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) / 2); position: relative; z-index: 1; }
 @media (hover: hover) { .mynotes-draw-one input:not(:checked):hover + span { background: var(--box-lit); } }
+/* Ask more about "the reel": a tick-box under the home page's box for a few minutes after a reel made here was watched
+   (moreAbout, notes.js). Ticked, Make it makes the next of that reel, and nothing else changes. Two choices in the heading's
+   place were the strongest thing in the box, and took away the Make a reel that says what it is for (fresh markers, flow
+   round of 16 Dec 2026). Its frame is the box's, its tick the things to try's. */
+.mynotes-more { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; margin: calc(var(--u) * -1) var(--u) 0;
+  font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); color: var(--box-ink); cursor: pointer; }
+.mynotes-more input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mynotes-more-box { flex: none; width: calc(var(--u) * 9); height: calc(var(--u) * 9); background: var(--box-well); box-shadow: inset 0 0 0 var(--u) var(--box-mark); }
+.mynotes-more input:checked + .mynotes-more-box { background: var(--box-mark); }
+.mynotes-more input:checked + .mynotes-more-box::after { content: ''; display: block; width: 100%; height: 100%; background: var(--box-well);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7' shape-rendering='crispEdges'%3E%3Cpath d='M9 0h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM7 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM1 4h2v1h-2zM5 4h2v1h-2zM2 5h4v1h-4zM3 6h2v1h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 5) calc(var(--u) * 3.5) no-repeat; }
+.mynotes-more input:focus-visible + .mynotes-more-box { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) / 2); }
+@media (hover: hover) { .mynotes-more:hover .mynotes-more-box { background: var(--box-lit); } .mynotes-more:hover input:checked + .mynotes-more-box { background: var(--box-mark); } }
+/* in the room of the box's promises (Free, No sign-up, Delete any time), which whoever has just watched a reel of their own
+   knows: under them too, the panel ran 25 pixels past a 1280 x 800 screen, into the things to try */
+.mynotes:has(> .mynotes-more:not([hidden])) > .promises { display: none; }
 /* Make it, at the end of the box's row of keys: as small as a gold button with words is anywhere (btn-small), with room
    round it for its dark edge and its lip inside the frame. Readable before there is anything to make: not gold, but it can
    still be pressed, and puts the cursor in the line. */
@@ -1870,6 +1886,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   html[data-draw='low'] .mynotes-draw-one input[value='low'] + span,
   html[data-draw='medium'] .mynotes-draw-one input[value='medium'] + span,
   html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+  .mynotes-more-box { forced-color-adjust: none; box-shadow: inset 0 0 0 var(--u) ButtonText; background: Canvas; }
+  .mynotes-more input:checked + .mynotes-more-box { background: Highlight; }
+  .mynotes-more input:checked + .mynotes-more-box::after { background: HighlightText; }
   /* the framed panels (steps, people, questions, boxes) keep a frame, and a question's + and - a box */
   .step, .person, .faq details, .specimen, .walk-step > .shot, .box, .downloads img, .open-shot, .letter { border: 2px solid CanvasText; }
   /* the letter's paper and sheets go, so it has a frame, and its foot still fades out, into the screen's own black */
