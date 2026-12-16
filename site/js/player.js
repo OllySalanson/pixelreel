@@ -279,10 +279,15 @@ export class ReelPlayer {
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.wake(); }).observe(root);
     this.keys = find('reel-keys');
     // the end's reach is measured last, once the buttons and the names under the picture have settled
-    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); }).observe(this.canvas);
+    // and on a reel's own page, the picture as big as leaves the whole player on the screen (fitScreen), measured again in the
+    // frame after any change of its size: done as it is told of one, the change it makes would be told of in the same frame
+    let fitting = 0;
+    const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => this.fitScreen()); };
+    new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); fitSoon(); }).observe(this.canvas);
+    new ResizeObserver(fitSoon).observe(root);   // a name or words under the picture that take another line
     // letters changed, the words over the end may reach further, or less far, though the picture is as it was
-    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); this.wake(); });   // a still picture is drawn again in its own letters
-    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
+    document.fonts?.addEventListener('loadingdone', () => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); this.fitScreen(); this.wake(); });   // a still picture is drawn again in its own letters
+    new MutationObserver(() => { this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); this.fitScreen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
@@ -1012,6 +1017,56 @@ export class ReelPlayer {
   }
 
   pairKeys() { if (this.keys) pairKeys(this.keys); }
+
+  /**
+   * On a reel's own page on a computer, the picture as big as leaves the whole player on the screen: its frame, or where
+   * nothing can, its buttons. The stylesheet's rooms for all that is not the picture (--room, and --over where its words
+   * and buttons stand beside it) are guesses, and the letters' own heights, the space between their lines and a reel's
+   * names and words can take more: with the biggest OpenDyslexic spaced widest, Back, Pause and Next were 25 pixels under
+   * the screen's foot at 1024 x 700, and the frame 22 and 28 at 1280 x 720 on a page opened while its reel was made (flow
+   * round 1216c); with bigger letters spaced widest at 1280 x 800, the frame 36 and the buttons 1 (flow round 1216d). So it
+   * is measured, here, where the buttons are put two and two and the room for the names kept: as little as will do is taken
+   * from the picture's height (--fit, site.css), and where one part under another cannot fit however small its picture, its
+   * words and buttons go beside it (data-short, as boot.js says where the letters alone tell it). A phone, a narrow window
+   * and a full screen are left as they are: they scroll, or have their own way to fit.
+   */
+  fitScreen() {
+    const holder = this.root.closest?.('.watch-in'), html = document.documentElement;
+    if (!holder) return;
+    const settle = (fit) => {
+      if (fit) holder.style.setProperty('--fit', `${fit}px`);
+      else holder.style.removeProperty('--fit');
+      this.pairKeys();
+      this.holdCaption();
+    };
+    settle(0);
+    if (this.root.classList.contains('is-full') || innerWidth < 62 * 16 || innerWidth <= innerHeight) return;
+    const edge = 2 * (parseFloat(getComputedStyle(html).getPropertyValue('--u')) || 4);   // the frame round it
+    const frameOver = () => this.root.getBoundingClientRect().bottom + edge + scrollY - innerHeight;
+    const keysOver = () => Math.max(...[...this.keys.children].filter((key) => key.tagName === 'BUTTON').map((key) => key.getBoundingClientRect().bottom)) + scrollY - innerHeight;
+    // the least taken from the picture's height that leaves `over` nothing, to the pixel; or null where none does
+    const least = (over) => {
+      settle(innerHeight);
+      if (over() > 0.5) return null;
+      let not = 0, does = innerHeight;
+      while (does - not > 1) {
+        const fit = Math.floor((not + does) / 2);
+        settle(fit);
+        if (over() > 0.5) not = fit;
+        else does = fit;
+      }
+      return does;
+    };
+    if (frameOver() <= 0.5) return;
+    let fit = least(frameOver);
+    if (fit === null && html.dataset.short === undefined) {
+      html.dataset.short = '';
+      settle(0);
+      if (frameOver() <= 0.5) return;
+      fit = least(frameOver);
+    }
+    settle(fit ?? least(keysOver) ?? 0);
+  }
 
   /** Keeps the phone's screen on while this reel plays, and lets it go when it is paused or ends (awake.js). */
   keepAwake(state) {

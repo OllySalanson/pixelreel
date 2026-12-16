@@ -1741,8 +1741,8 @@ describe('what a reel offers at its end, taller than its picture', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel:not\(\.keys-under\) \.reel-end \[data-again\] \{ display: none; \}/);
     // measured again when the letters change, as the words over the end take more room or less in a picture as it was
     const player = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(player, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); \}\)/);
-    assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); this\.wake\(\); \}\)/);
+    assert.match(player, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); this\.fitScreen\(\); \}\)/);
+    assert.match(player, /addEventListener\('loadingdone', \(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); this\.fitScreen\(\); this\.wake\(\); \}\)/);
   });
 
   it('leaves the words and the buttons where they stand beside the picture, on a computer\'s short screen (data-short)', () => {
@@ -2105,8 +2105,8 @@ describe('the names under a reel\'s picture', () => {
     assert.equal(hold(none).cap.style.minHeight, '');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-cap \{ display: grid; grid-template-columns: 1fr auto; align-content: start;/, 'what is spare goes after the words');
     const code = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(code, /this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size, before the end\'s reach is');
-    assert.match(code, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); \}\)/, 'or the letters do');
+    assert.match(code, /this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size, before the end\'s reach is');
+    assert.match(code, /new MutationObserver\(\(\) => \{ this\.pairKeys\(\); this\.holdCaption\(\); this\.markEndOver\(\); this\.placeThen\(\); this\.fitScreen\(\); \}\)/, 'or the letters do');
   });
 });
 
@@ -3043,7 +3043,25 @@ describe('before the page is drawn', () => {
     delete page.html.dataset.size;
     page.heard.resize();
     assert.equal(page.html.dataset.short, undefined);
-    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nhtml\[data-short\] \.watch \.reel:not\(\.is-full\) \{ display: grid; grid-template-columns: minmax\(0, max\(12rem, \(100svh - var\(--over\)\) \* 16 \/ 9\)\) minmax\(calc\(23rem - var\(--u\) \* 4\), 1fr\);/, 'site.css puts its words and buttons beside its picture there');
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nhtml\[data-short\] \.watch \.reel:not\(\.is-full\) \{ display: grid; grid-template-columns: minmax\(0, max\(12rem, \(100svh - var\(--over\) - var\(--fit, 0px\)\) \* 16 \/ 9\)\) minmax\(calc\(23rem - var\(--u\) \* 4\), 1fr\);/, 'site.css puts its words and buttons beside its picture there');
+  });
+
+  it('takes from the picture as much as the page measures it needs, so the whole player is on a computer\'s screen', () => {
+    // the rooms are guesses for each setting: with the biggest OpenDyslexic spaced widest, Back, Pause and Next were 25 pixels
+    // under the foot at 1024 x 700, the frame 22 and 28 at 1280 x 720 on a page opened while its reel was made (flow round
+    // 1216c), and 1 to 18 at 1366 x 650 and 1536 x 730 with other letters (flow round 1216d)
+    const player = readFileSync(root('site/js/player.js'), 'utf8');
+    const fit = /\n {2}fitScreen\(\) \{\n[\s\S]*?\n {2}\}\n/.exec(player)?.[0] ?? '';
+    assert.match(fit, /const holder = this\.root\.closest\?\.\('\.watch-in'\)/, 'a reel\'s own page, never one over another');
+    assert.match(fit, /if \(this\.root\.classList\.contains\('is-full'\) \|\| innerWidth < 62 \* 16 \|\| innerWidth <= innerHeight\) return;/, 'never on a phone, a narrow window or a full screen');
+    assert.match(fit, /this\.pairKeys\(\);\n {6}this\.holdCaption\(\);/, 'each try with its buttons and its names as they would fall');
+    assert.match(fit, /if \(fit === null && html\.dataset\.short === undefined\) \{\n {6}html\.dataset\.short = '';/, 'its words and buttons beside it where one under another cannot fit');
+    assert.match(fit, /settle\(fit \?\? least\(keysOver\) \?\? 0\);/, 'and where nothing fits the frame, its buttons in sight');
+    // again after any change of its size, in the next frame (told of a change it made itself in the same frame, it would be
+    // told of it again), and at once when the letters change
+    assert.match(player, /const fitSoon = \(\) => \{ cancelAnimationFrame\(fitting\); fitting = requestAnimationFrame\(\(\) => this\.fitScreen\(\)\); \};/);
+    assert.match(player, /this\.placeThen\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);\n {4}new ResizeObserver\(fitSoon\)\.observe\(root\);/);
+    assert.match(player, /this\.placeThen\(\); this\.fitScreen\(\); \}\)\.observe\(document\.documentElement, \{ attributes: true, attributeFilter: \['data-font', 'data-size', 'data-space'\] \}\);/);
   });
 
   it('has a rule in the stylesheet for every step, and the stylesheet in before it measures', () => {
@@ -3344,7 +3362,7 @@ describe('a short laptop screen', () => {
   it('gives the player the room above it, so the whole of it is on the screen', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // the player is as narrow as it goes there (32rem, for its four buttons on one row): at 1366 x 650 it ended 9 pixels under the foot of the screen
-    assert.match(css, /\.watch-in \{ --room: 28\.25rem; width: min\(100% - 2 \* var\(--gutter\), 60rem, max\(32rem, \(100svh - var\(--room\)\) \* 16 \/ 9\)\); \}/);
+    assert.match(css, /\.watch-in \{ --room: 28\.25rem; width: min\(100% - 2 \* var\(--gutter\), 60rem, max\(32rem, \(100svh - var\(--room\) - var\(--fit, 0px\)\) \* 16 \/ 9\)\); \}/);
     assert.match(css, /\n@media \(max-height: 60rem\) \{ \.watch \{ padding-top: 1\.75rem; \} \}\n@media \(max-height: 42\.5rem\) \{ \.watch \{ padding-top: 1\.25rem; \} \}/, 'less room above it where the height sizes it, and less again where it is as narrow as it goes');
     for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch sky[ "]/, `the ${page} page has the player in it`);
   });
@@ -3354,7 +3372,7 @@ describe('a short laptop screen', () => {
     // at 1280 x 800 the foot of the screen cut through Send it to someone, by 36 pixels where a reel's words took two
     // lines (round 50): the page leaves room for that row, with the words on two lines, and the notes beside the player too
     assert.match(css, /\.watch-in \{ --room: 28\.25rem;/);
-    assert.match(css, /--player: min\(60rem, max\(32rem, \(100svh - var\(--room\)\) \* 16 \/ 9\)\); \}/);
+    assert.match(css, /--player: min\(60rem, max\(32rem, \(100svh - var\(--room\) - var\(--fit, 0px\)\) \* 16 \/ 9\)\); \}/);
     assert.doesNotMatch(css, /100svh - 2\d/, 'one room, said once');
     for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<div class="wrap watch-in"[^>]*>[\s\S]*\n {4}<div class="watch-foot"/, `the ${page} page has the row in its own room`);
   });

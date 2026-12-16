@@ -7949,3 +7949,29 @@ they were not checked by speech-to-text this time.
 | The picture bank on a 390 x 844 phone: the top, the first group three across, the places, and a picture pressed. |
 | --- |
 | ![Four pictures of the page on a phone: its top with the groups in one row to move along; animals three across; places, each as wide as the screen (airfield, bathroom, chapel); and the giraffe large in a panel with Close, A giraffe.](log/v387-picture-bank-phone.jpg) |
+
+### Version 388
+
+- **On a laptop the whole player is on the screen at every setting of Easier reading,
+  measured.** How big a reel's picture is on its own page came from rooms the stylesheet
+  guessed for all that is not the picture (`--room`, and `--over` where its words and buttons
+  stand beside it), and the letters' own heights, the space between their lines and a reel's
+  names can take more. With the biggest OpenDyslexic spaced widest, Back, Pause and Next were 25
+  pixels under the screen's foot at 1024 x 700 and Next and Sound on cut through, and a page
+  opened while its reel was made ran 28 pixels under it at 1280 x 720 (flow round 1216c); swept
+  at all 27 settings at six laptop sizes, the frame was also 1 to 6 pixels under at 1366 x 650
+  with the usual and bigger letters, and 13 and 18 at 1536 x 730 in OpenDyslexic. Now the player
+  measures (`fitScreen` in `site/js/player.js`, where its buttons are put two and two and the
+  room for its names kept): where its frame is under the foot, as little as will do is taken
+  from the picture's height (`--fit`), to the pixel; where one part under another cannot fit
+  however small its picture, its words and buttons go beside it (`data-short`); and where nothing
+  can fit the frame (opened while made at 1024 x 700 with those letters, the room kept for the
+  wait's words), its buttons are kept in sight. A phone, a narrow window and a full screen are
+  left as they were. Swept again on the same reel, all 27 settings at 1024 x 700, 1280 x 720,
+  1280 x 800, 1366 x 650, 1440 x 810 and 1536 x 730: the whole player in sight at every one, and
+  on a page opened while made at 1280 x 720 its foot at 707 of 720 from the first second to
+  playing, nothing moving as it began.
+
+| 1024 x 700, the biggest OpenDyslexic spaced widest: before (left), Next and Sound on cut by the screen's foot, and now (right), the whole player in sight. |
+| --- |
+| ![Two pictures of a reel's page, How to read your gas meter, its words and buttons beside its picture. Left, before: a bigger picture, Sound on over two lines, and Next and Sound on cut by the foot of the screen. Right, now: a smaller picture, the name on one line, Back, Play, Next and Sound on two by two, and the frame's foot in sight.](log/v388-player-fits-measured.jpg) |
