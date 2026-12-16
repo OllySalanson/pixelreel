@@ -398,6 +398,8 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
 /* what to do next side by side, the first gold, where they fit; Play again under them */
 .reel-end-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; }
+/* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
+.reel.send-under .reel-end [data-send-it] { display: none; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
 /* Or, where the page writes no .reel-end, a .reel-then under Play again: a way to make one's own (the theatre's). The two
    stand together in the middle of the picture, where the player puts them (placeThen); it is centred by its margins, as a
@@ -1167,6 +1169,14 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 }
 @media (max-width: 40rem) and (orientation: portrait) and (max-height: 42.5rem) {
   html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) .watch:has(.watch-what) { padding-top: 1.25rem; }
+}
+/* and on a short phone held upright, for whoever made the reel: Send it under the reel, which stands for the end's own on
+   a phone where it is on the screen as the reel ends (watch.js), ended 14 pixels under the foot of a 320 x 700 screen and
+   40 under a 360 x 640 one (flow round 1216e). Whoever made it has seen the site say what a reel is, as whoever chose
+   bigger letters has; whoever was sent it keeps the line */
+@media (max-width: 40rem) and (orientation: portrait) and (max-height: 45rem) {
+  html[data-made] .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 }
 /* and the same on a short screen wider than it is tall, a laptop's (a 1366 x 768 one leaves a page about 650 tall): there
    the player is as narrow as it goes, and the line over it pushed the line under the reel's name (Claude is writing it,
