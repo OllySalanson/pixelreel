@@ -1,0 +1,28 @@
+## Who each person is, going only by how they look
+
+- **Jury** (scenes 2-6): two people with faces, in a box. They're the only figures with faces, so they stand out. Without the label I'd guess they're spectators or a family, not a jury. Two people don't suggest twelve. The "12" sign helps, but you only understand it once you've read "Jury".
+- **Judge** (scenes 2, 5, 6, 7): a black robe with a white blob for a head. At this size the blob could be a wig, white hair or a hat. You can tell it's "someone official in court" without the label, but not that it's the judge. The judge stands on the floor in front of the bench instead of sitting at it, so nothing marks them as the person in charge.
+- **Prosecution and Defence** (scenes 3, 4, 5): exactly the same figure as the judge. Without labels you can't tell prosecution from defence, or either of them from the judge. In scene 5 that's three identical figures in a row, and only the text tells them apart.
+- **Accused** (scenes 2-6): a plain yellow figure with no face, standing in a box. The box reads as a dock if you already know courtrooms. Otherwise it's just "a person". The "Not guilty" bubble in scene 2 is what gives it away.
+- **Witness** (scene 3): a plain pink figure standing between the two lawyers. There's no witness box and nothing else to identify them. I couldn't tell who this is without the label.
+- **Scene 7 figures**: a red figure under a padlock and a pink figure with a tick. Neither is yellow, so they don't look like the accused at all. The pink one looks like the witness from scene 3 has come back.
+
+## What's confusing, wrong, or doesn't match the narration
+
+- **Scene 1**: a night sky with a moon and mountains. It has nothing to do with a court, England, or Wales. There's stray text, "Ho", under the title, which looks like a cut-off "How…" and reads as a bug. The narration's point that Scotland does things differently isn't shown anywhere.
+- **Scene 2**: the narration says "a jury of twelve", but the picture shows two people. The "12" sign helps, but the picture still contradicts the words. The judge stands at floor level instead of sitting at the bench.
+- **Scene 3**: the narration says the defence can question the prosecution's witnesses. The picture shows sound lines next to both lawyers at once, so you can't see who is asking and who is answering. Because the two lawyers look identical, "prosecution goes first" isn't visible either.
+- **Scene 4**: one long sound wave runs from the jury box to the defence lawyer, so it looks as if the jury is talking. The "?" over a juror is a clever way to show "the jury may read something into silence". But nothing shows that the accused is choosing to stay silent: the yellow figure looks the same as in every other scene.
+- **Scene 5**: three identical black figures, each with sound waves. Nothing shows the order the narration gives (closing speeches, then the judge sums up), and the judge doesn't stand out from the lawyers.
+- **Scene 6**: the narration says "the jury talks in private", but the jury is still in the courtroom with the judge and the accused looking on. That's the opposite of what's said. The red-and-white striped pole by the bench is unexplained. It might be a "how sure" gauge, but it looks like a barber's pole. The yellow outline around the jurors isn't clear either. The "10 of 12" sign is shown, but the caption doesn't mention it, so it appears out of nowhere.
+- **Scene 7**: the accused changes colour from yellow to red (guilty) and pink (not guilty). Pink was the witness's colour, so this reads as a new person or the witness. The not-guilty figure is still standing in the dock, which doesn't say "cleared" or "free". The caption says "free" but the narration more carefully says "cleared of that charge", so the caption claims more than the narration. Only the red figure is labelled; the pink one isn't. The empty jury box is a nice touch.
+
+## Mark: 4/10
+
+The courtroom set, the scales, and the "12" and "10 of 12" signs work well. But the main people can't be told apart, the accused changes colour in the key final scene, scene 6 shows the opposite of "in private", and scene 1 shows nothing at all. Most of the meaning comes from the labels and captions, not the pictures.
+
+## Three things that would help most, most important first
+
+1. **Make every role look different and keep it the same in every scene.** Seat the judge high at the bench, perhaps in red, with a clearly larger wig. Put the two barristers in their own spots, one on each side, with a different coloured detail each. Give the witness a witness box. Keep the accused yellow in scene 7 too: one yellow figure behind bars and one yellow figure walking out of the dock, not new red and pink people.
+2. **Redraw scenes 6 and 1 to show what's said.** In scene 6, put the twelve jurors around a table in a separate room with a closed door, and cut the striped pole or make it a clearly labelled "how sure" meter. In scene 1, show a courthouse or a map of England and Wales with Scotland greyed out, and remove the stray "Ho".
+3. **Show who is speaking and in what order.** In scenes 3-5, only the speaker should have sound lines, pointing towards whoever they're speaking to: a lawyer to the witness, the judge to the jury. Make the accused visibly silent in scene 4, for example with a closed mouth or "…". Show more jurors, or at least rows of heads, so "twelve" isn't contradicted by two people.
