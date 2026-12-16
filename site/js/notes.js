@@ -10,7 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
-import { canRecord, recordForService } from './hearing.js';
+import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { readNarrator } from './voice.js';
 
 /** Where what is in a reel's box is kept (`make` for the home page's). */
@@ -336,6 +336,12 @@ export const ABOUT_HINT = 'A question about it';
 
 export const canMake = ({ link = false, clipped = false, words = false } = {}) => link || clipped || words;
 
+/** The longest, in ms, the microphone may take to write down the last words said once pressed to stop. */
+export const FINISH_MOST = 8000;
+
+/** What an empty line says while the microphone listens: the words said are written there. */
+export const LISTENING_HINT = 'Listening…';
+
 /**
  * How the microphone hears what is said, in this browser: the browser's own speech recognition,
  * or null where it has none that works, and the service must hear it instead. Brave has the
@@ -457,7 +463,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let followable = false, busy = false;
   let clipped = null;     // the photo or PDF given with it: { file, type, name, thumb }
   let listening = null;   // the microphone, while it is on
-  let micBusy = false;    // while the browser asks whether it may be used, and while the last words said are written down
+  let finishing = false;  // while the last words said are written down, after the microphone was pressed to stop
+  let givingUp = null;    // the most finishing may take
   // the things to try, offered whatever is in the box, once a reel cannot be made of it (offerReady); and what the
   // visitor had in the box while one of them is picked over it, to come back when it is taken out again
   let offering = false, aside = null;
@@ -500,13 +507,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     else if (UNREAD_SAYS.includes(says.textContent)) says.textContent = '';
     // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
     // puts the cursor in the line, which is what is wanted next.
-    make.disabled = busy || !followable || micBusy;
+    make.disabled = busy || !followable;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
     make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused }) || (paused && !(trying && picked()))));
     // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
     // a reel yet. Drawn off, as it still is for what cannot be made, every visitor of flow round 1216f asked if it was broken
     make.classList.toggle('is-empty', !words && !link && !clipped && !paused);
-    mic.disabled = micBusy;
+    mic.disabled = finishing;
+    mic.classList.toggle('is-finishing', finishing);
     filer.disabled = busy;
     if (trying) {
       const ticked = picked();
@@ -556,10 +564,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
 
   const hint = box.placeholder;   // what the line is for, while nothing is given with it
+  // given a link, a photo or a PDF, the line is for what to ask about it, as beside a reel; while the microphone listens,
+  // it says so where the words will be written
+  const hintNow = () => (listening && !finishing ? LISTENING_HINT : link || clipped ? ABOUT_HINT : hint);
   function draw() {
     list.replaceChildren(...(link ? [linkItem()] : []), ...(clipped ? [clipItem()] : []));
-    // given a link, a photo or a PDF, the line is for what to ask about it, as beside a reel
-    box.placeholder = link || clipped ? ABOUT_HINT : hint;
+    box.placeholder = hintNow();
     settle();
   }
 
@@ -675,7 +685,35 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const NO_MIC = 'The microphone is switched off for this page. Type it instead.', NOT_HEARD = 'That could not be heard. Type it instead.';
   function stopListening({ thenMake = false } = {}) {
     makeAfter = makeAfter || thenMake;
-    listening?.stop();
+    if (!listening) return;
+    const was = listening;
+    // never left finishing: a browser that does not say it has stopped, or words that do not come back, are given up on,
+    // keeping what is in the line
+    clearTimeout(givingUp);
+    givingUp = setTimeout(() => { if (listening === was) { listening = null; was.abort(); stopped(); } }, FINISH_MOST);
+    winding();
+    was.stop();
+  }
+  /** What a line looks like while it listens, or not: said again whenever that changes. */
+  function looks() {
+    const hears = Boolean(listening) && !finishing;
+    mic.classList.toggle('on', hears);
+    mic.setAttribute('aria-pressed', String(hears));
+    nameMic(hears ? 'Done' : finishing ? 'One moment' : 'Speak');
+    panel.classList.toggle('is-listening', hears);
+    box.placeholder = hintNow();
+    grow();
+    settle();
+  }
+  /**
+   * Pressed to stop: it stops listening at once, as the press is seen, and the last words said are written into the
+   * line as soon as they are heard. Drawn off (faded) while they were, it looked as if the press had broken it, and
+   * Make it was switched off too (Olly, 16 Dec 2026: "laggy... it might confuse people").
+   */
+  function winding() {
+    if (!listening || finishing) return;
+    finishing = true;
+    looks();
   }
   /**
    * The box pressed into or typed in while it listens: a word heard wrong is being put right (Olly, 12 Dec 2026: "half
@@ -692,25 +730,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   function stopped() {
     listening = null;
-    micBusy = false;
-    mic.classList.remove('on');
-    mic.setAttribute('aria-pressed', 'false');
-    nameMic('Speak');
-    panel.classList.remove('is-listening');
-    settle();
+    finishing = false;
+    clearTimeout(givingUp);
+    looks();
     if (makeAfter) { makeAfter = false; make.click(); }
   }
   function on(listener) {
     listening = listener;
-    micBusy = false;
+    finishing = false;
     says.textContent = '';
-    mic.classList.add('on');
-    mic.setAttribute('aria-pressed', 'true');
     saidIt = true;
     stepOnce('mic_on');
-    nameMic('Done');
-    panel.classList.add('is-listening');
-    settle();
+    looks();
   }
 
   function listenInBrowser() {
@@ -730,25 +761,16 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     on(heard);
   }
 
-  async function listenWithService() {
-    micBusy = true;   // while the browser asks whether the microphone may be used
-    settle();
-    let recording, held = null;
-    try {
-      recording = await recordForService({ onText: (said) => { if (listening === held) show(said); } });
-    } catch (err) {
-      micBusy = false;
-      says.textContent = err?.name === 'NotAllowedError' || err?.name === 'SecurityError' ? NO_MIC : NOT_HEARD;
-      settle();
-      return;
-    }
-    held = {
+  // Listening from the press itself, as the browser's own recognition does: it used to wait for the microphone to open
+  // first, the key drawn off (faded) all that while, and in Brave that looked as if the press had switched it off. The
+  // browser opens the microphone (asking first, the first time) while the line already says it listens.
+  function listenWithService() {
+    let recording = null;
+    const held = {
       stop: async () => {
         if (held.stopping) return;
         held.stopping = true;
-        micBusy = true;   // the last few words are still being written down
-        nameMic('One moment');
-        settle();
+        if (!recording) { stopped(); return; }   // before the microphone opened: closed as soon as it does (below)
         try {
           const said = await recording.stop();
           if (listening === held) show(said);
@@ -760,11 +782,21 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       abort: () => {   // the last words still on their way are not waited for (handOver)
         if (held.stopping) return;
         held.stopping = true;
-        recording.stop().catch(() => {});
+        recording?.stop().catch(() => {});
       }
     };
     on(held);
+    recordForService({ onText: (said) => { if (listening === held) show(said); } }).then((opened) => {
+      recording = opened;
+      if (held.stopping) recording.stop().catch(() => {});   // stopped, or typed in, before it opened: nothing was said
+    }, (err) => {
+      if (listening !== held) return;
+      says.textContent = err?.name === 'NotAllowedError' || err?.name === 'SecurityError' ? NO_MIC : NOT_HEARD;
+      stopped();
+    });
   }
+  // where the service will hear, it makes ready to as the page opens: loading it took longer than the words said
+  if (useService && serviceHears) wakeHearing();
 
   box.addEventListener('pointerdown', handOver);   // a mouse, a finger or a pen
   box.addEventListener('keydown', (e) => { if (!LEAVES_IT_LISTENING.has(e.key)) handOver(); });   // where it had the keyboard already

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
@@ -252,7 +252,7 @@ describe('the box', () => {
 
   it('keeps Make it out of sight beside a reel still being made, in its place, and there from the start beside one made', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /make\.disabled = busy \|\| !followable \|\| micBusy;\n {4}panel\.classList\.toggle\('is-followable', followable\);/);
+    assert.match(notes, /make\.disabled = busy \|\| !followable;\n {4}panel\.classList\.toggle\('is-followable', followable\);/);
     // out of sight from the first moment, by the state the page was drawn with, which the script never changes, and keeping its
     // room, so nothing moves when it comes (out of the page's flow, the box above it jumped a button's height once the reel was made)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
@@ -385,7 +385,7 @@ describe('the box', () => {
     assert.equal(hint(sitePage('home', 'https://reels.example')), 'A link, a question, anything');
     assert.equal(hint(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' }, title: 'Tea - Pixel Reel', path: '/r/abcdefghijklmnopqrstuv' })), ABOUT_HINT);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /const hint = box\.placeholder;[^\n]*\n {2}function draw\(\) \{\n[^\n]*\n(?: {4}\/\/[^\n]*\n)* {4}box\.placeholder = link \|\| clipped \? ABOUT_HINT : hint;/);
+    assert.match(notes, /const hint = box\.placeholder;[^\n]*\n(?: {2}\/\/[^\n]*\n)* {2}const hintNow = \(\) => \(listening && !finishing \? LISTENING_HINT : link \|\| clipped \? ABOUT_HINT : hint\);\n {2}function draw\(\) \{\n[^\n]*\n {4}box\.placeholder = hintNow\(\);/);
   });
 
   it('sends the notes for the next reel after this one, or for a first, with the photo or PDF clipped to them', () => {
@@ -933,7 +933,7 @@ describe('putting right a word the microphone heard wrong', () => {
     class Speech {
       constructor() { speech.push(this); this.on = false; }
       start() { this.on = true; }
-      stop() { this.on = false; }
+      stop() { this.on = false; if (!Speech.stuck) queueMicrotask(() => this.onend?.()); }   // as a browser says it has stopped, a moment later
       abort() { this.on = false; }
       hears(words) { this.onresult?.({ results: [[{ transcript: words }]] }); }
     }
@@ -1009,5 +1009,157 @@ describe('putting right a word the microphone heard wrong', () => {
     const [heard] = speech;
     for (const key of ['Tab', 'Shift', 'Control', 'Alt', 'Meta']) fire('mynotes-box', 'keydown', { key });
     assert.equal(heard.on, true);
+  }));
+
+  it('stops listening as Done is pressed, and never stays finishing where a browser does not say it has stopped', () => withPage(async ({ parts, fire, speech }) => {
+    const { FINISH_MOST } = await import('../site/js/notes.js');
+    const mic = parts['mynotes-mic'];
+    fire('mynotes-mic', 'click');
+    speech[0].hears(misheard);
+    fire('mynotes-mic', 'click');
+    assert.equal(mic.classList.contains('on'), false, 'no longer red, as it is pressed');
+    assert.equal(mic.title, 'One moment');
+    await new Promise((done) => setImmediate(done));
+    assert.equal(mic.title, 'Speak', 'once the browser says it has stopped');
+    assert.equal(mic.disabled, false);
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      speech[0].constructor.stuck = true;
+      fire('mynotes-mic', 'click');
+      fire('mynotes-mic', 'click');
+      assert.equal(mic.title, 'One moment');
+      mock.timers.tick(FINISH_MOST);
+      assert.equal(mic.title, 'Speak', 'given up on, keeping what is in the line');
+      assert.equal(mic.disabled, false);
+      assert.equal(parts['mynotes-box'].value, misheard);
+    } finally {
+      speech[0].constructor.stuck = false;
+      mock.timers.reset();
+    }
+  }));});
+
+describe('the microphone in Brave, where the service hears what is said', () => {
+  // Olly, 16 Dec 2026, in Brave: "the record audio button's a bit laggy... it might confuse people". Pressed, the key
+  // was drawn off (faded) until the microphone opened; the first words came seconds later, as the service loaded its
+  // model only then; and pressed to stop, it was faded again, with Make it, while everything said was sent again.
+  async function inBrave(run, { refuse = false } = {}) {
+    const { startNotes, LISTENING_HINT } = await import('../site/js/notes.js');
+    const ears = [], posted = [], tracks = [], answers = [];
+    let open, worklet;
+    const part = (id) => {
+      const classes = new Set();
+      return {
+        id, value: '', placeholder: 'A link, a question, anything', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
+        attributes: {}, selectionStart: 0, selectionEnd: 0,
+        classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), toggle: (name, on) => (on ?? !classes.has(name) ? classes.add(name) : classes.delete(name)), contains: (name) => classes.has(name) },
+        setAttribute(name, value) { this.attributes[name] = String(value); }, getAttribute(name) { return this.attributes[name] ?? null; }, hasAttribute: () => false,
+        closest: (what) => (what === '[data-mic]' ? { dataset: { mic: 'on' } } : null), querySelectorAll: () => [], getClientRects: () => [],
+        replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, click() {},
+        addEventListener(type, run) { ears.push({ id, type, run }); }
+      };
+    };
+    const parts = Object.fromEntries(['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files'].map((id) => [id, part(id)]));
+    const fire = (id, type, event = {}) => { for (const ear of ears) if (ear.id === id && ear.type === type) ear.run({ preventDefault() {}, ...event }); };
+    const scope = {
+      document: { getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElement: (tag) => part(tag), documentElement: { dataset: {} }, addEventListener() {} },
+      getComputedStyle: () => ({ visibility: 'visible' }),
+      addEventListener() {},
+      MutationObserver: class { observe() {} },
+      navigator: {
+        brave: {}, language: 'en-GB',
+        // the microphone opens only when the test says, as a browser asking first would have it
+        mediaDevices: { getUserMedia: () => new Promise((ok, fail) => { open = () => (refuse ? fail(Object.assign(new Error('no'), { name: 'NotAllowedError' })) : ok({ getTracks: () => [{ stop() { tracks.push('stopped'); } }] })); }) }
+      },
+      AudioContext: class { constructor() { this.sampleRate = 48000; this.audioWorklet = { addModule: async () => {} }; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createMediaStreamSource() { return { connect() {} }; } },
+      AudioWorkletNode: class { constructor() { this.port = {}; worklet = this; } },
+      // a piece said is answered when the test says, as the service does a second or so later
+      fetch: (url, init) => {
+        posted.push({ url, bytes: init.body.byteLength });
+        if (!init.body.byteLength) return Promise.resolve({ ok: true, status: 204 });
+        return new Promise((ok) => answers.push((text) => ok({ ok: true, status: 200, json: async () => ({ text }) })));
+      }
+    };
+    const was = Object.keys(scope).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    for (const [name, value] of Object.entries(scope)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      startNotes('r1').ready();
+      const says = (seconds) => worklet.port.onmessage({ data: Float32Array.from({ length: seconds * 48000 }, (_, i) => (i % 2 ? 0.3 : -0.3)) });
+      await run({ parts, fire, posted, tracks, answers, says, open: () => { open(); return new Promise((done) => setTimeout(done, 5)); }, LISTENING_HINT });
+    } finally {
+      for (const [name, had] of was) {
+        if (had) Object.defineProperty(globalThis, name, had);
+        else delete globalThis[name];
+      }
+    }
+  }
+
+  it('has the service make ready to hear as the page opens, not when the first words are sent', () => inBrave(({ posted }) => {
+    assert.deepEqual(posted, [{ url: '/hear', bytes: 0 }]);
+  }));
+
+  it('listens from the press itself, saying so in the line, while the browser opens the microphone', () => inBrave(async ({ parts, fire, open, LISTENING_HINT }) => {
+    const mic = parts['mynotes-mic'], box = parts['mynotes-box'];
+    fire('mynotes-mic', 'click');
+    assert.equal(mic.classList.contains('on'), true, 'white on red at once');
+    assert.equal(mic.getAttribute('aria-pressed'), 'true');
+    assert.equal(mic.disabled, false, 'never drawn off, which looked as if the press had switched it off');
+    assert.equal(mic.title, 'Done');
+    assert.equal(box.placeholder, LISTENING_HINT, 'where the words will be written');
+    assert.equal(parts.mynotes.classList.contains('is-listening'), true);
+    await open();
+    fire('mynotes-mic', 'click');
+    await new Promise((done) => setTimeout(done, 5));
+    assert.equal(mic.classList.contains('on'), false);
+    assert.equal(mic.disabled, false, 'stopped at once: nothing more was said to write down');
+    assert.equal(mic.title, 'Speak');
+    assert.equal(box.placeholder, 'A link, a question, anything', 'and the line says again what it is for');
+  }));
+
+  it('stops at once when pressed again before the microphone opened, and closes it as it opens', () => inBrave(async ({ parts, fire, open, tracks }) => {
+    const mic = parts['mynotes-mic'];
+    fire('mynotes-mic', 'click');
+    fire('mynotes-mic', 'click');
+    assert.equal(mic.getAttribute('aria-pressed'), 'false');
+    assert.equal(mic.title, 'Speak');
+    await open();
+    assert.deepEqual(tracks, ['stopped'], 'nothing is recorded');
+    assert.equal(mic.getAttribute('aria-pressed'), 'false');
+  }));
+
+  it('says the microphone is switched off when the browser was told no, and is ready to be pressed again', () => inBrave(async ({ parts, fire, open }) => {
+    const mic = parts['mynotes-mic'];
+    fire('mynotes-mic', 'click');
+    assert.equal(mic.getAttribute('aria-pressed'), 'true');
+    await open();
+    assert.equal(mic.getAttribute('aria-pressed'), 'false');
+    assert.equal(mic.disabled, false);
+    assert.equal(parts['mynotes-says'].textContent, 'The microphone is switched off for this page. Type it instead.');
+  }, { refuse: true }));
+
+  it('stops listening as Done is pressed, Make it still ready and the key not drawn off, while the last words are written down', () => inBrave(async ({ parts, fire, open, says, answers }) => {
+    const mic = parts['mynotes-mic'], make = parts['mynotes-make'], box = parts['mynotes-box'];
+    const tick = () => new Promise((done) => setTimeout(done, 150));
+    fire('mynotes-mic', 'click');
+    await open();
+    says(1);
+    await tick();
+    assert.equal(answers.length, 1, 'the first piece is on its way within a second of the first words');
+    says(1);   // still talking as Done is pressed
+    fire('mynotes-mic', 'click');
+    assert.equal(mic.classList.contains('on'), false, 'no longer red');
+    assert.equal(mic.getAttribute('aria-pressed'), 'false');
+    assert.equal(mic.title, 'One moment');
+    assert.equal(mic.classList.contains('is-finishing'), true, 'drawn as it is, not faded (site.css)');
+    assert.equal(make.disabled, false, 'Make it can be pressed, and makes the reel once the last words are in');
+    answers[0]('why is');
+    await tick();
+    assert.equal(box.value, 'why is');
+    answers[1]('why is the sky blue');
+    await tick();
+    assert.equal(box.value, 'why is the sky blue');
+    assert.equal(mic.title, 'Speak');
+    assert.equal(mic.disabled, false);
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\.mynotes-key\.mynotes-mic\.is-finishing:disabled \{ opacity: 1; \}/);
   }));
 });

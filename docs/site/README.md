@@ -8329,3 +8329,30 @@ they were not checked by speech-to-text this time.
 | The same on a 1366 x 650 laptop: before (left) and now (right). |
 | --- |
 | ![Two laptop pictures of a reel's end. Left, before: a gold Send it and a cream Make another over the picture, and beside it the keys Back, a gold Again, Next and Turn sound off. Right, now: the same, with Again dark blue, so Send it is the only gold.](log/v401-one-gold-at-the-end-laptops.jpg) |
+
+### Version 402
+
+- **The microphone answers the press at once, in Brave and Firefox too.** Olly, in Brave:
+  "the record audio button's a bit laggy... it might confuse people". There the page records
+  what is said and the service writes it down (`site/js/hearing.js`, `POST /hear`). Timed
+  with a fake microphone in Brave's way of working, on the live site: pressed, the key was
+  drawn off (faded, as if switched off) until the microphone opened; the first words came
+  2.6 seconds after the press, and 5.2 the first time in a while, as the service loaded its
+  model only then; then they came in jumps 2.4 seconds apart; and pressed to stop, the key
+  and Make it were faded for up to 2.6 seconds while everything said was sent again.
+- **Now:** the key is white on red as it is pressed, and an empty line says Listening…
+  where the words will be written. The service loads its model as the page opens, where it
+  will hear (`POST /hear` with nothing in it), so the first time is as quick as any other.
+  Each next piece goes as soon as the last is back, nothing is sent while the speaker
+  pauses, and pressed to stop it stops at once: the words so far are kept as they are when
+  nothing was said after them, and otherwise the last few are written in a moment later,
+  with the key drawn as it is and Make it still ready. Where the browser hears for itself
+  (Chrome, Edge, Safari) it looks the same, the words coming as they are said.
+
+| On a 390 x 844 phone, in Brave's way of working: just pressed, 1.5 seconds on, 3 seconds on, and just stopped. Before (top) and now (bottom). |
+| --- |
+| ![Two rows of four pictures of the box on a phone. Top, before: the microphone grey and faded as it is pressed; then red, the line still saying A link, a question, anything; then the first words, Why is this; then, stopped, the microphone faded pink and Make it pale. Bottom, now: the microphone red at once and the line saying Listening…; still Listening…; then Why is that?; then, stopped, the words in full, the microphone dark as usual and Make it gold.](log/v402-microphone-phones.jpg) |
+
+| The same on a 1280 x 800 laptop: just pressed, 1.5 seconds on, and just stopped. Before (top) and now (bottom). |
+| --- |
+| ![Two rows of three pictures of the box on a laptop. Top, before: red with the line saying A link, a question, anything, twice; then, stopped, the microphone faded pink and Make it pale. Bottom, now: red with the line saying Listening…, twice; then, stopped, the words in full, the microphone dark and Make it gold.](log/v402-microphone-laptops.jpg) |

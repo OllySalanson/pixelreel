@@ -33,6 +33,9 @@
 // PIXELREEL_FLOW_AWAY=1 turns away every reel to be written once the stand is open, as the Claude
 // API does a service whose account has no credit left (live on 15 Dec 2026): the things to try
 // still play, and the rest is said at once for ten minutes after each (Pause, service/limits.mjs).
+// PIXELREEL_FLOW_HEAR=1 has the box's microphone heard as live hears it where the browser cannot
+// (Brave, Firefox): by the real Whisper model (service/hear.mjs; faster-whisper must be installed
+// for PIXELREEL_PYTHON), so the wait for words said aloud can be timed.
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -44,6 +47,7 @@ import { createService, keptReady } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
 import { DiskStore } from '../service/store.mjs';
+import { Hearing } from '../service/hear.mjs';
 
 const port = Number(process.argv[2]) || 8790;
 const pace = Number(process.env.PIXELREEL_FLOW_PACE ?? 1);
@@ -160,7 +164,8 @@ const limits = {
 };
 const alike = process.env.PIXELREEL_FLOW_ALIKE;
 const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
-const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept });
+const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
+const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing });
 // the things to try, made before the stand opens and without its waits, so that a press of one plays at once: by the
 // stand-in writer, as npm run ready makes live's on Olly's login (keptReady), never by the service itself
 if ((process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1')) === '1') {
@@ -170,6 +175,6 @@ if ((process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === '
   log(`${made} things to try are kept ready: a press of one plays at once`);
 }
 server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data})`));
-const stop = async () => { server.close(); await rm(data, { recursive: true, force: true }); process.exit(0); };
+const stop = async () => { server.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);

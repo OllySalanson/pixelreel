@@ -1007,10 +1007,11 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
 - **Pressed with nothing to make a reel from**, the button puts the cursor in the line
   (it is `aria-disabled` then, not switched off). It is switched off only while a reel is
   being asked for, and beside a reel that is not ready to follow.
-- **Saying it.** The microphone turns white on red, and the line's frame red: the words are
-  written into the line as they are heard, and pressing it again (named Done then, and One
-  moment while the last words are written down) stops; Enter or Make it then makes the
-  reel. Two ways of hearing, one key:
+- **Saying it.** The microphone turns white on red as it is pressed, the line's frame red, and
+  an empty line says Listening…: the words are written into the line as they are heard, and
+  pressing it again (named Done then) stops at once, the last words written in as soon as
+  they are heard (it is named One moment till then, never drawn off, and Make it stays ready);
+  Enter or Make it then makes the reel. Two ways of hearing, one key:
   - **The browser's own speech recognition** where it works: Chrome, Edge and Safari, on a
     computer and a phone. It hears in the speaker's own English (`navigator.language`, so
     en-IE for someone in Ireland).
@@ -1076,15 +1077,23 @@ service's own machine. No new company sees what anyone says, nothing is paid for
 it, and nothing said is kept.
 
 - **The page** (`site/js/hearing.js`) records the microphone (an AudioWorklet,
-  `site/js/hear-worklet.js`), makes it 16-bit samples at 16,000 a second, and every 1.2
-  seconds sends what has not been written down for good to `POST /hear`. The words so far
-  come back and are put in the box, and put right as more is heard. Past 7 seconds, what
-  is said is cut at the quietest moment of its last 3 and that much is written down for
-  good, so no piece sent is longer than about 7 seconds and each comes back quickly.
-  Silence is never sent.
+  `site/js/hear-worklet.js`), makes it 16-bit samples at 16,000 a second, and sends what has
+  not been written down for good to `POST /hear`: the first piece once 0.9 seconds are
+  recorded, and each next as soon as the last is back (one at a time), so the words keep up
+  with the speaker as well as the service can. The words so far come back and are put in
+  the box, and put right as more is heard. Silence is never sent: while the speaker pauses
+  nothing is, and after a second's pause the words before it are written down for good as
+  they are. Past 7 seconds, what is said is cut at the quietest moment of its last 3 and
+  that much is written down for good, so no piece sent is longer than about 7 seconds and
+  each comes back quickly. Pressed to stop when nothing was said after the words so far
+  were heard, it keeps them as they are, at once; otherwise the rest goes once more.
 - **The service** (`service/hear.mjs`) hands each piece to one Python
-  (`scripts/hear.py --serve`), started the first time anyone speaks (about 5 seconds to
-  load) and stopped after 15 minutes unused, to give back its memory (about 300 MB). One
+  (`scripts/hear.py --serve`), started as soon as a page that will record opens (it sends
+  `POST /hear` with nothing in it, answered 204), or else the first time anyone speaks
+  (2.6 seconds to load on the service, 16 Dec 2026, and the first piece heard after it 1.3
+  seconds slower than the next, so it hears a second of hum once before it says it is ready),
+  and stopped after 15 minutes unused,
+  to give back its memory (about 300 MB). One
   piece is heard at a time; with 6 waiting, more are turned away and the page says the
   note could not be heard. Measured on a development machine with 2 threads: 5 seconds of
   Peter's voice written down word for word in about 1.3 seconds (2.8 with the machine busy).
@@ -1108,6 +1117,7 @@ POST https://pixelreel.pro/hear
 content-type: application/octet-stream
 body: mono 16-bit little-endian samples at 16,000 a second, at most 12 seconds
 -> 200 { "text": "what was said" }, or 503 { "error": "busy" } (say it could not be heard)
+body empty -> 204, and the model is loaded ready for the words to come
 ```
 
 `Listener`, `downsample` and `recordForService({ onText, endpoint })` in

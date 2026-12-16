@@ -2,8 +2,8 @@
 // recognition does not work (Brave has the name with nothing behind it; Firefox has none).
 // The page records the microphone and sends it a few seconds at a time (site/js/hearing.js);
 // this hands each piece to one Python with a Whisper model loaded (scripts/hear.py --serve),
-// started the first time someone speaks, and stopped again after a while unused, to give its
-// memory back. Nothing said is kept, or sent to another company.
+// started when a page that will record opens (warm()) or the first time someone speaks, and
+// stopped again after a while unused, to give its memory back. Nothing said is kept, or sent to another company.
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -77,6 +77,18 @@ export class Hearing {
       });
     });
     return this.ready;
+  }
+
+  /**
+   * Has the Python that hears loaded and waiting, for a page that will record: its model took 2.6 seconds to load on
+   * the service (16 Dec 2026), which the first words said waited for. Stopped after `idle` if nobody speaks.
+   */
+  warm() {
+    this.start().catch(() => {});   // said in the log; the first piece tries again
+    if (this.queued) return;   // a piece being heard sets the wait once it is done
+    clearTimeout(this.sleep);
+    this.sleep = setTimeout(() => this.stop(), this.idle);
+    this.sleep.unref?.();
   }
 
   /** Stops the Python that hears, if it is running. */
