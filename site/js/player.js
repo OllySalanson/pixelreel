@@ -1028,11 +1028,14 @@ export class ReelPlayer {
    * is measured, here, where the buttons are put two and two and the room for the names kept: as little as will do is taken
    * from the picture's height (--fit, site.css), and where one part under another cannot fit however small its picture, its
    * words and buttons go beside it (data-short, as boot.js says where the letters alone tell it). A phone, a narrow window
-   * and a full screen are left as they are: they scroll, or have their own way to fit.
+   * and a full screen are left as they are: they scroll, or have their own way to fit. A reel on another website, in that
+   * website's frame (.embed-in, embed.js), is fitted at every size: the frame cannot scroll, and holds the line under the
+   * reel too, so all of it is measured, to the foot of that line, and the frame itself is the edge.
    */
   fitScreen() {
-    const holder = this.root.closest?.('.watch-in'), html = document.documentElement;
+    const holder = this.root.closest?.('.watch-in, .embed-in'), html = document.documentElement;
     if (!holder) return;
+    const framed = holder.classList.contains('embed-in');
     const settle = (fit) => {
       if (fit) holder.style.setProperty('--fit', `${fit}px`);
       else holder.style.removeProperty('--fit');
@@ -1040,9 +1043,9 @@ export class ReelPlayer {
       this.holdCaption();
     };
     settle(0);
-    if (this.root.classList.contains('is-full') || innerWidth < 62 * 16 || innerWidth <= innerHeight) return;
-    const edge = 2 * (parseFloat(getComputedStyle(html).getPropertyValue('--u')) || 4);   // the frame round it
-    const frameOver = () => this.root.getBoundingClientRect().bottom + edge + scrollY - innerHeight;
+    if (this.root.classList.contains('is-full') || (!framed && (innerWidth < 62 * 16 || innerWidth <= innerHeight))) return;
+    const edge = framed ? 0 : 2 * (parseFloat(getComputedStyle(html).getPropertyValue('--u')) || 4);   // the frame round it
+    const frameOver = () => (framed ? holder.lastElementChild : this.root).getBoundingClientRect().bottom + edge + scrollY - innerHeight;
     const keysOver = () => Math.max(...[...this.keys.children].filter((key) => key.tagName === 'BUTTON').map((key) => key.getBoundingClientRect().bottom)) + scrollY - innerHeight;
     // the least taken from the picture's height that leaves `over` nothing, to the pixel; or null where none does
     const least = (over) => {
@@ -1059,7 +1062,7 @@ export class ReelPlayer {
     };
     if (frameOver() <= 0.5) return;
     let fit = least(frameOver);
-    if (fit === null && html.dataset.short === undefined) {
+    if (fit === null && !framed && html.dataset.short === undefined) {
       html.dataset.short = '';
       settle(0);
       if (frameOver() <= 0.5) return;

@@ -61,8 +61,11 @@
     }
     return [...found];
   };
+  // a page with no bar (a reel in another website's frame, /r/<id>/embed) has nothing to be on two rows
   const barRows = () => {
-    const middles = [...document.querySelector('.top-in').children].filter((el) => el.offsetWidth > 0)
+    const bar = document.querySelector('.top-in');
+    if (!bar) return 1;
+    const middles = [...bar.children].filter((el) => el.offsetWidth > 0)
       .map((el) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2);
     return Math.max(...middles) - Math.min(...middles) < 12 ? 1 : 2;
   };

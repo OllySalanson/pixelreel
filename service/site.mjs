@@ -62,6 +62,13 @@ export function addressMeant(path, isId) {
 export const SITE_POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; " +
   "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
+/**
+ * What a made reel's page on another website (/r/<id>/embed) may load: the site's own files, as every page, and it is the one
+ * page any other website may show in a frame. Every other page keeps frame-ancestors 'none', so no website can put the
+ * box, Your reels or a reel's own page, with its delete key, inside a frame of its own. Nothing is counted there.
+ */
+export const EMBED_POLICY = SITE_POLICY.replace("frame-ancestors 'none'", 'frame-ancestors *');
+
 /** Where Google Analytics' script comes from, and where it sends what it counts (Google's own list for a content security policy). */
 const GOOGLE_SCRIPT = 'https://*.googletagmanager.com', GOOGLE_COUNTS = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
 
@@ -759,6 +766,23 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     canonical: escapeHtml(`${baseUrl}${path}`),
     robots: listed && !UNLISTED_PAGES.has(path) ? 'index, follow' : 'noindex, nofollow',
     main
+  });
+}
+
+/**
+ * The page a made reel plays in on another website, in that website's frame (site/embed.html, embed.js): only its player,
+ * named `title` (its words in `lang`, when it is not English, as a code such as "fr"), and a line that leads to Pixel Reel.
+ * Its player is drawn with its buttons off, and its script wakes them once it has the reel.
+ */
+export function embedPage(baseUrl, { id, title, lang = null }) {
+  const named = escapeHtml(title);
+  return fill(dropComments(readFileSync(siteFile('embed.html'), 'utf8')), {
+    title: `${named} - Pixel Reel`,
+    canonical: escapeHtml(`${baseUrl}/r/${id}`),
+    home: `${escapeHtml(baseUrl)}/`,
+    reelid: escapeHtml(id),
+    player: playerHtml(null, { titleHtml: named, off: true, held: [ROOM] }).replace('<p class="reel-title"', `<p class="reel-title"${lang ? ` lang="${escapeHtml(lang)}"` : ''}`),
+    ahead: siteModules('/site/js/embed.js').map((module) => `<link rel="modulepreload" href="${module}">`).join('\n')
   });
 }
 

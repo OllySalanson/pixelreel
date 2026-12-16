@@ -1536,7 +1536,7 @@ describe('passing a reel on', () => {
     // round U5, Dev and Maureen at 1280 x 800: on a row of its own, Saved in Your reels was under the foot of the screen
     assert.match(css, /\n\.watch-foot > \.row > \.foot-says \{ flex: 1 1 18rem; min-width: 0; \}/, 'its width its own, never its words\'');
     const stacked = css.match(/\n@container \(width < 40rem\) \{\n( {2}\.watch-foot > [^\n]+\n)+\}/)?.[0] ?? '';
-    assert.match(stacked, new RegExp(`${row} > :is\\(#watch-retry, \\[data-send\\]\\) \\{ order: -1; \\}`), 'Send first');
+    assert.match(stacked, new RegExp(`${row} > :is\\(#watch-retry, \\[data-send\\], \\[data-website\\]\\) \\{ order: -1; \\}`), 'Send first, and Put it on my website after it');
     assert.match(stacked, new RegExp(`${row} > \\.foot-says \\{ order: 1; \\}`), 'and what Keep says after Keep');
     assert.doesNotMatch(stacked, new RegExp(`${row} > \\* \\{`), 'Keep in its own place, between them');
     assert.doesNotMatch(readFileSync(root('site/pages/watch.html'), 'utf8'), /id="watch-keep-says"/, 'not an example\'s Send, alone in its row, its words beside it where they fit');
@@ -1583,7 +1583,8 @@ describe('passing a reel on', () => {
     for (const page of Object.values(html)) assert.doesNotMatch(page, /Send it to someone|Keep it on this/, 'the old words nowhere');
     for (const page of Object.values(html)) assert.doesNotMatch(page, /<button [^>]*data-send="[^"]*"[^>]* hidden>/, 'none waits for the scripts to be seen');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\nhtml:not\(\[data-scripts\]\) button\[data-send\], html:not\(\[data-scripts\]\) \.reel-full \{ display: none !important; \}/, 'without the scripts it could not send');
+    assert.match(css, /\nhtml:not\(\[data-scripts\]\) :is\(button\[data-send\], button\[data-website\]\), html:not\(\[data-scripts\]\) \.reel-full \{ display: none !important; \}/, 'without the scripts it could not send, nor copy the lines for a website');
+    assert.match(html.reel, /<button class="btn btn-paper" type="button" data-website="Tea">Put it on my website<\/button>/, 'which is there from the start too');
     // and a reel's page being made, or that could not be made, keeps its Send out of sight as it wakes
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {2}if \(\['queued', 'writing', 'recording', 'failed'\]\.includes\(holder\.dataset\.state\)\) for \(const send of sends\) send\.hidden = true;/);
   });
@@ -3059,10 +3060,11 @@ describe('before the page is drawn', () => {
     // 1216c), and 1 to 18 at 1366 x 650 and 1536 x 730 with other letters (flow round 1216d)
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     const fit = /\n {2}fitScreen\(\) \{\n[\s\S]*?\n {2}\}\n/.exec(player)?.[0] ?? '';
-    assert.match(fit, /const holder = this\.root\.closest\?\.\('\.watch-in'\)/, 'a reel\'s own page, never one over another');
-    assert.match(fit, /if \(this\.root\.classList\.contains\('is-full'\) \|\| innerWidth < 62 \* 16 \|\| innerWidth <= innerHeight\) return;/, 'never on a phone, a narrow window or a full screen');
+    assert.match(fit, /const holder = this\.root\.closest\?\.\('\.watch-in, \.embed-in'\)/, 'a reel\'s own page, or another website\'s frame of it, never one over another');
+    assert.match(fit, /if \(this\.root\.classList\.contains\('is-full'\) \|\| \(!framed && \(innerWidth < 62 \* 16 \|\| innerWidth <= innerHeight\)\)\) return;/, 'never on a phone, a narrow window or a full screen, but in a frame at every size, as a frame cannot scroll');
+    assert.match(fit, /const frameOver = \(\) => \(framed \? holder\.lastElementChild : this\.root\)/, 'in a frame, to the foot of the line under the reel');
     assert.match(fit, /this\.pairKeys\(\);\n {6}this\.holdCaption\(\);/, 'each try with its buttons and its names as they would fall');
-    assert.match(fit, /if \(fit === null && html\.dataset\.short === undefined\) \{\n {6}html\.dataset\.short = '';/, 'its words and buttons beside it where one under another cannot fit');
+    assert.match(fit, /if \(fit === null && !framed && html\.dataset\.short === undefined\) \{\n {6}html\.dataset\.short = '';/, 'its words and buttons beside it where one under another cannot fit');
     assert.match(fit, /settle\(fit \?\? least\(keysOver\) \?\? 0\);/, 'and where nothing fits the frame, its buttons in sight');
     // again after any change of its size, in the next frame (told of a change it made itself in the same frame, it would be
     // told of it again), and at once when the letters change

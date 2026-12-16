@@ -1,0 +1,127 @@
+// Put it on my website: the lines another website's page needs to play a made reel (site/js/website.js), the page that
+// plays it in that website's frame (/r/<id>/embed, site/embed.html, site/js/embed.js), and that it is the one page any
+// website may frame.
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { Reels } from '../service/reels.mjs';
+import { createService } from '../service/server.mjs';
+import { EMBED_POLICY, embedPage, SITE_POLICY, sitePolicy } from '../service/site.mjs';
+import { DiskStore } from '../service/store.mjs';
+import { embedState } from '../site/js/embed.js';
+import { EMBED_HEIGHT, EMBED_WIDTH, embedCode, websiteWords } from '../site/js/website.js';
+
+const ID = 'G-MJV7K1QL78';
+
+async function record(dir) {
+  const reel = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
+  mkdirSync(join(dir, 'audio'), { recursive: true });
+  const clips = reel.scenes.map((s, i) => ({ text: s.say ?? s.caption, file: `clip${i}.mp3`, seconds: 6 }));
+  clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
+  writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+}
+
+describe('the lines for another website', () => {
+  it('are a frame that plays the reel from the service, as wide as its column and as tall as the player', () => {
+    const code = embedCode('https://pixelreel.pro', 'abcdefghijklmnopqrstuv', 'Tea');
+    assert.equal(code, '<div style="max-width:720px;container-type:inline-size">' +
+      '<iframe src="https://pixelreel.pro/r/abcdefghijklmnopqrstuv/embed" title="Tea, a pixel reel" width="720" height="656" ' +
+      'style="display:block;width:100%;height:max(56.25cqw + 251px, 31.25cqw + 380px, 640px - 55cqw);border:0" allow="autoplay; fullscreen" loading="lazy"></iframe></div>');
+    assert.equal(EMBED_WIDTH, 720);
+    assert.match(code, new RegExp(`height:${EMBED_HEIGHT.replace(/[()+]/g, '\\$&')};`));
+    assert.doesNotMatch(code, /<script/, 'no script, which many websites will not take');
+  });
+
+  it('keep a name that could break them inside its quotes', () => {
+    const code = embedCode('https://pixelreel.pro', 'abcdefghijklmnopqrstuv', 'Fish & "chips" <b>');
+    assert.match(code, / title="Fish &amp; &quot;chips&quot; &lt;b&gt;, a pixel reel" /);
+    assert.equal(code.match(/"/g).length % 2, 0);
+  });
+
+  it('are said to be copied, or to be copied by hand where that did not work', () => {
+    assert.deepEqual(websiteWords('copied'), { title: 'Code copied', says: 'Paste it into your web page, where the reel should go.' });
+    assert.equal(websiteWords('failed').title, 'Put it on your website');
+    assert.match(websiteWords('failed').says, /^That did not copy\./);
+  });
+});
+
+describe('a reel in another website\'s frame', () => {
+  it('plays a reel that is made, and says why one does not play', () => {
+    assert.deepEqual(embedState({ state: 'ready', reel: { scenes: [] } }), { state: 'ready' });
+    assert.equal(embedState({ state: 'gone' }).sign, 'THIS REEL HAS GONE');
+    assert.equal(embedState({ state: 'failed' }).state, 'failed');
+    for (const state of ['writing', 'queued', 'recording']) assert.equal(embedState({ state }).state, 'making', `${state}: asked again`);
+    assert.equal(embedState({ state: 'unreachable' }).state, 'making', 'no internet for now: asked again');
+    assert.equal(embedState({ state: 'ready' }).state, 'making', 'ready, but with no reel handed over: asked again');
+  });
+
+  it('is the one page any website may frame', () => {
+    assert.equal(EMBED_POLICY, SITE_POLICY.replace("frame-ancestors 'none'", 'frame-ancestors *'));
+    assert.match(SITE_POLICY, /frame-ancestors 'none'$/, 'every other page still may not be');
+  });
+
+  it('holds only the player, with its buttons off till its script has the reel, and the way to Pixel Reel', () => {
+    const html = embedPage('https://pixelreel.pro', { id: 'abcdefghijklmnopqrstuv', title: 'Fish & chips', lang: 'fr' });
+    assert.match(html, /<title>Fish &amp; chips - Pixel Reel<\/title>/);
+    assert.match(html, /<main class="embed-in" id="embed" data-embed="abcdefghijklmnopqrstuv">/);
+    assert.match(html, /<p class="reel-title" lang="fr">Fish &amp; chips<\/p>/);
+    assert.match(html, /<button class="reel-play" type="button" disabled>/);
+    assert.match(html, /<a href="https:\/\/pixelreel\.pro\/" target="_blank" rel="noopener">/);
+    assert.match(html, /<script type="module" src="\/site\/js\/embed\.js"><\/script>/);
+    assert.match(html, /<link rel="modulepreload" href="\/site\/js\/player\.js">/);
+    assert.doesNotMatch(html, /\{\{|main\.js|bottle|data-count|top-nav|mynotes/, 'nothing else of the site: no bar, no box, no counting');
+  });
+});
+
+describe('the frame over HTTP', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-website-'));
+  const reels = new Reels({ store: new DiskStore(tmp), record, video: async () => {} });
+  const server = createService({ reels, baseUrl: 'https://reels.example', counting: ID });
+  let at;
+  before(async () => {
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    at = `http://127.0.0.1:${server.address().port}`;
+  });
+  after(() => {
+    server.close();
+    server.closeAllConnections();
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('serves a made reel to any website, and its own page to none', async () => {
+    const { id } = await reels.create({ format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Boil', caption: 'Boil the kettle.' }] });
+    await reels.idle();
+    const framed = await fetch(`${at}/r/${id}/embed`);
+    assert.equal(framed.status, 200);
+    assert.equal(framed.headers.get('content-security-policy'), EMBED_POLICY, 'any website may frame it, and it loads only the service\'s own files, nothing of Google\'s');
+    assert.equal(framed.headers.get('x-frame-options'), null);
+    assert.equal(framed.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const html = await framed.text();
+    assert.match(html, new RegExp(`data-embed="${id}"`));
+    assert.match(html, /<title>Tea - Pixel Reel<\/title>/);
+    assert.match(html, /href="https:\/\/reels\.example\/" target="_blank"/);
+    assert.doesNotMatch(html, /data-count/, 'a visit to another website is not counted');
+    const own = await fetch(`${at}/r/${id}`);
+    assert.equal(own.headers.get('content-security-policy'), sitePolicy(ID), "the reel's own page, with its box and its key, still may not be framed");
+    const ownHtml = await own.text();
+    assert.match(ownHtml, /<button class="btn btn-paper" type="button" data-website="Tea">Put it on my website<\/button>/, 'and under it, the button that copies the lines');
+    assert.match(ownHtml, /<dialog class="send" id="website" aria-labelledby="website-title">/);
+    assert.equal((await fetch(`${at}/`)).headers.get('content-security-policy'), sitePolicy(ID));
+  });
+
+  it('says in the frame when the reel has gone, rather than leaving a hole in the website', async () => {
+    const gone = await fetch(`${at}/r/AAAAAAAAAAAAAAAAAAAAAA/embed`);
+    assert.equal(gone.status, 404);
+    assert.equal(gone.headers.get('content-security-policy'), EMBED_POLICY);
+    assert.match(await gone.text(), /data-embed="AAAAAAAAAAAAAAAAAAAAAA"/);
+  });
+
+  it('keeps Put it on my website out of sight while the reel is made', async () => {
+    const begun = await reels.begin('Your reel');
+    const html = await (await fetch(`${at}/r/${begun.id}`)).text();
+    assert.match(html, /data-website="Your reel" hidden>Put it on my website/);
+    assert.equal((await fetch(`${at}/r/${begun.id}/embed`)).status, 200, 'a frame for it already waits for it, and plays it once it is made');
+  });
+});

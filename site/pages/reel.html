@@ -42,6 +42,9 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
       <div class="row">
         <a class="btn btn-gold" id="watch-retry" href="/#make" hidden>Try something else</a>
         <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}"{{sendshown}}>Send it</button>
+        <!-- the lines for another website's page that play the reel there, copied at a press, and its panel (#website, website.js):
+             a visitor who had made a reel wanted it on her own website (flow round, 16 Dec 2026, Aisha) -->
+        <button class="btn btn-paper" type="button" data-website="{{reeltitle}}"{{sendshown}}>Put it on my website</button>
         <!-- saves the reel on this device, in Your reels, to play with no internet, or takes it off: kept.js says which, names the
              device in what it says, and shows it once the reel is ready. Both are in it, one unseen, so it is as wide as the wider and nothing moves when it changes -->
         <button class="btn btn-paper btn-two" type="button" id="watch-keep"{{keepshown}}><span class="on">Save</span><span>Take it off</span></button>
@@ -102,6 +105,23 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <ol class="steps storyboard" id="sheet-list"></ol>
   </div>
 </section>
+
+<!-- Put it on my website's panel (website.js): the press has copied the lines, and this says so and what to do with them,
+     with the lines to see, and to copy again. Send it's look, from the same side -->
+<dialog class="send" id="website" aria-labelledby="website-title">
+  <div class="send-in">
+    <div class="comfort-head">
+      <h2 id="website-title">Code copied</h2>
+      <button class="btn btn-paper btn-small" type="button" data-close>Close</button>
+    </div>
+    <p class="send-says" id="website-says"></p>
+    <textarea class="website-code" id="website-code" readonly rows="6" spellcheck="false" aria-label="The code for your web page"></textarea>
+    <div class="website-again">
+      <button class="btn btn-gold" type="button" id="website-copy">Copy it again</button>
+      <p class="watch-sent" id="website-done" role="status"></p>
+    </div>
+  </div>
+</dialog>
 
 <!-- Send it's panel (sendit.js): on a computer, which has no way of its own to send things, Send it has copied the link,
      and this says so first, then the other ways on. A phone has its own, so there it opens only where that cannot be had -->

@@ -7990,3 +7990,30 @@ they were not checked by speech-to-text this time.
 | 320 x 700, the biggest OpenDyslexic spaced widest: a reel's keys, before (left) and now (right), "Sound" clear of its key's edge. |
 | --- |
 | ![Two pictures of a reel's keys on a narrow phone, Back, Play, Next and Sound on two by two, Sound on over two lines. Left, before: Sound reaching its key's right edge. Right, now: Sound with a little room at each side.](log/v389-sound-inside-key.jpg) |
+
+### Version 390
+
+- **Put it on my website.** Aisha made a reel and wanted it on her own website (flow round, 16
+  Dec 2026), and Olly wanted that too. Under a made reel, beside Send it, a paper button, Put it
+  on my website, copies at one press a line to paste into any web page, and opens a panel from
+  the side, as Send it's does: Code copied, what to do with it ("Paste it into your web page,
+  where the reel should go"), the line itself in a box that selects it whole, and Copy it again.
+  The line is a frame of the reel's new page, `/r/<id>/embed`: only its player, filling the
+  frame on the night, and "Made with Pixel Reel" under it, which opens pixelreel.pro in a tab of
+  its own. It needs no script on the other website: its height is worked out from its width, as
+  tall as the player at the usual letters, measured from 260 to 720 across, and the player
+  measures the frame it is given, making only its picture smaller where the frame is short
+  (made narrower, its words and buttons took more lines and it grew taller). It is the one page
+  any website may put in a frame; every other page still may not be. A reel still being made
+  waits there with Reelie under BEING MADE and plays once it is; one deleted says THIS REEL HAS
+  GONE. Tried on a plain page of another address, Aisha's garden blog, at 1280 x 900, 390 x 844,
+  320 x 700 and 300 x 700: the reel played in it with Peter's voice, nothing cut off at any size;
+  in the narrowest columns the picture is smaller, so its words and buttons fit.
+
+| Put it on my website: the panel on a reel's page at 1280 x 800 (left), the reel playing in a blog at 1280 x 900 (middle), and in the same blog on a 390 x 844 phone (right). |
+| --- |
+| ![Three pictures. Left: a reel's page, How to read your gas meter, with Send it, Put it on my website and Save under it, and a panel at the side, Code copied, Paste it into your web page, where the reel should go, a box with the code and Copy it again. Middle: Aisha's garden blog, a heading and a line, then the reel playing at scene 2, Find it, with Back, Pause, Next and Sound on, and Made with Pixel Reel under it. Right: the same blog on a phone, the reel smaller with its buttons on one row and Made with Pixel Reel under it.](log/v390-put-it-on-my-website.jpg) |
+
+| Aisha's garden blog on phones: 320 x 700 (left), 390 x 844 (middle) and 300 x 700 (right), the frame as tall as the player in each. |
+| --- |
+| ![Three pictures of the same blog on phones, each with the reel's frame: How to read your gas meter, Play over its picture, its words, Back, Play, Next and Sound on (two by two on the narrower two), and Made with Pixel Reel at its foot, then the blog's next line.](log/v390-put-it-on-my-website-phones.jpg) |

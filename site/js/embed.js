@@ -1,0 +1,88 @@
+// A made reel on another website (/r/<id>/embed, in that website's frame: the lines Put it on my website copies, website.js).
+// Only its player, as big as leaves all of it in the frame, and a line that leads to Pixel Reel. It asks the service for
+// the reel; one still being made waits with Reelie, saying so, and plays once it is; one deleted, or never made, says so.
+// Nothing else of the site's wakes here: no counting, no app, no box. Easier reading is as chosen on Pixel Reel's own pages,
+// where the browser lets a frame know (boot.js).
+import { reelie } from './landscape.js';
+import { fitCanvas, ReelPlayer } from './player.js';
+import { showOf } from './reels.js';
+import { createKit, H, W } from '../../src/kit.js';
+import { LANG_CODES } from '../../src/words.js';
+
+const AGAIN_MS = 5000;   // how often to ask after a reel still being made
+const TRIES = 360;       // and for how long, at most: half an hour, as a page left open on another website asks nobody
+
+/**
+ * What the frame shows for what the service said of its reel (`play`, its play.json): 'ready' to play, 'making' (to ask
+ * again), 'gone' or 'failed', with the sign over Reelie and the words under the picture for each that does not play.
+ */
+export function embedState(play) {
+  if (play?.state === 'ready' && play.reel) return { state: 'ready' };
+  if (play?.state === 'gone') return { state: 'gone', sign: 'THIS REEL HAS GONE', words: 'Whoever made it has deleted it.' };
+  if (play?.state === 'failed') return { state: 'failed', sign: 'NO REEL THIS TIME', words: 'This reel could not be made.' };
+  if (play?.state === 'unreachable') return { state: 'making', sign: 'ONE MOMENT', words: 'Pixel Reel cannot be reached just now. It will try again.' };
+  return { state: 'making', sign: 'BEING MADE', words: 'This reel is still being made. It plays here once it is.' };
+}
+
+export function startEmbed() {
+  const holder = document.getElementById('embed');
+  if (!holder) return;
+  const id = holder.dataset.embed, root = holder.querySelector('.reel');
+  const player = new ReelPlayer(root);
+  player.takePageKeys();   // the frame is this reel's: Space plays it, once the frame has been pressed
+  const canvas = root.querySelector('canvas'), g = canvas.getContext('2d'), px = createKit(g);
+  const words = root.querySelector('.reel-words p'), keys = root.querySelectorAll('.reel-keys button, .reel-full');
+  let tries = 0, fitting = 0;
+  // the frame made taller or shorter alone (the website's own page changing it) leaves the picture as wide as it was, which
+  // is all the player hears of; so the frame is heard, and the player fitted to it again. The page is as tall as the frame
+  // at least (site.css), so it is heard through that too: a frame's height that changed as the page came, with no resize
+  // said, left the line under the reel 25 pixels under the frame's foot (280 x 468, 16 Dec 2026)
+  const refit = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => player.fitScreen()); };
+  addEventListener('resize', refit);
+  new ResizeObserver(refit).observe(holder);
+
+  // a reel that does not play (yet): Reelie under a sign that says why, the words under the picture saying it too
+  const hold = ({ sign, words: said }) => {
+    root.classList.add('is-sorry');
+    for (const key of keys) key.disabled = true;
+    if (words) words.textContent = said;
+    fitCanvas(canvas);
+    g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    g.imageSmoothingEnabled = false;
+    px.sky('#0b1220', '#24476b');
+    px.stars(3);
+    px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, 3, { still: true }));
+    px.sign(sign, W / 2, 136, 16, '#ebeac5');
+    player.fitScreen();
+  };
+
+  const play = (said) => {
+    root.classList.remove('is-sorry', 'is-waiting');
+    for (const key of keys) key.disabled = false;
+    root.querySelector('.reel-big').hidden = false;
+    const clips = said.clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));
+    const lang = LANG_CODES[said.language ?? said.reel?.language] ?? null;   // for the browser's own voice, where a line has no recording
+    if (lang) root.querySelector('.reel-title')?.setAttribute('lang', lang);
+    player.open(Object.assign(showOf(id, said.reel, { clips }), { about: said.about ?? {}, lang }));
+  };
+
+  const look = async () => {
+    tries += 1;
+    let said;
+    try {
+      said = await (await fetch(`/r/${encodeURIComponent(id)}/play.json`, { cache: 'no-store' })).json();
+    } catch {
+      said = { state: 'unreachable' };
+    }
+    const now = embedState(said);
+    if (now.state === 'ready') { play(said); return; }
+    hold(now);
+    if (now.state === 'making' && tries < TRIES) setTimeout(look, AGAIN_MS);
+  };
+  look();
+}
+
+if (globalThis.document) {
+  startEmbed();
+  document.documentElement.dataset.ready = 'true';
+}
