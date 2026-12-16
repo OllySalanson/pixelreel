@@ -347,6 +347,41 @@ describe('the reels service', () => {
     assert.equal((await failing.status(after.id)).kept, undefined, 'an earlier reel that could not be recorded has nothing to give');
   });
 
+  it('says in how many seconds a reel recorded slowly may be played', async () => {
+    let clock = Date.parse('2026-11-22T10:00:00Z');
+    const { record, letGo } = steppedRecord(6), store = freshStore();
+    const reels = new Reels({ store, record, video: fakeVideo, now: () => clock });
+    const three = { ...tea, scenes: [...tea.scenes, { title: 'Drink', caption: 'Drink it.', say: 'Drink it, and then sit down for a while with a biscuit or two.', picture: { type: 'big', text: 'AH' } }] };
+    const { id } = await reels.create(three);
+    while ((await reels.status(id))?.state !== 'recording') await new Promise((ok) => setImmediate(ok));
+    clock += 60_000;   // a minute for a six-second line: ten seconds a second of speech
+    await letGo();
+    while ((await reels.status(id)).recorded !== 1) await new Promise((ok) => setImmediate(ok));
+    const slow = await reels.early(id);
+    assert.equal(slow.playable, false);
+    assert.ok(Number.isInteger(slow.readyIn) && slow.readyIn > 30, String(slow.readyIn));
+    clock += 4000;
+    assert.equal((await reels.early(id)).readyIn, slow.readyIn - 4, 'four seconds on, four seconds less');
+    for (let line = 2; line <= 4; line++) await letGo();   // the other two lines, and the recorder's last word
+    await reels.idle();
+    // the next, before its first line: as long as the last few reels' first lines took, less the wait so far
+    const next = await reels.create(three);
+    while ((await reels.status(next.id))?.since === undefined) await new Promise((ok) => setImmediate(ok));
+    assert.equal(reels.firstLineIn(await reels.status(next.id)), 60, 'the one before took a minute');
+    clock += 45_000;
+    assert.equal(reels.firstLineIn(await reels.status(next.id)), 15);
+    clock += 20_000;
+    assert.equal(reels.firstLineIn(await reels.status(next.id)), null, 'longer than that, and nothing is promised');
+    clock += 1000;
+    await letGo();
+    while ((await reels.status(next.id)).recorded !== 1) await new Promise((ok) => setImmediate(ok));
+    assert.equal(reels.firstLineIn(await reels.status(next.id)), null, 'nor once it has a line of its own');
+    assert.deepEqual(reels.firstLines, [60, 66]);
+    for (let line = 2; line <= 4; line++) await letGo();
+    await reels.idle();
+    assert.equal(new Reels({ store, record, video: fakeVideo }).firstLineIn({ state: 'recording', since: clock }), null, 'with none gone before, none is said');
+  });
+
   it('has each line ready to play as soon as it is recorded, and says when a player may start', async () => {
     let clock = Date.parse('2026-11-22T10:00:00Z');
     const { record, letGo } = steppedRecord(6), store = freshStore();
@@ -372,8 +407,10 @@ describe('the reels service', () => {
     assert.deepEqual(early.guesses, [{ text: 'Pour it.', seconds: 1.34 }], 'with a guess at the line still to come');
     assert.deepEqual(early.reel.scenes[1].picture, { type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], start: 0.4, every: 1.4 }, 'and its pictures timed to that guess for now');
     assert.equal(early.playable, true, 'half a second a second of speech: the recorder will stay well ahead');
+    assert.equal(early.readyIn, undefined, 'and needs no time to say when');
     clock += 2000;
-    assert.equal((await reels.early(id)).playable, false, 'two seconds on, that short line is overdue: its pace cannot be trusted');
+    const overdue = await reels.early(id);
+    assert.deepEqual([overdue.playable, overdue.readyIn], [false, undefined], 'two seconds on, that short line is overdue: its pace cannot be trusted, nor any time');
     assert.deepEqual(await reels.reel(id), tea, 'the kept reel is not changed until the voice is done');
 
     await letGo();

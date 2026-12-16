@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MARGIN, staysAhead } from '../service/ahead.mjs';
+import { MARGIN, secondsToStart, staysAhead } from '../service/ahead.mjs';
 
 // six lines of five seconds: the player spends 6.2 seconds on each (the line, and the pause after)
 const reel = (ready) => Array.from({ length: 6 }, (_, i) => ({ seconds: 5, ready: i < ready }));
@@ -42,5 +42,25 @@ describe('starting a reel before its last line is recorded', () => {
     const short = Array.from({ length: 4 }, (_, i) => ({ seconds: 1, ready: i < 1 }));
     assert.equal(staysAhead(short, 4), true);
     assert.equal(staysAhead(short, 4.2), false);
+  });
+
+  it('says in how many seconds a player could start, as far as the pace goes, and that it could start as soon as it could', () => {
+    // at 1.5 seconds a second of speech a line takes 9.375 seconds to record, and 6.2 to play: by the last, 15.875 behind
+    assert.equal(secondsToStart(reel(1), 1.5), 15.875);
+    assert.equal(secondsToStart(reel(1), 1.5, { spent: 2 }), 13.875, 'two seconds into the line in hand, two seconds less');
+    assert.equal(secondsToStart(reel(2), 1.5), 6.5, 'a line more recorded, less to catch up: the last line ready at 37.5 seconds, played at 31');
+    assert.equal(secondsToStart(reel(3), 1.5), 0, 'and with three it could start now');
+    for (const [ready, pace] of [[1, 0.8], [1, 0.99], [2, 1.2], [5, 3], [6, 99]]) assert.equal(secondsToStart(reel(ready), pace), 0, `${ready} at ${pace}`);
+    // never a time where it could start, and always one where it could not
+    for (const pace of [0.5, 1, 1.2, 1.5, 3, 6]) {
+      for (const ready of [1, 2, 3, 4, 5, 6]) assert.equal(staysAhead(reel(ready), pace), secondsToStart(reel(ready), pace) === 0, `${ready} at ${pace}`);
+    }
+  });
+
+  it('promises no time with nothing to go by, or a recorder that is overdue', () => {
+    assert.equal(secondsToStart(reel(0), 1), null, 'no line recorded');
+    assert.equal(secondsToStart([], 1), null);
+    for (const pace of [NaN, 0, -1, Infinity, undefined]) assert.equal(secondsToStart(reel(2), pace), null, String(pace));
+    assert.equal(secondsToStart(reel(1), 0.8, { spent: 5.1 }), null, 'the line should have been done');
   });
 });

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
-import { staysAhead } from './ahead.mjs';
+import { secondsToStart, staysAhead } from './ahead.mjs';
 import { withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAWS } from './drawer.mjs';
@@ -180,6 +180,22 @@ export class Reels {
     // the reels deleted since it started: a job, the writer or a link's picture still at work on one never puts any of it
     // back (put()). One copy of the service runs (docs/deploy.md), so this sees every delete; ids are never used twice.
     this.removed = new Set();
+    // how many seconds each of the last few reels waited for its first line once its voice began: what the wait says
+    // before a reel has a line of its own to go by (firstLineIn)
+    this.firstLines = [];
+  }
+
+  /**
+   * In how many seconds reel `status`, whose voice has begun but has no line yet, may have its first, as the last few
+   * reels took (the middle of them), less the time it has waited: null where none has gone before it here, or it has
+   * waited longer than they took. The wait said only "Not long now." for 10 to 20 seconds there, and a fresh marker
+   * wanted a time (flow round 1216c).
+   */
+  firstLineIn(status) {
+    if (!this.firstLines.length || !(status?.since > 0) || status.recorded > 0) return null;
+    const took = [...this.firstLines].sort((a, b) => a - b)[Math.floor(this.firstLines.length / 2)];
+    const left = took - (this.now() - status.since) / 1000;
+    return left > 0 ? Math.ceil(left) : null;
   }
 
   /**
@@ -680,7 +696,8 @@ export class Reels {
    * last (`guesses`), and `playable`: whether a player that starts now would stay behind
    * the recorder (ahead.mjs), with every picture it is waiting for drawn (drawMissing). A
    * reel that could be played but for its pictures has `drawing`: how many it is waiting
-   * for. Null until there is a recording to play.
+   * for; one that could not be played yet for its voice has `readyIn`, in how many seconds it
+   * could be, where the recorder's pace says (secondsToStart). Null until there is a recording to play.
    */
   async early(id) {
     const status = await this.status(id);
@@ -698,7 +715,8 @@ export class Reels {
     const guesses = lines.filter((line) => !line.ready).map(({ text, seconds }) => ({ text, seconds: Math.round(seconds * 100) / 100 }));
     // a reel whose pictures are still being drawn is not played yet: it would open on the cards that stand for them
     const ahead = staysAhead(lines, pace, { spent }), waits = ahead ? status.drawing?.names?.length ?? 0 : 0;
-    return { reel: timed, clips: manifest.clips, guesses, playable: ahead && !status.drawing, ...(waits ? { drawing: waits } : {}) };
+    const soon = ahead ? null : secondsToStart(lines, pace, { spent });
+    return { reel: timed, clips: manifest.clips, guesses, playable: ahead && !status.drawing, ...(waits ? { drawing: waits } : {}), ...(soon > 0 ? { readyIn: Math.ceil(soon) } : {}) };
   }
 
   /** Asks for a reel's MP4. Does nothing if it is made, being made, or the voice is not ready yet. */
@@ -909,14 +927,15 @@ export class Reels {
     const dir = await this.checkOut(id);
     try {
       if (kind === 'voice') {
-        await this.update(id, { state: 'recording' });
+        const since = this.now();
+        await this.update(id, { state: 'recording', since });
         // How far the recording has got, for whoever is waiting to watch; and each line's recording
         // as it is made, with how fast they are coming, so a player can start before the last one
         // (early). Kept one after another, so none lands after "ready".
         let progress = Promise.resolve();
         const inTurn = (work, what) => (progress = progress.then(work).catch((err) => this.log(`${id}: could not ${what}: ${err.stack ?? err}`)));
-        const since = this.now(), sofar = [...((await this.manifest(id))?.clips ?? [])];   // a change to an earlier reel starts with the lines it kept
-        let spoken = 0;
+        const sofar = [...((await this.manifest(id))?.clips ?? [])];   // a change to an earlier reel starts with the lines it kept
+        let spoken = 0, first = true;
         // the pictures the bank lacked are drawn while Peter records (drawMissing)
         const drawn = this.drawMissing(id, status.drawing, inTurn);
         // and then the critic looks at the pictures, still while Peter records: pictures only, so the recording stands (critic.mjs)
@@ -930,6 +949,8 @@ export class Reels {
           inTurn(async () => {
             if (!(await this.status(id))) return;   // deleted meanwhile: nothing of it is put back
             if (clip?.file && clip.seconds > 0) {
+              if (first) this.firstLines = [...this.firstLines, (this.now() - since) / 1000].slice(-5);   // how long the first line took (firstLineIn)
+              first = false;
               await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
               sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds });
               spoken += clip.seconds;
