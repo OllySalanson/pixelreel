@@ -738,6 +738,8 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   return fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')), path), {
     ...links,
     count: counting ? ` data-count="${escapeHtml(counting)}"` : '',   // count.js counts the page's visits with Google Analytics
+    // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
+    opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : '',
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     description: escapeHtml(description ?? facts.description ?? 'Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. Free, and made for anyone who would rather watch than read.'),
