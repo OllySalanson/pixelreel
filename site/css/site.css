@@ -211,13 +211,15 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
    other page: drawn as its edge, outside it, it stood 4 pixels larger on every side than on any other page, its foot on
    the bar's bottom line (round 124). So it is on every page with a sky, a reel's too: there, gold, it was the brightest
    thing on the screen while a reel was made, and someone waiting for theirs asked "Did it not work? Do I press that?"
-   (the usability test of 12 Dec 2026, Kayla). On a page of paper, with nothing gold of its own up top, it stays gold */
-.top .top-make:is([aria-current="page"], body:has(.sky) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *) { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+   (the usability test of 12 Dec 2026, Kayla). And on Your reels, whose own gold is Make another reel: two golds that did the
+   same thing had fresh markers ask which to press (flow round, 16 Dec 2026). On any other page of paper, with nothing gold
+   of its own up top, it stays gold */
+.top .top-make:is([aria-current="page"], body:has(.sky) *, .page-yours *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *, .page-yours *) { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *, .page-yours *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *):active::before {
+html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *, .page-yours *):active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
 .top-menu { text-decoration: none; }   /* it is written as a link (to the foot's links, for a page whose scripts never ran) */
 .top-comfort .aa { font-weight: 800; font-size: 1.25rem; color: var(--bar-mark); letter-spacing: 0; }
@@ -293,6 +295,25 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   .hero-peek .poster:has(> .shot[data-reel]) { --play: 2.75rem; }
   .hero-peek .poster-kind { color: var(--cream); }   /* An example, in the title's cream: the kind's teal was a link */
 }
+/* Where the box is alone in its column (a phone, a tablet, a narrow window, the biggest letters), the same example plays
+   over it, smaller: its picture at the left of a low card, its name and An example at the right, so the box and Make it
+   stay on the first screen of a phone. With the box alone, a fresh marker gave a phone's first screen 3 of 5 for showing
+   nothing of what comes back (flow round, 16 Dec 2026), and Olly chose to have it there too (16 Dec 2026). Not where
+   the way back to the visitor's own newest reel stands over the box, which shows what comes back already */
+@container hero not (min-width: 72rem) {
+  .hero-in > :first-child { order: -2; }   /* the big words, then it, then the box */
+  .hero-in > .hero-peek { display: block; order: -1; width: min(100%, 30rem); margin-block: -0.5rem; }   /* closer to the words and the box than they are to each other, as they go together */
+  .hero-in:has(> .make-newest) > .hero-peek { display: none; }
+  .hero-peek .poster { --foot: 0.5rem; --side: 0.6rem; --play: 2.25rem; --cast: inherit; display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 0.75rem; padding: 0; }
+  .hero-peek .poster > .shot { grid-row: 1 / 3; align-self: stretch; height: 100%; aspect-ratio: auto; object-fit: cover; border-bottom: 0; }   /* as tall as the card, its sides a little cut */
+  .hero-peek .poster-title { grid-column: 2; margin: 0.45rem var(--side) 0 0; font-size: 1rem; line-height: 1.25; }
+  .hero-peek .poster > .poster-meta { grid-column: 2; margin: 0 calc(var(--side) + var(--play) + var(--u) * 3) var(--foot) 0; padding-top: 0.25rem; min-height: calc(var(--play) + var(--u) * 3); align-content: center; font-size: 1.1875rem; }
+  .hero-peek .poster:has(> .shot[data-reel]) > .poster-meta > [data-length] { display: none; }   /* An example alone beside its Play: its length took a line of its own */
+  .hero-peek .poster-kind { color: var(--cream); }
+}
+/* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where its
+   name took four lines over a picture a fifth its height, and pushed the box and Make it under the first screen */
+@container hero not (min-width: 22rem) { .hero-in > .hero-peek { display: none; } }
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
 @media (max-height: 51rem) and (min-width: 60.0625rem) {
@@ -524,8 +545,10 @@ html.reel-filling { overflow: hidden; }
 .reel-words > p[data-end] .end-from { color: var(--mist); }
 .reel-keys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem + var(--u)); }
 /* the buttons share out each row between them, so they are big, and tidy on one row, two and
-   two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three */
-.reel-keys button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 1rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
+   two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three. Their
+   sides are a little slimmer than other buttons', so that Turn sound off, with its picture, still shares one row with the
+   others beside the box at 1280 x 720 */
+.reel-keys button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
 @media (hover: hover) { .reel-keys button:hover { background: #2f5d8a; } }
 /* two columns of one width, however wide a button's words: in columns of 1fr, Sound on unbroken in the biggest OpenDyslexic
@@ -536,6 +559,16 @@ html.reel-filling { overflow: hidden; }
 .reel-keys.paired.wordy button { white-space: normal; }   /* words on two lines in a pair, where one will not fit (pairKeys, player.js); outweighs a phone's nowrap */
 .reel-keys button > span { grid-area: 1 / 1; }
 .reel-keys button > span:not(.on) { visibility: hidden; }
+/* the Sound key says what a press does, Turn sound off or Turn sound on (SOUND_WORDS, service/site.mjs), with a picture of
+   the sound as it is before its words: a speaker with its sound coming out, or crossed out. "Sound on" was a state to some
+   fresh markers and a button to others (flow round, 16 Dec 2026). The picture stands in the line with the words, so where
+   they take two lines in a pair (pairKeys, player.js) they break as words do, evenly, not a word a line beside it */
+.reel-sound > span { text-align: center; text-wrap-style: balance; }   /* balance alone, not wrap: a pair keeps its words on one line where they fit (pairKeys) */
+/* and its words may take more lines wherever it stands alone on a row too narrow for them (a reel over the page at 390 with
+   the biggest OpenDyslexic spaced widest, before its keys are paired), never past its frame */
+.reel .reel-keys button.reel-sound { flex-shrink: 1; white-space: normal; }
+.reel-keys.stacked .reel-sound > span > span { display: block; }   /* Turn, then sound off under it, where that keeps four keys on a row (pairKeys) */
+.reel-sound .ico { display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.125em; fill: currentColor; }
 /* While a reel is made, the steps of the making stand over its buttons, which are switched off and out of sight but keep
    their room, so nothing under the picture moves when it can be played (watch.js; stepsHtml in service/site.mjs): each a
    small picture with its word under it, on one line run through them all, a tick in place of the picture once it is done,
@@ -579,7 +612,7 @@ html.reel-filling { overflow: hidden; }
 .reel-steps.crowded:not(.bare) li:not([aria-current]) { padding-bottom: calc(1.2em + 0.25rem); }   /* as tall as the one with its word, so the pictures and the line stay level */
 .reel-steps.crowded li:not([aria-current]) > span, .reel-steps.bare span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The sound switched off is kept for the next reel and the next visit (keepSound, reels.js), and boot.js marks the
-   page with it before anything is drawn: the Sound key says Sound off from the first, not Sound on until the script
+   page with it before anything is drawn: the Sound key says Turn sound on from the first, not Turn sound off until the script
    wakes, and words before Play that promise sound ("Sound will start.") give way to ones that do not, as long and
    in the same room (HUSHED). Switched on again, the mark goes, with every reel of the page (toggleSound, player.js). */
 html[data-sound="off"] .reel-sound > span:first-child { visibility: hidden; }
@@ -1215,13 +1248,12 @@ html:not([data-scripts]) :is(.bank-find, .bank-loading) { display: none; }   /* 
    one thing: one frame round both, as the player has on its own, and one line between them (two
    frames, each drawn over the other's edge, left a dark line through the cream where they met).
    The player keeps the size it has without them. */
-/* The box is the paper's card on the morning, its line to write in white and framed in ink, its things to try and the
-   three Drawings the paper's tint, and the Drawing chosen ink, as it is cream at night (gold is for what to press: Medium
-   in gold was brighter than Make it). On Dark paper it is the night's navy, as it always was. Its colours, by name: */
+/* The box is the paper's card on the morning, its line to write in white and framed in ink, and its things to try the
+   paper's tint (gold is for what to press). On Dark paper it is the night's navy, as it always was. Its colours, by name: */
 .mynotes { --box: var(--card); --box-ink: var(--ink); --box-soft: var(--ink-soft); --box-mark: var(--ink); --box-well: #ffffff; --box-line: var(--line);
-  --box-chip: var(--tint); --box-chip-line: var(--tint-line); --box-lit: #ffffff; --box-set: var(--line); --box-on: var(--ink); --box-on-ink: var(--card); --box-off: var(--tint); --box-off-edge: var(--ink-soft); }
+  --box-chip: var(--tint); --box-chip-line: var(--tint-line); --box-lit: #ffffff; --box-off: var(--tint); --box-off-edge: var(--ink-soft); }
 html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream); --box-soft: var(--mist); --box-mark: var(--gold); --box-well: var(--night); --box-line: var(--frame);
-  --box-chip: #1d3050; --box-chip-line: var(--dusk); --box-lit: var(--dusk); --box-set: var(--dusk); --box-on: var(--frame); --box-on-ink: #141b2d; --box-off: var(--dusk); --box-off-edge: var(--deep); }
+  --box-chip: #1d3050; --box-chip-line: var(--dusk); --box-lit: var(--dusk); --box-off: var(--dusk); --box-off-edge: var(--deep); }
 .mynotes { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1.25rem 1.25rem; background: var(--box); color: var(--box-ink); }
 .watch-pair:has(> .mynotes:not([hidden])) { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
@@ -1375,29 +1407,6 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
 /* listening: the microphone is white on red, and the frame it is writing into is red too. Nothing flashes: the words arriving show that it hears. */
 .mynotes-mic.on .ico { fill: #fff; background: var(--red); }
 :root .mynotes.is-listening .mynotes-add { box-shadow: 0 calc(var(--u) * -1) 0 0 var(--red), 0 var(--u) 0 0 var(--red), calc(var(--u) * -1) 0 0 0 var(--red), var(--u) 0 0 0 var(--red); }
-/* Drawing: how much drawing the reel gets, one line under the box (notesHtml in site.mjs): its name,
-   then Low, Medium and High side by side in one quiet frame, as the things to try have, each 44 pixels to press. The
-   one chosen is cream with dark letters, the others cream letters on the dark: told apart by light and dark, and not a
-   block of gold, which in this box is the button that makes the reel. They are real radio buttons, laid under their
-   words, as Easier reading's are. Which is marked is what the page says (data-draw: boot.js before the page is drawn,
-   then notes.js), or the one checked. Where the letters are too big for one line, the three go under the name
-   together; where the box is as wide as the page (a phone on its side), they stay as wide as they are beside a player.
-   Its room above is the box's frame's and a pixel more. */
-.mynotes-draw { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) 0.75rem; margin-top: var(--u); font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); }
-.mynotes-draw-title { flex: none; font-weight: 700; color: var(--box-soft); }
-/* the frame and the lines between the three are the set's own colour showing round and between them, so they are right
-   however the three are laid: side by side, or under each other where the letters are too big for that too (OpenDyslexic,
-   biggest and most spaced, on a 320 phone: side by side they were 333 pixels in a box of 213) */
-.mynotes-draw-set { flex: 1 1 auto; min-width: 0; max-width: 16rem; display: flex; flex-wrap: wrap; gap: calc(var(--u) / 2); padding: calc(var(--u) / 2); background: var(--box-set); }
-.mynotes-draw-one { position: relative; flex: 1 1 auto; display: grid; }
-.mynotes-draw-one input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.mynotes-draw-one span { display: grid; place-items: center; min-height: calc(2.75rem - var(--u)); padding: 0 0.4rem; color: var(--box-ink); background: var(--box-chip); }
-html:not([data-draw]) .mynotes-draw-one input:checked + span,
-html[data-draw='low'] .mynotes-draw-one input[value='low'] + span,
-html[data-draw='medium'] .mynotes-draw-one input[value='medium'] + span,
-html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weight: 700; color: var(--box-on-ink); background: var(--box-on); }
-.mynotes-draw-one input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) / 2); position: relative; z-index: 1; }
-@media (hover: hover) { .mynotes-draw-one input:not(:checked):hover + span { background: var(--box-lit); } }
 /* Ask more about "the reel": a tick-box under the home page's box for a few minutes after a reel made here was watched
    (moreAbout, notes.js). Ticked, Make it makes the next of that reel, and nothing else changes. Two choices in the heading's
    place were the strongest thing in the box, and took away the Make a reel that says what it is for (fresh markers, flow
@@ -1420,7 +1429,7 @@ html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weigh
 /* beside a reel the page was drawn for while it was still being made, there is no reel to follow yet: Make it is out of
    sight until there is (notes.js), keeping its room, so the box and all under it stay where they are when it comes;
    beside one drawn as made, it is there from the start */
-#watch:not([data-state="ready"]) .mynotes:not(.is-followable) :is(.mynotes-draw, .mynotes-make) { visibility: hidden; }   /* and Drawing, which is about the reel that button makes */
+#watch:not([data-state="ready"]) .mynotes:not(.is-followable) .mynotes-make { visibility: hidden; }
 .mynotes .mynotes-make { width: auto; min-height: 2.75rem; padding: 0.4rem 1.1rem; margin: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 3) auto; font-size: 1.125rem; scroll-margin-bottom: 1rem; }   /* (.mynotes is there to outweigh the width a button has on a phone); brought into sight (a thing to try, notes.js), it has room under it for its lip */
 .mynotes .mynotes-make:focus-visible { outline-offset: calc(var(--u) / 2); }   /* its ring inside the box's frame, not over it */
 .mynotes-make:disabled, .mynotes-make[aria-disabled="true"] { --bg: var(--box-off); --lip: var(--box-off-edge); --fg: var(--box-ink); --edge: var(--box-off-edge); opacity: 1; cursor: default; filter: none; }
@@ -1432,7 +1441,7 @@ html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { font-weigh
 .promises { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
 .promises li { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--box-ink); }
 .promises .px { flex: none; width: 2rem; height: auto; }   /* two to one, as the pictures in the box are */
-/* What the box says is under it and Drawing, beside the player as under it: the panel grows downwards from its name,
+/* What the box says is under it, beside the player as under it: the panel grows downwards from its name,
    so nothing it says moves the line or the button just pressed. When the box sat at the panel's foot it stood over the
    box, as under it it took its room from above them, and they went up 108 pixels at 1280 x 800 (round 85, Priya) */
 /* Under the box beside a reel, for whoever made it: the same reel made again, simpler or shorter, side by side where they fit */
@@ -2003,12 +2012,6 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .mynotes-box { border-color: Canvas; }   /* its room above and below its words, unseen as it is in the site's own colours */
   .mynotes-add:has(.mynotes-box:focus-visible), :root .mynotes.is-listening .mynotes-add { border-color: Highlight; outline: 2px solid Highlight; }
   .mynotes-mic.on .ico { forced-color-adjust: none; fill: HighlightText; background: Highlight; }
-  /* Drawing's three have a frame, and the one chosen the highlight */
-  .mynotes-draw-set { border: 2px solid ButtonText; }
-  html:not([data-draw]) .mynotes-draw-one input:checked + span,
-  html[data-draw='low'] .mynotes-draw-one input[value='low'] + span,
-  html[data-draw='medium'] .mynotes-draw-one input[value='medium'] + span,
-  html[data-draw='high'] .mynotes-draw-one input[value='high'] + span { forced-color-adjust: none; color: HighlightText; background: Highlight; }
   .mynotes-more-box { forced-color-adjust: none; box-shadow: inset 0 0 0 var(--u) ButtonText; background: Canvas; }
   .mynotes-more input:checked + .mynotes-more-box { background: Highlight; }
   .mynotes-more input:checked + .mynotes-more-box::after { background: HighlightText; }

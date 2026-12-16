@@ -18,13 +18,6 @@ export const NOTES_MAX = 12;
 export const CHAIN_MAX = 8;
 
 /**
- * How much drawing a reel may be given, least first: 'low' is only pictures there are
- * already, 'medium' (unless chosen) has what is missing drawn quickly, and 'high' has it
- * drawn with more care, which takes longer (DRAWS in service/drawer.mjs).
- */
-export const EFFORTS = ['low', 'medium', 'high'];
-
-/**
  * What the box's line says while nothing is in it: for a first reel (the home page, and beside a
  * reel for whoever was sent it), anything at all; beside a reel for whoever made it, more about it.
  */
@@ -35,34 +28,6 @@ export const BOX_ASKS = { first: 'A link, a question, anything', next: 'A questi
  * reel made on this device was watched (moreAbout in notes.js; notesHtml in service/site.mjs).
  */
 export const MORE_SAYS = 'Ask more about';
-
-/** What each is called where it is chosen (Drawing, in the box: notesHtml in service/site.mjs). */
-export const EFFORT_WORDS = { low: 'Low', medium: 'Medium', high: 'High' };
-
-/**
- * What the box says when one is chosen (notes.js): what the choice does and what it costs in
- * waiting, said at the moment it is made and nowhere else, so the box has no standing words
- * to read past. Two lines at most beside a player, where what the box says takes its room
- * from the notes and the things to try.
- */
-export const EFFORT_SAYS = {
-  low: 'Low: only pictures already drawn. Quickest.',
-  medium: 'Medium: new pictures drawn quickly.',
-  high: 'High: new pictures drawn with care. Takes longer.'
-};
-
-/** Where the drawing chosen last is kept on the device (notes.js reads it; boot.js too, before the page is drawn). */
-export const EFFORT_KEPT = 'pixelreel-draw';
-
-/** The drawing kept in `storage` (the browser's localStorage, or anything like it): one of EFFORTS, 'medium' with nothing kept. */
-export function readEffort(storage) {
-  try {
-    const kept = storage?.getItem(EFFORT_KEPT);
-    return EFFORTS.includes(kept) ? kept : 'medium';
-  } catch {
-    return 'medium';   // nowhere to keep it
-  }
-}
 
 /** The biggest PDF, in bytes. How much of it Claude will read is counted in the service (service/writer.mjs). A Word document may be as big, and its words are held to TEXT_MAX (service/try.mjs). */
 export const PDF_MAX = 10 * 1024 * 1024;

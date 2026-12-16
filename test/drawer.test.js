@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { pictureFaults } from '../service/bank.mjs';
-import { createDrawer, DRAWS, drawerSystem, EFFORTS } from '../service/drawer.mjs';
+import { createDrawer, DRAW, drawerSystem } from '../service/drawer.mjs';
 import { PALETTE } from '../src/palette.js';
 import { DRAWN_MAX } from '../src/stage.js';
 
@@ -45,11 +45,8 @@ describe('what the drawer is told', () => {
     assert.equal(told, drawerSystem(), 'the same every time, so the API can keep it to hand');
   });
 
-  it('has three efforts, and draws nothing at the lowest', () => {
-    assert.deepEqual(EFFORTS, ['low', 'medium', 'high']);
-    assert.deepEqual(Object.keys(DRAWS), ['medium', 'high']);
-    assert.ok(DRAWS.high.most > DRAWS.medium.most && DRAWS.high.again > DRAWS.medium.again && DRAWS.high.wait > DRAWS.medium.wait);
-    assert.deepEqual([DRAWS.medium.effort, DRAWS.medium.again], ['high', 2], 'medium draws as Olly liked best in the effort lab\'s blind test');
+  it('draws every reel the one way, as Olly liked best in the effort lab\'s blind test', () => {
+    assert.deepEqual(DRAW, { effort: 'high', again: 2, most: 6, wait: 20 });
   });
 });
 
@@ -104,25 +101,8 @@ describe('the drawer', needsCanvas, () => {
 
     const never = fakeClaude({ draws: [drawing(), drawing(), drawing()], looks: ['a small house', 'a kite', 'a sail'] }), said = [];
     assert.deepEqual(await createDrawer({ client: never, log: (line) => said.push(line) })('tea-bag'), { picture: { name: 'tea-bag', rows: TEA_BAG, says: 'a tea bag' }, known: false, seen: 'a sail' },
-      'at medium it is drawn again twice: the last drawing is handed over, and said not to be known');
+      'it is drawn again twice: the last drawing is handed over, and said not to be known');
     assert.deepEqual(said.filter((line) => line.includes('taken for')), ['drawer: tea-bag was taken for "a small house", so it is drawn again', 'drawer: tea-bag was taken for "a kite", so it is drawn again', 'drawer: tea-bag was taken for "a sail"']);
-  });
-
-  it('hands over each sound drawing as soon as it is made, before it is looked at, for whoever cannot wait', async () => {
-    const ragged = JSON.stringify({ rows: [...TEA_BAG.slice(0, -1), 'kkkk'], says: 'a tea bag' });
-    const client = fakeClaude({ draws: [ragged, ragged, drawing(), drawing({ says: 'a tea bag on its string' })], looks: ['a small house', 'tea bag'] });
-    const drafts = [];
-    const made = await createDrawer({ client })('tea-bag', { onDraft: (picture) => drafts.push([picture.says, client.sent.looks.length]) });
-    assert.deepEqual(drafts, [['a tea bag', 0]], 'the mended drawing, before its look; and at medium two more goes were all there were, which the faults took');
-    assert.equal(made.known, false);
-
-    const twice = fakeClaude({ draws: [drawing(), drawing({ says: 'a tea bag on its string' })], looks: ['a small house', 'tea bag'] });
-    const each = [];
-    await createDrawer({ client: twice })('tea-bag', { onDraft: (picture) => each.push([picture.says, twice.sent.looks.length]) });
-    assert.deepEqual(each, [['a tea bag', 0], ['a tea bag on its string', 1]], 'the one drawn again too, when it comes');
-
-    const careless = fakeClaude({ draws: [drawing()], looks: ['a tea bag'] });
-    assert.equal((await createDrawer({ client: careless })('tea-bag', { onDraft: () => { throw new Error('nobody home'); } })).known, true, 'and a drawing is not lost to whoever dropped it');
   });
 
   it('draws a thing on the bank\'s lists as what they say it is, and knows it by the words they find it by', async () => {
@@ -140,34 +120,18 @@ describe('the drawer', needsCanvas, () => {
     assert.equal(unlisted.sent.draws[0].messages[0].content, 'Draw a tea bag.');
   });
 
-  it('tries once more at high effort, and is told what the scene is about', async () => {
-    const client = fakeClaude({ draws: [drawing(), drawing(), drawing(), drawing()], looks: ['a house', 'a kite', 'a sail', 'a tea bag'] });
-    const made = await createDrawer({ client })('tea-bag', { effort: 'high', about: 'a tea bag steeping in a mug' });
-    assert.equal(made.known, true);
-    assert.deepEqual(client.sent.draws.map((asked) => asked.output_config.effort), ['high', 'high', 'high', 'high']);
-    assert.equal(client.sent.draws[0].messages[0].content, 'Draw a tea bag. It is for a cartoon scene about this: a tea bag steeping in a mug');
-  });
-
   it('is told how wide it may draw a thing with less room where it stands than the widest drawing takes', async () => {
     const client = fakeClaude({ draws: [drawing(), drawing(), drawing()], looks: ['a tea bag', 'a tea bag', 'a tea bag'] });
     const draw = createDrawer({ client });
     await draw('tea-bag', { room: 19 });
-    await draw('tea-bag', { effort: 'high', about: 'a tea bag steeping in a mug', room: 15 });
+    await draw('tea-bag', { effort: 'high', about: 'a tea bag steeping in a mug', room: 15 });   // from before there was one way: neither is read
     await draw('tea-bag', { room: DRAWN_MAX.cols });
     assert.deepEqual(client.sent.draws.map((asked) => asked.messages[0].content), [
       'Draw a tea bag. Draw it at most 19 letters across, to fit beside the other things in its scene.',
-      'Draw a tea bag. It is for a cartoon scene about this: a tea bag steeping in a mug. Draw it at most 15 letters across, to fit beside the other things in its scene.',
+      'Draw a tea bag. Draw it at most 15 letters across, to fit beside the other things in its scene.',
       'Draw a tea bag.'
     ]);
     assert.equal(draw.made.room, 'Draw it at most {room} letters across, to fit beside the other things in its scene.', 'what it is told is part of what makes a reel, so a reel kept ready is made again when it changes');
-  });
-
-  it('draws nothing at low effort, or for an effort it does not know', async () => {
-    const client = fakeClaude();
-    const draw = createDrawer({ client });
-    assert.equal(await draw('tea-bag', { effort: 'low' }), null);
-    assert.equal(await draw('tea-bag', { effort: 'enormous' }), null);
-    assert.equal(client.sent.draws.length, 0);
   });
 
   it('never draws a brand, a character or a person, and says when it was a person', async () => {

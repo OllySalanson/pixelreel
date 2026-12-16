@@ -18,7 +18,7 @@ import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
-import { againTitle, called, CHAIN_MAX, effortOf, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
+import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError } from './try.mjs';
 import { fromOf } from './writer.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
@@ -146,7 +146,7 @@ async function handleReel(req, res, id, rest, context) {
     // watcher while the voice is still being recorded. It names the reel and points at
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', draws: context.reels.drawer ? 'on' : 'off', reelchecked: checkedHtml(status.checked) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting,
       image: `${baseUrl}/r/${id}/card.png`, imagealt: reelPictureAlt(status.title),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
@@ -294,9 +294,6 @@ async function handleTry(req, res, context) {
     sendJson(res, 400, { error: err.message });
     return;
   }
-  // how much drawing the reel is to have, chosen under the box: the service's business, not the writer's
-  const effort = effortOf(source.effort);
-  delete source.effort;
   // what it is made from, for its end to say: a reel made again is from what the first was
   let from = null;
   if (source.kind === 'again') {
@@ -337,7 +334,7 @@ async function handleTry(req, res, context) {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
     if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
     // none kept for its words, one may be for a question that means the same: what checking cost is counted with the reel made instead
-    const kept = await context.saved.give(source.notes[0], { effort, onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { onCheck: (cents) => { matched += cents; } });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key }); return; }
     limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
   }
@@ -369,7 +366,7 @@ async function handleTry(req, res, context) {
   // watch. Claude writes the scenes after this request has been answered.
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key });
-  const job = writeReel(context, begun.id, source, caller, effort, matched).finally(() => context.writing.delete(job));
+  const job = writeReel(context, begun.id, source, caller, matched).finally(() => context.writing.delete(job));
   context.writing.add(job);
 }
 
@@ -478,7 +475,7 @@ async function makeKept(context, question) {
     if (!(err instanceof BusyError)) throw err;
     return null;
   }
-  await writeReel({ ...context, limits: null, saved: null }, begun.id, { kind: 'notes', notes: [question], language: null, narrator: null }, null, 'high');
+  await writeReel({ ...context, limits: null, saved: null }, begun.id, { kind: 'notes', notes: [question], language: null, narrator: null }, null);
   return begun.id;
 }
 
@@ -513,11 +510,11 @@ export function problemsInShort(problems, most = 6) {
 
 /**
  * Has the writer write the scenes of reel `id` from what the visitor gave, and starts
- * recording them, with as much drawing as `effort` says (Reels.pictured); or gives up on
+ * recording them, any pictures nobody has drawn while it is (Reels.pictured); or gives up on
  * the reel, saying why in words for whoever is waiting on its page. `matched` is what checking
  * for a reel kept for a question that meant the same cost, in cents, for the day book. Never throws.
  */
-async function writeReel({ reels, writer, limits, log, pause, saved = null }, id, source, caller, effort = 'medium', matched = 0) {
+async function writeReel({ reels, writer, limits, log, pause, saved = null }, id, source, caller, matched = 0) {
   // a reel made again keeps the name the service gave it (againTitle), whatever Claude calls it
   const named = source.kind === 'reel' ? (reel) => ({ ...reel, title: source.title }) : (reel) => reel;
   const onProgress = (so) => reels.note(id, source.kind === 'reel' ? { ...so, title: source.title } : so);   // for the reel's page to show while it waits
@@ -528,15 +525,15 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
   try {
     let reel = named(await writer(source, { onProgress, onSearch })), written;
     try {
-      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort, searches, matched });
+      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched });
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       log(`try: ${id} written again: ${problemsInShort(err.problems)}`);   // which checks Claude keeps failing, so what it is told can be mended
       reel = named(await writer(source, { before: reel, problems: err.problems, onProgress, onSearch }));   // one chance to put it right
-      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, effort, searches, matched });
+      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched });
     }
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
-    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, effort });
+    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated });
   } catch (err) {
     if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
     if (err instanceof ReelError) {
@@ -573,7 +570,7 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
   let page = fresh ? null : pages.get(name);
   if (!page) {
     // "watch/<reel>" is the page of one of the site's own reels
-    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', draws: reels.drawer ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
+    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
     if (!fresh) pages.set(name, page);

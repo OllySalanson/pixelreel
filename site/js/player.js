@@ -65,6 +65,10 @@ const pacedUtterance = (clock) => window.SpeechSynthesisUtterance && class exten
 /**
  * Puts a player's four buttons two and two when they cannot share one row, rather than three
  * on a row and one stretched across the next; and back on one row when there is room again.
+ * First, though, the Sound key's words go on two lines (Turn, then sound off: `stacked`), where
+ * that lets the four share a row: one row of keys a line taller is shorter than two rows, and
+ * Turn sound off, with its picture, was too wide for one row on a phone 360 to 390 wide, where
+ * Sound on had fitted.
  * Where a button's words will not fit on one line in a pair (Sound off, in the biggest
  * OpenDyslexic, spaced widest, on a 320 phone) they take two lines in it ("wordy"), rather
  * than the four falling to three uneven rows; only where a single word is too wide even so do
@@ -72,9 +76,13 @@ const pacedUtterance = (clock) => window.SpeechSynthesisUtterance && class exten
  */
 function pairKeys(keys) {
   fitSteps(keys.querySelector(':scope > .reel-steps'));
-  keys.classList.remove('paired', 'wordy');
+  keys.classList.remove('stacked', 'paired', 'wordy');
   const shown = [...keys.children].filter((button) => button.tagName === 'BUTTON' && button.offsetWidth);   // not the steps over them while a reel is made (watch.js)
-  if (shown.length !== 4 || new Set(shown.map((button) => button.offsetTop)).size === 1) return;
+  const oneRow = () => new Set(shown.map((button) => button.offsetTop)).size === 1;
+  if (shown.length !== 4 || oneRow()) return;
+  keys.classList.add('stacked');
+  if (oneRow() && keys.scrollWidth <= keys.clientWidth + 1) return;
+  keys.classList.remove('stacked');
   // a button too narrow for its words, or one so wide for them that its column pushes the
   // pair out past the player's edge; on one line in a pair, its words inside its padding (wordsIn)
   const fits = (inside) => keys.scrollWidth <= keys.clientWidth + 1 && shown.every((button) => (inside ? wordsIn(button) : button.scrollWidth <= button.clientWidth + 1));
@@ -700,10 +708,13 @@ export class ReelPlayer {
     if (this.player.playing) this.player.pause(); else this.start();
   }
 
-  /** What the Sound key says, and whether it is pressed. */
+  /**
+   * What the Sound key says: what a press would do (SOUND_WORDS, service/site.mjs), Turn sound off while the sound is on
+   * and Turn sound on while it is off, its first and second words. Its words say it all, so it is a plain button, never
+   * one marked pressed, which a screen reader would have read against them.
+   */
   showSound(muted) {
-    for (const span of this.soundKey.children) span.classList.toggle('on', span.textContent === (muted ? 'Sound off' : 'Sound on'));
-    this.soundKey.setAttribute('aria-pressed', String(!muted));
+    [...this.soundKey.children].forEach((span, i) => span.classList.toggle('on', i === (muted ? 1 : 0)));
   }
 
   /**

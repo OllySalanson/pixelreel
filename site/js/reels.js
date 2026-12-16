@@ -149,7 +149,7 @@ export function waitingFor(play, waited = 0, shown = 0) {
       // the service counts the lines that have their voice, of how many: one a scene, as a rule
       const known = play.lines > 0 && Number.isInteger(play.recorded);
       const done = known ? Math.min(play.recorded, play.lines) : 0;
-      // enough is recorded to play, and it waits only for pictures nobody had, which are being drawn (drawing effort, in the box)
+      // enough is recorded to play, and it waits only for pictures nobody had, which are being drawn
       if (play.drawing > 0) {
         // (never the whole bar: with every scene recorded it is still not ready)
         return { sign: 'DRAWING', words: `Drawing ${together(play.drawing === 1 ? 'one picture' : `${play.drawing} pictures`)} for it. Not long now.`, part: known ? Math.min(0.95, 0.5 + 0.5 * done / play.lines) : 0.75 };

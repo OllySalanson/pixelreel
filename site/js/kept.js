@@ -73,10 +73,16 @@ export const keptWords = (ms) => lengthWords(ms);
 
 /**
  * What a reel's page says once Save has kept it on `here` ("this computer"): where it went. Keep it on this computer was a
- * puzzle, so it is Save, and this says where to find it again (Olly, 11 December 2026). Reels are no longer deleted after
+ * puzzle, so it is Save to Your reels (KEEP_WORDS), and this says where to find it again (Olly, 11 December 2026). Reels are no longer deleted after
  * 30 days (Olly, 13 December 2026), so it names no day: the copy stays until it is taken off.
  */
 export const keptSays = (here) => `Saved in Your reels on ${here}.`;
+
+/**
+ * What the button that keeps a reel says: where it goes. Save alone had fresh markers ask where to, and whether it was
+ * saved anywhere already (flow round, 16 Dec 2026).
+ */
+export const KEEP_WORDS = 'Save to Your reels';
 
 /**
  * The button on a made reel's page that keeps it, or lets it go: <button id="watch-keep">,
@@ -95,7 +101,7 @@ function startKeeping(holder) {
     button.classList.add('btn-two');
   }
   const [keepIt, takeIt] = button.children;
-  keepIt.textContent = 'Save';
+  keepIt.textContent = KEEP_WORDS;
   takeIt.textContent = 'Take it off';   // beside the line that says where: Saved in Your reels on this computer
   const show = () => { keepIt.classList.toggle('on', !kept); takeIt.classList.toggle('on', kept); };
   const keep = async () => {

@@ -15,7 +15,7 @@ describe('normalizeReel', () => {
     assert.equal(reel.title, 'My reel');
     assert.match(reel.intro, /Sound will start/);
     assert.equal(reel.intro, INTRO);
-    assert.match(QUIET_INTRO, /^The sound is off\. Press Sound to have it read aloud\./, 'what a page with no recordings says instead: it does not promise sound');
+    assert.match(QUIET_INTRO, /^The sound is off\. Turn it on to have it read aloud\./, 'what a page with no recordings says instead: it does not promise sound');
     assert.equal(normalizeReel({ title: 'T', intro: 'Ready?', scenes: [scene()] }).intro, 'Ready?', "a reel's own words are kept");
     assert.equal(reel.note, '');
     assert.deepEqual(reel.images, {});

@@ -3,12 +3,12 @@
 // begin q-), written into reels by the website's own writer and drawn side by side, so a
 // change to the pictures, or to what Claude is told, is seen and not guessed. See bench/README.md.
 //
-//   npm run bench -- write <run> [--pictures stage|cards] [--model m] [--effort e] [--draw low|medium|high] [--only topic,topic] [--login]
+//   npm run bench -- write <run> [--pictures stage|cards] [--model m] [--effort e] [--draw] [--only topic,topic] [--login]
 //       has the writer (service/writer.mjs) write every topic, with the service's own checks
 //       and its one round of putting a reel right, hands each reel its pictures from the
 //       picture bank as the service does (a thing it lacks matched to a picture of the same
 //       thing, service/match.mjs), and keeps each reel, its time and its cost in
-//       bench/runs/<run>/. With --draw medium or high, a thing the bank lacks is drawn as
+//       bench/runs/<run>/. With --draw, a thing the bank lacks is drawn as
 //       the service draws it (service/drawer.mjs); unless said, nothing is drawn and a card
 //       stands for it. It costs money: about 2 to 10 US cents a topic, and 2 to 3 more for
 //       each picture drawn. It needs ANTHROPIC_API_KEY, or --login: every call through claude -p
@@ -138,7 +138,7 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
   // and, as the service does, a thing the bank lacks that is a picture there is under another name is that picture (match.mjs)
   const { createMatcher, matchedIn } = await import('../service/match.mjs');
   const matcher = bank ? createMatcher({ ...(onLogin ? { client: onLogin.client('matcher') } : {}), perDay: Infinity }) : null;
-  const drawer = bank && draw !== 'low' ? (await import('../service/drawer.mjs')).createDrawer({ ...(onLogin ? { client: onLogin.client('drawer') } : {}), listed: bank.named, log: (line) => drawLogs.push(line) }) : null;
+  const drawer = bank && draw ? (await import('../service/drawer.mjs')).createDrawer({ ...(onLogin ? { client: onLogin.client('drawer') } : {}), listed: bank.named, log: (line) => drawLogs.push(line) }) : null;
   for (const topic of only ?? topicNames()) {
     const text = readFileSync(join(TOPICS, `${topic}.txt`), 'utf8');
     const logs = [];
@@ -180,7 +180,7 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
     if (reel && drawer && missing.length && !problems.length) {
       const from = drawLogs.length, began = Date.now(), made = {};
       await Promise.all(missing.map(async (name) => {
-        const one = await drawer(name, { effort: draw });
+        const one = await drawer(name);
         if (one?.person) made[name] = 'person';
         if (one?.picture) { made[name] = one.picture; drawn.names.push(`${name}${one.known ? '' : ` (taken for "${one.seen}")`}`); }
       }));
@@ -286,7 +286,7 @@ async function sheet(runs, { out, only }) {
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string' }, effort: { type: 'string', default: 'low' }, draw: { type: 'string', default: 'low' }, only: { type: 'string' }, out: { type: 'string' }, login: { type: 'boolean', default: false } }
+    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string' }, effort: { type: 'string', default: 'low' }, draw: { type: 'boolean', default: false }, only: { type: 'string' }, out: { type: 'string' }, login: { type: 'boolean', default: false } }
   });
   const [command, ...names] = positionals, only = values.only?.split(',').map((t) => t.trim()).filter(Boolean);
   for (const topic of only ?? []) if (!topicNames().includes(topic)) throw new Error(`there is no topic called ${topic}; there are ${topicNames().join(', ')}`);

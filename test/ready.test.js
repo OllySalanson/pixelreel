@@ -73,7 +73,7 @@ describe('npm run ready', () => {
     assert.deepEqual(JSON.parse(bucket.objects.get(`saved/made/${day}.json`)), { made: 2 });
     for (const question of [TRY_MORE[0], TRY_MORE[1]]) {
       const entry = JSON.parse(bucket.objects.get(`saved/${keyOf(question)}/entry.json`));
-      assert.deepEqual([entry.key, entry.print, entry.effort, entry.example, entry.question, entry.title, entry.scenes], [keyOf(question), print, 'high', true, question, question.replace(/\?$/, ''), 2]);
+      assert.deepEqual([entry.key, entry.print, entry.example, entry.question, entry.title, entry.scenes], [keyOf(question), print, true, question, question.replace(/\?$/, ''), 2]);
       assert.deepEqual(keys.filter((key) => key.startsWith(`saved/${entry.key}/${entry.at}/`)).map((key) => key.slice(`saved/${entry.key}/${entry.at}/`.length)),
         ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'card.png', 'reel.json', 'video.mp4']);
     }
@@ -104,7 +104,7 @@ describe('npm run ready', () => {
     const claude = fakeClaude();
     await run(['make', '--site', site, TRY_ONE[0]], { live, home: home(), run: claude.run }).done;
     // and one kept only because somebody typed it, which npm run ready makes as a thing to try, at High
-    await live.put(`saved/${keyOf(TRY_ONE[2])}/entry.json`, JSON.stringify({ key: keyOf(TRY_ONE[2]), at: '1', print: server.saved.print, effort: 'medium', made: '2026-12-14T10:00:00.000Z', question: 'why is yawning catching' }));
+    await live.put(`saved/${keyOf(TRY_ONE[2])}/entry.json`, JSON.stringify({ key: keyOf(TRY_ONE[2]), at: '1', print: server.saved.print, made: '2026-12-14T10:00:00.000Z', question: 'why is yawning catching' }));
     const quiet = fakeClaude();
     const { said, done } = run(['--site', site], { live, home: home(), run: quiet.run });
     assert.equal(await done, 0);

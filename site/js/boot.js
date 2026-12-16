@@ -160,14 +160,6 @@
   document.fonts?.addEventListener('loadingdone', fit);
   new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
 
-  // How much drawing was chosen last (Drawing, in the box: Low, Medium or High), said before the
-  // page is drawn, so the one chosen is marked from the start: site.css marks it by this, and
-  // notes.js keeps it. With none chosen it says nothing, and Medium is marked as the page has it.
-  try {
-    const draw = localStorage.getItem('pixelreel-draw');
-    if (draw === 'low' || draw === 'high') root.dataset.draw = draw;
-  } catch { /* nothing kept */ }
-
   // Things to try on the home page (Try one, with the box) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is
   // offered ones they have not had, as soon as the list has been read and so before it is drawn.

@@ -41,7 +41,7 @@ const PROJECT = 'pixelreel-515501', REGION = 'europe-west1', SECRET = 'pixelreel
 
 /**
  * How much longer a reel made here waits for its drawings and for the critic than one on the
- * live service does (DRAWS in drawer.mjs, CRITIC_WAIT in reels.mjs): claude -p answers more
+ * live service does (DRAW in drawer.mjs, CRITIC_WAIT in reels.mjs): claude -p answers more
  * slowly than the API, and nobody is waiting for these. Waiting longer changes no print.
  */
 export const SLOWER = 10;

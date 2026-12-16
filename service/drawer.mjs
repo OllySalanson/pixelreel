@@ -4,36 +4,29 @@
 // what it is, and one that was not known is drawn again, told what it was taken for. A
 // picture that was known joins the bank for every later reel (keptBank in bank.mjs). It costs
 // a few cents a picture on the service's Claude key, so it is bounded twice: so many pictures
-// a reel (DRAWS), and so many a day (perDay).
+// a reel (DRAW), and so many a day (perDay).
 import Anthropic from '@anthropic-ai/sdk';
 import { THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { DRAWN_MAX } from '../src/stage.js';
-import { EFFORTS } from '../site/js/given.js';
 import { namesIt, pictureFaults, trimmed } from './bank.mjs';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { replyJson } from './try.mjs';
 
-/** How much drawing a reel is given: none (only pictures there are already), quick, or careful. The page that offers the choice reads the same list (site/js/given.js). */
-export { EFFORTS };
-
 /**
- * What each effort means: how hard Claude thinks over a drawing (`effort`), how many times
- * one nobody knew is drawn again (`again`), how many pictures one reel may have drawn
- * (`most`), and what a reel waits for before it may be played (`waits`), for `wait` seconds
- * at most: each picture once it is 'checked', known by somebody shown it without its name or
- * else drawn again, told what it was taken for, a picture still being checked when the wait
- * is up keeping its card until the finished reel; or the 'last' and best of each, a picture
- * still being drawn when the wait is up going in as it was first drawn. Medium used to wait
- * only for each picture's first drawing, and an ion taken for "a lion" was shown as one until
- * the finished reel (flow round 1216c). Low draws nothing. Claude Sonnet thinking hard, with
- * two more goes, drew what Olly liked best in a blind test of nine ways to draw (the effort lab,
- * 15 Dec 2026): more goes mattered more than more thought, and one go more was too few.
+ * How every reel's missing pictures are drawn: one way, chosen by nobody (Olly, 16 Dec 2026: with
+ * the bank, and the blind test saying how hard to draw, there is no Low, Medium or High). How
+ * hard Claude thinks over a drawing (`effort`), how many times one nobody knew is drawn again
+ * (`again`), how many pictures one reel may have drawn (`most`), and how long a reel waits for
+ * them before it may be played (`wait`, in seconds): each picture once it is checked, known by
+ * somebody shown it without its name or else drawn again, told what it was taken for, so a
+ * picture still being checked when the wait is up keeps its card until the finished reel (an
+ * ion once shown before its check was taken for "a lion", flow round 1216c). Claude Sonnet
+ * thinking hard, with two more goes, drew what Olly liked best in a blind test of nine ways to
+ * draw (the effort lab, 15 Dec 2026): more goes mattered more than more thought, and one go more
+ * was too few. Every picture that is known is kept in the bank for the next reel.
  */
-export const DRAWS = {
-  medium: { effort: 'high', again: 2, most: 6, waits: 'checked', wait: 20 },
-  high: { effort: 'high', again: 3, most: 10, waits: 'last', wait: 90 }
-};
+export const DRAW = { effort: 'high', again: 2, most: 6, wait: 20 };
 
 /** What the drawer is told of a thing with less room where it stands than the widest drawing may take (roomFor in layout.mjs). */
 const ROOM = 'Draw it at most {room} letters across, to fit beside the other things in its scene.';
@@ -79,17 +72,14 @@ async function png(picture, scale = 6) {
 }
 
 /**
- * A drawer: draw(name, { effort, about, room, onDraft }) resolves to { picture, known, seen } for a thing
+ * A drawer: draw(name, { room }) resolves to { picture, known, seen } for a thing
  * called `name` ("honey-jar"), which `listed(name)` may say more of from the bank's lists
  * ({ says, words }: what it is, to draw it by, and the words that name it, to know it by); to { person: true } when the name is a person, whom Pixel
  * Reel draws its own way; or to null when it will not or cannot be drawn (a brand, a fault
  * it could not mend, the day's pictures all used, Claude not to be reached). It never
  * throws. `picture` is { name, says, rows, colours? }; `known` says whether a second Claude,
- * shown it without its name, knew what it was, and `seen` what it said. `about` is a few
- * words on what the reel needs it for, given at high effort, and `room` the most letters across it
- * may be to fit where it stands, which it is asked to keep to. `onDraft(picture)` is handed
- * each drawing that has no faults as soon as it is made, before anybody has looked at it:
- * the best there is so far, for whoever cannot wait for the last.
+ * shown it without its name, knew what it was, and `seen` what it said. `room` is the most
+ * letters across it may be to fit where it stands, which it is asked to keep to.
  */
 export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', looker = 'claude-sonnet-5-5', perDay = 200, listed = () => null, now = () => Date.now(), log = () => {} } = {}) {
   const used = { day: '', count: 0 }, system = drawerSystem();
@@ -127,18 +117,16 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
     return text(response).trim().replace(/[.\n]+$/, '').slice(0, 60);
   }
 
-  async function draw(name, { effort = 'medium', about = '', room = null, onDraft = () => {} } = {}) {
-    const how = DRAWS[effort];
-    if (!how) return null;
-    const day = new Date(now()).toISOString().slice(0, 10);
+  async function draw(name, { room = null } = {}) {
+    const how = DRAW, day = new Date(now()).toISOString().slice(0, 10);
     if (used.day !== day) Object.assign(used, { day, count: 0 });
     if (used.count >= perDay) { log(`drawer: ${name} not drawn: ${perDay} pictures today already`); return null; }
     used.count++;
     try {
       // what the bank's lists say the thing is, when it is on them: "pylon" is "an electricity pylon carrying power lines"
       const entry = listed(name), called = name.replace(/-/g, ' '), bare = (says) => String(says ?? '').replace(/^(an?|the) /i, '');
-      const fits = Number.isInteger(room) && room > 0 && room < DRAWN_MAX.cols ? `${about && !/[.!?]$/.test(about) ? '.' : ''} ${ROOM.replace('{room}', room)}` : '';
-      const messages = [{ role: 'user', content: `Draw a ${called}${entry?.says && bare(entry.says) !== called ? `: ${entry.says}` : ''}.${about ? ` It is for a cartoon scene about this: ${about}` : ''}${fits}` }];
+      const fits = Number.isInteger(room) && room > 0 && room < DRAWN_MAX.cols ? ` ${ROOM.replace('{room}', room)}` : '';
+      const messages = [{ role: 'user', content: `Draw a ${called}${entry?.says && bare(entry.says) !== called ? `: ${entry.says}` : ''}.${fits}` }];
       let best = null;
       for (let go = 0; go <= how.again + 1; go++) {
         const made = await attempt(name, messages, how.effort);
@@ -148,8 +136,6 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
           messages.push({ role: 'assistant', content: made.said }, { role: 'user', content: `That drawing has faults. Mend every one and reply with the whole JSON again:\n- ${made.faults.join('\n- ')}` });
           continue;
         }
-        // a drawing with no faults is handed over at once: whoever cannot wait for it to be looked at, or drawn again, has it to show
-        try { onDraft(made.picture); } catch (err) { log(`drawer: ${name}: ${err.message}`); }
         // it is known if whoever looked named it: by its name, by a word the lists find it by, or by what it is said to be
         const picture = entry?.says ? { ...made.picture, says: entry.says } : made.picture;
         const seen = await look(name, picture), known = namesIt({ name, words: [...(entry?.words ?? []), bare(picture.says)] }, seen);
@@ -165,6 +151,6 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
     }
   }
   // what decides how a picture it draws comes out (saved.mjs)
-  draw.made = { told: drawerSystem(), room: ROOM, model, looker, how: DRAWS };
+  draw.made = { told: drawerSystem(), room: ROOM, model, looker, how: DRAW };
   return draw;
 }

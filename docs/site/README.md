@@ -8037,3 +8037,57 @@ they were not checked by speech-to-text this time.
 | A 412 x 915 phone, a school letter asked about while no reel can be made: before (left), now (middle), and where Back to my words goes (right). |
 | --- |
 | ![Three pictures. Left and middle: a reel's page, Reelie under NO REEL THIS TIME, the question, and Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later. Left, before: a gold Watch this one instead, Why do cats knead blankets? Middle, now: a gold Back to my words. Right: the home page, the question back in the box, the same sorry under it, and the things to try, Ready to watch.](log/v391-back-to-my-words.jpg) |
+
+### Version 392
+
+- **Words that say what a press does, no choice of how much is drawn, and the example over the
+  box on a phone.** Olly's calls on the flow round of 16 Dec 2026 ("the mobile can get its
+  cartoon beside the box and yeah, do the small word changes", then "surely, we just have one
+  standard way of doing it"):
+  - **Turn sound off, Turn sound on.** "Sound on" was read as a state by some and as a button
+    by others. The key now says what a press does, after a small speaker, crossed out while the
+    sound is off (`SOUND_WORDS` and `SOUND_ICONS` in `service/site.mjs`, and the one-page
+    player's in all seven languages, `src/words.js`). Its words are longer, so the keys' padding
+    is 0.6rem, not 1rem, and where the four no longer share a row Sound's words go on two lines
+    first, Turn over sound off (`stacked`, `pairKeys` in `site/js/player.js` and `src/main.js`),
+    as one row a line taller is shorter than two rows: at 360, 375, 390 and 412 the keys stay on
+    one row, as before. Where they are paired anyway, as in a chat on a phone, the break is in
+    the same place, and all four keys are as tall as Sound.
+  - **No Drawing: Low, Medium, High.** It had fresh markers ask what was drawn, and whether
+    High cost more, and all five visitors of the usability test of 12 Dec 2026 stopped on it.
+    Renaming it Pictures, Quick, Normal and Best, with a line saying what the one chosen did,
+    was tried first; then Olly took the choice away. With the picture bank, and the blind test
+    of how to draw, every reel is drawn one way (`DRAW` in `service/drawer.mjs`, Medium as it
+    was), and every picture somebody knows is kept for the next reel, which High's never were.
+    The box beside a reel is a line shorter, its remakes straight under it.
+  - **Save to Your reels**, not Save, so it says where the reel goes, and the pages that tell
+    of it say so too, the narrated How it works on a phone among them (`reels/site-phone`,
+    recorded again).
+  - **One gold button on Your reels.** Make another reel stays gold, and the bar's Make a pixel
+    reel is white there, as it is on the home page.
+  - **On a phone, the example over the box.** The small silent example (`peekHtml`) stood beside
+    the box only on a computer. On a phone it now stands over it, a short card, its picture on
+    the left: on a 390 x 844 phone Make it's foot is at 607, at 602 on a 375 x 667 one, both in
+    sight without a scroll. It is left out at 320, with letters big enough that its words would
+    not fit, and for a visitor whose newest reel is shown there instead.
+- Swept with `scripts/site-fit.js` on the home page, a reel's page and Your reels at 320, 390,
+  1280 and 1366 (all 27 settings, all well: Sound's words may now wrap where it stands alone on
+  a row too narrow for them, which a reel over Your reels at 390 needed with the biggest
+  OpenDyslexic spaced widest), and pressed through with `scripts/site-press.js` at 390 and
+  1280.
+
+| On a phone, before (left) and now (right): the example over the box. |
+| --- |
+| ![Two pictures of the home page on a phone. Left, before: Watch it, Don't read it, the line under it, then the box Make a reel. Right, now: the same, with a short card between the line and the box, a pension letter on the left and Your pension letter, in plain words, An example, and a small Play button on the right; Make it is still in sight.](log/v392-phone-example-over-box.jpg) |
+
+| A reel's page on a laptop, before (left) and now (right): Turn sound off with a speaker, and no Drawing under the box. |
+| --- |
+| ![Two pictures of a reel's page with its box beside it. Left, before: Sound on, and Drawing, Low, Medium, High under the box. Right, now: a speaker and Turn sound off, and Make a simpler one and Make a shorter one straight under the box.](log/v392-reel-words.jpg) |
+
+| On a phone, before (left) and now (right): the keys still on one row, Turn over sound off, and Save to Your reels. |
+| --- |
+| ![Two pictures of a reel on a phone. Left, before: Back, Play, Next and Sound on on one row, Send it and Save under them. Right, now: Back, Play, Next and a speaker with Turn over sound off on one row, Send it and Save to Your reels under them.](log/v392-phone-sound-save.jpg) |
+
+| Your reels, before (left) and now (right): one gold button. |
+| --- |
+| ![Two pictures of Your reels on a laptop. Left, before: the bar's Make a pixel reel and Make another reel are both gold. Right, now: the bar's Make a pixel reel is white, and only Make another reel is gold.](log/v392-your-reels-bar.jpg) |

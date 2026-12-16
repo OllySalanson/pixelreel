@@ -13,7 +13,8 @@ describe('the player page', () => {
     it(`#${id} holds every label main.js shows on it, stacked so its width never changes`, () => {
       const button = new RegExp(`<button id="${id}"[^>]*class="[^"]*\\blabels\\b[^"]*"[^>]*>(.*?)</button>`).exec(html);
       assert.ok(button, `#${id} is a button with class "labels"`);
-      const spans = [...button[1].matchAll(/<span( class="on")?>([^<]+)<\/span>/g)];
+      // the Sound key's words each after a picture, all but the first in a part of their own
+      const spans = [...button[1].matchAll(/<span( class="on")?>(?:<svg[^>]*>.*?<\/svg>)?([^<]+(?:<span>[^<]+<\/span>)?)<\/span>/g)].map(([whole, on, words]) => [whole, on, words.replace(/<\/?span>/g, '')]);
       assert.equal(spans.filter((m) => m[1]).length, 1, 'one label shows before the script runs');
       const call = new RegExp(`showLabel\\(${variable}, (.*)\\);`).exec(main);
       assert.ok(call, `main.js sets #${id} with showLabel`);

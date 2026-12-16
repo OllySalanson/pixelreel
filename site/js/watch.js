@@ -412,9 +412,7 @@ export function startWatching() {
       remakeSays.textContent = 'One moment.';
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
-        // with as much drawing as is chosen in the box beside it (Drawing), where that is not the usual
-        const drawn = document.querySelector('#mynotes-draw input:checked')?.value;
-        const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ again: id, how: button.dataset.remake, ...(drawn === 'low' || drawn === 'high' ? { effort: drawn } : {}) }) });
+        const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ again: id, how: button.dataset.remake }) });
         const answer = await res.json().catch(() => ({}));
         if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true });
         rememberMine(mine, answer);
