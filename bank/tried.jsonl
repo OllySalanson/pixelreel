@@ -852,7 +852,7 @@
 {"name":"night-vision-goggles","tries":[{"seen":"binoculars with green lenses","drawing":"4b912aa1"},{"seen":"an alien head next to a framed picture of a green cat","drawing":"e144d38d"}]}
 {"name":"nightie","tries":[{"seen":"a pink baby vest","drawing":"a208ea01"}]}
 {"name":"noodle-pot","tries":[{"seen":"a bowl of hot noodles with a fork","drawing":"6170c147"},{"seen":"a red bucket with a grey watering can","drawing":"8a600382"}]}
-{"name":"north-pole","tries":[{"seen":"a polar bear by a striped pole","drawing":"aff24a69"},{"seen":"a red and white striped lighthouse on a blue pond","drawing":"a155d7a5"}]}
+{"name":"north-pole-marker","tries":[{"seen":"a polar bear by a striped pole","drawing":"aff24a69"},{"seen":"a red and white striped lighthouse on a blue pond","drawing":"a155d7a5"}]}
 {"name":"north-star","tries":[{"seen":"a bright shining star","drawing":"c4c572d5"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"nose-clip","tries":[{"seen":"goggles and a small orange crab or helmet","drawing":"699c8c72"}]}
 {"name":"note-card","tries":[{"seen":"a paper sheet with lines and a pen","drawing":"228aa78b"}]}
@@ -1029,7 +1029,7 @@
 {"name":"punch-card","tries":[{"seen":"a cream-coloured keyboard","drawing":"7034488c"}]}
 {"name":"putty","tries":[{"seen":"an orange fox lying down next to a bucket","drawing":"da20eb9e"},{"seen":"a pink balloon pump with a blue bucket","drawing":"7357bbde"}]}
 {"name":"pyramid-shape","tries":[{"seen":"a pyramid","drawing":"bba5a612"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
-{"name":"python","tries":[{"seen":"a duck in a basket","drawing":"4c70e5d1"},{"seen":"a snake","drawing":"fb82a385"}]}
+{"name":"python-snake","tries":[{"seen":"a duck in a basket","drawing":"4c70e5d1"},{"seen":"a snake","drawing":"fb82a385"}]}
 {"name":"quadrat","tries":[{"seen":"a framed green garden plot or picture with grass","drawing":"c655c408"}]}
 {"name":"quantum-computer","tries":[{"seen":"not sure, a yellow tower or lantern with windows","drawing":"4871ce9e"}]}
 {"name":"quaver","tries":[{"seen":"a music note","drawing":"d6ad87a9"},{"seen":"a music note","drawing":"bd8f4f52"}]}

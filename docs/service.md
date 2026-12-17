@@ -1575,7 +1575,12 @@ on screen (a thing standing for something it is not, something that cannot be ma
 of something the place shows, a person shown as someone they are not, a bubble for nothing), with
 the least change that puts it right, and hands back every other scene's picture as it was: never
 a stage turned into a card, and never a near thing put in for one the reel has no picture of
-(that goes in its `wishes`). It changes pictures only, never a word, so the recording stands; a
+(that goes in its `wishes`). One fault it always mends: a thing with the right word but the wrong
+kind of picture for its scene (a siren's blue light in a reel on why the sky is blue, a traffic
+light for a sunset's red light), which it swaps for a thing that shows what the scene means, or
+else a plain card: it names what the scene means ("blue light ray"), and the reel is handed the
+picture bank's picture of that if there is one, or a card with its label (`handedPictures`;
+`filled` in `service/makers.mjs` is the bank's `fill`), and the words go in its `wishes`. It changes pictures only, never a word, so the recording stands; a
 mended picture that would not play is dropped, and the scene keeps its own. Whatever goes wrong,
 the reel goes on as it was. Each look is logged as `critic:` with what it took.
 

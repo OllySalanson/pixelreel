@@ -16,7 +16,7 @@
 {"name":"cymbals","says":"a pair of cymbals","words":["cymbal"]}
 {"name":"metronome","says":"a metronome","words":[]}
 {"name":"music-stand","says":"a music stand","words":[]}
-{"name":"record","says":"a vinyl record","words":["vinyl","vinyl record","lp","gramophone record","phonograph record","phonograph recording","music album"]}
+{"name":"vinyl-record","says":"a vinyl record","words":["vinyl","lp","gramophone record","phonograph record","phonograph recording","music album"]}
 {"name":"sheet-music","says":"a sheet of music","words":["music score","music sheet","musical score"]}
 {"name":"treble-clef","says":"a treble clef","words":["g clef"]}
 {"name":"crotchet","says":"a crotchet, a single music note","words":["quarter note","music note","single note","musical note","musical notes"]}
@@ -65,7 +65,7 @@
 {"name":"taiko-drum","says":"a Japanese taiko drum on its stand","words":["taiko","japanese drum"]}
 {"name":"dhol","says":"a dhol, a two-headed drum on a strap","words":["dhol drum","bhangra drum"]}
 {"name":"singing-bowl","says":"a singing bowl with its striker","words":["tibetan bowl","himalayan bowl"]}
-{"name":"pipe-organ","says":"a pipe organ","words":["church organ","organ"]}
+{"name":"pipe-organ","says":"a pipe organ","words":["church organ"]}
 {"name":"drumsticks","says":"a pair of drumsticks","words":[]}
 {"name":"violin-bow","says":"a violin bow","words":[]}
 {"name":"guitar-pick","says":"a guitar pick","words":["plectrum"]}
@@ -78,7 +78,7 @@
 {"name":"mixing-desk","says":"a sound mixing desk","words":["sound desk","mixing console","dj mixer","dj mixing desk","disc jockey mixer"]}
 {"name":"dj-decks","says":"a set of DJ decks","words":["turntables","dj turntables"]}
 {"name":"music-box","says":"a music box with its handle","words":["musical box"]}
-{"name":"guitar-amp","says":"a guitar amplifier","words":["amplifier","amp"]}
+{"name":"guitar-amp","says":"a guitar amplifier","words":["amplifier"]}
 {"name":"puppet-theatre","says":"a puppet theatre booth","words":["puppet show","puppet booth","puppet theater"]}
 {"name":"shadow-puppet","says":"a shadow puppet on a stick","words":[]}
 {"name":"cinema-3d-glasses","says":"a pair of red and blue 3D glasses","words":["red and blue glasses","three d glasses"]}
@@ -123,7 +123,7 @@
 {"name":"lighting-desk","says":"a desk of sliders and buttons that works stage lights","words":["lighting board","lighting console","light board"]}
 {"name":"marimba","says":"a row of wooden bars over tubes, hit with mallets","words":[]}
 {"name":"microphone-stand","says":"a microphone on a tall stand","words":["mic stand","mike stand"]}
-{"name":"music-stave","says":"some five straight lines that music notes are written on","words":["stave","staff","musical stave","musical staff","music staff"]}
+{"name":"music-stave","says":"some five straight lines that music notes are written on","words":["stave","musical stave","musical staff","music staff"]}
 {"name":"oboe","says":"a long black woodwind pipe with silver keys","words":[]}
 {"name":"organ-pipe","says":"a tall metal tube with a slot that sounds a note in an organ","words":["pipe organ pipe"]}
 {"name":"oud","says":"a pear-shaped wooden string instrument with a short bent neck","words":["ud","arabic lute"]}
@@ -135,7 +135,7 @@
 {"name":"shofar","says":"a curly ram's horn that is blown like a trumpet","words":["ram horn trumpet"]}
 {"name":"song-sheet","says":"a page of song words with music notes","words":["lyric sheet"]}
 {"name":"sousaphone","says":"a huge brass horn that wraps around the player","words":[]}
-{"name":"stage","says":"a wooden stage with red curtains","words":["theatre stage"]}
+{"name":"theatre-stage","says":"a wooden stage with red curtains","words":[]}
 {"name":"studio-light","says":"a bright lamp on a tall stand for taking photos","words":["photo light","studio lamp","photography light"]}
 {"name":"synthesiser","says":"an electronic keyboard covered in knobs and sliders","words":["synthesizer","synth"]}
 {"name":"tightrope","says":"a thin rope stretched high between two posts","words":["high wire"]}

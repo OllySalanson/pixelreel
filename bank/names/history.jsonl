@@ -56,7 +56,7 @@
 {"name":"shaduf","says":"a shaduf lifting water","words":["shadoof"]}
 {"name":"arrowhead","says":"a flint arrowhead","words":["flint arrowhead"]}
 {"name":"roundhouse","says":"an Iron Age roundhouse","words":["iron age house","celtic roundhouse"]}
-{"name":"cartwheel","says":"an old wooden cart wheel","words":["wooden wheel","wagon wheel"]}
+{"name":"wooden-cart-wheel","says":"an old wooden cart wheel","words":["wooden wheel","wagon wheel"]}
 {"name":"clay-pot","says":"an ancient clay pot","words":["earthenware pot","ancient pot","clayware","clay jar","earthenware jar"]}
 {"name":"clay-tablet","says":"a clay tablet of early writing","words":["cuneiform tablet","cuneiform"]}
 {"name":"greek-helmet","says":"an ancient Greek helmet with a crest","words":["spartan helmet","hoplite helmet","corinthian helmet"]}
@@ -71,7 +71,7 @@
 {"name":"lance","says":"a jousting lance","words":[]}
 {"name":"crossbow","says":"a crossbow","words":[]}
 {"name":"coat-of-arms","says":"a coat of arms","words":["heraldic shield","family crest","crest","club crest"]}
-{"name":"stocks","says":"a set of wooden stocks","words":["pillory"]}
+{"name":"wooden-stocks","says":"a set of wooden stocks","words":["pillory"]}
 {"name":"shackles","says":"a pair of iron shackles","words":["manacles","leg irons","fetters"]}
 {"name":"plague-doctor-mask","says":"a plague doctor's beaked mask","words":["plague mask","plague doctor"]}
 {"name":"wax-seal","says":"a wax seal","words":["sealing wax"]}
@@ -127,7 +127,7 @@
 {"name":"burial-mound","says":"a grassy hump of earth with a grave inside","words":["tumulus"]}
 {"name":"cannonball","says":"a heavy black iron ball fired from a cannon","words":[]}
 {"name":"clay-furnace","says":"a chimney-shaped clay oven with fire glowing inside","words":["clay smelting furnace","bloomery"]}
-{"name":"club","says":"a thick wooden stick that is fat and knobbly at one end","words":["wooden club","cudgel","wood club"]}
+{"name":"wooden-club","says":"a thick wooden stick that is fat and knobbly at one end","words":["cudgel","wood club"]}
 {"name":"coffin","says":"a long wooden box for burying someone","words":["casket"]}
 {"name":"colonial-dress","says":"a long old-time dress with a full skirt, apron and white cap","words":[]}
 {"name":"counting-stone","says":"some small smooth pebbles set out in rows for counting","words":["counting pebble"]}

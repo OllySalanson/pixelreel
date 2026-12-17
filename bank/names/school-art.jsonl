@@ -1,5 +1,5 @@
 {"name":"ruler","says":"a ruler marked along one edge","words":["measuring ruler","straight edge","school ruler","measuring stick","straight ruler","plastic ruler"]}
-{"name":"eraser","says":"a pencil rubber","words":["rubber","pencil rubber","pencil eraser","rubber eraser"]}
+{"name":"eraser","says":"a pencil rubber","words":["pencil rubber","pencil eraser","rubber eraser"]}
 {"name":"pencil-case","says":"a zipped pencil case","words":["pencil pouch","pencil bag","pencil tin","pencil box"]}
 {"name":"notebook","says":"a spiral-bound notebook","words":["exercise book","jotter","notepad","writing book","notebook with decorative cover","order pad","spiral notepad"]}
 {"name":"pen","says":"a ballpoint pen","words":["ballpoint pen","ball pen","ballpoint","click pen","red pen","black pen"]}
@@ -18,7 +18,7 @@
 {"name":"palette","says":"a painter's palette with blobs of paint","words":["paint palette","artists palette","painters palette","colour palette","artist palette","ink palette"]}
 {"name":"easel","says":"a wooden easel","words":["painters easel","artists easel","painting stand","painting easel"]}
 {"name":"canvas","says":"a blank canvas stretched on a frame","words":["blank canvas","painters canvas","stretched canvas","art canvas"]}
-{"name":"painting","says":"a painting in a gold frame","words":["framed painting","artwork","work of art","oil painting","picture","image","images","picture print"]}
+{"name":"painting","says":"a painting in a gold frame","words":["framed painting","artwork","work of art","oil painting","picture print"]}
 {"name":"sculpture","says":"an abstract sculpture on a base","words":["carving","modern sculpture","abstract sculpture","art sculpture","sculpture with hole"]}
 {"name":"camera-tripod","says":"a camera on a three-legged tripod","words":["tripod","camera stand","camera on a tripod"]}
 {"name":"photo","says":"a printed photograph with a white border","words":["photograph","snapshot","snap","photo print"]}
@@ -40,11 +40,11 @@
 {"name":"textbook","says":"a closed school textbook","words":["school book","course book","study book"]}
 {"name":"dictionary","says":"a thick dictionary with thumb tabs","words":["word book","big dictionary","english dictionary"]}
 {"name":"picture-book","says":"a children's picture book with a bright cover","words":["storybook","childrens book","bedtime story book"]}
-{"name":"exam-paper","says":"an exam paper with questions and answer lines","words":["test paper","exam","test","test sheet","question paper"]}
+{"name":"exam-paper","says":"an exam paper with questions and answer lines","words":["test paper","exam","test sheet","question paper"]}
 {"name":"school-report","says":"a school report","words":["report card","report","grades","end of term report","test report","report sheet"]}
 {"name":"school-timetable","says":"a school timetable: a grid of lessons for the week","words":["class timetable","lesson timetable","class schedule","weekly timetable"]}
 {"name":"flashcards","says":"a few revision flashcards","words":["revision cards","cue cards","index cards","flashcard"]}
-{"name":"revision-notes","says":"a page of notes with highlighted lines and a sticky tab","words":["study notes","class notes","notes","lecture notes","memo","note"]}
+{"name":"revision-notes","says":"a page of notes with highlighted lines and a sticky tab","words":["study notes","class notes","lecture notes","memo"]}
 {"name":"school-desk","says":"a school desk with its chair","words":["pupils desk","classroom desk","desk and chair","student desk"]}
 {"name":"lunchbox","says":"a lunchbox with a sandwich and an apple inside","words":["packed lunch","sandwich box","packed lunch box"]}
 {"name":"locker","says":"a tall metal locker","words":["school locker","staff locker","gym locker","lockers","storage locker"]}
@@ -53,7 +53,7 @@
 {"name":"mortarboard","says":"a graduation cap with a tassel","words":["graduation cap","graduation hat","academic cap","graduate cap","square academic cap"]}
 {"name":"graduation-gown","says":"a graduation gown","words":["academic gown","graduation robe","academic robe"]}
 {"name":"protractor","says":"a protractor for measuring angles","words":["angle measurer","half circle protractor"]}
-{"name":"drawing-compass","says":"a pair of compasses for drawing circles","words":["pair of compasses","compasses","geometry compass","circle compass"]}
+{"name":"drawing-compass","says":"a pair of compasses for drawing circles","words":["pair of compasses","geometry compass","circle compass"]}
 {"name":"set-square","says":"a set square","words":["triangle ruler","drawing triangle","triangular ruler"]}
 {"name":"board-rubber","says":"a felt board rubber for wiping a blackboard","words":["board eraser","blackboard eraser","chalk duster","whiteboard eraser","board wiper"]}
 {"name":"interactive-whiteboard","says":"a classroom touch screen board on a wall","words":["digital whiteboard","touch screen board","classroom screen","electronic whiteboard"]}

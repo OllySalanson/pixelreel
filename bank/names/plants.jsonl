@@ -100,7 +100,7 @@
 {"name":"cocoa-tree","says":"a cocoa tree with its pods","words":["cacao tree"]}
 {"name":"banana-plant","says":"a banana plant","words":["banana tree"]}
 {"name":"rubber-tree","says":"a rubber tree being tapped","words":[]}
-{"name":"crop-field","says":"a field of young crops in rows","words":["field","ploughed field","farm field"]}
+{"name":"crop-field","says":"a field of young crops in rows","words":["ploughed field","farm field"]}
 {"name":"haystack","says":"a haystack","words":["hayrick"]}
 {"name":"baobab","says":"a baobab tree","words":["baobab tree"]}
 {"name":"acacia-tree","says":"a flat-topped acacia tree","words":["acacia","savanna tree","thorn tree"]}

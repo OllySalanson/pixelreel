@@ -5,7 +5,7 @@
 {"name":"motorbike","says":"a motorbike","words":["motorcycle"]}
 {"name":"helicopter","says":"a helicopter","words":["chopper"]}
 {"name":"boat","says":"a small boat","words":["watercraft","small boat"]}
-{"name":"ship","says":"a big ship","words":["vessel"]}
+{"name":"ship","says":"a big ship","words":[]}
 {"name":"wheel","says":"a car wheel","words":["car wheel","wheels"]}
 {"name":"tyre","says":"a tyre","words":["tire","car tyre","tyres","rubber tyre"]}
 {"name":"engine","says":"a car engine","words":["car engine","petrol engine","combustion engine"]}
@@ -60,7 +60,7 @@
 {"name":"quad-bike","says":"a quad bike","words":["quad","atv"]}
 {"name":"snowmobile","says":"a snowmobile","words":["snow scooter"]}
 {"name":"driverless-car","says":"a driverless car","words":["self driving car","autonomous car","robotaxi"]}
-{"name":"army-tank","says":"an army tank","words":["military tank","battle tank","tank","great war tank"]}
+{"name":"army-tank","says":"an army tank","words":["military tank","battle tank","great war tank"]}
 {"name":"electric-scooter","says":"an electric scooter","words":["e scooter","scooter electric"]}
 {"name":"electric-bike","says":"an electric bike","words":["e bike"]}
 {"name":"tandem","says":"a tandem bike for two","words":["tandem bicycle","bicycle made for two"]}
@@ -137,10 +137,10 @@
 {"name":"jump-leads","says":"a pair of jump leads","words":["jumper cables","jump cables"]}
 {"name":"dipstick","says":"an engine oil dipstick","words":["oil dipstick"]}
 {"name":"engine-oil","says":"a bottle of engine oil","words":["motor oil","oil bottle"]}
-{"name":"petrol-can","says":"a petrol can","words":["jerry can","fuel can","gas can","fuel"]}
-{"name":"caterpillar-track","says":"a caterpillar track","words":["tank track","crawler track","tracks"]}
+{"name":"petrol-can","says":"a petrol can","words":["jerry can","fuel can","gas can"]}
+{"name":"caterpillar-track","says":"a caterpillar track","words":["tank track","crawler track"]}
 {"name":"crash-test-dummy","says":"a crash test dummy","words":["crash dummy"]}
-{"name":"blue-light","says":"a flashing blue emergency light","words":["emergency light","siren","flashing light","police light","police car light"]}
+{"name":"emergency-blue-light","says":"a flashing blue emergency light","words":["emergency light","siren","flashing light","police light","police car light"]}
 {"name":"bike-wheel","says":"a bicycle wheel with spokes","words":["bicycle wheel","spoked wheel"]}
 {"name":"bike-chain","says":"a bicycle chain","words":["bicycle chain"]}
 {"name":"bike-pedal","says":"a bicycle pedal","words":["pedal","pedals","bicycle pedal","control pedal"]}
@@ -188,14 +188,14 @@
 {"name":"convertible-car","says":"a car with its roof folded down","words":["convertible","cabriolet"]}
 {"name":"crankshaft","says":"a zigzag metal rod that turns round inside an engine","words":[]}
 {"name":"crashed-car","says":"a car with a crumpled front, broken glass and a puff of smoke","words":["car crash","wrecked car","car wreck","smashed car"]}
-{"name":"dashboard","says":"a car's front panel with round dials and a steering wheel","words":["dash","instrument panel","fascia"]}
+{"name":"car-dashboard","says":"a car's front panel with round dials and a steering wheel","words":["dash","instrument panel","fascia"]}
 {"name":"dirt-bike","says":"a motorbike with knobbly tyres and high mudguards","words":["scrambler bike","motocross bike"]}
 {"name":"electric-train","says":"a train that takes power from wires overhead","words":["electric locomotive"]}
 {"name":"estate-car","says":"a long car with a big boot space at the back","words":["station wagon"]}
 {"name":"fireboat","says":"a red boat spraying jets of water","words":[]}
 {"name":"flatbed-lorry","says":"a lorry with a flat open back","words":["flatbed","flatbed truck"]}
 {"name":"flying-car","says":"a car with wings flying in the sky","words":["hover car","air car"]}
-{"name":"gearbox","says":"a metal case with toothed cogs inside and a gear stick on top","words":["transmission"]}
+{"name":"gearbox","says":"a metal case with toothed cogs inside and a gear stick on top","words":[]}
 {"name":"guards-van","says":"the little railway carriage at the end of a goods train","words":["cabin car","caboose","brake van"]}
 {"name":"handcart","says":"a small cart pushed or pulled by hand","words":["pushcart"]}
 {"name":"hanging-railway","says":"a train hanging underneath a rail up high","words":["suspension railway"]}

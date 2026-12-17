@@ -49,7 +49,7 @@
 {"name":"underfloor-heating","says":"a floor cut away to show its heating pipes","words":["floor heating","underfloor pipes","heated floor"]}
 {"name":"air-conditioner","says":"an air conditioner on a wall blowing cool air","words":["air conditioning unit","air con","ac unit"]}
 {"name":"extractor-fan","says":"an extractor fan in a wall","words":["bathroom fan","ventilation fan","vent fan","extraction fan"]}
-{"name":"air-vent","says":"an air vent grille","words":["vent","wall vent","ventilation grille","air brick","trickle vent"]}
+{"name":"air-vent","says":"an air vent grille","words":["wall vent","ventilation grille","air brick","trickle vent"]}
 {"name":"boiler-flue","says":"a boiler flue through a wall with a plume of steam","words":["flue","flue pipe","boiler vent","boiler exhaust"]}
 {"name":"filling-loop","says":"a boiler filling loop: a braided hose with two small taps","words":["boiler filling loop","top up loop","filling hose"]}
 {"name":"condensate-pipe","says":"a white plastic boiler pipe on an outside wall, frozen at the end","words":["boiler condensate pipe","frozen condensate pipe","boiler waste pipe"]}

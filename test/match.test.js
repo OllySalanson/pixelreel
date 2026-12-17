@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { askOf, createMatcher, LIBRARY, MATCH, matchedIn, MOST, nameWords, shortlist } from '../service/match.mjs';
+import { askOf, createMatcher, LIBRARY, MATCH, matchedIn, MOST, nameWords, scenesOf, shortlist } from '../service/match.mjs';
 
 const picture = (name, says, words = []) => ({ name, says, words });
 const PICTURES = [
@@ -166,6 +166,15 @@ describe('the pictures each thing is shown beside', () => {
     assert.deepEqual(seen[0].map((thing) => [thing.name, thing.pictures.map((picture) => picture.name)]), [['wyvern', ['dragon']], ['flying-bee', ['bee', 'fly', 'wasp']]]);
     assert.equal(looked.cents, 0.3);
     assert.deepEqual([...looked.standIns], [['wyvern', 'dragon']]);
+  });
+
+  it('are shown beside what Peter says in its scene, and so is a thing a move sends, which has no label', () => {
+    const sky = { scenes: [
+      { title: 'Why blue wins', say: 'Blue light has a short, choppy wave, so the air knocks it about in every direction.', picture: { type: 'stage', things: [{ id: 'a', is: 'cloud', label: 'Air' }], moves: [{ do: 'send', what: 'blue-light', from: 'a', to: 'a' }] } },
+      { title: 'Later', say: 'Again.', picture: { type: 'stage', things: [{ id: 'b', is: 'blue-light', label: 'Blue' }], moves: [] } }
+    ] };
+    assert.deepEqual(scenesOf(sky, ['blue-light', 'red-light']), { 'blue-light': 'in a scene called Why blue wins, where Peter says "Blue light has a short, choppy wave, so the air knocks it about in every direction."' });
+    assert.match(MATCH, /the blue light of the sky is not a police car's flashing blue light; red light from the Sun is not a traffic light on red/);
   });
 
   it('are those named in its own words alone with no picker, or one that picked nothing', async () => {

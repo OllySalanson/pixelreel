@@ -46,6 +46,45 @@ has found nothing: "the Brazilian flag" and "Brazil's flag" are both Brazil's fl
 
     npm run bank -- find "tea bags" honeybee wasp
 
+### Words with two meanings
+
+The bank hands over a picture by its name alone, before the picker or the look ever see the
+scene, so a name that means two things hands the wrong kind of thing to a reel that means the
+other. On 17 Dec 2026 a reel on why the sky is blue asked for "blue light" and got a police
+car's flashing light, and "red light" a traffic light on red. So those words find nothing any
+more, and the pictures were renamed to say what they show: `emergency-blue-light`,
+`red-traffic-light`. A reel that means blue light itself now gets a plain card that says
+"Blue light" (or a fair picture, as below) and asks for one on the list of pictures wanted.
+
+`bank/two-meanings.jsonl` holds every such word, one a line: `{ "words", "picture", "other",
+"was"? }`, the words, the picture they used to find, what else they mean, and, where the words
+were the picture's own name, that name (`readTwoMeanings` in `service/bank.mjs`).
+
+- Nothing is found by them, whatever claims them (`createBank`), and no picture is taken
+  under them, so a picture kept in the store under such a name never comes back (`keptBank`).
+- `npm run bank -- check` fails if a name or word on the lists is one of them again, and
+  `list` turns one away, saying what else it means.
+- The bank's tools follow a name that `was` to the name now wherever they keep names written
+  before it changed: `tried.jsonl`, `flags.jsonl`, a tray drawn to an older brief, `gave-up`.
+  A reel made before keeps working: it carries its pictures in its own `drawings`, under the
+  name it gave them.
+- `find` says what such words no longer find, and why.
+
+Renaming alone is not enough: on the same reel, Claude Haiku picked the siren for "blue
+light" and Claude Sonnet, shown no scene for it (a move sent it, and only things that stand
+were described), called it the same thing. So Sonnet is told the light of the sky is not a
+police car's (`MATCH` in `service/match.mjs`), and shown what Peter says over every thing it
+judges, and the critic swaps any that still gets through.
+
+The first lot (31 names renamed, 82 words dropped) came from three passes of Claude Opus on
+the owner's Claude login over every name and every short word, each kept by hand only where explainers
+often mean the other thing and the picture would teach something wrong (lights, waves,
+X-rays, "spring", "stage", "ray", "beam", "ice", "file"). A name whose other meaning is rare
+in an explainer, such as "mouse" or "orange", keeps its picture: the critic looks at every
+reel's frames and swaps a thing of the wrong kind for its scene (docs/service.md, "The
+critic"). Add to the list by hand, with the rename in the lists, `tried.jsonl` and the
+pictures in the same change, and `npm run bank -- check` clean.
+
 ## How a reel gets its pictures
 
 Whoever writes a reel (Claude in a chat through `make_reel`, or the website's writer) names
@@ -112,7 +151,8 @@ is drawn only when the owner says so (below). In three steps (`matchedIn` in `se
    tokens, the same for every reel and kept to hand for an hour) and the reel's things, and
    picks up to five that might stand in for each, the most specific first (the warship for a
    navy boat), choosing even when unsure (`service/picker.mjs`).
-3. **Careful**: Claude Sonnet is shown each thing, its label and scene, and the pictures both
+3. **Careful**: Claude Sonnet is shown each thing, its label and scene (its title and the
+   start of what Peter says, for a thing a move sends too, which has no label), and the pictures both
    steps found, each with what it shows, and says which, if any, shows that same thing, and
    else which, if any, is a fair picture of it: one a viewer takes for that thing under its
    label without a second look, and learns nothing wrong from. A thing that only shares a word
@@ -166,7 +206,11 @@ week's use, the time, and about how many would be known at the first go (`DRAWIN
 `service/wanted.mjs`, from the bank's lots of December 2026: a lot of 40 to 50 names, drawn,
 looked at blind, the misses drawn once more, used 1 to 3% of a week's use, took half an hour
 to 45 minutes, and about half went in). `--json` says the same as data. It is a report for
-the owner: nothing draws the list by itself, nightly or otherwise. What the owner says
+the owner: nothing draws the list by itself, nightly or otherwise.
+The pictures asked for by hand, for a reason no count shows, head it, each with why:
+`bank/asked.jsonl`, one a line, `{ "name", "says", "why", "day" }` (`readAsked` in
+`service/wanted.mjs`), such as a ray of blue light from the Sun for the reel that showed a
+siren. What the owner says
 yes to is drawn the bank's own way (How a picture gets in, below), and each name drawn is
 there for every reel after.
 

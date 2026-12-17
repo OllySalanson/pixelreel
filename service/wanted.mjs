@@ -6,7 +6,12 @@
 // without its name, and is there for every reel after.
 //
 // It is one small file in the store, beside the pictures the service drew (bank/drawn) and
-// never among the reels: a name and its counts, never anything of the reel that asked.
+// never among the reels: a name and its counts, never anything of the reel that asked. Beside
+// it, the pictures asked for by hand, for a reason no count shows (bank/asked.jsonl in this
+// repository, readAsked), head the report: a siren the bank handed a reel for the blue light of
+// the sky asks for a picture of blue light itself, though no reel asked for one by name.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /** Where the list is kept in the store. */
 export const WANTED = 'bank/wanted.json';
@@ -19,6 +24,21 @@ export const WANTED = 'bank/wanted.json';
  * names were known and went in. Each figure is per name.
  */
 export const DRAWING = { weekly: [0.0003, 0.0006], minutes: [0.6, 0.9], known: 0.5, lot: 50 };
+
+/** The file of pictures asked for by hand, in the bank's folder (bank/). */
+export const ASKED = 'asked.jsonl';
+
+/**
+ * The pictures asked for by hand, from the file ASKED in the bank's folder `dir`: [{ name, says,
+ * why, day }], each a name the bank should have a picture of, what it shows, why it is wanted and
+ * the day it was asked for. Lines that are not such are left out; none if there is no file.
+ */
+export function readAsked(dir) {
+  const file = join(dir, ASKED);
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8').split('\n').filter((line) => line.trim()).map((line) => { try { return JSON.parse(line); } catch { return null; } })
+    .filter((line) => line && nameOk(line.name) && ['says', 'why', 'day'].every((key) => typeof line[key] === 'string' && line[key].trim()));
+}
 
 /** A name as the list keeps it. */
 const nameOk = (name) => typeof name === 'string' && /^[a-z0-9][a-z0-9-]{0,59}$/.test(name);
@@ -67,17 +87,20 @@ export function wantedList(store, { now = () => Date.now(), log = () => {} } = {
  * asked, first, last, as, place }], drawn, estimate }. A name `has(name)` says has a picture
  * now (the bank's, since it was noted) is left out and counted in `drawn`. `estimate` says what
  * drawing the rest would take (DRAWING): { names, weekly: [low, high], minutes:
- * [low, high], known }, places counted as things.
+ * [low, high], known }, places counted as things. The names `asked` for by hand (readAsked) come
+ * first, each with `why` and what it `says`, and with what reels asked for it too, if any did.
  */
-export function wantedReport(list, { has = () => false } = {}) {
-  const names = [];
+export function wantedReport(list, { has = () => false, asked = [] } = {}) {
+  const names = [], byHand = new Map(asked.map((one) => [one.name, one]));
   let drawn = 0;
-  for (const [name, entry] of Object.entries(list ?? {})) {
+  const entries = { ...Object.fromEntries(asked.map((one) => [one.name, { asked: 0, first: one.day, last: one.day }])), ...(list ?? {}) };
+  for (const [name, entry] of Object.entries(entries)) {
     if (!nameOk(name) || !entry || typeof entry !== 'object') continue;
     if (has(name, entry)) { drawn += 1; continue; }
-    names.push({ name, asked: Number(entry.asked) || 0, first: entry.first ?? null, last: entry.last ?? null, as: entry.as ?? null, place: entry.place === true });
+    const hand = byHand.get(name);
+    names.push({ name, asked: Number(entry.asked) || 0, first: entry.first ?? null, last: entry.last ?? null, as: entry.as ?? null, place: entry.place === true, ...(hand ? { says: hand.says, why: hand.why } : {}) });
   }
-  names.sort((a, b) => b.asked - a.asked || String(b.last).localeCompare(String(a.last)) || a.name.localeCompare(b.name));
+  names.sort((a, b) => Number(Boolean(b.why)) - Number(Boolean(a.why)) || b.asked - a.asked || String(b.last).localeCompare(String(a.last)) || a.name.localeCompare(b.name));
   const n = names.length, upTo = (x, by) => Math.ceil(x / by) * by;
   const estimate = {
     names: n,
@@ -90,7 +113,9 @@ export function wantedReport(list, { has = () => false } = {}) {
 
 /** The report (wantedReport) in words, one name a line, then what drawing them would take. */
 export function wantedInWords({ names, drawn, estimate }) {
-  const lines = names.map(({ name, asked, last, as, place }) => `${String(asked).padStart(4)}  ${name}${place ? ' (a place), a plain stage meanwhile' : as ? `, shown as ${as} meanwhile` : ', a plain card meanwhile'}, last asked ${last}`);
+  const lines = names.map(({ name, asked, last, as, place, says, why }) => (why
+    ? `${String(asked).padStart(4)}  ${name} (${says}), asked for by hand on ${last}: ${why}`
+    : `${String(asked).padStart(4)}  ${name}${place ? ' (a place), a plain stage meanwhile' : as ? `, shown as ${as} meanwhile` : ', a plain card meanwhile'}, last asked ${last}`));
   if (!names.length) lines.push('Nothing is wanted: no reel has asked for a picture the bank lacks, or every one has been drawn since.');
   else {
     const { weekly, minutes, known } = estimate, time = (m) => (m >= 90 ? `${Math.round(m / 6) / 10} hours` : `${m} minutes`);

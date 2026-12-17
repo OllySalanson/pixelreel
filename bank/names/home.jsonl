@@ -14,7 +14,7 @@
 {"name":"mop","says":"a mop","words":["floor mop"]}
 {"name":"bucket","says":"a bucket","words":["pail","mop bucket","metal bucket"]}
 {"name":"broom","says":"a broom","words":["sweeping brush","yard brush"]}
-{"name":"vacuum-cleaner","says":"a vacuum cleaner","words":["vacuum","upright vacuum","hoover vacuum"]}
+{"name":"vacuum-cleaner","says":"a vacuum cleaner","words":["upright vacuum","hoover vacuum"]}
 {"name":"wheelie-bin","says":"a wheelie bin","words":["wheely bin","wheeled bin","outside bin","bin cart"]}
 {"name":"fence","says":"a garden fence","words":["garden fence","fence panel","wooden fence","picket fence","spiked fence","split rail fence","stakes fence","border fence"]}
 {"name":"gate","says":"a garden gate","words":["garden gate","front gate"]}
@@ -50,7 +50,7 @@
 {"name":"nail-varnish","says":"a bottle of nail varnish","words":["nail polish","nail lacquer"]}
 {"name":"dustpan-and-brush","says":"a dustpan and brush","words":["dustpan"]}
 {"name":"duster","says":"a feather duster","words":["feather duster"]}
-{"name":"cleaning-cloth","says":"a cleaning cloth","words":["cloth","rag","wiping cloth","clothing","clothes","oily rag","beggars rags","rags"]}
+{"name":"cleaning-cloth","says":"a cleaning cloth","words":["cloth","rag","wiping cloth","oily rag","beggars rags","rags"]}
 {"name":"spray-bottle","says":"a spray bottle of cleaner","words":["cleaning spray","spray cleaner","trigger spray","atomiser","atomizer","cleaning products","cleanser","cleansing agent"]}
 {"name":"bleach-bottle","says":"a bottle of bleach","words":["bleach","bottle of bleach"]}
 {"name":"scrubbing-brush","says":"a scrubbing brush","words":["scrub brush"]}
@@ -66,7 +66,7 @@
 {"name":"clothes-peg","says":"a clothes peg","words":["peg","clothespin"]}
 {"name":"clothes-airer","says":"a clothes airer","words":["clothes horse","drying rack","airer"]}
 {"name":"tumble-dryer","says":"a tumble dryer","words":["dryer","clothes dryer","tumble drier"]}
-{"name":"iron","says":"an iron for pressing clothes","words":["clothes iron","steam iron","smoothing iron"]}
+{"name":"clothes-iron","says":"an iron for pressing clothes","words":["steam iron","smoothing iron"]}
 {"name":"ironing-board","says":"an ironing board","words":[]}
 {"name":"washing-powder","says":"a box of washing powder","words":["laundry detergent","soap powder","detergent"]}
 {"name":"coat-hanger","says":"a coat hanger","words":["hanger","clothes hanger","dress hanger"]}
@@ -97,7 +97,7 @@
 {"name":"storage-box","says":"a plastic storage box with a lid","words":["storage tub","plastic box","storage crate"]}
 {"name":"grandfather-clock","says":"a grandfather clock","words":["longcase clock","tall clock"]}
 {"name":"fireplace","says":"a fireplace","words":["hearth","open fire"]}
-{"name":"window-blind","says":"a window blind","words":["blind","roller blind","venetian blind","window shade"]}
+{"name":"window-blind","says":"a window blind","words":["roller blind","venetian blind","window shade"]}
 {"name":"carpet","says":"a roll of carpet","words":["roll of carpet","fitted carpet"]}
 {"name":"picture-frame","says":"a picture in a frame","words":["framed picture","photo frame","framed photo","wooden frame","wood frame"]}
 {"name":"vase","says":"a vase","words":["flower vase","column vase","porcelain vase"]}
@@ -125,7 +125,7 @@
 {"name":"fairy-lights","says":"a string of fairy lights","words":["string lights","christmas lights","string of lights"]}
 {"name":"night-light","says":"a night light","words":[]}
 {"name":"strip-light","says":"a strip light","words":["fluorescent tube","tube light","fluorescent light","light tube"]}
-{"name":"match","says":"a match","words":["lit match","match head","match tip"]}
+{"name":"lit-match","says":"a match","words":["match head","match tip"]}
 {"name":"high-chair","says":"a high chair","words":["baby chair","feeding chair"]}
 {"name":"baby-bottle","says":"a baby's bottle","words":["feeding bottle","babys bottle"]}
 {"name":"dummy","says":"a baby's dummy","words":["pacifier","soother"]}
@@ -155,19 +155,19 @@
 {"name":"garden-table","says":"a garden table","words":["patio table","outdoor table"]}
 {"name":"garden-gnome","says":"a garden gnome","words":["gnome","bad gnome"]}
 {"name":"garden-pond","says":"a garden pond","words":["fish pond"]}
-{"name":"flower-bed","says":"a flower bed","words":["border","flower border"]}
+{"name":"flower-bed","says":"a flower bed","words":["flower border"]}
 {"name":"raised-bed","says":"a raised bed for growing vegetables","words":["vegetable bed","raised planter","vegetable patch","veg patch"]}
 {"name":"bird-bath","says":"a bird bath","words":[]}
 {"name":"bird-table","says":"a bird table","words":[]}
 {"name":"bird-feeder","says":"a hanging bird feeder","words":["seed feeder","nut feeder"]}
 {"name":"window-box","says":"a window box of flowers","words":["flower box"]}
 {"name":"hanging-basket","says":"a hanging basket of flowers","words":[]}
-{"name":"trellis","says":"a garden trellis","words":["lattice"]}
+{"name":"trellis","says":"a garden trellis","words":[]}
 {"name":"gutter","says":"a gutter along a roof","words":["guttering","rain gutter"]}
 {"name":"garage-door","says":"a garage door","words":[]}
 {"name":"dog-bed","says":"a dog bed","words":["pet bed","dog basket"]}
 {"name":"pet-bowl","says":"a pet's food bowl","words":["dog bowl","food bowl","pet dish","food dish"]}
-{"name":"dog-lead","says":"a dog lead","words":["leash","dog leash","lead"]}
+{"name":"dog-lead","says":"a dog lead","words":["leash","dog leash"]}
 {"name":"pet-collar","says":"a pet collar","words":["dog collar","cat collar"]}
 {"name":"cat-flap","says":"a cat flap","words":["pet door","cat door"]}
 {"name":"litter-tray","says":"a cat litter tray","words":["litter box","cat litter"]}
@@ -280,7 +280,7 @@
 {"name":"mezuzah","says":"a small slim case fixed at a slant on a doorpost","words":["mezuza"]}
 {"name":"milk-crate","says":"a crate holding bottles of milk","words":[]}
 {"name":"nail-file","says":"a thin rough stick for smoothing fingernails","words":["emery board"]}
-{"name":"packet","says":"a small sealed paper or foil pack","words":[]}
+{"name":"sealed-packet","says":"a small sealed paper or foil pack","words":[]}
 {"name":"paper-bag","says":"a brown bag made of paper","words":["paper bag crumpled","paper bag folded"]}
 {"name":"paper-lantern","says":"a round red paper lantern hanging from a string","words":["asian lantern","red paper lantern","chinese lantern"]}
 {"name":"patio","says":"a paved area with flat stones outside a house","words":[]}

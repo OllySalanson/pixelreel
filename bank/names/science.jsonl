@@ -15,7 +15,7 @@
 {"name":"scales","says":"a pair of balance scales","words":["balance","balance scales","pair of scales","scale unbalanced"]}
 {"name":"pulley","says":"a pulley with its rope","words":["block and tackle","pulley hook"]}
 {"name":"lever","says":"a lever on its pivot","words":[]}
-{"name":"spring","says":"a coiled spring","words":["coil spring","bouncing spring"]}
+{"name":"coiled-spring","says":"a coiled spring","words":["coil spring","bouncing spring"]}
 {"name":"pendulum","says":"a pendulum","words":["pendulum swing"]}
 {"name":"gear-train","says":"a train of gears turning each other","words":["gears","cogs","cogwheels"]}
 {"name":"robot-arm","says":"a robot arm","words":["robotic arm","factory robot","factory arm","mechanical arm"]}
@@ -46,7 +46,7 @@
 {"name":"shadow","says":"a post and its shadow","words":["shadows"]}
 {"name":"sound-wave","says":"a set of sound waves spreading out","words":["vibrations"]}
 {"name":"rising-heat","says":"a set of wavy lines of rising heat","words":["heat","heat lines","hot air rising"]}
-{"name":"nucleus","says":"the nucleus of an atom","words":["atomic nucleus","protons and neutrons"]}
+{"name":"atomic-nucleus","says":"the nucleus of an atom","words":["protons and neutrons"]}
 {"name":"electron","says":"an electron","words":["electrons"]}
 {"name":"water-molecule","says":"a water molecule","words":["molecule of water","water particle"]}
 {"name":"carbon-dioxide-molecule","says":"a carbon dioxide molecule","words":["carbon dioxide","carbon dioxide cloud"]}
@@ -68,7 +68,7 @@
 {"name":"lemon-battery","says":"a lemon wired up as a battery","words":["fruit battery","potato battery"]}
 {"name":"model-volcano","says":"a model volcano fizzing over","words":["baking soda volcano","vinegar volcano","volcano experiment"]}
 {"name":"rusty-nail","says":"a rusty nail","words":["rust"]}
-{"name":"matchstick","says":"a lit match","words":["matches"]}
+{"name":"matchstick","says":"a lit match","words":[]}
 {"name":"crystal-lattice","says":"a grid of atoms in a crystal","words":["atomic lattice","salt crystal structure"]}
 {"name":"splitting-atom","says":"an atom splitting in two","words":["nuclear fission","fission","splitting the atom"]}
 {"name":"methane-molecule","says":"a methane molecule","words":["methane"]}
@@ -105,7 +105,7 @@
 {"name":"neon-sign","says":"a glowing neon sign","words":["neon light","neon tube"]}
 {"name":"bent-straw","says":"a straw that looks bent in a glass of water","words":["straw in a glass"]}
 {"name":"pinhole-camera","says":"a pinhole camera made from a box","words":["camera obscura"]}
-{"name":"colour-mixing","says":"a set of three overlapping circles of coloured light","words":["mixing colours","color mixing"]}
+{"name":"light-colour-mixing","says":"a set of three overlapping circles of coloured light","words":[]}
 {"name":"optical-illusion","says":"a shape that tricks the eye","words":["illusion","impossible triangle"]}
 {"name":"oscilloscope","says":"an oscilloscope showing a wave","words":["scope","wave screen"]}
 {"name":"tin-can-telephone","says":"a telephone made of two tin cans and string","words":["string telephone","tin can phone","cup and string phone"]}

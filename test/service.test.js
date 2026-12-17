@@ -754,7 +754,7 @@ describe('a reel\'s pictures from the picture bank', () => {
     const { reels, asked } = service({}, { matcher });
     const made = await reels.create(bees([{ id: 'f', is: 'Flying bee', spot: 'left', label: 'Busy bee' }, { id: 'w', is: 'plane wing', spot: 'right' }]));
     assert.deepEqual(looks.length, 1, 'one look for the whole reel');
-    assert.deepEqual(looks[0].map((thing) => [thing.name, thing.about]), [['flying-bee', 'Busy bee, in a scene called A bee'], ['plane-wing', 'Plane wing, in a scene called A bee']]);
+    assert.deepEqual(looks[0].map((thing) => [thing.name, thing.about]), [['flying-bee', 'Busy bee, in a scene called A bee, where Peter says "The bee is busy today."'], ['plane-wing', 'Plane wing, in a scene called A bee, where Peter says "The bee is busy today."']]);
     assert.deepEqual(looks[0][0].pictures.map((picture) => picture.name), ['bee'], 'each set beside the pictures named in its own words');
     assert.ok(looks[0][1].pictures.some((picture) => picture.name === 'plane'), 'the library\'s own things among them');
     assert.deepEqual(made.drawing, { names: ['plane-wing'] });

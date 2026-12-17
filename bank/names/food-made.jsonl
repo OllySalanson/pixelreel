@@ -13,7 +13,7 @@
 {"name":"juice-glass","says":"a glass of juice","words":["glass of juice","orange juice","glass of orange juice","glass of purple juice","fruit juice"]}
 {"name":"juice-carton","says":"a carton of juice with a straw","words":["juice box","carton of juice","drink carton","beverage box","juice"]}
 {"name":"tin-of-beans","says":"a tin of baked beans","words":["baked beans","can of beans","tin of baked beans"]}
-{"name":"tin-can","says":"a tin of food","words":["tin","can","tinned food","canned food","food tin","canned","round tin","stacked tins"]}
+{"name":"tin-can","says":"a tin of food","words":["can","tinned food","canned food","food tin","canned","round tin","stacked tins"]}
 {"name":"jam-jar","says":"a jar of jam","words":["jar of jam","jam","pot of jam","mason jar"]}
 {"name":"soup","says":"a bowl of soup","words":["bowl of soup","consomme","steaming bowl"]}
 {"name":"salad","says":"a bowl of salad","words":["bowl of salad","green salad","side salad","salad plate","salad bowl"]}
@@ -62,7 +62,7 @@
 {"name":"milkshake","says":"a milkshake","words":[]}
 {"name":"hot-chocolate","says":"a mug of hot chocolate","words":["cocoa","mug of cocoa","drinking chocolate"]}
 {"name":"takeaway-coffee","says":"a takeaway coffee in a paper cup","words":["coffee to go","paper coffee cup","takeout coffee","disposable cup"]}
-{"name":"ice-cube","says":"an ice cube","words":["ice","cube of ice","ice cubes","melting ice cube"]}
+{"name":"ice-cube","says":"an ice cube","words":["cube of ice","ice cubes","melting ice cube"]}
 {"name":"ice-lolly","says":"an ice lolly","words":["popsicle","ice pop"]}
 {"name":"popcorn","says":"a tub of popcorn","words":["popcorn bag"]}
 {"name":"pretzel","says":"a pretzel","words":[]}

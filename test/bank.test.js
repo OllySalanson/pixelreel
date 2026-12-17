@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
-import { bankName, bankPlaces, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, shrunk, SPELLINGS, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { bankName, bankPlaces, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, SPELLINGS, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { bankCounts, bankFaults, brief, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
@@ -74,6 +74,39 @@ describe('the picture bank\'s lookup', () => {
     const clashing = createBank([{ ...bee(), words: ['wasp'] }, { name: 'wasp', rows: BEE, words: ['bee'] }, { name: 'hornet', rows: BEE, words: ['wasp'] }]);
     assert.deepEqual(clashing.clashes, ['"wasp" is both wasp and bee', '"bee" is both bee and wasp', '"wasp" is both wasp and hornet']);
     assert.equal(clashing.find('wasp').name, 'wasp', 'and a picture keeps its own name');
+  });
+
+  it('finds nothing by words with two meanings, whatever claims them, and takes no picture named by them', () => {
+    // a siren for "blue light" in a reel on why the sky is blue: the bank hands a picture by its name alone
+    const SIREN = { name: 'emergency-blue-light', says: 'a flashing blue emergency light', words: ['police light', 'blue light'], rows: BEE };
+    const sting = { name: 'stingray', says: 'a stingray', words: ['ray'], rows: BEE };
+    const twoMeanings = [{ words: 'blue light', picture: 'emergency-blue-light', other: 'blue light itself', was: 'blue-light' }, { words: 'ray', picture: 'stingray', other: 'a ray of light' }];
+    const barred = createBank([SIREN, sting], [], { twoMeanings });
+    for (const wanted of ['blue light', 'Blue lights', 'blue-light', 'bluelight', 'ray', 'Rays']) assert.equal(barred.find(wanted), null, wanted);
+    assert.equal(barred.find('emergency blue light').name, 'emergency-blue-light');
+    assert.equal(barred.find('police light').name, 'emergency-blue-light');
+    assert.equal(barred.twoMeanings('Blue lights').picture, 'emergency-blue-light');
+    assert.equal(barred.twoMeanings('police light'), null);
+    assert.equal(barred.add({ name: 'blue-light', says: 'blue light', rows: BEE }), false, 'which meaning a picture of it shows, nobody knows');
+    assert.equal(barred.find('blue light'), null);
+    assert.deepEqual(renamedFrom(twoMeanings), new Map([['blue-light', 'emergency-blue-light']]));
+    // without them, a name is found as before
+    assert.equal(createBank([SIREN]).find('blue light').name, 'emergency-blue-light');
+  });
+
+  it('finds no siren or traffic light in this repository\'s bank for the light of the Sun (bank/two-meanings.jsonl)', () => {
+    const bank = createBank();
+    for (const wanted of ['blue light', 'red light', 'green light', 'orange light', 'yellow light', 'ray', 'beam', 'waves', 'x ray', 'microwaves', 'radiation', 'spring']) assert.equal(bank.find(wanted), null, wanted);
+    assert.equal(bank.find('emergency blue light').name, 'emergency-blue-light');
+    assert.equal(bank.find('red traffic light').name, 'red-traffic-light');
+    assert.equal(bank.find('light ray').name, 'light-beam');
+    const listed = new Set(readNames().map((entry) => entry.name));
+    for (const line of readTwoMeanings()) assert.ok(listed.has(line.picture) && !listed.has(line.was), `${line.words}: ${line.picture} is on a list, and ${line.was} on none`);
+    // a reel that names blue light has a plain card that says so, not a siren, until a picture of it is drawn
+    const reel = { format: 'pixelreel/1', title: 'Sky', scenes: [{ title: 'Blue', caption: 'Blue light scatters.', picture: { type: 'stage', place: 'plain', things: [{ id: 'b', is: 'blue light', spot: 'middle' }], moves: [] } }] };
+    const { raw, found, missing } = fill(reel, bank);
+    assert.deepEqual([found, missing], [[], ['blue-light']]);
+    assert.equal(raw.scenes[0].picture.things[0].label, 'Blue light');
   });
 
   it('turns what someone wrote into a name, or says it is not one', () => {
@@ -464,6 +497,15 @@ describe('the bank that grows', () => {
     assert.equal((await another.find('cloths')).name, 'cloth');
   });
 
+  it('never brings back a picture kept under words with two meanings', async () => {
+    const store = new DiskStore(join(dir, 'two'));
+    await store.put('bank/drawn/blue-light.json', JSON.stringify({ name: 'blue-light', says: 'a blue light', rows: BEE, colours: { W: '#ffffff' }, seen: 'a blue light', day: '2026-12-11' }));
+    const kept = keptBank(store, createBank([], [], { twoMeanings: [{ words: 'blue light', picture: 'emergency-blue-light', other: 'blue light itself' }] }), { now });
+    assert.equal(await kept.find('blue light'), null);
+    assert.equal(kept.size, 0);
+    assert.equal(await kept.keep({ name: 'blue-light', says: 'a blue light', rows: BEE, colours: { W: '#ffffff' }, seen: 'a blue light' }), false);
+  });
+
   it('reads a list of what is kept when it wakes, and a picture only when a reel names it, however many are kept', async () => {
     const disk = new DiskStore(join(dir, 'many')), asked = { list: 0, get: [] };
     for (let i = 0; i < 30; i++) await disk.put(`bank/drawn/gadget-${i}.json`, JSON.stringify({ name: `gadget-${i}`, says: `gadget ${i}`, rows: jar().rows, seen: `gadget ${i}`, day: '2026-12-11' }));
@@ -679,6 +721,36 @@ describe('npm run bank', () => {
     const many = listNames({ animals: [{ name: 'ant', says: 'an ant', words: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((l) => `emmet ${l}`) }] }, { dir });
     assert.deepEqual([many.widened, many.dropped], [1, [{ name: 'ant', word: 'emmet h', why: 'a name is found by 8 other words at most' }, { name: 'ant', word: 'emmet i', why: 'a name is found by 8 other words at most' }]]);
     assert.deepEqual(bankFaults(dir), []);
+  });
+
+  it('follows a name changed to say what its picture shows wherever the tools keep names, and never lists words with two meanings again', () => {
+    const dir = fresh('two-meanings');
+    writeFileSync(join(dir, 'names', 'animals.jsonl'), `${JSON.stringify({ name: 'honeybee', says: 'a bee', words: ['worker bee'] })}\n${JSON.stringify({ name: 'ant', says: 'an ant', words: [] })}\n`);
+    writeFileSync(join(dir, 'two-meanings.jsonl'), `${JSON.stringify({ words: 'bee', picture: 'honeybee', other: 'a spelling bee', was: 'bee' })}\n${JSON.stringify({ words: 'worker', picture: 'honeybee', other: 'a person at work' })}\n`);
+    // tried and flagged under the old name, before it changed
+    writeFileSync(join(dir, 'tried.jsonl'), `${JSON.stringify({ name: 'bee', tries: [{ seen: 'a bun', drawing: 'aaaaaaaa' }] })}\n`);
+    assert.deepEqual([...readTried(dir).keys()], ['honeybee']);
+    assert.deepEqual(gaveUp(['bee'], { dir }).noted, ['honeybee']);
+    assert.deepEqual([...leftOut(dir)], ['honeybee']);
+    // a tray drawn to a brief from before is taken under the name now, and passed by either
+    assert.deepEqual(take(trayOf(dir, [bee()]), { dir, pass: ['bee'], by }).taken, ['honeybee']);
+    assert.deepEqual(readPictures(dir).map((p) => p.name), ['honeybee']);
+    assert.equal(flag('bee', { dir }).name, 'honeybee');
+    assert.deepEqual([...readFlags(dir).keys()], ['honeybee']);
+    assert.deepEqual(bankFaults(dir), []);
+    // the words are nobody's, as a name or a word for one
+    const { left, dropped } = listNames({ animals: [{ name: 'bee', says: 'a bee' }, { name: 'wasp', says: 'a wasp', words: ['worker', 'yellowjacket'] }] }, { dir });
+    assert.deepEqual(left, [{ name: 'bee', why: 'it also means a spelling bee: name what the picture shows' }]);
+    assert.deepEqual(dropped, [{ name: 'wasp', word: 'worker', why: 'it also means a person at work: name what the picture shows' }]);
+    // and the faults: a name or word back on a list, the old name listed still, a picture on no list, a broken line
+    writeFileSync(join(dir, 'names', 'food.jsonl'), `${JSON.stringify({ name: 'honey-jar', says: 'a jar of honey', words: ['bee pot', 'worker'] })}\n${JSON.stringify({ name: 'bee', says: 'a bee' })}\n`);
+    writeFileSync(join(dir, 'two-meanings.jsonl'), `${readFileSync(join(dir, 'two-meanings.jsonl'), 'utf8')}${JSON.stringify({ words: 'jar', picture: 'jam-jar', other: 'a jar of anything' })}\n{"words": 3}\n`);
+    const faults = bankFaults(dir);
+    for (const like of [
+      /names\/food: honey-jar: "worker" also means a person at work, so nothing is found by it/, /names\/food: bee: "bee" also means a spelling bee/,
+      /two meanings: bee: bee is on a list of names still, though it was changed to honeybee/, /two meanings: jar: its picture jam-jar is not on a list of names/,
+      /two meanings: 3: a line is \{ "words", "picture", "other", "was"\? \}/
+    ]) assert.ok(faults.some((fault) => like.test(fault)), `${like}\n${faults.join('\n')}`);
   });
 
   it('says everything that is wrong with a bank', () => {

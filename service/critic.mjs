@@ -82,6 +82,7 @@ Your job is to catch what a viewer would notice in the second or two a picture i
 
 A fault is only one of these:
 - a thing that is not what Peter says it is, or stands for something it is not (a spanner for a compressor, a house for a computer, a cross on something that is not wrong);
+- a thing with the right word but the wrong kind of thing for the scene: its label or name fits what Peter says, but the picture shows another thing that word can mean (a siren's flashing blue light in a scene about why the sky is blue, a traffic light for the red light of a sunset, a stingray for a ray of sunlight). Judge by what the picture shows, not by its name;
 - something a viewer cannot make out: floating where it should stand, overlapping, cut off, or a label running into another or crossed by rings or lines;
 - a second of something the place shows already, such as a sun on the grass under the sky's own;
 - a person shown as someone they are not, or the same person jumping spots between scenes for no reason;
@@ -92,6 +93,7 @@ How to mend:
 - Mend, never replace. Keep the scene's place, its people, its things and its moves, and change the least that puts it right: swap the one wrong thing, move a thing to a free spot, or mend, add or drop one move.
 - Every thing Peter talks about in a scene stays in its picture. Never turn a stage into a card, or a card into a stage.
 - You may use only the library's things, the icons, and the pictures this reel has already (the names in its "drawings"). If the right thing is not among them, leave the picture as it is and put the thing's plain name in "wishes": a near thing in its place is worse than what the writer chose.
+- But a thing of the wrong kind for its scene (above) never stays, whether it stands on the stage (its "is") or a move sends it (its "what"): swap its name for a library thing, an icon or a picture this reel has that shows what the scene means, and if none does, for a few plain words that say what the scene means ("blue light", "sunbeams"), and give a thing that stands a short "label" too. The reel then shows the picture bank's picture of those words, if it has one, or else a plain card with them. Put those words in "wishes" too. A plain card with the right name teaches nothing wrong; the wrong kind of thing does.
 - Change pictures only: never a scene's title, caption or say, and never the number or order of the scenes.
 
 Reply with one JSON object and nothing else: {"faults": ["scene 2: ...", ...], "pictures": [one entry for each scene, in order: for a scene you mend, its mended picture; for every other scene, its own picture copied exactly as it is], "wishes": [short names of things a picture needed that it could not have, such as "tube map"]}. If nothing is wrong, reply {"faults": [], "pictures": [], "wishes": []}.
@@ -101,15 +103,15 @@ ${pictureRules()}`;
 /**
  * A reel's pictures put right by the critic's `reply`, with every word as it was: { mended } if
  * they will play, or { problems } saying why not. A slip in where things stand is mended here,
- * as it is in what the writer writes (laidOut in layout.mjs), rather than sent back. `placed`
- * hands the reel any place from the picture bank its stages now name (placesFilled in
- * bank.mjs), so the critic may move a stage to one.
+ * as it is in what the writer writes (laidOut in layout.mjs), rather than sent back. The
+ * pictures and places of the picture bank it names are the reel's drawings already
+ * (handedPictures).
  */
-export function mendedReel(raw, reply, { partly = false, placed = (reel) => reel } = {}) {
+export function mendedReel(raw, reply, { partly = false } = {}) {
   const pictures = Array.isArray(reply?.pictures) ? reply.pictures : [];
   if (pictures.length !== raw.scenes.length) return { problems: [`"pictures" must have one picture for each of the ${raw.scenes.length} scenes, in order`] };
   const given = (i) => pictures[i] && typeof pictures[i] === 'object';
-  const offered = laidOut(placed({ ...raw, scenes: raw.scenes.map((scene, i) => (given(i) ? { ...scene, picture: pictures[i] } : scene)) })).raw;
+  const offered = laidOut({ ...raw, scenes: raw.scenes.map((scene, i) => (given(i) ? { ...scene, picture: pictures[i] } : scene)) }).raw;
   // with `partly`, each scene takes its mended picture only if that picture plays, and keeps its own otherwise
   const fits = (i) => given(i) && (!partly || !pictureProblems(offered.scenes[i].picture, Object.keys(raw.images ?? {}), offered.drawings ?? {}).length);
   const mended = { ...raw, ...(offered.drawings ? { drawings: offered.drawings } : {}), scenes: raw.scenes.map((scene, i) => (fits(i) ? offered.scenes[i] : scene)) };
@@ -124,13 +126,40 @@ export function mendedReel(raw, reply, { partly = false, placed = (reel) => reel
 }
 
 /**
+ * The critic's `reply` for reel `raw` with what its pictures name handed to them by `filled`
+ * (fill in bank.mjs, or placesFilled): { reel, reply }, the reel with the drawings that hands it
+ * and the reply with its pictures as they name them then. A stage moved to one of the bank's
+ * places is handed that place; a thing swapped for a name the bank has a picture of is handed
+ * that picture, and one it has none of a plain card with its label. A reply with no picture for
+ * each scene is left for mendedReel to answer, and so is the reel when `filled` fails.
+ */
+export async function handedPictures(raw, reply, filled) {
+  const pictures = Array.isArray(reply?.pictures) ? reply.pictures : [];
+  if (pictures.length !== raw.scenes.length) return { reel: raw, reply };
+  const given = (i) => pictures[i] && typeof pictures[i] === 'object';
+  let handed;
+  try {
+    handed = await filled({ ...raw, scenes: raw.scenes.map((scene, i) => (given(i) ? { ...scene, picture: pictures[i] } : scene)) });
+  } catch {
+    return { reel: raw, reply };
+  }
+  if (!Array.isArray(handed?.scenes) || handed.scenes.length !== raw.scenes.length) return { reel: raw, reply };
+  return {
+    reel: handed.drawings ? { ...raw, drawings: handed.drawings } : raw,
+    reply: { ...reply, pictures: pictures.map((picture, i) => (given(i) ? handed.scenes[i].picture : picture)) }
+  };
+}
+
+/**
  * A critic: look(raw) draws reel `raw` (reel.json, parsed), runs the free checks, shows Claude
  * the frames, and resolves to { raw, faults, wishes }: the reel with its pictures mended, or as it was
  * when nothing needed mending or the reply would not do. It never throws: whatever goes wrong,
  * the reel goes on as it was. `perDay` bounds how many looks a day there are; `log` is told what
- * each cost.
+ * each cost. `filled` hands a reel what its pictures name from the picture bank (fill in
+ * bank.mjs, which may be async), so the critic may move a stage to one of its places, or swap
+ * a thing of the wrong kind for its picture of the right one, or a plain card (handedPictures).
  */
-export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, placed = (reel) => reel, now = () => Date.now(), log = () => {} } = {}) {
+export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, now = () => Date.now(), log = () => {} } = {}) {
   const used = { day: '', count: 0 };
   async function look(raw, { id = '' } = {}) {
     const day = new Date(now()).toISOString().slice(0, 10);
@@ -161,9 +190,10 @@ export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRet
         if (round === 1) faults = Array.isArray(reply.faults) ? reply.faults.filter((f) => typeof f === 'string') : [];
         if (Array.isArray(reply.wishes)) wishes = reply.wishes.filter((w) => typeof w === 'string').slice(0, 5);
         if (!faults.length) break;
-        ({ mended = null, problems = [] } = mendedReel(raw, reply, { placed }));
+        const offer = await handedPictures(raw, reply, filled);
+        ({ mended = null, problems = [] } = mendedReel(offer.reel, offer.reply));
         // the second time, every picture that plays is kept, and a scene whose picture still would not keeps its own
-        if (!mended && round === 2) ({ mended = null } = mendedReel(raw, reply, { partly: true, placed }));
+        if (!mended && round === 2) ({ mended = null } = mendedReel(offer.reel, offer.reply, { partly: true }));
         if (mended || round === 2) break;
         // one chance to put its pictures right, as the writer has
         messages.push({ role: 'assistant', content: text }, { role: 'user', content: `Those pictures have problems. Fix every one, changing pictures only, and reply with the whole JSON again:\n- ${problems.join('\n- ')}` });

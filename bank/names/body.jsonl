@@ -9,11 +9,11 @@
 {"name":"skull","says":"a skull","words":["cranium","human skull","death skull","happy skull","sharped teeth skull"]}
 {"name":"red-blood-cell","says":"a red blood cell","words":["red cell","blood cell"]}
 {"name":"white-blood-cell","says":"a white blood cell","words":["white cell","immune cell"]}
-{"name":"germ","says":"a germ","words":["microbe","bug"]}
+{"name":"germ","says":"a germ","words":["microbe"]}
 {"name":"virus","says":"a virus","words":["virus particle"]}
 {"name":"bacterium","says":"a bacterium","words":["bacteria","bacterial cell"]}
 {"name":"dna","says":"a strand of DNA","words":["double helix","dna strand","dna helix"]}
-{"name":"hand","says":"a hand","words":["open hand","palm","human hand","right hand","left hand"]}
+{"name":"hand","says":"a hand","words":["open hand","human hand","right hand","left hand"]}
 {"name":"foot","says":"a foot","words":["bare foot","feet","human foot"]}
 {"name":"ear","says":"an ear","words":["outer ear","human ear"]}
 {"name":"nose","says":"a nose","words":["human nose"]}
@@ -41,7 +41,7 @@
 {"name":"circulatory-system","says":"a body showing its blood vessels","words":["blood system","blood circulation","cardiovascular system"]}
 {"name":"nervous-system","says":"a body showing its brain and nerves","words":["nerves of the body"]}
 {"name":"urinary-system","says":"the kidneys and bladder joined by their tubes","words":["kidneys and bladder","urinary tract"]}
-{"name":"torso","says":"a torso","words":["upper body","trunk","chest","prop chest"]}
+{"name":"torso","says":"a torso","words":["upper body","chest","prop chest"]}
 {"name":"heart-chambers","says":"a heart cut open to show its four chambers","words":["inside of the heart","heart cross section","chambers of the heart"]}
 {"name":"heart-valve","says":"a heart valve","words":[]}
 {"name":"platelet","says":"a platelet","words":["blood platelet"]}
@@ -60,7 +60,7 @@
 {"name":"spinal-cord","says":"a spinal cord","words":[]}
 {"name":"spine","says":"a spine","words":["backbone","spinal column","vertebrae"]}
 {"name":"vertebra","says":"a single bone of the spine","words":["spine bone"]}
-{"name":"spinal-disc","says":"a disc between two bones of the spine","words":["slipped disc","disc"]}
+{"name":"spinal-disc","says":"a disc between two bones of the spine","words":["slipped disc"]}
 {"name":"ribcage","says":"a ribcage","words":["ribs"]}
 {"name":"pelvis","says":"a pelvis","words":["hip bones","hips","pelvis bone"]}
 {"name":"thigh-bone","says":"a thigh bone","words":["femur","leg bone"]}
@@ -85,7 +85,7 @@
 {"name":"tear","says":"a tear","words":["teardrop","tear tracks"]}
 {"name":"molar","says":"a molar, a wide back tooth","words":["back tooth","molar tooth"]}
 {"name":"incisor","says":"an incisor, a flat front tooth","words":["front tooth"]}
-{"name":"canine-tooth","says":"a pointed canine tooth","words":["canine","eye tooth"]}
+{"name":"canine-tooth","says":"a pointed canine tooth","words":["eye tooth"]}
 {"name":"teeth","says":"a full set of teeth","words":["set of teeth","rows of teeth"]}
 {"name":"tooth-cross-section","says":"a tooth cut open to show its layers","words":["inside of a tooth","tooth layers"]}
 {"name":"decayed-tooth","says":"a tooth with a hole in it","words":["rotten tooth","tooth decay","cavity","bad tooth"]}
@@ -106,7 +106,7 @@
 {"name":"sweat-drop","says":"a drop of sweat","words":["bead of sweat","drop of sweat"]}
 {"name":"goosebumps","says":"a patch of skin with goosebumps","words":["goose pimples"]}
 {"name":"freckles","says":"a patch of freckles","words":[]}
-{"name":"pimple","says":"a spot on the skin","words":["spot","zit","acne spot"]}
+{"name":"pimple","says":"a spot on the skin","words":["zit","acne spot"]}
 {"name":"skin-mole","says":"a mole on the skin","words":["beauty spot"]}
 {"name":"bruise","says":"a bruise","words":[]}
 {"name":"scab","says":"a scab","words":[]}
@@ -122,7 +122,7 @@
 {"name":"antibody","says":"an antibody","words":[]}
 {"name":"bacteriophage","says":"a virus that attacks bacteria","words":["phage"]}
 {"name":"cancer-cell","says":"a cancer cell","words":["tumour cell","tumor cell"]}
-{"name":"tumour","says":"a tumour","words":["tumor","growth"]}
+{"name":"tumour","says":"a tumour","words":["tumor"]}
 {"name":"fat-cell","says":"a fat cell","words":[]}
 {"name":"dividing-cell","says":"a cell splitting in two","words":["cell division","splitting cell"]}
 {"name":"enzyme","says":"an enzyme","words":[]}

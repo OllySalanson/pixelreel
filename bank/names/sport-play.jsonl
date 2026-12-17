@@ -68,7 +68,7 @@
 {"name":"tennis-net","says":"a tennis net","words":[]}
 {"name":"golf-flag","says":"a golf hole with its flag","words":["golf hole","golf pin","flag in hole"]}
 {"name":"football-boot","says":"a football boot with studs","words":["soccer boot","football cleat","soccer cleat","studded boot","cleat"]}
-{"name":"football-pitch","says":"a football pitch seen from above","words":["soccer pitch","soccer field","football field","footy field","pitch","playing field","sports field"]}
+{"name":"football-pitch","says":"a football pitch seen from above","words":["soccer pitch","soccer field","football field","footy field","playing field","sports field"]}
 {"name":"running-track","says":"a running track seen from above","words":["athletics track"]}
 {"name":"snooker-ball","says":"a snooker ball","words":["pool ball","billiard ball","pool 8 ball"]}
 {"name":"snooker-cue","says":"a snooker cue","words":["pool cue","cue","billiard cue"]}

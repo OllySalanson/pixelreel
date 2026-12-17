@@ -6,9 +6,9 @@
 {"name":"butterfly","says":"a butterfly","words":["gossamer winged butterfly","monarch butterfly","sulphur butterfly"]}
 {"name":"spider","says":"a spider","words":["angular spider","barn spider","hanging spider","long legged spider"]}
 {"name":"ant","says":"an ant","words":[]}
-{"name":"feather","says":"a feather","words":["plume"]}
+{"name":"feather","says":"a feather","words":[]}
 {"name":"shell","says":"a seashell","words":["seashell","opening shell","spiked shell","spiral shell","swirled shell"]}
-{"name":"spider-web","says":"a spider's web","words":["web","cobweb","spiders web"]}
+{"name":"spider-web","says":"a spider's web","words":["cobweb","spiders web"]}
 {"name":"cocoon","says":"a cocoon","words":["silk cocoon"]}
 {"name":"fish-tank","says":"a fish tank","words":["aquarium"]}
 {"name":"caterpillar","says":"a caterpillar","words":[]}
@@ -85,7 +85,7 @@
 {"name":"pufferfish","says":"a pufferfish, puffed up","words":["blowfish","porcupinefish"]}
 {"name":"salmon","says":"a salmon leaping","words":["coho salmon"]}
 {"name":"eel","says":"an eel","words":[]}
-{"name":"stingray","says":"a stingray","words":["ray","rays and skates"]}
+{"name":"stingray","says":"a stingray","words":["rays and skates"]}
 {"name":"orca","says":"an orca","words":["killer whale"]}
 {"name":"walrus","says":"a walrus","words":["walrus head"]}
 {"name":"sea-lion","says":"a sea lion","words":[]}
