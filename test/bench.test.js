@@ -23,6 +23,7 @@ test('the bench reads the tokens from the writer\'s log and prices them', () => 
   assert.equal(usageCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2)', 'drawer: a look at bee, 500 tokens in, 10 out (claude-sonnet-5-5)', 'drawer: bee not drawn: a brand']), 5.3,
     'each line at the price of the model it names');
   assert.equal(usageCents(['try: text, 10000 tokens in, 1000 out']), 3, 'and one that names none at the price of the model it was asked of');
+  assert.equal(usageCents(['try: notes, 6915 tokens in, 2179 out, billed 0.0786 cents (meta/muse-ember-1.1 at Google)', 'try: notes, 10000 tokens in, 1000 out (claude-sonnet-5-5)']), 3.1, 'and one through OpenRouter at what it was billed');
   assert.equal(usageCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2), 2000 of them read back and 0 newly kept to hand']), 3.6, 'what the API kept to hand is read back for a fortieth on Fable');
   assert.equal(usageCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2), 0 of them read back and 2000 newly kept to hand']), 5.6, 'and keeping it costs a quarter more, once');
   // the writer's line has what was kept before the model; the critic's keeps its words for an hour, which costs twice

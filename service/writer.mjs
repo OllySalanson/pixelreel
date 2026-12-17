@@ -12,7 +12,7 @@ import { fewWords, isLink, PAUSED_SAYS } from '../site/js/given.js';
 import { ReelError } from '../src/reel.js';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { cents4, centsOf } from './costs.mjs';
-import { TOPICS } from './daybook.mjs';
+import { TOPICS, topicOf } from './daybook.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
@@ -407,9 +407,10 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * named as its sources that the search really gave (sourcesOf); a reel mended keeps the one it had.
  * `onCost(cents)` is told what each reply cost, in US cents (costs.mjs). `signal` stops a reply part of the way.
  * With `handsOver`, it is a writer that cannot search (another writer, through OpenRouter: openrouter.mjs), told to
- * answer a question about now with {"search": true}, which it throws as a HandOver for Claude to write (eitherWriter).
+ * answer a question about now with {"search": true}, which it throws as a HandOver for Claude to write (eitherWriter);
+ * and a reel it files under one of `leaves` (TOPICS, such as "health") it gives up to Claude the same way.
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [] } = {}) {
   client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -532,6 +533,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     }
     // a writer that cannot search, asked about now: Claude, which can, writes it instead (eitherWriter)
     if (search === 'elsewhere' && reply.search === true) throw new HandOver('a question about now');
+    // a reel about what Olly would rather Claude wrote (PIXELREEL_CLAUDE_TOPICS): Claude writes it instead
+    if (handsOver && leaves.includes(topicOf(reply.topic))) throw new HandOver(`a reel about ${topicOf(reply.topic)}`);
     if (typeof reply.cannot === 'string') {
       // a page that could not be read is said so in the service's own words, which say what to do instead
       const failed = fetched.filter((block) => block.content?.type === 'web_fetch_tool_result_error');
@@ -569,7 +572,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     throw new TryError('That is too long for one reel. Give it a shorter one, or only the pages that matter.', { free: true });
   };
   // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
-  write.made = { told: instructions(null, null, { pictures, search: searches ? 'on' : handsOver ? 'elsewhere' : null }), model, effort };
+  write.made = { told: instructions(null, null, { pictures, search: searches ? 'on' : handsOver ? 'elsewhere' : null }), model, effort, ...(leaves.length ? { leaves } : {}) };
   return write;
 }
 

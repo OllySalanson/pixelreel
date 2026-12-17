@@ -108,7 +108,8 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
 
 /**
  * The writer PIXELREEL_WRITER names besides Claude (openrouter:<model>), asked through OpenRouter with the key
- * PIXELREEL_OPENROUTER_KEY (openrouter.mjs), at the effort PIXELREEL_WRITER_EFFORT (low unless said), or null where it
+ * PIXELREEL_OPENROUTER_KEY (openrouter.mjs), at the effort PIXELREEL_WRITER_EFFORT (low unless said), giving Claude any
+ * reel it files under a topic PIXELREEL_CLAUDE_TOPICS names (TOPICS in daybook.mjs, with commas), or null where it
  * names none, or it cannot be made: `log` is told which, never the key.
  */
 export async function otherWriter(env, { createWriter, pictures, log, fetch }) {
@@ -123,6 +124,11 @@ export async function otherWriter(env, { createWriter, pictures, log, fetch }) {
   if (!model) return null;
   if (!env.PIXELREEL_OPENROUTER_KEY) { log(`Claude writes every reel: PIXELREEL_WRITER names ${model}, but PIXELREEL_OPENROUTER_KEY is not set`); return null; }
   const client = openRouterClient({ key: env.PIXELREEL_OPENROUTER_KEY, fetch });
-  log(`${model} writes what it may of the website's reels, through OpenRouter on hosts that keep nothing; Claude writes the rest, and any it gives up (PIXELREEL_WRITER)`);
-  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true });
+  log(`${model} writes what it may of the website's reels, through OpenRouter, only on hosts that keep nothing as a matter of course (openrouter.mjs); Claude writes the rest, and any it gives up (PIXELREEL_WRITER)`);
+  // PIXELREEL_CLAUDE_TOPICS (such as "health") names topics Claude writes instead: what the other files under one it gives up
+  const { TOPICS } = await import('./daybook.mjs');
+  const leaves = (env.PIXELREEL_CLAUDE_TOPICS ?? '').split(',').map((topic) => topic.trim().toLowerCase()).filter(Boolean);
+  for (const topic of leaves) if (!TOPICS.includes(topic)) log(`PIXELREEL_CLAUDE_TOPICS: "${topic}" is not one of ${TOPICS.join(', ')}`);
+  if (leaves.length) log(`Claude writes every reel about ${leaves.join(', ')} (PIXELREEL_CLAUDE_TOPICS)`);
+  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)) });
 }

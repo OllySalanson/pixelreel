@@ -259,6 +259,19 @@ describe('two writers as one', () => {
     assert.equal(claude.asked.length, 1);
   });
 
+  it('hands Claude a reel about a topic Olly would rather Claude wrote, where the setting names one', async () => {
+    const health = JSON.stringify({ ...tea, topic: 'Health' });
+    const claude = fakeClaude(JSON.stringify(tea));
+    const writer = eitherWriter({ other: ember(fakeFetch(streamed(health)), { leaves: ['health'] }), claude: sonnet(claude) });
+    const { by } = await written(writer, notes('My GP says I have high blood pressure'));
+    assert.deepEqual(by.from, { model: EMBER, why: 'a reel about health' });
+    assert.equal((await written(eitherWriter({ other: ember(fakeFetch(streamed(health))), claude: sonnet(fakeClaude()) }), notes('blood pressure'))).by.model, EMBER, 'none named, it keeps them');
+    const logged = [];
+    const made = await otherWriter({ PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY, PIXELREEL_CLAUDE_TOPICS: 'Health, gossip' }, { createWriter, pictures: 'stage', log: (line) => logged.push(line) });
+    assert.deepEqual(made.made.leaves, ['health']);
+    assert.match(logged.join('\n'), /"gossip" is not one of/);
+  });
+
   it('hands it to Claude when its first whole scene has not come in time, and stops asking OpenRouter', async () => {
     let stopped = null;
     const slow = (signal) => new Promise((_ok, fail) => signal.addEventListener('abort', () => { stopped = signal.reason; fail(new DOMException('aborted', 'AbortError')); }));

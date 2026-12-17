@@ -700,6 +700,7 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
 | `PIXELREEL_OPENROUTER_KEY` | none | OpenRouter's key, for `PIXELREEL_WRITER`: a secret, never in the code or the log. |
 | `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
+| `PIXELREEL_CLAUDE_TOPICS` | none | Topics Claude writes instead of the other writer, with commas, such as `health`: a reel the other files under one is handed to Claude. |
 | `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by address) may make in an hour. |
 | `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost. |
 | `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
@@ -804,6 +805,10 @@ Ember)". The first step of How it works, and the reel of it, still say Claude wr
   it cannot search: it is told to reply `{"search": true}` (`instructions`, `search: 'elsewhere'`),
   and Claude writes it, searching as it does. What the reel's page showed of Muse Ember's scenes
   is forgotten (`Reels.unnote`), so the wait starts again with Claude's.
+- **A topic Olly would rather Claude wrote**, named in `PIXELREEL_CLAUDE_TOPICS` (one of the
+  day book's `TOPICS`, such as `health`): a reel Muse Ember files under it is handed to Claude,
+  which costs its first reply (about a tenth of a cent) and a few seconds more. None is named
+  unless Olly says so.
 - **After OpenRouter turns the key away** (401, 402 or 403: refused, or its spending limit
   reached), Claude writes every reel for 15 minutes (`REST_MS`), then Muse Ember is tried again.
 
