@@ -269,7 +269,10 @@ npm run check   # every reel valid, and how much of it is recorded
 
 ## Credits and licences
 
-pixelreel is released under the [MIT licence](LICENSE).
+pixelreel is released under the [Functional Source License, version 1.1, with the MIT future licence](LICENSE)
+(FSL-1.1-MIT). It is free to read, change and use for yourself, but you may not run it as a
+competing product, such as a paid Pixel Reel website of your own. Each version becomes MIT two years
+after it is released. Versions published before 17 December 2026 remain under the MIT licence.
 
 It stands on the shoulders of:
 
@@ -289,4 +292,4 @@ It stands on the shoulders of:
   [fonts/LICENSE.txt](fonts/LICENSE.txt).
 
 The showreel and the example reel are narrated by Kokoro, voice `bm_george`. Reelie, the film reel
-in the showreel, is drawn in code and released with everything else under the MIT licence.
+in the showreel, is drawn in code and released with everything else under the same licence.

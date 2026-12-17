@@ -37,8 +37,8 @@
     },
     {
       "title": "Free to use",
-      "caption": "Free to use, to change, and to share.",
-      "say": "It is free to use, to change, and to share. The licence is called MIT, and it is about as easygoing as licences get.",
+      "caption": "Free to read, and to use for yourself.",
+      "say": "It is free to read, to change, and to use for yourself. Just do not run it as a rival Pixel Reel. And two years after each version, it becomes MIT, as open as licences get.",
       "picture": {
         "type": "icons",
         "items": [
@@ -48,7 +48,7 @@
           },
           {
             "icon": "people",
-            "label": "Free to share"
+            "label": "Yours to try"
           }
         ],
         "every": 1.9,
