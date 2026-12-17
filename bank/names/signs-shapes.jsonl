@@ -37,7 +37,7 @@
 {"name":"split-arrow","says":"an arrow splitting two ways","words":["forked arrow","branching arrow"]}
 {"name":"divide-sign","says":"a divide sign","words":["divide","division sign"]}
 {"name":"exclamation-mark","says":"an exclamation mark","words":["exclamation point","red exclamation mark","white exclamation mark"]}
-{"name":"pound-sign","says":"a pound sign","words":["pound symbol","pounds"]}
+{"name":"pound-sign","says":"a pound sign","words":["pound symbol"]}
 {"name":"dollar-sign","says":"a dollar sign","words":["dollar symbol","dollars","heavy dollar sign"]}
 {"name":"euro-sign","says":"a euro sign","words":["euro symbol","euros"]}
 {"name":"stop-sign","says":"a stop sign","words":["stop"]}
@@ -75,7 +75,7 @@
 {"name":"wheelchair-sign","says":"a wheelchair access sign","words":["disabled sign","accessibility sign","access sign","wheelchair symbol"]}
 {"name":"info-sign","says":"an information sign, an i in a circle","words":["information sign","info","information"]}
 {"name":"first-aid-sign","says":"a first aid sign, a white cross on green","words":["first aid cross"]}
-{"name":"radiation-sign","says":"a radiation warning sign","words":["radioactive sign","nuclear sign","radiation symbol","nuclear","radiation","radiations","radioactive"]}
+{"name":"radiation-sign","says":"a radiation warning sign","words":["radioactive sign","nuclear sign","radiation symbol","nuclear","radioactive"]}
 {"name":"skull-and-crossbones","says":"a skull and crossbones","words":["poison sign","toxic sign","pirate skull","skull crossbones","skull crossed bones"]}
 {"name":"no-smoking-sign","says":"a no smoking sign","words":["no smoking"]}
 {"name":"placard","says":"a protest placard on a stick","words":["protest sign","picket sign","protest banner"]}
@@ -95,7 +95,7 @@
 {"name":"khanda","says":"a Khanda, the Sikh symbol","words":["sikh symbol","khanda symbol"]}
 {"name":"age-rating-sign","says":"a round sign with a number showing how old you must be","words":["age rating symbol","age certificate","age restriction sign"]}
 {"name":"all-seeing-eye","says":"an eye inside a triangle with rays of light around it","words":["eye of providence"]}
-{"name":"amber-light","says":"a traffic light with the orange middle lamp lit","words":["traffic lights orange","amber traffic light","orange light","yellow light"]}
+{"name":"amber-traffic-light","says":"a traffic light with the orange middle lamp lit","words":["traffic lights orange"]}
 {"name":"and-sign","says":"a curly sign that means and","words":["ampersand","and symbol"]}
 {"name":"ankh","says":"a gold cross with a loop on top","words":["key of life","egyptian cross"]}
 {"name":"apostrophe","says":"a small curved mark that sits high up between letters","words":[]}
@@ -115,7 +115,7 @@
 {"name":"bluetooth-symbol","says":"a white pointed rune on a blue oval","words":["bluetooth sign","bluetooth logo","bluetooth icon"]}
 {"name":"bubble-chart","says":"a chart with round bubbles of different sizes","words":["chart bubble","bubble graph"]}
 {"name":"campsite-sign","says":"a sign with a tent on it","words":["camping sign","campground sign"]}
-{"name":"cancer-sign","says":"a star sign like two curls turned round each other","words":["zodiac cancer"]}
+{"name":"cancer-star-sign","says":"a star sign like two curls turned round each other","words":["zodiac cancer"]}
 {"name":"capricorn-sign","says":"a square star sign button with the looping Capricorn mark","words":["zodiac capricorn","capricorn symbol","capricorn"]}
 {"name":"cash-machine-sign","says":"a sign with the letters ATM and a bank card","words":["atm sign","cashpoint sign"]}
 {"name":"chevron","says":"some thick V-shaped stripes one above another","words":["chevrons"]}
@@ -124,7 +124,7 @@
 {"name":"claw-marks","says":"some long ragged scratches side by side","words":["claw slashes","claw scratches"]}
 {"name":"clubs-symbol","says":"a black shape like three round leaves on a stalk","words":["card clubs","club suit","clubs","club symbol"]}
 {"name":"comma","says":"a small dot with a curly tail that sits low on a line","words":[]}
-{"name":"cone","says":"a solid shape with a round base and a pointed top","words":[]}
+{"name":"solid-cone","says":"a solid shape with a round base and a pointed top","words":[]}
 {"name":"copyright-symbol","says":"a letter C inside a circle","words":["copyright","copyright sign"]}
 {"name":"crossbones","says":"some two white bones crossed in an X shape","words":["crossed bones"]}
 {"name":"crossed-swords","says":"some two swords crossed in an X shape","words":["crossed sabres","swords emblem","crossed sabers"]}
@@ -145,11 +145,11 @@
 {"name":"fallout-shelter-sign","says":"a yellow sign with three black triangles in a circle","words":["fallout shelter"]}
 {"name":"fleur-de-lis","says":"a gold lily shape with three petals tied by a band","words":["fleur de lys"]}
 {"name":"fragile-sign","says":"a box label with a cracked wine glass, meaning handle with care","words":["fragile label","fragile sticker","fragile symbol"]}
-{"name":"full-stop","says":"a big round dot that ends a sentence","words":["period"]}
+{"name":"full-stop","says":"a big round dot that ends a sentence","words":[]}
 {"name":"gantt-chart","says":"a chart of bars stepping along a timeline","words":["chart gantt"]}
 {"name":"gemini-sign","says":"a star sign like two upright posts joined top and bottom","words":["gemini","zodiac gemini","gemini symbol"]}
-{"name":"green-light","says":"a traffic light with the green bottom lamp lit","words":["traffic lights green","green traffic light"]}
-{"name":"grid","says":"some straight lines crossing to make rows of squares","words":["gridlines"]}
+{"name":"green-traffic-light","says":"a traffic light with the green bottom lamp lit","words":["traffic lights green"]}
+{"name":"square-grid","says":"some straight lines crossing to make rows of squares","words":["gridlines"]}
 {"name":"halal-sign","says":"a green round badge with the word halal in Arabic","words":["halal symbol","halal logo","halal mark"]}
 {"name":"half-mast-flag","says":"a flag flying halfway down its pole","words":["half staff flag","flag at half mast"]}
 {"name":"hammer-and-sickle","says":"a hammer crossed with a curved sickle","words":["hammer sickle"]}
@@ -203,7 +203,7 @@
 {"name":"quiet-sign","says":"a sign with a face holding a finger to its lips","words":["whisper sign","silence sign","shush sign","quiet please sign"]}
 {"name":"radar-chart","says":"a web-shaped chart with a coloured shape inside","words":["chart radar","spider chart","web chart"]}
 {"name":"rating-sign","says":"a sign with a row of stars, some filled in gold","words":["rating stars"]}
-{"name":"red-light","says":"a traffic light with the red top lamp lit","words":["traffic lights red","red traffic light","stop light red"]}
+{"name":"red-traffic-light","says":"a traffic light with the red top lamp lit","words":["traffic lights red","stop light red"]}
 {"name":"red-ribbon","says":"a looped red ribbon worn to show support","words":["aids ribbon"]}
 {"name":"registered-sign","says":"a letter R inside a circle","words":["registered","registered symbol","registered trademark"]}
 {"name":"road-sign","says":"a sign on a post beside a road with an arrow","words":["traffic sign"]}
@@ -217,7 +217,7 @@
 {"name":"sheriff-badge","says":"a gold star badge with round tips","words":["sheriff star","sheriffs badge"]}
 {"name":"shield-tick","says":"a shield with a tick on it","words":["checked shield","shield check"]}
 {"name":"shop-sign","says":"a board hanging outside a shop to show what it is","words":["store sign","shopfront sign"]}
-{"name":"sign","says":"a blank board on a post","words":["signboard"]}
+{"name":"signboard","says":"a blank board on a post","words":[]}
 {"name":"sos-button","says":"a red button with the letters SOS","words":["sos","emergency button"]}
 {"name":"spades-symbol","says":"a black spade shape with a white shine for the card suit","words":["card spades","spades suit","spade symbol","spade suit"]}
 {"name":"speed-limit-sign","says":"a round road sign with 30 inside a red ring","words":["30 speed limit sign","speed sign","30 sign"]}

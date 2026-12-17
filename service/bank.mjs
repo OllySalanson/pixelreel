@@ -289,6 +289,29 @@ export function readPictures(dir = BANK_DIR) {
   }));
 }
 
+/** The file of words with two meanings, in the bank's folder: see readTwoMeanings. */
+export const TWO_MEANINGS = 'two-meanings.jsonl';
+
+/**
+ * The words with two meanings, from the bank in `dir`: [{ words, picture, other, was? }]. The
+ * bank hands over a picture by its name alone, without looking at what it shows, so a name or
+ * word that commonly means another thing hands the wrong kind of thing to a reel that means
+ * that other thing: a siren for "blue light" in a lesson on why the sky is blue, a traffic
+ * light for "red light" (docs/bank.md, "Words with two meanings"). Each line is such `words`,
+ * the `picture` it used to find and now does not, what `other` thing it means too, and `was`
+ * when the words were the picture's own name, which was changed to say what it shows. No
+ * picture is found by these words (createBank), and no name or word on the lists may be them
+ * (bankFaults in scripts/bank.mjs); the bank's tools follow a name that `was` to the picture's
+ * name now, where they keep names written before it changed (tried.jsonl, flags.jsonl, a tray).
+ */
+export function readTwoMeanings(dir = BANK_DIR) {
+  const file = join(dir, TWO_MEANINGS);
+  return existsSync(file) ? readLines(file) : [];
+}
+
+/** The names that were changed to say what their picture shows, from readTwoMeanings: { was: name now }. */
+export const renamedFrom = (twoMeanings) => new Map(twoMeanings.filter((line) => typeof line.was === 'string' && typeof line.picture === 'string').map((line) => [line.was, line.picture]));
+
 /** Whether a line of the bank is a place, not a thing: a picture as big as one, or a name in the places group. */
 const isPlace = (line) => isPlaceDrawing(line) || line?.group === PLACE_GROUP;
 
@@ -327,15 +350,24 @@ export function bankPlaces(dir = BANK_DIR) {
  *   things()       the things it has pictures of, as [{ name, says, words }], for finding one under another name (match.mjs)
  *   add(picture)   takes one more picture, found by its name and its name's words on the
  *                  lists: one the service drew (keptBank)
+ *   twoMeanings(wanted)  the line of readTwoMeanings a name as someone wrote it is, or null:
+ *                  words that find nothing, as they mean two things
  *   size           how many pictures it has
  *   clashes        names and words that two pictures both claim, as messages ([] in a sound bank)
+ * `twoMeanings` (readTwoMeanings, read from bank/ with the pictures unless given) are words
+ * nothing is found by, whatever claims them.
  */
-export function createBank(pictures, names) {
-  if (pictures === undefined) { pictures = readPictures(); names ??= readNames(); }
+export function createBank(pictures, names, { twoMeanings } = {}) {
+  if (pictures === undefined) { pictures = readPictures(); names ??= readNames(); twoMeanings ??= readTwoMeanings(); }
+  const barred = new Map();
+  for (const line of twoMeanings ?? []) if (typeof line?.words === 'string') for (const key of filedUnder(line.words)) barred.set(key, line);
+  /** The line of two meanings a name as someone wrote it is, by any of its keys ("Blue lights" is blue light), or null. */
+  const twoMeaning = (wanted) => keysOf(wanted).map((key) => barred.get(key)).find(Boolean) ?? null;
   // a word may name a thing and a place both ("football pitch" is a pitch to stand on a stage, and a stadium to be in), so each has its own
   const keys = { thing: new Map(), place: new Map() }, lists = { thing: new Map(), place: new Map() }, clashes = [];
   const kindOf = (line) => (isPlace(line) ? 'place' : 'thing');
   const file = (key, picture, what) => {
+    if (barred.has(key)) return;
     const byKey = keys[kindOf(picture)], there = byKey.get(key);
     if (there && there !== picture) clashes.push(`${what} is both ${there.name} and ${picture.name}`);
     else byKey.set(key, picture);
@@ -345,7 +377,7 @@ export function createBank(pictures, names) {
   for (const picture of pictures) for (const word of picture.words ?? []) for (const key of filedUnder(word)) file(key, picture, `"${word}"`);
   // the lists the same way; two names that claim one word are the lists' fault to mend (bankFaults), and the first keeps it here
   const entries = (names ?? []).filter((entry) => !nameFaults(entry, { place: entry.group === PLACE_GROUP }).length);
-  const list = (key, entry) => { const listed = lists[kindOf(entry)]; if (!listed.has(key)) listed.set(key, entry); };
+  const list = (key, entry) => { const listed = lists[kindOf(entry)]; if (!listed.has(key) && !barred.has(key)) listed.set(key, entry); };
   for (const entry of entries) for (const key of filedUnder(entry.name)) list(key, entry);
   for (const entry of entries) for (const word of entry.words ?? []) for (const key of filedUnder(word)) list(key, entry);
   const named = (wanted) => {
@@ -375,10 +407,11 @@ export function createBank(pictures, names) {
     things: () => things,
     clashes: [...new Set(clashes)],
     named,
+    twoMeanings: twoMeaning,
     places: pictures.filter(isPlace).map((picture) => ({ name: picture.name, says: picture.says ?? picture.name.replace(/-/g, ' ') })).sort((a, b) => (a.name < b.name ? -1 : 1)),
-    /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already. True if it was taken. */
+    /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already or means two things. True if it was taken. */
     add(picture) {
-      if (filedUnder(picture.name).some((key) => keys.thing.has(key))) return false;
+      if (twoMeaning(picture.name) || filedUnder(picture.name).some((key) => keys.thing.has(key))) return false;
       for (const key of filedUnder(picture.name)) keys.thing.set(key, picture);
       things.push({ name: picture.name, says: picture.says, words: [] });
       size++;
@@ -690,7 +723,8 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
       try {
         for (const key of await store.list(KEPT)) {
           const name = /^([a-z][a-z0-9-]*)\.json$/.exec(key.slice(KEPT.length + 1))?.[1];
-          if (!name || keptAs.has(filedUnder(name)[0]) || bank.find(name)?.name === name) continue;
+          // a picture kept under words with two meanings is never found by them: which meaning it was drawn for, nobody knows
+          if (!name || keptAs.has(filedUnder(name)[0]) || bank.find(name)?.name === name || bank.twoMeanings?.(name)) continue;
           for (const under of filedUnder(name)) keptAs.set(under, name);
           waiting.add(name);
         }

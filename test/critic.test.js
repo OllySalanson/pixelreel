@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { createBank, placesFilled } from '../service/bank.mjs';
+import { createBank, fill, placesFilled, STAND_IN } from '../service/bank.mjs';
 import { createCritic, freeChecks, mendedReel } from '../service/critic.mjs';
 import { PLACE_SIZE } from '../src/stage.js';
 import { EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
@@ -112,12 +112,45 @@ describe('the critic', () => {
     const bank = createBank([{ name: 'laboratory', group: 'places', says: 'a laboratory', words: ['science lab'], rows: LAB }]);
     const moved = better().map((p, i) => (i === 1 ? { ...p, place: 'science lab' } : p));
     const client = standIn([{ faults: ['scene 2 happens in a laboratory'], pictures: moved }]);
-    const { raw } = await createCritic({ client, placed: (reel) => placesFilled(reel, bank).raw })(reel);
+    const { raw } = await createCritic({ client, filled: (reel) => placesFilled(reel, bank).raw })(reel);
     assert.equal(raw.scenes[1].picture.place, 'laboratory');
     assert.deepEqual(raw.drawings, { laboratory: { rows: LAB } });
     assert.deepEqual(raw.scenes.map((s) => s.say), reel.scenes.map((s) => s.say));
     // with no bank to hand it, a place the player lacks will not play, and the picture is put right or left as it was
     assert.match(mendedReel(reel, { pictures: moved }).problems[0], /picture\.place must be one of/);
+  });
+
+  it('swaps a thing with the right word but the wrong kind of picture for the bank\'s right one, or a plain card', async () => {
+    // a sunlight scene the writer gave the bank's siren for "blue light"
+    const SIREN = ['.kbbk.', 'kbbbbk', 'kbbbbk', 'kbbbbk', 'keeeek', 'kkkkkk'], BEAM = ['yyyyyy', 'y....y', 'yyyyyy', 'y....y', 'yyyyyy', 'y....y'];
+    const bank = createBank([{ name: 'light-beam', says: 'a beam of light', words: ['light ray'], rows: BEAM }]);
+    const sunny = structuredClone(reel), at = sunny.scenes[1].picture.things.findIndex((th) => th.id !== 'reelie');
+    const thing = sunny.scenes[1].picture.things[at];
+    sunny.drawings = { ...(sunny.drawings ?? {}), 'emergency-blue-light': { rows: SIREN } };
+    sunny.scenes[1].picture.things[at] = { ...thing, is: 'emergency-blue-light', label: 'Blue light' };
+    const swapped = (is, label) => sunny.scenes.map((s, i) => (i === 1 ? { ...s.picture, things: s.picture.things.map((th, n) => (n === at ? { ...th, is, label } : th)) } : s.picture));
+    const filled = async (raw) => fill(raw, bank).raw;
+    // the bank has a picture of what the scene means: it is handed to the reel
+    const ray = await createCritic({ client: standIn([{ faults: ['scene 2: a siren for the blue light of the sky'], pictures: swapped('light ray', 'Blue light') }]), filled })(sunny);
+    assert.equal(ray.raw.scenes[1].picture.things[at].is, 'light-beam');
+    assert.deepEqual(ray.raw.drawings['light-beam'], { rows: BEAM });
+    // it has none: a plain card, with its label
+    const card = await createCritic({ client: standIn([{ faults: ['scene 2: a siren for the blue light of the sky'], pictures: swapped('blue light ray', 'Blue light'), wishes: ['blue light ray'] }]), filled })(sunny);
+    assert.equal(card.raw.scenes[1].picture.things[at].is, 'blue-light-ray');
+    assert.deepEqual(card.raw.drawings['blue-light-ray'], STAND_IN);
+    assert.equal(card.raw.scenes[1].picture.things[at].label, 'Blue light');
+    assert.deepEqual(card.wishes, ['blue light ray']);
+    assert.deepEqual(card.raw.scenes.map((s) => s.say), sunny.scenes.map((s) => s.say));
+    // and it is told to judge a picture by what it shows, not by its name
+    const asked = standIn([{ faults: [], pictures: [] }]);
+    await createCritic({ client: asked })(reel);
+    const told = toldOf(asked.asked[0]);
+    assert.match(told, /the right word but the wrong kind of thing for the scene/);
+    assert.match(told, /a siren's flashing blue light in a scene about why the sky is blue/);
+    assert.match(told, /never stays, whether it stands on the stage \(its "is"\) or a move sends it \(its "what"\): swap its name for a library thing, an icon or a picture this reel has that shows what the scene means/);
+    // a bank that fails hands nothing, and the reply is judged as it came
+    const failing = await createCritic({ client: standIn([{ faults: ['x'], pictures: better() }]), filled: async () => { throw new Error('the store is down'); } })(reel);
+    assert.equal(failing.raw.scenes[1].picture.things.find((th) => th.id === 'reelie').spot, 'far-left');
   });
 
   it('gives its pictures one chance to be put right, and otherwise leaves the reel as it was', async () => {

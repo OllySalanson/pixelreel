@@ -14,7 +14,7 @@
 {"name":"screwdriver","says":"a screwdriver","words":[]}
 {"name":"pliers","says":"a pair of pliers","words":["plyers"]}
 {"name":"adjustable-spanner","says":"an adjustable spanner","words":["adjustable wrench","shifting spanner","wrench"]}
-{"name":"spirit-level","says":"a spirit level","words":["level","bubble level"]}
+{"name":"spirit-level","says":"a spirit level","words":["bubble level"]}
 {"name":"paint-roller","says":"a paint roller","words":["roller"]}
 {"name":"decorating-brush","says":"a wide brush for painting walls","words":["decorators brush","wall paintbrush","emulsion brush"]}
 {"name":"stepladder","says":"a stepladder","words":["folding ladder"]}
@@ -55,12 +55,12 @@
 {"name":"hinge","says":"a hinge","words":["door hinge"]}
 {"name":"door-handle","says":"a door handle","words":["doorknob","knob","knobs","round knob"]}
 {"name":"latch","says":"a latch","words":["door latch","gate latch","sliding bolt"]}
-{"name":"shelf-bracket","says":"a shelf bracket","words":["bracket","angle bracket","parentheses","brackets","wall bracket"]}
+{"name":"shelf-bracket","says":"a shelf bracket","words":["angle bracket","wall bracket"]}
 {"name":"string","says":"a ball of string","words":["ball of string","twine","garden twine"]}
 {"name":"cable-tie","says":"a cable tie","words":["zip tie","tie wrap"]}
 {"name":"duct-tape","says":"a roll of strong sticky tape","words":["gaffer tape","roll of tape"]}
 {"name":"oil-can","says":"an oil can","words":["oiler"]}
-{"name":"spray-can","says":"a spray can","words":["aerosol","aerosol can","spray paint","spray paint can"]}
+{"name":"spray-can","says":"a spray can","words":["aerosol can","spray paint","spray paint can"]}
 {"name":"drill-bit","says":"a drill bit","words":[]}
 {"name":"circular-saw","says":"a circular saw","words":["power saw","buzz saw","rotary saw"]}
 {"name":"electric-jigsaw","says":"an electric jigsaw for cutting curves","words":["power jigsaw"]}
@@ -77,7 +77,7 @@
 {"name":"blowtorch","says":"a blowtorch","words":["blowlamp"]}
 {"name":"heat-gun","says":"a heat gun for stripping paint","words":["hot air gun","paint stripper gun"]}
 {"name":"welding-torch","says":"a welding torch","words":["welder","welding gun"]}
-{"name":"pneumatic-drill","says":"a pneumatic drill","words":["jackhammer","road drill","breaker"]}
+{"name":"pneumatic-drill","says":"a pneumatic drill","words":["jackhammer","road drill"]}
 {"name":"cement-mixer","says":"a small cement mixer on a stand","words":["concrete mixer"]}
 {"name":"pressure-washer","says":"a pressure washer","words":["jet washer","power washer"]}
 {"name":"winch","says":"a winch","words":[]}
@@ -101,7 +101,7 @@
 {"name":"paving-slab","says":"a paving slab","words":["paving stone","flagstone","patio slab"]}
 {"name":"roof-tile","says":"a roof tile","words":["roofing tile"]}
 {"name":"wall-tile","says":"a wall tile","words":["ceramic tile","bathroom tile","tile","square tile"]}
-{"name":"wooden-beam","says":"a wooden beam","words":["beam","joist","timber beam","wood beam"]}
+{"name":"wooden-beam","says":"a wooden beam","words":["joist","timber beam","wood beam"]}
 {"name":"plywood-sheet","says":"a sheet of plywood","words":["plywood","sheet of plywood"]}
 {"name":"plasterboard","says":"a sheet of plasterboard","words":["drywall","drywall sheet"]}
 {"name":"insulation-roll","says":"a roll of loft insulation","words":["loft insulation","roll of insulation","insulation"]}

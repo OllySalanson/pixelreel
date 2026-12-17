@@ -3,7 +3,7 @@
 // makes the reels kept ready on a Claude Code login (scripts/ready.mjs): so the two make reels
 // alike from the same settings, and a reel the command makes has the print the service looks
 // for (printOf in saved.mjs).
-import { createBank, keptBank, placesFilled } from './bank.mjs';
+import { createBank, keptBank } from './bank.mjs';
 import { PICTURE_MODES } from './mcp.mjs';
 import { SearchAllowance } from './limits.mjs';
 
@@ -34,9 +34,10 @@ export async function reelMakers(env, { store, log = () => {}, client = null }) 
   if (pictures === 'stage' && env.PIXELREEL_CRITIC !== '0') {
     try {
       const { createCritic } = await import('./critic.mjs');
-      // a stage the critic moves to one of the bank's places is handed that place, as the writer's are
-      const placed = (raw) => placesFilled(raw, bank).raw;
-      critic = createCritic({ ...asks('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay: Number(env.PIXELREEL_CRITIC_PER_DAY) || 100, placed, log });
+      // a stage the critic moves to one of the bank's places is handed that place, as the writer's are, and a thing
+      // it swaps for one of the right kind the bank's picture of it, or a plain card (the wrong kind is never kept)
+      const filled = async (raw) => (await bank.fill(raw)).raw;
+      critic = createCritic({ ...asks('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay: Number(env.PIXELREEL_CRITIC_PER_DAY) || 100, filled, log });
       log(`the critic looks at every reel's pictures, at most ${Number(env.PIXELREEL_CRITIC_PER_DAY) || 100} a day`);
     } catch (err) {
       log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely

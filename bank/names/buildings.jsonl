@@ -27,14 +27,14 @@
 {"name":"fire-station","says":"a fire station","words":[]}
 {"name":"post-office","says":"a post office","words":["japanese post office"]}
 {"name":"supermarket","says":"a supermarket","words":["grocery store","superstore"]}
-{"name":"pub","says":"a pub","words":["inn","public house","tavern","bar"]}
+{"name":"pub","says":"a pub","words":["inn","public house","tavern"]}
 {"name":"cafe","says":"a cafe","words":["coffee shop","tea room","caff"]}
 {"name":"restaurant","says":"a restaurant","words":["diner","eatery"]}
 {"name":"hotel","says":"a hotel","words":[]}
 {"name":"cinema","says":"a cinema","words":["movie theater","picture house"]}
 {"name":"theatre","says":"a theatre","words":["theater","playhouse"]}
 {"name":"university","says":"a university","words":["college","uni","university building"]}
-{"name":"railway-station","says":"a railway station","words":["train station","rail station","station"]}
+{"name":"railway-station","says":"a railway station","words":["train station","rail station"]}
 {"name":"airport","says":"an airport terminal","words":["airport terminal"]}
 {"name":"petrol-station","says":"a petrol station","words":["gas station","filling station","garage forecourt","service station"]}
 {"name":"garage","says":"a garage for a car","words":["car garage","lock up","home garage","mechanic garage"]}
@@ -71,12 +71,12 @@
 {"name":"village-hall","says":"a village hall","words":["community centre","community hall","church hall"]}
 {"name":"polling-station","says":"a polling station","words":["polling place","voting station"]}
 {"name":"doctors-surgery","says":"a doctor's surgery","words":["gp surgery","health centre","clinic","doctors office"]}
-{"name":"pharmacy","says":"a pharmacy","words":["chemist","chemists","drugstore"]}
+{"name":"pharmacy","says":"a pharmacy","words":["drugstore"]}
 {"name":"care-home","says":"a care home","words":["nursing home","residential home","old peoples home"]}
 {"name":"observatory","says":"an observatory with its dome","words":["observatory dome","telescope dome"]}
 {"name":"data-centre","says":"a data centre","words":["data center","server farm"]}
 {"name":"shopping-centre","says":"a shopping centre","words":["mall","shopping mall","shopping center"]}
-{"name":"market-stall","says":"a market stall","words":["stall","street stall","market","shop stall"]}
+{"name":"market-stall","says":"a market stall","words":["stall","street stall","shop stall"]}
 {"name":"swimming-pool","says":"a swimming pool","words":["pool","swimming baths","lido","water pool"]}
 {"name":"suspension-bridge","says":"a suspension bridge","words":[]}
 {"name":"footbridge","says":"a wooden footbridge","words":["wooden bridge"]}
@@ -98,7 +98,7 @@
 {"name":"city-skyline","says":"a row of tall city buildings","words":["skyline","city","cityscape"]}
 {"name":"mine","says":"a mine entrance","words":["mine shaft","mine entrance","coal mine","colliery"]}
 {"name":"watermill","says":"a watermill with its wheel","words":["mill"]}
-{"name":"repair-garage","says":"a car repair garage","words":["mechanics","car workshop","mot garage","auto shop"]}
+{"name":"repair-garage","says":"a car repair garage","words":["car workshop","mot garage","auto shop"]}
 {"name":"stable","says":"a stable","words":["stables","horse stable"]}
 {"name":"pigsty","says":"a pigsty","words":["pig pen","sty"]}
 {"name":"chicken-coop","says":"a chicken coop","words":["hen house","coop"]}
@@ -147,7 +147,7 @@
 {"name":"roof","says":"a tiled roof","words":["rooftop","house roof"]}
 {"name":"stairs","says":"a flight of stairs","words":["staircase","steps","stairway","d stairs"]}
 {"name":"balcony","says":"a balcony","words":[]}
-{"name":"pillar","says":"a stone pillar","words":["column","ionic column"]}
+{"name":"pillar","says":"a stone pillar","words":["ionic column"]}
 {"name":"arch","says":"a stone arch","words":["archway","stone arch","stone archway"]}
 {"name":"dome","says":"a dome","words":["domed roof","cupola"]}
 {"name":"spire","says":"a church spire","words":["steeple"]}
@@ -225,7 +225,7 @@
 {"name":"pigeon-loft","says":"a wooden shed with little openings and pigeons on it","words":["pigeon house","pigeon coop"]}
 {"name":"planetarium","says":"a domed building with stars and planets","words":[]}
 {"name":"porch","says":"a little roofed entrance in front of a door","words":[]}
-{"name":"radio-mast","says":"a tall metal tower sending out radio waves","words":["radio tower","transmitting aerial","tv mast","tv tower","television mast","television tower","radio wave"]}
+{"name":"radio-mast","says":"a tall metal tower sending out radio waves","words":["radio tower","transmitting aerial","tv mast","tv tower","television mast","television tower"]}
 {"name":"ranch-house","says":"a long low house with a porch and a wooden fence","words":["ranch home"]}
 {"name":"saloon","says":"a wooden wild west building with swinging doors","words":[]}
 {"name":"saloon-doors","says":"some short wooden swinging doors","words":["swing doors","batwing doors"]}

@@ -77,6 +77,7 @@ A fair picture: not the same, but a viewer who sees it under the thing's label t
 Neither:
 - another thing that looks alike or is used alike: a computer mouse is not a mouse; a garden fork is not a dinner fork; a beer tap is not a water tap; a hair dryer is not a fan;
 - a thing whose name has the picture's word but means another thing by it: a times table is not a table; a fire drill is not a drill; a bar chart is not a bar; a stone tablet is not a computer tablet;
+- a thing the scene means in another sense than the picture's, though their names are alike: the blue light of the sky is not a police car's flashing blue light; red light from the Sun is not a traffic light on red; a ray of sunlight is not a stingray; a sound wave is not a sea wave;
 - another kind of it that looks different: a racing car is not a family car; a polar bear is not a brown bear;
 - a part of it, or something it is part of, holds or goes with: a wheel is not a car; a car is not a wheel; a bottle of milk is not a cow; a piston is not a car;
 - more than one thing where the picture shows one of them: "dog with its lead" is not a dog.
@@ -148,19 +149,22 @@ export function createMatcher({ client = new Anthropic({ timeout: 10000, maxRetr
 
 /**
  * A few words on the scene each of `names` is first in, in a reel that has been handed its
- * pictures (fill in bank.mjs): its label there and the scene's title ("Fanning bee, in a
- * scene called Drying the nectar"), for the
- * look to judge by. A name on no stage has none.
+ * pictures (fill in bank.mjs): its label there, the scene's title and the start of what Peter
+ * says over it ('Fanning bee, in a scene called Drying the nectar, where Peter says "Bees fan
+ * their wings..."'), for the look to judge by. A thing a move sends or drops has no label, so
+ * its scene says what it is: "blue light" sent across a scene on why the sky is blue is the
+ * Sun's light, not a police car's. A name on no stage has none.
  */
 export function scenesOf(raw, names) {
-  const about = {};
+  const about = {}, words = (text, most) => (typeof text === 'string' ? text.trim().replace(/\s+/g, ' ').slice(0, most) : '');
   for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
-    const things = scene?.picture?.type === 'stage' && Array.isArray(scene.picture.things) ? scene.picture.things : [];
-    for (const thing of things) {
-      if (!names.includes(thing?.is) || Object.hasOwn(about, thing.is)) continue;
-      const label = typeof thing.label === 'string' ? thing.label.trim() : '', title = typeof scene.title === 'string' ? scene.title.trim() : '';
-      const words = [label, title && `in a scene called ${title}`].filter(Boolean).join(', ');
-      if (words) about[thing.is] = words.slice(0, 120);
+    const p = scene?.picture?.type === 'stage' ? scene.picture : null;
+    const shown = [...(Array.isArray(p?.things) ? p.things.map((thing) => ({ name: thing?.is, label: thing?.label })) : []), ...(Array.isArray(p?.moves) ? p.moves.map((move) => ({ name: move?.what })) : [])];
+    for (const { name, label } of shown) {
+      if (!names.includes(name) || Object.hasOwn(about, name)) continue;
+      const title = words(scene.title, 60), said = words(scene.say ?? scene.caption, 100);
+      const told = [words(label, 40), title && `in a scene called ${title}`, said && `where Peter says "${said}"`].filter(Boolean).join(', ');
+      if (told) about[name] = told;
     }
   }
   return about;

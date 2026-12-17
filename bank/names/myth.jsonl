@@ -13,7 +13,7 @@
 {"name":"goblin","says":"a small green goblin with big pointed ears","words":["goblin head"]}
 {"name":"golden-fleece","says":"a woolly sheepskin made of shining gold","words":["gold fleece"]}
 {"name":"griffin","says":"a beast with an eagle's head and a lion's body","words":["griffin symbol","gryphon","griffon"]}
-{"name":"halo","says":"a glowing gold ring that floats above a head","words":["angel halo"]}
+{"name":"angel-halo","says":"a glowing gold ring that floats above a head","words":[]}
 {"name":"hydra","says":"a monster with many snake heads","words":[]}
 {"name":"imp","says":"a little mischievous creature with horns and a tail","words":[]}
 {"name":"magic-lamp","says":"a gold lamp with a curly spout and smoke","words":["genie lamp","aladdins lamp"]}

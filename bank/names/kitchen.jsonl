@@ -1,5 +1,5 @@
 {"name":"toaster","says":"a toaster","words":[]}
-{"name":"microwave","says":"a microwave","words":["microwave oven"]}
+{"name":"microwave-oven","says":"a microwave","words":[]}
 {"name":"dishwasher","says":"a dishwasher","words":["dishwashing machine"]}
 {"name":"blender","says":"a blender","words":["liquidiser","smoothie maker","liquidizer"]}
 {"name":"whisk","says":"a whisk","words":["balloon whisk","eggbeater","eggwhisk"]}
@@ -31,7 +31,7 @@
 {"name":"oven","says":"an oven with its door open","words":["fan oven","cooking stove"]}
 {"name":"freezer","says":"a chest freezer","words":["chest freezer","deep freeze"]}
 {"name":"open-fridge","says":"a fridge with its door open","words":["fridge with door open","inside of a fridge"]}
-{"name":"kitchen-sink","says":"a kitchen sink","words":["sink","sink and drainer"]}
+{"name":"kitchen-sink","says":"a kitchen sink","words":["sink and drainer"]}
 {"name":"kitchen-cupboard","says":"a kitchen cupboard","words":["kitchen cabinet"]}
 {"name":"kitchen-counter","says":"a kitchen counter","words":["worktop","countertop","work surface"]}
 {"name":"wok","says":"a wok","words":[]}
@@ -110,7 +110,7 @@
 {"name":"gravy-boat","says":"a gravy boat","words":["sauce boat","gravy jug","gravy holder","sauce"]}
 {"name":"butter-dish","says":"a butter dish","words":[]}
 {"name":"toast-rack","says":"a toast rack","words":[]}
-{"name":"serving-dish","says":"a serving dish","words":["platter","serving plate","dish"]}
+{"name":"serving-dish","says":"a serving dish","words":["platter","serving plate"]}
 {"name":"tiffin","says":"a stack of tiffin tins","words":["tiffin tin","tiffin carrier","dabba"]}
 {"name":"measuring-spoons","says":"a set of measuring spoons","words":[]}
 {"name":"cleaver","says":"a cleaver","words":["meat cleaver"]}

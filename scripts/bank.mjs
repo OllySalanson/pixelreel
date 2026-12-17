@@ -46,11 +46,13 @@
 //       wanted"): each name with how many reels asked for it, most first, and what drawing them
 //       all would take in Claude Code sessions, for a maintainer to say yes or no. Read
 //       from the live store (gcloud, as npm run ready does), or from a copy of its
-//       bank/wanted.json. Names the bank has a picture of by now are left out. It draws nothing.
+//       bank/wanted.json. Names the bank has a picture of by now are left out. The pictures asked
+//       for by hand (bank/asked.jsonl, service/wanted.mjs) come first. It draws nothing.
 //   npm run bank -- check
 //       everything wrong with the bank as it stands: its lists and its pictures.
 //   npm run bank -- find "tea bags" honeybee
-//       what the bank finds for a name as someone might write it.
+//       what the bank finds for a name as someone might write it, and, for words with two
+//       meanings (bank/two-meanings.jsonl), the picture they no longer find.
 //   npm run bank -- browse [--port 8077] [--no-open]
 //       every picture and every name still to draw on one page, in a browser on this computer
 //       only (scripts/bank-browse.mjs): searched, counted, and kept up to date as the bank
@@ -63,7 +65,7 @@ import { parseArgs } from 'node:util';
 import { THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { AIR, DRAWN_MAX, GROUND, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
-import { BANK_DIR, createBank, filedUnder, namesIt, nameFaults, PLACE_COLOURS, PLACE_GROUP, pictureFaults, readLines, readNames, readPictures, trimmed, WORDS_MAX } from '../service/bank.mjs';
+import { BANK_DIR, createBank, filedUnder, namesIt, nameFaults, PLACE_COLOURS, PLACE_GROUP, pictureFaults, readLines, readNames, readPictures, readTwoMeanings, renamedFrom, trimmed, TWO_MEANINGS, WORDS_MAX } from '../service/bank.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -120,9 +122,38 @@ export function bankFaults(dir = BANK_DIR) {
     else if (prints.get(line.name) !== line.drawing) faults.push(`${where}: has been drawn again since it was flagged, so its flag should be gone`);
     flagged.add(line.name);
   }
+  faults.push(...twoMeaningFaults(dir, listed));
   faults.push(...readCoverage(dir).faults);
   return [...new Set(faults)];
 }
+
+/**
+ * What is wrong with the words with two meanings in `dir` (readTwoMeanings), given the names
+ * `listed` ({ name: entry }): each is { words, picture, other, was? }, its picture is on a list,
+ * a name it says the picture was is on none, and no name or word on the lists is those words,
+ * which would hand the wrong kind of thing to a reel that means the other thing.
+ */
+function twoMeaningFaults(dir, listed) {
+  const faults = [], lines = readTwoMeanings(dir), barred = new Map();
+  for (const line of lines) {
+    if (line.broken !== undefined) { faults.push(`two meanings: a line is not JSON: ${line.broken}`); continue; }
+    const where = `two meanings: ${line.words ?? '?'}`;
+    if (!['words', 'picture', 'other'].every((key) => typeof line[key] === 'string' && line[key].trim()) || (line.was !== undefined && typeof line.was !== 'string')) { faults.push(`${where}: a line is { "words", "picture", "other", "was"? }`); continue; }
+    if (!listed.has(line.picture)) faults.push(`${where}: its picture ${line.picture} is not on a list of names`);
+    if (line.was !== undefined && listed.has(line.was)) faults.push(`${where}: ${line.was} is on a list of names still, though it was changed to ${line.picture}`);
+    for (const key of filedUnder(line.words)) barred.set(key, line);
+  }
+  for (const entry of listed.values()) {
+    for (const text of [entry.name, ...(Array.isArray(entry.words) ? entry.words : [])]) {
+      const line = filedUnder(text).map((key) => barred.get(key)).find(Boolean);
+      if (line) faults.push(`names/${entry.group}: ${entry.name}: "${text}" also means ${line.other}, so nothing is found by it (${TWO_MEANINGS}): name what the picture shows`);
+    }
+  }
+  return faults;
+}
+
+/** The name a picture has now, for a name written before it changed to say what it shows (readTwoMeanings). */
+const nameNow = (dir) => { const renamed = renamedFrom(readTwoMeanings(dir)); return (name) => renamed.get(name) ?? name; };
 
 /** A picture line that can be drawn: JSON, with rows. */
 const isSound = (picture) => picture.broken === undefined && Array.isArray(picture.rows);
@@ -147,6 +178,9 @@ export function listNames(proposed, { dir = BANK_DIR } = {}) {
   let added = 0, widened = 0;
   const claim = (text, name, group) => { for (const key of filedUnder(text)) claimed[kindOf(group)].set(key, name); };
   const holder = (text, group) => filedUnder(text).map((key) => claimed[kindOf(group)].get(key)).find(Boolean);
+  // words with two meanings are nobody's: whoever proposes one is told to name what the picture shows
+  const twoMeanings = new Map(readTwoMeanings(dir).filter((line) => typeof line.words === 'string').flatMap((line) => filedUnder(line.words).map((key) => [key, line])));
+  const twoMeaning = (text) => { const line = filedUnder(text).map((key) => twoMeanings.get(key)).find(Boolean); return line ? `it also means ${line.other}: name what the picture shows` : null; };
   for (const entry of readNames(dir).filter((e) => e.broken === undefined)) {
     entry.words = [...(entry.words ?? [])];
     lists.set(entry.group, [...(lists.get(entry.group) ?? []), entry]);
@@ -161,7 +195,7 @@ export function listNames(proposed, { dir = BANK_DIR } = {}) {
       const name = entry?.name ?? entry?.broken ?? '?', faults = entry?.broken !== undefined ? ['this line is not JSON'] : nameFaults({ ...entry, words: [] }, { place: group === PLACE_GROUP });
       if (!faults.length && listed.has(entry.name) && kindOf(listed.get(entry.name).group) !== kindOf(group)) { left.push({ name, why: `the lists have a ${kindOf(listed.get(entry.name).group)} called that already` }); continue; }
       if (!faults.length && listed.has(entry.name)) { again.push(entry); continue; }   // listed already: it may still gain a word
-      const why = faults.length ? faults.join('; ') : holder(entry.name, group) ? `${holder(entry.name, group)} is found by that name` : null;
+      const why = faults.length ? faults.join('; ') : twoMeaning(entry.name) ?? (holder(entry.name, group) ? `${holder(entry.name, group)} is found by that name` : null);
       if (why) { left.push({ name, why }); continue; }
       claim(entry.name, entry.name, group);
       const taken = { group, name: entry.name, says: entry.says.trim(), words: [] };
@@ -173,7 +207,7 @@ export function listNames(proposed, { dir = BANK_DIR } = {}) {
   const gain = (taken, words) => {
     let gained = 0;
     for (const word of Array.isArray(words) ? words : []) {
-      const fault = nameFaults({ name: taken.name, says: taken.says, words: [word] }).length ? 'it is not a plain word in small letters' : null;
+      const fault = nameFaults({ name: taken.name, says: taken.says, words: [word] }).length ? 'it is not a plain word in small letters' : twoMeaning(word);
       const other = fault ? null : holder(word, taken.group);
       if (fault || other) { if (other !== taken.name) dropped.push({ name: taken.name, word: String(word), why: fault ?? `${other} is found by it` }); continue; }
       if (taken.words.length >= WORDS_MAX) { dropped.push({ name: taken.name, word, why: `a name is found by ${WORDS_MAX} other words at most` }); continue; }
@@ -415,7 +449,8 @@ export const TRIES = 2;
 export function readTried(dir = BANK_DIR) {
   const file = join(dir, 'tried.jsonl');
   if (!existsSync(file)) return new Map();
-  return new Map(readLines(file).filter((line) => typeof line.name === 'string' && Array.isArray(line.tries)).map((line) => [line.name, line.tries]));
+  const now = nameNow(dir);
+  return new Map(readLines(file).filter((line) => typeof line.name === 'string' && Array.isArray(line.tries)).map((line) => [now(line.name), line.tries]));
 }
 
 /** The names that brief no longer asks for: each has had TRIES drawings taken for something else. */
@@ -432,7 +467,8 @@ export const FLAGS = 'flags.jsonl';
 export function readFlags(dir = BANK_DIR) {
   const file = join(dir, FLAGS);
   if (!existsSync(file)) return new Map();
-  return new Map(readLines(file).filter((line) => typeof line.name === 'string' && typeof line.drawing === 'string').map(({ name, drawing, at }) => [name, { drawing, at }]));
+  const now = nameNow(dir);
+  return new Map(readLines(file).filter((line) => typeof line.name === 'string' && typeof line.drawing === 'string').map(({ name, drawing, at }) => [now(name), { drawing, at }]));
 }
 
 /** Writes the flags, one name a line in the order of the names; with none left, there is no file. */
@@ -454,7 +490,8 @@ const failed = (message, code) => Object.assign(new Error(message), { code });
  * 'redrawn' for a picture drawn again since it was seen. Flagging one flagged already keeps
  * the time it was first flagged.
  */
-export function flag(name, { dir = BANK_DIR, on = true, drawing, at = new Date().toISOString() } = {}) {
+export function flag(given, { dir = BANK_DIR, on = true, drawing, at = new Date().toISOString() } = {}) {
+  const name = nameNow(dir)(given);
   const picture = readPictures(dir).find((one) => isSound(one) && one.name === name);
   if (!picture) throw failed(`the bank has no picture of ${name}`, 'missing');
   const print = printOf(picture);
@@ -552,8 +589,11 @@ export function take(tray, { dir = BANK_DIR, seen = {}, pass = [], again = false
   const groups = new Map(), taken = [], left = [], inTray = new Set();
   for (const picture of readPictures(dir)) groups.set(picture.group, [...(groups.get(picture.group) ?? []), picture]);
   const has = (name) => [...groups.values()].some((pictures) => pictures.some((picture) => picture.name === name));
-  const tried = readTried(dir), before = JSON.stringify([...tried]), flags = readFlags(dir);
-  for (const drawing of tray) {
+  const tried = readTried(dir), before = JSON.stringify([...tried]), flags = readFlags(dir), now = nameNow(dir);
+  // a tray drawn to a brief from before a name changed to say what its picture shows is taken under the name it has now
+  pass = pass.map(now);
+  for (const given of tray) {
+    const drawing = { ...given, name: now(given.name) };
     const entry = listed.get(drawing.name), said = String(seen[drawing.n] ?? '').trim().slice(0, 60);
     const why = drawing.faults.length ? drawing.faults.join('; ')
       : inTray.has(drawing.name) ? 'it is in the tray twice'
@@ -599,8 +639,8 @@ const writeTried = (dir, tried) => {
  */
 export function gaveUp(names, { dir = BANK_DIR } = {}) {
   const listed = new Set(readNames(dir).filter((entry) => entry.broken === undefined).map((entry) => entry.name)), drawn = new Set(readPictures(dir).map((picture) => picture.name));
-  const tried = readTried(dir), noted = [], left = [];
-  for (const name of names) {
+  const tried = readTried(dir), noted = [], left = [], now = nameNow(dir);
+  for (const name of names.map(now)) {
     if (!listed.has(name)) { left.push({ name, why: 'its name is not on a list of names (bank/names)' }); continue; }
     if (drawn.has(name)) { left.push({ name, why: 'the bank has it' }); continue; }
     const tries = tried.get(name) ?? [];
@@ -722,15 +762,15 @@ async function main() {
     for (const file of broken) console.log(`not a picture: ${file}`);
     console.log(`${tray.length} to look at (${join(values.out, 'tray.jsonl')}), ${unlisted.length} on no list (${join(values.out, 'unlisted.jsonl')}), ${had.length} the bank has already`);
   } else if (command === 'wanted') {
-    const { readWanted, wantedInWords, wantedReport } = await import('../service/wanted.mjs');
+    const { readAsked, readWanted, wantedInWords, wantedReport } = await import('../service/wanted.mjs');
     let list;
     if (rest[0]) list = JSON.parse(readFileSync(rest[0], 'utf8'));
     else {
       const { liveSide } = await import('./ready.mjs');
       list = await readWanted(liveSide().live);
     }
-    const bank = createBank(pictures());
-    const report = wantedReport(list, { has: (name, entry) => Boolean(entry.place ? bank.findPlace(name) : bank.find(name)) });
+    const bank = createBank(pictures(), names(), { twoMeanings: readTwoMeanings(dir) });
+    const report = wantedReport(list, { asked: readAsked(dir), has: (name, entry) => Boolean(entry.place ? bank.findPlace(name) : bank.find(name)) });
     console.log(values.json ? JSON.stringify(report, null, 1) : wantedInWords(report));
   } else if (command === 'check') {
     const faults = bankFaults(dir);
@@ -738,8 +778,13 @@ async function main() {
     console.log(`${names().length} names listed, ${pictures().length} pictures, ${faults.length} faults`);
     process.exitCode = faults.length ? 1 : 0;
   } else if (command === 'find') {
-    const bank = createBank(pictures());
-    for (const wanted of rest) console.log(`${wanted}: ${bank.find(wanted)?.name ?? (bank.findPlace(wanted) ? `the place ${bank.findPlace(wanted).name}` : 'not in the bank')}`);
+    const bank = createBank(pictures(), names(), { twoMeanings: readTwoMeanings(dir) });
+    const said = (wanted) => {
+      const two = bank.twoMeanings(wanted);
+      if (two) return `nothing: it also means ${two.other}, so it no longer finds ${two.picture}${two.was ? ` (once called ${two.was})` : ''}`;
+      return bank.find(wanted)?.name ?? (bank.findPlace(wanted) ? `the place ${bank.findPlace(wanted).name}` : 'not in the bank');
+    };
+    for (const wanted of rest) console.log(`${wanted}: ${said(wanted)}`);
   } else if (command === 'browse') {
     const { browse } = await import('./bank-browse.mjs');
     await browse({ dir, port: values.port, open: !values['no-open'] });

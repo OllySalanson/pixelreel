@@ -31,7 +31,7 @@
 {"name":"bank-statement","says":"a bank statement listing money in and out","words":["statement","account statement","bank account statement"]}
 {"name":"cheque","says":"a cheque","words":["bank cheque","paper cheque","bank check"]}
 {"name":"coin-jar","says":"a glass jar of coins","words":["savings jar","jar of coins","money jar","penny jar"]}
-{"name":"loose-change","says":"a handful of loose change","words":["small change","change","loose coins","coppers","pocket money"]}
+{"name":"loose-change","says":"a handful of loose change","words":["small change","loose coins","coppers","pocket money"]}
 {"name":"coin-stacks","says":"a row of coin stacks, each taller than the last","words":["growing savings","rising coin stacks","coin piles growing","stacks of coins"]}
 {"name":"gold-bar","says":"a shiny gold bar","words":["gold ingot","bullion","bar of gold","gold bullion","gold stack"]}
 {"name":"vault","says":"a bank vault door with a big wheel","words":["bank vault","vault door","strongroom"]}
@@ -51,7 +51,7 @@
 {"name":"clothes-rail","says":"a rail of clothes on hangers in a shop","words":["clothes rack","garment rail","clothing rack","rail of clothes","costume rail"]}
 {"name":"collection-tin","says":"a charity collection tin with a slot","words":["charity tin","donation tin","charity box","collecting tin","donation box"]}
 {"name":"food-parcel","says":"a box of food from a food bank","words":["food bank box","food box","food donation box","food bank parcel","food hamper"]}
-{"name":"folder","says":"a card folder for papers","words":["file folder","manila folder","document folder","paper folder","open file folder","file","files","case file"]}
+{"name":"folder","says":"a card folder for papers","words":["file folder","manila folder","document folder","paper folder","open file folder","case file"]}
 {"name":"ring-binder","says":"a ring binder","words":["binder","lever arch file","ring file","folder with rings"]}
 {"name":"in-tray","says":"an in-tray piled with papers","words":["letter tray","paper tray","inbox tray","desk tray"]}
 {"name":"pile-of-papers","says":"a tall pile of paperwork","words":["stack of papers","paperwork","pile of paperwork","heap of documents","stack of documents"]}

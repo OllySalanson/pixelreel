@@ -91,7 +91,7 @@
 {"name":"bunch-of-herbs","says":"a bunch of herbs","words":["herbs","fresh herbs","herbs bundle"]}
 {"name":"cinnamon-stick","says":"a cinnamon stick","words":["cinnamon"]}
 {"name":"spice-jar","says":"a jar of spice","words":["jar of spice","spices","spice pot","cool spices","hot spices"]}
-{"name":"cooking-oil","says":"a bottle of cooking oil","words":["oil","vegetable oil","olive oil","bottle of oil","sunflower oil"]}
+{"name":"cooking-oil","says":"a bottle of cooking oil","words":["vegetable oil","olive oil","bottle of oil","sunflower oil"]}
 {"name":"vinegar","says":"a bottle of vinegar","words":["bottle of vinegar","malt vinegar","vinegar jar","vinegar bottle"]}
 {"name":"yeast","says":"a packet of yeast","words":["bakers yeast","dried yeast"]}
 {"name":"baking-soda","says":"a tub of baking soda","words":["bicarbonate of soda","bicarb","bicarb of soda"]}

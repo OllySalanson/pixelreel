@@ -5,7 +5,7 @@
 {"name":"wind","says":"a gust of wind","words":["gust","breeze","blowing wind","wind face","wind gust"]}
 {"name":"fog","says":"a bank of fog","words":["mist","cloud fog","foggy","fog bank"]}
 {"name":"tornado","says":"a tornado","words":["twister","whirlwind"]}
-{"name":"wave","says":"a sea wave","words":["waves","ocean wave","sea wave","breaking wave","big wave","water wave","wave crest"]}
+{"name":"sea-wave","says":"a sea wave","words":["ocean wave","breaking wave","big wave","water wave"]}
 {"name":"mountain","says":"a mountain with a snowy top","words":["peak","mount","alp","snow capped mountain","summits","mountain top","mountain peak","summit"]}
 {"name":"island","says":"a small island","words":["desert island","isle"]}
 {"name":"river","says":"a winding river","words":[]}
@@ -116,7 +116,7 @@
 {"name":"gemstone","says":"a coloured gemstone","words":["gem","jewel","precious stone"]}
 {"name":"gold-nugget","says":"a nugget of gold","words":["nugget","gold"]}
 {"name":"geode","says":"a geode split open to show its crystals","words":[]}
-{"name":"amber","says":"a lump of amber with an insect inside","words":["amber fossil","amber mosquito","mosquito in amber"]}
+{"name":"amber-fossil","says":"a lump of amber with an insect inside","words":["amber mosquito","mosquito in amber"]}
 {"name":"ore","says":"a lump of rock with metal in it","words":["metal ore","iron ore"]}
 {"name":"granite","says":"a speckled lump of granite","words":[]}
 {"name":"sandstone","says":"a lump of sandstone in layers","words":[]}
@@ -174,7 +174,7 @@
 {"name":"mound","says":"a small rounded heap of earth","words":["earth mound","mound of earth","heap of earth","dirt mound"]}
 {"name":"mud-pit","says":"a hole in the ground full of thick brown mud","words":["mud hole","muddy pit"]}
 {"name":"muddy-puddle","says":"a splashy brown puddle of mud","words":["mud puddle"]}
-{"name":"north-pole","says":"a red and white striped pole standing in the snow","words":["the north pole"]}
+{"name":"north-pole-marker","says":"a red and white striped pole standing in the snow","words":[]}
 {"name":"pile-of-rocks","says":"a heap of grey rocks stacked on each other","words":["rock pile","heap of rocks"]}
 {"name":"rainy-night","says":"a moon behind a cloud with rain falling in the dark","words":["cloud moon rain","night rain","rainy evening"]}
 {"name":"rock-ledge","says":"a flat shelf of rock sticking out from a cliff","words":["rocky ledge","stone ledge"]}

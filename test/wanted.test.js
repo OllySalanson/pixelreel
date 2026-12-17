@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { DiskStore } from '../service/store.mjs';
-import { DRAWING, readWanted, WANTED, wantedInWords, wantedList, wantedReport } from '../service/wanted.mjs';
+import { BANK_DIR } from '../service/bank.mjs';
+import { ASKED, DRAWING, readAsked, readWanted, WANTED, wantedInWords, wantedList, wantedReport } from '../service/wanted.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-wanted-test-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -73,6 +74,24 @@ describe('the report for a maintainer', () => {
     const { estimate } = wantedReport(many);
     assert.deepEqual(estimate, { names: 100, weekly: DRAWING.weekly.map((each) => Number((each * 100 * 100).toFixed(1))), minutes: [60, 90], known: 50 });
     assert.deepEqual(estimate.weekly, [3, 6]);
+  });
+
+  it('puts the pictures asked for by hand first, with why, and with what reels asked for them too', () => {
+    const asked = [{ name: 'blue-light-ray', says: 'a ray of blue light from the Sun', why: 'a siren stood for the blue light of the sky', day: '2026-12-17' }, { name: 'tern', says: 'a tern', why: 'seagulls are not terns', day: '2026-12-17' }];
+    const { names } = wantedReport(list, { asked, has: (name) => name === 'blanket' });
+    assert.deepEqual(names.map((one) => [one.name, one.asked, one.why ?? null]), [['tern', 2, 'seagulls are not terns'], ['blue-light-ray', 0, 'a siren stood for the blue light of the sky'], ['nectar-drop', 5, null], ['ice-rink', 2, null]]);
+    assert.equal(wantedInWords({ names, drawn: 0, estimate: wantedReport(list).estimate }).split('\n')[1], '   0  blue-light-ray (a ray of blue light from the Sun), asked for by hand on 2026-12-17: a siren stood for the blue light of the sky');
+    assert.equal(wantedReport({}, { asked, has: () => true }).names.length, 0, 'drawn since, it is wanted no more');
+  });
+
+  it('reads the pictures asked for by hand from the bank, every line of them, and none that is not one', () => {
+    const lines = readFileSync(new URL(`../bank/${ASKED}`, import.meta.url), 'utf8').split('\n').filter(Boolean);
+    assert.equal(readAsked(BANK_DIR).length, lines.length);
+    for (const name of ['blue-light-ray', 'red-light-ray', 'sunbeams']) assert.ok(readAsked(BANK_DIR).some((one) => one.name === name), name);
+    const dir = mkdtempSync(join(tmp, 'asked-'));
+    assert.deepEqual(readAsked(dir), []);
+    writeFileSync(join(dir, ASKED), `${JSON.stringify({ name: 'tern', says: 'a tern', why: 'x', day: '2026-12-17' })}\nnot json\n${JSON.stringify({ name: 'Bad name', says: 'a', why: 'b', day: 'c' })}\n${JSON.stringify({ name: 'gull', says: 'a gull' })}\n`);
+    assert.deepEqual(readAsked(dir).map((one) => one.name), ['tern']);
   });
 
   it('is put in words, one name a line, then the whole', () => {

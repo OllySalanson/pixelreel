@@ -66,7 +66,7 @@
 {"name":"lifeguard-chair","says":"a lifeguard's tall chair","words":["lifeguard station"]}
 {"name":"mooring-post","says":"a mooring post with a rope","words":["mooring bollard"]}
 {"name":"lobster-pot","says":"a lobster pot","words":["crab pot","creel"]}
-{"name":"distress-flare","says":"a distress flare","words":["flare","signal flare","distress signal"]}
+{"name":"distress-flare","says":"a distress flare","words":["signal flare","distress signal"]}
 {"name":"groyne","says":"a wooden groyne on a beach","words":["groin"]}
 {"name":"tent-peg","says":"a tent peg","words":["tent stake"]}
 {"name":"water-canteen","says":"a water canteen on a strap","words":["canteen"]}

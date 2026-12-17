@@ -1,10 +1,10 @@
-{"name":"crescent-moon","says":"a crescent moon","words":["new moon","sliver of moon","crescent","new moon face","waning crescent moon","waxing crescent moon","crescent moon icon"]}
+{"name":"crescent-moon","says":"a crescent moon","words":["sliver of moon","crescent","new moon face","waning crescent moon","waxing crescent moon","crescent moon icon"]}
 {"name":"earth","says":"the Earth seen from space","words":["planet earth","the earth","blue planet","earth africa europe","earth america","earth asia oceania"]}
 {"name":"mars","says":"the planet Mars","words":["red planet","planet mars"]}
 {"name":"jupiter","says":"the planet Jupiter","words":[]}
 {"name":"saturn","says":"the planet Saturn with its rings","words":["ringed planet"]}
 {"name":"venus","says":"the planet Venus","words":["evening star","morning star"]}
-{"name":"mercury","says":"the planet Mercury","words":[]}
+{"name":"planet-mercury","says":"the planet Mercury","words":[]}
 {"name":"uranus","says":"the planet Uranus","words":[]}
 {"name":"neptune","says":"the planet Neptune","words":[]}
 {"name":"pluto","says":"the dwarf planet Pluto","words":["dwarf planet"]}
@@ -33,7 +33,7 @@
 {"name":"asteroid-belt","says":"a band of asteroids","words":["belt of asteroids"]}
 {"name":"impact-crater","says":"a crater made by a rock from space","words":["moon crater","meteor crater"]}
 {"name":"orbit","says":"a planet on its path round a star","words":["orbit path","orbit ring","moon orbit","lunar orbit"]}
-{"name":"earth-orbit","says":"the Earth going round the Sun","words":["earth going round the sun","earths orbit"]}
+{"name":"earth-orbiting-sun","says":"the Earth going round the Sun","words":["earth going round the sun","earths orbit"]}
 {"name":"earth-and-moon","says":"the Moon going round the Earth","words":["moon going round the earth","moons orbit"]}
 {"name":"earth-axis","says":"the Earth tilted on its axis","words":["tilted earth","earths tilt","earths axis"]}
 {"name":"day-and-night","says":"the Earth half in sunlight and half in shadow","words":["half lit earth","night side of the earth"]}

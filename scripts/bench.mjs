@@ -205,12 +205,14 @@ async function look(run, { model, effort, only, login }) {
   // the critic's own model, as the service has it, unless one is named: the writer's was used, so a look cost what the live one no longer does
   const onLogin = login ? await loginAsks() : null;
   const dir = join(RUNS, `${run}-looked`), kept = readRun(run);
+  // what the critic's pictures name is handed to them from the bank, as the service does (makers.mjs)
+  const bank = createBank(), filled = (raw) => fill(raw, bank).raw;
   mkdirSync(dir, { recursive: true });
   for (const topic of only ?? Object.keys(kept)) {
     const one = kept[topic];
     if (!one?.reel) continue;
     const logs = [], started = Date.now();
-    const critic = createCritic({ ...(onLogin ? { client: onLogin.client('critic') } : {}), ...(model ? { model } : {}), effort, log: (line) => logs.push(line) });
+    const critic = createCritic({ ...(onLogin ? { client: onLogin.client('critic') } : {}), ...(model ? { model } : {}), effort, filled, log: (line) => logs.push(line) });
     const { raw, faults } = await critic(one.reel, { id: topic });
     const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs), spent = usageCents(logs, model ?? 'claude-haiku-5-5');
     const looked = { ...one, looked: { model: model ?? 'claude-haiku-5-5', effort, seconds, tokens, cents: spent, faults, mended: raw !== one.reel, log: logs }, reel: raw, cents: Math.round((one.cents + spent) * 10) / 10, problems: benchProblems(raw) };
