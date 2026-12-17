@@ -8462,3 +8462,13 @@ the service guessed the UK from the browser's languages.
 | On a 1280 x 800 laptop: Spain chosen, and the box sending what the old scripts sent. Before, a reel was made for wherever the browser seemed to be; now the box says to reload. |
 | --- |
 | ![The home page with Spain beside the globe in the bar, the birth certificate question in the box, and under it in bold: Pixel Reel has changed since this page was opened. Reload the page, then ask again.](log/v406-reload-old-page.jpg) |
+
+### Version 407
+
+- **The privacy page says what, not how.** It was about 1,800 words and explained how reels are
+  made. It is now under 600: what is kept and for how long, who can see a reel, how to delete
+  one, what stays on the device, and the companies that handle a visitor's words, each linked to
+  its own policy. Speechify and OpenRouter are named only where the service uses them.
+- **Its reel is written again from the new words**, and read by Peter as before.
+- **No page says the voice is made without a voice company**, as with Speechify's voices it is
+  not: How it works, its reel (`site-how-more`) and the press kit point to the privacy page.

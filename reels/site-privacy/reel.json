@@ -15,32 +15,28 @@
     },
     {
       "title": "Your reel",
-      "caption": "The scenes, the recordings, and a video to send.",
-      "say": "It keeps your reel. That is the scenes Claude sends, the recordings of my voice, and a video of it, to send as a file.",
+      "caption": "Your reel, and the words you asked with.",
+      "say": "It keeps your reel. It also keeps your words, the ones you asked with, or just the start of them.",
       "picture": {
         "type": "icons",
         "items": [
           {
             "icon": "document",
-            "label": "Scenes"
+            "label": "Your reel"
           },
           {
-            "icon": "heart",
-            "label": "Recordings"
-          },
-          {
-            "icon": "computer",
-            "label": "Video"
+            "icon": "speech",
+            "label": "Your words"
           }
         ],
-        "start": 1.9,
-        "every": 1.5
+        "start": 0.6,
+        "every": 1.8
       }
     },
     {
-      "title": "Nothing about you",
+      "title": "Not who you are",
       "caption": "No accounts. No names. No email addresses.",
-      "say": "It keeps nothing about you. There are no accounts, so there are no names, and no email addresses.",
+      "say": "It keeps nothing that says who you are. There are no accounts, so no names, and no email addresses.",
       "picture": {
         "type": "list",
         "items": [
@@ -48,78 +44,108 @@
           "No names",
           "No email addresses"
         ],
-        "start": 2.2,
-        "every": 1.1
+        "start": 2.9,
+        "every": 0.75
       }
     },
     {
       "title": "One small count",
-      "caption": "It counts requests by internet address, for a day at most.",
-      "say": "One small thing. To stop anyone making too many reels, it counts requests by internet address. That count is never written down, and it is gone within a day.",
+      "caption": "Counted for up to a day. Never written down.",
+      "say": "One small thing. To stop misuse, your internet address is counted for up to a day. It is never written down.",
+      "picture": {
+        "type": "icons",
+        "heading": "ONE SMALL COUNT",
+        "items": [
+          {
+            "icon": "clock",
+            "label": "Up to a day"
+          }
+        ],
+        "start": 3.3
+      }
+    },
+    {
+      "title": "Shared reels",
+      "caption": "A general question's reel may be shared.",
+      "say": "Ask a short question about nothing personal, and its reel may be shared with others who ask the same. Who asked is never kept.",
       "picture": {
         "type": "icons",
         "items": [
           {
-            "icon": "clock",
-            "label": "Gone within a day"
+            "icon": "question",
+            "label": "Short question"
+          },
+          {
+            "icon": "people",
+            "label": "Others who ask"
           }
         ],
-        "heading": "ONE SMALL COUNT",
-        "start": 3.8
+        "start": 0.6,
+        "every": 3.0
       }
     },
     {
-      "title": "Kept for you",
+      "title": "Deleting",
       "caption": "Delete it, and it is gone at once.",
-      "say": "A reel is kept until whoever made it deletes it. Delete one, and it is gone at once.",
+      "say": "A reel is kept until whoever made it deletes it. Delete it, and it is gone at once. Only a short note about it, and any copy kept to share, stay.",
       "picture": {
         "type": "icons",
         "items": [
           {
             "icon": "lock",
-            "label": "Kept for you"
+            "label": "Kept"
           },
           {
             "icon": "bin",
             "label": "Gone at once"
           }
         ],
-        "start": 1.2,
-        "every": 2.4
+        "start": 0.6,
+        "every": 3.4
       }
     },
     {
-      "title": "Who can see it",
-      "caption": "Anyone with the link. So mind who you send it to.",
-      "say": "Anyone with the link can watch a reel. Links are long and random, so nobody can guess one. But do mind who you send it to.",
+      "title": "Who can see",
+      "caption": "Anyone with the link. So leave out anything private.",
+      "say": "Anyone with the link can watch. Nobody can guess a link, but anyone you send it to can pass it on. Leave out anything private.",
       "picture": {
         "type": "icons",
         "items": [
           {
-            "icon": "lock",
-            "label": "Only with the link"
-          }
-        ]
-      }
-    },
-    {
-      "title": "Nobody else",
-      "caption": "Your words are not sent to a voice company.",
-      "say": "And the voice is made by Pixel Reel itself. Your words are not sent to a voice company.",
-      "picture": {
-        "type": "icons",
-        "items": [
-          {
-            "icon": "house",
-            "label": "Made in house"
+            "icon": "people",
+            "label": "Anyone"
           },
           {
-            "icon": "cross",
-            "label": "No voice company"
+            "icon": "key",
+            "label": "Its link"
+          },
+          {
+            "icon": "warning",
+            "label": "Pass it on"
           }
         ],
-        "start": 0.9,
+        "start": 0.3,
         "every": 2.4
+      }
+    },
+    {
+      "title": "Other companies",
+      "caption": "Each one is named on the privacy page.",
+      "say": "Other companies help make your reel. An AI company writes it, and a voice company is sent the words to read them aloud.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "computer",
+            "label": "AI company"
+          },
+          {
+            "icon": "speech",
+            "label": "Voice company"
+          }
+        ],
+        "start": 2.6,
+        "every": 1.7
       }
     }
   ]

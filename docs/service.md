@@ -785,9 +785,9 @@ data collection, and names the one host it may go to, with no other to fall back
 `HOSTS`): for Muse Ember that is Google's (Vertex), which keeps nothing as a matter of course,
 but may keep words its safety checks flag for up to 90 days to look into abuse, and never trains
 on them. Meta's own host for it is not zero data retention, so it is never used. Where Google
-will not take a request, it fails, and Claude writes the reel. The privacy page says all this
-where the setting is on (`writersSaid` in `service/site.mjs`), and that what a visitor gives goes
-"on to Claude or Muse Ember"; How it works says a reel's words come from "an AI (Claude or Muse
+will not take a request, it fails, and Claude writes the reel. Where the setting is
+on, the privacy page names the companies (OpenRouter and Google) and the 90 days, not the model
+(`writersSaid` in `service/site.mjs`); How it works says a reel's words come from "an AI (Claude or Muse
 Ember)". The first step of How it works, and the reel of it, still say Claude writes the scenes.
 
 **Who writes which reel** (`otherMay`, `eitherWriter` and `writeChecked` in `service/writer.mjs`):
@@ -991,7 +991,7 @@ added on 12 December 2026, after a question about today's football scores.
 - **Nothing about anybody in a search.** What Claude searches for goes to Anthropic's search
   company, so it is told never to put anything about the visitor or any other private
   person in a search, and no request with a file clipped on may search at all. The privacy
-  page says so.
+  page says a few words may go to that company.
 - **How many.** At most two searches a reel (`SEARCHES_PER_REEL`), and 100 a day for everyone
   together (`PIXELREEL_SEARCHES_PER_DAY`; `SearchAllowance` in `service/limits.mjs`, over the
   last 24 hours as the reels' own day is, and forgotten at a restart, as that is). A reel holds
@@ -1403,7 +1403,7 @@ means the same, if there is one, at once and for nothing (`Saved.alike`, `servic
   All of them are in English with Peter reading, as only those are kept.
 - **What is kept for it.** A kept question's words, tidied (`question` in its
   `saved/<hash>/entry.json`), beside its reel, for as long as the reel is kept: never who asked
-  or anything else they gave. The privacy page says so ("A reel anybody could have asked for").
+  or anything else they gave. The privacy page says so ("Some reels, to share").
 - **A free step, then a cheap one.** The question's key words (`wordsOf`: no "how", "why", "the";
   "bees" is "bee") are set beside every kept question's, held in memory and read from the store
   at the first question after a start. Only those sharing at least half the key words of the
@@ -1488,8 +1488,9 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
   long as they are offered ([Things to try, kept ready](#things-to-try-kept-ready)). They
   were asked for by nobody, so they hold nothing of anybody's. A visitor who presses one is
   given a copy, which is theirs like any reel.
-- The voice is recorded on the service's own machine. The words are never sent to another
-  company.
+- Peter and the other Pocket TTS narrators are recorded on the service's own machine, and the words
+  go to no voice company. With Speechify's voices on, the words a reel says are sent to Speechify, and
+  the privacy page says so (`voiceSaid` in `service/site.mjs`).
 - A reel's page loads nothing from anywhere else (but Google Analytics, where visits are
   counted: [Counting visits](#counting-visits)): its content security policy allows only the
   service's own files. The page names the reel and points at its first picture (so a link

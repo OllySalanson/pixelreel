@@ -318,8 +318,8 @@ export function noteRequest(id, notes, { first = false, storage = null, data = n
 }
 
 /**
- * What a photo or a PDF in the box says of itself, under its name: what happens to it, in the
- * privacy page's own words, at the moment it is given, which is when someone wary of handing over
+ * What a photo or a PDF in the box says of itself, under its name: what happens to it, as the
+ * privacy page says, at the moment it is given, which is when someone wary of handing over
  * a letter with their account on it wants to know (round P10 on a phone, Lee). Its two sentences
  * are each kept whole.
  */
