@@ -35,7 +35,7 @@ describe('in the Pixel Reel service', () => {
       // the screenshot maker, found through the installed package as the image installs it
       assert.match(await (await fetch(`${base}/bottle/shot.mjs`)).text(), /domToJpeg/);
 
-      // the service's own key is Olly's, on Pixel Reel's list, and the admin key adds other sites and the people on them
+      // the service's own key is the owner's, on Pixel Reel's list, and the admin key adds other sites and the people on them
       const admin = (path, body) => fetch(`${base}/bottle/${path}`, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${READER}` }, body: body && JSON.stringify(body) }).then((r) => r.json());
       const kept = JSON.parse(readFileSync(join(tmp, 'service', 'bottles', id, 'note.json'), 'utf8'));
       assert.deepEqual([kept.site, kept.person], ['pixelreel', 'olly']);

@@ -428,7 +428,7 @@ describe('the site\'s own pictures', () => {
   });
 
   it('draws a morning on every paper but Dark, its sky plain behind the words and its clouds and sun clear of them', () => {
-    // the site flow report's third question, which Olly answered on 11 December 2026: morning for the main pages, night
+    // the site flow report's third question, answered on 11 December 2026: morning for the main pages, night
     // kept inside the player. Dark paper, chosen or the phone's own, keeps the night as it was
     const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
     assert.match(scenery, /const day = \(\) => document\.documentElement\.dataset\.paper !== 'night';/);
@@ -614,7 +614,7 @@ describe('a page for each example reel', () => {
   it('tells the player over the page which reels have a page to send, and search engines where they are', () => {
     assert.ok(html.home.includes(`<dialog class="theatre" id="theatre" aria-labelledby="theatre-title" data-pages="${WATCH.join(' ')}">`));
     assert.match(html.home, /<button class="btn btn-paper" type="button" id="theatre-send" hidden>Copy link<\/button>/);
-    assert.match(html.home, /<p class="theatre-sent" id="theatre-sent" role="status"><\/p>/, 'what it did, said beside it (Olly, 11 December 2026: it said so only on the button, for four seconds)');
+    assert.match(html.home, /<p class="theatre-sent" id="theatre-sent" role="status"><\/p>/, 'what it did, said beside it (11 December 2026: it said so only on the button, for four seconds)');
     for (const name of WATCH) assert.ok(sitemapXml('https://reels.example').includes(`<loc>https://reels.example/watch/${name}</loc>`), name);
   });
 });
@@ -651,7 +651,7 @@ describe('making a reel starts on the home page', () => {
   });
 
   it('is the box, alone at the top of the home page under its words, as in a chat', () => {
-    // the site flow report's Direction A, which Olly chose on 11 December 2026: the box is the first screen
+    // the site flow report's Direction A, chosen on 11 December 2026: the box is the first screen
     assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Watch it\. <span>Don't read it\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
     assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/);
@@ -881,7 +881,7 @@ describe('making a reel starts on the home page', () => {
   });
 
   it('has the theatre say Make your own now under Play again as its reel ends, where its foot is left out of a full screen', () => {
-    // straight after its player, for the player to move under its Play again (Olly, 11 December 2026)
+    // straight after its player, for the player to move under its Play again (11 December 2026)
     const then = (page) => /<\/noscript>\n<\/div>\s*<a class="btn btn-gold reel-then" href="([^"]*)" hidden>([^<]*)<\/a>\s*<div class="theatre-foot">/.exec(page)?.slice(1);
     assert.deepEqual(then(sitePage('home', 'https://reels.example', { values: { here: 'on' } })), ['/#make', 'Make your own now']);
     assert.deepEqual(then(html.home), ['/claude', 'Add Pixel Reel to Claude'], 'and where reels are made only in Claude, the way to that');
@@ -905,7 +905,7 @@ describe('making a reel starts on the home page', () => {
       assert.doesNotMatch(html.home, gone, String(gone));
     }
     for (const id of ['how', 'what', 'ways', 'who', 'peter', 'good', 'questions', 'phone', 'open']) assert.match(html.how, new RegExp(`<section class="[^"]*" id="${id}"`), id);
-    // one reel of it all, under its first heading (Olly, 12 Dec 2026), not a "Make a pixel reel about this" by every part
+    // one reel of it all, under its first heading (12 Dec 2026), not a "Make a pixel reel about this" by every part
     assert.equal(html.how.match(/class="btn btn-reel"/g)?.length, 1, 'one reel of the whole page, and none of a part of it');
     assert.match(html.how, /<h1 class="sr-only">How Pixel Reel works<\/h1>/);
     assert.match(html.how, /<title>How it works - Pixel Reel<\/title>/);
@@ -976,8 +976,8 @@ describe('making a reel starts on the home page', () => {
   });
 
   it('has a reel playing quietly beside the box on a computer, and over it on a phone, which plays with its sound when pressed', () => {
-    // the first screen was the box alone, and all three markers of the flow round said it showed no reel (15 Dec 2026); Olly
-    // chose a small example beside it on a computer, playing with no sound, and the box alone on a phone; then, as a fresh
+    // the first screen was the box alone, and all three markers of the flow round said it showed no reel (15 Dec 2026); a
+    // small example was chosen beside it on a computer, playing with no sound, and the box alone on a phone; then, as a fresh
     // marker gave a phone's first screen 3 of 5, the same example over the box on a phone too, smaller (16 Dec 2026)
     const peek = /<div class="hero-peek">([\s\S]*?)<\/div>/.exec(html.home)?.[1] ?? '';
     assert.match(peek, /^\s*<button class="poster" type="button" data-reel="pension-letter" aria-label="Your pension letter, in plain words\. An example, About a minute">/, 'a button the theatre plays with its sound, named as any poster is');
@@ -1602,7 +1602,7 @@ describe('passing a reel on', () => {
   });
 
   it('says Link copied under the button, not on it, the theatre\'s too', () => {
-    // Olly, 11 December 2026: Send it to someone said Link copied on the button for four seconds, over a line saying what next
+    // 11 December 2026: Send it to someone said Link copied on the button for four seconds, over a line saying what next
     const send = readFileSync(root('site/js/send.js'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
     assert.match(send, /sayInRow\(says, sentWords\(how, url\)\);\n {4}\}\);/);
     assert.match(theatre, /sent\.textContent = how === 'copied' \? 'Link copied\.' : sentWords\(how, url\);/, 'short, in the room the theatre has');
@@ -1997,7 +1997,7 @@ describe('the page\'s scrollbar', () => {
 });
 
 describe('a reel\'s picture', () => {
-  // Olly, 9 Dec 2026: the picture looped through its scene before Play, and paused at a scene's start, as if it played
+  // 9 Dec 2026: the picture looped through its scene before Play, and paused at a scene's start, as if it played
   const player = (state) => Object.assign(Object.create(ReelPlayer.prototype), { fade: null, show: { durations: [3000, 5000] }, player: { playing: false, ended: false, held: false, elapsedMs: 0, index: 1, ...state } });
 
   it('moves only while the reel plays, or changes from one scene to another', () => {
@@ -2955,7 +2955,7 @@ describe('before the page is drawn', () => {
   });
 
   it('says the scripts are on, so Copy link is there from the first moment', () => {
-    // a reel's Copy link copies on a phone too, so there is no longer a phone's way of sending to say (Olly, 11 December 2026)
+    // a reel's Copy link copies on a phone too, so there is no longer a phone's way of sending to say (11 December 2026)
     assert.equal(boot({ share: true, coarse: true }).page.html.dataset.sharing, undefined);
     assert.equal(boot().page.html.dataset.scripts, 'on', 'and that the scripts are on, for what needs them');
   });
@@ -3161,7 +3161,7 @@ describe('before the page is drawn', () => {
     assert.doesNotMatch(layout, /top-add/);
     assert.match(layout, /<nav class="top-nav" aria-label="Main">\s*<a href="\/how">How it works<\/a>\s*<a href="\/#examples">Examples<\/a>\s*<a href="\/how#questions">Questions<\/a>\s*<a href="\/yours">Your reels<\/a>\s*<\/nav>/);
     assert.match(layout, /class="btn btn-gold top-make" href="\/#make"><span>Make<span class="top-make-what"> a<span class="top-make-more"> pixel<\/span> reel<\/span><span class="top-make-now"> now<\/span><\/span><\/a>/);
-    // the country reels are made for, where Aa was (Olly, 16 Dec 2026): a picture of the world and the country's short name,
+    // the country reels are made for, where Aa was (16 Dec 2026): a picture of the world and the country's short name,
     // which place.js writes, named for a screen reader by the country's whole name
     assert.match(layout, /<button class="top-place" type="button" data-open="place" aria-haspopup="dialog" aria-label="Your country: change it">\{\{icon:world:2\}\}<span class="top-place-name" data-place-name aria-hidden="true"><\/span><\/button>/, 'the country, named for a screen reader');
     assert.doesNotMatch(layout, /top-comfort/, 'Easier reading is not in the bar');
@@ -3672,7 +3672,7 @@ describe('the full screen key at the end of a small player\'s bar', () => {
 describe('no choice of how much is drawn', () => {
   it('is offered nowhere: every reel is drawn the one way', () => {
     // Drawing: Low, Medium, High, under the box beside a reel, had all five visitors of a usability test stop on it, four
-    // asking whether the most cost money (12 Dec 2026); with the bank and the blind test, Olly took it away (16 Dec 2026)
+    // asking whether the most cost money (12 Dec 2026); with the bank and the blind test, it was taken away (16 Dec 2026)
     for (const box of [notesHtml(false, { shown: true }), notesHtml(true, { shown: true })]) assert.doesNotMatch(box, /mynotes-draw|radiogroup/);
     assert.doesNotMatch(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: 'ready', reeltitle: 'Tea', here: 'on', mic: 'off' } }), /mynotes-draw|>Drawing<|>Pictures</);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -4043,7 +4043,7 @@ describe('the box', () => {
     // where the service writes reels itself the script always wakes it: sent showing, it holds its room, so the page's foot does not jump down
     assert.match(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first>/);
     assert.match(sitePage('reel', 'https://reels.example', { ...forReel, values: { ...forReel.values, here: 'on' } }), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title">/);
-    // one frame round all of it, not a stack of blocks (Olly: "too blocky"); what was given with it out of the way while there is none
+    // one frame round all of it, not a stack of blocks ("too blocky"); what was given with it out of the way while there is none
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.mynotes-add \{ display: flex; flex-direction: column;[^}]*\n {2}box-shadow: 0 calc\(var\(--u\) \* -1\) 0 0 var\(--box-line\),/);
     assert.match(css, /\n\.mynotes-list:empty \{ display: none; \}/, 'so a screen reader is not told of an empty list');
@@ -4078,14 +4078,14 @@ describe('the box', () => {
     // and only on the home page: beside a reel, the box is about that reel
     assert.ok(html.home.indexOf('id="mynotes-add"') < html.home.indexOf('id="mynotes-says"') && html.home.indexOf('id="mynotes-says"') < html.home.indexOf('id="mynotes-try"'));
     assert.doesNotMatch(html.reel, /mynotes-try|data-try-note/);
-    // one press puts its words in the box and makes nothing: Make it makes the reel (Olly, 26 Nov 2026)
+    // one press puts its words in the box and makes nothing: Make it makes the reel (26 Nov 2026)
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
     const press = /\n {2}for \(const one of tries\) \{[\s\S]*?\n {2}\}/.exec(notes)?.[0] ?? '';
     assert.match(press, /if \(busy \|\| trying\.hidden\) return;/, 'never from a list given way to something of the visitor\'s own');
     assert.match(press, /const again = picked\(\) === one;\s*if \(again\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;\s*\} else \{\s*if \(!aside && !picked\(\) && \(link \|\| clipped \|\| box\.value\.trim\(\)\)\) aside = \{ link, words: box\.value, clipped \};\s*link = null;\s*clipped = null;\s*box\.value = tidyNote\(one\.textContent, \{ first \}\);/, 'another press puts that one in instead, the same one again takes it out, and puts back what it was picked over (offered in place of a reel that cannot be made)');
     assert.match(press, /if \(again\) return;(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
     assert.doesNotMatch(press, /makeFrom|make\.click/);
-    // the arrow round shows the next ones, takes a ticked one out of the box as it goes out of sight, and asks the service nothing (Olly, 12 Dec 2026)
+    // the arrow round shows the next ones, takes a ticked one out of the box as it goes out of sight, and asks the service nothing (12 Dec 2026)
     const turned = /\n {2}turn\?\.addEventListener\('click', \(\) => \{[\s\S]*?\n {2}\}\);/.exec(notes)?.[0] ?? '';
     assert.match(turned, /if \(busy \|\| trying\.hidden\) return;\s*if \(picked\(\)\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;/);
     assert.match(turned, /list\.append\(\.\.\.othersFirst\(items, shown\(\)\)\);\s*if \(turnSays\) turnSays\.textContent = /);
@@ -4131,7 +4131,7 @@ describe('the box', () => {
   });
 
   it('shows a link given with it as one line of its site and one of its page, each cut short, with its X', () => {
-    // Olly: a long link "comes out all weird"; pasted in, it broke over eight lines of letters, slashes and tracking codes
+    // a long link "comes out all weird"; pasted in, it broke over eight lines of letters, slashes and tracking codes
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.mynotes-note > p \{ max-width: none; padding-block: 0\.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; \}/);
     assert.match(css, /\n\.mynotes-link-words > span \{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
@@ -4488,7 +4488,7 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
   });
 
   it('makes the top of the home page and the band round a reel a morning on every paper but Dark, and keeps the night everywhere else', () => {
-    // the site flow report's third question (Olly, 11 December 2026): morning for the main pages, night kept inside the player
+    // the site flow report's third question (11 December 2026): morning for the main pages, night kept inside the player
     assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero"/);
     for (const page of ['reel', 'watch']) assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<section class="watch sky" aria-labelledby="watch-title">\s*<canvas class="scene" data-scene="sky"/, page);
     assert.match(html.home, /<section class="section night cinema" id="examples"/, 'the examples are still a cinema');
@@ -4513,7 +4513,7 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
   });
 
   it('sits the bar across the top on the morning\'s sky, one sky with the top of the home page, and leaves it night on Dark paper', () => {
-    // as the site flow report's mock-up drew it (Olly, 12 Dec 2026): left night, the bar was a dark strip over the sky
+    // as the site flow report's mock-up drew it (12 Dec 2026): left night, the bar was a dark strip over the sky
     const morning = /\n\.top \{ (--focus[^}]*) \}/.exec(css)?.[1] ?? '', night = /\nhtml\[data-paper="night"\] \.top \{ ([^}]*) \}/.exec(css)?.[1] ?? '';
     for (const [name, day, dark] of [['--bar', 'var(--sky)', 'var(--night)'], ['--bar-ink', 'var(--ink)', 'var(--cream)'], ['--bar-soft', 'var(--ink)', 'var(--mist)'],
       ['--bar-mark', 'var(--ink)', 'var(--gold)'], ['--bar-line', 'var(--sky)', 'var(--deep)'], ['--bar-key', '#ffffff', 'transparent'], ['--bar-key-edge', 'var(--line)', '#3b5173'],
@@ -5269,7 +5269,7 @@ describe('the sound switched off, kept for the next reel', () => {
   it("says what it taught and what it was made from as whoever is looking would, and nothing where its page knows neither", () => {
     const taught = 'Cold slows a battery, so it shows less.';
     // a question's reel says what it taught as its answer, and not "From your question.", which read as a label left over
-    // (flow round 1216d; Olly's pick)
+    // (flow round 1216d)
     assert.deepEqual(endOf({ taught, from: { what: 'question' } }, true), { label: 'Your answer:', taught, from: '' });
     assert.deepEqual(endOf({ taught, from: { what: 'question' } }), { label: 'The answer:', taught, from: '' }, 'to whoever was sent it, who did not ask it');
     assert.deepEqual(endOf({ from: { what: 'question' } }, true), { label: '', taught: '', from: 'From your question.' }, 'one made before it was asked what it taught: no answer to label');

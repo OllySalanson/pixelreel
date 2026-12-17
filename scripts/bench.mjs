@@ -12,7 +12,7 @@
 //       the service draws it (service/drawer.mjs); unless said, nothing is drawn and a card
 //       stands for it. It costs money: about 2 to 10 US cents a topic, and 2 to 3 more for
 //       each picture drawn. It needs ANTHROPIC_API_KEY, or --login: every call through claude -p
-//       on Olly's Claude login (scripts/claude-login.mjs), which spends none of the website's credit.
+//       on a Claude Code login (scripts/claude-login.mjs), which spends none of the website's credit.
 //   npm run bench -- look <run> [--login] [--model m]
 //       has the critic (service/critic.mjs) look at every reel of a run, as the service does
 //       while Peter records, and keeps what it made of them in bench/runs/<run>-looked/.
@@ -37,7 +37,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const TOPICS = join(ROOT, 'bench', 'topics');
 export const RUNS = join(ROOT, 'bench', 'runs');
 
-/** List prices in US dollars for a million tokens in and out, as firstmate had them on 3 Nov 2026. */
+/** List prices in US dollars for a million tokens in and out, as they were on 3 Nov 2026. */
 export const PRICES = { 'claude-sonnet-5-5': [2, 10], 'claude-opus-5-5': [4, 20], 'claude-haiku-5-5': [0.1, 0.5], 'claude-fable-5-2': [8, 40] };
 
 /** The topics, by name, in a steady order. */
@@ -121,14 +121,14 @@ async function loginAsks() {
   const { checkLogin, loginAsker, loginClient, loginSettings, newMeter } = await import('./claude-login.mjs');
   const settings = loginSettings(), meter = newMeter(), ask = loginAsker({ settings: settings.dir, meter });
   const checked = await checkLogin({ ask });
-  if (checked.problems.length) { ask.remove(); settings.remove(); throw new Error(`not on Olly's login: ${checked.problems.join('; ')}`); }
-  console.log(`on Olly's login (${checked.plan}, key source ${checked.keySource}, weekly use ${Math.round(checked.weekly * 100)}%)`);
+  if (checked.problems.length) { ask.remove(); settings.remove(); throw new Error(`not on a Claude Code login: ${checked.problems.join('; ')}`); }
+  console.log(`on a Claude Code login (${checked.plan}, key source ${checked.keySource}, weekly use ${Math.round(checked.weekly * 100)}%)`);
   return { client: (stage) => loginClient(stage, ask), meter, done: () => { ask.remove(); settings.remove(); } };
 }
 
 async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures, draw, login }) {
   const { createWriter } = await import('../service/writer.mjs');
-  // --login: every Claude call through claude -p on Olly's login, never an API key (scripts/claude-login.mjs)
+  // --login: every Claude call through claude -p on a Claude Code login, never an API key (scripts/claude-login.mjs)
   const onLogin = login ? await loginAsks() : null;
   const dir = join(RUNS, run);
   mkdirSync(dir, { recursive: true });

@@ -9,12 +9,12 @@ pixelreel.pro, the same page a reel made on the website opens on. It is in `exte
 To be found in the Chrome Web Store (the shop where Chrome and Brave get extensions), an
 extension needs a publisher and a review.
 
-1. **A developer account.** Olly signs in to the Chrome Web Store's Developer Dashboard with a
+1. **A developer account.** The owner signs in to the Chrome Web Store's Developer Dashboard with a
    Google account, agrees to the developer agreement, and pays a one-time fee of 5 US dollars.
    Google then asks for a contact email (which it checks), and whether Pixel Reel is a trader
    (a business) or not, for the EU's rules. A trader's name, address and phone are shown on
    the listing.
-2. **The listing.** Olly uploads the packed extension (a zip file) and fills in its page: the
+2. **The listing.** The owner uploads the packed extension (a zip file) and fills in its page: the
    name, a description, pictures, a category, a privacy policy link, and a form that says what
    data it handles and why it needs each permission. Everything to paste and upload is ready
    in `extension/store/`.
@@ -23,7 +23,7 @@ extension needs a publisher and a review.
    They take longer for a new developer and a new extension (both true here), and for
    extensions that ask to see every website (this one does not). After three weeks, Google
    says to contact developer support.
-4. **Publishing.** Once it passes, Olly presses Publish (within 30 days, or it goes back to
+4. **Publishing.** Once it passes, the owner presses Publish (within 30 days, or it goes back to
    being a draft). Then anyone can install it with one press of "Add to Chrome".
 
 What the reviewers check:
@@ -97,12 +97,12 @@ site's, that every file the manifest names is there, and that it asks for no per
 An unpacked extension's ID comes from the folder it is loaded from, so it stays the same as
 long as the folder does.
 
-## Submitting it: the steps for Olly
+## Submitting it: the steps
 
 Nothing here has been done yet: no account, no payment, no upload.
 
 1. **Check the name.** Search the Chrome Web Store for "Pixel Reel". The name is "Pixel Reel"
-   (Olly, 29 Nov 2026); if an extension of that name is already there, use "Pixelreel Pro"
+   (29 Nov 2026); if an extension of that name is already there, use "Pixelreel Pro"
    instead: change `name` and `short_name` in `extension/manifest.json`, the name in
    `extension/store/listing.md`, and run `npm run extension` again.
 2. **Register.** Go to https://chrome.google.com/webstore/devconsole, sign in with the Google

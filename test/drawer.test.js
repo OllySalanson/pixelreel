@@ -46,7 +46,7 @@ describe('what the drawer is told', () => {
     assert.equal(told, drawerSystem(), 'the same every time, so the API can keep it to hand');
   });
 
-  it('draws every reel the one way, as Olly liked best in the effort lab\'s blind test', () => {
+  it('draws every reel the one way, as was liked best in the effort lab\'s blind test', () => {
     assert.deepEqual(DRAW, { effort: 'high', again: 2, most: 6, wait: 20 });
   });
 });
@@ -108,7 +108,7 @@ describe('the drawer', needsCanvas, () => {
 
   it('asks whether a thing nobody names from a picture alone is a fair picture of it, told what it is', async () => {
     // asked "what is this?", a looker took a fair ion for a coin, and the ion drawn again, told so, was marked worse than the
-    // first (flow round 1216d; Olly's pick)
+    // first (flow round 1216d)
     const client = fakeClaude({ draws: [drawing({ says: 'an atom with an electric charge', named: false })], looks: ['Yes.'] }), said = [];
     const made = await createDrawer({ client, log: (line) => said.push(line) })('ion');
     assert.deepEqual(made, { picture: { name: 'ion', rows: TEA_BAG, says: 'an atom with an electric charge' }, known: true, seen: 'Yes', fair: true });
@@ -161,7 +161,7 @@ describe('the drawer', needsCanvas, () => {
     // without the other names, as before, a speech bubble was not a message
     const before = fakeClaude({ draws: [drawing({ says: 'a chat message' }), drawing({ says: 'a chat message' }), drawing({ says: 'a chat message' })], looks: ['Blue speech bubble icon', 'A sealed envelope (mail icon)', 'Speech bubble with text'] });
     assert.equal((await createDrawer({ client: before })('message')).known, false);
-    // a thing on the bank's lists goes by other fair names too: a phone with chat bubbles is a text message (16 Dec 2026, on Olly's login)
+    // a thing on the bank's lists goes by other fair names too: a phone with chat bubbles is a text message (16 Dec 2026, on a Claude Code login)
     const listed = (name) => (name === 'text-message' ? { says: 'a text message: chat bubbles on a phone', words: ['sms', 'chat message'] } : null);
     const phone = fakeClaude({ draws: [drawing({ also: ['phone with chat bubbles', 'chat bubble'] })], looks: ['Phone with chat bubbles'] });
     assert.equal((await createDrawer({ client: phone, listed })('text-message')).known, true);

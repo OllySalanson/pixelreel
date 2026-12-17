@@ -411,7 +411,7 @@ function keyIcon(rows, more = '') {
 
 /**
  * The keys of the box: a paperclip, a microphone, and the X that takes what was given with it (a link, a photo or a PDF)
- * out of it again; and beside Try one, an arrow round, that shows other things to try (Olly, 12 Dec 2026).
+ * out of it again; and beside Try one, an arrow round, that shows other things to try (12 Dec 2026).
  */
 const NOTE_KEYS = {
   clip: ['..XXXXXX..', '.XXXXXXXX.', 'XX......XX', 'XX......XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', '....XX..XX', '....XXXXXX', '.....XXXX.'],
@@ -484,12 +484,12 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
  * start, so nothing under it (the page's foot, on a phone) jumps down when it does.
  * On the home page, while there is nothing of the visitor's own in it, it has things to try (TRY_ONE) with it: a
  * first-timer sees at once what can go in, and one press puts it in the box, ticked where it is, for Make it to make
- * (nothing a visitor picks makes a reel by itself: Olly, 26 Nov 2026). TRY_MORE wait under them, out of sight, for
+ * (nothing a visitor picks makes a reel by itself: 26 Nov 2026). TRY_MORE wait under them, out of sight, for
  * someone who has made a reel of one already, or who presses the arrow round at the end of Try one's row: that shows the
- * next ones instead, and makes nothing (Olly, 12 Dec 2026). What it shows is said, out of sight, to a screen reader.
+ * next ones instead, and makes nothing (12 Dec 2026). What it shows is said, out of sight, to a screen reader.
  * How much is drawn is chosen by nobody: Drawing (Low, Medium, High) under the box beside a reel had all five visitors of a
  * usability test stop on it, four asking whether the most cost money (12 Dec 2026), and with the bank and a blind test of
- * how to draw, every reel is drawn one way (Olly, 16 Dec 2026; DRAW in service/drawer.mjs).
+ * how to draw, every reel is drawn one way (16 Dec 2026; DRAW in service/drawer.mjs).
  * Straight under the box and what it says, the three promises (PROMISES), labels in
  * one line: the wary looked for them at the moment of making and found them three to six screens down the home page, or
  * not at all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo, Maureen). Beside a reel only whoever
@@ -699,8 +699,8 @@ export function postersHtml({ links = false, except = null } = {}) {
  * the whole reel through once, with no sound, so that the first screen shows what comes back (all three markers of the
  * flow round marked the first screen down for showing no reel, 15 Dec 2026). Pressed, it plays over the page with its
  * sound, as any poster does (theatre.js). It is a reel made already, so playing it costs nothing, and the reel to watch
- * first, which the page asks for anyway. Where the box is alone in its column (a phone), it is over the box, smaller, as Olly
- * chose (16 Dec 2026), but for a phone 320 wide or bigger letters on one, which keep the box alone and never draw it (site.css).
+ * first, which the page asks for anyway. Where the box is alone in its column (a phone), it is over the box, smaller, as
+ * chosen (16 Dec 2026), but for a phone 320 wide or bigger letters on one, which keep the box alone and never draw it (site.css).
  */
 export function peekHtml(name) {
   // it says it is an example where a poster says what kind of reel it is: a fresh marker took "Your pension letter" for
@@ -752,7 +752,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
-  // (ownnow is its words under Play again as the theatre's reel ends: Olly's, 11 Dec 2026)
+  // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
   Object.assign(links, links.here === 'on' ? { ownhref: '/#make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
   Object.assign(links, reelFoot(links));
   // what the press kit says Pixel Reel is, and what it needs: Claude, unless the website makes reels itself
@@ -761,7 +761,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? { pressabout: `Pixel Reel is free. Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
   // How it works, as its reel says (site-how, or site-how-here where reels are made here), and how a reel is deleted sooner;
-  // the whole page as a reel is that reel of its steps, then site-how-more of the rest (Olly, 12 Dec 2026)
+  // the whole page as a reel is that reel of its steps, then site-how-more of the rest (12 Dec 2026)
   Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), howreels: `${HOW[links.here === 'on' ? 'on' : 'off'].reel} site-how-more`, deletereel: links.here === 'on' ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time.' });
   // the questions on How it works, answered for a service that makes reels itself or not
   Object.assign(links, links.here === 'on'

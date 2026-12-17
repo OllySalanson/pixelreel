@@ -1,0 +1,25 @@
+The email side of a website's feedback button
+
+The email side of a website's feedback button
+This is about the email side of a feedback button on a website. What emails it can send, what already works with no email at all, and what switching email on would take, and cost.
+
+1. The button can send four emails
+The button can send four kinds of email. One, an invitation, with the person's own link. Two, a sign in link, if they are on a new phone or computer. Three, news of what came of their notes. And four, word to the site's owner that new notes have come in. Every subject line names the site.
+
+2. With no email, it already works
+Right now there is no email account set up, so the button keeps each email in an outbox, and nothing leaves. That is fine for a first visitor. The owner sends them their link by hand, in a message. They open it, leave their notes, and see what came of each one under My notes on the site.
+
+3. The owner's side needs no email
+The owner's side needs no email at all. Each visitor's notes land in the site's queue. Someone watches that queue and starts work as soon as new notes arrive. Each note goes one of three ways: done, held for the owner, or declined with a plain reason. And the owner's dashboard is the page of queues, with held notes at the top, and a screenshot of every note.
+
+4. With email on, the visitor hears back
+If email is switched on, the visitor hears back by email too. Once notes are marked done or declined, they get one email listing them, each under a link to its page. It waits until nothing has changed for ten minutes, and they never get more than one an hour. A note they are still waiting on just says waiting.
+
+5. The safety already built in
+The safety is already built in. Each link hides its secret code after a hash sign, so no website log keeps it. Email scanners that open links cannot use one up, only the button does. An invitation works for seven days. Turning someone off ends every link they have, for good. And because the website's own address takes no email, replies are sent to the owner's own address.
+
+6. What switching email on takes, and costs
+Switching email on takes about ten minutes. Make an account with an email sending service. Add the website's domain, put in the DNS records the service shows you, and make a key that can only send. The key is stored safely and switched on. The sending service's free plan allows one hundred emails a day, and three thousand a month. A few emails a day cost nothing.
+
+7. The choice
+So the choice. Start with no email. As soon as the setup is tested, send the first visitor their link by hand, and their notes come straight to the queue. Switch email on later, when visitors should hear back by email. It is a ten minute job whenever the owner is ready.

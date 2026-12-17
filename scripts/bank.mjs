@@ -44,7 +44,7 @@
 //   npm run bank -- wanted [wanted.json] [--json]
 //       the pictures reels have asked for that nobody has drawn (docs/bank.md, "The pictures
 //       wanted"): each name with how many reels asked for it, most first, and what drawing them
-//       all would take in Claude Code sessions on Olly's plan, for him to say yes or no. Read
+//       all would take in Claude Code sessions, for a maintainer to say yes or no. Read
 //       from the live store (gcloud, as npm run ready does), or from a copy of its
 //       bank/wanted.json. Names the bank has a picture of by now are left out. It draws nothing.
 //   npm run bank -- check

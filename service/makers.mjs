@@ -1,6 +1,6 @@
 // What makes a reel here, as the service's settings say: the critic, the picture bank, the
 // matcher and the picker, the drawer (off unless asked for) and the writer. The service makes them here (main.mjs), and so does the command that
-// makes the reels kept ready on Olly's Claude login (scripts/ready.mjs): so the two make reels
+// makes the reels kept ready on a Claude Code login (scripts/ready.mjs): so the two make reels
 // alike from the same settings, and a reel the command makes has the print the service looks
 // for (printOf in saved.mjs).
 import { createBank, keptBank, placesFilled } from './bank.mjs';
@@ -42,12 +42,12 @@ export async function reelMakers(env, { store, log = () => {}, client = null }) 
       log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  // Nothing is drawn while a visitor waits (Olly, 16 Dec 2026). A thing the bank lacks that is a
+  // Nothing is drawn while a visitor waits (16 Dec 2026). A thing the bank lacks that is a
   // picture there is under another name ("flying bee" is the bee) is that picture, and one a
   // picture there is is fair enough to stand in for ("wyvern" as the dragon) is that picture
   // under its own label, as Claude says (match.mjs), shown what Claude Haiku picked from every
   // picture there is (picker.mjs); any other keeps its plain card. Each goes on the list of
-  // pictures wanted (wanted.mjs), drawn only when Olly says so. Both need a credential for the
+  // pictures wanted (wanted.mjs), drawn only when a maintainer says so. Both need a credential for the
   // Claude API; PIXELREEL_MATCH=0 and PIXELREEL_PICK=0 turn them off, and
   // PIXELREEL_MATCH_PER_DAY and PIXELREEL_PICK_PER_DAY (default 1000 each) bound what they cost.
   // PIXELREEL_DRAW=1 draws a thing the bank lacks while Peter records instead, as before

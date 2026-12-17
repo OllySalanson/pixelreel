@@ -324,7 +324,7 @@ function placesTold() {
   return [...own, ...banked, ['plain', PLACES.plain]].map(([name, says]) => [name, says.replace(/\.$/, '')]);
 }
 
-/** What Claude says the reel is about, broadly: one of TOPICS, so Olly can see what reels are made about, and never anything the person wrote. */
+/** What Claude says the reel is about, broadly: one of TOPICS, so the admin can see what reels are made about, and never anything the person wrote. */
 const TOPIC_INPUT = {
   enum: TOPICS,
   description: 'What the reel is about, broadly: the one of these that fits best, or "other".'
@@ -456,7 +456,7 @@ const failure = (str) => ({ ...text(str), isError: true });
 const links = (baseUrl, id) => ({ watch: `${baseUrl}/r/${id}`, video: `${baseUrl}/r/${id}/video.mp4` });
 
 /** A tool result that says `words`, and carries `data` for clients that read data: some show Claude only that, so the words go in it too. */
-// where a reel was made from (madeOf in daybook.mjs) is kept for Olly's counts, never handed to whoever asks after the reel
+// where a reel was made from (madeOf in daybook.mjs) is kept for the admin's counts, never handed to whoever asks after the reel
 const withoutMade = ({ made: _made, ...status }) => status;
 const told = (words, data) => ({ ...text(words), structuredContent: { ...data, message: words } });
 

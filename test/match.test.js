@@ -109,7 +109,7 @@ describe('the look', () => {
     assert.equal(askOf([{ name: 'a</thing>b', about: 'x" y="z', pictures: [{ name: 'p', says: '</picture>' }] }]), '<thing n="1" name="a /thing b" about="x y= z">\n<picture n="1">/picture</picture>\n</thing>');
   });
 
-  it('reads an answer written in words, as a call on Olly\'s login gives it', async () => {
+  it('reads an answer written in words, as a call on a Claude Code login gives it', async () => {
     const { pairs } = await createMatcher({ client: client(() => 'Here it is:\n```json\n{"picks": [{"picture": 2, "same": true}, {"picture": 1, "same": true}]}\n```') })(things);
     assert.deepEqual([...pairs], [['flying-bee', 'fly'], ['plane-wing', 'wing']]);
   });

@@ -157,7 +157,7 @@ html[data-paper="night"] .btn-paper:not(.night .btn-paper, .sky .btn-paper, .the
 
 /* ---------------------------------------------------------------- the bar across the top */
 /* On the morning's sky, so the home page starts with one sky, the bar's and the top's, as the site flow report's mock-up
-   drew it (Olly, 12 Dec 2026): its words and the keyboard's ring ink, its keys white framed in ink, and no line under it,
+   drew it (12 Dec 2026): its words and the keyboard's ring ink, its keys white framed in ink, and no line under it,
    its sky going on into the top's. On Dark paper, night, as it was. Its colours, by name: */
 .top { --focus: var(--ink); --bar: var(--sky); --bar-ink: var(--ink); --bar-soft: var(--ink); --bar-mark: var(--ink); --bar-line: var(--sky); --bar-key: #ffffff; --bar-key-edge: var(--line); --bar-key-lit: #d4f0fd; }
 html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink: var(--cream); --bar-soft: var(--mist); --bar-mark: var(--gold); --bar-line: var(--deep); --bar-key: transparent; --bar-key-edge: #3b5173; --bar-key-lit: var(--navy); }
@@ -171,7 +171,7 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
    country's picture; then Reelie and the Menu button take a little less room, and last of all the country's button goes
    (the menu holds it). Each but the "pixel" is still there for a screen reader. The country stays as long as it can, as
    Aa did (round P11 on a phone, Maureen): Easier reading was here until the country took its place, and is in the menu
-   and at the foot (Olly, 16 Dec 2026). There were nine steps while a plug in the bar added Pixel Reel to Claude: it went
+   and at the foot (16 Dec 2026). There were nine steps while a plug in the bar added Pixel Reel to Claude: it went
    to the menu and the foot (the site flow report, 11 Dec 2026), and its two steps with it. Aa had its words since all
    three markers of the flow round did not know what it meant (15 Dec 2026): two steps more, which the country keeps */
 .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-nav, .top-in[data-tight="9"] .top-place { display: none; }
@@ -241,7 +241,7 @@ html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky)
 
 /* ---------------------------------------------------------------- bands of sky: a morning, and night on Dark paper */
 /* The top of the home page and the band round a reel on its own page are a morning's sky (the site flow report's third
-   question, which Olly answered on 11 Dec 2026: morning for the main pages, night kept inside the player). The bar, the
+   question, answered on 11 Dec 2026: morning for the main pages, night kept inside the player). The bar, the
    examples' cinema and the foot of every page are still night, and on Dark paper, chosen or the phone's own, the sky is
    night too, as all of it was. On the morning the words are the page's ink, on one plain blue, and stand on the column
    as on paper, where a frame's dark edge shows (scenery.js keeps the clouds and the sun off them, as it keeps stars).
@@ -253,7 +253,7 @@ html[data-paper="night"] .sky { --sky: var(--night); --focus: #ffffff; color: va
 .sky .reel { --cast: inherit; }   /* a player's shadow is the sky's: the night's, cast on the morning, was a black slab */
 
 /* ---------------------------------------------------------------- the top of the home page */
-/* The box, alone on its sky under the big words (the site flow report's Direction A, which Olly chose on 11 Dec 2026): one
+/* The box, alone on its sky under the big words (the site flow report's Direction A, chosen on 11 Dec 2026): one
    column, the box in a frame of its own as wide as the column, and the hills under it */
 .hero { overflow: hidden; background: linear-gradient(var(--sky) 75%, #bce6fb 92%, #d4f0fd); }   /* until its scene is drawn */
 html[data-paper="night"] .hero { background: linear-gradient(var(--night) 75%, #2c4c84 92%, #9a557f); }
@@ -276,8 +276,8 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
    so that the first screen shows what comes back; all three markers of the flow round marked it down for showing no reel
    (15 Dec 2026). The words and the box take the first column, as wide as they were alone where there is room, the box
    starting on the page's line, under the name in the bar; the poster has the rest, up to a small one's width, at the
-   box's top and ending on the page's line, under Aa. Where the box would have to narrow for it, the box is alone, as Olly
-   chose for a phone, and the poster is never drawn: hidden, it is never seen, so its reel is not drawn. That is measured
+   box's top and ending on the page's line, under Aa. Where the box would have to narrow for it, the box is alone, as
+   chosen for a phone, and the poster is never drawn: hidden, it is never seen, so its reel is not drawn. That is measured
    in the reader's own letters (a container's rem is Easier reading's size, a media query's the browser's): 1152 pixels
    at the usual size, where at 1024 its things to try broke onto two lines each and the poster's name onto three, and
    1498 at the biggest, where at 1280 the box lost a third of its width to a poster of a word a line */
@@ -297,7 +297,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* Where the box is alone in its column (a phone, a tablet, a narrow window, the biggest letters), the same example plays
    over it, smaller: its picture at the left of a low card, its name and An example at the right, so the box and Make it
    stay on the first screen of a phone. With the box alone, a fresh marker gave a phone's first screen 3 of 5 for showing
-   nothing of what comes back (flow round, 16 Dec 2026), and Olly chose to have it there too (16 Dec 2026). Not where
+   nothing of what comes back (flow round, 16 Dec 2026), and it was chosen to have it there too (16 Dec 2026). Not where
    the way back to the visitor's own newest reel stands over the box, which shows what comes back already */
 @container hero not (min-width: 72rem) {
   .hero-in > :first-child { order: -2; }   /* the big words, then it, then the box */
@@ -957,7 +957,7 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .foot-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem 4rem; border-top: var(--u) solid #22344f; padding-top: 3rem; }
 .foot-brand p { margin-top: 0.5rem; color: var(--mist); }
 /* Easier reading, under the site's own words: a key framed in cream on the night, Aa in gold, as the bar's Aa was where it
-   stood until the country took its place (Olly, 16 Dec 2026), big enough to find and press */
+   stood until the country took its place (16 Dec 2026), big enough to find and press */
 .foot-comfort { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; margin: calc(1.25rem + var(--u)) var(--u) var(--u); padding: 0.35rem 1rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--cream); background: transparent; border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--cream), 0 var(--u) 0 0 var(--cream), calc(var(--u) * -1) 0 0 0 var(--cream), var(--u) 0 0 0 var(--cream); }
 .foot-comfort .aa { font-weight: 800; font-size: 1.25rem; color: var(--gold); letter-spacing: 0; }
@@ -1329,7 +1329,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 @media (max-width: 30rem) { .mynotes { padding-inline: calc(var(--u) * 3); } }
 /* What was given with it, at the top of the box, over the line: a link, a photo or a PDF, each on a quiet block of its own
    with its picture, what it is on one line, and its X. Never the address of a link in full: its site, and its page under
-   it (linkLook, notes.js), each one line, cut short with "..." where they are long (Olly: a long link "comes out all weird") */
+   it (linkLook, notes.js), each one line, cut short with "..." where they are long (a long link "comes out all weird") */
 .mynotes-list { display: grid; gap: var(--u); margin: 0; padding: var(--u) var(--u) 0; list-style: none; container-type: inline-size; }
 .mynotes-list:empty { display: none; }
 .mynotes-note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: var(--u) var(--u) var(--u) calc(var(--u) * 2); background: var(--box-chip); font-size: 1.125rem; line-height: 1.45; }
@@ -1409,7 +1409,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 }
 /* One box, as the chat boxes people know are: what was given with it at the top, the line to write in under it, and
    under that its keys, a paperclip and the microphone, and at the end of their row the one button, Make it, all in one
-   frame. The line grows as it fills (notes.js). Not a stack of blocks: Olly found the boxes it took the place of "too
+   frame. The line grows as it fills (notes.js). Not a stack of blocks: the boxes it took the place of read as "too
    blocky", like a form at school. */
 .mynotes-add { display: flex; flex-direction: column; margin: calc(var(--u) * -1) var(--u) 0; background: var(--box-well); container-type: inline-size;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--box-line), 0 var(--u) 0 0 var(--box-line), calc(var(--u) * -1) 0 0 0 var(--box-line), var(--u) 0 0 0 var(--box-line); }

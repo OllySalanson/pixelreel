@@ -102,7 +102,7 @@ const wordy = (part) => /[a-z]{3}/i.test(part) && (part.match(/\d/g) ?? []).leng
 /**
  * A link as the box shows it, on one line each: its site, without "www.", and its page, from the part of its address
  * that says most in words, with its dashes as spaces ("check if you need to pay tax"), the later of two that say as
- * much. Never the address in full: a long one, pasted in, broke over eight lines of letters and slashes (Olly: "it
+ * much. Never the address in full: a long one, pasted in, broke over eight lines of letters and slashes ("it
  * comes out all weird"). What comes after "?" or "#" is left out: it is the page's own bookkeeping (tracking codes),
  * or a place on it. `page` is '' for a site's front page, or an address with no words in it.
  */
@@ -195,7 +195,7 @@ export function cameBack(storage) {
 
 /**
  * What the box says, in one line, when a link came back to it unmade (its page said why), with the reels that are
- * ready offered under it: no dead end (Olly, 11 Dec 2026). Never more than the line: the visitor does not like reading.
+ * ready offered under it: no dead end (11 Dec 2026). Never more than the line: the visitor does not like reading.
  */
 export const LINK_SAYS = 'That link did not work. Try words instead.';
 
@@ -709,7 +709,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   /**
    * Pressed to stop: it stops listening at once, as the press is seen, and the last words said are written into the
    * line as soon as they are heard. Drawn off (faded) while they were, it looked as if the press had broken it, and
-   * Make it was switched off too (Olly, 16 Dec 2026: "laggy... it might confuse people").
+   * Make it was switched off too (16 Dec 2026: "laggy... it might confuse people").
    */
   function winding() {
     if (!listening || finishing) return;
@@ -717,8 +717,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     looks();
   }
   /**
-   * The box pressed into or typed in while it listens: a word heard wrong is being put right (Olly, 12 Dec 2026: "half
-   * flow" for Hearthstone, and as he typed, the words still being heard wrote over the box and took the cursor to the
+   * The box pressed into or typed in while it listens: a word heard wrong is being put right (12 Dec 2026: "half
+   * flow" for Hearthstone, and as it was typed over, the words still being heard wrote over the box and took the cursor to the
    * end). The microphone stops at once, keeping what is in the box, and nothing it hears after is written there.
    */
   function handOver() {
@@ -852,7 +852,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   /**
    * Says `line` (the day's reels are all made, the visitor's `hour` is used up, a link did not work, or no reel can be made just
-   * now: `paused`) and offers what can be watched instead, so a reel that cannot be made is never a dead end (Olly, 11 Dec 2026). On the
+   * now: `paused`) and offers what can be watched instead, so a reel that cannot be made is never a dead end (11 Dec 2026). On the
    * home page that is the things to try, each kept ready, called Ready to watch (READY_TITLE) and shown whatever is in the box; a press of one puts
    * that aside. Elsewhere it is a way to them.
    */
@@ -987,7 +987,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   });
   // things to try, under the box on the home page while nothing of the visitor's own is in it: one press puts its words
   // in the box, and it stays where it is, ticked; Make it, now gold, makes the reel. Nothing is made until it is pressed
-  // (Olly, 26 Nov 2026). Another press puts that one in instead; the same one again takes it out. Offered over something
+  // (26 Nov 2026). Another press puts that one in instead; the same one again takes it out. Offered over something
   // of the visitor's own (offerReady), a press puts that aside, link, words and all, and taking it out puts it back.
   for (const one of tries) {
     one.addEventListener('click', () => {
@@ -1018,7 +1018,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // the arrow round at the end of Try one's row: the ones on the screen go to the end of the list, and the next come up in
   // their place (othersFirst), said to a screen reader; the arrow goes round once, unless the page is to be still. One
   // ticked is taken out of the box first, as a press of it again does: it goes out of sight with the rest. Nothing is
-  // made, and nothing is asked of the service (Olly, 12 Dec 2026).
+  // made, and nothing is asked of the service (12 Dec 2026).
   turn?.addEventListener('click', () => {
     if (busy || trying.hidden) return;
     if (picked()) {

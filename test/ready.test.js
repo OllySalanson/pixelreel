@@ -52,7 +52,7 @@ describe('npm run ready', () => {
 
     // the login was checked, and said so, before the first reel's call
     const check = said.findIndex((line) => line.startsWith('Claude: '));
-    assert.equal(said[check], 'Claude: Olly\'s login through claude -p, key source none, Max plan (default_claude_max_20x), weekly use 30% (stops at 90%)');
+    assert.equal(said[check], 'Claude: the login through claude -p, key source none, Max plan (default_claude_max), weekly use 30% (stops at 90%)');
     assert.ok(said.findIndex((line) => line.startsWith('making 2: ')) > check);
     assert.equal(claude.calls[0].system, 'Reply with the one word ok.');
     // every call was claude -p on the login's own folder, with no key, and the writer and the critic were each asked
@@ -145,7 +145,7 @@ describe('npm run ready', () => {
     const { bucket, live, site } = await liveService();
     for (const [why, options, says] of [
       ['another plan', { home: home('pro'), run: fakeClaude().run }, 'the login is on the pro plan, not Max'],
-      ['a key', { home: home(), run: fakeClaude({ keySource: 'ANTHROPIC_API_KEY' }).run }, 'the check\'s call failed: a Claude call used an API key (key source ANTHROPIC_API_KEY), not Olly\'s login: nothing more is asked'],
+      ['a key', { home: home(), run: fakeClaude({ keySource: 'ANTHROPIC_API_KEY' }).run }, 'the check\'s call failed: a Claude call used an API key (key source ANTHROPIC_API_KEY), not the login: nothing more is asked'],
       ['the week nearly used', { home: home(), run: fakeClaude({ weekly: () => 0.91 }).run }, 'the login\'s weekly use is 91%, past 90%'],
       ['the week not known', { home: home(), run: fakeClaude({ weekly: () => null }).run }, 'the check\'s call did not say how much of the weekly use is used'],
       ['no login', { home: join(tmp, 'nobody'), run: fakeClaude().run }, `there is no Claude login on this machine (${join(tmp, 'nobody', '.credentials.json')}): sign in with claude first`]
@@ -223,7 +223,7 @@ describe('Claude on the login', () => {
     assert.deepEqual(call.args, ['-p', '--model', 'claude-haiku-5-5', '--system-prompt-file', '/s.txt', '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--no-session-persistence', '--effort', 'low']);
     assert.deepEqual(JSON.parse(call.input), { type: 'user', message: { role: 'user', content: [{ type: 'text', text: 'hi' }] } });
     settings.remove();
-    assert.deepEqual(loginPlan(dir), { plan: 'max', tier: 'default_claude_max_20x' });
+    assert.deepEqual(loginPlan(dir), { plan: 'max', tier: 'default_claude_max' });
     assert.equal(loginPlan(join(tmp, 'nobody')), null);
   });
 
@@ -263,7 +263,7 @@ describe('Claude on the login', () => {
 
   it('checks the login with one small call', async () => {
     const meter = newMeter(), ask = loginAsker({ settings: tmp, meter, run: fakeClaude({ weekly: () => 0.21 }).run });
-    assert.deepEqual(await checkLogin({ ask, home: home() }), { plan: 'max', tier: 'default_claude_max_20x', keySource: 'none', weekly: 0.21, problems: [] });
+    assert.deepEqual(await checkLogin({ ask, home: home() }), { plan: 'max', tier: 'default_claude_max', keySource: 'none', weekly: 0.21, problems: [] });
     ask.remove();
   });
 });

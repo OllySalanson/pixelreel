@@ -73,8 +73,8 @@ export const keptWords = (ms) => lengthWords(ms);
 
 /**
  * What a reel's page says once Save has kept it on `here` ("this computer"): where it went. Keep it on this computer was a
- * puzzle, so it is Save to Your reels (KEEP_WORDS), and this says where to find it again (Olly, 11 December 2026). Reels are no longer deleted after
- * 30 days (Olly, 13 December 2026), so it names no day: the copy stays until it is taken off.
+ * puzzle, so it is Save to Your reels (KEEP_WORDS), and this says where to find it again (11 December 2026). Reels are no longer deleted after
+ * 30 days (13 December 2026), so it names no day: the copy stays until it is taken off.
  */
 export const keptSays = (here) => `Saved in Your reels on ${here}.`;
 

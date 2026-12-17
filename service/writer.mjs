@@ -332,10 +332,10 @@ ${file ? `With the notes they gave the ${called(file)} above${file.kind === 'pic
  * What Claude is told of when and where the visitor is, at the time `at` (in ms), from `where` (whereOf in try.mjs): the
  * day as it is in the visitor's time zone (`zone`, or HOME_ZONE), and the place they chose or were guessed to be in
  * (`place`): one of the UK's nations, or a country, with leave to name in one short line where its parts' answers differ
- * (who keeps a birth certificate differs between England, Scotland and Northern Ireland: Olly, 16 Dec 2026). Where nothing
+ * (who keeps a birth certificate differs between England, Scotland and Northern Ireland: 16 Dec 2026). Where nothing
  * says where they are, only that the answer is general, for anyone in any country: told that it was not known, Claude might
  * say so in the reel, and a reel must never talk about what it does not know of its visitor; told only to answer generally,
- * it answered for the UK (the birth certificate's reel, written on Olly's login, 16 Dec 2026), as the website's narrator is
+ * it answered for the UK (the birth certificate's reel, written on a Claude Code login, 16 Dec 2026), as the website's narrator is
  * British and its spelling too.
  */
 export function whenAndWhere(at, { place = null, zone = null } = {}) {

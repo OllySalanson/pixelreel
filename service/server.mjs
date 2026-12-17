@@ -282,7 +282,7 @@ async function handleTry(req, res, context) {
   // The website's own page always says where its visitor is (x-reel-place, placeHeaders in site/js/place.js; "anywhere"
   // for Anywhere). One that says nothing runs scripts from before Your country: a tab left open across that deploy, or one
   // a browser kept. Guessed from its browser, as for the toolbar button (whereOf), the reel answered for the UK although
-  // the visitor had chosen Spain in the bar (Olly, 16 Dec 2026), so such a page is asked to reload, which sends the choice.
+  // the visitor had chosen Spain in the bar (16 Dec 2026), so such a page is asked to reload, which sends the choice.
   if (!button && req.headers['x-reel-place'] === undefined) { sendJson(res, 409, { error: RELOAD_SAYS }); return; }
   try {
     // the language and the narrator asked for come in the JSON, or beside a file; a reel written again keeps its own
@@ -498,7 +498,7 @@ export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels
  * The things to try under the box on the home page (TRY_ONE and TRY_MORE), kept ready for a
  * service with `reels` and `writer`, under the print of its reel maker (Saved, saved.mjs). With
  * `make` they can be made, by `writer` with the most drawing there is: only
- * `npm run ready -- make` asks for that, on Olly's Claude login (scripts/ready.mjs). The service
+ * `npm run ready -- make` asks for that, on a Claude Code login (scripts/ready.mjs). The service
  * itself never does (createService), as each would be paid for with the website's Claude key.
  * `options` go to Saved as they are.
  */
@@ -669,7 +669,7 @@ const DEPLOYED = (() => {
  * the server's written() resolves once every reel begun that way is written or given up on.
  * `bottle` ({ key, reader, mail, replyTo, notify, hook }, see its README) is Message in a Bottle: the note
  * button for the people on each site's list, this one's and other sites', with this site's
- * /review page where they sign in; `key` is Olly's own, and `reader` the admin key.
+ * /review page where they sign in; `key` is the owner's own, and `reader` the admin key.
  * `counting` (a Google Analytics measurement ID) has every page of the site count its visits (site/js/count.js).
  * `extensions` are the IDs of the Pixel Reel buttons for browsers (extension/, docs/extension.md) that may ask
  * Make it right here for a reel about the page they are on, as the website's own pages may.
@@ -683,7 +683,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   };
   // The things to try in the box on the home page, each kept ready so that a press plays at once (saved.mjs), under the
   // print of what decides a reel (what the writer, the drawer, the critic and the matcher say of themselves). The service never makes
-  // them: `npm run ready -- make` does, on Olly's Claude login (keptReady). `kept` is for typed questions, and a test to hurry it.
+  // them: `npm run ready -- make` does, on a Claude Code login (keptReady). `kept` is for typed questions, and a test to hurry it.
   context.saved = writer ? keptReady({ reels, writer, log, ...kept, make: false }) : null;
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches
   const bottles = createBottle({

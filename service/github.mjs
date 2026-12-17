@@ -1,6 +1,6 @@
 // Reads a public GitHub repository for the writer (service/writer.mjs). GitHub answers
 // Claude's page reader with "too many requests" for its own pages (github.com), so a link to
-// a repository would never be read: Olly pasted one on 12 Dec 2026 and was told the page
+// a repository would never be read: one pasted on 12 Dec 2026 was told the page
 // could not be opened. Instead the service asks GitHub's API for the repository's name,
 // description and README, at an address it builds itself from the repository's owner and
 // name, on GitHub's own hosts only: it still never fetches an address a visitor gave it.

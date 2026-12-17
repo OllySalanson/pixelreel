@@ -2,21 +2,21 @@
 
 Sixteen fixed topics in `topics/`. Ten are documents of the kinds people bring: a gas bill, a
 hospital letter, a council tax reminder, a how-to, a web page, a school letter, a bank's
-warning, a phone contract, and two of firstmate's technical reels. Six are questions somebody
+warning, a phone contract, and two technical explainers. Six are questions somebody
 types (their names begin `q-`): how bees make honey, why cats knead, how a plane stays up,
 why yawning is catching, why the moon changes shape, how to bleed a radiator. After every
 change to the pictures or to what Claude is told, they are written again and drawn beside the
 last run, so better is seen, not guessed.
 
     ANTHROPIC_API_KEY=... npm run bench -- write <run>      # about 35 US cents with Sonnet
-    npm run bench -- write <run> --login                    # the same, on Olly's Claude login: no API key
+    npm run bench -- write <run> --login                    # the same, on a Claude Code login: no API key
     npm run bench -- sheet <before> <after>                 # bench/runs/<before>-vs-<after>.png
 
 `write` uses the website's own writer (`service/writer.mjs`) with the service's checks and its
 one round of putting a reel right, hands each reel its pictures from the picture bank as the
 service does (docs/bank.md), and keeps each reel with its time and cost in `runs/<run>/`.
 `--model`, `--effort` and `--only gas-bill,q-bees-honey` change what is run. `--login` asks every
-Claude call through `claude -p` on Olly's login (`scripts/claude-login.mjs`, as `npm run ready` does),
+Claude call through `claude -p` on the machine's Claude Code login (`scripts/claude-login.mjs`, as `npm run ready` does),
 after a check that it is the login and not a key, and keeps the key sources each reel's calls used: it
 spends none of the website's credit, but its tokens in carry Claude Code's own (about 585 a call).
 Its time is `claude -p`'s, slower than the API's. `look` takes `--login` too, and has the critic look with
@@ -30,6 +30,8 @@ now, or `high`.)
 `sheet` draws each scene as it stands near the end of its line, at the picture's own size.
 
 Keep the topics as they are: a run is only worth comparing with another on the same words.
+The two technical explainers (`talking-helper`, `feedback-email`) were new on 17 Dec 2026, so runs
+before then hold no reels of them.
 `runs/cards` is the site as it was on 26 Nov 2026, before the stage: every picture a card.
 `runs/stage` is the first run with the stage and its library (`--pictures stage`, the default).
 `runs/before-bank` and `runs/bank` are the six questions on 11 Dec 2026, before the picture

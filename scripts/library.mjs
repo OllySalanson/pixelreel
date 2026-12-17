@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The library's sheet: every drawing on one page, numbered and big, for Olly to say yes or no
+// The library's sheet: every drawing on one page, numbered and big, for a maintainer to say yes or no
 // to before it goes in (docs/library.md). Drawn in Node with the player's own kit, so what is
 // on the sheet is what a reel shows.
 //
@@ -10,18 +10,18 @@
 //       the drawings the reels wished for over the last week, from the service's day book.
 //   npm run library -- week [--names "a,b"] [--most 8]
 //       the weekly drawing: Opus draws the most wanted things, a second Claude is shown each
-//       without its name and says what it sees, and they go on one sheet for Olly.
+//       without its name and says what it sees, and they go on one sheet to approve.
 //   npm run library -- add library-week.json [--skip name,name]
-//       writes the drawings Olly said yes to into src/library.js.
+//       writes the drawings approved into src/library.js.
 //   npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look]
 //       what people wear (WEARS), each on two people (a woman and a man, unless asked), on numbered pages without their
 //       names (outfits-01.png, ...) and key.json, which says which number is which. --look shows
-//       each page to a fresh Claude on Olly's login (scripts/claude-login.mjs, never an API key),
+//       each page to a fresh Claude on a Claude Code login (scripts/claude-login.mjs, never an API key),
 //       which says who each is, and says which were known: by one of the outfit's `who` words.
 //   npm run library -- moves [--only fall,burst] [--out moves/] [--look]
 //       the moves that show something happening (MOVE_LOOKS: rain falling, a rocket lifting off),
 //       each as a strip of four moments on numbered pages with nothing that names it, and
-//       key.json. --look asks a fresh Claude on Olly's login what is happening in each, and
+//       key.json. --look asks a fresh Claude on a Claude Code login what is happening in each, and
 //       says which were known: by one of the look's words.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -185,7 +185,7 @@ export async function outfitPages(names = Object.keys(WEARS).filter((name) => WE
 }
 
 /**
- * What a reader on Olly's login (`ask`, loginAsker) says of each numbered outfit on `pages`,
+ * What a reader on a Claude Code login (`ask`, loginAsker) says of each numbered outfit on `pages`,
  * and whether it is known (`key` says which outfit each number is): [{ n, name, seen, known }].
  */
 export async function lookAtOutfits(pages, key, ask, { model = 'claude-sonnet-5-5' } = {}) {
@@ -301,7 +301,7 @@ export async function movePages(bank, { moves = null, per = 3, looks = MOVE_LOOK
 }
 
 /**
- * What a reader on Olly's login (`ask`, loginAsker) says is happening in each numbered strip
+ * What a reader on a Claude Code login (`ask`, loginAsker) says is happening in each numbered strip
  * on `pages`, and whether it is known (`key` says which look each number is): [{ n, move, use, seen, known }].
  */
 export async function lookAtMoves(pages, key, ask, { model = 'claude-sonnet-5-5' } = {}) {

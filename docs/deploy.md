@@ -71,7 +71,7 @@ its sites, the people on their lists and their keys under `bottles/`; the pictur
 has drawn for the picture bank are kept for good under `bank/drawn/` ([bank.md](bank.md)): a
 few hundred bytes each, a name and a drawing, nothing of anybody's reel; and the home page's
 things to try are kept ready under `saved/` ([service.md](service.md#things-to-try-kept-ready)):
-eight reels made by `npm run ready -- make` on Olly's machine, with the copy before each.
+eight reels made by `npm run ready -- make` on a developer machine, with the copy before each.
 
 Until 13 Dec 2026 the bucket had a rule deleting objects under `reels/` 30 days old, and the
 service deleted them itself every hour. The service no longer does; the rule is taken away,
@@ -127,7 +127,7 @@ wrong:
    has just taken the traffic can drop a connection. It also notes how many of the make
    page's things to try are kept ready (`/version`): after a deploy that changes the reel
    maker the ones kept before play on, out of date, which is never a failure, until
-   `npm run ready -- make` makes them again on Olly's Claude login
+   `npm run ready -- make` makes them again on a Claude Code login
    ([service.md](service.md#things-to-try-kept-ready)). Run it then, from a checkout of the
    commit deployed.
 
@@ -271,7 +271,7 @@ while its model loads.
 
 ### Speechify's voices: Imogen
 
-Not on yet: it waits for Olly's word. With Speechify's API key in a secret, Imogen reads every
+Not on yet: it waits for the owner's word. With Speechify's API key in a secret, Imogen reads every
 reel, Speechify's other British voices are the choice in place of Anna and the rest, and
 Peter reads any reel Speechify cannot (see [service.md](service.md#speechifys-voices)). Nothing
 needs building in: the voices are Speechify's, reached over its API. With the key in a file
@@ -317,7 +317,7 @@ To switch it off again: `--update-env-vars PIXELREEL_TRY=0`.
 
 ### Campaign days
 
-For the days an advert runs, Olly may raise the day's 30 (docs/service.md, "When the day is
+For the days an advert runs, the day's 30 may be raised (docs/service.md, "When the day is
 full, and campaign days"). Say which days, in UTC, and how many on each; every other day
 keeps 30:
 
@@ -336,7 +336,7 @@ to take it away, `--remove-env-vars PIXELREEL_CAMPAIGN_DAYS,PIXELREEL_CAMPAIGN_T
 ### Counting visits
 
 The site counts its visits with Google Analytics (docs/service.md, "Counting visits"): the
-property "Pixel Reel" in Olly's Analytics account (Niches), web stream `https://pixelreel.pro`.
+property "Pixel Reel", web stream `https://pixelreel.pro`.
 
 ```sh
 npm run deploy -- --update-env-vars PIXELREEL_ANALYTICS=G-MJV7K1QL78
@@ -367,9 +367,9 @@ run `npm run bottle-update` (which clones it with your own git sign-in, runs its
 remakes the copy), then commit `vendor/`, `package.json` and `package-lock.json`.
 
 It is on when the service has its two
-keys: `PIXELREEL_BOTTLE_KEY`, Olly's own key (his link is `https://pixelreel.pro/#bottle=<key>`,
+keys: `PIXELREEL_BOTTLE_KEY`, the owner's own key (its link is `https://pixelreel.pro/#bottle=<key>`,
 after `#` so that no request log ever holds it,
-and with it in his browser `https://pixelreel.pro/bottle/admin` opens the page of queues), and
+and with it in the owner's browser `https://pixelreel.pro/bottle/admin` opens the page of queues), and
 `PIXELREEL_BOTTLE_READER`, the admin key, which `npm run bottles` uses to add sites and people
 and work through the notes. Both are Secret Manager secrets, made so that neither is typed or
 shown:
@@ -384,9 +384,9 @@ gcloud run services update pixelreel --region europe-west1 --project pixelreel-5
   --update-secrets PIXELREEL_BOTTLE_KEY=pixelreel-bottle-key:latest,PIXELREEL_BOTTLE_READER=pixelreel-bottle-reader:latest
 ```
 
-Olly's own hosting has a Message in a Bottle service of its own too, at
-`https://ollysalanson.com/bottle` (a Node app on his NameHero hosting, keeping its notes in a
-folder there), ready for his client previews' sites; until a site moves there (`bottles site move`),
+Another Message in a Bottle service runs at
+`https://ollysalanson.com/bottle` (a Node app on NameHero hosting, keeping its notes in a
+folder there), ready for the client preview sites; until a site moves there (`bottles site move`),
 its notes stay here. Its sites' Speak uses this service's `/hear`, so set
 `--update-env-vars PIXELREEL_HEAR_FOR=https://ollysalanson.com` (docs/service.md, "Who may ask").
 
@@ -402,7 +402,7 @@ A live site with no email set up can have a word instead (`npm run bottles -- si
 wait under Waiting on the page of queues until they are approved there once (or with `npm run
 bottles -- person approve <site> <person>`); the package's README, "A live site's word".
 
-Olly's key is `gcloud secrets versions access latest --secret pixelreel-bottle-key --project
+The owner's key is `gcloud secrets versions access latest --secret pixelreel-bottle-key --project
 pixelreel-515501`. To change it, add a new version of `pixelreel-bottle-key` and redeploy;
 browsers holding the old one forget it. Everyone else's keys are kept (by their hash) in the
 bucket under `bottles/`, and turned off with `npm run bottles -- person off`.
@@ -418,8 +418,8 @@ note's `note.json` and `shot.jpg`, the sites and people, keys and codes), which 
 touches. A new version or revision of the service reads the same bucket, so a deploy moves
 nothing.
 
-The client sites' notes (Hoops and Dreams, The Elevation Project) have one home of their own:
-the Bottle at `https://ollysalanson.com/bottle`, on NameHero (Olly, 25 Nov 2026: preview sites
+The client sites' notes have one home of their own:
+the Bottle at `https://ollysalanson.com/bottle`, on NameHero (25 Nov 2026: preview sites
 use Bottle at ollysalanson.com/bottle, not hosted on Pixel Reel). It runs the same package
 (`~/bottle-app`, started by the host's Node from `app.cjs`, its settings in `settings.env`
 beside it) and keeps its notes in `~/bottle-data/bottles`, outside the web folder. There is no
@@ -445,7 +445,7 @@ To make sure:
   places: a backup when the last is a day old, and the check; it prints only when a note is lost
   or a check could not be made (each place on its own, so one that cannot be reached is said and
   the other still looked at), never nothing when something is wrong. It needs a gcloud signed in
-  to the project and the NameHero SFTP key; each gcloud call takes about a minute from Olly's PC,
+  to the project and the NameHero SFTP key; each gcloud call can take about a minute,
   so a run takes a few minutes.
 - **Both places the same**, after copying a site from one to the other: `npm run bottles-safe --
   compare <site> [<site> ...]` says, for each site, how many notes each place holds and every
@@ -468,13 +468,13 @@ ask is passed on to the new one from then on, and nothing is kept here (the pack
 
 #### Its email, through Resend
 
-The invitations, sign-in links, news of what came of each person's notes, and word to Olly of
+The invitations, sign-in links, news of what came of each person's notes, and word to the owner of
 new notes go out through
-[Resend](https://resend.com), on Olly's personal account (not Renew's). Until the service has
+[Resend](https://resend.com), on an account of the owner's own. Until the service has
 both `PIXELREEL_RESEND_KEY` and `PIXELREEL_BOTTLE_MAIL_FROM`, it sends nothing and keeps each
 email in its outbox (`npm run bottles -- outbox`); its log says which when it starts. To set it up:
 
-1. Make a personal Resend account and add the domain the emails will come from (pixelreel.pro,
+1. Make a Resend account and add the domain the emails will come from (pixelreel.pro,
    say) under Domains. Add the DNS records Resend shows for it where that domain's DNS is kept,
    and wait until Resend says the domain is Verified.
 2. Under API Keys, make a key with **Sending access** only, for that domain alone. It is shown
@@ -488,12 +488,12 @@ email in its outbox (`npm run bottles -- outbox`); its log says which when it st
      --member serviceAccount:pixelreel-run@pixelreel-515501.iam.gserviceaccount.com --role roles/secretmanager.secretAccessor
    gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
      --update-secrets PIXELREEL_RESEND_KEY=pixelreel-resend-key:latest \
-     --update-env-vars "PIXELREEL_BOTTLE_MAIL_FROM=Olly <notes@pixelreel.pro>,PIXELREEL_BOTTLE_REPLY_TO=<your own address>"
+     --update-env-vars "PIXELREEL_BOTTLE_MAIL_FROM=<your name> <notes@pixelreel.pro>,PIXELREEL_BOTTLE_REPLY_TO=<your own address>"
    ```
 
    The from address must be on the verified domain. `PIXELREEL_BOTTLE_REPLY_TO` is your own
    address: pixelreel.pro takes no email (it has no MX record), so without it a client's reply
-   bounces. With it, every email ends "Reply to this email to reach Olly" and replies come to
+   bounces. With it, every email ends "Reply to this email to reach <your name>" and replies come to
    you, and so does word of new notes. Then send yourself a preview of the invitation
    (`npm run bottles -- invite <site> <person> --to <your address>`, which carries no working
    link) to see it arrive. When emails start to go, the outbox kept until then is emptied.
@@ -521,7 +521,7 @@ so watch the budget alert if it ever becomes popular: `--max-instances 1` caps i
 
 The home page's things to try are kept ready
 ([service.md](service.md#things-to-try-kept-ready)), made with `npm run ready -- make` on
-Olly's machine and his Claude login, never the website's Claude key: they cost the key and
+a developer machine and a Claude Code login, never the website's Claude key: they cost the key and
 Cloud Run nothing, once after each deploy that changes what Claude is told or a model, and
 every press of one costs nothing either. (Until 15 Dec 2026 the service made them itself,
 on the key, and that day the key's credit ran out with four of them still to make.)

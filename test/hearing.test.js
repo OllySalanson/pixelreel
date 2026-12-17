@@ -57,7 +57,7 @@ describe('a note said aloud, written down by the service', () => {
   });
 
   it('sends the first piece as soon as there is a word or two to hear, and each next as soon as the last is back', async () => {
-    // Olly, 16 Dec 2026, in Brave: the words came every 2.4 seconds, as a piece went only on a tick every 1.2 and
+    // 16 Dec 2026, in Brave: the words came every 2.4 seconds, as a piece went only on a tick every 1.2 and
     // a tick while one was on its way was missed
     assert.ok(FIRST <= 1 && STEP <= 0.5 && TICK <= 100, 'quick enough to keep up with the speaker');
     const sent = [];

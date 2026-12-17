@@ -1,7 +1,7 @@
 // The weekly drawer: new library drawings from the names the reels wished for (docs/library.md).
 // Opus draws each in the library's style, as rows of palette letters; a second Claude is shown
 // each drawing, without its name, and asked what it is, so a drawing nobody would know is seen
-// as such before Olly looks; and an approved drawing is written into src/library.js.
+// as such before a maintainer looks; and an approved drawing is written into src/library.js.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

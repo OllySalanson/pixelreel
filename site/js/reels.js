@@ -335,7 +335,7 @@ const ANSWER_WORDS = ['Your answer:', 'The answer:'];
  * web took its facts from. Null where the page knows neither: an example, or a reel made in a chat. Every marker who saw a
  * reel's end called it plain, and one wanted "a one-line answer to keep" (flow round 1216c). A question's reel says what
  * it taught as its answer (`label`), "Your answer:" in front of it, and not "From your question." after it, which read
- * as a label left over (flow round 1216d; Olly's pick); it still names the sites a search gave it.
+ * as a label left over (flow round 1216d); it still names the sites a search gave it.
  */
 export function endOf({ taught = null, from = null, checked = null } = {}, maker = false) {
   const sure = checkedOf(checked), line = typeof taught === 'string' ? taught.replace(/\s+/g, ' ').trim() : '';

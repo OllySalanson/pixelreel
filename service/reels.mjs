@@ -103,7 +103,7 @@ export const NARRATORS = {
   stuart: { engine: 'pocket', voice: 'stuart_bell' },
   charles: { engine: 'pocket', voice: 'charles' },
   paul: { engine: 'pocket', voice: 'paul' },
-  // Speechify's, chosen from its British voices (Olly, 16 Dec 2026): Imogen reads unless someone chooses another
+  // Speechify's, chosen from its British voices (16 Dec 2026): Imogen reads unless someone chooses another
   imogen: { engine: 'speechify', voice: 'imogen_32' },
   benjamin: { engine: 'speechify', voice: 'benjamin' },
   beatrice: { engine: 'speechify', voice: 'beatrice_32' },

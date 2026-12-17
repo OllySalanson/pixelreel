@@ -25,7 +25,7 @@ async function ask(store, path, { method = 'GET', key = 'secret', mail = null } 
   let status = 0, headers = {}, body = '';
   const req = { url: path, method, headers: key ? { authorization: `Bearer ${key}` } : {} };
   const res = { writeHead(s, h) { status = s; headers = h; return this; }, end(b) { body = String(b ?? ''); } };
-  const handled = await handleDaybook(req, res, { store, reader: 'secret', mail, to: 'olly@example.com', now: () => Date.parse('2026-11-26T20:00:00Z') });
+  const handled = await handleDaybook(req, res, { store, reader: 'secret', mail, to: 'admin@example.com', now: () => Date.parse('2026-11-26T20:00:00Z') });
   return { handled, status, headers, body };
 }
 
@@ -157,8 +157,8 @@ describe('the day book', () => {
     assert.equal(JSON.parse(refused.body).error, NO_MAIL);
     const sent = [];
     const mail = async (m) => { sent.push(m); return { id: 'x' }; };
-    assert.deepEqual(await sendSummary(store, '2026-11-26', { mail, to: 'olly@example.com' }), { sent: true });
-    assert.deepEqual(await sendSummary(store, '2026-11-26', { mail, to: 'olly@example.com' }), { sent: false, already: true });
+    assert.deepEqual(await sendSummary(store, '2026-11-26', { mail, to: 'admin@example.com' }), { sent: true });
+    assert.deepEqual(await sendSummary(store, '2026-11-26', { mail, to: 'admin@example.com' }), { sent: false, already: true });
     assert.equal(sent.length, 1);
     assert.equal(sent[0].subject, 'Pixel Reel today: 2 reels, 1 with the right drawings');
     assert.match(sent[0].text, /Drawings to make/);
