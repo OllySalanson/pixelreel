@@ -1447,7 +1447,7 @@ describe('make it right here, over HTTP', () => {
         assert.ok(!('effort' in calls.at(-1)[0]), 'the writer is told what to explain, not how it is drawn');
         await server.written();
       }
-      assert.deepEqual(new Set(asked), new Set(['language matched narrator searches']), 'nothing of how much to draw reaches the reel either');
+      assert.deepEqual(new Set(asked), new Set(['language matched narrator searches writer']), 'nothing of how much to draw reaches the reel either');
       // nor for a reel made again, or the next reel after one
       const first = await (await give('application/json', JSON.stringify({ about: 'tea' }))).json();
       await server.written();
@@ -1457,7 +1457,7 @@ describe('make it right here, over HTTP', () => {
         assert.ok(!('effort' in calls.at(-1)[0]));
         await server.written();
       }
-      assert.deepEqual(new Set(asked), new Set(['language matched narrator searches']));
+      assert.deepEqual(new Set(asked), new Set(['language matched narrator searches writer']));
     } finally {
       reels.write = write;
       await reels.idle();

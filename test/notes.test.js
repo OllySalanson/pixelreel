@@ -348,8 +348,10 @@ describe('the box', () => {
   it('says under a photo or a PDF what happens to it, in the privacy page\'s own words', () => {
     // at the moment someone wary hands over a letter with their account on it (round P10 on a phone, Lee)
     assert.deepEqual(FILE_SAYS, ['It goes to Claude to write your reel.', 'Pixel Reel does not keep it.']);
-    const privacy = readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
-    assert.match(privacy, /what you give it \(your words, a link, a file or a photo\) is sent to Pixel Reel, and on to Claude, to write the reel\. Pixel Reel does not keep a file or photo you gave it\./);
+    // as the page is sent where the service makes reels, and where another writer writes words alone (writersSaid): a file still goes to Claude
+    const privacy = (other) => sitePage('privacy', 'https://pixelreel.pro', { values: { here: 'on' }, other }).replace(/\s+/g, ' ');
+    assert.match(privacy(null), /what you give it \(your words, a link, a file or a photo\) is sent to Pixel Reel, and on to Claude, to write the reel\. Pixel Reel does not keep a file or photo you gave it\./);
+    assert.match(privacy('meta/muse-ember-1.1'), /from words alone, in English, with no link, file or photo, it is usually written by Muse Ember/);
     // under its name, each sentence whole, and read before its X
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /told\.append\(el\('span', 'whole', FILE_SAYS\[0\]\), ' ', el\('span', 'whole', FILE_SAYS\[1\]\)\);/);

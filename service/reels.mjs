@@ -541,11 +541,12 @@ export class Reels {
    * `language` is the language its words are in, for the narrator to read it in: one of
    * `languages`, or English; `narrator` is who reads it: one of `narrators`, or Peter;
    * `searches` how many web searches its writer made, and `matched` what a
-   * check of whether a reel was kept for a question that meant the same cost, in cents (alike.mjs), for the day book. Null if the reel has gone, or is
+   * check of whether a reel was kept for a question that meant the same cost, in cents (alike.mjs), for the day book, and
+   * `writer` who wrote it and what writing it cost ({ model, cents, from }: writeChecked in writer.mjs). Null if the reel has gone, or is
    * no longer waiting for its scenes. A reel that looked something up on the web comes with `checked` (site/js/checked.js):
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
    */
-  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0 } = {}) {
+  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
@@ -585,7 +586,7 @@ export class Reels {
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
     await this.put(id, 'reel.json', JSON.stringify(raw));
-    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null });
+    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
     await this.want(pictured);
     await this.save(written);
     await this.book(id, noted);
@@ -598,8 +599,8 @@ export class Reels {
    * made: by the connector or the website, and where from (`made` in its status, madeOf). Its topic, and the drawings it was missing, go in
    * `status` too, for counting on its page (site/js/count.js).
    */
-  noted(status, raw, { how, wishes = null, topic = null, searches = 0, kept = null }) {
-    const entry = entryOf(raw, { how, wishes, topic, searches, kept, made: status.made ?? null });
+  noted(status, raw, { how, wishes = null, topic = null, searches = 0, kept = null, writer = null }) {
+    const entry = entryOf(raw, { how, wishes, topic, searches, kept, made: status.made ?? null, writer });
     if (entry.topic !== 'unknown') status.topic = entry.topic;
     const gaps = gapsOf(entry);
     if (gaps.length) status.missing = gaps;
@@ -662,6 +663,12 @@ export class Reels {
     if (done.length && done.length !== before?.done.length) this.sketch(id, title, done);
   }
 
+  /** Forgets how far the writing of a reel had got (note()), for a reel another writer starts again (writeChecked in writer.mjs). */
+  unnote(id) {
+    this.drafts.delete(id);
+    if (this.notes.has(id)) this.notes.set(id, { title: null, scenes: 0, done: [] });
+  }
+
   /**
    * Gives the scenes of a reel still being written that are written whole (`done`) the
    * pictures the bank has for what they name, as the written reel will have them, for its page
@@ -673,7 +680,8 @@ export class Reels {
       const raw = this.bank && this.pictures !== 'cards' ? (await this.bank.fill(given)).raw : given;
       // the most scenes kept: a fill begun later may end sooner, and the reel may be written by now. Each is laid out as it
       // will play (layout.mjs), so a walk onto something is never seen while it waits and then mended
-      if (this.notes.has(id) && done.length > (this.drafts.get(id)?.scenes.length ?? 0)) this.drafts.set(id, sketchOf(laidOut(raw).raw));
+      // (and none of a writer that has since given the reel up: unnote)
+      if ((this.notes.get(id)?.done.length ?? -1) >= done.length && done.length > (this.drafts.get(id)?.scenes.length ?? 0)) this.drafts.set(id, sketchOf(laidOut(raw).raw));
     } catch (err) {
       this.log(`${id}: its scenes so far could not be given their pictures: ${err.message}`);
     }

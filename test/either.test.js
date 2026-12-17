@@ -1,0 +1,388 @@
+// Another writer besides Claude (Muse Ember, through OpenRouter: service/openrouter.mjs), which writes what it may
+// of the website's reels, and hands to Claude whatever it cannot (eitherWriter and writeChecked in service/writer.mjs).
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, describe, it } from 'node:test';
+import { ReelError } from '../src/reel.js';
+import { centsOf } from '../service/costs.mjs';
+import { entryOf, summaryText, writerOf, writersOf } from '../service/daybook.mjs';
+import { otherWriter, reelMakers } from '../service/makers.mjs';
+import { HOSTS, OPENROUTER_URL, OpenRouterError, openRouterClient, PRIVATE, requestOf, writerModel } from '../service/openrouter.mjs';
+import { Reels } from '../service/reels.mjs';
+import { createService } from '../service/server.mjs';
+import { sitePage, writersSaid } from '../service/site.mjs';
+import { DiskStore } from '../service/store.mjs';
+import { createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, otherMay, writeChecked } from '../service/writer.mjs';
+
+const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+const EMBER = 'meta/muse-ember-1.1';
+const KEY = 'sk-or-v1-not-a-real-key-0123456789';
+const tea = { format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Kettle', caption: 'Boil it.', say: 'Boil the kettle.', picture: { type: 'big', text: 'BOIL' } }] };
+
+/** OpenRouter's streamed answer, as server-sent events: `text` in pieces, then the usage with its cost, from `host`. */
+function streamed(text, { cost = 0.0008, host = 'Google', finish = 'stop', pieces = 9 } = {}) {
+  const events = [];
+  for (let at = 0; at < text.length; at += pieces) events.push({ id: 'gen-1', provider: host, choices: [{ delta: { content: text.slice(at, at + pieces) } }] });
+  events.push({ id: 'gen-1', provider: host, choices: [{ delta: {}, finish_reason: finish }] });
+  events.push({ id: 'gen-1', provider: host, choices: [], usage: { prompt_tokens: 5100, completion_tokens: 900, cost } });
+  return `${events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('')}data: [DONE]\n\n`;
+}
+
+/** A stand-in for fetch, answering OpenRouter with each of `answers` in turn ({ status, body } or a body), and keeping what it was sent. */
+function fakeFetch(...answers) {
+  const sent = [];
+  const fetch = async (url, init) => {
+    sent.push({ url, headers: init.headers, body: JSON.parse(init.body), signal: init.signal });
+    const next = answers.shift();
+    if (next instanceof Error) throw next;
+    const { status = 200, body } = typeof next === 'string' ? { body: next } : next;
+    if (typeof body === 'function') return body(init.signal);
+    return new Response(body, { status });
+  };
+  fetch.sent = sent;
+  return fetch;
+}
+
+/** A stand-in Claude client (as test/try.test.js has): each of `replies` in turn, streamed seven letters at a time. */
+function fakeClaude(...replies) {
+  const asked = [];
+  return {
+    asked,
+    messages: { countTokens: async () => ({ input_tokens: 1000 }) },
+    beta: { messages: { stream: (request) => {
+      asked.push(structuredClone(request));
+      const next = replies.shift(), heard = [];
+      const stream = {
+        on(event, hear) { if (event === 'text') heard.push(hear); return stream; },
+        async finalMessage() {
+          if (next instanceof Error) throw next;
+          for (let at = 0; at < next.length; at += 7) for (const hear of heard) hear(next.slice(at, at + 7), next.slice(0, at + 7));
+          return { model: 'claude-sonnet-5-5', stop_reason: 'end_turn', content: [{ type: 'text', text: next }], usage: { input_tokens: 4000, output_tokens: 800 } };
+        }
+      };
+      return stream;
+    } } }
+  };
+}
+
+const DAY = () => Date.parse('2026-12-17T12:00:00Z');
+const ember = (fetch, options = {}) => createWriter({ client: openRouterClient({ key: KEY, fetch }), model: EMBER, now: DAY, handsOver: true, ...options });
+const sonnet = (client, options = {}) => createWriter({ client, now: DAY, ...options });
+const notes = (...said) => ({ kind: 'notes', notes: said, where: { place: null, zone: null } });
+
+describe('the setting that names another writer', () => {
+  it('is Claude alone unless it names a model through OpenRouter', () => {
+    for (const none of [undefined, null, '', 'claude']) assert.equal(writerModel(none), null);
+    assert.equal(writerModel('openrouter:meta/muse-ember-1.1'), EMBER);
+    for (const wrong of ['ember', 'openrouter:', 'openrouter:muse-ember', 'anthropic:claude-sonnet-5-5', 'openrouter:meta/muse ember']) assert.throws(() => writerModel(wrong), /PIXELREEL_WRITER/);
+  });
+
+  it('makes the other writer only with the key, and never says the key', async () => {
+    const logged = [], log = (line) => logged.push(line);
+    assert.equal(await otherWriter({}, { createWriter, pictures: 'stage', log }), null);
+    assert.equal(await otherWriter({ PIXELREEL_WRITER: `openrouter:${EMBER}` }, { createWriter, pictures: 'stage', log }), null);
+    assert.match(logged.at(-1), /PIXELREEL_OPENROUTER_KEY is not set/);
+    assert.equal(await otherWriter({ PIXELREEL_WRITER: 'ember' }, { createWriter, pictures: 'stage', log }), null, 'a setting named wrongly leaves Claude writing');
+    const made = await otherWriter({ PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY }, { createWriter, pictures: 'stage', log });
+    assert.equal(made.made.model, EMBER);
+    assert.ok(logged.every((line) => !line.includes(KEY)), 'the key is never in the log');
+  });
+
+  it('puts the other writer before Claude in the service, with both in the print of what makes a reel', async () => {
+    const env = { PIXELREEL_TRY: '1', PIXELREEL_CRITIC: '0', PIXELREEL_MATCH: '0', PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY };
+    const store = new DiskStore(join(tmp, 'makers'));
+    const { writer } = await reelMakers(env, { store, client: () => fakeClaude() });
+    assert.deepEqual(writer.writers(notes('Why is the sky blue?')).map((w) => w.made.model), [EMBER, 'claude-sonnet-5-5']);
+    assert.equal(writer.made.other.model, EMBER);
+    assert.match(writer.made.other.told, /reply \{"search": true\} and nothing else/, 'told to hand over a question about now');
+    const { writer: alone } = await reelMakers({ ...env, PIXELREEL_WRITER: '' }, { store, client: () => fakeClaude() });
+    assert.equal(alone.writers, undefined, 'unset, Claude writes every reel, as before');
+    assert.equal(alone.made.other, undefined);
+  });
+});
+
+describe('a request through OpenRouter', () => {
+  it('asks only for hosts that keep nothing and train on nothing, with no other to fall back on', () => {
+    const request = requestOf({ model: EMBER, max_tokens: 16000, output_config: { effort: 'low' }, system: [{ type: 'text', text: 'You write reels.', cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: 'tea' }] });
+    assert.deepEqual(request.provider, { zdr: true, data_collection: 'deny', allow_fallbacks: false, only: ['google-vertex'] });
+    assert.deepEqual(HOSTS[EMBER], ['google-vertex'], "Muse Ember at Google's alone: Meta's own host is not zero data retention");
+    assert.deepEqual(PRIVATE('some/other-model'), { zdr: true, data_collection: 'deny', allow_fallbacks: false });
+    assert.deepEqual(request.messages, [{ role: 'system', content: 'You write reels.' }, { role: 'user', content: 'tea' }], 'without the marks only Claude reads');
+    assert.deepEqual(request.reasoning, { effort: 'low', exclude: true });
+    assert.equal(request.stream, true);
+    assert.deepEqual(request.usage, { include: true }, 'with what it cost');
+  });
+
+  it('never offers a tool, nor sends a PDF, which OpenRouter would read with services of its own', () => {
+    assert.throws(() => requestOf({ model: EMBER, tools: [{ type: 'web_search_20250305' }], messages: [{ role: 'user', content: 'x' }] }), OpenRouterError);
+    assert.throws(() => requestOf({ model: EMBER, messages: [{ role: 'user', content: [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: 'JVBE' } }] }] }), /document cannot be sent/);
+    const words = requestOf({ model: EMBER, messages: [{ role: 'user', content: [{ type: 'document', source: { type: 'text', media_type: 'text/plain', data: 'Dear Sam' } }, { type: 'text', text: 'Explain it.' }] }] });
+    assert.deepEqual(words.messages[0].content, [{ type: 'text', text: 'Dear Sam' }, { type: 'text', text: 'Explain it.' }]);
+  });
+
+  it('streams the reply as it comes, and gives it back as Claude would, with what it was billed and which host wrote it', async () => {
+    const fetch = fakeFetch(streamed(JSON.stringify(tea)));
+    const client = openRouterClient({ key: KEY, fetch }), heard = [];
+    const reply = await client.beta.messages.stream({ model: EMBER, max_tokens: 100, messages: [{ role: 'user', content: 'tea' }] }).on('text', (_more, so) => heard.push(so)).finalMessage();
+    assert.equal(fetch.sent[0].url, OPENROUTER_URL);
+    assert.equal(fetch.sent[0].headers.authorization, `Bearer ${KEY}`);
+    assert.equal(reply.content[0].text, JSON.stringify(tea));
+    assert.ok(heard.length > 3 && heard.at(-1) === JSON.stringify(tea), 'a piece at a time');
+    assert.equal(reply.stop_reason, 'end_turn');
+    assert.equal(reply.host, 'Google');
+    assert.deepEqual(reply.usage, { input_tokens: 5100, output_tokens: 900, cost: 0.0008 });
+    assert.equal(centsOf(reply.usage, EMBER), 0.08, 'priced as billed');
+  });
+
+  it('fails plainly when OpenRouter turns it away, never saying the key', async () => {
+    const client = openRouterClient({ key: KEY, fetch: fakeFetch({ status: 402, body: '{"error":{"message":"Key limit exceeded"}}' }, { status: 404, body: '{"error":{"message":"No endpoints found matching your data policy"}}' }) });
+    const ask = () => client.beta.messages.stream({ model: EMBER, max_tokens: 100, messages: [{ role: 'user', content: 'tea' }] }).finalMessage();
+    const limit = await ask().catch((err) => err);
+    assert.ok(limit instanceof OpenRouterError && limit.turnedAway && limit.status === 402);
+    const nowhere = await ask().catch((err) => err);
+    assert.ok(nowhere instanceof OpenRouterError && !nowhere.turnedAway, 'no host that keeps nothing is a failure of the one request');
+    for (const err of [limit, nowhere]) assert.ok(!err.message.includes(KEY));
+    assert.throws(() => openRouterClient({ key: '' }), /PIXELREEL_OPENROUTER_KEY/);
+  });
+
+  it('stops when told to, part of the way through', async () => {
+    const hanging = (signal) => new Promise((_ok, fail) => signal.addEventListener('abort', () => fail(new DOMException('aborted', 'AbortError'))));
+    const client = openRouterClient({ key: KEY, fetch: fakeFetch({ body: hanging }) }), stop = new AbortController();
+    const asked = client.beta.messages.stream({ model: EMBER, messages: [{ role: 'user', content: 'tea' }] }, { signal: stop.signal }).finalMessage();
+    stop.abort(new HandOver('no first scene'));
+    assert.equal((await asked.catch((err) => err)).message, 'no first scene');
+  });
+});
+
+describe('which writer writes a reel', () => {
+  it('has the other write words in English alone: never a page, a file, a picture or another language', () => {
+    assert.ok(otherMay(notes('Why is the sky blue?')));
+    assert.ok(otherMay({ kind: 'text', text: 'Dear Sam, your bill...' }));
+    assert.ok(otherMay({ kind: 'reel', how: 'simpler', reel: tea }));
+    assert.ok(otherMay({ kind: 'words', about: 'tea' }));
+    assert.ok(!otherMay({ kind: 'words', about: 'https://example.com/tea' }), 'only Claude reads a page');
+    assert.ok(!otherMay(notes('compare these', 'https://example.com/a')));
+    assert.ok(!otherMay({ kind: 'pdf', data: 'JVBE' }));
+    assert.ok(!otherMay({ kind: 'picture', type: 'image/png', data: 'iVBO' }));
+    assert.ok(!otherMay({ ...notes('what does it say?'), file: { kind: 'docx', text: 'Dear Sam' } }), 'the box says a file goes to Claude');
+    assert.ok(!otherMay({ kind: 'text', text: 'Dear Sam', word: true }));
+    assert.ok(!otherMay({ ...notes('Pourquoi le ciel est bleu ?'), language: 'french' }));
+  });
+
+  it('is told to hand a question about now to a writer that can look it up', () => {
+    assert.match(instructions(null, null, { search: 'elsewhere' }), /You cannot look anything up\. If the visitor asks about something that changes .* reply \{"search": true\} and nothing else/);
+    assert.doesNotMatch(instructions(null, null, { search: 'elsewhere' }), /web_search, at most/);
+  });
+});
+
+describe('two writers as one', () => {
+  const twoOf = (fetch, claude, options = {}) => {
+    const logged = [];
+    const writer = eitherWriter({ other: ember(fetch), claude: sonnet(claude), log: (line) => logged.push(line), ...options });
+    return { writer, logged };
+  };
+  /** Writes `source` as the service does, the check standing in for Reels.write: problems for each reel in `wrong`, in turn. */
+  const written = async (writer, source, ...wrong) => {
+    const told = { again: [], over: [], progress: [] };
+    const result = await writeChecked(writer, source, {
+      check: async (reel, by) => { const problems = wrong.shift(); if (problems) throw new ReelError(problems); return { reel, by }; },
+      onAgain: (problems) => told.again.push(problems),
+      onHandOver: (from) => told.over.push(from),
+      onProgress: (so) => told.progress.push(so)
+    });
+    return { ...result, told };
+  };
+
+  it('has the other write a reel it may, and says who wrote it and what writing it cost', async () => {
+    const fetch = fakeFetch(streamed(JSON.stringify(tea))), claude = fakeClaude();
+    const { reel, by } = await written(twoOf(fetch, claude).writer, notes('How do I make tea?'));
+    assert.deepEqual(reel, tea);
+    assert.deepEqual(by, { model: EMBER, cents: 0.08 });
+    assert.equal(claude.asked.length, 0, 'Claude is not asked');
+    assert.match(fetch.sent[0].body.messages[0].content, /You cannot look anything up/);
+    assert.match(fetch.sent[0].body.messages[1].content, /How do I make tea\?/);
+  });
+
+  it('has Claude write anything the other may not, and as the writer itself', async () => {
+    const fetch = fakeFetch(), claude = fakeClaude(JSON.stringify(tea), JSON.stringify(tea));
+    const { writer } = twoOf(fetch, claude);
+    const { by } = await written(writer, { kind: 'words', about: 'https://example.com/tea', where: { place: null, zone: null } });
+    assert.equal(by.model, 'claude-sonnet-5-5');
+    assert.equal(by.cents, centsOf({ input_tokens: 4000, output_tokens: 800 }, 'claude-sonnet-5-5'));
+    assert.deepEqual(await writer(notes('tea')), tea, 'called as a writer, it is Claude');
+    assert.equal(fetch.sent.length, 0, 'nothing goes to OpenRouter');
+  });
+
+  it('hands the reel to Claude when the other fails, and Claude starts again', async () => {
+    const fetch = fakeFetch({ status: 503, body: 'upstream error' }), claude = fakeClaude(JSON.stringify(tea));
+    const { by, told } = await written(twoOf(fetch, claude).writer, notes('tea'));
+    assert.equal(by.model, 'claude-sonnet-5-5');
+    assert.deepEqual(by.from, { model: EMBER, why: 'OpenRouter answered 503: upstream error' });
+    assert.deepEqual(told.over, [{ model: EMBER, why: 'OpenRouter answered 503: upstream error', to: 'claude-sonnet-5-5' }]);
+  });
+
+  it('hands it over when the other cannot write it, and when what it writes cannot be read even once mended', async () => {
+    const cannot = await written(twoOf(fakeFetch(streamed('{"cannot": "That is about Sam Smith at 4 Elm Road."}')), fakeClaude(JSON.stringify(tea))).writer, notes('tea'));
+    assert.deepEqual(cannot.by.from, { model: EMBER, why: 'it would not write it' }, 'never what it said, which may be the visitor\'s');
+    const garbled = await written(twoOf(fakeFetch(streamed('Here is your reel'), streamed('Sorry, here it is')), fakeClaude(JSON.stringify(tea))).writer, notes('tea'));
+    assert.equal(garbled.by.model, 'claude-sonnet-5-5');
+    const empty = await written(twoOf(fakeFetch(streamed('')), fakeClaude(JSON.stringify(tea))).writer, notes('tea'));
+    assert.equal(empty.by.model, 'claude-sonnet-5-5', 'an empty reply too');
+  });
+
+  it('gives the other one chance to put a reel right, then hands it to Claude', async () => {
+    const fetch = fakeFetch(streamed(JSON.stringify(tea)), streamed(JSON.stringify(tea))), claude = fakeClaude(JSON.stringify(tea));
+    const { by, told } = await written(twoOf(fetch, claude).writer, notes('tea'), ['scenes[0]: too long'], ['scenes[0]: too long']);
+    assert.equal(fetch.sent.length, 2, 'the other wrote it, and was asked once to put it right');
+    assert.match(fetch.sent[1].body.messages.at(-1).content, /That reel has problems[\s\S]*too long/);
+    assert.equal(by.model, 'claude-sonnet-5-5');
+    assert.equal(by.from.why, 'still wrong once mended (1 problem)');
+    assert.equal(by.cents, 0.16 + centsOf({ input_tokens: 4000, output_tokens: 800 }, 'claude-sonnet-5-5'), 'every reply is paid for');
+    assert.deepEqual(told.again, [['scenes[0]: too long']]);
+    assert.equal(told.over.length, 1);
+  });
+
+  it('keeps a reel the other put right', async () => {
+    const fetch = fakeFetch(streamed(JSON.stringify(tea)), streamed(JSON.stringify(tea))), claude = fakeClaude();
+    const { by } = await written(twoOf(fetch, claude).writer, notes('tea'), ['scenes[0]: too long']);
+    assert.deepEqual(by, { model: EMBER, cents: 0.16 });
+  });
+
+  it('hands Claude a question about now, which Claude may look up', async () => {
+    const fetch = fakeFetch(streamed('{"search": true}')), claude = fakeClaude(JSON.stringify(tea));
+    const { by } = await written(twoOf(fetch, claude).writer, notes("Who won last night's football?"));
+    assert.deepEqual(by.from, { model: EMBER, why: 'a question about now' });
+    assert.equal(claude.asked.length, 1);
+  });
+
+  it('hands Claude a reel about a topic Claude should write, where the setting names one', async () => {
+    const health = JSON.stringify({ ...tea, topic: 'Health' });
+    const claude = fakeClaude(JSON.stringify(tea));
+    const writer = eitherWriter({ other: ember(fakeFetch(streamed(health)), { leaves: ['health'] }), claude: sonnet(claude) });
+    const { by } = await written(writer, notes('My GP says I have high blood pressure'));
+    assert.deepEqual(by.from, { model: EMBER, why: 'a reel about health' });
+    assert.equal((await written(eitherWriter({ other: ember(fakeFetch(streamed(health))), claude: sonnet(fakeClaude()) }), notes('blood pressure'))).by.model, EMBER, 'none named, it keeps them');
+    const logged = [];
+    const made = await otherWriter({ PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY, PIXELREEL_CLAUDE_TOPICS: 'Health, gossip' }, { createWriter, pictures: 'stage', log: (line) => logged.push(line) });
+    assert.deepEqual(made.made.leaves, ['health']);
+    assert.match(logged.join('\n'), /"gossip" is not one of/);
+  });
+
+  it('hands it to Claude when its first whole scene has not come in time, and stops asking OpenRouter', async () => {
+    let stopped = null;
+    const slow = (signal) => new Promise((_ok, fail) => signal.addEventListener('abort', () => { stopped = signal.reason; fail(new DOMException('aborted', 'AbortError')); }));
+    const fetch = fakeFetch({ body: slow }), claude = fakeClaude(JSON.stringify(tea));
+    const started = Date.now();
+    const { by } = await written(twoOf(fetch, claude, { firstWithin: 50 }).writer, notes('tea'));
+    assert.ok(Date.now() - started < 2000);
+    assert.equal(by.model, 'claude-sonnet-5-5');
+    assert.deepEqual(by.from, { model: EMBER, why: 'no first scene in 0.05 s' });
+    assert.ok(stopped instanceof HandOver, 'its request is stopped, not left running');
+    assert.equal(FIRST_SCENE_MS, 12_000);
+  });
+
+  it('lets the other carry on once its first whole scene has come', async () => {
+    // the whole reel streams in, slowly, after its first scene: no wait cuts it off
+    const body = streamed(JSON.stringify({ ...tea, scenes: [tea.scenes[0], { ...tea.scenes[0], title: 'Pour' }] }), { pieces: 4 });
+    const slowly = () => new Response(new ReadableStream({
+      async start(controller) {
+        for (let at = 0; at < body.length; at += 40) { controller.enqueue(new TextEncoder().encode(body.slice(at, at + 40))); await new Promise((ok) => setTimeout(ok, 3)); }
+        controller.close();
+      }
+    }));
+    const { by } = await written(twoOf(fakeFetch({ body: slowly }), fakeClaude(), { firstWithin: 150 }).writer, notes('tea'));
+    assert.equal(by.model, EMBER);
+  });
+
+  it('has Claude write everything for a while once OpenRouter turns the key away', async () => {
+    let at = 0;
+    const fetch = fakeFetch({ status: 402, body: 'Key limit exceeded' }), claude = fakeClaude(JSON.stringify(tea), JSON.stringify(tea), JSON.stringify(tea));
+    const { writer, logged } = twoOf(fetch, claude, { now: () => at });
+    await written(writer, notes('tea'));
+    assert.match(logged.join('\n'), /OpenRouter turned the key away \(402\), so Claude writes every reel for 15 minutes/);
+    assert.deepEqual(writer.writers(notes('tea')).map((w) => w.made.model), ['claude-sonnet-5-5']);
+    at += 15 * 60_000;
+    assert.deepEqual(writer.writers(notes('tea')).map((w) => w.made.model), [EMBER, 'claude-sonnet-5-5'], 'and then tries it again');
+  });
+
+  it('throws what Claude threw when Claude, the last, cannot write it either', async () => {
+    const fetch = fakeFetch({ status: 500, body: 'x' }), claude = fakeClaude('not a reel', 'still not');
+    await assert.rejects(written(twoOf(fetch, claude).writer, notes('tea')), /could not be read|one JSON object|reel/);
+    await assert.rejects(written(sonnet(fakeClaude(JSON.stringify(tea), JSON.stringify(tea))), notes('tea'), ['a'], ['b']), ReelError, 'Claude alone: wrong twice is a ReelError, as before');
+  });
+});
+
+describe('the day book', () => {
+  it('keeps who wrote each reel, what writing it cost, and who gave it up', () => {
+    const one = entryOf(tea, { how: 'website', writer: { model: EMBER, cents: 0.0812 } });
+    assert.deepEqual(one.writer, { model: EMBER, cents: 0.0812 });
+    const two = entryOf(tea, { how: 'website', writer: { model: 'claude-sonnet-5-5', cents: 2.5, from: { model: EMBER, why: 'no first scene in 12 s' } } });
+    assert.deepEqual(two.writer.from, { model: EMBER, why: 'no first scene in 12 s' });
+    assert.equal(entryOf(tea, { how: 'connector' }).writer, undefined);
+    assert.equal(writerOf({ model: 'not a <model>', cents: 1 }), null);
+    const w = writersOf([one, two, entryOf(tea, { how: 'connector' })]);
+    assert.deepEqual(w, { reels: 2, cents: 2.5812, handed: 1, by: [{ name: 'Claude Sonnet', reels: 1, cents: 2.5 }, { name: 'Muse Ember', reels: 1, cents: 0.0812 }] });
+    const text = summaryText({ day: '2026-12-17', reels: 2, right: 2, stages: 0, scenes: 2, topics: [], searches: 0, kept: 0, alike: 0, checks: 0, checkCents: 0, writers: w, each: [{ ...one, stages: 0, right: true, gaps: [] }, { ...two, stages: 0, right: true, gaps: [] }], wanted: [] });
+    assert.match(text, /Written by Claude Sonnet 1, Muse Ember 1 \(1 handed to another writer\); the writing cost about 2\.58 cents\./);
+    assert.match(text, /written by Claude Sonnet after Muse Ember gave up \(no first scene in 12 s\), about 2\.50 cents/);
+  });
+});
+
+describe('the website', () => {
+  it('says on its privacy page who may read a visitor\'s words, only where another writer writes', () => {
+    const on = sitePage('privacy', 'https://reels.example', { values: { here: 'on' }, other: EMBER });
+    assert.match(on, /usually written by Muse Ember, an AI model made by Meta, and not by Claude\. Your words then go through OpenRouter, a company that passes them on, to Google's computers, which run Muse Ember\. They do not keep your words, except that Google may keep words its safety checks flag, for up to 90 days, to look into abuse\. Nobody trains an AI on them\./);
+    assert.match(on, /is sent to Pixel Reel, and on to Claude or Muse Ember \(see Who else is involved\), to write the reel/);
+    const off = sitePage('privacy', 'https://reels.example', { values: { here: 'on' } });
+    assert.doesNotMatch(off, /Muse Ember|OpenRouter/);
+    assert.match(off, /is sent to Pixel Reel, and on to Claude, to write the reel/);
+    assert.doesNotMatch(sitePage('privacy', 'https://reels.example', { values: { here: 'off' }, other: EMBER }), /Muse Ember/, 'nor where the website makes no reels');
+    assert.match(sitePage('how', 'https://reels.example', { values: { here: 'on' }, other: EMBER }), /The words come from an AI \(Claude or Muse Ember\), and from what you give it\./);
+    assert.match(sitePage('how', 'https://reels.example', { values: { here: 'on' } }), /The words come from Claude, and from what you give it\./);
+    assert.deepEqual(writersSaid(null), { to: 'Claude', privacy: '', from: 'Claude' });
+  });
+});
+
+describe('over HTTP', () => {
+  it('writes a reel with the other writer, hands one to Claude, and notes each in the day book', async () => {
+    const record = async (dir) => {
+      const reel = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
+      mkdirSync(join(dir, 'audio'), { recursive: true });
+      const clips = reel.scenes.map((s, i) => ({ text: s.say, file: `clip${i}.mp3`, seconds: 6 }));
+      clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
+      writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+    };
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'http')), record, video: async () => {} });
+    const fetch = fakeFetch(streamed(JSON.stringify(tea)), { status: 500, body: 'no' }), claude = fakeClaude(JSON.stringify(tea));
+    const logged = [];
+    const writer = eitherWriter({ other: ember(fetch, { log: (line) => logged.push(line) }), claude: sonnet(claude), log: (line) => logged.push(line) });
+    const server = createService({ reels, baseUrl: 'https://reels.example', writer, log: (line) => logged.push(line) });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    try {
+      const ask = async (question) => {
+        const res = await globalThis.fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere' }, body: JSON.stringify({ notes: [question] }) });
+        const { id } = await res.json();
+        await server.written();
+        await reels.idle();
+        const [noted] = (await reels.store.list('daybook')).filter((key) => key.endsWith(`${id}.json`));
+        return JSON.parse(await reels.store.get(noted)).writer;
+      };
+      assert.deepEqual(await ask('How do I make tea?'), { model: EMBER, cents: 0.08 });
+      const handed = await ask('And coffee?');
+      assert.equal(handed.model, 'claude-sonnet-5-5');
+      assert.deepEqual(handed.from, { model: EMBER, why: 'OpenRouter answered 500: no' });
+      assert.match(logged.join('\n'), /try: [\w-]+ handed from meta\/muse-ember-1\.1 to claude-sonnet-5-5: OpenRouter answered 500: no/);
+      assert.match(logged.join('\n'), /try: notes, 5100 tokens in, 900 out, billed 0\.08 cents \(meta\/muse-ember-1\.1 at Google\)/);
+      assert.ok(logged.every((line) => !line.includes(KEY) && !line.includes('And coffee')), 'never the key, nor what the visitor asked');
+      const privacy = await (await globalThis.fetch(`http://127.0.0.1:${server.address().port}/privacy`)).text();
+      assert.match(privacy, /usually written by Muse Ember/, 'and the privacy page says so');
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
+  });
+});

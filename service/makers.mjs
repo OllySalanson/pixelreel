@@ -14,9 +14,9 @@ import { SearchAllowance } from './limits.mjs';
  * the Claude API, most likely). `store` is where the pictures drawn here are kept (keptBank).
  * `client(stage)`, if given, is what the critic, the matcher, the picker, the drawer and the writer each ask Claude
  * through ('critic', 'matcher', 'picker', 'drawer', 'writer'); otherwise each asks the Claude API with the
- * service's key.
+ * service's key. `fetch` is what another writer asks OpenRouter with (otherWriter).
  */
-export async function reelMakers(env, { store, log = () => {}, client = null }) {
+export async function reelMakers(env, { store, log = () => {}, client = null, fetch = globalThis.fetch }) {
   const asks = (stage) => (client ? { client: client(stage) } : {});
   // PIXELREEL_PICTURES=cards switches the pictures back to the cards alone, exactly as before the
   // stage: what Claude is told and what is taken. Reels already made with a stage still play.
@@ -93,12 +93,43 @@ export async function reelMakers(env, { store, log = () => {}, client = null }) 
   const searchesPerDay = /^\d+$/.test(env.PIXELREEL_SEARCHES_PER_DAY ?? '') ? Number(env.PIXELREEL_SEARCHES_PER_DAY) : 100;
   if (env.PIXELREEL_TRY === '1') {
     try {
-      const { createWriter } = await import('./writer.mjs');
+      const { createWriter, eitherWriter } = await import('./writer.mjs');
       const searches = searchesPerDay ? new SearchAllowance({ perDay: searchesPerDay }) : null;
       writer = createWriter({ ...asks('writer'), model: env.PIXELREEL_TRY_MODEL || undefined, effort: env.PIXELREEL_TRY_EFFORT || undefined, pictures, log, searches });
+      // PIXELREEL_WRITER=openrouter:<model> has another writer, through OpenRouter, write what it may, and Claude the rest
+      // and whatever it gives up (eitherWriter): only with PIXELREEL_OPENROUTER_KEY. Unset (or "claude"), Claude writes all.
+      const other = await otherWriter(env, { createWriter, pictures, log, fetch });
+      if (other) writer = eitherWriter({ other, claude: writer, log });
     } catch (err) {
       log(`Make it right here stays off: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
   return { pictures, critic, bank, matcher, picker, drawer, writer, searchesPerDay };
+}
+
+/**
+ * The writer PIXELREEL_WRITER names besides Claude (openrouter:<model>), asked through OpenRouter with the key
+ * PIXELREEL_OPENROUTER_KEY (openrouter.mjs), at the effort PIXELREEL_WRITER_EFFORT (low unless said), giving Claude any
+ * reel it files under a topic PIXELREEL_CLAUDE_TOPICS names (TOPICS in daybook.mjs, with commas), or null where it
+ * names none, or it cannot be made: `log` is told which, never the key.
+ */
+export async function otherWriter(env, { createWriter, pictures, log, fetch }) {
+  const { openRouterClient, writerModel } = await import('./openrouter.mjs');
+  let model;
+  try {
+    model = writerModel(env.PIXELREEL_WRITER);
+  } catch (err) {
+    log(`Claude writes every reel: ${err.message}`);
+    return null;
+  }
+  if (!model) return null;
+  if (!env.PIXELREEL_OPENROUTER_KEY) { log(`Claude writes every reel: PIXELREEL_WRITER names ${model}, but PIXELREEL_OPENROUTER_KEY is not set`); return null; }
+  const client = openRouterClient({ key: env.PIXELREEL_OPENROUTER_KEY, fetch });
+  log(`${model} writes what it may of the website's reels, through OpenRouter, only on hosts that keep nothing as a matter of course (openrouter.mjs); Claude writes the rest, and any it gives up (PIXELREEL_WRITER)`);
+  // PIXELREEL_CLAUDE_TOPICS (such as "health") names topics Claude writes instead: what the other files under one it gives up
+  const { TOPICS } = await import('./daybook.mjs');
+  const leaves = (env.PIXELREEL_CLAUDE_TOPICS ?? '').split(',').map((topic) => topic.trim().toLowerCase()).filter(Boolean);
+  for (const topic of leaves) if (!TOPICS.includes(topic)) log(`PIXELREEL_CLAUDE_TOPICS: "${topic}" is not one of ${TOPICS.join(', ')}`);
+  if (leaves.length) log(`Claude writes every reel about ${leaves.join(', ')} (PIXELREEL_CLAUDE_TOPICS)`);
+  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)) });
 }

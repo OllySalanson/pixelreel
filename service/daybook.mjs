@@ -5,6 +5,8 @@
 // library had, what the critic made of it, how many web searches its writer made, which
 // are paid for one by one, and, for a typed question, whether it was given a kept reel for the
 // same words or for a question that meant the same, and what checking that cost (alike.mjs).
+// And, for a reel the website wrote (since 17 Dec 2026; writerOf), which model wrote it, what writing it cost, and which
+// writer gave it up first and why, if one did (writeChecked in writer.mjs).
 // And where it was made from (since 16 Dec 2026; madeOf): which way it was asked for, and the visitor's country or UK
 // nation as the reel used it, never an address. Never what was said, a caption, a label, or anything the visitor gave.
 import { CAST } from '../src/stage.js';
@@ -60,9 +62,9 @@ export const SEARCH_CENTS = 1;
  * What the day book keeps of a reel (reel.json, parsed): never its words. `searches` is how many web searches its writer made.
  * `kept` is how a typed question was matched to a kept reel, { match: 'same words' or 'same meaning', cents }, where `cents`
  * is what checking its meaning cost: on a reel made because no kept one meant the same, `kept` is { cents } alone. `made` is
- * where it was made from (madeOf): kept as `way` and `place`.
+ * where it was made from (madeOf): kept as `way` and `place`. `writer` is who wrote it, for the website (writerOf).
  */
-export function entryOf(raw, { how = 'connector', wishes = [], topic = null, searches = 0, kept = null, made = null } = {}) {
+export function entryOf(raw, { how = 'connector', wishes = [], topic = null, searches = 0, kept = null, made = null, writer = null } = {}) {
   const kinds = {}, things = new Set(), own = new Set();
   for (const scene of raw.scenes ?? []) {
     const p = scene.picture, kind = p?.type ?? 'card';
@@ -78,8 +80,49 @@ export function entryOf(raw, { how = 'connector', wishes = [], topic = null, sea
     wishes: [...new Set((Array.isArray(wishes) ? wishes : []).map(plainName).filter(Boolean))].slice(0, 5),
     ...(made ? madeOf(made) : {}),
     ...(searches > 0 ? { searches } : {}),
-    ...(keptOf(kept) ? { kept: keptOf(kept) } : {})
+    ...(keptOf(kept) ? { kept: keptOf(kept) } : {}),
+    ...(writerOf(writer) ? { writer: writerOf(writer) } : {})
   };
+}
+
+/** A model's name, as the day book keeps one: its own id, letters, digits and . / - only. Null for anything else. */
+const modelOf = (model) => (typeof model === 'string' && /^[a-z0-9][a-z0-9./-]{0,60}$/i.test(model) ? model : null);
+
+/**
+ * Who wrote a reel, as the day book keeps it: { model, cents, from }, the model that wrote it, what writing it cost in US
+ * cents (every writer's reply for it), and `from` the model that gave it up first and why in a few words (writeChecked in
+ * writer.mjs), only if one did. Null if no model is named.
+ */
+export function writerOf(writer) {
+  const model = modelOf(writer?.model);
+  if (!model) return null;
+  const cents = Number(writer.cents) > 0 ? Number(Number(writer.cents).toFixed(4)) : 0;
+  const from = modelOf(writer.from?.model) ? { model: writer.from.model, why: String(writer.from.why ?? '').slice(0, 120) } : null;
+  return { model, cents, ...(from ? { from } : {}) };
+}
+
+/** A model as the summary calls it: "Claude Sonnet", "Muse Ember"; any other by its own id. */
+export const writerName = (model) => ({ 'claude-sonnet-5-5': 'Claude Sonnet', 'claude-haiku-5-5': 'Claude Haiku', 'claude-opus-5-5': 'Claude Opus', 'claude-fable-5-2': 'Claude Fable', 'meta/muse-ember-1.1': 'Muse Ember' })[model] ?? model;
+
+/**
+ * Who wrote the reels of `entries`, for a day's summary: { reels, cents, handed, by }, how many reels say who wrote them,
+ * what all their writing cost, how many were given up by one writer and written by another, and `by`, a list of
+ * { name, reels, cents } most first.
+ */
+export function writersOf(entries) {
+  const by = new Map();
+  let reels = 0, cents = 0, handed = 0;
+  for (const e of entries) {
+    if (!e.writer) continue;
+    reels++;
+    cents += e.writer.cents ?? 0;
+    if (e.writer.from) handed++;
+    const name = writerName(e.writer.model), one = by.get(name) ?? { name, reels: 0, cents: 0 };
+    one.reels++;
+    one.cents += e.writer.cents ?? 0;
+    by.set(name, one);
+  }
+  return { reels, cents: Number(cents.toFixed(4)), handed, by: [...by.values()].map((w) => ({ ...w, cents: Number(w.cents.toFixed(4)) })).sort((a, b) => b.reels - a.reels || a.name.localeCompare(b.name)) };
 }
 
 /** How a reel was matched to a kept one, as the day book keeps it: { match, cents }, each only if known. Null if neither. */
@@ -145,7 +188,8 @@ export async function daySummary(store, day) {
     alike: entries.filter((e) => e.kept?.match === 'same meaning').length,
     checks: entries.filter((e) => e.kept?.cents).length,
     checkCents: Number(entries.reduce((n, e) => n + (e.kept?.cents ?? 0), 0).toFixed(4)),
-    each: entries.map((e) => ({ title: e.title, how: e.how, topic: e.topic ?? 'unknown', scenes: e.scenes, stages: e.kinds.stage ?? 0, right: hadRight(e), critic: e.critic ?? null, gaps: gapsOf(e), searches: e.searches ?? 0, ...(e.kept ? { kept: e.kept } : {}) })),
+    writers: writersOf(entries),
+    each: entries.map((e) => ({ title: e.title, how: e.how, topic: e.topic ?? 'unknown', scenes: e.scenes, stages: e.kinds.stage ?? 0, right: hadRight(e), critic: e.critic ?? null, gaps: gapsOf(e), searches: e.searches ?? 0, ...(e.kept ? { kept: e.kept } : {}), ...(e.writer ? { writer: e.writer } : {}) })),
     wanted: wanted(entries)
   };
 }
@@ -176,6 +220,19 @@ function keptLine(s) {
   return `${given}. ${s.checks ? `${s.checks} ${s.checks === 1 ? 'check' : 'checks'} of meaning, ${checkCost(s.checkCents)}.` : 'No checks of meaning.'}`;
 }
 
+/** What writing cost, in words: "about 0.40 cents", or "less than a hundredth of a cent". */
+const writeCost = (cents) => (cents < 0.01 ? 'less than a hundredth of a cent' : `about ${cents.toFixed(2)} cents`);
+
+/** Who wrote a day's reels on the website, in one line: null if none says. */
+function writersLine(s) {
+  const w = s.writers;
+  if (!w?.reels) return null;
+  return `Written by ${w.by.map((one) => `${one.name} ${one.reels}`).join(', ')}${w.handed ? ` (${w.handed} handed to another writer)` : ''}; the writing cost ${writeCost(w.cents)}.`;
+}
+
+/** Who wrote one reel, for its line: "by Muse Ember, 0.10 cents", and who gave it up. Empty if it does not say. */
+const wroteIt = (e) => (e.writer ? `, written by ${writerName(e.writer.model)}${e.writer.from ? ` after ${writerName(e.writer.from.model)} gave up (${e.writer.from.why})` : ''}, ${writeCost(e.writer.cents)}` : '');
+
 /** A day's summary in plain words, for an email. */
 export function summaryText(s) {
   if (!s.reels) return `Pixel Reel, ${s.day}: no reels were made.`;
@@ -185,8 +242,9 @@ export function summaryText(s) {
     `About: ${s.topics.map((t) => `${t.topic} ${t.reels}`).join(', ')}.`,
     ...(s.searches ? [`${searched(s.searches)}, ${searchCost(s.searches)}.`] : []),
     ...(keptLine(s) ? [keptLine(s)] : []),
+    ...(writersLine(s) ? [writersLine(s)] : []),
     '',
-    ...s.each.map((e) => `- ${e.title} (${e.topic}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${e.how}${e.kept?.match ? `, for the ${e.kept.match}` : ''}${e.searches ? `, ${searched(e.searches)}` : ''}): ${e.right ? 'the right drawings' : `missing ${e.gaps.join(', ') || 'drawings the critic could not mend'}`}${e.critic?.faults ? `; the critic found ${e.critic.faults} fault${e.critic.faults === 1 ? '' : 's'}${e.critic.mended ? ' and mended them' : ''}` : ''}.`)
+    ...s.each.map((e) => `- ${e.title} (${e.topic}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${e.how}${e.kept?.match ? `, for the ${e.kept.match}` : ''}${e.searches ? `, ${searched(e.searches)}` : ''}${wroteIt(e)}): ${e.right ? 'the right drawings' : `missing ${e.gaps.join(', ') || 'drawings the critic could not mend'}`}${e.critic?.faults ? `; the critic found ${e.critic.faults} fault${e.critic.faults === 1 ? '' : 's'}${e.critic.mended ? ' and mended them' : ''}` : ''}.`)
   ];
   if (s.wanted.length) lines.push('', 'Drawings to make, most wanted first:', ...s.wanted.map((w) => `- ${w.name} (${w.reels} reel${w.reels === 1 ? '' : 's'})`));
   return lines.join('\n');
@@ -213,7 +271,8 @@ export function summaryHtml(s) {
 <h1>Pixel Reel, ${esc(s.day)}</h1>
 <div class="big"><div><b>${s.reels}</b>${s.reels === 1 ? 'reel' : 'reels'}</div><div><b>${s.right}</b>right drawings</div><div><b>${s.stages}</b>${s.stages === 1 ? 'stage' : 'stages'} of ${many(s.scenes, 'scene')}</div>${s.searches ? `<div><b>${s.searches}</b>web ${s.searches === 1 ? 'search' : 'searches'}, ${searchCost(s.searches)}</div>` : ''}${s.kept ? `<div><b>${s.kept}</b>from a kept copy${s.alike ? `, ${s.alike} by meaning` : ''}</div>` : ''}</div>
 ${s.checks ? `<p>${s.checks} ${s.checks === 1 ? 'check' : 'checks'} of meaning, ${checkCost(s.checkCents)}.</p>` : ''}
-${s.reels ? `<h2>What about</h2>\n<ul>${s.topics.map((t) => `<li>${esc(t.topic)} <small>(${t.reels} reel${t.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>\n` : ''}${s.reels ? `<h2>Each reel</h2>\n<ul>${s.each.map((e) => `<li>${esc(e.title)} <small>(${esc(e.topic)}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${esc(e.how)}${e.kept?.match ? `, for the ${esc(e.kept.match)}` : ''}${e.searches ? `, ${searched(e.searches)}` : ''})</small>: ${e.right ? '<span class="ok">the right drawings</span>' : `<span class="gap">missing ${esc(e.gaps.join(', ') || 'drawings the critic could not mend')}</span>`}</li>`).join('')}</ul>` : '<p>No reels were made.</p>'}
+${writersLine(s) ? `<p>${esc(writersLine(s))}</p>` : ''}
+${s.reels ? `<h2>What about</h2>\n<ul>${s.topics.map((t) => `<li>${esc(t.topic)} <small>(${t.reels} reel${t.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>\n` : ''}${s.reels ? `<h2>Each reel</h2>\n<ul>${s.each.map((e) => `<li>${esc(e.title)} <small>(${esc(e.topic)}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${esc(e.how)}${e.kept?.match ? `, for the ${esc(e.kept.match)}` : ''}${e.searches ? `, ${searched(e.searches)}` : ''}${esc(wroteIt(e))})</small>: ${e.right ? '<span class="ok">the right drawings</span>' : `<span class="gap">missing ${esc(e.gaps.join(', ') || 'drawings the critic could not mend')}</span>`}</li>`).join('')}</ul>` : '<p>No reels were made.</p>'}
 ${s.wanted.length ? `<h2>Drawings to make</h2>\n<ul>${s.wanted.map((w) => `<li>${esc(w.name)} <small>(${w.reels} reel${w.reels === 1 ? '' : 's'})</small></li>`).join('')}</ul>` : ''}
 </main></body></html>
 `;
