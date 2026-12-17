@@ -101,7 +101,7 @@ export function writerOf(writer) {
   return { model, cents, ...(from ? { from } : {}) };
 }
 
-/** A model as Olly calls it: "Claude Sonnet", "Muse Ember"; any other by its own id. */
+/** A model as the summary calls it: "Claude Sonnet", "Muse Ember"; any other by its own id. */
 export const writerName = (model) => ({ 'claude-sonnet-5-5': 'Claude Sonnet', 'claude-haiku-5-5': 'Claude Haiku', 'claude-opus-5-5': 'Claude Opus', 'claude-fable-5-2': 'Claude Fable', 'meta/muse-ember-1.1': 'Muse Ember' })[model] ?? model;
 
 /**

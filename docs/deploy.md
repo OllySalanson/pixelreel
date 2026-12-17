@@ -331,7 +331,7 @@ gcloud run services update pixelreel --region europe-west1 --project pixelreel-5
 
 The service says so in its first lines ("meta/muse-ember-1.1 writes what it may of the website's
 reels"). OpenRouter's own spending limit on the key is the cap: set it on the key's page at
-openrouter.ai (the key used on 17 December 2026 has a hard limit of 10 US dollars), and check
+openrouter.ai (a hard limit, in US dollars), and check
 at openrouter.ai/settings/privacy that the account keeps no prompts of its own (its logging is
 off). Once the limit is reached, Claude writes every reel. The writer is part of the print of
 the reel maker, so after this deploy the things to try must be made again (`npm run ready --

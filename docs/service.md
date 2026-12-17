@@ -774,8 +774,7 @@ every one is a long PDF, about $16 if every one is a link.
 
 Since 17 December 2026, Meta's Muse Ember 1.1 can write the website's reels in Claude's place,
 for about a fortieth of the cost and a first scene sooner, where `PIXELREEL_WRITER` says so
-(Olly's choice after a blind ranking in the model lab: he put its reels level with Claude
-Sonnet's). Unset, or `claude`, Claude writes every reel exactly as before: that is the one step
+(chosen after a blind ranking in which its reels came out level with Claude Sonnet's). Unset, or `claude`, Claude writes every reel exactly as before: that is the one step
 back. Claude Sonnet still draws, Claude Haiku still checks the pictures and matches things to the
 bank, and the service's own checks, layout mend and pacing are the same whoever writes.
 
@@ -805,10 +804,10 @@ Ember)". The first step of How it works, and the reel of it, still say Claude wr
   it cannot search: it is told to reply `{"search": true}` (`instructions`, `search: 'elsewhere'`),
   and Claude writes it, searching as it does. What the reel's page showed of Muse Ember's scenes
   is forgotten (`Reels.unnote`), so the wait starts again with Claude's.
-- **A topic Olly would rather Claude wrote**, named in `PIXELREEL_CLAUDE_TOPICS` (one of the
+- **A topic Claude should write**, named in `PIXELREEL_CLAUDE_TOPICS` (one of the
   day book's `TOPICS`, such as `health`): a reel Muse Ember files under it is handed to Claude,
   which costs its first reply (about a tenth of a cent) and a few seconds more. None is named
-  unless Olly says so.
+  unless it is set.
 - **After OpenRouter turns the key away** (401, 402 or 403: refused, or its spending limit
   reached), Claude writes every reel for 15 minutes (`REST_MS`), then Muse Ember is tried again.
 
@@ -823,10 +822,10 @@ wrote, and what the writing cost. Nothing Muse Ember is told is kept to hand bet
 Claude's words are (OpenRouter caches by itself where the host does).
 
 **Trying it.** `npm run bench -- write <run> --writer openrouter:meta/muse-ember-1.1 --login`
-writes the bench's topics as the service would, Muse Ember first and Claude (on Olly's login)
+writes the bench's topics as the service would, Muse Ember first and Claude (on a Claude Code login)
 for what it gives up, and keeps who wrote each, its first-scene wait and its cost; `--topics
 <dir>` takes another folder of topics. The key comes from `PIXELREEL_OPENROUTER_KEY`, or
-`~/.config/openrouter/key` on Olly's machine. `npm run ready -- make` makes the things to try
+`~/.config/openrouter/key` on the machine running it. `npm run ready -- make` makes the things to try
 with the same writers, the key from that file (the live service's is a secret).
 
 ### Several links

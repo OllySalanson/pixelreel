@@ -10,8 +10,8 @@
 // trains on none of it: every request asks OpenRouter for zero data retention and no data
 // collection, and names the only hosts it may go to, with no other to fall back on (PRIVATE).
 // For Muse Ember that is Google's alone, under Google's "safety retention": Google may keep words
-// its safety checks flag, for up to 90 days, to look into abuse, and never trains on them (Olly's
-// choice, 17 Dec 2026; the privacy page says so). Where no such host will take a request, it
+// its safety checks flag, for up to 90 days, to look into abuse, and never trains on them (chosen
+// on 17 Dec 2026; the privacy page says so). Where no such host will take a request, it
 // fails and Claude writes the reel instead (eitherWriter in writer.mjs).
 //
 // The key is a setting (PIXELREEL_OPENROUTER_KEY, a Google secret on the live service), never

@@ -533,7 +533,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     }
     // a writer that cannot search, asked about now: Claude, which can, writes it instead (eitherWriter)
     if (search === 'elsewhere' && reply.search === true) throw new HandOver('a question about now');
-    // a reel about what Olly would rather Claude wrote (PIXELREEL_CLAUDE_TOPICS): Claude writes it instead
+    // a reel about a topic Claude should write (PIXELREEL_CLAUDE_TOPICS): Claude writes it instead
     if (handsOver && leaves.includes(topicOf(reply.topic))) throw new HandOver(`a reel about ${topicOf(reply.topic)}`);
     if (typeof reply.cannot === 'string') {
       // a page that could not be read is said so in the service's own words, which say what to do instead

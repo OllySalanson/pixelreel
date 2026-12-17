@@ -259,7 +259,7 @@ describe('two writers as one', () => {
     assert.equal(claude.asked.length, 1);
   });
 
-  it('hands Claude a reel about a topic Olly would rather Claude wrote, where the setting names one', async () => {
+  it('hands Claude a reel about a topic Claude should write, where the setting names one', async () => {
     const health = JSON.stringify({ ...tea, topic: 'Health' });
     const claude = fakeClaude(JSON.stringify(tea));
     const writer = eitherWriter({ other: ember(fakeFetch(streamed(health)), { leaves: ['health'] }), claude: sonnet(claude) });
