@@ -787,8 +787,8 @@ but may keep words its safety checks flag for up to 90 days to look into abuse, 
 on them. Meta's own host for it is not zero data retention, so it is never used. Where Google
 will not take a request, it fails, and Claude writes the reel. Where the setting is
 on, the privacy page names the companies (OpenRouter and Google) and the 90 days, not the model
-(`writersSaid` in `service/site.mjs`); How it works says a reel's words come from "an AI (Claude or Muse
-Ember)". The first step of How it works, and the reel of it, still say Claude writes the scenes.
+(`writersSaid` in `service/site.mjs`). How it works, its reel (`site-how-here`) and the examples'
+own pages say only that "an AI" writes a reel, which is true whoever writes it.
 
 **Who writes which reel** (`otherMay`, `eitherWriter` and `writeChecked` in `service/writer.mjs`):
 

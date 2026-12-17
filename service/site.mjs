@@ -440,7 +440,7 @@ const HOW = {
     reel: 'site-how-here',
     steps: [
       ['Ask for a reel', 'Type a question, or paste a link or a whole letter. Nothing to sign up for.', ['/#make', 'Make one now']],
-      ['Wait a minute', 'Claude writes the scenes. Our storyteller reads them out.'],
+      ['Wait a minute', 'An AI writes the scenes. Our storyteller reads them out.'],
       ['Press play', 'It plays right here. Send the link to anyone you like.']
     ],
     aside: 'Use Claude? Add Pixel Reel to it, and ask for a reel in any chat too. <a href="/claude">Show me how</a>'
@@ -735,20 +735,17 @@ function scanCode(body, name, address, label) {
 const bankValues = (body) => (body.includes('{{bankdrawn}}') ? { bankdrawn: readShelf().drawn.toLocaleString('en-GB') } : {});
 
 /**
- * What the website says of who writes the reels made here, where `other` is the model of another writer besides Claude
- * (null for none): { privacy, from }, the privacy page's line on the companies a visitor's words then go to, ending in a
- * new line (PLAINLY in openrouter.mjs: whose computers run it, what they may keep), and where a reel's words come from.
- * The privacy page names the companies, whose terms a visitor may want to read, and never the model.
+ * The privacy page's line on the companies a visitor's words go to where `other`, the model of another writer besides
+ * Claude, writes reels here (null for none), ending in a new line (PLAINLY in openrouter.mjs: whose computers run it, what
+ * they may keep). It names the companies, whose terms a visitor may want to read, and never the model; the other pages
+ * say only that an AI writes a reel made here, which is true whoever writes it.
  */
 export function writersSaid(other = null) {
-  if (!other) return { privacy: '', from: 'Claude' };
-  const said = PLAINLY[other] ?? { name: other, runs: 'the computers of other companies', keeps: null };
-  return {
-    privacy: `- **[OpenRouter](https://openrouter.ai/privacy)** passes the words of some reels to another AI, on
+  if (!other) return '';
+  const said = PLAINLY[other] ?? { runs: 'the computers of other companies', keeps: null };
+  return `- **[OpenRouter](https://openrouter.ai/privacy)** passes the words of some reels to another AI, on
   ${said.runs}. They are never used to train an AI, and they are not kept${said.keeps ? `, except that ${said.keeps}` : ''}.
-`,
-    from: `an AI (Claude or ${said.name})`
-  };
+`;
 }
 
 /** The privacy page's line on who reads the reels aloud, ending in a new line: Speechify where its voices are offered (`narrators`), and nobody outside otherwise. */
@@ -791,16 +788,13 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, links.here === 'on'
     ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' }
     : { needclaude: 'Yes. Claude writes the scenes, so you need a Claude account. The free plan works.', keepreel: 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.' });
-  // who writes the reels made here: Claude, and another writer where the service has one (PIXELREEL_WRITER, otherWriter in makers.mjs)
-  const writing = writersSaid(links.here === 'on' ? other : null);
-  links.wordsfrom = writing.from;
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading
   // and every plain page offers to be read out, in full (aloud.js shows the button where the browser has a voice)
   const watch = `\n<p class="doc-reel">${facts.reel ? `<button class="btn btn-reel" type="button" data-reel="${escapeHtml(facts.reel)}">Make a pixel reel about this</button>` : ''}<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button></p>`;
   const main = markdown
-    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writing.privacy, voice: voiceSaid(narrators) })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
+    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null), voice: voiceSaid(narrators) })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links);
   const ahead = [
     ...siteModules().map((module) => `<link rel="modulepreload" href="${module}">`),
