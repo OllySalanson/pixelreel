@@ -1271,9 +1271,9 @@ html:not([data-scripts]) :is(.bank-find, .bank-loading) { display: none; }   /* 
 /* The box is the paper's card on the morning, its line to write in white and framed in ink, and its things to try the
    paper's tint (gold is for what to press). On Dark paper it is the night's navy, as it always was. Its colours, by name: */
 .mynotes { --box: var(--card); --box-ink: var(--ink); --box-soft: var(--ink-soft); --box-mark: var(--ink); --box-well: #ffffff; --box-line: var(--line);
-  --box-chip: var(--tint); --box-chip-line: var(--tint-line); --box-lit: #ffffff; --box-off: var(--tint); --box-off-edge: var(--ink-soft); }
+  --box-chip: var(--tint); --box-chip-line: var(--tint-line); --box-lit: #ffffff; --box-fresh: #ffe08c; --box-off: var(--tint); --box-off-edge: var(--ink-soft); }
 html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream); --box-soft: var(--mist); --box-mark: var(--gold); --box-well: var(--night); --box-line: var(--frame);
-  --box-chip: #1d3050; --box-chip-line: var(--dusk); --box-lit: var(--dusk); --box-off: var(--dusk); --box-off-edge: var(--deep); }
+  --box-chip: #1d3050; --box-chip-line: var(--dusk); --box-lit: var(--dusk); --box-fresh: #2f5d8a; --box-off: var(--dusk); --box-off-edge: var(--deep); }
 .mynotes { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1.25rem 1.25rem; background: var(--box); color: var(--box-ink); }
 /* the box, brought up to show the reels that are ready under it (offerReady in notes.js), starts under the bar and its
    shadow, as a part of the page a link leads to does (section[id]), with a little sky over it, so the page never stops part
@@ -1312,17 +1312,17 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
    Shorter: sat at the foot as a chat's box does, it left the panel's top empty, 302 pixels between its name and the box at
    1440 x 900, and it looked unfinished (usability test, 12 Dec 2026: Dev, "What's all that empty cream space?") */
 /* whatever scrolls in the box has its scrollbar in the panel's own colours, cream on night as its frames are, never the
-   browser's grey on white: the things to try, and a long question in the line (round 65: Lee typed one, and the line had
+   browser's grey on white: a long question in the line (round 65: Lee typed one, and the line had
    the only grey scrollbar on the page). And square, as the site's pixels are, a little in from the frame, with no arrows
    at its ends: given only its colours, the browser drew a rounded pill with a loose triangle at each end (round 97: Priya
    pasted in a long article). Where a browser cannot draw it so (Firefox), its colours. On a track of dusk blue, and never
    shorter than four times its width, as the page's own is never shorter than three: with nothing under it, a letter pasted
    in whole (round 150, Lee) left a cream block the size of a key's edge standing loose, a stray mark, not a bar that scrolls. */
-:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar { width: calc(var(--u) * 2); background: transparent; }
-:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-track { margin-block: var(--u); background: var(--box-chip-line); }
-:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 8); background: var(--box-line); }
-:is(.mynotes-try, .mynotes-box)::-webkit-scrollbar-button { display: none; }
-@supports not selector(::-webkit-scrollbar) { .mynotes-try, .mynotes-box { scrollbar-color: var(--box-line) var(--box-chip-line); } }
+.mynotes-box::-webkit-scrollbar { width: calc(var(--u) * 2); background: transparent; }
+.mynotes-box::-webkit-scrollbar-track { margin-block: var(--u); background: var(--box-chip-line); }
+.mynotes-box::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 8); background: var(--box-line); }
+.mynotes-box::-webkit-scrollbar-button { display: none; }
+@supports not selector(::-webkit-scrollbar) { .mynotes-box { scrollbar-color: var(--box-line) var(--box-chip-line); } }
 /* on a phone the room inside its edges stays 12 pixels whatever the letters, and the words have the rest: grown with them, it
    was 18 with the biggest letters, and the first thing to try and the line each missed one line fewer by 2 pixels, which
    put the button under the foot of a 360 x 740 screen with all three raised (round P12 on a phone, Maureen) */
@@ -1361,8 +1361,10 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 /* On the home page, while nothing of the visitor's own is in the box: things to try, under it. One press puts its words in
    the box. Four, two by two, and on a phone, where each takes a row of its own, two. */
 /* as wide as the panel lets it be, never as wide as its longest word: with the biggest letters made for
-   dyslexia, most spaced, on a 320 phone, "blankets?" took the list 1.5 pixels wider, and it scrolled sideways */
-.mynotes-try { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin-inline: calc(var(--u) * -1); padding: var(--u); }
+   dyslexia, most spaced, on a 320 phone, "blankets?" took the list 1.5 pixels wider, and it scrolled sideways. Nor does it scroll at
+   all: the page does. While it could, the arrow's corners as it went round stood 3 pixels past its edge, and a sideways
+   scrollbar came and went under the questions four times a press, a black bar (17 Dec 2026) */
+.mynotes-try { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin-inline: calc(var(--u) * -1); padding: var(--u); }
 /* The box comes first, straight under its name, and the things to try under it, as they are read: the first thing on the
    screen is where to put something. One pressed stays where it is, ticked, with its words in the box (notes.js). Once
    something of the visitor's own is in the box they go, and their room with them: nothing over them moves, and kept, it
@@ -1375,14 +1377,29 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 .mynotes-try-head { display: flex; align-items: center; justify-content: space-between; gap: var(--u); }
 .mynotes-turn { margin-block: -0.6rem; margin-inline-end: -0.25rem; }
 .mynotes-turn .ico { width: 1.25rem; height: 1.25rem; padding: 0.5rem; }
+.mynotes-turn .ico path { transform-box: view-box; transform-origin: center; }   /* it goes round in its own middle, the square a mouse lights behind it still */
 .mynotes-try-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
+.mynotes-try-list > li { display: grid; }
 @container (min-width: 32rem) { .mynotes-try-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* the first four (two on a phone): the rest wait for someone who has made a reel of one of them already, which boot.js puts last */
-.mynotes-try-list > li:nth-child(n + 5) { display: none; }
+/* the first four (two on a phone): the rest wait for the arrow round, or for someone who has made a reel of one of them
+   already, which boot.js puts last. They wait out of sight in the places they come up in, so each place is as tall as the
+   longest question it will hold, and nothing under them moves when the arrow is pressed */
+.mynotes-try-list > li:nth-child(n + 5) { visibility: hidden; }
+.mynotes-try-list > li:nth-child(odd) { grid-area: 1 / 1; }
+.mynotes-try-list > li:nth-child(even) { grid-area: 2 / 1; }
+@container (min-width: 32rem) { .mynotes-try-list > li:nth-child(even) { grid-area: 1 / 2; } }
+@media (min-width: 62rem) {
+  .mynotes-try-list > li:nth-child(4n + 3) { grid-area: 3 / 1; }
+  .mynotes-try-list > li:nth-child(4n) { grid-area: 4 / 1; }
+  @container (min-width: 32rem) {
+    .mynotes-try-list > li:nth-child(4n + 3) { grid-area: 2 / 1; }
+    .mynotes-try-list > li:nth-child(4n) { grid-area: 2 / 2; }
+  }
+}
 /* its arrow up into the box in a room as wide as a key, gold at night, and its words beside it: a + read as "add to
    basket" and kept Maureen from them, and Kayla pressed one to play it (usability test, 12 Dec). Drawn as the keys are
    (two pixels to one of the arrow), as the tick in its place is */
-.mynotes-try-one { display: flex; align-items: center; gap: 0.25rem; width: 100%; min-height: 2.75rem; padding: var(--u) calc(var(--u) * 2) var(--u) var(--u);
+.mynotes-try-one { display: flex; align-items: center; gap: 0.25rem; width: 100%; min-height: 2.75rem; padding: var(--u) calc(var(--u) * 1.5) var(--u) var(--u);
   font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); text-align: left; color: var(--box-ink);
   background: var(--box-chip); border: 0; border-radius: 0; box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-chip-line); cursor: pointer; -webkit-tap-highlight-color: transparent;
   text-wrap: balance; }   /* a question on two lines as two halves: "up?" stood alone under How does a plane stay on a 360 phone (round P1) */
@@ -1395,7 +1412,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7' shape-rendering='crispEdges'%3E%3Cpath d='M9 0h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM7 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM1 4h2v1h-2zM5 4h2v1h-2zM2 5h4v1h-4zM3 6h2v1h-2z'/%3E%3C/svg%3E") center / calc(var(--u) * 5) calc(var(--u) * 3.5) no-repeat; }
 .mynotes-try-one:focus-visible { outline-offset: calc(var(--u) * -1); }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
-@media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { display: none; } }
+@media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; } }
 /* where the box is narrow, the arrow in its own small room, the words with all they can have. The list is as wide as the box and its frame */
 .mynotes-try { container-type: inline-size; }
 @container (max-width: 16.5rem) {

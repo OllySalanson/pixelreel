@@ -498,7 +498,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * The thing to try that was pressed, while it is all there is in the box: it stays where it was, ticked, and its words
    * are in the line, for Make it to make. Not one this screen shows no longer (a phone shows two, a wider screen four).
    */
-  const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && one.textContent.trim() === box.value.trim() && one.getClientRects().length) ?? null : null);
+  // whether one of the things to try is on the screen: those waiting keep their places out of sight (site.css), and all go with the list
+  const inSight = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility !== 'hidden';
+  const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && one.textContent.trim() === box.value.trim() && inSight(one)) ?? null : null);
   function settle() {
     const words = Boolean(box.value.trim());
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
@@ -1016,7 +1018,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     });
   }
   // the arrow round at the end of Try one's row: the ones on the screen go to the end of the list, and the next come up in
-  // their place (othersFirst), said to a screen reader; the arrow goes round once, unless the page is to be still. One
+  // their place (othersFirst), said to a screen reader; the arrow goes round once, and each new one comes up lit and settles,
+  // one after another, its words there from the first, unless the page is to be still. One
   // ticked is taken out of the box first, as a press of it again does: it goes out of sight with the rest. Nothing is
   // made, and nothing is asked of the service (12 Dec 2026).
   turn?.addEventListener('click', () => {
@@ -1030,10 +1033,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       keep();
     }
     const list = trying.querySelector('.mynotes-try-list'), items = [...list.children];
-    const shown = () => [...list.children].filter((li) => li.getClientRects().length);
+    const shown = () => [...list.children].filter(inSight);
     list.append(...othersFirst(items, shown()));
     if (turnSays) turnSays.textContent = shown().map((li) => li.textContent.trim()).join(' ');
-    if (!calm()) turn.querySelector('.ico')?.animate?.([{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }], { duration: 450, easing: 'ease-out' });
+    if (!calm()) {
+      turn.querySelector('.ico path')?.animate?.([{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }], { duration: 450, easing: 'ease-out' });
+      shown().forEach((li, i) => li.firstElementChild.animate?.([{ backgroundColor: 'var(--box-fresh)', transform: 'translateY(var(--u))' }, { backgroundColor: 'var(--box-fresh)', transform: 'none', offset: 0.3 }, {}],
+        { duration: 700, delay: i * 70, easing: 'ease-out', fill: 'backwards' }));
+    }
     settle();
   });
   // a phone turned, or a window made narrower, may put a ticked one out of sight: it is then words in the line like any other

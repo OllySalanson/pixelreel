@@ -4073,7 +4073,7 @@ describe('the box', () => {
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
     assert.equal(new Set(ones).size, 8);
     // four are shown (two on a phone): the others wait for someone who has made one already (boot.js puts those last)
-    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.mynotes-try-list > li:nth-child\(n \+ 5\) \{ display: none; \}\n[\s\S]*@media \(max-width: 61\.99rem\) \{ \.mynotes-try-list > li:nth-child\(n \+ 3\) \{ display: none; \} \}/);
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.mynotes-try-list > li:nth-child\(n \+ 5\) \{ visibility: hidden; \}\n[\s\S]*@media \(max-width: 61\.99rem\) \{ \.mynotes-try-list > li:nth-child\(n \+ 3\) \{ visibility: hidden; \} \}/, 'out of sight in the places they come up in, so a press of the arrow moves nothing under them');
     // after the box, and what it says, where they are seen, so the keyboard and a screen reader come to them in that order;
     // and only on the home page: beside a reel, the box is about that reel
     assert.ok(html.home.indexOf('id="mynotes-add"') < html.home.indexOf('id="mynotes-says"') && html.home.indexOf('id="mynotes-says"') < html.home.indexOf('id="mynotes-try"'));
@@ -4089,11 +4089,14 @@ describe('the box', () => {
     const turned = /\n {2}turn\?\.addEventListener\('click', \(\) => \{[\s\S]*?\n {2}\}\);/.exec(notes)?.[0] ?? '';
     assert.match(turned, /if \(busy \|\| trying\.hidden\) return;\s*if \(picked\(\)\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;/);
     assert.match(turned, /list\.append\(\.\.\.othersFirst\(items, shown\(\)\)\);\s*if \(turnSays\) turnSays\.textContent = /);
-    assert.match(turned, /if \(!calm\(\)\) turn\.querySelector\('\.ico'\)\?\.animate\?\.\(/, 'it goes round once, unless the page is to be still');
+    assert.match(turned, /if \(!calm\(\)\) \{\s*turn\.querySelector\('\.ico path'\)\?\.animate\?\.\([^\n]*\s*shown\(\)\.forEach\([^\n]*--box-fresh[^\n]*\s*[^\n]*\s*\}\n/, 'it goes round once and the new ones come up lit, unless the page is to be still');
+    // a list that could scroll had a sideways scrollbar come and go, a black bar, as the arrow's corners went past its edge (17 Dec 2026)
+    for (const [rule] of readFileSync(root('site/css/site.css'), 'utf8').matchAll(/\.mynotes-try(?:-list)? \{[^}]*\}/g)) assert.doesNotMatch(rule, /overflow/);
     assert.doesNotMatch(turned, /makeFrom|make\.click|fetch|count\(|step/);
     assert.match(notes, /\n {6}if \(turn\) turn\.disabled = busy;/);
     // the one pressed stays where it was, ticked, while its words are all there is in the box
-    assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && one\.textContent\.trim\(\) === box\.value\.trim\(\) && one\.getClientRects\(\)\.length\) \?\? null : null\);/, 'only one this screen shows');
+    assert.match(notes, /const picked = \(\) => \(!link && !clipped \? tries\.find\(\(one\) => box\.value\.trim\(\) && one\.textContent\.trim\(\) === box\.value\.trim\(\) && inSight\(one\)\) \?\? null : null\);/, 'only one this screen shows');
+    assert.match(notes, /const inSight = \(one\) => one\.getClientRects\(\)\.length > 0 && getComputedStyle\(one\)\.visibility !== 'hidden';/);
     assert.match(notes, /const ticked = picked\(\);(\s*\/\/[^\n]*)*\s*trying\.hidden = !offering && !ticked && \(words \|\| Boolean\(link\) \|\| Boolean\(clipped\)\);\s*for \(const one of tries\) \{\s*one\.disabled = busy;\s*one\.setAttribute\('aria-pressed', String\(one === ticked\)\);/, 'and they go once something of the visitor\'s own is in it, unless they are offered in its place');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // an arrow up into the box, never a +, which read as "add to basket" (usability test, 12 Dec): drawn, so it has no words for a screen reader
@@ -4116,13 +4119,13 @@ describe('the box', () => {
     // and anything in the box that scrolls has a cream scrollbar, never the browser's grey (round 65, Lee), square and with no
     // arrows where the browser can draw it so, not a rounded pill with a triangle at each end (round 97, Priya), on a track
     // and four times as tall as wide at least, not a loose cream block beside the arrow key (round 150, Lee, a letter pasted in)
-    const bar = ':is(.mynotes-try, .mynotes-box)::-webkit-scrollbar';
+    const bar = '.mynotes-box::-webkit-scrollbar';
     for (const rule of [
       `${bar} { width: calc(var(--u) * 2); background: transparent; }`,
       `${bar}-track { margin-block: var(--u); background: var(--box-chip-line); }`,   // dusk at night, the tint's line on the morning
       `${bar}-thumb { min-height: calc(var(--u) * 8); background: var(--box-line); }`,   // cream at night, ink on the morning
       `${bar}-button { display: none; }`,
-      '@supports not selector(::-webkit-scrollbar) { .mynotes-try, .mynotes-box { scrollbar-color: var(--box-line) var(--box-chip-line); } }',
+      '@supports not selector(::-webkit-scrollbar) { .mynotes-box { scrollbar-color: var(--box-line) var(--box-chip-line); } }',
     ]) assert.ok(css.includes(`\n${rule}\n`), rule);
     // given scrollbar-color, a browser that can draw the square one draws its own instead, so it is only for one that cannot
     assert.doesNotMatch(css.replace(/@supports not selector\(::-webkit-scrollbar\) \{[^\n]*\n/g, ''), /\.mynotes-(?:try|box)[^{\n]*\{[^}]*scrollbar-color/);
