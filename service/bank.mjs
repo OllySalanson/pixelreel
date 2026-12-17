@@ -522,13 +522,17 @@ export function placesFilled(given, bank) {
  * A name the reel brings a drawing for is the reel's own business, and a name that is not a
  * plain name is left as it is, for the checks to answer. `matched` (a Map, match.mjs) names, for
  * a name nobody has a picture of, a picture of the same thing under another name: the thing
- * is that picture instead, keeping its own label, and is not missing.
+ * is that picture instead, keeping its own label, and is not missing. `standIns` (a Map,
+ * match.mjs) names, for one, a picture fair enough to stand in for it: the thing is that
+ * picture, with a label that says what it is, as its card had, and is not missing either.
  */
-export function fill(given, bank, { matched = null } = {}) {
+export function fill(given, bank, { matched = null, standIns = null } = {}) {
   if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [] };
   const { raw, found, unplaced } = placesFilled(given, bank);
   const drawings = { ...(raw.drawings ?? {}) }, missing = [], cards = new Map();
+  let stood = null;   // the name the picture last named stands in for, if it does
   const named = (value) => {
+    stood = null;
     if (typeof value !== 'string' || isThingName(value, drawings)) return value;
     const keys = keysOf(value);
     // "Kettles" is the player's kettle
@@ -537,8 +541,11 @@ export function fill(given, bank, { matched = null } = {}) {
     let picture = bank.find(value);
     // a thing with no picture goes by what the lists call it ("power pylon" is the pylon), and is one thing however it is written each time: "Tea bags", then "tea bag"
     const own = picture?.name ?? bank.named?.(value)?.name ?? cards.get(keys.find((key) => cards.has(key))) ?? bankName(value);
-    // or by the picture of the same thing it was matched to ("flying bee" is the bee), however it is written each time: "Flying bees", then "flying bee"
-    const instead = !picture && own && matched ? (matched.get(own) ?? keys.map((key) => matched.get(key.replace(/ /g, '-'))).find(Boolean)) : undefined;
+    // or by the picture of the same thing it was matched to ("flying bee" is the bee), however it is written each time: "Flying bees", then "flying bee";
+    // or else by the one that stands in for it ("wyvern" as the dragon)
+    const insteadIn = (pairs) => (!picture && own && pairs ? (pairs.get(own) ?? keys.map((key) => pairs.get(key.replace(/ /g, '-'))).find(Boolean)) : undefined);
+    const same = insteadIn(matched), instead = same ?? insteadIn(standIns);
+    if (instead && !same) stood = own;
     if (instead && builtIn(instead)) return instead;
     if (instead) picture = bank.find(instead);
     const name = picture?.name ?? own;
@@ -555,8 +562,9 @@ export function fill(given, bank, { matched = null } = {}) {
     for (const thing of things) {
       if (thing === null || typeof thing !== 'object' || thing.rows !== undefined) continue;
       thing.is = named(thing.is);
-      // a card says nothing by itself: its label does
-      if (missing.includes(thing.is) && thing.label === undefined && thing.is.split('-').length <= STAGE_MAX.label) thing.label = asLabel(thing.is);
+      // a card says nothing by itself: its label does; nor does a picture standing in for a thing say which thing
+      const says = stood ?? (missing.includes(thing.is) ? thing.is : null);
+      if (says && thing.label === undefined && says.split('-').length <= STAGE_MAX.label) thing.label = asLabel(says);
     }
     for (const move of moves) {
       if (move === null || typeof move !== 'object' || move.what === undefined) continue;
@@ -664,7 +672,7 @@ const FRESH_MS = 60_000;
  *   find(wanted)    as the bank's, with the kept pictures too
  *   findPlace(wanted), places   as the bank's: the service never draws a place, so none is kept
  *   keep(picture)   keeps a picture the service drew ({ name, says, rows, colours?, seen }), for every later reel
- *   fill(raw, { matched })   as fill(), with the kept pictures too
+ *   fill(raw, { matched, standIns })   as fill(), with the kept pictures too
  *   things()        as the bank's, with the kept pictures too (those not read yet by their names alone)
  *   named(wanted)   as the bank's
  *   ready()         resolves once it knows which pictures are kept
@@ -741,17 +749,18 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
       }
       return true;
     },
-    async fill(raw, { matched = null } = {}) {
+    async fill(raw, { matched = null, standIns = null } = {}) {
       await ready();
-      // a kept picture something was matched to is read first, so it is found
-      if (matched?.size) await Promise.all([...new Set([...matched.values()].map(keptName).filter(Boolean))].map(read));
-      const first = fill(raw, bank, { matched });
+      // a kept picture something was matched to, or stands in as, is read first, so it is found
+      const instead = [...(matched?.values() ?? []), ...(standIns?.values() ?? [])];
+      if (instead.length) await Promise.all([...new Set(instead.map(keptName).filter(Boolean))].map(read));
+      const first = fill(raw, bank, { matched, standIns });
       if (!first.missing.length) return first;
       if (!first.missing.some(keptName)) await refresh();
       const names = [...new Set(first.missing.map(keptName).filter(Boolean))];
       if (!names.length) return first;
       await Promise.all(names.map(read));
-      return fill(raw, bank, { matched });
+      return fill(raw, bank, { matched, standIns });
     }
   };
 }

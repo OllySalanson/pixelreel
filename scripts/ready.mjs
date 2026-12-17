@@ -177,10 +177,10 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
   const log = (line) => out(`${new Date().toISOString().slice(11, 19)} ${line}`);
   let reels = null;
   try {
-    const { pictures, critic, bank, matcher, drawer, writer } = await reelMakers(settings, { store: live, log, client: (stage) => loginClient(stage, ask) });
+    const { pictures, critic, bank, matcher, picker, drawer, writer } = await reelMakers(settings, { store: live, log, client: (stage) => loginClient(stage, ask) });
     if (!writer) return stop('the writer could not be made');
     reels = new Reels({
-      store: new SplitStore({ local: new DiskStore(scratch), live }), log, pictures, critic, bank, matcher, drawer,
+      store: new SplitStore({ local: new DiskStore(scratch), live }), log, pictures, critic, bank, matcher, picker, drawer,
       ...(record ? { record } : {}), ...(video ? { video } : {}), ...(picture ? { picture } : {}),
       wait: (ms) => wait(ms * SLOWER)
     });

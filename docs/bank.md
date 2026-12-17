@@ -58,8 +58,10 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
 
 - **The bank has it**: the picture goes into the reel's `"drawings"` under the bank's name
   for it, and the name on the stage is written that way too ("Honeybees" becomes `bee`).
-- **Nobody has it**: a plain card stands for it, with a label that says what it is ("Tea
-  bag"), and it is drawn while Peter records (below). A card is honest where a near thing
+- **Nobody has it**: a picture there is stands in for it, under its own label, where one is
+  a fair picture of it (a wyvern as the dragon), and otherwise a plain card with a label
+  that says what it is ("Tea bag"); either way it goes on the list of pictures wanted
+  (below). Nothing is drawn while a visitor waits. A card is honest where a near thing
   is not: a shopping bag labelled "Tea bag" is the mistake the bank is there to stop. If
   the lists of names have the thing, it goes by the name they give it ("power pylons" and
   "transmission tower" are both `pylon`), so the picture drawn for it is found by every
@@ -99,21 +101,81 @@ without their names.
 
 ## When the bank has no picture
 
-First it looks for one of the same thing under another name (`service/match.mjs`): "flying bee"
-is the bee, "flu jab syringe" the syringe, "message in bottle" the message-bottle. Each such
-thing is set beside the pictures there are whose name, or one of the words that find them, is
-made of words of its own name, and Claude Sonnet, shown what each of those pictures shows and
-the thing's label and scene, says which, if any, shows that same thing. One that does is that
-picture, under the reel's own label, and is not drawn. A near thing never is: an oil well is
-not a well with a bucket, a plane's wing not the bank's bird's wing, so both are drawn. It is
-one call for a reel, about a fifth of a US cent, and only for a reel that lacks such a thing.
+Nothing is drawn while a visitor waits (Olly, 16 Dec 2026). A thing the bank lacks is shown
+as a picture there is only where that picture is the same thing or a fair picture of it, and
+otherwise as a plain card with its label; and it goes on the list of pictures wanted, which
+is drawn only when Olly says so (below). In three steps (`matchedIn` in `service/match.mjs`):
 
-On the 1,056 reels the writer wrote for real questions in the coverage study (16 Dec 2026, on
-Olly's login, two runs), one reel in seven needed a look, and the things a reel lacked fell
-from 0.45 to 0.42: about 0.1 US cents saved a reel, after the looks. Of its 30 matches, one
-was arguable (a watermill for a flour mill) and none showed another thing. Claude Haiku, at a
-tenth of the price, matched half as many again, but about one in six of its matches was a
-near thing (a fence for a fence post, a pin badge for a police badge), so it is not used.
+1. **Free**: the pictures there are whose name, or one of the words that find them, is made
+   of words of its own name ("bee" for "flying bee", "boat" for "navy boat").
+2. **Cheap**: Claude Haiku is shown the name of every picture there is (the bank's, the ones
+   kept in the store, the library's own and its icons, `person` and `people`: about 17,000
+   tokens, the same for every reel and kept to hand for an hour) and the reel's things, and
+   picks up to five that might stand in for each, the most specific first (the warship for a
+   navy boat), choosing even when unsure (`service/picker.mjs`).
+3. **Careful**: Claude Sonnet is shown each thing, its label and scene, and the pictures both
+   steps found, each with what it shows, and says which, if any, shows that same thing, and
+   else which, if any, is a fair picture of it: one a viewer takes for that thing under its
+   label without a second look, and learns nothing wrong from. A thing that only shares a word
+   with it, only goes with it, or is used alike but looks different is neither, and when
+   Sonnet is not sure it is neither (`MATCH` in `service/match.mjs`).
+
+The same thing is that picture, under the reel's own label, and is not wanted: "flying bee"
+is the bee, "flu jab syringe" the syringe, "message in bottle" the message-bottle. A fair
+picture stands in under a label that says what the thing is, as its card would have ("Wyvern"
+under the dragon), and the thing is wanted. Anything else keeps its card and is wanted. It is
+at most two calls for a reel, only for a reel that lacks a picture: about a fifth of a US cent
+for the pick and as much again for the look, against about 7 cents a drawing.
+
+Why both: Claude Haiku alone, asked for the one closest picture, misled with about one
+stand-in in five in a trial on Olly's login (16 Dec 2026, task pixelreel-no-draw-trial: a
+wax tablet as a computer tablet, a fraction wall as a brick wall, a crankshaft as a steam
+engine, a leaf blower as an air compressor, among 18 names), and chose the plain boat over the
+warship for a navy boat. With Sonnet's look (17 Dec 2026, on Olly's login, the examples in
+both prompts kept apart from these names): four runs on those 18 names and the navy boat, and
+two on 20 more names chosen at random from the lists, showed no picture that misleads. Of the
+19, four to six stood in each run (the wyvern as the dragon, the tern as the seagull, the
+navy boat as the warship, the bodhi tree as a tree), the old house was a house, and the wax
+tablet, the fraction wall, the crankshaft and the leaf blower kept their cards; of the 20,
+two to six (an iron tablet as a pill, an evening dress as a ball gown, a checkout as a till).
+The one stand-in that is only so-so is a nectar drop as the blue water drop. The look is
+careful rather than generous: an ice shelf, the big bang or a pet microchip keep their cards.
+
+Before the look could stand pictures in, it only matched the same thing. On the 1,056 reels
+the writer wrote for real questions in the coverage study (16 Dec 2026, on Olly's login, two
+runs), one reel in seven needed a look, and the things a reel lacked fell from 0.45 to 0.42.
+Of its 30 matches, one was arguable (a watermill for a flour mill) and none showed another
+thing. Claude Haiku, as the look, matched half as many again, but about one in six of its
+matches was a near thing (a fence for a fence post, a pin badge for a police badge), so it
+only picks, and Sonnet looks.
+
+### The pictures wanted
+
+Every thing a reel lacked (a card or a stand-in showed it), and every place a stage was plain
+for, is counted once for each reel that is taken, by the connector, the website or the Chrome
+button alike, in one file in the store, beside the pictures the service drew: `bank/wanted.json`
+(`service/wanted.mjs`), each name with how many reels asked for it, the first and last day,
+and what stood in for it last. Only a name, never anything of the reel. A thing that is the
+same as a picture there is is not wanted.
+
+    npm run bank -- wanted              # read from the live store (gcloud, as npm run ready does)
+    npm run bank -- wanted wanted.json  # or from a copy: gcloud storage cp gs://pixelreel-515501-reels/bank/wanted.json .
+
+says each name, the most asked for first, leaving out those the bank has a picture of by now,
+and what drawing them all would take in Claude Code sessions on Olly's plan: the share of a
+week's use, the time, and about how many would be known at the first go (`DRAWING` in
+`service/wanted.mjs`, from the bank's lots of December 2026: a lot of 40 to 50 names, drawn,
+looked at blind, the misses drawn once more, used 1 to 3% of a week's use, took half an hour
+to 45 minutes, and about half went in). `--json` says the same as data. It is a report for
+Olly, through Firstmate: nothing draws the list by itself, nightly or otherwise. What he says
+yes to is drawn the bank's own way (How a picture gets in, below), and each name drawn is
+there for every reel after.
+
+### Drawing while a visitor waits, as before (PIXELREEL_DRAW=1)
+
+Until 16 Dec 2026 a thing the bank lacked was drawn while Peter recorded, on the website's
+Claude key. It is off unless `PIXELREEL_DRAW=1`, which brings it back as it was: no picture
+stands in, the picker is not asked, and the drawer below draws what the look did not match.
 
 Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, while Peter records:
 
@@ -216,8 +278,8 @@ drawn three times, about 14.
 
 Two brakes bound what it costs: the most pictures a reel (above), and the most a day
 (`PIXELREEL_DRAW_PER_DAY`, 200 unless set), after which a missing thing keeps its card until
-tomorrow. `PIXELREEL_DRAW=0` turns the drawer off, and so does having no credential for the
-Claude API; the bank is used all the same. The day book notes what each reel was missing
+tomorrow. Having no credential for the Claude API keeps the drawer off too; the bank is used
+all the same. The day book notes what each reel was missing
 (its `wishes`), so the lists of names can follow what people really ask about.
 
 ## How a picture gets in

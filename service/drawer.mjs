@@ -1,5 +1,7 @@
-// Draws the pictures a reel names that nobody has yet, while Peter records (docs/bank.md).
-// The picture bank cannot hold everything, so a thing it lacks is drawn then and there:
+// Draws the pictures a reel names that nobody has yet, while Peter records (docs/bank.md), only
+// where PIXELREEL_DRAW=1 asks for it: since 16 Dec 2026 nothing is drawn while a visitor waits,
+// and a thing the bank lacks is a fair stand-in or a plain card and goes on the list of pictures
+// wanted (wanted.mjs). As it was, a thing the bank lacked was drawn then and there:
 // Claude draws it in the house style, a second Claude is shown it without its name and says
 // what it is, and one that was not known is drawn again, told what it was taken for. A thing
 // nobody could name from a picture alone (an ion, an idea) is shown to the second Claude with

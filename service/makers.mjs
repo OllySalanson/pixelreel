@@ -1,5 +1,5 @@
 // What makes a reel here, as the service's settings say: the critic, the picture bank, the
-// matcher, the drawer and the writer. The service makes them here (main.mjs), and so does the command that
+// matcher and the picker, the drawer (off unless asked for) and the writer. The service makes them here (main.mjs), and so does the command that
 // makes the reels kept ready on Olly's Claude login (scripts/ready.mjs): so the two make reels
 // alike from the same settings, and a reel the command makes has the print the service looks
 // for (printOf in saved.mjs).
@@ -9,11 +9,11 @@ import { SearchAllowance } from './limits.mjs';
 
 /**
  * The reel makers, from `env` (the settings: process.env, or the live service's own, for
- * scripts/ready.mjs): { pictures, critic, bank, matcher, drawer, writer, searchesPerDay }. Each of the
- * five is null where it is off, or could not be made, which `log` is told (no credential for
+ * scripts/ready.mjs): { pictures, critic, bank, matcher, picker, drawer, writer, searchesPerDay }. Each of the
+ * six is null where it is off, or could not be made, which `log` is told (no credential for
  * the Claude API, most likely). `store` is where the pictures drawn here are kept (keptBank).
- * `client(stage)`, if given, is what the critic, the matcher, the drawer and the writer each ask Claude
- * through ('critic', 'matcher', 'drawer', 'writer'); otherwise each asks the Claude API with the
+ * `client(stage)`, if given, is what the critic, the matcher, the picker, the drawer and the writer each ask Claude
+ * through ('critic', 'matcher', 'picker', 'drawer', 'writer'); otherwise each asks the Claude API with the
  * service's key.
  */
 export async function reelMakers(env, { store, log = () => {}, client = null }) {
@@ -42,34 +42,48 @@ export async function reelMakers(env, { store, log = () => {}, client = null }) 
       log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  // A thing the bank lacks that is a picture there is under another name ("flying bee" is the
-  // bee) is that picture, as Claude says (match.mjs), so it is not drawn. It needs a
-  // credential for the Claude API; PIXELREEL_MATCH=0 turns it off, and PIXELREEL_MATCH_PER_DAY
-  // (default 1000) bounds what it costs.
+  // Nothing is drawn while a visitor waits (Olly, 16 Dec 2026). A thing the bank lacks that is a
+  // picture there is under another name ("flying bee" is the bee) is that picture, and one a
+  // picture there is is fair enough to stand in for ("wyvern" as the dragon) is that picture
+  // under its own label, as Claude says (match.mjs), shown what Claude Haiku picked from every
+  // picture there is (picker.mjs); any other keeps its plain card. Each goes on the list of
+  // pictures wanted (wanted.mjs), drawn only when Olly says so. Both need a credential for the
+  // Claude API; PIXELREEL_MATCH=0 and PIXELREEL_PICK=0 turn them off, and
+  // PIXELREEL_MATCH_PER_DAY and PIXELREEL_PICK_PER_DAY (default 1000 each) bound what they cost.
+  // PIXELREEL_DRAW=1 draws a thing the bank lacks while Peter records instead, as before
+  // (drawer.mjs), with no stand-ins: PIXELREEL_DRAW_PER_DAY (default 200) bounds what it costs.
+  let drawer = null;
+  if (bank && env.PIXELREEL_DRAW === '1') {
+    try {
+      const { createDrawer } = await import('./drawer.mjs');
+      const perDay = Number(env.PIXELREEL_DRAW_PER_DAY) || 200;
+      // what the bank's lists say of a thing (what it is, and the words that name it) tells the drawer what to draw, and whether it was known
+      drawer = createDrawer({ ...asks('drawer'), model: env.PIXELREEL_DRAW_MODEL || undefined, perDay, listed: bank.named, log });
+      log(`a picture the bank lacks is drawn while Peter records, at most ${perDay} a day (PIXELREEL_DRAW=1)`);
+    } catch (err) {
+      log(`nothing is drawn here: ${err.message}`);   // no credential for the Claude API, most likely
+    }
+  }
   let matcher = null;
   if (bank && env.PIXELREEL_MATCH !== '0') {
     try {
       const { createMatcher } = await import('./match.mjs');
       const perDay = Number(env.PIXELREEL_MATCH_PER_DAY) || 1000;
       matcher = createMatcher({ ...asks('matcher'), model: env.PIXELREEL_MATCH_MODEL || undefined, perDay, log });
-      log(`a thing the bank lacks is first matched to a picture of the same thing, at most ${perDay} reels a day`);
+      log(`a thing the bank lacks is first matched to a picture there is, at most ${perDay} reels a day`);
     } catch (err) {
       log(`nothing the bank lacks is matched to a picture there is: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  // A thing the bank lacks is drawn while Peter records (drawer.mjs). It needs a credential for the
-  // Claude API; PIXELREEL_DRAW=0 turns it off, so a missing thing keeps its plain card, and
-  // PIXELREEL_DRAW_PER_DAY (default 200) bounds what it costs.
-  let drawer = null;
-  if (bank && env.PIXELREEL_DRAW !== '0') {
+  let picker = null;
+  if (matcher && !drawer && env.PIXELREEL_PICK !== '0') {
     try {
-      const { createDrawer } = await import('./drawer.mjs');
-      const perDay = Number(env.PIXELREEL_DRAW_PER_DAY) || 200;
-      // what the bank's lists say of a thing (what it is, and the words that name it) tells the drawer what to draw, and whether it was known
-      drawer = createDrawer({ ...asks('drawer'), model: env.PIXELREEL_DRAW_MODEL || undefined, perDay, listed: bank.named, log });
-      log(`a picture the bank lacks is drawn while Peter records, at most ${perDay} a day`);
+      const { createPicker, picturesThere } = await import('./picker.mjs');
+      const perDay = Number(env.PIXELREEL_PICK_PER_DAY) || 1000;
+      picker = createPicker({ ...asks('picker'), model: env.PIXELREEL_PICK_MODEL || undefined, pictures: () => picturesThere(bank.things()), perDay, log });
+      log(`a thing the bank lacks may stand as a picture there is that is fair enough, at most ${perDay} reels a day; nothing is drawn while a visitor waits`);
     } catch (err) {
-      log(`nothing is drawn here: ${err.message}`);   // no credential for the Claude API, most likely
+      log(`nothing the bank lacks stands as a picture there is unless it is the same thing: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
   // Make it right here: off unless asked for, because each reel it writes is paid for
@@ -85,5 +99,5 @@ export async function reelMakers(env, { store, log = () => {}, client = null }) 
       log(`Make it right here stays off: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  return { pictures, critic, bank, matcher, drawer, writer, searchesPerDay };
+  return { pictures, critic, bank, matcher, picker, drawer, writer, searchesPerDay };
 }

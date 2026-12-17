@@ -491,8 +491,8 @@ async function makeKept(context, question) {
   return begun.id;
 }
 
-/** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer, critic and matcher each say decides their work. */
-export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null, reels.matcher?.made ?? null);
+/** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer, critic, matcher and picker each say decides their work. */
+export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null, reels.matcher?.made ?? null, ...(reels.picker ? [reels.picker.made] : []));
 
 /**
  * The things to try under the box on the home page (TRY_ONE and TRY_MORE), kept ready for a

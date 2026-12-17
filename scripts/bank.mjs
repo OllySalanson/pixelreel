@@ -41,6 +41,12 @@
 //       home/tray.jsonl, the ones whose name is on a list and the bank lacks, to be looked at
 //       blind and taken like any tray, and home/unlisted.jsonl, the names on no list, to be
 //       sorted into groups and added with list first.
+//   npm run bank -- wanted [wanted.json] [--json]
+//       the pictures reels have asked for that nobody has drawn (docs/bank.md, "The pictures
+//       wanted"): each name with how many reels asked for it, most first, and what drawing them
+//       all would take in Claude Code sessions on Olly's plan, for him to say yes or no. Read
+//       from the live store (gcloud, as npm run ready does), or from a copy of its
+//       bank/wanted.json. Names the bank has a picture of by now are left out. It draws nothing.
 //   npm run bank -- check
 //       everything wrong with the bank as it stands: its lists and its pictures.
 //   npm run bank -- find "tea bags" honeybee
@@ -635,7 +641,7 @@ export function home(kept, { dir = BANK_DIR } = {}) {
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { group: { type: 'string' }, most: { type: 'string' }, skip: { type: 'string' }, out: { type: 'string' }, blind: { type: 'boolean' }, staged: { type: 'boolean' }, seen: { type: 'string' }, pass: { type: 'string' }, again: { type: 'boolean' }, flagged: { type: 'boolean' }, by: { type: 'string' }, dir: { type: 'string' }, port: { type: 'string' }, 'no-open': { type: 'boolean' } }
+    options: { json: { type: 'boolean' }, group: { type: 'string' }, most: { type: 'string' }, skip: { type: 'string' }, out: { type: 'string' }, blind: { type: 'boolean' }, staged: { type: 'boolean' }, seen: { type: 'string' }, pass: { type: 'string' }, again: { type: 'boolean' }, flagged: { type: 'boolean' }, by: { type: 'string' }, dir: { type: 'string' }, port: { type: 'string' }, 'no-open': { type: 'boolean' } }
   });
   const [command, ...rest] = positionals, dir = values.dir ?? BANK_DIR;
   const names = () => readNames(dir).filter((entry) => entry.broken === undefined), pictures = () => readPictures(dir).filter((picture) => picture.broken === undefined);
@@ -715,6 +721,17 @@ async function main() {
     writeFileSync(join(values.out, 'unlisted.jsonl'), lines(unlisted));
     for (const file of broken) console.log(`not a picture: ${file}`);
     console.log(`${tray.length} to look at (${join(values.out, 'tray.jsonl')}), ${unlisted.length} on no list (${join(values.out, 'unlisted.jsonl')}), ${had.length} the bank has already`);
+  } else if (command === 'wanted') {
+    const { readWanted, wantedInWords, wantedReport } = await import('../service/wanted.mjs');
+    let list;
+    if (rest[0]) list = JSON.parse(readFileSync(rest[0], 'utf8'));
+    else {
+      const { liveSide } = await import('./ready.mjs');
+      list = await readWanted(liveSide().live);
+    }
+    const bank = createBank(pictures());
+    const report = wantedReport(list, { has: (name, entry) => Boolean(entry.place ? bank.findPlace(name) : bank.find(name)) });
+    console.log(values.json ? JSON.stringify(report, null, 1) : wantedInWords(report));
   } else if (command === 'check') {
     const faults = bankFaults(dir);
     for (const fault of faults) console.log(fault);
@@ -727,7 +744,7 @@ async function main() {
     const { browse } = await import('./bank-browse.mjs');
     await browse({ dir, port: values.port, open: !values['no-open'] });
   } else {
-    console.log('npm run bank -- list | todo | brief | faults | sheet | take | gave-up | home | check | find | browse (see the top of scripts/bank.mjs)');
+    console.log('npm run bank -- list | todo | brief | faults | sheet | take | gave-up | home | wanted | check | find | browse (see the top of scripts/bank.mjs)');
     process.exitCode = command ? 2 : 0;
   }
 }

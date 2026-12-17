@@ -64,12 +64,15 @@ npm run service
 | `PIXELREEL_CRITIC` | on, with the stage and a credential for the Claude API | `0` turns the critic off: nobody looks at a reel's pictures before it is watched. See [The critic](#the-critic). |
 | `PIXELREEL_CRITIC_PER_DAY` | `100` | How many reels the critic looks at in a day, which bounds what it costs: under half a US cent a look. |
 | `PIXELREEL_CRITIC_MODEL` | `claude-haiku-5-5` | The model that looks, at low effort. Claude Sonnet found a little more, for 25 times the price (the effort lab, 15 Dec 2026). |
-| `PIXELREEL_MATCH` | on, with the stage and a credential for the Claude API | `0` turns the look off: a thing the picture bank has no picture of is drawn even where it has one of the same thing under another name ("flying bee" for its bee). See [bank.md](bank.md), "When the bank has no picture". |
+| `PIXELREEL_MATCH` | on, with the stage and a credential for the Claude API | `0` turns the look off: a thing the picture bank has no picture of keeps its plain card even where the bank has the same thing under another name ("flying bee" for its bee), or a fair picture of it ("wyvern" for its dragon). See [bank.md](bank.md), "When the bank has no picture". |
 | `PIXELREEL_MATCH_PER_DAY` | `1000` | How many reels the look is made for in a day, which bounds what it costs: about a fifth of a US cent a look. |
 | `PIXELREEL_MATCH_MODEL` | `claude-sonnet-5-5` | The model that looks, at low effort. Claude Haiku costs a tenth as much, but one match in six it made showed a near thing (`service/match.mjs`). |
-| `PIXELREEL_DRAW` | on, with the stage and a credential for the Claude API | `0` turns the drawer off: a thing the picture bank has no picture of keeps the plain card that stands for it. See [bank.md](bank.md). |
-| `PIXELREEL_DRAW_PER_DAY` | `200` | How many pictures the drawer draws in a day, which bounds what it costs: about 7 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
-| `PIXELREEL_DRAW_MODEL` | `claude-sonnet-5-5` | The model that draws, as hard as `DRAW` in `service/drawer.mjs` says. |
+| `PIXELREEL_PICK` | on, with the look | `0` turns the picker off: the look is shown only the pictures named in a thing's own words, so a wyvern finds no dragon. |
+| `PIXELREEL_PICK_PER_DAY` | `1000` | How many reels the picker picks for in a day, which bounds what it costs: about a fifth of a US cent a pick. |
+| `PIXELREEL_PICK_MODEL` | `claude-haiku-5-5` | The model that picks, from every picture's name, the few that might stand in for a thing (`service/picker.mjs`). |
+| `PIXELREEL_DRAW` | off | Nothing is drawn while a visitor waits (16 Dec 2026): what the bank lacks goes on the list of pictures wanted (`npm run bank -- wanted`). `1` brings back the drawer as before: what the look does not match is drawn while Peter records, on the service's Claude key, and no picture stands in. See [bank.md](bank.md). |
+| `PIXELREEL_DRAW_PER_DAY` | `200` | With `PIXELREEL_DRAW=1`, how many pictures the drawer draws in a day, which bounds what it costs: about 7 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
+| `PIXELREEL_DRAW_MODEL` | `claude-sonnet-5-5` | With `PIXELREEL_DRAW=1`, the model that draws, as hard as `DRAW` in `service/drawer.mjs` says. |
 | `PIXELREEL_READY` | off (`1` in the image) | `1` has the service keep the reel of a typed question that is nobody's own for the next to ask it, and say at each start which of the home page's things to try are out of date. Those are made on Olly's Claude login with `npm run ready -- make`, never by the service; a kept one is handed out whether this is set or not. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
 It records one reel at a time, and carries on with any waiting after a restart. Stopping it
@@ -370,9 +373,10 @@ line (the player's `reelready` event), as a reel kept with lines missing would n
 Until it can be played, the reel's own page shows the making in the player's place
 (`site/js/making.js`): Reelie at an easel draws each scene's picture as Claude writes it, and
 sends it into a film strip with a frame for every scene. Under the picture, where its buttons
-will be, the steps light up in turn: Read, Write, Record, Draw, Play (`STEPS` and `stepOf` in
-`site/js/reels.js`). Draw comes after Record because the pictures nobody had are drawn while
-Peter records, and a reel that is recorded waits only for those.
+will be, the steps light up in turn: Read, Write, Voice, Draw, Ready (`STEPS` and `stepOf` in
+`site/js/reels.js`). Draw comes after Voice: once every line is recorded, the reel waits for the
+critic's last look at its pictures and has them timed to the voice (and, only where
+`PIXELREEL_DRAW=1`, for the pictures nobody had, drawn while Peter records).
 
 - **The pictures come in `play.json`, to the reel's page only.** It asks with `?seen=<mark>`
   (empty at first). While the reel is written, the writer reads each scene as soon as it is
@@ -864,9 +868,10 @@ made on a campaign day never counts against a day that is not one, nor the other
 the morning after an advert has its usual 30, not what is left of the campaign's. Set
 wrongly, the service says so in its log at start ("no campaign days: ...") and every day
 keeps the usual number; set rightly, its start line says the campaign's number and days.
-The critic and the drawer have their own day's limits (`PIXELREEL_CRITIC_PER_DAY`, 100 looks,
-and `PIXELREEL_DRAW_PER_DAY`, 200 pictures), which a campaign does not raise: past them a reel
-is still made, without the critic's look or with a plain card where a picture was missing.
+The critic, the look and the picker have their own day's limits (`PIXELREEL_CRITIC_PER_DAY`,
+100 looks, and `PIXELREEL_MATCH_PER_DAY` and `PIXELREEL_PICK_PER_DAY`, 1000 reels each), which a
+campaign does not raise: past them a reel is still made, without the critic's look or with a
+plain card where a picture was missing.
 
 **A GitHub repository is read by the service, from GitHub's API.** GitHub answers Claude's
 page reader with "too many requests" for its own pages (github.com), so a link to a repository
@@ -1095,8 +1100,8 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`pixelreel-notes:<id>`, and `pixelreel-notes:make` on the home page) as it is written,
   so a page left and come back to still has it, until Make it sends it. Nothing in it is
   sent before then.
-- **How much drawing.** Nobody chooses: every reel is drawn the one way (`DRAW` in
-  `service/drawer.mjs`; docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
+- **How much drawing.** Nobody chooses, and nothing is drawn while a visitor waits
+  (docs/bank.md, "When the bank has no picture"). Drawing: Low, Medium
   or High under the box beside a reel was taken away on 16 Dec 2026. An `effort` still sent
   to `/try` by a page or a button from before then is ignored, never an error.
 - **The whole chain.** `POST /try` with `{ next, notes }` (and `file`, when something is
@@ -1223,8 +1228,8 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   another narrator, a file with it, a second note, or a reel that follows another is written
   afresh, as before. So is one whose kept reel is not made yet.
 - **They are made again when the reel maker changes, by the same command.** The writer, the
-  drawer, the critic and the matcher each say what decides their work (`made`: what Claude is
-  told, the model, how much it thinks), and a print of the four (`printOf`) is kept with each reel.
+  drawer, the critic, the matcher and the picker each say what decides their work (`made`: what Claude is
+  told, the model, how much it thinks), and a print of them (`printOf`) is kept with each reel.
   A deploy that changes any of it puts the kept ones out of date. The service never makes them
   again itself: each would be paid for with the website's Claude key, and on 15 Dec 2026 that
   key ran out of credit with four of the eight still to make. At every start it says in the
@@ -1249,7 +1254,7 @@ npm run ready -- make "Why is the sea salty?"   # only that one
 ```
 
 - **The service's own code, on this machine** (`scripts/ready.mjs`): the writer, drawer,
-  critic and matcher are made from the live service's settings (`service/makers.mjs`, which the service
+  critic, matcher and picker are made from the live service's settings (`service/makers.mjs`, which the service
   uses too; the settings read with `gcloud run services describe`, the image's `ENV` under
   them), and the reel is made as `/try` makes one (`keptReady` in `service/server.mjs`), Peter
   recorded and the video made here. It needs the voice, as `npm run voices` does
@@ -1541,7 +1546,11 @@ keep them for an hour; each read starts the time again.
   priced over those 103 looks, its words cost 50 cents kept for an hour, 92 kept for five
   minutes, and 143 not kept at all. The writer's 97 calls cost about the same either way (81
   cents), so it keeps the cheaper default.
-- **The drawer** has kept them for five minutes since it began.
+- **The drawer** has kept them for five minutes since it began (it draws only where
+  `PIXELREEL_DRAW=1`).
+- **The picker** keeps for an hour its words and the name of every picture there is, about
+  17,000 tokens on Claude Haiku, sorted so they are the same to the byte while the bank is
+  (`service/picker.mjs`). It is asked only for a reel that lacks a picture.
 
 Measured on 16 December 2026, the same three questions made into reels one after another on a
 local service, twice, the calls priced at the API's prices with and without the marks: the

@@ -3523,8 +3523,8 @@ describe('a reel being made', () => {
     // Voice, not Record: a bold Record with a microphone, over the box's own, read as "record yourself" to a fresh marker
     // even in cream (flow round, 15 Dec 2026); and Ready at the end, not Play, a button a fresh marker would have pressed
     // (16 Dec 2026)
-    assert.deepEqual(STEPS.map(([, word]) => word), ['Read', 'Write', 'Voice', 'Draw', 'Ready'], 'the pictures nobody had are drawn while the voice is recorded, and the reel waits for them after');
-    assert.deepEqual([{ state: 'writing' }, { state: 'writing', written: 2 }, { state: 'queued', ahead: 1 }, { state: 'recording', recorded: 1, lines: 6 }, { state: 'recording', drawing: 2 }, { state: 'ready' }, { state: 'unreachable' }, null].map(stepOf), [0, 1, 2, 2, 3, 4, null, null]);
+    assert.deepEqual(STEPS.map(([, word]) => word), ['Read', 'Write', 'Voice', 'Draw', 'Ready'], 'the pictures are made ready once the voice is recorded');
+    assert.deepEqual([{ state: 'writing' }, { state: 'writing', written: 2 }, { state: 'queued', ahead: 1 }, { state: 'recording', recorded: 1, lines: 6 }, { state: 'recording', recorded: 6, lines: 6 }, { state: 'recording', drawing: 2 }, { state: 'ready' }, { state: 'unreachable' }, null].map(stepOf), [0, 1, 2, 2, 3, 3, 4, null, null]);
   });
 
   it('shows the steps over the buttons it will have, which keep their room, so nothing moves when it can be played', () => {
