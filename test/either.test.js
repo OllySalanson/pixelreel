@@ -340,9 +340,18 @@ describe('the website', () => {
     const off = sitePage('privacy', 'https://reels.example', { values: { here: 'on' } });
     assert.doesNotMatch(off, /another AI|OpenRouter/);
     assert.doesNotMatch(sitePage('privacy', 'https://reels.example', { values: { here: 'off' }, other: EMBER }), /OpenRouter/, 'nor where the website makes no reels');
-    assert.match(sitePage('how', 'https://reels.example', { values: { here: 'on' }, other: EMBER }), /The words come from an AI \(Claude or Muse Ember\), and from what you give it\./);
-    assert.match(sitePage('how', 'https://reels.example', { values: { here: 'on' } }), /The words come from Claude, and from what you give it\./);
-    assert.deepEqual(writersSaid(null), { privacy: '', from: 'Claude' });
+    assert.equal(writersSaid(null), '');
+  });
+
+  it('says on How it works that an AI writes the reels made here, whichever writer is on, and names none', () => {
+    const how = (other) => sitePage('how', 'https://reels.example', { values: { here: 'on' }, other });
+    assert.equal(how(EMBER), how(null), 'the same page, whichever writer is on');
+    assert.match(how(EMBER), /<p>An AI writes the scenes\. Our storyteller reads them out\.<\/p>/);
+    assert.match(how(EMBER), /The words come from an AI, and from what you give it\./);
+    assert.doesNotMatch(how(EMBER), /Claude (writes|wrote)|Muse|Ember|OpenRouter/);
+    const reel = readFileSync(new URL('../reels/site-how-here/reel.json', import.meta.url), 'utf8');
+    assert.match(reel, /An AI writes the scenes, and I read them out\./);
+    assert.doesNotMatch(reel, /Claude|Muse|Ember/, 'nor does its reel');
   });
 
   it('names the voice company on its privacy page only where its voices read', () => {

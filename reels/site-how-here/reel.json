@@ -39,8 +39,8 @@
     },
     {
       "title": "Wait a minute",
-      "caption": "Claude writes it. Peter reads it.",
-      "say": "Then press Make it. Claude writes the scenes, and I read them out. It takes about a minute.",
+      "caption": "An AI writes it. Peter reads it.",
+      "say": "Then press Make it. An AI writes the scenes, and I read them out. It takes about a minute.",
       "picture": {
         "type": "flow",
         "items": [
@@ -50,7 +50,7 @@
           },
           {
             "icon": "computer",
-            "label": "Claude writes"
+            "label": "An AI writes"
           },
           {
             "icon": "speech",
@@ -58,7 +58,7 @@
           }
         ],
         "start": 0.3,
-        "every": 1.4
+        "every": 1.9
       }
     },
     {

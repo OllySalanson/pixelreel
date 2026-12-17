@@ -8472,3 +8472,10 @@ the service guessed the UK from the browser's languages.
 - **Its reel is written again from the new words**, and read by Peter as before.
 - **No page says the voice is made without a voice company**, as with Speechify's voices it is
   not: How it works, its reel (`site-how-more`) and the press kit point to the privacy page.
+
+### Version 408
+
+- **An AI writes the scenes, whichever it is.** How it works, its reel (`site-how-here`, one line
+  read again by Peter) and the examples' own pages said Claude writes a reel made here, which is
+  not always so, and How it works could name the other writer's model. They now say "an AI".
+  Where it is the visitor's own Claude that writes (Add to Claude), the pages still say so.
