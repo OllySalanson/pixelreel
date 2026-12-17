@@ -9,11 +9,14 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
 import { fewWords, isLink, PAUSED_SAYS } from '../site/js/given.js';
+import { ReelError } from '../src/reel.js';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
+import { cents4, centsOf } from './costs.mjs';
 import { TOPICS } from './daybook.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
+import { OpenRouterError } from './openrouter.mjs';
 import { languageName } from './reels.mjs';
 import { AGAIN, bracedIn, called, replyJson, TryError, writtenSoFar } from './try.mjs';
 
@@ -31,12 +34,18 @@ export const SEARCHER = 'web_search_20250305';
 /** The most web searches one reel may make. Each costs about a cent ($10 for 1,000), besides the tokens of what it finds. */
 export const SEARCHES_PER_REEL = 2;
 
-/** What Claude is told of searching the web, by whether it may (`on`), may not today because the day's searches are used up (`spent`), or is not offered it at all (null). */
+/**
+ * What Claude is told of searching the web, by whether it may (`on`), may not today because the day's searches are used up
+ * (`spent`), cannot but may hand a question about now to a writer that can (`elsewhere`: another writer, eitherWriter), or
+ * is not offered it at all (null).
+ */
 function searchRules(search) {
   if (search === 'on') return `- You may look things up with web_search, at most ${SEARCHES_PER_REEL} times, but only when the visitor asks about something that changes and that you cannot know: what is happening now or lately, such as today's football scores, the news, the weather or prices. For anything else (how something works, history, science, advice) answer from what you know, and do not search.
 - What you search for is sent to a search company. Never put anything about the visitor or any other private person in a search: no names, addresses, numbers or plans of theirs. Search only for the public thing asked about, such as the match or the news story.
 - When you have searched, take the facts from what you found, say what day they are for, and add none of your own. If what you found does not answer it, say so plainly.
 - When you have searched, add "sources" to the reel: the one to three pages you took the facts from, most used first, each as {"site": "the website's own short name, such as BBC Sport", "url": "the page's web address, exactly as your search gave it"}. Name only pages your search gave you. Pixel Reel says the day and the sources in the last scene's caption, in place of what you write there, and links them under the reel: so name no website and no web address in the scenes.
+`;
+  if (search === 'elsewhere') return `- You cannot look anything up. If the visitor asks about something that changes and that you cannot know: what is happening now or lately, such as today's football scores, the news, the weather or prices, reply {"search": true} and nothing else, and a writer that can look it up will make the reel.
 `;
   if (search === 'spent') return `- Today's live web search allowance is used up, so nothing can be looked up. If the visitor asks about something happening now or lately that you cannot know (today's scores, the news, the weather, prices), say plainly in the first scene that today's live search allowance is used up, so this reel cannot give the latest; then explain what you can from what you know, and make up nothing recent.
 `;
@@ -92,12 +101,16 @@ export const pageTokens = (pages) => [PAGE_TOKENS, 7_500, 2_500][Math.min(pages,
  */
 export const PAGE_READER = 'web_fetch_20250910';
 
-/** What a reply took, for the log: every kind of token that is paid for, so that the cost can be worked out from the line alone. */
+/**
+ * What a reply took, for the log: every kind of token that is paid for, so that the cost can be worked out from the line
+ * alone, and what a writer through OpenRouter was billed for it, which cannot (openrouter.mjs).
+ */
 function took(usage) {
   const fetched = fetchesIn(usage);
   const pages = fetched ? `, ${fetched} ${fetched === 1 ? 'page' : 'pages'} fetched` : '';
   const searches = searchesIn(usage);
-  return `${tokensIn(usage)} tokens in, ${usage.output_tokens} out${keptSays(usage)}${pages}${searches ? `, ${searches} web ${searches === 1 ? 'search' : 'searches'}` : ''}`;
+  const billed = typeof usage.cost === 'number' ? `, billed ${cents4(usage.cost * 100)} cents` : '';
+  return `${tokensIn(usage)} tokens in, ${usage.output_tokens} out${keptSays(usage)}${pages}${searches ? `, ${searches} web ${searches === 1 ? 'search' : 'searches'}` : ''}${billed}`;
 }
 
 /** How many pages a reply fetched, as the API counts them (one turned away too). */
@@ -392,8 +405,12 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * it was made. Without an allowance, nothing is ever searched. A reel whose search found pages
  * comes back with `checked` (site/js/checked.js): the day where the visitor is, and those of the pages Claude
  * named as its sources that the search really gave (sourcesOf); a reel mended keeps the one it had.
+ * `onCost(cents)` is told what each reply cost, in US cents (costs.mjs). `signal` stops a reply part of the way.
+ * With `handsOver`, it is a writer that cannot search (another writer, through OpenRouter: openrouter.mjs), told to
+ * answer a question about now with {"search": true}, which it throws as a HandOver for Claude to write (eitherWriter).
  */
-export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now() } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false } = {}) {
+  client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
     try {
@@ -415,7 +432,7 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
     }
   };
 
-  async function write(source, { before = null, problems = null, onProgress = () => {}, fetched = [], found = [], onSearch = () => {} } = {}) {
+  async function write(source, { before = null, problems = null, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, signal = null } = {}) {
     // a reel being mended keeps the sources its search gave it: the mend never searches, and Claude is not shown them
     let carried = null;
     if (before && typeof before === 'object' && Object.hasOwn(before, 'checked')) ({ checked: carried, ...before } = before);
@@ -424,7 +441,7 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
     const asking = Boolean(searches) && !before && searchable(source);
     const taken = asking ? searches.take(SEARCHES_PER_REEL) : 0;
     let made = 0;
-    let search = asking ? (taken ? 'on' : 'spent') : null;
+    let search = asking ? (taken ? 'on' : 'spent') : handsOver && !before && searchable(source) ? 'elsewhere' : null;
     const told = () => instructions(source.language ?? null, source.narrator ?? null, { pictures, search });
     let system = told();
     // a GitHub repository is read here, before Claude is asked: its own pages turn Claude's page reader away.
@@ -465,7 +482,7 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
         system: keptToHand(system),
         ...(offered.length ? { tools: offered } : {}),
         messages
-      }).on('text', (_more, text) => {
+      }, signal ? { signal } : undefined).on('text', (_more, text) => {
         const so = writtenSoFar(text), news = `${so.scenes} ${so.done.length} ${so.title}`;
         if (news !== shown) { shown = news; onProgress(so); }   // only when there is news
       }).finalMessage();
@@ -484,9 +501,10 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
             return stream();
           }
         });
+        onCost(centsOf(response.usage, model));
         made += searchesIn(response.usage);
         fetches += fetchesIn(response.usage);
-        log(`try: ${source.kind}${source.file ? ` with a ${source.file.kind}` : ''}${source.language ? ` in ${source.language}` : ''}${read.length ? `, ${read.length} GitHub ${read.length === 1 ? 'repository' : 'repositories'} read` : ''}${search === 'spent' ? ", with today's web searches used up" : ''}, ${took(response.usage)} (${response.model})`);
+        log(`try: ${source.kind}${source.file ? ` with a ${source.file.kind}` : ''}${source.language ? ` in ${source.language}` : ''}${read.length ? `, ${read.length} GitHub ${read.length === 1 ? 'repository' : 'repositories'} read` : ''}${search === 'spent' ? ", with today's web searches used up" : ''}, ${took(response.usage)} (${response.model}${response.host ? ` at ${response.host}` : ''})`);
         fetched = [...fetched, ...response.content.filter((block) => block.type === 'web_fetch_tool_result')];
         found = [...found, ...foundIn(response.content)];
         // the page fetch or a search can pause a turn part of the way through: send it back and it carries on
@@ -510,8 +528,10 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
       log(`try: a reply that could not be read: ${texts.length} pieces of text, ${text.length} characters, ${bracedIn(text).length} of them in braces`);
       if (before || !text.trim()) throw err;
       // one chance to put it right, from what it wrote: the page is not read again
-      return write(source, { before: text, problems: [UNREADABLE], onProgress, fetched, found });
+      return write(source, { before: text, problems: [UNREADABLE], onProgress, fetched, found, onCost, signal });
     }
+    // a writer that cannot search, asked about now: Claude, which can, writes it instead (eitherWriter)
+    if (search === 'elsewhere' && reply.search === true) throw new HandOver('a question about now');
     if (typeof reply.cannot === 'string') {
       // a page that could not be read is said so in the service's own words, which say what to do instead
       const failed = fetched.filter((block) => block.content?.type === 'web_fetch_tool_result_error');
@@ -549,6 +569,130 @@ export function createWriter({ client = new Anthropic({ timeout: 120_000, maxRet
     throw new TryError('That is too long for one reel. Give it a shorter one, or only the pages that matter.', { free: true });
   };
   // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
-  write.made = { told: instructions(null, null, { pictures, search: searches ? 'on' : null }), model, effort };
+  write.made = { told: instructions(null, null, { pictures, search: searches ? 'on' : handsOver ? 'elsewhere' : null }), model, effort };
   return write;
+}
+
+/** Thrown by a writer that gives a reel up for another to write (eitherWriter): `why` says why, in words for the log. */
+export class HandOver extends Error {
+  constructor(why) {
+    super(why);
+    this.name = 'HandOver';
+  }
+}
+
+/** How long a visitor may wait for another writer's first whole scene before Claude writes the reel instead, in ms. */
+export const FIRST_SCENE_MS = 12_000;
+
+/** How long another writer rests after OpenRouter turned its key away (refused, or its spending limit reached), in ms. */
+export const REST_MS = 15 * 60_000;
+
+/**
+ * Whether another writer (one through OpenRouter, which cannot search or read a page) may write a reel of what the visitor
+ * gave (`source`): only words, in English: typed, spoken or pasted, or a reel's own words to write again or follow on from.
+ * Never a page to read, which only Claude can, nor a file: a PDF would be read by OpenRouter's own services, which may keep
+ * it, and the website tells a visitor a file goes to Claude (FILE_SAYS in site/js/notes.js), as the privacy page does.
+ * A question about now it hands back itself (HandOver).
+ */
+export function otherMay(source) {
+  if (source.kind === 'pdf' || source.kind === 'picture' || source.file || source.word) return false;
+  if (source.language) return false;
+  return !pagesIn(source).length;
+}
+
+/**
+ * Two writers as one (createWriter's, both): `other`, a cheaper one through OpenRouter, writes every reel it may (otherMay),
+ * and Claude (`claude`) every other, and any the other gives up on: a failure of any kind, a reel still wrong once mended
+ * (writeChecked), a question about now (HandOver), and no first whole scene within `firstWithin` ms (FIRST_SCENE_MS).
+ * Called as a writer it is Claude; `writers(source)` is the writers to try for `source`, in turn, for writeChecked. After
+ * OpenRouter turns the key itself away, Claude writes everything for REST_MS. `made` is both writers' (saved.mjs).
+ */
+export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, log = () => {}, now = () => Date.now() }) {
+  let restUntil = 0;
+  const timed = async (source, opts = {}) => {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(new HandOver(`no first scene in ${firstWithin / 1000} s`)), firstWithin);
+    const onProgress = (so) => {
+      if (so.done.length) clearTimeout(timer);
+      opts.onProgress?.(so);
+    };
+    try {
+      return await other(source, { ...opts, onProgress, signal: stop.signal });
+    } catch (err) {
+      if (stop.signal.aborted && stop.signal.reason instanceof HandOver) throw stop.signal.reason;
+      if (err instanceof OpenRouterError && err.turnedAway) {
+        restUntil = now() + REST_MS;
+        log(`try: OpenRouter turned the key away (${err.status}), so Claude writes every reel for ${REST_MS / 60_000} minutes: ${err.message}`);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  timed.made = other.made;
+  const write = (source, opts) => claude(source, opts);
+  write.fits = claude.fits;
+  write.writers = (source) => (otherMay(source) && now() >= restUntil ? [timed, claude] : [claude]);
+  write.made = { ...claude.made, other: other.made };
+  return write;
+}
+
+/** Why a writer gave a reel up, for the log: never anything it or the visitor wrote. */
+function whyOf(err) {
+  if (err instanceof HandOver || err instanceof OpenRouterError) return err.message;
+  if (err instanceof ReelError) return `still wrong once mended (${err.problems.length} ${err.problems.length === 1 ? 'problem' : 'problems'})`;
+  if (err instanceof TryError) return 'it would not write it';
+  return err?.name === 'AbortError' ? 'stopped' : String(err?.message ?? err).slice(0, 200);
+}
+
+/**
+ * Writes a reel of `source` with `writer` (createWriter's, or eitherWriter's) and has `check(reel, by)` take it, which throws
+ * a ReelError if it has problems (Reels.write): then the same writer is asked once to put it right. Where eitherWriter has
+ * another writer first, whatever goes wrong with it (an error, or a reel still wrong once mended) hands the reel to Claude,
+ * which starts again. `by` says who wrote it and what writing it cost: { model, cents, from }, `from` the writer that gave
+ * it up and why, if one did. `named(reel)` is the reel as it is taken (a reel made again keeps the service's name).
+ * `onAgain(problems)` is told of a reel sent back to be put right, and `onHandOver({ model, why, to })` of one handed to
+ * another writer, which starts again: what was shown of it so far is gone. Resolves with what `check` gave; throws what
+ * the last writer to try threw.
+ */
+export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onAgain = () => {}, onHandOver = () => {} }) {
+  const writers = writer.writers?.(source) ?? [writer];
+  let cents = 0, from = null;
+  const onCost = (spent) => { cents += spent; };
+  for (const [i, write] of writers.entries()) {
+    const last = i === writers.length - 1, model = write.made?.model ?? null;
+    const by = () => ({ model, cents: cents4(cents), ...(from ? { from } : {}) });
+    const asked = { onProgress, onSearch, onCost };
+    const handOver = (err) => {
+      if (last || !(err instanceof Error)) throw err;
+      from = { model, why: whyOf(err) };
+      onHandOver({ ...from, to: writers[i + 1].made?.model ?? null });
+    };
+    let reel;
+    try {
+      reel = named(await write(source, asked));
+    } catch (err) {
+      handOver(err);
+      continue;
+    }
+    try {
+      return await check(reel, by());
+    } catch (err) {
+      if (!(err instanceof ReelError)) throw err;
+      onAgain(err.problems);
+      try {
+        reel = named(await write(source, { ...asked, before: reel, problems: err.problems }));   // one chance to put it right
+      } catch (again) {
+        handOver(again);
+        continue;
+      }
+    }
+    try {
+      return await check(reel, by());
+    } catch (err) {
+      if (!(err instanceof ReelError)) throw err;
+      handOver(err);
+    }
+  }
+  throw new Error('no writer to write it');   // never reached: the last writer's failure is thrown
 }

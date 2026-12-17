@@ -23,7 +23,7 @@
 // for tomorrow. The live bucket is reached with the service's own key, read with gcloud.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reelMakers } from '../service/makers.mjs';
@@ -150,11 +150,23 @@ export async function listing(saved) {
 }
 
 /**
+ * The OpenRouter key kept on this machine (~/.config/openrouter/key), for a reel maker whose writer is another through
+ * OpenRouter (PIXELREEL_WRITER): the live service's own is a secret, which this never reads. Empty if there is none here.
+ */
+export function openRouterKeyHere(home = homedir()) {
+  try {
+    return readFileSync(join(home, '.config', 'openrouter', 'key'), 'utf8').trim();
+  } catch {
+    return '';
+  }
+}
+
+/**
  * Runs the command (see the top of this file): 0 if all went as asked, 1 if not. `out` is
  * told what happens; the rest is for a test to stand in for the live service, gcloud,
  * claude -p and the voice.
  */
-export async function main(argv, { out = (line) => console.log(line), fetch = globalThis.fetch, side = liveSide, home = loginHome(), run, voice = voiceHere, record, video, picture, wait = idleWait, every = 2000, patience = PATIENCE } = {}) {
+export async function main(argv, { out = (line) => console.log(line), fetch = globalThis.fetch, side = liveSide, home = loginHome(), run, voice = voiceHere, record, video, picture, wait = idleWait, every = 2000, patience = PATIENCE, openRouterKey = openRouterKeyHere } = {}) {
   const asked = parseArgs(argv);
   if (asked.problem) { out(`npm run ready: ${asked.problem}`); return 1; }
   const stop = (why) => { out(`STOP: ${why}`); return 1; };
@@ -170,6 +182,9 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
   }
   // the reel maker as the service has it, every Claude call of it on the login: the settings it needs Make it right here for
   const settings = { ...env, PIXELREEL_TRY: '1' };
+  // where another writer writes first, through OpenRouter, it is asked with this machine's key: live's is a secret, named
+  // in its settings only as "secret <name>", and with none here Claude writes them all, which `out` is told (makers.mjs)
+  if (settings.PIXELREEL_WRITER && !asked.data) settings.PIXELREEL_OPENROUTER_KEY = openRouterKey();
   const scratch = mkdtempSync(join(tmpdir(), 'pixelreel-ready-'));
   const login = loginSettings(home);
   const meter = newMeter();

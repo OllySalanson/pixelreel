@@ -13,6 +13,7 @@ import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
+import { PLAINLY } from './openrouter.mjs';
 import { readShelf } from './shelf.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
@@ -734,6 +735,25 @@ function scanCode(body, name, address, label) {
 const bankValues = (body) => (body.includes('{{bankdrawn}}') ? { bankdrawn: readShelf().drawn.toLocaleString('en-GB') } : {});
 
 /**
+ * What the website says of who writes the reels made here, where `other` is the model of another writer besides Claude
+ * (null for none): { to, privacy, from }, who what a visitor gives goes on to, the privacy page's line on the other, ending in a new line,
+ * (PLAINLY in openrouter.mjs: who made it, whose computers run it, what they may keep), and where a reel's words come from.
+ */
+export function writersSaid(other = null) {
+  if (!other) return { to: 'Claude', privacy: '', from: 'Claude' };
+  const said = PLAINLY[other] ?? { name: other, maker: null, runs: 'the computers of the companies OpenRouter passes them to', keeps: null };
+  return {
+    to: `Claude or ${said.name} (see Who else is involved)`,
+    privacy: `- When you make a reel on this website from words alone, in English, with no link, file or photo, it is
+  usually written by ${said.name}, an AI model${said.maker ? ` made by ${said.maker}` : ''}, and not by Claude. Your words then go through
+  OpenRouter, a company that passes them on, to ${said.runs}, which run ${said.name}. They do not keep your words${said.keeps ? `, except that ${said.keeps}` : ''}.
+  Nobody trains an AI on them. If ${said.name} cannot write the reel, Claude writes it.
+`,
+    from: `an AI (Claude or ${said.name})`
+  };
+}
+
+/**
  * One of the site's pages, for a service at `baseUrl`. `listed` says whether search engines
  * may list it: until Pixel Reel is open to everyone, every page asks them not to. `values`
  * fills names of the page's own (already safe to put in HTML), such as `here` ("on" when the
@@ -743,7 +763,7 @@ const bankValues = (body) => (body.includes('{{bankdrawn}}') ? { bankdrawn: read
  * for a page that stands for many, such as a reel's. `video` ({ url, width, height }) names
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], usual = 'peter', counting = null } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null } = {}) {
   const { quietly, ...quiet } = QUIET[counting ? 'on' : 'off'];
   path ??= Object.keys(SITE_PAGES).find((p) => SITE_PAGES[p] === name) ?? '/';
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
@@ -767,13 +787,16 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, links.here === 'on'
     ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' }
     : { needclaude: 'Yes. Claude writes the scenes, so you need a Claude account. The free plan works.', keepreel: 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.' });
+  // who writes the reels made here: Claude, and another writer where the service has one (PIXELREEL_WRITER, otherWriter in makers.mjs)
+  const writing = writersSaid(links.here === 'on' ? other : null);
+  links.wordsfrom = writing.from;
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading
   // and every plain page offers to be read out, in full (aloud.js shows the button where the browser has a voice)
   const watch = `\n<p class="doc-reel">${facts.reel ? `<button class="btn btn-reel" type="button" data-reel="${escapeHtml(facts.reel)}">Make a pixel reel about this</button>` : ''}<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button></p>`;
   const main = markdown
-    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
+    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writer: writing.to, writers: writing.privacy })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links);
   const ahead = [
     ...siteModules().map((module) => `<link rel="modulepreload" href="${module}">`),

@@ -19,7 +19,7 @@ import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, 
 import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
-import { fromOf } from './writer.mjs';
+import { fromOf, writeChecked } from './writer.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -538,15 +538,16 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
   const reader = reels.reader?.(source.narrator ?? null, source.language ?? null) ?? 'peter';
   const told = { ...source, narrator: reader === 'peter' ? null : reader };
   try {
-    let reel = named(await writer(told, { onProgress, onSearch })), written;
-    try {
-      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched });
-    } catch (err) {
-      if (!(err instanceof ReelError)) throw err;
-      log(`try: ${id} written again: ${problemsInShort(err.problems)}`);   // which checks Claude keeps failing, so what it is told can be mended
-      reel = named(await writer(told, { before: reel, problems: err.problems, onProgress, onSearch }));   // one chance to put it right
-      written = await reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched });
-    }
+    // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
+    const written = await writeChecked(writer, told, {
+      named, onProgress, onSearch,
+      check: (reel, by) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by }),
+      onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended
+      onHandOver: ({ model, why, to }) => {
+        log(`try: ${id} handed from ${model} to ${to}: ${why}`);
+        reels.unnote?.(id);   // what its page showed of the first writer's scenes is gone: the next starts again
+      }
+    });
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, place: source.where?.place ?? null });
   } catch (err) {
@@ -586,7 +587,7 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
   let page = fresh ? null : pages.get(name);
   if (!page) {
     // "watch/<reel>" is the page of one of the site's own reels
-    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
+    const html = name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting }) : sitePage(name, baseUrl, { listed, counting, other: writer?.made?.other?.model ?? null, narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []) } });   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
     page = squeezed(html);
     page.tag = tagOf(page.bytes);
     if (!fresh) pages.set(name, page);

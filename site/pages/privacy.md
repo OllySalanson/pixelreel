@@ -63,7 +63,7 @@ seen by whoever might get the link.
 - The voice is recorded on Pixel Reel's own computer, with an open speech model. Your words
   are not sent to a voice company or any other outside service.
 - Claude, which writes the scenes, is run by Anthropic, under Anthropic's own privacy policy.
-- When you type one short question that says nothing about you, Claude may be shown it beside
+{{writers}}- When you type one short question that says nothing about you, Claude may be shown it beside
   a few questions a reel is kept for, to see if one asks the same thing.
 - When you ask about something happening now, such as today's football scores, Claude may
   look it up on the web. Then a few words of your question go, as a search, to the search
@@ -102,7 +102,7 @@ seen by whoever might get the link.
 - The box that writes what to say to Claude does its work on your device. What you type in
   it is not sent to Pixel Reel.
 - Where the page says Make it, it makes the reel for you. Then what you give it (your
-  words, a link, a file or a photo) is sent to Pixel Reel, and on to Claude, to write the
+  words, a link, a file or a photo) is sent to Pixel Reel, and on to {{writer}}, to write the
   reel. Pixel Reel does not keep a file or photo you gave it. It keeps your words with the
   reel, cut to their first 600 letters, so that a reel asked for under that reel knows
   what came before. They are deleted with the reel.

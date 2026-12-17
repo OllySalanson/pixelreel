@@ -4,8 +4,11 @@
 // change to the pictures, or to what Claude is told, is seen and not guessed. See bench/README.md.
 //
 //   npm run bench -- write <run> [--pictures stage|cards] [--model m] [--effort e] [--draw] [--only topic,topic] [--login]
+//                                [--writer openrouter:<model>] [--topics <dir>]
 //       has the writer (service/writer.mjs) write every topic, with the service's own checks
-//       and its one round of putting a reel right, hands each reel its pictures from the
+//       and its one round of putting a reel right (with --writer, another writer through OpenRouter
+//       first and Claude for what it gives up, as the service has them where PIXELREEL_WRITER is set:
+//       its key from PIXELREEL_OPENROUTER_KEY or ~/.config/openrouter/key), hands each reel its pictures from the
 //       picture bank as the service does (a thing it lacks matched to a picture of the same
 //       thing, service/match.mjs), and keeps each reel, its time and its cost in
 //       bench/runs/<run>/. With --draw, a thing the bank lacks is drawn as
@@ -29,6 +32,7 @@ import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
 import { H, W } from '../src/kit.js';
 import { createBank, fill, withPictures } from '../service/bank.mjs';
+import { KEEP, PRICES, READ_BACK } from '../service/costs.mjs';
 import { drawScenes } from '../service/frames.mjs';
 import { laidOut, layoutInShort } from '../service/layout.mjs';
 import { limitProblems } from '../service/limits.mjs';
@@ -37,12 +41,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const TOPICS = join(ROOT, 'bench', 'topics');
 export const RUNS = join(ROOT, 'bench', 'runs');
 
-/** List prices in US dollars for a million tokens in and out, as they were on 3 Nov 2026. */
-export const PRICES = { 'claude-sonnet-5-5': [2, 10], 'claude-opus-5-5': [4, 20], 'claude-haiku-5-5': [0.1, 0.5], 'claude-fable-5-2': [8, 40] };
+export { PRICES };
 
-/** The topics, by name, in a steady order. */
-export function topicNames() {
-  return readdirSync(TOPICS).filter((f) => f.endsWith('.txt')).map((f) => basename(f, '.txt')).sort();
+/** The topics, by name, in a steady order: the bench's, or those in `dir`. */
+export function topicNames(dir = TOPICS) {
+  return readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => basename(f, '.txt')).sort();
 }
 
 /** Tokens in and out from the writer's log lines ("try: text, 4610 tokens in, 1197 out ..."). */
@@ -56,24 +59,19 @@ export function tokensFrom(lines) {
 }
 
 /**
- * What a token the API kept to hand costs to read back, beside a token read afresh, on each model
- * (a fortieth on Claude Fable 5.2, a twentieth on Claude Sonnet 5.5 and Claude Opus 5.5, a tenth
- * elsewhere), and to keep: a quarter more for five minutes, twice for an hour (cached.mjs).
- */
-const READ_BACK = { 'claude-fable-5-2': 0.025, 'claude-sonnet-5-5': 0.05, 'claude-opus-5-5': 0.05 };
-const KEEP = { minutes: 1.25, hour: 2 };
-
-/**
  * What log lines cost in US cents, each priced on the model it names: the writer's, the
  * critic's and the drawer's ("drawer: bee, 2900 tokens in, 640 out (claude-fable-5-2), 2165 of
  * them read back and 0 newly kept to hand"), where every token in is counted, and those kept
- * to hand are priced as such (cached.mjs). A line that names no model is priced as `model`.
+ * to hand are priced as such (cached.mjs). A line that names no model is priced as `model`. A line
+ * that says what it was billed (a writer through OpenRouter: ", billed 0.0812 cents") is that.
  */
 export function usageCents(lines, model = 'claude-sonnet-5-5') {
   let total = 0;
   for (const line of lines) {
     const m = /(\d+) tokens in, (\d+) out/.exec(line);
     if (!m) continue;
+    const billed = /, billed ([\d.]+) cents/.exec(line);
+    if (billed) { total += Number(billed[1]); continue; }
     const named = /\((claude-[a-z0-9-]+)\)/.exec(line)?.[1] ?? model;
     const k = /(\d+) of them read back and (\d+) newly kept to hand( for an hour)?/.exec(line);
     const read = Number(k?.[1] ?? 0), kept = Number(k?.[2] ?? 0);
@@ -126,8 +124,19 @@ async function loginAsks() {
   return { client: (stage) => loginClient(stage, ask), meter, done: () => { ask.remove(); settings.remove(); } };
 }
 
-async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures, draw, login }) {
-  const { createWriter } = await import('../service/writer.mjs');
+/** The OpenRouter key for --writer: PIXELREEL_OPENROUTER_KEY, else the one kept on this machine (scripts/ready.mjs). */
+async function openRouterKey() {
+  if (process.env.PIXELREEL_OPENROUTER_KEY) return process.env.PIXELREEL_OPENROUTER_KEY;
+  const { openRouterKeyHere } = await import('./ready.mjs');
+  const key = openRouterKeyHere();
+  if (!key) throw new Error('--writer needs PIXELREEL_OPENROUTER_KEY, or a key in ~/.config/openrouter/key');
+  return key;
+}
+
+async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures, draw, login, writer: other = null, topics = TOPICS }) {
+  const { createWriter, eitherWriter, writeChecked } = await import('../service/writer.mjs');
+  // --writer: another writer first, through OpenRouter, as the service has it (otherWriter in service/makers.mjs)
+  const otherEnv = other ? { PIXELREEL_WRITER: other, PIXELREEL_OPENROUTER_KEY: await openRouterKey() } : null;
   // --login: every Claude call through claude -p on a Claude Code login, never an API key (scripts/claude-login.mjs)
   const onLogin = login ? await loginAsks() : null;
   const dir = join(RUNS, run);
@@ -139,13 +148,19 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
   const { createMatcher, matchedIn } = await import('../service/match.mjs');
   const matcher = bank ? createMatcher({ ...(onLogin ? { client: onLogin.client('matcher') } : {}), perDay: Infinity }) : null;
   const drawer = bank && draw ? (await import('../service/drawer.mjs')).createDrawer({ ...(onLogin ? { client: onLogin.client('drawer') } : {}), listed: bank.named, log: (line) => drawLogs.push(line) }) : null;
-  for (const topic of only ?? topicNames()) {
-    const text = readFileSync(join(TOPICS, `${topic}.txt`), 'utf8');
+  for (const topic of only ?? topicNames(topics)) {
+    const text = readFileSync(join(topics, `${topic}.txt`), 'utf8');
     const logs = [];
-    const writer = createWriter({ ...(onLogin ? { client: onLogin.client('writer') } : {}), model, effort, pictures, log: (line) => logs.push(line) });
+    const claude = createWriter({ ...(onLogin ? { client: onLogin.client('writer') } : {}), model, effort, pictures, log: (line) => logs.push(line) });
+    const { otherWriter } = await import('../service/makers.mjs');
+    const second = otherEnv ? await otherWriter(otherEnv, { createWriter, pictures, log: (line) => logs.push(line), fetch: globalThis.fetch }) : null;
+    const writer = second ? eitherWriter({ other: second, claude, log: (line) => logs.push(line) }) : claude;
     const source = sourceOf(topic, text);
     const started = Date.now();
     let reel = null, given, problems = [], rounds = 1, error = null, wishes = [], filed = null, firstProblems = [], found = [], missing = [], matched = {}, matchCents = 0, written = 0;
+    // the visitor's wait for a first whole scene, from the start, of the writer that wrote it; and who that was
+    let firstScene = null, by = null, handed = null;
+    const onProgress = (so) => { if (so.done.length && firstScene === null) firstScene = Math.round((Date.now() - started) / 100) / 10; };
     const laid = [];
     // and what the service mends itself, where things stand (layout.mjs), it mends here too, before the checks
     const pictured = async (given) => {
@@ -161,19 +176,23 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
       return raw;
     };
     try {
-      ({ reel: given, wishes, filed } = apart(await writer(source)));
-      reel = await pictured(given);
-      problems = benchProblems(reel);
-      if (problems.length) {
-        rounds = 2;   // as the service does: one chance to put it right, from the reel as it was written
-        firstProblems = problems;
-        ({ reel: given, wishes, filed } = apart(await writer(source, { before: given, problems })));
-        reel = await pictured(given);
-        problems = benchProblems(reel);
-      }
+      // as the service does (writeChecked): one chance to put it right, from the reel as it was written, and where another
+      // writer writes first, Claude writes what it gives up. The reel the writer gives is kept whole, for a mend to start from.
+      await writeChecked(writer, source, {
+        onProgress,
+        named: (whole) => { ({ reel: given, wishes, filed } = apart(whole)); return whole; },
+        check: async (_whole, wrote) => {
+          by = wrote;
+          reel = await pictured(given);
+          problems = benchProblems(reel);
+          if (problems.length) throw new ReelError(problems);
+        },
+        onAgain: (again) => { rounds++; firstProblems = again; },
+        onHandOver: (from) => { handed = from; firstScene = null; rounds = 1; }
+      });
       written = Math.round((Date.now() - started) / 100) / 10;
     } catch (err) {
-      error = err.message;
+      error = err instanceof ReelError ? null : err.message;
     }
     // and a thing the bank lacks is drawn, as it is while Peter records
     const drawn = { names: [], seconds: 0, cents: 0, log: [] };
@@ -188,11 +207,12 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
       Object.assign(drawn, { seconds: Math.round((Date.now() - began) / 100) / 10, log: drawLogs.slice(from), cents: usageCents(drawLogs.slice(from)) });
     }
     const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs);
-    const kept = { topic, model, effort, pictures, seconds, written, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((usageCents(logs, model) + drawn.cents + matchCents) * 10) / 10, problems, ...(bank ? { bank: { found, missing, matched, matchCents: Math.round(matchCents * 1e4) / 1e4, draw, drawn } } : {}), ...(error ? { error } : {}), ...(onLogin ? { keySources: [...onLogin.meter.keySources] } : {}), reel };
+    const kept = { topic, model, ...(other ? { other, by: by?.model ?? null, ...(handed ? { handed } : {}) } : {}), effort, pictures, seconds, written, firstScene, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((usageCents(logs, model) + drawn.cents + matchCents) * 100) / 100, problems, ...(bank ? { bank: { found, missing, matched, matchCents: Math.round(matchCents * 1e4) / 1e4, draw, drawn } } : {}), ...(error ? { error } : {}), ...(onLogin ? { keySources: [...onLogin.meter.keySources] } : {}), reel };
     writeFileSync(join(dir, `${topic}.json`), `${JSON.stringify(kept, null, 1)}\n`);
     const alike = Object.entries(matched).map(([name, picture]) => `${name} is ${picture}`);
     const banked = found.length || missing.length ? `  [bank: ${found.join(', ') || 'none'}${alike.length ? ` (${alike.join(', ')})` : ''}; ${drawn.names.length ? `drawn: ${drawn.names.join(', ')}` : `missing: ${missing.join(', ') || 'none'}`}]` : '';
-    console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(kept.cents).padStart(5)} c  ${error ? `FAILED: ${error}` : `${kindsOf(reel).join(' ')}${problems.length ? `  (${problems.length} problems left)` : ''}${banked}`}`);
+    const who = other ? `${by?.model ?? '-'}${handed ? ` (from ${handed.model}: ${handed.why})` : ''}  ` : '';
+    console.log(`${topic.padEnd(20)} ${String(seconds).padStart(5)} s ${String(kept.cents).padStart(5)} c  first scene ${firstScene ?? '-'} s  ${who}${error ? `FAILED: ${error}` : `${kindsOf(reel).join(' ')}${problems.length ? `  (${problems.length} problems left)` : ''}${banked}`}`);
   }
   if (onLogin) {
     onLogin.done();
@@ -286,11 +306,12 @@ async function sheet(runs, { out, only }) {
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string' }, effort: { type: 'string', default: 'low' }, draw: { type: 'boolean', default: false }, only: { type: 'string' }, out: { type: 'string' }, login: { type: 'boolean', default: false } }
+    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string' }, writer: { type: 'string' }, topics: { type: 'string' }, effort: { type: 'string', default: 'low' }, draw: { type: 'boolean', default: false }, only: { type: 'string' }, out: { type: 'string' }, login: { type: 'boolean', default: false } }
   });
   const [command, ...names] = positionals, only = values.only?.split(',').map((t) => t.trim()).filter(Boolean);
-  for (const topic of only ?? []) if (!topicNames().includes(topic)) throw new Error(`there is no topic called ${topic}; there are ${topicNames().join(', ')}`);
-  if (command === 'write' && names.length === 1) return write(names[0], { ...values, only });
+  const topics = values.topics ?? TOPICS;
+  for (const topic of only ?? []) if (!topicNames(topics).includes(topic)) throw new Error(`there is no topic called ${topic}; there are ${topicNames(topics).join(', ')}`);
+  if (command === 'write' && names.length === 1) return write(names[0], { ...values, topics, only });
   if (command === 'look' && names.length === 1) return look(names[0], { ...values, only });
   if (command === 'sheet' && names.length >= 1) return sheet(names, { out: values.out, only });
   console.error('npm run bench -- write <run> [--model m] [--effort e] [--only topics] [--login]\nnpm run bench -- sheet <run> [<run> ...] [--out file.png] [--only topics]');
