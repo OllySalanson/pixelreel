@@ -8479,3 +8479,29 @@ the service guessed the UK from the browser's languages.
   read again by Peter) and the examples' own pages said Claude writes a reel made here, which is
   not always so, and How it works could name the other writer's model. They now say "an AI".
   Where it is the visitor's own Claude that writes (Add to Claude), the pages still say so.
+
+### Version 409
+
+The arrow round beside Try one made a black bar flash under the questions, four times a press
+(17 Dec 2026). The list could scroll, and as the arrow went round, the corners of its square
+stood up to 3 pixels past the list's edge, so a sideways scrollbar, ink on the morning, came
+and went at each quarter turn, 15 pixels tall, moving the page under it each time.
+
+- **The list no longer scrolls.** The page does. The arrow goes round in its own middle, and
+  the square a mouse lights behind it stays still.
+- **New questions come up lit, and settle.** Each is gold for a moment (a lighter blue on Dark
+  paper), up by 4 pixels, one after another, in under a second. Its words are there from the
+  first, so no box is ever empty. With less motion asked for, or Still in Easier reading, they
+  simply change.
+- **Nothing moves under them.** Those waiting keep their places out of sight, so each place is
+  as tall as the longest question it will hold. Why do onions make you cry? was a quarter of a
+  pixel too wide for its line on a computer, and now fits. On a 390 phone, the list is 16
+  pixels taller than before.
+
+| At 1280 x 800, one press from top to bottom: before (left), after (right). |
+| --- |
+| ![Two columns of Try one. Left, a thick black bar shows under the four questions, goes, and comes back while the arrow turns. Right, the four new questions are gold with their words in them, then fade to the box's own tint, with no bar.](log/v409-try-one-arrow-laptop.jpg) |
+
+| On a 390 x 780 phone, the same. |
+| --- |
+| ![Two columns of Try one with two questions. Left, a black bar comes and goes under them and the box changes height. Right, both questions light gold and settle, and the box keeps its height.](log/v409-try-one-arrow-phone.jpg) |
