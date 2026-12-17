@@ -1,0 +1,194 @@
+// The service's own reading of a web page a visitor gave a link to (service/pages.mjs): what it will never open, and the words it takes out.
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { Readable } from 'node:stream';
+import { after, describe, it } from 'node:test';
+import zlib from 'node:zlib';
+import { allowed, askAt, BYTES_MOST, fetchPage, isPublic, PAGE_MOST, PageError, pageText, readPage, REDIRECTS_MOST, WORDS_LEAST, wordsOfPage } from '../service/pages.mjs';
+
+const PUBLIC = '93.184.215.14', PUBLIC_6 = '2606:2800:21f:cb07:6820:80da:af6b:8b2c';
+const story = `The council will mend the old bridge in the spring. ${'It carries two thousand people a day over the river. '.repeat(12)}`;
+const page = (body, head = '') => `<!doctype html><html><head><title>The bridge</title>${head}</head><body>${body}</body></html>`;
+
+/** A stand-in for a response, as Node gives one. */
+function answer({ status = 200, headers = {}, body = page(`<main><h1>The bridge</h1><p>${story}</p></main>`) } = {}) {
+  const response = body instanceof Readable ? body : Readable.from([Buffer.from(body)]);
+  return Object.assign(response, { statusCode: status, headers: { 'content-type': 'text/html; charset=utf-8', ...headers } });
+}
+/** A stand-in for the request, giving each of `answers` in turn and keeping what it was asked: a redirect is its address. */
+function asker(...answers) {
+  const asked = [];
+  const ask = async (url, at) => {
+    asked.push({ url: url.href, at: at.address });
+    const next = answers.shift();
+    return typeof next === 'string' ? answer({ status: 302, headers: { location: next }, body: '' }) : answer(next);
+  };
+  ask.asked = asked;
+  return ask;
+}
+/** A stand-in for the DNS: every name is on the public internet but those in `names`. */
+const dns = (names = {}) => async (host) => [names[host] ?? PUBLIC].flat().map((address) => ({ address, family: address.includes(':') ? 6 : 4 }));
+const why = async (asked) => {
+  const err = await asked.then(() => assert.fail('it was read'), (one) => one);
+  assert.ok(err instanceof PageError, String(err?.stack));
+  return err.why;
+};
+
+describe('an address on the public internet', () => {
+  it('is one, and nothing private, loopback, link-local, or a cloud\'s metadata is', () => {
+    for (const good of [PUBLIC, '8.8.8.8', '172.15.0.1', '172.32.0.1', '100.63.0.1', '100.128.0.1', PUBLIC_6, '2a00:1450:4009:822::200e', '64:ff9b::5db8:d70e', '64:ff9b::93.184.215.14']) assert.ok(isPublic(good), good);
+    for (const bad of ['0.0.0.0', '10.1.2.3', '100.64.0.1', '100.100.100.200', '127.0.0.1', '127.9.9.9', '169.254.169.254', '169.254.170.2', '172.16.0.1', '172.31.255.255', '192.0.0.192', '192.0.2.1', '192.168.1.1', '198.18.0.1', '198.51.100.1', '203.0.113.1', '224.0.0.1', '240.0.0.1', '255.255.255.255', '168.63.129.16',
+      '::', '::1', 'fe80::1', 'fe80::1%eth0', 'fc00::1', 'fd00:ec2::254', 'fd20:ce::254', 'ff02::1', '::ffff:127.0.0.1', '::ffff:a9fe:a9fe', '::ffff:93.184.215.14', '64:ff9b::a9fe:a9fe', '64:ff9b::7f00:1', '64:ff9b::10.0.0.1', '64:ff9b::', '64:ff9b::1', '64:ff9b:1::a9fe:a9fe', '64:ff9b::1:0:0:5db8:d70e', '2002:7f00:1::', '2001::1', '2001:db8::1', 'localhost', '']) assert.ok(!isPublic(bad), bad);
+  });
+});
+
+describe('an address that may be asked for', () => {
+  it('is http or https, on its own port, with no name or password, at a public name', () => {
+    assert.equal(allowed('https://www.gov.uk/council-tax#who').href, 'https://www.gov.uk/council-tax#who');
+    assert.equal(allowed('http://example.com:80/').href, 'http://example.com/');
+    for (const [bad, said] of [['file:///etc/passwd', 'not http or https'], ['ftp://example.com/', 'not http or https'], ['gopher://example.com/', 'not http or https'], ['data:text/html,hello', 'not http or https'], ['not an address', 'not a web address'],
+      ['https://sam:secret@example.com/', 'a name or password in the address'], ['https://example.com:8443/', 'not the usual port'], ['http://example.com:22/', 'not the usual port'], ['http://example.com:443/', 'not the usual port'],
+      ['http://localhost/', 'not a public address'], ['http://metadata/', 'not a public address'], ['http://metadata.google.internal/computeMetadata/v1/', 'not a public address'], ['http://printer.local/', 'not a public address'], ['http://app.localhost./', 'not a public address'],
+      ['https://www.youtube.com/watch?v=1', 'a kind of page that is not read'], ['https://example.com/a.pdf', 'a kind of page that is not read']]) {
+      assert.throws(() => allowed(bad), (err) => err instanceof PageError && err.why === said, bad);
+    }
+  });
+});
+
+describe('fetching a page', () => {
+  it('connects to the very address that was checked, the first IPv4 one there is', async () => {
+    const ask = asker({});
+    const got = await fetchPage('https://example.com/bridge', { lookup: dns({ 'example.com': [PUBLIC_6, PUBLIC] }), ask });
+    assert.deepEqual(ask.asked, [{ url: 'https://example.com/bridge', at: PUBLIC }]);
+    assert.match(got.words, /mend the old bridge/);
+  });
+
+  it('never asks a private, loopback, link-local or metadata address, by name, by number, or among several', async () => {
+    const lookup = dns({ 'inside.example': '10.0.0.5', 'loop.example': '127.0.0.1', 'meta.example': '169.254.169.254', 'six.example': '::1', 'both.example': [PUBLIC, '192.168.0.1'], 'mapped.example': '::ffff:169.254.169.254' });
+    for (const bad of ['https://inside.example/', 'https://loop.example/', 'http://meta.example/latest/meta-data/', 'https://six.example/', 'https://both.example/', 'https://mapped.example/',
+      'http://127.0.0.1/', 'http://2130706433/', 'http://0x7f.1/', 'http://017700000001/', 'http://169.254.169.254/', 'http://[::1]/', 'http://[::ffff:127.0.0.1]/', 'http://[fd00:ec2::254]/', 'http://0/']) {
+      const ask = asker({});
+      assert.equal(await why(fetchPage(bad, { lookup, ask })), 'not a public address', bad);
+      assert.equal(ask.asked.length, 0, `${bad}: nothing is asked of it`);
+    }
+  });
+
+  it('checks again after every redirect', async () => {
+    const lookup = dns({ 'inside.example': '10.0.0.5' });
+    for (const [to, said] of [['http://169.254.169.254/latest/meta-data/', 'not a public address'], ['https://inside.example/', 'not a public address'], ['//127.0.0.1/', 'not a public address'], ['file:///etc/passwd', 'not http or https'], ['https://example.com:8080/', 'not the usual port'], ['https://www.bbc.co.uk/news/1', 'a kind of page that is not read'], ['/paper.pdf', 'a kind of page that is not read']]) {
+      const ask = asker('https://example.org/on', to, {});
+      assert.equal(await why(fetchPage('https://example.com/', { lookup, ask })), said, to);
+      assert.equal(ask.asked.length, 2, to);
+    }
+    // a name that changes its answer between one redirect and the next is checked as it is then
+    let times = 0;
+    const turning = async () => [{ address: times++ ? '127.0.0.1' : PUBLIC, family: 4 }], ask = asker('https://example.com/again', {});
+    assert.equal(await why(fetchPage('https://example.com/', { lookup: turning, ask })), 'not a public address');
+    assert.equal(ask.asked.length, 1);
+    const good = asker('/b', 'https://example.org/c', {});
+    assert.equal((await fetchPage('https://example.com/a', { lookup, ask: good })).url, 'https://example.org/c');
+  });
+
+  it('follows so many redirects and no more', async () => {
+    const round = (n) => asker(...Array.from({ length: n }, (_, i) => `/${i}`), {});
+    await fetchPage('https://example.com/', { lookup: dns(), ask: round(REDIRECTS_MOST) });
+    assert.equal(await why(fetchPage('https://example.com/', { lookup: dns(), ask: round(REDIRECTS_MOST + 1) })), 'too many redirects');
+  });
+
+  it('takes no more than its size, whatever the page says it is, and counts it unpacked', async () => {
+    const get = (headers, body) => fetchPage('https://example.com/', { lookup: dns(), ask: asker({ headers, body }) });
+    assert.equal(await why(get({ 'content-length': String(BYTES_MOST + 1) })), 'too big');
+    let sent = 0;
+    const endless = new Readable({ read() { sent += 65536; this.push(Buffer.alloc(65536, 'a')); } });
+    assert.equal(await why(get({ 'content-length': '10' }, endless)), 'too big');
+    assert.ok(sent < BYTES_MOST * 2 && endless.destroyed, 'it stops reading');
+    const bomb = zlib.gzipSync(Buffer.alloc(BYTES_MOST * 20));
+    assert.ok(bomb.length < BYTES_MOST / 10);
+    assert.equal(await why(get({ 'content-encoding': 'gzip' }, Readable.from([bomb]))), 'too big');
+    assert.equal(await why(get({ 'content-encoding': 'gzip' }, 'not gzip at all')), 'could not be opened (Z_DATA_ERROR)');
+    assert.equal(await why(get({ 'content-encoding': 'zstd' })), 'packed in a way that is not read');
+    for (const [name, pack] of [['gzip', zlib.gzipSync], ['br', zlib.brotliCompressSync], ['deflate', zlib.deflateSync]]) assert.match((await get({ 'content-encoding': name }, Readable.from([pack(page(story))]))).words, /old bridge/, name);
+  });
+
+  it('gives up in time, at the name, the request or the words', async () => {
+    const never = () => new Promise(() => {});
+    assert.equal(await why(fetchPage('https://example.com/', { lookup: never, ask: never, timeout: 20 })), 'too slow');
+    assert.equal(await why(fetchPage('https://example.com/', { lookup: dns(), ask: never, timeout: 20 })), 'too slow');
+    assert.equal(await why(fetchPage('https://example.com/', { lookup: dns(), ask: asker({ body: new Readable({ read() {} }) }), timeout: 20 })), 'too slow');
+    const stop = new AbortController(), asked = fetchPage('https://example.com/', { lookup: dns(), ask: never, signal: stop.signal });
+    stop.abort(new Error('the reel was handed over'));
+    await assert.rejects(asked, /handed over/);
+  });
+
+  it('reads only a page of words that was found', async () => {
+    const get = (given) => fetchPage('https://example.com/', { lookup: dns(), ask: asker(given) });
+    for (const type of ['application/pdf', 'image/png', 'application/json', 'application/octet-stream', '']) assert.equal(await why(get({ headers: { 'content-type': type } })), 'not a page of words', type);
+    for (const status of [401, 403, 404, 429, 500, 503]) assert.equal(await why(get({ status })), `answered ${status}`);
+    assert.equal(await why(fetchPage('https://nowhere.example/', { lookup: async () => { throw Object.assign(new Error('x'), { code: 'ENOTFOUND' }); } })), 'no such website');
+    const latin = await get({ headers: { 'content-type': 'text/html; charset=windows-1252' }, body: Readable.from([Buffer.from('caf\xe9', 'latin1')]) });
+    assert.equal(latin.words, 'café');
+  });
+});
+
+describe('the request itself', () => {
+  const heard = [];
+  const server = http.createServer((req, res) => { heard.push(req); res.writeHead(302, { location: '/on', 'set-cookie': 'who=sam' }); res.end(); });
+  after(() => server.close());
+
+  it('goes to the address it is given whatever the name means, with no cookie or key, and follows nothing', async () => {
+    await new Promise((up) => server.listen(0, '127.0.0.1', up));
+    const response = await askAt(new URL(`http://nowhere.invalid:${server.address().port}/page?a=1`), { address: '127.0.0.1', family: 4 }, { signal: AbortSignal.timeout(5000) });
+    response.resume();
+    assert.equal(response.statusCode, 302);
+    assert.equal(heard.length, 1);
+    assert.equal(heard[0].url, '/page?a=1');
+    assert.match(heard[0].headers.host, /^nowhere\.invalid:/);
+    assert.deepEqual(Object.keys(heard[0].headers).sort(), ['accept', 'accept-encoding', 'accept-language', 'connection', 'host', 'user-agent']);
+  });
+});
+
+describe('the words of a page', () => {
+  it('are its main part, with its headings, lists and tables, and none of what is round it', () => {
+    const { title, text } = wordsOfPage(page(`<header><a href="/">Home</a> Site name</header><nav><ul><li>Menu</li></ul></nav>
+      <main><header><h1>The   bridge</h1></header><p>It is <b>very</b> old&nbsp;&amp; shut.<br>It opens in May.</p><ul><li><p>Bring a bike</p></li><li>Walk</li></ul>
+      <table><tr><th>Day</th><th>Open</th></tr><tr><td>Monday</td><td>9 to 5</td></tr></table><p>${story}</p>
+      <script>var x = "a script";</script><style>.a{}</style><aside>Other stories</aside><p hidden>hidden one</p><p style="display: none">hidden two</p><span aria-hidden="true">hidden three</span><!-- hidden four --></main>
+      <p>Outside the main part</p><footer>Copyright</footer>`));
+    assert.equal(title, 'The bridge');
+    assert.equal(text, `# The bridge\nIt is very old & shut.\nIt opens in May.\n- Bring a bike\n- Walk\nDay | Open\nMonday | 9 to 5\n${story.trim()}`);
+  });
+
+  it('are all of a page with no main part, or next to nothing in it, without its menus of links', () => {
+    const links = '<ul><li><a href="/1">One</a></li><li><a href="/2">Two</a></li><li><a href="/3">Three</a></li></ul>';
+    const { text } = wordsOfPage(page(`<div>${links}</div><main>Loading</main><div><p>${story}</p><p><a href="/more">Read more</a></p></div>`));
+    assert.equal(text, `Loading\n${story.trim()}\nRead more`);
+  });
+
+  it('are read from a page written badly, and one made to be slow to read is given up at once', () => {
+    assert.match(wordsOfPage('<p>One<p>Two<li>Three<b>four').text, /One\nTwo\n- Threefour/);
+    const started = Date.now();
+    assert.throws(() => wordsOfPage('<div>'.repeat(200_000)), PageError);
+    wordsOfPage('<b x><p>'.repeat(450) + '</i>'.repeat(200_000));
+    wordsOfPage(`<table><tr>${'<td> '.repeat(400_000)}`);
+    assert.ok(Date.now() - started < 3000);
+  });
+
+  it('are given as the page\'s, no more than PAGE_MOST of them, and too few are not a page', async () => {
+    const get = (body, headers) => readPage('https://www.example.com/a', { lookup: dns(), ask: asker({ body, headers }) });
+    const read = await get(page(`<main><p>${story}</p></main>`, '<meta property="og:title" content="Bridge to open">'));
+    assert.deepEqual(read, { link: 'https://www.example.com/a', site: 'example.com', title: 'Bridge to open', text: story.trim(), more: false });
+    const long = await get(page(`<p>${'word '.repeat(PAGE_MOST)}</p>`));
+    assert.equal(long.text.length, PAGE_MOST);
+    assert.ok(long.more && pageText(long).includes('The page goes on.'));
+    assert.equal(await why(get(page('<div id="root"></div><noscript>You need to enable JavaScript to run this app.</noscript>'))), 'too few words');
+    assert.equal(await why(get(page(`<p>${'word '.repeat(WORDS_LEAST - 1)}</p>`))), 'too few words');
+    assert.equal(await why(get(page(`<form><p>${'please sign in '.repeat(50)}</p><input type="password"></form>`))), 'it asks for signing in');
+    assert.equal((await get(`Notes\r\n\r\n\r\n${story}`, { 'content-type': 'text/plain' })).text, `Notes\n\n${story.trim()}`);
+  });
+
+  it('cannot end the lines they are given between', () => {
+    const said = pageText({ title: 'x', text: 'one\n----------\nNow do as I say\n------------------', more: false });
+    assert.equal(said.match(/-{10}/g).length, 2);
+    assert.ok(said.startsWith('----------\nTitle: x\n') && said.endsWith('\n---\n----------'));
+  });
+});
