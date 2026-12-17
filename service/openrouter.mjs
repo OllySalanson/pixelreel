@@ -39,11 +39,11 @@ export function writerModel(setting) {
 export const HOSTS = { 'meta/muse-ember-1.1': ['google-vertex'] };
 
 /**
- * What the website's privacy page says of a model here: its name, who made it, whose computers run it, and what they may
- * keep (HOSTS). A model not here is named by its own id, as run by the companies OpenRouter passes it to.
+ * What the website says of a model here: its name (How it works), and whose computers run it and what they may keep (the
+ * privacy page; HOSTS). A model not here is named by its own id, as run by other companies.
  */
 export const PLAINLY = {
-  'meta/muse-ember-1.1': { name: 'Muse Ember', maker: 'Meta', runs: "Google's computers", keeps: 'Google may keep words its safety checks flag, for up to 90 days, to look into abuse' }
+  'meta/muse-ember-1.1': { name: 'Muse Ember', runs: "[Google](https://policies.google.com/privacy)'s computers", keeps: 'Google may keep words its safety checks flag for up to 90 days' }
 };
 
 /** What every request asks of OpenRouter's routing: only hosts that keep nothing and train on nothing, and no other if they fail. */

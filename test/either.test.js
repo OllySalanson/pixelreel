@@ -335,15 +335,20 @@ describe('the day book', () => {
 describe('the website', () => {
   it('says on its privacy page who may read a visitor\'s words, only where another writer writes', () => {
     const on = sitePage('privacy', 'https://reels.example', { values: { here: 'on' }, other: EMBER });
-    assert.match(on, /usually written by Muse Ember, an AI model made by Meta, and not by Claude\. Your words then go through OpenRouter, a company that passes them on, to Google's computers, which run Muse Ember\. They do not keep your words, except that Google may keep words its safety checks flag, for up to 90 days, to look into abuse\. Nobody trains an AI on them\./);
-    assert.match(on, /is sent to Pixel Reel, and on to Claude or Muse Ember \(see Who else is involved\), to write the reel/);
+    assert.match(on, /<a href="https:\/\/openrouter\.ai\/privacy">OpenRouter<\/a><\/strong> passes the words of some reels to another AI, on <a href="https:\/\/policies\.google\.com\/privacy">Google<\/a>'s computers\. They are never used to train an AI, and they are not kept, except that Google may keep words its safety checks flag for up to 90 days\./);
+    assert.doesNotMatch(on, /Muse Ember/, 'the companies are named, never the model');
     const off = sitePage('privacy', 'https://reels.example', { values: { here: 'on' } });
-    assert.doesNotMatch(off, /Muse Ember|OpenRouter/);
-    assert.match(off, /is sent to Pixel Reel, and on to Claude, to write the reel/);
-    assert.doesNotMatch(sitePage('privacy', 'https://reels.example', { values: { here: 'off' }, other: EMBER }), /Muse Ember/, 'nor where the website makes no reels');
+    assert.doesNotMatch(off, /another AI|OpenRouter/);
+    assert.doesNotMatch(sitePage('privacy', 'https://reels.example', { values: { here: 'off' }, other: EMBER }), /OpenRouter/, 'nor where the website makes no reels');
     assert.match(sitePage('how', 'https://reels.example', { values: { here: 'on' }, other: EMBER }), /The words come from an AI \(Claude or Muse Ember\), and from what you give it\./);
     assert.match(sitePage('how', 'https://reels.example', { values: { here: 'on' } }), /The words come from Claude, and from what you give it\./);
-    assert.deepEqual(writersSaid(null), { to: 'Claude', privacy: '', from: 'Claude' });
+    assert.deepEqual(writersSaid(null), { privacy: '', from: 'Claude' });
+  });
+
+  it('names the voice company on its privacy page only where its voices read', () => {
+    const privacy = (narrators) => sitePage('privacy', 'https://reels.example', { narrators });
+    assert.match(privacy(['imogen', 'hugh']), /Speechify<\/a><\/strong>, a voice company, is sent the words a reel says, to read them aloud\./);
+    for (const narrators of [[], ['anna', 'stuart']]) assert.doesNotMatch(privacy(narrators), /Speechify|\{\{/);
   });
 });
 
@@ -379,7 +384,7 @@ describe('over HTTP', () => {
       assert.match(logged.join('\n'), /try: notes, 5100 tokens in, 900 out, billed 0\.08 cents \(meta\/muse-ember-1\.1 at Google\)/);
       assert.ok(logged.every((line) => !line.includes(KEY) && !line.includes('And coffee')), 'never the key, nor what the visitor asked');
       const privacy = await (await globalThis.fetch(`http://127.0.0.1:${server.address().port}/privacy`)).text();
-      assert.match(privacy, /usually written by Muse Ember/, 'and the privacy page says so');
+      assert.match(privacy, /OpenRouter<\/a><\/strong> passes the words of some reels to another AI/, 'and the privacy page says so');
     } finally {
       server.close();
       server.closeAllConnections();

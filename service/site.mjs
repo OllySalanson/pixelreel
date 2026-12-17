@@ -736,22 +736,26 @@ const bankValues = (body) => (body.includes('{{bankdrawn}}') ? { bankdrawn: read
 
 /**
  * What the website says of who writes the reels made here, where `other` is the model of another writer besides Claude
- * (null for none): { to, privacy, from }, who what a visitor gives goes on to, the privacy page's line on the other, ending in a new line,
- * (PLAINLY in openrouter.mjs: who made it, whose computers run it, what they may keep), and where a reel's words come from.
+ * (null for none): { privacy, from }, the privacy page's line on the companies a visitor's words then go to, ending in a
+ * new line (PLAINLY in openrouter.mjs: whose computers run it, what they may keep), and where a reel's words come from.
+ * The privacy page names the companies, whose terms a visitor may want to read, and never the model.
  */
 export function writersSaid(other = null) {
-  if (!other) return { to: 'Claude', privacy: '', from: 'Claude' };
-  const said = PLAINLY[other] ?? { name: other, maker: null, runs: 'the computers of the companies OpenRouter passes them to', keeps: null };
+  if (!other) return { privacy: '', from: 'Claude' };
+  const said = PLAINLY[other] ?? { name: other, runs: 'the computers of other companies', keeps: null };
   return {
-    to: `Claude or ${said.name} (see Who else is involved)`,
-    privacy: `- When you make a reel on this website from words alone, in English, with no link, file or photo, it is
-  usually written by ${said.name}, an AI model${said.maker ? ` made by ${said.maker}` : ''}, and not by Claude. Your words then go through
-  OpenRouter, a company that passes them on, to ${said.runs}, which run ${said.name}. They do not keep your words${said.keeps ? `, except that ${said.keeps}` : ''}.
-  Nobody trains an AI on them. If ${said.name} cannot write the reel, Claude writes it.
+    privacy: `- **[OpenRouter](https://openrouter.ai/privacy)** passes the words of some reels to another AI, on
+  ${said.runs}. They are never used to train an AI, and they are not kept${said.keeps ? `, except that ${said.keeps}` : ''}.
 `,
     from: `an AI (Claude or ${said.name})`
   };
 }
+
+/** The privacy page's line on who reads the reels aloud, ending in a new line: Speechify where its voices are offered (`narrators`), and nobody outside otherwise. */
+export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRATORS[narrator]?.from === 'speechify')
+  ? `- **[Speechify](https://speechify.com/privacy/)**, a voice company, is sent the words a reel says, to read them aloud.
+`
+  : '');
 
 /**
  * One of the site's pages, for a service at `baseUrl`. `listed` says whether search engines
@@ -796,7 +800,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // and every plain page offers to be read out, in full (aloud.js shows the button where the browser has a voice)
   const watch = `\n<p class="doc-reel">${facts.reel ? `<button class="btn btn-reel" type="button" data-reel="${escapeHtml(facts.reel)}">Make a pixel reel about this</button>` : ''}<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button></p>`;
   const main = markdown
-    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writer: writing.to, writers: writing.privacy })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
+    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writing.privacy, voice: voiceSaid(narrators) })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links);
   const ahead = [
     ...siteModules().map((module) => `<link rel="modulepreload" href="${module}">`),

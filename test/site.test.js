@@ -5357,7 +5357,7 @@ describe('the sound switched off, kept for the next reel', () => {
   });
 
   it('is said on the privacy page, with the other choices kept on the device', () => {
-    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- If you change how it looks in Easier reading, choose who reads to you, or switch a reel's\n {2}sound off, that choice is kept on your own device\. It is never sent to Pixel Reel\./);
+    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- These stay on your own device: [^.]*how\n {2}you like the site to look and sound/);
   });
 });
 

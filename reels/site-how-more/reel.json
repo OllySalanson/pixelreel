@@ -117,18 +117,18 @@
       }
     },
     {
-      "title": "Your words stay put",
-      "caption": "The voice is made by Pixel Reel itself.",
-      "say": "Your words stay put, too. My voice is made by Pixel Reel itself. Nothing is sent off to a voice company.",
+      "title": "Who sees your words",
+      "caption": "The companies that help make your reel.",
+      "say": "Who sees your words? The companies that help make your reel. The privacy page names them.",
       "picture": {
         "type": "icons",
         "items": [
           {
-            "icon": "lock",
-            "label": "Made right here"
+            "icon": "document",
+            "label": "All named"
           }
         ],
-        "start": 0.6,
+        "start": 3.3,
         "every": 1
       }
     },

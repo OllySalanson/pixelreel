@@ -8,34 +8,39 @@
       "seconds": 5.68
     },
     {
-      "text": "It keeps your reel. That is the scenes Claude sends, the recordings of my voice, and a video of it, to send as a file.",
-      "file": "49f6c05c209dc28b.mp3",
-      "seconds": 6.72
-    },
-    {
-      "text": "It keeps nothing about you. There are no accounts, so there are no names, and no email addresses.",
-      "file": "aa77d0f6171cbd3e.mp3",
-      "seconds": 5.76
-    },
-    {
-      "text": "One small thing. To stop anyone making too many reels, it counts requests by internet address. That count is never written down, and it is gone within a day.",
-      "file": "13c2081ebefd2e3b.mp3",
-      "seconds": 9.76
-    },
-    {
-      "text": "A reel is kept until whoever made it deletes it. Delete one, and it is gone at once.",
-      "file": "61954f28fbe8ac6b.mp3",
+      "text": "It keeps your reel. It also keeps your words, the ones you asked with, or just the start of them.",
+      "file": "d39d8759c404d996.mp3",
       "seconds": 5.2
     },
     {
-      "text": "Anyone with the link can watch a reel. Links are long and random, so nobody can guess one. But do mind who you send it to.",
-      "file": "cd04f9b2e432ce6f.mp3",
-      "seconds": 8.88
+      "text": "It keeps nothing that says who you are. There are no accounts, so no names, and no email addresses.",
+      "file": "b959e8e4b77c34c9.mp3",
+      "seconds": 5.92
     },
     {
-      "text": "And the voice is made by Pixel Reel itself. Your words are not sent to a voice company.",
-      "file": "cc1a390c28954c79.mp3",
-      "seconds": 5.04
+      "text": "One small thing. To stop misuse, your internet address is counted for up to a day. It is never written down.",
+      "file": "1cc39a731ea91670.mp3",
+      "seconds": 6.48
+    },
+    {
+      "text": "Ask a short question about nothing personal, and its reel may be shared with others who ask the same. Who asked is never kept.",
+      "file": "76cfbb51e55ce387.mp3",
+      "seconds": 7.2
+    },
+    {
+      "text": "A reel is kept until whoever made it deletes it. Delete it, and it is gone at once. Only a short note about it, and any copy kept to share, stay.",
+      "file": "c30ae5919dc72088.mp3",
+      "seconds": 9.2
+    },
+    {
+      "text": "Anyone with the link can watch. Nobody can guess a link, but anyone you send it to can pass it on. Leave out anything private.",
+      "file": "64431d5e43f59b6b.mp3",
+      "seconds": 7.52
+    },
+    {
+      "text": "Other companies help make your reel. An AI company writes it, and a voice company is sent the words to read them aloud.",
+      "file": "35d187aabced7e14.mp3",
+      "seconds": 6.64
     }
   ]
 }
