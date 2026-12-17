@@ -4,7 +4,7 @@
   "description": "Narrated pixel-art explainer videos, made from a short list of scenes.",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "FSL-1.1-MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/OllySalanson/pixelreel.git"

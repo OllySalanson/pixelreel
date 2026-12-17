@@ -40,5 +40,7 @@ The first three are released under the
 
 ## The code
 
-- **[pixelreel](https://github.com/OllySalanson/pixelreel)** is the open-source player and
-  tools behind it all, under the MIT licence. This website is in there too.
+- **[pixelreel](https://github.com/OllySalanson/pixelreel)** is the player and
+  tools behind it all, free to read and use for yourself under the Functional Source License
+  (FSL-1.1-MIT): you may not run it as a competing product, and each version becomes MIT two years
+  after it is released. This website is in there too.
