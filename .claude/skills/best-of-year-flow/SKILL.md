@@ -137,8 +137,7 @@ costs a few cents and counts against its limits) or the bench (`npm run bench`).
 ### A browser
 
 One headless browser at a time, closed when finished (this machine is shared and has
-crashed under load). On Olly's machine start it with firstmate's
-`fm-browser.sh start <task>` (with `XDG_RUNTIME_DIR=/tmp`), then drive it with
+crashed under load). Start one headless Chromium with a small viewport, then drive it with
 `chrome-devtools-axi`:
 
 ```sh
@@ -202,7 +201,7 @@ site's scripts or styles, `npm run lint`, and the tests for what changed.
 - **The site's own rules come first.** Built for people who find reading hard: plain words,
   big letters, cream paper, one big gold button that says what it does, nothing that starts
   sound or a reel unasked, nothing that jumps once drawn. `docs/site/README.md`.
-- **Olly's steers on boxes:** one line to type in, a small paperclip and microphone, exactly
+- **Boxes:** one line to type in, a small paperclip and microphone, exactly
   one worded button for the main action, no sentences of instruction, the same box on every
   page that has it, and nothing a visitor picks starts the main action until that button is
   pressed.

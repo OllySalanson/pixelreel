@@ -1,4 +1,4 @@
-// The day book: a line for every reel made, and each day's summary for Olly. Kept under
+// The day book: a line for every reel made, and each day's summary for the admin. Kept under
 // daybook/<day>/<id>.json in the reels' store, apart from the reels, so it outlives them. It
 // keeps no more than the summary needs: a reel's title cut to a few words, its topic (one of
 // TOPICS), how many scenes and of what kind, which drawings it used, what it wished the
@@ -14,7 +14,7 @@ export const DAYBOOK = 'daybook';
 
 /**
  * What a reel can be about, as its writer says (the topic in make_reel and the website's
- * writer): a few broad words, so that Olly can see what people make reels about, here and in
+ * writer): a few broad words, so that the admin can see what people make reels about, here and in
  * Google Analytics (site/js/count.js), and never anything a visitor wrote.
  */
 export const TOPICS = ['bills', 'money', 'health', 'cooking', 'tech help', 'school', 'work', 'home', 'family', 'letters and forms', 'law', 'travel', 'science', 'nature', 'weather', 'history', 'news', 'sport', 'hobbies', 'pixel reel', 'other'];
@@ -36,7 +36,7 @@ export function plainName(text) {
 
 /**
  * The ways a reel is asked for: the website's box (/try), Claude's connector (make_reel), the
- * Pixel Reel button in a browser's toolbar (extension/), and Olly's own things to try, kept
+ * Pixel Reel button in a browser's toolbar (extension/), and the site's own things to try, kept
  * ready (npm run ready -- make, makeKept in server.mjs).
  */
 export const WAYS = ['website', 'connector', 'browser button', 'examples'];
@@ -246,7 +246,7 @@ export async function sendSummary(store, day, { mail, to }) {
  * The day book's addresses, for whoever holds the admin key (`reader`), sent as a Bearer token:
  *   GET  /day, /day/<YYYY-MM-DD>   that day's summary as a page (or JSON, with .json or Accept)
  *   GET  /day/wanted[?days=7]      the drawings wanted over the last days, for the weekly sheet
- *   POST /day/send[?day=...]       emails the day's summary to Olly, once, if email is set up
+ *   POST /day/send[?day=...]       emails the day's summary to the admin, once, if email is set up
  * True if the request was one of them.
  */
 export async function handleDaybook(req, res, { store, reader, mail = null, to = '', now = () => Date.now() }) {

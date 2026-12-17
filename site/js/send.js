@@ -59,7 +59,7 @@ export function countSent(how, path) {
 /**
  * What to say after sendReel, on the line under the button pressed: nothing when a phone took over, or when they changed
  * their mind. Copied, that it was and what to do next: a button saying Link copied over a line saying what next said
- * it in two places, and Send it to someone did not say it copied at all, so it is Copy link (Olly, 11 December 2026).
+ * it in two places, and Send it to someone did not say it copied at all, so it is Copy link (11 December 2026).
  */
 export const sentWords = (how, url) => ({ copied: 'Link copied. Now paste it into an email or a message.', failed: `That did not copy. The link is ${url}` })[how] ?? '';
 

@@ -1,7 +1,7 @@
 // A thing a reel names that nobody has a picture of, shown as a picture there is: of the same
 // thing under another name, or of a thing close enough to stand in for it under its own label.
 //
-// Nothing is drawn while a visitor waits (Olly, 16 Dec 2026): a thing the bank lacks is a
+// Nothing is drawn while a visitor waits (16 Dec 2026): a thing the bank lacks is a
 // picture there is only where that picture is a fair one of it, else a plain card with its
 // label, and it goes on the list of pictures wanted (wanted.mjs). Often the bank has the very
 // thing under another name: "flying bee" is the bee, "flu jab syringe" the syringe, "brown

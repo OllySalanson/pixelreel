@@ -121,7 +121,7 @@ that was meant (`addressMeant` in `service/site.mjs`: `/r/<id>.` to `/r/<id>`, `
 nothing: an address that is not near one of the site's own gets the usual "Nothing here",
 and anything else under `/r/` gets "No reel here", which says the link may not be right.
 
-Search engines are asked to keep out (`noindex`, and `/robots.txt`) until Olly chooses to
+Search engines are asked to keep out (`noindex`, and `/robots.txt`) until it is chosen to
 have the website listed. Pixel Reel is open to everyone; `PIXELREEL_LISTED=1` lets them list it. Reels are never
 listed: every `/r/` answer says `noindex`.
 
@@ -1143,8 +1143,8 @@ share sheet. Not tried on a real phone.
 
 ### Version 49
 
-Olly, of the make page: "it's just not an intuitive form, is it?" People should "just know
-how to use it by looking at it". So it was looked at as someone who has never seen it, on a
+The make page did not read as an intuitive form. People should know how to use it by
+looking at it. So it was looked at as someone who has never seen it, on a
 phone and on a laptop, and counted.
 
 What was wrong. The box was one thin line under "What do you want explained?", which does
@@ -1675,19 +1675,19 @@ says all well at all 27 settings on the home page and the make page, and
 - `scripts/site-press.js` now presses Sound twice on the first player in a page, and says
   so if the words, their size or anything on the page moved.
 
-Found by Olly. Before the change, at 1280 wide the words went from 22 to 19 pixels and the
+Found by hand. Before the change, at 1280 wide the words went from 22 to 19 pixels and the
 player's buttons dropped 22 pixels; on a phone 390 wide the buttons under the player moved
 too. `site-press.js` caught it, and says all well since.
 
 
 ### Version 76
 
-- **The comfort box reads Aa**, a capital A and a small a, as Olly asked in a note on the
+- **The comfort box reads Aa**, a capital A and a small a, as asked in a note on the
   home page. It read AA.
 
 ### Version 77
 
-- **My notes, beside every shared reel.** Olly asked for it on 25 November 2026: the
+- **My notes, beside every shared reel.** Asked for on 25 November 2026: the
   player as it is, at the size it is, with a panel joined to its right (under it on a
   phone) for writing down questions while watching. Typed, or said aloud with Speak, the
   words appearing in the box as they are heard. Each note has an X, which asks "Remove
@@ -1715,7 +1715,7 @@ notes: it answered each.
 
 ### Version 78
 
-- **Speak works in Brave and Firefox.** Olly uses Brave, where the button did not show,
+- **Speak works in Brave and Firefox.** In Brave the button did not show,
   because Brave's speech recognition has nothing behind it. There, and in Firefox, the
   page now records what is said and the service writes it down with a small Whisper model
   of its own (docs/service.md, "Hearing what is said"). The words appear in the box a
@@ -1759,9 +1759,9 @@ spacings; that form is being replaced.
 
 ### Version 81
 
-- **Make a pixel reel is a reel now, not a form.** Olly asked for it on 25 November 2026:
-  "instead of this old school form, ... it will just open a pixel reel and that pixel reel
-  will be how to make a pixel reel." The make page plays "How to make a pixel reel", with
+- **Make a pixel reel is a reel now, not a form.** Asked for on 25 November 2026: in
+  place of an old-style form, the page opens a pixel reel, and that reel is how to make a
+  pixel reel. The make page plays "How to make a pixel reel", with
   My notes beside it, as on every reel's page. Peter says what to do (type, press Speak, paste
   a link, a meeting's transcript or a question, then press Make my next reel), and the
   visitor does it in the panel beside him.
@@ -1786,7 +1786,7 @@ the bar across the top, which Version 80 mends.
 
 ### Version 82
 
-The bar across the top, as Olly asked on 25 November 2026, to send people to making reels here:
+The bar across the top, as asked on 25 November 2026, to send people to making reels here:
 
 - **How it works, Examples, Questions, Your reels**, then a big gold **Make a pixel reel
   now** (a full-size button now, not a small one), which opens the reel about making one.
@@ -1827,9 +1827,9 @@ new lines came back from speech-to-text word for word but for sound-alikes ("ree
 
 ### Version 84
 
-My notes as one simple box, as Olly asked on 26 November 2026: "It should just be a
-paperclip for adding things ... Because we're using these big buttons, it's difficult how to
-lay out ... we just need a really simple as possible, streamlined as possible."
+My notes as one simple box, as asked on 26 November 2026: a paperclip for adding things,
+and nothing else that the big buttons make hard to lay out, as simple and streamlined as
+possible.
 
 - **What went wrong.** On the make page, "PDF or photo" made a reel the moment a photo was
   chosen: the page went off to a new reel nobody had asked for, with no chance to say what
@@ -1903,7 +1903,7 @@ they were not checked by speech-to-text this time.
 - **The make page's microphone in Brave and Firefox.** Beside a reel, the page is told
   whether the service can write down what is said, which is how those two browsers hear a
   note. The make page was never told, so there My notes had no microphone at all in Brave,
-  which is Olly's browser. Found by reading the live page after Version 84 went out; it
+  a browser people use. Found by reading the live page after Version 84 went out; it
   had been so since the make page was given My notes (Version 81).
 
 ### Version 87
@@ -4721,7 +4721,7 @@ they were not checked by speech-to-text this time.
 
 ### Version 239
 
-- **A reel's picture moves only while the reel plays.** Olly asked on 9 December 2026 for the
+- **A reel's picture moves only while the reel plays.** Asked on 9 December 2026 for the
   picture to stop when the reel does: before Play, the player looped through its scene, and
   again when paused at a scene's start (Back or Next pressed while paused), as if it were
   playing, the title scene's hills drifting and the letter swaying under a Play still to be
@@ -5142,7 +5142,7 @@ they were not checked by speech-to-text this time.
   breaks a promise the site makes"). Now, held still, a playing reel shows each scene's
   finished picture, as it does before Play and as its scenes on one page do, and changes only
   from one scene to the next, as Peter's voice moves on. The same in the player on one page
-  (`src/main.js`, in a chat and the skill), which asks only the device. As Olly has it for
+  (`src/main.js`, in a chat and the skill), which asks only the device. As it is for
   everyone, pictures move only while a reel plays (Version 239); for those who ask for less
   motion, not then either. The video keeps its moving pictures, as it has no setting to ask. Sampled every half second for six seconds after Play, on the home page and in the
   player on one page, with Reduce motion on, with Still chosen, and with neither: held still, 12
@@ -6250,8 +6250,8 @@ they were not checked by speech-to-text this time.
 
 ### Version 316
 
-- **Copy link and Save, in Olly's words.** Under a reel, Send it to someone did not say what
-  it did, and Keep it on this computer was a puzzle (Olly, 11 December 2026). Now every Send
+- **Copy link and Save, in plainer words.** Under a reel, Send it to someone did not say what
+  it did, and Keep it on this computer was a puzzle (11 December 2026). Now every Send
   it to someone, under a reel, at its end, on an example's page and in the player over the
   home page, is **Copy link**, and copies the link, on a phone too, where it handed the link to
   the phone's own way of sending; the button keeps its words, and "Link copied. Now paste it
@@ -6371,7 +6371,7 @@ they were not checked by speech-to-text this time.
 
 - **Share video sends the reel itself, so it plays inside the chat.** A reel's link sent in
   WhatsApp shows only its picture, and whoever is sent it has to leave the chat to watch
-  (Olly, 11 Dec 2026: "they can just watch it within Telegram like how YouTube shorts").
+  (11 Dec 2026: a video can be watched within the chat, as short videos are).
   Under every made reel there is now Share video, gold, over Copy link on a phone: it hands
   the reel's MP4, with Peter's voice, named after the reel, to the phone's own way of
   sending things, so it can go to WhatsApp, Telegram or anything else and play there. The
@@ -6481,9 +6481,8 @@ they were not checked by speech-to-text this time.
 
 - **Drawing: Low, Medium or High, beside My notes.** A reel that needs a picture nobody has
   drawn yet gets it drawn while Peter records ([the picture bank](../bank.md)). How much is
-  now the visitor's choice (Olly, 11 Dec 2026: "a drawing effort toggle on the chat box,
-  which could be just low, medium, high, and then the higher they have it, the longer it
-  takes"). It is one line between the line to write in and the one button: its name, then
+  now the visitor's choice (11 Dec 2026: a drawing effort choice on the chat box, low,
+  medium or high, the higher the longer it takes). It is one line between the line to write in and the one button: its name, then
   the three side by side in a quiet frame like the things to try have. The one chosen is
   cream with dark letters, not a block of gold, which in this box is the button that makes
   the reel. Medium is chosen until another is, and the choice is kept on the device, the same
@@ -6662,8 +6661,7 @@ they were not checked by speech-to-text this time.
   The home page's reels about each part of it, and Watch this whole page, play in the theatre,
   a reel laid over the page. Its own way to make one, Want one of your own? and Make a pixel
   reel, sits under the player, so a full screen leaves it out, and the reel ended on Play again
-  alone (Olly, 11 December 2026: "There should also below that ... a make your own now
-  button"). Now, as it ends, Make your own now stands under Play again on its last picture,
+  alone (11 December 2026: a Make your own now button belongs under it too). Now, as it ends, Make your own now stands under Play again on its last picture,
   the two together in its middle, beside the page and in a full screen alike; pressed in a full
   screen, it leaves it and goes to the make page. Where the two will not fit in the picture
   (the biggest letters, spaced widest, on a 320 phone, beside the page) it is not shown, and
@@ -6679,12 +6677,12 @@ they were not checked by speech-to-text this time.
 ### Version 336
 
 - **One box, as in a chat: Enter makes the reel, a link shows as one line, and a thing to try
-  fills the box.** The first step of the site flow report's Direction A, One box, which Olly
-  chose on 11 December 2026 ("do all your picks for pixel reel"). My notes was a list: each
+  fills the box.** The first step of the site flow report's Direction A, One box, chosen
+  on 11 December 2026 with the report's other picks. My notes was a list: each
   note was saved with Enter or an arrow key, one at a time, and a button under the panel,
   Make my reel, made the reel from the list. Someone who typed a question and pressed Enter
   saved a note and was left waiting for something to happen; a long link pasted in broke
-  over eight lines of letters, slashes and tracking codes (Olly: it "comes out all weird").
+  over eight lines of letters, slashes and tracking codes, and came out unreadable.
   Now the panel is one box in one frame, called Make a reel on the make page and Ask more
   beside a reel: what was given with it over the line, the line, and under it the
   paperclip, the microphone and Make it. Enter makes the reel (Shift and Enter starts a new
@@ -6693,8 +6691,8 @@ they were not checked by speech-to-text this time.
   line under it then says A question about it. A thing to try puts its words in the box and
   ticks itself; Make it makes it, and a second press takes it out. On a phone the things to
   try stand under the box and go, with their room, once anything is in it. Drawing, Low,
-  Medium or High, stays under the box: the report said to take it away, but Olly asked for
-  a drawing choice on the chat box the same day (Version 327). The make page's reel, the
+  Medium or High, stays under the box: the report said to take it away, but a drawing
+  choice was asked for on the chat box the same day (Version 327). The make page's reel, the
   home page's reel about making one, and How it works call it the box and Make it, and were
   recorded again. Looked at in Chromium at 390 by 844, 320 by 700, 1280 by 800 and 1366 by
   650: `scripts/site-fit.js` (all 27 settings) and `scripts/site-press.js` on the make page
@@ -6708,7 +6706,7 @@ they were not checked by speech-to-text this time.
 
 - **The home page rebuilt: the box alone on its first screen, one reel to watch under it,
   and How it works for the rest.** The second step of the site flow report's Direction A,
-  One box, which Olly chose on 11 December 2026. The home page had fourteen parts, and its
+  One box, chosen on 11 December 2026. The home page had fourteen parts, and its
   first screen four things to press besides the bar: Make a pixel reel now, Add Pixel Reel to
   Claude, Watch this whole page and the intro reel's Play, under a tag saying By invitation.
   The way to make a reel was a page of its own, `/make`. Now the first screen is "Watch it.
@@ -6786,7 +6784,7 @@ they were not checked by speech-to-text this time.
   the reel they were sent, and stays theirs if that reel goes. Who is looking only the device
   knows (it has the reel's key), so `boot.js` says it before the page is drawn and `site.css`
   shows the one. Make another reel is gone from under the reel, as one way on is at its end.
-  Copy link stays Copy link (Olly, 11 December 2026: Send it to someone did not say it copied),
+  Copy link stays Copy link (11 December 2026: Send it to someone did not say it copied),
   until the share (the fifth step) gives it a share sheet. Watch it again, wherever it was
   left, is Play again. Looked at in Chromium at 390 by 844, 320 by 700, 1280 by 800, 1366 by
   650 (the biggest OpenDyslexic, spaced widest, and with a link in the box), as maker and as
@@ -6836,7 +6834,7 @@ they were not checked by speech-to-text this time.
 
 - **The colours: a morning for the top of the home page and round a reel, night kept inside the
   player.** The seventh step of the site flow report's Direction A, and its third question,
-  which Olly answered morning. The top of the home page was night, with dawn coming up behind
+  which was answered morning. The top of the home page was night, with dawn coming up behind
   the hills, and so was the band round a reel on its own page. Now, on every paper but Dark,
   both are a morning: a plain blue sky behind the words (`--sky`), paler towards green hills
   with a cottage with a red roof and white smoke, clouds and a sun wherever they stand clear of
@@ -6867,7 +6865,7 @@ they were not checked by speech-to-text this time.
 ### Version 342
 
 - **The bar across the top on the morning's sky.** Version 341 left the bar night over the
-  new morning; Olly chose the site flow report's mock-up, where the bar and the top of the home
+  new morning; the site flow report's mock-up was chosen, where the bar and the top of the home
   page are one sky. Now, on every paper but Dark, the bar is the morning's blue (`--bar` and the
   rest, named once, in `site.css`), with no line under it, so its sky runs on into the top of
   the home page and the band round a reel. Its name and links are ink, the page someone is on
@@ -6905,7 +6903,7 @@ they were not checked by speech-to-text this time.
   leaves the box, and the box says "That link did not work. Try words instead." with Ready
   now under it, once. The day's 30 can be raised for the days an advert runs
   (`PIXELREEL_CAMPAIGN_DAYS`, `PIXELREEL_CAMPAIGN_TRIES_PER_DAY`; docs/service.md, "When the
-  day is full, and campaign days"); nothing changes until Olly sets them. Looked at in
+  day is full, and campaign days"); nothing changes until they are set. Looked at in
   Chromium at 390 by 844, 320 by 700 and 1280 by 800, full, from `/#ready`, beside a reel and
   with a link that did not work: `scripts/site-fit.js` (all 27 settings) and
   `scripts/site-press.js` all well.
@@ -7016,7 +7014,7 @@ they were not checked by speech-to-text this time.
   it still does for anyone at the page: pressed, scrolled or typed in during the last 20
   seconds, or coming back to its tab. Otherwise it says "Your reel is ready. Press Play to
   watch it.", the tab says Ready, and two quiet notes going up say so, heard only where the
-  reel's own sound would have been (`site/js/watch.js`). Olly's call. Looked at on the flow
+  reel's own sound would have been (`site/js/watch.js`). A product call. Looked at on the flow
   stand at 1280 by 800 and 390 by 844, Make it pressed and the page left alone, and with a key
   pressed every five seconds (it played by itself, with no chime); `scripts/site-fit.js` (all
   27 settings) and `scripts/site-press.js` all well on the reel's page at both sizes.
@@ -7064,8 +7062,8 @@ they were not checked by speech-to-text this time.
 
 ### Version 352
 
-- **Other things to try, at the end of Try one's row.** Olly, 12 Dec 2026, on pixelreel.pro:
-  a refresh button on the same row as Try one, at its right, that swaps the four for others.
+- **Other things to try, at the end of Try one's row.** Asked for on 12 Dec 2026, on
+  pixelreel.pro: a refresh button on the same row as Try one, at its right, that swaps the four for others.
   It is an arrow round, drawn as the box's X is (`NOTE_KEYS.turn` in `service/site.mjs`),
   named "Show others" and with no words beside it. A press puts the ones on the screen at the
   end of the list and brings up the next (`othersFirst` in `site/js/notes.js`): with eight to
@@ -7087,7 +7085,7 @@ they were not checked by speech-to-text this time.
 - **How it works explains itself as a pixel reel again.** The old home page had "Watch this
   whole page", a run of reels one for each part, played in the theatre over the page; it went
   with those parts when the home page became the box (Version 337), and most of their reels
-  with it. Olly asked for it back on How it works (12 Dec 2026). Under the page's heading,
+  with it. It was asked for back on How it works (12 Dec 2026). Under the page's heading,
   "Explain this page as a pixel reel" opens the theatre ("This page, as a reel") and plays
   the reel of the three steps the page shows (`site-how-here`, or `site-how` where reels are
   not made here), then `site-how-more`, ten scenes of the rest in the page's order (what it
@@ -7181,7 +7179,7 @@ they were not checked by speech-to-text this time.
 
 - **Nowhere says "By invitation" now.** The press kit's "Where it is now" said "Early days. By
   invitation, for now.", and someone planning from it took Pixel Reel to be closed. Pixel Reel is
-  open to everyone, so it says "Early days. Open to everyone." (Olly, 13 Dec 2026), and a test
+  open to everyone, so it says "Early days. Open to everyone." (13 Dec 2026), and a test
   keeps every page from saying anything of an invitation. Whether search engines may list the
   website is a separate call and has not changed: `PIXELREEL_LISTED` is still off.
 
@@ -7191,8 +7189,8 @@ they were not checked by speech-to-text this time.
 
 ### Version 358
 
-- **Reels are no longer deleted after 30 days** (Olly, 13 Dec 2026: "I don't see why we're
-  deleting things after 30 days"). A reel stays until whoever made it deletes it, under Your
+- **Reels are no longer deleted after 30 days** (13 Dec 2026: there was no reason to delete
+  them after 30 days). A reel stays until whoever made it deletes it, under Your
   reels or by asking Claude. Every word of the 30 days is gone: under the box the third
   promise is now "Delete any time" with the bin (Free, No sign-up, Delete any time; it wraps
   to a second row on a 390 phone exactly as "Gone in 30 days" did); under a made reel "It is
@@ -7382,9 +7380,9 @@ they were not checked by speech-to-text this time.
 - **While a reel is made, the wait says what is being done: "Pixel Reel is adding the
   voice".** The line under the picture named a reader nobody had met: "Peter is reading it
   aloud. Not long now." All three visitors walked on 15 December 2026 stopped at it ("who is
-  Peter?"), and Olly chose no name. "Our storyteller is reading it aloud." was tried first,
+  Peter?"), and no name was chosen. "Our storyteller is reading it aloud." was tried first,
   and a fresh marker took it for a real person reading their text into a microphone (3 of
-  5). Olly asked for words that say the reel's recorded voice is being made, and three were
+  5). Words were asked for that say the reel's recorded voice is being made, and three were
   put to fresh markers who had seen none of it: "Recording the voice" brought the microphone
   back (3), "Adding the voice: scene 2 of 6." left them asking whether they had to (3), and
   "Pixel Reel is adding the voice: scene 2 of 6. Not long now." said the site was doing it,
@@ -7418,8 +7416,8 @@ they were not checked by speech-to-text this time.
 - **The steps while a reel is made read as progress: words under them, a line through them,
   ticks and teal once done, and Voice with a speaker.** Under the picture of a reel being
   made, the steps light up in turn (Version 338), and the third was "Record" with a
-  microphone, read as "record yourself" with the box's own microphone just under it. Olly
-  chose "Voice", and a speaker: a cone and two waves, drawn to the same ten by ten grid and
+  microphone, read as "record yourself" with the box's own microphone just under it.
+  "Voice" was chosen, and a speaker: a cone and two waves, drawn to the same ten by ten grid and
   weight as the others, and unlike anything the box has (`STEPS` in `site/js/reels.js`,
   `STEP_ICONS` in `service/site.mjs`). On a 390 phone the row was pictures alone, and a
   fresh marker took it for a toolbar, the speaker for a volume key (2 of 5); with words only
@@ -7455,7 +7453,7 @@ they were not checked by speech-to-text this time.
 
 - **On a computer, a reel plays quietly beside the box.** The first screen was the box alone
   (Version 337), and all three visitors walked on 15 December 2026 said it showed no reel:
-  nothing on it said what comes back. Olly chose a small example beside the box on a
+  nothing on it said what comes back. A small example beside the box was chosen on a
   computer, playing with no sound, and the box alone on a phone. It is the pension letter's
   poster (`{{peek:pension-letter}}`, `peekHtml` in `service/site.mjs`), an example the site
   has, whose reel the page already asks for first, so it costs nothing and fetches nothing
@@ -7486,10 +7484,9 @@ they were not checked by speech-to-text this time.
 
 - **Aa says what it opens: Easier reading, on the button and the dialog alike.** The key at
   the right of the bar was Aa alone, and none of the three visitors walked on 15 December
-  2026 knew what it did; one took it for a font picker. Olly first chose its dialog's own
-  words, Make it comfy, and Comfy on a narrow phone; a fresh marker found Make it comfy
-  vague and Comfy alone meaningless (3 of 5). Olly asked for Easier reading and one other to
-  be tried (the dialog changes letters, colours and spacing, so "Text size" would undersell
+  2026 knew what it did; one took it for a font picker. Its dialog's own words came first, Make it comfy, and Comfy on a narrow phone; a fresh marker found Make it comfy
+  vague and Comfy alone meaningless (3 of 5). Easier reading and one other were then
+  tried (the dialog changes letters, colours and spacing, so "Text size" would undersell
   it), and fresh markers gave Easier reading 5 and Reading help 3. Now the button says Aa
   Easier reading, and the dialog's title and the menu's row say the same. Where there is
   less room its two words stand one over the other beside the Aa, as wide as Comfy was, and
@@ -7935,7 +7932,7 @@ they were not checked by speech-to-text this time.
 
 ### Version 387
 
-- **The picture bank, for anyone to look through.** Olly wanted a page of every picture a reel
+- **The picture bank, for anyone to look through.** A page of every picture a reel
   can use, linked from the foot of every page (16 Dec 2026). `/bank` shows the 2,051 drawn so
   far, group by group under names a visitor reads ("Birds, bugs and sea life", "Food and
   drink"), each on the pale card the bank's pictures are drawn for, three screen pixels to one,
@@ -7947,7 +7944,7 @@ they were not checked by speech-to-text this time.
   and spacing chosen (in OpenDyslexic a name stood past its tile at 22 of the 27 settings), and
   three go across a phone of 375 pixels or more. The foot gained Picture bank, and How it works
   and Examples beside it, so its links still make whole rows of three. A way to send in pixel
-  art waits for accounts (Olly, 16 Dec 2026).
+  art waits for accounts (16 Dec 2026).
 
 | The foot of a page: before (left two: a 390 x 844 phone, a 1280 x 800 computer) and now (right two: the same sizes). |
 | --- |
@@ -8005,7 +8002,7 @@ they were not checked by speech-to-text this time.
 ### Version 390
 
 - **Put it on my website.** Aisha made a reel and wanted it on her own website (flow round, 16
-  Dec 2026), and Olly wanted that too. Under a made reel, beside Send it, a paper button, Put it
+  Dec 2026), and it was wanted too. Under a made reel, beside Send it, a paper button, Put it
   on my website, copies at one press a line to paste into any web page, and opens a panel from
   the side, as Send it's does: Code copied, what to do with it ("Paste it into your web page,
   where the reel should go"), the line itself in a box that selects it whole, and Copy it again.
@@ -8052,9 +8049,9 @@ they were not checked by speech-to-text this time.
 ### Version 392
 
 - **Words that say what a press does, no choice of how much is drawn, and the example over the
-  box on a phone.** Olly's calls on the flow round of 16 Dec 2026 ("the mobile can get its
-  cartoon beside the box and yeah, do the small word changes", then "surely, we just have one
-  standard way of doing it"):
+  box on a phone.** The calls on the flow round of 16 Dec 2026 (on a phone the example
+  goes with the box, the small word changes are made, and there is one standard way of
+  drawing):
   - **Turn sound off, Turn sound on.** "Sound on" was read as a state by some and as a button
     by others. The key now says what a press does, after a small speaker, crossed out while the
     sound is off (`SOUND_WORDS` and `SOUND_ICONS` in `service/site.mjs`, and the one-page
@@ -8067,7 +8064,7 @@ they were not checked by speech-to-text this time.
   - **No Drawing: Low, Medium, High.** It had fresh markers ask what was drawn, and whether
     High cost more, and all five visitors of the usability test of 12 Dec 2026 stopped on it.
     Renaming it Pictures, Quick, Normal and Best, with a line saying what the one chosen did,
-    was tried first; then Olly took the choice away. With the picture bank, and the blind test
+    was tried first; then the choice was taken away. With the picture bank, and the blind test
     of how to draw, every reel is drawn one way (`DRAW` in `service/drawer.mjs`, Medium as it
     was), and every picture somebody knows is kept for the next reel, which High's never were.
     The box beside a reel is a line shorter, its remakes straight under it.
@@ -8107,7 +8104,7 @@ they were not checked by speech-to-text this time.
 
 - **One Send it at a reel's end on a phone.** At a reel's end on a phone, whoever made it saw two
   gold Send its at once: one on the end over the picture, one big under the reel, which a picky
-  judge called the one thing at the end (flow round 1216d, Dev). Olly's pick: on a phone, the
+  judge called the one thing at the end (flow round 1216d, Dev). The pick made: on a phone, the
   end has no Send it of its own, and the big one under the reel stays. As the reel ends, the
   page measures where that one is: where its words are whole on the screen, the end leaves Send
   it to it, and says That is your reel over Make another; where it is not (bigger letters, a
@@ -8137,7 +8134,7 @@ they were not checked by speech-to-text this time.
 - **"Your answer:" at the end of a question's reel.** A made reel's end says, under its last
   picture, what it taught, then, quieter, what it was made from: "Air bounces blue light the
   most. From your question." A fresh marker took "From your question." for a label left over
-  (flow round 1216d). Olly's pick: a question's reel now says what it taught as its answer,
+  (flow round 1216d). The pick made: a question's reel now says what it taught as its answer,
   "Your answer:" in front of it, quieter, and no "From your question." after it; whoever was
   sent the reel, who did not ask it, sees "The answer:" (`endOf` in `site/js/reels.js`,
   `fitEnd` in `site/js/player.js`). A reel made from a document, a picture, some writing or a
@@ -8227,7 +8224,7 @@ they were not checked by speech-to-text this time.
   too. Marked by a fresh marker with the same brief as before: Polish 3 to 4 for Rachel (the
   cut headline gone), 3 for Mia (now for the reel's own page); Next step still 2 for both. What
   would raise it (a reel that is ready played from the reel's page, unrelated or not, or word
-  when reels are back) goes to Olly. `scripts/site-fit.js` all well at 320, 390, 1280 and
+  when reels are back) is a product call. `scripts/site-fit.js` all well at 320, 390, 1280 and
   1366 by 650 at `/#paused`, all 27 settings; `scripts/site-press.js` all well.
 
 | Back on the home page from a reel that could not be made with no credit, on a 390 x 844 phone: before (left) and now (right). |
@@ -8293,7 +8290,7 @@ they were not checked by speech-to-text this time.
   1216f asked whether Make it was broken before anything was typed: off, it was drawn in the
   box's tint with a grey edge, the only grey outline on the page and the same beige as the
   things to try ("Make it's grey, is it broken?"). Gold still means it can make a reel now
-  (firstmate's call on that round's question 2), so with nothing in the box Make it is now a
+  (the call on that round's question 2), so with nothing in the box Make it is now a
   cream key framed in ink, and on the home page the line itself is lit, framed in gold, until
   it is pressed into; with the first letter the gold is Make it's (`is-empty` in
   `site/js/notes.js`). The line keeps the room its gold needs whether lit or not, so nothing
@@ -8343,8 +8340,8 @@ they were not checked by speech-to-text this time.
 
 ### Version 402
 
-- **The microphone answers the press at once, in Brave and Firefox too.** Olly, in Brave:
-  "the record audio button's a bit laggy... it might confuse people". There the page records
+- **The microphone answers the press at once, in Brave and Firefox too.** In Brave the
+  record button felt slow to answer, which could confuse people. There the page records
   what is said and the service writes it down (`site/js/hearing.js`, `POST /hear`). Timed
   with a fake microphone in Brave's way of working, on the live site: pressed, the key was
   drawn off (faded, as if switched off) until the microphone opened; the first words came
@@ -8376,7 +8373,7 @@ they were not checked by speech-to-text this time.
   the bar shows the country reels are made for, a globe and its short name (UK, US,
   Scotland), and opens Your country: a list of every country to find by a few letters, with
   England, Scotland, Wales and Northern Ireland under the United Kingdom, and Anywhere at its
-  top (Olly, 16 Dec 2026). Until one is chosen the device guesses from its time zone, then
+  top (16 Dec 2026). Until one is chosen the device guesses from its time zone, then
   its language (`site/js/place.js`), and nothing is asked of anyone. The choice is kept on
   the device and goes with each reel made (docs/service.md, "Told what day it is, and where
   the visitor is"). In the menu its row says Your country with the name under it, smaller:
@@ -8414,7 +8411,7 @@ chosen. Not on a real phone.
 ### Version 404
 
 - **Your country says one thing.** Its lead is "Reels answer for where you are." alone: "It
-  is kept on this device, and goes only with a reel you make." went (Olly, 16 Dec 2026), and
+  is kept on this device, and goes only with a reel you make." went (16 Dec 2026), and
   was no longer the whole truth, as the country a reel answered for is now kept with it
   (docs/service.md, "What it keeps, and for how long"; the privacy page says so).
 
@@ -8424,7 +8421,7 @@ chosen. Not on a real phone.
 
 ### Version 405
 
-The Your country key did nothing for a visitor who had been to the site before (Olly, in
+The Your country key did nothing for a visitor who had been to the site before (seen in
 Brave, the evening Version 403 went live): only the globe, no name, and a press opened
 nothing, until a forced reload. The service had told browsers to keep its scripts and styles
 for an hour and its pages for five minutes. From five minutes to an hour after a deploy, a
@@ -8451,10 +8448,10 @@ the panel opens, on a 1280 x 800 laptop and a 390 x 780 phone. Not on a real pho
 
 ### Version 406
 
-A reel answered for the UK after Olly had chosen Spain in Your country (16 Dec 2026). He
+A reel answered for the UK after Spain had been chosen in Your country (16 Dec 2026). It was
 asked from a page whose scripts were from before Your country (the cached copy Version 405
-mends, or a tab left open across the deploy), which said nothing of where he was, and the
-service guessed the UK from his browser's languages.
+mends, or a tab left open across the deploy), which said nothing of where the visitor was, and
+the service guessed the UK from the browser's languages.
 
 - **A page that says nothing of where is asked to reload.** The website's page always sends
   the country chosen, so the service now answers one that sends none with "Pixel Reel has

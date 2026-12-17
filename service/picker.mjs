@@ -1,10 +1,10 @@
 // A thing a reel names that nobody has a picture of: the pictures there are that might stand
 // in for it, by what it means, for the look (match.mjs) to judge.
 //
-// Nothing is drawn while a visitor waits (Olly, 16 Dec 2026): a thing the bank lacks is shown
+// Nothing is drawn while a visitor waits (16 Dec 2026): a thing the bank lacks is shown
 // as a picture there is, under its own label, only where that picture is a fair one of it (a
 // wyvern as a dragon, a navy boat as a warship), else as a plain card with its label, and it
-// goes on the list of pictures wanted (wanted.mjs), which is drawn only when Olly says so.
+// goes on the list of pictures wanted (wanted.mjs), which is drawn only when a maintainer says so.
 //
 // The free step (shortlist in match.mjs) finds only a picture named in the thing's own words
 // ("bee" for "flying bee"). A wyvern, a tern or a navy boat shares no word with the dragon,
@@ -14,7 +14,7 @@
 // pictures that might stand in for it, the most specific first. It is cheap and quick, and
 // it need not be right: Claude Sonnet is shown its picks with what each picture shows, beside
 // the free step's, and says which, if any, is the same thing or a fair stand-in (match.mjs).
-// Haiku alone, asked for one pick in a trial on Olly's login, misled in about one stand-in in
+// Haiku alone, asked for one pick in a trial on a Claude Code login, misled in about one stand-in in
 // five (a wax tablet as a computer tablet, a crankshaft as a steam engine) and chose the
 // plain boat over the warship for a navy boat (docs/bank.md, "When the bank has no picture").
 //

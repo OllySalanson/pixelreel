@@ -19,7 +19,7 @@ person and the faceless outline too, and their own skin, hair and face stay thei
 whom it is for (`says`, in the writer's guide) and the words for them (`who`).
 
 `npm run library -- outfits` draws them as numbered pages, two people to an outfit and no names,
-and with `--look` shows those pages to Claude Sonnet on Olly's login (never the website's key),
+and with `--look` shows those pages to Claude Sonnet on a Claude Code login (never the website's key),
 which says who each person is; an outfit is known when the answer names it or one of its `who`
 words, as a bank picture is. `--only spacesuit,judge` and `--people older-woman,boy` choose
 which. On 16 Dec 2026 all 45 were known on a woman and a man, 43 on an older woman and a boy,
@@ -41,7 +41,7 @@ A blind look at one still cannot tell what is happening, so `npm run library -- 
 each in the uses the bank coverage study found most (`MOVE_LOOKS` in `scripts/library.mjs`: rain,
 snow and leaves falling, a kettle steaming, a firework and a volcano bursting, a plane and a
 rocket taking off) as a strip of four moments, on numbered pages with no labels, and with
-`--look` asks Claude Sonnet on Olly's login what is happening in each; one is known when the
+`--look` asks Claude Sonnet on a Claude Code login what is happening in each; one is known when the
 answer says one of its words. On 16 Dec 2026 all 20 were known. `--only fall,burst` chooses
 which.
 
@@ -63,10 +63,10 @@ wanted first. Whoever holds the admin key (`PIXELREEL_BOTTLE_READER`) reads it:
     curl -X POST -H "Authorization: Bearer $KEY" https://pixelreel.pro/day/send   # email it, once
 
 The key is never taken from the address, which is kept in logs. The service emails the summary
-to Olly itself each evening after 21:00 UTC once it can send email: that needs
+to the owner itself each evening after 21:00 UTC once it can send email: that needs
 `PIXELREEL_RESEND_KEY` and `PIXELREEL_BOTTLE_MAIL_FROM` (a Resend account with pixelreel.pro as
-its sending domain) and `PIXELREEL_BOTTLE_REPLY_TO`, Olly's address. None of these were set on
-26 Nov 2026, so until then firstmate fetches `/day` each evening and passes it on. The service
+its sending domain) and `PIXELREEL_BOTTLE_REPLY_TO`, the owner's address. None of these were set on
+26 Nov 2026, so until then `/day` is fetched by hand each evening and passed on. The service
 sleeps when nobody uses it, so a schedule calling `POST /day/send` is surer than its own clock.
 
 ## Every week: the sheet
@@ -76,10 +76,10 @@ sleeps when nobody uses it, so a schedule calling `POST /day/send` is surer than
    most) in the library's style. A second Claude is shown each drawing without its name and says
    what it sees; one it does not know is outlined in orange on the sheet. It writes
    `library-week.json` and `library-week.html`. About 4 US cents a drawing.
-3. Open the sheet in Brave for Olly. He says yes, or gives the names to leave out or draw again.
+3. Open the sheet in a browser for the owner, who says yes, or gives the names to leave out or draw again.
 4. `npm run library -- add library-week.json --skip violin` writes the drawings said yes to into
    `src/library.js`. Then `npm run skill`, the tests, a pull request, and a deploy: the next reels
    can use them, and Claude is told of them by the guide, which is built from the library.
 
 `--names "a,b"` draws names given by hand instead, such as something drawn well for one of
-firstmate's own reels.
+the project's own reels.

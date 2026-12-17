@@ -1,0 +1,25 @@
+A talking helper: how a speech-to-speech assistant works and what it costs
+
+A talking helper: how a speech-to-speech assistant works and what it costs
+This explains a talking helper you can speak to instead of typing. Four things: which model it uses, how it works, how it joins up with the work it reports on, and what it would cost each month.
+
+1. The model behind it
+The helper uses a speech to speech model from a large cloud provider. It came ready made with the software, rather than being picked by hand, but it is a sound choice. One model hears your voice and speaks the answer, all in one go, with no separate step to turn speech into text and back.
+
+2. The computer science bit
+Now the computer science. Your voice is sent as raw sound, sixteen thousand samples a second, sixteen bits each, one channel. It streams both ways at once, over one HTTP two connection, while you are still talking. The answer streams back the same way, so the first words arrive in about one point two seconds. That was measured six times each way.
+
+3. How the pieces join up
+Here is how the pieces join up. Your laptop records your voice and plays the answer. It sends the sound through a secure tunnel, called SSH, to a computer at home. That home computer holds the conversation with the cloud model. So your laptop never holds a cloud password. Sound and control messages share one stream, packed in small labelled frames.
+
+4. How it reaches the work
+This is how it reaches the work it reports on. The model is given two tools. The first reads the work's records, like how many jobs are running and how many decisions are waiting. By default it only sends numbers, never names. Finished work and notes are never sent at all, so no customer names reach the cloud. The second tool drops real work into an inbox, where it is picked up later. It can never change a project itself.
+
+5. What it cannot do yet
+What it cannot do yet. You hold a key to talk, there is no open microphone. Every question starts fresh, so and what about that one will not work, because it does not remember the last question. And you cannot cut in while it is talking. Those are planned for a later step.
+
+6. What it costs
+Now the money. It costs about zero point three US cents per question and answer, or about one cent a minute while you are talking. At seventy five messages on a working day, if every single one were spoken, that is about six dollars sixty a month, around five pounds. At a busy pace of about one hundred and thirty a day, every day, about twelve dollars, around nine pounds. Most people would only speak some of them, so most likely a pound or two.
+
+7. The choice
+So, the choice. Option B, the talking version, needs a cloud account with the speech model switched on, and a small install on the laptop. It is quick and cheap, but it uses the cloud's voice. Option A is short spoken answers in the helper's own recorded voice, free and on the home computer, about an hour to build. Choose A, B, or both.

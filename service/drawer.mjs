@@ -18,7 +18,7 @@ import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { replyJson } from './try.mjs';
 
 /**
- * How every reel's missing pictures are drawn: one way, chosen by nobody (Olly, 16 Dec 2026: with
+ * How every reel's missing pictures are drawn: one way, chosen by nobody (16 Dec 2026: with
  * the bank, and the blind test saying how hard to draw, there is no Low, Medium or High). How
  * hard Claude thinks over a drawing (`effort`), how many times one nobody knew is drawn again
  * (`again`), how many pictures one reel may have drawn (`most`), and how long a reel waits for
@@ -26,7 +26,7 @@ import { replyJson } from './try.mjs';
  * somebody shown it without its name or else drawn again, told what it was taken for, so a
  * picture still being checked when the wait is up keeps its card until the finished reel (an
  * ion once shown before its check was taken for "a lion", flow round 1216c). Claude Sonnet
- * thinking hard, with two more goes, drew what Olly liked best in a blind test of nine ways to
+ * thinking hard, with two more goes, drew what was liked best in a blind test of nine ways to
  * draw (the effort lab, 15 Dec 2026): more goes mattered more than more thought, and one go more
  * was too few. Every picture that is known is kept in the bank for the next reel.
  */
@@ -87,7 +87,7 @@ const ASK_BLIND = 'What is this pixel-art drawing of? Answer in four words at mo
 /**
  * What whoever looks at a drawing of a thing nobody could name from a picture alone is asked, told what it is (`{what}`):
  * asked "what is this?", a looker took a fair drawing of an ion for a coin, and the drawing made again, told so, was marked
- * worse than the first (flow round 1216d; Olly's pick).
+ * worse than the first (flow round 1216d).
  */
 const ASK_FAIR = 'Is this pixel-art drawing a fair picture of {what}? Answer yes, or no and what is wrong with it, in ten words at most, and nothing else.';
 

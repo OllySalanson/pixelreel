@@ -4,7 +4,7 @@
 // drawing comes in through the weekly sheet (docs/library.md): what reels wished for, drawn,
 // and said yes to before it goes in.
 //
-// People are drawn as who they are (Olly, 26 Nov 2026): a woman, a man, a girl, a boy, a baby,
+// People are drawn as who they are (26 Nov 2026): a woman, a man, a girl, a boy, a baby,
 // an older woman and an older man, each taking any skin and hair, and a person, an outline that
 // is anyone at all. What they wear says what they do: a doctor's coat, scrubs, a hi-vis vest, a
 // suit. Pure data: no DOM.

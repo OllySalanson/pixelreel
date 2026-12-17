@@ -1,8 +1,8 @@
 // The pictures wanted: every thing a reel named that nobody has a picture of, and every place,
-// with how many reels asked for it. Nothing is drawn while a visitor waits (Olly, 16 Dec
+// with how many reels asked for it. Nothing is drawn while a visitor waits (16 Dec
 // 2026), and nothing on this list is drawn by itself, nightly or otherwise: it is reported to
-// Olly (`npm run bank -- wanted`), with what drawing it would take, and drawn only when he
-// says so, in the bank's own way (docs/bank.md), so each picture is drawn once, known
+// a maintainer (`npm run bank -- wanted`), with what drawing it would take, and drawn only when
+// they say so, in the bank's own way (docs/bank.md), so each picture is drawn once, known
 // without its name, and is there for every reel after.
 //
 // It is one small file in the store, beside the pictures the service drew (bank/drawn) and
@@ -12,7 +12,7 @@
 export const WANTED = 'bank/wanted.json';
 
 /**
- * What drawing a name takes in a Claude Code session on Olly's Max plan, as the bank's lots
+ * What drawing a name takes in a Claude Code session, as the bank's lots
  * took in December 2026 (docs/bank.md, "The pictures wanted"): a lot of 40 to 50 names, drawn
  * by helpers, looked at blind once, the misses drawn once more and looked at again, used 1 to
  * 3 per cent of the week's use and took about half an hour to 45 minutes; about half the
@@ -63,10 +63,10 @@ export function wantedList(store, { now = () => Date.now(), log = () => {} } = {
 }
 
 /**
- * The list (readWanted) as a report for Olly, the names most asked for first: { names: [{ name,
+ * The list (readWanted) as a report for a maintainer, the names most asked for first: { names: [{ name,
  * asked, first, last, as, place }], drawn, estimate }. A name `has(name)` says has a picture
  * now (the bank's, since it was noted) is left out and counted in `drawn`. `estimate` says what
- * drawing the rest would take on his plan (DRAWING): { names, weekly: [low, high], minutes:
+ * drawing the rest would take (DRAWING): { names, weekly: [low, high], minutes:
  * [low, high], known }, places counted as things.
  */
 export function wantedReport(list, { has = () => false } = {}) {
@@ -96,7 +96,7 @@ export function wantedInWords({ names, drawn, estimate }) {
     const { weekly, minutes, known } = estimate, time = (m) => (m >= 90 ? `${Math.round(m / 6) / 10} hours` : `${m} minutes`);
     const took = minutes[0] === minutes[1] ? time(minutes[0]) : `${time(minutes[0])} to ${time(minutes[1])}`;
     lines.push('', `${names.length} pictures wanted, asked for ${names.reduce((sum, one) => sum + one.asked, 0)} times in all.`);
-    lines.push(`Drawing them all in Claude Code sessions on Olly's plan: about ${weekly[0]} to ${weekly[1]}% of a week's use, about ${took}, in lots of ${DRAWING.lot}; about ${known} of them would be known and go in at the first go.`);
+    lines.push(`Drawing them all in Claude Code sessions: about ${weekly[0]} to ${weekly[1]}% of a week's use, about ${took}, in lots of ${DRAWING.lot}; about ${known} of them would be known and go in at the first go.`);
   }
   if (drawn) lines.push(`${drawn} more ${drawn === 1 ? 'was' : 'were'} asked for and ${drawn === 1 ? 'has' : 'have'} been drawn since.`);
   return lines.join('\n');

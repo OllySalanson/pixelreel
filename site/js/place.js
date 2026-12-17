@@ -1,7 +1,7 @@
 // Where a visitor is, so that a reel answers for their own country: who issues a birth certificate, what a law says, what
 // day it is. It is guessed at no cost, from the browser's own time zone and then the languages it asks for, and shown on a
 // small button in the bar, which opens a list to choose another from (Anywhere too, for a reel that answers for everyone),
-// and the United Kingdom's four nations, whose answers often differ (Olly, 16 Dec 2026). What is chosen is kept on this
+// and the United Kingdom's four nations, whose answers often differ (16 Dec 2026). What is chosen is kept on this
 // device only, and goes with every reel asked for (placeHeaders): the service tells the writer (whenAndWhere in
 // service/writer.mjs), and reads the same code on its side to check it (isPlace) and to guess for a request that says
 // nothing (guessPlace). Nothing here touches the page until it is asked, so Node can load it.

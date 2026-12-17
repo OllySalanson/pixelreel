@@ -1150,7 +1150,7 @@ export class ReelPlayer {
    * The picture's clock: the narration's while playing, or paused part of the way through; otherwise, before
    * Play or paused at a scene's start, the scene's finished picture, still, as Easier reading's Still shows it.
    * The picture moves only while the reel plays: it looped through its scene while it waited for Play, as if
-   * it were playing (Olly, 9 Dec 2026). Held `still` (the device asks for less motion, or Still is chosen in Easier
+   * it were playing (9 Dec 2026). Held `still` (the device asks for less motion, or Still is chosen in Easier
    * reading), it is each scene's finished picture while the reel plays too, changing only from one scene to the
    * next: playing, its hills panned, its title rose and its stars twinkled for whoever had asked for none of it
    * (round 126, Priya).

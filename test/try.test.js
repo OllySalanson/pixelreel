@@ -674,9 +674,9 @@ describe('the writer', () => {
     };
     return Object.assign(get, { asked });
   };
-  const PALLET = 'https://api.github.com/repos/OllySalanson/escape-from-pallet-town-web';
-  const palletDetails = { name: 'escape-from-pallet-town-web', owner: { login: 'OllySalanson' }, html_url: 'https://github.com/OllySalanson/escape-from-pallet-town-web', description: 'A heist game in your browser.', topics: ['game', 'pixel-art'], homepage: '', language: 'JavaScript' };
-  const palletReadme = '# Escape from Pallet Town\n\nGrab the loot and leg it before the professor wakes up.';
+  const PALLET = 'https://api.github.com/repos/octo-example/heist-game';
+  const palletDetails = { name: 'heist-game', owner: { login: 'octo-example' }, html_url: 'https://github.com/octo-example/heist-game', description: 'A heist game in your browser.', topics: ['game', 'pixel-art'], homepage: '', language: 'JavaScript' };
+  const palletReadme = '# Heist Game\n\nGrab the loot and leg it before the professor wakes up.';
   /** What a page fetch that GitHub turned away looks like, as Claude's page reader gave it on 12 Dec 2026. */
   const turnedAway = (url, code = 'too_many_requests') => [
     { type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_fetch', input: { url } },
@@ -685,8 +685,8 @@ describe('the writer', () => {
   /** Claude's own words when its page fetch failed, as it wrote them that day. */
   const couldNot = '{"cannot": "I couldn\'t open that GitHub page, so I have nothing to read and explain."}';
 
-  it('makes a reel of a public GitHub repository, which Claude\'s page reader cannot open (Olly, 12 Dec 2026)', async () => {
-    const link = 'https://github.com/OllySalanson/escape-from-pallet-town-web';
+  it('makes a reel of a public GitHub repository, which Claude\'s page reader cannot open (12 Dec 2026)', async () => {
+    const link = 'https://github.com/octo-example/heist-game';
     // as Claude's API answered that day: given the page reader, it tried the page, was turned away, and gave up
     const reader = fakeClient(reply(couldNot, { content: [...turnedAway(link), { type: 'text', text: couldNot }] })), writer = fakeClient(reply(JSON.stringify(tea)));
     const client = { asked: [], beta: { messages: { stream: (request) => { client.asked.push(request); return (request.tools ? reader : writer).beta.messages.stream(request); } } } };
@@ -696,9 +696,9 @@ describe('the writer', () => {
     const request = client.asked.at(-1);
     assert.equal(request.tools, undefined, 'Claude is not sent to the page GitHub turns it away from');
     const content = request.messages[0].content;
-    assert.match(content, /-{10}\nhttps:\/\/github\.com\/OllySalanson\/escape-from-pallet-town-web\n-{10}/, 'the link is still what the visitor gave');
-    assert.match(content, /The web address https:\/\/github\.com\/OllySalanson\/escape-from-pallet-town-web is a GitHub repository\..*has been read for you/s);
-    assert.match(content, /\n-{10}\nRepository: OllySalanson\/escape-from-pallet-town-web\nDescription: A heist game in your browser\.\nTopics: game, pixel-art\nWritten mostly in: JavaScript\nREADME:\n# Escape from Pallet Town\n\nGrab the loot and leg it before the professor wakes up\.\n-{10}\n\n\(Today is /, 'its name, description and README, as its page shows them');
+    assert.match(content, /-{10}\nhttps:\/\/github\.com\/octo-example\/heist-game\n-{10}/, 'the link is still what the visitor gave');
+    assert.match(content, /The web address https:\/\/github\.com\/octo-example\/heist-game is a GitHub repository\..*has been read for you/s);
+    assert.match(content, /\n-{10}\nRepository: octo-example\/heist-game\nDescription: A heist game in your browser\.\nTopics: game, pixel-art\nWritten mostly in: JavaScript\nREADME:\n# Heist Game\n\nGrab the loot and leg it before the professor wakes up\.\n-{10}\n\n\(Today is /, 'its name, description and README, as its page shows them');
     assert.deepEqual(get.asked, [
       { url: PALLET, accept: 'application/vnd.github+json', agent: 'pixelreel' },
       { url: `${PALLET}/readme`, accept: 'application/vnd.github.raw+json', agent: 'pixelreel' }
@@ -710,17 +710,17 @@ describe('the writer', () => {
     const client = fakeClient(reply(JSON.stringify(tea)), reply(JSON.stringify(tea)), reply(JSON.stringify(tea)), reply(JSON.stringify(tea)));
     const get = fakeGitHub({ [PALLET]: palletDetails, [`${PALLET}/readme`]: palletReadme });
     const write = createWriter({ client, get });
-    await write(words('what is https://github.com/OllySalanson/escape-from-pallet-town-web?'));
+    await write(words('what is https://github.com/octo-example/heist-game?'));
     assert.equal(client.asked[0].tools, undefined);
-    assert.match(client.asked[0].messages[0].content, /^Make a pixel reel about this:\nwhat is https:\/\/github\.com\/OllySalanson\/escape-from-pallet-town-web\?\n\nThe web address https:\/\/github\.com\/OllySalanson\/escape-from-pallet-town-web is a GitHub repository/);
-    await write(words('www.github.com/OllySalanson/escape-from-pallet-town-web.git'));
-    assert.match(client.asked[1].messages[0].content, /README:\n# Escape from Pallet Town/);
+    assert.match(client.asked[0].messages[0].content, /^Make a pixel reel about this:\nwhat is https:\/\/github\.com\/octo-example\/heist-game\?\n\nThe web address https:\/\/github\.com\/octo-example\/heist-game is a GitHub repository/);
+    await write(words('www.github.com/octo-example/heist-game.git'));
+    assert.match(client.asked[1].messages[0].content, /README:\n# Heist Game/);
     // a repository and another page: the page may still be read
-    await write({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web#readme', 'https://example.com/story'] });
+    await write({ kind: 'notes', notes: ['https://github.com/octo-example/heist-game#readme', 'https://example.com/story'] });
     assert.deepEqual(client.asked[2].tools?.map((tool) => tool.type), [PAGE_READER]);
-    assert.match(client.asked[2].messages[0].content, /README:\n# Escape from Pallet Town/);
+    assert.match(client.asked[2].messages[0].content, /README:\n# Heist Game/);
     // a file on GitHub is not a repository's page: it is left to the page reader
-    await write(words('https://github.com/OllySalanson/escape-from-pallet-town-web/blob/main/game.js'));
+    await write(words('https://github.com/octo-example/heist-game/blob/main/game.js'));
     assert.deepEqual(client.asked[3].tools?.map((tool) => tool.type), [PAGE_READER]);
     assert.doesNotMatch(client.asked[3].messages[0].content, /has been read for you/);
     assert.equal(get.asked.length, 6, 'two addresses a repository, and none for the file');
@@ -729,28 +729,28 @@ describe('the writer', () => {
 
   it('says plainly, at no cost, when GitHub has no such public repository or will not answer', async () => {
     const client = fakeClient();
-    const notes = { kind: 'notes', notes: ['https://github.com/OllySalanson/a-private-one'] };
+    const notes = { kind: 'notes', notes: ['https://github.com/octo-example/a-private-one'] };
     await assert.rejects(createWriter({ client, get: fakeGitHub({}) })(notes), (err) => err instanceof TryError && err.free && err.message === NOT_THERE);
     assert.match(NOT_THERE, /private/);
     // the API is busy: the README is read from where GitHub keeps the files
-    const busy = fakeGitHub({ [PALLET]: 403, [`${PALLET}/readme`]: 403, 'https://raw.githubusercontent.com/OllySalanson/escape-from-pallet-town-web/HEAD/README.rst': 'Pallet Town\n===========' });
+    const busy = fakeGitHub({ [PALLET]: 403, [`${PALLET}/readme`]: 403, 'https://raw.githubusercontent.com/octo-example/heist-game/HEAD/README.rst': 'Heist Game\n==========' });
     const written = fakeClient(reply(JSON.stringify(tea)));
-    await createWriter({ client: written, get: busy })({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web'] });
-    assert.match(written.asked[0].messages[0].content, /-{10}\nRepository: OllySalanson\/escape-from-pallet-town-web\nREADME:\nPallet Town\n=+\n-{10}\n\n\(Today is /);
+    await createWriter({ client: written, get: busy })({ kind: 'notes', notes: ['https://github.com/octo-example/heist-game'] });
+    assert.match(written.asked[0].messages[0].content, /-{10}\nRepository: octo-example\/heist-game\nREADME:\nHeist Game\n=+\n-{10}\n\n\(Today is /);
     assert.deepEqual(busy.asked.slice(2).map(({ url }) => url.split('/HEAD/')[1]), ['README.md', 'readme.md', 'Readme.md', 'README', 'README.rst'], 'each name a README goes by, in turn');
     // and busy with no README to be had, or not there at all
-    await assert.rejects(createWriter({ client, get: fakeGitHub({ [PALLET]: 429 }) })({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web'] }), (err) => err instanceof TryError && err.free && err.message === NOT_NOW);
-    await assert.rejects(createWriter({ client, get: fakeGitHub({ [PALLET]: new TypeError('fetch failed') }) })({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web'] }), (err) => err.message === NOT_NOW);
+    await assert.rejects(createWriter({ client, get: fakeGitHub({ [PALLET]: 429 }) })({ kind: 'notes', notes: ['https://github.com/octo-example/heist-game'] }), (err) => err instanceof TryError && err.free && err.message === NOT_NOW);
+    await assert.rejects(createWriter({ client, get: fakeGitHub({ [PALLET]: new TypeError('fetch failed') }) })({ kind: 'notes', notes: ['https://github.com/octo-example/heist-game'] }), (err) => err.message === NOT_NOW);
     assert.equal(client.asked.length, 0, 'Claude was never asked, so it cost nothing');
   });
 
   it('gives Claude no more of a README than a page', async () => {
     const client = fakeClient(reply(JSON.stringify(tea)));
     const long = `# Long\n\n${'word '.repeat(20_000)}`;
-    await createWriter({ client, get: fakeGitHub({ [PALLET]: { ...palletDetails, description: null, topics: [], language: null }, [`${PALLET}/readme`]: long }) })({ kind: 'notes', notes: ['https://github.com/OllySalanson/escape-from-pallet-town-web'] });
+    await createWriter({ client, get: fakeGitHub({ [PALLET]: { ...palletDetails, description: null, topics: [], language: null }, [`${PALLET}/readme`]: long }) })({ kind: 'notes', notes: ['https://github.com/octo-example/heist-game'] });
     const readme = /README:\n([^]*)\n-{10}\n\n\(Today is /.exec(client.asked[0].messages[0].content)[1];
     assert.equal(readme.length, README_MOST);
-    assert.match(client.asked[0].messages[0].content, /Repository: OllySalanson\/escape-from-pallet-town-web\nREADME:/, 'what it lacks is left out');
+    assert.match(client.asked[0].messages[0].content, /Repository: octo-example\/heist-game\nREADME:/, 'what it lacks is left out');
   });
 
   it('says in its own plain words why a page could not be read, not the words Claude chose', async () => {
@@ -1381,9 +1381,9 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual(await made({ 'x-reel-place': 'XX' }), { way: 'website', place: 'unknown' }, 'nor is one guessed from where the request came from');
   });
 
-  // Olly chose Spain in the bar and asked how to find a lost birth certificate, and his reel was the UK's (16 Dec 2026): the
-  // page he asked from ran scripts from before Your country, which said nothing of where he was, and the service guessed
-  // the UK from his browser's languages. The choice is on the device, so only a page that sends it can be answered for it.
+  // Spain was chosen in the bar and a question asked how to find a lost birth certificate, and the reel was the UK's (16 Dec 2026): the
+  // page it was asked from ran scripts from before Your country, which said nothing of where the visitor was, and the service guessed
+  // the UK from the browser's languages. The choice is on the device, so only a page that sends it can be answered for it.
   it('asks a page of the website that says nothing of where its visitor is to reload, and guesses nothing', async () => {
     answers = [tea];
     calls.length = 0;

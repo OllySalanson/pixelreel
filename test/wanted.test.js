@@ -51,7 +51,7 @@ describe('the pictures wanted', () => {
   });
 });
 
-describe('the report for Olly', () => {
+describe('the report for a maintainer', () => {
   const list = {
     tern: { asked: 2, first: '2026-12-16', last: '2026-12-17', as: 'seagull' },
     'nectar-drop': { asked: 5, first: '2026-12-10', last: '2026-12-16' },
@@ -68,7 +68,7 @@ describe('the report for Olly', () => {
     assert.equal(estimate.names, 3);
   });
 
-  it('says what drawing them would take on Olly\'s plan, from what the bank\'s lots took', () => {
+  it('says what drawing them would take, from what the bank\'s lots took', () => {
     const many = Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`thing-${i}`, { asked: 1, last: '2026-12-17' }]));
     const { estimate } = wantedReport(many);
     assert.deepEqual(estimate, { names: 100, weekly: DRAWING.weekly.map((each) => Number((each * 100 * 100).toFixed(1))), minutes: [60, 90], known: 50 });
@@ -81,7 +81,7 @@ describe('the report for Olly', () => {
     assert.match(words, /^ {3}2 {2}tern, shown as seagull meanwhile, last asked 2026-12-17$/m);
     assert.match(words, /^ {3}2 {2}ice-rink \(a place\), a plain stage meanwhile/m);
     assert.match(words, /^3 pictures wanted, asked for 9 times in all\.$/m);
-    assert.match(words, /^Drawing them all in Claude Code sessions on Olly's plan: about 0\.1 to 0\.2% of a week's use, about 5 minutes, in lots of 50; about 2 of them would be known and go in at the first go\.$/m);
+    assert.match(words, /^Drawing them all in Claude Code sessions: about 0\.1 to 0\.2% of a week's use, about 5 minutes, in lots of 50; about 2 of them would be known and go in at the first go\.$/m);
     assert.match(words, /^1 more was asked for and has been drawn since\.$/m);
     assert.equal(wantedInWords(wantedReport({})), 'Nothing is wanted: no reel has asked for a picture the bank lacks, or every one has been drawn since.');
   });

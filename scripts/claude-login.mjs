@@ -1,10 +1,10 @@
-// Claude on Olly's own Claude login, through Claude Code's command line (claude -p), never an
-// API key: for work done on his machine that the website's Claude key must not pay for, such
+// Claude on a Claude Code login of this machine's, through Claude Code's command line (claude -p), never an
+// API key: for work done on this machine that the website's Claude key must not pay for, such
 // as making the reels kept ready (scripts/ready.mjs). It stands in for the Anthropic client
 // the writer, the drawer and the critic are given, answering only the calls they make
 // (messages.create, beta.messages.create, beta.messages.stream(...).finalMessage()), with no
 // tools. Each call runs with a settings folder holding nothing but a link to the login's
-// credentials, so no skill, hook, CLAUDE.md or MCP server of his reaches it, and with
+// credentials, so no skill, hook, CLAUDE.md or MCP server of the login's own reaches it, and with
 // ANTHROPIC_API_KEY taken out of its environment. Every call is checked: Claude Code must say
 // it used no key (apiKeySource "none"), and the login's weekly use, which it reports with each
 // call, must stay under the most allowed (90% unless told), or no more calls are made.
@@ -20,8 +20,8 @@ export const WEEKLY_MOST = 0.9;
 export const loginHome = (env = process.env) => env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 
 /**
- * The login's plan, from its credentials file: { plan, tier } (such as "max" and
- * "default_claude_max_20x"), never its tokens. Null if there is no login on this machine.
+ * The login's plan, from its credentials file: { plan, tier } (such as "max" and its
+ * rate-limit tier), never its tokens. Null if there is no login on this machine.
  */
 export function loginPlan(home = loginHome()) {
   let oauth;
@@ -135,7 +135,7 @@ export function loginAsker({ settings, meter = newMeter(), weeklyMost = WEEKLY_M
     meter.keySources.add(got.keySource);
     if (got.weekly !== null) meter.weekly = got.weekly;
     log(`claude: ${stage}, ${params.model}, ${((Date.now() - started) / 1000).toFixed(0)} s, key source ${got.keySource}${got.weekly === null ? '' : `, weekly use ${Math.round(got.weekly * 100)}%`}`);
-    if (got.keySource !== 'none') meter.stopped ||= `a Claude call used an API key (key source ${got.keySource}), not Olly's login: nothing more is asked`;
+    if (got.keySource !== 'none') meter.stopped ||= `a Claude call used an API key (key source ${got.keySource}), not the login: nothing more is asked`;
     else if (got.weekly === null) meter.stopped ||= 'a Claude call did not say how much of the login\'s weekly use is used: nothing more is asked';
     else if (got.weekly >= weeklyMost) meter.stopped ||= `the login's weekly use is ${Math.round(got.weekly * 100)}%, past ${Math.round(weeklyMost * 100)}%: nothing more is asked`;
     if (got.keySource !== 'none') refuse();   // what a key answered is never used

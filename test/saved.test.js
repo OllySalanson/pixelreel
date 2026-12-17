@@ -530,7 +530,7 @@ describe('a kept reel on its page', () => {
 describe('the live service and the things to try', () => {
   it('makes none itself at a start: it says which are out of date, and hands out the ones kept as they are', async () => {
     // the website's Claude key ran out of credit with four of the eight to make again (15 Dec 2026): they are made on
-    // Olly's Claude login by npm run ready, and a start or a deploy never spends the key on them
+    // a Claude Code login by npm run ready, and a start or a deploy never spends the key on them
     const before = service('never', { made: { told: 'as it was told before' } });
     assert.equal(await before.makeReady(), 8);
     const old = JSON.parse(await before.store.get(`saved/${keyOf(TRY_ONE[0])}/entry.json`));
@@ -554,7 +554,7 @@ describe('the live service and the things to try', () => {
     assert.ok(line.includes(`(${now.server.saved.print})`));
     assert.ok(line.includes(`"${TRY_ONE[0]}" (made ${old.made.slice(0, 10)} under ${old.print})`));
     assert.ok(line.includes(`"${TRY_MORE[3]}" (none kept)`));
-    assert.match(line, /\. npm run ready -- make makes them on Olly's Claude login; until then each kept one plays as it is$/);
+    assert.match(line, /\. npm run ready -- make makes them on a Claude Code login; until then each kept one plays as it is$/);
     assert.deepEqual((await (await fetch(`${local}/version`)).json()).kept, { ready: 0, of: 8, print: now.server.saved.print });
 
     // a press of one kept under the print before is still a reel that is ready at once, the one kept before

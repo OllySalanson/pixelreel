@@ -2,7 +2,7 @@
 
 The stage draws people, places and about ninety things from the library (`src/library.js`),
 which is built into the player. That is far too few: a reel about bees had no bee to draw, so
-it drew a person with "Worker bee" written under them (Olly, 11 Dec 2026).
+it drew a person with "Worker bee" written under them (11 Dec 2026).
 
 The picture bank (`bank/`) is everything else: thousands of everyday things, each a small
 pixel picture in the library's style, with the words that find it. It is not built into the
@@ -95,16 +95,15 @@ is noted with what the bank lacked, so the lists can follow what people ask for.
 Places go in as every picture does (below), with a brief of their own (`brief --group
 places`) and one more sheet, `sheet tray.jsonl --staged`, that shows each place as a scene
 with people and things standing in it and their labels, to see that what stands on it still
-stands out. The first twenty were drawn on 16 Dec 2026 in a Claude Code session on Olly's
-subscription, each as a small program that sets its pixels, and all twenty were known
+stands out. The first twenty were drawn on 16 Dec 2026 in a Claude Code session, each as a small program that sets its pixels, and all twenty were known
 without their names.
 
 ## When the bank has no picture
 
-Nothing is drawn while a visitor waits (Olly, 16 Dec 2026). A thing the bank lacks is shown
+Nothing is drawn while a visitor waits (16 Dec 2026). A thing the bank lacks is shown
 as a picture there is only where that picture is the same thing or a fair picture of it, and
 otherwise as a plain card with its label; and it goes on the list of pictures wanted, which
-is drawn only when Olly says so (below). In three steps (`matchedIn` in `service/match.mjs`):
+is drawn only when the owner says so (below). In three steps (`matchedIn` in `service/match.mjs`):
 
 1. **Free**: the pictures there are whose name, or one of the words that find them, is made
    of words of its own name ("bee" for "flying bee", "boat" for "navy boat").
@@ -128,10 +127,10 @@ at most two calls for a reel, only for a reel that lacks a picture: about a fift
 for the pick and as much again for the look, against about 7 cents a drawing.
 
 Why both: Claude Haiku alone, asked for the one closest picture, misled with about one
-stand-in in five in a trial on Olly's login (16 Dec 2026, task pixelreel-no-draw-trial: a
+stand-in in five in a trial on a Claude Code login (16 Dec 2026: a
 wax tablet as a computer tablet, a fraction wall as a brick wall, a crankshaft as a steam
 engine, a leaf blower as an air compressor, among 18 names), and chose the plain boat over the
-warship for a navy boat. With Sonnet's look (17 Dec 2026, on Olly's login, the examples in
+warship for a navy boat. With Sonnet's look (17 Dec 2026, on a Claude Code login, the examples in
 both prompts kept apart from these names): four runs on those 18 names and the navy boat, and
 two on 20 more names chosen at random from the lists, showed no picture that misleads. Of the
 19, four to six stood in each run (the wyvern as the dragon, the tern as the seagull, the
@@ -142,7 +141,7 @@ The one stand-in that is only so-so is a nectar drop as the blue water drop. The
 careful rather than generous: an ice shelf, the big bang or a pet microchip keep their cards.
 
 Before the look could stand pictures in, it only matched the same thing. On the 1,056 reels
-the writer wrote for real questions in the coverage study (16 Dec 2026, on Olly's login, two
+the writer wrote for real questions in the coverage study (16 Dec 2026, on a Claude Code login, two
 runs), one reel in seven needed a look, and the things a reel lacked fell from 0.45 to 0.42.
 Of its 30 matches, one was arguable (a watermill for a flour mill) and none showed another
 thing. Claude Haiku, as the look, matched half as many again, but about one in six of its
@@ -162,12 +161,12 @@ same as a picture there is is not wanted.
     npm run bank -- wanted wanted.json  # or from a copy: gcloud storage cp gs://pixelreel-515501-reels/bank/wanted.json .
 
 says each name, the most asked for first, leaving out those the bank has a picture of by now,
-and what drawing them all would take in Claude Code sessions on Olly's plan: the share of a
+and what drawing them all would take in Claude Code sessions: the share of a
 week's use, the time, and about how many would be known at the first go (`DRAWING` in
 `service/wanted.mjs`, from the bank's lots of December 2026: a lot of 40 to 50 names, drawn,
 looked at blind, the misses drawn once more, used 1 to 3% of a week's use, took half an hour
 to 45 minutes, and about half went in). `--json` says the same as data. It is a report for
-Olly, through Firstmate: nothing draws the list by itself, nightly or otherwise. What he says
+the owner: nothing draws the list by itself, nightly or otherwise. What the owner says
 yes to is drawn the bank's own way (How a picture gets in, below), and each name drawn is
 there for every reel after.
 
@@ -187,7 +186,7 @@ Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, wh
    it is. If it does not name the thing (by its name, or a word the lists find it by, spelled
    either way: an "airplane wing" names the aeroplane-wing, as "jewelry" does the jewellery;
    `SPELLINGS` in `service/bank.mjs`), the drawing is made again, told what it was taken
-   for, and looked at again: twice at most. Olly liked these drawings best of nine ways to
+   for, and looked at again: twice at most. These drawings came out best of nine ways to
    draw in a blind test (the effort lab, 15 Dec 2026), where more goes mattered more than
    more thought.
    A thing on no list is also known by what the drawer said it drew, and any thing by up to
@@ -202,7 +201,7 @@ Otherwise the service draws it (`service/drawer.mjs`), on its own Claude key, wh
    unfair is made again, told what was wrong. The drawer says which kind a thing is with its
    first sound drawing (`named`), and that holds for its later goes. Asked "what is this?", a
    looker took a fair ion for a coin, and the ion drawn again, told so, was marked worse than
-   the first (flow round 1216d; Olly's pick). On Olly's login on 16 Dec 2026, an ion was drawn
+   the first (flow round 1216d). On a Claude Code login on 16 Dec 2026, an ion was drawn
    once and called fair, a red ball with a plus, where the blind look had it drawn three times,
    about 75 seconds, ending on an atom in brackets; a fresh reader, as a busy parent, marked the
    ball Clear 5 and the atom 2 in a moving cartoon. A kettle is still looked at blind.
@@ -262,7 +261,7 @@ long as the wait for Peter's first line, at about 7 US cents a picture. Nobody c
 much is drawn. A visitor once could, under the box beside a reel (Drawing: Low, Medium or
 High), and all five visitors of a usability test stopped on it, four asking whether the most
 cost money (12 Dec 2026); High drew each thing for its scene, and so kept none of them in the
-bank. With the bank, and a blind test that said how hard to draw, Olly took the choice away
+bank. With the bank, and a blind test that said how hard to draw, the choice was taken away
 (16 Dec 2026): what the library or the bank has is used, and what it lacks is drawn and kept
 for the next reel. An `effort` sent to `/try` by a page or a button from before then is
 ignored.
@@ -308,19 +307,19 @@ Every picture, whoever draws it, goes the same way:
    is taken at last leaves the file.
 
 The starter bank was drawn this way in December 2026 by Claude in Claude Code sessions, on
-Olly's Claude subscription (his ruling, 11 Dec 2026: the starter bank is not drawn on the
+a Claude subscription (the rule, 11 Dec 2026: the starter bank is not drawn on the
 website's Claude key): one session draws a group and looks at its own sheet, another is shown
 the numbered pages and says what it sees.
 
-It stopped at 1,497 pictures of the 3,482 names (firstmate, 11 Dec 2026): by then fewer than
+It stopped at 1,497 pictures of the 3,482 names (11 Dec 2026): by then fewer than
 half of the names asked for in a round came back known, so another round cost more than it
 added. 267 names are left out for good (`bank/tried.jsonl`), and the other 1,718 are drawn
 when a visitor's reel first needs one, by the service ("When the bank has no picture").
 
 On 16 Dec 2026 the lists took 2,071 more names, in three more groups (`gear`, `landmarks`,
 `myth`), and more words for 875 names they had, from a study of what a thousand real
-questions (searches, school lessons, letters and bills, the most read pages) need drawn; Olly
-chose to take them all, and to draw them most wanted first. Left out of them: 33 that are the
+questions (searches, school lessons, letters and bills, the most read pages) need drawn; all of
+them were taken, to be drawn most wanted first. Left out of them: 33 that are the
 player's own things by another name (a television is its `tv`, a speech bubble its `speech`
 icon, a bicycle its `bike`), 16 that are people or would show a person's skin (a witch, a
 mermaid), and 7 that were a listed thing again, which gave it their words. The bank finds
@@ -339,7 +338,7 @@ other names for them is a change to `fill`, not to the lists.
 ### Flags
 
 The `country-flags` group is every country's flag, made by code and drawn by nobody, so each is the
-flag exactly (Olly, 16 Dec 2026: "we definitely need all the country's flags"): every
+flag exactly (16 Dec 2026: every country's flag is needed): every
 sovereign country (the 193 members of the United Nations, its two observers, Kosovo and
 Taiwan), England, Scotland, Wales, Northern Ireland (the Ulster Banner, as flag sets and
 sport use, though it has had no official standing since 1973), the European Union and the
@@ -452,7 +451,7 @@ words, for the search, and `/bank/<group>.json`, a group's pictures, only as the
 near that group (`site/js/bank.js`). The service reads them from the bank's files once, as
 it starts serving them: a picture taken into the bank shows there once it is deployed.
 
-A way to send in pixel art comes later, with accounts (Olly, 16 Dec 2026), so the page asks
+A way to send in pixel art comes later, with accounts (16 Dec 2026), so the page asks
 for no email.
 
 ## The bank and the library

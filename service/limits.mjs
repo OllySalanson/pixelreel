@@ -105,7 +105,7 @@ const isDay = (day) => /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.par
 
 /**
  * Campaign days: days on which everyone together may make another number of reels than on
- * any other (an advert sends many people at once). `days` is what Olly set: one day
+ * any other (an advert sends many people at once). `days` is what is set: one day
  * ("2026-12-20"), days from one to another ("2026-12-20..2026-12-22"), or several of either
  * with commas between; each a day in UTC, as the day book's. `perDay` is the number for them.
  * Gives { perDay, on(ms), days }, or null where nothing is set. Throws an Error that says what

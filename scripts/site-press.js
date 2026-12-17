@@ -37,7 +37,7 @@
     }
   }
 
-  // Easier reading, from its key at the foot (Olly, 16 Dec 2026: the country took its place across the top): a choice made
+  // Easier reading, from its key at the foot (16 Dec 2026: the country took its place across the top): a choice made
   // in it is in force at once, and choosing the usual one again puts it back
   const comfort = document.getElementById('comfort'), pick = (name, value) => comfort.querySelector(`input[name="${name}"][value="${value}"]`);
   const comfy = [...document.querySelectorAll('[data-open="comfort"]')].find((key) => key.offsetWidth > 0);

@@ -73,7 +73,7 @@ npm run service
 | `PIXELREEL_DRAW` | off | Nothing is drawn while a visitor waits (16 Dec 2026): what the bank lacks goes on the list of pictures wanted (`npm run bank -- wanted`). `1` brings back the drawer as before: what the look does not match is drawn while Peter records, on the service's Claude key, and no picture stands in. See [bank.md](bank.md). |
 | `PIXELREEL_DRAW_PER_DAY` | `200` | With `PIXELREEL_DRAW=1`, how many pictures the drawer draws in a day, which bounds what it costs: about 7 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
 | `PIXELREEL_DRAW_MODEL` | `claude-sonnet-5-5` | With `PIXELREEL_DRAW=1`, the model that draws, as hard as `DRAW` in `service/drawer.mjs` says. |
-| `PIXELREEL_READY` | off (`1` in the image) | `1` has the service keep the reel of a typed question that is nobody's own for the next to ask it, and say at each start which of the home page's things to try are out of date. Those are made on Olly's Claude login with `npm run ready -- make`, never by the service; a kept one is handed out whether this is set or not. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
+| `PIXELREEL_READY` | off (`1` in the image) | `1` has the service keep the reel of a typed question that is nobody's own for the next to ask it, and say at each start which of the home page's things to try are out of date. Those are made on a Claude Code login with `npm run ready -- make`, never by the service; a kept one is handed out whether this is set or not. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
 It records one reel at a time, and carries on with any waiting after a restart. Stopping it
 (Ctrl+C) finishes the job in hand first. To put it online, see [deploy.md](deploy.md).
@@ -312,7 +312,7 @@ to offer the choice unprompted: Peter stays the narrator unless someone asks.
 
 ## Speechify's voices
 
-**Off until `PIXELREEL_SPEECHIFY_KEY` is set. Olly chose Imogen by ear (16 Dec 2026).**
+**Off until `PIXELREEL_SPEECHIFY_KEY` is set. Imogen was chosen by ear (16 Dec 2026).**
 
 With Speechify's key, Imogen (Speechify's `imogen_32`, model `simba-3.5`) reads every reel
 that nobody chose a voice for, and the choice is Benjamin, Beatrice, Hugh, Edmund, Catriona,
@@ -337,7 +337,7 @@ Peter's.
   before) gives way to Imogen. Claude is told who reads, as for any narrator.
 - **Not changed yet.** The website's own reels (How it works, Meet Peter) and the kept-ready
   things to try are still Peter's: they are recorded in the repository and in the store, and
-  remaking them is a choice for Olly.
+  remaking them is the owner's choice.
 
 ## Playing while it records
 
@@ -393,7 +393,7 @@ critic's last look at its pictures and has them timed to the voice (and, only wh
   during the last minute (`WATCHED_MS` in `site/js/watch.js`; 20 seconds until 16 Dec 2026, which asked
   a visitor who waited as told to press Play), or coming back to its tab.
   Otherwise it waits with its Play and a soft chime, played only where its sound would have
-  been, says it is ready (Olly's call after the 12 Dec 2026 usability test). Chrome lets it, as the press on the page before
+  been, says it is ready (decided after the 12 Dec 2026 usability test). Chrome lets it, as the press on the page before
   carries over (checked with Chrome's own rule and finger taps). Safari does not carry a press
   over: a press anywhere on the page while it is made lets the sound play (`player.unlock()`).
   Without either, it says "Your reel is ready. Press Play to watch it." as before. Nobody has
@@ -491,7 +491,7 @@ Someone without Claude cannot use the connector. With this on, the box at the to
 home page ([/](../site/pages/home.html), `#make`; "Make a pixel reel" in the bar and the menu
 of every page leads to it) makes the reel itself. It is not a form: it is
 [the box](#the-box) every reel's page has beside it, alone under the page's big words, as a
-chat's is (the site flow report's Direction A, which Olly chose on 11 December 2026). The old
+chat's is (the site flow report's Direction A, chosen on 11 December 2026). The old
 make page's address, `/make`, sends a visitor there (a 301, kept a day, with anything it was
 asked, such as `?shared`):
 
@@ -622,8 +622,8 @@ does not know is guessed again from the zone and `accept-language`. A page of th
 that sends no `x-reel-place` at all is running scripts from before Your country (a tab left
 open across that deploy, or a copy a browser kept), so it is answered 409, "Pixel Reel has
 changed since this page was opened. Reload the page, then ask again." (`RELOAD_SAYS` in
-`site/js/given.js`), shown in its box, and nothing is made: guessed instead, Olly's reel
-answered for the UK after he had chosen Spain in another page (16 Dec 2026). The browser button sends
+`site/js/given.js`), shown in its box, and nothing is made: guessed instead, a reel
+answered for the UK after Spain had been chosen in another page (16 Dec 2026). The browser button sends
 neither, as it promises to send only the page's address (`extension/store/listing.md`), so
 its reels go by the language its browser asks for (`en-US` is the US, `fr` nowhere). The service on Cloud
 Run is given no country of its own: a free location header there needs a load balancer,
@@ -632,7 +632,7 @@ Claude, which knows more of where they are than any guess, so `make_reel` takes 
 
 Before (16 December 2026, "What do I do if I need to find a birth certificate and I can't
 find it?" asked from the US), the reel told an American to use GOV.UK, ScotlandsPeople or
-nidirect. Now, written on Olly's login: England's names the General Register Office on
+nidirect. Now, written on a Claude Code login: England's names the General Register Office on
 GOV.UK; Scotland's any registration office there and ScotlandsPeople; the US's the vital
 records office of the state they were born in, through usa.gov; and nowhere known's the
 register office where the birth was registered, with not a word of where the visitor is. They go in the request, not in what the website tells Claude
@@ -859,8 +859,8 @@ visitor after a quiet spell still finds out on the reel's page, as nobody knows 
 The critic and the drawer, turned away the same way, let a reel go on as written, with plain
 cards where pictures were missing.
 
-**Campaign days.** One advert could use up 30 in minutes, so on the days an advert runs Olly
-may raise the day's number: `PIXELREEL_CAMPAIGN_DAYS` says which days and
+**Campaign days.** One advert could use up 30 in minutes, so on the days an advert runs the
+day's number may be raised: `PIXELREEL_CAMPAIGN_DAYS` says which days and
 `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` how many on each ([deploy.md](deploy.md#campaign-days) has the command).
 Nothing changes until both are set. Days are UTC days, as the day book's (one hour off UK
 time in summer). The day is counted as it always was, over the last 24 hours, but what was
@@ -875,7 +875,7 @@ plain card where a picture was missing.
 
 **A GitHub repository is read by the service, from GitHub's API.** GitHub answers Claude's
 page reader with "too many requests" for its own pages (github.com), so a link to a repository
-was never read: Olly pasted one on 12 Dec 2026 and was told the page could not be opened. A
+was never read: one pasted on 12 Dec 2026 was told the page could not be opened. A
 link to a repository's page (`github.com/<owner>/<name>`, with or without `.git`, `#readme` or
 a branch's `/tree/<branch>`; `repoOf` in `service/github.mjs`) is now read by the service
 before Claude is asked: its name, description, topics, website and README from
@@ -900,8 +900,8 @@ too_many_requests`).
 
 Claude cannot know today's football scores, the news, the weather or a price, so a question
 about now is looked up with Claude's own web search (`SEARCHER` in `service/writer.mjs`, run
-on Anthropic's side: the service never searches or fetches anything itself). Olly asked for
-it on 12 December 2026, having asked for today's football scores.
+on Anthropic's side: the service never searches or fetches anything itself). It was
+added on 12 December 2026, after a question about today's football scores.
 
 - **Who may search.** Only a request of words: a few words, the box's notes, or the notes left
   on a reel, with no file clipped on and no web address, which is a page to read: what is
@@ -1044,9 +1044,9 @@ Claude is still there for anyone with their own Claude. The home page has the sa
 called Make a reel. Until 11 December 2026 it was My notes, a list of notes made one at a
 time and a button under them, Make my reel (Make my next reel beside a reel).
 
-- **One box, as in the chats people already know.** Olly asked on 26 November 2026 for
-  "just a paperclip for adding things ... really simple as possible", and on 11 December
-  2026 for one box that works as a chat's does (the site flow report's Direction A). In one
+- **One box, as in the chats people already know.** The rule since 26 November 2026:
+  "just a paperclip for adding things ... really simple as possible", and since 11 December
+  2026 one box that works as a chat's does (the site flow report's Direction A). In one
   frame: what was given with it (a link, a photo, a PDF or a Word document), the line to write in, and under
   it the paperclip, the microphone and the one button with words, Make it (`notesHtml` in
   `service/site.mjs`). It is the same beside every reel and on the home page. Each key is
@@ -1059,7 +1059,7 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   as one line: its site in bold, then its page's name (the wordiest part of its address,
   `linkLook`), each cut short, with the whole address for a mouse held over it and an X to
   take it out. A long link pasted as it was broke over eight lines of letters, slashes and
-  tracking codes (Olly: it "comes out all weird"). Words written after it go with it.
+  tracking codes (it "comes out all weird"). Words written after it go with it.
 - **A photo, a PDF or a Word document.** The paperclip opens the device's own chooser (on a phone, the
   camera too). What is chosen waits over the line: a photo as a small picture of itself and
   the word Photo, a PDF or a Word document by its name. Its X takes it off at once. It is not kept when the
@@ -1179,7 +1179,7 @@ it, and nothing said is kept.
   Bottle is on (its list of sites, `bottles/sites/`), from their own address: `/hear`
   answers those with `access-control-allow-origin` and takes their `OPTIONS` preflight.
   `PIXELREEL_HEAR_FOR` adds other sites, as origins separated by commas, for a Message in a
-  Bottle service of its own whose `BOTTLE_HEAR` is `https://pixelreel.pro/hear` (Olly's
+  Bottle service of its own whose `BOTTLE_HEAR` is `https://pixelreel.pro/hear` (the
   client previews, `https://ollysalanson.com`, whose Bottle runs at ollysalanson.com/bottle).
 
 **For Message in a Bottle's Speak, on a site of its own.** Bottle cannot import from Pixel
@@ -1208,8 +1208,8 @@ Pressing one used to cost what anything typed costs: Claude wrote it and Peter r
 half a minute's wait and a few cents, the same reel for every visitor. Now
 (`service/saved.mjs`):
 
-- **Each is made once, on Olly's Claude login, never by the service**: by
-  `npm run ready -- make` on his machine (below), written by the website's own writer from
+- **Each is made once, on a Claude Code login, never by the service**: by
+  `npm run ready -- make` on a developer machine (below), written by the website's own writer from
   the one note, with the most drawing there is (High, [bank.md](bank.md)), looked at by the
   critic, recorded, and its video made. Each is kept under `saved/` in the store.
 - **A press gives the visitor a reel of their own, copied from the kept one**: their own
@@ -1240,9 +1240,9 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
 - **Never over and over.** Each run of `npm run ready -- make` makes each thing to try at most
   once, and stops once a call takes the login's week past 90%. A day's makings are counted in
   the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
-  for tomorrow (Olly, 16 Dec 2026).
+  for tomorrow (16 Dec 2026).
 
-**Making them: `npm run ready`.** Run it on Olly's machine, from a checkout of the commit live
+**Making them: `npm run ready`.** Run it on a developer machine, from a checkout of the commit live
 serves, after a deploy that changed the reel maker (the live check says so: "3 of the 8
 things to try are kept ready by this reel maker"):
 
@@ -1260,12 +1260,12 @@ npm run ready -- make "Why is the sea salty?"   # only that one
   recorded and the video made here. It needs the voice, as `npm run voices` does
   (`PIXELREEL_PYTHON`), and ffmpeg. It waits ten times as long as the service does for the
   drawings and the critic, as `claude -p` answers more slowly than the API.
-- **Every Claude call on Olly's login** (`scripts/claude-login.mjs`): `claude -p` with a
-  settings folder holding only a link to his credentials (no skill, hook, CLAUDE.md or MCP
+- **Every Claude call on the machine's Claude Code login** (`scripts/claude-login.mjs`): `claude -p` with a
+  settings folder holding only a link to the login's credentials (no skill, hook, CLAUDE.md or MCP
   server reaches it) and `ANTHROPIC_API_KEY` taken out. Before the first reel it makes one
-  small call and prints the check: `Claude: Olly's login through claude -p, key source none,
-  Max plan (default_claude_max_20x), weekly use 21% (stops at 90%)`. It stops before making
-  anything if the plan is not Max, a call used a key (any key source but `none`), or the
+  small call and prints the check: the login through claude -p, its key source (`none`), its
+  plan and the week's use so far (it stops at 90%). It stops before making
+  anything if the login's plan is not `max`, a call used a key (any key source but `none`), or the
   week's use is past 90% or not said. Each call says the week's use again: once one is past
   90%, no more calls are made, and a reel left part made by that is not kept.
 - **Only for the reel maker live has.** `/version` names its print
@@ -1408,7 +1408,7 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
 - A reel is kept until whoever made it deletes it: with `delete_reel` in Claude, or under Your
   reels on the website (`DELETE /r/<id>` with its key). Nothing deletes reels by time. Until
   13 Dec 2026 every reel was deleted 30 days after it was made (the service's hourly `sweep`
-  and the bucket's own rule on `reels/`); Olly saw no need (13 Dec 2026). How long a reel is
+  and the bucket's own rule on `reels/`); there was no need (13 Dec 2026). How long a reel is
   kept may later be one of the things a larger account gets (longer or permanent keeping), once
   the accounts are worked out with the business plan; there are no accounts yet, and nothing
   of that is built. A reel made before then still has an `expires` in its `status.json`, which
@@ -1437,14 +1437,14 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
   only the people on a site's list ever see, are kept in the same place under `bottles/`,
   each with a screenshot of the page and the browser it was left from, with the sites, their
   people (names and email addresses) and a hash of each person's key. Only the admin key, or
-  Olly's own, lists them. They stay until deleted. The emails it sends them (an invitation, a sign-in link, word that a note is
+  the owner's own, lists them. They stay until deleted. The emails it sends them (an invitation, a sign-in link, word that a note is
   done) go through Resend once it has a key (docs/deploy.md), so Resend sees each person's
   address and the email; until then none is sent.
 
 ## Counting visits
 
 `PIXELREEL_ANALYTICS` (a Google Analytics 4 measurement ID, `G-...`; off from a checkout, and
-`G-MJV7K1QL78` live, the property "Pixel Reel" in Olly's Analytics account) has every page of
+`G-MJV7K1QL78` live, the property "Pixel Reel") has every page of
 the website count its visits: the layout's `<html data-count>`, read by `site/js/count.js`, and
 a content security policy (`sitePolicy` in `service/site.mjs`) that lets Google's script in
 and lets it send. Without it a page loads nothing from anywhere else and says so at its foot.
@@ -1591,5 +1591,5 @@ in `service/reels.mjs`) and then goes on as it was written, the late answer drop
 records one reel at a time, so a slow Claude would otherwise hold every reel behind it. It is off
 with `PIXELREEL_PICTURES=cards`.
 
-The day book, the daily summary for Olly and the weekly sheet of new drawings are in
+The day book, the daily summary for the owner and the weekly sheet of new drawings are in
 [library.md](library.md).

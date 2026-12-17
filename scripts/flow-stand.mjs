@@ -166,7 +166,7 @@ const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } :
 const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
 const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing });
 // the things to try, made before the stand opens and without its waits, so that a press of one plays at once: by the
-// stand-in writer, as npm run ready makes live's on Olly's login (keptReady), never by the service itself
+// stand-in writer, as npm run ready makes live's on a Claude Code login (keptReady), never by the service itself
 if ((process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1')) === '1') {
   hurry = true;
   const made = await keptReady({ reels, writer, log, make: true }).prebuild();

@@ -11,7 +11,7 @@
 // make between them, as they all call from the few addresses in PIXELREEL_CLAUDE_ADDRESSES
 // (default Anthropic's published ones).
 // PIXELREEL_LISTED=1 lets search engines list the website (never the reels); without it every
-// page asks them not to (Olly's call when to list it). Unless NODE_ENV is
+// page asks them not to (listing is a choice for whoever runs it). Unless NODE_ENV is
 // production (as it is in the image), browsers check for a newer copy of the site's files
 // every time, so a change shows on the next reload. PIXELREEL_TRY=1 switches on Make it
 // right here, where the service has Claude write a reel for a visitor (it needs a credential
@@ -34,12 +34,12 @@
 // PIXELREEL_ANALYTICS (a Google Analytics measurement ID, G-...) counts the website's visits there.
 // PIXELREEL_EXTENSIONS lists the IDs of the Pixel Reel buttons for browsers (extension/, comma-separated)
 // that may ask Make it right here for a reel about the page they are on (docs/extension.md).
-// PIXELREEL_BOTTLE_KEY is Olly's own key to Message in a Bottle's note button (the link
+// PIXELREEL_BOTTLE_KEY is the owner's own key to Message in a Bottle's note button (the link
 // #bottle=<key>), and PIXELREEL_BOTTLE_READER the admin key, which adds sites and people and
 // reads the notes (the message-in-a-bottle package's README). It sends email through Resend
 // when PIXELREEL_RESEND_KEY and PIXELREEL_BOTTLE_MAIL_FROM (an address on the account's
 // sending domain) are both set; otherwise each email is kept in its outbox and none is sent.
-// PIXELREEL_BOTTLE_REPLY_TO is Olly's own address: replies to its emails go there, and so does word of new notes.
+// PIXELREEL_BOTTLE_REPLY_TO is the owner's own address: replies to its emails go there, and so does word of new notes.
 // PIXELREEL_RESEND_WEBHOOK_SECRET is the signing secret of the Resend webhook that says when
 // an email bounced (docs/deploy.md).
 import { join } from 'node:path';
@@ -129,8 +129,8 @@ const bottle = { key: process.env.PIXELREEL_BOTTLE_KEY ?? '', reader: process.en
 const resendKey = process.env.PIXELREEL_RESEND_KEY ?? '', mailFrom = process.env.PIXELREEL_BOTTLE_MAIL_FROM ?? '';
 if (resendKey && mailFrom) bottle.mail = resend({ key: resendKey, from: mailFrom, log });
 else if (resendKey || mailFrom) log(`Message in a Bottle sends no email: ${resendKey ? 'PIXELREEL_BOTTLE_MAIL_FROM' : 'PIXELREEL_RESEND_KEY'} is not set, so each one is kept in its outbox`);
-if (bottle.key || bottle.reader) log(`Message in a Bottle is on${bottle.reader ? '' : ', but only Olly can read the notes: PIXELREEL_BOTTLE_READER is not set'}, ${bottle.mail ? 'sending email through Resend' : 'keeping its emails in the outbox'}`);
-// The day's summary for Olly (service/daybook.mjs): a page at /day for whoever holds the admin
+if (bottle.key || bottle.reader) log(`Message in a Bottle is on${bottle.reader ? '' : ', but only the owner can read the notes: PIXELREEL_BOTTLE_READER is not set'}, ${bottle.mail ? 'sending email through Resend' : 'keeping its emails in the outbox'}`);
+// The day's summary for the admin (service/daybook.mjs): a page at /day for whoever holds the admin
 // key, and, where email is set up, an email each evening after 21:00 UTC, once a day. The service
 // may be asleep then (it sleeps when nobody uses it), so POST /day/send does the same for a schedule.
 if (bottle.mail && replyTo) {
@@ -177,7 +177,7 @@ const cutShort = (r) => {
 log(`awake: ${cutShort(resumed)}, ${((performance.now() - answering) / 1000).toFixed(1)} seconds after answering`);
 
 // The things to try under the box on the home page are kept ready so that a press plays at once (saved.mjs). The service
-// never makes them itself, as each would be paid for with the website's Claude key: they are made on Olly's Claude login
+// never makes them itself, as each would be paid for with the website's Claude key: they are made on a Claude Code login
 // with `npm run ready -- make` (scripts/ready.mjs), and a kept one is handed out wherever there is one. At each start, where
 // they are kept (PIXELREEL_READY=1, which the image has), the log says which were made by the reel maker as it was, and
 // typed questions' reels made by it are cleared away (Saved.review).

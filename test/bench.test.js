@@ -51,7 +51,8 @@ test('a document is handed to the writer as writing, and a question as a note on
 
 test('every reel of the cards run is one the service would take', () => {
   const run = readRun('cards');
-  assert.deepEqual(Object.keys(run).sort(), documents());
+  // the two technical explainers came after it (17 Dec 2026, bench/README.md)
+  assert.deepEqual(Object.keys(run).sort(), documents().filter((topic) => !['feedback-email', 'talking-helper'].includes(topic)));
   for (const [topic, kept] of Object.entries(run)) assert.deepEqual(benchProblems(kept.reel), [], topic);
 });
 

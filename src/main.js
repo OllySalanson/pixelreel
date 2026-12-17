@@ -91,7 +91,7 @@ async function start() {
   $('heading').textContent = reel.title;
   $('note').textContent = reel.note;
   // A page with no recordings (a one-file page the Claude skill made, say) reads in the device's own
-  // voice, which can sound flat: it says so, and where Peter's recorded voice is (Olly, 11 Dec 2026).
+  // voice, which can sound flat: it says so, and where Peter's recorded voice is (11 Dec 2026).
   // Its own line, under any note the reel has.
   if (document.body.dataset.sound === 'off') {
     const [before, after = ''] = words.device.split('{link}');
@@ -184,7 +184,7 @@ async function start() {
   // The picture's clock: the narration's while playing, or paused part of the way through;
   // otherwise, before Play or paused at a scene's start, the scene's finished picture, still.
   // The picture moves only while the reel plays: it looped through its scene while it waited
-  // for Play, as if it were playing (Olly, 9 Dec 2026). For a device that asks for less motion,
+  // for Play, as if it were playing (9 Dec 2026). For a device that asks for less motion,
   // it is each scene's finished picture while the reel plays too, changing only from one scene
   // to the next (round 126: its hills panned, and its stars twinkled, as it played).
   function sceneTime() {

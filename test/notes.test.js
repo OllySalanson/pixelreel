@@ -95,7 +95,7 @@ describe('the box', () => {
     const said = askedFor(s, 'r2');
     assert.equal(said, 'Explain this letter from the council about my council tax…', 'cut at a word, and said to be cut');
     assert.ok(said.length <= ASKED_MAX + 1);
-    // a link by its page and its site, never its address, whose tracking codes went over the reel (Olly: "it comes out all weird")
+    // a link by its page and its site, never its address, whose tracking codes went over the reel ("it comes out all weird")
     sentFirst(s, 'r3', ['https://www.gov.uk/government/publications/check-if-you-need-to-pay-tax-on-savings-interest/guidance-notes?utm_source=tiktok&fbclid=IwAR3', 'what does it mean for me']);
     assert.equal(askedFor(s, 'r3'), 'Check if you need to pay tax on savings interest, on gov.uk');
     sentFirst(s, 'r8', [`https://example.com/${'a'.repeat(80)}`]);
@@ -286,7 +286,7 @@ describe('the box', () => {
   });
 
   it('shows a link as its site and its page, never its address in full', () => {
-    // Olly: a long link "comes out all weird", over eight lines of letters and slashes
+    // a long link "comes out all weird", over eight lines of letters and slashes
     assert.deepEqual(linkLook('https://www.gov.uk/government/publications/check-if-you-need-to-pay-tax-on-savings-interest/guidance-notes?utm_source=tiktok&utm_medium=paid&fbclid=IwAR3xyz123'),
       { site: 'gov.uk', page: 'check if you need to pay tax on savings interest' }, 'the part that says most, its tracking codes left out');
     assert.deepEqual(linkLook('https://www.theguardian.com/money/2024/dec/10/energy-price-cap-rise-january'), { site: 'theguardian.com', page: 'energy price cap rise january' });
@@ -403,7 +403,7 @@ describe('the box', () => {
   });
 
   it('sends no drawing with the notes, and keeps none on the device: every reel is drawn the one way', () => {
-    // Drawing: Low, Medium, High, under the box beside a reel, is gone (Olly, 16 Dec 2026; DRAW in service/drawer.mjs)
+    // Drawing: Low, Medium, High, under the box beside a reel, is gone (16 Dec 2026; DRAW in service/drawer.mjs)
     assert.deepEqual(noteRequest('abc', ['why red?'], { effort: 'low' }), { next: 'abc', notes: ['why red?'] });
     assert.deepEqual(noteRequest('make', ['tea'], { first: true, storage: storage(), effort: 'high' }), { notes: ['tea'] });
     const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -561,7 +561,7 @@ describe('typing and pasting anywhere on the page', () => {
   });
 
   // overnight round 7, someone who explains everything: a question typed, then a reach for the mouse to press the button,
-  // dozens of times a day. In every chat box Enter sends what is written: in the box it makes the reel (Olly: "type a topic
+  // dozens of times a day. In every chat box Enter sends what is written: in the box it makes the reel ("type a topic
   // and hit enter"), and anywhere else on the page Ctrl and Enter does, as Enter alone is the browser's
   it('takes Enter in the box as Make it, and Ctrl and Enter, or a Mac\'s Command and Enter, anywhere on the page', () => {
     assert.equal(makesReel({ key: 'Enter' }, { inBox: true }), true);
@@ -909,8 +909,8 @@ describe('the box beside a reel still being made', () => {
 });
 
 describe('putting right a word the microphone heard wrong', () => {
-  // Olly, 12 Dec 2026: Speak heard "Hearthstone" as "half flow"; he pressed into the box to put it right, and as he
-  // typed the words still being heard wrote over the box and took the cursor to the end. Pressing into the box, or
+  // 12 Dec 2026: Speak heard "Hearthstone" as "half flow"; the box was pressed into to put it right, and as it was
+  // typed in, the words still being heard wrote over the box and took the cursor to the end. Pressing into the box, or
   // typing in it, now stops the microphone, keeping what is in the box, and nothing heard after writes over it.
   /** The box's page in Node, every listener kept (a part may have several for one kind of event), and a stand-in for the browser's speech recognition. */
   function page() {
@@ -1039,7 +1039,7 @@ describe('putting right a word the microphone heard wrong', () => {
   }));});
 
 describe('the microphone in Brave, where the service hears what is said', () => {
-  // Olly, 16 Dec 2026, in Brave: "the record audio button's a bit laggy... it might confuse people". Pressed, the key
+  // 16 Dec 2026, in Brave: "the record audio button's a bit laggy... it might confuse people". Pressed, the key
   // was drawn off (faded) until the microphone opened; the first words came seconds later, as the service loaded its
   // model only then; and pressed to stop, it was faded again, with Make it, while everything said was sent again.
   async function inBrave(run, { refuse = false } = {}) {

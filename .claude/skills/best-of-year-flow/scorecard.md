@@ -68,7 +68,7 @@ picture looks like a button still to press; her question leaves My notes while i
 between the reel's name and the keys (Version 185 keeps the words' room); "It is deleted on 8
 January" alarms, with no year and nothing tying it to Keep it on this computer; "Sound on" could
 be what it is or what it does; the home page's letter half under its Play. The rest were on this
-card already, Olly's, or the walk's own: the reel "skipping its first three scenes" was the
+card already, a product call, or the walk's own: the reel "skipping its first three scenes" was the
 walk's press of Play taking 14 seconds to come back on a busy machine, and the page "jumping" on
 Send its press of the end card's Send, as before.
 
@@ -85,7 +85,7 @@ Measured: "Now paste the link" moved Too much to take in? down, 35 pixels on a c
 the column is narrow (1536 x 730, 1366 x 650), as Remove it from this computer was wider than
 Keep it on this computer and pushed Make another reel to a second row (Version 191 took it).
 The ready picture's Play stood on a dark box over the reel's own picture, its halo (Version 192
-took it). Olly's or the walk's own: the first screen of a sent reel names Pixel Reel only in its
+took it). A product call or the walk's own: the first screen of a sent reel names Pixel Reel only in its
 logo (Land's Clear 3), My notes and Make my next reel on a reel Jo was sent, the make page's
 words, the box's send arrow, "Claude"; Keep it white beside cream (the walk's last tap left it
 lit), and the page 4 pixels higher at the end (the walk scrolled it).
@@ -93,7 +93,7 @@ lit), and the page 4 pixels higher at the end (the walk scrolled it).
 Lee walked again 9 December 2026, round 80, after Version 192 (1536 x 730, from a search: the
 home page, Questions, the privacy page, then a long question of their own), marked by a fresh
 agent: Land 3, Understand 2, Start 3, Wait 3, Watch 4, Share 4, Come back 4. Understand's 2 is
-No dead ends, Olly's: the privacy page opens "Draft: not final yet." and does not say first what
+No dead ends, a product call: the privacy page opens "Draft: not final yet." and does not say first what
 happens to words typed on the website, and no page says who is behind it or why it is free.
 New, and measured: Make my reel made the frame taller as it opened the reel's page, 38 pixels
 at 1536 x 730 and 1366 x 650 with a long question (its first 60 letters took two lines under the
@@ -107,7 +107,7 @@ stand 20 apart (Version 196 took it); Rename and Delete on Your reels stood 8 pi
 card's edge, which the heading and Make another reel keep (Version 197 took it). By design:
 the card shows the reel's second scene, its first picture after the title (kept.js); the bar and
 the first section are 82rem across and the rest 74rem, since the site's first version, so at
-1536 the sections stand 64 pixels in from the logo. Olly's, the walk's own or on this card
+1536 the sections stand 64 pixels in from the logo. A product call, the walk's own or on this card
 already: the chip, "Claude", "Works with every Claude plan", My notes and Add a
 note, the box's arrow, the teal button; My notes empty while the reel is made (its notes are
 done with once it is asked for: `settleAsked`, notes.js); the reel being about a gas meter (the
@@ -130,7 +130,7 @@ bar's Make a pixel reel growing on the make page (the same box: its edge is gold
 leads to). Noted, not changed: three ways to make another reel with three names (Make my next
 reel, Make another reel, the bar's Make a pixel reel); a PDF's reel called "Your reel" while it
 is written; the end card dark where the reel's pictures were bright; the browser's blue over the
-link the box selects. Olly's, by design or on this card already: the make page's reel and its
+link the box selects. A product call, by design or on this card already: the make page's reel and its
 Play first, My notes empty beside a reel, a title card's words coming in, the cats on two lines,
 "Sound on", the room under a short caption, "deleted on" and "Kept until", "Works with every
 Claude plan".
@@ -152,7 +152,7 @@ reel's Play; Your reels' card's shadow 10 points from the edge and its Play 36 b
 reel, 90 points over Too much to take in? and 8 under it. The walk's own: the clock at 0:19 four
 seconds after Play (measured on the stand: 0:05 at 5 seconds; the walk's press is slow, as in
 rounds 50 and 65); white squares over two words (a picture caught changing); Keep it white
-beside cream (the walk's pointer). Olly's, by design or on this card already: Free and the gold
+beside cream (the walk's pointer). A product call, by design or on this card already: Free and the gold
 button a screen down on a phone; Add Pixel Reel to Claude over Works with every Claude plan; the
 make page's reel first; the rooms kept under a caption and in My notes; the end card; two ways
 to make another; "Peter"; the top of the row under the frame at the foot of the screen while a
@@ -176,7 +176,7 @@ night hardly show (Version 207 took it, in every night band). New, not yet measu
 copied shows over the picture, 83 pixels stand over Too much to take in? and 20 under it
 (Version 190 keeps the room for Now paste the link); three gold buttons on the first screen; the
 full screen key at the end of the home player's bar and over the corner of a reel page's
-picture, and the home player's keys in two rows. Olly's, or on this card already: each caption's
+picture, and the home player's keys in two rows. A product call, or on this card already: each caption's
 second line under the foot of the screen while it plays, and the make page's box at its foot
 (the fold with the biggest letters at 1366 x 650); By invitation, and Free a screen down; "My
 notes", "Claude", "Peter"; her question cut in the title while it is made; My notes empty beside
@@ -200,7 +200,7 @@ player each in a column of its own, their feet 131 pixels apart at 1280 x 800, 1
 and the other way round at 1440 x 900. New, not yet measured: after pressing Questions in the
 bar only two questions show whole, under the section's own room over its heading; a long
 question wrapping in a column 98 pixels narrower than its box; Make my reel, before anything is
-typed, as lively as the player's keys; two ways to watch on the first screen. Olly's, or on this
+typed, as lively as the player's keys; two ways to watch on the first screen. A product call, or on this
 card already: "Draft: not final yet." first on the privacy page, which does not say where words
 typed on the site go; no one named behind the site; "No. It is free." with no reason; By
 invitation and Works with every Claude plan; "Claude is writing it"; the row under the frame
@@ -225,7 +225,7 @@ reels' heading over its posters (20 pixels between their boxes, as on every page
 what follows it); the moon in the foot (4 pixels from the line under it, as from the top of its
 sky, on purpose: landscape.js); the bar's gold button, its face and lip 60 pixels tall where
 Claude's and Aa's rings are 52, its box on the same middle as theirs, so its foot ends where the
-bar's line starts: the bigger key of the three. Olly's, by design or on this card already: "Add
+bar's line starts: the bigger key of the three. A product call, by design or on this card already: "Add
 a note" and My notes for a first question, and Enter putting it in as a note rather than making
 the reel; By invitation and Works with every Claude plan; the make page opening on a reel; My
 notes empty beside a reel; Make my reel, pressed with nothing given, putting the cursor in the
@@ -245,7 +245,7 @@ took it). Measured, not faults: the teal row under a reel 6 pixels out from the 
 rows of buttons, each as wide as its words); Try one giving way as she typed (round 65, Lee:
 beside the player the line grows up into its room, and it is back when the line is emptied); the
 page moving 14 pixels as she typed (the browser bringing the line into view, at her size partly
-under the first screen). Understand's 2 and Start's 2 rest on words and on Olly's own: Add it to
+under the first screen). Understand's 2 and Start's 2 rest on words and on product calls: Add it to
 Claude's Do this once and You may need to sign in to Claude first, which she read against the
 home page's Nothing to sign up for (the signing in is Claude's, not Pixel Reel's: a wording
 call); Make a pixel reel about this playing a reel; My notes and Add a note for a first
@@ -269,7 +269,7 @@ centred without that room, the line, once there, comes down onto the full screen
 as the gold one on every other page, its edges 4 pixels all round (Version 157). The specks at
 the foot of the first screen are the sky's stars, cut by the screen's edge. And a look round
 every page at 1280 x 800, 1536 x 730, 1920 x 1080 and the biggest letters at 1366 x 650 found no
-button or frame whose dark edge runs past the page's line. Understand's 2 rests on Olly's own:
+button or frame whose dark edge runs past the page's line. Understand's 2 rests on product calls:
 "Draft: not final yet." first on the privacy page; no one named behind the site; By invitation;
 nothing on the make page about where typed words go.
 
@@ -286,7 +286,7 @@ dark blue on the night bar, though the gold link coming into view shows where th
 (Version 220 made it white, as the bar's are). Measured, not faults: the keyboard starting at
 the top of the reel's page after Make my reel (it is a new page, as any); Tab going from the bar
 to the reel on the right and then back to the buttons under the words (the page's order is a
-phone's, where the reel stands between the words and the buttons: a design call). Olly's, or on
+phone's, where the reel stands between the words and the buttons: a design call). A product call, or on
 this card already: the make page leading with its reel, so the box comes after the reel's keys
 and Try one; the make page's Make a pixel reel framed in gold (Version 157), which the marker
 read as a ring; Try one giving way as she typed (round 65); the arrow key beside Make my reel;
@@ -313,7 +313,7 @@ the top section's foot stood on a cream band about 50 pixels deep against the bl
 paper was, and the last section's dusk started on a hard cream line (the drawing took the site's
 paper, which a forced colour does not change: Version 226 took both). By design: the welcome
 back the smallest-looking words on the screen (the pixel font, 31.2 pixels at her size, as every
-section's tag, in the site's own colours too). Olly's, or on this card already: Free under the
+section's tag, in the site's own colours too). A product call, or on this card already: Free under the
 first screen at her size; Try one giving way as she typed (round 65); My notes empty beside the
 wait; the two makes; Sound on; the send arrow.
 
@@ -321,7 +321,7 @@ Lee walked again 9 December 2026, round 108, after Version 226 (1536 x 730 drawn
 1920 x 1080 laptop at Windows' usual setting draws it, 1.25 screen pixels to the page's one;
 every walk before was at 100%), from a search, landing to coming back, marked by a fresh agent:
 Land 3, Understand 2, Start 3, Wait 3, Watch 3, Share 3, Come back 4. Understand's 2 and most 3s
-rest on Olly's own: By invitation, the privacy page's Draft, no one named behind it, Claude, My
+rest on product calls: By invitation, the privacy page's Draft, no one named behind it, Claude, My
 notes and Add a note, the send arrow, the two makes, Sound on, Free small and grey. Measured:
 half a second after Make my reel the reel's page looked ready to play (Play, its buttons on, the
 name Your reel) a quarter of a second before its script showed the wait, and a page made already
@@ -357,7 +357,7 @@ Priya walked again 9 December 2026, round 112, after Version 232 (1280 x 800 dra
 Retina MacBook draws it), landing to coming back and trying to break it on the way: Make my reel
 pressed twice, full screen for her screenshot, Send, Keep it, Make a shorter one, then Rename
 and Delete on Your reels; marked by a fresh agent: Land 4, Understand 4, Start 3, Wait 4, Watch
-3, Share 3, Come back 3. Start's 3 rests on Olly's own: My notes and Add a note for a first
+3, Share 3, Come back 3. Start's 3 rests on product calls: My notes and Add a note for a first
 question, and the send arrow beside Make my reel; Share's words on the two makes too. Measured:
 on a made reel's page leaving full screen moved everything under the picture down 37 pixels, and
 as a reel ended its own name came back beside 0:47 / 0:47, a line more than beside 0:47 before
@@ -383,7 +383,7 @@ Maureen walked again 9 December 2026, round 113, after Version 242 (1366 x 650, 
 the site as it comes and setting Make it comfy herself from Aa in the bar: OpenDyslexic, the
 biggest letters and roomy), landing to coming back with a question about her council tax band;
 marked by a fresh agent: Land 3, Understand 3, Start 3, Wait 3, Watch 3, Share 3, Come back 4.
-The 3s rest mostly on Olly's own: the fold at her size (the box, the hero's buttons, a reel's
+The 3s rest mostly on product calls: the fold at her size (the box, the hero's buttons, a reel's
 keys under the first screen), My notes and Add a note, Claude, By invitation, Sound on, the many
 makes, and deleted on 8 January. Measured: with letters chosen other than Lexend, every page was
 first drawn in the browser's own and jumped as hers came, 65 to 250 milliseconds later, the
@@ -406,10 +406,9 @@ with the paperclip, the first photo given on a computer, and a question in their
 marked by a fresh agent: Land 3, Understand 2, Start 3, Wait 3, Watch 3, Share 4, Come back 4.
 The Understand 2: the question about voices, "Can someone else read it?", answered "Yes. Peter
 reads it unless you choose Anna, Vera, Stuart, Charles or Paul", read by someone about to give
-it a letter with their name on as whether others could see it (Version 254 took it); and Olly's
-own, the privacy page opening "Draft: not final yet." and no one named behind the site. Its
+it a letter with their name on as whether others could see it (Version 254 took it); and product calls, the privacy page opening "Draft: not final yet." and no one named behind the site. Its
 first pick, a plain line by the box saying who reads a photo given and whether it is kept, is
-new words about what is kept, for Olly. Measured: on a reel's page, Keep pressed after Send said
+new words about what is kept, for a decision. Measured: on a reel's page, Keep pressed after Send said
 its words on a line of their own under Send's, moving Too much to take in? and the small print
 35 pixels down at 1366 x 650 and 1536 x 730 (Version 255 took it). Seen in its pictures, not
 marked: on the make page, the bar's Make a pixel reel stood 4 pixels larger on every side than
@@ -427,14 +426,14 @@ Priya walked again 10 December 2026, round 126, after Version 257 (1280 x 800 wi
 computer's Reduce motion on, the first walk with it), landing to coming back, and opening her
 reel's link in a fresh private window as a reader she sends it to would; marked by a fresh
 agent: Land 3, Understand 4, Start 3, Wait 3, Watch 3, Share 3, Come back 4. Land's and Start's
-3s rest on Olly's own: By invitation, Free small and grey, Works with every Claude plan, My notes
+3s rest on product calls: By invitation, Free small and grey, Works with every Claude plan, My notes
 and Add a note, the send arrow beside Make my reel; Share's on her reader offered My notes and
-the makes beside a reel they were sent (My notes beside every reel, Olly's). Measured: with
+the makes beside a reel they were sent (My notes beside every reel, a product call). Measured: with
 Reduce motion on or Still chosen, a playing reel's picture moved (its hills panning, its title
 rising, its stars twinkling), only its changes of scene cut, since the site's first version
 (Version 261 took it: each scene's finished picture, held); the words drawn in every picture
-blend at their edges, 21 to 100% of their inked pixels at every size and scale (held for the
-captain); on the page Make my reel opens, Keep, Make another reel, Too much to take in? and the
+blend at their edges, 21 to 100% of their inked pixels at every size and scale (held for a
+decision); on the page Make my reel opens, Keep, Make another reel, Too much to take in? and the
 day it is deleted came only once Peter's last line was in, while the reel could already be
 played, moving all under them 169 pixels at 1280 x 800, and with them the night band's stars,
 which stand at fractions of its height (Version 259 took the move). Measured, not faults: the
@@ -442,7 +441,7 @@ white line at the reel's end, the keyboard's ring round its bar, put there by th
 key; the page moving after typing, Pause and Send, the walk's presses; the bar's gold button
 standing to the bar's foot (round 97); the wait's bar full and then empty, and its length
 (round 123); the first thing to try on two lines; the reader's section a deeper cream (the
-tinted section's own); the dark end card (Olly's). Not yet measured: the night band's stars
+tinted section's own); the dark end card (a product call). Not yet measured: the night band's stars
 moving whenever it changes height; the picture on Your reels' card unevenly scaled (a sun's
 edge 4 pixels on one side and 5 on the other); the question under the picture cut with 150
 pixels to spare while it is written; the paused picture empty at its top. Measured after: the
@@ -461,7 +460,7 @@ the window on Play and hiding what Send and Keep said (Share's 2 and most of Wat
 walk's: the headless browser has no pointer at all, so the site took the short, wide window for
 a phone on its side (SKILL.md now says how to stand in for a trackpad); with one, Play leaves
 the page as it is and Send says Link copied in place. Land's, Understand's and Start's 3s rest
-on Olly's own: By invitation, Works with every Claude plan, Claude, Peter, My notes and Add a
+on product calls: By invitation, Works with every Claude plan, Claude, Peter, My notes and Add a
 note, the send arrow, and at this size the fold, with Make my reel's foot under the first
 screen. Measured: Back and Next leave the playhead on the mark where a scene starts, and the
 mark was drawn through it (Version 264 took it); on the bar's Claude box, the plug stands 6.4
@@ -480,17 +479,17 @@ Lee walked again 10 December 2026, round 131, after Version 266 (their 1920 x 10
 (the home page, the Menu's Questions and "Can another voice read it?", the privacy page), then
 giving the make page a photo of the letter with the paperclip and a question in their own
 words; marked by a fresh agent: Land 3, Understand 3, Start 3, Wait 4, Watch 3, Share 4, Come
-back 4. Land's, Understand's and Start's 3s rest on Olly's own: By invitation (its first pick),
+back 4. Land's, Understand's and Start's 3s rest on product calls: By invitation (its first pick),
 Free small and grey, Works with every Claude plan, Claude, the privacy page's Draft, no one
 named behind the site, My notes and Add a note, the send arrow beside Make my reel; and nothing
-at the paperclip says what happens to a photo given (words for Olly). Watch's on the walk's
-reel starting again at its end (the walk pressed Play there) and Sound on (Olly's). Measured:
+at the paperclip says what happens to a photo given (words to decide). Watch's on the walk's
+reel starting again at its end (the walk pressed Play there) and Sound on (a product call). Measured:
 Make it comfy, at every computer size, and the Menu, at this width, scrolled with the browser's
 grey pill and its arrow (Version 268 took it). Not faults: edges with a half-tone column, the
 browser's 1.25 to a pixel; the wait's bar full and then empty and its marks moving (round 123);
 a reel's page in its narrower column at this width; the full screen key in the picture's corner
-on the home page and beside the bar on a reel's page; Your reels' small Play (Olly's); the
-teal button's words beside other pages (Olly's). Measured after: the row under a reel ending 5
+on the home page and beside the bar on a reel's page; Your reels' small Play (a product call); the
+teal button's words beside other pages (a product call). Measured after: the row under a reel ending 5
 screen pixels past the player's frame at this width, also on a phone on its side and on every
 example's page at 1280 x 800 (Version 270 took it); Try one's + left of the paperclip and its
 words left of Add a note's (Version 271 took it). Not a fault: the send arrow nearer its corner
@@ -511,7 +510,7 @@ written, and Back and Forward from her paused reel; marked by a fresh agent: Lan
 2, Start 3, Wait 4, Watch 3, Share 4, Come back 4. Understand's 2 on its first pick: a
 double-click on the big Play stopped the reel at once, at 0:00 with its title and big Play gone,
 on every player, since the site's first version (Version 274 took it). Land's, Start's and
-Watch's 3s rest besides on Olly's own: By invitation, Add Pixel Reel to Claude beside the main
+Watch's 3s rest besides on product calls: By invitation, Add Pixel Reel to Claude beside the main
 button, My notes and Add a note, the send arrow beside Make my reel, the make page leading with
 a reel, Make my next reel and Make another reel. Passed: Make my reel pressed twice made one
 reel; the second tab showed the same reel; coming back was up in 1.5 seconds. Not faults: the
@@ -524,7 +523,7 @@ player an empty sky for about 4.75 seconds on the slow link, as it draws once ev
 the page's scripts is in (about 290 KB, all asked for at once), the words and fonts in 1.5;
 Back and Forward starting her reel again from its title, as a made reel's page is sent
 no-store (kept off the device unless someone keeps it) and so is never kept for Back, where
-the home page, the make page, an example's and the privacy page are (Olly's to weigh: its place could be kept in the tab). Not a fault: the
+the home page, the make page, an example's and the privacy page are (a product call to weigh: its place could be kept in the tab). Not a fault: the
 bar's gold button and its gaps to Claude and Aa, 20 from its face to Claude's frame as from
 Claude's to Aa's, the 16 from its dark outer edge. Not yet measured: the reel's name empty
 for the wait's first second; the stars coming a few seconds late on the slow processor.
@@ -545,7 +544,7 @@ Measured after: on Your reels, Rename then Escape, Cancel or Save, and Delete th
 the page up to the poster's top, 150 to 184 pixels at her size, and gave the keyboard to the
 poster, not to the button (Version 279 took it); the box for a new name, narrower than a long
 name, showing its end with its start out of sight, at the usual letters at 1280 too (Version
-282 took it). The rest rests on Olly's own (By invitation,
+282 took it). The rest rests on product calls (By invitation,
 Claude, My notes, the fold at her size, the many makes, the send arrow, Kept until), and on the
 walk's own scrolls (the page moving 13 pixels on Play, the clock under the bar on Send).
 
@@ -566,7 +565,7 @@ A chore 39 seconds, and on Your reels How to read your gas meter Made by you Kep
 January); Rename and Delete do not say which reel (Version 285 took both); Add a photo or a PDF and Speak are described
 by their own names again (Version 286 took it); Your reel is ready. Press Play stays in its status line while the
 reel plays (Version 287 took it). Not a fault: the place in the reel is said in words (0:21 of 1:15, scene 3: its
-title), which the walk's reading of the tree did not show. Olly's own: the box called Add a
+title), which the walk's reading of the tree did not show. product calls: the box called Add a
 note in My notes (on the make page a side part, where it is the main thing), Add this note
 before Make my reel, By invitation, the privacy page's Draft and its words for people in
 Claude (Ask Claude, in the chat where it was made, to delete a reel, where the website's own
@@ -599,7 +598,7 @@ touched, the first walk so: every page's letters half as big again, the bar's li
 Menu, and the row under a reel one button under another), landing to coming back at live pace;
 marked by a fresh agent: Land 3, Understand 3, Start 3, Wait 4, Watch 2, Share 2, Come back 3.
 Watch's 2 is the fold at her size, the player, its words and its keys not on one screen
-(Olly's). Share's 2: Send it to someone said Link copied, and what to do next came after the
+(a product call). Share's 2: Send it to someone said Link copied, and what to do next came after the
 other buttons, past the foot of the screen (Version 296 took it); measured after, what Send and
 Keep say sat beside the last button where it fitted and under them where it did not, so Keep
 moved Too much to take in? 35 to 57 pixels at some settings (Version 296 took it too). Not
@@ -608,8 +607,8 @@ to the middle of the screen); OpenDyslexic spaced out (its own letters); the len
 then 0:39 (the lines' real lengths coming in, round 123); the four keys of a row each as wide
 as its words. Real and small: with Chrome's letters at Very large, three stars
 in a row on the hero's top row of sky, 8 pixels under the bar, where the room kept round the
-words (9 of the scene's pixels) leaves that one row of sky over them (Version 298 took it). The rest rests on Olly's
-own (By invitation, Claude, Peter, My notes and Add a note, the many makes, the send arrow).
+words (9 of the scene's pixels) leaves that one row of sky over them (Version 298 took it). The rest rests on product
+calls (By invitation, Claude, Peter, My notes and Add a note, the many makes, the send arrow).
 
 Lee walked again 10 December 2026, round 150, after Version 298 (1536 x 730 at 125% and a mouse,
 at live pace), looking around first (the home page, Questions, the privacy page) and then, the
@@ -622,7 +621,7 @@ the picture and the whole account number in the tab, and so in the browser's his
 pixels); the page moving on a press (the walk's); My notes empty once the reel is asked for
 (the notes go with it, and come back if it fails); 0:40 and then 0:39 (round 123). Real and
 small: the box's scrollbar, a cream block with no track, reads as a stray mark beside the
-arrow when the letter is longer than the box (Version 302 took it). Olly's own: the privacy page's Draft,
+arrow when the letter is longer than the box (Version 302 took it). product calls: the privacy page's Draft,
 no one named behind the site, no words beside the box, and the two makes at the end.
 
 Priya walked again 10 December 2026, round 151, after Version 302 (her office monitor, 2560 x
@@ -638,7 +637,7 @@ plain sky and Send it to someone (as at any size); the bar full when a reel is r
 (Version 165); 0:43 and then 0:42 (round 123); Why do cats knead blankets? on two lines (round
 146); the page's sky's own moon at its edge. Measured after: on the make page and a reel's,
 the player with My notes beside it was wider than the page where the page is over 983 pixels
-tall, 8 pixels past the bar and the foot at each side (Version 305 took it). Olly's own: the privacy page's Draft, the two makes at the end.
+tall, 8 pixels past the bar and the foot at each side (Version 305 took it). product calls: the privacy page's Draft, the two makes at the end.
 
 Maureen walked again 10 December 2026, round 152, after Version 305 (1366 x 650 and a mouse,
 Make it comfy at the biggest letters and Dark paper, set on an earlier visit), the first walk
@@ -670,7 +669,7 @@ internet." over "It is deleted on 9 January." read as two answers, kept for good
 the kept copy goes that day with the service's own (Version 310 took it). Not faults: My
 notes empty beside the reel once made (the notes go with it, round 150); Questions not marked
 in the bar, as it is part of the home page, not a page of its own; the link not shown after
-Send (it is copied, and the button and the line say so). Olly's own: no Question says what
+Send (it is copied, and the button and the line say so). product calls: no Question says what
 happens to what is given (the paperclip's own line does, and the privacy page).
 
 Priya walked again 11 December 2026, round 155, after Version 310 (1280 x 800 and a mouse),
@@ -719,24 +718,24 @@ them; on cream the dimming turns most of the screen grey; with the biggest lette
 
 ## Why each mark under 5
 
-Pixel Reel is open to everyone, and since 13 December 2026 (Olly) no page says "By invitation":
+Pixel Reel is open to everyone, and since 13 December 2026 no page says "By invitation":
 the home page's chip had gone with the home page's rebuild, and the press kit's "Where it is
 now" says "Early days. Open to everyone." Where a mark below or a round's notes name By
 invitation, that part of the mark is gone; the marks themselves wait for the next walk.
 
-Olly's words, put to him on 6 December and not changed in a flow fix until he answers, are
+The product's own words, put up for a decision on 6 December and not changed in a flow fix until it is made, are
 still what all four markers would fix first: the chip "By invitation, for now. Hello." (read
 as "am I allowed in?", and against "Free. Nothing to sign up for." a screen down; gone now, as
 above); the teal
 "Make a pixel reel about this" (make or play? about what? It has a Play mark); "My notes" and
 "Add a note" for what to ask a reel about; and "Claude", never said to be an AI.
 
-1. **Land.** At 4: the chip, and "Claude" three times with nothing to say what it is (Olly's
-   words); the bar's Aa and Claude keys have no words (his small icon keys); the player's
+1. **Land.** At 4: the chip, and "Claude" three times with nothing to say what it is (a product call
+   words); the bar's Aa and Claude keys have no words (the small icon keys, a design choice); the player's
    subtitle is small pixel letters; on a phone the big gold button is a screen down (the bar's
    Make a reel is on the first); with the biggest letters at 1366 x 650 the top of the cream
    button after the gold one shows at the foot of the screen.
-2. **Understand.** Clear and No dead ends are Olly's words (the teal button with a Play mark
+2. **Understand.** Clear and No dead ends are the product's chosen words (the teal button with a Play mark
    that says Make; "Claude"). Polish (Priya, Sam, Lee): the posters' Play over the gas meter and
    the offside pitch (in the poster's foot since Version 179, where it has room; still in the
    picture's corner on a phone's small posters); a card's title on two lines nearer its picture
@@ -745,8 +744,8 @@ above); the teal
    labels in the pictures; the examples start on the ninth screen at 1280 (Speed 4). Version
    187 took the examples' kind and length standing in from their names with the biggest letters
    at 1366 x 650 (Maureen, round 74). No dead ends 2 (Lee, round 80): the privacy page's draft
-   and nobody named behind the site, both Olly's.
-3. **Start a first reel.** Olly's words (My notes, Add a note) and his icon keys (Lee could not
+   and nobody named behind the site, both a product call.
+3. **Start a first reel.** The chosen words (My notes, Add a note) and the icon keys (Lee could not
    tell the box's send arrow from Make my reel); the biggest gold thing is the Play of a reel
    about making one. Polish: a thing to try on two lines where the others take one (Priya:
    measured on 9 December, "Why do cats knead blankets?" needs 320 pixels for one line and has
@@ -772,7 +771,7 @@ above); the teal
    `scripts/flow-stand.mjs` at live's pace (the service passes the chain on to a next reel only
    from one that is ready, so Make my next reel cannot come sooner as it stands).
 5. **Watch.** Clear and No dead ends: seven ways on at the end, two of them gold (Maureen),
-   among them Make my next reel (Olly's) and Make another reel. Polish: with the biggest letters
+   among them Make my next reel (a product call) and Make another reel. Polish: with the biggest letters
    at 1366 x 650 the player's keys are under the foot of the screen (Maureen); Copy link (Send
    it to someone until Version 316) over the picture and under it (Priya, Lee; each says Link
    copied under it since Version 316). Version 185 took the last scene's words staying under the picture at the end
@@ -782,9 +781,9 @@ above); the teal
 6. **Share.** Polish 3 (Maureen): with the biggest letters at 1366 x 650 the Add a note box is
    cut by the foot of the screen, as in steps 3 to 5. At 4: nothing shows what the friend will
    get, and the link itself is never shown (Priya, Sam, Lee); "paste" is taken as known. Since
-   Version 316 (Olly's words) the button says Copy link and Link copied is said under it, not on
+   Version 316 (the chosen words) the button says Copy link and Link copied is said under it, not on
    it, and Keep it on this computer is Save, with "Saved in Your reels on this computer until 9
-   January" under it. Since Version 322 (Olly's ask) Share video, gold, over Copy link on a phone,
+   January" under it. Since Version 322 (Asked for) Share video, gold, over Copy link on a phone,
    sends the reel itself as an MP4 that plays inside WhatsApp or Telegram, and is Download video
    on a computer; not yet walked by the visitors. Version 184 took the buttons under the player standing
    8 pixels out past the frame's right edge on a phone (Dev).
@@ -849,7 +848,7 @@ Marked from the walk's pictures by a fresh agent (round P1, before Version 219):
 | 6. Share | 5 | 5 | 4 | 5 | 3 | 5 | 3 | **3** |
 | 7. Come back | 5 | 5 | 5 | 5 | 4 | 4 | 5 | **4** |
 
-Its 3s for Clear in step 3 and No dead ends in step 6 are Olly's (the arrow key beside Make my
+Its 3s for Clear in step 3 and No dead ends in step 6 are product calls (the arrow key beside Make my
 reel; the two makes). Its Polish 3s, besides 1 and 2 above: in step 2, Reelie's smoke and gold
 blocks against the Hello! box and the teal button (7 above), a dark strip down the left of the menu and
 Make it comfy (Version 223 took it), and Biggest and Very roomy on rows of their own there (each
@@ -881,7 +880,7 @@ Measured before believed:
    the screen (`fillOnItsSide`), so the bar and buttons under the fold are as meant; the end's
    empty room is what a reel keeps for its tallest words, so nothing moves; and the keys' 8
    pixels at the right in full screen are Version 228's, for the biggest letters. Kept.
-3. The 3s for No dead ends in steps 1 to 3 are words and the box, which are Olly's: "By
+3. The 3s for No dead ends in steps 1 to 3 are words and the box, which are product calls: "By
    invitation, for now. Hello." first on the page (read as "not for me"), Claude named and not
    explained, My notes and Add a note for a first question, and the arrow beside Make my reel
    in the box. Asked, not changed.
@@ -923,7 +922,7 @@ Measured before believed:
    still drawing.
 3. The 3s for Delight in steps 1, 5 and 6 are the stand's own example reel and its first scene,
    the link's picture by design (round P1). The 3s for Clear and No dead ends in steps 2 and 3
-   are words, Olly's: My notes for a first question, Claude first, and Make a pixel reel about
+   are words, a product call: My notes for a first question, Claude first, and Make a pixel reel about
    this with a Play triangle beside Make a pixel reel. Asked.
 
 Fine on a phone, and kept: the wait (Writing, the bar filling, "Claude is writing it: about half
@@ -960,7 +959,7 @@ Measured before believed:
    tap was slow); the 360 bar's "Make" has 42 pixels spare where "Make a reel" needs 52; the
    whole poster and a Your reels card's link (338 x 276) are pressable, not only their Play
    squares; the keys' 31 pixels and two Sends are round P3's.
-3. The 3s for Clear and No dead ends in steps 1 to 4 are Olly's words, asked in round P3: By
+3. The 3s for Clear and No dead ends in steps 1 to 4 are the product's chosen words, asked in round P3: By
    invitation on the first screen, My notes for a first question, Claude first, and Make a
    pixel reel about this. Step 4's Polish 3 is the room kept for the longest caption (nothing
    moves) and the length put right as lines are recorded (round P3); Play waits for recorded
@@ -992,8 +991,8 @@ Measured before believed:
    its end for its longest caption, so nothing jumps; Made by you and Kept until are told
    apart by their colours and a gap; a note of many lines keeps to its own column between the
    paperclip and the arrow, which wait at its foot, as in a chat's line (step 4's Polish 3).
-3. Olly's words, asked in round P3: My notes on a reel someone else sent, Claude and Peter
-   never introduced, and the arrow in the line beside Make my reel (his design: the arrow
+3. The chosen words, asked in round P3: My notes on a reel someone else sent, Claude and Peter
+   never introduced, and the arrow in the line beside Make my reel (a design choice: the arrow
    keeps a note, the one worded button makes the reel).
 
 Round P5, walked 10 December 2026 after Version 250: Dev, a returning maker, on an iPhone at 390
@@ -1051,7 +1050,7 @@ Measured before believed:
    the keys' 8 pixels at the right were kept in round P1 for the words at the biggest size;
    Hear Charles on two lines at 360 makes its neighbour as tall, on purpose; the end's words
    stood high as the walk had no phone's share sheet when it watched (as in round P5). The
-   words of the teal keys, My notes and Make my next reel are questions for Olly.
+   words of the teal keys, My notes and Make my next reel are product questions.
 3. At 360, A woman's voice was 2 pixels too wide for its card, "voice" alone under the rest in
    two cards, and Hear Charles 1.3 too wide for its button (step 2's Polish 3): Version 262
    took it. Not so: Homework, on a line of its own in a card at 360 is a short line, not a
@@ -1065,7 +1064,7 @@ Measured before believed:
 6. Kept: the wait's length moves by a second as each line is recorded (0:40 to 0:39 when
    measured), each recorded line taking the place of its guess, the price of playing a reel
    while it records; "free" is not on the first screen under By invitation, for now, a
-   question for Olly with that line's words.
+   product question with that line's words.
 
 Round P7, walked 10 December 2026 after Version 265: Maureen, in her seventies and not
 technical, on an iPhone at 390 x 844, making the letters as big as they go in Make it comfy
@@ -1136,9 +1135,9 @@ Measured before believed:
    over the picture's corner once the player is wider than 31rem, as on a laptop. The words'
    room under the picture is kept for its longest words, so the keys never move. The reel's
    clock 0:16 three seconds after Play is the machine's load again (round P7).
-3. Kept as Olly made them: My notes, its one line with a paperclip and a microphone that
+3. Kept as made: My notes, its one line with a paperclip and a microphone that
    gives way to an arrow, and one worded button (26 November); "Make a pixel reel about this"
-   and how much Claude is named wait on his answers.
+   and how much Claude is named wait on product answers.
 4. A reel's first screen never said what it was to whoever was sent it (step 1's and 2's
    Clear 3): asked, and Version 278 took it, saying nothing of who sent it, which the page
    cannot know.
@@ -1161,7 +1160,7 @@ pictures), marked by a fresh agent:
 | 6. Share | 4 | 5 | 4 | 5 | 4 | 5 | 4 | **4** |
 | 7. Come back | 4 | 5 | 5 | 5 | 4 | 4 | 4 | **4** |
 
-Its 3s are what Olly is asked or made: Make a pixel reel about this and Claude named on the
+Its 3s are product questions or calls made: Make a pixel reel about this and Claude named on the
 home page (step 2), and My notes with its arrow beside Make my reel (step 3, 26 November).
 Pressing Roomy or Very roomy left the bar's Aa on a second row, and held sideways at 844 x 390
 the picture under the screen's foot, until the page was opened again (found measuring Version
@@ -1190,7 +1189,7 @@ own share sheet and coming back (76 pictures), marked by a fresh agent:
 | 6. Share | 5 | 5 | 5 | 5 | 4 | 5 | 5 | **4** |
 | 7. Come back | 4 | 5 | 4 | 5 | 4 | 4 | 5 | **4** |
 
-Its 2 and most 3s are Olly's, asked again: the live privacy page opens "Draft: not final yet."
+Its 2 and most 3s are product calls, asked again: the live privacy page opens "Draft: not final yet."
 and ends "Ask at: [contact to be added].", and no page says who runs Pixel Reel (step 2); By
 invitation (step 1); Claude, Make a pixel reel about this, and My notes with its arrow (steps 2
 and 3). Asked too, and answered: once a photo or a PDF was in My notes, Try one's room stayed
@@ -1232,7 +1231,7 @@ Back's, 16 pixels into the row's room at its right (Version 291 makes them one w
 screen held sideways the four keys in a row left the words 106 pixels, a word ran out into Back,
 and the picture was 184 x 103 (33 pixels of words at 667 x 375) (Version 293 gives the words 30
 in 100 of the width, the keys two by two); the reel's name took three lines beside its clock
-(Version 295 puts the clock under it where that is shorter). Its 3s are Olly's again where they
+(Version 295 puts the clock under it where that is shorter). Its 3s are product calls again where they
 are Claude, By invitation and the privacy draft, and mine to measure where they are the phone's:
 Aa left the bar at the biggest letters (Version 294 keeps it there after the plug has gone), and
 the make page's Make my reel is under its first screen.
@@ -1258,7 +1257,7 @@ Measured on the walk and taken: with Maureen's settings at 360 x 740 Make my ree
 make page's first screen, as round P11 found, as the room inside My notes' edges grew with the
 letters and cost the first thing to try and Add a note a line each for 2 pixels (Version 299); a
 scene's number under a reel stood on the corner of its picture, a sunset's bands at 412 and a
-volcano's smoke at 1280 (Version 301). Its 3s are Olly's words (My notes and Add a note for a
+volcano's smoke at 1280 (Version 301). Its 3s are the product's chosen words (My notes and Add a note for a
 first question, the arrow beside Make my reel, the two makes) or the walk's own: the 78 pixels
 under Send and the end card's words high in its picture were copy mode's room for "Now paste the
 link", taken before the phone's share was stood in for (with it, Send leaves no room and the end
@@ -1282,7 +1281,7 @@ takes the page to them (Version 306). P15: a first visitor on an Android phone h
 Play and its end fill the screen, and Send it to someone hands the phone's share sheet the reel's
 title, words and link from there. The marks stand as P12's, Come back a firmer 4.
 
-Decided by firstmate and built in Version 309 (Make my reel beside Add a note, My notes as wide as the page); as it was: on the make page held sideways, My notes is 369 pixels tall under
+Decided and built in Version 309 (Make my reel beside Add a note, My notes as wide as the page); as it was: on the make page held sideways, My notes is 369 pixels tall under
 the 72-pixel bar, so Make my reel is cut by the first screen's foot (377 to 433 pixels down on all
 three). A tap on a thing to try scrolls it whole into sight (288 to 344 at 740 x 360), and nobody
 types sideways without the keyboard covering most of the screen, so the flow holds. Fitting it would
@@ -1298,7 +1297,7 @@ a made reel's page on an iPhone SE at 375 x 667 and the smallest phone at 320 x 
 home page's Play, Make my reel and a reel's Play and keys are all on the first screen. Nothing
 to fix. Kept, by design: a photo's or PDF's name is one line, cut with an ellipsis where it is
 too long ("Boiler manual - Com..." at 390), the whole of it there for a screen reader. With this
-round the phone card has nothing left of its own but Olly's questions: his words (My notes and
+round the phone card has nothing left of its own but product questions: the chosen words (My notes and
 Add a note for a first question, the arrow beside Make my reel, the two makes) and the make page
 held sideways (round P15).
 
@@ -1397,15 +1396,15 @@ marked every picture. No step is under 3, and six of the eight are at 4.
   own?"), after the reel's six scenes. Version 171 puts it straight after the reel, on the
   second screen of a phone (1.5 screens down at 412 x 915, 2.1 at 320).
 - **Start their own, Clear, First use and No dead ends 3:** the make page says what goes in only
-  in Olly's words ("My notes", "Add a note"); the things to try are all curious questions, none
-  a letter or a bill, though a letter can go in; the paperclip that takes one has no word (his
-  small icon keys); once something is typed there are two ways to send it, the arrow in the box
+  in the chosen words ("My notes", "Add a note"); the things to try are all curious questions, none
+  a letter or a bill, though a letter can go in; the paperclip that takes one has no word (a
+  small icon key, a design choice); once something is typed there are two ways to send it, the arrow in the box
   and Make my reel.
 - At 4, each once: nothing on the first screen names Pixel Reel or says someone made this for
   Jo; Make it simpler and Make it shorter on someone else's reel, unclear whose reel would
   change (since Version 176, Make a simpler one and Make a shorter one); "Sound on" may read as
   a state (as in step 5 above); "Make my next reel" and "My notes" on someone else's reel
-  (Olly's words); two "Send it to someone" at the end, over the picture and under it, and
+  (the chosen words); two "Send it to someone" at the end, over the picture and under it, and
   nothing in the frame offering Jo one of their own (since Version 172, the end of a reel Jo was
   sent offers Make a pixel reel, and only its maker is offered Send there); empty room in the
   caption under one-line words (kept for two); no "you made this" moment at the end of a first
@@ -1438,38 +1437,38 @@ who is behind it and what happens to what they type.
 
 - **Free, with no catch:** on the first screen, in small grey letters under the buttons; the
   chip "By invitation, for now" (gone since, as above) and "Works with every Claude plan" beside
-  it read as a catch (Olly's words); Questions' "Does it cost anything?" is closed until pressed, and nothing about
+  it read as a catch (the chosen words); Questions' "Does it cost anything?" is closed until pressed, and nothing about
   cost is near the box on the make page.
 - **Who is behind it:** on no screen (Land and Understand, Clear 3). The site names no person or
-  company: Olly's to decide.
+  company: a product call.
 - **What happens to what they type:** the privacy page opens "Draft: not final yet." and its
   first screen does not say the words go to Claude, or for how long they are kept; the plain
   answer ("Only people with this link can watch. It is deleted on 6 January.") comes only after
-  a reel is made. The privacy page is Olly's to finish.
-- The rest of Land's and Understand's 3s are Olly's words, and Understand's Polish is the
+  a reel is made. The privacy page is still to finish.
+- The rest of Land's and Understand's 3s are the product's chosen words, and Understand's Polish is the
   offside pitch under its poster's Play (Version 179); Start, Wait and Watch are as in the main
   table (the frame narrowing from the make page, the row cut at the foot of a 730 screen, the
   two makes).
 
 ## Next
 
-Being built from 11 December 2026: the site flow report's Direction A, which Olly chose, one
+Being built from 11 December 2026: the site flow report's Direction A, as chosen, one
 pull request a step: the box (Version 336, done), the home page rebuilt with /make sent to /,
 the wait in place, the reel's page reordered, the share, the daily limit, the colours. Where
-the flow work stopped before that (round 157, Olly switching Pixel Reel to an overnight
+the flow work stopped before that (round 157, Pixel Reel switched to an overnight
 improvement worker): the last fix was the reading ruler's edges (Version 319). Not yet
 taken, in order: the ruler behind the panels laid over the page, and its grey on cream
 (round 157); the make page's box under the first screen's foot with the biggest letters at
 1366 x 650 (rounds 156 and 157); then the list below.
 
-Weakest first, earliest in the flow on a tie. Step 2's 3s are Olly's words but for Polish, whose
+Weakest first, earliest in the flow on a tie. Step 2's 3s are the product's chosen words but for Polish, whose
 faults Version 179 took or which are kept or the walk's own. Then step 3's Polish: words
 alone on a line while a long question is typed (Lee). Then step 4's: the row under the frame
 at the foot of a phone's screen (Sam), and the buttons coming 14 seconds after "Your reel is
 ready". Then step 5's: the two makes.
 
-Olly's, not a fix of ours: his words (the teal button, the box and Make it,
-"Claude"), his small icon keys, who is named behind the site and the privacy page's draft (Lee),
+Product calls, not fixes of ours: the chosen words (the teal button, the box and Make it,
+"Claude"), the small icon keys, who is named behind the site and the privacy page's draft (Lee),
 and the fold with the biggest letters at 1366 x 650 (whether the player may go under 32rem
 there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to 7).
 
@@ -1563,7 +1562,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Jo: 7. Share | Under a reel, what Send did has its room from the start (Version 190): Send and Keep pressed at five sizes | 4 | 4 |
 | 9 Dec 2026 | Jo: 7. Share | Keep it keeps its width (Version 191): kept and taken off at 1536 x 730, 1366 x 650, 1280 x 800 and 390 x 844 | 4 | 4 |
 | 9 Dec 2026 | Jo: 5. Wait | Play without a dark box (Version 192): the letter's first and last pictures at 412 and 1280 | 4 | 4 |
-| 9 Dec 2026 | All, round 80 | Walked again as Lee, from a search, after Version 192, marked by a fresh agent (Understand's No dead ends 2: Olly's) | 3 | 2 |
+| 9 Dec 2026 | All, round 80 | Walked again as Lee, from a search, after Version 192, marked by a fresh agent (Understand's No dead ends 2: a product call) | 3 | 2 |
 | 9 Dec 2026 | Lee: 4. Wait | The frame stays put whatever was asked (Version 193): make, wait and ready at five computer sizes, short and long questions | 3 | 3 |
 | 9 Dec 2026 | Lee: 2. Understand | A part of the page starts under the bar (Version 194): How it works, Examples and Questions opened at eight sizes and letter sizes | 2 | 2 |
 | 9 Dec 2026 | Lee: 2. Understand | A question's + and - alike, in the middle of their box (Version 195): measured at four sizes and letter sizes | 2 | 2 |
@@ -1607,7 +1606,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 9 Dec 2026 | Priya: 5. Watch | Round 112 marked; nothing under a reel moves as it plays and ends (Version 236): a made reel's page at 1280 x 800 before full screen and after it, and four examples played to their end at 390, 1366 x 650 and 1536 x 730, before and after; every page's player against main's at five sizes |
 | 9 Dec 2026 | Priya: 7. Come back | On Your reels, what is under a card stands clear of it (Version 237): Rename, the box for a new name and Delete's question at 1280 x 800 drawn at 2x, before and after, the rings from the keyboard measured against the card's frame |
 | 9 Dec 2026 | Sam, phone: 2. Understand | Round P3 marked; on a phone, a heading of two sentences breaks between them, and no question or card leaves a word alone (Version 238): six of them at 390, before and after; every heading at 320, 360, 390, 1280 and 1366 | 3 on a phone | 3 on a phone, until marked again |
-| 9 Dec 2026 | Olly's ask: 5. Watch | A reel's picture moves only while the reel plays (Version 239): the home page's player and the player on one page at 1280 x 800 and 390 x 844, three pictures a second apart before Play, paused at a scene's start and part of the way, playing and at the end, before and after |
+| 9 Dec 2026 | Asked for: 5. Watch | A reel's picture moves only while the reel plays (Version 239): the home page's player and the player on one page at 1280 x 800 and 390 x 844, three pictures a second apart before Play, paused at a scene's start and part of the way, playing and at the end, before and after |
 | 9 Dec 2026 | Sam, phone: 2. Understand | The strip of film has whole holes at every width, 20 pixels apart, with the same room at both ends (Version 240): its holes measured at 360, 375, 390, 412, sideways at 844, 1280 and 1366, the foot strip's at 375 and 1280, none part way | 3 on a phone | 3 on a phone, until marked again |
 | 9 Dec 2026 | Priya: 5. Watch | The full screen key is solid (Version 241): the key over the offside rule's One moment at 1280 x 800 and beside the bar at 390 x 844, at 2x, before and after |
 | 9 Dec 2026 | Sam, phone: 2. Understand | The footer's tagline and small print start with its logo and links (Version 242): measured at 320, 360, 390, sideways at 844, 1280 and 1366 | 3 on a phone | 3 on a phone, until marked again |
@@ -1633,7 +1632,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Jo, phone: 2. Understand | Want one of your own? ends where its section does (Version 275): the room over and under it on a made reel's page and an example's, at 360, 412 and 1280, and every page's sections for one that ends on its heading | 3 on a phone | 3 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 5. Watch | On a full screen held sideways, a line of words is level with the keys (Version 256): the words' middle and the keys' scene by scene through a reel at 844 x 390, 932 x 430, 740 x 360 and 667 x 375, before and after | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Dev, phone: 7. Come back | Held sideways, Your reels shows each reel's name on the first screen (Version 258): where each name in the first row ends, line by line, at 844 x 390, 932 x 430, 740 x 360 and 667 x 375 before and after, Rename three across, and the kept day on one line | 3 on a phone | 3 on a phone, until marked again |
-| 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, Olly's, still holds the step | 2 | 2 |
+| 10 Dec 2026 | Lee: 2. Understand | Round 123 marked; the question about voices says it is about voices (Version 254): the question opened at 1536 x 730 drawn at 125%, before and after; the site's layout check on the home page at all 27 settings at 1366, 390 and 320; the privacy page's Draft, a product call, still holds the step | 2 | 2 |
 | 10 Dec 2026 | Lee: 6. Share | Under a reel, one thing is said at a time (Version 255): Send, Keep, Take it off and Send again pressed under a made reel at 1536 x 730 drawn at 125%, 1366 x 650 and 1280 x 800, Too much to take in? measured after each, before and after; the site's button-pressing check on the home page at 1366 and 390 and its layout check on the home and make pages at 1366 | 4 | 4 |
 | 10 Dec 2026 | Lee: 3. Start | On the make page, Make a pixel reel is its own size (Version 257): its gold measured from pictures of the bar on the home page, the make page, Your reels and the Claude page at 1536 x 730 drawn at 125%, 1280 x 800 drawn at 100% and 200%, the biggest letters at 1366 x 650 and a 390 phone, before and after, and pressed | 3 | 3 |
 | 10 Dec 2026 | Priya: 4. Wait | Under a reel being made, everything has its room from the first (Version 259): the night band and everything under the row logged every quarter of a second from Make my reel to the reel made, at 1280 x 800, 1536 x 730 drawn at 125% and 390 x 844, before (moved 169, 169 and 429 pixels) and after (still); the site's layout check on a reel's page while it is made and once it is, at 1280 and 390, and its button-pressing check on the home page | 3 | 3 |
@@ -1656,7 +1655,7 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Lee, screen reader: 6. Come back | A poster is called by its lines with their stops, each against its word, and Rename and Delete say which reel (Version 285): what is read on the home page, an example's page and Your reels, before and after; Rename with a new name, and Delete then No, keep the keyboard on their key; the home page's posters and Your reels' keys the same to the pixel; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 3. Start a first reel | Each small key is named once, by its title, which a mouse held over it shows too (Version 286): name and description of My notes' three keys and the one-page player's dots, before and after; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Lee, screen reader: 5. Watch | Press Play is taken out of the line a screen reader reads once the reel plays (Version 287): a reel made through the make page, ready, then played, its line and what is read before and after; the site's button-pressing check | 3 | 3 |
-| 10 Dec 2026 | Lee, phone: 3. Start a first reel | A photo or a PDF in My notes says what happens to it, in the privacy page's own words (Version 288): a photo and a PDF on the make page at 360, 390, 1280 and 320 with the biggest letters in OpenDyslexic, and on a reel's page at 360; Make my reel and the player where they were before it, at each | 3 on a phone | 3 on a phone (My notes and its arrow are Olly's), until marked again |
+| 10 Dec 2026 | Lee, phone: 3. Start a first reel | A photo or a PDF in My notes says what happens to it, in the privacy page's own words (Version 288): a photo and a PDF on the make page at 360, 390, 1280 and 320 with the biggest letters in OpenDyslexic, and on a reel's page at 360; Make my reel and the player where they were before it, at each | 3 on a phone | 3 on a phone (My notes and its arrow are product calls), until marked again |
 | 10 Dec 2026 | Maureen, biggest letters: 6. Share | Paper takes the reader's letter size, and a card's number goes over to the next page with its card (Version 289): Chrome's own PDF of a reel's sheet at each size on A4, A5 and US Letter, and of every page at the biggest letters and in OpenDyslexic at the biggest settings, before and after; nothing wider than the paper, every card where it was at the usual size; the site's layout and button-pressing checks | 3 | 3 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | On a phone held upright with the biggest letters, or two of the three settings raised, the line over a reel's player is left to a screen reader (Version 290): a reel's own page at 360 x 740 and 390 x 844 with each setting, each two and all three, on main and now; with all three the picture starts 128 pixels down, not 309, and the words end on the screen at 670 |
 | 10 Dec 2026 | Maureen, phone, biggest letters: 5. Watch | Keys two by two are one width, the row's room the same at both sides, a key's words too wide for its half on two lines (Version 291): a reel's page at 320, 360, 390 and 412 with the usual, bigger, biggest and all three settings, and the home, make and reel pages at 768, 1024 and 1280, on main and now; a laptop's first row of keys stands where it did |
@@ -1676,10 +1675,10 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 10 Dec 2026 | Priya, 2560 x 1440: 3. Start a first reel | A player with My notes beside it is no wider than the page (Version 305): the frame's edges against the bar's and the foot's, and the picture's size, on the make page with 2560 x 1305, 1920 x 1200, 1920 x 1080 and 1536 x 730 of page and on a made reel's page with 1920 x 1080, main and now; the layout check on both at 1920 and the make page at 2560, and the button-pressing check | 4 | 4 |
 | 10 Dec 2026 | Dev, phone: 7. Come back | With no internet, Your kept reels under Try again takes the "You are not online" page to the reels kept on the phone (Version 306): kept a made reel on a 390 x 844 iPhone, cut the service off, opened a page never kept, tapped it and the reel, which played; measured at 320, 360 and 390 wide at three Make it comfy settings, and sideways at 740 x 360 | 4 on a phone | 4 on a phone, until marked again |
 | 10 Dec 2026 | Maureen, Dark paper: 2. Understand | On Dark paper, a paper button on the paper is a dark card framed in cream (Version 307): every paper button's colours, on the paper or a night band, on the privacy page and the home page with Make it comfy and the Menu open, main and now, and on a made reel's page now, at 1366 x 650 with the biggest letters; the layout check on the home and privacy pages on Dark paper, and the button-pressing check | 4 | 4, until marked again |
-| 10 Dec 2026 | Phone rounds P13 to P15 | Rounds P13 to P15 on a phone on the card: a returning maker, a kept reel with no internet, and a first visitor held sideways from landing to sharing; one question left for Olly (Make my reel cut by the first screen on the make page held sideways) | as P12 | as P12, Come back a firmer 4 |
-| 10 Dec 2026 | Phone round P16 | Round P16 on a phone on the card: a first reel from a photo and a PDF by touch, the whole home page as a reel, and an iPhone SE and a 320 phone from landing to watching; nothing to fix, and nothing left on the phone card but Olly's questions | as P15 | as P15 |
+| 10 Dec 2026 | Phone rounds P13 to P15 | Rounds P13 to P15 on a phone on the card: a returning maker, a kept reel with no internet, and a first visitor held sideways from landing to sharing; one product question left (Make my reel cut by the first screen on the make page held sideways) | as P12 | as P12, Come back a firmer 4 |
+| 10 Dec 2026 | Phone round P16 | Round P16 on a phone on the card: a first reel from a photo and a PDF by touch, the whole home page as a reel, and an iPhone SE and a 320 phone from landing to watching; nothing to fix, and nothing left on the phone card but product questions | as P15 | as P15 |
 | 10 Dec 2026 | Maureen, biggest letters, 1366 x 650: 4. Wait | On a short laptop screen with the biggest letters, the line under a reel's name is on it (Version 308): the line's last letters and the frame's top on a reel's page just after Make my reel, ten seconds on and ready, main and now; the frame's top and the line on a reel's page and the make page at eight settings of letters and space, main and now; the layout check on a reel's page and the make page at 1366 x 650 at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
-| 10 Dec 2026 | Phone, held sideways: 3. Start a first reel | Make my reel is on the first screen of a phone on its side (Version 309), as firstmate decided: My notes as wide as the page in its own frame, things to try side by side, Make my reel beside Add a note; measured at 568 x 320, 667 x 375, 740 x 360, 844 x 390, 915 x 412 and 932 x 430 at six Make it comfy settings, upright at 390 x 844 and a computer at 1280 x 480 and 1280 x 800 unchanged | 3 on a phone | 3 on a phone, until marked again |
+| 10 Dec 2026 | Phone, held sideways: 3. Start a first reel | Make my reel is on the first screen of a phone on its side (Version 309), as decided: My notes as wide as the page in its own frame, things to try side by side, Make my reel beside Add a note; measured at 568 x 320, 667 x 375, 740 x 360, 844 x 390, 915 x 412 and 932 x 430 at six Make it comfy settings, upright at 390 x 844 and a computer at 1280 x 480 and 1280 x 800 unchanged | 3 on a phone | 3 on a phone, until marked again |
 | 11 Dec 2026 | Lee, a PDF: 6. Share | A kept reel says until when (Version 310): the line after Keep on a reel's page at 1536 x 730 at 125% and on a 360 phone, main and now (one line on the computer, two on the phone as before, nothing under it moved); the layout check on a reel's page at 1536 and 360, and the button-pressing check | 4 | 4, until marked again |
 | 11 Dec 2026 | Phone, slow 3G: 5. Watch | On a slow connection, the pictures wait for the words (Version 311): the gas meter reel on a 390 x 844 phone on a slow 3G connection (2 seconds' latency, 50 kilobytes a second), its scene and clock a second at a time from Play to its fifth scene, main and now (on main the clock ran up to 3 seconds ahead of Peter at the start of each scene, then stood still at its end; now it holds at the start until he speaks); a fast connection, a second a second on both; the player page on slow 3G and fast, the same on both | as P16 | as P16 |
 | 11 Dec 2026 | Priya, Back and Forward: 4. Wait | The make page has a way back to the newest reel made there (Version 312): Back 3 seconds into the wait and from the made reel, at 1280 x 800 and on a 390 phone, Make my reel pressed where it stands, main and now; where the line stands and Try one's room at 1280 x 800, 1366 x 650, 1536 x 730, 1920 x 1080, the biggest letters at 1366 x 650, 390 and 360; the frame's top against a reel's page; the layout check on the make page at 390, 1280 and 1366 with the line there, at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
@@ -1687,24 +1686,24 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 11 Dec 2026 | Phone, slow 3G: 1. Land | The styles are sent without their notes (Version 314): the make page's first visit on a 390 x 844 phone on slow 3G over HTTP/2, three runs each, main and now (drawn at 10.6 and 9.6 seconds, working at 10.9 and 10.0); the home page, the make page, a reel's page and the privacy page at 390 x 844 the same to the pixel as main's; the layout check on the home and make pages at all 27 settings; round P18 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Phone round P19 | Round P19 on a phone on the card: what a screen reader is told and in what order, and where a keyboard's focus goes, on the home page, the make page, an example's page and a made reel's page at 390 x 844, and a first reel made by touch with every live line logged; nothing to fix | as P16 | as P16 |
 | 11 Dec 2026 | Phone, Safari zoomed: 2. Understand | Make it comfy fits a phone zoomed in (Version 315): the panel at 260 x 563 and 195 x 422 at all 27 settings, main and now (at 260 it ran over at 9 settings, now 2; at 195 at 26, now 17, the biggest and widest), its letters choice at 260 with the biggest letters, main and now; the panel at 390 x 844, 360 x 740, 1280 x 800 and 844 x 390 at four settings each the same to the pixel as main's; the layout check on the make page at 390, 360 and 1280; round P20 on the card | as P16 | as P16 |
-| 11 Dec 2026 | Olly's words: 6. Share | Copy link and Save (Version 316): every Send it to someone is Copy link, which copies on a phone too and says Link copied under it (beside it in the theatre), and Keep it on this computer is Save, with Saved in Your reels on this computer until 10 January under it; both reels that said Keep it re-recorded and heard back by speech-to-text; measured on main and now at 1280 x 800 and 390 x 844 on a made reel's page, and the theatre's height and player at eight sizes; the layout check on the home page, a made reel's and an example's at 390, 1280 and 1366 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
+| 11 Dec 2026 | The chosen words: 6. Share | Copy link and Save (Version 316): every Send it to someone is Copy link, which copies on a phone too and says Link copied under it (beside it in the theatre), and Keep it on this computer is Save, with Saved in Your reels on this computer until 10 January under it; both reels that said Keep it re-recorded and heard back by speech-to-text; measured on main and now at 1280 x 800 and 390 x 844 on a made reel's page, and the theatre's height and player at eight sizes; the layout check on the home page, a made reel's and an example's at 390, 1280 and 1366 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
 | 11 Dec 2026 | Phone, set to dark: 1. Land | A phone set to dark has Dark paper, and no browser repaints the site (Version 317): a 390 x 844 phone set to dark with Chromium's forced dark on, the home page's top, its letter, an example's page and Cream chosen, main and now; the phone going light and dark with the page open, a paper chosen winning, Put it all back giving the phone's back, and a phone set to light the same as main; round P21 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Phone, home screen: 7. Come back | On the home screen, the foot has Your reels, not Add to your phone (Version 318): the home page's foot on a 390 x 844 iPhone opened from its home screen, main and now; the foot in a browser the same to the pixel as main's at 390 x 844 and 1280 x 800 on three pages; a gone reel's link upright, sideways and at 360, links with stray ends, and a reel deleted while open; round P22 on the card | as P16 | as P16 |
 | 11 Dec 2026 | Phone, where it stopped | The phone walks paused for overnight improving: what has been walked on a phone, what has not (the phone's keyboard up, a message app's own browser, Android's font size, a real Samsung phone in dark mode) and what round P20 left, on the card | as P16 | as P16 |
 | 11 Dec 2026 | Maureen, the ruler: 2. Understand | The ruler's edges go between lines (Version 319): the pointer on lines of words across four pages, main and now, at 1366 x 650 with the biggest letters (581 lines cut to 15), 1280 x 800 (252 to 18) and 390 wide (311 to 21), the line read whole every time; the home page's first screen and the pension letter with the pointer on a line, main and now; the layout check on the home and make pages at 390 and 1366 at all 27 settings, and the button-pressing check | 3 | 4, until marked again |
-| 11 Dec 2026 | Olly's ask: 6. Share | Share video (Version 322): a made reel's MP4, made with its voice, to a phone's own way of sending things, or downloaded on a computer; on `scripts/flow-stand.mjs` with real videos, a 390 x 844 Android phone whose sheet recorded the file it was handed (How to make a proper cup of tea.mp4, video/mp4, 1,071,294 bytes, an MP4 from its first bytes) with the video ready and while it was made (its progress, then Press Share video again, then sent), and a 1280 x 800 computer whose download played as H.264 and AAC; nothing under the buttons moves as they speak, measured; main and now at both | 4 | 4, until marked again |
-| 11 Dec 2026 | Olly's ask: 5. Watch | A reel over the page ends with Make your own now under Play again, in a full screen too (Version 335): What is a pixel reel? opened from the home page, at its end, at 1280 x 800 and on a 390 x 844 phone, beside the page and in a full screen, main and now, and on an 844 x 390 phone in a full screen; pressed in a full screen it left it and opened the make page; at 320 with the biggest letters, spaced widest, in OpenDyslexic it is not shown and the button under the player is there as before; the layout check on the home page at 390 and 1280 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
-| 11 Dec 2026 | Olly's ask: 3. Start a first reel | One box, as in a chat (Version 336, the first step of the site flow report's Direction A): Enter makes the reel, a link pasted alone shows as one line of its site and page, and a thing to try fills the box; on `scripts/flow-stand.mjs`, the make page and a reel's page at 390 x 844, 320 x 700, 1280 x 800 and 1366 x 650, a long gov.uk link pasted, a thing to try pressed and Enter pressed to make the reel, before and now; `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Takes what the visitors kept finding and were told was Olly's: "Add a note" and My notes for a first question, and Enter putting it in as a note rather than making the reel | 3 | 3, until marked again |
-| 11 Dec 2026 | Olly's ask: 1. Land, 3. Start a first reel, 7. Come back | The home page rebuilt (Version 337, the second step of the site flow report's Direction A): the box alone on the first screen under "Watch it. Don't read it.", one reel to watch first or the visitor's own four newest under it, never both, then the examples and How it works, the old sections being `/how`; `/make` sends to `/#make`; Add to Claude out of the bar. On `scripts/flow-stand.mjs`, the home page at 390 x 844, 320 x 700, 844 x 390, 740 x 360, 1280 x 800 and 1366 x 650, before and now: someone new; a thing to try pressed, ticked and in the box, and Enter making the reel; coming back, with Your newest reel over the box and their reel under it; a reel over the page closed by Make your own now, the keyboard in the box; `/make` opened. `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well on the home page, How it works, Your reels and an example's page | 4, 3, 3 | 4, 3, 3, until marked again |
-| 12 Dec 2026 | Olly's ask: 4. Wait | The waiting screen in place (Version 338, the third step of the site flow report's Direction A): Reelie at an easel draws each scene's picture as Claude writes it and sends it into a film strip, the steps (Read, Write, Record, Draw, Play) light up where the buttons will be, and a reel made from the box, Simpler or Shorter plays by itself once it can. On `scripts/flow-stand.mjs`, slowed, a reel's page at 390 x 844, 320 x 700 (the biggest OpenDyslexic, spaced widest, and pictures held still) and 1280 x 800, before and now, while it was written, recorded, ready and gone; `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Sound after Make it with Chrome's own autoplay rule and finger taps: a cold page is refused, Make it tapped plays the reel by itself with its sound, the same page opened cold waits for Play, and as Safari has it, a tap while it is made lets it play; not on a real iPhone | 3 | 3, until marked again |
-| 12 Dec 2026 | Olly's ask: 5. Watch, 6. Share | The reel's page reordered (Version 339, the fourth step of the site flow report's Direction A): its maker's end has Copy link and Make another side by side, with Play again under them, and the box beside it is Ask more about it, with Make a simpler one and Make a shorter one under it (out of sight, in their room, while it is made); whoever was sent it has Make your own now at the end, which leads to the box beside it, now Make your own, the home page's box, making a first reel of their own. Make another reel is gone from under the reel; Watch it again is Play again everywhere. On `scripts/flow-stand.mjs`, a made reel's page as maker and as stranger at 390 x 844, 320 x 700, 1280 x 800 and 1366 x 650 (the biggest OpenDyslexic, spaced widest, and with a link in the box), before and now, while made and once made; `scripts/site-fit.js` (27 settings, four sizes, both ways) and `scripts/site-press.js` all well | 4 | 4, until marked again |
-| 12 Dec 2026 | Olly's ask: 6. Share | The share (Version 340, the fifth step of the site flow report's Direction A): Send it at a reel's end and first under it, in place of Copy link and Share video. On a phone, the phone's own share sheet with the reel as a video (fetched before the press, once the visitor has pressed anything on the page), its words and link; the link alone until then, or where the phone cannot share a file. On a computer, the link copied at once and a panel from the side headed Link copied: WhatsApp, Email, Download video, the code for a phone's camera, Print the pictures. On `scripts/flow-stand.mjs` with real MP4s, a made reel's page at 390 x 844, 320 x 700 (the biggest OpenDyslexic, spaced widest, a link that could not be copied), 1280 x 800 and 1366 x 650, before and now; `scripts/site-fit.js` (27 settings, four sizes, the panel open with every row and its code) and `scripts/site-press.js` all well; on a phone with a stand-in share sheet and finger taps, the 1.1 MB MP4 handed over whole after Play and at the end in full screen, the link where files cannot be shared, nothing where they changed their mind, the panel where the sheet would not open. Not on a real phone | 4 | 4, until marked again |
-| 12 Dec 2026 | Olly's ask: 1. Land, 5. Watch | The colours (Version 341, the seventh step of the site flow report's Direction A, its third question answered morning): the top of the home page and the band round a reel on its own page are a morning's sky on every paper but Dark, with clouds and a sun kept off the words, green hills and a cottage with a red roof, Don't read it. marked in gold, and the box the paper's card, its line white and framed in ink; the player, the bar, the examples' cinema and the foot of the page stay night, and on Dark paper, chosen or the phone's own, everything is the night it was. On `scripts/flow-stand.mjs`, the home page (new and coming back) and a made reel's page for its maker and for someone sent it, an example's page, at 390 x 844, 320 x 700, 1280 x 800 and 1366 x 650, and the home page on Dark paper: `scripts/site-fit.js` (27 settings, plain sky behind every word) and `scripts/site-press.js` all well; Something new to watch, cut in two at 320 with the biggest OpenDyslexic, now shrinks with the screen. Not on a real phone | 4 | 4, until marked again |
-| 12 Dec 2026 | Olly's ask: 1. Land | The bar on the morning (Version 342, after the site flow report's mock-up, which Olly approved): on every paper but Dark, the bar across the top is the morning's blue with no line under it, one sky with the top of the home page and the band round a reel, its words ink and its keys white framed in ink; on the home page its Make a pixel reel is a white key too, not navy; the phone's own bar over the page is the same sky, and the page's scrollbar is the paper's; on Dark paper all of it is the night it was. On `scripts/flow-stand.mjs`, the home page, How it works, a made reel's page and the home page on Dark paper, at 390 x 844, 320 x 700, 1280 x 800 and 1366 x 650: `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Not on a real phone | 4 | 4, until marked again |
-| 12 Dec 2026 | Olly's ask: 6. Share | Send it's video on the first press (the whole-jobs bug hunt's F1): on a phone, a just-made reel plays by itself with nothing pressed on its page, so its MP4 was never fetched and the first Send it at its end handed over the link alone; the second, the video. Now the page asks for the MP4 once the reel is ready and is playing or pressed, every 15 seconds while in view until it is made (ten minutes at most), and once more as the reel ends. On `scripts/flow-stand.mjs` at 390 x 844 with a stand-in share sheet and finger taps, a question typed and Enter pressed, nothing else pressed: before, the first Send it handed the link; now the video. Not on a real phone | 4 | 4, until marked again |
+| 11 Dec 2026 | Asked for: 6. Share | Share video (Version 322): a made reel's MP4, made with its voice, to a phone's own way of sending things, or downloaded on a computer; on `scripts/flow-stand.mjs` with real videos, a 390 x 844 Android phone whose sheet recorded the file it was handed (How to make a proper cup of tea.mp4, video/mp4, 1,071,294 bytes, an MP4 from its first bytes) with the video ready and while it was made (its progress, then Press Share video again, then sent), and a 1280 x 800 computer whose download played as H.264 and AAC; nothing under the buttons moves as they speak, measured; main and now at both | 4 | 4, until marked again |
+| 11 Dec 2026 | Asked for: 5. Watch | A reel over the page ends with Make your own now under Play again, in a full screen too (Version 335): What is a pixel reel? opened from the home page, at its end, at 1280 x 800 and on a 390 x 844 phone, beside the page and in a full screen, main and now, and on an 844 x 390 phone in a full screen; pressed in a full screen it left it and opened the make page; at 320 with the biggest letters, spaced widest, in OpenDyslexic it is not shown and the button under the player is there as before; the layout check on the home page at 390 and 1280 at all 27 settings, and the button-pressing check | 4 | 4, until marked again |
+| 11 Dec 2026 | Asked for: 3. Start a first reel | One box, as in a chat (Version 336, the first step of the site flow report's Direction A): Enter makes the reel, a link pasted alone shows as one line of its site and page, and a thing to try fills the box; on `scripts/flow-stand.mjs`, the make page and a reel's page at 390 x 844, 320 x 700, 1280 x 800 and 1366 x 650, a long gov.uk link pasted, a thing to try pressed and Enter pressed to make the reel, before and now; `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Takes what the visitors kept finding and were told was a product call: "Add a note" and My notes for a first question, and Enter putting it in as a note rather than making the reel | 3 | 3, until marked again |
+| 11 Dec 2026 | Asked for: 1. Land, 3. Start a first reel, 7. Come back | The home page rebuilt (Version 337, the second step of the site flow report's Direction A): the box alone on the first screen under "Watch it. Don't read it.", one reel to watch first or the visitor's own four newest under it, never both, then the examples and How it works, the old sections being `/how`; `/make` sends to `/#make`; Add to Claude out of the bar. On `scripts/flow-stand.mjs`, the home page at 390 x 844, 320 x 700, 844 x 390, 740 x 360, 1280 x 800 and 1366 x 650, before and now: someone new; a thing to try pressed, ticked and in the box, and Enter making the reel; coming back, with Your newest reel over the box and their reel under it; a reel over the page closed by Make your own now, the keyboard in the box; `/make` opened. `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well on the home page, How it works, Your reels and an example's page | 4, 3, 3 | 4, 3, 3, until marked again |
+| 12 Dec 2026 | Asked for: 4. Wait | The waiting screen in place (Version 338, the third step of the site flow report's Direction A): Reelie at an easel draws each scene's picture as Claude writes it and sends it into a film strip, the steps (Read, Write, Record, Draw, Play) light up where the buttons will be, and a reel made from the box, Simpler or Shorter plays by itself once it can. On `scripts/flow-stand.mjs`, slowed, a reel's page at 390 x 844, 320 x 700 (the biggest OpenDyslexic, spaced widest, and pictures held still) and 1280 x 800, before and now, while it was written, recorded, ready and gone; `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Sound after Make it with Chrome's own autoplay rule and finger taps: a cold page is refused, Make it tapped plays the reel by itself with its sound, the same page opened cold waits for Play, and as Safari has it, a tap while it is made lets it play; not on a real iPhone | 3 | 3, until marked again |
+| 12 Dec 2026 | Asked for: 5. Watch, 6. Share | The reel's page reordered (Version 339, the fourth step of the site flow report's Direction A): its maker's end has Copy link and Make another side by side, with Play again under them, and the box beside it is Ask more about it, with Make a simpler one and Make a shorter one under it (out of sight, in their room, while it is made); whoever was sent it has Make your own now at the end, which leads to the box beside it, now Make your own, the home page's box, making a first reel of their own. Make another reel is gone from under the reel; Watch it again is Play again everywhere. On `scripts/flow-stand.mjs`, a made reel's page as maker and as stranger at 390 x 844, 320 x 700, 1280 x 800 and 1366 x 650 (the biggest OpenDyslexic, spaced widest, and with a link in the box), before and now, while made and once made; `scripts/site-fit.js` (27 settings, four sizes, both ways) and `scripts/site-press.js` all well | 4 | 4, until marked again |
+| 12 Dec 2026 | Asked for: 6. Share | The share (Version 340, the fifth step of the site flow report's Direction A): Send it at a reel's end and first under it, in place of Copy link and Share video. On a phone, the phone's own share sheet with the reel as a video (fetched before the press, once the visitor has pressed anything on the page), its words and link; the link alone until then, or where the phone cannot share a file. On a computer, the link copied at once and a panel from the side headed Link copied: WhatsApp, Email, Download video, the code for a phone's camera, Print the pictures. On `scripts/flow-stand.mjs` with real MP4s, a made reel's page at 390 x 844, 320 x 700 (the biggest OpenDyslexic, spaced widest, a link that could not be copied), 1280 x 800 and 1366 x 650, before and now; `scripts/site-fit.js` (27 settings, four sizes, the panel open with every row and its code) and `scripts/site-press.js` all well; on a phone with a stand-in share sheet and finger taps, the 1.1 MB MP4 handed over whole after Play and at the end in full screen, the link where files cannot be shared, nothing where they changed their mind, the panel where the sheet would not open. Not on a real phone | 4 | 4, until marked again |
+| 12 Dec 2026 | Asked for: 1. Land, 5. Watch | The colours (Version 341, the seventh step of the site flow report's Direction A, its third question answered morning): the top of the home page and the band round a reel on its own page are a morning's sky on every paper but Dark, with clouds and a sun kept off the words, green hills and a cottage with a red roof, Don't read it. marked in gold, and the box the paper's card, its line white and framed in ink; the player, the bar, the examples' cinema and the foot of the page stay night, and on Dark paper, chosen or the phone's own, everything is the night it was. On `scripts/flow-stand.mjs`, the home page (new and coming back) and a made reel's page for its maker and for someone sent it, an example's page, at 390 x 844, 320 x 700, 1280 x 800 and 1366 x 650, and the home page on Dark paper: `scripts/site-fit.js` (27 settings, plain sky behind every word) and `scripts/site-press.js` all well; Something new to watch, cut in two at 320 with the biggest OpenDyslexic, now shrinks with the screen. Not on a real phone | 4 | 4, until marked again |
+| 12 Dec 2026 | Asked for: 1. Land | The bar on the morning (Version 342, after the site flow report's mock-up, as approved): on every paper but Dark, the bar across the top is the morning's blue with no line under it, one sky with the top of the home page and the band round a reel, its words ink and its keys white framed in ink; on the home page its Make a pixel reel is a white key too, not navy; the phone's own bar over the page is the same sky, and the page's scrollbar is the paper's; on Dark paper all of it is the night it was. On `scripts/flow-stand.mjs`, the home page, How it works, a made reel's page and the home page on Dark paper, at 390 x 844, 320 x 700, 1280 x 800 and 1366 x 650: `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Not on a real phone | 4 | 4, until marked again |
+| 12 Dec 2026 | Asked for: 6. Share | Send it's video on the first press (the whole-jobs bug hunt's F1): on a phone, a just-made reel plays by itself with nothing pressed on its page, so its MP4 was never fetched and the first Send it at its end handed over the link alone; the second, the video. Now the page asks for the MP4 once the reel is ready and is playing or pressed, every 15 seconds while in view until it is made (ten minutes at most), and once more as the reel ends. On `scripts/flow-stand.mjs` at 390 x 844 with a stand-in share sheet and finger taps, a question typed and Enter pressed, nothing else pressed: before, the first Send it handed the link; now the video. Not on a real phone | 4 | 4, until marked again |
 | 12 Dec 2026 | Usability test, all five: 3. Start a first reel | Drawing is beside a reel only (Version 346): the home page's box has no Low, Medium or High, so a first reel is drawn at Medium; all five testers stopped on it before their first reel and four asked whether High cost money. On the flow stand at 1280 x 800 and 390 x 844: before, Drawing between the box and Try one; now, Try one straight under the box, and Drawing still under the box beside the reel made | 3 | 3, until marked again |
 | 12 Dec 2026 | Usability test, two of five: 4. Wait, 5. Watch | Two golds for one eye (Version 347): on every page with a sky the bar's Make a pixel reel is a white key, as on the home page (Kayla, waiting: "Did it not work? Do I press that?"), and on paper gold; on a phone, for whoever was sent a reel, Send it, Save and the small print stand under the player and the Make your own box in a frame of its own under them (Jo: "Which one sends my question?"). On the flow stand at 390 x 844, 320 x 700, 800 x 1000 and 1280 x 800, a reel's page for its maker and for someone sent it, the home page, How it works and an example's page, and on Dark paper: `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Not on a real phone | 3 | 3, until marked again |
-| 12 Dec 2026 | Olly's ask: 4. Wait, 5. Watch | A reel made while nobody is at the page waits (Version 349, the usability test's decision 4, Olly's call): Sam missed two thirds of a reel draining pasta and Maureen was startled by one starting on its own, while Kayla and Dev, watching, liked it starting. It still starts by itself, with its sound, for anyone who pressed, scrolled or typed in the page in the last 20 seconds, or comes back to its tab; otherwise it says Your reel is ready. Press Play to watch it. with the tab saying Ready and a soft chime of two quiet notes, heard only where its sound would have been. On `scripts/flow-stand.mjs` at 1280 x 800 and 390 x 844, Make it pressed and the page left alone (before: playing at 0:36 to an empty room; now: waiting with Play, one chime) and with a key pressed every five seconds (played by itself, no chime); `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Not on a real phone or with a real person away from the screen | 4 | 4, until marked again |
+| 12 Dec 2026 | Asked for: 4. Wait, 5. Watch | A reel made while nobody is at the page waits (Version 349, the usability test's decision 4, the call made): Sam missed two thirds of a reel draining pasta and Maureen was startled by one starting on its own, while Kayla and Dev, watching, liked it starting. It still starts by itself, with its sound, for anyone who pressed, scrolled or typed in the page in the last 20 seconds, or comes back to its tab; otherwise it says Your reel is ready. Press Play to watch it. with the tab saying Ready and a soft chime of two quiet notes, heard only where its sound would have been. On `scripts/flow-stand.mjs` at 1280 x 800 and 390 x 844, Make it pressed and the page left alone (before: playing at 0:36 to an empty room; now: waiting with Play, one chime) and with a key pressed every five seconds (played by itself, no chime); `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well. Not on a real phone or with a real person away from the screen | 4 | 4, until marked again |
 | 12 Dec 2026 | 7. Come back | A remake named for what it is (Version 350, usability finding 8): Make a simpler one and Make a shorter one make "Why leap years? Simpler" and "... Shorter" (both, once made again twice), in the card and over the player, and its page leads back with "< Before this" as a next reel's does. On `scripts/flow-stand.mjs`, a reel made and made simpler, its page and Your reels at 390 x 844 and 1280 x 800, before and now; `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well on the remake's page and the home page | 4 | 4, until marked again |
 | 15 Dec 2026 | Flow round, all visitors: 3. Start a first reel, 4. Wait | No credit, no dead end (Version 359): with the website's Claude account out of credit, every reel typed on pixelreel.pro went to a page that said "Claude could not write that just now. Try again in a minute.", and Try something else put the words back to fail again. Now the page says "Pixel Reel cannot make new reels just now." with Watch one that is ready, the box says the same at once for ten minutes, asking Claude nothing, with Ready now under it, and the things to try still play. On pixelreel.pro (before) and `scripts/flow-stand.mjs` with `PIXELREEL_FLOW_AWAY=1` (now) at 390 x 844 and 1280 x 800: `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well on the home page at `/#paused` and the reel's page. Not on a real phone | 1 (No dead ends, while the account has no credit) | 4 |
 | 15 Dec 2026 | Flow round, a visitor whose hour is used up: 7. Come back | The hour's own way to the ready reels (Version 360): beside a reel, "Try again in 60 minutes. Watch one that is ready" led to a box saying "That is all the new reels for today."; now to `/#hour`, saying "No more reels just now." with Ready now under it, from the box beside a reel and the remakes under it alike. On `scripts/flow-stand.mjs` with `PIXELREEL_TRIES_PER_HOUR=1` at 390 x 844 and 1280 x 800, before and now; a Ready now reel played from there. Not on a real phone | 3 (No dead ends, no jargon: a line that contradicts the one before) | 4 |
@@ -1713,10 +1712,10 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 15 Dec 2026 | Flow round, Kai coming back (390 phone): 7. Come back | The way to the newest reel breaks between its two parts (Version 363): balanced, "Your newest reel: Why / cold drains your phone" broke inside the name; now "Your newest reel:" and the name each kept whole where they fit, underlined as the link is. On `scripts/flow-stand.mjs` at 390 x 844 and 1280 x 800, before and now; `scripts/site-fit.js` (27 settings) and `scripts/site-press.js` all well on the home page with a newest reel, at 390 and 1264. Not on a real phone, and not marked again by fresh eyes | 3 (Polish on phone) | 3, until marked again: Come back's other marks under 5 stand (no picture of the reel, no welcome back) |
 | 16 Dec 2026 | Flow round, Tia (390 phone), Mark (412 phone) and Aisha (1366 x 650): 3. Start a first reel, with no credit left | No credit, said kindly and the words kept (Version 364): "Sorry, this reel could not be made. Pixel Reel cannot make new reels just now.", then a box with Make it still gold for the same words, a link lost on the way back, and Ready now under "cannot make new reels just now"; all three fresh markers gave it 1 ("her question gone", "turn off Make it", "Ready now contradicts"). Now "Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later.", the link back in the box, Make it cream for the visitor's own words, and Ready to watch. On `scripts/flow-stand.mjs` with `PIXELREEL_FLOW_AWAY=1` at 390 x 844 and 1280 x 800, before and now, with a link and with words. Not marked again by fresh eyes; still no word of when (the service does not know) | 1 (No dead ends: the question seemed gone, and Make it asked to be pressed again) | 3, until marked again: it cannot say when, and the reel's page still says "Writing it" for a few seconds first |
 | 16 Dec 2026 | Flow round, Aisha (1366 x 650): 3. Start a first reel | A paste keeps Make it in sight (Version 365): her shop's page, pasted into the box, grew the line to eight lines and Make it to 643 to 687 pixels down a screen 650 high, a sliver of gold at the foot ("she has to scroll to find the button"). Now the page goes up just far enough once the line has grown, on a computer as on a phone, for a paste into the line or onto the page: 45 pixels, Make it at 598 to 642. On `scripts/flow-stand.mjs` at 1366 x 650, 1280 x 800, 390 x 844 and 320 x 700, before and now; only the first moved. Not marked again by fresh eyes | 3 (Polish on desktop: the button under the foot of the screen) | 4, until marked again |
-| 16 Dec 2026 | Flow round, all three visitors: 4. Wait, and every page a visitor reads of the voice | The wait says what is being done, naming no reader (Version 366), as Olly chose: "Peter is reading it aloud" named a reader nobody had met. "Our storyteller is reading it aloud." was tried first and read as a real person reading live (3 of 5); of three wordings put to fresh markers, "Recording the voice" (3, the microphone again), "Adding the voice: scene 2 of 6." (3, "is it me?") and "Pixel Reel is adding the voice: scene 2 of 6. Not long now." (4), the last. Now that, "It is written. Pixel Reel adds the voice next.", a chosen narrator named as theirs ("Pixel Reel is adding Anna's voice"), the player in a chat in each language ("Adding the voice") and what Claude is told ("its voice is being added now"); Peter is met by name only among the other voices. On `scripts/flow-stand.mjs` at 390 x 844 and 1280 x 800, before and now, and in `scripts/chat-stand-in.mjs`; the room under the picture did not grow. Marked by a new fresh marker on the final pictures: "the site is still making my cartoon and is recording the speaking part. I should wait. It's clear and friendly", 4 of 5, wanting a time left. Not on a real phone | 3 (Clear: a stranger's name) | 4 |
-| 16 Dec 2026 | Flow round, Rosie (412 phone) and Dan (computer): 4. Wait | The steps read as progress (Version 367), as Olly chose: Voice with a speaker, where Record with a microphone, over the box's own, read as "record yourself". On a 390 phone pictures alone were "a toolbar... the speaker like a volume control" (2 of 5), and words only under the step it was at "a row of tabs" (3); now every step has its word, one line runs through them, done steps are ticked and teal with the line teal up to the step it is at, the last step a flag (Ready) where a Play arrow was, and on a computer the row is bigger. `fitSteps` closes them up, then shrinks their words, then keeps only the word of the step it is at, then pictures alone, as room asks. On `scripts/flow-stand.mjs` at 412, 390, 375, 360 and 320 wide at the usual and biggest letters, at 600 to 1920, and with forced colours. Marked by a new fresh marker on the final pictures: "a progress tracker... I wouldn't press it", 4 of 5 on a phone and on a computer, the teal a little like a link | 3 (No dead ends, no jargon: a status that looks like a button) | 4 |
-| 16 Dec 2026 | Flow round, all three visitors: 1. Land and 2. Understand, on a computer | A reel plays quietly beside the box (Version 368), as Olly chose, on a computer only: the pension letter's poster, the whole reel once through with no sound after the page has loaded, again under the pointer, still with Still; pressed, it plays over the page with its sound. It says "An example" in cream under its name ("A letter" in green was taken for a link), and its Play is a size bigger. Shown only where the box keeps its width, in the reader's own letters (1152 pixels at the usual size, 1498 at the biggest). 16 loads each at 1280 x 800, alternating: first paint 290 and 298 ms, load 389 and 367 ms, no long task before load, no request more. `scripts/site-fit.js` (27 settings) all well at 320, 390, 1100 and 1264, `scripts/site-press.js` at 390 and 1264. Marked by fresh markers: "It helps a lot" (4 of 5), and on the final pictures "an example cartoon about a pension letter, 41 seconds long. I'd press the yellow play button" (4), wanting a bigger Play over the picture. Not on a real computer screen | 3 (Clear: no reel on the first screen) | 4 |
-| 16 Dec 2026 | Flow round, all three visitors: every step, the bar | Aa says what it opens (Version 369): Aa Easier reading, the dialog's title and the menu's row the same, its two words one over the other on a narrow phone. Olly first chose Make it comfy, and Comfy on a phone, which a fresh marker found vague and meaningless (3 of 5); Olly asked for Easier reading and one other, and fresh markers gave Easier reading 5 and Reading help 3. The dialog's longer title is sized to the room beside Done. `scripts/site-fit.js` one row at 320, 390, 1100 and 1264 at all 27 settings. Marked by a new fresh marker on the final pictures: "Easier reading says exactly what it's for" (5 for the button), 4 for the panel matching it, wanting plain words for the letters' names | 2 (Clear: Aa alone meant nothing) | 4 |
+| 16 Dec 2026 | Flow round, all three visitors: 4. Wait, and every page a visitor reads of the voice | The wait says what is being done, naming no reader (Version 366), as chosen: "Peter is reading it aloud" named a reader nobody had met. "Our storyteller is reading it aloud." was tried first and read as a real person reading live (3 of 5); of three wordings put to fresh markers, "Recording the voice" (3, the microphone again), "Adding the voice: scene 2 of 6." (3, "is it me?") and "Pixel Reel is adding the voice: scene 2 of 6. Not long now." (4), the last. Now that, "It is written. Pixel Reel adds the voice next.", a chosen narrator named as theirs ("Pixel Reel is adding Anna's voice"), the player in a chat in each language ("Adding the voice") and what Claude is told ("its voice is being added now"); Peter is met by name only among the other voices. On `scripts/flow-stand.mjs` at 390 x 844 and 1280 x 800, before and now, and in `scripts/chat-stand-in.mjs`; the room under the picture did not grow. Marked by a new fresh marker on the final pictures: "the site is still making my cartoon and is recording the speaking part. I should wait. It's clear and friendly", 4 of 5, wanting a time left. Not on a real phone | 3 (Clear: a stranger's name) | 4 |
+| 16 Dec 2026 | Flow round, Rosie (412 phone) and Dan (computer): 4. Wait | The steps read as progress (Version 367), as chosen: Voice with a speaker, where Record with a microphone, over the box's own, read as "record yourself". On a 390 phone pictures alone were "a toolbar... the speaker like a volume control" (2 of 5), and words only under the step it was at "a row of tabs" (3); now every step has its word, one line runs through them, done steps are ticked and teal with the line teal up to the step it is at, the last step a flag (Ready) where a Play arrow was, and on a computer the row is bigger. `fitSteps` closes them up, then shrinks their words, then keeps only the word of the step it is at, then pictures alone, as room asks. On `scripts/flow-stand.mjs` at 412, 390, 375, 360 and 320 wide at the usual and biggest letters, at 600 to 1920, and with forced colours. Marked by a new fresh marker on the final pictures: "a progress tracker... I wouldn't press it", 4 of 5 on a phone and on a computer, the teal a little like a link | 3 (No dead ends, no jargon: a status that looks like a button) | 4 |
+| 16 Dec 2026 | Flow round, all three visitors: 1. Land and 2. Understand, on a computer | A reel plays quietly beside the box (Version 368), as chosen, on a computer only: the pension letter's poster, the whole reel once through with no sound after the page has loaded, again under the pointer, still with Still; pressed, it plays over the page with its sound. It says "An example" in cream under its name ("A letter" in green was taken for a link), and its Play is a size bigger. Shown only where the box keeps its width, in the reader's own letters (1152 pixels at the usual size, 1498 at the biggest). 16 loads each at 1280 x 800, alternating: first paint 290 and 298 ms, load 389 and 367 ms, no long task before load, no request more. `scripts/site-fit.js` (27 settings) all well at 320, 390, 1100 and 1264, `scripts/site-press.js` at 390 and 1264. Marked by fresh markers: "It helps a lot" (4 of 5), and on the final pictures "an example cartoon about a pension letter, 41 seconds long. I'd press the yellow play button" (4), wanting a bigger Play over the picture. Not on a real computer screen | 3 (Clear: no reel on the first screen) | 4 |
+| 16 Dec 2026 | Flow round, all three visitors: every step, the bar | Aa says what it opens (Version 369): Aa Easier reading, the dialog's title and the menu's row the same, its two words one over the other on a narrow phone. Make it comfy, and Comfy on a phone, came first, which a fresh marker found vague and meaningless (3 of 5); Easier reading and one other were tried next, and fresh markers gave Easier reading 5 and Reading help 3. The dialog's longer title is sized to the room beside Done. `scripts/site-fit.js` one row at 320, 390, 1100 and 1264 at all 27 settings. Marked by a new fresh marker on the final pictures: "Easier reading says exactly what it's for" (5 for the button), 4 for the panel matching it, wanting plain words for the letters' names | 2 (Clear: Aa alone meant nothing) | 4 |
 | 16 Dec 2026 | Flow round, Tia, Mark and Aisha marked again: 3. Start a first reel, with no credit left | Said before anything is written (Version 370): marked again by fresh eyes after Version 364, the step went from 1 to 2 for all three, as each still typed or pasted under a gold Make it before being told ("Why did it let me type it all?"). Now the box asks the service as it comes (`GET /try`) and, while the pause holds, says the sorry line at once with Ready to watch and Make it not gold. On `scripts/flow-stand.mjs` with `PIXELREEL_FLOW_AWAY=1` once the pause held, at 390 x 844 and 1366 x 650, before and now. Not marked again; what still holds it down is in the round's report (no word of when, nothing on the topic asked to watch, the first visitor after a quiet spell still told on the reel's page) | 2 (No friction, No dead ends) | 3, until marked again |
 | 16 Dec 2026 | Flow round 1216b, every visitor who waits: 4. Wait | A reel starts by itself for whoever waited as told (Version 371, decided under Pixel Reel's go-ahead): the time since the last press, scroll or key for a reel to start by itself is a minute, not 20 seconds, as the wait says "about half a minute" and Tia's real reel took 35. Left alone longer, a reel still waits with its Play and the chime. On `scripts/flow-stand.mjs` at half speed (ready about 25 seconds after Make it), Make it pressed and the page left alone, at 390 x 844 and 1280 x 800: before, Press Play and a chime; now, played by itself | 4 | 4, until marked again |
 | 16 Dec 2026 | Flow round 1216b, Maureen and Tia: 4. Wait | Stop says what it does, under the picture (Version 372, decided under Pixel Reel's go-ahead): Stop and change my question, a key of the player under what the wait says, where Stop alone in the picture's corner read as losing the reel and longer words covered Reelie. Of three wordings, fresh markers ranked it first for Maureen (who pressed Enter too soon); room kept so nothing moves when it comes or goes; never over the wait's words at 27 settings at 320, 390, 1280 and 1366 x 650, and on the first screen at all four | 2 for Maureen, 3 for Tia | 3 for Maureen, 4 for Tia |
@@ -1730,22 +1729,22 @@ there, so its keys and the Add a note box fit: Maureen's Polish 3s in steps 3 to
 | 16 Dec 2026 | Flow round 1216c, Kai (320 x 700, the biggest letters): 5. Watch | A reel's keys keep their words inside them (Version 380): two by two, "Sound on" stood 2 pixels from its key's edge and "Sound off" past it, as the key's rounded scrollWidth leaves out the padding after its words; now the words are measured. At all 27 settings at 320, 360 and 390, words past a key's padding at six before and none now but the biggest OpenDyslexic spaced widest at 320 ("Sound" alone wider than the room). Marked by a fresh marker: Polish 2 to 4, the one two-line label among four | 4 for Kai (the marker of Version 378 noticed it) | 4 for Kai, as marked on the keys alone |
 | 16 Dec 2026 | Flow round 1216c, Priti (1366 x 650, the usual letters, a real reel): 4. Wait, 5. Watch | A reel's page opened while it is made fits a short laptop's screen (Version 381): the making's steps stood 26 pixels under the foot, and Back, Pause and Next 2 as it played, the frame under them cut, as Version 376 measured only a page opened once made; such a page now has 5rem more room before its words go beside its picture. Measured at all 27 settings at 1366 x 650, 1536 x 730 and 1280 x 720: in sight at all but two at 1280 x 720 (the biggest OpenDyslexic spaced wider and widest), as before. Marked by a fresh marker: Wait 4 to 5, Watch 3 to 5, Polish 2 to 4 | 3 for Priti (keys at the foot) | 4 for Priti on the page as it is made and plays (Ask more about it under the player, cut by the foot, a picky judge's one thing) |
 | 16 Dec 2026 | Flow round 1216d, Dev and Tia (390 and 320 phones), each with a reel of their own: 6. Share | On a phone Send it is under the reel for whoever made it too (Version 382, decided under Pixel Reel's go-ahead): the box with its Drawing and its two remakes stood between the reel and Send it, 1066 pixels down a 390 x 844 phone (Tia's real reel, on the login); now the page is laid out for whoever made it as for whoever was sent it, Send it at 673 to 729 at 390 x 844 and from 658 at 320 x 700. Layout check at all 27 settings at 390 and 320: all well. Marked by a fresh marker, before and now: Dev would rather have now ("the big full-width Send it is on the first screen at the end"); Share stays 3 on Polish, for two Send its on one screen at the end (the end's and the one under the reel, as a computer has had) and Send it 14 pixels under the foot of a 320 x 700 screen | 3 for Dev (two screens down) | 3 for Dev, now on Polish only (two Send its at the end; 14 pixels short at 320 x 700) |
-| 16 Dec 2026 | Flow round 1216d, Tia (390 phone, a real reel at Medium on the login): 5. Watch | On Medium a reel never shows a drawing before it has been checked (Version 383, decided under Pixel Reel's go-ahead): it could be played once each missing picture had been drawn once, and Jade saw an ion as "a lion" (flow round 1216c). Now it waits for each picture's check, 20 seconds at most, and shows the drawing if known, or the one drawn again. In Tia's reel the ion was taken for "a coin with a plus sign" and drawn again as an atom. Marked by a fresh marker on that scene, before and now: it preferred the first drawing (bright, readable) to the atom (thin rings lost on the navy), Polish 3 and 2; a plain card in its place, tried first, Polish 1 ("looks broken"). A blind naming check is hard on abstract things: a question for Olly | 3 for Jade (a wrong picture) | 3 for Tia on this scene (the drawing drawn again was liked less; the scene's two batteries for "inside the battery", a writer's slip) |
+| 16 Dec 2026 | Flow round 1216d, Tia (390 phone, a real reel at Medium on the login): 5. Watch | On Medium a reel never shows a drawing before it has been checked (Version 383, decided under Pixel Reel's go-ahead): it could be played once each missing picture had been drawn once, and Jade saw an ion as "a lion" (flow round 1216c). Now it waits for each picture's check, 20 seconds at most, and shows the drawing if known, or the one drawn again. In Tia's reel the ion was taken for "a coin with a plus sign" and drawn again as an atom. Marked by a fresh marker on that scene, before and now: it preferred the first drawing (bright, readable) to the atom (thin rings lost on the navy), Polish 3 and 2; a plain card in its place, tried first, Polish 1 ("looks broken"). A blind naming check is hard on abstract things: a product question | 3 for Jade (a wrong picture) | 3 for Tia on this scene (the drawing drawn again was liked less; the scene's two batteries for "inside the battery", a writer's slip) |
 | 16 Dec 2026 | Flow round 1216d, Gwen (1366 x 650), Tia (390 phone) and Jo (412 phone, sent it), each with a real reel on the login: 5. Watch (its end) | The end of a reel says what it taught, and what it was made from (Version 384, decided under Pixel Reel's go-ahead): under "That is your reel." the words went blank. Now one line, the writer's six short words or so and, quieter, "From your question.", "From which.co.uk." or the sites a search gave, in the room the words already keep, so nothing moves (measured at 390, 412, 320 with the biggest letters and in OpenDyslexic spaced widest). Marked by a fresh marker, before and now: Clear 3 to 4, Delight 2 to 4, Polish 2 to 3; Gwen, Tia and Jo each would rather have now. Under 5: "From your question." reads like a leftover label to it, the VAT line gives a fact rather than a yes or no, and the end's other marks (two Send its on a phone, Next greyed, blank room under the line on a laptop) | 3 for Gwen, Tia and Jo (a plain end) | 4 for all three on the end line; the end's other marks stand |
 | 16 Dec 2026 | Flow round 1216d, Tia (390 phone) and Gwen (1366 x 650): 4. Wait | While the voice is added the wait says in how many seconds the reel can play (Version 385): "ready in about 20 seconds", then 15, 10 and "a few seconds", from how long the last few reels' first lines took and then the recorder's pace; "Not long now." where neither can say. Marked by a fresh marker, before and now: Speed 2 to 4, Tia and Gwen each would rather have now. Under 5: the count began at 25 on one reel and is not promised never to go up; Draw after Voice looks like more waiting; and on a phone the maker's gold Send it shows under the reel while it is still made (Version 382's), which is next | 3 for Tia and Gwen (no time while the voice is added) | 3 for Tia (Send it while it is made), 4 for Gwen |
 | 16 Dec 2026 | Flow round 1216d, Tia (390 x 844 phone): 4. Wait | Send it comes once the reel can be played (Version 386): through the wait it is out of sight, keeping its room, and comes as the reel begins. Marked by a fresh marker, before and now: Calm 2 to 4, Tia would rather have now. Under 5: the bottom third of a phone's screen is bare blue through the wait (the room kept for Send it and Save, so nothing moves), and the gap inside the player under the wait's words | 3 for Tia (Send it while it is made) | 4 for Tia |
 | 16 Dec 2026 | Flow round 1216d, Maureen (laptops, the biggest letters): 4. Wait, 5. Watch | On a laptop the whole player is on the screen at every setting of Easier reading, measured (Version 388): the picture gives up as little height as will do, or the words and buttons go beside it, or where nothing fits the frame, the buttons stay in sight. Before, on one reel: Back, Pause and Next 25 pixels under the foot at 1024 x 700 (the biggest OpenDyslexic, widest), a page opened while made 28 under at 1280 x 720, the frame 1 to 18 under at 1366 x 650 and 1536 x 730 at five other settings. Now all 27 settings in sight at six laptop sizes. Last round's "the player grows 41 pixels as it begins at 1366 x 650" did not happen on today's main (128 to 616 waiting and playing) | 3 for Maureen at those settings (keys under the foot) | 5 for Maureen on fit (the picture smaller at the most cramped settings) |
 | 16 Dec 2026 | Flow round 1216d, Kai (320 x 700, the biggest letters): 5. Watch | A reel's keys keep their words inside them at every setting on the narrowest phones (Version 389): "Sound" alone, in the biggest OpenDyslexic spaced widest at 320, was 90 pixels in a room of 88; keys two by two with their words on two lines now have 2.6 more room at each side there. Swept at all 27 settings at 320, 360 and 390: every key's words inside its padding | 4 for Kai (Polish: Sound against its key's edge) | 5 for Kai on the keys |
-| 16 Dec 2026 | Flow round 1216, Aisha (1366 x 650, her own shop's website): 6. Share | Put it on my website (Version 390, as Olly asked): beside Send it, one press copies a line for any web page, a frame of the reel's new embed page that plays it with its voice, as wide as the column and as tall as the player, with "Made with Pixel Reel" under it; a panel says Code copied and shows the line. Tried in a plain blog page at 1280 x 900, 390 x 844 and 320 x 700: it played, nothing cut off. Not yet marked by a fresh marker | No way to put a reel on her own website (question 6) | Not marked yet |
+| 16 Dec 2026 | Flow round 1216, Aisha (1366 x 650, her own shop's website): 6. Share | Put it on my website (Version 390, as asked): beside Send it, one press copies a line for any web page, a frame of the reel's new embed page that plays it with its voice, as wide as the column and as tall as the player, with "Made with Pixel Reel" under it; a panel says Code copied and shows the line. Tried in a plain blog page at 1280 x 900, 390 x 844 and 320 x 700: it played, nothing cut off. Not yet marked by a fresh marker | No way to put a reel on her own website (question 6) | Not marked yet |
 | 16 Dec 2026 | Flow round 1216e, Nadia (412 x 915 phone) and a 1366 x 650 laptop, on the flow stand turned away as an account with no credit is: 4. Wait (a reel that could not be made) | With nothing kept ready about what was asked, the page of a reel that could not be made leads back to the words kept (Version 391, decided under Pixel Reel's go-ahead): it offered the first thing to try whatever was asked, "Watch this one instead: Why do cats knead blankets?" for a school letter. Now a kept reel is offered only where it shares a key word with what was asked, and otherwise the gold button is "Back to my words", to the home page's box. Marked by a fresh marker, before and now: Clear 4 and 4, Kind 3 to 4, Next step 2 to 3; Nadia would rather have now. Under 5: nobody can say when reels are back; on the home page Make it still looks pressable and the things to try are still there, as Ready to watch | 1 for Rosa (Next step: cats for a school letter) | 3 for Nadia (Next step) |
-| 16 Dec 2026 | Flow round 1216, Olly's calls on its question 7: 1. Land, 5. Watch, 7. Come back | Words that say what a press does, no choice of how much is drawn, and the example over the box on a phone (Version 392, Olly's go-ahead): Turn sound off and Turn sound on with a speaker, not Sound on, which was read both as a state and as a button; no Drawing: Low, Medium, High at all, every reel drawn one way and each known picture kept for the next; Save to Your reels; one gold button on Your reels; and on a phone the small silent example over the box, Make it in sight without a scroll at 375 x 667 and 390 x 844. Swept at all 27 settings at 320, 390, 1280 and 1366, all well | Not marked again: words and placement asked for by Olly | Not marked again |
-| 16 Dec 2026 | Flow round 1216e, Dev and Kayla (phones, 320 x 700 to 412 x 915): 5. Watch (the end) | One Send it at a reel's end on a phone (Version 393, Olly's pick): the end leaves Send it to the big gold one under the reel wherever that one's words are whole on the screen as the reel ends, and keeps its own where they are not (bigger letters, a full screen), so one is always in sight; on a short phone held upright, the maker has no "A pixel reel" line over the player, and at 320 x 700 Send it under the reel is whole on the screen (it was 14 pixels under). Measured at five phone sizes and four letter settings: one in sight at each. Marked by a fresh marker, as Dev, before and now: Polish 2 to 4, Clear 4 to 3, and Dev would rather have now. Under 5: Back, Next and Sound still stand under the end; waited on from the first, the room kept for a long name leaves Send it under the reel half under the foot of a 360 x 640 screen, where the end keeps its own | 2 for Dev (Polish: two Send its at once) | 4 for Dev (Polish) |
-| 16 Dec 2026 | Flow round 1216e, Kayla and Nadia (390 x 844 phones): 5. Watch (the end) | "Your answer:" in front of what a question's reel taught (Version 394, Olly's pick), and no "From your question." after it; "The answer:" for whoever was sent it. Marked by two fresh markers, before and now: as Nadia, Clear 3 to 5, Polish 3 to 4, she would rather have now; as Kayla, the same marks both ways (Clear 4, Keep 4, Polish 3), and she would rather have the answer with no label. Both called "From your question." a leftover. Under 5: six short words are a fact more than a why | 3 for Nadia (Clear: a leftover label) | 5 for Nadia (Clear), 4 for Kayla |
-| 16 Dec 2026 | Flow round 1216e, Nadia (a reel naming a thing nobody draws by its looks): 5. Watch (the pictures) | A thing nobody could name from a picture alone (an ion, an idea) is checked as a fair picture of it, its looker told what it is, and no longer blind, "what is this?" (Olly's pick; `service/drawer.mjs`, docs/bank.md); a thing anybody names keeps the blind look. On Olly's login: the ion drawn once and called fair (a red ball with a plus), where the blind look drew it three times, about 75 seconds, past the reel's 20-second wait, ending on an atom in brackets; a kettle still looked at blind and named. Marked by a fresh marker, as Nadia, the two ions in a moving cartoon: Fair 4 and 4, Clear 2 to 5, she would rather have the ball. Such a picture is used in its reel and not kept, as only names a stranger says are | 2 for Nadia (Clear: the bracketed atom) | 5 for Nadia (Clear) |
+| 16 Dec 2026 | Flow round 1216, the calls on its question 7: 1. Land, 5. Watch, 7. Come back | Words that say what a press does, no choice of how much is drawn, and the example over the box on a phone (Version 392, a go-ahead): Turn sound off and Turn sound on with a speaker, not Sound on, which was read both as a state and as a button; no Drawing: Low, Medium, High at all, every reel drawn one way and each known picture kept for the next; Save to Your reels; one gold button on Your reels; and on a phone the small silent example over the box, Make it in sight without a scroll at 375 x 667 and 390 x 844. Swept at all 27 settings at 320, 390, 1280 and 1366, all well | Not marked again: words and placement asked for | Not marked again |
+| 16 Dec 2026 | Flow round 1216e, Dev and Kayla (phones, 320 x 700 to 412 x 915): 5. Watch (the end) | One Send it at a reel's end on a phone (Version 393, the pick made): the end leaves Send it to the big gold one under the reel wherever that one's words are whole on the screen as the reel ends, and keeps its own where they are not (bigger letters, a full screen), so one is always in sight; on a short phone held upright, the maker has no "A pixel reel" line over the player, and at 320 x 700 Send it under the reel is whole on the screen (it was 14 pixels under). Measured at five phone sizes and four letter settings: one in sight at each. Marked by a fresh marker, as Dev, before and now: Polish 2 to 4, Clear 4 to 3, and Dev would rather have now. Under 5: Back, Next and Sound still stand under the end; waited on from the first, the room kept for a long name leaves Send it under the reel half under the foot of a 360 x 640 screen, where the end keeps its own | 2 for Dev (Polish: two Send its at once) | 4 for Dev (Polish) |
+| 16 Dec 2026 | Flow round 1216e, Kayla and Nadia (390 x 844 phones): 5. Watch (the end) | "Your answer:" in front of what a question's reel taught (Version 394, the pick made), and no "From your question." after it; "The answer:" for whoever was sent it. Marked by two fresh markers, before and now: as Nadia, Clear 3 to 5, Polish 3 to 4, she would rather have now; as Kayla, the same marks both ways (Clear 4, Keep 4, Polish 3), and she would rather have the answer with no label. Both called "From your question." a leftover. Under 5: six short words are a fact more than a why | 3 for Nadia (Clear: a leftover label) | 5 for Nadia (Clear), 4 for Kayla |
+| 16 Dec 2026 | Flow round 1216e, Nadia (a reel naming a thing nobody draws by its looks): 5. Watch (the pictures) | A thing nobody could name from a picture alone (an ion, an idea) is checked as a fair picture of it, its looker told what it is, and no longer blind, "what is this?" (the pick made; `service/drawer.mjs`, docs/bank.md); a thing anybody names keeps the blind look. On a Claude Code login: the ion drawn once and called fair (a red ball with a plus), where the blind look drew it three times, about 75 seconds, past the reel's 20-second wait, ending on an atom in brackets; a kettle still looked at blind and named. Marked by a fresh marker, as Nadia, the two ions in a moving cartoon: Fair 4 and 4, Clear 2 to 5, she would rather have the ball. Such a picture is used in its reel and not kept, as only names a stranger says are | 2 for Nadia (Clear: the bracketed atom) | 5 for Nadia (Clear) |
 | 16 Dec 2026 | Flow round 1216e, Owen (1366 x 650) and Kayla (390 x 844), live reels: 4. Wait | The time the wait says never goes back up (Version 395): the page counts it down by its own clock, takes the service's guess only where it is sooner, and once run out says "Not long now." until the reel plays. Live, it went from 7 seconds to 9 (Owen), and from "a few seconds" to "Not long now." and back over 14 seconds (Kayla). Fed the same run of guesses on the flow stand: before about 10, 10, 10, Not long now, a few, about 15; now about 10, a few, then Not long now to the end. Not marked by a fresh marker. Under 5: the first guess can still be 25 seconds, and Draw comes after Voice | 3 for Kayla (Calm: a time that came back) | Not marked yet |
 | 16 Dec 2026 | Flow round 1216f, Rachel (1366 x 650 laptop, live) and a 390 x 844 phone on the flow stand: 5. Watch (the end) | Words pasted into the home page's box (more than one line, or past 600 letters) are writing, not a question (Version 396): a small business's web page pasted in ended "Your answer: Book online, pay after the clean."; now "... From your writing." Marked by a fresh marker as Rachel, before and now, not told which was new: Clear 2 to 4, Polish 2 to 4, and she would rather have now. Under 5: "From your writing." is plainer than a label saying what the line is | 2 for Rachel (Clear: "Your answer" to a question never asked) | 4 for Rachel (Clear, Polish) |
-| 16 Dec 2026 | Flow round 1216f, Mia (390 x 844 phone) and Rachel (1366 x 650 laptop), on the flow stand turned away as an account with no credit is: 4. Wait (a reel that could not be made) | While the box can make nothing (no credit, the day's or hour's reels all made), its promises give way to the reels that are ready, and the page goes up until the box's top is under the bar, not part way through the line over it (Version 397, decided under Pixel Reel's go-ahead): the sorry and Ready to watch on one screen, nothing cut under the bar, at the biggest letters too. Marked by a fresh marker, same brief, before and now: as Rachel, Polish 3 to 4, Clear 3, Kind 4, Next step 2; as Mia, Polish 3 (now for the reel's own page), Clear 4, Kind 4, Next step 2. Under 5: "just now" invites a retry and says no time; the reels that are ready are about other things and take two presses; Make it still looks pressable to some. What would raise Next step is Olly's to choose (the round's report) | 2 for Mia and Rachel (Next step) | 2 for Mia and Rachel (Next step); Polish 4 for Rachel |
+| 16 Dec 2026 | Flow round 1216f, Mia (390 x 844 phone) and Rachel (1366 x 650 laptop), on the flow stand turned away as an account with no credit is: 4. Wait (a reel that could not be made) | While the box can make nothing (no credit, the day's or hour's reels all made), its promises give way to the reels that are ready, and the page goes up until the box's top is under the bar, not part way through the line over it (Version 397, decided under Pixel Reel's go-ahead): the sorry and Ready to watch on one screen, nothing cut under the bar, at the biggest letters too. Marked by a fresh marker, same brief, before and now: as Rachel, Polish 3 to 4, Clear 3, Kind 4, Next step 2; as Mia, Polish 3 (now for the reel's own page), Clear 4, Kind 4, Next step 2. Under 5: "just now" invites a retry and says no time; the reels that are ready are about other things and take two presses; Make it still looks pressable to some. What would raise Next step is a product call (the round's report) | 2 for Mia and Rachel (Next step) | 2 for Mia and Rachel (Next step); Polish 4 for Rachel |
 | 16 Dec 2026 | Flow round 1216f, Rachel (1366 x 650 laptop, live) and a 390 x 844 phone that cannot share, on the flow stand: 6. Share | Put it on my website is Send it's panel's last way on too (Version 398, decided under Pixel Reel's go-ahead): Rachel made her reel for her business's website, pressed Send it at its end, and its panel had nothing for a website; the button under the reel was a scroll down under the box beside it. A press closes the panel and opens Code copied, the code copied at the same press. Marked by a fresh marker as Rachel, the panel before and now, not told which was new: Clear 3 to 4, No friction 3 to 4, No dead ends 3 to 5, and she would rather have now. Under 5: the panel is headed Link copied, and the way onto a website comes last | 2 for Rachel (No dead ends: nothing for a website) | 4 for Rachel (Clear, No friction) |
 | 16 Dec 2026 | Flow round 1216f, Dev (390 x 844 phone and 1280 x 800 laptop, on the flow stand, the reel's times put back 26 hours): 7. Come back | Your newest reel stays over the box for a week, not a day (Version 399, decided under Pixel Reel's go-ahead): back 26 hours on, Dev met a first screen with nothing of Dev's on it and the pension letter example where the reel was expected ("Did it forget me?"). Marked by a fresh marker as Dev, the phone's first screen before and now, not told which was new: Clear 1 to 4, No friction 2 to 4, No dead ends 2 to 4, and Dev would rather have now. Under 5: the line is plain underlined words, not a picture or a button; nothing on that screen leads to the rest of Dev's reels; the whole walk's Come back also met an empty cream band over Your reels on a phone and Your reels starting off the page's line on a laptop | 1 for Dev (Clear: nothing of Dev's a day later) | 4 for Dev (Clear, No friction, No dead ends) |
-| 16 Dec 2026 | Flow round 1216g, Zoe (390 x 844, from a TikTok advert), Hannah (412 x 915, a busy parent) and Gareth (1280 x 800, a plumber with a web page), on the flow stand: 1. Land, 3. Start a first reel | Make it waits for words, and the home page's line is lit (Version 400, firstmate's call on round 1216f's question 2: keep gold for "can make a reel now", but not broken before anything is typed): with nothing in the box, Make it is a cream key framed in ink, not the box's tint with a grey edge, and the line is framed in gold until it is pressed into; with the first letter the gold is Make it's. Two versions put to fresh markers not told which was new, an outlined gold Make it and the lit line: both chose the lit line (Clear 5, No friction 5 each) and named today's grey the closest to broken. Over five runs, twelve fresh markers, seven chose a new version over today's; as shipped, two of three (Zoe Clear 4 to 5, Polish 3 to 4; Hannah Clear 4 to 5, No friction 4 to 5; Gareth Clear 5 to 4, Polish 4 to 3, preferring today's). site-fit and site-press all well at 320, 390, 1280 and 1366. Under 5: the gold going at the press into the line reads to some as the light going out; a cream key looks to some as if it could make a reel of nothing | 3 for Zoe (Polish: "Make it's grey, is it broken?") | 4 for Zoe and Hannah (Clear 5) |
+| 16 Dec 2026 | Flow round 1216g, Zoe (390 x 844, from a TikTok advert), Hannah (412 x 915, a busy parent) and Gareth (1280 x 800, a plumber with a web page), on the flow stand: 1. Land, 3. Start a first reel | Make it waits for words, and the home page's line is lit (Version 400, the call on round 1216f's question 2: keep gold for "can make a reel now", but not broken before anything is typed): with nothing in the box, Make it is a cream key framed in ink, not the box's tint with a grey edge, and the line is framed in gold until it is pressed into; with the first letter the gold is Make it's. Two versions put to fresh markers not told which was new, an outlined gold Make it and the lit line: both chose the lit line (Clear 5, No friction 5 each) and named today's grey the closest to broken. Over five runs, twelve fresh markers, seven chose a new version over today's; as shipped, two of three (Zoe Clear 4 to 5, Polish 3 to 4; Hannah Clear 4 to 5, No friction 4 to 5; Gareth Clear 5 to 4, Polish 4 to 3, preferring today's). site-fit and site-press all well at 320, 390, 1280 and 1366. Under 5: the gold going at the press into the line reads to some as the light going out; a cream key looks to some as if it could make a reel of nothing | 3 for Zoe (Polish: "Make it's grey, is it broken?") | 4 for Zoe and Hannah (Clear 5) |
 | 16 Dec 2026 | Flow round 1216g, Zoe (390 x 844, live reel) and Gareth (1366 x 650, live reel), then the flow stand: 5. Watch (the end) | One gold at a reel's end (Version 401, decided under Pixel Reel's go-ahead): while the page's own offer is over the last picture (Send it, Make your own, the next one), the Play key's Again is plain, as it already was under the big Play; it was gold beside Send it, and Mia asked "which one?" (round 1216f). Marked by fresh markers, the end before and now, not told which was new: as Zoe, Clear 3 to 4 and Polish 3 to 4; as Gareth, Clear 3 to 4; both would rather have now. Under 5: Send it does not say where it sends; on a phone the cream Make another over the picture is the first thing the eye meets | 3 for Zoe and Gareth (Clear: two golds) | 4 for Zoe and Gareth (Clear) |

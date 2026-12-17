@@ -1,4 +1,4 @@
-// npm run ready: the home page's things to try, kept ready, made on Olly's Claude login
+// npm run ready: the home page's things to try, kept ready, made on a Claude Code login
 // (docs/service.md, "Things to try, kept ready").
 //
 //   npm run ready                          which of them are kept ready by the live reel maker (asks Claude nothing)
@@ -11,8 +11,8 @@
 //
 // The live service never makes them, as each would be paid for with the website's Claude key
 // (saved.mjs). This runs the service's own code on this machine: its writer, drawer, critic and
-// matcher (makers.mjs) with the live service's settings, each Claude call through claude -p on Olly's
-// login (claude-login.mjs), and Peter recorded and the video made here (it needs the voice, as
+// matcher (makers.mjs) with the live service's settings, each Claude call through claude -p on a Claude
+// Code login (claude-login.mjs), and Peter recorded and the video made here (it needs the voice, as
 // npm run voices does, and ffmpeg). Each reel is made in a scratch folder, and only what is
 // kept goes into the live store, under saved/, where the service looks: it is handed out at
 // the next press. It makes them only for the print the site names, so it is run from a
@@ -203,7 +203,7 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
 
     // the login, checked before the first reel's call: no key, the Max plan, and the week's use under the most
     const check = await checkLogin({ ask, home });
-    out(`Claude: Olly's login through claude -p, key source ${check.keySource ?? 'unknown'}, ${check.plan === 'max' ? 'Max' : check.plan ?? 'no'} plan (${check.tier ?? 'tier unknown'}), weekly use ${check.weekly === null ? 'unknown' : `${Math.round(check.weekly * 100)}%`} (stops at ${Math.round(WEEKLY_MOST * 100)}%)`);
+    out(`Claude: the login through claude -p, key source ${check.keySource ?? 'unknown'}, ${check.plan === 'max' ? 'Max' : check.plan ?? 'no'} plan (${check.tier ?? 'tier unknown'}), weekly use ${check.weekly === null ? 'unknown' : `${Math.round(check.weekly * 100)}%`} (stops at ${Math.round(WEEKLY_MOST * 100)}%)`);
     if (check.problems.length) return stop(check.problems.join('; '));
 
     out(`making ${todo.length}: ${todo.map(({ question }) => `"${question}"`).join(', ')}`);

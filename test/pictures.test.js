@@ -204,7 +204,7 @@ describe('people', () => {
   });
 
   it('given no look, get one of their own: every skin and many hair colours, the same for the same person in every scene', () => {
-    const names = ['Laura', 'Sam', 'Priya', 'Tom', 'Ada', 'Kwame', 'Mei', 'Olly', 'Jo', 'Ravi', 'Ellen', 'Chen', 'Nia', 'Ben', 'Zara', 'Luis'];
+    const names = ['Laura', 'Sam', 'Priya', 'Tom', 'Ada', 'Kwame', 'Mei', 'Omar', 'Jo', 'Ravi', 'Ellen', 'Chen', 'Nia', 'Ben', 'Zara', 'Luis'];
     const looks = names.map((label) => personLook({ icon: 'woman', label }));
     assert.equal(new Set(looks.map((l) => l.s)).size, 3, 'all three skins');
     assert.ok(new Set(looks.map((l) => l.n)).size >= 3, 'several hair colours');

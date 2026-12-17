@@ -20,7 +20,7 @@ export const fakePicture = async () => Buffer.from('a png');
 /** A Claude login's folder in `under`, with a credentials file on `plan`. */
 export function fakeHome(under, plan = 'max') {
   const dir = mkdtempSync(join(under, 'home-'));
-  writeFileSync(join(dir, '.credentials.json'), JSON.stringify({ claudeAiOauth: { accessToken: 'never read', subscriptionType: plan, rateLimitTier: `default_claude_${plan}_20x` } }));
+  writeFileSync(join(dir, '.credentials.json'), JSON.stringify({ claudeAiOauth: { accessToken: 'never read', subscriptionType: plan, rateLimitTier: `default_claude_${plan}` } }));
   return dir;
 }
 

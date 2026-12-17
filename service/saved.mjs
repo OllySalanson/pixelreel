@@ -10,10 +10,10 @@
 // They are made again when the reel maker changes. The service knows a print of what decides
 // how a reel comes out (what Claude is told, the models, how the missing pictures are drawn and
 // checked) and every kept reel says which print it was made under. The service never makes
-// them itself, as each would be paid for with the website's Claude key (Olly, 15 Dec 2026, the
+// them itself, as each would be paid for with the website's Claude key (15 Dec 2026, the
 // day the key ran out of credit with four of the eight to make): at each start it says which
 // were made under another print (review()), and goes on handing those out as they are. They are
-// made on Olly's Claude login, on his own machine, by `npm run ready -- make`
+// made on a Claude Code login, on a maintainer's machine, by `npm run ready -- make`
 // (scripts/ready.mjs), which runs this same code with the service's reel makers and keeps each
 // in the live store, where the service finds it at the next press (build()). Each run makes each
 // at most once, and the login's weekly use stops it (ready.mjs), so no fault can make them over
@@ -119,7 +119,7 @@ export class Saved {
    * Every question a reel is kept for whose words are kept with it, by key: { key, words, question,
    * entry }. Read from the store once, the first time it is needed, and kept up to date as
    * reels are kept and go: the service is one copy (docs/deploy.md), and the one other thing that
-   * changes them, build() on Olly's machine, only makes things to try again, which give() reads afresh.
+   * changes them, build() on a maintainer's machine, only makes things to try again, which give() reads afresh.
    */
   indexed() {
     this.loading ??= (async () => {
@@ -328,7 +328,7 @@ export class Saved {
       const stale = await this.stale();
       if (stale.length) {
         const each = stale.map((one) => `"${one.question}" (${Saved.why(one)})`);
-        this.log(`saved: ${stale.length} of the ${this.examples.length} things to try ${stale.length === 1 ? 'is' : 'are'} not made by the reel maker as it is now (${this.print}): ${each.join(', ')}. npm run ready -- make makes them on Olly's Claude login; until then each kept one plays as it is`);
+        this.log(`saved: ${stale.length} of the ${this.examples.length} things to try ${stale.length === 1 ? 'is' : 'are'} not made by the reel maker as it is now (${this.print}): ${each.join(', ')}. npm run ready -- make makes them on a Claude Code login; until then each kept one plays as it is`);
       }
       return stale;
     } catch (err) {
@@ -406,7 +406,7 @@ export class Saved {
   /**
    * Makes each thing to try that has no reel kept, or one made by the reel maker as it was
    * before, and keeps it: one at a time, each waiting its turn among the visitors' reels. Only
-   * `npm run ready -- make` does, on Olly's Claude login (scripts/ready.mjs): the service never
+   * `npm run ready -- make` does, on a Claude Code login (scripts/ready.mjs): the service never
    * has a `make` (keptReady in server.mjs). `only` names the questions to make, of those;
    * `more()` is asked before each whether to make it, and `sound()` before keeping one whether
    * it was made whole (scripts/ready.mjs: whether any Claude call of it was refused). How many
