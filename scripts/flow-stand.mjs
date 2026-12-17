@@ -14,7 +14,8 @@
 // far it has got, as an empty file; PIXELREEL_FLOW_VIDEO=real draws the real MP4 (npm run video,
 // about a processor-minute a reel), to try Send it with a file that plays. The things to
 // try under the box on the home page are kept ready, as they are live (service/saved.mjs), so a press of one
-// plays at once and anything typed is waited for: PIXELREEL_FLOW_READY=0 has them made when
+// plays at once and anything typed is waited for (they take about 20 seconds before it opens;
+// PIXELREEL_FLOW_READY=8 keeps only the first eight ready): PIXELREEL_FLOW_READY=0 has them made when
 // pressed, as anything else is (and so does a real video, unless it is 1). A question typed is made
 // every time, so that the same words typed twice are waited for twice; PIXELREEL_FLOW_ALIKE keeps one
 // that is nobody's own, as live, so the next to type it, or one that means the same, is given it at
@@ -41,7 +42,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJudge, wordsOf } from '../service/alike.mjs';
-import { NARRATORS, Reels } from '../service/reels.mjs';
+import { drawPicture, NARRATORS, Reels } from '../service/reels.mjs';
 import { campaignDays, KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
@@ -148,8 +149,17 @@ async function standInVideo(_dir, out, progress = () => {}) {
   await writeFile(out, '');
 }
 
+// its reels are a few examples' over and over, so each one's picture is drawn once: every thing to try's, drawn afresh, took the
+// stand half a minute to open
+const drawn = new Map();
+const picture = (raw) => {
+  const key = JSON.stringify(raw);
+  if (!drawn.has(key)) drawn.set(key, drawPicture(raw));
+  return drawn.get(key);
+};
+
 const reels = new Reels({
-  store: new DiskStore(data), record, log,
+  store: new DiskStore(data), record, log, picture,
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', Object.keys(NARRATORS).filter((n) => NARRATORS[n].engine === 'pocket')),
   languages: listed('PIXELREEL_LANGUAGES', [])
@@ -165,11 +175,13 @@ const alike = process.env.PIXELREEL_FLOW_ALIKE;
 const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
 const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
 const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing });
-// the things to try, made before the stand opens and without its waits, so that a press of one plays at once: by the
+// the things to try, made before the stand opens (about 20 seconds, for all of them) and without its waits, so that a press of one plays at once: by the
 // stand-in writer, as npm run ready makes live's on a Claude Code login (keptReady), never by the service itself
-if ((process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1')) === '1') {
+const readied = process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1');
+if (readied !== '0') {
   hurry = true;
-  const made = await keptReady({ reels, writer, log, make: true }).prebuild();
+  const keeper = keptReady({ reels, writer, log, make: true, perDay: Infinity, every: 20 });
+  const made = await keeper.prebuild(readied === '1' ? {} : { only: keeper.examples.slice(0, Number(readied)) });
   hurry = false;
   log(`${made} things to try are kept ready: a press of one plays at once`);
 }

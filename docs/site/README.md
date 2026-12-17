@@ -8505,3 +8505,27 @@ and went at each quarter turn, 15 pixels tall, moving the page under it each tim
 | On a 390 x 780 phone, the same. |
 | --- |
 | ![Two columns of Try one with two questions. Left, a black bar comes and goes under them and the box changes height. Right, both questions light gold and settle, and the box keeps its height.](log/v409-try-one-arrow-phone.jpg) |
+
+### Version 410
+
+- **128 things to try, not eight.** Asked for on 17 Dec 2026: over a hundred, so the arrow
+  round keeps giving ideas, and less like a textbook. They are the things people really wonder
+  about ("Why do songs get stuck in your head?", "Why is the other queue always faster?"),
+  mixed so that every eight have one each of animals, the body, tech, an everyday mystery,
+  food, space, the home, and money or how to do something. The eight before are still among them.
+- **The arrow goes on from where it was left.** Those it has put away are kept on the device
+  (`pixelreel-passed`), and `boot.js` puts them after the rest at the next visit, oldest first,
+  with those a reel was made of after them. 31 presses on a computer, or 63 on a phone, show
+  every one before any comes back.
+- **Two lines at most.** Each place is as tall as the longest question it may hold, so a
+  question that took three lines on a 360 phone was worded shorter.
+- **Tried as reels first.** Eight were made with the live writer. Two kinds were weak and are
+  left out: one that hangs on where things stand (noughts and crosses was told with a pile of
+  books for its board), and one whose main thing has no picture (manhole covers were plain cards).
+
+Looked at on the flow stand at 1280 by 800 and 390 by 844: `scripts/site-fit.js` (all 27
+settings) all well.
+
+| On a computer, the first four and the four after one press; on a 390 phone, the first two and the next two. |
+| --- |
+| ![Four pictures of the box with Try one under it. First: Why do cats knead blankets? Why do songs get stuck in your head? How does noise-cancelling work? Why do traffic jams come from nowhere? Second: Why does mint taste cold? Why does the Moon follow your car? Why do cables tangle themselves? Why is the other queue always faster? Then two phones, with the first of them one above the other.](log/v410-try-a-hundred.jpg) |

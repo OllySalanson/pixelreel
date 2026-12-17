@@ -11,17 +11,17 @@ import { KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
-import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
+import * as site from '../service/site.mjs';
 import { FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { TryError } from '../service/try.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createWriter } from '../service/writer.mjs';
+import { EIGHT as THINGS_TO_TRY, TRY_MORE, TRY_ONE } from './ready-fakes.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-saved-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
-const THINGS_TO_TRY = [...TRY_ONE, ...TRY_MORE];
 
 /** A reel about whatever was asked: its title is the question, so a test can tell whose it is. */
 const reelOf = (question) => ({
@@ -60,9 +60,9 @@ function service(name, { made = { told: 'as it is told now' }, kept = {}, limits
     return { ...reelOf(source.notes[0]), ...(says === undefined ? {} : { general: says }) };
   };
   writer.made = made;
-  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { every: 2, patience: 5000, ...kept } });
+  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept } });
   // the things to try made as npm run ready makes them (scripts/ready.mjs): the service itself never does
-  const maker = () => keptReady({ reels, writer, log, make: true, every: 2, patience: 5000, ...kept });
+  const maker = () => keptReady({ reels, writer, log, make: true, examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept });
   const ready = () => maker().prebuild();
   return { store, reels, asked, hold, writer, server, maker, makeReady: ready };
 }
@@ -167,9 +167,21 @@ describe('a reel made from a kept copy', () => {
 });
 
 describe('the things to try, kept ready', () => {
-  it('are eight questions, the make page\'s own', () => {
-    assert.equal(THINGS_TO_TRY.length, 8);
-    assert.equal(new Set(THINGS_TO_TRY.map(keyOf)).size, 8);
+  it('are every one of the make page\'s own, each kept under an address of its own, and the service looks for them all', async () => {
+    const all = [...site.TRY_ONE, ...site.TRY_MORE];
+    assert.equal(new Set(all.map((question) => keyOf(question))).size, all.length);
+    const { reels, writer } = service('all');
+    const saved = keptReady({ reels, writer });
+    assert.deepEqual(saved.examples, all);
+    assert.deepEqual((await saved.stale()).map(({ question }) => question), all, 'in their order, though several are looked at at once');
+    const looks = [saved.state(), saved.state()];
+    assert.equal(looks[0], looks[1], 'those who ask while it is looking share the look');
+    assert.deepEqual(await looks[0], { ready: 0, of: all.length, print: saved.print });
+    assert.notEqual(saved.state(), looks[0], 'and the next to ask has a fresh one');
+    // the log at a start names the first few, not all of them
+    const said = [];
+    await keptReady({ reels, writer, log: (line) => said.push(line) }).review();
+    assert.match(said.at(-1), new RegExp(`^saved: ${all.length} of the ${all.length} things to try are not made .*, and ${all.length - 10} more\\. npm run ready -- make `));
   });
 
   it('are each made once by npm run ready, and a press of one is answered with a reel that is ready', async () => {
@@ -406,7 +418,7 @@ describe('the things to try, kept ready', () => {
     const writer = async (source) => { asked.push(source); return reelOf(source.notes[0]); };
     const server = createService({ reels, baseUrl: 'https://reels.example', writer, kept: { every: 2 } });
     const local = await listening(server);
-    assert.equal(await keptReady({ reels, writer, make: true, every: 2 }).prebuild(), 8);
+    assert.equal(await keptReady({ reels, writer, examples: THINGS_TO_TRY, make: true, every: 2 }).prebuild(), 8);
     for (const [body, headers] of [[{ notes: [TRY_ONE[0]] }, { 'accept-language': 'fr-FR,fr;q=0.9' }], [{ notes: [TRY_ONE[0]], narrator: 'anna' }, {}]]) {
       const answer = await (await tryWith(local, body, headers)).json();
       assert.equal((await reels.status(answer.id)).state, 'writing');
@@ -476,8 +488,8 @@ describe('the things to try, kept ready', () => {
     const stuck = { now: false }, never = new Promise(() => {});
     const reels = new Reels({ store, record: async (dir) => { if (stuck.now) await never; await fakeRecord(dir); }, video: fakeVideo, picture: fakePicture });
     const writer = async (source) => { if (/plane/.test(source.notes[0])) throw new Error('the writer fell over'); return reelOf(source.notes[0]); };
-    const server = createService({ reels, baseUrl: 'https://reels.example', writer, log: (line) => said.push(line), kept: { every: 2 } });
-    assert.equal(await keptReady({ reels, writer, log: (line) => said.push(line), make: true, every: 2 }).prebuild(), 7);
+    const server = createService({ reels, baseUrl: 'https://reels.example', writer, log: (line) => said.push(line), kept: { every: 2, examples: THINGS_TO_TRY } });
+    assert.equal(await keptReady({ reels, writer, log: (line) => said.push(line), examples: THINGS_TO_TRY, make: true, every: 2 }).prebuild(), 7);
     assert.ok(said.some((line) => line === 'saved: "How does a plane stay up?" could not be made ready: Something went wrong. Try again in a while.'), said.filter((line) => /plane/.test(line)).join('\n'));
     assert.deepEqual(await server.saved.state(), { ready: 7, of: 8, print: server.saved.print });
     assert.deepEqual(await store.folders('reels'), [], 'what it could not make is not left lying about');
@@ -595,7 +607,7 @@ describe('the live service and the things to try', () => {
     // npm run ready makes it again, on another machine, while the service runs
     const writer = async (source) => ({ ...reelOf(source.notes[0]), title: 'Made again' });
     writer.made = { told: 'as it was' };
-    assert.equal(await keptReady({ reels: before.reels, writer, make: true, every: 2, patience: 5000 }).prebuild({ only: [TRY_MORE[0]] }), 0, 'not while it is made by the reel maker as it is');
+    assert.equal(await keptReady({ reels: before.reels, writer, examples: THINGS_TO_TRY, make: true, every: 2, patience: 5000 }).prebuild({ only: [TRY_MORE[0]] }), 0, 'not while it is made by the reel maker as it is');
     const again = new Saved({ reels: before.reels, examples: [TRY_MORE[0]], print: before.server.saved.print, every: 2, patience: 5000,
       make: async (question) => { const begun = await before.reels.begin('Your reel', { quiet: true }); await before.reels.write(begun.id, await writer({ notes: [question] })); return begun.id; } });
     await before.store.put(`saved/${listed.key}/entry.json`, JSON.stringify({ ...listed, print: 'older' }));

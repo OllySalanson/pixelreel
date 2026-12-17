@@ -1265,7 +1265,8 @@ allows that).
 
 ## Things to try, kept ready
 
-The home page offers eight things to try under the box (`TRY_ONE` and `TRY_MORE` in `service/site.mjs`).
+The home page offers 128 things to try under the box (`TRY_ONE` and `TRY_MORE` in
+`service/site.mjs`, which says what makes a good one), four at a time, or two on a phone.
 Pressing one used to cost what anything typed costs: Claude wrote it and Peter recorded it,
 half a minute's wait and a few cents, the same reel for every visitor. Now
 (`service/saved.mjs`):
@@ -1294,18 +1295,18 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   told, the model, how much it thinks), and a print of them (`printOf`) is kept with each reel.
   A deploy that changes any of it puts the kept ones out of date. The service never makes them
   again itself: each would be paid for with the website's Claude key, and on 15 Dec 2026 that
-  key ran out of credit with four of the eight still to make. At every start it says in the
-  log which are out of date (`Saved.review`: `saved: 4 of the 8 things to try are not made by
-  the reel maker as it is now ...`, each with the day it was made and its print) and goes on
+  key ran out of credit with four of what were then eight still to make. At every start it says in the
+  log which are out of date (`Saved.review`: `saved: 4 of the 128 things to try are not made by
+  the reel maker as it is now ...`, the first ten with the day each was made and its print) and goes on
   handing those out as they are, so there is never a gap. One not kept at all is written as
   anything typed is, and is not kept as a thing to try.
 - **Never over and over.** Each run of `npm run ready -- make` makes each thing to try at most
-  once, and stops once a call takes the login's week past 90%. A day's makings are counted in
+  once, and stops once a call takes the login's week past 90%, or the share `--weekly` names. A day's makings are counted in
   the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
   for tomorrow (16 Dec 2026).
 
 **Making them: `npm run ready`.** Run it on a developer machine, from a checkout of the commit live
-serves, after a deploy that changed the reel maker (the live check says so: "3 of the 8
+serves, after a deploy that changed the reel maker (the live check says so: "3 of the 128
 things to try are kept ready by this reel maker"):
 
 ```sh
@@ -1313,6 +1314,7 @@ git checkout <the commit /version names>
 npm run ready                   # which are ready, out of date or not kept; asks Claude nothing
 npm run ready -- make           # makes each that is not ready, and keeps it in the live store
 npm run ready -- make "Why is the sea salty?"   # only that one
+npm run ready -- make --weekly 0.99   # goes on to 99% of the login's week, not 90%
 ```
 
 - **The service's own code, on this machine** (`scripts/ready.mjs`): the writer, drawer,
@@ -1326,14 +1328,15 @@ npm run ready -- make "Why is the sea salty?"   # only that one
   settings folder holding only a link to the login's credentials (no skill, hook, CLAUDE.md or MCP
   server reaches it) and `ANTHROPIC_API_KEY` taken out. Before the first reel it makes one
   small call and prints the check: the login through claude -p, its key source (`none`), its
-  plan and the week's use so far (it stops at 90%). It stops before making
+  plan and the week's use so far (it stops at 90%, or at `--weekly`'s share). It stops before making
   anything if the login's plan is not `max`, a call used a key (any key source but `none`), or the
   week's use is past 90% or not said. Each call says the week's use again: once one is past
   90%, no more calls are made, and a reel left part made by that is not kept.
 - **Only for the reel maker live has.** `/version` names its print
-  (`"kept": { "ready": 4, "of": 8, "print": "..." }`), and the command stops before asking
+  (`"kept": { "ready": 4, "of": 128, "print": "..." }`), and the command stops before asking
   Claude anything if the reel maker in this checkout has another: a reel made by it would
-  count as out of date the moment it was kept.
+  count as out of date the moment it was kept. It asks `/version` again before each reel, and
+  stops if a deploy has changed the reel maker since it began.
 - **Straight into the live store.** Each reel is made in a scratch folder, and only what is
   kept goes into the live bucket, under `saved/<hash>/` exactly as the service keeps one
   (`SplitStore`): no reel, day book line or anything else of the making. It reaches the
@@ -1341,13 +1344,18 @@ npm run ready -- make "Why is the sea salty?"   # only that one
   held only in memory. The service hands each out at the next press: nothing restarts.
 - **What it takes.** The first real run (15 Dec 2026, "Why is the sea salty?") took two and a
   half minutes and 10 Claude calls (the check, the writer, the drawer and its looker three
-  times each, and the critic twice), and the week's use stayed at 21%; nothing was paid for.
+  times each, and the critic twice), and the week's use stayed at 21%; nothing was paid for. Eight more on 17 Dec 2026 took about 95 seconds
+  and three or four calls each, and did not move the week's use by a whole per cent: so all 128
+  are about three and a half hours and 450 calls. Stopped part way, another run makes only the
+  rest, and what is not made yet is written at a press as anything typed is. At its end it lists
+  the pictures its reels asked for that nobody has drawn ([bank.md](bank.md), "The pictures
+  wanted"), which the store's own list does not count.
 - **To try it locally**, `--data <the service's PIXELREEL_DATA>` keeps them in a local
   service's folder instead, with the reel maker's settings from the shell, and `--site` its
   address (`http://localhost:8787` unless told).
 
 `/version` says how many are ready, and the print they are made for:
-`"kept": { "ready": 8, "of": 8, "print": "..." }`. A thing a kept reel
+`"kept": { "ready": 128, "of": 128, "print": "..." }`. A thing a kept reel
 could find no picture for and nobody could draw is named in the log when it is kept ("with a
 plain card for ..."), which is the cue to draw it for the bank.
 

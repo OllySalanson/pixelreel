@@ -4,7 +4,14 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readCall } from '../scripts/claude-login.mjs';
-import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
+
+/**
+ * Eight things to try, for the tests that make every one of them: the site has over a hundred (TRY_ONE and TRY_MORE in
+ * site.mjs), and what is tested is the keeping, whatever they ask.
+ */
+export const TRY_ONE = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is yawning catching?', 'How do bees make honey?'];
+export const TRY_MORE = ['Why is the sea salty?', 'How do fireflies glow?', 'Why do onions make you cry?', 'How does a fridge keep cold?'];
+export const EIGHT = [...TRY_ONE, ...TRY_MORE];
 
 /** Stands in for npm run voices. */
 export async function fakeRecord(dir) {
@@ -44,7 +51,7 @@ export function fakeClaude({ keySource = 'none', weekly = () => 0.3 } = {}) {
     const words = asked.filter((b) => b.type === 'text').map((b) => b.text).join('');
     let text = 'ok';
     if (system.startsWith('You write pixel reels')) {
-      const question = [...TRY_ONE, ...TRY_MORE].find((q) => words.includes(q)) ?? 'Something';
+      const question = EIGHT.find((q) => words.includes(q)) ?? 'Something';
       text = JSON.stringify({
         format: 'pixelreel/1', title: question.replace(/\?$/, ''), topic: 'science', general: true,
         scenes: [

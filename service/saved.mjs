@@ -11,7 +11,7 @@
 // how a reel comes out (what Claude is told, the models, how the missing pictures are drawn and
 // checked) and every kept reel says which print it was made under. The service never makes
 // them itself, as each would be paid for with the website's Claude key (15 Dec 2026, the
-// day the key ran out of credit with four of the eight to make): at each start it says which
+// day the key ran out of credit with four of what were then eight to make): at each start it says which
 // were made under another print (review()), and goes on handing those out as they are. They are
 // made on a Claude Code login, on a maintainer's machine, by `npm run ready -- make`
 // (scripts/ready.mjs), which runs this same code with the service's reel makers and keeps each
@@ -80,6 +80,8 @@ export function timeless(question) {
 }
 
 const SAVED = 'saved';
+/** How many things to try that are out of date the log names at a start; `npm run ready` lists every one. */
+const NAMED = 10;
 /** The place every typed question's reel was kept for before places were known (keyOf). */
 const UK = 'GB';
 
@@ -88,6 +90,20 @@ const placeOf = (entry) => (entry.example ? undefined : Object.hasOwn(entry, 'pl
 
 /** True if kept `entry` may be given to a visitor in `place`. */
 const isFor = (entry, place) => entry.example === true || placeOf(entry) === place;
+
+/** How many of the kept reels' entries are read from the store at once, where all of them are looked through. */
+const AT_ONCE = 16;
+
+/** What `read` gives for each of `list`, in its order, at most AT_ONCE of them being read at a time. */
+async function readEach(list, read) {
+  const got = new Array(list.length);
+  let at = 0;
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, list.length) }, async () => {
+    while (at < list.length) { const i = at++; got[i] = await read(list[i]); }
+  }));
+  return got;
+}
+
 const waitFor = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 export class Saved {
@@ -110,6 +126,7 @@ export class Saved {
   constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, patience = 600_000, every = 1000, judge = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
     Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, patience, every, judge, now, wait, log });
     this.making = null;
+    this.looking = null;   // a look at which are ready, while it is going on (state())
     this.keeping = new Set();
     this.index = null;    // every question a reel is kept for, by its key, for matching by meaning (indexed())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
@@ -124,12 +141,9 @@ export class Saved {
   indexed() {
     this.loading ??= (async () => {
       const index = new Map();
-      for (const key of await this.store.folders(SAVED)) {
-        if (key === 'made') continue;
-        let entry = null;
-        try { entry = JSON.parse(await this.store.get(`${SAVED}/${key}/entry.json`) ?? 'null'); } catch { /* not one that can be handed out */ }
-        if (entry?.question && this.fresh(entry)) index.set(key, this.listing(entry));
-      }
+      const keys = (await this.store.folders(SAVED)).filter((key) => key !== 'made');
+      const entries = await readEach(keys, (key) => this.entryAt(key));
+      keys.forEach((key, i) => { if (entries[i]?.question && this.fresh(entries[i])) index.set(key, this.listing(entries[i])); });
       this.index = index;
       return index;
     })().catch((err) => {
@@ -217,7 +231,7 @@ export class Saved {
     try {
       const mine = new Set(wordsOf(asked)), shared = (question) => wordsOf(question).filter((word) => mine.has(word)).length;
       // the things to try as they are in the store now: they are made on another machine (build()), so the index may not know them
-      const tried = await Promise.all(this.examples.map(async (question) => ((await this.kept(question)) ? question : null)));
+      const tried = await readEach(this.examples, async (question) => ((await this.kept(question)) ? question : null));
       let best = null;
       tried.forEach((question) => {
         if (question && shared(question) > (best?.shared ?? 0)) best = { question, shared: shared(question) };
@@ -290,9 +304,12 @@ export class Saved {
   /**
    * How many of the things to try are kept ready, made by the reel maker as it is now, and its
    * print: { ready, of, print }. `npm run ready` makes them for this print only (scripts/ready.mjs).
+   * Anyone may ask (/version), and each look reads them all from the store, so those who ask while one is at it share it.
    */
-  async state() {
-    return { ready: this.examples.length - (await this.stale()).length, of: this.examples.length, print: this.print };
+  state() {
+    this.looking ??= this.stale().then((stale) => ({ ready: this.examples.length - stale.length, of: this.examples.length, print: this.print }))
+      .finally(() => { this.looking = null; });
+    return this.looking;
   }
 
   /**
@@ -300,12 +317,8 @@ export class Saved {
    * somebody's typed question (later()): [{ question, entry }], entry null where none is kept.
    */
   async stale() {
-    const stale = [];
-    for (const question of this.examples) {
-      const entry = await this.kept(question);
-      if (!this.madeNow(entry)) stale.push({ question, entry });
-    }
-    return stale;
+    const all = await readEach(this.examples, async (question) => ({ question, entry: await this.kept(question) }));
+    return all.filter(({ entry }) => !this.madeNow(entry));
   }
 
   /** What a thing to try that is not ready has kept for it (stale()), in a few words. */
@@ -327,7 +340,8 @@ export class Saved {
     try {
       const stale = await this.stale();
       if (stale.length) {
-        const each = stale.map((one) => `"${one.question}" (${Saved.why(one)})`);
+        const each = stale.slice(0, NAMED).map((one) => `"${one.question}" (${Saved.why(one)})`);
+        if (stale.length > NAMED) each.push(`and ${stale.length - NAMED} more`);
         this.log(`saved: ${stale.length} of the ${this.examples.length} things to try ${stale.length === 1 ? 'is' : 'are'} not made by the reel maker as it is now (${this.print}): ${each.join(', ')}. npm run ready -- make makes them on a Claude Code login; until then each kept one plays as it is`);
       }
       return stale;
@@ -408,7 +422,7 @@ export class Saved {
    * before, and keeps it: one at a time, each waiting its turn among the visitors' reels. Only
    * `npm run ready -- make` does, on a Claude Code login (scripts/ready.mjs): the service never
    * has a `make` (keptReady in server.mjs). `only` names the questions to make, of those;
-   * `more()` is asked before each whether to make it, and `sound()` before keeping one whether
+   * `more()` is asked (and waited for) before each whether to make it, and `sound()` before keeping one whether
    * it was made whole (scripts/ready.mjs: whether any Claude call of it was refused). How many
    * were kept. One call at a time: a second while the first is at work is given the first's
    * answer. Never throws.
@@ -426,7 +440,7 @@ export class Saved {
     if (!this.make) return made;
     for (const { question } of await this.stale()) {
       if (only && !only.includes(question)) continue;
-      if (!more()) break;
+      if (!(await more())) break;
       if (!(await this.allowed())) {
         this.log(`saved: no more of the things to try are made today (${this.perDay} have been): the ones kept go on playing`);
         break;

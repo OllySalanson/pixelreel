@@ -172,16 +172,22 @@
   // Things to try on the home page (Try one, with the box) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is
   // offered ones they have not had, as soon as the list has been read and so before it is drawn.
-  let tried = [];
-  try { tried = JSON.parse(localStorage.getItem('pixelreel-tried') || '[]'); } catch { /* none made */ }
-  if (Array.isArray(tried) && tried.length) {
+  // Before them go those the arrow round has put away, oldest first, so it goes on from where it was left.
+  const listed = (key) => {
+    try {
+      const kept = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(kept) ? kept : [];
+    } catch { return []; }
+  };
+  const last = [...listed('pixelreel-passed'), ...listed('pixelreel-tried')];
+  if (last.length) {
     let sorted = false;
     const sort = () => {
       const list = document.querySelector('.mynotes-try-list');
       if (sorted || !list) return;
       sorted = true;
       const ones = [...list.children];
-      for (const words of tried) {
+      for (const words of last) {
         const one = ones.find((li) => li.textContent.trim() === words);
         if (one) list.append(one);
       }

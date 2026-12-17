@@ -120,7 +120,7 @@ export const SPEECHIFY_NARRATORS = Object.keys(NARRATORS).filter((narrator) => N
 export const languageName = (language) => language[0].toUpperCase() + language.slice(1);
 
 /** Draws a reel's own picture for link previews, from its reel.json, parsed. Resolves to a PNG. */
-async function drawPicture(raw) {
+export async function drawPicture(raw) {
   const { drawCard } = await import('./card.mjs');
   return drawCard(raw);
 }

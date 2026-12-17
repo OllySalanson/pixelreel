@@ -52,16 +52,24 @@ export function writeNotes(storage, id, notes) {
 
 /** Which things to try on the home page this device has made a reel of, oldest first: boot.js puts them last there. */
 const TRIED = 'pixelreel-tried';
+/** Which of them the arrow round has put away on this device, oldest first: boot.js puts them after the rest, so it goes on from where it was left. */
+const PASSED = 'pixelreel-passed';
 
 /** Notes that of `offered` (the home page's things to try) a reel has been made from `made`. Only the site's own words are kept. */
-export function rememberTried(storage, made, offered) {
-  const fresh = made.filter((words) => offered.includes(words));
+export const rememberTried = (storage, made, offered) => rememberOf(TRIED, storage, made, offered);
+
+/** Notes that of `offered` those `shown` were on the screen when the arrow round was pressed. */
+export const rememberPassed = (storage, shown, offered) => rememberOf(PASSED, storage, shown, offered);
+
+/** Puts those of `words` that are among `offered` at the end of the list kept under `key`. */
+function rememberOf(key, storage, words, offered) {
+  const fresh = words.filter((one) => offered.includes(one));
   if (!fresh.length) return;
   let kept;
-  try { kept = JSON.parse(storage.getItem(TRIED) ?? '[]'); } catch { kept = []; }
-  const before = Array.isArray(kept) ? kept.filter((words) => offered.includes(words) && !fresh.includes(words)) : [];
+  try { kept = JSON.parse(storage.getItem(key) ?? '[]'); } catch { kept = []; }
+  const before = Array.isArray(kept) ? kept.filter((one) => offered.includes(one) && !fresh.includes(one)) : [];
   try {
-    storage.setItem(TRIED, JSON.stringify([...before, ...fresh]));
+    storage.setItem(key, JSON.stringify([...before, ...fresh]));
   } catch {
     // nowhere to keep it: the same things to try come up next time
   }
@@ -70,7 +78,7 @@ export function rememberTried(storage, made, offered) {
 /**
  * The things to try in the order the arrow round beside Try one leaves them (`order`, those of them on the screen `shown`):
  * those shown go to the end, as they were, and the next come up in their place. So no press shows the same ones again,
- * and with eight to try they take turns, four at a time (two on a phone). Each is a part of the page, or its words.
+ * and every one comes up, four at a time (two on a phone), before any comes back. Each is a part of the page, or its words.
  */
 export function othersFirst(order, shown) {
   return [...order.filter((one) => !shown.includes(one)), ...order.filter((one) => shown.includes(one))];
@@ -1034,8 +1042,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
     const list = trying.querySelector('.mynotes-try-list'), items = [...list.children];
     const shown = () => [...list.children].filter(inSight);
+    const wordsIn = (some) => some.map((li) => li.textContent.trim());
+    rememberPassed(storage, wordsIn(shown()), wordsIn(items));   // and it goes on from here at the next visit (boot.js)
     list.append(...othersFirst(items, shown()));
-    if (turnSays) turnSays.textContent = shown().map((li) => li.textContent.trim()).join(' ');
+    if (turnSays) turnSays.textContent = wordsIn(shown()).join(' ');
     if (!calm()) {
       turn.querySelector('.ico path')?.animate?.([{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }], { duration: 450, easing: 'ease-out' });
       shown().forEach((li, i) => li.firstElementChild.animate?.([{ backgroundColor: 'var(--box-fresh)', transform: 'translateY(var(--u))' }, { backgroundColor: 'var(--box-fresh)', transform: 'none', offset: 0.3 }, {}],
