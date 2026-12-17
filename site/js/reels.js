@@ -191,8 +191,9 @@ export function waitingFor(play, waited = 0, shown = 0) {
 
 /**
  * The steps of making a reel, in the order they happen: Claude reads what was given and
- * writes the scenes, its voice is added (Voice), the pictures nobody had are drawn (while the
- * voice is added, and the reel waits for them after: Drawing, in the box), and it plays.
+ * writes the scenes, its voice is added (Voice), its pictures are made ready (Draw: the critic's
+ * last look and the timing to the voice once every line is recorded, or, where the service draws
+ * while a visitor waits, the pictures nobody had), and it plays.
  * Voice, with a speaker, not Record with a microphone: beside the box's own microphone, even in cream, a bold Record
  * read as "record yourself" to a fresh marker (flow round, 15 Dec 2026).
  */
@@ -207,7 +208,7 @@ export function stepOf(play) {
   switch (play?.state) {
     case 'writing': return play.written > 0 ? 1 : 0;
     case 'queued': return 2;
-    case 'recording': return play.drawing > 0 ? 3 : 2;
+    case 'recording': return play.drawing > 0 || (play.lines > 0 && play.recorded >= play.lines) ? 3 : 2;
     case 'ready': return 4;
     default: return null;
   }

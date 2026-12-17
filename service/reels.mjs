@@ -14,6 +14,7 @@ import { withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { matchedIn } from './match.mjs';
+import { wantedList } from './wanted.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName } from './daybook.mjs';
@@ -180,13 +181,19 @@ export class Reels {
    * @param {string} [options.usual]   who reads a reel when nobody chose: 'peter', or one of `narrators`
    * @param {Function} [options.critic]   looks at a reel's pictures while it is recorded, and may mend them (createCritic in critic.mjs)
    * @param {object} [options.bank]   the picture bank: hands a reel the pictures its stages name that the player lacks, and keeps the ones drawn here (keptBank in bank.mjs)
-   * @param {Function} [options.drawer]   draws a picture the bank lacks, while the reel is recorded (createDrawer in drawer.mjs)
-   * @param {Function} [options.matcher]   finds, for a thing the bank lacks, a picture there is of the same thing under another name, so it is not drawn (createMatcher in match.mjs)
+   * @param {Function} [options.drawer]   draws a picture the bank lacks, while the reel is recorded (createDrawer in drawer.mjs): only where
+   *   PIXELREEL_DRAW=1 asks for it, as before 16 Dec 2026; with none, a thing the bank lacks stands as a picture there is that is fair enough, or a card
+   * @param {Function} [options.matcher]   finds, for a thing the bank lacks, a picture there is of the same thing under another name, or one
+   *   fair enough to stand in for it (createMatcher in match.mjs)
+   * @param {Function} [options.picker]   picks, by what it means, the pictures there are that might stand in for a thing the bank lacks,
+   *   for the matcher to judge (createPicker in picker.mjs): only where nothing is drawn
+   * @param {object} [options.wanted]   the pictures wanted, which every reel's lacks are noted in (wantedList in wanted.mjs)
    * @param {(ms: number) => Promise<void>} [options.wait]   resolves after so long: how long a reel waits for its drawings, and for the critic (CRITIC_WAIT)
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, bank = null, drawer = null, matcher = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, bank, drawer, matcher, wait, videoAfterVoice, log });
+  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, bank = null, drawer = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, bank, drawer, matcher, picker, wait, videoAfterVoice, log });
+    this.wanted = wanted ?? wantedList(store, { now, log });
     this.queue = [];
     this.running = null;
     this.notes = new Map();   // how far each reel that is still being written has got: note()
@@ -272,7 +279,7 @@ export class Reels {
    */
   async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
     const pictured = await this.pictured(given);
-    const { missing, unplaced, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
+    const { missing, unplaced, stoodIn, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
     if (narrator && narrator !== 'peter' && !(this.narrators.includes(narrator) && NARRATORS[narrator])) {
       throw new ReelError([`narrator: the narrators here are ${[...new Set([this.usual, 'peter', ...this.narrators])].map(languageName).join(', ')}, not ${JSON.stringify(narrator)}. Leave it out for ${languageName(this.usual)}.`]);
@@ -291,7 +298,8 @@ export class Reels {
     if (who) status.narrator = who;
     if (drawing) status.drawing = drawing;
     status.made = madeOf({ way: 'connector' });   // Claude is told no place, so the reel answers for none
-    const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic });
+    const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic });
+    await this.want(pictured);
     if (unplaced.length) this.log(`${status.id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     await this.save(status);
     if (laid.length) this.log(`${status.id}: laid out by the service: ${layoutInShort(laid)}`);
@@ -305,43 +313,63 @@ export class Reels {
 
   /**
    * A reel (reel.json, parsed) with the pictures its stages name that the player does not draw
-   * itself, from the picture bank (fill in bank.mjs): { raw, missing, unplaced, drawing }. `missing` are
+   * itself, from the picture bank (fill in bank.mjs): { raw, missing, unplaced, stoodIn, drawing }. `missing` are
    * the names the bank had no picture of, each with a plain card to stand for it, and `unplaced`
-   * the places a stage named that nobody has, each such stage plain instead; `drawing`
-   * says which of them will be drawn while the reel is recorded, as { names }, or is null when
-   * none will, as where the service has no drawer. Every reel is drawn the one way (DRAW in
-   * drawer.mjs): `names` are as many as it draws (its `most`, the reel's drawing places), and `more`
-   * the rest, in turn, for a place one of them gives up by turning out to be a person, who is
-   * never drawn (drawMissing). A name with less room where it stands than the widest drawing
-   * takes has it in `room`, in letters across, for the drawer to keep to (roomFor in
-   * layout.mjs). Before that, a name the bank lacks that is a
-   * picture there is under another name ("flying bee" is the bee: matched()) is that picture,
-   * and is not missing.
+   * the places a stage named that nobody has, each such stage plain instead. Before that, a name
+   * the bank lacks that is a picture there is under another name ("flying bee" is the bee) is
+   * that picture, and is not missing; and one that a picture there is is fair enough to stand
+   * in for ("wyvern" as the dragon) is that picture under its own label, and is in `stoodIn`
+   * ({ name: picture }) instead (matched()). Nothing is drawn while a visitor waits: `drawing`
+   * is null, and every name in `missing`, `stoodIn` and `unplaced` goes on the list of pictures
+   * wanted once the reel is taken (want()).
+   *
+   * Only where the service has a drawer (PIXELREEL_DRAW=1, as before 16 Dec 2026) does no
+   * picture stand in, and `drawing` say which names will be drawn while the reel is recorded, as
+   * { names }. Every reel is drawn the one way (DRAW in drawer.mjs): `names` are as many as it
+   * draws (its `most`, the reel's drawing places), and `more` the rest, in turn, for a place
+   * one of them gives up by turning out to be a person, who is never drawn (drawMissing). A
+   * name with less room where it stands than the widest drawing takes has it in `room`, in
+   * letters across, for the drawer to keep to (roomFor in layout.mjs).
    */
   async pictured(raw) {
-    if (!this.bank || this.pictures === 'cards') return { raw, missing: [], unplaced: [], drawing: null };
+    if (!this.bank || this.pictures === 'cards') return { raw, missing: [], unplaced: [], stoodIn: {}, drawing: null };
     let { raw: filled, missing, unplaced = [] } = await this.bank.fill(raw);
-    const matched = missing.length ? await this.matched(filled, missing) : null;
-    if (matched?.size) ({ raw: filled, missing, unplaced = [] } = await this.bank.fill(raw, { matched }));
+    const looked = missing.length ? await this.matched(filled, missing) : null;
+    const lacked = missing, matched = looked?.pairs ?? new Map(), standIns = this.drawer ? new Map() : looked?.standIns ?? new Map();
+    if (matched.size || standIns.size) ({ raw: filled, missing, unplaced = [] } = await this.bank.fill(raw, { matched, standIns }));
+    const stoodIn = Object.fromEntries([...standIns].filter(([name]) => lacked.includes(name) && !missing.includes(name)));
     const names = this.drawer ? missing.slice(0, DRAW.most) : [];
-    if (!names.length) return { raw: filled, missing, unplaced, drawing: null };
+    if (!names.length) return { raw: filled, missing, unplaced, stoodIn, drawing: null };
     const more = missing.slice(DRAW.most), room = roomFor(filled, missing);
     return {
       raw: filled,
       missing,
       unplaced,
+      stoodIn,
       drawing: { names, ...(more.length ? { more } : {}), ...(Object.keys(room).length ? { room } : {}) }
     };
   }
 
   /**
    * For the names `missing` of a reel the bank has filled (`filled`), the pictures there are of
-   * the same things under other names (the matcher, match.mjs): a Map from a name to a
-   * picture's, empty when there is no matcher or nothing matched (matchedIn).
+   * the same things under other names, and of things fair enough to stand in for them (the
+   * matcher, match.mjs, shown what the picker chose too, where nothing is drawn): { pairs,
+   * standIns }, two Maps from a name to a picture's, or null when there is no matcher or no
+   * look was made (matchedIn).
    */
   async matched(filled, missing) {
-    if (!this.matcher || !this.bank.things) return new Map();
-    return (await matchedIn(filled, missing, { things: this.bank.things(), match: this.matcher }))?.pairs ?? new Map();
+    if (!this.matcher || !this.bank.things) return null;
+    return matchedIn(filled, missing, { things: this.bank.things(), match: this.matcher, pick: this.drawer ? null : this.picker });
+  }
+
+  /**
+   * Notes what a reel that has been taken lacked (pictured() gave it) on the list of pictures
+   * wanted (wanted.mjs): the things a card or a stand-in showed, and the places a stage was
+   * plain for. Never throws.
+   */
+  want({ missing = [], stoodIn = {}, unplaced = [] }) {
+    if (this.pictures === 'cards') return Promise.resolve();
+    return this.wanted.note({ cards: missing, standIns: stoodIn, places: unplaced });
   }
 
   /**
@@ -539,7 +567,7 @@ export class Reels {
     const named = takes ? rest : given, formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
     const pictured = await this.pictured(formatted);
     // a slip in where things stand is mended here, rather than the whole reel written again (layout.mjs)
-    const { missing, unplaced, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
+    const { missing, unplaced, stoodIn, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
     if (unplaced.length) this.log(`${id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     const raw = checked ? withChecked(laid, checked, this.languages.includes(language) ? language : 'english') : laid;
     if (steps.length) this.log(`${id}: laid out by the service: ${layoutInShort(steps)}`);
@@ -557,7 +585,8 @@ export class Reels {
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
     await this.put(id, 'reel.json', JSON.stringify(raw));
-    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null });
+    const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null });
+    await this.want(pictured);
     await this.save(written);
     await this.book(id, noted);
     this.enqueue({ id, kind: 'voice', ...(written.quiet ? { quiet: true } : {}) });

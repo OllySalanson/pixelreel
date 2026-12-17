@@ -766,6 +766,57 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual(asked, ['plane-wing']);
   });
 
+  it('draws nothing while a visitor waits: a fair picture there is stands in under the thing\'s own label, any other keeps its card, and both are wanted', async () => {
+    const store = freshStore(), picked = [], looks = [];
+    const picker = async (asked) => { picked.push(asked); return { picks: new Map([['wyvern', [{ name: 'bee', says: 'a bee' }]]]), cents: 0.2 }; };
+    const matcher = async (asked) => { looks.push(asked); return { pairs: new Map([['flying-bee', 'bee']]), standIns: new Map([['wyvern', 'bee'], ['honey-drop', 'bee']]), cents: 0.3 }; };
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank([bee])), matcher, picker, now: () => Date.UTC(2026, 11, 17, 9) });
+    const made = await reels.create(bees([{ id: 'w', is: 'Wyvern', spot: 'left' }, { id: 'f', is: 'flying bee', spot: 'middle' }, { id: 'n', is: 'nectar drop', spot: 'right' }, { id: 'h', is: 'honey drop', spot: 'far-right', label: 'Sticky drop' }]));
+    assert.deepEqual(picked[0].map((thing) => thing.name), ['wyvern', 'flying-bee', 'nectar-drop', 'honey-drop'], 'the picker is asked of every thing the bank lacks');
+    assert.deepEqual(looks[0].find((thing) => thing.name === 'wyvern').pictures.map((picture) => picture.name), ['bee'], 'and the look is shown what it picked');
+    assert.equal(made.drawing, undefined, 'nothing to wait for');
+    const kept = await reels.reel(made.id);
+    assert.deepEqual(kept.scenes[0].picture.things.map((th) => [th.is, th.label]), [['bee', 'Wyvern'], ['bee', undefined], ['nectar-drop', 'Nectar drop'], ['bee', 'Sticky drop']], 'a stand-in says what it stands for, as its card would; the same thing needs no label');
+    assert.deepEqual(Object.keys(kept.drawings).sort(), ['bee', 'nectar-drop']);
+    assert.deepEqual(kept.drawings['nectar-drop'], STAND_IN);
+    assert.deepEqual(made.missing, ['nectar drop', 'wyvern', 'honey drop'], 'what it lacked is counted, stand-ins too');
+    assert.deepEqual(JSON.parse(await store.get('bank/wanted.json')), {
+      'nectar-drop': { asked: 1, first: '2026-12-17', last: '2026-12-17' },
+      wyvern: { asked: 1, first: '2026-12-17', last: '2026-12-17', as: 'bee' },
+      'honey-drop': { asked: 1, first: '2026-12-17', last: '2026-12-17', as: 'bee' }
+    }, 'the same thing is not wanted, the rest are, with what stood in for them');
+    await reels.idle();
+    assert.equal((await reels.status(made.id)).state, 'ready');
+
+    // the website's reels are noted the same way, and each reel counts once more
+    const begun = await reels.begin('Bees');
+    const wrote = await reels.write(begun.id, bees([{ id: 'n', is: 'Nectar drop', spot: 'left' }]));
+    assert.deepEqual(wrote.missing, ['nectar drop'], 'only what this reel lacked, whatever the look says of others');
+    assert.deepEqual(JSON.parse(await store.get('bank/wanted.json'))['nectar-drop'], { asked: 2, first: '2026-12-17', last: '2026-12-17' });
+  });
+
+  it('notes nothing wanted for a reel that is turned away, nor for one that lacks nothing', async () => {
+    const store = freshStore();
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank([bee])) });
+    const bad = bees([{ id: 'n', is: 'nectar drop', spot: 'left' }]);
+    bad.scenes[0].say = '';
+    await assert.rejects(reels.create(bad), ReelError);
+    await reels.create(bees([{ id: 'b', is: 'bee', spot: 'left' }]));
+    assert.equal(await store.get('bank/wanted.json'), null);
+    await reels.idle();
+  });
+
+  it('draws as before, with no stand-ins and no picker asked, where the service draws while a visitor waits (PIXELREEL_DRAW=1)', async () => {
+    let picks = 0;
+    const matcher = async () => ({ pairs: new Map(), standIns: new Map([['flying-bee', 'bee']]), cents: 0.01 });
+    const { reels, asked } = service({}, { matcher, picker: async () => { picks += 1; return null; } });
+    const made = await reels.create(bees([{ id: 'f', is: 'Flying bee', spot: 'left' }]));
+    assert.deepEqual(made.drawing, { names: ['flying-bee'] });
+    await reels.idle();
+    assert.deepEqual(asked, ['flying-bee']);
+    assert.equal(picks, 0);
+  });
+
   it('draws as before when the look matches nothing or cannot be made, and makes none for a reel that lacks nothing', async () => {
     let looks = 0;
     for (const answer of [{ pairs: new Map(), cents: 0.01 }, null]) {

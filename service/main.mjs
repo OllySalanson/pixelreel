@@ -83,10 +83,10 @@ for (const n of wanted) if (n !== 'peter' && !pocketVoices.includes(n)) log(`PIX
 if (speechify) log(`Speechify's Imogen reads every reel unless someone chooses ${narrators.slice(1).join(', ')} or Peter; Peter reads any Speechify cannot${process.env.PIXELREEL_NARRATORS ? ' (PIXELREEL_NARRATORS is not used with Speechify)' : ''}`);
 else if (narrators.length) log(`${narrators.join(', ')} can narrate here too`);
 const usual = speechify ? 'imogen' : 'peter';
-// What makes a reel: the critic, the picture bank, the matcher, the drawer and the writer, as the settings say (makers.mjs), made
+// What makes a reel: the critic, the picture bank, the matcher and the picker, the drawer (off unless asked for) and the writer, as the settings say (makers.mjs), made
 // there for the command that makes the reels kept ready too (scripts/ready.mjs), so both make reels alike
-const { pictures, critic, bank, matcher, drawer, writer, searchesPerDay } = await reelMakers(process.env, { store, log });
-const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, bank, matcher, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
+const { pictures, critic, bank, matcher, picker, drawer, writer, searchesPerDay } = await reelMakers(process.env, { store, log });
+const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, bank, matcher, picker, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
 
 const setting = (name, fallback) => Number(process.env[name]) || fallback;
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
