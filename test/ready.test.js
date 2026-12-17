@@ -9,12 +9,11 @@ import { reelMakers } from '../service/makers.mjs';
 import { Reels } from '../service/reels.mjs';
 import { keyOf } from '../service/saved.mjs';
 import { createService, makerPrint } from '../service/server.mjs';
-import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore, S3Store } from '../service/store.mjs';
 import { callOf, checkLogin, loginAsker, loginClient, loginPlan, loginSettings, newMeter, oneTurn, readCall, weeklyOf } from '../scripts/claude-login.mjs';
 import { imageEnv, liveSide, main, parseArgs, SplitStore } from '../scripts/ready.mjs';
 import { fakeS3 } from './fake-s3.js';
-import { fakeClaude, fakeHome, fakePicture, fakeRecord, fakeVideo, written } from './ready-fakes.js';
+import { EIGHT, fakeClaude, fakeHome, fakePicture, fakeRecord, fakeVideo, TRY_MORE, TRY_ONE, written } from './ready-fakes.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-ready-test-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -29,7 +28,7 @@ async function liveService(env = {}) {
   const never = () => ({ messages: { create: () => { throw new Error('the service asked Claude') } }, beta: { messages: { create: () => { throw new Error('the service asked Claude') }, stream: () => { throw new Error('the service asked Claude') } } } });
   const { pictures, critic, bank, matcher, picker, drawer, writer } = await reelMakers({ PIXELREEL_TRY: '1', ...env }, { store: live, client: never });
   const reels = new Reels({ store: live, record: fakeRecord, video: fakeVideo, picture: fakePicture, pictures, critic, bank, matcher, picker, drawer });
-  const server = createService({ reels, baseUrl: 'https://reels.example', writer, kept: { typed: true } });
+  const server = createService({ reels, baseUrl: 'https://reels.example', writer, kept: { typed: true, examples: EIGHT } });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   after(() => { server.close(); server.closeAllConnections(); });
   return { bucket, live, reels, writer, server, site: `http://127.0.0.1:${server.address().port}` };
@@ -37,7 +36,7 @@ async function liveService(env = {}) {
 
 const run = (argv, { live, ...more }) => {
   const said = [];
-  const done = main(argv, { out: (line) => said.push(line), side: () => ({ env: { PIXELREEL_TRY: '1' }, live }), voice: () => true, record: fakeRecord, video: fakeVideo, picture: fakePicture, wait: () => new Promise((ok) => { setTimeout(ok, 30); }), every: 2, patience: 20_000, ...more });
+  const done = main(argv, { out: (line) => said.push(line), side: () => ({ env: { PIXELREEL_TRY: '1' }, live }), voice: () => true, record: fakeRecord, video: fakeVideo, picture: fakePicture, wait: () => new Promise((ok) => { setTimeout(ok, 30); }), every: 2, patience: 20_000, examples: EIGHT, ...more });
   return { said, done };
 };
 
@@ -168,6 +167,27 @@ describe('npm run ready', () => {
     assert.deepEqual([...bucket.objects.keys()].filter((key) => key.endsWith('entry.json')), []);
   });
 
+  it('goes on to the share of the week it is given', async () => {
+    const { live, site } = await liveService();
+    const { said, done } = run(['make', '--site', site, '--weekly', '0.99', TRY_ONE[0]], { live, home: home(), run: fakeClaude({ weekly: () => 0.95 }).run });
+    assert.equal(await done, 0, said.join('\n'));
+    assert.ok(said.some((line) => line.endsWith('weekly use 95% (stops at 99%)')), said.join('\n'));
+  });
+
+  it('stops before the next reel once a deploy has given the site another reel maker', async () => {
+    // all of them take hours, long enough for a deploy to land part way: the rest would be out of date as they were kept
+    const { bucket, live, site, server } = await liveService();
+    let asked = 0;
+    const deployed = async (url, options) => (++asked < 3 ? fetch(url, options) : { ok: true, json: async () => ({ commit: 'abc1234', kept: { ready: 0, of: 8, print: 'another' } }) });
+    const claude = fakeClaude();
+    const { said, done } = run(['make', '--site', site], { live, home: home(), run: claude.run, fetch: deployed });
+    assert.equal(await done, 1);
+    assert.ok(said.includes(`stopped: ${site} now has another reel maker (another): run this again from a checkout of the commit it serves`), said.join('\n'));
+    assert.equal(claude.calls.filter((call) => call.system.startsWith('You write pixel reels')).length, 1);
+    assert.equal((await server.saved.state()).ready, 1, 'the one made before it is kept');
+    assert.equal([...bucket.objects.keys()].filter((key) => key.endsWith('entry.json')).length, 1);
+  });
+
   it('stops by itself once its reels are made, whatever its waits still hold', async () => {
     // the drawings and the critic each race a wait ten times the service's (up to fifteen minutes): the first real run
     // made its reel, then sat there until they were up (15 Dec 2026)
@@ -186,8 +206,10 @@ describe('npm run ready', () => {
   });
 
   it('says what is wrong with what it is asked', () => {
-    assert.deepEqual(parseArgs([]), { command: 'status', only: [], site: 'https://pixelreel.pro', data: null });
-    assert.deepEqual(parseArgs(['make', 'Why is the sea salty?', '--site', 'http://localhost:9/']), { command: 'make', only: ['Why is the sea salty?'], site: 'http://localhost:9', data: null });
+    assert.deepEqual(parseArgs([]), { command: 'status', only: [], site: 'https://pixelreel.pro', data: null, weekly: 0.9 });
+    assert.deepEqual(parseArgs(['make', 'Why is the sea salty?', '--site', 'http://localhost:9/']), { command: 'make', only: ['Why is the sea salty?'], site: 'http://localhost:9', data: null, weekly: 0.9 });
+    assert.equal(parseArgs(['make', '--weekly', '0.99']).weekly, 0.99);
+    for (const odd of ['99', '1', '0', 'most']) assert.match(parseArgs(['make', '--weekly', odd]).problem, /^--weekly is a share of the week/, odd);
     assert.equal(parseArgs(['--data', '/x']).site, `http://localhost:${process.env.PORT || 8787}`);
     assert.deepEqual(parseArgs(['--nope']), { problem: 'there is no option --nope' });
     assert.deepEqual(parseArgs(['--site']), { problem: '--site needs a value' });

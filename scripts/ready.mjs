@@ -6,6 +6,7 @@
 //                                          in the live store; with questions, only those
 //
 //   --site <url>   the service they are made for, whose /version names its reel maker's print (https://pixelreel.pro)
+//   --weekly <share>  the most of the login's week it may use, as 0.99 (0.9)
 //   --data <dir>   keep them in a local service's folder (its PIXELREEL_DATA) rather than the live bucket, with the
 //                  reel maker's settings from this shell, to try this against `npm run service` (--site its address)
 //
@@ -17,8 +18,10 @@
 // kept goes into the live store, under saved/, where the service looks: it is handed out at
 // the next press. It makes them only for the print the site names, so it is run from a
 // checkout of the commit live serves, after a deploy. Before the first reel it checks the
-// login (no API key, the Max plan, under 90% of the week's use) and stops if a call takes the
-// week past that. That is its brake, with each run making each thing to try at most once: the
+// login (no API key, the Max plan, under 90% of the week's use, or --weekly's share) and stops if a
+// call takes the week past that. That is its brake, with each run making each thing to try at most
+// once. All of them take hours, so before each reel it asks the site whether its reel maker is still
+// this one, and stops if a deploy has changed it. Another run makes only those not made yet. The
 // store's count of a day's makings (Saved.perDay) does not stop it, so a remake need never wait
 // for tomorrow. The live bucket is reached with the service's own key, read with gcloud.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -31,6 +34,7 @@ import { Reels } from '../service/reels.mjs';
 import { Saved } from '../service/saved.mjs';
 import { keptReady } from '../service/server.mjs';
 import { DiskStore, S3Store } from '../service/store.mjs';
+import { readWanted, wantedInWords, wantedReport } from '../service/wanted.mjs';
 import { checkLogin, loginAsker, loginClient, loginHome, loginSettings, newMeter, WEEKLY_MOST } from './claude-login.mjs';
 import { settingsOf } from './deploy.mjs';
 import { findFfmpeg, findPython } from './voices.mjs';
@@ -78,19 +82,21 @@ export class SplitStore {
   remove(prefix) { return this.pick(prefix).remove(prefix); }
 }
 
-/** What the command line asks for: { command, only, site, data }, or { problem }. */
+/** What the command line asks for: { command, only, site, data, weekly }, or { problem }. */
 export function parseArgs(argv) {
-  const out = { command: 'status', only: [], site: null, data: null };
+  const out = { command: 'status', only: [], site: null, data: null, weekly: WEEKLY_MOST };
   const rest = [...argv];
   while (rest.length) {
     const arg = rest.shift();
-    if (arg === '--site' || arg === '--data') {
+    if (['--site', '--data', '--weekly'].includes(arg)) {
       if (!rest.length) return { problem: `${arg} needs a value` };
       out[arg.slice(2)] = rest.shift();
     } else if (arg.startsWith('--')) return { problem: `there is no option ${arg}` };
     else if (out.command === 'status' && !out.only.length && ['make', 'status'].includes(arg)) out.command = arg;
     else out.only.push(arg);
   }
+  out.weekly = Number(out.weekly);
+  if (!(out.weekly > 0 && out.weekly < 1)) return { problem: '--weekly is a share of the week, more than 0 and less than 1, as 0.99' };
   if (out.only.length && out.command !== 'make') return { problem: 'questions are named only to make them: npm run ready -- make "Why is the sea salty?"' };
   out.site = (out.site ?? (out.data ? `http://localhost:${process.env.PORT || 8787}` : SITE)).replace(/\/$/, '');
   return out;
@@ -164,9 +170,9 @@ export function openRouterKeyHere(home = homedir()) {
 /**
  * Runs the command (see the top of this file): 0 if all went as asked, 1 if not. `out` is
  * told what happens; the rest is for a test to stand in for the live service, gcloud,
- * claude -p and the voice.
+ * claude -p, the voice and the things to try.
  */
-export async function main(argv, { out = (line) => console.log(line), fetch = globalThis.fetch, side = liveSide, home = loginHome(), run, voice = voiceHere, record, video, picture, wait = idleWait, every = 2000, patience = PATIENCE, openRouterKey = openRouterKeyHere } = {}) {
+export async function main(argv, { out = (line) => console.log(line), fetch = globalThis.fetch, side = liveSide, home = loginHome(), run, voice = voiceHere, record, video, picture, wait = idleWait, every = 2000, patience = PATIENCE, openRouterKey = openRouterKeyHere, examples } = {}) {
   const asked = parseArgs(argv);
   if (asked.problem) { out(`npm run ready: ${asked.problem}`); return 1; }
   const stop = (why) => { out(`STOP: ${why}`); return 1; };
@@ -188,7 +194,7 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
   const scratch = mkdtempSync(join(tmpdir(), 'pixelreel-ready-'));
   const login = loginSettings(home);
   const meter = newMeter();
-  const ask = loginAsker({ settings: login.dir, meter, log: out, ...(run ? { run } : {}) });
+  const ask = loginAsker({ settings: login.dir, meter, weeklyMost: asked.weekly, log: out, ...(run ? { run } : {}) });
   const log = (line) => out(`${new Date().toISOString().slice(11, 19)} ${line}`);
   let reels = null;
   try {
@@ -200,7 +206,7 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
       wait: (ms) => wait(ms * SLOWER)
     });
     // no cap on a day's makings here: each run makes each thing to try at most once, and the login's meter stops it (more, below)
-    const saved = keptReady({ reels, writer, log, make: true, every, patience, perDay: Infinity });
+    const saved = keptReady({ reels, writer, log, make: true, every, patience, perDay: Infinity, ...(examples ? { examples } : {}) });
     out(`${asked.site} (commit ${String(version.commit ?? 'unknown').slice(0, 7)}): ${version.kept.ready} of ${version.kept.of} things to try kept ready by its reel maker, ${version.kept.print}`);
     out(`this checkout's reel maker: ${saved.print}${saved.print === version.kept.print ? ', the same' : ''}`);
     if (saved.print !== version.kept.print) {
@@ -217,16 +223,27 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
     if (here !== true) return stop(here);
 
     // the login, checked before the first reel's call: no key, the Max plan, and the week's use under the most
-    const check = await checkLogin({ ask, home });
-    out(`Claude: the login through claude -p, key source ${check.keySource ?? 'unknown'}, ${check.plan === 'max' ? 'Max' : check.plan ?? 'no'} plan (${check.tier ?? 'tier unknown'}), weekly use ${check.weekly === null ? 'unknown' : `${Math.round(check.weekly * 100)}%`} (stops at ${Math.round(WEEKLY_MOST * 100)}%)`);
+    const check = await checkLogin({ ask, home, weeklyMost: asked.weekly });
+    out(`Claude: the login through claude -p, key source ${check.keySource ?? 'unknown'}, ${check.plan === 'max' ? 'Max' : check.plan ?? 'no'} plan (${check.tier ?? 'tier unknown'}), weekly use ${check.weekly === null ? 'unknown' : `${Math.round(check.weekly * 100)}%`} (stops at ${Math.round(asked.weekly * 100)}%)`);
     if (check.problems.length) return stop(check.problems.join('; '));
 
+    // the site's reel maker may change while they are made (a deploy): any made after that would be out of date as it was kept
+    let moved = null;
+    const still = async () => {
+      const print = (await siteVersion(asked.site, { fetch }))?.kept?.print;   // not answered, or not said: carry on
+      if (print && print !== saved.print) moved = `${asked.site} now has another reel maker (${print}): run this again from a checkout of the commit it serves`;
+      return !moved;
+    };
     out(`making ${todo.length}: ${todo.map(({ question }) => `"${question}"`).join(', ')}`);
     // no more are made once the login says stop, and none is kept that a refused call left part made (no critic, a card for a drawing)
-    const made = await saved.prebuild({ only: todo.map(({ question }) => question), more: () => !meter.stopped, sound: () => meter.refused === 0 });
-    if (meter.stopped) out(`stopped: ${meter.stopped}`);
+    const made = await saved.prebuild({ only: todo.map(({ question }) => question), more: async () => !meter.stopped && await still(), sound: () => meter.refused === 0 });
+    if (meter.stopped ?? moved) out(`stopped: ${meter.stopped ?? moved}`);
     const after = await siteVersion(asked.site, { fetch });
     out(`made and kept ${made} of ${todo.length}, with ${meter.calls} Claude calls, every one on the login (key sources: ${[...meter.keySources].join(', ') || 'none made'})${meter.weekly === null ? '' : `; weekly use now ${Math.round(meter.weekly * 100)}%`}`);
+    // the pictures they named that nobody has drawn, which went with the scratch folder: said here, for a maintainer to say
+    // yes or no to drawing (docs/bank.md, "The pictures wanted")
+    const lacked = wantedReport(await readWanted(reels.store));
+    if (lacked.names.length) out(`the pictures they asked for that nobody has drawn:\n${wantedInWords(lacked)}`);
     if (after?.kept) out(`${asked.site}/version: ${after.kept.ready} of ${after.kept.of} kept ready`);
     return made === todo.length ? 0 : 1;
   } finally {

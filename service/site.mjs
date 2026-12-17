@@ -422,12 +422,55 @@ const NOTE_KEYS = {
 };
 
 /**
- * Things to try in the box on the home page, each a first reel: two cute, two "how does that happen?".
+ * Things to try in the box on the home page, each a first reel: the things people really wonder about, as
+ * somebody would ask them, never a title from a textbook. Each can be told in about a minute with clear pictures, is as
+ * true next year, is nobody's own health or money, names nobody living, and takes two lines at
+ * most on a 360 phone (about 40 letters), as each place is as tall as the longest question it may hold (site.css). The main thing each
+ * shows has a picture in the library or the bank (npm run bank -- find), and none hangs on just where things stand, such as a game's
+ * board: made as reels, such ones were plain cards, or books for a board (17 Dec 2026).
  * They are offered with the box while nothing of the visitor's own is in it, where one press puts it in the box.
  */
-export const TRY_ONE = ['Why do cats knead blankets?', 'How does a plane stay up?', 'Why is yawning catching?', 'How do bees make honey?'];
-/** More things to try, with the box on the home page only: they come up in place of any of TRY_ONE this device has made a reel of (boot.js). */
-export const TRY_MORE = ['Why is the sea salty?', 'How do fireflies glow?', 'Why do onions make you cry?', 'How does a fridge keep cold?'];
+export const TRY_ONE = [
+  'Why do cats knead blankets?', 'Why do songs get stuck in your head?', 'How does noise-cancelling work?', 'Why do traffic jams come from nowhere?'
+];
+/**
+ * More things to try, with the box on the home page only, in the order the arrow round brings them up, four at a time (two
+ * on a phone): every two rows have one each of animals, the body, tech, an everyday mystery, food, space and weather, the
+ * home, and money or how to do something. Each is made ready by npm run ready -- make, after a deploy.
+ */
+export const TRY_MORE = [
+  'Why does mint taste cold?', 'Why does the Moon follow your car?', 'Why do cables tangle themselves?', 'Why is the other queue always faster?',
+  'How do chameleons change colour?', "Why can't you tickle yourself?", 'Why do phones die faster in the cold?', 'How did people wake before alarm clocks?',
+  'Why does toothpaste ruin orange juice?', 'Why does rain smell so good?', 'How does non-stick stick to the pan?', "Why can't a country just print more money?",
+  'Why do flamingos stand on one leg?', 'Why does music give you goosebumps?', 'Why does turning it off and on again work?', 'Why do plane windows have a tiny hole?',
+  'How do the holes get into Swiss cheese?', 'Why is space dark if the Sun is so bright?', 'Why does the shower curtain attack you?', 'Why do prices end in 99?',
+  'How do birds sleep without falling off?', 'Why does your voice sound odd recorded?', 'How does your phone know which way is up?', "Why aren't keyboards in ABC order?",
+  'Why does ice cream give you brain freeze?', 'What if you fell into a black hole?', 'Why does toast land butter side down?', 'How do you spot a fake email?',
+  "Why don't penguins' feet freeze?", 'Why do fingers go wrinkly in the bath?', 'What actually is the cloud?', 'How does a plane stay up?',
+  'Why does popcorn pop?', "Why don't clouds fall out of the sky?", 'How does soap actually clean things?', 'How do banks make money from savings?',
+  'How do fireflies glow?', 'Why is yawning catching?', 'How do touchscreens feel your finger?', 'How does a train steer round a bend?',
+  'How do they get the caffeine out of coffee?', 'Why is the sea salty?', 'Why do kettles go quiet before they boil?', 'How do vending machines know a coin?',
+  'How do woodpeckers avoid headaches?', 'Why do you walk in and forget why?', 'How does Wi-Fi get through walls?', 'Why does an hour have 60 minutes?',
+  'Why do biscuits go soft but bread hard?', 'Why can you see the Moon in the daytime?', 'Why do radiators go under the window?', 'How do supermarkets get you to buy more?',
+  'How do octopuses vanish in plain sight?', 'Why do your feet get pins and needles?', 'How does your phone know where you are?', 'How did they keep ice before freezers?',
+  'Why does chilli feel hot?', "Why can't you feel the Earth spinning?", 'Why do floorboards creak at night?', 'What actually is inflation?',
+  'How do bees make honey?', 'Why do paper cuts hurt so much?', 'How does a barcode know the price?', 'Why do golf balls have dimples?',
+  'How do you grow a seedless grape?', "Why don't satellites fall down?", 'How does a fridge keep cold?', 'How do you open a stuck jar?',
+  'Why do cats always land on their feet?', 'Why does your tummy rumble?', 'How does a QR code still work when torn?', 'How does a heavy ship float?',
+  'Why does shaken cola explode?', 'Why does thunder come after lightning?', "Why doesn't glue stick to its own bottle?", 'How does insurance make any money?',
+  'How do pigeons find their way home?', 'Why do onions make you cry?', 'How does autocorrect guess your word?', 'How did sailors steer by the stars?',
+  'Why does honey never go off?', "Why isn't Pluto a planet any more?", 'How does a key know its own lock?', 'How does a compass know where north is?',
+  "Why don't spiders stick to their own webs?", 'Why do you jolt awake as you fall asleep?', 'How does a phone charge with no wire?', 'Why does the Tower of Pisa lean?',
+  'Why do bananas ripen everything near them?', 'How does the Moon move the sea?', 'Why do old books smell so good?', 'How do you make a strong password?',
+  'How do ants all find your picnic?', 'Why does spinning make you dizzy?', 'Why do wheels spin backwards in films?', 'Why can you hear the sea in a shell?',
+  'Why does plane food taste of nothing?', 'How do astronauts sleep in space?', 'What does a candle flame actually burn?', 'How does a small debt grow so big?',
+  'Why do geese fly in a V?', 'What actually is a hiccup?', 'How does a video call cross the ocean?', 'How did they move the pyramid stones?',
+  'Why does milk boil over but not water?', 'Why is snow white when water is clear?', 'How does a toilet flush with no power?', 'How do you keep cut flowers alive longer?',
+  'Why do moths fly at lamps?', 'Why do dreams vanish when you wake up?', "How does a phone know it's your face?", 'Why do boomerangs come back?',
+  'Why do cut apples go brown?', 'Why do stars twinkle?', "Why don't microwaves heat the plate?", 'Why is a banknote worth anything?',
+  'Why do zebras have stripes?', 'Why does time speed up as you get older?', 'How does a whole song fit in a phone?', 'Why is February so short?',
+  'Why do eggs go hard when you boil them?', 'Why do sunsets turn red?', 'Why does cling film cling?', 'How do you stop a door squeaking?'
+];
 
 /**
  * How it works (/how): three steps, each with a picture from the reel of them.

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
 import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { keyOf, timeless } from '../service/saved.mjs';
 import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
@@ -2784,7 +2785,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, passed = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -2795,7 +2796,7 @@ describe('before the page is drawn', () => {
     };
     const page = {
       watchers: [], heard: {}, html: { dataset: opened ? { opened } : {}, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
-      localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-sound' ? sound : saved) },
+      localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
@@ -2885,6 +2886,11 @@ describe('before the page is drawn', () => {
     assert.deepEqual(shown(made), ['How does a plane stay up?', 'Why is yawning catching?', 'Why is the sea salty?', 'How do fireflies glow?', 'How do bees make honey?', 'Why do cats knead blankets?'], 'the first four are ones not made, and the ones made go last, the latest last');
     page.heard.DOMContentLoaded();
     assert.equal(shown(made).at(-1), 'Why do cats knead blankets?', 'once only');
+    // those the arrow round has put away go after the rest too, oldest first, before the ones made
+    const turned = list(), { page: back } = boot({ passed: JSON.stringify([words[0], words[1], words[2], words[3]]), tried: JSON.stringify([words[1]]), list: turned });
+    back.watchers.at(-1).run();
+    assert.deepEqual(shown(turned), [words[4], words[5], words[0], words[2], words[3], words[1]]);
+    assert.deepEqual((() => { const l = list(), { page: one } = boot({ passed: JSON.stringify([words[0]]), tried: 'not json', list: l }); one.watchers.at(-1).run(); return shown(l).at(-1); })(), words[0], 'with nothing made');
     // none made, or a page with no such list: nothing is watched, or nothing changes
     assert.equal(boot({ list: list() }).page.watchers.length, others);
     assert.equal(boot({ tried: 'not json', list: list() }).page.watchers.length, others);
@@ -4071,7 +4077,14 @@ describe('the box', () => {
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
-    assert.equal(new Set(ones).size, 8);
+    assert.ok(ones.length >= 100, `over a hundred, so the arrow round keeps bringing up others: ${ones.length}`);
+    assert.equal(new Set(ones.map((words) => keyOf(words))).size, ones.length, 'no two the same question');
+    assert.equal(TRY_ONE.length, 4, 'the four a computer shows first');
+    for (const words of ones) {
+      assert.ok(words.length <= 45 && /^[A-Z].*\?$/.test(words), `a short question: ${words}`);
+      assert.ok(timeless(words), `as true next year: ${words}`);
+      assert.equal(/^(?:my|our)\b|\b(?:my|our|me|I)\b/.test(words), false, `nobody's own: ${words}`);
+    }
     // four are shown (two on a phone): the others wait for someone who has made one already (boot.js puts those last)
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.mynotes-try-list > li:nth-child\(n \+ 5\) \{ visibility: hidden; \}\n[\s\S]*@media \(max-width: 61\.99rem\) \{ \.mynotes-try-list > li:nth-child\(n \+ 3\) \{ visibility: hidden; \} \}/, 'out of sight in the places they come up in, so a press of the arrow moves nothing under them');
     // after the box, and what it says, where they are seen, so the keyboard and a screen reader come to them in that order;
@@ -5360,7 +5373,7 @@ describe('the sound switched off, kept for the next reel', () => {
   });
 
   it('is said on the privacy page, with the other choices kept on the device', () => {
-    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- These stay on your own device: [^.]*how\n {2}you like the site to look and sound/);
+    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- These stay on your own device: [^.]*how\s+you like the site to look and sound/);
   });
 });
 

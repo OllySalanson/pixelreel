@@ -5,7 +5,7 @@ import { describe, it, mock } from 'node:test';
 import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -491,6 +491,19 @@ describe('the arrow round beside Try one', () => {
 
   it('shows the next four on a wider screen, and the first four again after them, never the same four twice in a row', () => {
     assert.deepEqual(press(4, 3).showed, ['abcd', 'efgh', 'abcd', 'efgh']);
+  });
+
+  it('goes on at the next visit from where it was left: those it has put away are kept, oldest first, and boot.js puts them last', () => {
+    const items = new Map(), storage = { getItem: (k) => items.get(k) ?? null, setItem: (k, v) => items.set(k, v) };
+    const passed = () => JSON.parse(items.get('pixelreel-passed'));
+    rememberPassed(storage, ['a', 'b'], eight);
+    rememberPassed(storage, ['c', 'd', 'never offered'], eight);
+    assert.deepEqual(passed(), ['a', 'b', 'c', 'd']);
+    rememberPassed(storage, ['a', 'b'], eight);
+    assert.deepEqual(passed(), ['c', 'd', 'a', 'b'], 'come round again, they are the newest');
+    assert.equal(items.has('pixelreel-tried'), false, 'apart from those a reel was made of');
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /rememberPassed\(storage, wordsIn\(shown\(\)\), wordsIn\(items\)\);[^\n]*\n\s+list\.append\(\.\.\.othersFirst\(items, shown\(\)\)\);/, 'before they give way to the next');
   });
 
   it('goes through all eight two at a time on a phone', () => {
