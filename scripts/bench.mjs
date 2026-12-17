@@ -4,7 +4,7 @@
 // change to the pictures, or to what Claude is told, is seen and not guessed. See bench/README.md.
 //
 //   npm run bench -- write <run> [--pictures stage|cards] [--model m] [--effort e] [--draw] [--only topic,topic] [--login]
-//                                [--writer openrouter:<model>] [--topics <dir>]
+//                                [--writer openrouter:<model>] [--topics <dir>] [--weekly 0.95]
 //       has the writer (service/writer.mjs) write every topic, with the service's own checks
 //       and its one round of putting a reel right (with --writer, another writer through OpenRouter
 //       first and Claude for what it gives up, as the service has them where PIXELREEL_WRITER is set:
@@ -15,7 +15,8 @@
 //       the service draws it (service/drawer.mjs); unless said, nothing is drawn and a card
 //       stands for it. It costs money: about 2 to 10 US cents a topic, and 2 to 3 more for
 //       each picture drawn. It needs ANTHROPIC_API_KEY, or --login: every call through claude -p
-//       on a Claude Code login (scripts/claude-login.mjs), which spends none of the website's credit.
+//       on a Claude Code login (scripts/claude-login.mjs), which spends none of the website's credit,
+//       and stops at 90% of its weekly use unless --weekly names another share allowed.
 //   npm run bench -- look <run> [--login] [--model m]
 //       has the critic (service/critic.mjs) look at every reel of a run, as the service does
 //       while Peter records, and keeps what it made of them in bench/runs/<run>-looked/.
@@ -114,11 +115,15 @@ export const sourceOf = (topic, text) => (topic.startsWith('q-') ? { kind: 'note
 /** The kinds of picture a reel chose, a scene at a time. */
 export const kindsOf = (reel) => (reel?.scenes ?? []).map((scene) => scene.picture?.type ?? 'card');
 
-/** The login's clients for a bench run, after a check that it is the login and not a key: { client(stage), meter, done() }. */
-async function loginAsks() {
-  const { checkLogin, loginAsker, loginClient, loginSettings, newMeter } = await import('./claude-login.mjs');
-  const settings = loginSettings(), meter = newMeter(), ask = loginAsker({ settings: settings.dir, meter });
-  const checked = await checkLogin({ ask });
+/**
+ * The login's clients for a bench run, after a check that it is the login and not a key: { client(stage), meter, done() }.
+ * No call is made once the login's weekly use reaches `weeklyMost` (WEEKLY_MOST in claude-login.mjs unless --weekly says).
+ */
+async function loginAsks(weeklyMost) {
+  const { checkLogin, loginAsker, loginClient, loginSettings, newMeter, WEEKLY_MOST } = await import('./claude-login.mjs');
+  weeklyMost = Number(weeklyMost) || WEEKLY_MOST;
+  const settings = loginSettings(), meter = newMeter(), ask = loginAsker({ settings: settings.dir, meter, weeklyMost });
+  const checked = await checkLogin({ ask, weeklyMost });
   if (checked.problems.length) { ask.remove(); settings.remove(); throw new Error(`not on a Claude Code login: ${checked.problems.join('; ')}`); }
   console.log(`on a Claude Code login (${checked.plan}, key source ${checked.keySource}, weekly use ${Math.round(checked.weekly * 100)}%)`);
   return { client: (stage) => loginClient(stage, ask), meter, done: () => { ask.remove(); settings.remove(); } };
@@ -133,12 +138,12 @@ async function openRouterKey() {
   return key;
 }
 
-async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures, draw, login, writer: other = null, topics = TOPICS }) {
+async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures, draw, login, weekly, writer: other = null, topics = TOPICS }) {
   const { createWriter, eitherWriter, writeChecked } = await import('../service/writer.mjs');
   // --writer: another writer first, through OpenRouter, as the service has it (otherWriter in service/makers.mjs)
   const otherEnv = other ? { PIXELREEL_WRITER: other, PIXELREEL_OPENROUTER_KEY: await openRouterKey() } : null;
   // --login: every Claude call through claude -p on a Claude Code login, never an API key (scripts/claude-login.mjs)
-  const onLogin = login ? await loginAsks() : null;
+  const onLogin = login ? await loginAsks(weekly) : null;
   const dir = join(RUNS, run);
   mkdirSync(dir, { recursive: true });
   // as the service does: a reel is handed the pictures its stages name, from the bank, before it is checked
@@ -220,10 +225,10 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
   }
 }
 
-async function look(run, { model, effort, only, login }) {
+async function look(run, { model, effort, only, login, weekly }) {
   const { createCritic } = await import('../service/critic.mjs');
   // the critic's own model, as the service has it, unless one is named: the writer's was used, so a look cost what the live one no longer does
-  const onLogin = login ? await loginAsks() : null;
+  const onLogin = login ? await loginAsks(weekly) : null;
   const dir = join(RUNS, `${run}-looked`), kept = readRun(run);
   mkdirSync(dir, { recursive: true });
   for (const topic of only ?? Object.keys(kept)) {
@@ -306,7 +311,7 @@ async function sheet(runs, { out, only }) {
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string' }, writer: { type: 'string' }, topics: { type: 'string' }, effort: { type: 'string', default: 'low' }, draw: { type: 'boolean', default: false }, only: { type: 'string' }, out: { type: 'string' }, login: { type: 'boolean', default: false } }
+    options: { pictures: { type: 'string', default: 'stage' }, model: { type: 'string' }, writer: { type: 'string' }, topics: { type: 'string' }, effort: { type: 'string', default: 'low' }, draw: { type: 'boolean', default: false }, only: { type: 'string' }, out: { type: 'string' }, login: { type: 'boolean', default: false }, weekly: { type: 'string' } }
   });
   const [command, ...names] = positionals, only = values.only?.split(',').map((t) => t.trim()).filter(Boolean);
   const topics = values.topics ?? TOPICS;

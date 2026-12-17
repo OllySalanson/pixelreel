@@ -315,6 +315,29 @@ change them. What each reel took is in the logs: look for lines that start `try:
 
 To switch it off again: `--update-env-vars PIXELREEL_TRY=0`.
 
+### Another writer: Muse Ember, through OpenRouter
+
+To have Muse Ember write what it may (see [service.md](service.md#another-writer-muse-ember)),
+put OpenRouter's key in Secret Manager, as Speechify's is, and name the writer. With the key in a
+file (here `~/.config/openrouter/key`), so that it is never typed or shown:
+
+```sh
+tr -d '\r\n' < ~/.config/openrouter/key | gcloud secrets create pixelreel-openrouter-key --data-file=- --project pixelreel-515501
+gcloud secrets add-iam-policy-binding pixelreel-openrouter-key --project pixelreel-515501 \
+  --member serviceAccount:pixelreel-run@pixelreel-515501.iam.gserviceaccount.com --role roles/secretmanager.secretAccessor
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --update-env-vars PIXELREEL_WRITER=openrouter:meta/muse-ember-1.1 --update-secrets PIXELREEL_OPENROUTER_KEY=pixelreel-openrouter-key:latest
+```
+
+The service says so in its first lines ("meta/muse-ember-1.1 writes what it may of the website's
+reels"). OpenRouter's own spending limit on the key is the cap: set it on the key's page at
+openrouter.ai (the key used on 17 December 2026 has a hard limit of 10 US dollars), and check
+at openrouter.ai/settings/privacy that the account keeps no prompts of its own (its logging is
+off). Once the limit is reached, Claude writes every reel. The writer is part of the print of
+the reel maker, so after this deploy the things to try must be made again (`npm run ready --
+make`, from a checkout of the deployed commit). To go back to Claude alone, one step:
+`--update-env-vars PIXELREEL_WRITER=claude` (the key can stay); the privacy page goes back too.
+
 ### Campaign days
 
 For the days an advert runs, the day's 30 may be raised (docs/service.md, "When the day is

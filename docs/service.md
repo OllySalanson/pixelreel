@@ -697,6 +697,9 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_TRY` | off | `1` switches it on. It also needs a credential for the Claude API, such as `ANTHROPIC_API_KEY`. |
 | `PIXELREEL_TRY_MODEL` | `claude-sonnet-5-5` | The model that writes. `claude-opus-5-5` costs twice as much, `claude-haiku-5-5` a twentieth. |
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
+| `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
+| `PIXELREEL_OPENROUTER_KEY` | none | OpenRouter's key, for `PIXELREEL_WRITER`: a secret, never in the code or the log. |
+| `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
 | `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by address) may make in an hour. |
 | `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost. |
 | `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
@@ -765,6 +768,61 @@ and the recording (see [deploy.md](deploy.md#what-it-costs)). A link to a PDF is
 first, so it can cost more: one of 14 pages took 41,114 tokens in, 9.7 cents (12 December
 2026). On a campaign day it is the campaign's number times as much: at 200, about $24 if
 every one is a long PDF, about $16 if every one is a link.
+
+### Another writer: Muse Ember
+
+Since 17 December 2026, Meta's Muse Ember 1.1 can write the website's reels in Claude's place,
+for about a fortieth of the cost and a first scene sooner, where `PIXELREEL_WRITER` says so
+(Olly's choice after a blind ranking in the model lab: he put its reels level with Claude
+Sonnet's). Unset, or `claude`, Claude writes every reel exactly as before: that is the one step
+back. Claude Sonnet still draws, Claude Haiku still checks the pictures and matches things to the
+bank, and the service's own checks, layout mend and pacing are the same whoever writes.
+
+It is reached through OpenRouter (`service/openrouter.mjs`), which answers the one call the writer
+makes of the Claude API in the same shape, so `createWriter` asks it as it asks Claude, told the
+same words but for searching (below). Every request asks OpenRouter for zero data retention and no
+data collection, and names the one host it may go to, with no other to fall back on (`PRIVATE`,
+`HOSTS`): for Muse Ember that is Google's (Vertex), which keeps nothing as a matter of course,
+but may keep words its safety checks flag for up to 90 days to look into abuse, and never trains
+on them. Meta's own host for it is not zero data retention, so it is never used. Where Google
+will not take a request, it fails, and Claude writes the reel. The privacy page says all this
+where the setting is on (`writersSaid` in `service/site.mjs`), and that what a visitor gives goes
+"on to Claude or Muse Ember"; How it works says a reel's words come from "an AI (Claude or Muse
+Ember)". The first step of How it works, and the reel of it, still say Claude writes the scenes.
+
+**Who writes which reel** (`otherMay`, `eitherWriter` and `writeChecked` in `service/writer.mjs`):
+
+- **Muse Ember** writes a reel from words alone, in English: a question, notes typed, spoken or
+  pasted, some writing, a reel to write again simpler or shorter, or the next in a chain.
+- **Claude** writes everything else: a link (only Claude reads pages), any file (a PDF would be
+  read by OpenRouter's own services, and the box tells a visitor a file goes to Claude), a
+  photo, and a reel in another language (Muse Ember was only tried in English).
+- **Claude takes over** any reel Muse Ember gives up, and starts it again: an error of any kind,
+  a reply that cannot be read even once sent back, a reel still wrong once sent back to be put
+  right, a reply saying it cannot write it, and no first whole scene within 12 seconds
+  (`FIRST_SCENE_MS`; its request is stopped). A question about now Muse Ember cannot answer, as
+  it cannot search: it is told to reply `{"search": true}` (`instructions`, `search: 'elsewhere'`),
+  and Claude writes it, searching as it does. What the reel's page showed of Muse Ember's scenes
+  is forgotten (`Reels.unnote`), so the wait starts again with Claude's.
+- **After OpenRouter turns the key away** (401, 402 or 403: refused, or its spending limit
+  reached), Claude writes every reel for 15 minutes (`REST_MS`), then Muse Ember is tried again.
+
+**What it costs, and the cap.** OpenRouter bills each reply, and says what it billed, which the
+log gives (`try: notes, 5100 tokens in, 900 out, billed 0.08 cents (meta/muse-ember-1.1 at
+Google)`). OpenRouter's own limit on the key is the cap on what Muse Ember can cost: once it is
+reached, every request is turned away, and Claude writes (above), still under
+`PIXELREEL_TRIES_PER_DAY`. Every reel's line in the day book says who wrote it, what writing it
+cost (every writer's replies for it, Claude's at list price with what was kept to hand), and who
+gave it up first and why (`writer`: `{ model, cents, from }`); the day's summary says how many each
+wrote, and what the writing cost. Nothing Muse Ember is told is kept to hand between reels as
+Claude's words are (OpenRouter caches by itself where the host does).
+
+**Trying it.** `npm run bench -- write <run> --writer openrouter:meta/muse-ember-1.1 --login`
+writes the bench's topics as the service would, Muse Ember first and Claude (on Olly's login)
+for what it gives up, and keeps who wrote each, its first-scene wait and its cost; `--topics
+<dir>` takes another folder of topics. The key comes from `PIXELREEL_OPENROUTER_KEY`, or
+`~/.config/openrouter/key` on Olly's machine. `npm run ready -- make` makes the things to try
+with the same writers, the key from that file (the live service's is a secret).
 
 ### Several links
 
