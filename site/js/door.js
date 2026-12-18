@@ -57,6 +57,9 @@ export function notDoneSays(how, { closing = false } = {}) {
   return `${why} ${closing ? 'Your account is still open.' : 'You are still signed in.'}`;
 }
 
+/** Where this device remembers whether it was signed in last ('in' or 'out'), to show it on the keys to the panel as a page opens. */
+export const ACCOUNT_SEEN = 'pixelreel-account';
+
 /**
  * What the account panel says once signing out, or closing the account, is done. It stays open to say it, with the ways to sign
  * in under it: it closed without a word, and nobody could tell whether their address had gone (access hunt F4, 18 Dec 2026).
@@ -241,6 +244,23 @@ export function startDoor() {
   // was busy and off, so the page itself had the keyboard when the panel opened, and closing it left it at the top of the page
   let back = null;
 
+  // the keys to the panel, in the bar and the menu (accountKeysHtml in service/site.mjs), say whether this device is signed in
+  // (data-in, site.css), as it was last seen here; the service is asked as the page opens unless it was signed out here last,
+  // so an account whose sign-in has run out, or one signed in by Google, is shown as it is
+  const mark = (signedIn) => {
+    for (const opener of document.querySelectorAll('[data-open="account"]')) opener.toggleAttribute('data-in', signedIn);
+    try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
+  };
+  const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
+  const look = () => {
+    const last = seen();
+    for (const opener of document.querySelectorAll('[data-open="account"]')) opener.toggleAttribute('data-in', last === 'in');
+    if (last !== 'out') accountNow().then((now) => { if (now) mark(now.signedIn); });
+  };
+  look();
+  addEventListener('storage', (e) => { if (e.key === ACCOUNT_SEEN || e.key === null) look(); });   // signed in or out in another tab
+  google?.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
+
   const show = (state) => {
     // signed in, or which way in: an email to send, a number to type, or a link to use
     inside.hidden = state !== 'in';
@@ -256,6 +276,7 @@ export function startDoor() {
     who.textContent = email;
     says.textContent = '';
     show('in');
+    mark(true);
     // the number's field, which had the keyboard, is gone: it goes to the panel's Close, never to the page (access hunt F2, 18 Dec 2026)
     $('account-close').focus();
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
@@ -275,7 +296,10 @@ export function startDoor() {
   for (const opener of document.querySelectorAll('[data-open="account"]')) {
     opener.addEventListener('click', (e) => {
       e.preventDefault();
-      accountNow().then((now) => { if (now?.signedIn) { who.textContent = now.email; open({ state: 'in', said: leftSays(now) }); } else open(); });
+      accountNow().then((now) => {
+        if (now) mark(now.signedIn);
+        if (now?.signedIn) { who.textContent = now.email; open({ state: 'in', said: leftSays(now) }); } else open();
+      });
     });
   }
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
@@ -328,6 +352,7 @@ export function startDoor() {
       return;
     }
     show('email');
+    mark(false);
     says.textContent = OUT_SAYS[path === '/account/close' ? 'close' : 'out'];
     // the button pressed is gone with the account's part of the panel: the keyboard goes to Close, beside what was said
     $('account-close').focus();

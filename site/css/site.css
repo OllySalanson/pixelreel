@@ -187,6 +187,16 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) :is(.top-menu, .top-place, .top-make) { padding-inline: 0.25rem; }
 .top-menu { display: none; }
 .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-menu { display: inline-flex; }
+/* The free account (door.js), where the front door is on: a person, and a tick beside them once signed in. It goes as the
+   links do, and the Menu key comes in their place, which holds it, so one way to it is always in sight: in the menu alone,
+   a computer never showed it, and nobody signed in there could sign out or close their account (access hunt F1, 18 Dec 2026) */
+.top-account { position: relative; display: inline-flex; min-width: 2.75rem; white-space: nowrap; }
+.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-account { display: none; }
+.top-account .px { flex: none; width: 1.5rem; height: auto; }
+/* the tick lies on the person's shoulder, so the key is as wide signed in as not, and the bar boot.js fitted still fits */
+.top-account .account-tick { position: absolute; right: 0.3rem; bottom: 0.35rem; display: flex; }
+.top-account .account-tick .px { width: 1rem; }
+[data-open="account"]:not([data-in]) .account-in, [data-open="account"][data-in] .account-out { display: none; }
 /* The country reels are made for (place.js): a picture of the world and the country's short name, UK, France, Scotland,
    which the button's name (Your country: United Kingdom. Change it) says whole. A little smaller where there is less room,
    Make's size on a phone, and then the name alone */
@@ -196,11 +206,11 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .top-nav { display: flex; gap: 0.25rem; }
 .top-nav a { padding: 0.5rem 0.8rem; font-size: 1.0625rem; font-weight: 500; text-decoration: none; color: var(--bar-soft); }
 @media (hover: hover) { .top-nav a:hover { color: var(--bar-ink); text-decoration: underline; text-decoration-color: var(--bar-mark); } }
-.top-place, .top-menu { align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.8rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--bar-ink); background: var(--bar-key); border: 0; cursor: pointer;
+.top-place, .top-menu, .top-account { align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.8rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--bar-ink); background: var(--bar-key); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--bar-key-edge), 0 var(--u) 0 0 var(--bar-key-edge), calc(var(--u) * -1) 0 0 0 var(--bar-key-edge), var(--u) 0 0 0 var(--bar-key-edge); margin: var(--u); }
 .top-place { display: inline-flex; min-width: 2.75rem; white-space: nowrap; }   /* its words as wide apart from its frame as Menu's */
 .top-place .px { flex: none; width: 1.5rem; height: auto; }
-@media (hover: hover) { .top-place:hover, .top-menu:hover { background: var(--bar-key-lit); } }
+@media (hover: hover) { .top-place:hover, .top-menu:hover, .top-account:hover { background: var(--bar-key-lit); } }
 /* the page someone is on, marked where the page is drawn (markHere in service/site.mjs): Your reels
    underlined in the bar's mark, and on the home page, where the box is, Make a pixel reel is not a second gold
    thing to press beside Make it, but the same button in the bar's own quiet colours */
@@ -1981,6 +1991,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 @media (max-width: 68rem) {
   .top-nav { display: none; }
   .top-menu { display: inline-flex; }
+  .top-account { display: none; }   /* the menu holds it */
   .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* in one column, Reelie stands under the last of the words, at the foot of the top of the home page: 16 more pixels
@@ -2141,7 +2152,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
    blue go too, so what is chosen (a Easier reading option, a narrator, a way to try) is shown in
    the screen's own highlight colours, and how far a reel has played in its highlight. */
 @media (forced-colors: active) {
-  .btn, .top-menu, .top-place, .foot-comfort, .reel-big, .reel-full, .reel-keys button, .poster,
+  .btn, .top-menu, .top-place, .top-account, .foot-comfort, .reel-big, .reel-full, .reel-keys button, .poster,
   .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field { border: 2px solid ButtonText; }
   .place-list button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */

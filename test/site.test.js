@@ -3242,7 +3242,7 @@ describe('before the page is drawn', () => {
   it('stands its framed boxes a frame\'s width from Make', () => {
     // round P6 on a phone, Sam: their frames are drawn outside them and Make's dark edge all but vanishes into the bar
     const css = readFileSync(root('site/css/site.css'), 'utf8'), layout = readFileSync(root('site/layout.html'), 'utf8');
-    assert.match(css, /\n\.top-place, \.top-menu \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
+    assert.match(css, /\n\.top-place, \.top-menu, \.top-account \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
     assert.match(css, /\n\.top \.top-make \{ margin-block: 0;/, 'Make keeps the button\'s own margin at its sides, a frame\'s width');
     assert.match(layout, /class="btn btn-gold top-make"[^\n]*<\/a>\n(\s*<!--[^\n]*-->\n)*\s*<button class="top-place"/, 'the country straight after Make');
   });
@@ -4714,6 +4714,27 @@ describe('the menu, where the bar has no room for its links', () => {
     const hidden = [...css.matchAll(/\n {2}\.top-nav \{ display: none; \}\n( {2}\.top-menu \{ display: inline-flex; \})?/g)];
     assert.ok(hidden.length > 0);
     for (const found of hidden) assert.ok(found[1], 'the links are hidden and nothing takes their place');
+  });
+
+  // access hunt F1, 18 Dec 2026: the way to the account was in the menu alone, which a computer at 1280 or wider never shows,
+  // so nobody signed in there could sign out or close their account, as the privacy page promises
+  it('has a way to the free account in sight at every width, where the front door is on: in the bar wherever Menu is not', () => {
+    const door = { sitekey: '1x00000000000000000000AA', google: false, signUp: true, free: { most: 5, period: 'month' } };
+    for (const name of pages.filter((one) => !one.startsWith('watch/'))) {   // a site reel's page is drawn by watchPage, with the same layout
+      const page = sitePage(name, 'https://reels.example', { ...(name === 'reel' ? forReel : {}), door, values: { ...(name === 'reel' ? forReel.values : {}), here: 'on' } });
+      const bar = /<header class="top">[\s\S]*?<\/header>/.exec(page)[0];
+      assert.match(bar, /<button class="top-account" type="button" data-open="account" aria-haspopup="dialog" title="Free account"><svg class="px"[^>]*>.*?<\/svg><span class="account-tick account-in"><svg class="px"[^>]*>.*?<\/svg><\/span><span class="sr-only account-out">Free account<\/span><span class="sr-only account-in">Free account: signed in<\/span><\/button>\n {2}<\/div>\n<\/header>/, `${name}: last in the bar, beside the country`);
+      assert.match(menuOf(page), /data-open="account"/, `${name}: and in the menu`);
+      assert.doesNotMatch(html[name], /data-open="account"/, `${name}: none where the door is off`);
+    }
+    // it goes exactly where Menu comes, at each step boot.js takes and on a narrower screen, and never otherwise
+    const tight = (key) => new RegExp(`\\n\\.top-in:is\\((\\[data-tight="\\d"\\](?:, )?)+\\) \\.${key} \\{ display: ([a-z-]+); \\}`).exec(css);
+    assert.equal(tight('top-account')[0].replace(/\.top-account \{ display: none/, ''), tight('top-menu')[0].replace(/\.top-menu \{ display: inline-flex/, ''));
+    assert.match(css, /\n {2}\.top-nav \{ display: none; \}\n {2}\.top-menu \{ display: inline-flex; \}\n {2}\.top-account \{ display: none; \}/);
+    assert.equal([...css.matchAll(/\.top-account \{ display: none; \}/g)].length, 2, 'hidden nowhere else');
+    assert.match(css, /\n\.top-account \{ position: relative; display: inline-flex;/);
+    assert.match(css, /\n\.top-account \.account-tick \{ position: absolute;/, 'its tick on the person, so it is as wide signed in, and the bar still fits');
+    assert.match(css, /\n\[data-open="account"\]:not\(\[data-in\]\) \.account-in, \[data-open="account"\]\[data-in\] \.account-out \{ display: none; \}/, 'the tick, and Signed in, only once signed in');
   });
 
   it('holds every link the bar has, and more, each with a picture and its words', () => {

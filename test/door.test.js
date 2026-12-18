@@ -22,7 +22,7 @@ import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, OUT_SAYS, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, DOOR_LOST_SAYS, leftSays, offerSays, OUT_SAYS, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -806,7 +806,7 @@ describe('the website with the front door on', () => {
   it('has the account panel, labels and buttons only, a way to it in the menu, and a place for the check under the box', () => {
     const home = sitePage('home', 'https://reels.example', { door, values: { here: 'on' } });
     assert.match(home, /<html lang="en-GB" data-door="1x00000000000000000000AA">/);
-    assert.match(home, /<button type="button" data-open="account" aria-haspopup="dialog">[\s\S]*?<span>Free account<\/span><\/button>/);
+    assert.match(home, /<button type="button" data-open="account" aria-haspopup="dialog"><svg class="px"[^>]*>.*?<\/svg><span>Free account<span class="menu-place account-in">Signed in<\/span><\/span><\/button>/);
     const panel = /<dialog class="comfort account" id="account"[\s\S]*?<\/dialog>/.exec(home)[0];
     for (const words of ['Free account', 'Close', 'Continue with Google', 'Email', 'Send me a link', 'Number from the email', 'Sign in', 'Another email', 'Sign out', 'Close account']) assert.ok(panel.includes(`>${words}<`), words);
     assert.doesNotMatch(panel, /<p(?! class="account-(who|says)")/, 'no sentences: labels and buttons only');
@@ -903,7 +903,7 @@ describe('the website with the front door on', () => {
    * `answer(path)` (which may throw, as a fetch with no signal does) and the browser `online` or not. Each event the page
    * fires is in `fired`; `put()` puts the real globals back.
    */
-  function accountPage(answer, { online = true, cloudflare = true } = {}) {
+  function accountPage(answer, { online = true, cloudflare = true, seen = null } = {}) {
     const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
     const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
     const handlers = new Map();
@@ -918,10 +918,17 @@ describe('the website with the front door on', () => {
     const elements = new Map(ids.map((id) => [id, element(id)]));
     elements.get('account').dataset.offer = /data-offer="([^"]*)"/.exec(dialogTag)[1];
     const asked = [], fired = [], body = { id: 'body' };
-    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+    // the keys to the panel, in the bar and the menu, and what this device remembers of being signed in (`seen`)
+    const keys = ['bar', 'menu'].map((where) => ({
+      where, attributes: new Set(), toggleAttribute(name, on) { if (on) this.attributes.add(name); else this.attributes.delete(name); },
+      addEventListener(type, handler) { handlers.set(`${where}-key ${type}`, handler); }
+    }));
+    const stored = new Map(seen ? [[ACCOUNT_SEEN, seen]] : []);
+    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'addEventListener', 'localStorage', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     set('document', {
-      documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, querySelectorAll: () => [], body, activeElement: body,
+      documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, body, activeElement: body,
+      querySelectorAll: (selector) => (selector === '[data-open="account"]' ? keys : []),
       // Cloudflare's script, where it is not loaded yet (`cloudflare` false), is refused, as with no signal
       createElement: () => { const heard = {}; return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard }; },
       head: { append: (script) => setTimeout(() => script.heard.error(), 1) }
@@ -932,6 +939,8 @@ describe('the website with the front door on', () => {
     let settings = null;
     set('turnstile', cloudflare ? { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings.callback('token'); } } : undefined);
     set('dispatchEvent', (event) => { fired.push(event.detail); return true; });
+    set('addEventListener', () => {});
+    set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
     set('navigator', { onLine: online });
     set('fetch', async (path) => { asked.push(path); return answer(path); });
     const put = () => {
@@ -941,7 +950,8 @@ describe('the website with the front door on', () => {
       }
     };
     const press = async (id, type = 'click') => { await handlers.get(`${id} ${type}`)({ preventDefault() {} }); await new Promise((done) => setTimeout(done, 10)); };
-    return { elements, asked, fired, press, put, body, says: elements.get('account-says') };
+    const shownIn = () => keys.map((key) => key.attributes.has('data-in'));
+    return { elements, asked, fired, press, put, body, shownIn, stored, says: elements.get('account-says') };
   }
   const signedInAnswer = (path) => {
     if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
@@ -957,11 +967,48 @@ describe('the website with the front door on', () => {
       assert.ok(page.elements.get('account').open);
       assert.equal(page.says.textContent, 'Sign in to make more: 5 new reels a month, free.');
       await page.press('account-number', 'submit');
-      assert.deepEqual(page.asked, ['/account/in', '/account']);
+      assert.deepEqual(page.asked, ['/account', '/account/in', '/account'], 'asked as the page opened too, as this device has not been seen signed out');
       assert.equal(page.elements.get('account-who').textContent, 'jo@example.org');
       assert.equal(page.says.textContent, '4 new reels left this month.');
     } finally {
       page.put();
+    }
+  });
+
+  // access hunt F1, 18 Dec 2026: a computer showed no way to the account at all, and nothing said whether it was signed in
+  it('marks the keys to the panel, in the bar and the menu, signed in or out, and remembers it on this device', async () => {
+    const tick = () => new Promise((done) => { setTimeout(done, 10); });
+    const page = accountPage((path) => (path === '/account' || path === '/account/out' ? Response.json({ signedIn: false }) : signedInAnswer(path)));
+    try {
+      startDoor();
+      await tick();
+      assert.deepEqual(page.asked, ['/account'], 'never seen here: asked as the page opens');
+      assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN)], [[false, false], 'out']);
+      await page.press('account-number', 'submit');
+      assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN)], [[true, true], 'in'], 'signed in');
+      await page.press('account-out');
+      assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN)], [[false, false], 'out'], 'signed out');
+    } finally {
+      page.put();
+    }
+    for (const [seen, asked, shown] of [['out', [], [false, false]], ['in', ['/account'], [true, true]]]) {
+      const again = accountPage(signedInAnswer, { seen });
+      try {
+        startDoor();
+        assert.deepEqual(again.shownIn(), shown, `seen ${seen} here last: shown so as the page opens`);
+        await tick();
+        assert.deepEqual(again.asked, asked, seen === 'out' ? 'not asked: signed out here last' : 'and asked, in case it has run out');
+      } finally {
+        again.put();
+      }
+    }
+    const lapsed = accountPage(() => Response.json({ signedIn: false }), { seen: 'in' });
+    try {
+      startDoor();
+      await tick();
+      assert.deepEqual([lapsed.shownIn(), lapsed.stored.get(ACCOUNT_SEEN)], [[false, false], 'out'], 'a sign-in that has run out is shown as out');
+    } finally {
+      lapsed.put();
     }
   });
 

@@ -1,6 +1,6 @@
 // Presses through a page of the website in a browser, as a visitor would, and says what
 // did not do what it should: the menu, Easier reading from its key at the foot, the country reels are made for from its
-// key across the top (or the menu's row), pressing
+// key across the top (or the menu's row), the free account's panel where the front door is on, pressing
 // words to hear them, "Read this page to me", a reel opening over the page, the big Play
 // button, and Turn sound off and on. It works whatever of those the page has, so it can be run on
 // any page. No test can do this (the tests never run the pages), and
@@ -101,6 +101,23 @@
   }
   // (the key shows Wales until the page is opened again)
   for (const [key, was] of [['pixelreel-place', placeKept], ['pixelreel-place-shown', shownKept]]) if (was === null) localStorage.removeItem(key); else localStorage.setItem(key, was);
+
+  // the free account, where the front door is on (door.js): its key across the top or, where the bar has let go of the
+  // links, the menu's row opens its panel, at every width (access hunt F1, 18 Dec 2026: a computer showed no way to it)
+  const account = document.getElementById('account');
+  if (account) {
+    const accountKey = [...document.querySelectorAll('[data-open="account"]')].find((key) => key.offsetWidth > 0 && !key.closest('dialog')) ?? (opener.offsetWidth > 0 ? 'menu' : null);
+    check('there is no key to the free account across the top, nor a Menu with it', Boolean(accountKey));
+    if (accountKey) {
+      did.push('the free account');
+      if (accountKey === 'menu') { opener.click(); menu.querySelector('[data-open="account"]').click(); } else accountKey.click();
+      for (let i = 0; i < 30 && !account.open; i++) await wait(100);
+      check('the free account key did not open its panel', account.open);
+      document.getElementById('account-close').click();
+      check('Close did not close the account panel', !account.open);
+      if (menu.open) menu.querySelector('[data-close]').click();
+    }
+  }
 
   // "Read this page to me": it reads the page, says "Stop reading" while it does, and a second press stops it
   const reader = [...document.querySelectorAll('button[data-read-page]')].find((button) => button.offsetWidth > 0);

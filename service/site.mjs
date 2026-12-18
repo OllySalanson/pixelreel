@@ -689,6 +689,20 @@ export function accountPanelHtml(door) {
 }
 
 /**
+ * The ways to the account panel (door.js), where the front door is on: a key with a person on it in the bar, beside the country,
+ * and a row in the menu. The bar's goes when its links do, as the Menu key comes in their place (site.css), so there is always
+ * one in sight: it was in the menu alone, which a computer never shows, and nobody signed in on one could sign out or close
+ * their account (access hunt F1, 18 Dec 2026). Signed in (door.js sets data-in on both), each says so: a tick on the person, which
+ * keeps the key as wide as before, so the bar fitted to it (boot.js) still fits, and Signed in.
+ */
+function accountKeysHtml() {
+  return {
+    doorbar: `\n    <button class="top-account" type="button" data-open="account" aria-haspopup="dialog" title="Free account">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in">${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="sr-only account-out">Free account</span><span class="sr-only account-in">Free account: signed in</span></button>`,
+    doormenu: `\n      <button type="button" data-open="account" aria-haspopup="dialog">${spriteSvg(ICONS.person, { scale: 3 })}<span>Free account<span class="menu-place account-in">Signed in</span></span></button>`
+  };
+}
+
+/**
  * What the site says of itself (QUIET) as visits are counted (`counting`) and as the front door is (`door`, Door.page or
  * null): where it is on, the site keeps cookies (privacyDoor says which) and loads Cloudflare's robot check, so it never
  * says it has no cookies, or loads nothing from anywhere else; off, it says what it said before it.
@@ -718,7 +732,7 @@ export function privacyDoor(door) {
     };
   }
   return {
-    nobody: '**An account, only if you make one:** your email address, the day you joined, and how many\n  reels you made in the day or month. Close it any time, under Free account in the menu: the\n  address goes at once.',
+    nobody: '**An account, only if you make one:** your email address, the day you joined, and how many\n  reels you made in the day or month. Close it any time, under Free account at the top of the page:\n  the address goes at once.',
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
     doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${door.google ? '- **[Google](https://policies.google.com/privacy)**, if you continue with Google, tells Pixel Reel\n  your email address and nothing else.\n' : ''}- **[Resend](https://resend.com/legal/privacy-policy)** sends the email to sign in, if you ask for\n  one. It sees your email address.\n`,
     cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n'
@@ -1081,8 +1095,8 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
   const doorValues = doorOn
-    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doormenu: `\n      <button type="button" data-open="account" aria-haspopup="dialog">${spriteSvg(ICONS.person, { scale: 3 })}<span>Free account</span></button>` }
-    : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '' };
+    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...accountKeysHtml() }
+    : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '' };
   const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
