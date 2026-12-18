@@ -486,6 +486,40 @@ describe('the day\'s money', () => {
     assert.equal(db.docs.get('days/2026-12-18').data.spent, 6000, 'and the 10p added in the database too');
   });
 
+  it('takes what a reel spends off what it held, so its money is never counted twice while it is made', async () => {
+    const db = new MemoryDb(), money = new Money({ stop: 20, db, now: () => DAY });
+    const held = await money.hold(10);
+    money.bind(held.ticket, 'reel-a');
+    await money.spend(6 / penceOf(1), { reel: 'reel-a' });
+    const sums = await money.sums();
+    assert.ok(Math.abs(sums.spent - 6) < 0.01);
+    assert.ok(Math.abs(sums.waiting - 4) < 0.01, '6p of its 10p spent: only 4p is still held');
+    assert.ok((await money.hold(10)).ticket, 'so the rest of the stop, 10p, is let in, not turned away as busy');
+  });
+
+  it('counts what could not be written to the database with the next hold, and never drops it', async () => {
+    const db = new MemoryDb(), logged = [], money = new Money({ stop: 100, db, now: () => DAY, log: (line) => logged.push(line) });
+    await money.spend(4 / penceOf(1));
+    const add = db.add;
+    db.add = async () => { db.add = add; throw new Error('unreachable for one write'); };
+    await money.spend(6 / penceOf(1));
+    assert.ok(logged.some((line) => line.startsWith('money: what was spent could not be counted in the database')));
+    assert.equal(db.docs.get('days/2026-12-18').data.spent, 400, 'only the 4p reached it');
+    assert.ok((await money.hold(REEL)).ticket);
+    assert.equal(db.docs.get('days/2026-12-18').data.spent, 1000, 'the 6p that could not be written is written with the hold');
+    assert.ok(Math.abs((await money.sums()).spent - 10) < 0.01, 'and counted once, not dropped and not twice');
+  });
+
+  it('lets go of a hold an hour on, when its reel never said it ended', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), money = new Money({ stop: 20, db, now: () => now });
+    assert.ok((await money.hold(13)).ticket);   // a reel that crashed without ending
+    assert.deepEqual(await money.hold(REEL), { refused: 'busy' });
+    now += 61 * 60_000;
+    assert.ok((await money.hold(REEL)).ticket, 'an hour on, its 13p is free again');
+    assert.ok(Math.abs((await money.sums()).waiting - REEL) < 0.01, 'and only the new hold is waiting');
+  });
+
   it('prices Speechify\'s reading by the letter, as billed', () => {
     assert.equal(Math.round(penceOf(1000 * SPEECHIFY_CENTS) * 1000) / 1000, 1.125);   // a long reel's thousand letters: about a penny
   });
