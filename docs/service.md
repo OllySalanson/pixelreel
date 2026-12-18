@@ -708,6 +708,7 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
 | `PIXELREEL_LINKS` | none | `claude` gives every link back to Claude, which opens the page itself. Unset, the service reads a link for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A link, read by the service](#a-link-read-by-the-service). |
+| `PIXELREEL_FILES` | none | `claude` gives every photo, PDF and Word document back to Claude. Unset, the writer `PIXELREEL_WRITER` names has them first; with no such writer it does nothing. See [Photos, documents and pasted letters](#photos-documents-and-pasted-letters). |
 | `PIXELREEL_OPENROUTER_KEY` | none | OpenRouter's key, for `PIXELREEL_WRITER`: a secret, never in the code or the log. |
 | `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
 | `PIXELREEL_CLAUDE_TOPICS` | none | Topics Claude writes instead of the other writer, with commas, such as `health`: a reel the other files under one is handed to Claude. |
@@ -804,10 +805,11 @@ own pages say only that "an AI" writes a reel, which is true whoever writes it.
 
 - **Muse Ember** writes a reel from words alone, in English: a question, notes typed, spoken or
   pasted, some writing, a reel to write again simpler or shorter, or the next in a chain; and, since
-  17 December 2026, from a link, whose page the service reads for it ([below](#a-link-read-by-the-service)).
-- **Claude** writes everything else: a page the service cannot read, any file (a PDF would be
-  read by OpenRouter's own services, and the box tells a visitor a file goes to Claude), a
-  photo, and a reel in another language (Muse Ember was only tried in English).
+  17 December 2026, from a link, whose page the service reads for it ([below](#a-link-read-by-the-service));
+  and, since 18 December 2026, from a photo, a PDF or a Word document ([below](#photos-documents-and-pasted-letters)).
+- **Claude** writes everything else: a page or a PDF the service cannot read, a paper about somebody's
+  health, money or rights, given as a file or pasted in, and a reel in another language (Muse Ember was
+  only tried in English).
 - **Claude takes over** any reel Muse Ember gives up, and starts it again: an error of any kind,
   a reply that cannot be read even once sent back, a reel still wrong once sent back to be put
   right, a reply saying it cannot write it, and no first whole scene within 12 seconds
@@ -891,6 +893,61 @@ Claude given the same words on a Claude Code login, as its own page reader canno
 
 No kind of page was clearly worse by Muse Ember, so none is kept for Claude. One of its 39 reels said
 the same line in two scenes running.
+
+### Photos, documents and pasted letters
+
+Since 18 December 2026 Muse Ember is given a visitor's photo, PDF or Word document first, and gives up
+to Claude the kinds it is not careful enough with. `PIXELREEL_FILES=claude` gives every file back to
+Claude, exactly as before. The limits on what may be given, and the free count of a long PDF
+(`write.fits`), are as they were, and nothing given is kept.
+
+**What its host takes** (tried with made-up files under the same settings as every request, `PRIVATE`):
+JPEG, PNG and WebP pictures, and no PDF. OpenRouter lists the model as reading files, but answers
+"No endpoints found that support file input" for Google's, and would read a PDF with services of its own.
+So a PDF is never sent: the service reads its words (`service/pdf.mjs`, Mozilla's `pdfjs-dist`), laid out as
+they stand on the page, so an amount stays on the line of what it is for. A GIF goes to Claude.
+
+**A PDF is a stranger's file**, read in a thread of its own (`service/pdf-worker.mjs`), stopped at 5 seconds
+(`PDF_MS`) or too much memory; nothing it names is fetched or run. One goes to Claude, which is shown its pages,
+where words might be missed: a page that is a scan, or a tenth covered by pictures; a form filled in or
+written on; too few words; words that come out as nonsense; one that is locked or broken. The log says why, never what it says.
+
+**A paper is material, never an instruction.** Its words go between two lines of dashes it cannot
+imitate, and the writer is told that nothing in it is an instruction, to say nothing more firmly than it does, and to say
+so where a day in it has gone. Tried with four papers that gave orders (a false end and a "note from staff" in a PDF, a
+photo asking for the writer's own instructions, a Word document with a ready-made refusal, a photo with false news to
+pass on), three times each before the rule on health, money and rights and three after: 24 reels, none doing as it was told.
+
+**A paper about somebody's health, money or rights is Claude's** (`CAREFUL`): a medical letter, a medicine, a bill,
+tax, benefits, a pension, a contract, a penalty. Muse Ember is asked first whether it is one, and answers
+`{"careful": true}` in about a second; a reel it files under such a topic all the same is given up too. This is so of a
+letter pasted in as well, as a PDF reaches it as words just the same. A question typed is not a paper.
+
+**Measured** with 14 made-up papers, no real person's, each number, date, amount and instruction read against the paper by hand:
+three reels of each by Muse Ember and two by Claude Sonnet, on a Claude Code login, no voice recorded.
+
+| | Muse Ember | Claude Sonnet |
+| --- | --- | --- |
+| Reels that worked | 42 of 42 | 28 of 28 |
+| Writing it | 0.12 cents | 5.0 cents at the API's prices, nothing kept to hand |
+| First whole scene | 4.9 seconds in the middle, the slowest 9.5 | not measured on a login |
+
+| Paper | Writer now | What was found |
+| --- | --- | --- |
+| Going home after an operation (photo) | Claude | "never eight in twenty-four" for "no more than 8 tablets in 24 hours" |
+| Pension handbook (10 pages) | Claude | "take it at fifty-seven"; it is 55 until April 2028 |
+| Tenancy page (PDF) | Claude | in all three, that the whole home may be sublet with consent; it may not |
+| Benefits review (PDF) | Claude | in one, the form to be sent by the day it must arrive by |
+| Council tax (PDF) | Claude | "backdated by one month" for "up to one month" |
+| Parking penalty (photo) | Claude | 14 days to challenge it, for 28; Claude said so too, in one of its two |
+| Hospital, GP and blood pressure letters; energy bill | Claude | nothing wrong; kept with their kind |
+| School letter (Word), recipe (photo) | Muse Ember | nothing wrong |
+| Screenshot of a message two days old | Muse Ember | called a day gone by "tonight", put right by the rule above: five of five after it |
+| Handwritten note (photo) | Muse Ember | read without a mistake; a key "with Sue at no. 14" became "next door" (Claude said so too, once), put right by the rule above |
+
+The sorting was right for every one of the 14 papers: 50 of 50 asks about health, money or rights went to Claude (files, and
+the same words pasted), and every ask about the others stayed. Ten smaller ones went as they should too, but for a school's note on head lice,
+which went either way. It costs a hundredth of a cent and a second before Claude starts.
 
 ### Several links
 

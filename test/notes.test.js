@@ -347,8 +347,8 @@ describe('the box', () => {
 
   it('says under a photo or a PDF what happens to it, as the privacy page does', () => {
     // at the moment someone wary hands over a letter with their account on it (round P10 on a phone, Lee)
-    assert.deepEqual(FILE_SAYS, ['It goes to Claude to write your reel.', 'Pixel Reel does not keep it.']);
-    // as the page is sent where the service makes reels, and where another writer writes words alone (writersSaid): a file still goes to Claude
+    assert.deepEqual(FILE_SAYS, ['An AI reads it to write your reel.', 'Pixel Reel does not keep it.']);
+    // as the page is sent where the service makes reels, and where another writer may have the file (writersSaid): "an AI" is true of both
     const privacy = (other) => sitePage('privacy', 'https://pixelreel.pro', { values: { here: 'on' }, other }).replace(/\s+/g, ' ');
     for (const other of [null, 'meta/muse-ember-1.1']) {
       assert.match(privacy(other), /runs Claude, the AI that writes and checks reels\./);
