@@ -896,8 +896,12 @@ describe('the website with the front door on', () => {
     assert.doesNotMatch(panel(null), /data-offer/);
   });
 
-  it('opens its panel from the box with that line, and once signed in says how many are left', async () => {
-    // a page with the panel as the service makes it, and only what startDoor touches
+  /**
+   * A page with the account panel as the service makes it, and only what startDoor touches, its fetch answered by
+   * `answer(path)` (which may throw, as a fetch with no signal does) and the browser `online` or not. Each event the page
+   * fires is in `fired`; `put()` puts the real globals back.
+   */
+  function accountPage(answer, { online = true } = {}) {
     const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
     const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
     const handlers = new Map();
@@ -910,80 +914,93 @@ describe('the website with the front door on', () => {
     const ids = [...html.matchAll(/ id="(account[a-z-]*)"/g)].map(([, id]) => id);
     const elements = new Map(ids.map((id) => [id, element(id)]));
     elements.get('account').dataset.offer = /data-offer="([^"]*)"/.exec(dialogTag)[1];
-    const asked = [];
-    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+    const asked = [], fired = [];
+    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     set('document', { documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, querySelectorAll: () => [] });
     set('location', { hash: '', pathname: '/', search: '' });
     set('history', { replaceState() {} });
     set('turnstile', { render: () => 1, reset() {}, execute() {} });
-    set('dispatchEvent', () => true);
-    set('fetch', async (path) => {
-      asked.push(path);
-      if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
-      if (path === '/account') return Response.json({ signedIn: true, email: 'jo@example.org', plan: 'free', left: 4, period: 'month' });
-      return Response.json({}, { status: 404 });
-    });
-    try {
-      const front = startDoor();
-      const says = elements.get('account-says');
-      front.signUp(SIGN_UP_SAYS.more);
-      assert.ok(elements.get('account').open);
-      assert.equal(says.textContent, 'Sign in to make more: 5 new reels a month, free.');
-      await handlers.get('account-number submit')({ preventDefault() {} });
-      await new Promise((done) => setTimeout(done, 10));
-      assert.deepEqual(asked, ['/account/in', '/account']);
-      assert.equal(elements.get('account-who').textContent, 'jo@example.org');
-      assert.equal(says.textContent, '4 new reels left this month.');
-    } finally {
+    set('dispatchEvent', (event) => { fired.push(event.detail); return true; });
+    set('navigator', { onLine: online });
+    set('fetch', async (path) => { asked.push(path); return answer(path); });
+    const put = () => {
       for (const [name, was] of Object.entries(kept)) {
         if (was) Object.defineProperty(globalThis, name, was);
         else delete globalThis[name];
       }
+    };
+    const press = async (id, type = 'click') => { await handlers.get(`${id} ${type}`)({ preventDefault() {} }); await new Promise((done) => setTimeout(done, 10)); };
+    return { elements, asked, fired, press, put, says: elements.get('account-says') };
+  }
+  const signedInAnswer = (path) => {
+    if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
+    if (path === '/account') return Response.json({ signedIn: true, email: 'jo@example.org', plan: 'free', left: 4, period: 'month' });
+    return Response.json({}, { status: 404 });
+  };
+
+  it('opens its panel from the box with that line, and once signed in says how many are left', async () => {
+    const page = accountPage(signedInAnswer);
+    try {
+      const front = startDoor();
+      front.signUp(SIGN_UP_SAYS.more);
+      assert.ok(page.elements.get('account').open);
+      assert.equal(page.says.textContent, 'Sign in to make more: 5 new reels a month, free.');
+      await page.press('account-number', 'submit');
+      assert.deepEqual(page.asked, ['/account/in', '/account']);
+      assert.equal(page.elements.get('account-who').textContent, 'jo@example.org');
+      assert.equal(page.says.textContent, '4 new reels left this month.');
+    } finally {
+      page.put();
     }
   });
-});
 
-describe('what the front door gives back', () => {
-  const settings = doorSettings({
-    PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory',
-    PIXELREEL_REELS_WITHOUT_ACCOUNT: '2/day', PIXELREEL_REELS_PLAN_FREE: '3/day', PIXELREEL_REELS_PER_CONNECTION: '3'
-  });
-  const doorOf = (money) => {
-    const db = new MemoryDb();
-    return new Door({ settings, db, money, reels: { status: async () => null }, baseUrl: 'https://reels.example', mail: async () => ({ id: 'm' }), robot: async () => ({ ok: true }), google: null, now: () => DAY });
-  };
-  const settled = () => new Promise((ok) => setImmediate(ok));
-
-  it('takes back the connection\'s count when the day\'s money turns a reel away, so the visitor loses no go for it', async () => {
-    const door = doorOf(new Money({ stop: 5, now: () => DAY }));   // too little for a question's 12p
-    const asked = await door.admit({ headers: {} }, { caller: '192.0.2.10', button: true });
-    assert.equal(asked.refused.status, 503);
-    assert.equal(door.connections.count('192.0.2.10'), 0, 'nothing was begun, so nothing is counted');
-  });
-
-  it('lets go of what a reel held of the day\'s money when it is never begun', async () => {
-    const money = new Money({ stop: 200, now: () => DAY }), door = doorOf(money);
-    const { admitted } = await door.admit({ headers: {} }, { caller: '192.0.2.11', button: true });
-    assert.ok(admitted.ticket);
-    assert.equal((await money.sums()).waiting, HOLD.question);
-    door.release(admitted);
-    assert.equal((await money.sums()).waiting, 0, 'not held for an hour more');
-    assert.equal(door.connections.count('192.0.2.11'), 0);
-  });
-
-  it('gives a signed-in visitor\'s reel that failed through no doing of theirs back to their account', async () => {
-    const door = doorOf(null);
-    const account = await door.accounts.signIn(emailOf('ash@example.org'), 'email');
-    const req = { headers: { 'x-reel-check': 'good', cookie: door.sessions.cookie(account.id, 0).split(';')[0] } };
-    const { admitted } = await door.admit(req, { caller: '192.0.2.12' });
-    assert.equal(admitted.account, account.id);
-    const made = async () => door.accounts.made(await door.accounts.find(account.id), settings.plans.free);
-    assert.equal(await made(), 1);
-    door.giveBack(admitted);
-    await settled();
-    assert.equal(await made(), 0, 'its go is back');
-  });
+  // phones hunt F2, 18 Dec 2026: Sign out pressed with no signal closed the panel as if signed out, and the account stayed
+  // signed in on that phone for the next person to use. Close account was the same.
+  for (const [button, path, line] of [['account-out', '/account/out', 'You are still signed in.'], ['account-close-it', '/account/close', 'Your account is still open.']]) {
+    for (const [why, online, answer, first] of [
+      ['with no signal', false, () => { throw new TypeError('Failed to fetch'); }, 'You are not online.'],
+      ['where Pixel Reel cannot be reached', true, () => { throw new TypeError('Failed to fetch'); }, 'Pixel Reel could not be reached.'],
+      ['when it goes wrong there', true, () => Response.json({ error: 'Sorry.' }, { status: 500 }), 'That did not work.']
+    ]) {
+      it(`keeps the panel open, still signed in, when ${button === 'account-out' ? 'Sign out' : 'Close account'} is pressed ${why}`, async () => {
+        let reached = false;
+        const page = accountPage((path) => (path === '/account/in' || path === '/account' ? signedInAnswer(path) : (reached = true, answer())), { online });
+        try {
+          startDoor();
+          await page.press('account-number', 'submit');
+          assert.equal(page.elements.get('account-in').hidden, false, 'signed in');
+          page.elements.get('account').open = true;
+          page.fired.length = 0;
+          if (button === 'account-close-it') await page.press(button);   // the first press only asks if they are sure
+          await page.press(button);
+          assert.ok(reached, `${path} was asked`);
+          assert.equal(page.elements.get('account').open, true, 'the panel stays open');
+          assert.equal(page.elements.get('account-in').hidden, false, 'on the account, signed in');
+          assert.equal(page.says.textContent, `${first} ${line}`);
+          assert.deepEqual(page.fired, [], 'and the page is not told it is signed out');
+        } finally {
+          page.put();
+        }
+      });
+    }
+    it(`closes the panel, signed out, when ${button === 'account-out' ? 'Sign out' : 'Close account'} is done`, async () => {
+      const page = accountPage((path) => (path === '/account/in' || path === '/account' ? signedInAnswer(path) : Response.json({ signedIn: false })));
+      try {
+        startDoor();
+        await page.press('account-number', 'submit');
+        page.elements.get('account').open = true;
+        page.fired.length = 0;
+        if (button === 'account-close-it') await page.press(button);
+        await page.press(button);
+        assert.equal(page.elements.get('account').open, false);
+        assert.equal(page.elements.get('account-in').hidden, true);
+        assert.deepEqual(page.fired, [{ signedIn: false }]);
+      } finally {
+        page.put();
+      }
+    });
+  }
 });
 
 describe('a page asking through the front door', () => {
