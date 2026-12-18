@@ -85,8 +85,11 @@ export function readCall(out, code, err = '') {
   return { result, keySource: init?.apiKeySource ?? null, weekly: limits.length ? Math.max(...limits) : null, model: init?.model ?? null };
 }
 
+/** How long a call may take before it is killed, unless whoever asks says otherwise. */
+export const CALL_MS = 15 * 60_000;
+
 /** Runs claude -p once, as callOf() says: what readCall() made of it. Killed after `timeout` ms. */
-export function runClaude({ args, env, input }, { spawn = spawnChild, cwd = tmpdir(), timeout = 15 * 60_000 } = {}) {
+export function runClaude({ args, env, input }, { spawn = spawnChild, cwd = tmpdir(), timeout = CALL_MS } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn('claude', args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '', err = '';
@@ -105,11 +108,11 @@ export function runClaude({ args, env, input }, { spawn = spawnChild, cwd = tmpd
 
 /**
  * Asks Claude through claude -p on the login, as the Anthropic client would be asked: one
- * `ask` per call, at most `most` at once. `meter` is shared by every client of a run, and says
- * what the calls so far found (newMeter). A call that used a key, or one after the weekly use
- * passed `weeklyMost`, fails, and so does every call after it.
+ * `ask` per call, at most `most` at once, each killed after `timeout` ms. `meter` is shared by
+ * every client of a run, and says what the calls so far found (newMeter). A call that used a
+ * key, or one after the weekly use passed `weeklyMost`, fails, and so does every call after it.
  */
-export function loginAsker({ settings, meter = newMeter(), weeklyMost = WEEKLY_MOST, most = 2, run = runClaude, log = () => {} }) {
+export function loginAsker({ settings, meter = newMeter(), weeklyMost = WEEKLY_MOST, most = 2, timeout = CALL_MS, run = runClaude, log = () => {} }) {
   const cwd = mkdtempSync(join(tmpdir(), 'pixelreel-login-cwd-'));
   let running = 0;
   const waiting = [];
@@ -126,7 +129,7 @@ export function loginAsker({ settings, meter = newMeter(), weeklyMost = WEEKLY_M
     let got;
     try {
       if (meter.stopped) refuse();
-      got = await run(callOf({ model: params.model, effort: params.output_config?.effort ?? null, messages: params.messages }, { settings, system }), { cwd });
+      got = await run(callOf({ model: params.model, effort: params.output_config?.effort ?? null, messages: params.messages }, { settings, system }), { cwd, timeout });
     } finally {
       free();
       rmSync(dir, { recursive: true, force: true });

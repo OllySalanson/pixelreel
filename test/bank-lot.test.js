@@ -31,12 +31,14 @@ const read = (file) => readFileSync(file, 'utf8').split('\n').filter(Boolean).ma
 /**
  * A stand-in for Claude on the login: the drawer draws what `drawings` holds for a name (a
  * list: one drawing a call, in turn), and each judge says yes unless `no` says otherwise for
- * that judge, given the picture's number and the image it was shown. Every call is noted in `calls`.
+ * that judge, given the picture's number and the image it was shown; `slow` says how many ms a
+ * call takes, by its tag. Every call is noted in `calls`.
  */
-function standIn({ drawings = {}, no = {}, fail = null } = {}) {
+function standIn({ drawings = {}, no = {}, fail = null, slow = () => 0 } = {}) {
   const calls = [], turns = {};
   const ask = async (tag, params) => {
     calls.push({ tag, params });
+    await new Promise((done) => setTimeout(done, slow(tag)));
     if (fail?.(tag, calls.length)) throw new Error('claude -p failed (1): the five-hour limit');
     const content = params.messages[0].content;
     let text;
@@ -135,6 +137,18 @@ describe('a lot of the bank\'s pictures', () => {
     const carried = await runLot({ mode: 'judge', file: tray, out, ask: again.ask, dir, log: () => {} });
     assert.deepEqual([carried.failed, carried.passed], [null, ['bee', 'honey-jar']]);
     assert.deepEqual(again.calls.map((call) => call.tag), ['judge-opus-0'], 'the first judge\'s answer was kept');
+  });
+
+  it('asks the judges the same calls when run again, whichever drawing call answered first', async () => {
+    const dir = bankDir('order'), out = join(tmp, 'order-out');
+    const many = Array.from({ length: 13 }, (_, i) => `bee-${'abcdefghijklm'[i]}`);
+    const names = write(join(tmp, 'order-names.jsonl'), many.map((name) => ({ name, says: 'a bee' })));
+    const first = standIn({ drawings: Object.fromEntries(many.map((name) => [name, [BEE]])), slow: (tag) => (tag === 'draw-0' ? 30 : 0) });
+    const got = await runLot({ mode: 'draw', file: names, out, ask: first.ask, dir, log: () => {} });
+    assert.deepEqual([got.passed, first.calls.length], [many, 6], 'the first twelve answered last, and are still first');
+    const again = standIn();
+    const carried = await runLot({ mode: 'draw', file: names, out, ask: again.ask, dir, log: () => {} });
+    assert.deepEqual([carried.passed, again.calls.length], [many, 0], 'every reply was kept, and found');
   });
 
   it('asks nothing and writes nothing in a dry run, but says what it would ask', async () => {

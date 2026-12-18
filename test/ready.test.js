@@ -10,7 +10,7 @@ import { Reels } from '../service/reels.mjs';
 import { keyOf } from '../service/saved.mjs';
 import { createService, makerPrint } from '../service/server.mjs';
 import { DiskStore, S3Store } from '../service/store.mjs';
-import { callOf, checkLogin, loginAsker, loginClient, loginPlan, loginSettings, newMeter, oneTurn, readCall, weeklyOf } from '../scripts/claude-login.mjs';
+import { CALL_MS, callOf, checkLogin, loginAsker, loginClient, loginPlan, loginSettings, newMeter, oneTurn, readCall, weeklyOf } from '../scripts/claude-login.mjs';
 import { imageEnv, liveSide, main, parseArgs, SplitStore } from '../scripts/ready.mjs';
 import { fakeS3 } from './fake-s3.js';
 import { EIGHT, fakeClaude, fakeHome, fakePicture, fakeRecord, fakeVideo, TRY_MORE, TRY_ONE, written } from './ready-fakes.js';
@@ -281,6 +281,16 @@ describe('Claude on the login', () => {
     await assert.rejects(loginClient('critic', keyed).messages.create({ model: 'm', messages: [{ role: 'user', content: 'hi' }] }), /used an API key/);
     await assert.rejects(loginClient('critic', keyed).messages.create({ model: 'm', messages: [{ role: 'user', content: 'hi' }] }), /used an API key/);
     keyed.remove();
+  });
+
+  it('kills a call after the time it is given', async () => {
+    const claude = fakeClaude(), given = [];
+    const run = (call, options) => { given.push(options.timeout); return claude.run(call, options); };
+    const asks = [loginAsker({ settings: tmp, run }), loginAsker({ settings: tmp, timeout: 40 * 60_000, run })];
+    for (const ask of asks) await loginClient('drawer', ask).messages.create({ model: 'm', messages: [{ role: 'user', content: 'hi' }] });
+    assert.deepEqual(given, [CALL_MS, 40 * 60_000]);
+    assert.equal(CALL_MS, 15 * 60_000);
+    for (const ask of asks) ask.remove();
   });
 
   it('checks the login with one small call', async () => {

@@ -417,9 +417,10 @@ draws because it did best: on 18 Dec 2026 it passed 15 of 20 test names, and 7 o
 ones that Sonnet passed 3 of, about three times as fast. Both judges look at every drawing,
 eleven to a call, and a drawing they turn down is drawn once more, told why; never a third
 time. It writes `pass.jsonl`, `seen.jsonl` and `pass.txt` for `take`, `sheet.png` to look at
-first, and `miss.jsonl`, each drawing turned down with why, which is left alone. A call that
-fails (the five-hour limit, the internet) stops the lot, and the same line run again later
-carries on: every reply is kept in the lot's folder, and nothing is asked twice.
+first, and `miss.jsonl`, each drawing turned down with why, which is left alone. A call may
+take 40 minutes (`CALL_MS`), as Opus drawing twelve at high effort has thought for over 15. A
+call that fails (the five-hour limit, the internet) stops the lot, and the same line run again
+later carries on: every reply is kept in the lot's folder, and nothing is asked twice.
 
 ### Flags
 
@@ -434,7 +435,7 @@ such as "Congolese" or "Korean", finds neither).
 
 They come from **flag-icons 7.8.0** (https://github.com/lipis/flag-icons), a dev dependency,
 under the MIT licence: "Copyright (c) 2013 Panayiotis Lipiridis", its full notice in
-`node_modules/flag-icons/LICENSE`, and each picture's `by` names it. `scripts/flags.mjs`
+`bank/notices.md`, and each picture's `by` names it. `scripts/flags.mjs`
 (`COUNTRIES`, its words) draws each 4:3 flag on a canvas and gives each of the bank's pixels
 the colour most of its patch is, one of the flag's own, so nothing is blended; then outlines
 it on a pole, 24 by 23. Flags whose stars are too small for any pixel to be mostly star (the
@@ -447,6 +448,26 @@ in their own colours. After any change, look at all of them on one sheet before 
 
 `--take` goes through the bank's own `list` and `take`, each flag passed by eye, as nothing
 was drawn to be known blind. `test/flags.test.js` holds the bank to what the script makes.
+
+### Icons and maps, made by code
+
+Some pictures are made by code from free icons and public-domain maps, and drawn by nobody
+(18 Dec 2026). Unlike the flags, each is judged as a drawing is, and only those both judges
+pass are taken, each looked at by eye first:
+
+- **Icons** from Fluent Emoji Flat 1.2.6 (Microsoft, under the MIT licence), each matched by
+  hand to a name the bank lacked: each of the bank's pixels is the palette colour most of its
+  patch is, outlined in black. Their `by` is "Fluent Emoji, Microsoft, MIT, by code". Yellow
+  faces and hands were left out, and so was any icon with letters on it or a face in a
+  person's colours (a joker, nesting dolls), as no person and no skin is in the bank.
+- **Maps** of countries and continents, land in green and outlined, from Natural Earth's
+  shapes (public domain) by way of the world-atlas package's 1:50 million shapes, leaving
+  out small islands and far-off territories. Their `by` is "Natural Earth, by code". Borders
+  are drawn as they are on the ground, which some countries dispute.
+
+The code that made them lives outside the repository, with the 3.5 MB of shapes it reads: the
+pictures are kept as they are, and nothing remakes them. `bank/notices.md` holds the flags'
+and the icons' licences in full, as they ask, and the website's credits page names every set.
 
 ### Bringing them home
 
