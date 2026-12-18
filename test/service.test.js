@@ -482,7 +482,7 @@ describe('the reels service', () => {
   });
 
   it('has Imogen read every reel where Speechify reads, unless someone chooses another, and Peter any Speechify cannot', async () => {
-    assert.deepEqual(SPEECHIFY_NARRATORS, ['imogen', 'benjamin', 'beatrice', 'hugh', 'edmund', 'catriona', 'wren'], 'Imogen first');
+    assert.deepEqual(SPEECHIFY_NARRATORS, ['imogen', 'hugh', 'benjamin', 'beatrice', 'edmund', 'catriona', 'wren'], 'Imogen first, then the man nearest to Peter');
     const asked = [];
     let refuse = false;
     // the recorder as recordWith is, Speechify turning it away when told to: Peter reads instead, and it says so
@@ -499,7 +499,7 @@ describe('the reels service', () => {
     assert.equal((await reels.create(tea, { narrator: 'peter' })).narrator, undefined, 'Peter, chosen by name');
     assert.equal((await reels.create(tea, { language: 'french' })).narrator, undefined, 'Speechify reads English here: Peter reads French');
     await assert.rejects(reels.create(tea, { narrator: 'anna' }),
-      (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Imogen, Peter, Benjamin, Beatrice, Hugh, Edmund, Catriona, Wren, not "anna". Leave it out for Imogen.');
+      (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Imogen, Peter, Hugh, Benjamin, Beatrice, Edmund, Catriona, Wren, not "anna". Leave it out for Imogen.');
     await reels.idle();
     assert.deepEqual(asked.map((o) => o.voice), [NARRATORS.imogen, NARRATORS.benjamin, null, null]);
     assert.deepEqual([reels.reader(null), reels.reader('anna'), reels.reader('peter'), reels.reader('wren'), reels.reader('wren', 'french')], ['imogen', 'imogen', 'peter', 'wren', 'peter']);

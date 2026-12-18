@@ -315,7 +315,7 @@ to offer the choice unprompted: Peter stays the narrator unless someone asks.
 **Off until `PIXELREEL_SPEECHIFY_KEY` is set. Imogen was chosen by ear (16 Dec 2026).**
 
 With Speechify's key, Imogen (Speechify's `imogen_32`, model `simba-3.5`) reads every reel
-that nobody chose a voice for, and the choice is Benjamin, Beatrice, Hugh, Edmund, Catriona,
+that nobody chose a voice for, and the choice is Hugh, Benjamin, Beatrice, Edmund, Catriona,
 Wren or Peter, in place of `PIXELREEL_NARRATORS`' (`NARRATORS` and `SPEECHIFY_NARRATORS` in
 `service/reels.mjs`). Each line is one request to Speechify's API (`speakSpeechify` in
 `scripts/voices.mjs`), about a second each, so a reel's voice is ready far sooner than
@@ -335,9 +335,16 @@ Peter's.
 - **The choice on the website** puts Imogen's card first and chosen, and Peter's last. A
   choice of Peter is kept on the device; one of a narrator no longer offered (Anna, kept from
   before) gives way to Imogen. Claude is told who reads, as for any narrator.
-- **Not changed yet.** The website's own reels (How it works, Meet Peter) and the kept-ready
-  things to try are still Peter's: they are recorded in the repository and in the store, and
-  remaking them is the owner's choice.
+- **Hugh is second, the man nearest to Peter** (18 Dec 2026). Benjamin, Hugh and Edmund each
+  read two of Peter's own lines (`site-peter`), and the recordings were measured, not judged by
+  ear. Peter's pitch is 95 Hz; Hugh's 96, Edmund's 97, Benjamin's 79, over three semitones lower
+  and the slowest. Hugh and Edmund are as near as each other in the shape of the sound; Hugh is
+  the less bright on both lines, and Speechify itself calls him low, deep and fit for audiobooks,
+  as Peter's source is, and Edmund high and bright.
+- **Not changed yet.** The website's own reels (How it works, Meet Peter) are still Peter's:
+  they are recorded in the repository, and remaking them is the owner's choice. A reel kept ready
+  in Peter's voice is read by Imogen the first time it is asked for
+  ([In whichever voice was chosen](#things-to-try-kept-ready)).
 
 ## Playing while it records
 
@@ -586,11 +593,13 @@ language switched on, every reel is in English. (The old make page asked "Read i
 in"; the box asks nothing.)
 
 **Read by whoever was chosen.** Where other narrators read ([Other narrators](#other-narrators)),
-the cards under Meet Peter on How it works offer each of them, and the choice is kept on the
-device. A reel made in the box is read by that narrator: the choice goes with the
+the home page's box says who reads, beside its name, and pressing that opens a panel to hear and
+choose another; the cards under Meet Peter on How it works make the same choice
+(`site/js/voice.js` is its one owner), and it is kept on the device. A reel made in the box is read by that narrator: the choice goes with the
 request, is checked against the narrators the service offers, and Claude is told who will
-read, so that the narrator never says they are Peter. A reel made simpler or shorter keeps
-whoever read it.
+read, so that the narrator never says they are Peter. A reel made simpler or shorter, or made
+beside another, keeps whoever read that one; one asked for with Ask more about, in the home
+page's box, is read by whoever the box says.
 
 **Told what day it is, and where the visitor is.** Claude cannot know either, and
 a letter's deadline ("you have seventeen days left"), "how many days until Christmas", or
@@ -1344,9 +1353,18 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   visitor may be given at most 60 in an hour (`KEPT_PER_HOUR` in `service/limits.mjs`), far
   past what anybody watches, so a script cannot fill it.
 - **Only what a kept reel answers.** One note that is the question, whatever its capitals,
-  spaces or last question mark (`tidy`), in English with Peter reading. Another language,
-  another narrator, a file with it, a second note, or a reel that follows another is written
-  afresh, as before. So is one whose kept reel is not made yet.
+  spaces or last question mark (`tidy`), in English. Another language, a file with it, a second
+  note, or a reel that follows another is written afresh, as before. So is one whose kept reel is
+  not made yet.
+- **In whichever voice was chosen** (`Saved.hand`, 18 Dec 2026). A kept reel is in one
+  narrator's voice. Asked for in another, its own scenes and pictures are read afresh, so it costs
+  the reading alone (about a US cent of Speechify, no Claude, the critic not asked again) and
+  a few seconds' wait, and that reading is kept beside it
+  (`saved/<hash>/<when it was kept>.<narrator>/`) for the next person who has that voice, who has
+  it at once. So it is for a typed question's reel too, whoever first asked it and in whatever
+  voice. At most 60 are read in a day (`READ_PER_DAY`), as Speechify's letters are a month's allowance that new reels need too. Past that, with too much waiting, or for
+  ten minutes after Speechify could not read one, the kept reel is handed out as it is, at once.
+  One whose words name whoever read it is written afresh. Readings go when the reel is made again.
 - **They are made again when the reel maker changes, by the same command.** The writer, the
   drawer, the critic, the matcher and the picker each say what decides their work (`made`: what Claude is
   told, the model, how much it thinks), and a print of them (`printOf`) is kept with each reel.

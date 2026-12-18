@@ -216,7 +216,7 @@ export function sourceOf(type, bytes) {
       if (typeof body.next !== 'string' || !/^[A-Za-z0-9_-]{22}$/.test(body.next)) throw new TryError('That reel cannot be followed.');
       const notes = tidyNotes(body.notes, { orNone: Boolean(file) });
       together(notes, file);
-      return { kind: 'follow', id: body.next, notes, ...withFile };
+      return { kind: 'follow', id: body.next, notes, ...withFile, ...(body.narrator ? { narrator: body.narrator } : {}) };
     }
     if (body?.notes !== undefined || file) {
       // a first reel, from the notes left in the box on the home page: there is no reel before it

@@ -41,6 +41,8 @@ const OWNER = 'owner.txt';
 
 /** The file, beside a reel made from notes, that holds the notes it was made from (begin() and chain()). */
 const NOTES = 'notes.json';
+/** In a kept reel's reading by another narrator (saved.mjs), what is known of it, written once it is whole: never part of a reel. */
+export const READING = 'reading.json';
 /** A note as far as a reel after it is told it: NOTE_MAX letters, and "..." where it goes on. */
 const cutNote = (note) => (typeof note === 'string' && note.length > NOTE_MAX ? `${note.slice(0, NOTE_MAX)}...` : note);
 
@@ -105,13 +107,17 @@ export const NARRATORS = {
   paul: { engine: 'pocket', voice: 'paul' },
   // Speechify's, chosen from its British voices (16 Dec 2026): Imogen reads unless someone chooses another
   imogen: { engine: 'speechify', voice: 'imogen_32' },
+  // and Hugh is offered second, the man among them nearest to Peter (18 Dec 2026; docs/service.md, "Speechify's voices")
+  hugh: { engine: 'speechify', voice: 'hugh_32' },
   benjamin: { engine: 'speechify', voice: 'benjamin' },
   beatrice: { engine: 'speechify', voice: 'beatrice_32' },
-  hugh: { engine: 'speechify', voice: 'hugh_32' },
   edmund: { engine: 'speechify', voice: 'edmund_32' },
   catriona: { engine: 'speechify', voice: 'catriona' },
   wren: { engine: 'speechify', voice: 'wren' }
 };
+
+/** Who read a recording, by first name, as its manifest says: one of NARRATORS, or 'peter' for anyone else. */
+export const readerOf = (manifest) => Object.keys(NARRATORS).find((narrator) => NARRATORS[narrator].engine === manifest?.engine && NARRATORS[narrator].voice === manifest?.voice) ?? 'peter';
 
 /** The narrators offered where Speechify reads, Imogen first: she reads unless someone chooses another. */
 export const SPEECHIFY_NARRATORS = Object.keys(NARRATORS).filter((narrator) => NARRATORS[narrator].engine === 'speechify');
@@ -457,18 +463,25 @@ export class Reels {
    * what comes back has a `key`, as begin() gives one. It has its own line in the day book,
    * as made from a kept copy, with what `kept` says of how it was found: { match, cents }
    * (entryOf in daybook.mjs). Null if no whole reel is kept there.
+   *
+   * With `reader` (a narrator's first name, or 'peter') it is the copy's scenes read afresh by them: nothing is written or
+   * drawn, and the critic, who looked at its pictures when it was made, is not asked again, so it costs its reading alone.
+   * It waits its turn to be recorded as any reel does. Throws a BusyError if too many jobs are waiting.
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null, made = null } = {}) {
-    const names = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
-    if (!names.includes('reel.json') || !names.includes('audio/manifest.json')) return null;
-    const status = { ...this.blank(String(of?.title ?? ''), 'ready'), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null } = {}) {
+    if (reader && this.queue.length >= this.maxQueue) throw new BusyError();
+    const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
+    if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
+    const names = there.filter((name) => name !== READING && !(reader && (name.startsWith('audio/') || name === 'video.mp4')));
+    const status = { ...this.blank(String(of?.title ?? ''), reader ? 'queued' : 'ready'), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
     const id = status.id;
-    let raw = null;
+    let raw = null, who = reader;
     try {
       await Promise.all(names.map(async (name) => {
         const bytes = await this.store.get(`${from}/${name}`);
         if (!bytes) throw new Error(`${from}/${name} has gone`);   // the copy was being taken away: nothing of it is handed out
         if (name === 'reel.json') raw = JSON.parse(bytes);
+        if (name === 'audio/manifest.json') who = readerOf(JSON.parse(bytes));
         await this.put(id, name, bytes);
       }));
     } catch (err) {
@@ -477,6 +490,8 @@ export class Reels {
       return null;
     }
     if (names.includes('video.mp4')) status.video = 'ready';
+    if (who !== 'peter') status.narrator = who;   // so that the reel after it is read by them too
+    if (reader) status.reread = true;
     if (notes) await this.put(id, NOTES, JSON.stringify(notes.map(cutNote)));
     if (made) status.made = madeOf(made);
     const noted = this.noted(status, raw, { how: 'a kept copy', topic: of?.topic ?? null, kept });
@@ -487,6 +502,7 @@ export class Reels {
     await this.save(status);
     const key = owned ? await this.keyFor(id) : null;
     await this.book(id, noted);
+    if (reader) this.enqueue({ id, kind: 'voice' });
     return key ? { ...status, key } : status;
   }
 
@@ -1017,7 +1033,8 @@ export class Reels {
         // the pictures the bank lacked are drawn while Peter records (drawMissing)
         const drawn = this.drawMissing(id, status.drawing, inTurn);
         // and then the critic looks at the pictures, still while Peter records: pictures only, so the recording stands (critic.mjs)
-        const looking = this.critic && this.pictures !== 'cards'
+        // (not at a kept reel read afresh by somebody else, adopt(): it looked when that was made)
+        const looking = this.critic && this.pictures !== 'cards' && !status.reread
           ? drawn.inTime.then(async () => {
             const written = await this.reel(id);
             return written ? { written, looked: await this.critic(written, { id }) } : null;
@@ -1066,7 +1083,7 @@ export class Reels {
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);
           // and its video straight after, for whoever wants to send it as a file, or paste its link where a video is shown
           const video = this.videoAfterVoice && ['none', 'failed', undefined].includes((await this.status(id))?.video);
-          await this.update(id, { state: 'ready', seconds, drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined, ...(video ? { video: 'queued' } : {}) });
+          await this.update(id, { state: 'ready', seconds, drawing: undefined, reread: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined, ...(video ? { video: 'queued' } : {}) });
           if (video) this.enqueue({ id, kind: 'video' });
         } catch (err) {
           if (this.removed.has(id)) return;   // deleted under it: there is nothing left to say failed

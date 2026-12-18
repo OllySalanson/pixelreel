@@ -9,7 +9,8 @@
 // reel that comes back is real and plays with Peter's voice, though it may not be about what
 // was asked for. PIXELREEL_FLOW_PACE scales the waits (1 is about as long as live takes for a
 // few words: some 15 seconds to write and 3 a line to record; 0.2 is quick). Narrators are
-// offered as live offers them (PIXELREEL_NARRATORS, default all), and languages if
+// offered as live offers them (Speechify's, Imogen usual; PIXELREEL_NARRATORS names Pocket TTS's instead, Peter
+// usual), though whoever is asked for, the recordings are the examples' own, and languages if
 // PIXELREEL_LANGUAGES names them. Each reel's video is "drawn" in about ten seconds, saying how
 // far it has got, as an empty file; PIXELREEL_FLOW_VIDEO=real draws the real MP4 (npm run video,
 // about a processor-minute a reel), to try Send it with a file that plays. The things to
@@ -42,7 +43,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJudge, wordsOf } from '../service/alike.mjs';
-import { drawPicture, NARRATORS, Reels } from '../service/reels.mjs';
+import { drawPicture, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { campaignDays, KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
@@ -116,7 +117,7 @@ async function sameWords(question, before) {
 }
 
 /** Stands in for Peter: each line's own recording from reels/<name>/audio, one at a time. */
-async function record(dir, _log, onLine) {
+async function record(dir, _log, onLine, { voice = null } = {}) {
   const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'));
   const name = EXAMPLES.map(([n]) => n).find((n) => n === reel.name) ?? (await whichExample(reel));
   const manifest = await read(name, 'audio/manifest.json');
@@ -131,7 +132,7 @@ async function record(dir, _log, onLine) {
     }
     onLine(i + 1, reel.scenes.length, clip ?? null);
   }
-  await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: manifest.engine, voice: manifest.voice, clips }));
+  await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips }));   // as if whoever was asked for had read it
 }
 
 /** Which example a written reel came from, by its first line. */
@@ -161,7 +162,7 @@ const picture = (raw) => {
 const reels = new Reels({
   store: new DiskStore(data), record, log, picture,
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
-  narrators: listed('PIXELREEL_NARRATORS', Object.keys(NARRATORS).filter((n) => NARRATORS[n].engine === 'pocket')),
+  narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',
   languages: listed('PIXELREEL_LANGUAGES', [])
 });
 const limits = {

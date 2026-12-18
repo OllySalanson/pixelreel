@@ -87,8 +87,8 @@ export function startTheatre() {
 /** <button data-hear="reel-name">: plays that reel's first line, and stops it if pressed again. */
 export function startHearing() {
   for (const button of document.querySelectorAll('button[data-hear]')) {
-    const audio = new Audio(), label = button.textContent, stage = button.closest('section')?.querySelector('.wireless');
-    const quiet = () => { button.textContent = label; button.style.minWidth = ''; stage?.classList.remove('playing'); };
+    const audio = new Audio(), label = [...button.childNodes], stage = button.closest('section')?.querySelector('.wireless');
+    const quiet = () => { button.replaceChildren(...label); button.style.minWidth = ''; stage?.classList.remove('playing'); };
     const talker = { pause() { audio.pause(); audio.currentTime = 0; quiet(); } };
     addTalker(talker);
     audio.addEventListener('ended', quiet);

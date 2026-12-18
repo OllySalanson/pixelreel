@@ -20,7 +20,7 @@ import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PULSE_MS, pulseFor, 
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
-import { speechHere } from '../site/js/notes.js';
+import { speechHere, noteRequest } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
@@ -768,7 +768,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(notes, /if \(about\) document\.getElementById\('mynotes-more-name'\)\.textContent = `\\u201c\$\{about\.called\}\\u201d`;/, 'by the name the line over the box gives it');
     // ticked, Make it makes the next of that reel, and nothing else changes: two choices in the heading's place were the
     // strongest thing in the box, and took away the Make a reel that says what it is for
-    assert.match(notes, /const asked = follows \? noteRequest\(follows\.id, notes, \{ data \}\) : noteRequest\(id, notes, \{ first, storage, data \}\);/);
+    assert.match(notes, /const asked = follows \? noteRequest\(follows\.id, notes, \{ data, narrator: readerHere\(\) \}\) : noteRequest\(id, notes, \{ first, storage, data \}\);/);
     assert.match(notes, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) : null;\n\s+moreTick\.checked = Boolean\(more\);\n\s+\}/);
     // the box still takes a whole letter, ticked or not: one too long for a question about the reel (which the service
     // would turn away with "A note can be 600 letters at most") is a reel of its own, never cut short
@@ -2644,7 +2644,7 @@ describe('who reads', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
     assert.match(css, /\n\.waves i \{ [^}]*visibility: hidden; \}\n\.playing \.waves i \{ visibility: visible;/);
     assert.match(theatre, /button\.style\.minWidth = `\$\{button\.getBoundingClientRect\(\)\.width\}px`;\n\s+button\.textContent = 'Stop';/);
-    assert.match(theatre, /const quiet = \(\) => \{ button\.textContent = label; button\.style\.minWidth = '';/, 'and its own width again once it is quiet');
+    assert.match(theatre, /const quiet = \(\) => \{ button\.replaceChildren\(\.\.\.label\); button\.style\.minWidth = '';/, 'and its own width again once it is quiet');
   });
 
   it('offers a card for Peter and for each narrator the service has, each to hear and to choose, Peter chosen', () => {
@@ -2702,6 +2702,28 @@ describe('who reads', () => {
       assert.equal(NARRATORS[narrator].hello, `voice-${narrator}`);
       assert.equal(JSON.parse(readFileSync(root(`reels/voice-${narrator}/audio/manifest.json`), 'utf8')).engine, 'speechify', `${narrator}'s hello is in their own voice`);
     }
+  });
+
+  it('says who reads in the home page\'s box, on a key that opens everyone to hear and choose', () => {
+    const offered = { narrators: ['imogen', 'hugh', 'wren'], usual: 'imogen' };
+    const home = sitePage('home', 'https://reels.example', { ...offered, values: { here: 'on' } });
+    assert.match(home, /<button class="mynotes-key mynotes-voice" id="mynotes-voice" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice"><svg[^]*?<\/svg><span class="sr-only">Read by <\/span><span data-reader>Imogen<\/span><\/button><\/div>\s*<form class="mynotes-add"/, 'beside the box\'s name, over the box');
+    const panel = /<dialog class="comfort voicing"[^]*?<\/dialog>/.exec(home)[0];
+    assert.deepEqual([...panel.matchAll(/name="narrator" value="([a-z]+)"( checked)?/g)].map(([, name, on]) => `${name}${on ? '*' : ''}`), ['imogen*', 'hugh', 'wren', 'peter']);
+    assert.deepEqual([...panel.matchAll(/data-hear="([a-z-]+)"/g)].map(([, hello]) => hello), ['voice-imogen', 'voice-hugh', 'voice-wren', 'site-peter']);
+    assert.doesNotMatch(panel, /<p/, 'names and buttons, no sentences');
+    // one choice, woken by one script: a page has the panel or the cards, under the same names, never both
+    const cards = sitePage('how', 'https://reels.example', { ...offered, values: { here: 'on' } });
+    for (const page of [home, cards]) assert.equal(page.match(/id="voices"/g).length, 1);
+    assert.match(panel, /id="voices" data-usual="imogen"/);
+    assert.ok(!cards.includes('id="voicing"') && !cards.includes('data-reader'));
+    // and neither where there is nobody to choose, or no box to make a reel in; nor a placeholder left behind
+    const alone = sitePage('home', 'https://reels.example', { values: { here: 'on' } }), connector = sitePage('home', 'https://reels.example', offered);
+    for (const page of [alone, connector]) assert.ok(!page.includes('id="voicing"'));
+    assert.ok(!alone.includes('mynotes-voice') && !alone.includes('{{voice'));
+    // a reel asked more about from that box is read by whoever it names; beside a reel, by whoever read that one
+    assert.deepEqual(noteRequest('abc', ['Why?'], { narrator: 'hugh' }), { next: 'abc', notes: ['Why?'], narrator: 'hugh' });
+    assert.deepEqual(noteRequest('abc', ['Why?']), { next: 'abc', notes: ['Why?'] });
   });
 
   it('credits where every narrator\'s voice comes from, with the licence it is used under', () => {
@@ -5638,7 +5660,7 @@ describe('what a screen reader says on the site', () => {
 
   it('announces who reads the reels only when someone else is chosen', () => {
     const voice = readFileSync(root('site/js/voice.js'), 'utf8');
-    assert.match(voice, /const words = `\$\{narratorName\(chosen \?\? usual\)\} will read the reels you make\.`;\n {4}if \(says\.textContent !== words\) says\.textContent = words;/);
+    assert.match(voice, /const name = narratorName\(chosen \?\? usual\), words = `\$\{name\} will read the reels you make\.`;\n {4}if \(says && says\.textContent !== words\) says\.textContent = words;/);
     assert.match(narratorsHtml(['peter', 'anna']), /<p class="said" id="voices-said" role="status">Peter will read the reels you make\.<\/p>/, 'the page comes with Peter\'s');
     assert.match(narratorsHtml(['imogen', 'benjamin'], 'imogen'), /<p class="said" id="voices-said" role="status">Imogen will read the reels you make\.<\/p>/, 'or the usual narrator\'s');
   });

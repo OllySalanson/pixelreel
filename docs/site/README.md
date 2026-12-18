@@ -203,6 +203,10 @@ man's voice or a woman's, a button to hear them say hello, and one to choose the
   narrator's own voice (`npm run voices voice-anna -- --voice anna`; Stuart's voice is
   `stuart_bell`). "Hear Anna" plays its first line, the way "Hear Peter say hello" plays
   the first line of `site-peter`. A new narrator needs one, and a test says so.
+- **The home page's box says who reads**, beside Make a reel (`voiceKeyHtml`): a speaker and a
+  name, and one press opens a panel (`voicePanelHtml`) with a line for everyone, to choose, and a
+  Hear beside each. Names and buttons only. A page has the panel or the cards, never both, under
+  the same names, so one script wakes either and the two always agree.
 - `site/js/voice.js` keeps the choice on the device and says who was chosen. The make-one
   box asks it, so the words it writes for Claude say who should read: "Make me a pixel
   reel, read by Anna, about this: my gas bill".
@@ -8529,3 +8533,28 @@ settings) all well.
 | On a computer, the first four and the four after one press; on a 390 phone, the first two and the next two. |
 | --- |
 | ![Four pictures of the box with Try one under it. First: Why do cats knead blankets? Why do songs get stuck in your head? How does noise-cancelling work? Why do traffic jams come from nowhere? Second: Why does mint taste cold? Why does the Moon follow your car? Why do cables tangle themselves? Why is the other queue always faster? Then two phones, with the first of them one above the other.](log/v410-try-a-hundred.jpg) |
+
+### Version 411
+
+- **Who reads is chosen where the reel is made.** The cards on How it works were far down a page
+  few open. Now the home page's box says who reads, beside Make a reel: a speaker and a name.
+  One press opens everyone who can, each with a Hear beside it, and the one chosen is gold.
+- **In room that was empty.** Tried first among the keys under the line, beside the microphone,
+  where on a 360 phone it sent Make it down to a row of its own. Beside the title it moves nothing.
+- **One choice, wherever it is made.** How it works, the box, another tab and Back all say the same.
+- **Hugh comes second**, after Imogen: of Speechify's men he is the nearest to Peter
+  ([service.md](../service.md#speechifys-voices)).
+- **The things to try play in the voice chosen.** The first press in a voice waits a few seconds
+  for the reading; everyone after has it at once.
+
+Looked at on the flow stand: `scripts/site-fit.js` at 320, 360 and 1280 wide, all 27 settings all
+well, and `scripts/site-press.js` all well. At 360 and under with the biggest letters, each Hear
+goes under its name.
+
+| On a computer, with Hugh chosen. |
+| --- |
+| ![The home page's box. Beside Make a reel, at the right, a small key with a speaker and the name Hugh. Under it the line, the paperclip, the microphone and Make it, as before.](log/v411-voice-laptop.jpg) |
+
+| On a 360 phone: the box on Dark paper, and the panel. |
+| --- |
+| ![Two phone pictures. Left, the box with the key saying Hugh beside Make a reel. Right, the panel called Voice, with Done at the top and eight names, each with whether it is a man's or a woman's voice and a Hear button; Catriona is gold with a tick.](log/v411-voice-phone.jpg) |

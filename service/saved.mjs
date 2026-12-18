@@ -33,9 +33,15 @@
 // it is kept for that place, and given only to a visitor in the same place, or to one in no place
 // for a reel made for none; those kept before places were known were all made for the UK, and are
 // the UK's. The things to try are general, and given to everyone.
+//
+// A kept reel is in one narrator's voice. Whoever is to have another (they chose one, or the kept
+// one is Peter's where Imogen is usual) is given the same scenes and pictures read afresh by that
+// narrator (hand()), which costs the reading alone, and the reading is kept beside the reel
+// (saved/<key>/<at>.<narrator>/) for the next person who has that voice, who is given it at once.
 import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
+import { BusyError, languageName, READING, readerOf } from './reels.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -80,6 +86,10 @@ export function timeless(question) {
 }
 
 const SAVED = 'saved';
+/** The most readings of kept reels in other voices made in one day: each is paid for by the letter where Speechify reads (about a US cent, some 650 letters), out of a month's allowance that new reels need too. */
+const READ_PER_DAY = 60;
+/** How long kept reels are handed out as they are once Speechify could not read one, in ms, rather than each be waited for in vain. */
+const AWAY = 10 * 60_000;
 /** How many things to try that are out of date the log names at a start; `npm run ready` lists every one. */
 const NAMED = 10;
 /** The place every typed question's reel was kept for before places were known (keyOf). */
@@ -118,16 +128,18 @@ export class Saved {
    * @param {number} [o.perDay]       the most reels made to be kept in one day
    * @param {boolean} [o.typed]       whether a visitor's own general question is kept too (later())
    * @param {number} [o.typedPerDay]  the most of those kept in one day
+   * @param {number} [o.readPerDay]   the most kept reels read afresh in another voice in one day (hand())
    * @param {number} [o.patience]     how long to wait for one to be recorded and its video made, in ms
    * @param {number} [o.every]        how often to look whether it is, in ms
    * @param {Function} [o.judge]      says which kept question, if any, asks the same as one typed (createJudge in
    *   alike.mjs): with it, and where typed questions are kept, a question is given a reel kept for one that means the same
    */
-  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, patience = 600_000, every = 1000, judge = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
-    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, patience, every, judge, now, wait, log });
+  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, readPerDay = READ_PER_DAY, patience = 600_000, every = 1000, judge = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
+    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, readPerDay, patience, every, judge, now, wait, log });
     this.making = null;
     this.looking = null;   // a look at which are ready, while it is going on (state())
     this.keeping = new Set();
+    this.away = 0;         // until when kept reels are handed out as they are, as Speechify could not read one (AWAY)
     this.index = null;    // every question a reel is kept for, by its key, for matching by meaning (indexed())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
   }
@@ -179,11 +191,7 @@ export class Saved {
   }
 
   /** What is kept under `key` in saved/, or null. */
-  async entryAt(key) {
-    const bytes = await this.store.get(`${SAVED}/${key}/entry.json`);
-    if (!bytes) return null;
-    try { return JSON.parse(bytes); } catch { return null; }
-  }
+  entryAt(key) { return this.json(`${SAVED}/${key}/entry.json`); }
 
   /** True if `entry` is a thing to try made by the reel maker as it is now: one that need not be made again. */
   madeNow(entry) { return entry?.example === true && entry.print === this.print; }
@@ -197,23 +205,85 @@ export class Saved {
    * for its own words, one kept for a question that means the same is given (alike()), and
    * `onCheck(cents)` is told what a check of meaning cost when one was made and found none, for
    * the reel made instead to count it. Only one kept for the asker's `place` (a typed question's) is given (keyOf). `made` is
-   * where the reel given is made from, for its status and the day book (madeOf in daybook.mjs). Never throws.
+   * where the reel given is made from, for its status and the day book (madeOf in daybook.mjs). `narrator` is who is to
+   * read it, by first name (Reels.reader), the usual one if not said: one kept in another voice is read afresh (hand()),
+   * so its status may say it is still to be recorded. Never throws.
    */
-  async give(question, { notes = [question], place = null, made = null, onCheck = () => {} } = {}) {
+  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, onCheck = () => {} } = {}) {
     try {
       let entry = await this.keptFor(question, place);
       if (entry && !this.fresh(entry)) { await this.gone(entry.key); entry = null; }
-      if (entry) return await this.reels.adopt(`${SAVED}/${entry.key}/${entry.at}`, entry, { notes, owned: true, made, kept: { match: 'same words' } });
+      if (entry) return await this.hand(entry, narrator, { notes, owned: true, made, kept: { match: 'same words' } });
       const meant = await this.alike(question, place);
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? ((await this.entryAt(meant.entry.key)) ?? meant.entry) : null;
-      if (now) return await this.reels.adopt(`${SAVED}/${now.key}/${now.at}`, now, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } });
+      const given = now ? await this.hand(now, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }) : null;
+      if (given) return given;
       if (meant?.cents) onCheck(meant.cents);
       return null;
     } catch (err) {
       this.log(`saved: the reel kept for a question could not be given: ${err.stack ?? err}`);
       return null;
     }
+  }
+
+  /**
+   * A reel of the asker's own from kept `entry`, read by `narrator`: at once where it was kept in their voice, or has been
+   * read by them since; otherwise the same scenes read afresh (Reels.adopt), and that reading kept for the next
+   * (keepReading). It is handed out as it is, in the voice it has, where it cannot be read now: the day's readings are
+   * all made, too much is waiting, or Speechify could not read one a moment ago. Null where its words name whoever
+   * read it, as somebody else cannot say those: it is written afresh for them. `options` go to Reels.adopt.
+   */
+  async hand(entry, narrator, options) {
+    const at = `${SAVED}/${entry.key}/${entry.at}`, asIs = () => this.reels.adopt(at, entry, options);
+    const own = readerOf(await this.json(`${at}/audio/manifest.json`));
+    if (narrator === own) return asIs();
+    const read = await this.json(`${at}.${narrator}/${READING}`);
+    const before = read ? await this.reels.adopt(`${at}.${narrator}`, read, options) : null;
+    if (before) return before;
+    const raw = await this.json(`${at}/reel.json`), name = new RegExp(`\\b${languageName(own)}\\b`);
+    if (!raw || (raw.scenes ?? []).some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return null;
+    if (this.now() < this.away || this.reels.queue.length >= this.reels.maxQueue || !(await this.allowed('read', this.readPerDay))) return asIs();
+    let given;
+    try {
+      given = await this.reels.adopt(at, entry, { ...options, reader: narrator });
+    } catch (err) {
+      if (!(err instanceof BusyError)) throw err;
+      return asIs();
+    }
+    if (given) this.keepReading(entry, narrator, given.id);
+    return given;
+  }
+
+  /** Keeps reel `id`, kept `entry` read afresh by `narrator` (hand()), for the next person who has that voice, once it is recorded. After returning, as later() does. */
+  keepReading(entry, narrator, id) {
+    this.afterwards(async () => {
+      const status = await this.finished(id);
+      if (status?.state !== 'ready') return;
+      if ((status.narrator ?? 'peter') !== narrator) {   // Speechify could not read it, so Peter did
+        this.away = this.now() + AWAY;
+        return;
+      }
+      const to = `${SAVED}/${entry.key}/${entry.at}.${narrator}`;
+      if ((await this.entryAt(entry.key))?.at !== entry.at || (await this.json(`${to}/${READING}`))) return;   // made again meanwhile, or read for somebody else
+      const of = await this.reels.lend(id, to);
+      if (!of) return;
+      await this.store.put(`${to}/${READING}`, JSON.stringify(of));   // last, so that only a whole reading is ever handed out
+      this.log(`saved: a kept reel is kept in ${languageName(narrator)}'s voice too (${of.scenes} scenes, ${of.seconds} seconds)`);
+    }, 'a reading of a kept reel could not be kept');
+  }
+
+  /** Does `work` after whoever asked has been answered (settled() waits for it); if it goes wrong, the log says so, after `what`. Never throws. */
+  afterwards(work, what) {
+    const job = work().catch((err) => { this.log(`saved: ${what}: ${err.stack ?? err}`); }).finally(() => { this.keeping.delete(job); });
+    this.keeping.add(job);
+  }
+
+  /** The JSON kept under `key` in the store, parsed, or null. */
+  async json(key) {
+    const bytes = await this.store.get(key);
+    if (!bytes) return null;
+    try { return JSON.parse(bytes); } catch { return null; }
   }
 
   /**
@@ -372,17 +442,16 @@ export class Saved {
    */
   later(question, id, { general = false, place = null } = {}) {
     if (!this.typed || !general || !impersonal(question) || !timeless(question)) return;
-    const job = (async () => {
+    this.afterwards(async () => {
       const before = await this.keptFor(question, place);
       if (before?.example || this.fresh(before)) return;
       const status = await this.finished(id);
       if (status?.state !== 'ready' || !(await this.allowed('typed', this.typedPerDay))) return;
       if (await this.keep(question, id, { place })) this.log(`saved: a typed question's reel is kept for the next to ask it (${status.scenes} scenes, ${status.seconds} seconds)`);
-    })().catch((err) => { this.log(`saved: a typed question's reel could not be kept: ${err.stack ?? err}`); }).finally(() => { this.keeping.delete(job); });
-    this.keeping.add(job);
+    }, "a typed question's reel could not be kept");
   }
 
-  /** Resolves once every reel that later() was asked to keep is kept, or not. */
+  /** Resolves once every reel and reading there is to keep (later(), keepReading()) is kept, or not. */
   async settled() { while (this.keeping.size) await Promise.all(this.keeping); }
 
   /** Takes away every typed question's reel that was made by the reel maker as it was, and the counts of days gone by: how many reels went. Never throws. */

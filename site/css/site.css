@@ -844,6 +844,25 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .voice-pick input:focus-visible + span { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
 .voices .said { margin-top: 1.25rem; }
 
+/* the same choice from the home page's box, in a panel (voicePanelHtml): a line for each, its name to choose, gold once
+   chosen, and beside it a button to hear them, so a phone shows most of them at once */
+.voicing-list { display: grid; gap: calc(var(--u) * 4); max-width: none; margin: 0; padding: var(--u); list-style: none; }
+.voicing-one { display: flex; align-items: stretch; gap: calc(var(--u) * 4); margin: 0; }
+.voicing-one label { position: relative; display: grid; flex: 1 1 0; min-width: 0; cursor: pointer; }
+.voicing-one input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.voicing-who { display: grid; align-content: center; min-height: 2.75rem; padding: 0.4rem 0.75rem; line-height: 1.3; background: var(--paper);
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+.voicing-name { font-size: 1.25rem; font-weight: 800; }
+.voicing-kind { font-size: 1rem; color: var(--ink-soft); }
+.voicing-one input:checked + .voicing-who { background: var(--gold); color: #141b2d; }
+.voicing-one input:checked + .voicing-who .voicing-kind { color: inherit; }
+.voicing-one input:checked + .voicing-who .voicing-name::after { content: '\00a0\2713'; content: '\00a0\2713' / ''; }
+.voicing-one input:focus-visible + .voicing-who { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
+.voicing-one .btn { flex: none; align-self: center; width: auto; }
+/* where the letters are too big for both on a line, every Hear goes under its name (measured in the reader's own letters) */
+@container (max-width: 16.9rem) { .voicing-one { flex-direction: column; } .voicing-one .btn { align-self: stretch; margin-inline: var(--u); } }
+@container (max-width: 18rem) { :root[data-font="opendyslexic"] .voicing-one { flex-direction: column; } :root[data-font="opendyslexic"] .voicing-one .btn { align-self: stretch; margin-inline: var(--u); } }
+
 /* the words to say to Claude, framed, and a line that says what a button did, on the pages that have them (/claude, /app) */
 .ask { margin: 1.75rem var(--u) 1.25rem; padding: 1rem 1.25rem 1.2rem; background: var(--navy); color: var(--cream);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
@@ -1358,6 +1377,11 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 .mynotes-key .ico { box-sizing: content-box; fill: currentColor; }
 .mynotes-x .ico { width: 1.25rem; height: 1.25rem; padding: 0.5rem; }
 .mynotes-file .ico, .mynotes-mic .ico { width: 1.25rem; height: 1.75rem; padding: 0.25rem 0.5rem; }
+/* who reads, on the home page (voiceKeyHtml): the one key with a word on it, their name, as wide as that is, at the end of
+   the row the box's name is on, its edge on the line's. Under the name only where the biggest letters leave no room */
+.mynotes-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--u) * 2) 0.75rem; margin-top: -0.4rem; }
+.mynotes-voice { display: flex; align-items: center; gap: calc(var(--u) * 2); width: auto; min-width: 2.75rem; padding: 0 0.75rem; background: var(--box-chip); box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-chip-line); font: 700 1.0625rem/1.2 var(--font); letter-spacing: var(--tracking); }
+.mynotes-voice .ico { flex: none; width: 1.25rem; height: 1.25rem; }
 /* On the home page, while nothing of the visitor's own is in the box: things to try, under it. One press puts its words in
    the box. Four, two by two, and on a phone, where each takes a row of its own, two. */
 /* as wide as the panel lets it be, never as wide as its longest word: with the biggest letters made for
@@ -1422,6 +1446,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 /* only where there is a mouse to hold over a key: on a phone it would stay lit after a press */
 @media (hover: hover) {
   .mynotes-key:hover .ico { background: var(--box-lit); }
+  .mynotes-voice:hover { background: var(--box-lit); }
   .mynotes-try-one:hover { background: var(--box-lit); }
 }
 /* One box, as the chat boxes people know are: what was given with it at the top, the line to write in under it, and
@@ -2077,12 +2102,12 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
    the screen's own highlight colours, and how far a reel has played in its highlight. */
 @media (forced-colors: active) {
   .btn, .top-menu, .top-place, .foot-comfort, .reel-big, .reel-full, .reel-keys button, .poster,
-  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .mynotes-try-one, .place-list button, .place-find input { border: 2px solid ButtonText; }
+  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input { border: 2px solid ButtonText; }
   .place-list button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }
   .top .top-make[aria-current="page"] { border-color: Highlight; }   /* the page someone is on: its gold frame is gone here */
-  .pick input:checked + span, .voice-pick input:checked + span { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .pick input:checked + span, .voice-pick input:checked + span, .voicing-one input:checked + span { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .reel-seek { border: 1px solid CanvasText; }
   .reel-seek-fill, .reel-seek-made { forced-color-adjust: none; background: Highlight; }
   /* where each scene starts, as on the bar in its own colours: without them the empty bar was a box to type in, its
