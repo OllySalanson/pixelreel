@@ -15,6 +15,8 @@ const transfer = (data = {}, files = []) => ({ files, types: [...Object.keys(dat
 /** A file of `size` bytes that begins with `start`. */
 const file = (name, type, start, size = start.length) => new File([start, new Uint8Array(size - start.length)], name, { type });
 
+const WORD_KIND = 'Pixel Reel cannot open this kind of Word file (an old .doc, or one with a password). Save it as .docx or a PDF, or paste its words here.';
+
 describe('what someone gives the page', () => {
   it('knows a web address from a few words', () => {
     for (const link of ['https://example.com/a?b=1', 'http://example.com', 'www.example.com/story', ' HTTPS://EXAMPLE.COM ']) assert.ok(isLink(link), link);
@@ -239,7 +241,17 @@ describe('what the page sends for it', () => {
     const heic = file('IMG_0001.heic', 'image/heic', Buffer.from('\u0000\u0000\u0000\u0018ftypheic'));
     const shrunk = new Blob([JPEG]);
     assert.deepEqual(await sent({ file: heic }, { shrink: async () => shrunk }), { type: 'image/jpeg', body: shrunk });
-    await assert.rejects(requestFor({ file: heic }, { shrink: async () => { throw new Error('cannot open'); } }), (err) => err instanceof GivenError && /a PDF, a Word document, a photo, or plain writing/.test(err.message));
+    // a browser that cannot open it (Chrome, Edge, Firefox) says what to do with a photo, never "Save that as a PDF"
+    const HEIC_SAYS = 'That kind of photo (HEIC) cannot be read here. Take a screenshot of it, or save it as a JPEG.';
+    const told = async (given) => (await requestFor({ file: given }, { shrink: async () => { throw new Error('cannot open'); } }).catch((err) => err));
+    for (const given of [heic, file('IMG_2041.HEIC', 'image/heic', Buffer.from('\u0000\u0000\u0000\u0018ftypmif1')), file('photo.heif', 'image/heif', Buffer.from('x')),
+      file('IMG_2041.HEIC', '', Buffer.from('x')), file('photo', '', Buffer.from('\u0000\u0000\u0000\u0018ftypheix'))]) {
+      const err = await told(given);
+      assert.ok(err instanceof GivenError, given.name);
+      assert.equal(err.message, HEIC_SAYS, `${given.name} (${given.type || 'no type'})`);
+    }
+    // any other picture the browser cannot open is told what can be read, as before
+    assert.match((await told(file('odd.jxl', 'image/jxl', Buffer.from('x')))).message, /a PDF, a Word document, a photo, or plain writing/);
   });
 
   it('sends a Word document as it is, for the service to read, and says so of one too big', async () => {
@@ -250,7 +262,7 @@ describe('what the page sends for it', () => {
     assert.deepEqual(await sent({ file: letter }), { type: DOCX_TYPE, body: letter });
     await assert.rejects(fileGiven(file('long.docx', DOCX_TYPE, Buffer.from('PK\u0003\u0004'), PDF_MAX + 1)), (err) => err instanceof GivenError && /That Word document is too big/.test(err.message));
     // one called a Word document that is not one (an old .doc renamed, or one locked with a password) is not sent
-    await assert.rejects(fileGiven(new File(['\u00d0\u00cf\u0011\u00e0'], 'old.docx', { type: DOCX_TYPE })), (err) => err instanceof GivenError && err.message === 'Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF.');
+    await assert.rejects(fileGiven(new File(['\u00d0\u00cf\u0011\u00e0'], 'old.docx', { type: DOCX_TYPE })), (err) => err instanceof GivenError && err.message === WORD_KIND);
   });
 
   it('sends a file of plain writing as its words, and says so for any other file', async () => {
@@ -262,9 +274,12 @@ describe('what the page sends for it', () => {
       assert.equal(await told(name, type, 'ID3'), 'Pixel Reel cannot listen to a recording. If it has a transcript, paste that here.', name);
     }
     for (const [name, type] of [['clip.mp4', 'video/mp4'], ['film.mov', 'video/quicktime'], ['screen.webm', '']]) assert.equal(await told(name, type), 'Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here.', name);
-    // a Word file Pixel Reel cannot open: an old .doc, one called .docx that is not one (locked with a password, it is not a zip), and OpenDocument
-    for (const [name, type] of [['old.doc', 'application/msword'], ['locked.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], ['letter.odt', '']]) {
-      assert.equal(await told(name, type, '\u00d0\u00cf\u0011\u00e0'), 'Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF.', name);
+    // a Word file Pixel Reel cannot open: an old .doc, one called .docx that is not one (locked with a password, it is not a zip), and OpenDocument.
+    // Each is told which kind of Word file is read, never that no Word file can be (an old .doc was told so, while .docx is read)
+    for (const [name, type] of [['letter.doc', 'application/msword'], ['letter.doc', ''], ['locked.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], ['letter.odt', '']]) {
+      const said = await told(name, type, '\u00d0\u00cf\u0011\u00e0');
+      assert.equal(said, WORD_KIND, name);
+      assert.doesNotMatch(said, /cannot open a Word file/, name);
     }
     for (const [name, type] of [['budget.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'], ['old.xls', 'application/vnd.ms-excel'], ['sums.ods', ''], ['sums.numbers', '']]) {
       assert.equal(await told(name, type, 'PK\u0003\u0004'), 'Pixel Reel cannot open a spreadsheet. Copy the part that matters and paste it here.', name);
