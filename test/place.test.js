@@ -100,3 +100,46 @@ describe('where a visitor is', () => {
     assert.equal(found('').length, list.length);
   });
 });
+
+describe('the country in the bar, with the site open in two tabs', () => {
+  // tabs hunt F6, 18 Dec 2026: the United States chosen in one tab left the other's bar saying UK, while its reels were
+  // made for the United States and read by an American voice
+  it('shows a country chosen in another tab, which is the one its reels are made for', async () => {
+    const { startPlace } = await import('../site/js/place.js');
+    const heard = {}, kept = { 'pixelreel-place': 'GB' };
+    const node = (more = {}) => ({
+      dataset: {}, hidden: false, children: [], textContent: '', className: '', attrs: {},
+      setAttribute(name, value) { this.attrs[name] = value; }, append(...nodes) { this.children.push(...nodes); }, replaceChildren(...nodes) { this.children = nodes; },
+      addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], closest: () => null, ...more
+    });
+    const list = node({ querySelectorAll: () => list.children.map((li) => li.children[0]) });
+    const dialog = node({ querySelector: (what) => ({ '.place-list': list, 'input[type="search"]': node({ value: '' }), '.place-none': node() })[what] });
+    const name = node(), opener = node({ querySelector: () => name });
+    const was = ['document', 'localStorage', 'addEventListener'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
+    const set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
+    set('localStorage', storageOf(kept));
+    set('document', {
+      getElementById: (id) => (id === 'place' ? dialog : null), createElement: (tag) => Object.assign(node(), { tag }),
+      querySelectorAll: (what) => (what === '[data-open="place"]' ? [opener] : []), documentElement: { dataset: {} }
+    });
+    set('addEventListener', (type, fn) => { (heard[type] ??= []).push(fn); });
+    try {
+      startPlace();
+      const pressed = () => list.children.map((li) => li.children[0]).filter((button) => button.attrs['aria-pressed'] === 'true').map((button) => button.dataset.pick);
+      assert.equal(name.textContent, 'UK');
+      kept['pixelreel-place'] = 'US';   // chosen in the other tab
+      for (const fn of heard.storage ?? []) fn({ key: 'pixelreel-place', newValue: 'US' });
+      assert.equal(name.textContent, 'US', 'the bar says the country its reels are made for');
+      assert.equal(globalThis.document.documentElement.dataset.place, 'US');
+      assert.match(opener.attrs['aria-label'], /United States/);
+      assert.deepEqual(pressed(), ['US'], 'and the list has it chosen');
+      kept['pixelreel-place'] = 'FR';
+      for (const fn of heard.storage ?? []) fn({ key: 'pixelreel-voice', newValue: 'x' });
+      assert.equal(name.textContent, 'US', 'nothing else changes it');
+      for (const fn of heard.pageshow ?? []) fn({ persisted: true });
+      assert.equal(name.textContent, 'France', 'and one chosen while this tab was away, as Back brings it again');
+    } finally {
+      for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; }
+    }
+  });
+});

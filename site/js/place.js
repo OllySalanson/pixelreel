@@ -138,6 +138,18 @@ export function startPlace() {
   const list = dialog.querySelector('.place-list'), find = dialog.querySelector('input[type="search"]'), none = dialog.querySelector('.place-none');
   let shown = currentPlace();
   show(shown);
+  // chosen in another tab, or before coming back to this one: shown here too, as it is what this tab's reels are now made for
+  // (placeHeaders reads it at the press) and who reads them has changed with it (voice.js). Shown only where it was chosen,
+  // a tab said UK while its reels were made for the United States (tabs hunt F6, 18 Dec 2026)
+  const look = () => {
+    const now = currentPlace();
+    if (now === shown) return;
+    shown = now;
+    show(shown);
+    mark();
+  };
+  addEventListener('storage', (e) => { if (e.key === PLACE || e.key === null) look(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) look(); });
   const row = (place, name, nation = false) => {
     const li = document.createElement('li');
     if (nation) li.className = 'place-nation';
