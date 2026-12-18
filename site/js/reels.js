@@ -26,6 +26,23 @@ export function showOf(name, source, manifest, audioBase = '') {
   return { name, reel, clipFor, durations, line: timeline(durations), opens, opening };
 }
 
+/**
+ * True if the player can read reel `raw` (play.json's `reel`). A reel the service has ready may not be: one made by rules the
+ * player has since left behind, or one not all there. Its page and a frame of it on another website then say so in words
+ * (CANNOT_PLAY), in the player's place, and offer nothing to pass on; before, Play did nothing and nothing said why.
+ */
+export function readable(raw) {
+  try {
+    reelFromData(raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** What is said over Reelie and under the picture of a reel that is ready but cannot be read (readable()). */
+export const CANNOT_PLAY = { sign: 'THIS REEL CANNOT PLAY', words: 'This reel cannot be played.' };
+
 async function fetchReel(name) {
   const base = `/reels/${name}/`;
   const [text, manifest] = await Promise.all([

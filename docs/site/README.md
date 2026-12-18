@@ -8624,3 +8624,23 @@ a whole voice in sight; `scripts/site-press.js` at 320, 390 and 1280, all well.
 | On a 320 phone: a HEIC photo turned away, and the voices panel as it opens. |
 | --- |
 | ![Two phone pictures. Left, the box with the page gone down to show its words under it: That kind of photo (HEIC) cannot be read here. Take a screenshot of it, or save it as a JPEG. Right, the panel called Voice: a row of accent buttons, British gold with a tick, American, and the start of Scottish cut by the edge, and under it Imogen, gold with a tick, Hugh and Benjamin, each with a Hear button.](log/v414-phone-320.jpg) |
+
+### Version 415
+
+- **A reel the player cannot read says so.** A reel the service has ready that the player turns away
+  (one made by rules the player has since left behind, or not all there) showed an empty dark picture
+  on its page and in another website's frame: Play did nothing, and Send it, Put it on my website and
+  Save to Your reels were offered beside it. Now Reelie stands over "This reel cannot play", the words
+  beside it say "This reel cannot be played.", and nothing is offered to pass it on or keep it.
+- **The frame of a reel that does not play shows Reelie and its sign.** In another website's frame, a
+  reel that had gone or could not be made showed only the night: the picture was drawn, then fitted to
+  the frame, which emptied it. It is drawn after it is fitted now, and again each time the frame is.
+- **The line beside the picture goes all the way down.** On a laptop, the line between the picture
+  and the words of a reel with nothing to play stopped under the words, as it was the buttons' line.
+
+Looked at on a local service at 1280 and 390 wide: `scripts/site-fit.js`, all 27 settings all well,
+and `scripts/site-press.js`, all well, on the page of a reel that cannot play and of one that plays.
+
+| A reel that cannot play: its page on a laptop, and in another website's frame. |
+| --- |
+| ![Two pictures. Above, the reel's page: Reelie on the night over a sign saying This reel cannot play, and beside it the title How bees make honey and the words This reel cannot be played, with no buttons. Below, the same in a frame on another website, titled Live check, with Made with Pixel Reel at its foot.](log/v415-cannot-play.jpg) |

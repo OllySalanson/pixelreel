@@ -1,11 +1,12 @@
 // A made reel on another website (/r/<id>/embed, in that website's frame: the lines Put it on my website copies, website.js).
 // Only its player, as big as leaves all of it in the frame, and a line that leads to Pixel Reel. It asks the service for
-// the reel; one still being made waits with Reelie, saying so, and plays once it is; one deleted, or never made, says so.
+// the reel; one still being made waits with Reelie, saying so, and plays once it is; one deleted, never made, or that the
+// player cannot read, says so.
 // Nothing else of the site's wakes here: no counting, no app, no box. Easier reading is as chosen on Pixel Reel's own pages,
 // where the browser lets a frame know (boot.js).
 import { reelie } from './landscape.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { showOf } from './reels.js';
+import { CANNOT_PLAY, readable, showOf } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { LANG_CODES } from '../../src/words.js';
 
@@ -14,10 +15,11 @@ const TRIES = 360;       // and for how long, at most: half an hour, as a page l
 
 /**
  * What the frame shows for what the service said of its reel (`play`, its play.json): 'ready' to play, 'making' (to ask
- * again), 'gone' or 'failed', with the sign over Reelie and the words under the picture for each that does not play.
+ * again), 'gone', 'failed' or 'broken' (ready, but the player cannot read it: readable() in reels.js), with the sign over
+ * Reelie and the words under the picture for each that does not play.
  */
 export function embedState(play) {
-  if (play?.state === 'ready' && play.reel) return { state: 'ready' };
+  if (play?.state === 'ready' && play.reel !== undefined) return readable(play.reel) ? { state: 'ready' } : { state: 'broken', ...CANNOT_PLAY };
   if (play?.state === 'gone') return { state: 'gone', sign: 'THIS REEL HAS GONE', words: 'Whoever made it has deleted it.' };
   if (play?.state === 'failed') return { state: 'failed', sign: 'NO REEL THIS TIME', words: 'This reel could not be made.' };
   if (play?.state === 'unreachable') return { state: 'making', sign: 'ONE MOMENT', words: 'Pixel Reel cannot be reached just now. It will try again.' };
@@ -37,15 +39,14 @@ export function startEmbed() {
   // is all the player hears of; so the frame is heard, and the player fitted to it again. The page is as tall as the frame
   // at least (site.css), so it is heard through that too: a frame's height that changed as the page came, with no resize
   // said, left the line under the reel 25 pixels under the frame's foot (280 x 468, 16 Dec 2026)
-  const refit = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => player.fitScreen()); };
+  let held = null;   // what the frame says of a reel that does not play (yet), drawn again whenever the frame is fitted
+  const refit = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => { player.fitScreen(); if (held) paint(held.sign); }); };
   addEventListener('resize', refit);
   new ResizeObserver(refit).observe(holder);
 
-  // a reel that does not play (yet): Reelie under a sign that says why, the words under the picture saying it too
-  const hold = ({ sign, words: said }) => {
-    root.classList.add('is-sorry');
-    for (const key of keys) key.disabled = true;
-    if (words) words.textContent = said;
+  // Reelie under a sign that says why, drawn once the picture has its size: fitted after it was drawn, the picture was
+  // made afresh, empty, and the frame of a reel that had gone or could not be made showed only the night (18 Dec 2026)
+  const paint = (sign) => {
     fitCanvas(canvas);
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
@@ -53,10 +54,19 @@ export function startEmbed() {
     px.stars(3);
     px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, 3, { still: true }));
     px.sign(sign, W / 2, 136, 16, '#ebeac5');
+  };
+  // a reel that does not play (yet): Reelie under a sign that says why, the words under the picture saying it too
+  const hold = (now) => {
+    held = now;
+    root.classList.add('is-sorry');
+    for (const key of keys) key.disabled = true;
+    if (words) words.textContent = now.words;
     player.fitScreen();
+    paint(now.sign);
   };
 
   const play = (said) => {
+    held = null;
     root.classList.remove('is-sorry', 'is-waiting');
     for (const key of keys) key.disabled = false;
     root.querySelector('.reel-big').hidden = false;
