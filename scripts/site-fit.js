@@ -92,6 +92,10 @@
           if (panel.scrollWidth > panel.clientWidth) wrong.push(`the ${panel.id} panel is ${panel.scrollWidth - panel.clientWidth}px wider than its own width`);
           const cutIn = cutWords(panel);
           if (cutIn.length) wrong.push(`cut in two in the ${panel.id} panel: ${cutIn.slice(0, 6).join(' ')}`);
+          // the voices panel opens on a voice to hear and choose, Hear and all, not on a screen of accents (looks round of 18 Dec 2026)
+          const voice = [...panel.querySelectorAll('.voicing-one')].find((one) => one.offsetWidth > 0);
+          const under = voice ? voice.getBoundingClientRect().bottom - panel.getBoundingClientRect().top - panel.clientHeight : 0;
+          if (under > 0) wrong.push(`the ${panel.id} panel opens with no voice in sight: its first ends ${Math.round(under)}px under its foot`);
           panel.close();
         }
         if (wrong.length) found.push(`${font}, size ${size}, spacing ${space}: ${wrong.join('; ')}`);

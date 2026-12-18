@@ -98,6 +98,13 @@ export function startVoice() {
     toMine();
     panel.showModal();
     panel.scrollTop = 0;
+    // its accents are one row that scrolls sideways (site.css): the pressed one, Filipino for somebody in the Philippines,
+    // is brought into it, in its middle
+    const pressed = accents.find((accent) => accent.getAttribute('aria-pressed') === 'true');
+    if (pressed) {
+      const row = pressed.parentElement, seen = row.getBoundingClientRect(), it = pressed.getBoundingClientRect();
+      if (it.left < seen.left || it.right > seen.right) row.scrollLeft += it.left - seen.left - (seen.width - it.width) / 2;
+    }
   });
   panel.addEventListener('click', (e) => { if (e.target === panel) panel.close(); });   // a press on the dimmed page beside it
   panel.addEventListener('close', () => hush());   // nobody goes on saying hello to a closed panel

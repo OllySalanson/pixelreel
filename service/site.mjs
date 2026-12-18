@@ -294,8 +294,9 @@ export function voiceKeyHtml(narrators = [], usual = 'peter') {
 /**
  * The panel the box's voice key opens: everyone who may read, each a line to choose, with a button to hear them. It is
  * the same choice as the cards on How it works (narratorsHtml), in the same names, so voice.js wakes whichever of the
- * two a page has. Where they have more than one accent, each has a button at the top, and only the pressed one's voices
- * are under them, so however many there are, a phone shows every accent and somebody's voices in a screen.
+ * two a page has. Where they have more than one accent, each has a button at the top, in one row that scrolls sideways
+ * (site.css), and only the pressed one's voices are under them, so however many there are, a phone shows accents and
+ * somebody's voices in a screen.
  */
 export function voicePanelHtml(narrators = [], usual = 'peter') {
   const all = readers(narrators, usual);
