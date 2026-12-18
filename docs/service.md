@@ -1937,6 +1937,11 @@ means the same, if there is one, at once and for nothing (`Saved.alike`, `servic
   Moon landing"; a question is not the same with an advert or words to the reel's maker tacked on,
   though the rules already keep those away from it), and to say none when it is not sure (`JUDGE`). A check that fails or takes
   over 8 seconds is none, and the reel is made as ever.
+- **Only for a visitor let in to have a reel written.** Claude is asked only after the robot
+  check (where the front door is on) and only while the visitor's hour (`PIXELREEL_TRIES_PER_HOUR`)
+  allows a reel (18 Dec 2026: before, a script past its hour could use up the day's checks). Given
+  a kept reel then, nothing they were let in for is counted. A question matched before, or one
+  kept for its own words, costs nothing and is given to anybody.
 - **What it costs.** A check is about 800 tokens in and 10 out, 0.0084 US cents, measured on 13
   Dec 2026 (`node scripts/alike-check.mjs` puts `test/fixtures/alike-pairs.json` to the real
   Claude and says what it cost, about 0.2 cents a run: run it after changing `JUDGE`). A match

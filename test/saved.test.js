@@ -875,6 +875,26 @@ describe('a question that means the same as one kept', () => {
     assert.equal(notKept.asked.length, 4);
   });
 
+  it('asks nobody whether it means the same once the visitor\'s hour is used up, though one kept for its own words is still given', async () => {
+    const { judge, asked: checked } = judgeOf();
+    const limits = { tries: new RateLimit({ perHour: 1, perDay: 100 }), kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }) };
+    const { asked, server } = service('alike-hour', { kept: { typed: true, judge }, general: () => true, limits, trustProxy: 1 });
+    const local = await listening(server);
+    await tryWith(local, { notes: ['How do bees make honey?'] }, { 'x-forwarded-for': '203.0.113.50' });
+    await server.kept();
+    const from = { 'x-forwarded-for': '203.0.113.51' };
+    assert.equal((await tryWith(local, { notes: ['How do bees make wax?'] }, from)).status, 200);
+    await server.kept();
+    assert.deepEqual([checked.length, asked.length], [1, 2], 'the first is checked, and written');
+    for (const typed of ['Why do bees die in winter?', 'How do bees make honey so sweet?', 'how is honey made by bees']) {
+      assert.equal((await tryWith(local, { notes: [typed] }, from)).status, 429, typed);
+    }
+    assert.deepEqual([checked.length, asked.length], [1, 2], 'and past their hour, Claude is asked nothing');
+    const own = await tryWith(local, { notes: ['How do bees make honey?'] }, from);
+    assert.equal(own.status, 200, 'the reel kept for its very words costs nothing, so it is given');
+    assert.equal(checked.length, 1);
+  });
+
   it('is made afresh when the check could not be made, at no cost', async () => {
     const { judge, asked: checked } = judgeOf({ fails: true });
     const { store, asked, server } = service('alike-fails', { kept: { typed: true, judge }, general: () => true });
