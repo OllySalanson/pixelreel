@@ -115,7 +115,7 @@ export function impersonal(question) {
 export function timeless(question) {
   const words = tidy(question);
   if (AGED.test(words) && !DEEP_TIME.test(words)) return false;
-  return !/(^|[^\p{L}\p{N}])(today|today's|today’s|tonight|tonight's|tonight’s|tomorrow|tomorrow's|tomorrow’s|yesterday|yesterday's|yesterday’s|now|nowadays|currently|current|latest|recent|recently|this (morning|afternoon|evening|week|month|year|season|spring|summer|autumn|winter|christmas)|next|last|ago|until|till|til|(days|weeks|months|years|hours|minutes|sleeps) (left|to go)|so far|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|since|anniversary|how long (has|have|is it|was it)|(what|which) (time|day|date|month|year) is it)(?![\p{L}\p{N}])/u.test(words);
+  return !/(^|[^\p{L}\p{N}])(today|today's|today’s|tonight|tonight's|tonight’s|tomorrow|tomorrow's|tomorrow’s|yesterday|yesterday's|yesterday’s|now|nowadays|currently|current|latest|recent|recently|this (morning|afternoon|evening|week|month|year|season|spring|summer|autumn|winter|christmas)|next|last|ago|until|till|til|(days|weeks|months|years|hours|minutes|sleeps) (left|to go)|so far|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|since|anniversary|how long (has|have|is it|was it)|(what|which) (time|day|date|month|year) is it|(what is|what's|what’s|whats) the (time|date))(?![\p{L}\p{N}])/u.test(words);
 }
 
 /** Words that ask an age, which is counted from the day it is asked (timeless). */

@@ -722,22 +722,24 @@ read, so that the narrator never says they are Peter. A reel made simpler or sho
 beside another, keeps whoever read that one; one asked for with Ask more about, in the home
 page's box, is read by whoever the box says.
 
-**Told what day it is, and where the visitor is.** Claude cannot know either, and
-a letter's deadline ("you have seventeen days left"), "how many days until Christmas", or
-which law, office or price is meant all need them. So every request ends with them
+**Told what day and time it is, and where the visitor is.** Claude cannot know either, and
+a letter's deadline ("you have seventeen days left"), "how many days until Christmas", "what time
+is it in Tokyo?", or which law, office or price is meant all need them. So every request ends with them
 (`whenAndWhere` in `service/writer.mjs`), after any file, whatever was given and whether or
 not it may search:
 
-- a country: "(Today is Saturday, 12 December 2026. Where the visitor is: United States. If
+- a country: "(Today is Saturday, 12 December 2026, 04:00 in the visitor's time zone, America/Los_Angeles. Where the visitor is: United States. If
   the answer differs between its parts, such as its nations or states, answer for most of it
   and name the main difference in one short line at most.)";
-- one of the UK's nations: "(Today is Saturday, 12 December 2026. Where the visitor is:
+- one of the UK's nations: "(Today is Saturday, 12 December 2026, 12:00 in the visitor's time zone, Europe/London. Where the visitor is:
   Scotland, in the UK.)";
-- nowhere known: "(Today is Saturday, 12 December 2026. Answer generally, for anyone in any
+- nowhere known: "(Today is Saturday, 12 December 2026, 12:00 UK time. Answer generally, for anyone in any
   country.)". Never that where they are is not known: told so, Claude may say so in the reel.
   Told only to answer generally, it answered for the UK.
 
-The day is the visitor's, in their own time zone where it is known, else Britain's, and a
+The day and the time (since 18 Dec 2026: before, Claude said it could not see a clock) are the visitor's, in their own time zone where it is known, else Britain's, said as
+UK time. Both are in the request, never in what the website tells Claude, so what every reel is told stays the same, and a
+question that asks the time or the day is never kept for the next to ask (`timeless` in `service/saved.mjs`). And a
 question about now searches the web from their country, and nation, and time zone (the
 search's `user_location`; none where nothing is known).
 

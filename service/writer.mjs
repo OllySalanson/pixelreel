@@ -425,7 +425,9 @@ ${file ? `With the notes they gave the ${called(file)} above${file.kind === 'pic
 
 /**
  * What Claude is told of when and where the visitor is, at the time `at` (in ms), from `where` (whereOf in try.mjs): the
- * day as it is in the visitor's time zone (`zone`, or HOME_ZONE), and the place they chose or were guessed to be in
+ * day and the time as they are in the visitor's time zone (`zone`, named, or else HOME_ZONE's, said as UK time), so
+ * "what time is it in Tokyo?" is answered, not "I can't see a clock" (18 Dec 2026); such a question is never kept for
+ * the next to ask (timeless in saved.mjs). It is in the request, so what every reel is told stays the same. And the place they chose or were guessed to be in
  * (`place`): one of the UK's nations, or a country, with leave to name in one short line where its parts' answers differ
  * (who keeps a birth certificate differs between England, Scotland and Northern Ireland: 16 Dec 2026). Where nothing
  * says where they are, only that the answer is general, for anyone in any country: told that it was not known, Claude might
@@ -434,7 +436,9 @@ ${file ? `With the notes they gave the ${called(file)} above${file.kind === 'pic
  * British and its spelling too.
  */
 export function whenAndWhere(at, { place = null, zone = null } = {}) {
-  const day = new Date(at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: zone ?? HOME_ZONE });
+  const date = new Date(at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: zone ?? HOME_ZONE });
+  const time = new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone ?? HOME_ZONE });
+  const day = `${date}, ${time} ${zone ? `in the visitor's time zone, ${zone}` : 'UK time'}`;
   if (!place) return `(Today is ${day}. Answer generally, for anyone in any country.)`;
   if (NATIONS[place]) return `(Today is ${day}. Where the visitor is: ${NATIONS[place]}, in the UK.)`;
   return `(Today is ${day}. Where the visitor is: ${placeName(place)}. If the answer differs between its parts, such as its nations or states, answer for most of it and name the main difference in one short line at most.)`;

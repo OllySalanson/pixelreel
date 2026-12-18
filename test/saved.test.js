@@ -652,7 +652,7 @@ describe('a question somebody typed', () => {
       'How many days left to Easter?', 'What is the weather this week?', 'Who is top of the league so far?', 'When is the next full moon?', 'What happened ten years ago?',
       // an age, or how long since, is counted from the day it is asked (18 Dec 2026: "137 years old", handed out a year on)
       'how old is the eiffel tower', 'How old is the Queen?', 'What is the age of the Eiffel Tower?', 'How long has the Queen reigned?', 'How long have humans had dogs?',
-      'How many years since the Moon landing?', 'When is the anniversary of D-Day?', 'What time is it in Tokyo?', 'What day is it?'
+      'How many years since the Moon landing?', 'When is the anniversary of D-Day?', 'What time is it in Tokyo?', 'What day is it?', 'What’s the time in New York?', 'What is the date?'
     ]) assert.equal(timeless(dated), false, dated);
     for (const fine of ['What was the ice age?', 'How long was the Hundred Years War?', 'When was the Eiffel Tower built?', 'How long do dogs live?', 'How old is the universe?', 'How old is the Earth?']) assert.equal(timeless(fine), true, fine);
   });
