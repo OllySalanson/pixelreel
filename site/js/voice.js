@@ -1,9 +1,11 @@
 // Who reads the reels someone makes: the usual narrator (Peter, or Imogen where Speechify's
-// voices read), unless they choose another on the How it works page, where the service offers
-// any (the cards narratorsHtml writes, in service/site.mjs, the usual one first).
-// The choice is kept on this device only. The make-one box asks for it (maker.js), so that
-// the words it writes for Claude say who should read.
+// voices read), unless they choose another, where the service offers any: from the key in the home
+// page's box, which says who reads and opens a panel (voicePanelHtml in service/site.mjs), or on the
+// cards of How it works (narratorsHtml there), the usual one first in both. This is the one owner of
+// the choice: each page has one of the two, with the same names, and both are woken here.
+// The choice is kept on this device only. The make-one box asks for it (maker.js, notes.js).
 // The top half touches no page, so Node can test it.
+import { hush } from './player.js';
 
 /** Where the choice is kept, in the browser's own storage. */
 export const VOICE = 'pixelreel-voice';
@@ -32,26 +34,35 @@ export function keepNarrator(storage, narrator, usual = 'peter') {
 export const narratorName = (narrator) => narrator[0].toUpperCase() + narrator.slice(1);
 
 let chosen = null;   // the narrator chosen on this page, once it has been looked up
+let usualHere = null;   // who reads unless another is chosen, where this page offers any
 
 /** The narrator chosen on this device, as a name to write ("Anna"), or null for the usual one: only ever one this page offers. */
 export const chosenNarrator = () => (chosen ? narratorName(chosen) : null);
 
+/** Who reads the reels made here now, by first name, the usual narrator included, or null where the page offers nobody to choose. */
+export const readerHere = () => chosen ?? usualHere;
+
 export function startVoice() {
   const group = document.getElementById('voices');
   if (!group) return;   // nobody but Peter is offered here
-  const says = document.getElementById('voices-said'), picks = [...group.querySelectorAll('input[name="narrator"]')];
-  const usual = group.dataset.usual || 'peter';   // who reads unless another is chosen: the first card
+  // the cards on How it works say who was chosen in a line under them; the home page, on the key of its box
+  const says = document.getElementById('voices-said'), shown = document.querySelector('[data-reader]'), picks = [...group.querySelectorAll('input[name="narrator"]')];
+  const usual = usualHere = group.dataset.usual || 'peter';   // who reads unless another is chosen: the first of them
   // said once it changes, not every time the page opens: written on each visit, a screen reader read it out before
   // anything else, before the visitor knew who Peter was (round 139, Lee). The page comes with Peter's
   const say = () => {
-    const words = `${narratorName(chosen ?? usual)} will read the reels you make.`;
-    if (says.textContent !== words) says.textContent = words;
+    const name = narratorName(chosen ?? usual), words = `${name} will read the reels you make.`;
+    if (says && says.textContent !== words) says.textContent = words;
+    if (shown && shown.textContent !== name) shown.textContent = name;
   };
-  const kept = readNarrator(localStorage);
-  // a narrator chosen before who is no longer offered is let go, and so is the usual one: the usual one reads
-  chosen = kept !== usual && picks.some((pick) => pick.value === kept) ? kept : null;
-  for (const pick of picks) pick.checked = pick.value === (chosen ?? usual);
-  say();
+  const look = () => {
+    const kept = readNarrator(localStorage);
+    // a narrator chosen before who is no longer offered is let go, and so is the usual one: the usual one reads
+    chosen = kept !== usual && picks.some((pick) => pick.value === kept) ? kept : null;
+    for (const pick of picks) pick.checked = pick.value === (chosen ?? usual);
+    say();
+  };
+  look();
   group.addEventListener('change', (e) => {
     if (e.target.name !== 'narrator') return;
     chosen = e.target.value === usual ? null : e.target.value;
@@ -59,4 +70,13 @@ export function startVoice() {
     say();
     dispatchEvent(new Event('voice'));   // the make-one box writes its words for Claude again
   });
+  // chosen on the other page that offers it, in another tab or before coming back to this one: both always say the same
+  addEventListener('storage', (e) => { if (e.key === VOICE || e.key === null) look(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) look(); });
+
+  const panel = document.getElementById('voicing');
+  if (!panel) return;
+  for (const opener of document.querySelectorAll('[data-open="voicing"]')) opener.addEventListener('click', () => { panel.showModal(); panel.scrollTop = 0; });
+  panel.addEventListener('click', (e) => { if (e.target === panel) panel.close(); });   // a press on the dimmed page beside it
+  panel.addEventListener('close', () => hush());   // nobody goes on saying hello to a closed panel
 }

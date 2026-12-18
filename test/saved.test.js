@@ -8,7 +8,7 @@ import { STAND_IN, plainCards } from '../service/bank.mjs';
 import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
 import { KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
-import { Reels } from '../service/reels.mjs';
+import { NARRATORS, readerOf, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import * as site from '../service/site.mjs';
@@ -411,21 +411,19 @@ describe('the things to try, kept ready', () => {
     assert.equal(asked.at(-1).kind, 'next');
   });
 
-  it('are kept for English read by Peter: another language or another reader has its own made', async () => {
+  it('are kept for English: another language has its own made', async () => {
     const store = new DiskStore(join(tmp, 'tongues'));
-    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, languages: ['french'], narrators: ['anna'] });
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, languages: ['french'] });
     const asked = [];
     const writer = async (source) => { asked.push(source); return reelOf(source.notes[0]); };
     const server = createService({ reels, baseUrl: 'https://reels.example', writer, kept: { every: 2 } });
     const local = await listening(server);
     assert.equal(await keptReady({ reels, writer, examples: THINGS_TO_TRY, make: true, every: 2 }).prebuild(), 8);
-    for (const [body, headers] of [[{ notes: [TRY_ONE[0]] }, { 'accept-language': 'fr-FR,fr;q=0.9' }], [{ notes: [TRY_ONE[0]], narrator: 'anna' }, {}]]) {
-      const answer = await (await tryWith(local, body, headers)).json();
-      assert.equal((await reels.status(answer.id)).state, 'writing');
-      await server.written();
-      await reels.idle();
-    }
-    assert.deepEqual(asked.slice(8).map((source) => [source.language, source.narrator]), [['french', null], [null, 'anna']]);
+    const answer = await (await tryWith(local, { notes: [TRY_ONE[0]] }, { 'accept-language': 'fr-FR,fr;q=0.9' })).json();
+    assert.equal((await reels.status(answer.id)).state, 'writing');
+    await server.written();
+    await reels.idle();
+    assert.deepEqual(asked.slice(8).map((source) => source.language), ['french']);
     assert.equal((await reels.status((await (await tryWith(local, { notes: [TRY_ONE[0]] }, { 'accept-language': 'en-GB' })).json()).id)).state, 'ready');
   });
 
@@ -939,5 +937,139 @@ describe('a question somebody typed, from somewhere', () => {
       assert.equal((await server.saved.reels.status((await press.json()).id)).state, 'ready', place);
     }
     assert.equal(asked.length, writes, 'a thing to try is given wherever it is asked from');
+  });
+});
+
+describe('a kept reel in another voice', () => {
+  const question = 'Why is the sky blue?';
+
+  /** Reels that Speechify's voices read, Imogen unless another is chosen, and what they are kept in: one reel of `say`, kept, read by `by`. */
+  async function keeping(name, { by = 'imogen', say = null, ...options } = {}) {
+    const store = new DiskStore(join(tmp, name)), read = [], looked = [], said = [];
+    const how = { away: false };
+    const record = async (dir, log, onLine, { voice } = {}) => {
+      await fakeRecord(dir);
+      const { clips } = JSON.parse(readFileSync(join(dir, 'audio', 'manifest.json'), 'utf8')), fell = how.away && voice?.engine === 'speechify';
+      const reader = !voice || fell ? { engine: 'pocket', voice: 'peter_yearsley' } : voice;
+      read.push(readerOf(reader));
+      for (const clip of clips) writeFileSync(join(dir, 'audio', clip.file), `${reader.voice} ${clip.text}`);
+      writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...reader, clips }));
+      return fell ? { peter: true } : {};
+    };
+    const critic = async (raw) => { looked.push(raw.title); return { raw, faults: [], wishes: [] }; };
+    const reels = new Reels({ store, record, video: fakeVideo, picture: fakePicture, narrators: SPEECHIFY_NARRATORS, usual: 'imogen', critic });
+    const saved = new Saved({ reels, examples: [question], print: 'p', typed: true, every: 2, patience: 5000, log: (line) => said.push(line), ...options });
+    const first = await reels.begin('Your reel'), reel = reelOf(question);
+    if (say) reel.scenes[1].say = say;
+    await reels.write(first.id, reel, { narrator: by });
+    await reels.idle();
+    const entry = await saved.keep(question, first.id, { example: true });
+    const ask = async (narrator) => {
+      const given = await saved.give(question, { narrator });
+      await reels.idle();
+      await saved.settled();
+      return given;
+    };
+    return { store, reels, saved, entry, read, looked, said, how, ask, at: `saved/${entry.key}/${entry.at}` };
+  }
+
+  it('is its own scenes read afresh once, and that reading is there at once for the next', async () => {
+    const { store, reels, entry, read, looked, ask, at } = await keeping('voices');
+    assert.deepEqual([read, looked.length], [['imogen'], 1]);
+    const usual = await ask('imogen');
+    assert.deepEqual([usual.state, usual.narrator], ['ready', 'imogen'], 'in the voice it was kept in, at once, saying whose it is');
+
+    const first = await ask('hugh');
+    assert.deepEqual([first.state, first.narrator, first.title], ['queued', 'hugh', 'Why is the sky blue']);
+    assert.ok(first.key, 'it is the asker\'s own');
+    const made = await reels.status(first.id);
+    assert.deepEqual([made.state, made.narrator, made.video, made.reread], ['ready', 'hugh', 'ready', undefined]);
+    assert.deepEqual([read, looked.length], [['imogen', 'hugh'], 1], 'the reading is all it cost: the critic is not asked again');
+    assert.deepEqual((await reels.reel(first.id)).scenes.map((scene) => scene.say), (await reels.reel(usual.id)).scenes.map((scene) => scene.say));
+    assert.match(String(await store.get(`reels/${first.id}/audio/clip0.mp3`)), /^hugh_32 /);
+
+    const second = await ask('hugh');
+    assert.deepEqual([second.state, second.narrator, second.video], ['ready', 'hugh', 'ready'], 'the next has it at once');
+    assert.notEqual(second.id, first.id);
+    assert.match(String(await store.get(`reels/${second.id}/audio/clip0.mp3`)), /^hugh_32 /);
+    assert.equal(await store.get(`reels/${second.id}/reading.json`), null, 'and nothing of how it is kept');
+    assert.equal(read.length, 2);
+    assert.equal(readerOf(JSON.parse(await store.get(`${at}/audio/manifest.json`))), 'imogen', 'the one kept is as it was');
+    assert.equal((await ask('imogen')).state, 'ready');
+    assert.equal(entry.scenes, 2);
+  });
+
+  it('goes when the reel is made again', async () => {
+    const { store, reels, saved, entry, ask, at } = await keeping('voices-again');
+    const hugh = await ask('hugh');
+    assert.ok(await store.get(`${at}.hugh/reading.json`));
+    const now = await saved.keep(question, hugh.id, { example: true });
+    assert.notEqual(now.at, entry.at);
+    assert.deepEqual(await store.list(`${at}.hugh`), []);
+    assert.equal((await ask('hugh')).state, 'ready', 'the new one is in his voice already');
+    assert.equal((await ask('imogen')).state, 'queued', 'and is read afresh for Imogen');
+    assert.equal(reels.usual, 'imogen');
+  });
+
+  it('is handed out as it is, at once, when it cannot be read now', async () => {
+    const capped = await keeping('voices-capped', { readPerDay: 1 });
+    assert.equal((await capped.ask('hugh')).state, 'queued');
+    const past = await capped.ask('wren');
+    assert.deepEqual([past.state, past.narrator], ['ready', 'imogen'], 'the day\'s readings are made');
+    assert.equal((await capped.ask('hugh')).narrator, 'hugh', 'one read before is still given');
+
+    const away = await keeping('voices-away');
+    away.how.away = true;
+    const fell = await away.ask('hugh');
+    assert.deepEqual([(await away.reels.status(fell.id)).state, (await away.reels.status(fell.id)).narrator], ['ready', undefined], 'Speechify could not, so Peter read it');
+    assert.deepEqual(await away.store.list(`${away.at}.hugh`), [], 'which is not kept as Hugh\'s');
+    const after = await away.ask('hugh');
+    assert.deepEqual([after.state, after.narrator], ['ready', 'imogen'], 'and nobody after waits for nothing');
+
+    const busy = await keeping('voices-busy');
+    busy.reels.maxQueue = 0;
+    assert.equal((await busy.ask('hugh')).state, 'ready');
+  });
+
+  it('is written afresh where its words name who reads it', async () => {
+    const { ask } = await keeping('voices-named', { say: 'I am Imogen, and that is why.' });
+    assert.equal(await ask('hugh'), null);
+    assert.equal((await ask('imogen')).state, 'ready');
+  });
+
+  it('is read by Imogen where Peter read it and she is usual, and by whoever was chosen over the website', async () => {
+    const { ask } = await keeping('voices-peter', { by: 'peter' });
+    assert.deepEqual([(await ask('imogen')).state, (await ask('imogen')).state], ['queued', 'ready']);
+    assert.deepEqual([(await ask('peter')).state, (await ask('peter')).narrator], ['ready', undefined]);
+
+    // over the website: a question somebody with Hugh typed is kept, and each who asks it has the voice they chose, written once
+    const store = new DiskStore(join(tmp, 'voices-web')), asked = [];
+    const record = async (dir, log, onLine, { voice } = {}) => {
+      await fakeRecord(dir);
+      const file = join(dir, 'audio', 'manifest.json');
+      writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), ...(voice ?? {}) }));
+      return {};
+    };
+    const reels = new Reels({ store, record, video: fakeVideo, picture: fakePicture, narrators: SPEECHIFY_NARRATORS, usual: 'imogen' });
+    const writer = async (source) => { asked.push(source.kind); return { ...reelOf(source.kind === 'next' ? 'And then?' : source.notes[0]), general: true }; };
+    const server = createService({ reels, baseUrl: 'https://reels.example', writer, kept: { examples: [], typed: true, every: 2 } });
+    const local = await listening(server);
+    const make = async (body) => {
+      const { id } = await (await tryWith(local, body)).json();
+      await server.written();
+      await reels.idle();
+      await server.saved.settled();
+      return { id, ...(await reels.status(id)) };
+    };
+    const typed = { notes: ['why do cats purr so loudly'] };
+    assert.equal((await make({ ...typed, narrator: 'hugh' })).narrator, 'hugh');
+    assert.equal((await make(typed)).narrator, 'imogen');
+    const wren = await make({ ...typed, narrator: 'wren' });
+    assert.equal(wren.narrator, 'wren');
+    assert.deepEqual(asked, ['notes'], 'written once, for all three');
+    // the reel after one kept is read by whoever read that one, unless the home page's box says who
+    assert.equal((await make({ next: wren.id, notes: ['and then what'] })).narrator, 'wren');
+    assert.equal((await make({ next: wren.id, notes: ['and then what'], narrator: 'imogen' })).narrator, 'imogen');
+    assert.equal(NARRATORS.hugh.voice, 'hugh_32');
   });
 });

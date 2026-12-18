@@ -201,6 +201,40 @@ ${cards.join('\n')}
   </fieldset>`;
 }
 
+/**
+ * Who reads, in the home page's box: a key with their name, the `usual` one's until voice.js puts in who was chosen on
+ * this device, which opens the panel to hear and choose another (voicePanelHtml). Nothing where only Peter reads.
+ */
+export function voiceKeyHtml(narrators = [], usual = 'peter') {
+  const [first] = readers(narrators, usual);
+  return first ? `<button class="mynotes-key mynotes-voice" id="mynotes-voice" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice">${keyIcon(NOTE_KEYS.voice)}<span class="sr-only">Read by </span><span data-reader>${named(first)}</span></button>` : '';
+}
+
+/**
+ * The panel the box's voice key opens: everyone who may read, each a line to choose, with a button to hear them. It is
+ * the same choice as the cards on How it works (narratorsHtml), in the same names, so voice.js wakes whichever of the
+ * two a page has.
+ */
+export function voicePanelHtml(narrators = [], usual = 'peter') {
+  const all = readers(narrators, usual);
+  if (!all.length) return '';
+  const rows = all.map((narrator) => `      <li class="voicing-one">
+        <label><input type="radio" name="narrator" value="${narrator}"${narrator === all[0] ? ' checked' : ''}><span class="voicing-who"><span class="voicing-name">${named(narrator)}</span> <span class="voicing-kind">${NARRATORS[narrator].kind}</span></span></label>
+        <button class="btn btn-teal btn-small" type="button" data-hear="${NARRATORS[narrator].hello}">Hear<span class="sr-only"> ${named(narrator)}</span></button>
+      </li>`);
+  return `<dialog class="comfort voicing" id="voicing" aria-labelledby="voicing-title">
+  <form method="dialog" class="comfort-in">
+    <div class="comfort-head">
+      <h2 id="voicing-title"><span>Voice</span></h2>
+      <button class="btn btn-paper btn-small" value="close">Done</button>
+    </div>
+    <ul class="voicing-list" id="voices" data-usual="${all[0]}" role="radiogroup" aria-labelledby="voicing-title">
+${rows.join('\n')}
+    </ul>
+  </form>
+</dialog>`;
+}
+
 /** The answer to "Can another voice read it?", for the narrators the service offers besides Peter, and who reads unless another is chosen. */
 export const whoReads = (narrators = [], usual = 'peter') => {
   const [first, ...others] = readers(narrators, usual);
@@ -418,6 +452,7 @@ const NOTE_KEYS = {
   clip: ['..XXXXXX..', '.XXXXXXXX.', 'XX......XX', 'XX......XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', '....XX..XX', '....XXXXXX', '.....XXXX.'],
   x: ['XX......XX', 'XXX....XXX', '.XXX..XXX.', '..XXXXXX..', '...XXXX...', '...XXXX...', '..XXXXXX..', '.XXX..XXX.', 'XXX....XXX', 'XX......XX'],
   turn: ['...XXXX..X', '.XXXXXXXXX', '.XX...XXXX', 'XX...XXXXX', 'XX........', 'XX......XX', 'XX......XX', '.XX....XX.', '.XXXXXXXX.', '...XXXX...'],
+  voice: ['....XX....', '...XXX..X.', 'XXXXXX...X', 'XXXXXX.X.X', 'XXXXXX.X.X', 'XXXXXX.X.X', 'XXXXXX.X.X', 'XXXXXX...X', '...XXX..X.', '....XX....'],
   mic: ['...XXXX...', '...XXXX...', '...XXXX...', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX.XXXX.XX', 'XX..XX..XX', 'XXX....XXX', '.XXXXXXXX.', '....XX....', '....XX....', '..XXXXXX..', '..XXXXXX..']
 };
 
@@ -522,6 +557,8 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
  * button, Make it. Enter makes the reel too; Shift and Enter is a new line. Every key is drawn ten pixels wide, half
  * the size of the page's pixel art, with strokes two of them wide (one --u). The three templates are pictures the
  * script puts in it: a PDF's, a link's, and the X.
+ * On the home page who reads is beside its name (`voice`, voiceKeyHtml), in room that was empty: among the keys under the
+ * line, on a phone, it sent Make it down to a row of its own. Beside a reel, the next is read by whoever read that one.
  * The same on every page that has it: `first` is the home page's, where there is no reel before this one and what is
  * written may be as long as a piece of writing. It is hidden until the script wakes it, except with `shown`, where the
  * service writes reels itself (`here`): there the script always wakes it, and sent showing it holds its room from the
@@ -539,12 +576,14 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
  * not at all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo, Maureen). Beside a reel only whoever
  * was sent it sees them (`mynotes-own`, as boot.js says).
  */
-export function notesHtml(first = false, { shown = false, again = ' hidden' } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name])}</button>`;
+  const name = `<h2 class="mynotes-title" id="mynotes-title">${first ? 'Make a reel' : '<span class="mynotes-mine">Ask more about it</span><span class="mynotes-own">Make your own</span>'}</h2>`;
+  const title = first && voice ? `<div class="mynotes-head">${name}${voice}</div>` : name;
   return `<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title"${first ? ' data-first' : ''}${shown ? '' : ' hidden'}>
-  <h2 class="mynotes-title" id="mynotes-title">${first ? 'Make a reel' : '<span class="mynotes-mine">Ask more about it</span><span class="mynotes-own">Make your own</span>'}</h2>
+  ${title}
   <form class="mynotes-add" id="mynotes-add">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
     <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? BOX_ASKS.first : BOX_ASKS.next}"></textarea>
@@ -593,7 +632,7 @@ function art(kind, name, scale, values = {}) {
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
-  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey });
   if (kind === 'peek') return peekHtml(name);
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -813,7 +852,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
+  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)

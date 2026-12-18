@@ -12,7 +12,7 @@ import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, fileGiven, FULL_SAYS, GivenEr
 import { shrinkPicture } from './maker.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { placeHeaders } from './place.js';
-import { readNarrator } from './voice.js';
+import { readerHere, readNarrator } from './voice.js';
 
 /** Where what is in a reel's box is kept (`make` for the home page's). */
 const keyOf = (id) => `pixelreel-notes:${id}`;
@@ -315,11 +315,12 @@ const LANGUAGE = 'pixelreel-language';
  * What to send to make a reel from `notes` (notesOf): the next reel after reel `id`, or with
  * `first`, a first reel from the home page, read by whoever was chosen on this device, in the
  * language chosen last (the service keeps a reel it follows in that reel's own). `data` is the
- * photo or PDF given with them, if there is one: its bytes in base64.
+ * photo or PDF given with them, if there is one: its bytes in base64. A reel that follows another is read by whoever read
+ * that one, unless a `narrator` is named: the home page's box says who reads, so there it is them (readerHere).
  */
-export function noteRequest(id, notes, { first = false, storage = null, data = null } = {}) {
+export function noteRequest(id, notes, { first = false, storage = null, data = null, narrator = null } = {}) {
   const clipped = data ? { file: { data } } : {};
-  if (!first) return { next: id, notes, ...clipped };
+  if (!first) return { next: id, notes, ...clipped, ...(narrator ? { narrator } : {}) };
   let language = null;
   try { language = storage?.getItem(LANGUAGE) || null; } catch { /* nothing kept */ }
   return { notes, ...clipped, ...(language && language !== 'english' ? { language } : {}), ...(storage && readNarrator(storage) ? { narrator: readNarrator(storage) } : {}) };
@@ -831,7 +832,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(follows ? { more: true } : {}) });
     try {
       const data = clip ? await base64Of(clip.file) : null;
-      const asked = follows ? noteRequest(follows.id, notes, { data }) : noteRequest(id, notes, { first, storage, data });
+      const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify(asked) });
       const answer = await res.json().catch(() => ({}));
       if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true });

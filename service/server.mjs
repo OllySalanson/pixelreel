@@ -322,8 +322,8 @@ async function handleTry(req, res, context) {
     if (!chain.length) { sendJson(res, 404, { error: 'That reel has gone, so it cannot be followed.' }); return; }
     source = {
       kind: 'next', follows: source.id, chain, notes: source.notes, ...(source.file ? { file: source.file } : {}),
-      // it carries on in the language it is in, and with whoever read it
-      language: reels.languages.includes(first.language) ? first.language : null, narrator: reels.narrators.includes(first.narrator) ? first.narrator : 'peter'
+      // it carries on in the language it is in, and with whoever read it, unless it is asked for from the home page's box, which says who reads (notes.js)
+      language: reels.languages.includes(first.language) ? first.language : null, narrator: source.narrator ?? (reels.narrators.includes(first.narrator) ? first.narrator : 'peter')
     };
   }
   if (source.kind !== 'reel') from = fromOf(source);
@@ -333,18 +333,19 @@ async function handleTry(req, res, context) {
   // and where it is made from, kept with it and in the day book (madeOf in daybook.mjs): the way it was asked for, and that place
   const made = { way: button ? 'browser button' : 'website', place: source.where.place };
   const caller = callerOf(req, trustProxy);
-  // One of the things to try, or a question somebody typed before that is nobody's own, in English with Peter reading:
+  // One of the things to try, or a question somebody typed before that is nobody's own, in English:
   // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
   // written, drawn or recorded, so it plays at once, and costs nothing: it counts towards neither the visitor's hour
   // nor the day's, and is given when either is used up, which is what the box offers then (FULL_SAYS). The hour is
   // for reels Claude writes: five free ones locked a curious visitor out of every reel for an hour (bug hunt, 12 Dec 2026).
-  // Each is a copy in the store, so they have their own much higher hour (limits.kept, KEPT_PER_HOUR).
+  // Each is a copy in the store, so they have their own much higher hour (limits.kept, KEPT_PER_HOUR). Kept in another
+  // voice than theirs, it is read afresh once, for the cost of the reading, and kept in that voice too (Saved.hand).
   let matched = 0;
   if (oneQuestion(source) && context.saved) {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
     if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
     // none kept for its words, one may be for a question that means the same: what checking cost is counted with the reel made instead
-    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), onCheck: (cents) => { matched += cents; } });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key }); return; }
     limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
   }
@@ -465,8 +466,8 @@ async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy })
 /** What a reel is called on its page until Claude has given it a title. */
 export { WRITING_TITLE };
 
-/** True if what a visitor gave is one note and nothing else, for the usual narrator to read in English: all that a kept reel can answer (saved.mjs). */
-const oneQuestion = (source) => source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language && !source.narrator;
+/** True if what a visitor gave is one note and nothing else, to be read in English: all that a kept reel can answer (saved.mjs). */
+const oneQuestion = (source) => source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language;
 
 /** Pauses Make it right here (Pause, limits.mjs), saying so in the log once a pause, not for every reel turned away in it. */
 function pauseFor({ pause, log }) {

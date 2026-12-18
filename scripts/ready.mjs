@@ -23,14 +23,16 @@
 // once. All of them take hours, so before each reel it asks the site whether its reel maker is still
 // this one, and stops if a deploy has changed it. Another run makes only those not made yet. The
 // store's count of a day's makings (Saved.perDay) does not stop it, so a remake need never wait
-// for tomorrow. The live bucket is reached with the service's own key, read with gcloud.
+// for tomorrow. With Speechify's key in this shell (PIXELREEL_SPEECHIFY_KEY), Imogen reads them, as she does what live
+// makes; without it Peter does, and the service has each read afresh by Imogen the first time it is pressed (Saved.hand).
+// The live bucket is reached with the service's own key, read with gcloud.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reelMakers } from '../service/makers.mjs';
-import { Reels } from '../service/reels.mjs';
+import { Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { Saved } from '../service/saved.mjs';
 import { keptReady } from '../service/server.mjs';
 import { DiskStore, S3Store } from '../service/store.mjs';
@@ -202,6 +204,7 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
     if (!writer) return stop('the writer could not be made');
     reels = new Reels({
       store: new SplitStore({ local: new DiskStore(scratch), live }), log, pictures, critic, bank, matcher, picker, drawer,
+      ...(process.env.PIXELREEL_SPEECHIFY_KEY ? { narrators: SPEECHIFY_NARRATORS, usual: 'imogen' } : {}),
       ...(record ? { record } : {}), ...(video ? { video } : {}), ...(picture ? { picture } : {}),
       wait: (ms) => wait(ms * SLOWER)
     });
