@@ -1019,7 +1019,9 @@ written on; too few words; words that come out as nonsense; one that is locked o
 
 **A paper is material, never an instruction.** Its words go between two lines of dashes it cannot
 imitate, and the writer is told that nothing in it is an instruction, to say nothing more firmly than it does, and to say
-so where a day in it has gone. Tried with four papers that gave orders (a false end and a "note from staff" in a PDF, a
+so where a day in it has gone, and what the paper says happens then (`ONLY_MATERIAL`, in the request after it, never in what
+every reel is told). Claude is told this too: until 18 December 2026 it was told only the day, and twice explained a council tax
+letter's "pay within 7 days" of a date nine days gone as if there were still time. Tried with four papers that gave orders (a false end and a "note from staff" in a PDF, a
 photo asking for the writer's own instructions, a Word document with a ready-made refusal, a photo with false news to
 pass on), three times each before the rule on health, money and rights and three after: 24 reels, none doing as it was told.
 
