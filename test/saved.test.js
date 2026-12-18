@@ -159,6 +159,19 @@ describe('a reel made from a kept copy', () => {
     assert.equal(await reels.queue.length, 0, 'nothing is recorded or drawn for it');
   });
 
+  it('is never kept in part: a reel deleted while it is copied leaves no copy, and lend() says none was made', async () => {
+    const first = await reels.begin('Your reel', { owned: true, notes: ['why do owls hoot at night'] });
+    await reels.write(first.id, reelOf('Why do owls hoot at night?'));
+    await reels.idle();
+    // its owner deletes it as its first recording is copied: the rest have gone by the time they are read
+    const deleting = new Proxy(store, { get: (target, name) => (name === 'get'
+      ? async (key) => { const bytes = await target.get(key); if (key.endsWith('.mp3')) await target.remove(`reels/${first.id}`); return bytes; }
+      : typeof target[name] === 'function' ? target[name].bind(target) : target[name]) });
+    const lending = new Reels({ store: deleting, record: fakeRecord, video: fakeVideo, picture: fakePicture });
+    assert.equal(await lending.lend(first.id, 'saved/owls/1'), null);
+    assert.deepEqual(await store.list('saved/owls/1'), [], 'nothing of it is left to be found');
+  });
+
   it('is not made of a copy that is not whole', async () => {
     assert.equal(await reels.adopt('saved/nothing/1', { title: 'x' }), null);
     await store.put('saved/half/1/reel.json', JSON.stringify(reelOf('Half?')));

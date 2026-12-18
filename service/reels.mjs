@@ -346,6 +346,21 @@ export function taughtOf(taught) {
   return line && line.length <= TAUGHT_MOST ? line : null;
 }
 
+/**
+ * True if `files` (a reel's own files by name, as copied: lend()) hold all it needs to play: its reel.json, its recordings'
+ * manifest, and the recording of every scene. A reel deleted while it was copied leaves some out, as two kept reels on live
+ * were (18 Dec 2026), each with an entry and a few of its recordings.
+ */
+function wholeCopy(files) {
+  try {
+    const { scenes } = reelFromData(JSON.parse(String(files.get('reel.json'))));
+    const clipFor = clipLookup(JSON.parse(String(files.get('audio/manifest.json'))));
+    return scenes.every((scene) => files.has(`audio/${clipFor(scene)?.url}`));
+  } catch {
+    return false;
+  }
+}
+
 export class Reels {
   /**
    * @param {object} options
@@ -656,17 +671,25 @@ export class Reels {
    * it plays (its reel.json, recordings, picture and video) and nothing that is its own (its
    * status, its key, the notes it was made from). Gives what its status says of it, for whoever
    * keeps the copy to hand back to adopt(): { title, scenes, seconds, topic, missing, taught }. Null
-   * if it is not ready.
+   * if it is not ready, or if what was copied would not play whole (a reel deleted while it was copied):
+   * then nothing is left under `to`, so no part copy is ever kept (odd-data hunt S1, 18 Dec 2026).
    */
   async lend(id, to) {
     const status = await this.status(id);
     if (status?.state !== 'ready') return null;
     await this.card(id);   // its picture for a link, drawn now if nobody has asked for it yet
+    const copied = new Map();
     for (const key of await this.store.list(`reels/${id}`)) {
       const name = key.slice(`reels/${id}/`.length);
       if (name === 'status.json' || name === OWNER || name === NOTES || (name === 'video.mp4' && status.video !== 'ready')) continue;
       const bytes = await this.store.get(key);
-      if (bytes) await this.store.put(`${to}/${name}`, bytes);
+      if (!bytes) continue;
+      await this.store.put(`${to}/${name}`, bytes);
+      copied.set(name, bytes);
+    }
+    if (!wholeCopy(copied)) {
+      await this.store.remove(to);
+      return null;
     }
     return { title: status.title, scenes: status.scenes, seconds: status.seconds, ...(status.topic ? { topic: status.topic } : {}), ...(status.missing ? { missing: status.missing } : {}), ...(status.taught ? { taught: status.taught } : {}) };
   }
