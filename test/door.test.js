@@ -22,7 +22,7 @@ import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, OUT_SAYS, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -1017,7 +1017,8 @@ describe('the website with the front door on', () => {
         }
       });
     }
-    it(`closes the panel, signed out, when ${button === 'account-out' ? 'Sign out' : 'Close account'} is done`, async () => {
+    // access hunt F4, 18 Dec 2026: done, the panel closed without a word, so nobody could tell whether their address had gone
+    it(`says so in the panel, signed out, when ${button === 'account-out' ? 'Sign out' : 'Close account'} is done`, async () => {
       const page = accountPage((path) => (path === '/account/in' || path === '/account' ? signedInAnswer(path) : Response.json({ signedIn: false })));
       try {
         startDoor();
@@ -1026,8 +1027,12 @@ describe('the website with the front door on', () => {
         page.fired.length = 0;
         if (button === 'account-close-it') await page.press(button);
         await page.press(button);
-        assert.equal(page.elements.get('account').open, false);
+        assert.equal(page.elements.get('account').open, true, 'open, to say it');
+        assert.equal(page.says.textContent, button === 'account-out' ? 'Signed out.' : 'Account closed. Your email address is deleted.');
+        assert.equal(page.says.textContent, OUT_SAYS[button === 'account-out' ? 'out' : 'close']);
         assert.equal(page.elements.get('account-in').hidden, true);
+        assert.equal(page.elements.get('account-email').hidden, false, 'with the ways to sign in under it');
+        assert.equal(globalThis.document.activeElement, page.elements.get('account-close'), 'the keyboard on Close');
         assert.deepEqual(page.fired, [{ signedIn: false }]);
       } finally {
         page.put();

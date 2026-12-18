@@ -57,6 +57,12 @@ export function notDoneSays(how, { closing = false } = {}) {
   return `${why} ${closing ? 'Your account is still open.' : 'You are still signed in.'}`;
 }
 
+/**
+ * What the account panel says once signing out, or closing the account, is done. It stays open to say it, with the ways to sign
+ * in under it: it closed without a word, and nobody could tell whether their address had gone (access hunt F4, 18 Dec 2026).
+ */
+export const OUT_SAYS = { out: 'Signed out.', close: 'Account closed. Your email address is deleted.' };
+
 /** What the box says when the front door itself could not answer (its database, say). */
 export const DOOR_LOST_SAYS = 'Sorry, that did not work. Try again in a minute.';
 
@@ -322,8 +328,10 @@ export function startDoor() {
       return;
     }
     show('email');
+    says.textContent = OUT_SAYS[path === '/account/close' ? 'close' : 'out'];
+    // the button pressed is gone with the account's part of the panel: the keyboard goes to Close, beside what was said
+    $('account-close').focus();
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
-    dialog.close();
   };
   $('account-out').addEventListener('click', () => out('/account/out'));
   // closing an account asks twice: the first press only turns the button into its yes
