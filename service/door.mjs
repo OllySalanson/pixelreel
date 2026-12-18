@@ -343,7 +343,7 @@ export class Door {
     const body = await this.#body(req);
     if (!body || typeof body !== 'object') { json(res, 400, { error: EMAIL_SAYS.bad }); return; }
     if (path === '/account/email') await this.#email(res, body, caller);
-    else await this.#in(res, body, caller);
+    else await this.#in(req, res, body, caller);
   }
 
   /** Sends a sign-in email, once the robot check is passed and the address is one an account may have. */
@@ -377,8 +377,11 @@ export class Door {
     json(res, 200, { sent: true, to: email.to });
   }
 
-  /** Signs in with a link's code, or the number from its email. */
-  async #in(res, body, caller) {
+  /**
+   * Signs in with a link's code, or the number from its email. A link used already, pressed in a browser signed in to its
+   * own account (the email's link tapped again), says it is signed in, as it is, not that the link has run out.
+   */
+  async #in(req, res, body, caller) {
     let address = null, said = null;
     try {
       if (typeof body.code === 'string') address = await this.signIns.byLink(body.code);
@@ -386,6 +389,10 @@ export class Door {
     } catch (err) {
       if (!(err instanceof AccountError)) throw err;
       said = err.message;   // a number run out, or its tries used up, says so (SignIns.byNumber)
+    }
+    if (!address && typeof body.code === 'string') {
+      const already = await this.who(req);
+      if (already && already.id === body.code.split('.')[0]) { json(res, 200, { signedIn: true, email: already.email }); return; }
     }
     if (!address) { json(res, 422, { error: typeof body.code === 'string' ? EMAIL_SAYS.gone : said ?? EMAIL_SAYS.number }); return; }
     const signed = await this.#signIn(emailOf(address), 'email', caller);

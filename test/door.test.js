@@ -791,6 +791,12 @@ describe('a new reel through the front door', () => {
     const used = await post('/account/in', { email: 'jo@example.org', number }, at);
     assert.deepEqual([used.status, await used.json()], [422, { error: EMAIL_SAYS.numberGone }], 'a number used or run out says so, not that it is wrong');
     assert.equal((await post('/account/in', { code }, at)).status, 422, 'the link went with its number');
+    // the email's link tapped again, in the browser it signed in: it says so, not that the link has run out (time hunt, 18 Dec 2026)
+    const again = await post('/account/in', { code }, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
+    assert.deepEqual([again.status, await again.json()], [200, { signedIn: true, email: 'jo@example.org' }]);
+    assert.equal(again.headers.get('set-cookie'), null, 'and signs nobody in afresh');
+    const others = await post('/account/in', { code: `${code[0] === 'A' ? 'B' : 'A'}${code.slice(1)}` }, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
+    assert.deepEqual([others.status, await others.json()], [422, { error: EMAIL_SAYS.gone }], 'another account\'s link is not taken for this one');
   });
 
   it('counts a signed-in visitor\'s reels against their plan, not their device or connection', async () => {
