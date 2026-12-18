@@ -95,12 +95,28 @@ export function placeList() {
 /** Letters as they are compared when looking for a place: no capitals, no accents. */
 const plain = (words) => words.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** Words as they are compared, a name's and what was typed alike: plain letters, "&" as "and", and one space for each run of anything else. */
+const tidyWords = (words) => plain(words).replaceAll('&', ' and ').replace(/[^a-z]+/g, ' ').trim();
+
+/**
+ * The ways a place may be typed: its name, code and other words, with an apostrophe as a gap ("d ivoire") or as nothing
+ * ("divoire"), and "St" as "Saint" too. What was typed is tidied as they are, so "Trinidad & Tobago", "Guinea-Bissau" and
+ * "Côte d’Ivoire", as the list shows them, find their place: typed, their marks were looked for among names that had lost
+ * theirs, and found nothing (odd-data hunt F5, 18 Dec 2026).
+ */
+function waysOf({ place, name }) {
+  const words = `${name} ${place.replace('-', ' ')} ${ALSO[place] ?? ''}`;
+  const ways = [words.replace(/[’‘'`]/g, ' '), words.replace(/[’‘'`]/g, '')].map(tidyWords);
+  for (const way of [...ways]) if (/(^| )st( |$)/.test(way)) ways.push(way.replace(/(^| )st(?= |$)/g, '$1saint'));
+  return ways;
+}
+
 /** True if a place's name, code or other words have a word starting with what was typed (`typed`), or are it. */
-export function placeMatches({ place, name }, typed) {
-  const looked = plain(typed).trim();
-  if (!looked) return true;
-  const words = plain(`${name} ${place.replace('-', ' ')} ${ALSO[place] ?? ''}`);
-  return words.split(/[^a-z]+/).some((word, i, all) => all.slice(i).join(' ').startsWith(looked));
+export function placeMatches(one, typed) {
+  if (!plain(typed).trim()) return true;
+  const looked = tidyWords(typed);
+  if (!looked) return false;   // marks alone, which no name is
+  return waysOf(one).some((way) => way.split(' ').some((word, i, all) => all.slice(i).join(' ').startsWith(looked)));
 }
 
 /**

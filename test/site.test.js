@@ -699,7 +699,8 @@ describe('making a reel starts on the home page', () => {
     assert.doesNotMatch(/\n\.mynotes \{[^}]*\}/.exec(css)[0], /box-shadow|margin/, 'nor the notes');
     // the line: under the player on a phone, beside it where there is room
     assert.match(css, /\n\.watch-pair > \.mynotes \{ border-top: var\(--u\) solid var\(--frame\); \}\n/);
-    assert.match(css, /@media \(min-width: 62rem\) \{[^@]*\n {2}\.watch-pair > \.mynotes \{ contain: size; border: 0; border-left: var\(--u\) solid var\(--frame\); \}/);
+    assert.match(css, /@media \(min-width: 62rem\) \{[^@]*\n {2}\.watch-pair > \.mynotes \{ contain: size; overflow-y: auto; border: 0; border-left: var\(--u\) solid var\(--frame\); \}/,
+      'as tall as the player, what it holds past its foot scrolling within it, never out through the frame (odd-data hunt F8)');
     assert.doesNotMatch(css, /\.mynotes:first-child/, 'nothing puts the box before a player any more: the home page has it alone');
     // the player as wide as it is alone: its column is the room less 23rem and the 2 of the frame at its left
     assert.match(css, /grid-template-columns: minmax\(0, 1fr\) calc\(23rem - var\(--u\) \* 4\); align-items: stretch;/);
@@ -4192,13 +4193,14 @@ describe('the box', () => {
     // and anything in the box that scrolls has a cream scrollbar, never the browser's grey (round 65, Lee), square and with no
     // arrows where the browser can draw it so, not a rounded pill with a triangle at each end (round 97, Priya), on a track
     // and four times as tall as wide at least, not a loose cream block beside the arrow key (round 150, Lee, a letter pasted in)
-    const bar = '.mynotes-box::-webkit-scrollbar';
+    // and so has the panel beside a player, which scrolls where it holds more than the player is tall (odd-data hunt F8)
+    const bars = (part) => `.mynotes-box::-webkit-scrollbar${part}, .watch-pair > .mynotes::-webkit-scrollbar${part}`;
     for (const rule of [
-      `${bar} { width: calc(var(--u) * 2); background: transparent; }`,
-      `${bar}-track { margin-block: var(--u); background: var(--box-chip-line); }`,   // dusk at night, the tint's line on the morning
-      `${bar}-thumb { min-height: calc(var(--u) * 8); background: var(--box-line); }`,   // cream at night, ink on the morning
-      `${bar}-button { display: none; }`,
-      '@supports not selector(::-webkit-scrollbar) { .mynotes-box { scrollbar-color: var(--box-line) var(--box-chip-line); } }',
+      `${bars('')} { width: calc(var(--u) * 2); background: transparent; }`,
+      `${bars('-track')} { margin-block: var(--u); background: var(--box-chip-line); }`,   // dusk at night, the tint's line on the morning
+      `${bars('-thumb')} { min-height: calc(var(--u) * 8); background: var(--box-line); }`,   // cream at night, ink on the morning
+      `${bars('-button')} { display: none; }`,
+      '@supports not selector(::-webkit-scrollbar) { .mynotes-box, .watch-pair > .mynotes { scrollbar-color: var(--box-line) var(--box-chip-line); } }',
     ]) assert.ok(css.includes(`\n${rule}\n`), rule);
     // given scrollbar-color, a browser that can draw the square one draws its own instead, so it is only for one that cannot
     assert.doesNotMatch(css.replace(/@supports not selector\(::-webkit-scrollbar\) \{[^\n]*\n/g, ''), /\.mynotes-(?:try|box)[^{\n]*\{[^}]*scrollbar-color/);

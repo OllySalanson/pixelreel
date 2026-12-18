@@ -359,6 +359,9 @@ export const addedSays = (kind, name = '') => `${kind === 'picture' ? 'Photo' : 
 /** What the page says when a second photo or document takes the place of the first: a reel is made from one. */
 export const ONE_FILE_SAYS = 'One photo or document for a reel. This one took the place of the first.';
 
+/** What the page says when several were dropped or pasted at once and only the first went in: those `left` out, by name (givenFrom). */
+export const leftOutSays = (left) => `One photo or document for a reel. ${left.length > 1 ? `The other ${left.length} were not added.` : left[0] ? `"${left[0]}" was not added.` : 'The other was not added.'}`;
+
 /**
  * Where this tab keeps what kind of file is in reel `id`'s box ('pdf', 'docx' or 'picture'), never the file: a file cannot be
  * kept across a reload, but the words given with it are, and a reload (a phone does one, back from another app) left
@@ -1062,7 +1065,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // A photo or a PDF, chosen with the paperclip (or taken, on a phone), dropped on the page
   // or pasted into the line: it waits in the box until the reel is made. One at a time:
   // another takes its place. A file of plain writing is its words, so it goes in the line.
-  async function clip(file, { andMake = false } = {}) {
+  async function clip(file, { andMake = false, left = [] } = {}) {
     says.textContent = '';
     let held;
     try {
@@ -1083,7 +1086,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // A second one took the first one's place without a word: a letter's second page, photographed after its first,
       // left the box saying Photo as before, and the reel was made from the second page alone (overnight round 5,
       // someone who makes a reel of every letter and bill). The page says so, as it says a photo is removed.
-      if (second) says.textContent = ONE_FILE_SAYS;
+      // Several dropped or pasted together: the first went in, and the rest are named as not added, never dropped without
+      // a word (odd-data hunt F4, 18 Dec 2026: a letter's second page)
+      if (left.length) says.textContent = leftOutSays(left);
+      else if (second) says.textContent = ONE_FILE_SAYS;
       // and the first is said as it comes, as its X says it went: shown only as a chip, a screen reader heard nothing, and
       // somebody who cannot see it could not tell whether their letter went in (access hunt F5, 18 Dec 2026)
       else says.textContent = addedSays(fileKindOf(held.type), clipped.name);
@@ -1092,6 +1098,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (andMake) makeFrom([], clipped, 'shared');
     } else {
       add(held.words, { andMake });
+      if (left.length) says.textContent = leftOutSays(left);
     }
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
@@ -1109,13 +1116,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const dropped = givenFrom(e.dataTransfer);
     if (!dropped) return;
     e.preventDefault();
-    if (dropped.file) clipOn(dropped.file);
+    if (dropped.file) clipOn(dropped.file, { left: dropped.left });
     else put(dropped.words);
   });
   // pasted into the line: a picture (a screenshot, say) is clipped on, a link alone is shown as one, other words are pasted as words
   box.addEventListener('paste', (e) => {
     const pasted = givenFrom(e.clipboardData, { words: true });
-    if (pasted?.file) { e.preventDefault(); clipOn(pasted.file); return; }
+    if (pasted?.file) { e.preventDefault(); clipOn(pasted.file, { left: pasted.left }); return; }
     if (pasted?.words && loneLink(pasted.words) && !link && !box.value.trim()) { e.preventDefault(); put(pasted.words); return; }
     // the line keeps as much as it holds and drops the rest without a word: so the page says so
     const room = most - box.value.length + (box.selectionEnd - box.selectionStart);
@@ -1146,7 +1153,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const pasted = givenFrom(e.clipboardData, { words: true });
     if (!pasted) return;
     e.preventDefault();
-    if (pasted.file) { clipOn(pasted.file); return; }
+    if (pasted.file) { clipOn(pasted.file, { left: pasted.left }); return; }
     box.focus();
     put(pasted.words);
   });
@@ -1432,7 +1439,12 @@ function showNewest() {
     part.append(...parts);
     return part;
   };
-  if (newest.called) link.append(whole('Your newest reel:'), ' ', whole(`${newest.called} `, mark));
-  else link.append('Your newest reel ', mark);
+  if (newest.called) {
+    // the name kept apart from the words round it (<bdi>): a name in Arabic or Hebrew took the colon over to its own side,
+    // "Your newest reel" then the name then ":" (odd-data hunt, 18 Dec 2026)
+    const name = document.createElement('bdi');
+    name.append(newest.called);
+    link.append(whole('Your newest reel:'), ' ', whole(name, ' ', mark));
+  } else link.append('Your newest reel ', mark);
   line.replaceChildren(link);
 }

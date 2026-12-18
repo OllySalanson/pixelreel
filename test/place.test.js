@@ -99,6 +99,34 @@ describe('where a visitor is', () => {
     assert.deepEqual(found('zzz'), []);
     assert.equal(found('').length, list.length);
   });
+
+  // odd-data hunt F5, 18 Dec 2026: "Trinidad & Tobago", "Guinea-Bissau", "Côte d’Ivoire" and 15 more were not found by the
+  // very name the list shows them under, as what was typed kept its "&", "-" and "’" and the names did not
+  it('finds every place by the name it is shown under, by that name with "and" for "&", and with "Saint" or "St." for "St"', () => {
+    const list = placeList(), found = (typed) => list.filter((one) => placeMatches(one, typed)).map((one) => one.place);
+    for (const { place, name } of list) {
+      assert.ok(found(name).includes(place), name);
+      assert.ok(found(name.replaceAll('&', 'and')).includes(place), name.replaceAll('&', 'and'));
+      assert.ok(found(name.toUpperCase()).includes(place), name.toUpperCase());
+      if (/\bSt\b/.test(name)) {
+        assert.ok(found(name.replace(/\bSt\b/, 'Saint')).includes(place), name.replace(/\bSt\b/, 'Saint'));
+        assert.ok(found(name.replace(/\bSt\b/, 'St.')).includes(place), name.replace(/\bSt\b/, 'St.'));
+      }
+    }
+    const lucia = list.find((one) => one.place === 'LC').name;
+    assert.deepEqual(found('Trinidad and Tobago'), ['TT']);
+    assert.deepEqual(found('Bosnia and Herzegovina'), ['BA']);
+    assert.deepEqual(found('Antigua and Barbuda'), ['AG']);
+    assert.deepEqual(found('Guinea-Bissau'), ['GW']);
+    assert.deepEqual(found('guinea bissau'), ['GW']);
+    assert.deepEqual(found("Cote d'Ivoire"), ['CI'], 'with a plain apostrophe');
+    assert.deepEqual(found('cote divoire'), ['CI'], 'or none');
+    assert.deepEqual(found('Saint Lucia'), ['LC'], lucia);
+    assert.deepEqual(found('St. Lucia'), ['LC']);
+    assert.deepEqual(found('Myanmar (Burma)'), ['MM']);
+    assert.ok(found('sai').includes('LC'), 'part of Saint is the start of St too');
+    assert.deepEqual(found('&&&'), [], 'marks alone find nothing');
+  });
 });
 
 describe('the country in the bar, with the site open in two tabs', () => {
