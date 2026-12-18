@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ABOUT_MAX, backSays, base64Of, canTake, dayEnds, DOCX_TYPE, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, nameOf, PDF_MAX, PICTURE_MAX, refusalSays, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, backSays, base64Of, canTake, dayEnds, DOCX_TYPE, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, refusalSays, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
 import { docx, para } from './word.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
@@ -303,6 +303,21 @@ describe('when new reels come back, said on the visitor\'s own clock', () => {
     assert.equal(backSays(back, { now: Date.parse('2026-12-18T14:00:00Z'), zone: 'Asia/Kolkata' }), 'More from 5:30 am tomorrow.');
     assert.equal(backSays(Date.parse('2027-06-19T00:00:00Z'), { now: Date.parse('2027-06-18T20:00:00Z'), zone: 'Europe/London' }), 'More from 1 am tomorrow.', 'British Summer Time');
     assert.equal(backSays(undefined), '');
+  });
+
+  it('ends an account\'s month at the first midnight of the next, UTC, and says its date', () => {
+    // "That is all your new reels for this month." said nothing of when more come (people hunt, 18 Dec 2026)
+    const at = Date.parse('2026-12-18T10:00:00Z'), back = monthEnds(at);
+    assert.equal(back, Date.parse('2027-01-01T00:00:00Z'));
+    assert.equal(monthEnds(Date.parse('2027-01-31T23:59:59Z')), Date.parse('2027-02-01T00:00:00Z'));
+    assert.equal(monthEnds(back), Date.parse('2027-02-01T00:00:00Z'), 'its midnight is the start of the next month');
+    assert.equal(periodEnds('month', at), back);
+    assert.equal(periodEnds('day', at), dayEnds(at));
+    assert.equal(backSays(back, { now: at, zone: 'Europe/London' }), 'More on 1 January.');
+    assert.equal(backSays(back, { now: at, zone: 'America/New_York' }), 'More from 7 pm on 31 December.', 'New York\'s own time');
+    assert.equal(backSays(back, { now: Date.parse('2026-12-31T12:00:00Z'), zone: 'Europe/London' }), 'More from midnight.', 'the last day of the month');
+    assert.equal(backSays(back, { now: Date.parse('2026-12-30T12:00:00Z'), zone: 'Europe/London' }), 'More on 1 January.', 'the day before it');
+    assert.equal(refusalSays({ error: 'That is all your new reels for this month.', back }, 'Sorry.', { now: at, zone: 'Europe/London' }), 'That is all your new reels for this month. More on 1 January.');
   });
 
   it('adds it to a refusal that says when, and leaves any other as it is', () => {

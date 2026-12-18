@@ -462,7 +462,7 @@ export function startWatching() {
         // the day's reels all made, the visitor's hour used up, or none just now: never a dead end, as the box beside it says too (offerReady)
         if (err.full) sayWithReady(remakeSays, err.message, document, readyHref(err));
         else remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
-        if (err.signUp) door?.signUp();
+        if (err.signUp) door?.signUp(err.message);
         for (const each of remakes) each.disabled = false;
       }
     });

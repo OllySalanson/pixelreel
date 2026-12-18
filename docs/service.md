@@ -2070,7 +2070,11 @@ the visitor to try again in a moment.
 
 The privacy page says what is new (Cloudflare, Google, Resend, the accounts, the counting on the device) only while it
 is on (`privacyDoor` in `service/site.mjs`). The words are labels and buttons only, and none of them differs between
-British and American spelling. `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
+British and American spelling, but for one line in the account panel (`account-says`, `site/js/door.js`): opened by
+the box, it says why and what a free account gives ("Sign in to make more: 5 new reels a month, free.", the number
+always `PIXELREEL_REELS_PLAN_FREE` as set, `Door.page`), as on a phone the panel covers the box's own line; signed in,
+how many are left ("4 new reels left this month.", from `GET /account`). An account's full month says when more come,
+as a full day does (`periodEnds` in `site/js/given.js`). `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
 Cloudflare's test keys, a stand-in Google and the sign-in emails in its log, for walking it in a browser.
 
 **Claude's connector and the browser button keep their own doors.** The connector (`/mcp`) is Claude's: Claude writes

@@ -10,6 +10,31 @@ export const ROBOT_SAYS = { check: 'That did not work. Try again.', unreached: '
 /** What the box says as it opens the account panel: more reels need an account, or the day's free ones are gone. */
 export const SIGN_UP_SAYS = { more: 'Sign in to make more.', one: 'Sign in to make one.' };
 
+/**
+ * What a free account gives, in words for its panel: "5 new reels a month, free." `free` is its plan's allowance as the
+ * service is set (Door.page, service/door.mjs), never a number of the page's own; empty where it has none.
+ */
+export function offerSays(free) {
+  if (!free || !Number.isInteger(free.most) || !['day', 'month'].includes(free.period)) return '';
+  return `${free.most} new reel${free.most === 1 ? '' : 's'} a ${free.period}, free.`;
+}
+
+/**
+ * What the panel says as it opens for somebody signed out: why it opened (`why`, what the box said: SIGN_UP_SAYS) and
+ * what a free account gives (`offer`, offerSays), in one line: on a phone it covers the box, and the box's words with it
+ * (people hunt, 18 Dec 2026). Opened from the menu, only what it gives.
+ */
+export function panelSays(why = '', offer = '') {
+  if (!why || !offer) return why || offer;
+  return `${why.replace(/\.$/, '')}: ${offer}`;
+}
+
+/** What the panel says to somebody signed in: how many new reels are left (GET /account's `left` and `period`); empty for no allowance. */
+export function leftSays(now) {
+  if (!Number.isInteger(now?.left)) return '';
+  return `${now.left} new reel${now.left === 1 ? '' : 's'} left ${now.period === 'day' ? 'today' : 'this month'}.`;
+}
+
 /** What the box says when an account has made all its new reels. */
 export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.', month: 'That is all your new reels for this month.' };
 
@@ -163,13 +188,16 @@ export function startDoor() {
     linkButton.hidden = state !== 'link';
     if (google) google.hidden = state === 'link';
   };
+  // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
+  const offer = dialog.dataset.offer ?? '';
   const signedIn = (email) => {
     who.textContent = email;
     says.textContent = '';
     show('in');
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
+    accountNow().then((now) => { if (now?.signedIn && !inside.hidden) says.textContent = leftSays(now); });
   };
-  const open = ({ state = 'email', said = '' } = {}) => {
+  const open = ({ state = 'email', said = state === 'email' ? offer : '' } = {}) => {
     says.textContent = said;
     // back from Google to this page, at the box on the home page
     if (google) google.href = `/account/google?back=${encodeURIComponent(location.pathname + (location.pathname === '/' ? '#make' : ''))}`;
@@ -182,7 +210,7 @@ export function startDoor() {
   for (const opener of document.querySelectorAll('[data-open="account"]')) {
     opener.addEventListener('click', (e) => {
       e.preventDefault();
-      accountNow().then((now) => { if (now?.signedIn) { who.textContent = now.email; open({ state: 'in' }); } else open(); });
+      accountNow().then((now) => { if (now?.signedIn) { who.textContent = now.email; open({ state: 'in', said: leftSays(now) }); } else open(); });
     });
   }
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
@@ -258,8 +286,8 @@ export function startDoor() {
       if (!checks.has(container)) checks.set(container, new RobotCheck(container, sitekey, 'make'));
       return checks.get(container);
     },
-    /** Opens the account panel, after the box has said why (SIGN_UP_SAYS). */
-    signUp() { open(); }
+    /** Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives. */
+    signUp(why = '') { open({ said: panelSays(why, offer) }); }
   };
   return door;
 }

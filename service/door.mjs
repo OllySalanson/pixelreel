@@ -18,7 +18,7 @@ import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
-import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
 
@@ -146,10 +146,11 @@ export class Door {
   /**
    * What the pages are told (sitePage, service/site.mjs): the robot check's site key, whether Google is offered, and
    * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
-   * box's promise under it says.
+   * box's promise under it says, and a free account's allowance (`free`: { most, period }, or null for none), which the
+   * account panel says it gives.
    */
   get page() {
-    return { sitekey: this.settings.sitekey, google: Boolean(this.google), signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null) };
+    return { sitekey: this.settings.sitekey, google: Boolean(this.google), signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null };
   }
 
   /** The allowance of `account`'s plan: a plan not set is held to a free account's. */
@@ -205,7 +206,7 @@ export class Door {
       const allowance = account ? this.allowanceOf(account) : null;
       if (account && allowance) {
         const taken = await this.accounts.take(account.id, allowance).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
-        if (taken === false) return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, ...(allowance.period === 'day' ? { back: dayEnds(this.now()) } : {}) });
+        if (taken === false) return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back: periodEnds(allowance.period, this.now()) });
         if (taken) admitted.taken = allowance; else account = null;
       }
       if (account) {

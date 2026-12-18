@@ -871,7 +871,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
-      if (err.signUp) door?.signUp();
+      if (err.signUp) door?.signUp(err.message);
       settle();
     }
   }

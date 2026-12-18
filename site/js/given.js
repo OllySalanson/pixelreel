@@ -153,9 +153,21 @@ const DAY_MS = 86_400_000;
 export const dayEnds = (at) => Math.floor(at / DAY_MS) * DAY_MS + DAY_MS;
 
 /**
- * When new reels come back, in words, for a line that says the day's are all made: `back` (dayEnds) as a time on the
- * visitor's own clock (`zone`, their browser's unless given), "midnight", "4 pm" or "11 am tomorrow", so that "for today"
- * never seems to mean a day that is not theirs. Empty for no `back`.
+ * When the month that `at` is in ends, and an account's month of new reels starts again (periodOf, service/accounts.mjs):
+ * the first midnight of the next month in UTC, as dayEnds is of the day.
+ */
+export const monthEnds = (at) => {
+  const day = new Date(at);
+  return Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1);
+};
+
+/** When a `period` ('day' or 'month', as an allowance counts: service/door.mjs) that `at` is in ends. */
+export const periodEnds = (period, at) => (period === 'month' ? monthEnds(at) : dayEnds(at));
+
+/**
+ * When new reels come back, in words, for a line that says the day's (or the month's) are all made: `back` (dayEnds,
+ * monthEnds) as a time on the visitor's own clock (`zone`, their browser's unless given), "midnight", "4 pm", "11 am
+ * tomorrow" or "on 1 January", so that "for today" never seems to mean a day that is not theirs. Empty for no `back`.
  */
 export function backSays(back, { now = Date.now(), zone = undefined } = {}) {
   if (!Number.isFinite(back)) return '';
@@ -164,8 +176,12 @@ export function backSays(back, { now = Date.now(), zone = undefined } = {}) {
   const hour = Number(parts.hour), minute = Number(parts.minute);
   const midnight = hour === 0 && minute === 0;
   const time = midnight ? 'midnight' : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
-  // midnight is the start of tomorrow, and needs no word for it; any other time on the visitor's next day does
-  return `More from ${time}${!midnight && day(back) !== day(now) ? ' tomorrow' : ''}.`;
+  // midnight is the start of the day after the one it ends, and needs no word for it tonight; any other time on the
+  // visitor's next day says tomorrow; past that (a month's end) the date, from its very start only the date
+  const ends = midnight ? day(back - 60_000) : day(back);
+  if (ends === day(now) || (!midnight && ends === day(now + DAY_MS))) return `More from ${time}${ends === day(now) ? '' : ' tomorrow'}.`;
+  const date = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'long' }).format(back);
+  return midnight ? `More on ${date}.` : `More from ${time} on ${date}.`;
 }
 
 /** What a refusal from the service says (its `error`), with when new reels come back where it says (`back`), or `fallback`. */

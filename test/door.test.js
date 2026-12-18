@@ -21,7 +21,7 @@ import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, SIGN_UP_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -706,6 +706,71 @@ describe('the website with the front door on', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { door, values: { here: 'on' } });
     for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
     assert.doesNotMatch(privacy, /there are no accounts/);
+  });
+
+  it('says in the account panel itself why it opened and what a free account gives, as the service is set', () => {
+    // on a phone the panel covered the box and the box's one line of why; nowhere said what an account gives (people hunt, 18 Dec 2026)
+    assert.equal(offerSays({ most: 5, period: 'month' }), '5 new reels a month, free.');
+    assert.equal(offerSays({ most: 1, period: 'day' }), '1 new reel a day, free.');
+    assert.equal(offerSays(null), '', 'no allowance set, so no number said');
+    assert.equal(panelSays(SIGN_UP_SAYS.more, offerSays({ most: 5, period: 'month' })), 'Sign in to make more: 5 new reels a month, free.');
+    assert.equal(panelSays(SIGN_UP_SAYS.one, offerSays({ most: 3, period: 'day' })), 'Sign in to make one: 3 new reels a day, free.');
+    assert.equal(panelSays(SIGN_UP_SAYS.more, ''), SIGN_UP_SAYS.more);
+    assert.equal(panelSays('', '5 new reels a month, free.'), '5 new reels a month, free.', 'opened from the menu');
+    assert.equal(leftSays({ signedIn: true, left: 4, period: 'month' }), '4 new reels left this month.');
+    assert.equal(leftSays({ signedIn: true, left: 1, period: 'day' }), '1 new reel left today.');
+    assert.equal(leftSays({ signedIn: true, left: 0, period: 'month' }), '0 new reels left this month.');
+    assert.equal(leftSays({ signedIn: true, plan: 'free' }), '', 'a plan with no allowance');
+    const panel = (free) => /<dialog class="comfort account" id="account"[^>]*>/.exec(sitePage('home', 'https://reels.example', { door: { ...door, free }, values: { here: 'on' } }))[0];
+    assert.match(panel({ most: 40, period: 'month' }), / data-offer="40 new reels a month, free\."/);
+    assert.doesNotMatch(panel(null), /data-offer/);
+  });
+
+  it('opens its panel from the box with that line, and once signed in says how many are left', async () => {
+    // a page with the panel as the service makes it, and only what startDoor touches
+    const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
+    const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
+    const handlers = new Map();
+    const element = (id) => ({
+      id, hidden: false, textContent: '', value: '', open: false, dataset: {},
+      addEventListener(type, handler) { handlers.set(`${id} ${type}`, handler); },
+      focus() {}, select() {}, showModal() { this.open = true; }, close() { this.open = false; },
+      querySelector: () => element(`${id} button`)
+    });
+    const ids = [...html.matchAll(/ id="(account[a-z-]*)"/g)].map(([, id]) => id);
+    const elements = new Map(ids.map((id) => [id, element(id)]));
+    elements.get('account').dataset.offer = /data-offer="([^"]*)"/.exec(dialogTag)[1];
+    const asked = [];
+    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+    const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    set('document', { documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, querySelectorAll: () => [] });
+    set('location', { hash: '', pathname: '/', search: '' });
+    set('history', { replaceState() {} });
+    set('turnstile', { render: () => 1, reset() {}, execute() {} });
+    set('dispatchEvent', () => true);
+    set('fetch', async (path) => {
+      asked.push(path);
+      if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
+      if (path === '/account') return Response.json({ signedIn: true, email: 'jo@example.org', plan: 'free', left: 4, period: 'month' });
+      return Response.json({}, { status: 404 });
+    });
+    try {
+      const front = startDoor();
+      const says = elements.get('account-says');
+      front.signUp(SIGN_UP_SAYS.more);
+      assert.ok(elements.get('account').open);
+      assert.equal(says.textContent, 'Sign in to make more: 5 new reels a month, free.');
+      await handlers.get('account-number submit')({ preventDefault() {} });
+      await new Promise((done) => setTimeout(done, 10));
+      assert.deepEqual(asked, ['/account/in', '/account']);
+      assert.equal(elements.get('account-who').textContent, 'jo@example.org');
+      assert.equal(says.textContent, '4 new reels left this month.');
+    } finally {
+      for (const [name, was] of Object.entries(kept)) {
+        if (was) Object.defineProperty(globalThis, name, was);
+        else delete globalThis[name];
+      }
+    }
   });
 });
 

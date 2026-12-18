@@ -4,6 +4,7 @@
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
+import { offerSays } from '../site/js/door.js';
 import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
@@ -641,10 +642,13 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
 
 /**
  * The free account panel (door.js), where the front door is on: Continue with Google (where it is offered), or an email
- * with a link and a number; once signed in, who and Sign out. Labels and buttons only. `door` is Door.page (door.mjs).
+ * with a link and a number; once signed in, who and Sign out. Labels and buttons, and one line (account-says) that says
+ * why it opened and what a free account gives (`data-offer`, offerSays, from the plan's allowance as set), or once
+ * signed in how many are left. `door` is Door.page (door.mjs).
  */
 export function accountPanelHtml(door) {
-  return `<dialog class="comfort account" id="account" aria-labelledby="account-title">
+  const offer = offerSays(door.free);
+  return `<dialog class="comfort account" id="account" aria-labelledby="account-title"${offer ? ` data-offer="${escapeHtml(offer)}"` : ''}>
   <div class="comfort-in">
     <div class="comfort-head">
       <h2 id="account-title"><span>Free account</span></h2>
