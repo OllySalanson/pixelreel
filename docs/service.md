@@ -486,7 +486,9 @@ The player in the chat does this, and so does the reel's own page (`/r/<id>`, `s
 it opens the player once `play.json` says `playable`, hands it each line as it comes
 (`takeClips` in `site/js/player.js`), and says "This line is still being recorded" under the
 picture while a scene waits. Save (`site/js/kept.js`) waits for the last
-line (the player's `reelready` event), as a reel kept with lines missing would not play offline.
+line (the player's `reelready` event), as a reel kept with lines missing would not play offline,
+and then for the service worker that opens it offline to be ready (`opensOffline`, a minute at
+most) before it keeps it and says Saved: on a slow phone's first visit that took 22 seconds.
 
 ### While it is made
 
