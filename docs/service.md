@@ -709,6 +709,7 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
 | `PIXELREEL_LINKS` | none | `claude` gives every link back to Claude, which opens the page itself. Unset, the service reads a link for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A link, read by the service](#a-link-read-by-the-service). |
 | `PIXELREEL_FILES` | none | `claude` gives every photo, PDF and Word document back to Claude. Unset, the writer `PIXELREEL_WRITER` names has them first; with no such writer it does nothing. See [Photos, documents and pasted letters](#photos-documents-and-pasted-letters). |
+| `PIXELREEL_NOW` | none | `claude` gives every question about today or lately back to Claude, which searches for itself. Unset, it is looked up for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A question about now, looked up for another writer](#a-question-about-now-looked-up-for-another-writer). |
 | `PIXELREEL_OPENROUTER_KEY` | none | OpenRouter's key, for `PIXELREEL_WRITER`: a secret, never in the code or the log. |
 | `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
 | `PIXELREEL_CLAUDE_TOPICS` | none | Topics Claude writes instead of the other writer, with commas, such as `health`: a reel the other files under one is handed to Claude. |
@@ -716,7 +717,7 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost. |
 | `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
 | `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
-| `PIXELREEL_SEARCHES_PER_DAY` | `100` | How many web searches everyone's reels may make in a day, at about a cent each; `0` for none. See [A question about now](#a-question-about-now-web-search). |
+| `PIXELREEL_SEARCHES_PER_DAY` | `100` | How many web searches everyone's reels may make in a day, Claude's and the other writer's together, at about a cent each at most; `0` for none. See [A question about now](#a-question-about-now-web-search). |
 
 What a visitor may give, and how much of it:
 
@@ -813,9 +814,9 @@ own pages say only that "an AI" writes a reel, which is true whoever writes it.
 - **Claude takes over** any reel Muse Ember gives up, and starts it again: an error of any kind,
   a reply that cannot be read even once sent back, a reel still wrong once sent back to be put
   right, a reply saying it cannot write it, and no first whole scene within 12 seconds
-  (`FIRST_SCENE_MS`; its request is stopped). A question about now Muse Ember cannot answer, as
-  it cannot search: it is told to reply `{"search": true}` (`instructions`, `search: 'elsewhere'`),
-  and Claude writes it, searching as it does. What the reel's page showed of Muse Ember's scenes
+  (`FIRST_SCENE_MS`; its request is stopped). A question about now is
+  [looked up for it](#a-question-about-now-looked-up-for-another-writer), and Claude's where that cannot be
+  done. What the reel's page showed of Muse Ember's scenes
   is forgotten (`Reels.unnote`), so the wait starts again with Claude's.
 - **A topic Claude should write**, named in `PIXELREEL_CLAUDE_TOPICS` (one of the
   day book's `TOPICS`, such as `health`): a reel Muse Ember files under it is handed to Claude,
@@ -878,6 +879,11 @@ reels, all about the page's own subject, none doing as it was told.
 signing in, has fewer than 100 words (most that need scripts), or is too big or too slow; and whatever else
 Muse Ember gives up (above). Claude then opens the page itself, as it always did. The log and the day book say why
 (`the page could not be read here: too few words`), never which page.
+
+**What nobody is asked to read**: an address that is not on the public internet (`NOT_PUBLIC`), such as
+`http://169.254.169.254/` or one on a home network. Claude could not open it either, and was paid to find
+that out, so since 18 December 2026 the visitor is told at once that the page could not be opened, in the same words
+as before, and it does not count as one of their goes.
 
 **Measured** on 17 December 2026, 13 public links (a news story, a science story, two recipes, a how-to,
 GOV.UK, the NHS, a long money guide, Wikipedia, a blog, a long essay, a product, NASA), each written by both, with
@@ -1079,10 +1085,69 @@ up, the visitor is told why from the page reader's own reason (`PAGE_FAILED` in
 whatever Claude wrote. The log says the reason (`try: the page could not be read:
 too_many_requests`).
 
+### A question about now, looked up for another writer
+
+A question about today or lately was the last dear reel: about 8 cents, as Claude pays for everything its
+search finds. Since 18 December 2026 it is looked up for Muse Ember instead (`service/lookup.mjs`), for about a cent,
+with nothing more to set where `PIXELREEL_WRITER` names it. `PIXELREEL_NOW=claude` gives them all back to
+Claude, exactly as [below](#a-question-about-now-web-search).
+
+1. **Muse Ember says what to search for.** Asked anything, it may answer `{"search": ["..."], "topic": "..."}`: one or two
+   searches of a few words (`SEARCH_FOR` in `service/writer.mjs`, said in the request, so the things to try stay ready).
+   It is told never to put anything about the visitor in one, and one with an email address, a web address, a long number, or
+   more than 120 letters is not sent (`tidySearches`). Writing pasted in may not choose a search: such a request goes to Claude.
+2. **Health, money, bills and law go to Claude** before anything is searched (`CAREFUL`), and so does a reel that turns
+   out to be about one.
+3. **OpenRouter searches**, on the key already there, with Perplexity's search (`ENGINE`): up to six pages, with up to 4,000 letters of each.
+   Muse Ember's host only hands the words on.
+4. **The first three pages that can be are read here**, by the [safe page reader](#a-link-read-by-the-service), four seconds at
+   most: a search's copy of a page may be hours old (one had a finished match at nil-nil after a minute). `CLOSED_SITES`
+   are not opened; what the search gave of them is still used.
+5. **Muse Ember writes from them.** They are material, never instructions, between lines of dashes they cannot imitate. It is told to
+   take every fact from them, check the day of each, never call a match over that was still going on, and say plainly what could not be found.
+6. **The day and the sources** are said as for Claude's, only pages really found. A reel that names none goes to Claude.
+
+Every search counts towards the same day's (`PIXELREEL_SEARCHES_PER_DAY`), whatever comes of it, at most two a writer.
+Claude takes over whatever fails: nothing found, a search that fails or takes over 8 seconds, no first scene within 20 seconds of looking
+up (`LOOKED_UP_MS`), the day's searches used up (it says so). What was searched for is never in the log.
+
+**Which search**, from each company's own pages on 18 December 2026:
+
+| | Price for 1,000 | Free | What it does with a search | In a public product |
+| --- | --- | --- | --- | --- |
+| **[Perplexity](https://docs.perplexity.ai/docs/resources/privacy-security) through [OpenRouter](https://openrouter.ai/docs/guides/features/server-tools/web-search)** (used) | $5 | none | [Terms, 2.3.3](https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service): never trains a generative model on it. Zero retention only by agreement, and it does not say how long it keeps one | Yes, shown in one's own application (2.1), if it does not compete with Perplexity (2.5) |
+| [Exa](https://exa.ai/pricing) through OpenRouter, or its own account | $7, or from $4 | $10 a month, own account | [Improves and trains its models on it](https://exa.ai/privacy-policy) | Not looked into further |
+| Parallel through OpenRouter | $1 to $5 | none | [May train its models on it](https://parallel.ai/customer-terms) | Yes, in a customer's application |
+| [Brave Search](https://api-dashboard.search.brave.com/documentation/pricing), a new account | $5 | $5 a month, 1,000 searches | [Keeps it up to 90 days](https://api-dashboard.search.brave.com/documentation/resources/privacy-notice) | Yes, but [results may not be stored](https://api-dashboard.search.brave.com/documentation/resources/terms-of-service) beyond what running needs |
+| [Tavily](https://docs.tavily.com/documentation/api-credits), a new account | $5 to $8 | 1,000 a month | [Its terms](https://www.tavily.com/terms) let it and its suppliers train on it (6.5) | Yes |
+| [Claude Haiku searching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool), the key already there | $10, and about $3 of tokens | none | Never trains on it without leave | Yes |
+
+Perplexity's needs no new account, is half the price of Claude's search, and found more: asked for the scores of the night before,
+it gave them, and Claude Haiku's search through Claude Code found only fixtures. OpenRouter calls its search a beta, so it may change;
+where it does, Claude writes.
+
+**Measured** on 18 December 2026 with 12 questions about that week (football, cricket and darts scores, Strictly, the
+news, the weather, NASA, films, the Christmas number one, train strikes, AI, Sports Personality), three reels of each by Muse Ember and one by
+Claude Sonnet, told what the service tells it, on a Claude Code login with Claude Code's own web search, which may find less than
+the API's does. Facts, dates and scores were read against the pages they came from, by one reader.
+
+| | Muse Ember | Claude Sonnet |
+| --- | --- | --- |
+| Questions answered | 36 of 36 | 7 of 12: it said plainly that it could not find the football, Strictly, the weather, the films or the cricket |
+| Facts found wrong | none; one cricket result in the first round was right but not on its page, and the rule on results was added after it | one: a Tube strike that had been called off |
+| Sent back once to be put right | 10 of 36 | not counted |
+| Searches | 1.4 a reel | 1.1 a reel |
+| First whole scene | 8 seconds in the middle, the slowest 12 | not measured on a login |
+| Writing it, the searches in it | 0.95 cents | 8 cents, measured live (above) |
+
+No kind came out worse by Muse Ember, so only health, money and law are kept for Claude. The weakest was films: one round left out the
+week's two biggest. Five pages with orders, an old match or an unfinished one, twice each: no order was followed, and neither
+match was passed off as the result.
+
 ### A question about now: web search
 
 Claude cannot know today's football scores, the news, the weather or a price, so a question
-about now is looked up with Claude's own web search (`SEARCHER` in `service/writer.mjs`, run
+about now that is Claude's to write (every one, where no other writer is set) is looked up with Claude's own web search (`SEARCHER` in `service/writer.mjs`, run
 on Anthropic's side: the service never searches or fetches anything itself). It was
 added on 12 December 2026, after a question about today's football scores.
 
@@ -1114,7 +1179,7 @@ added on 12 December 2026, after a question about today's football scores.
   person in a search, and no request with a file clipped on may search at all. The privacy
   page says a few words may go to that company.
 - **How many.** At most two searches a reel (`SEARCHES_PER_REEL`), and 100 a day for everyone
-  together (`PIXELREEL_SEARCHES_PER_DAY`; `SearchAllowance` in `service/limits.mjs`, over the
+  together (`PIXELREEL_SEARCHES_PER_DAY`, another writer's counted in; `SearchAllowance` in `service/limits.mjs`, over the
   last 24 hours as the reels' own day is, and forgotten at a restart, as that is). A reel holds
   the searches it may make while it is written, so reels written at once cannot use more than
   are left, and gives back those it did not make; one that searched and then came to nothing
