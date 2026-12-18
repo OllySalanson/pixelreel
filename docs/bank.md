@@ -448,6 +448,26 @@ in their own colours. After any change, look at all of them on one sheet before 
 `--take` goes through the bank's own `list` and `take`, each flag passed by eye, as nothing
 was drawn to be known blind. `test/flags.test.js` holds the bank to what the script makes.
 
+### Icons and maps, made by code
+
+Some pictures are made by code from free icons and public-domain maps, and drawn by nobody
+(18 Dec 2026). Unlike the flags, each is judged as a drawing is, and only those both judges
+pass are taken, each looked at by eye first:
+
+- **Icons** from Fluent Emoji Flat 1.2.6 (Microsoft, under the MIT licence), each matched by
+  hand to a name the bank lacked: each of the bank's pixels is the palette colour most of its
+  patch is, outlined in black. Their `by` is "Fluent Emoji, Microsoft, MIT, by code". Yellow
+  faces and hands were left out, and so was any icon with letters on it or a face in a
+  person's colours (a joker, nesting dolls), as no person and no skin is in the bank.
+- **Maps** of countries and continents, land in green and outlined, from Natural Earth's
+  shapes (public domain) by way of the world-atlas package's 1:50 million shapes, leaving
+  out small islands and far-off territories. Their `by` is "Natural Earth, by code". Borders
+  are drawn as they are on the ground, which some countries dispute.
+
+The code that made them lives outside the repository, with the 3.5 MB of shapes it reads: the
+pictures are kept as they are, and nothing remakes them. `bank/notices.md` holds the flags'
+and the icons' licences in full, as they ask, and the website's credits page names every set.
+
 ### Bringing them home
 
 What the service draws for visitors' reels is kept in the store (`bank/drawn/`), not in the

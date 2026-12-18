@@ -43,6 +43,20 @@ Pixel Reel stands on the shoulders of some generous people.
 The first three are released under the
 [SIL Open Font License](https://openfontlicense.org/).
 
+## The pictures
+
+- **The flags** in the reels are made into pixels by code from
+  [flag-icons](https://github.com/lipis/flag-icons), by Panayiotis Lipiridis, under the MIT
+  licence.
+- **Some of the picture bank's icons** are made into pixels by code from
+  [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), by Microsoft, under the MIT
+  licence.
+- **The maps** of countries and continents are drawn by code from the shapes of
+  [Natural Earth](https://www.naturalearthdata.com/), which are in the public domain.
+
+The licences in full are in the picture bank's
+[notices](https://github.com/OllySalanson/pixelreel/blob/main/bank/notices.md).
+
 ## The code
 
 - **[pixelreel](https://github.com/OllySalanson/pixelreel)** is the player and

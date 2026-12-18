@@ -984,6 +984,22 @@ describe('the bank in this repository', () => {
     for (const wanted of ['message', 'messages', 'Message']) assert.equal(bank.find(wanted)?.name, 'text-message', wanted);
   });
 
+  it('credits every set its pictures were made from by code, with its licence, on the website and in its notices', () => {
+    // drawn by Claude or the player itself, or made from somebody's free work: each such set is named, as its licence asks
+    const SETS = [['flag-icons', 'MIT licence'], ['Fluent Emoji', 'MIT licence'], ['Natural Earth', 'public domain']];
+    const credits = readFileSync(new URL('../site/pages/credits.md', import.meta.url), 'utf8'), notices = readFileSync(new URL('../bank/notices.md', import.meta.url), 'utf8');
+    const items = credits.split('\n- ').map((item) => item.replace(/\s+/g, ' '));
+    for (const by of new Set(pictures.map((picture) => picture.by))) {
+      if (/^Claude|the player's own drawing/.test(by)) continue;
+      const set = SETS.find(([name]) => by.includes(name));
+      assert.ok(set, `"${by}" is a set the credits and notices name`);
+      assert.ok(items.some((item) => item.includes(set[0]) && item.includes(set[1])), `the credits name ${set[0]} with its licence, ${set[1]}`);
+      assert.ok(notices.includes(set[0]), `bank/notices.md names ${set[0]}`);
+    }
+    assert.match(notices, /Copyright \(c\) Microsoft Corporation\.[\s\S]*Permission is hereby granted/, 'with the icons\' licence in full');
+    assert.match(notices, /Copyright \(c\) 2013 Panayiotis Lipiridis[\s\S]*Permission is hereby granted/, 'and the flags\'');
+  });
+
   it('offers whoever writes a reel each place it has drawn, with what it is', () => {
     const drawn = pictures.filter((picture) => picture.group === PLACE_GROUP);
     assert.ok(drawn.length >= 20);
