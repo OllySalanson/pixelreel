@@ -986,7 +986,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   /**
    * As the service stops (main.mjs): waits at most `ms` for the reels being written, then fails those that are not, as no
    * other copy can pick up a reel part written, and gives their visitors their go back. Cloud Run's new copy is awake before the
-   * old one is told to stop, so it never sees them as cut short (bug hunt, 18 Dec 2026). Resolves with how many it failed.
+   * old one is told to stop, and leaves these to it until it has gone (Reels.wake). Resolves with how many it failed.
    */
   server.finish = async (ms) => {
     let timer;

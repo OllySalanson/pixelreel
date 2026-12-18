@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { changedSettings, settingsOf } from '../scripts/deploy.mjs';
+import { main as rollback, numberOf, tooOld } from '../scripts/rollback.mjs';
 import { keptNote, liveCheck, steady } from '../scripts/live-check.mjs';
 import { createService } from '../service/server.mjs';
 import { Reels } from '../service/reels.mjs';
@@ -117,5 +118,63 @@ describe('a request that does not get through', () => {
     const fetch = steady(async () => { asked++; return { ok: false, status: 500 }; }, { gap: 0 });
     assert.equal((await fetch('https://pixelreel.example/mcp')).status, 500);
     assert.equal(asked, 1);
+  });
+});
+
+describe('rolling back', () => {
+  /** Stands in for gcloud: what is serving, the revisions, and every call it was asked. */
+  const gcloud = (serving = 'pixelreel-00183-drw') => {
+    const calls = [];
+    const run = (args) => {
+      calls.push(args.join(' '));
+      if (args[1] === 'services' && args[2] === 'describe') return serving;
+      if (args[1] === 'services' && args[2] === 'update-traffic') { serving = args.find((a) => a.startsWith('--to-revisions='))?.split('=')[1] ?? 'pixelreel-00183-drw'; return ''; }
+      if (args[1] === 'revisions') return 'pixelreel-00183-drw\t2026-12-18T08:51:49Z\npixelreel-00168-lq8\t2026-12-18T01:53:49Z\npixelreel-00167-gwj\t2026-12-18T01:24:00Z';
+      throw new Error(`not expected: ${args.join(' ')}`);
+    };
+    return { run, calls, moved: () => calls.filter((c) => c.includes('update-traffic')) };
+  };
+
+  it('knows a revision too old for the store by its number: one built before pull 678 deletes every typed question\'s kept reel', () => {
+    assert.equal(numberOf('pixelreel-00168-lq8'), 168);
+    assert.equal(numberOf('pixelreel-latest'), null);
+    assert.match(tooOld('pixelreel-00167-gwj'), /before pull 678.*deletes every typed question's kept reel/);
+    assert.match(tooOld('pixelreel-00019-g9r'), /pull 678/);
+    assert.equal(tooOld('pixelreel-00168-lq8'), null, 'the first built after it');
+    assert.equal(tooOld('pixelreel-00183-drw'), null);
+  });
+
+  it('refuses to send traffic to a revision too old, unless forced', () => {
+    const cloud = gcloud(), said = [];
+    assert.equal(rollback(['pixelreel-00167-gwj'], { run: cloud.run, out: (line) => said.push(line) }), 1);
+    assert.deepEqual(cloud.moved(), [], 'the traffic stays where it was');
+    assert.match(said[0], /^Not sending traffic to pixelreel-00167-gwj: it was built before pull 678/);
+    assert.match(said[1], /--force sends it there all the same: the store keeps what it deletes for 7 days/);
+    assert.equal(rollback(['pixelreel-00167-gwj', '--force'], { run: cloud.run, out: (line) => said.push(line) }), 0);
+    assert.deepEqual(cloud.moved(), ['run services update-traffic pixelreel --to-revisions=pixelreel-00167-gwj=100 --region=europe-west1 --quiet']);
+  });
+
+  it('sends traffic to a revision new enough, and back to the newest once it is put right', () => {
+    const cloud = gcloud(), said = [];
+    assert.equal(rollback(['pixelreel-00168-lq8'], { run: cloud.run, out: (line) => said.push(line) }), 0);
+    assert.deepEqual(said, ['Live traffic is on pixelreel-00168-lq8.', 'A deploy now gets no traffic until it is sent there: once main is put right, npm run deploy, then npm run rollback -- --latest.']);
+    assert.equal(rollback(['--latest'], { run: cloud.run, out: (line) => said.push(line) }), 0);
+    assert.equal(cloud.moved()[1], 'run services update-traffic pixelreel --to-latest --region=europe-west1 --quiet');
+  });
+
+  it('lists the latest revisions, marking the one serving and those too old', () => {
+    const cloud = gcloud(), said = [];
+    assert.equal(rollback([], { run: cloud.run, out: (line) => said.push(line) }), 0);
+    assert.equal(said[0], 'pixelreel-00183-drw  2026-12-18T08:51:49Z  serving now');
+    assert.equal(said[1], 'pixelreel-00168-lq8  2026-12-18T01:53:49Z');
+    assert.match(said[2], /^pixelreel-00167-gwj {2}2026-12-18T01:24:00Z {2}TOO OLD: it was built before pull 678/);
+    assert.deepEqual(cloud.moved(), []);
+  });
+
+  it('refuses what is not a revision\'s name, and moves nothing', () => {
+    const cloud = gcloud(), said = [];
+    assert.equal(rollback(['00167'], { run: cloud.run, out: (line) => said.push(line) }), 2);
+    assert.equal(rollback(['pixelreel-00168-lq8', '--latest'], { run: cloud.run, out: (line) => said.push(line) }), 2);
+    assert.deepEqual(cloud.moved(), []);
   });
 });

@@ -79,7 +79,8 @@ npm run service
 | `PIXELREEL_READY` | off (`1` in the image) | `1` has the service keep the reel of a typed question that is nobody's own for the next to ask it, and say at each start which of the home page's things to try are out of date. Those are made on a Claude Code login with `npm run ready -- make`, never by the service; a kept one is handed out whether this is set or not. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
 It records a few reels side by side ([A rush of visitors](#a-rush-of-visitors)), and carries on
-with any waiting after a restart. Stopping it (Ctrl+C) finishes the jobs in hand first. To put it online, see [deploy.md](deploy.md).
+with any waiting after a restart, 30 seconds after it starts, as a deploy wakes it while the copy
+before is still making them ([deploy.md](deploy.md)). Stopping it (Ctrl+C) finishes the jobs in hand first. To put it online, see [deploy.md](deploy.md).
 
 **Peter is kept ready.** Starting Python and loading the voice model takes longer than
 speaking several lines, so the service does it once, as soon as it starts
@@ -812,7 +813,9 @@ takes a new one only where it is sooner, so what it says never goes back up; onc
 out it says "Not long now." until the reel can be played (`steadyReady` in `site/js/reels.js`).
 How far the writing has got is kept in memory only (`Reels.note`).
 A reel that was still being written when the service restarted is marked `failed`, since
-nothing would ever finish it.
+nothing would ever finish it: by the copy that was writing it, if it is told to stop (it waits
+8 seconds for it, then gives its visitor their go back), else by the next, once that copy has
+surely gone (`Reels.wake`).
 
 Once it is written, `play.json` also says what its end shows under its last picture (`endOf`
 in `site/js/reels.js`, written by `fitEnd` in `site/js/player.js`), in place of "That is your

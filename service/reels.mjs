@@ -121,6 +121,14 @@ const MADE_CLIP = /^[0-9a-f]{16}\.mp3$/;
 /** What a reel's page says when the service stopped while it was being written: no other copy can pick that up. */
 export const RESTARTED_SAYS = 'Pixel Reel was restarted while it was being written. Make it again.';
 
+/**
+ * How long a copy that has just woken leaves the reels the store says are being made to whoever is making them (Reels.wake):
+ * a deploy wakes the new copy before the one it replaces is told to stop, which then has ten seconds to finish (Cloud Run).
+ * Picked up at once, a reel the old copy was still writing was failed under it, its visitor's go kept, and one it was
+ * recording was recorded twice, by both copies side by side (bug hunt, 18 Dec 2026).
+ */
+export const HANDOVER_MS = 30_000;
+
 /** Too many jobs are waiting: the reel is not made, and the person should try again soon. */
 export class BusyError extends Error {
   constructor() {
@@ -379,6 +387,7 @@ export class Reels {
     this.drafts = new Map();  // and the pictures of its scenes written whole so far: sketch()
     this.checks = new Map();  // and what the fact check says of each whose words are written: checkFacts()
     this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
+    this.waking = null;       // ends the wait before what a copy before left is picked up: wake()
     // the visitors' reels begun here and still being written, with who is to read each: each will want a voice, so they count
     // towards full() as those already waiting for one do (launch crowd, 18 Dec 2026: 80 let in at once, 77 waiting)
     this.writing = new Map();
@@ -1188,11 +1197,30 @@ export class Reels {
   }
 
   /**
+   * As the service wakes: picks up what a copy before it left in the store (resume), `after` ms on, once that copy has surely
+   * gone. Until then a reel the store says is being written, recorded or drawn is that copy's: a deploy wakes this one first,
+   * and the one it replaces goes on writing and recording until it has stopped, failing itself what it cannot finish and giving
+   * its visitor their go back (server.finish). After a crash, the reels it was making wait that long more. `after` may be a
+   * promise instead, for the tests: the old copy has gone once it resolves. Resolves with what resume() gives, or null if this
+   * copy was told to stop first, which leaves the reels to the next.
+   */
+  async wake(after = HANDOVER_MS) {
+    let timer;
+    await Promise.race([
+      typeof after === 'number' ? new Promise((ok) => { timer = setTimeout(ok, after); }) : after,
+      new Promise((ok) => { this.waking = ok; })   // stop() ends the wait
+    ]);
+    clearTimeout(timer);
+    this.waking = null;
+    return this.stopped ? null : this.resume();
+  }
+
+  /**
    * After a restart: queues again every job that was waiting or under way. A reel that was
-   * still being written cannot be picked up, so whoever is waiting on it is told. The service
-   * answers while this runs, so a reel begun since it started is its own, and left alone, as is
-   * one it picked up before: it runs again once the copy it replaced has gone (main.mjs, HANDOVER_MS).
-   * Returns how many jobs it queued again and how many reels it failed, for the log.
+   * still being written cannot be picked up, so whoever is waiting on it is told. Only once the
+   * copy that was making them has gone (wake): before, this would fail a reel it is still writing,
+   * and record twice one it is recording. A reel begun here, or picked up before, is this copy's
+   * own, and left alone. Returns how many jobs it queued again and how many reels it failed, for the log.
    */
   async resume() {
     let queued = 0, failed = 0;
@@ -1215,6 +1243,7 @@ export class Reels {
   /** Starts no more jobs: resolves once those in hand are done. resume() picks up the rest on the next start. */
   async stop() {
     this.stopped = true;
+    this.waking?.();
     for (const job of this.queue) job.end();
     this.queue = [];
     await Promise.all([...this.active].map((job) => job.over));
@@ -1348,7 +1377,8 @@ export class Reels {
    * each only a file of what plays already.
    */
   enqueue(job) {
-    if (this.stopped || this.queue.some((j) => j.id === job.id && j.kind === job.kind)) return;
+    // one waiting or in hand already is never done twice at once
+    if (this.stopped || [...this.queue, ...this.active].some((j) => j.id === job.id && j.kind === job.kind)) return;
     const rank = (j) => (j.kind === 'voice' ? (j.quiet ? 2 : 0) : j.asked ? 1 : 3);
     job.over ??= new Promise((ok) => { job.end = ok; });   // once it is done, or will not be
     const before = this.queue.findIndex((j) => rank(j) > rank(job));
