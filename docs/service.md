@@ -2083,12 +2083,17 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
 The account record (Firestore's default database, europe-west1, `accounts/<id>`) is the email address, the plan
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
 emails are `days/<YYYY-MM-DD>`. Sign-in emails go through Resend and come first on its free 100 a day: other email
-may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails and make 20 accounts a day.
+may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails and make 20 accounts a day. Each sign-in
+email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
+a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
+line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`).
 
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
-as somebody without one; the day's money that cannot be read is counted from nought against a quarter of the stop and
-the pot, read again every 30 seconds, and what could not be added is added once it can; Cloudflare out of reach asks
-the visitor to try again in a moment.
+as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's
+money that cannot be read is counted from nought against a quarter of the stop and the pot, read again every 30 seconds,
+and what could not be added is added once it can; Cloudflare out of reach from the service asks the visitor to try again
+in a moment, and out of reach from the page (a filter that blocks it) still gives a kept reel, and offers the ready ones
+for a new reel (`ROBOT_SAYS.blocked`).
 
 The privacy page says what is new (Cloudflare, Google, Resend, the accounts, the counting on the device) only while it
 is on (`privacyDoor` in `service/site.mjs`), and no page or reel says there are no accounts, or nothing to sign up for
