@@ -105,6 +105,17 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
   the lists of names have the thing, it goes by the name they give it ("power pylons" and
   "transmission tower" are both `pylon`), so the picture drawn for it is found by every
   word the lists have for it from then on.
+- **A general picture where the reel means one of its kinds** (18 Dec 2026): before it is
+  looked up, a thing named by a general picture is shown as the kind the reel means, free,
+  with no Claude asked. Its label decides first, where that is a picture whose name or words
+  hold the general one (a `planet` labelled "Earth" is `earth`, found by "planet earth");
+  otherwise what the reel is about, where its title or first scene names the rest of one
+  kind's name, that word is a thing of its own, and no other such kind is named as often (a
+  `ball` in "How cricket is scored" is `cricket-ball`, sent as one too, but a `dog` in hot
+  weather is never a `hot-dog`). People, a label that names some other picture, and a
+  picture the reel drew itself are left alone. The service's log says what gave way ("the
+  kind the reel means, not a general picture: planet as earth"). A label naming a picture
+  that is no kind of the thing changes nothing: "Lift" under a plane is the force, not a lift.
 
 `get_reel` hands a reel back without these pictures, as it was written, so a reel that is
 changed and sent again gets them afresh.

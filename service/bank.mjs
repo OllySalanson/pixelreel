@@ -567,6 +567,71 @@ const asLabel = (name) => { const words = name.replace(/-/g, ' '); return words[
 const stagesOf = (raw) => (Array.isArray(raw?.scenes) ? raw.scenes : []).map((scene) => scene?.picture).filter((p) => p?.type === 'stage')
   .map((p) => ({ things: Array.isArray(p.things) ? p.things : [], moves: Array.isArray(p.moves) ? p.moves : [] }));
 
+/** The plain words of a text: "Cricket balls!" is cricket, balls. */
+const wordsIn = (text) => plain(text).split(' ').filter(Boolean);
+
+/** How often `want` (plain words) comes in `words`, in a row, each word as one of a thing or several and spelled either way. */
+const timesIn = (words, want) => (want.length ? words.filter((_, i) => want.every((word, j) => i + j < words.length && sameWord(words[i + j], word))).length : 0);
+
+/** What a reel says, as plain words: its title, and each scene's title, caption, words and title picture; with `first`, only its title and first scene, which say what it is about. */
+const reelWords = (raw, { first = false } = {}) => {
+  const scenes = Array.isArray(raw?.scenes) ? raw.scenes : [];
+  return wordsIn([raw?.title, ...(first ? scenes.slice(0, 1) : scenes).flatMap((scene) => [scene?.title, scene?.caption, scene?.say, scene?.picture?.text, scene?.picture?.sub])]
+    .filter((text) => typeof text === 'string').join(' '));
+};
+
+/** Whether a name is somebody, who is never a picture of anything else. */
+const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name);
+
+/**
+ * Finds, for a thing a reel names by a general picture, the more exact one it means (18 Dec
+ * 2026): a writer may name `planet` for the Earth, or `ball` in a reel on cricket, and the
+ * picture then shows the wrong kind of thing, a ringed planet labelled "Earth" or a football
+ * bowled at a batter, while the words teach the right one. `kindOf(value, label)` is the name
+ * of the picture of one of the general one's own kinds the reel names, or null:
+ *   by the thing's label, when that is a picture whose name or words hold the general one
+ *     ("Earth" is the bank's earth, found by "planet earth"), or
+ *   by what the reel is about, when the thing's label names no other picture, its title or
+ *     first scene names the rest of one kind's name ("cricket", with ball, is cricket-ball),
+ *     that word is a thing of its own (so "hot" never makes a dog a hot dog), and the reel
+ *     names no other such kind as often.
+ * Free and sure, so no Claude is asked. A person is never made another kind of thing, nor is
+ * a picture the reel brought itself. `own` is the reel's own drawings, as it gave them.
+ */
+function kinds(raw, bank, own) {
+  const known = new Map((bank.things?.() ?? []).map((thing) => [thing.name, thing.words ?? []]));
+  const names = [...new Set([...known.keys(), ...Object.keys(THINGS), ...Object.keys(ICONS)])].filter((name) => !somebody(name));
+  const about = reelWords(raw, { first: true }), said = reelWords(raw);
+  /** The picture a name as written is, the player's own or the bank's, or null. */
+  const pictureOf = (text) => (typeof text === 'string' ? builtInFor(text, bank) ?? bank.find(text)?.name ?? null : null);
+  /** Whether a word is a thing of its own, by a picture or the lists: "cricket" is, "hot" is not. */
+  const aThing = (text) => Boolean(pictureOf(text) ?? bank.named?.(text));
+  /** Whether picture `name` is a kind of picture `general`: its name or one of its words holds every word of the general one's. */
+  const kindIs = (name, general) => [name.replace(/-/g, ' '), ...(known.get(name) ?? [])].some((called) => timesIn(wordsIn(called), wordsIn(general.replace(/-/g, ' '))) > 0);
+  const byTopic = new Map();
+  /** The one kind of `general` (named "<what>-<general>") the reel is about, or null. */
+  const topicKind = (general) => {
+    if (byTopic.has(general)) return byTopic.get(general);
+    const named = names.filter((name) => name.endsWith(`-${general}`))
+      .map((name) => ({ name, what: name.slice(0, -general.length - 1).replace(/-/g, ' ') }))
+      .filter(({ what }) => timesIn(about, wordsIn(what)) > 0 && aThing(what))
+      .map((kind) => ({ ...kind, times: timesIn(said, wordsIn(kind.what)) }))
+      .sort((a, b) => b.times - a.times);
+    const kind = named.length && (named.length === 1 || named[0].times > named[1].times) ? named[0].name : null;
+    byTopic.set(general, kind);
+    return kind;
+  };
+  return (value, label) => {
+    // a picture the bank handed the reel before (fill once more, after the critic) is still the bank's, and may give way
+    if (typeof value !== 'string' || (Object.hasOwn(own, value) && JSON.stringify(own[value]?.rows) !== JSON.stringify(bank.find(value)?.rows))) return null;
+    const general = pictureOf(value);
+    if (!general || somebody(general)) return null;
+    const labelled = pictureOf(label);
+    if (labelled && labelled !== general && !somebody(labelled) && kindIs(labelled, general)) return labelled;
+    return labelled && labelled !== general ? null : topicKind(general);
+  };
+}
+
 /** The place a stage falls back on when the one it names is nowhere: the plain dark blue, which is honest, as a card is. */
 export const NO_PLACE = 'plain';
 
@@ -606,7 +671,7 @@ export function placesFilled(given, bank) {
 
 /**
  * Hands a reel (reel.json, parsed) the pictures its stages name that the player does not draw
- * itself: { raw, found, missing, unplaced }.
+ * itself: { raw, found, missing, unplaced, narrowed }.
  *   raw       the reel with "drawings" for every such name, each name written as the bank
  *             writes it ("Honey jars" is honey-jar). The reel given is not changed.
  *   found     the names `bank` had a picture for, places among them
@@ -614,15 +679,18 @@ export function placesFilled(given, bank) {
  *             label that says what it is, until it is drawn (withPictures)
  *   unplaced  the places a stage named that neither the player nor the bank has: each stage
  *             in one is in NO_PLACE instead, as the bank never draws a place while a reel waits
+ *   narrowed  each general name that gave way to the kind the reel means, as "planet as earth" (kinds)
  * A name the reel brings a drawing for is the reel's own business, and a name that is not a
  * plain name is left as it is, for the checks to answer. `matched` (a Map, match.mjs) names, for
  * a name nobody has a picture of, a picture of the same thing under another name: the thing
  * is that picture instead, keeping its own label, and is not missing. `standIns` (a Map,
  * match.mjs) names, for one, a picture fair enough to stand in for it: the thing is that
  * picture, with a label that says what it is, as its card had, and is not missing either.
+ * A thing named by a general picture where the reel means one of its kinds is that kind
+ * (kinds): "planet" labelled "Earth" is the Earth, and "ball" in a reel on cricket a cricket ball.
  */
 export function fill(given, bank, { matched = null, standIns = null } = {}) {
-  if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [] };
+  if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [], narrowed: [] };
   const { raw, found, unplaced } = placesFilled(given, bank);
   const drawings = { ...(raw.drawings ?? {}) }, missing = [], cards = new Map();
   let stood = null;   // the name the picture last named stands in for, if it does
@@ -653,9 +721,15 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
     }
     return name;
   };
+  const brought = given.drawings !== null && typeof given.drawings === 'object' && !Array.isArray(given.drawings) ? given.drawings : {};
+  const kindOf = kinds(raw, bank, brought), narrowed = [];
+  const noted = (value, kind) => { const said = `${value} as ${kind}`; if (!narrowed.includes(said)) narrowed.push(said); return kind; };
   for (const { things, moves } of stagesOf(raw)) {
+    const gaveWay = new Map();   // in this stage, a general name a thing gave way to its kind: a move of it sends that kind too
     for (const thing of things) {
       if (thing === null || typeof thing !== 'object' || thing.rows !== undefined) continue;
+      const kind = kindOf(thing.is, thing.label);
+      if (kind) { gaveWay.set(thing.is, kind); thing.is = noted(thing.is, kind); }
       thing.is = named(thing.is);
       // a card says nothing by itself: its label does; nor does a picture standing in for a thing say which thing
       const says = stood ?? (missing.includes(thing.is) ? thing.is : null);
@@ -665,11 +739,14 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
       if (move === null || typeof move !== 'object' || move.what === undefined) continue;
       // rain, snow and confetti fall as the weather does, drawn by the stage itself: no picture is wanted for them
       if (move.do === 'fall' && weatherOf(move.what)) move.what = weatherOf(move.what);
-      else move.what = named(move.what);
+      else {
+        const kind = gaveWay.get(move.what) ?? kindOf(move.what);
+        move.what = named(kind ? noted(move.what, kind) : move.what);
+      }
     }
   }
   if (found.length || missing.length) raw.drawings = drawings;
-  return { raw, found, missing, unplaced };
+  return { raw, found, missing, unplaced, narrowed };
 }
 
 /** The names in a reel (reel.json, parsed) that still have the plain card for a picture (fill): nobody drew them. */

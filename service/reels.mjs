@@ -472,6 +472,7 @@ export class Reels {
     const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic });
     await this.want(pictured);
     if (unplaced.length) this.log(`${status.id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
+    if (pictured.narrowed?.length) this.log(`${status.id}: the kind the reel means, not a general picture: ${pictured.narrowed.join(', ')}`);
     await this.save(status);
     if (laid.length) this.log(`${status.id}: laid out by the service: ${layoutInShort(laid)}`);
     const key = owned ? await this.keyFor(status.id) : null;
@@ -492,7 +493,8 @@ export class Reels {
    * in for ("wyvern" as the dragon) is that picture under its own label, and is in `stoodIn`
    * ({ name: picture }) instead (matched()). Nothing is drawn while a visitor waits: `drawing`
    * is null, and every name in `missing`, `stoodIn` and `unplaced` goes on the list of pictures
-   * wanted once the reel is taken (want()).
+   * wanted once the reel is taken (want()). `narrowed` says each general name that gave way to
+   * the kind the reel means ("planet as earth", fill in bank.mjs).
    *
    * Only where the service has a drawer (PIXELREEL_DRAW=1, as before 16 Dec 2026) does no
    * picture stand in, and `drawing` say which names will be drawn while the reel is recorded, as
@@ -503,19 +505,20 @@ export class Reels {
    * letters across, for the drawer to keep to (roomFor in layout.mjs).
    */
   async pictured(raw) {
-    if (!this.bank || this.pictures === 'cards') return { raw, missing: [], unplaced: [], stoodIn: {}, drawing: null };
-    let { raw: filled, missing, unplaced = [] } = await this.bank.fill(raw);
+    if (!this.bank || this.pictures === 'cards') return { raw, missing: [], unplaced: [], narrowed: [], stoodIn: {}, drawing: null };
+    let { raw: filled, missing, unplaced = [], narrowed = [] } = await this.bank.fill(raw);
     const looked = missing.length ? await this.matched(filled, missing) : null;
     const lacked = missing, matched = looked?.pairs ?? new Map(), standIns = this.drawer ? new Map() : looked?.standIns ?? new Map();
-    if (matched.size || standIns.size) ({ raw: filled, missing, unplaced = [] } = await this.bank.fill(raw, { matched, standIns }));
+    if (matched.size || standIns.size) ({ raw: filled, missing, unplaced = [], narrowed = [] } = await this.bank.fill(raw, { matched, standIns }));
     const stoodIn = Object.fromEntries([...standIns].filter(([name]) => lacked.includes(name) && !missing.includes(name)));
     const names = this.drawer ? missing.slice(0, DRAW.most) : [];
-    if (!names.length) return { raw: filled, missing, unplaced, stoodIn, drawing: null };
+    if (!names.length) return { raw: filled, missing, unplaced, narrowed, stoodIn, drawing: null };
     const more = missing.slice(DRAW.most), room = roomFor(filled, missing);
     return {
       raw: filled,
       missing,
       unplaced,
+      narrowed,
       stoodIn,
       drawing: { names, ...(more.length ? { more } : {}), ...(Object.keys(room).length ? { room } : {}) }
     };
@@ -763,6 +766,7 @@ export class Reels {
     // a slip in where things stand is mended here, rather than the whole reel written again (layout.mjs)
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
     if (unplaced.length) this.log(`${id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
+    if (pictured.narrowed?.length) this.log(`${id}: the kind the reel means, not a general picture: ${pictured.narrowed.join(', ')}`);
     const raw = checked ? withChecked(laid, checked, this.languages.includes(language) ? language : 'english') : laid;
     if (steps.length) this.log(`${id}: laid out by the service: ${layoutInShort(steps)}`);
     const reel = this.check(raw);
