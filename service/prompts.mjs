@@ -10,6 +10,15 @@
  */
 export const QUESTION = 'A question, or how something works: the first scene is the answer, from its first word, never the question said back or word of what the reel will do ("Here\'s the answer"), and no later scene says that answer, or its number, again. Then say why, one step a scene, each step making the next one happen ("because", "so"), until someone who knew nothing could tell a friend how it works. Make the hardest step easy to see with one everyday thing they have seen or felt that works the same way, told inside that step in words of its own, not as a scene of its own that starts "It is like". End on what follows from it (something surprising it explains, where else they have met it, or what they can now do), not on the answer said again. Say only what is well known and you are sure of. Where you are not sure which way round a thing goes, or of a detail, a name or a number, say it more simply or leave it out: one true cause told well is better than three.';
 
+/**
+ * What a reel about somebody's own case may never do: promise how it will turn out. Asked "is this legal?" of a landlord's letter,
+ * or "will I lose my job?" of an expired residence card, the writer opened on a promise ("You won't be on the street next week",
+ * "Your job is not lost"), as the first scene is the answer (QUESTION), and the fact check passed both: a lodger can be asked to
+ * leave with no court, and somebody whose permission has ended can lose their job (people hunt F1, 18 Dec 2026). Part of what
+ * makes a good reel, wherever the stage is told of (formatGuide).
+ */
+export const OWN_CASE = 'About somebody\'s own case (their job, home, health, money or right to stay), never promise how it will turn out, not even in the first scene: nobody can know that from a question or a letter, and somebody it is not true for may act on it. Not "Your job is safe" or "You won\'t be on the street", but what usually happens, what it depends on (such as which kind of renter they are) and who can tell them for sure. Never tell a rule as true for everybody where it depends on their kind of case. Say it calmly and kindly: they may be frightened.';
+
 /** What goes into a reel, by what the person hands over. Each is one line of the guide. */
 export const WHAT_TO_PUT_IN = {
   letter: 'A letter, bill or form: who it is from and what it is about; what the person has to do, if anything; by when; what happens if they do not; and who to ring. Use its real amounts and dates.',

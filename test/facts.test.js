@@ -62,6 +62,24 @@ describe('the fact check', () => {
     assert.doesNotMatch(words(last), /Salt comes from rocks"\./, 'and only of the lines questioned');
   });
 
+  // people hunt F1, 18 Dec 2026: "Your job is not lost" and "You won't be on the street next week" passed the fact check, which
+  // judged facts, not promises
+  it('questions and mends a promise of how the viewer\'s own case will turn out, from what everybody knows or from a source', async () => {
+    const told = async (given) => {
+      const client = fakeClient([reply({ lines: [] }), reply({ lines: [] })]);
+      await createFactCheck({ client })(salty(), { id: 'r1', asked: 'Will I lose my job?', given });
+      return client.asked.map((params) => params.system[0].text);
+    };
+    const [finder, mender] = await told(null);
+    assert.match(finder, /- a promise about how the viewer's own case will turn out \("your job is not lost", "you won't be on the street"\), or a rule told as true for everybody where it depends on their kind of case \(a tenancy, a visa, a benefit, an illness\): "false"/);
+    assert.match(mender, /But where a line is about the viewer's own case \(their job, home, health, money or right to stay\), mend any promise of how it will turn out/);
+    const [sourceFinder, sourceMender] = await told({ content: 'A letter from the landlord: leave in two weeks.' });
+    assert.match(sourceFinder, /^You check pixel reels against what they were made from/);
+    assert.match(sourceFinder, /- it promises how the reader's own case will turn out \("you won't lose the flat", "you'll be fine"\), which no source can\./);
+    assert.match(sourceFinder, /a word of comfort that promises nothing/, 'comfort is left alone only where it promises nothing');
+    assert.match(sourceMender, /Mend a line that promises how the reader's own case will turn out \("you won't lose the flat"\), which no source can/);
+  });
+
   it('counts what it cost against the day\'s money, for its reel, a reply nobody could read too', async () => {
     const spent = [];
     const spend = (cents, about) => { spent.push({ cents, ...about }); };

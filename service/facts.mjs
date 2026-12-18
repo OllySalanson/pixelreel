@@ -28,7 +28,8 @@ Take every sentence in turn, and every claim inside it: the small ones in passin
 - what nearly everybody believes and is not so: a popular myth, an old textbook story, a guess since shown wrong;
 - numbers, dates, names, units, and "always", "never", "only", "most", "all";
 - comparisons: the point in which two things are said to be alike must be true of both;
-- scenes that contradict each other.
+- scenes that contradict each other;
+- a promise about how the viewer's own case will turn out ("your job is not lost", "you won't be on the street"), or a rule told as true for everybody where it depends on their kind of case (a tenancy, a visa, a benefit, an illness): "false" wherever it would not hold for everybody who could ask the same.
 
 Put each line you would question in one of three kinds:
 - "false": something in it is not so. Whoever repeated it in a quiz would be marked wrong.
@@ -58,6 +59,8 @@ Leave a line as it is where it is:
 - only worded loosely, or thin as an argument.
 A true line changed is as bad as a false one left.
 
+But where a line is about the viewer's own case (their job, home, health, money or right to stay), mend any promise of how it will turn out ("your job is not lost"), and any rule told as true for everybody where it depends on their kind of case: nobody who asks can be promised it, and somebody it is not true for may act on it. Say instead what usually happens and what it depends on, as calmly and kindly as before.
+
 Then read every other line yourself the same way, each claim in it by itself, small ones too: what does what to what, who did it first, causes, comparisons, numbers, popular myths, scenes that contradict each other. The checker misses some. Mend any that says something that is not so, by the same rule.
 
 ${LEAST}
@@ -76,9 +79,10 @@ Take every sentence of the reel in turn, and every claim inside it, and find the
 - it says something the source says otherwise: another number, date, day, amount, name, place, order or cause;
 - it is firmer than the source in a way that changes what somebody would do ("must" for "may", "all" for "some", "always" for "usually"), or drops a condition that does ("only if", "unless", "when it is closed");
 - it gives something to act on or to repeat as fact (a number, a date, a name, a rule, a claim about this very thing) that is nowhere in the source;
-- it takes the source's "today", "tomorrow" or "tonight" for the day the reel was made, where the source was written on another day.
+- it takes the source's "today", "tomorrow" or "tonight" for the day the reel was made, where the source was written on another day;
+- it promises how the reader's own case will turn out ("you won't lose the flat", "you'll be fine"), which no source can.
 
-The source is right for this purpose, whatever you know or think of it yourself: never question a line for saying what the source says. Never question a line for leaving something out, for rounding a number, for leaving out "at least", "about" or "up to" where nobody would do anything differently, for saying it simply, for a comparison or an everyday example that helps, for saying what a word means, or for plain general knowledge that only explains what the source says. Leave alone what the writer adds to help, and nobody would take for something the source says: a reminder, a word of comfort, "ask them if anything is unclear", saying a thing the source says once more. What day it was made is given: a line may say how long ago or how soon something is from it. If the source is cut short, what is not there may have been left out: do not question a line only for being missing. When you are not sure, leave the line out. Most reels have nothing wrong in them.
+The source is right for this purpose, whatever you know or think of it yourself: never question a line for saying what the source says. Never question a line for leaving something out, for rounding a number, for leaving out "at least", "about" or "up to" where nobody would do anything differently, for saying it simply, for a comparison or an everyday example that helps, for saying what a word means, or for plain general knowledge that only explains what the source says. Leave alone what the writer adds to help, and nobody would take for something the source says: a reminder, a word of comfort that promises nothing, "ask them if anything is unclear", saying a thing the source says once more. What day it was made is given: a line may say how long ago or how soon something is from it. If the source is cut short, what is not there may have been left out: do not question a line only for being missing. When you are not sure, leave the line out. Most reels have nothing wrong in them.
 
 Reply with one JSON object and nothing else: {"lines": [{"scene": 3, "kind": "false", "claim": "the wrong words, quoted", "truth": "what the source says, quoted, at most 25 words"}]}. If there is nothing to question, reply {"lines": []}.`;
 
@@ -89,7 +93,7 @@ ${MATERIAL}
 
 The source is right for this purpose, whatever you know or think of it yourself. Mend a line only where it says something the source says otherwise, says it more firmly than the source does in a way that matters, or states as fact a number, date, name, rule or claim about this very thing that is nowhere in the source.
 
-Leave a line as it is where it only leaves something out, rounds a number, leaves out "at least", "about" or "up to" where nobody would do anything differently, says it simply, compares it with something everyday, says what a word means, or adds plain general knowledge that helps explain what the source says; and where the writer only adds a reminder, a word of comfort, or "ask them if anything is unclear", which nobody would take for something the source says. If the source is cut short, leave a line whose only fault is that it is not there. A sound line changed is as bad as a wrong one left.
+Leave a line as it is where it only leaves something out, rounds a number, leaves out "at least", "about" or "up to" where nobody would do anything differently, says it simply, compares it with something everyday, says what a word means, or adds plain general knowledge that helps explain what the source says; and where the writer only adds a reminder, a word of comfort that promises nothing, or "ask them if anything is unclear", which nobody would take for something the source says. Mend a line that promises how the reader's own case will turn out ("you won't lose the flat"), which no source can: say instead what the source says happens next and what it depends on. If the source is cut short, leave a line whose only fault is that it is not there. A sound line changed is as bad as a wrong one left.
 
 Then read every other line yourself the same way: numbers, dates, names, who does what, what must and what may be done, causes, order. The checker misses some. Mend any that is wrong by the same rule, taking what is right from the source.
 
