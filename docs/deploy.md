@@ -355,11 +355,12 @@ each step changing nothing a visitor sees until the last:
    `pixelreel-google-secret`, and `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
    links (`openssl rand -base64 36 | tr -d '\n' > <file>`), each with `roles/secretmanager.secretAccessor` for the
    service's account.
-6. **The privacy page's reel**: `reels/site-privacy` says there are no accounts. Before switching on, reword it to the
-   page's new words (`privacyDoor` in `service/site.mjs`) and record it again (`npm run voices site-privacy`), and the
-   same for "No sign-up" where it is said of the whole service (`site/pages/how.html`, `reels/site-how-here`,
-   `reels/site-how-more`, `site/pages/press.html`, `site/pages/app.html`); the home page's own promise already says
-   "No sign-up to start" while the door is on.
+6. **The privacy page's reel**: the pages and reels that said there are no accounts, or nothing to sign up for, say
+   otherwise while the door is on, as the door chooses (`doorWords` and `doorReel` in `service/site.mjs`: How it works,
+   Add to your phone, the press kit, and `reels/site-privacy-door`, `site-how-here-door`, `site-how-more-door`, played
+   instead of their reels). The privacy reel's copy leaves out its scene of who you are, and says nothing untrue
+   without it, until that scene is put back as its third with the privacy page's own words (`privacyDoor`) and
+   recorded (`npm run voices site-privacy-door`).
 7. **Switch it on**, with the amounts decided:
 
    ```sh

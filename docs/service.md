@@ -2023,7 +2023,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
 2. **Who is asking:** a free account, or nobody in particular. Accounts have no passwords: Continue with Google
    (`service/google.mjs`, the server's own sign-in with PKCE, asking Google for the email address only), or an emailed
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
-   it is spent; the link only shows a Sign in button, so a mail scanner opening it signs nobody in). Throwaway addresses
+   it is spent; every email of the last 30 minutes works until one is used, which spends them all, so a slow email
+   asked for again still works when it comes; the link only shows a Sign in button, so a mail scanner opening it signs nobody in). Throwaway addresses
    are refused (`service/throwaway.txt`, a public domain list, remade by `npm run throwaway`), and so is an address whose
    domain takes no email. A signed-in visitor holds a signed cookie for 180 days since their last visit (each page renews it,
    at most once a day: `Sessions.renewed`, `Door.renewal`), which carries how many times the
@@ -2068,8 +2069,14 @@ the pot, read again every 30 seconds, and what could not be added is added once 
 the visitor to try again in a moment.
 
 The privacy page says what is new (Cloudflare, Google, Resend, the accounts, the counting on the device) only while it
-is on (`privacyDoor` in `service/site.mjs`). The words are labels and buttons only, and none of them differs between
-British and American spelling. `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
+is on (`privacyDoor` in `service/site.mjs`), and no page or reel says there are no accounts, or nothing to sign up for
+where somebody may be asked to (`doorWords`, and `doorReel`, which plays a copy of each such reel, `reels/*-door`), nor
+that it keeps no cookies or loads nothing from anywhere else (`quietOf`). The words are labels and buttons only, and none of them differs between
+British and American spelling, but for one line in the account panel (`account-says`, `site/js/door.js`): opened by
+the box, it says why and what a free account gives ("Sign in to make more: 5 new reels a month, free.", the number
+always `PIXELREEL_REELS_PLAN_FREE` as set, `Door.page`), as on a phone the panel covers the box's own line; signed in,
+how many are left ("4 new reels left this month.", from `GET /account`). An account's full month says when more come,
+as a full day does (`periodEnds` in `site/js/given.js`). `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
 Cloudflare's test keys, a stand-in Google and the sign-in emails in its log, for walking it in a browser.
 
 **Claude's connector and the browser button keep their own doors.** The connector (`/mcp`) is Claude's: Claude writes

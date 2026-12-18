@@ -4,6 +4,7 @@
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
+import { offerSays } from '../site/js/door.js';
 import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
@@ -607,7 +608,7 @@ const HOW = {
   on: {
     reel: 'site-how-here',
     steps: [
-      ['Ask for a reel', 'Type a question, or paste a link or a whole letter. Nothing to sign up for.', ['/#make', 'Make one now']],
+      ['Ask for a reel', 'Type a question, or paste a link or a whole letter. {{nothingtosign}}', ['/#make', 'Make one now']],
       ['Wait a minute', 'An AI writes the scenes. Our storyteller reads them out.'],
       ['Press play', 'It plays right here. Send the link to anyone you like.']
     ],
@@ -624,14 +625,17 @@ const HOW = {
   }
 };
 
-/** The steps of How it works, and the line under them, for a service that makes reels itself (`here`) or not. */
-export function howStepsHtml(here = false) {
-  const { reel, steps, aside } = HOW[here ? 'on' : 'off'];
+/**
+ * The steps of How it works, and the line under them, for a service that makes reels itself (`here`) or not, and what
+ * it says of signing up (`said`, doorWords) and the reel it shows with the front door as it is (`door`, doorReel).
+ */
+export function howStepsHtml(here = false, said = doorWords(null), door = null) {
+  const { steps, aside } = HOW[here ? 'on' : 'off'], reel = doorReel(HOW[here ? 'on' : 'off'].reel, door);
   const step = ([title, words, more], i) => `      <li class="step">
         <canvas class="shot" data-reel="${reel}" data-scene="${i + 2}" width="960" height="540" aria-hidden="true"></canvas>
         <p class="step-n" aria-hidden="true">${i + 1}</p>
         <h3>${title}</h3>
-        <p>${words}</p>${more ? `\n        <a class="more" href="${more[0]}">${more[1]}</a>` : ''}
+        <p>${words.replace('{{nothingtosign}}', said.nothingtosign)}</p>${more ? `\n        <a class="more" href="${more[0]}">${more[1]}</a>` : ''}
       </li>`;
   return `<ol class="steps">\n${steps.map(step).join('\n')}\n    </ol>\n    <p class="aside">${aside}</p>`;
 }
@@ -641,10 +645,13 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
 
 /**
  * The free account panel (door.js), where the front door is on: Continue with Google (where it is offered), or an email
- * with a link and a number; once signed in, who and Sign out. Labels and buttons only. `door` is Door.page (door.mjs).
+ * with a link and a number; once signed in, who and Sign out. Labels and buttons, and one line (account-says) that says
+ * why it opened and what a free account gives (`data-offer`, offerSays, from the plan's allowance as set), or once
+ * signed in how many are left. `door` is Door.page (door.mjs).
  */
 export function accountPanelHtml(door) {
-  return `<dialog class="comfort account" id="account" aria-labelledby="account-title">
+  const offer = offerSays(door.free);
+  return `<dialog class="comfort account" id="account" aria-labelledby="account-title"${offer ? ` data-offer="${escapeHtml(offer)}"` : ''}>
   <div class="comfort-in">
     <div class="comfort-head">
       <h2 id="account-title"><span>Free account</span></h2>
@@ -681,6 +688,22 @@ export function accountPanelHtml(door) {
 }
 
 /**
+ * What the site says of itself (QUIET) as visits are counted (`counting`) and as the front door is (`door`, Door.page or
+ * null): where it is on, the site keeps cookies (privacyDoor says which) and loads Cloudflare's robot check, so it never
+ * says it has no cookies, or loads nothing from anywhere else; off, it says what it said before it.
+ */
+export function quietOf(counting, door) {
+  const quiet = QUIET[counting ? 'on' : 'off'];
+  if (!door) return quiet;
+  if (counting) return { ...quiet, website: quiet.website.replace('- Apart from Google Analytics, it loads nothing', "- Apart from Google Analytics and Cloudflare's robot check, it loads nothing") };
+  return {
+    quiet: '<p class="foot-small">No trackers. No adverts.</p>',
+    quietly: () => `<li>${art('icon', 'computer', 3)}<div class="words"><h3>A quiet website</h3><p>No trackers. No adverts.</p></div></li>`,
+    website: "- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else."
+  };
+}
+
+/**
  * What the privacy page says that the front door changes (site/pages/privacy.md): off, exactly what it said before it,
  * and on, the robot check, the accounts and the day's counting, in plain words. `door` is Door.page, or null.
  */
@@ -703,6 +726,45 @@ export function privacyDoor(door) {
 
 /** The second promise where the front door may ask somebody to sign in (door.mjs): a first reel still needs none. */
 const NO_SIGN_UP_YET = 'No sign-up to start';
+
+/**
+ * The reels the website plays that say there are no accounts, or nothing to sign up for, and the copy of each that is
+ * played instead while the front door is on: where it is on at all (`accounts`), or where somebody may be asked to sign
+ * in (`signUp`, Door.page), as doorWords says the pages' own words. Each copy is its reel with only those words changed,
+ * in the same voice; the privacy reel's leaves out its scene of who you are until that scene's new words are recorded.
+ */
+const DOOR_REELS = { 'site-privacy': ['site-privacy-door', 'accounts'], 'site-how-here': ['site-how-here-door', 'signUp'], 'site-how-more': ['site-how-more-door', 'signUp'] };
+
+/** The reel to play for `name` with the front door as it is (`door`, Door.page, or null): its copy for the door, or itself. */
+export function doorReel(name, door) {
+  const [copy, when] = DOOR_REELS[name] ?? [];
+  return copy && door && (when === 'accounts' || door.signUp) ? copy : name;
+}
+
+/**
+ * What the other pages say of accounts and signing up, which the front door changes, as privacyDoor does the privacy
+ * page's: off, exactly what they said before it; on, never that there are no accounts, as there are, and "no sign-up"
+ * only where nobody is ever asked to sign in (`signUp`, Door.page), else that the start needs none (people hunt, 18 Dec
+ * 2026: How it works, Add to your phone and the press kit said "No account" beside the Free account in the menu).
+ * `door` is Door.page, or null.
+ */
+export function doorWords(door) {
+  if (!door) {
+    return {
+      nosignup: 'No sign-up', noaccount: 'No account. No name. No email.', nothingtosign: 'Nothing to sign up for.',
+      appsignup: 'No app shop, no sign-up, and it is still free.', pressaccounts: 'No accounts.'
+    };
+  }
+  return door.signUp
+    ? {
+        nosignup: NO_SIGN_UP_YET, noaccount: 'More need a free account: just an email.', nothingtosign: 'No sign-up to start.',
+        appsignup: 'No app shop, and it is still free.', pressaccounts: 'No sign-up to start. An account is just an email address.'
+      }
+    : {
+        nosignup: 'No sign-up', noaccount: 'An account only if you want one.', nothingtosign: 'Nothing to sign up for.',
+        appsignup: 'No app shop, no sign-up, and it is still free.', pressaccounts: 'Nobody needs an account. One is just an email address.'
+      };
+}
 
 /**
  * The box, as it stands before its script wakes it (site/js/notes.js): one box, as the chat boxes people know are. Its
@@ -1009,14 +1071,15 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
 export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, door = null } = {}) {
-  const { quietly, ...quiet } = QUIET[counting ? 'on' : 'off'];
+  // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the menu's way to it;
+  // off, none of it is there, and every page is as it was to the letter
+  const doorOn = door && values.here === 'on' ? door : null;
+  const { quietly, ...quiet } = quietOf(counting, doorOn);
   path ??= Object.keys(SITE_PAGES).find((p) => SITE_PAGES[p] === name) ?? '/';
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the menu's way to it;
-  // off, none of it is there, and every page is as it was to the letter
-  const doorValues = door && values.here === 'on'
+  const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doormenu: `\n      <button type="button" data-open="account" aria-haspopup="dialog">${spriteSvg(ICONS.person, { scale: 3 })}<span>Free account</span></button>` }
     : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '' };
   const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
@@ -1025,6 +1088,9 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
   Object.assign(links, links.here === 'on' ? { ownhref: '/#make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
   Object.assign(links, reelFoot(links));
+  // what the pages say of accounts and signing up, as the front door is (doorWords), as the privacy page's own words are
+  const said = doorWords(doorOn);
+  Object.assign(links, said);
   // what the press kit says Pixel Reel is, and what it needs: Claude, unless the website makes reels itself
   const reelIs = 'it comes back as a pixel reel: a short pixel-art cartoon with one idea in each scene, big plain captions, and a warm British storyteller.';
   Object.assign(links, links.here === 'on'
@@ -1032,7 +1098,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
   // How it works, as its reel says (site-how, or site-how-here where reels are made here), and how a reel is deleted sooner;
   // the whole page as a reel is that reel of its steps, then site-how-more of the rest (12 Dec 2026)
-  Object.assign(links, { howsteps: howStepsHtml(links.here === 'on'), howreels: `${HOW[links.here === 'on' ? 'on' : 'off'].reel} site-how-more`, deletereel: links.here === 'on' ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time.' });
+  Object.assign(links, { howsteps: howStepsHtml(links.here === 'on', said, doorOn), howreels: [HOW[links.here === 'on' ? 'on' : 'off'].reel, 'site-how-more'].map((reel) => doorReel(reel, doorOn)).join(' '), deletereel: links.here === 'on' ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time.' });
   // the questions on How it works, answered for a service that makes reels itself or not
   Object.assign(links, links.here === 'on'
     ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' }
@@ -1041,9 +1107,9 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading
   // and every plain page offers to be read out, in full (aloud.js shows the button where the browser has a voice)
-  const watch = `\n<p class="doc-reel">${facts.reel ? `<button class="btn btn-reel" type="button" data-reel="${escapeHtml(facts.reel)}">Make a pixel reel about this</button>` : ''}<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button></p>`;
+  const watch = `\n<p class="doc-reel">${facts.reel ? `<button class="btn btn-reel" type="button" data-reel="${escapeHtml(doorReel(facts.reel, doorOn))}">Make a pixel reel about this</button>` : ''}<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button></p>`;
   const main = markdown
-    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators), ...privacyDoor(links.door ? door : null) })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
+    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators), ...privacyDoor(doorOn) })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links);
   const ahead = [
     ...siteModules().map((module) => `<link rel="modulepreload" href="${module}">`),

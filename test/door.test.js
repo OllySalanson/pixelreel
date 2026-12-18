@@ -1,7 +1,7 @@
 // The front door (service/door.mjs): the robot check, accounts, allowances and the day's money, behind PIXELREEL_DOOR=1,
 // and that with it off nothing on the website changes.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -19,9 +19,9 @@ import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
-import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
+import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, SIGN_UP_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -232,6 +232,49 @@ describe('sign-in links', () => {
     assert.equal(await signIns.byNumber(email, again.number), 'jo@example.org');
     await assert.rejects(signIns.byNumber(email, again.number), { message: EMAIL_SAYS.numberGone }, 'and once used, it has run out');
     assert.equal(await signIns.byNumber(emailOf('nobody@example.org'), '123456'), null, 'never sent: not right');
+  });
+
+  it('keep every email of the last half hour working, link and number, until one of them is used', async () => {
+    // a slow email asked for twice: the first one's number was "not right" and its link "run out" (people hunt, 18 Dec 2026)
+    let now = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
+    const email = emailOf('jo@example.org');
+    const first = await signIns.ask(email);
+    now += 60_000;
+    const second = await signIns.ask(email);
+    now += 3 * 60_000;
+    assert.equal(await signIns.byNumber(email, first.number), 'jo@example.org', 'the first email\'s number');
+    await assert.rejects(signIns.byNumber(email, second.number), { message: EMAIL_SAYS.numberGone }, 'once one is used, all are');
+    assert.equal(await signIns.byLink(second.code), null);
+
+    now += 61 * 60_000;
+    const third = await signIns.ask(email);
+    now += 60_000;
+    const fourth = await signIns.ask(email);
+    assert.equal(await signIns.byLink(third.code), 'jo@example.org', 'the earlier email\'s link');
+    assert.equal(await signIns.byLink(fourth.code), null);
+    await assert.rejects(signIns.byNumber(email, fourth.number), { message: EMAIL_SAYS.numberGone });
+
+    now += 64 * 60_000;
+    const fifth = await signIns.ask(email);
+    now += 29 * 60_000;
+    const sixth = await signIns.ask(email);
+    now += 2 * 60_000;
+    assert.equal(await signIns.byLink(fifth.code), null, 'past its half hour, an earlier one has run out');
+    assert.equal(await signIns.byNumber(email, fifth.number), null, 'and its number is no good');
+    assert.equal(await signIns.byNumber(email, sixth.number), 'jo@example.org', 'while the newer one works');
+  });
+
+  it('take back an email that could not be sent, leaving the earlier ones working', async () => {
+    let now = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
+    const email = emailOf('jo@example.org');
+    const first = await signIns.ask(email);
+    now += 60_000;
+    const second = await signIns.ask(email);
+    await signIns.unask(email);
+    assert.equal(await signIns.byLink(second.code), null, 'never sent');
+    assert.equal(await signIns.byLink(first.code), 'jo@example.org');
   });
 
   it('are sent to one address only so often', async () => {
@@ -663,6 +706,127 @@ describe('the website with the front door on', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { door, values: { here: 'on' } });
     for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
     assert.doesNotMatch(privacy, /there are no accounts/);
+  });
+
+  it('never says, on any page or in any reel a page plays, that there are no accounts, nothing to sign up for, or no cookies', () => {
+    // How it works, Add to your phone, the press kit and the privacy page's reel said so beside the Free account (people hunt, 18 Dec 2026)
+    const untrue = /\bno accounts?\b|no sign-up(?! to start)|nothing to sign up|no email/i;
+    const shown = (page) => page.replace(/<!--[\s\S]*?-->/g, '');
+    const played = (page) => [...page.matchAll(/ data-reels?="([a-z0-9 -]+)"/g)].flatMap(([, names]) => names.split(' '));
+    const reelWords = (name) => {
+      const dir = new URL(`../reels/${name}/`, import.meta.url);
+      return readFileSync(new URL(existsSync(new URL('reel.json', dir)) ? 'reel.json' : 'reel.js', dir), 'utf8');
+    };
+    const pages = { ...SITE_PAGES, '/r/abcdefghijklmnopqrstuv': 'reel' };
+    for (const on of [door, { ...door, signUp: false }]) {
+      const reels = new Set();
+      for (const [path, name] of Object.entries(pages)) {
+        const page = sitePage(name, 'https://reels.example', { door: on, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
+        assert.doesNotMatch(shown(page), on.signUp ? untrue : /\bno accounts?\b|no email/i, `${path}, ${on.signUp ? 'asking some to sign in' : 'asking nobody'}`);
+        for (const reel of played(page)) reels.add(reel);
+      }
+      for (const reel of reels) assert.doesNotMatch(reelWords(reel), on.signUp ? untrue : /\bno accounts?\b|no email/i, `${reel}, played with the door on`);
+      assert.ok(reels.has('site-privacy-door') && !reels.has('site-privacy'), 'the privacy page plays its copy for the door');
+      assert.equal(reels.has('site-how-here-door'), on.signUp, 'How it works plays its copies where somebody may be asked to sign in');
+    }
+    // nor that it keeps no cookies or loads nothing from anywhere else, as the door keeps two and loads Cloudflare's check
+    for (const counting of [null, 'G-ABC123']) {
+      for (const [path, name] of Object.entries(pages)) {
+        const page = sitePage(name, 'https://reels.example', { door, counting, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
+        assert.doesNotMatch(shown(page), /no cookies|nothing loaded from anywhere else|(?<!robot check, )it loads nothing from\s+anywhere else/i, `${path}, counting ${counting ? 'on' : 'off'}`);
+      }
+    }
+    assert.match(sitePage('privacy', 'https://reels.example', { door, counting: 'G-ABC123', values: { here: 'on' } }), /Apart from Google Analytics and Cloudflare's robot check, it loads nothing from anywhere else\./);
+    // and with it off, each says what it said before, and plays the reels it played
+    const off = Object.fromEntries(['how', 'app', 'press', 'privacy'].map((name) => [name, sitePage(name, 'https://reels.example', { values: { here: 'on' } })]));
+    assert.match(off.how, /<h3>No sign-up<\/h3><p>No account\. No name\. No email\.<\/p>/);
+    assert.match(off.how, /Type a question, or paste a link or a whole letter\. Nothing to sign up for\.<\/p>/);
+    assert.match(off.how, /data-reels="site-how-here site-how-more"/);
+    assert.match(off.app, /No app shop, no sign-up, and it is still free\./);
+    assert.match(off.press, /<dd>No accounts\. Only people/);
+    assert.match(off.privacy, /data-reel="site-privacy"/);
+    assert.match(off.privacy, /It uses no cookies, no trackers and no adverts, and loads nothing from anywhere else\./);
+    assert.match(off.how, /<h3>A quiet website<\/h3><p>No cookies\. No trackers\. No adverts\.<\/p>/);
+    assert.match(off.how, /<p class="foot-small">No cookies\. No trackers\. Nothing loaded from anywhere else\.<\/p>/);
+    assert.match(sitePage('privacy', 'https://reels.example', { counting: 'G-ABC123', values: { here: 'on' } }), /Apart from Google Analytics, it loads nothing from anywhere else\./);
+  });
+
+  it('has a copy of each reel it plays with the door on that differs from the reel only where the door changes it', () => {
+    const read = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
+    for (const name of ['site-privacy', 'site-how-here', 'site-how-more']) {
+      const reel = read(name), copy = read(doorReel(name, door));
+      assert.notEqual(doorReel(name, door), name);
+      assert.equal(doorReel(name, null), name, 'the reel itself while the door is off');
+      assert.equal(copy.title, reel.title);
+      const changed = reel.scenes.filter((scene) => !copy.scenes.some((same) => JSON.stringify(same) === JSON.stringify(scene)));
+      assert.equal(changed.length, 1, `${name}: one scene changed or left out`);
+      assert.match(JSON.stringify(changed[0]), /no accounts|nothing to sign up/i, `${name}: and it is the one that said so`);
+    }
+  });
+
+  it('says in the account panel itself why it opened and what a free account gives, as the service is set', () => {
+    // on a phone the panel covered the box and the box's one line of why; nowhere said what an account gives (people hunt, 18 Dec 2026)
+    assert.equal(offerSays({ most: 5, period: 'month' }), '5 new reels a month, free.');
+    assert.equal(offerSays({ most: 1, period: 'day' }), '1 new reel a day, free.');
+    assert.equal(offerSays(null), '', 'no allowance set, so no number said');
+    assert.equal(panelSays(SIGN_UP_SAYS.more, offerSays({ most: 5, period: 'month' })), 'Sign in to make more: 5 new reels a month, free.');
+    assert.equal(panelSays(SIGN_UP_SAYS.one, offerSays({ most: 3, period: 'day' })), 'Sign in to make one: 3 new reels a day, free.');
+    assert.equal(panelSays(SIGN_UP_SAYS.more, ''), SIGN_UP_SAYS.more);
+    assert.equal(panelSays('', '5 new reels a month, free.'), '5 new reels a month, free.', 'opened from the menu');
+    assert.equal(leftSays({ signedIn: true, left: 4, period: 'month' }), '4 new reels left this month.');
+    assert.equal(leftSays({ signedIn: true, left: 1, period: 'day' }), '1 new reel left today.');
+    assert.equal(leftSays({ signedIn: true, left: 0, period: 'month' }), '0 new reels left this month.');
+    assert.equal(leftSays({ signedIn: true, plan: 'free' }), '', 'a plan with no allowance');
+    const panel = (free) => /<dialog class="comfort account" id="account"[^>]*>/.exec(sitePage('home', 'https://reels.example', { door: { ...door, free }, values: { here: 'on' } }))[0];
+    assert.match(panel({ most: 40, period: 'month' }), / data-offer="40 new reels a month, free\."/);
+    assert.doesNotMatch(panel(null), /data-offer/);
+  });
+
+  it('opens its panel from the box with that line, and once signed in says how many are left', async () => {
+    // a page with the panel as the service makes it, and only what startDoor touches
+    const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
+    const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
+    const handlers = new Map();
+    const element = (id) => ({
+      id, hidden: false, textContent: '', value: '', open: false, dataset: {},
+      addEventListener(type, handler) { handlers.set(`${id} ${type}`, handler); },
+      focus() {}, select() {}, showModal() { this.open = true; }, close() { this.open = false; },
+      querySelector: () => element(`${id} button`)
+    });
+    const ids = [...html.matchAll(/ id="(account[a-z-]*)"/g)].map(([, id]) => id);
+    const elements = new Map(ids.map((id) => [id, element(id)]));
+    elements.get('account').dataset.offer = /data-offer="([^"]*)"/.exec(dialogTag)[1];
+    const asked = [];
+    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+    const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    set('document', { documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, querySelectorAll: () => [] });
+    set('location', { hash: '', pathname: '/', search: '' });
+    set('history', { replaceState() {} });
+    set('turnstile', { render: () => 1, reset() {}, execute() {} });
+    set('dispatchEvent', () => true);
+    set('fetch', async (path) => {
+      asked.push(path);
+      if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
+      if (path === '/account') return Response.json({ signedIn: true, email: 'jo@example.org', plan: 'free', left: 4, period: 'month' });
+      return Response.json({}, { status: 404 });
+    });
+    try {
+      const front = startDoor();
+      const says = elements.get('account-says');
+      front.signUp(SIGN_UP_SAYS.more);
+      assert.ok(elements.get('account').open);
+      assert.equal(says.textContent, 'Sign in to make more: 5 new reels a month, free.');
+      await handlers.get('account-number submit')({ preventDefault() {} });
+      await new Promise((done) => setTimeout(done, 10));
+      assert.deepEqual(asked, ['/account/in', '/account']);
+      assert.equal(elements.get('account-who').textContent, 'jo@example.org');
+      assert.equal(says.textContent, '4 new reels left this month.');
+    } finally {
+      for (const [name, was] of Object.entries(kept)) {
+        if (was) Object.defineProperty(globalThis, name, was);
+        else delete globalThis[name];
+      }
+    }
   });
 });
 

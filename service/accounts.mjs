@@ -203,11 +203,12 @@ function unseal(secret, value) {
 const sealKey = (secret) => createHash('sha256').update(`sign-in links:${secret}`).digest();
 
 /**
- * Sign-in links, each with a number to type instead, kept in `db` until used or for half an hour (SIGN_IN_MS): one at a
- * time for each account, the newest. Only hashes of the link's code and the number are kept, under a hash of the
- * address: the address itself is sealed in the link (with `secret`), or typed again with the number, so nothing
- * asked for and never used leaves an address behind. Each address is sent no more than EMAILS_AN_HOUR in an hour and
- * EMAILS_A_DAY in a day.
+ * Sign-in links, each with a number to type instead, kept in `db` for half an hour (SIGN_IN_MS): every one sent to an
+ * address in that time works, until one of them is used, which uses them all. A slow email asked for again, then
+ * opened, was told its number was "not right" and its link had run out while only the newest worked (people hunt,
+ * 18 Dec 2026). Only hashes of each link's code and number are kept (`live`), under a hash of the address: the address
+ * itself is sealed in the link (with `secret`), or typed again with the number, so nothing asked for and never used
+ * leaves an address behind. Each address is sent no more than EMAILS_AN_HOUR in an hour and EMAILS_A_DAY in a day.
  */
 export class SignIns {
   constructor({ db, secret, now = () => Date.now() }) {
@@ -226,7 +227,8 @@ export class SignIns {
     if (sent.length && sent.at(-1) > at - EMAIL_GAP_MS) throw new AccountError(EMAIL_SAYS.often);
     if (sent.filter((time) => time > at - 3_600_000).length >= EMAILS_AN_HOUR || sent.length >= EMAILS_A_DAY) throw new AccountError(EMAIL_SAYS.many);
     const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
-    const data = { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS, tries: 0, sent: [...sent, at] };
+    const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS }];
+    const data = { live, tries: 0, sent: [...sent, at] };
     if (!(await this.db.put(doc, data, found ? { version: found.version } : {}))) throw new AccountError(EMAIL_SAYS.often);
     return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number };
   }
@@ -234,7 +236,15 @@ export class SignIns {
   /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */
   async unask(email) {
     const doc = `signins/${accountIdOf(email.key)}`, found = await this.db.get(doc);
-    if (found) await this.db.put(doc, { ...found.data, sent: found.data.sent.slice(0, -1), link: '', number: '' }, { version: found.version });
+    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), tries: found.data.tries ?? 0, live: this.#live(found).slice(0, -1) }, { version: found.version });
+  }
+
+  /** The links of a sign-in record (`found`, as db.get gave it) that have not run out: [{ link, number, until }], oldest first. */
+  #live(found) {
+    const at = this.now(), data = found?.data ?? {};
+    // a record from before several were kept held one, as link, number and until
+    const kept = Array.isArray(data.live) ? data.live : data.link ? [{ link: data.link, number: data.number, until: data.until }] : [];
+    return kept.filter((one) => one && one.until >= at && one.link && one.number);
   }
 
   /** The address a link's `code` was sent to, using the link up: or null if it is not one, or has run out. */
@@ -243,8 +253,8 @@ export class SignIns {
     if (more.length || !/^[A-Za-z0-9_-]{32}$/.test(id ?? '') || !/^[A-Za-z0-9_-]{32}$/.test(secret ?? '')) return null;
     const email = unseal(this.secret, sealed);
     if (!email) return null;
-    const found = await this.db.get(`signins/${id}`);
-    if (!found || !found.data.link || !sameHash(found.data.link, hashOf(secret)) || found.data.until < this.now()) return null;
+    const found = await this.db.get(`signins/${id}`), hashed = hashOf(secret);
+    if (!this.#live(found).some((one) => sameHash(one.link, hashed))) return null;
     return (await this.#use(id, found)) ? email : null;
   }
 
@@ -257,18 +267,20 @@ export class SignIns {
     const id = accountIdOf(email.key), doc = `signins/${id}`;
     const found = await this.db.get(doc);
     if (!found) return null;
-    if (!found.data.number || found.data.until < this.now()) throw new AccountError(EMAIL_SAYS.numberGone);
+    const live = this.#live(found);
+    if (!live.length) throw new AccountError(EMAIL_SAYS.numberGone);
     if (found.data.tries >= NUMBER_TRIES) throw new AccountError(EMAIL_SAYS.tries);
-    if (!/^\d{6}$/.test(String(number ?? '').replace(/\s/g, '')) || !sameHash(found.data.number, hashOf(`${id}:${String(number).replace(/\s/g, '')}`))) {
+    const typed = String(number ?? '').replace(/\s/g, ''), hashed = hashOf(`${id}:${typed}`);
+    if (!/^\d{6}$/.test(typed) || !live.some((one) => sameHash(one.number, hashed))) {
       await this.db.put(doc, { ...found.data, tries: found.data.tries + 1 }, { version: found.version });
       return null;
     }
     return (await this.#use(id, found)) ? email.to : null;
   }
 
-  /** Uses up the link of account `id` (its code and number both): true if this did, false if another got there first. */
+  /** Uses up every link of account `id` (codes and numbers): true if this did, false if another got there first. */
   #use(id, found) {
-    return this.db.put(`signins/${id}`, { ...found.data, link: '', number: '', until: 0 }, { version: found.version });
+    return this.db.put(`signins/${id}`, { sent: found.data.sent ?? [], tries: found.data.tries ?? 0, live: [] }, { version: found.version });
   }
 }
 

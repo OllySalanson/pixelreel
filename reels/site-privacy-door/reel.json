@@ -1,0 +1,137 @@
+{
+  "format": "pixelreel/1",
+  "title": "Privacy, in plain words",
+  "transition": "dissolve",
+  "scenes": [
+    {
+      "title": "Privacy",
+      "caption": "What Pixel Reel keeps. It is not much.",
+      "say": "Here is what Pixel Reel keeps, in plain words. It won't take long, because it isn't much.",
+      "picture": {
+        "type": "title",
+        "text": "PRIVACY",
+        "sub": "In plain words"
+      }
+    },
+    {
+      "title": "Your reel",
+      "caption": "Your reel, and the words you asked with.",
+      "say": "It keeps your reel. It also keeps your words, the ones you asked with, or just the start of them.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "document",
+            "label": "Your reel"
+          },
+          {
+            "icon": "speech",
+            "label": "Your words"
+          }
+        ],
+        "start": 0.6,
+        "every": 1.8
+      }
+    },
+    {
+      "title": "One small count",
+      "caption": "Counted for up to a day. Never written down.",
+      "say": "One small thing. To stop misuse, your internet address is counted for up to a day. It is never written down.",
+      "picture": {
+        "type": "icons",
+        "heading": "ONE SMALL COUNT",
+        "items": [
+          {
+            "icon": "clock",
+            "label": "Up to a day"
+          }
+        ],
+        "start": 3.3
+      }
+    },
+    {
+      "title": "Shared reels",
+      "caption": "A general question's reel may be shared.",
+      "say": "Ask a short question about nothing personal, and its reel may be shared with others who ask the same. Who asked is never kept.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "question",
+            "label": "Short question"
+          },
+          {
+            "icon": "people",
+            "label": "Others who ask"
+          }
+        ],
+        "start": 0.6,
+        "every": 3.0
+      }
+    },
+    {
+      "title": "Deleting",
+      "caption": "Delete it, and it is gone at once.",
+      "say": "A reel is kept until whoever made it deletes it. Delete it, and it is gone at once. Only a short note about it, and any copy kept to share, stay.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "lock",
+            "label": "Kept"
+          },
+          {
+            "icon": "bin",
+            "label": "Gone at once"
+          }
+        ],
+        "start": 0.6,
+        "every": 3.4
+      }
+    },
+    {
+      "title": "Who can see",
+      "caption": "Anyone with the link. So leave out anything private.",
+      "say": "Anyone with the link can watch. Nobody can guess a link, but anyone you send it to can pass it on. Leave out anything private.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "people",
+            "label": "Anyone"
+          },
+          {
+            "icon": "key",
+            "label": "Its link"
+          },
+          {
+            "icon": "warning",
+            "label": "Pass it on"
+          }
+        ],
+        "start": 0.3,
+        "every": 2.4
+      }
+    },
+    {
+      "title": "Other companies",
+      "caption": "Each one is named on the privacy page.",
+      "say": "Other companies help make your reel. An AI company writes it, and a voice company is sent the words to read them aloud.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "computer",
+            "label": "AI company"
+          },
+          {
+            "icon": "speech",
+            "label": "Voice company"
+          }
+        ],
+        "start": 2.6,
+        "every": 1.7
+      }
+    }
+  ]
+}
