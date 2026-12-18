@@ -336,19 +336,36 @@ Every picture, whoever draws it, goes the same way:
    to a tray: a file with one drawing a line, anywhere outside `bank/`.
 2. **Checked for faults** (`npm run bank -- faults tray.jsonl`): rows of one length, letters
    the palette has, an outline, a size the stage can show, no empty edge.
-3. **Looked at without its name.** `npm run bank -- sheet tray.jsonl --blind --out look.png`
-   draws numbered pages. Somebody who has not been told what the drawings are says what each
-   one is, in either spelling ("gray" names grey). A drawing they did not know is not taken: it is drawn again, or looked at by eye
-   and passed by name (`--pass`) when their answer was as good as right ("air conditioner"
-   for the outdoor box of a heat pump); its line then says what it was taken for, and that
-   it was passed by eye.
+3. **Judged with its name under it** (18 Dec 2026). A viewer never sees a picture alone: it
+   stands on a stage with its name under it while Peter talks about it. So two fresh
+   Claudes, Claude Sonnet and Claude Opus, are each shown the drawings as a reel shows them,
+   and a drawing is kept only when both say a viewer would take it for that thing without a
+   second look, with nothing in it wrong for that thing (`npm run bank-lot`, below). Each is
+   told to look first and say what it would call it, then read the label, not to talk itself
+   into it because of the label, and to say no when it looks more like something else, shows
+   a near relative, is lost among other things, would teach something wrong, or shows a
+   real-looking face or skin, or a brand. Before, a drawing was kept only when somebody told
+   nothing named it, which threw good pictures away: in a test of 42 old rejects the two
+   judges kept 19, and passed 2 of 12 wrong pictures planted among them, both all but the
+   same thing (salami as chorizo, a pasty as an empanada). Whoever takes a lot still looks at
+   its sheet first, and drops anything that shows a person, a brand or words, or plainly is
+   not the thing.
+
+   Looking without the name still works, and is how the starter bank was drawn: `npm run bank
+   -- sheet tray.jsonl --blind --out look.png` draws numbered pages, somebody who has not been
+   told what the drawings are says what each one is, in either spelling ("gray" names grey),
+   and a drawing they did not know is drawn again, or passed by eye (`--pass`) when their
+   answer was as good as right ("air conditioner" for the outdoor box of a heat pump).
 4. **Taken** (`npm run bank -- take tray.jsonl --seen seen.jsonl --by "who drew them"`), with
-   what it is and its words from the list of names. A drawing that was taken for something
-   else is noted in `bank/tried.jsonl` (the same drawing shown twice counts once). A name
-   with two of those is left out of every later brief: it is a thing that cannot be known at
-   this size without its label, such as a transformer or a vein, and wants a different kind
+   what it is and its words from the list of names, and what it was taken for without its
+   name, if anybody said; `--fair` says the names passed were judged fair with their names
+   by both judges, `--pass` alone that they were passed by eye. A drawing that was taken for
+   something else is noted in `bank/tried.jsonl` (the same drawing shown twice counts once). A
+   name with two of those is left out of every later brief: it is a thing that cannot be known
+   at this size without its label, such as a transformer, and wants a different kind
    of picture, not another go. `brief --again` asks for them all the same, and a name that
-   is taken at last leaves the file.
+   is taken at last leaves the file. A drawing the judges turned down is not noted there:
+   only a lot's sheet of misses says why (below).
 
 The starter bank was drawn this way in December 2026 by Claude in Claude Code sessions, on
 a Claude subscription (the rule, 11 Dec 2026: the starter bank is not drawn on the
@@ -366,9 +383,13 @@ questions (searches, school lessons, letters and bills, the most read pages) nee
 them were taken, to be drawn most wanted first. Left out of them: 33 that are the
 player's own things by another name (a television is its `tv`, a speech bubble its `speech`
 icon, a bicycle its `bike`), 16 that are people or would show a person's skin (a witch, a
-mermaid), and 7 that were a listed thing again, which gave it their words. The bank finds
-the player's own things only by their own names, so "television" is still a card; knowing
-other names for them is a change to `fill`, not to the lists.
+mermaid), and 7 that were a listed thing again, which gave it their words. Since 18 Dec 2026
+the service knows other names for the player's own things too (`BUILT_IN_WORDS` in
+`service/bank.mjs`: a television is its `tv`, a mobile phone its `phone`, an envelope its
+`letter`), and hands a reel the player's own for them; `check` fails and `list` turns away a
+name or word on the lists that is one of them. A name the lists give a picture as written
+comes before the player's own by another form of it: "the heart" is the bank's human heart,
+and "heart" the player's love heart; "cards" are playing cards, and "card" a bank card.
 
     npm run bank -- list proposed/animals-land.jsonl  # add names to the lists, or words to a listed name
     npm run bank -- todo                              # each group: listed, drawn, left
@@ -378,6 +399,27 @@ other names for them is a change to `fill`, not to the lists.
     npm run bank -- gave-up engine dish-rack          # names whoever drew could not make look like themselves
     npm run bank -- check                             # everything wrong with the bank
     npm run bank -- browse                            # every picture on one page (below)
+
+### A lot, drawn and judged
+
+`npm run bank-lot` (`scripts/bank-lot.mjs`) does a lot from start to finish, every call on
+a Claude Code login of this machine's, never an API key (`scripts/claude-login.mjs`: each
+call must say it used no key, and none is made once the week's use reaches `--weekly`):
+
+    npm run bank-lot -- draw names.jsonl --lot 1 --most 90 --out lot1/ --weekly 0.7
+    npm run bank-lot -- judge tray.jsonl --out rescue/ --weekly 0.7
+    npm run bank -- take lot1/pass.jsonl --seen lot1/seen.jsonl --pass "$(cat lot1/pass.txt)" --fair --by "Claude Opus 5.5 (high effort) in Claude Code"
+
+`draw` has Claude Opus draw the names in a file the bank lacks (`{ name, says, lot? }` a
+line), twelve to a call, from the bank's own brief; `judge` only looks, at old drawings or
+pictures made by code, and keeps the first of a name's drawings both judges pass. Opus
+draws because it did best: on 18 Dec 2026 it passed 15 of 20 test names, and 7 of 8 hard
+ones that Sonnet passed 3 of, about three times as fast. Both judges look at every drawing,
+eleven to a call, and a drawing they turn down is drawn once more, told why; never a third
+time. It writes `pass.jsonl`, `seen.jsonl` and `pass.txt` for `take`, `sheet.png` to look at
+first, and `miss.jsonl`, each drawing turned down with why, which is left alone. A call that
+fails (the five-hour limit, the internet) stops the lot, and the same line run again later
+carries on: every reply is kept in the lot's folder, and nothing is asked twice.
 
 ### Flags
 

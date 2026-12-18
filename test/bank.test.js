@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
-import { bankName, bankPlaces, builtIn, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, SPELLINGS, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { bankName, bankPlaces, builtIn, BUILT_IN_WORDS, builtInFor, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, SPELLINGS, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { bankCounts, bankFaults, brief, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
+import { bankCounts, bankFaults, brief, FAIR, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
 const realCanvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -277,6 +277,29 @@ describe('a reel and the bank', () => {
     assert.deepEqual(raw.scenes[0].picture.things.map((th) => th.is), ['bee', 'what-is-this', undefined, 7]);
     for (const odd of [null, 'a reel', [], { scenes: 'none' }, { scenes: [null, { picture: { type: 'stage', things: 'none' } }] }]) assert.deepEqual(fill(odd, bank()), { raw: odd, found: [], missing: [], unplaced: [] });
     assert.equal(fill(reel(stage([{ id: 'k', is: 'Kettles', spot: 'left' }])), bank()).raw.scenes[0].picture.things[0].is, 'kettle', 'the player\'s own kettle, however it was written');
+  });
+
+  it('hands a thing the player draws itself under another name the player\'s own: a television is its tv', () => {
+    const { raw, found, missing } = fill(reel(stage([{ id: 't', is: 'Televisions', spot: 'left' }, { id: 'p', is: 'mobile phone', spot: 'right' }, { id: 'e', is: 'Envelope', spot: 'middle' }],
+      [{ do: 'send', what: 'T-shirts', from: 't', to: 'p', cue: 'bee' }])), bank());
+    assert.deepEqual(raw.scenes[0].picture.things.map((th) => th.is), ['tv', 'phone', 'letter']);
+    assert.equal(raw.scenes[0].picture.moves[0].what, 'shirt');
+    assert.deepEqual([found, missing, raw.drawings], [[], [], undefined], 'no picture to carry and no card to draw');
+    assert.equal(builtInFor('Rucksacks'), 'backpack');
+    assert.equal(builtInFor('mobile home'), null, 'a whole name only: a mobile home is not a phone');
+    for (const [name, words] of Object.entries(BUILT_IN_WORDS)) {
+      assert.ok(builtIn(name), `${name} is the player's own`);
+      for (const word of words) assert.equal(builtInFor(word), name, word);
+    }
+  });
+
+  it('hands a name the bank has as written its picture, before the player\'s own by another form of it', () => {
+    // "the heart" in a lesson on the body is the heart that pumps blood, not the player's love heart; "heart" is still the player's
+    const withHeart = createBank([{ name: 'human-heart', says: 'a heart that pumps blood', words: ['the heart'], rows: BEE }, { name: 'playing-cards', says: 'a fan of playing cards', words: ['cards'], rows: BEE }]);
+    const { raw } = fill(reel(stage([{ id: 'h', is: 'the heart', spot: 'left' }, { id: 'l', is: 'Heart', spot: 'right' }, { id: 'c', is: 'cards', spot: 'middle' }, { id: 'b', is: 'card', spot: 'far-left' }])), withHeart);
+    assert.deepEqual(raw.scenes[0].picture.things.map((th) => th.is), ['human-heart', 'heart', 'playing-cards', 'card']);
+    assert.equal(builtInFor('the heart'), 'heart', 'with no bank, the player\'s');
+    assert.equal(builtInFor('the heart', withHeart), null);
   });
 
   it('hands a thing matched to a picture of the same thing that picture, keeping its own label, and it is not missing', () => {
@@ -672,6 +695,23 @@ describe('npm run bank', () => {
     const unseen = fresh('unseen');
     take(trayOf(unseen, [bee()]), { dir: unseen, pass: ['bee'], by });
     assert.equal(readPictures(unseen)[0].seen, 'passed by eye');
+  });
+
+  it('says a picture passed by the two judges of a lot was judged fair with its name, not passed by eye', () => {
+    const dir = fresh('fair');
+    take(trayOf(dir, [bee(), jar()]), { dir, seen: { 1: 'a striped fly', 2: 'a jar of honey' }, pass: ['bee', 'honey-jar'], fair: true, by });
+    assert.deepEqual(readPictures(dir).map((p) => [p.name, p.seen]), [['bee', `a striped fly (${FAIR})`], ['honey-jar', 'a jar of honey']]);
+    assert.deepEqual([...readTried(dir)], [], 'and nothing is noted as not known');
+  });
+
+  it('never lists another name for one of the player\'s own things, which nothing would find in the bank', () => {
+    const dir = fresh('player-words');
+    const { added, left, dropped } = listNames({ tech: [{ name: 'television', says: 'a television' }, { name: 'radio', says: 'a radio', words: ['wireless', 'smartphone'] }] }, { dir });
+    assert.equal(added, 1);
+    assert.deepEqual(left, [{ name: 'television', why: 'it is the player\'s own tv' }]);
+    assert.deepEqual(dropped, [{ name: 'radio', word: 'smartphone', why: 'it is the player\'s own phone' }]);
+    writeFileSync(join(dir, 'names', 'tech.jsonl'), `${JSON.stringify({ name: 'radio', says: 'a radio', words: ['mobile phone'] })}\n`);
+    assert.deepEqual(bankFaults(dir), ['names/tech: radio: "mobile phone" is the player\'s own phone (BUILT_IN_WORDS in service/bank.mjs), so nothing is found by it here']);
   });
 
   it('keeps a picture the bank has unless told to take it again, and keeps each group in the order of its names', () => {

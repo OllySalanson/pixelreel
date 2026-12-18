@@ -74,7 +74,7 @@
 {"name":"diary","says":"a desk diary with a ribbon marker","words":["planner","appointment book","desk diary","organiser","day planner","journal"]}
 {"name":"business-card","says":"a business card","words":["calling card","visiting card","contact card"]}
 {"name":"cv","says":"a CV with a small photo at the top","words":["resume","curriculum vitae","job application","cv document"]}
-{"name":"id-card","says":"a photo ID card","words":["identity card","photo id","photo identification","voter id","proof of identity","id","identification card"]}
+{"name":"id-card","says":"a photo ID card","words":["identity card","photo id","photo identification","voter id","proof of identity","id","identification card","social security card"]}
 {"name":"house-keys","says":"a set of house keys on a house-shaped key ring","words":["bunch of keys","set of keys","door keys","keys to a new home","front door keys"]}
 {"name":"job-advert","says":"a job advert pinned up, with tear-off strips","words":["job ad","vacancy notice","job posting","help wanted sign","job vacancy"]}
 {"name":"timesheet","says":"a timesheet of hours worked","words":["hours sheet","rota","work rota","shift rota"]}
@@ -148,3 +148,5 @@
 {"name":"token","says":"a round token like a coin with a star","words":[]}
 {"name":"will","says":"a rolled and sealed paper saying who gets your things","words":["last will","last will and testament","testament"]}
 {"name":"yen-note","says":"a yen banknote from Japan","words":["yen banknote","yen bill"]}
+{"name":"yuan-note","says":"a red banknote from China","words":["yuan"]}
+{"name":"rupee-note","says":"a banknote from India","words":[]}

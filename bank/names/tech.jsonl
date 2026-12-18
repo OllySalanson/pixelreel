@@ -21,7 +21,7 @@
 {"name":"satellite-dish","says":"a satellite dish on a wall bracket","words":["tv dish","dish aerial","satellite tv dish","dish antenna","satellite antenna"]}
 {"name":"tv-aerial","says":"a rooftop TV aerial","words":["aerial","antenna","tv antenna","television aerial","aerial signal"]}
 {"name":"vr-headset","says":"a virtual reality headset","words":["virtual reality headset","vr goggles","virtual reality goggles","virtual reality"]}
-{"name":"three-d-printer","says":"a 3D printer building a small model","words":["model printer"]}
+{"name":"three-d-printer","says":"a 3D printer building a small model","words":["model printer","three dimensional printer","3d printer"]}
 {"name":"barcode-scanner","says":"a handheld barcode scanner with a red beam","words":["barcode reader","scanner gun","price scanner","handheld scanner"]}
 {"name":"barcode","says":"a barcode of black and white stripes","words":["product code","stripe code"]}
 {"name":"record-player","says":"a record player with a record on it","words":["turntable","vinyl player","record deck"]}
@@ -44,14 +44,14 @@
 {"name":"broadband-cabinet","says":"a green broadband cabinet from the street","words":["street cabinet","telecoms cabinet","green cabinet","fibre cabinet"]}
 {"name":"telegraph-pole","says":"a wooden telegraph pole with wires","words":["telephone pole","utility pole","phone pole","telegraph post"]}
 {"name":"signal-bars","says":"a set of phone signal bars, short to tall","words":["phone signal","mobile signal","reception bars","signal strength","antenna bars"]}
-{"name":"browser-window","says":"a web page open in a browser window","words":["web page","website","web browser","browser"]}
+{"name":"browser-window","says":"a web page open in a browser window","words":["web page","website","web browser","browser","browser tab","app window","website page"]}
 {"name":"app-icon","says":"an app icon: a rounded square","words":["app","phone app","application","mobile app"]}
 {"name":"email","says":"an email: an envelope on a screen","words":["electronic mail","email message","inbox message"]}
 {"name":"phishing-email","says":"a fishing hook through an envelope: a scam email","words":["phishing","scam email","email scam","phishing scam","fake email"]}
 {"name":"address-bar","says":"a web address bar with a small padlock","words":["url bar","web address","browser bar","website address","url"]}
 {"name":"notification","says":"a notification banner with a red dot","words":["alert","push notification","phone alert","notification badge"]}
 {"name":"cloud-storage","says":"a cloud with an arrow going up into it: files kept online","words":["the cloud","cloud upload","online storage","cloud backup","cloud computing"]}
-{"name":"cursor","says":"a mouse pointer arrow","words":["mouse pointer","arrow cursor","mouse cursor","pointer arrow"]}
+{"name":"cursor","says":"a mouse pointer arrow","words":["mouse pointer","arrow cursor","mouse cursor","pointer arrow","pointer"]}
 {"name":"password-box","says":"a password box filled with dots","words":["password field","login box","password","sign in box"]}
 {"name":"text-message","says":"a text message: chat bubbles on a phone","words":["text","sms","chat message","instant message","phone message","message"]}
 {"name":"home-screen","says":"a phone home screen with a grid of apps","words":["phone home screen","app grid","apps on a phone","app screen"]}
@@ -59,7 +59,7 @@
 {"name":"video-player","says":"a video on a screen with a play button","words":["online video","video clip","streaming video","video"]}
 {"name":"computer-code","says":"a window of computer code in coloured lines","words":["code","source code","lines of code","program","programming","code screen","coding screen","programming screen"]}
 {"name":"loading-bar","says":"a loading bar part filled","words":["progress bar","download bar","loading progress"]}
-{"name":"loading-spinner","says":"a loading spinner: a ring of fading dots","words":["loading wheel","buffering circle","loading circle","buffering wheel"]}
+{"name":"loading-spinner","says":"a loading spinner: a ring of fading dots","words":["loading wheel","buffering circle","loading circle","buffering wheel","loading symbol"]}
 {"name":"pixels","says":"a few big square pixels in a grid","words":["pixel grid","pixel","screen pixels","picture dots"]}
 {"name":"web-link","says":"a web link: two chain links joined","words":["hyperlink","link","chain link icon","url link"]}
 {"name":"pop-up","says":"a pop-up window over a web page, with a close button","words":["pop up window","popup ad","pop up advert"]}
@@ -99,7 +99,7 @@
 {"name":"cracked-phone","says":"a phone with a cracked screen","words":["broken phone","smashed screen","cracked screen","smashed phone","screen crack"]}
 {"name":"pager","says":"a pager with a small screen","words":["bleeper","beeper","bleep"]}
 {"name":"fax-machine","says":"a fax machine with a page coming out","words":["fax","facsimile machine"]}
-{"name":"floppy-disk","says":"a floppy disk","words":["floppy","diskette","floppy disc","save disk","computer disk"]}
+{"name":"floppy-disk","says":"a floppy disk","words":["floppy","diskette","floppy disc","save disk","computer disk","save button"]}
 {"name":"cassette-player","says":"a portable cassette player with headphones","words":["personal stereo","tape player","portable tape player","cassette deck"]}
 {"name":"video-tape","says":"a video tape","words":["video cassette","vhs tape","vhs"]}
 {"name":"video-recorder","says":"a video recorder with a tape going in","words":["vcr","video player machine","video cassette recorder"]}
@@ -191,3 +191,8 @@
 {"name":"voice-recorder","says":"a small hand held gadget that records talking","words":["dictaphone","audio recorder","sound recorder"]}
 {"name":"volume-knob","says":"a round knob you turn to make sound louder","words":["volume dial","volume control"]}
 {"name":"zip-file","says":"a file icon with a zip down the middle","words":["zipped file","compressed file","zip folder"]}
+{"name":"play-button","says":"a round button with a triangle pointing right","words":["play symbol"]}
+{"name":"record-button","says":"a round red record button","words":[]}
+{"name":"search-bar","says":"a long white box with a small magnifying glass","words":["search field"]}
+{"name":"rugged-phone","says":"a thick phone in a tough rubber case","words":["tough phone"]}
+{"name":"mobile-money","says":"a simple phone with a coin above it","words":["phone money"]}

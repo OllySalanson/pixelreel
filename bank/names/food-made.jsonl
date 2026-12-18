@@ -288,3 +288,31 @@
 {"name":"vodka","says":"a tall clear bottle of vodka with a small glass","words":[]}
 {"name":"whipped-cream","says":"a fluffy white swirl of cream","words":["whipping cream","squirty cream"]}
 {"name":"bread-loaf","says":"a loaf of bread","words":["loaf","loaf of bread"]}
+{"name":"cola-bottle","says":"a plain bottle of cola","words":["bottle of cola"]}
+{"name":"biryani","says":"a pot of yellow rice with meat and herbs","words":[]}
+{"name":"dosa","says":"a long thin rolled crisp pancake with a pot of chutney","words":[]}
+{"name":"idli","says":"white round steamed rice cakes on a leaf","words":[]}
+{"name":"masala-chai","says":"a small glass of milky tea with spices","words":["chai","cup of chai"]}
+{"name":"lassi","says":"a tall cup of white yoghurt drink","words":["mango lassi"]}
+{"name":"gulab-jamun","says":"brown round sweets in a bowl of syrup","words":[]}
+{"name":"injera","says":"a wide flat spongy bread with heaps of stew on it","words":[]}
+{"name":"fufu","says":"a smooth white ball of dough in a bowl of soup","words":[]}
+{"name":"bibimbap","says":"a bowl of rice topped with vegetables in colours and an egg","words":[]}
+{"name":"tteokbokki","says":"rice cakes in bright red sauce","words":[]}
+{"name":"peking-duck","says":"a shiny brown roast duck with pancakes","words":["roast duck"]}
+{"name":"pho","says":"a bowl of clear noodle soup with herbs and beef","words":[]}
+{"name":"banh-mi","says":"a filled baguette with carrot and herbs","words":[]}
+{"name":"pad-thai","says":"fried noodles with a prawn and a slice of lime","words":[]}
+{"name":"satay","says":"meat on sticks with a pot of brown sauce","words":["chicken satay"]}
+{"name":"arepa","says":"a thick round corn bread split and filled","words":[]}
+{"name":"ceviche","says":"raw fish with onion and lime in a glass bowl","words":[]}
+{"name":"feijoada","says":"a black bean stew with rice and orange slices","words":["black bean stew"]}
+{"name":"sauerkraut","says":"a jar of pale shredded cabbage","words":[]}
+{"name":"bratwurst","says":"a grilled sausage in a split roll","words":[]}
+{"name":"pierogi","says":"half-moon dumplings with a crimped edge","words":[]}
+{"name":"borscht","says":"a bowl of beetroot-red soup with a blob of cream","words":["beetroot soup"]}
+{"name":"moussaka","says":"a square slice of layered bake","words":[]}
+{"name":"shawarma","says":"a rolled flatbread with meat, beside a turning spit","words":[]}
+{"name":"poutine","says":"chips with gravy and white cheese lumps","words":[]}
+{"name":"pavlova","says":"a white meringue with cream and berries","words":[]}
+{"name":"meat-pie","says":"a small round pie with a pastry lid","words":[]}

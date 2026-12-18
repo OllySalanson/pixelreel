@@ -246,3 +246,13 @@
 {"name":"wheel-nut","says":"a six sided metal nut that holds a car wheel on","words":["lug nut"]}
 {"name":"windscreen","says":"the big front window of a car with two wipers","words":["windshield","front window"]}
 {"name":"navy-boat","says":"a navy boat: a small warship","words":["naval vessel","naval ship","navy vessel"]}
+{"name":"traffic-jam","says":"a row of cars close behind each other","words":["line of cars","cars in a queue"]}
+{"name":"plane-window","says":"a rounded aeroplane window with sky outside","words":["aeroplane window","airplane window"]}
+{"name":"stealth-bomber","says":"a flat black plane shaped like a wide V","words":["stealth plane"]}
+{"name":"kei-truck","says":"a tiny white Japanese pickup truck","words":["mini truck"]}
+{"name":"helicopter-rotor","says":"the long blades on top of a helicopter","words":["rotor blades"]}
+{"name":"buffer-stop","says":"the red and white stop at the end of a railway line","words":["railway buffers"]}
+{"name":"dragon-boat","says":"a long thin boat with a dragon's head","words":[]}
+{"name":"jeepney","says":"a long shiny painted bus from the Philippines","words":[]}
+{"name":"motorcycle-taxi","says":"a motorbike with a long seat and a spare helmet","words":["boda boda","bike taxi"]}
+{"name":"minibus-taxi","says":"a packed white minibus with bags on the roof","words":["matatu","tro tro"]}

@@ -275,3 +275,8 @@
 {"name":"wild-dog","says":"a patchy dog with very big round ears","words":["african wild dog","painted dog"]}
 {"name":"wolf-spider","says":"a hairy brown spider with big eyes","words":[]}
 {"name":"yorkshire-terrier","says":"a tiny dog with long tan and grey hair and a bow","words":["yorkie"]}
+{"name":"falling-cat","says":"a cat in mid-air with its legs spread","words":["cat falling"]}
+{"name":"gecko-foot","says":"a gecko's foot with wide round toe pads","words":["gecko toes"]}
+{"name":"camel-caravan","says":"three camels in a line roped together","words":["camels in a row"]}
+{"name":"king-cobra","says":"a snake reared up with a wide hood","words":["cobra with its hood out"]}
+{"name":"anaconda","says":"a thick green snake with dark spots, coiled","words":[]}

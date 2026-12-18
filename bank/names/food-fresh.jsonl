@@ -203,3 +203,8 @@
 {"name":"truffle","says":"a knobbly dark fungus cut to show its marbled inside","words":["black truffle"]}
 {"name":"vegetable","says":"a pile of different fresh vegetables","words":["vegetables","veg","veggies"]}
 {"name":"white-radish","says":"a long thick white radish with green leaves","words":["daikon","mooli"]}
+{"name":"apple-slice","says":"a slice of apple with its skin","words":["slice of apple","cut apple"]}
+{"name":"tomato-juice","says":"a glass of red tomato juice with a celery stick","words":["glass of tomato juice"]}
+{"name":"guava","says":"a green fruit cut open to show pink inside","words":[]}
+{"name":"tamarind","says":"brown curved pods with sticky pulp","words":[]}
+{"name":"rambutan","says":"a red hairy fruit cut open to show white inside","words":[]}

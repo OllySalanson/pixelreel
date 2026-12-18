@@ -1,6 +1,6 @@
 {"name":"arc-de-triomphe","says":"a big stone arch that stands in Paris","words":["arc triomphe","arc de triumph"]}
 {"name":"big-ben","says":"a tall golden-brown clock tower in London","words":["elizabeth tower"]}
-{"name":"capitol-building","says":"a large white building with columns and a tall dome","words":["us capitol","united states capitol","us capitol building"]}
+{"name":"capitol-building","says":"a large white building with columns and a tall dome","words":["us capitol","united states capitol","us capitol building","capitol dome"]}
 {"name":"colosseum","says":"a round old Roman arena with rows of arches","words":["coliseum","roman colosseum"]}
 {"name":"eiffel-tower","says":"a tall pointed iron tower in Paris","words":[]}
 {"name":"great-wall-of-china","says":"a long stone wall with towers winding over green hills","words":["great wall"]}
@@ -18,3 +18,17 @@
 {"name":"tower-of-pisa","says":"a white tower that leans to one side","words":["pisa tower","leaning tower of pisa","leaning tower"]}
 {"name":"uluru","says":"a huge red rock in the desert","words":["ayers rock"]}
 {"name":"white-house","says":"a white mansion with tall columns where the US president lives","words":[]}
+{"name":"stonehenge","says":"the ring of standing stones at Stonehenge","words":[]}
+{"name":"christ-the-redeemer","says":"the tall white statue with arms held wide on a hill in Rio","words":[]}
+{"name":"machu-picchu","says":"stone terraces and walls below a steep green peak in Peru","words":["inca city"]}
+{"name":"petra","says":"a temple front cut into a pink rock cliff in Jordan","words":["rock temple"]}
+{"name":"angkor-wat","says":"a stone temple with three pointed towers in Cambodia","words":[]}
+{"name":"burj-khalifa","says":"a very tall thin stepped glass tower","words":["tallest building"]}
+{"name":"golden-gate-bridge","says":"a long red bridge hung from two tall towers","words":[]}
+{"name":"golden-temple","says":"a golden domed temple standing in water","words":["harmandir sahib"]}
+{"name":"brandenburg-gate","says":"a wide stone gate of columns with horses on top","words":[]}
+{"name":"notre-dame","says":"a stone cathedral with two square towers and a round window","words":[]}
+{"name":"sagrada-familia","says":"a church with many tall pointed honeycomb towers","words":[]}
+{"name":"table-mountain","says":"a wide mountain with a flat top above a bay","words":["flat topped mountain"]}
+{"name":"victoria-falls","says":"a wide waterfall with mist and a rainbow","words":[]}
+{"name":"terracotta-army","says":"three clay soldiers in a row","words":[]}

@@ -26,7 +26,7 @@
 {"name":"chess-knight","says":"a chess knight, the horse's head","words":["knight chess piece","knight piece"]}
 {"name":"chess-king","says":"a chess king","words":["king chess piece","king piece"]}
 {"name":"chess-queen","says":"a chess queen","words":["queen chess piece","queen piece"]}
-{"name":"chess-bishop","says":"a chess bishop","words":["bishop chess piece","bishop piece"]}
+{"name":"chess-bishop","says":"a chess bishop","words":["bishop chess piece","bishop piece","bishop"]}
 {"name":"chess-rook","says":"a chess rook, the little tower","words":["castle chess piece"]}
 {"name":"chessboard","says":"a chessboard","words":["draughts board","checkerboard","chess set","chess"]}
 {"name":"fishing-rod","says":"a fishing rod with its line","words":["fishing pole","rod and line","fishing"]}
@@ -276,3 +276,8 @@
 {"name":"wrestling-mat","says":"a padded mat with a circle for wrestling","words":[]}
 {"name":"wrestling-ring","says":"a raised square with ropes and padded corners for wrestlers","words":[]}
 {"name":"yellow-card","says":"a hand holding up a yellow referee's card","words":["booking card"]}
+{"name":"pea-shooter","says":"a thin tube with a pea flying from its end","words":["blowpipe toy"]}
+{"name":"drinking-bird","says":"a glass toy bird dipping its beak in a cup","words":["dipping bird"]}
+{"name":"ouija-board","says":"a wooden letter board with a pointer","words":["spirit board"]}
+{"name":"sumo-ring","says":"a raised clay ring marked with a straw circle","words":["sumo"]}
+{"name":"polo-mallet","says":"a long stick with a wooden hammer head and a white ball","words":["polo"]}

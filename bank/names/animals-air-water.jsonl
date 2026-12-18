@@ -258,3 +258,6 @@
 {"name":"trout","says":"a speckled fish with a pink stripe, leaping","words":["flying trout"]}
 {"name":"turtle-shell","says":"a domed green and brown shell with a patchwork pattern","words":["tortoise shell"]}
 {"name":"water-snake","says":"a snake swimming with its head above the water","words":[]}
+{"name":"penguin-foot","says":"a penguin's webbed foot on ice","words":["penguin feet"]}
+{"name":"flying-goose","says":"a goose in flight with its wings spread","words":["goose flying"]}
+{"name":"flock-of-geese","says":"a V of geese flying, seen from below","words":["geese in a v","flying geese"]}
