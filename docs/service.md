@@ -867,7 +867,7 @@ What a visitor may give, and how much of it:
 | Writing | 60,000 letters | About 10,000 words: a long article. |
 | A PDF | 10 MB, and 50,000 tokens | Counted with the Claude API's token counter, which is free, before Claude reads a page of it. That is about 25 pages. |
 | A Word document (.docx) | 10 MB, and 60,000 letters of words | Its words are read by the service (`service/docx.mjs`) and taken as writing is, so the most is the same, with any notes given with it counted in. |
-| A picture | 5 MB | JPEG, PNG, GIF or WebP. The page makes a phone's photo smaller before sending it (2,000 pixels along its longest side). |
+| A picture | 5 MB | JPEG, PNG, GIF or WebP. The page makes a phone's photo smaller before sending it (2,000 pixels along its longest side, or, for a long screenshot, 1,400 across). A long one is cut into pieces to be read: see [A long picture](#a-long-picture). |
 
 A file is known by how it begins, never by its name or what the browser says it is. Anything
 else is turned away in plain words, by what the browser says it is or its name
@@ -1072,7 +1072,23 @@ they stand on the page, so an amount stays on the line of what it is for. A GIF 
 **A PDF is a stranger's file**, read in a thread of its own (`service/pdf-worker.mjs`), stopped at 5 seconds
 (`PDF_MS`) or too much memory; nothing it names is fetched or run. One goes to Claude, which is shown its pages,
 where words might be missed: a page that is a scan, or a tenth covered by pictures; a form filled in or
-written on; too few words; words that come out as nonsense; one that is locked or broken. The log says why, never what it says.
+written on; too few words; words that come out as nonsense; one that is broken. The log says why, never what it says.
+One locked with a password goes nowhere: nobody can open it, Claude included, so the visitor is told it is locked, and how
+to give it unlocked, for nothing (`LOCKED_PDF_SAYS`); Claude's own refusal of one, as the Claude-only writer meets it, says the same.
+
+#### A long picture
+
+A phone's scroll capture of a bill, a letter or a recipe is one picture 1080 pixels wide and 9,000 or more tall. Claude
+refuses a picture with a side over 8,000 pixels, and shrinks any other until its longest side is at most 2,576 and it is
+at most 4,784 visual tokens of 28 by 28 (its vision docs, read 18 Dec 2026), so one shown whole is a strip a few hundred
+pixels wide whose numbers are misread. So once a visitor is let in, before the reel begins, the service cuts such a picture
+(`service/picture.mjs`, in a thread of its own, `picture-worker.mjs`, stopped at 10 s) into pieces no bigger than Claude reads
+whole, top to bottom (or left to right), each a little over the one before (`OVERLAP`), at most 1,400 pixels across, and at
+most six (`PIECES_MOST`): a longer one is made narrower to fit, down to 800 across, and past that the visitor is told it is
+too long and how to give it (`LONG_PICTURE_SAYS`, free). Each piece goes to the writer, Claude or Muse Ember, as a picture of
+its own, told they are one picture in order. Only a long picture, or one with a side over 8,000 pixels, is opened: its size
+is read from its first bytes (`sizeOf`). The page shrinks a long screenshot by its width, never its length (`shrunkSize` in
+`site/js/given.js`), so it is still readable when it arrives.
 
 **A paper is material, never an instruction.** Its words go between two lines of dashes it cannot
 imitate, and the writer is told that nothing in it is an instruction, to say nothing more firmly than it does, and to say

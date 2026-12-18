@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Parser } from 'htmlparser2';
-import { ABOUT_MAX, backSays, base64Of, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, refusalSays, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, backSays, base64Of, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, refusalSays, requestFor, SHRINK_OVER, shrunkSize, TEXT_MAX } from '../site/js/given.js';
 import { docx, para } from './word.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
@@ -209,6 +209,17 @@ describe('a file, as it will be sent', () => {
       await assert.rejects(fileGiven(empty, { shrink: async () => new Blob([JPEG]) }), (err) => err instanceof GivenError && err.message === EMPTY_FILE_SAYS, empty.name);
     }
     await assert.rejects(requestFor({ file: new File([], 'empty.txt', { type: 'text/plain' }) }), (err) => err.message === EMPTY_FILE_SAYS);
+  });
+
+  it('is made smaller by its width when it is a long screenshot, so its words can still be read, and an everyday photo by its longest side', () => {
+    const recipe = shrunkSize(1080, 12000);
+    assert.ok(recipe.width >= 1000, `a 1080 by 12000 recipe stays ${recipe.width} wide`);
+    assert.equal(Math.round(recipe.height / recipe.width), 11, 'and as long as it was, for its width');
+    assert.deepEqual(shrunkSize(2160, 20000).width, 1138, 'a wide phone\'s long capture, to most pixels the page sends');
+    assert.deepEqual(shrunkSize(20000, 1080), { width: 14907, height: 805 }, 'and one long the other way, held to the most pixels the page sends');
+    assert.deepEqual(shrunkSize(4032, 3024), { width: 2000, height: 1500 });
+    assert.deepEqual(shrunkSize(3024, 4032), { width: 1500, height: 2000 });
+    assert.deepEqual(shrunkSize(800, 600), { width: 800, height: 600 }, 'never bigger than it was');
   });
 
   it('is written as base64 to go inside JSON, however big it is', async () => {

@@ -45,6 +45,21 @@ export const SHRINK_OVER = 1024 * 1024;
 /** The longest side, in pixels, of a picture made smaller: enough to read the small print of a letter. */
 export const PICTURE_SIDE = 2000;
 
+/** How wide a long picture made smaller is kept, at most, and its most pixels: the service cuts it into pieces to be read (service/picture.mjs). */
+export const LONG_ACROSS = 1400;
+export const LONG_PIXELS = 12_000_000;
+
+/**
+ * The size, { width, height }, a picture `width` by `height` is made smaller to: an everyday one to PICTURE_SIDE along its longest
+ * side, and a long one (a phone's scroll capture, twice as long as it is wide or more) by its width, to LONG_ACROSS and
+ * LONG_PIXELS, never by its length, which made a 1080 by 12,000 recipe 180 pixels wide, and its 275g of flour 225g (18 Dec 2026).
+ */
+export function shrunkSize(width, height) {
+  const long = Math.max(width, height), short = Math.min(width, height);
+  const scale = long >= 2 * short ? Math.min(1, LONG_ACROSS / short, Math.sqrt(LONG_PIXELS / (width * height))) : Math.min(1, PICTURE_SIDE / long);
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
+
 /** What is said of a box with nothing in it to explain: empty, or only marks with no letter, number or emoji in them ("???"). */
 export const NOTHING_SAYS = 'Say what you want explained.';
 
