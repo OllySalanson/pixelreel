@@ -1212,6 +1212,8 @@ describe('sign-in emails while Resend has trouble', () => {
     // a refused email to an address can be asked for again at once, as it never went
     answer = async () => Response.json({ message: 'no' }, { status: 422 });
     assert.equal((await post('/account/email', { email: 'dee@example.org' }, from)).status, 503);
+    assert.equal(logged.at(-1), 'door: a sign-in email could not be sent: Resend answered 422', 'why, and never the number in its subject');
+    assert.ok(!logged.some((line) => /sign-in: \d{6}/.test(line)), 'no sign-in number is ever in the log');
     answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
     assert.equal((await post('/account/email', { email: 'dee@example.org' }, from)).status, 200);
   });

@@ -426,37 +426,28 @@ export class MailBudget {
   }
 }
 
-/** Answers that come from a gateway in front of Resend that gave up waiting on it, which may have taken the email all the same. */
-const MAYBE_TAKEN = [502, 504, 522, 524];
-
 /** How long a sign-in email may take to reach Resend before it is given up on: with none, a stuck Resend held the Send button five minutes (outside hunt, 18 Dec 2026). */
 export const MAIL_MS = 10_000;
 
 /**
  * A `mail(message)` for sign-in emails through Resend, with the API `key` of the account whose sending domain `from` is on,
- * as message-in-a-bottle/mail's resend() sends (its own fetch has no time limit): each is given up on after `ms`, and
- * carries an Idempotency-Key made from it, so Resend never sends the same email twice. What it throws says whether the
- * email surely did not go (`unsent`: Resend answered, and not with a yes), or may have (no answer, a line that dropped, or
- * a gateway that gave up waiting on Resend: MAYBE_TAKEN), when its number and link must stay good, as it may yet arrive.
- * Resend's own faults (500) are taken as not sent: an hour of them counted as sent would leave a school no email.
+ * sent by message-in-a-bottle/mail's resend(): each is given up on after `ms`, and carries an Idempotency-Key made from it,
+ * so Resend never sends the same email twice. What it throws says whether the email surely did not go (`unsent`: Resend
+ * answered, and not with a yes), or may have (no answer, a line that dropped, or a gateway that gave up waiting on Resend),
+ * when its number and link must stay good, as it may yet arrive. Resend's own faults (500) are taken as not sent: an hour
+ * of them counted as sent would leave a school no email. Its words, and the log, never hold the email's subject, which
+ * holds its number.
  */
-export function signInSender({ key, from, fetch = globalThis.fetch, ms = MAIL_MS, log = () => {} }) {
+export function signInSender({ key, from, fetch = globalThis.fetch, ms = MAIL_MS }) {
+  const send = resend({ key, from, fetch, ms });
   return async (message) => {
-    let answered = null;
-    const send = resend({
-      key, from, log,
-      fetch: async (url, init = {}) => {
-        const idempotency = createHash('sha256').update(String(init.body ?? '')).digest('base64url');
-        const res = await fetch(url, { ...init, headers: { ...init.headers, 'idempotency-key': idempotency }, signal: AbortSignal.timeout(ms) });
-        answered = res.status;
-        return res;
-      }
-    });
     try {
       return await send(message);
     } catch (err) {
-      const said = err?.name === 'TimeoutError' ? `Resend did not answer in ${ms / 1000} s` : err?.message ?? String(err);
-      throw Object.assign(new Error(said, { cause: err }), { unsent: answered !== null && !MAYBE_TAKEN.includes(answered) });
+      const said = err?.status ? `Resend answered ${err.status}`
+        : err?.cause?.name === 'TimeoutError' ? `Resend did not answer in ${ms / 1000} s`
+          : `Resend could not be reached (${err?.cause?.cause?.code ?? err?.cause?.message ?? 'no answer'})`;
+      throw Object.assign(new Error(said, { cause: err }), { unsent: err?.unsent === true });
     }
   };
 }

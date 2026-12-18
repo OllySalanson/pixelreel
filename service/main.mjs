@@ -200,7 +200,7 @@ if (writer && process.env.PIXELREEL_READY === '1') {
 let door = null;
 if (doorSet && writer) {
   const signInMail = resendKey && doorSet.mailFrom
-    ? signInSender({ key: resendKey, from: doorSet.mailFrom, log })
+    ? signInSender({ key: resendKey, from: doorSet.mailFrom })
     : /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(baseUrl)
       ? async (message) => { log(`door: the sign-in email to ${message.to} (no email is set up here):\n${message.text}`); return { id: 'log' }; }
       : async () => { throw Object.assign(new Error('no email is set up for signing in: PIXELREEL_RESEND_KEY and PIXELREEL_SIGN_IN_FROM'), { unsent: true }); };
