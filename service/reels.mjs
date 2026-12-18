@@ -758,10 +758,9 @@ export class Reels {
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
     // the website's reels are all one format, the service's to name: one named wrongly ("pixelreel") is not written again for that
     const named = takes ? rest : given, formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
-    // a scene that says what another said goes back to its writer before its facts are checked, its pictures found or a line of it read
+    // a scene that says what another said goes back to its writer before its pictures are found or a line of it read
     const repeated = repeats(formatted);
     if (repeated.length) throw new ReelError(repeated);
-    this.checkFacts(id, formatted, { asked, given: from, writer: writer?.model ?? null, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
     const pictured = await this.pictured(formatted);
     // a slip in where things stand is mended here, rather than the whole reel written again (layout.mjs)
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
@@ -772,6 +771,8 @@ export class Reels {
     const reel = this.check(raw);
     const status = await this.status(id);
     if (status?.state !== 'writing') return null;
+    // only a draft that will be read has its facts checked: one the checks send back costs no check (its pictures took a moment)
+    this.checkFacts(id, formatted, { asked, given: from, writer: writer?.model ?? null, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
     this.notes.delete(id);
     this.drafts.delete(id);
     const written = { ...status, ...this.measure(reel), state: 'queued' };
@@ -829,7 +830,7 @@ export class Reels {
   /**
    * Starts checking the facts of reel `id`, whose words are `raw` (facts.mjs), where there is anything to check them with: what
    * comes of it is in `checks` until the job that records the reel takes it (takeFacts). One that is not a reel is left to
-   * the checks that turn it away, and one written again is checked again.
+   * the checks that turn it away, and is started only once the reel has passed them (write), so a draft sent back is never checked.
    */
   checkFacts(id, raw, options) {
     this.checks.delete(id);
