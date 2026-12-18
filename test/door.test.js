@@ -80,6 +80,15 @@ describe('the front door\'s settings', () => {
     assert.throws(() => doorSettings({ ...on, PIXELREEL_STOP: 'ten pounds' }), /PIXELREEL_STOP/);
   });
 
+  it('refuse, where the service is live, Cloudflare\'s test keys, which pass everyone, and a database kept in memory', () => {
+    const live = { ...on, NODE_ENV: 'production', PIXELREEL_DOOR_DB: '', PIXELREEL_FIRESTORE_PROJECT: 'p', PIXELREEL_TURNSTILE_SITEKEY: '0x4AAAAAAAlive', PIXELREEL_TURNSTILE_SECRET: '0x4AAAAAAAAlivesecret' };
+    assert.ok(doorSettings(live));
+    for (const secret of [TURNSTILE_TEST.secretPasses, TURNSTILE_TEST.secretFails, TURNSTILE_TEST.secretSpent]) assert.throws(() => doorSettings({ ...live, PIXELREEL_TURNSTILE_SECRET: secret }), /PIXELREEL_TURNSTILE_SECRET is one of Cloudflare's test keys/);
+    for (const sitekey of [TURNSTILE_TEST.passes, TURNSTILE_TEST.passesUnseen, TURNSTILE_TEST.blocks, TURNSTILE_TEST.asks]) assert.throws(() => doorSettings({ ...live, PIXELREEL_TURNSTILE_SITEKEY: sitekey }), /PIXELREEL_TURNSTILE_SITEKEY is one of Cloudflare's test keys/);
+    assert.throws(() => doorSettings({ ...live, PIXELREEL_DOOR_DB: 'memory' }), /PIXELREEL_DOOR_DB=memory/);
+    assert.ok(doorSettings(on), 'on this machine, as the flow stand and the attack test use them');
+  });
+
   it('take every allowance as a number in a day or a month, and a plan of any name, for paid plans to come', () => {
     const set = doorSettings({ ...on, PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '40/month', PIXELREEL_REELS_PLAN_FAMILY: '300 / month', PIXELREEL_REELS_PER_CONNECTION: '8', PIXELREEL_FREE_POT: '2', PIXELREEL_STOP: '£12.50' });
     assert.deepEqual(set.without, { most: 1, period: 'day' });

@@ -25,6 +25,9 @@ export const TURNSTILE_TEST = {
 /** True for one of Cloudflare's test secrets, which answer for "example.com" whatever page the check was on. */
 export const isTestSecret = (secret) => /^[123]x0{31}AA$/.test(String(secret));
 
+/** True for one of Cloudflare's test site keys (TURNSTILE_TEST), which work on any page and only with a test secret. */
+export const isTestSiteKey = (key) => /^[123]x0{20}[A-F]{2}$/.test(String(key));
+
 /** How long Cloudflare says a token is good for. */
 const TOKEN_MS = 300_000;
 

@@ -15,7 +15,7 @@ import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS,
 import { createGoogle } from './google.mjs';
 import { connectionOf } from './limits.mjs';
 import { HOLD } from './money.mjs';
-import { createRobotCheck } from './robot.mjs';
+import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
@@ -72,8 +72,16 @@ export function doorSettings(env) {
   const secret = need('PIXELREEL_DOOR_SECRET');
   if (secret.length < 32) throw new Error('PIXELREEL_DOOR_SECRET must be at least 32 letters long');
   const db = env.PIXELREEL_DOOR_DB === 'memory' ? { memory: true } : { project: need('PIXELREEL_FIRESTORE_PROJECT') };
+  const sitekey = need('PIXELREEL_TURNSTILE_SITEKEY'), robotSecret = need('PIXELREEL_TURNSTILE_SECRET');
+  // live (the image sets NODE_ENV=production), never Cloudflare's test keys, whose check passes everyone (or nobody), nor a
+  // database in memory, which a restart empties and which two copies at once do not share (money.mjs): this machine's only
+  if (env.NODE_ENV === 'production') {
+    if (isTestSecret(robotSecret)) throw new Error('PIXELREEL_TURNSTILE_SECRET is one of Cloudflare\'s test keys, whose check passes everyone: set the site\'s own');
+    if (isTestSiteKey(sitekey)) throw new Error('PIXELREEL_TURNSTILE_SITEKEY is one of Cloudflare\'s test keys: set the site\'s own');
+    if (db.memory) throw new Error('PIXELREEL_DOOR_DB=memory keeps accounts and the day\'s money only until a restart: set PIXELREEL_FIRESTORE_PROJECT instead');
+  }
   return {
-    sitekey: need('PIXELREEL_TURNSTILE_SITEKEY'), robotSecret: need('PIXELREEL_TURNSTILE_SECRET'), secret, db,
+    sitekey, robotSecret, secret, db,
     google: env.PIXELREEL_GOOGLE_CLIENT_ID || env.PIXELREEL_GOOGLE_SECRET ? { clientId: need('PIXELREEL_GOOGLE_CLIENT_ID'), clientSecret: need('PIXELREEL_GOOGLE_SECRET') } : null,
     mailFrom: env.PIXELREEL_SIGN_IN_FROM || null,
     without: allowanceOf(env.PIXELREEL_REELS_WITHOUT_ACCOUNT, 'PIXELREEL_REELS_WITHOUT_ACCOUNT'),
