@@ -101,7 +101,11 @@ function main(argv) {
     for (const note of found.notes) console.log(`Note: ${note}.`);
     git('-c', 'advice.detachedHead=false', 'checkout', '--quiet', found.commit);
     run('npm', ['ci', '--no-audit', '--no-fund'], work);
-    run('npm', ['run', 'check'], work);
+    try { run('npm', ['run', 'check'], work); } catch (err) {
+      // its checks write to stdout, which is kept: show the end of it, where they say what failed
+      const said = String(err.stdout ?? '').trim().split('\n').slice(-25).join('\n');
+      throw new Error(`its own checks (npm run check) failed at ${found.version}, so nothing here changed${said ? `:\n${said}` : ''}`, { cause: err });
+    }
     for (const old of readdirSync(VENDOR).filter((f) => f.startsWith(`${NAME}-`) && f.endsWith('.tgz'))) rmSync(join(VENDOR, old));
     const packed = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', VENDOR], work))[0].filename;
     pkg.dependencies[NAME] = `file:vendor/${packed}`;
