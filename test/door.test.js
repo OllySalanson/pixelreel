@@ -1132,6 +1132,30 @@ describe('the website with the front door on', () => {
       page.put();
     }
   });
+
+  // tabs hunt F1, 18 Dec 2026: on a slow line Sign in, pressed again as nothing seemed to happen, sent the link again, and
+  // its answer ("That link has run out. Send another.") was put over the panel the first press had already signed in
+  for (const [what, id, type] of [['the email\'s link', 'account-link', 'click'], ['the number', 'account-number', 'submit']]) {
+    it(`asks once for ${what} pressed twice on a slow line, and ends signed in`, async () => {
+      let signIns = 0;
+      const page = accountPage(async (path) => {
+        if (path !== '/account/in') return signedInAnswer(path);
+        signIns++;
+        await new Promise((done) => { setTimeout(done, 30); });
+        return signIns === 1 ? signedInAnswer(path) : Response.json({ error: EMAIL_SAYS.gone }, { status: 422 });
+      });
+      try {
+        startDoor();
+        await Promise.all([page.press(id, type), page.press(id, type)]);
+        await new Promise((done) => { setTimeout(done, 50); });
+        assert.equal(signIns, 1, 'one request');
+        assert.equal(page.elements.get('account-in').hidden, false, 'signed in');
+        assert.equal(page.says.textContent, '4 new reels left this month.');
+      } finally {
+        page.put();
+      }
+    });
+  }
 });
 
 describe('a page asking through the front door', () => {

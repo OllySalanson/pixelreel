@@ -261,8 +261,10 @@ export function startDoor() {
   addEventListener('storage', (e) => { if (e.key === ACCOUNT_SEEN || e.key === null) look(); });   // signed in or out in another tab
   google?.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
 
+  let step = null;
   const show = (state) => {
     // signed in, or which way in: an email to send, a number to type, or a link to use
+    step = state;
     inside.hidden = state !== 'in';
     ways.hidden = state === 'in';
     emailForm.hidden = state === 'number' || state === 'link';
@@ -330,14 +332,31 @@ export function startDoor() {
     }
   });
   $('account-other').addEventListener('click', () => { says.textContent = ''; show('email'); address.select(); });
+  // one sign-in asked at a time, its button off meanwhile: on a slow line a second press of Sign in sent the link again, and
+  // its "That link has run out" was put over the panel the first had signed in (tabs hunt F1, 18 Dec 2026)
+  const numberButton = numberForm.querySelector('button[type="submit"]');
+  let asking = false;
+  const signIn = async (button, body) => {
+    if (asking) return undefined;
+    asking = true;
+    button.disabled = true;
+    try {
+      return await post('/account/in', body).catch(() => null);
+    } finally {
+      asking = false;
+      button.disabled = false;
+    }
+  };
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const done = await post('/account/in', { email: sentTo, number: digits.value }).catch(() => null);
+    const done = await signIn(numberButton, { email: sentTo, number: digits.value });
+    if (done === undefined || step === 'in') return;   // a press while one is asked, or an answer once signed in
     if (done?.ok) signedIn(done.answer.email);
     else says.textContent = done ? done.answer.error || ROBOT_SAYS.unreached : lostSays();
   });
   linkButton.addEventListener('click', async () => {
-    const done = await post('/account/in', { code }).catch(() => null);
+    const done = await signIn(linkButton, { code });
+    if (done === undefined || step === 'in') return;
     // not reached, the link is kept, for a press once the signal is back
     if (!done) { says.textContent = lostSays(); return; }
     code = null;
