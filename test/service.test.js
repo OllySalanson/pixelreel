@@ -751,6 +751,16 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual(asked, []);
   });
 
+  it('shows the kind of thing a reel means where it names a general one, and says so in the log', async () => {
+    // 18 Dec 2026: "Earth" was a ringed purple planet, as the writer named it "planet"
+    const said = [], planet = { name: 'planet', says: 'a planet', words: [], rows: BEE }, earth = { name: 'earth', says: 'the Earth seen from space', words: ['planet earth'], rows: TEA_BAG };
+    const reels = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, bank: keptBank(freshStore(), createBank([bee, planet, earth])), log: (line) => said.push(line) });
+    const made = await reels.create(bees([{ id: 'e', is: 'planet', spot: 'left', label: 'Earth' }, { id: 'm', is: 'moon', spot: 'right' }]));
+    assert.deepEqual((await reels.reel(made.id)).scenes[0].picture.things.map((th) => th.is), ['earth', 'moon']);
+    assert.ok(said.includes(`${made.id}: the kind the reel means, not a general picture: planet as earth`), said.join('\n'));
+    await reels.idle();
+  });
+
   it('hands a thing the bank lacks a picture of the same thing under another name, and draws only what has none', async () => {
     const looks = [];
     const matcher = async (asked) => { looks.push(asked); return { pairs: new Map([['flying-bee', 'bee']]), cents: 0.01 }; };

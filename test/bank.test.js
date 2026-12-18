@@ -269,13 +269,13 @@ describe('a reel and the bank', () => {
 
   it('leaves alone a reel with nothing to hand it, a drawing the reel brings, and what is not a plain name', () => {
     const plain = reel(stage([{ id: 'k', is: 'kettle', spot: 'left' }]), { type: 'big', text: 'TEA' });
-    assert.deepEqual(fill(plain, bank()), { raw: plain, found: [], missing: [], unplaced: [] });
+    assert.deepEqual(fill(plain, bank()), { raw: plain, found: [], missing: [], unplaced: [], narrowed: [] });
     const own = { ...reel(stage([{ id: 'b', is: 'bee', spot: 'left' }, { id: 'x', is: 'What is this?!', spot: 'right' }, { id: 'o', rows: BEE, spot: 'middle' }, { id: 'n', is: 7, spot: 'far-left' }])), drawings: { bee: { rows: ['kk', 'kk'] } } };
     const { raw, found, missing } = fill(own, bank());
     assert.deepEqual([found, missing], [[], ['what-is-this']], 'a name is made plain where it can be');
     assert.deepEqual(raw.drawings.bee, { rows: ['kk', 'kk'] }, 'the reel\'s own bee, not the bank\'s');
     assert.deepEqual(raw.scenes[0].picture.things.map((th) => th.is), ['bee', 'what-is-this', undefined, 7]);
-    for (const odd of [null, 'a reel', [], { scenes: 'none' }, { scenes: [null, { picture: { type: 'stage', things: 'none' } }] }]) assert.deepEqual(fill(odd, bank()), { raw: odd, found: [], missing: [], unplaced: [] });
+    for (const odd of [null, 'a reel', [], { scenes: 'none' }, { scenes: [null, { picture: { type: 'stage', things: 'none' } }] }]) assert.deepEqual(fill(odd, bank()), { raw: odd, found: [], missing: [], unplaced: [], narrowed: [] });
     assert.equal(fill(reel(stage([{ id: 'k', is: 'Kettles', spot: 'left' }])), bank()).raw.scenes[0].picture.things[0].is, 'kettle', 'the player\'s own kettle, however it was written');
   });
 
@@ -300,6 +300,63 @@ describe('a reel and the bank', () => {
     assert.deepEqual(raw.scenes[0].picture.things.map((th) => th.is), ['human-heart', 'heart', 'playing-cards', 'card']);
     assert.equal(builtInFor('the heart'), 'heart', 'with no bank, the player\'s');
     assert.equal(builtInFor('the heart', withHeart), null);
+  });
+
+  describe('a general picture where the reel means one of its kinds', () => {
+    const real = createBank();
+    const asked = (title, say, ...pictures) => ({ format: 'pixelreel/1', title, scenes: [
+      { title: 'The answer', caption: say, say, picture: { type: 'title', text: title.toUpperCase() } },
+      ...pictures.map((picture, i) => ({ title: `Scene ${i + 2}`, caption: 'More.', say: 'And then it goes on.', picture }))] });
+    const shown = (raw) => raw.scenes.filter((scene) => scene.picture.type === 'stage').map((scene) => [...scene.picture.things.map((th) => th.is), ...(scene.picture.moves ?? []).filter((move) => move.what).map((move) => `${move.do}:${move.what}`)]);
+
+    it('shows the Earth, not a ringed planet, for a planet labelled "Earth"', () => {
+      // 18 Dec 2026: a reel on how far the Moon is drew "Earth" as a purple planet with a ring, in five scenes
+      const given = asked('How far is the Moon?', 'The Moon is about 384,000 kilometres from Earth.',
+        stage([{ id: 'e', is: 'planet', spot: 'left', label: 'Earth' }, { id: 'm', is: 'moon', spot: 'right', label: 'Moon' }]),
+        stage([{ id: 'e', is: 'Planet', spot: 'left', label: 'Planet Earth' }, { id: 'p', is: 'planet', spot: 'middle', label: 'Mars' }, { id: 'x', is: 'planet', spot: 'right', label: 'Planet Nine' }]));
+      const { raw, found, narrowed } = fill(given, real);
+      assert.deepEqual(narrowed, ['planet as earth', 'Planet as earth', 'planet as mars']);
+      assert.deepEqual(shown(raw), [['earth', 'moon'], ['earth', 'mars', 'planet']], 'a planet labelled with no kind of planet the bank has stays a planet');
+      assert.deepEqual(found, ['earth', 'mars', 'planet']);
+      assert.equal(raw.scenes[1].picture.things[0].label, 'Earth', 'its label is its own');
+      assert.ok(reelFromData(raw));
+      // the critic's look fills a reel again, with the bank's planet among its drawings by then: it is still the bank's, and gives way
+      assert.deepEqual(shown(fill({ ...given, drawings: { planet: { rows: real.find('planet').rows } } }, real).raw)[0], ['earth', 'moon']);
+      assert.deepEqual(shown(fill({ ...given, drawings: { planet: { rows: ['kk', 'kk'] } } }, real).raw)[0], ['planet', 'moon'], 'a planet the reel drew itself is its own business');
+    });
+
+    it('shows a cricket ball, sent as one too, in a reel about cricket that names a ball', () => {
+      // 18 Dec 2026: a reel on how cricket is scored bowled a black and white football at the batter
+      const given = asked('How cricket is scored', 'Cricket is scored in runs, and the side with more runs wins.',
+        stage([{ id: 'b', is: 'man', spot: 'left', label: 'Bowler' }, { id: 'ball', is: 'ball', spot: 'middle', label: 'Ball' }, { id: 'w', is: 'cricket-stumps', spot: 'right', label: 'Wicket' }],
+          [{ do: 'send', what: 'ball', from: 'b', to: 'w', cue: 'goes on' }]),
+        stage([{ id: 'b', is: 'woman', spot: 'left', label: 'Batter' }, { id: 'f', is: 'fence', spot: 'right', label: 'Boundary' }],
+          [{ do: 'send', what: 'Ball', from: 'b', to: 'f', cue: 'goes on' }]),
+        stage([{ id: 'h', is: 'hat', spot: 'left' }, { id: 'u', is: 'woman', spot: 'right', label: 'Umpire' }]));
+      const { raw, narrowed } = fill(given, real);
+      assert.deepEqual(narrowed, ['ball as cricket-ball', 'Ball as cricket-ball']);
+      assert.deepEqual(shown(raw), [['man', 'cricket-ball', 'cricket-stumps', 'send:cricket-ball'], ['woman', 'fence', 'send:cricket-ball'], ['hat', 'woman']],
+        'a bowler is still a man, and a hat no bowler hat: a person is never made a thing, and a hat is no kind the reel is about');
+      assert.deepEqual(raw.scenes[1].picture.things.map((th) => th.label), ['Bowler', 'Ball', 'Wicket']);
+      assert.ok(reelFromData(raw));
+    });
+
+    it('leaves a general picture alone where the reel names no one kind of it, or a word that is no thing of its own', () => {
+      const ball = [{ id: 'b', is: 'ball', spot: 'middle', label: 'Ball' }];
+      for (const [title, say] of [
+        ['How football is scored', 'A goal is scored when the whole ball crosses the line.'],
+        ['Cricket and tennis', 'Cricket and tennis are both played with a ball.'],   // two kinds, each named as often
+        ['Why a ball bounces', 'A ball squashes, then springs back.']
+      ]) assert.deepEqual(shown(fill(asked(title, say, stage(ball)), real).raw), [['ball']], title);
+      const later = asked('Why a ball bounces', 'A ball squashes, then springs back.', stage(ball));
+      later.scenes[1].say = 'A cricket ball bounces less than this one.';
+      assert.deepEqual(shown(fill(later, real).raw), [['ball']], 'a kind named only once, after the start, is not what the reel is about');
+      assert.deepEqual(shown(fill(asked('Why do dogs pant in hot weather?', 'Dogs pant to cool down when it is hot.', stage([{ id: 'd', is: 'dog', spot: 'left', label: 'Dog' }])), real).raw), [['dog']],
+        'a dog in hot weather is no hot dog: "hot" is no thing of its own');
+      assert.deepEqual(shown(fill(asked('Cricket and tennis', 'Cricket is scored in runs. Cricket is older than tennis.', stage(ball)), real).raw), [['cricket-ball']], 'the kind named most, where one is');
+      assert.deepEqual(shown(fill(asked('How cricket is scored', 'Cricket is scored in runs.', stage([{ id: 'g', is: 'goal', spot: 'right', label: 'Wickets' }, { id: 'b', is: 'ball', spot: 'left', label: 'Football' }])), real).raw), [['goal', 'ball']],
+        'a label that names another picture, which is no kind of it, leaves it as the writer named it');
+    });
   });
 
   it('hands a thing matched to a picture of the same thing that picture, keeping its own label, and it is not missing', () => {
