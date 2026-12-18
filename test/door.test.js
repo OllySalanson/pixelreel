@@ -234,6 +234,49 @@ describe('sign-in links', () => {
     assert.equal(await signIns.byNumber(emailOf('nobody@example.org'), '123456'), null, 'never sent: not right');
   });
 
+  it('keep every email of the last half hour working, link and number, until one of them is used', async () => {
+    // a slow email asked for twice: the first one's number was "not right" and its link "run out" (people hunt, 18 Dec 2026)
+    let now = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
+    const email = emailOf('jo@example.org');
+    const first = await signIns.ask(email);
+    now += 60_000;
+    const second = await signIns.ask(email);
+    now += 3 * 60_000;
+    assert.equal(await signIns.byNumber(email, first.number), 'jo@example.org', 'the first email\'s number');
+    await assert.rejects(signIns.byNumber(email, second.number), { message: EMAIL_SAYS.numberGone }, 'once one is used, all are');
+    assert.equal(await signIns.byLink(second.code), null);
+
+    now += 61 * 60_000;
+    const third = await signIns.ask(email);
+    now += 60_000;
+    const fourth = await signIns.ask(email);
+    assert.equal(await signIns.byLink(third.code), 'jo@example.org', 'the earlier email\'s link');
+    assert.equal(await signIns.byLink(fourth.code), null);
+    await assert.rejects(signIns.byNumber(email, fourth.number), { message: EMAIL_SAYS.numberGone });
+
+    now += 64 * 60_000;
+    const fifth = await signIns.ask(email);
+    now += 29 * 60_000;
+    const sixth = await signIns.ask(email);
+    now += 2 * 60_000;
+    assert.equal(await signIns.byLink(fifth.code), null, 'past its half hour, an earlier one has run out');
+    assert.equal(await signIns.byNumber(email, fifth.number), null, 'and its number is no good');
+    assert.equal(await signIns.byNumber(email, sixth.number), 'jo@example.org', 'while the newer one works');
+  });
+
+  it('take back an email that could not be sent, leaving the earlier ones working', async () => {
+    let now = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
+    const email = emailOf('jo@example.org');
+    const first = await signIns.ask(email);
+    now += 60_000;
+    const second = await signIns.ask(email);
+    await signIns.unask(email);
+    assert.equal(await signIns.byLink(second.code), null, 'never sent');
+    assert.equal(await signIns.byLink(first.code), 'jo@example.org');
+  });
+
   it('are sent to one address only so often', async () => {
     let now = DAY;
     const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
