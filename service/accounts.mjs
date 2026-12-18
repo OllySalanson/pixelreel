@@ -459,7 +459,7 @@ export function signInSender({ key, from, fetch = globalThis.fetch, ms = MAIL_MS
   return async (message) => {
     let answered = null;
     const send = resend({
-      key, from, log,
+      key, from, log, ms,
       fetch: async (url, init = {}) => {
         const idempotency = createHash('sha256').update(String(init.body ?? '')).digest('base64url');
         const res = await fetch(url, { ...init, headers: { ...init.headers, 'idempotency-key': idempotency }, signal: AbortSignal.timeout(ms) });
@@ -470,7 +470,7 @@ export function signInSender({ key, from, fetch = globalThis.fetch, ms = MAIL_MS
     try {
       return await send(message);
     } catch (err) {
-      const said = err?.name === 'TimeoutError' ? `Resend did not answer in ${ms / 1000} s` : err?.message ?? String(err);
+      const said = err?.name === 'TimeoutError' || err?.cause?.name === 'TimeoutError' ? `Resend did not answer in ${ms / 1000} s` : err?.message ?? String(err);
       throw Object.assign(new Error(said, { cause: err }), { unsent: answered !== null && !MAYBE_TAKEN.includes(answered) });
     }
   };
