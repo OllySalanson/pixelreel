@@ -8,7 +8,7 @@
 // writer writes about (eitherWriter) is read by the service, which trusts nothing of it (service/pages.mjs).
 import Anthropic from '@anthropic-ai/sdk';
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
-import { fewWords, isLink, PAUSED_SAYS } from '../site/js/given.js';
+import { fewWords, isLink, LOCKED_PDF_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { ReelError } from '../src/reel.js';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { cents4, centsOf } from './costs.mjs';
@@ -20,7 +20,7 @@ import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
 import { OpenRouterError } from './openrouter.mjs';
 import { between, NOT_PUBLIC, PageError, pageText } from './pages.mjs';
-import { PdfError } from './pdf.mjs';
+import { LOCKED, PdfError } from './pdf.mjs';
 import { american, REACH_ASK } from './reach.mjs';
 import { languageName } from './reels.mjs';
 import { shareable } from './saved.mjs';
@@ -356,7 +356,16 @@ export const carefulOf = (source, { by = null, topic = null } = {}) => paperIn(s
  */
 async function inWords(source, { readPdf, signal }) {
   if (!paperIn(source)) return { source, rule: null };
-  const wordsOf = (file) => (file.kind === 'pdf' ? readPdf(Buffer.from(file.data, 'base64'), { signal }) : file.text);
+  const wordsOf = async (file) => {
+    if (file.kind !== 'pdf') return file.text;
+    try {
+      return await readPdf(Buffer.from(file.data, 'base64'), { signal });
+    } catch (err) {
+      // one locked with a password is not handed to Claude, which cannot open it either
+      if (err instanceof PdfError && err.why === LOCKED) throw new TryError(LOCKED_PDF_SAYS, { free: true, final: true });
+      throw err;
+    }
+  };
   const rule = `${materialRule(source)}\n${CAREFUL_FIRST}`;
   if (source.kind === 'pdf' || source.word) return { source: { kind: 'document', text: await wordsOf(source) }, rule };
   if (!source.file || source.file.kind === 'picture') return { source, rule };
@@ -539,6 +548,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       }
       if (err instanceof Anthropic.APIError) {
         log(`try: the Claude API answered ${err.status}: ${err.message}`);
+        // a file nobody can open is said so, and never "try again", which can never work (odd-data hunt F3, 18 Dec 2026)
+        if (err.status === 400 && /PDF specified is password protected/i.test(err.message)) throw new TryError(LOCKED_PDF_SAYS, { free: true, final: true });
         throw new TryError('Claude could not write that just now. Try again in a minute.', { free: true });
       }
       throw err;

@@ -19,8 +19,8 @@ import { createService } from '../service/server.mjs';
 import { sitePage, writersSaid } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
-import { PdfError } from '../service/pdf.mjs';
-import { PAUSED_SAYS } from '../site/js/given.js';
+import { LOCKED, PdfError } from '../service/pdf.mjs';
+import { LOCKED_PDF_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { AWAY_MS, AWAY_SAYS, CAREFUL, carefulOf, CLAUDE_FIRST_SCENE_MS, CLAUDE_SCENE_GAP_MS, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
@@ -475,6 +475,16 @@ describe('two writers as one', () => {
     assert.deepEqual(by.from, { model: EMBER, why: 'the PDF could not be read here: a page of it is a picture' });
     assert.equal(fetch.sent.length, 0);
     assert.equal(claude.asked[0].messages[0].content[0].source.media_type, 'application/pdf');
+  });
+
+  it('says a PDF locked with a password is locked, and never hands it to Claude, which cannot open it either', async () => {
+    const fetch = fakeFetch(streamed(JSON.stringify(tea))), claude = fakeClaude(JSON.stringify(tea));
+    for (const source of [pdf, { ...notes('what is this?'), file: pdf }]) {
+      await assert.rejects(writeChecked(filed(fetch, claude, new PdfError(LOCKED)), source, { check: async (reel) => reel }),
+        (err) => err instanceof TryError && err.free && err.final && err.message === LOCKED_PDF_SAYS);
+    }
+    assert.equal(fetch.sent.length + claude.asked.length, 0);
+    assert.doesNotMatch(LOCKED_PDF_SAYS, /try again/i);
   });
 
   it('hands Claude a paper about health, money or rights, given as a file or pasted, as soon as the other says it is one', async () => {

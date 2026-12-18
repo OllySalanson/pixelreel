@@ -72,6 +72,9 @@ const SAYS = {
   page: 'Pixel Reel found no words in that page. Copy its words and paste them here.'
 };
 
+/** What is said of a PDF locked with a password, which no writer can open: said by the service (writer.mjs), as only reading it shows it. */
+export const LOCKED_PDF_SAYS = 'That PDF is locked with a password. Open it, save a copy without the password (or print it to PDF), then give it again.';
+
 /** Something the person can be told, in plain words: what they gave cannot be made into a reel. */
 export class GivenError extends Error {}
 

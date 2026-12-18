@@ -6,7 +6,7 @@ import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { REACH_ASK } from '../service/reach.mjs';
-import { NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { LOCKED_PDF_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
@@ -870,6 +870,16 @@ describe('the writer', () => {
       'try: the Claude API turned the service itself away (403): not allowed',
       'try: the Claude API answered 400: fallbacks: not supported'
     ]);
+  });
+
+  it('says a PDF locked with a password is locked, as Claude finds it, whether counting it or writing from it, and never "try again"', async () => {
+    const locked = Object.assign(Object.create(Anthropic.BadRequestError.prototype), { status: 400, message: '400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.0.content.0.pdf.source.base64.data: The PDF specified is password protected."}}' });
+    const pdf = { kind: 'pdf', data: Buffer.from('%PDF-1.4 locked').toString('base64') };
+    const isLocked = (err) => err instanceof TryError && err.free && err.final && err.message === LOCKED_PDF_SAYS;
+    const counting = fakeClient();
+    counting.size = locked;
+    await assert.rejects(createWriter({ client: counting }).fits(pdf), isLocked);
+    await assert.rejects(createWriter({ client: fakeClient(locked) })(pdf), isLocked);
   });
 
   describe('looking up what is happening now', () => {

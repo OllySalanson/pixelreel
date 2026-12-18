@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createCanvas, PDFDocument } from '@napi-rs/canvas';
-import { pageLines, PdfError, readPdf } from '../service/pdf.mjs';
+import { readFileSync } from 'node:fs';
+import { LOCKED, pageLines, PdfError, readPdf } from '../service/pdf.mjs';
 
 const LETTER = ['Tea club: what is changing in the new year', 'Meetings are on the first Tuesday of the month at 4pm.', 'Please bring your own mug, and tell Pat if you take sugar.', 'Subs are three pounds, and cake is free.'];
 
@@ -54,6 +55,10 @@ describe('a PDF read on the service', () => {
     await why(pdfOf((g) => g.fillText('Hello', 40, 60)), /too few words/);
     await why(Buffer.from('%PDF-1.7\nnothing of one'), /broken/);
     await why(pdfOf(letter).subarray(0, 900), /broken/);
+  });
+
+  it('says a PDF locked with a password is locked, so that nobody is told to try again', async () => {
+    await assert.rejects(readPdf(readFileSync(new URL('./fixtures/locked.pdf', import.meta.url))), (err) => err instanceof PdfError && err.why === LOCKED);
   });
 
   it('stops when it has taken too long, or is told to', async () => {
