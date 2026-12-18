@@ -869,7 +869,11 @@ pasted, and anything else to be saved as a PDF.
 
 **A Word document** is read on the service, for nothing: a .docx is a zip of XML, and Node's
 own zlib unpacks its main part, no more than 20 MB of it (`UNPACKED_MAX`), so a small file
-that would unpack to gigabytes is turned away first. A spreadsheet or slides are zips too, and
+that would unpack to gigabytes is turned away first, and the package's lists of its parts no
+more than 1 MB (`LIST_MAX`). It is read while every other visitor waits, so its XML is read
+once from start to end (`piecesOf`), never by a pattern that may look to the end from each
+"<", and reading that takes longer than a quarter of a second (`READ_MS`) is stopped and the
+document turned away as too much: a long letter takes a few milliseconds. A spreadsheet or slides are zips too, and
 are told apart by what the package says its main part is. Its words are read a line to a
 paragraph, a list's items begun with a dash, a table's rows a line each with its cells between
 bars, tracked changes as the document now reads; pictures, headers, footers and footnotes are

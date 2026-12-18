@@ -33,9 +33,27 @@ export class TryError extends Error {
 /** Everything a keyboard cannot type and a page should not hold: control characters, but for `keep`. */
 const plain = (words, keep = '') => [...words].filter((ch) => keep.includes(ch) || (ch >= ' ' && ch !== '\u007f')).join('');
 
+/**
+ * True for words `length` letters long before they are tidied, far longer than `most`, which no tidying could bring within it and which are
+ * turned away before anything is done with them: they are tidied while every other visitor waits, and a request may
+ * carry about 14 MB (MAX_JSON_BODY), which took over a second to tidy (18 Dec 2026). The page sends them tidied already.
+ */
+const farTooLong = (length, most) => length > most * 4;
+
+/** Each line's spaces and tabs at its end taken off, in time that grows only with its length, as no pattern that looks along a run of spaces from each one would. */
+const endsTrimmed = (words) => words.split('\n').map((line) => {
+  let end = line.length;
+  while (end && (line[end - 1] === ' ' || line[end - 1] === '\t')) end--;
+  return line.slice(0, end);
+}).join('\n');
+
+/** What is said of writing that is too much for one reel, and of a Word document, which is taken as writing is. */
+const TOO_MUCH = 'That is too much for one reel. Give it less: a few pages at most.';
+
 /** What the visitor asked for, tidied to one line, or a TryError saying why it will not do. */
 export function tidyAbout(about) {
   if (typeof about !== 'string') throw new TryError('Say what you want explained.');
+  if (farTooLong(about.length, ABOUT_MAX)) throw new TryError(`Keep it to a link, or a few words: ${ABOUT_MAX} letters at most.`);
   // control characters would let a request break out of the line it is quoted on
   const words = plain(about).replace(/\s+/g, ' ').trim();
   if (!words) throw new TryError('Say what you want explained.');
@@ -49,9 +67,11 @@ export function tidyAbout(about) {
 /** Writing the visitor pasted or dropped in, tidied but with its lines kept, or a TryError saying why it will not do. */
 export function tidyText(text) {
   if (typeof text !== 'string') throw new TryError('Say what you want explained.');
-  const words = plain(text.replace(/\r\n?/g, '\n'), '\n\t').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (farTooLong(text.length, TEXT_MAX)) throw new TryError(TOO_MUCH);
+  // a long run of spaces with no line end after it once took the square of its length here (60,000 took 2.4 s): endsTrimmed
+  const words = endsTrimmed(plain(text.replace(/\r\n?/g, '\n'), '\n\t')).replace(/\n{3,}/g, '\n\n').trim();
   if (!words) throw new TryError('Say what you want explained.');
-  if (words.length > TEXT_MAX) throw new TryError('That is too much for one reel. Give it less: a few pages at most.');
+  if (words.length > TEXT_MAX) throw new TryError(TOO_MUCH);
   return words;
 }
 
@@ -74,6 +94,7 @@ export function tidyNotes(notes, { orNone = false } = {}) {
   if (orNone && notes === undefined) return [];
   if (!Array.isArray(notes)) throw new TryError('Say what you want explained.');
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
+  if (notes.some((note) => typeof note === 'string' && farTooLong(note.length, NOTE_MAX))) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   const tidied = notes.map((note) => (typeof note === 'string' ? plain(note).replace(/\s+/g, ' ').trim() : ''));
   if (tidied.some((note) => note.length > NOTE_MAX)) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   const kept = tidied.filter(Boolean);
@@ -93,10 +114,11 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (orNone && notes === undefined) return [];
   if (!Array.isArray(notes)) throw new TryError('Say what you want explained.');
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
+  if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
   const kept = notes.filter((note) => typeof note === 'string' && note.trim()).map((note) => tidyText(note));
   if (!kept.length && !orNone) throw new TryError('Say what you want explained.');
   refuseLinks(kept, { inWords: true });
-  if (kept.join('\n').length > TEXT_MAX) throw new TryError('That is too much for one reel. Give it less: a few pages at most.');
+  if (kept.join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
   return kept;
 }
 
@@ -132,9 +154,6 @@ export function againTitle(title, how, { remade = false } = {}) {
 }
 
 const UNREADABLE_FILE = 'Pixel Reel can read a PDF, a Word document, a photo, or plain writing. Save that as a PDF, then give it again.';
-
-/** What is said of a Word document that is too much for one reel: as of pasted writing, since that is what it is taken as. */
-const TOO_MUCH = 'That is too much for one reel. Give it less: a few pages at most.';
 
 /** What is said of a Word document that cannot be read (locked or broken), or that has no words in it (pictures alone). */
 const UNREADABLE_WORD = 'That Word document could not be read. Save it as a PDF, then give it again.';
