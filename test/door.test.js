@@ -651,6 +651,20 @@ describe('a new reel through the front door', () => {
     assert.equal(failed.headers.get('location'), '/#signed=no');
   });
 
+  it('reads a visitor\'s own cookie whatever else the browser sends, a stray % in another cookie among them', async () => {
+    mails.length = 0;
+    const at = { 'x-forwarded-for': '192.0.2.92' };
+    await post('/account/email', { email: 'pat@example.org', check: token('email') }, at);
+    const account = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
+    const stray = `theme=100%; ${account}; size=%E0%A4%A`;
+    const me = await fetch(`${local}/account`, { headers: { cookie: stray } });
+    assert.equal(me.status, 200);
+    assert.equal((await me.json()).signedIn, true);
+    const res = await ask({ ...at, cookie: stray, 'x-reel-check': token() });
+    assert.equal(res.status, 200, 'and a new reel is let in');
+    await written();
+  });
+
   it('signs out, and closes an account, from the website only', async () => {
     mails.length = 0;
     const at = { 'x-forwarded-for': '192.0.2.91' };

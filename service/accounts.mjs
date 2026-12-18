@@ -300,12 +300,14 @@ export class Sessions {
   }
 }
 
-/** The cookies a request came with, by name. */
+/** The cookies a request came with, by name. One that is not encoded as the service encodes its own (a stray %) is kept as it came. */
 export function cookiesOf(req) {
   const found = {};
   for (const part of String(req.headers?.cookie ?? '').split(';')) {
     const at = part.indexOf('=');
-    if (at > 0) found[part.slice(0, at).trim()] = decodeURIComponent(part.slice(at + 1).trim());
+    if (at <= 0) continue;
+    const value = part.slice(at + 1).trim();
+    try { found[part.slice(0, at).trim()] = decodeURIComponent(value); } catch { found[part.slice(0, at).trim()] = value; }
   }
   return found;
 }
