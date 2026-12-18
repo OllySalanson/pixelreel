@@ -14,6 +14,7 @@ import { withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { matchedIn } from './match.mjs';
+import { REACHES } from './reach.mjs';
 import { wantedList } from './wanted.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { paceReel } from './pacing.mjs';
@@ -592,17 +593,18 @@ export class Reels {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
+    // nor "reach", its word of how far the answer holds (reach.mjs): kept in its status too
     // nor is "improves", which is the connector's: the writer reads of it in the guide, and now and then says it of a reel it is putting right
     // nor "checked", the website writer's word of what it looked up, and when (only the writer's: Claude's own is never passed on)
     // nor "taught", the website writer's one line of what the reel teaches, which its end says (taughtOf): kept in its status
-    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'improves') || Object.hasOwn(given, 'checked') || Object.hasOwn(given, 'taught') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
+    const takes = given !== null && typeof given === 'object' && !Array.isArray(given) && (Object.hasOwn(given, 'topic') || Object.hasOwn(given, 'general') || Object.hasOwn(given, 'reach') || Object.hasOwn(given, 'improves') || Object.hasOwn(given, 'checked') || Object.hasOwn(given, 'taught') || (this.pictures !== 'cards' && Object.hasOwn(given, 'wishes')));
     // stopped by whoever asked for it while it was written (DELETE, Stop on its page): nothing more is drawn for it
     if ((await this.status(id))?.state !== 'writing') {
       this.notes.delete(id);
       this.drafts.delete(id);
       return null;
     }
-    const { wishes = null, topic = null, general = null, checked: said = null, taught = null, ...rest } = takes ? given : {};
+    const { wishes = null, topic = null, general = null, reach = null, checked: said = null, taught = null, ...rest } = takes ? given : {};
     delete rest.improves;
     const checked = checkedOf(said);
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
@@ -625,6 +627,7 @@ export class Reels {
     if (reader !== 'peter') written.narrator = reader;
     if (drawing) written.drawing = drawing;
     if (general === true) written.general = true;
+    if (REACHES.includes(reach)) written.reach = reach;
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
     await this.put(id, 'reel.json', JSON.stringify(raw));

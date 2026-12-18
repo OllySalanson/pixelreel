@@ -1600,14 +1600,10 @@ made, so the next to type it does not wait (`Saved.later`):
   nothing the reel says depends on what day it is. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
-- **For the place it was asked from.** "How do I get a passport?" has another answer in
-  Scotland, the US and nowhere known, so a copy is kept for its asker's place
-  ([Make it right here](#make-it-right-here), "Told what day it is, and where the visitor is"), is given, and
-  is matched to a question that means the same, only for a visitor from that same place. One
-  kept before places were (16 Dec 2026) is the UK's, as its writer was told the visitor was
-  there; the things to try are for everybody.
-- **What is kept** is a copy of the reel under a hash of the tidied question and its place
-  (`saved/<hash>/`; the UK's as before, under the question's alone), the place, and the tidied question's words beside it, for one that means the same to
+- **For as far as its answer holds**: the whole world, the whole UK, or only the place it was
+  asked from ([Which saved reel somebody is given](#which-saved-reel-somebody-is-given)).
+- **What is kept** is a copy of the reel under a hash of the tidied question and the place it is for
+  (`saved/<hash>/`; the UK's under the question's alone), that place, and the tidied question's words beside it, for one that means the same to
   be matched to it ([A question that means the same](#a-question-that-means-the-same)): never
   the notes as typed, the key or who asked. The asker's reel
   stays their own, and deleting it leaves the copy.
@@ -1630,11 +1626,80 @@ made, so the next to type it does not wait (`Saved.later`):
 It is off from a checkout and in `scripts/flow-stand.mjs`, where the same words typed twice
 should be waited for twice (`PIXELREEL_FLOW_ALIKE` turns it on there: see below).
 
+### Which saved reel somebody is given
+
+A saved reel has one key, made of two things, the question and the place its answer is for
+(`keyOf` in `service/saved.mjs`), and each voice it has been read in is kept beside it:
+
+| | What it is | Where it is |
+| --- | --- | --- |
+| **Question** | Its words, whatever their capitals, spaces or last question mark | in the folder's name, `saved/<hash>/` |
+| **Place** | `everywhere`, or a country, or a nation of the UK, or nowhere known | in the folder's name too |
+| **Voice** | Whoever reads it | inside that folder: the reel as first read, and a reading for each other voice |
+
+So one question has one reel for each place whose answer differs, and one in all where none does.
+Somebody asking is given the first of these there is, read in their voice:
+
+1. the one for their own place;
+2. a thing to try, or, in England, Scotland, Wales or Northern Ireland, one for the whole UK;
+3. the one for everywhere.
+
+| Somebody asks | and is given |
+| --- | --- |
+| the same question, in the same place | the saved reel, at once |
+| the same question, in another place, where the answer differs there | nothing saved: one is written for them, and saved for their place |
+| the same question, in any place, where the answer is the same everywhere | the one saved reel, at once |
+| any of these, in another voice | the same reel, read afresh once; the next to ask in that voice has it at once |
+| a shared reel, in a voice somebody in another country has had | that reading, at once |
+
+`test/reach.test.js` has a test for each. A question in other words goes by the same rules
+([A question that means the same](#a-question-that-means-the-same)).
+
+**How far an answer holds** (`service/reach.mjs`, 18 Dec 2026). Two must agree, and a reel goes only
+as far as both say:
+
+- **Its writer**, who is asked in the request, only with a question whose reel may be saved
+  (`REACH_ASK`), and adds `"reach"` to the reel: `"world"` (why the sky is blue), `"country"`
+  (a passport: one answer for the whole country) or `"place"` (schools: England's and
+  Scotland's differ, or it is not sure). Left out, it is `"place"`. The same words ask for a
+  `"world"` reel to suit everybody: real examples known everywhere, a measurement both ways (Celsius and
+  Fahrenheit), and nothing of the visitor's own country. It is in the request and not in what
+  the website tells every reel, so the things to try stay up to date.
+- **The rules**, which read the question for what changes from place to place (papers, tax, prices, the
+  law, schools, health, numbers to call, dates, what is usual), and every word of the reel for
+  what is only so in one (a country's name, its money, "your council", "in most countries",
+  "summer here").
+
+| Both say | It is saved for | and given to |
+| --- | --- | --- |
+| the same everywhere | `everywhere` | anyone |
+| the same in the whole country, asked from anywhere in the UK | the UK, marked `whole` | anyone in the UK, its nations too |
+| anything else | the place it was asked from | anyone in that same place |
+
+They err towards local. A reel kept too close to home costs another, about a cent; a local
+answer given to the world tells somebody abroad what is not so. So "How does health insurance make money?"
+is written for each country, though it need not be. A UK reel not marked `whole` is
+never given to one of its nations, nor one nation's to the UK.
+
+**Tried** with Muse Ember writing and no voice recorded (18 Dec 2026, 12 cents in all). 40 questions, half
+of them local, were written three times, each time from other places: no local answer was
+shared with the world. Then 20 local questions chosen to look worldwide were written once, and one was shared: what to do if you
+see a snake, though the first aid for a bite differs between countries. The rules now keep such advice local. They also now
+catch a reel on the seasons that said "summer here, winter down under", and no longer take
+GPS for doctors. The writer called the inside of a plug the same everywhere once, and the rules
+stopped it, as they did when Claude said so too. "Why do we yawn?" and "Why do we have seasons?"
+are never saved at all, as "we" is taken for somebody's own (`impersonal`).
+
+**American spelling**, if it is ever wanted, is a third thing beside place and voice. A shared
+reel is in British spelling, as every English reel is, and nothing here says who is given it by
+spelling: the words on screen would be kept as another copy inside the same folder, as a voice is,
+not under another key.
+
 ### When the reel maker changes
 
 A change to the reel maker (what Claude is told, a model, the drawings, the checks) never
 deletes or hides a saved reel (18 Dec 2026). Each goes on being handed out, at once and for
-nothing. What becomes of those saved before a change is one of three things, and a change that
+nothing. What becomes of those saved before a change is one of four things, and a change that
 says nothing gets the first:
 
 | The change says | What happens to a reel saved before it |
@@ -1642,6 +1707,7 @@ says nothing gets the first:
 | Nothing: **leave it alone** | It is handed out as it is, for good. What nearly every change wants. |
 | `'better'`: **a better one is wanted** | It is handed out as it is, at once, and the first time somebody asks for it a better one is made behind it. |
 | `'faulty'`: **it must go** | It is deleted at the next start, and never handed out before that either. The next to ask has one written afresh. |
+| `'share'`: **it is as right elsewhere** | At the next start it is moved, with its other voices, to be for everyone, or with `to: 'uk'` for the whole UK. Only for one somebody has read, words and labels, and by its key. |
 
 **To mark them**, the change adds one line to `MARKS` in `service/older.mjs`:
 
@@ -1677,8 +1743,8 @@ export const MARKS = [
 **How a better one is made** (`Saved.improve`, `makeBetter` in `service/server.mjs`): after the
 old one has been handed out, the website's writer writes the same question for the same place,
 and it is recorded in the asker's voice, after every visitor's own reel. It takes the old one's place
-only if its writer says it may be shared and it lacks nothing itself; otherwise the old one
-stays. It is tried once for each reel maker (`tried` in the entry), unless none could be made at all just then. It
+only if its writer says it may be shared, as far as the old one is, and it lacks nothing itself; otherwise the old one
+stays. One for everywhere is asked for again from nowhere in particular. It is tried once for each reel maker (`tried` in the entry), unless none could be made at all just then. It
 costs what a visitor's reel does, so it is one of the day's (`PIXELREEL_TRIES_PER_DAY`), counted
 as one visitor's, and at most 10 are made in a day (`BETTER_PER_DAY`), so visitors keep most of the day. The day book
 counts them as made by `saved`. Whoever was given the old one keeps it.
@@ -1696,7 +1762,7 @@ means the same, if there is one, at once and for nothing (`Saved.alike`, `servic
 
 - **Only between questions that may be kept.** The new question must be nobody's own and
   timeless by rule, as one must be to be kept, and only a reel kept for a typed question (or a
-  thing to try) is given: never one made from a link, a file or a search, which is never kept.
+  thing to try) that may be given in the asker's place, by the new question's words as well as its own, is given: never one made from a link, a file or a search, which is never kept.
   All of them are in English with Peter reading, as only those are kept.
 - **What is kept for it.** A kept question's words, tidied (`question` in its
   `saved/<hash>/entry.json`), beside its reel, for as long as the reel is kept: never who asked

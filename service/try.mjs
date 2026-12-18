@@ -338,6 +338,9 @@ export function whereOf(headers = {}) {
   return { place: guessPlace({ zone, languages }), zone };
 }
 
+/** True if what a visitor gave is one note and nothing else, to be read in English: all that a kept reel can answer (saved.mjs). */
+export const oneQuestion = (source) => source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language;
+
 /**
  * Who a visitor asked to have read their reel, by first name: 'peter' for Peter, or null for
  * nobody asked for, and for a narrator who no longer reads here (a choice kept on their

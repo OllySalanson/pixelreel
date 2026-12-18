@@ -8,6 +8,8 @@
 //   { mark: 'better' }     they play, but the maker can now do better: each is handed out as it is, at once, and the
 //                          first time it is asked for a better one is made behind it (Saved.improve)
 //   { mark: 'faulty' }     nobody should be given one again: each is deleted at the next start
+//   { mark: 'share' }      its answer is as right further than where it was asked from (reach.mjs), as somebody who read it says: at the
+//                          next start each is kept for everyone, or with `to: 'uk'` for all four nations of the UK
 //
 // Besides the marks, with nobody saying so: a reel too thin by `weakness` is made better the same way; one whose question
 // may no longer be shared by the rules in saved.mjs is faulty; and one that no longer plays (wontPlay) is never handed out,
@@ -20,7 +22,7 @@ import { countWords } from '../src/timing.js';
  * The saved reels a change wants made better or deleted, each a mark: { mark, before, why } and, where it is not for
  * every reel made before then, which:
  *
- *   mark     'better' or 'faulty', as above
+ *   mark     'better', 'faulty' or 'share', as above
  *   before   only reels made before this time (an ISO time, such as '2026-12-20T18:00:00Z'): when the change went live. Always
  *            given, or a reel made since, with the fault put right, would be marked as well
  *   why      a few plain words, for the log
@@ -30,7 +32,15 @@ import { countWords } from '../src/timing.js';
  *
  * A mark may go once every start since has had nothing left to do for it.
  */
-export const MARKS = [];
+export const MARKS = [
+  // Each was read first, words and labels: nothing in them changes from one country to another. Every one was saved before its writer was asked.
+  {
+    mark: 'share', before: '2026-12-18T01:00:00Z', why: 'its answer is the same everywhere',
+    keys: ['5a20eede70c51e45f8e13a93b8c694aa', '915ef72c2261175061fbf13f7c572058', 'a367b76b7f1b7010a5cf79f02b9a292b', 'aecb62bcdd779fab7f3b51fb87493dea', 'b1835f064a6105d0b469693ad7a16bb1']
+  },
+  // "a hundred degrees", of boiling water, is Celsius, as all of the UK says it and the US does not
+  { mark: 'share', to: 'uk', before: '2026-12-18T01:00:00Z', why: 'its answer is the same in the whole UK', keys: ['4fda62a2f1174075ae59a332108ebc29'] }
+];
 
 /** The first of `marks` that is `mark` and for saved `entry`. One with a `when` needs the `reel`: without it, such a mark is not for it yet. */
 export const markFor = (marks, mark, entry, reel = null) => marks.find((one) => one.mark === mark

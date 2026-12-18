@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { REACH_ASK } from '../service/reach.mjs';
 import { PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels } from '../service/reels.mjs';
@@ -335,6 +336,18 @@ describe('the writer', () => {
     assert.match(toldOf(client.asked[0]), /"general" to the reel: true only if anybody at all could have asked for this reel and been shown it, at any time, .*and nothing it says depends on what day it is\./, 'a reel that counts the days to Christmas is not kept for whoever asks next week');
     // and the one thing it teaches, for its end to say (endOf, site/js/reels.js)
     assert.match(toldOf(client.asked[0]), /\n- Add "taught" to the reel: the one thing it teaches, as one plain sentence of at most six short words that the visitor could repeat to a friend, .*It is shown when the reel ends, in the reel's language, on a phone's narrow screen\.$/m);
+  });
+
+  it('asks how far the answer holds in the request, where the reel may be kept for others, and never in what every reel is told', async () => {
+    const client = fakeClient(...Array.from({ length: 5 }, () => reply(JSON.stringify({ ...tea, reach: 'world' }))));
+    const write = writerOf({ client }), notes = (...words) => ({ kind: 'notes', notes: words, where: { place: 'GB', zone: null } });
+    assert.equal((await write(notes('How do volcanoes erupt?'))).reach, 'world', 'the writer gives back what Claude said: the service decides where it is kept');
+    await write(notes('How do volcanoes erupt?'), { before: tea, problems: ['a slip'] });
+    await write(notes('Why is my cat cross?'));
+    await write(notes('How do volcanoes erupt?', 'and geysers'));
+    await writerOf({ client, pictures: 'cards' })(notes('How do volcanoes erupt?'));
+    assert.deepEqual(client.asked.map(({ messages }) => messages[0].content.includes(`\n\n${REACH_ASK}\n\n(Today is `)), [true, true, false, false, false], 'again as it is put right, and not of what is somebody\'s own');
+    assert.doesNotMatch(toldOf(client.asked[0]), /"reach"/, 'so the things to try stay up to date');
   });
 
   it('says how far Claude has got, as it writes', async () => {
