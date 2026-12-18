@@ -7,7 +7,7 @@
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
-import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
+import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
@@ -98,6 +98,18 @@ const askedKey = (id) => `pixelreel-asked:${id}`;
 export function sentFirst(storage, id, sent, left = []) {
   try { storage.setItem(askedKey(id), JSON.stringify(sent)); } catch { /* nowhere to keep them */ }
   writeNotes(storage, 'make', left);
+}
+
+/**
+ * What another tab of this browser sent from its home page box (sentFirst there), from a `storage` event this page
+ * heard, or null for any other change. The box in this tab still held the same words, so a press there wrote the
+ * reel again, and counted it again (tabs hunt F5, 18 Dec 2026).
+ */
+export function sentElsewhere({ key, newValue } = {}) {
+  if (typeof key !== 'string' || !key.startsWith(askedKey('')) || !newValue) return null;
+  let sent;
+  try { sent = JSON.parse(newValue); } catch { return null; }
+  return Array.isArray(sent) ? sent.filter((note) => typeof note === 'string') : null;
 }
 
 /** The longest name that what was asked for is shown by, while its reel is written. */
@@ -347,6 +359,32 @@ export const addedSays = (kind, name = '') => `${kind === 'picture' ? 'Photo' : 
 /** What the page says when a second photo or document takes the place of the first: a reel is made from one. */
 export const ONE_FILE_SAYS = 'One photo or document for a reel. This one took the place of the first.';
 
+/**
+ * Where this tab keeps what kind of file is in reel `id`'s box ('pdf', 'docx' or 'picture'), never the file: a file cannot be
+ * kept across a reload, but the words given with it are, and a reload (a phone does one, back from another app) left
+ * "what is in this picture" in the box with no photo and no word of it, ready to make a reel about nothing (tabs hunt F8,
+ * 18 Dec 2026). In this tab alone, where the file was: another tab of the site never had it.
+ */
+const fileKey = (id) => `pixelreel-file:${id}`;
+
+/** The kind of file that was in reel `id`'s box in this tab when the page was last left (fileKey), or null. */
+export function droppedFile(tab, id) {
+  let kind = null;
+  try { kind = tab?.getItem(fileKey(id)) ?? null; } catch { /* nowhere it was kept */ }
+  return ['pdf', 'docx', 'picture'].includes(kind) ? kind : null;
+}
+
+/** Keeps in this tab what kind of file is in reel `id`'s box now (`kind`), or that none is. */
+export function keepFileKind(tab, id, kind) {
+  try {
+    if (kind) tab?.setItem(fileKey(id), kind);
+    else tab?.removeItem(fileKey(id));
+  } catch { /* nowhere to keep it: a reload says nothing of it */ }
+}
+
+/** What the box says as the page opens without the file that was in it (droppedFile). */
+export const droppedSays = (kind) => `Your ${{ pdf: 'PDF', docx: 'document' }[kind] ?? 'photo'} was not kept. Add it again.`;
+
 /** What kind of file is clipped on, from the type it is sent as (fileGiven in given.js): 'pdf', 'docx' or 'picture', as it is counted too. */
 export const fileKindOf = (type) => (type === 'application/pdf' ? 'pdf' : type === DOCX_TYPE ? 'docx' : 'picture');
 
@@ -510,6 +548,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const turn = document.getElementById('mynotes-turn'), turnSays = document.getElementById('mynotes-try-says');   // other things to try
   const paper = document.getElementById('mynotes-paper'), globe = document.getElementById('mynotes-link'), crossed = document.getElementById('mynotes-cross');
   const storage = deviceStorage();
+  let tab = null;   // this tab's own storage (sessionStorage): what kind of file is in the box (droppedFile)
+  try { tab = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
+  const dropped = droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
   // where the service has the front door on, a reel made here carries a robot check (door.js): fetched as somebody starts
   // on the box, so it is ready by the press, and shown, under the box, only if Cloudflare wants a press of its own
   const door = startDoor(), check = door?.check(document.getElementById('mynotes-check')) ?? null;
@@ -648,6 +689,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function draw() {
     list.replaceChildren(...(link ? [linkItem()] : []), ...(clipped ? [clipItem()] : []));
     box.placeholder = hintNow();
+    const file = clipped ?? aside?.clipped;   // the visitor's own, while a thing to try is picked over it
+    keepFileKind(tab, id, file ? fileKindOf(file.type) : null);
     settle();
   }
 
@@ -1184,8 +1227,28 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     makeFrom([note], null, 'shared');
   }
 
+  // what was sent from the same box in another tab leaves this one too, as it leaves the box it was sent from (makeFrom):
+  // left here, a press made the same reel again and spent another of the visitor's reels on it (tabs hunt F5, 18 Dec
+  // 2026). Anything else in the box stays. The line over the box names the reel it went to (showNewest)
+  if (first) {
+    addEventListener('storage', (e) => {
+      const sent = sentElsewhere(e);
+      if (!sent || busy) return;
+      const theirs = aside && picked() ? aside : { link, words: box.value, clipped };   // the visitor's own, under a thing to try picked over it
+      const had = notesOf(theirs, { first }), left = had.filter((note) => !sent.includes(note));
+      if (left.length === had.length) return;
+      const now = { ...keptAs(left, { first }), clipped: theirs.clipped };
+      if (theirs === aside) aside = now;
+      else ({ link, words: box.value } = now);
+      says.textContent = '';   // whatever it said was about what has gone
+      draw();
+      grow();
+    });
+  }
   draw();
   grow();
+  // the page opened again without the photo or document given here before it reloaded: said, once (dropped)
+  if (dropped) says.textContent = droppedSays(dropped);
   // While no reel can be made for anyone (the Claude API turned the service away a moment ago: Pause, limits.mjs), the box
   // says so as it comes, before anything is written in it, with Make it not gold: said only once Make it was pressed, it let
   // Mark type and Aisha paste her shop's page for nothing (flow round of 16 Dec 2026). The first to ask after a quiet spell
@@ -1257,7 +1320,14 @@ export function startMaking() {
   notes.ready();
   // sent here for the reels that are ready (readyHref), from a page that has none, as the day's are all made, as the
   // visitor's hour is used up, as too much was waiting to be made, or as no reel can be made just now
-  if (Object.hasOwn(READY_SAYS, location.hash)) notes.offer(READY_SAYS[location.hash](Date.now()), { paused: location.hash === PAUSED_HREF.slice(1), hour: location.hash === HOUR_HREF.slice(1) });
+  // Said once, as the visitor is sent here: the way to it leaves the address, as a sign-in link's does (door.js). Kept there,
+  // the page said "That is all the new reels for today" again whenever it was opened again, from a bookmark, from history or
+  // as a browser reopened its tabs the next day, whatever that day held (tabs hunt F7, 18 Dec 2026)
+  const sentHere = location.hash;
+  if (Object.hasOwn(READY_SAYS, sentHere)) {
+    try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* it is said again if the page is opened again */ }
+    notes.offer(READY_SAYS[sentHere](Date.now()), { paused: sentHere === PAUSED_HREF.slice(1), hour: sentHere === HOUR_HREF.slice(1) });
+  }
   // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
   // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to
   // its place alone, the theatre stayed open over it, and the keyboard was wherever it had been
@@ -1336,6 +1406,7 @@ export function moreAbout(reels, now = Date.now()) {
 export function keepNewest() {
   showNewest();
   addEventListener('pageshow', (e) => { if (e.persisted) showNewest(); });
+  addEventListener('storage', (e) => { if (e.key === MINE || e.key === null) showNewest(); });   // a reel made in another tab
   document.addEventListener(MINE_LEARNT, showNewest);
 }
 

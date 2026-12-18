@@ -149,7 +149,6 @@ describe('the box', () => {
     // and the home page's box, come to by any of the ways, says the line that fits
     // (a full day with when new reels come back on this device's clock: backSays)
     assert.match(notes, /const READY_SAYS = \{ '#ready': \(now\) => `\$\{FULL_SAYS\} \$\{backSays\(dayEnds\(now\), \{ now \}\)\}`, '#paused': \(\) => PAUSED_SAYS, '#hour': \(\) => HOUR_SAYS, '#busy': \(\) => BUSY_SAYS \};/);
-    assert.match(notes, /if \(Object\.hasOwn\(READY_SAYS, location\.hash\)\) notes\.offer\(READY_SAYS\[location\.hash\]\(Date\.now\(\)\), \{ paused: location\.hash === PAUSED_HREF\.slice\(1\), hour: location\.hash === HOUR_HREF\.slice\(1\) \}\);/);
   });
 
   it('sends a visitor whose hour is used up to the reels that are ready with the hour\'s words, not the full day\'s', () => {
@@ -991,6 +990,104 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       await page.press();
       await new Promise((done) => { setTimeout(done, 20); });
       assert.equal(globalThis.document.activeElement, page.parts['mynotes-make']);
+    } finally {
+      page.put();
+    }
+  });
+
+  // tabs hunt F7, 18 Dec 2026: sent to /#ready once, the address kept it, and the page said "That is all the new reels for
+  // today" again whenever it was opened again (a bookmark, history, tabs reopened the next day)
+  it('says why it was sent to the reels that are ready once, with the line that fits, and takes the way to it out of the address', async () => {
+    const { startMaking } = await import('../site/js/notes.js');
+    for (const [hash, line] of [['#ready', /^That is all the new reels for today\. More from /], ['#hour', /^No more reels just now\./], ['#busy', /^Pixel Reel is busy\./], ['#paused', /^Sorry, Pixel Reel cannot make new reels just now\./], ['#make', /^$/], ['', /^$/]]) {
+      const page = doorHome();
+      const addresses = [];
+      try {
+        Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null) });
+        page.parts['mynotes-says'].replaceChildren = function said(...parts) { this.textContent = parts.map((part) => (typeof part === 'string' ? part : part.textContent)).join(''); };
+        globalThis.document.querySelector = () => null;
+        Object.assign(globalThis.location, { hash, search: '?from=x' });
+        Object.defineProperty(globalThis, 'history', { value: { replaceState: (state, title, to) => { addresses.push(to); } }, configurable: true, writable: true });
+        startMaking();
+        assert.match(page.parts['mynotes-says'].textContent, line, hash);
+        assert.deepEqual(addresses, hash && hash !== '#make' ? ['/?from=x#make'] : [], `${hash}: the box's own place, and nothing more`);
+      } finally {
+        delete globalThis.history;
+        page.put();
+      }
+    }
+  });
+
+  // tabs hunt F8, 18 Dec 2026: a phone reloaded the tab, and the box came back with "what is in this picture" in it, no
+  // photo, and nothing said, ready to make a reel about a photo that was not there
+  it('says a photo or document given before the tab reloaded was not kept, once, as its words were', async () => {
+    const { startNotes, droppedSays } = await import('../site/js/notes.js');
+    assert.equal(droppedSays('picture'), 'Your photo was not kept. Add it again.');
+    assert.equal(droppedSays('pdf'), 'Your PDF was not kept. Add it again.');
+    assert.equal(droppedSays('docx'), 'Your document was not kept. Add it again.');
+    const tab = storage();   // this tab's own (sessionStorage), which a reload keeps
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+    Object.defineProperty(globalThis, 'sessionStorage', { value: tab, configurable: true, writable: true });
+    const open = (words) => {
+      const page = doorHome({ words });
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      return { page, notes };
+    };
+    let page = null, notes;
+    try {
+      ({ page, notes } = open('what is in this picture'));
+      assert.equal(page.parts['mynotes-says'].textContent, '', 'nothing given, nothing said');
+      const photo = new File([Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0])], 'IMG_0412.jpg', { type: 'image/jpeg' });
+      Object.defineProperty(globalThis, 'createImageBitmap', { value: async () => ({ width: 40, height: 30, close() {} }), configurable: true, writable: true });
+      await notes.file(photo);
+      assert.equal(page.parts['mynotes-says'].textContent, 'Photo added.');
+      page.put();
+      ({ page, notes } = open('what is in this picture'));   // reloaded: the words come back, the photo cannot
+      assert.equal(page.parts['mynotes-says'].textContent, 'Your photo was not kept. Add it again.');
+      page.put();
+      ({ page, notes } = open('what is in this picture'));   // and again: it was said
+      assert.equal(page.parts['mynotes-says'].textContent, '');
+      const pdf = new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(2_000)], 'letter.pdf', { type: 'application/pdf' });
+      await notes.file(pdf);
+      for (const press of page.heard['button:click']) press();   // its X
+      page.put();
+      ({ page } = open('what is in this picture'));
+      assert.equal(page.parts['mynotes-says'].textContent, '', 'one taken out with its X is not missed');
+      page.put();
+      page = null;
+    } finally {
+      delete globalThis.createImageBitmap;
+      if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage;
+      page?.put();
+    }
+  });
+
+  // tabs hunt F5, 18 Dec 2026: the same words in the box of two tabs (kept on the device), sent from one, were still in
+  // the other, and a press there wrote the reel again and spent another of the visitor's reels on it
+  it('lets go of words another tab of this browser has sent, and keeps anything else', async () => {
+    const { startNotes, sentElsewhere } = await import('../site/js/notes.js');
+    const words = 'my landlord wants three months rent upfront is that normal';
+    let asked = 0;
+    const page = doorHome({ words, fetch: async (url) => { if (url === '/try') asked += 1; throw new TypeError('Failed to fetch'); } });
+    try {
+      startNotes('make', { first: true }).ready();
+      page.parts['mynotes-says'].textContent = 'Sign in to make more.';
+      // the other tab, as its Make it sends them (makeFrom): every change it makes to the storage both share, as this page hears it
+      const other = storage(), heard = [];
+      const shared = { ...other, setItem: (key, value) => { other.setItem(key, value); heard.push({ key, newValue: String(value) }); }, removeItem: (key) => { other.removeItem(key); heard.push({ key, newValue: null }); } };
+      const hear = (events) => { for (const e of events) for (const fn of page.heard['window:storage'] ?? []) fn(e); };
+      hear([{ key: 'pixelreel-notes:make', newValue: JSON.stringify(['why do cats purr']) }, { key: 'pixelreel-asked:x1', newValue: JSON.stringify(['why do cats purr']) }, { key: 'pixelreel-asked:x1', newValue: null }]);
+      assert.equal(page.parts['mynotes-box'].value, words, 'other words sent elsewhere leave it as it was');
+      assert.equal(page.parts['mynotes-says'].textContent, 'Sign in to make more.');
+      sentFirst(shared, 'aZHSwJLJNAv', [words]);
+      assert.deepEqual(heard.map((e) => sentElsewhere(e)).filter(Boolean), [[words]]);
+      hear(heard);
+      assert.equal(page.parts['mynotes-box'].value, '', 'the same words, sent there, leave it');
+      assert.equal(page.parts['mynotes-says'].textContent, '', 'with what it said about them');
+      await page.press();
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(asked, 0, 'and a press here sends nothing');
     } finally {
       page.put();
     }
