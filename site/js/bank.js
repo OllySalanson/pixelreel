@@ -58,6 +58,17 @@ function canvasOf(picture, className) {
   return canvas;
 }
 
+/** What the large picture is called, its name and its group: a screen reader says it, and so does a note about it (Suggest a change). */
+export const pictureLabel = (name, title) => `${nameWords(name)}, in ${title}`;
+
+/** The large picture, as an image with its name and group, which the small ones on their cards need not have, as the card says the name. */
+function lookOf(canvas, name, title) {
+  canvas.removeAttribute('aria-hidden');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', pictureLabel(name, title));
+  return canvas;
+}
+
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -121,7 +132,7 @@ export function startBank() {
     look.showModal();
     try {
       const picture = (await picturesOf(thing.group))[name];
-      if (picture) pic.replaceChildren(canvasOf(picture, 'bank-look-px'));
+      if (picture) pic.replaceChildren(lookOf(canvasOf(picture, 'bank-look-px'), name, thing.title));
     } catch { /* its name and words are there, and the picture comes when the page can reach the service again */ }
   };
   look?.addEventListener('click', (event) => {
@@ -146,7 +157,7 @@ export function startBank() {
         tile.append(el('span', 'bank-pic'), el('span', `bank-name${long(said) ? ' is-long' : ''}`, said));
         item.append(tile);
         tiles.append(item);
-        things.set(name, { group, says, words, place, hay: hayOf(entry), tile, item });
+        things.set(name, { group, title, says, words, place, hay: hayOf(entry), tile, item });
       }
       section.append(head, tiles);
       sections.push(section);

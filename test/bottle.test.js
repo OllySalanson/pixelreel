@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
-import { sitePage } from '../service/site.mjs';
+import { embedPage, SITE_PAGES, sitePage, watchPage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-bottle-'));
@@ -50,6 +50,29 @@ describe('in the Pixel Reel service', () => {
       assert.equal(review.status, 200);
       assert.match(review.headers.get('x-robots-tag'), /noindex/);
       assert.match(await review.text(), /<meta name="robots" content="noindex/);
+    } finally { await new Promise((ok) => server.close(ok)); }
+  });
+
+  it('is for the owner only: every page loads it plainly, and with no key or a wrong one it shows and gives nothing', async () => {
+    // the plain line does nothing without a key kept in the browser or a link holding one; data-preview on it would give the
+    // button to anyone who opens a page, and data-suggest or data-review would make the page a sign-in page (bottle.js)
+    const pages = [...new Set(Object.values(SITE_PAGES))].map((name) => [name, sitePage(name, 'https://pixelreel.pro')]).concat([['reel', sitePage('reel', 'https://pixelreel.pro')], ['watch', watchPage('volcano', 'https://pixelreel.pro')]]);
+    for (const [name, html] of pages) assert.deepEqual(html.match(/<script[^>]*bottle[^>]*>/g), ['<script src="/bottle/bottle.js" defer>'], name);
+    assert.doesNotMatch(embedPage('https://pixelreel.pro', { id: 'abc', title: 'A reel' }), /bottle/, 'a reel framed on another site has no button');
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'owner')) });
+    const server = createService({ reels, baseUrl: 'https://reels.example', bottle: { key: KEY, reader: READER } });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    try {
+      const base = `http://127.0.0.1:${server.address().port}`, origin = 'https://reels.example';
+      const ask = (path, headers = {}, body) => fetch(`${base}/bottle/${path}`, { method: body ? 'POST' : 'GET', headers: { origin, ...headers }, body: body && JSON.stringify(body) });
+      // the site is no preview, so a visitor with no key is offered nothing (visit() in bottle-ui.mjs)
+      assert.equal((await (await ask('site', {}, {})).json()).preview ?? false, false);
+      for (const headers of [{}, { 'x-bottle-key': 'an-old-key' }]) {
+        assert.equal((await ask('notes', headers, note())).status, 403, 'no note is taken');
+        assert.equal((await ask('check', headers, {})).status, 403, 'the button is not switched on');
+        for (const path of ['notes?state=all', 'sites', 'outbox']) assert.equal((await ask(path, headers)).status, 403, path);
+      }
+      assert.equal((await ask('notes', { 'x-bottle-key': KEY }, note())).status, 201, 'the owner\'s key is taken');
     } finally { await new Promise((ok) => server.close(ok)); }
   });
 

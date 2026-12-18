@@ -447,9 +447,16 @@ Several IDs go comma-separated; empty turns every one away.
 The note button (Message in a Bottle, a package of its own in the private repository
 [OllySalanson/message-in-a-bottle](https://github.com/OllySalanson/message-in-a-bottle), [its README](https://github.com/OllySalanson/message-in-a-bottle#readme))
 is built into the image from the packed copy in `vendor/` that `package.json` names, so the
-build never needs to reach a private repository. To take a new version of it, tag it there and
-run `npm run bottle-update` (which clones it with your own git sign-in, runs its checks, and
-remakes the copy), then commit `vendor/`, `package.json` and `package-lock.json`.
+build never needs to reach a private repository. To take its newest version, run `npm run
+bottle-update` (which clones it with your own git sign-in, takes the commit on its main branch
+that raised the version in its `package.json`, runs its checks there, and remakes the copy), then
+commit `vendor/`, `package.json` and `package-lock.json`. The newest is never found from tags:
+they stopped at v0.7.2 while main went on to 0.8.10, and the script then read only tags (18 Dec
+2026). It says when main has commits not in a version yet or its newest tag is behind, stops when
+a tag is ahead of main, and refuses to go back to an older version unless one is named: `npm run
+bottle-update -- <tag, branch or commit>` takes that one. The bottle's own `bottles update-all`
+runs that here, as `npm run bottle-update -- v<version>`, on a branch of a fresh clone, and opens
+a pull request.
 
 It is on when the service has its two
 keys: `PIXELREEL_BOTTLE_KEY`, the owner's own key (its link is `https://pixelreel.pro/#bottle=<key>`,
