@@ -1863,8 +1863,11 @@ describe('make it right here, over HTTP', () => {
     reels.maxQueue = 0;
     const busy = await ask('tea');
     reels.maxQueue = full;
-    assert.equal(busy.status, 422);
-    assert.match((await busy.json()).error, /busy recording/);
+    // said as a full day is, so the box offers the reels that are ready instead, which still play at once (notes.js)
+    assert.equal(busy.status, 503);
+    const answer = await busy.json();
+    assert.match(answer.error, /busy recording/);
+    assert.deepEqual([answer.full, answer.busy], [true, true]);
     assert.equal(calls.length, before, 'and neither reaches Claude');
   });
 

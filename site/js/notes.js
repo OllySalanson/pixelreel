@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
@@ -245,14 +245,17 @@ export const PAUSED_HREF = '/#paused';
 /** The same, when the visitor's hour is used up (HOUR_SAYS): the box there says that, not that the day's are all made. */
 export const HOUR_HREF = '/#hour';
 
-/** The way to the reels that are ready for why no reel could be made: no reel just now (`paused`), the visitor's `hour`, or the day's. */
-export const readyHref = ({ paused = false, hour = false } = {}) => (paused ? PAUSED_HREF : hour ? HOUR_HREF : READY_HREF);
+/** The same, when too much was waiting to be made (BUSY_SAYS): the box there says to try again soon, not that the day's are all made. */
+export const BUSY_HREF = '/#busy';
+
+/** The way to the reels that are ready for why no reel could be made: no reel just now (`paused`), the visitor's `hour`, too much waiting (`busy`), or the day's. */
+export const readyHref = ({ paused = false, hour = false, busy = false } = {}) => (paused ? PAUSED_HREF : hour ? HOUR_HREF : busy ? BUSY_HREF : READY_HREF);
 
 /**
  * What the home page's box says as it offers the reels that are ready, for each way to them (startMaking): a full day
  * with when new reels come back on this device's clock (backSays), as the page sent here said it.
  */
-const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), { now })}`, '#paused': () => PAUSED_SAYS, '#hour': () => HOUR_SAYS };
+const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), { now })}`, '#paused': () => PAUSED_SAYS, '#hour': () => HOUR_SAYS, '#busy': () => BUSY_SAYS };
 
 /** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady). */
 export const READY_LINK = 'Watch one that is ready';
@@ -845,7 +848,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify(asked) }), { check, kept: Boolean(picked()) });
-      if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, signUp: answer.signup === true });
+      if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, signUp: answer.signup === true });
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
@@ -863,7 +866,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       location.assign(answer.watch);
     } catch (err) {
-      step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
+      step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
@@ -879,14 +882,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * home page that is the things to try, each kept ready, called Ready to watch (READY_TITLE) and shown whatever is in the box; a press of one puts
    * that aside. Elsewhere it is a way to them.
    */
-  function offerReady(line, { paused: none = false, hour = false, still = false, open = false } = {}) {
+  function offerReady(line, { paused: none = false, hour = false, busy: crowded = false, still = false, open = false } = {}) {
     // no reel can be made for anyone just now: what the visitor gave waits in the box (keep), and the box says so
     if (none) {
       paused = true;
       if (link || box.value.trim()) line = `${line} ${KEPT_SAYS}`;   // a photo or PDF waits in the box, but is not kept on the device
     }
     if (!trying) {
-      sayWithReady(says, line, document, readyHref({ paused: none, hour }));
+      sayWithReady(says, line, document, readyHref({ paused: none, hour, busy: crowded }));
       settle();
       return;
     }
@@ -1163,7 +1166,7 @@ export function startMaking() {
   const notes = startNotes('make', { first: true });
   notes.ready();
   // sent here for the reels that are ready (readyHref), from a page that has none, as the day's are all made, as the
-  // visitor's hour is used up, or as no reel can be made just now
+  // visitor's hour is used up, as too much was waiting to be made, or as no reel can be made just now
   if (Object.hasOwn(READY_SAYS, location.hash)) notes.offer(READY_SAYS[location.hash](Date.now()), { paused: location.hash === PAUSED_HREF.slice(1), hour: location.hash === HOUR_HREF.slice(1) });
   // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
   // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to

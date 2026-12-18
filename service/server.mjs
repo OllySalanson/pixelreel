@@ -431,6 +431,9 @@ async function handleTry(req, res, context) {
     context.door?.release(admitted);
     if (!(err instanceof TryError || err instanceof BusyError)) throw err;
     if (err.paused) { pauseFor(context); sendJson(res, 503, { error: err.message, full: true, paused: true }); return; }
+    // too much waiting to be recorded is said as a full day is, with the reels that are ready offered instead, which still
+    // play at once: a bare "try again in a few minutes" was a dead end at the busiest moment (launch crowd, 18 Dec 2026)
+    if (err instanceof BusyError) { sendJson(res, 503, { error: err.message, full: true, busy: true }); return; }
     sendJson(res, 422, { error: err.message });
     return;
   }

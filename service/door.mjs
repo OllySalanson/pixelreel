@@ -226,7 +226,7 @@ export class Door {
           this.release(admitted);
           if (held.refused === 'pot') return refuse(401, { error: SIGN_UP_SAYS.one, signup: true });
           if (held.refused === 'stop') return refuse(503, { error: FULL_SAYS, full: true, back: dayEnds(this.now()) });
-          if (held.refused === 'busy') return refuse(503, { error: BUSY_SAYS });
+          if (held.refused === 'busy') return refuse(503, { error: BUSY_SAYS, full: true, busy: true });   // with the ready reels offered (notes.js)
           return refuse(503, { error: PAUSED_SAYS, full: true, paused: true });
         }
         admitted.ticket = held.ticket;
