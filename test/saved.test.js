@@ -11,7 +11,7 @@ import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
 import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Money } from '../service/money.mjs';
-import { BusyError, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { BusyError, HANDED, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { MARKS, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
@@ -142,9 +142,13 @@ describe('a reel made from a kept copy', () => {
     assert.equal('expires' in status, false, 'kept as any reel is, until whoever was given it deletes it');
     assert.deepEqual(await reels.reel(mine.id), await reels.reel(first.id));
     assert.deepEqual((await reels.manifest(mine.id)).clips.map((clip) => clip.file), ['clip0.mp3', 'clip1.mp3']);
-    assert.equal(String(await store.get(`reels/${mine.id}/audio/clip0.mp3`)), 'ID3 Why is the sky blue? First of all.');
-    assert.equal(String(await store.get(`reels/${mine.id}/video.mp4`)), 'an mp4');
+    assert.equal(String(await reels.file(mine.id, 'audio/clip0.mp3')), 'ID3 Why is the sky blue? First of all.');
+    assert.equal(String(await reels.file(mine.id, 'video.mp4')), 'an mp4');
     assert.equal(String(await reels.card(mine.id)), 'a png');
+    // played from the copy: nothing of it is copied, only what is the reel's own is kept (scale hunt F3: each press once
+    // kept the whole reel again, about 1.3 MB, for good)
+    assert.deepEqual((await store.list(`reels/${mine.id}`)).map((key) => key.slice(`reels/${mine.id}/`.length)).sort(), ['notes.json', 'owner.txt', 'status.json']);
+    assert.ok(await store.get(`saved/k/1/${HANDED}`), 'and the copy says a reel was handed out from it, so it is kept for good');
     // the reel after it is told what was asked, as after any reel made from notes
     assert.deepEqual((await reels.chain(mine.id, 3)).map((reel) => reel.notes), [['Why is the sky blue?']]);
     // each has its own key, and deleting one touches neither the other nor the copy
@@ -153,10 +157,51 @@ describe('a reel made from a kept copy', () => {
     assert.equal(await reels.remove(mine.id), true);
     assert.equal((await reels.status(yours.id)).state, 'ready');
     assert.ok(await store.get('saved/k/1/reel.json'));
+    assert.deepEqual(await reels.reel(yours.id), await reels.reel(first.id), 'the other plays on');
     // and it has a line of its own in the day book, as made from a kept copy
     const day = new Date().toISOString().slice(0, 10);
     assert.equal(JSON.parse(await store.get(`daybook/${day}/${yours.id}.json`)).how, 'a kept copy');
     assert.equal(await reels.queue.length, 0, 'nothing is recorded or drawn for it');
+  });
+
+  it('keeps for good a copy a reel was handed out from, when what is kept for its question is taken away', async () => {
+    const first = await reels.begin('Your reel', { owned: true, notes: ['why do cats purr'] });
+    await reels.write(first.id, reelOf('Why do cats purr?'));
+    await reels.idle();
+    const of = await reels.lend(first.id, 'saved/gone/1');
+    assert.ok(await reels.lend(first.id, 'saved/gone/2'), 'and a later copy nobody was given');
+    const entry = { key: 'gone', at: '2', question: 'why do cats purr', ...of };
+    await store.put('saved/gone/entry.json', JSON.stringify(entry));
+    const given = await reels.adopt('saved/gone/1', of, { owned: true });
+    const saved = new Saved({ reels });
+    assert.equal(await saved.gone('gone', 'a test', entry), true);
+    assert.equal(await saved.entryAt('gone'), null, 'nobody is given it again');
+    assert.deepEqual(await store.folders('saved/gone'), ['1'], 'the copy nobody was given goes; the one a reel plays from stays');
+    assert.deepEqual(await reels.reel(given.id), await reels.reel(first.id), 'and that reel plays on');
+    assert.ok(await reels.file(given.id, 'audio/clip0.mp3'));
+  });
+
+  it('makes a video of its own where the copy has none, and is read afresh with a voice of its own, the copy\'s scenes as they are', async () => {
+    const first = await reels.begin('Your reel', { owned: true, notes: ['why do owls sleep'] });
+    await reels.write(first.id, reelOf('Why do owls sleep?'));
+    await reels.idle();
+    const of = await reels.lend(first.id, 'saved/nv/1');
+    await store.remove('saved/nv/1/video.mp4');   // kept before its video was made
+    const given = await reels.adopt('saved/nv/1', of, { owned: true });
+    assert.equal(given.video, 'queued');
+    await reels.idle();
+    assert.equal((await reels.status(given.id)).video, 'ready');
+    assert.equal(String(await reels.file(given.id, 'video.mp4')), 'an mp4');
+    assert.equal(await store.get('saved/nv/1/video.mp4'), null, 'its own: the copy is as it was');
+    // read afresh by somebody else: the copy's scenes and pictures, and nothing of its voice until its own is recorded
+    const slow = new Reels({ store, record: () => new Promise(() => {}), video: fakeVideo, picture: fakePicture });
+    const reread = await slow.adopt('saved/nv/1', of, { owned: true, reader: 'peter' });
+    assert.equal(reread.state, 'queued');
+    assert.deepEqual(await slow.reel(reread.id), await reels.reel(given.id));
+    assert.equal(await slow.manifest(reread.id), null, 'not the copy\'s recordings');
+    assert.equal(await slow.file(reread.id, 'audio/clip0.mp3'), null);
+    assert.ok(await slow.card(reread.id), 'its pictures are the copy\'s');
+    assert.deepEqual((await store.list(`reels/${reread.id}`)).map((key) => key.slice(`reels/${reread.id}/`.length)).sort(), ['owner.txt', 'status.json']);
   });
 
   it('is never kept in part: a reel deleted while it is copied leaves no copy, and lend() says none was made', async () => {
@@ -504,7 +549,47 @@ describe('the things to try, kept ready', () => {
     const third = service('changed', { made: { told: 'as it will be told' }, kept: many });
     assert.equal(await third.makeReady(), 8);
     const newest = JSON.parse(await third.store.get(`saved/${keyOf(TRY_ONE[0])}/entry.json`));
-    assert.deepEqual((await third.store.folders(`saved/${keyOf(TRY_ONE[0])}`)).sort(), [fresh.at, newest.at].sort());
+    // but one a reel was handed out from (the press meanwhile) is kept for good: that reel is played from it
+    assert.deepEqual((await third.store.folders(`saved/${keyOf(TRY_ONE[0])}`)).sort(), [old.at, fresh.at, newest.at].sort());
+    assert.equal(String(await now.reels.file(meanwhile.id, 'reel.json')), String(await now.store.get(`saved/${keyOf(TRY_ONE[0])}/${old.at}/reel.json`)));
+    const fourth = service('changed', { made: { told: 'as it will be told after' }, kept: many });
+    assert.equal(await fourth.makeReady(), 8);
+    const last = JSON.parse(await fourth.store.get(`saved/${keyOf(TRY_ONE[0])}/entry.json`));
+    assert.deepEqual((await fourth.store.folders(`saved/${keyOf(TRY_ONE[0])}`)).sort(), [old.at, newest.at, last.at].sort(), 'one nobody was given goes');
+  });
+
+  // scale hunt, 18 Dec 2026: each press of a thing to try copied the whole kept reel, its recordings and video (1.3 MB on
+  // average), into a reel folder of its own, kept for good: 44 of the 94 reels made on 16 Dec were such copies
+  it('are played from the copy kept: a press writes nothing of it, however often it is pressed (scale hunt F3)', async () => {
+    const { store, reels, server, makeReady } = service('pointers');
+    const local = await listening(server);
+    assert.equal(await makeReady(), 8);
+    const entry = JSON.parse(await store.get(`saved/${keyOf(TRY_ONE[0])}/entry.json`)), at = `saved/${entry.key}/${entry.at}`;
+    const written = [], put = store.put.bind(store);
+    store.put = async (key, data) => { written.push(key); return put(key, data); };
+    const presses = [];
+    for (let i = 0; i < 3; i += 1) presses.push(await (await tryWith(local, { notes: [TRY_ONE[0]] })).json());
+    for (const { id } of presses) {
+      assert.deepEqual([...new Set(written.filter((key) => key.startsWith(`reels/${id}/`)).map((key) => key.slice(`reels/${id}/`.length)))].sort(), ['notes.json', 'owner.txt', 'status.json'], 'only what is its own');
+    }
+    assert.deepEqual(written.filter((key) => key.startsWith('saved/')), [`${at}/${HANDED}`], 'and the copy is marked as handed out once, and so kept for good');
+    // what its page, its link and Send it ask for is the copy's
+    for (const { id } of presses) {
+      const play = await (await fetch(`${local}/r/${id}/play.json`)).json();
+      assert.deepEqual([play.state, play.reel.title, play.clips.length], ['ready', entry.title, 2]);
+      for (const [file, kept] of [['audio/clip0.mp3', 'audio/clip0.mp3'], ['video.mp4', 'video.mp4'], ['card.png', 'card.png']]) {
+        const res = await fetch(`${local}/r/${id}/${file}`);
+        assert.equal(res.status, 200, file);
+        assert.deepEqual(Buffer.from(await res.arrayBuffer()), await store.get(`${at}/${kept}`), file);
+      }
+      assert.deepEqual((await reels.chain(id, 3)).map((one) => one.notes), [[TRY_ONE[0]]]);
+    }
+    // deleting one touches neither the others nor the copy
+    assert.equal((await fetch(`${local}/r/${presses[0].id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', 'x-reel-key': presses[0].key } })).status, 200);
+    assert.equal((await fetch(`${local}/r/${presses[0].id}/play.json`)).status, 404);
+    assert.equal((await fetch(`${local}/r/${presses[1].id}/audio/clip0.mp3`)).status, 200);
+    assert.ok(await store.get(`${at}/reel.json`));
+    assert.equal(reels.queue.length, 0, 'nothing is recorded or made for them');
   });
 
   it('are not made over and over: so many in a day at most, and the ones kept go on playing', async () => {
@@ -602,7 +687,7 @@ describe('the live service and the things to try', () => {
     assert.equal(now.asked.length, 0, 'the writer was never asked');
     assert.equal(await now.server.saved.prebuild(), 0, 'nor can anything else on it make them');
     assert.equal(now.asked.length, 0);
-    assert.deepEqual(await now.store.list('saved'), kept, 'nothing kept was changed or taken away');
+    assert.deepEqual((await now.store.list('saved')).filter((key) => key !== 'saved/index.json'), kept, 'nothing kept was changed or taken away: only the file of the kept questions is written');
     // the log says which, and what each was made under, for npm run ready to make again
     const line = said.find((one) => one.startsWith('saved: 8 of the 8 things to try are not made by the reel maker as it is now'));
     assert.ok(line, said.join('\n'));
@@ -1160,24 +1245,89 @@ describe('a question that means the same as one kept', () => {
     assert.equal(changed.index.size, 2);
   });
 
-  it('does not wait long for thousands of kept questions to be read after a start', async () => {
+  /** A store of `many` kept questions besides `kept`, whose key sorts last, as a year of them would be: { store, reels }. */
+  async function keptMany(name, kept, many = 2000) {
+    const store = new DiskStore(join(tmp, name)), reels = new Reels({ store, record: fakeRecord, video: fakeVideo });
+    const entry = (key, question) => JSON.stringify({ key, at: '1766000000000', print: 'p', made: '2026-12-17T00:00:00.000Z', question, place: 'GB', whole: false, title: 'T', scenes: 3, seconds: 20 });
+    for (let i = 0; i < many; i += 100) {
+      await Promise.all(Array.from({ length: Math.min(100, many - i) }, (_, j) => {
+        const key = `a${String(i + j).padStart(31, '0')}`;
+        return store.put(`saved/${key}/entry.json`, entry(key, `why do lab things number ${i + j} happen`));
+      }));
+    }
+    await store.put(`saved/${'f'.repeat(32)}/entry.json`, entry('f'.repeat(32), tidy(kept)));
+    return { store, reels };
+  }
+
+  /** Holds every read of a kept reel's entry in `store` until the promise it gives is opened. */
+  function heldEntries(store) {
+    let open;
+    const held = new Promise((ok) => { open = ok; }), get = store.get.bind(store);
+    store.get = async (key) => {
+      if (/^saved\/[^/]+\/entry\.json$/.test(key)) await held;
+      return get(key);
+    };
+    return open;
+  }
+
+  // scale hunt, 18 Dec 2026: straight after a start the index held 64 of 5,001 kept questions, read one entry at a time, and
+  // a question that meant the same as one kept was written afresh for 27 seconds; about 4 minutes at a year's 36,000
+  it('is matched by meaning to every kept question from the first after a start, however many are kept (scale hunt F2)', async () => {
+    const { judge, asked } = judgeOf();
+    const [kept, typed] = PAIRS.same[1];
+    const { store, reels } = await keptMany('alike-many', kept);
+    await new Saved({ reels, typed: true, judge }).indexed();   // a start before this one, which wrote the file of them
+    const open = heldEntries(store);   // and the entries themselves read as slowly as you like
+    const started = new Saved({ reels, typed: true, judge, wait: async () => {} });
+    assert.equal((await started.alike(typed, 'GB'))?.entry?.question, tidy(kept), 'found at once, though it sorts last');
+    assert.equal(asked.length, 1);
+    assert.ok(asked[0].before.includes(tidy(kept)));
+    open();
+    await started.indexed();
+    assert.equal(started.index.size, 2001);
+  });
+
+  it('waits for every kept question to be read where there is no file of them yet, so it never matches against a few', async () => {
     const { judge } = judgeOf();
-    const { server } = service('alike-slow', { kept: { typed: true, judge }, general: () => true });
+    const [kept, typed] = PAIRS.same[1];
+    const { store, reels } = await keptMany('alike-first', kept, 300);
+    const open = heldEntries(store);
+    const started = new Saved({ reels, typed: true, judge, wait: async () => {} });
+    let done = false;
+    const meant = started.alike(typed, 'GB').then((found) => { done = true; return found; });
+    await new Promise((ok) => setTimeout(ok, 50));
+    assert.equal(done, false, 'not answered from none of them');
+    open();
+    assert.equal((await meant)?.entry?.question, tidy(kept));
+    assert.equal(Object.keys(JSON.parse(await store.get('saved/index.json')).entries).length, 301, 'and the file of them is written for the next start');
+  });
+
+  it('keeps the file of kept questions up to date as reels are kept and go, never writing one of only a few', async () => {
+    const { judge } = judgeOf();
+    const { store, server } = service('alike-file', { kept: { typed: true, judge }, general: () => true });
     const local = await listening(server);
     const [kept, typed] = PAIRS.same[1];
     await tryWith(local, { notes: [kept] });
     await server.kept();
-    const waits = [];
-    const started = new Saved({ reels: server.saved.reels, print: 'p', typed: true, judge, wait: async (ms) => { waits.push(ms); } });
-    const read = started.entryAt.bind(started);
-    let open;
-    const slow = new Promise((ok) => { open = ok; });
-    started.entryAt = async (key) => { if (waits.length < 2) await slow; return read(key); };
-    started.found = async () => null;   // none is kept for its own words
-    assert.equal(await started.give(typed, { place: 'GB' }), null, 'written afresh, as none has been read yet');
+    await server.saved.settled();
+    const key = keyOf(kept, 'GB'), file = async () => JSON.parse(await store.get('saved/index.json')).entries;
+    assert.deepEqual(Object.keys(await file()), [key], 'kept, it is in the file');
+    assert.equal((await file())[key].question, tidy(kept));
+    // a new start reads it, and is matched at once
+    const again = new Saved({ reels: server.saved.reels, typed: true, judge });
+    const open = heldEntries(store);
+    assert.equal((await again.alike(typed, 'GB'))?.entry?.question, tidy(kept));
     open();
-    await started.indexed();
-    assert.ok(await started.give(typed, { place: 'GB' }), 'and matched once they are');
+    // and once it is taken away, it is out of the file too
+    assert.equal(await again.gone(key, 'a test', JSON.parse(await store.get(`saved/${key}/entry.json`))), true);
+    await again.settled();
+    assert.deepEqual(await file(), {});
+    // where there is no file, nothing kept or taken away writes one: a file of only those would be trusted at the next start
+    await store.remove('saved/index.json');
+    const other = new Saved({ reels: server.saved.reels, typed: true, judge });
+    other.list({ key, at: '1', question: tidy(kept), scenes: 2, seconds: 9 });
+    await other.settled();
+    assert.equal(await store.get('saved/index.json'), null);
   });
 
   it('is only matched to one kept for the same place', async () => {
@@ -1314,12 +1464,12 @@ describe('a kept reel in another voice', () => {
     assert.deepEqual([made.state, made.narrator, made.video, made.reread], ['ready', 'hugh', 'ready', undefined]);
     assert.deepEqual([read, looked.length], [['imogen', 'hugh'], 1], 'the reading is all it cost: the critic is not asked again');
     assert.deepEqual((await reels.reel(first.id)).scenes.map((scene) => scene.say), (await reels.reel(usual.id)).scenes.map((scene) => scene.say));
-    assert.match(String(await store.get(`reels/${first.id}/audio/clip0.mp3`)), /^hugh_32 /);
+    assert.match(String(await reels.file(first.id, 'audio/clip0.mp3')), /^hugh_32 /);
 
     const second = await ask('hugh');
     assert.deepEqual([second.state, second.narrator, second.video], ['ready', 'hugh', 'ready'], 'the next has it at once');
     assert.notEqual(second.id, first.id);
-    assert.match(String(await store.get(`reels/${second.id}/audio/clip0.mp3`)), /^hugh_32 /);
+    assert.match(String(await reels.file(second.id, 'audio/clip0.mp3')), /^hugh_32 /);
     assert.equal(await store.get(`reels/${second.id}/reading.json`), null, 'and nothing of how it is kept');
     assert.equal(read.length, 2);
     assert.equal(readerOf(JSON.parse(await store.get(`${at}/audio/manifest.json`))), 'imogen', 'the one kept is as it was');
@@ -1328,7 +1478,7 @@ describe('a kept reel in another voice', () => {
   });
 
   it('is read once however many ask for it in that voice while it is read, each given that reading as it comes', async () => {
-    const { store, reels, saved, read, said, how } = await keeping('voices-at-once');
+    const { reels, saved, read, said, how } = await keeping('voices-at-once');
     let free = () => {};
     how.held = new Promise((ok) => { free = ok; });
     const given = await Promise.all([1, 2, 3].map(() => saved.give(question, { narrator: 'hugh' })));
@@ -1351,7 +1501,7 @@ describe('a kept reel in another voice', () => {
     for (const one of [...given, late]) {
       const now = await reels.status(one.id);
       assert.deepEqual([now.state, now.narrator, now.reread], ['ready', 'hugh', undefined]);
-      assert.match(String(await store.get(`reels/${one.id}/audio/clip1.mp3`)), /^hugh_32 /);
+      assert.match(String(await reels.file(one.id, 'audio/clip1.mp3')), /^hugh_32 /);
     }
     assert.equal(said.filter((line) => /kept in Hugh's voice/.test(line)).length, 1, 'and kept once');
     assert.equal((await saved.give(question, { narrator: 'hugh' })).state, 'ready', 'and given at once after');
@@ -1375,7 +1525,7 @@ describe('a kept reel in another voice', () => {
     await saved.settled();
     const now = await reels.status(second.id);
     assert.deepEqual([now.state, now.narrator, read], ['ready', 'imogen', ['imogen', 'hugh']], 'nothing more is paid for');
-    assert.match(String(await store.get(`reels/${second.id}/audio/clip0.mp3`)), /^imogen_32 /);
+    assert.match(String(await reels.file(second.id, 'audio/clip0.mp3')), /^imogen_32 /);
     assert.deepEqual(await store.list(`${at}.hugh`), []);
   });
 
@@ -1476,9 +1626,9 @@ describe('a kept reel in another voice', () => {
       const given = await ask('harper', unasked), now = await reels.status(given.id);
       assert.deepEqual([now.state, now.narrator, now.video, now.spare, now.reread], ['ready', 'imogen', 'ready', undefined, undefined], fault);
       assert.ok(!read.includes('peter'), 'Peter is not asked');
-      assert.deepEqual(JSON.parse(await store.get(`reels/${given.id}/audio/manifest.json`)), JSON.parse(await store.get(`${at}/audio/manifest.json`)), 'the recording that was kept');
-      assert.match(String(await store.get(`reels/${given.id}/audio/clip0.mp3`)), /^imogen_32 /);
-      assert.deepEqual(await store.get(`reels/${given.id}/reel.json`), await store.get(`${at}/reel.json`), 'and its pictures timed to it');
+      assert.deepEqual(JSON.parse(await reels.file(given.id, 'audio/manifest.json')), JSON.parse(await store.get(`${at}/audio/manifest.json`)), 'the recording that was kept');
+      assert.match(String(await reels.file(given.id, 'audio/clip0.mp3')), /^imogen_32 /);
+      assert.deepEqual(await reels.file(given.id, 'reel.json'), await store.get(`${at}/reel.json`), 'and its pictures timed to it');
       assert.deepEqual(await store.list(`${at}.harper`), [], 'nothing is kept as hers');
       assert.equal((await ask('harper', unasked)).state, 'ready', 'and the next is not kept waiting');
     }
@@ -1728,7 +1878,7 @@ describe('a saved reel, once the reel maker has changed', () => {
     // "How bees make honey" as it was written on 11 Dec 2026, by a service from before a walk could not end where something
     // stands: kept so, it would be given to everybody who asked, and play for none of them
     const bees = JSON.parse(readFileSync(root('test/fixtures/bees-11-dec.json'), 'utf8'));
-    const { store, said, asked, ask, entry } = await changed('older-mended', { first: deep(6) });
+    const { store, reels, said, asked, ask, entry } = await changed('older-mended', { first: deep(6) });
     const old = await entry(), dir = `saved/${old.key}/${old.at}`;
     const clips = bees.scenes.map((scene, i) => ({ text: scene.say, file: `clip${i}.mp3`, seconds: 6 }));
     await store.put(`${dir}/reel.json`, JSON.stringify(bees));
@@ -1738,7 +1888,7 @@ describe('a saved reel, once the reel maker has changed', () => {
     assert.equal(given.state, 'ready', 'given at once');
     assert.equal(asked.length, 0, 'not written afresh');
     assert.ok(said.includes(`saved: the reel kept under ${old.key} had where things stand mended: scene 3: a thing stands far-left, not left | scene 3: a walk ends left, not middle`), said.join('\n'));
-    const kept = JSON.parse(await store.get(`${dir}/reel.json`)), copy = JSON.parse(await store.get(`reels/${given.id}/reel.json`));
+    const kept = JSON.parse(await store.get(`${dir}/reel.json`)), copy = JSON.parse(await reels.file(given.id, 'reel.json'));
     assert.doesNotThrow(() => reelFromData(kept), 'kept mended');
     assert.deepEqual(copy, kept, 'and the copy given is the mended one');
     assert.deepEqual(kept.scenes.map((scene) => scene.say), bees.scenes.map((scene) => scene.say), 'every word as it was');

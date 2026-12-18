@@ -1677,15 +1677,22 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   `npm run ready -- make` on a developer machine (below), written by the website's own writer from
   the one note, with the most drawing there is (High, [bank.md](bank.md)), looked at by the
   critic, recorded, and its video made. Each is kept under `saved/` in the store.
-- **A press gives the visitor a reel of their own, copied from the kept one**: their own
-  address, their own key to delete it with, kept until they delete it like any reel.
+- **A press gives the visitor a reel of their own, played from the kept one**: their own
+  address, their own key to delete it with, kept until they delete it like any reel. Only its
+  status, its key and what was asked are its own (`reels/<id>/`); its scenes, recordings, picture
+  and video are the kept copy's (`copy` in its status, `Reels.file`), so a press keeps nothing more
+  (18 Dec 2026: until then each press copied the whole reel, about 1.3 MB, for good). A copy a reel
+  was handed out from is marked so (`handed.json`, `HANDED` in `service/reels.mjs`) and kept for
+  good, as that reel is: a copy made again, or taken away as faulty, goes only where nobody was
+  given it (`Saved.drop`). Reels handed out before then are whole copies, and stay so. A reel read
+  afresh in another voice is played from the copy too, but for its own voice and video.
   Nothing is written, drawn or recorded, so `/try` answers with a reel that is ready and its
   page opens on Play, with its video there to share. It counts towards neither the visitor's
   hour nor the day's, which are caps on what Claude costs: so they still play once either is
   used up, and the box offers them then
   ([When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days)).
   (Until 12 Dec 2026 they counted towards the hour, and five of them locked a curious visitor
-  out of every reel, these included, for an hour.) As each copy takes room in the store, a
+  out of every reel, these included, for an hour.) As each one's status takes a little room in the store, a
   visitor may be given at most 60 in an hour (`KEPT_PER_HOUR` in `service/limits.mjs`), far
   past what anybody watches, so a script cannot fill it.
 - **Only what a kept reel answers.** One note that is the question, whatever its capitals,
@@ -1844,10 +1851,14 @@ made, so the next to type it does not wait (`Saved.later`):
   about 25 GB: about 50 US cents a month at Google's 2 cents a GB. If every one had been
   replaced once and read in two more voices, that is about 100 GB, or two dollars. It takes
   50 days at the least to get there. Every start reads what is known of each (its `entry.json`):
-  for 10,000, under half a cent, and some 20 seconds at a guess, while the service
-  answers; a question typed meanwhile waits at most 1.5 seconds for it (`LISTING_WAIT`), then
-  is matched by meaning to those read so far. Its own words are looked up directly, however
-  many are saved.
+  for 10,000, under half a cent, and some 40 seconds, while the service answers. A question is
+  matched by meaning to every kept one from the first after a start, as each start reads one
+  file of them all first, `saved/index.json` (the key, question, place and reach of each: `INDEX`
+  in `service/saved.mjs`), kept up to date as reels are kept and go, and written afresh from the
+  entries once they are read. Matched against those read so far, 64 of 5,001 straight after a
+  start, a question that meant the same as a kept one was written again (scale hunt, 18 Dec
+  2026). Where there is no such file yet, a question waits for the entries to be read. Its own
+  words are looked up directly, however many are saved.
 
 It is off from a checkout and in `scripts/flow-stand.mjs`, where the same words typed twice
 should be waited for twice (`PIXELREEL_FLOW_ALIKE` turns it on there: see below).
@@ -2312,6 +2323,9 @@ and Speechify's accounts allow. What a bigger machine costs is in
 - Every cap's counts, under `counts/` ([Counts that outlast a restart](#counts-that-outlast-a-restart)): times, each
   under a number thousands of addresses share, never an address, and nothing older than a day. Where the front door is
   on, a free account's record and the day's sums in Firestore ([The front door](#the-front-door)).
+- A mark under `making/` for each reel not finished (its id alone), taken away once it is done
+  ([deploy.md](deploy.md)), and one file of the kept questions,
+  `saved/index.json` ([A question somebody typed](#a-question-somebody-typed)).
 - Each reel has a random 22-character id, so only people with its link can watch it.
 - A reel is kept until whoever made it deletes it: with `delete_reel` in Claude, or under Your
   reels on the website (`DELETE /r/<id>` with its key). Nothing deletes reels by time. Until

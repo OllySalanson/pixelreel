@@ -4,8 +4,9 @@
 // nothing each time one was pressed: Claude wrote it and Peter recorded it, half a minute's
 // wait and a few cents, for the same question, for every visitor. Now the service makes each
 // of them once itself, with the most drawing there is, and keeps it under saved/ in the store.
-// Pressing one gives the visitor a reel of their own, copied from the kept one: their own page, their own key to delete it
-// with, and nothing written, drawn or recorded, so it plays at once and costs nothing.
+// Pressing one gives the visitor a reel of their own, played from the kept one (Reels.adopt): their own page, their own key
+// to delete it with, and nothing written, drawn or recorded, so it plays at once and costs nothing. A kept copy a reel was
+// handed out from is kept for good (drop()).
 //
 // The things to try are made again when the reel maker changes. The service knows a print of what decides
 // how a reel comes out (what Claude is told, the models, how the missing pictures are drawn and
@@ -56,7 +57,7 @@ import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
 import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
-import { BusyError, factsStand, languageName, READING, readerOf } from './reels.mjs';
+import { BusyError, factsStand, HANDED, languageName, READING, readerOf } from './reels.mjs';
 import { oneQuestion } from './try.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
@@ -134,8 +135,19 @@ const READ_PER_DAY = 60;
 const UNASKED = 0.75;
 /** The most better reels made in one day to take the place of weak ones (improve()): each costs what a visitor's does, and is one of the day's. */
 const BETTER_PER_DAY = 10;
-/** How long a question waits for the kept questions to be read from the store after a start, in ms, before it is matched to those read so far: thousands take a while. */
-const LISTING_WAIT = 1500;
+/**
+ * One file of every question a reel is kept for, as the index has it (indexed()): read at a start, so a question is matched by
+ * meaning to every kept one from the first, and kept up to date as reels are kept and go (note()). Without it the index was
+ * read entry by entry, 16 at a time, and a question asked meanwhile was matched to those read in 1.5 s: 64 of 5,001, and a reel
+ * kept for the same question in other words was written again (scale hunt F2, 18 Dec 2026).
+ */
+const INDEX = `${SAVED}/index.json`;
+
+/** What the file of kept questions (INDEX) keeps of an entry: what matching by meaning (alike()) and isFor ask of it. */
+const leanOf = (entry) => ({
+  key: entry.key, at: entry.at, question: entry.question, scenes: entry.scenes, seconds: entry.seconds,
+  ...(entry.example === true ? { example: true } : {}), ...(Object.hasOwn(entry, 'place') ? { place: entry.place } : {}), ...(entry.whole === true ? { whole: true } : {})
+});
 /** How long kept reels are handed out as they are once Speechify could not read one, in ms, rather than each be waited for in vain. */
 const AWAY = 10 * 60_000;
 /** The most letters a question set beside those kept may have (alike()): longer is writing to make a reel of, not a question. */
@@ -206,21 +218,27 @@ export class Saved {
     this.improving = new Set();   // the kept reels a better one is being made for, by key (improve())
     this.reading = new Map();     // the kept reels being read afresh in another voice, by where that reading is to be kept: { id, chosen } (hand())
     this.asked = new Map();       // the typed questions whose reel is being written now, by key and reader: { id, of } (lead())
-    this.index = new Map();   // every question a reel is kept for, by its key, for matching by meaning: what is read of them so far (indexed())
+    this.index = new Map();   // every question a reel is kept for, by its key, for matching by meaning (listed())
+    this.touched = new Map(); // the kept questions listed or taken away here while the store's are read whole: key to entry, or null (indexed())
+    this.unwritten = new Map();   // and those the file of them (INDEX) is yet to be told of: key to entry, or null (note())
+    this.noting = null;       // the file being written, the last change after the others (note())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
     this.offers = new Map();  // the things to try kept for each place, as last read: { at, list } (offered())
   }
 
   /**
    * Lists every question a reel is kept for whose words are kept with it (`index`), by key: { key, words, question,
-   * entry }; and takes away those that are faulty (faultOf()). Read from the store once, the first time it is needed, and kept up to date as
-   * reels are kept and go: the service is one copy (docs/deploy.md), and the one other thing that
-   * changes them, build() on a maintainer's machine, only makes things to try again, which give() reads afresh.
-   * Resolves with how many went.
+   * entry }, read from every kept reel's entry in the store; and takes away those that are faulty (faultOf()). What was kept
+   * or taken away here while they were read is as it is now, and the file of them (INDEX) is written afresh from what was
+   * read. Once a start, the first time it is needed (or by sweep()), and kept up to date as reels are kept and go: the
+   * service is one copy (docs/deploy.md), and the one other thing that changes them, build() on a maintainer's machine, only
+   * makes things to try again, which give() reads afresh. Resolves with how many went.
    */
   indexed() {
     this.loading ??= (async () => {
+      this.touched = new Map();
       const keys = (await this.store.folders(SAVED)).filter((key) => key !== 'made');
+      const found = new Map();
       const went = await readEach(keys, async (key) => {
         const entry = await this.entryAt(key);
         if (!entry) return false;   // one being kept this moment, or cut short: never handed out, and its place is taken when the question is next kept
@@ -228,9 +246,17 @@ export class Saved {
         const why = this.faultOf(entry, reel);
         if (why) return this.gone(key, why, entry);
         const shared = markFor(this.marks, 'share', entry, reel), kept = shared ? await this.widen(entry, shared) : entry;
-        if (kept.question && !this.index.has(kept.key)) this.index.set(kept.key, this.listing(kept));   // one kept while these were read is listed already
+        if (kept.question) found.set(kept.key, kept);
         return false;
       });
+      for (const [key, entry] of this.touched) {
+        if (entry?.question) found.set(key, entry);
+        else found.delete(key);
+      }
+      for (const key of this.index.keys()) if (!found.has(key)) this.index.delete(key);
+      for (const [key, entry] of found) this.index.set(key, this.listing(entry));
+      this.whole = true;
+      await this.note(null, null, found);
       return went.filter(Boolean).length;
     })().catch((err) => {
       this.loading = null;
@@ -239,10 +265,65 @@ export class Saved {
     return this.loading;
   }
 
-  /** Every question a reel is kept for (`index`), for somebody who is waiting: all of them, or those read by LISTING_WAIT. */
+  /**
+   * Resolves once every question a reel is kept for is listed (`index`): from the file of them (INDEX), one read, with the store's
+   * entries read whole behind it (indexed()) for what the file missed; or, where there is no such file yet, once those are read.
+   */
+  loaded() {
+    this.opening ??= (async () => {
+      const file = await this.json(INDEX);
+      if (!file?.entries || typeof file.entries !== 'object') return void await this.indexed();
+      if (!this.whole) {
+        for (const entry of Object.values(file.entries)) {
+          if (entry?.key && entry.question && !this.touched.has(entry.key) && !this.index.has(entry.key)) this.index.set(entry.key, this.listing(entry));
+        }
+      }
+      this.indexed().catch((err) => this.log(`saved: the kept reels could not all be read: ${err.stack ?? err}`));
+    })().catch((err) => {
+      this.opening = null;
+      throw err;
+    });
+    return this.opening;
+  }
+
+  /** Every question a reel is kept for (`index`), for somebody who is waiting: all of them, from the first question after a start (loaded()). */
   async listed() {
-    await Promise.race([this.indexed(), this.wait(LISTING_WAIT)]);
+    await this.loaded();
     return this.index;
+  }
+
+  /** Lists kept `entry` (keep()), and has the file of kept questions say so. */
+  list(entry) {
+    this.index.set(entry.key, this.listing(entry));
+    this.touched.set(entry.key, entry);
+    this.note(entry.key, entry);
+  }
+
+  /**
+   * Has the file of kept questions (INDEX) say that `key` is kept as `entry`, or taken away (null); or, with no key, that `whole`
+   * (key to entry) is every one there is. One change after another, each read and written back with any made meanwhile, as
+   * `npm run ready -- make` changes it from another machine. A change while there is no file yet is left to the first whole
+   * read (indexed()), which writes it: a file of only the few kept since a start would be trusted at the next. Never throws.
+   */
+  note(key, entry, whole = null) {
+    if (key) this.unwritten.set(key, entry);
+    else this.unwritten.clear();
+    this.noting = (this.noting ?? Promise.resolve()).then(async () => {
+      let entries;
+      if (whole) entries = Object.fromEntries([...whole].map(([at, one]) => [at, leanOf(one)]));
+      else {
+        if (!this.unwritten.size) return;
+        entries = (await this.json(INDEX))?.entries;
+        if (!entries || typeof entries !== 'object') return;
+      }
+      for (const [at, one] of this.unwritten) {
+        if (one?.question) entries[at] = leanOf(one);
+        else delete entries[at];
+      }
+      this.unwritten.clear();
+      await this.store.put(INDEX, JSON.stringify({ entries }));
+    }).catch((err) => this.log(`saved: the file of kept questions could not be written: ${err.stack ?? err}`));
+    return this.noting;
   }
 
   /** What the index keeps of a kept reel's entry. */
@@ -251,6 +332,8 @@ export class Saved {
   /** Takes a kept reel out of the index, if it is there, and out of what is known to mean the same as it. */
   unlist(key) {
     this.index.delete(key);
+    this.touched.set(key, null);
+    this.note(key, null);
     for (const [question, meant] of this.meant) if (meant === key) this.meant.delete(question);
   }
 
@@ -322,14 +405,28 @@ export class Saved {
     const from = `${SAVED}/${entry.key}`, to = `${SAVED}/${key}`, there = key === entry.key ? null : await this.entryAt(key);
     if (!there) {
       if (key !== entry.key) {
-        const files = (await this.store.list(from)).filter((file) => file !== `${from}/entry.json`);
+        const files = (await this.store.list(from)).filter((file) => file !== `${from}/entry.json` && !file.endsWith(`/${HANDED}`));
         await readEach(files, async (file) => this.store.put(`${to}${file.slice(from.length)}`, await this.store.get(file)));
       }
       await this.store.put(`${to}/entry.json`, JSON.stringify(now));
     }
-    if (key !== entry.key) await this.store.remove(from);
+    if (key !== entry.key) await this.drop(entry.key);
     this.log(`saved: the reel kept under ${entry.key} is for ${spot.whole ? 'the whole UK' : 'everyone'} now, under ${key}: ${mark.why}`);
     return there ?? now;
+  }
+
+  /**
+   * Takes away what is kept under `key` in saved/, as if nothing were kept for its question, but for each copy a reel was handed
+   * out from (HANDED in reels.mjs): every such reel is played from its copy, and is kept until its maker deletes it, so the copy is kept for good.
+   */
+  async drop(key) {
+    await this.store.remove(`${SAVED}/${key}/entry.json`);
+    for (const folder of await this.store.folders(`${SAVED}/${key}`)) await this.clear(`${SAVED}/${key}/${folder}`);
+  }
+
+  /** Takes away the copy (or reading, hand()) kept at `at`, unless a reel was handed out from it (drop()). */
+  async clear(at) {
+    if ((await this.store.size(`${at}/${HANDED}`)) === null) await this.store.remove(at);
   }
 
   /** What is kept under `key` in saved/, or null. */
@@ -594,7 +691,7 @@ export class Saved {
    */
   async gone(key, why, entry) {
     if ((await this.entryAt(key))?.at !== entry.at) return false;
-    await this.store.remove(`${SAVED}/${key}`);
+    await this.drop(key);
     this.unlist(key);
     this.log(`saved: the reel kept under ${key} was taken away: ${why}`);
     return true;
@@ -653,9 +750,9 @@ export class Saved {
     const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place, whole }), ...of, ...(cards.length ? { cards } : {}), ...(status?.facts ? { facts: status.facts } : {}) };
     await this.store.put(`${SAVED}/${key}/entry.json`, JSON.stringify(entry));
     for (const old of await this.store.folders(`${SAVED}/${key}`)) {
-      if (old !== at && old !== before?.at) await this.store.remove(`${SAVED}/${key}/${old}`);
+      if (old !== at && old !== before?.at) await this.clear(`${SAVED}/${key}/${old}`);
     }
-    this.index.set(key, this.listing(entry));
+    this.list(entry);
     return entry;
   }
 
@@ -843,7 +940,10 @@ export class Saved {
   }
 
   /** Resolves once every reel and reading there is to keep (later(), keepReading()) is kept, or not. */
-  async settled() { while (this.keeping.size) await Promise.all(this.keeping); }
+  async settled() {
+    while (this.keeping.size) await Promise.all(this.keeping);
+    await this.noting;
+  }
 
   /**
    * Takes away every kept reel that is faulty (faultOf()), and the counts of days gone by: how many reels went. One made by the
@@ -867,7 +967,7 @@ export class Saved {
    */
   async addVideo(id, entry, at = `${SAVED}/${entry.key}/${entry.at}`) {
     if (!(await this.reels.filmed(id)) || (await this.store.size(`${at}/video.mp4`)) !== null) return;
-    const bytes = await this.store.get(`reels/${id}/video.mp4`);
+    const bytes = await this.reels.file(id, 'video.mp4');
     if (bytes && (await this.entryAt(entry.key))?.at === entry.at) await this.store.put(`${at}/video.mp4`, bytes);   // not if another took its place meanwhile
   }
 
