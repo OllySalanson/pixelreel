@@ -99,22 +99,18 @@ export function doorSettings(env) {
 class ByConnection {
   constructor(counter, now) {
     Object.assign(this, { counter, now });
-    this.recent = new Map();   // each connection's counts today, latest last, so that one can be taken back
   }
 
   count(address) { return this.counter.since(dayStart(this.now()) - 1, connectionOf(address)); }
 
-  add(address, by = 1) {
-    const key = connectionOf(address);
-    if (by > 0) {
-      const at = this.now(), today = (this.recent.get(key) ?? []).filter((one) => one.at >= dayStart(at));
-      today.push(this.counter.add(key, at));
-      this.recent.set(key, today);
-      if (this.recent.size > 10000) for (const [k, all] of this.recent) if (!all.some((one) => one.at >= dayStart(at))) this.recent.delete(k);
-      return;
-    }
-    this.counter.remove(this.recent.get(key)?.pop());
-  }
+  /** Counts one for `address`: what to give remove() to take that one back. */
+  add(address) { return this.counter.add(connectionOf(address), this.now()); }
+
+  /**
+   * Takes back the one add() counted, and only it: taking back the connection's newest instead gave a reel begun before
+   * midnight, failed after it, the new day's count (time hunt, 18 Dec 2026).
+   */
+  remove(counted) { this.counter.remove(counted); }
 }
 
 const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...headers }).end(JSON.stringify(value));
@@ -216,8 +212,7 @@ export class Door {
           if (admitted.device.counted >= most) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
         }
         if (this.connections.count(caller) >= this.settings.perConnection) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
-        this.connections.add(caller);
-        admitted.connection = caller;
+        admitted.connection = this.connections.add(caller);
       }
       if (this.money) {
         const held = await this.money.hold(hold, { free: !account });
@@ -258,7 +253,7 @@ export class Door {
   giveBack(admitted) {
     if (!admitted) return;
     if (admitted.taken) this.accounts.giveBack(admitted.account, admitted.taken).catch((err) => this.log(`door: a reel could not be given back to its account: ${err.message}`));
-    if (admitted.connection) this.connections.add(admitted.connection, -1);
+    if (admitted.connection) this.connections.remove(admitted.connection);
     admitted.taken = null;
     admitted.connection = null;
   }

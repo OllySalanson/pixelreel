@@ -98,6 +98,24 @@ describe('counts that outlast the service', () => {
     await second.tally.stop();
   });
 
+  it('gives back the very count a reel took, so one begun before midnight and failed after it leaves the new day\'s alone', async () => {
+    // a reel let in at 23:59:58 and given back after one let in at 00:00:30 took the new day's count (time hunt, 18 Dec 2026)
+    const now = { at: Date.parse('2026-12-18T23:59:58Z') };
+    const settings = doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: '1x00000000000000000000AA', PIXELREEL_TURNSTILE_SECRET: 'secret', PIXELREEL_DOOR_SECRET: 's'.repeat(40), PIXELREEL_DOOR_DB: 'memory', PIXELREEL_REELS_WITHOUT_ACCOUNT: '2/day' });
+    const door = new Door({ settings, db: new MemoryDb(), reels: null, baseUrl: 'https://reels.example', mail: async () => {}, robot: async () => ({ ok: true }), google: null, now: () => now.at });
+    const ask = () => door.admit({ headers: { 'x-reel-check': 'token' } }, { caller: '203.0.113.7', button: true });
+    const a = await ask();
+    assert.ok(a.admitted);
+    now.at = Date.parse('2026-12-19T00:00:30Z');
+    const b = await ask();
+    assert.ok(b.admitted);
+    assert.equal(door.connections.count('203.0.113.7'), 1, 'the new day has reel B');
+    door.giveBack(a.admitted);
+    assert.equal(door.connections.count('203.0.113.7'), 1, 'and still has it once reel A, from the day before, is given back');
+    door.giveBack(b.admitted);
+    assert.equal(door.connections.count('203.0.113.7'), 0);
+  });
+
   it('a restart keeps the day\'s money, which is in the database', async () => {
     const db = new MemoryDb(), now = () => T;
     await new Money({ stop: 100, db, now }).spend(30 / penceOf(1));
