@@ -2080,7 +2080,11 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    (`websiteHold`), and a connector reel or a kept reel read afresh, whose words are known before it begins, what
    Speechify charges to read them and 1p (`voiceHold`). That holds on any copy of the service: holds are counted with
    what was spent in the day's record, which every copy reads and writes (`days/<day>`, a hold written only if nobody
-   wrote since it was read), so the two copies that run at once during a deploy cannot each go up to the stop. A reel
+   wrote since it was read), so the two copies that run at once during a deploy cannot each go up to the stop. Holds
+   asked together are decided together (`Rounds` in `service/db.mjs`): one read, each decided in the order asked against
+   what those before it hold, one write, and those asked meanwhile in the next round, so a crowd waits two rounds of the
+   database, not one for each visitor before it (with the database at 3 s a call, six visitors pressing Make it together
+   waited 42 to 102 s before 18 Dec 2026). A reel
    turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
    (`BUSY_SAYS`), with the reels that are ready offered, as what they do not spend is free again when they end; the stop is reached, and the owner told, only
    once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the
@@ -2199,8 +2203,8 @@ counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
   one quiet for 15 minutes is taken into its own counts and its file deleted, so there are seldom more than two.
 - Read only every minute, two copies at once (a deploy) could each let in the whole day's reels. So where the front
   door's database is on, each new website reel is also counted in the day's record every copy shares, as the money's
-  holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims one at a time,
-  written only if nobody wrote since it was read), and given back there by `undo`. Without it, the copy's own count decides.
+  holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims decided in rounds
+  as its holds are, written only if nobody wrote since they were read), and given back there by `undo`. Without it, the copy's own count decides.
 - A visitor's address is never written. What is written is a number of 20 bits it falls in with about 4,000 other IPv4
   addresses, keyed with `counts/key` so that nobody can aim an address at somebody else's number: what is written
   cannot say whose it was, and the privacy page's "never written down" holds. Anything older than a day is dropped.

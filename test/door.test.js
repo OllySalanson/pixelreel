@@ -416,6 +416,49 @@ describe('the day\'s money', () => {
     assert.deepEqual(await fresh.hold(REEL, { free: true }), { refused: 'busy' }, 'the free pot is everyone\'s too');
   });
 
+  /** The database kept in memory, each call taking `ms(n)` ms, n counting the calls: a slow Firestore. */
+  const slowDb = (ms) => {
+    const db = new MemoryDb();
+    let n = 0;
+    for (const name of ['get', 'create', 'put', 'add']) {
+      const was = db[name].bind(db);
+      db[name] = async (...args) => { await new Promise((ok) => setTimeout(ok, ms(n++))); return was(...args); };
+    }
+    return db;
+  };
+
+  it('holds a crowd\'s reels together on a slow database, rather than each waiting for every one before it', async () => {
+    // outside services hunt F9, 18 Dec 2026: each hold read and wrote the day's sums one after another, so with the database at 3 s
+    // a call six visitors pressing Make it together waited 42 to 102 s
+    const money = new Money({ stop: 100, pot: 50, db: slowDb(() => 100), now: () => DAY });
+    const started = Date.now();
+    const held = await Promise.all(Array.from({ length: 5 }, (_, i) => money.hold(REEL, { free: i % 2 === 0 })));
+    assert.ok(held.every((one) => one.ticket), 'all five');
+    assert.ok(Date.now() - started < 500, `one read and one write for them all, not five of each (${Date.now() - started} ms)`);
+    assert.equal((await money.sums()).waiting, 5 * REEL);
+    // and one asked while they are written waits for the next round only
+    const later = Date.now(), one = money.hold(REEL), two = money.hold(REEL);
+    await new Promise((ok) => setTimeout(ok, 20));
+    const three = money.hold(REEL);
+    assert.ok((await Promise.all([one, two, three])).every((it) => it.ticket));
+    assert.ok(Date.now() - later < 700, 'two rounds at most');
+  });
+
+  it('never lets a crowd at two copies at once hold past the stop or the pot between them', async () => {
+    const db = slowDb((n) => [3, 11, 7, 1][n % 4]);
+    const copies = [0, 1].map(() => new Money({ stop: 20, pot: 9, db, now: () => DAY }));
+    const asks = Array.from({ length: 30 }, (_, i) => copies[i % 2].hold(1, { free: i % 3 === 0 }).then((came) => ({ came, free: i % 3 === 0, copy: copies[i % 2] })));
+    const held = (await Promise.all(asks)).filter(({ came }) => came.ticket);
+    assert.ok(held.length > 10, `the day has room, and most of it is taken (${held.length})`);
+    assert.ok(held.length <= 20, `never past the stop of 20p: ${held.length}`);
+    assert.ok(held.filter(({ free }) => free).length <= 9, 'nor the free pot of 9p');
+    const day = (await db.get(`days/${new Date(DAY).toISOString().slice(0, 10)}`)).data;
+    assert.equal(day.held / 100, held.length, 'what the database holds is what was let in, every hold counted once');
+    for (const { came, copy } of held) copy.end(came.ticket);
+    await new Promise((ok) => setTimeout(ok, 50));
+    assert.equal((await db.get(`days/${new Date(DAY).toISOString().slice(0, 10)}`)).data.held, 0, 'and all of it goes back as they end');
+  });
+
   it('asks a reel turned away only by reels under way to try again shortly, and says the stop is reached only once it is spent', async () => {
     const told = [], db = new MemoryDb();
     const money = new Money({ stop: 25, pot: 10, db, now: () => DAY, tell: async (subject) => { told.push(subject); } });
