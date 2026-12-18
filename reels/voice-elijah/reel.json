@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Elijah, one of the narrators",
+  "scenes": [
+    {
+      "title": "Elijah",
+      "caption": "Hello. I'm Elijah.",
+      "say": "Hello. I'm Elijah. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "ELIJAH",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "claudette",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Claudette. I can read your pixel reel to you, if you like.",
+      "file": "ed60b005715b4fa8.mp3",
+      "seconds": 4.56
+    }
+  ]
+}

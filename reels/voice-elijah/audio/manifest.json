@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "elijah",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Elijah. I can read your pixel reel to you, if you like.",
+      "file": "600d161a2c79de39.mp3",
+      "seconds": 4.94
+    }
+  ]
+}

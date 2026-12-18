@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
 import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
 import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } from '../site/js/landscape.js';
@@ -2698,7 +2699,8 @@ describe('who reads', () => {
     assert.match(how, /<p>Yes\. Imogen reads it unless you choose Benjamin, Wren or Peter\. Pixel Reel cannot copy anybody else's voice\.<\/p>/);
     assert.match(how, /<p class="lead">Peter can read your pixel reel, if you would rather hear him than Imogen\. He is warm\./);
     assert.match(narratorsHtml(['anna']), /id="voices" data-usual="peter"/, 'Peter is first where he is the usual narrator');
-    for (const narrator of ['imogen', 'benjamin', 'beatrice', 'hugh', 'edmund', 'catriona', 'wren']) {
+    for (const narrator of SPEECHIFY_NARRATORS) {
+      assert.ok(NARRATORS[narrator], `the site knows ${narrator}`);
       assert.equal(NARRATORS[narrator].hello, `voice-${narrator}`);
       assert.equal(JSON.parse(readFileSync(root(`reels/voice-${narrator}/audio/manifest.json`), 'utf8')).engine, 'speechify', `${narrator}'s hello is in their own voice`);
     }
@@ -2712,6 +2714,7 @@ describe('who reads', () => {
     assert.deepEqual([...panel.matchAll(/name="narrator" value="([a-z]+)"( checked)?/g)].map(([, name, on]) => `${name}${on ? '*' : ''}`), ['imogen*', 'hugh', 'wren', 'peter']);
     assert.deepEqual([...panel.matchAll(/data-hear="([a-z-]+)"/g)].map(([, hello]) => hello), ['voice-imogen', 'voice-hugh', 'voice-wren', 'site-peter']);
     assert.doesNotMatch(panel, /<p/, 'names and buttons, no sentences');
+    assert.doesNotMatch(panel, /data-accent|<h3/, 'and no accents to go to where there is only one');
     // one choice, woken by one script: a page has the panel or the cards, under the same names, never both
     const cards = sitePage('how', 'https://reels.example', { ...offered, values: { here: 'on' } });
     for (const page of [home, cards]) assert.equal(page.match(/id="voices"/g).length, 1);
@@ -2724,6 +2727,24 @@ describe('who reads', () => {
     // a reel asked more about from that box is read by whoever it names; beside a reel, by whoever read that one
     assert.deepEqual(noteRequest('abc', ['Why?'], { narrator: 'hugh' }), { next: 'abc', notes: ['Why?'], narrator: 'hugh' });
     assert.deepEqual(noteRequest('abc', ['Why?']), { next: 'abc', notes: ['Why?'] });
+  });
+
+  it('puts each accent\'s voices together in the panel, with a button for each accent over them all', () => {
+    const offered = { narrators: SPEECHIFY_NARRATORS, usual: 'imogen' };
+    const home = sitePage('home', 'https://reels.example', { ...offered, values: { here: 'on' } });
+    const panel = /<dialog class="comfort voicing"[^]*?<\/dialog>/.exec(home)[0];
+    const accents = ['British', 'American', 'Scottish', 'Australian', 'Indian', 'Nigerian'];
+    assert.deepEqual([...panel.matchAll(/data-accent="([a-z-]+)">(\w+)</g)].map(([, to, name]) => [to, name]), accents.map((name) => [`voicing-${name.toLowerCase()}`, name]));
+    const groups = panel.split('<h3 ').slice(1).map((group) => [/id="([a-z-]+)" tabindex="-1">/.exec(group)[1], [...group.matchAll(/name="narrator" value="([a-z]+)"/g)].map(([, name]) => name)]);
+    assert.deepEqual(groups.map(([id]) => id), accents.map((name) => `voicing-${name.toLowerCase()}`));
+    assert.equal(groups[0][1][0], 'imogen', 'whoever reads unless another is chosen is first');
+    assert.equal(groups[0][1].at(-1), 'peter');
+    assert.deepEqual(groups.flatMap(([, names]) => names).sort(), [...SPEECHIFY_NARRATORS, 'peter'].sort(), 'everyone, once');
+    assert.equal(panel.match(/ checked>/g).length, 1);
+    assert.doesNotMatch(panel, /<p/, 'names and buttons, no sentences');
+    const how = sitePage('how', 'https://reels.example', offered);
+    assert.match(how, /<p class="voice-kind">Nigerian<\/p>/, 'and each card on How it works says its own');
+    assert.match(how, /<p>Yes\. There are 20 voices: British, American, Scottish, Australian, Indian and Nigerian\. Imogen reads it unless you choose another\. Pixel Reel cannot copy/);
   });
 
   it('credits where every narrator\'s voice comes from, with the licence it is used under', () => {

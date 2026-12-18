@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "kim",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Kim. I can read your pixel reel to you, if you like.",
+      "file": "05711d6c62aef219.mp3",
+      "seconds": 4.38
+    }
+  ]
+}

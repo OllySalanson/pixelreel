@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Mihika, one of the narrators",
+  "scenes": [
+    {
+      "title": "Mihika",
+      "caption": "Hello. I'm Mihika.",
+      "say": "Hello. I'm Mihika. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "MIHIKA",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "hamish",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Hamish. I can read your pixel reel to you, if you like.",
+      "file": "f07b2edbc5cbb07c.mp3",
+      "seconds": 4.9
+    }
+  ]
+}

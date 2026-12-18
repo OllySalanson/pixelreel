@@ -8558,3 +8558,18 @@ goes under its name.
 | On a 360 phone: the box on Dark paper, and the panel. |
 | --- |
 | ![Two phone pictures. Left, the box with the key saying Hugh beside Make a reel. Right, the panel called Voice, with Done at the top and eight names, each with whether it is a man's or a woman's voice and a Hear button; Catriona is gold with a tick.](log/v411-voice-phone.jpg) |
+
+### Version 412
+
+- **Twenty voices in six accents, not eight British ones.** In the panel each accent's voices stand
+  together under its name: British, American, Scottish, Australian, Indian and Nigerian.
+- **The first screen shows there are others.** With Imogen first, a phone's first screen would be
+  all British, so a button for each accent stands over them all, and goes to that accent's voices.
+- **Told apart by a word.** Each says woman or man and one thing more where its maker says it: calm,
+  playful, husky, older. On How it works a card says the accent, in the one word its width has.
+
+Looked at on the flow stand at 320, 360, 390 and 1280 wide, with OpenDyslexic too.
+
+| On a phone: the panel as it opens, and after pressing American, with Wyatt chosen. |
+| --- |
+| ![Two phone pictures of the panel called Voice. Left, six buttons, British, American, Scottish, Australian, Indian and Nigerian, over the British voices, Imogen gold with a tick. Right, the American voices, Wyatt gold with a tick, and the Scottish ones under them, each with a Hear button.](log/v412-voices-phone.jpg) |

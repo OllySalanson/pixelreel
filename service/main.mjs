@@ -30,7 +30,7 @@
 // PIXELREEL_LANGUAGES (such as french,spanish) lets reels be made in other languages Peter can read.
 // PIXELREEL_NARRATORS (such as anna,stuart) lets someone ask for a narrator other than Peter.
 // PIXELREEL_SPEECHIFY_KEY (Speechify's API key) has Imogen read every reel, with Speechify's other
-// British voices to choose from in place of PIXELREEL_NARRATORS', and Peter when Speechify cannot.
+// voices to choose from in place of PIXELREEL_NARRATORS', and Peter when Speechify cannot.
 // PIXELREEL_PICTURES=cards puts the pictures back to the cards alone, as before the stage.
 // PIXELREEL_VIDEO_NAME=0 leaves "Made with Pixel Reel" and the address off the end of each reel's MP4.
 // PIXELREEL_ANALYTICS (a Google Analytics measurement ID, G-...) counts the website's visits there.

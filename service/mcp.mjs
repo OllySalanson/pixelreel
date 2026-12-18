@@ -17,7 +17,7 @@ import { clockTime } from '../src/timing.js';
 import { bankPlaces } from './bank.mjs';
 import { LIMITS } from './limits.mjs';
 import { promptList, promptMessages, WHAT_TO_PUT_IN } from './prompts.mjs';
-import { BusyError, languageName } from './reels.mjs';
+import { BusyError, byAccent, languageName } from './reels.mjs';
 import { TOPICS } from './daybook.mjs';
 import { WATCH } from './site.mjs';
 
@@ -169,9 +169,10 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
     delete reel.properties.language;   // the format lets a reel name its language, but here only English can be read
   }
   if (narrators.length) {
+    const all = [...new Set([usual, 'peter', ...narrators])], accents = byAccent(all);
     reel.properties.narrator = {
-      enum: [...new Set([usual, 'peter', ...narrators])],
-      description: `Who reads the reel aloud. Leave it out for ${languageName(usual)}; set it only when the person asks for another voice.`
+      enum: all,
+      description: `Who reads the reel aloud. Leave it out for ${languageName(usual)}; set it only when the person asks for another voice.${accents.length > 1 ? ` By accent: ${accents.map(([accent, names]) => `${accent}: ${names.join(', ')}`).join('; ')}.` : ''}`
     };
   }
   if (pictures !== 'cards') Object.assign(reel.properties, { topic: TOPIC_INPUT });
@@ -193,7 +194,10 @@ function languageAdvice(languages) {
 /** What the guide says about who reads: `narrators` are the ones besides Peter that may be asked for here, and `usual` who reads when nobody asks. */
 function narratorAdvice(narrators, usual = 'peter') {
   const others = [...narrators, 'peter'].filter((narrator, i, all) => narrator !== usual && all.indexOf(narrator) === i);
-  return `The narrator is ${languageName(usual)}. If the person asks for a different voice, they can have ${others.map(languageName).join(', ')}: set "narrator". ` +
+  // where they have more than one accent, whose is whose, for a person who asks for an American
+  const groups = byAccent(others), names = (list) => list.map(languageName).join(', ');
+  const who = groups.length > 1 ? groups.map(([accent, list]) => `${names(list)} (${accent})`).join('; ') : names(others);
+  return `The narrator is ${languageName(usual)}. If the person asks for a different voice, they can have ${who}: set "narrator". ` +
     'Do not offer the choice unless they ask about the voice.';
 }
 

@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "harper_32",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Harper. I can read your pixel reel to you, if you like.",
+      "file": "7709c6129aaf7ffc.mp3",
+      "seconds": 4.37
+    }
+  ]
+}

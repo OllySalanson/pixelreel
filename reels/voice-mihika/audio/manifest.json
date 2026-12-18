@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "mihika",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Mihika. I can read your pixel reel to you, if you like.",
+      "file": "845c1f0b79b1285a.mp3",
+      "seconds": 5.75
+    }
+  ]
+}

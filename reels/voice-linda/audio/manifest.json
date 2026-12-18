@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "linda",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Linda. I can read your pixel reel to you, if you like.",
+      "file": "00b49b15e1734ea4.mp3",
+      "seconds": 4.04
+    }
+  ]
+}
