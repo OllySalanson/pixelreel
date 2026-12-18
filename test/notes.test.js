@@ -1018,6 +1018,51 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  // tabs hunt F8, 18 Dec 2026: a phone reloaded the tab, and the box came back with "what is in this picture" in it, no
+  // photo, and nothing said, ready to make a reel about a photo that was not there
+  it('says a photo or document given before the tab reloaded was not kept, once, as its words were', async () => {
+    const { startNotes, droppedSays } = await import('../site/js/notes.js');
+    assert.equal(droppedSays('picture'), 'Your photo was not kept. Add it again.');
+    assert.equal(droppedSays('pdf'), 'Your PDF was not kept. Add it again.');
+    assert.equal(droppedSays('docx'), 'Your document was not kept. Add it again.');
+    const tab = storage();   // this tab's own (sessionStorage), which a reload keeps
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+    Object.defineProperty(globalThis, 'sessionStorage', { value: tab, configurable: true, writable: true });
+    const open = (words) => {
+      const page = doorHome({ words });
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      return { page, notes };
+    };
+    let page = null, notes;
+    try {
+      ({ page, notes } = open('what is in this picture'));
+      assert.equal(page.parts['mynotes-says'].textContent, '', 'nothing given, nothing said');
+      const photo = new File([Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0])], 'IMG_0412.jpg', { type: 'image/jpeg' });
+      Object.defineProperty(globalThis, 'createImageBitmap', { value: async () => ({ width: 40, height: 30, close() {} }), configurable: true, writable: true });
+      await notes.file(photo);
+      assert.equal(page.parts['mynotes-says'].textContent, 'Photo added.');
+      page.put();
+      ({ page, notes } = open('what is in this picture'));   // reloaded: the words come back, the photo cannot
+      assert.equal(page.parts['mynotes-says'].textContent, 'Your photo was not kept. Add it again.');
+      page.put();
+      ({ page, notes } = open('what is in this picture'));   // and again: it was said
+      assert.equal(page.parts['mynotes-says'].textContent, '');
+      const pdf = new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(2_000)], 'letter.pdf', { type: 'application/pdf' });
+      await notes.file(pdf);
+      for (const press of page.heard['button:click']) press();   // its X
+      page.put();
+      ({ page } = open('what is in this picture'));
+      assert.equal(page.parts['mynotes-says'].textContent, '', 'one taken out with its X is not missed');
+      page.put();
+      page = null;
+    } finally {
+      delete globalThis.createImageBitmap;
+      if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage;
+      page?.put();
+    }
+  });
+
   // tabs hunt F5, 18 Dec 2026: the same words in the box of two tabs (kept on the device), sent from one, were still in
   // the other, and a press there wrote the reel again and spent another of the visitor's reels on it
   it('lets go of words another tab of this browser has sent, and keeps anything else', async () => {

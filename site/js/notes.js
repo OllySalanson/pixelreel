@@ -359,6 +359,32 @@ export const addedSays = (kind, name = '') => `${kind === 'picture' ? 'Photo' : 
 /** What the page says when a second photo or document takes the place of the first: a reel is made from one. */
 export const ONE_FILE_SAYS = 'One photo or document for a reel. This one took the place of the first.';
 
+/**
+ * Where this tab keeps what kind of file is in reel `id`'s box ('pdf', 'docx' or 'picture'), never the file: a file cannot be
+ * kept across a reload, but the words given with it are, and a reload (a phone does one, back from another app) left
+ * "what is in this picture" in the box with no photo and no word of it, ready to make a reel about nothing (tabs hunt F8,
+ * 18 Dec 2026). In this tab alone, where the file was: another tab of the site never had it.
+ */
+const fileKey = (id) => `pixelreel-file:${id}`;
+
+/** The kind of file that was in reel `id`'s box in this tab when the page was last left (fileKey), or null. */
+export function droppedFile(tab, id) {
+  let kind = null;
+  try { kind = tab?.getItem(fileKey(id)) ?? null; } catch { /* nowhere it was kept */ }
+  return ['pdf', 'docx', 'picture'].includes(kind) ? kind : null;
+}
+
+/** Keeps in this tab what kind of file is in reel `id`'s box now (`kind`), or that none is. */
+export function keepFileKind(tab, id, kind) {
+  try {
+    if (kind) tab?.setItem(fileKey(id), kind);
+    else tab?.removeItem(fileKey(id));
+  } catch { /* nowhere to keep it: a reload says nothing of it */ }
+}
+
+/** What the box says as the page opens without the file that was in it (droppedFile). */
+export const droppedSays = (kind) => `Your ${{ pdf: 'PDF', docx: 'document' }[kind] ?? 'photo'} was not kept. Add it again.`;
+
 /** What kind of file is clipped on, from the type it is sent as (fileGiven in given.js): 'pdf', 'docx' or 'picture', as it is counted too. */
 export const fileKindOf = (type) => (type === 'application/pdf' ? 'pdf' : type === DOCX_TYPE ? 'docx' : 'picture');
 
@@ -522,6 +548,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const turn = document.getElementById('mynotes-turn'), turnSays = document.getElementById('mynotes-try-says');   // other things to try
   const paper = document.getElementById('mynotes-paper'), globe = document.getElementById('mynotes-link'), crossed = document.getElementById('mynotes-cross');
   const storage = deviceStorage();
+  let tab = null;   // this tab's own storage (sessionStorage): what kind of file is in the box (droppedFile)
+  try { tab = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
+  const dropped = droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
   // where the service has the front door on, a reel made here carries a robot check (door.js): fetched as somebody starts
   // on the box, so it is ready by the press, and shown, under the box, only if Cloudflare wants a press of its own
   const door = startDoor(), check = door?.check(document.getElementById('mynotes-check')) ?? null;
@@ -660,6 +689,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function draw() {
     list.replaceChildren(...(link ? [linkItem()] : []), ...(clipped ? [clipItem()] : []));
     box.placeholder = hintNow();
+    const file = clipped ?? aside?.clipped;   // the visitor's own, while a thing to try is picked over it
+    keepFileKind(tab, id, file ? fileKindOf(file.type) : null);
     settle();
   }
 
@@ -1216,6 +1247,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   draw();
   grow();
+  // the page opened again without the photo or document given here before it reloaded: said, once (dropped)
+  if (dropped) says.textContent = droppedSays(dropped);
   // While no reel can be made for anyone (the Claude API turned the service away a moment ago: Pause, limits.mjs), the box
   // says so as it comes, before anything is written in it, with Make it not gold: said only once Make it was pressed, it let
   // Mark type and Aisha paste her shop's page for nothing (flow round of 16 Dec 2026). The first to ask after a quiet spell
