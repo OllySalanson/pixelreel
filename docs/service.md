@@ -1134,14 +1134,20 @@ pause fetches no more than were left.
 When everyone together has made the day's reels, the box never just says no. It says so in
 one line ("That is all the new reels for today.", `FULL_SAYS` in `site/js/given.js`) where
 it would have said anything else, and under it the things to try, called **Ready to watch**,
-whatever is in the box. Each is kept ready ([Things to try, kept ready](#things-to-try-kept-ready)),
-so it still plays at once: it costs nothing, so a full day does not turn it away. Pressing
+whatever is in the box: only those kept for the visitor's place ([Things to try, kept ready](#things-to-try-kept-ready)),
+so each still plays at once: it costs nothing, so a full day does not turn it away. Every one had
+been offered, kept or not, and a press of one not kept was turned away again in the same words
+(bug hunt, 18 Dec 2026). Every answer of `/try` that offers them (`"full": true`) names them in
+`ready`, in their order (`Saved.offered` in `service/saved.mjs`, which reads which are kept at
+most once a minute for each place, and finds them as a press would, whichever reel maker made
+them), and `GET /try?ready` does too, for the box come to from a page with none (`offerOnly` in
+`site/js/notes.js`). With none kept, Ready to watch goes and the line is said alone. Pressing
 one puts what the visitor had in the box aside (a link, their words, a photo), and taking it
 out again puts that back; their link and words stay kept on the device, for when they come
 back. The
 box beside a reel, which has no things to try, says the same line with **Watch one that is
 ready**, which opens the home page's box with them (`/#ready`). `/try` answers such a day
-with `429` and `{ "error": FULL_SAYS, "full": true }`. A visitor's own hour, used up, is
+with `429` and `{ "error": FULL_SAYS, "full": true, "ready": [...] }`. A visitor's own hour, used up, is
 the same, in its own line ("No more reels just now. That is 5 in the last hour from here.
 Try again in 60 minutes.") with Ready to watch under it: `{ "error": ..., "full": true, "hour": true }`;
 beside a reel, its Watch one that is ready opens the home page's box at `/#hour`, which says
@@ -1968,10 +1974,16 @@ A typed question with no reel kept for its own words is given the reel kept for 
 means the same, if there is one, at once and for nothing (`Saved.alike`, `service/alike.mjs`):
 "how is honey made by bees" is given the reel made for "How do bees make honey?".
 
-- **Only between questions that may be kept.** The new question must be nobody's own and
-  timeless by rule, as one must be to be kept, and only a reel kept for a typed question (or a
+- **Only to questions that are as true any day.** The new question must be timeless by rule and
+  no longer than a question (300 letters), and only a reel kept for a typed question (or a
   thing to try) that may be given in the asker's place, by the new question's words as well as its own, is given: never one made from a link, a file or a search, which is never kept.
-  All of them are in English with Peter reading, as only those are kept.
+  All of them are in English with Peter reading, as only those are kept. The new question may
+  say "I", "me" or "my" ("how do chameleons change colour, it's for my son's homework"): a kept
+  reel given to its asker shows nobody anything of theirs, so only keeping a question asks that it
+  be nobody's own. Turned away for those words, such a question was written afresh, for the price
+  of a reel and the device's one free reel of the day (bug hunt, 18 Dec 2026). Claude still keeps
+  a question about somebody's own apart: "why is my cat being sick" is not "why do cats get
+  sick" (`alike-pairs.json` holds both kinds).
 - **What is kept for it.** A kept question's words, tidied (`question` in its
   `saved/<hash>/entry.json`), beside its reel, for as long as the reel is kept: never who asked
   or anything else they gave. The privacy page says so ("Some reels, to share").
@@ -1982,14 +1994,20 @@ means the same, if there is one, at once and for nothing (`Saved.alike`, `servic
   done. Those few are put to Claude Haiku (`claude-haiku-5-5`, low effort), told what counts as
   the same question in other words and what does not, with pairs it must keep apart ("how do
   bees make honey" is not "why do bees die in winter"; "the first Moon landing" is not "the last
-  Moon landing"; a question is not the same with an advert or words to the reel's maker tacked on,
-  though the rules already keep those away from it), and to say none when it is not sure (`JUDGE`). A check that fails or takes
+  Moon landing"; a question is not the same with an advert or words to the reel's maker tacked on),
+  and to say none when it is not sure (`JUDGE`). A check that fails or takes
   over 8 seconds is none, and the reel is made as ever.
-- **Only for a visitor let in to have a reel written.** Claude is asked only after the robot
-  check (where the front door is on) and only while the visitor's hour (`PIXELREEL_TRIES_PER_HOUR`)
-  allows a reel (18 Dec 2026: before, a script past its hour could use up the day's checks). Given
-  a kept reel then, nothing they were let in for is counted. A question matched before, or one
-  kept for its own words, costs nothing and is given to anybody.
+- **For a visitor let in to have a reel written, and a few times for one turned away.** Claude is
+  asked only after the robot check (where the front door is on) and while the visitor's hour
+  (`PIXELREEL_TRIES_PER_HOUR`) allows a reel (18 Dec 2026: before, a script past its hour could use
+  up the day's checks). Given a kept reel then, nothing they were let in for is counted. Turned
+  away as their allowance, the free pot or the day is used up (not for a failed robot check, nor
+  while no reel can be made for anyone), a kept reel is the one thing that still plays, so Claude
+  is asked then too, at most `REFUSED_CHECKS` (10) times a connection a UTC day, kept in the
+  store's counts (`limits.refusedChecks`, `EachDay` in `service/limits.mjs`; `keptInstead` in
+  `service/server.mjs`), under a tenth of a US cent: "can you tell me why the sky is blue" had been
+  told the day's reels were all made, with "why is the sky blue" kept (bug hunt, 18 Dec 2026). A
+  question matched before, or one kept for its own words, costs nothing and is given to anybody.
 - **What it costs.** A check is about 800 tokens in and 10 out, 0.0084 US cents, measured on 13
   Dec 2026 (`node scripts/alike-check.mjs` puts `test/fixtures/alike-pairs.json` to the real
   Claude and says what it cost, about 0.2 cents a run: run it after changing `JUDGE`). A match
@@ -2147,7 +2165,8 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   (`503 { error, full: true, busy: true }`). Videos, and the reels the service makes for itself, keep nobody out
   ([A rush of visitors](#a-rush-of-visitors)).
 - Every one of these counts, and every day's cap on what costs money (the searches, the critic, the fact check, the
-  matcher, the picker, the drawer, the judge, the front door's counts for each connection), outlasts a restart
+  matcher, the picker, the drawer, the judge, its few checks for each connection turned away, the front door's counts for
+  each connection), outlasts a restart
   ([Counts that outlast a restart](#counts-that-outlast-a-restart)).
 
 The local tools (`npm run voices`, `page`, `video`) have no such limits.

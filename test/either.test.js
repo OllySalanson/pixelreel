@@ -841,7 +841,7 @@ describe('over HTTP', () => {
     try {
       const plain = await service.ask({ notes: ['Why do bees buzz?'] });
       assert.deepEqual([plain.play.state, plain.play.error, plain.play.paused], ['failed', PAUSED_SAYS, true]);
-      assert.deepEqual(await service.now(), { paused: true, error: PAUSED_SAYS });
+      assert.deepEqual(await service.now(), { paused: true, error: PAUSED_SAYS, ready: [] });
       assert.equal((await service.ask({ notes: ['Why is the sky blue?'] })).status, 503);
     } finally {
       service.close();

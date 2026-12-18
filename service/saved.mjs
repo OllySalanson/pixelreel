@@ -138,6 +138,10 @@ const BETTER_PER_DAY = 10;
 const LISTING_WAIT = 1500;
 /** How long kept reels are handed out as they are once Speechify could not read one, in ms, rather than each be waited for in vain. */
 const AWAY = 10 * 60_000;
+/** The most letters a question set beside those kept may have (alike()): longer is writing to make a reel of, not a question. */
+const ASKED_MOST = 300;
+/** How long the things to try kept for a place are known for before they are read again (offered()), in ms. */
+const OFFERED_MS = 60_000;
 /** How many things to try that are out of date the log names at a start; `npm run ready` lists every one. */
 const NAMED = 10;
 /** The place every typed question's reel was kept for before places were known (keyOf). */
@@ -204,6 +208,7 @@ export class Saved {
     this.asked = new Map();       // the typed questions whose reel is being written now, by key and reader: { id, of } (lead())
     this.index = new Map();   // every question a reel is kept for, by its key, for matching by meaning: what is read of them so far (indexed())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
+    this.offers = new Map();  // the things to try kept for each place, as last read: { at, list } (offered())
   }
 
   /**
@@ -598,21 +603,26 @@ export class Saved {
   /**
    * The reel kept for a question that means the same as `question`: { entry, cents } (what the check cost, 0 if none was needed), { cents }
    * when a check found none, or null when no check was made. Only where typed questions are
-   * kept and there is a judge, and only for a question that is nobody's own and timeless by
-   * rule, as one is that may be kept: the few kept questions most like it (likely() in
-   * alike.mjs) are set beside it by Claude (the judge), and it is matched to one only if Claude
-   * says it asks the same thing. Only those that may be given in the asker's `place`, to the question as they put it, are looked at (isFor).
-   * With `judge: false` Claude is not asked: only a question matched before is found.
+   * kept and there is a judge, and only for a question that is timeless by rule and a question's length (ASKED_MOST): the few
+   * kept questions most like it (likely() in alike.mjs) are set beside it by Claude (the judge), and it is matched to one only
+   * if Claude says it asks the same thing. It may say "I", "me" or "my" ("how do chameleons change colour, it's for my son's
+   * homework"): a kept reel given to its asker shows nobody anything of theirs, so only keeping one asks that a question be
+   * nobody's own (shareable). Turned away for those words, a parent's question was written afresh, for the price of a reel
+   * and the device's one free reel of the day, when the same was kept (bug hunt, 18 Dec 2026); Claude still tells a question
+   * about somebody's own apart ("why is my cat being sick" is not "why do cats get sick": alike-pairs.json). Only those that
+   * may be given in the asker's `place`, to the question as they put it, are looked at (isFor).
+   * With `judge: false` Claude is not asked: only a question matched before is found; with a function, Claude is asked only if
+   * it says so, asked just before (for a visitor turned away, a few times a day: REFUSED_CHECKS in limits.mjs).
    */
   async alike(question, place = null, { judge = true, free = false } = {}) {
-    if (!this.typed || !this.judge || !impersonal(question) || !timeless(question)) return null;
+    if (!this.typed || !this.judge || tidy(question).length > ASKED_MOST || !timeless(question)) return null;
     const index = await this.listed(), mine = `${place ?? ''}\n${tidy(question)}`;
     const enough = (one) => one && isFor(one.entry, place, question);
     const known = index.get(this.meant.get(mine));
     if (enough(known)) return { entry: known.entry, cents: 0 };   // found before, so not asked again
     if (!judge) return null;
     const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== tidy(question)));
-    if (!few.length) return null;
+    if (!few.length || (typeof judge === 'function' && !judge())) return null;
     const judged = await this.judge(question, few.map((one) => one.question), { free });
     if (!judged) return null;
     const same = few[judged.same];
@@ -658,6 +668,34 @@ export class Saved {
     this.looking ??= this.stale().then((stale) => ({ ready: this.examples.length - stale.length, of: this.examples.length, print: this.print }))
       .finally(() => { this.looking = null; });
     return this.looking;
+  }
+
+  /**
+   * The things to try that are kept for somebody in `place`, so a press of one plays at once whatever the visitor may not
+   * have (offerReady in site/js/notes.js, Ready to watch), in their order: those found() would give, whichever reel maker
+   * made them. Read afresh at most every OFFERED_MS for each place, as `npm run ready -- make` keeps them from another
+   * machine, and shared by all who ask meanwhile. Every thing to try had been offered, kept or not, so with 7 of 128 kept
+   * a press of most was refused in the same words again (bug hunt, 18 Dec 2026). Null if they could not be read.
+   */
+  offered(place = null) {
+    const at = this.now(), memo = this.offers.get(place);
+    if (memo && at - memo.at < OFFERED_MS) return memo.list;
+    if (this.offers.size >= 300) this.offers.clear();   // one for each place there is, at most
+    const list = readEach(this.examples, async (question) => ((await this.offering(question, place)) ? question : null))
+      .then((all) => all.filter(Boolean))
+      .catch((err) => {
+        this.log(`saved: the things to try that are kept could not be read: ${err.stack ?? err}`);
+        this.offers.delete(place);
+        return null;
+      });
+    this.offers.set(place, { at, list });
+    return list;
+  }
+
+  /** True if a thing to try, `question`, is kept for `place` (offered()): as found() would look, the reel itself aside. */
+  async offering(question, place) {
+    const entries = await Promise.all([...new Set([place, UK, EVERYWHERE])].map((where) => this.kept(question, where)));
+    return entries.some((entry) => entry && isFor(entry, place, question) && !this.faultOf(entry));
   }
 
   /**

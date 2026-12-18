@@ -9,7 +9,7 @@ import { createKit } from '../src/kit.js';
 import { STAND_IN, plainCards } from '../service/bank.mjs';
 import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
-import { KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
+import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Money } from '../service/money.mjs';
 import { NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { MARKS, wontPlay } from '../service/older.mjs';
@@ -256,7 +256,7 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual({ state, error, paused }, { state: 'failed', error: PAUSED_SAYS, paused: true });
     const refused = await tryWith(local, { notes: ['Why is the sky blue?'] });
     assert.equal(refused.status, 503);
-    assert.deepEqual(await refused.json(), { error: PAUSED_SAYS, full: true, paused: true });
+    assert.deepEqual(await refused.json(), { error: PAUSED_SAYS, full: true, paused: true, ready: THINGS_TO_TRY });
     const ready = await tryWith(local, { notes: [TRY_ONE[0]] });
     assert.equal(ready.status, 200);
     assert.equal((await reels.status((await ready.json()).id)).state, 'ready');
@@ -331,13 +331,38 @@ describe('the things to try, kept ready', () => {
     // now anything to be written is turned away in one line, which the box shows with the ones that are ready (notes.js)
     const refused = await tryWith(local, { notes: ['Why is the sky blue?'] });
     assert.equal(refused.status, 429);
-    // with when new reels come back, the next midnight UTC, which the page says on the visitor's own clock (refusalSays)
-    assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: dayEnds(Date.now()) });
+    // with when new reels come back, the next midnight UTC, which the page says on the visitor's own clock (refusalSays), and
+    // the things to try that are kept, every one of them here, for the box to offer (Saved.offered)
+    assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: dayEnds(Date.now()), ready: THINGS_TO_TRY });
     // and those still play
     const ready = await tryWith(local, { notes: [TRY_MORE[0]] });
     assert.equal(ready.status, 200);
     assert.equal((await reels.status((await ready.json()).id)).state, 'ready');
     assert.equal(asked.length, before + 1, 'only the one was written');
+  });
+
+  // bug hunt, 18 Dec 2026: with 7 of the 128 kept, all were offered as Ready to watch, and a press of one not kept was
+  // refused again in the same words ("That is all your new reels for this month.")
+  it('are offered, once no reel can be made, only where kept for the visitor\'s place', async () => {
+    const tries = new RateLimit({ perHour: 1000, perDay: 0 });
+    const { store, server, maker } = service('offered', { limits: { tries } });
+    const local = await listening(server);
+    await maker().build({ only: [TRY_ONE[0]] });
+    // and one kept only as a typed question, for the whole world: given to anybody in Spain who presses it, as found() would
+    const typed = keyOf(TRY_ONE[2], 'everywhere'), at = '1797565801575';
+    await store.put(`saved/${typed}/entry.json`, JSON.stringify({ key: typed, at, print: 'older', made: '2026-12-18T10:00:00.000Z', question: tidy(TRY_ONE[2]), place: 'everywhere', whole: false }));
+    const refused = await tryWith(local, { notes: ['Why is the sky blue?'] }, { 'x-reel-place': 'ES' });
+    assert.equal(refused.status, 429);
+    const said = await refused.json();
+    assert.equal(said.full, true);
+    assert.deepEqual(said.ready, [TRY_ONE[0], TRY_ONE[2]], 'the two kept, in their order, and none of the six that are not');
+    // and to a page sent to the box from one with no things to try (readyHref), as it asks (offerOnly in notes.js)
+    const asked = await (await fetch(`${local}/try?ready`, { headers: { 'x-reel-place': 'ES' } })).json();
+    assert.deepEqual(asked, { paused: false, ready: [TRY_ONE[0], TRY_ONE[2]] });
+    assert.deepEqual(await (await fetch(`${local}/try`)).json(), { paused: false }, 'never read unless asked for');
+    // a press of one not kept would be written, and is refused; one kept still plays
+    assert.equal((await tryWith(local, { notes: [TRY_ONE[1]] }, { 'x-reel-place': 'ES' })).status, 429);
+    assert.equal((await tryWith(local, { notes: [TRY_ONE[0]] }, { 'x-reel-place': 'ES' })).status, 200);
   });
 
   it('never count towards the visitor\'s hour, which is for reels Claude writes, and still play once it is used up', async () => {
@@ -363,7 +388,7 @@ describe('the things to try, kept ready', () => {
     // a sixth typed one is turned away in one line, with the ones that are ready under it, as a full day is (notes.js)
     const over = await tryWith(local, { notes: ['How do bats see?'] }, from);
     assert.equal(over.status, 429);
-    assert.deepEqual(await over.json(), { error: 'No more reels just now. That is 5 in the last hour from here. Try again in 60 minutes.', full: true, hour: true });
+    assert.deepEqual(await over.json(), { error: 'No more reels just now. That is 5 in the last hour from here. Try again in 60 minutes.', full: true, hour: true, ready: THINGS_TO_TRY });
     // and those still play
     const ready = await tryWith(local, { notes: [TRY_MORE[2]] }, from);
     assert.equal(ready.status, 200);
@@ -942,17 +967,19 @@ describe('a question that means the same as one kept', () => {
     const said = [], { judge, asked: checked } = judgeOf();
     const { store, asked, server } = service('alike-same', { kept: { typed: true, judge }, general: () => true, log: (line) => said.push(line) });
     const local = await listening(server);
-    for (const [kept] of PAIRS.same) { await tryWith(local, { notes: [kept] }); await server.kept(); }
-    assert.equal(asked.length, PAIRS.same.length);
+    const keptOnes = [...new Set(PAIRS.same.map(([kept]) => kept))];
+    for (const kept of keptOnes) { await tryWith(local, { notes: [kept] }); await server.kept(); }
+    assert.equal(asked.length, keptOnes.length);
+    const checks = checked.length;   // a kept one asked afresh may be checked against those kept before it
     for (const [kept, typed] of PAIRS.same) {
       const given = await (await tryWith(local, { notes: [typed] })).json();
-      assert.equal(asked.length, PAIRS.same.length, `nothing is written for "${typed}"`);
+      assert.equal(asked.length, keptOnes.length, `nothing is written for "${typed}"`);
       const play = await (await fetch(`${local}/r/${given.id}/play.json`)).json();
       assert.deepEqual([play.state, play.title], ['ready', kept.replace(/\?$/, '')], typed);
       assert.ok(given.key, 'a reel of their own, with a key');
       assert.deepEqual(JSON.parse(await store.get(`daybook/${day()}/${given.id}.json`)).kept, { match: 'same meaning', cents: 0.02 });
     }
-    assert.equal(checked.length, PAIRS.same.length);
+    assert.equal(checked.length - checks, PAIRS.same.length);
     assert.ok(said.includes('saved: a typed question was given the reel kept for one that means the same (2 scenes, 14 seconds)'));
 
     // the same words again are known to mean the same, so Claude is not asked a second time; and a kept one's own words need no check
@@ -962,19 +989,22 @@ describe('a question that means the same as one kept', () => {
     assert.deepEqual(JSON.parse(await store.get(`daybook/${day()}/${own.id}.json`)).kept, { match: 'same words' });
     // made from a kept copy, it is still the visitor's: asked for on the website, from where they are
     assert.deepEqual((({ way, place }) => ({ way, place }))(JSON.parse(await store.get(`daybook/${day()}/${own.id}.json`))), { way: 'website', place: 'GB' });
-    assert.equal(checked.length, PAIRS.same.length);
-    assert.equal(asked.length, PAIRS.same.length);
+    assert.equal(checked.length - checks, PAIRS.same.length);
+    assert.equal(asked.length, keptOnes.length);
   });
 
   it('is made afresh when it asks something else, and what the check cost is counted with it', async () => {
     const { judge, asked: checked } = judgeOf();
-    const { store, asked, server } = service('alike-different', { kept: { typed: true, judge }, general: () => true });
+    // a title no longer than a title may be, as the questions with words tacked on are long
+    const { store, reels, asked, server } = service('alike-different', { kept: { typed: true, judge }, general: () => true, written: (question) => ({ ...reelOf(question), title: question.slice(0, 40) }) });
     const local = await listening(server);
     const keptOnes = [...new Set(PAIRS.different.map(([kept]) => kept))];
     for (const kept of keptOnes) { await tryWith(local, { notes: [kept] }); await server.kept(); }
     for (const [, typed] of PAIRS.different) {
       const before = asked.length, checks = checked.length;
       const made = await (await tryWith(local, { notes: [typed] })).json();
+      await server.written();
+      await reels.idle();
       await server.kept();
       assert.equal(asked.length, before + 1, `"${typed}" is written`);
       assert.equal(asked.at(-1).notes[0], typed);
@@ -985,7 +1015,36 @@ describe('a question that means the same as one kept', () => {
     assert.ok(checked.every(({ before }) => before.length <= 3), 'never more than a few at a time');
   });
 
-  it('is never checked when it is somebody\'s own or hangs on the day, nor where typed questions are not kept', async () => {
+  // bug hunt, 18 Dec 2026: a parent's "how do chamelions change colour its for my sons homework" was written afresh, for the
+  // price of a reel and the device's one free reel of the day, with "how do chameleons change colour" kept: Claude was never asked
+  it('is given to a question that says I, me or my, which is never kept itself, and Claude still tells somebody\'s own apart', async () => {
+    const { judge, asked: checked } = judgeOf();
+    const { asked, server } = service('alike-mine', { kept: { typed: true, judge }, general: () => true });
+    const local = await listening(server);
+    const [kept, typed] = PAIRS.same.find(([, words]) => /homework/.test(words));
+    await tryWith(local, { notes: [kept] });
+    await server.kept();
+    assert.equal(impersonal(typed), false, 'a question the rules would never keep');
+    assert.equal((await server.saved.alike(typed, 'GB'))?.entry?.question, tidy(kept), 'set beside the kept one, and found');
+    const given = await (await tryWith(local, { notes: [typed] })).json();
+    await server.kept();
+    assert.equal(asked.length, 1, 'nothing is written for it');
+    const play = await (await fetch(`${local}/r/${given.id}/play.json`)).json();
+    assert.deepEqual([play.state, play.title], ['ready', kept.replace(/\?$/, '')]);
+    // a question about somebody's own is set beside the kept one too, and written afresh where Claude says it asks another thing
+    const [vet, mine] = PAIRS.different.find(([, words]) => /my cat/.test(words));
+    await tryWith(local, { notes: [vet] });
+    await server.kept();
+    const made = await (await tryWith(local, { notes: [mine] })).json();
+    await server.kept();
+    assert.equal(checked.at(-1).question, mine, 'Claude was asked');
+    assert.equal(asked.at(-1).notes[0], mine, 'and said it is not the same, so it is written');
+    assert.ok(made.id);
+    // and neither, being somebody's own, is kept for anybody else, wherever they asked from
+    for (const question of [typed, mine]) for (const place of ['GB', 'everywhere', null]) assert.equal(await server.saved.kept(question, place), null, `${question} in ${place}`);
+  });
+
+  it('is never checked when it hangs on the day, nor where typed questions are not kept', async () => {
     const { judge, asked: checked } = judgeOf();
     const { asked, server } = service('alike-never', { kept: { typed: true, judge }, general: () => true });
     const local = await listening(server);
@@ -1001,9 +1060,11 @@ describe('a question that means the same as one kept', () => {
     assert.equal(notKept.asked.length, 4);
   });
 
-  it('asks nobody whether it means the same once the visitor\'s hour is used up, though one kept for its own words is still given', async () => {
+  // bug hunt, 18 Dec 2026: "can you tell me why the sky is blue" was told the day's reels were all made, with "why is the sky
+  // blue" kept. Turned away, a kept reel is the one thing that still plays, so a few checks a connection a day are allowed
+  it('is still found once the visitor is turned away, at most a few checks a connection a day, though one kept for its own words always is', async () => {
     const { judge, asked: checked } = judgeOf();
-    const limits = { tries: new RateLimit({ perHour: 1, perDay: 100 }), kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }) };
+    const limits = { tries: new RateLimit({ perHour: 1, perDay: 100 }), kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }), refusedChecks: new EachDay({ perDay: 2 }) };
     const { asked, server } = service('alike-hour', { kept: { typed: true, judge }, general: () => true, limits, trustProxy: 1 });
     const local = await listening(server);
     await tryWith(local, { notes: ['How do bees make honey?'] }, { 'x-forwarded-for': '203.0.113.50' });
@@ -1012,13 +1073,37 @@ describe('a question that means the same as one kept', () => {
     assert.equal((await tryWith(local, { notes: ['How do bees make wax?'] }, from)).status, 200);
     await server.kept();
     assert.deepEqual([checked.length, asked.length], [1, 2], 'the first is checked, and written');
-    for (const typed of ['Why do bees die in winter?', 'How do bees make honey so sweet?', 'how is honey made by bees']) {
-      assert.equal((await tryWith(local, { notes: [typed] }, from)).status, 429, typed);
-    }
-    assert.deepEqual([checked.length, asked.length], [1, 2], 'and past their hour, Claude is asked nothing');
+    // past their hour: Claude is asked, and one that means the same is given, free and at once
+    const given = await tryWith(local, { notes: ['how is honey made by bees'] }, from);
+    assert.equal(given.status, 200);
+    const play = await (await fetch(`${local}/r/${(await given.json()).id}/play.json`)).json();
+    assert.deepEqual([play.state, play.title], ['ready', 'How do bees make honey']);
+    // one that does not is turned away as before, its check counted
+    const refused = await tryWith(local, { notes: ['Why do bees die in winter?'] }, from);
+    assert.equal(refused.status, 429);
+    assert.equal((await refused.json()).hour, true);
+    assert.deepEqual([checked.length, asked.length], [3, 2]);
+    // and the connection's two a day are used: Claude is asked nothing more for it, though it means the same
+    assert.equal((await tryWith(local, { notes: ['I have always wondered how bees make honey'] }, from)).status, 429);
+    assert.equal(checked.length, 3);
     const own = await tryWith(local, { notes: ['How do bees make honey?'] }, from);
     assert.equal(own.status, 200, 'the reel kept for its very words costs nothing, so it is given');
-    assert.equal(checked.length, 1);
+    assert.equal(checked.length, 3);
+    // a question matched before is known, and costs no check
+    assert.equal((await tryWith(local, { notes: ['how is honey made by bees'] }, from)).status, 200);
+    assert.equal(checked.length, 3);
+  });
+
+  it('asks nobody whether it means the same once the visitor is turned away where no few checks are allowed', async () => {
+    const { judge, asked: checked } = judgeOf();
+    const limits = { tries: new RateLimit({ perHour: 1, perDay: 100 }), kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }) };
+    const { server } = service('alike-hour-none', { kept: { typed: true, judge }, general: () => true, limits, trustProxy: 1 });
+    const local = await listening(server);
+    await tryWith(local, { notes: ['How do bees make honey?'] }, { 'x-forwarded-for': '203.0.113.50' });
+    await server.kept();
+    assert.equal(checked.length, 0);
+    assert.equal((await tryWith(local, { notes: ['how is honey made by bees'] }, { 'x-forwarded-for': '203.0.113.50' })).status, 429);
+    assert.equal(checked.length, 0);
   });
 
   it('is made afresh when the check could not be made, at no cost', async () => {

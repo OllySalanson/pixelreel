@@ -5,7 +5,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
-import { DayCap, dayFullSays, RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { DayCap, dayFullSays, EachDay, RateLimit, REFUSED_CHECKS, SearchAllowance } from '../service/limits.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { DAY, dayStart, HOUR, Tally, UNSURE_SHARE } from '../service/tally.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
@@ -78,6 +78,28 @@ describe('counts that outlast the service', () => {
     const third = await start(store, now);
     assert.ok(new DayCap({ perDay: 2, counter: third.tally.counter('critic', DAY), now: () => now.at }).take(), 'a new day begins at nought');
     await third.tally.stop();
+  });
+
+  // checks of meaning for a visitor turned away (server.mjs): ten a connection a day, under a tenth of a US cent
+  it('lets each connection have its day\'s few, whoever else has had theirs, across a restart, and afresh the next day', async () => {
+    assert.equal(REFUSED_CHECKS, 10);
+    const { store } = await disk(), now = { at: T };
+    const first = await start(store, now);
+    const checks = new EachDay({ perDay: 3, counter: first.tally.counter('refused-checks', DAY), now: () => now.at });
+    for (let i = 0; i < 3; i++) assert.ok(checks.take('203.0.113.7'), `the ${i + 1}st`);
+    assert.ok(!checks.take('203.0.113.7'), 'the fourth is not');
+    assert.ok(checks.take('198.51.100.4'), 'another connection has its own');
+    for (let i = 0; i < 3; i++) assert.ok(checks.take(`2001:db8:1:2::${i + 1}`));
+    assert.ok(!checks.take('2001:db8:1:2:abcd::1'), 'a whole IPv6 /64 is one connection');
+    await first.tally.stop();
+    now.at += 60_000;
+    const second = await start(store, now);
+    const again = new EachDay({ perDay: 3, counter: second.tally.counter('refused-checks', DAY), now: () => now.at });
+    assert.ok(!again.take('203.0.113.7'), 'across a restart');
+    assert.ok(again.take('198.51.100.4'));
+    now.at = dayStart(T) + DAY + HOUR;
+    assert.ok(again.take('203.0.113.7'), 'a new UTC day begins at nought');
+    await second.tally.stop();
   });
 
   it('keeps the front door\'s counts for each connection across a restart', async () => {

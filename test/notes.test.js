@@ -142,7 +142,8 @@ describe('the box', () => {
     assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else remakeSays\.textContent = /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour, busy: crowded \}\)\);/);
-    assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, signUp: answer\.signup === true \}/);
+    // with the things to try that are kept for the visitor's place, to offer only those (offerOnly)
+    assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, signUp: answer\.signup === true, ready: answer\.ready \}/);
     assert.match(notes, /if \(err\.full\) offerReady\(err\.message, err\);/);
     // and the home page's box, come to by any of the ways, says the line that fits
     // (a full day with when new reels come back on this device's clock: backSays)
@@ -211,7 +212,8 @@ describe('the box', () => {
   it('says no reel can be made as the box comes, before anything is written in it, without moving the page', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     // asked of the service (GET /try, which says { paused, error } and costs nothing) wherever the box makes reels
-    assert.match(notes, /if \(panel\.closest\('\[data-here\]'\)\?\.dataset\.here === 'on'\) \{\n\s+fetch\('\/try', \{ cache: 'no-store' \}\)\.then\(\(res\) => \(res\.ok \? res\.json\(\) : null\)\)\n\s+\.then\(\(now\) => \{ if \(now\?\.paused && !busy\) offerReady\(now\.error \|\| PAUSED_SAYS, \{ paused: true, still: true \}\); \}\)\n\s+\.catch\(/);
+    // (and, with that, the things to try kept for the visitor's place, as the box offers only those: offerOnly)
+    assert.match(notes, /if \(panel\.closest\('\[data-here\]'\)\?\.dataset\.here === 'on'\) \{\n\s+fetch\('\/try', \{ cache: 'no-store', headers: placeHeaders\(\) \}\)\.then\(\(res\) => \(res\.ok \? res\.json\(\) : null\)\)\n\s+\.then\(\(now\) => \{ if \(now\?\.paused && !busy\) offerReady\(now\.error \|\| PAUSED_SAYS, \{ paused: true, still: true, ready: now\.ready \}\); \}\)\n\s+\.catch\(/);
     // said as the page comes, it does not take the page down to the things to try, as an offer after a press does
     assert.match(notes, /settle\(\);\n\s+if \(still\) return; {3}\/\/ said as the page came/);
   });
@@ -223,8 +225,8 @@ describe('the box', () => {
     const offer = notes.slice(notes.indexOf('function offerReady('), notes.indexOf('function offerMore('));
     // nothing can be made from the box at all (no credit, the day's or the hour's reels all made), but a link that did not
     // work leaves words that still make one, so its promises stay
-    assert.match(offer, /\{ paused: none = false, hour = false, busy: crowded = false, still = false, open = false \} = \{\}/);
-    assert.match(offer, /offering = true;(\s*\/\/[^\n]*)*\s*panel\.toggleAttribute\('data-closed', !open\);/);
+    assert.match(offer, /\{ paused: none = false, hour = false, busy: crowded = false, still = false, open = false, ready = null \} = \{\}/);
+    assert.match(offer, /offering = true;\n\s+offerOnly\(ready\);(\s*\/\/[^\n]*)*\s*panel\.toggleAttribute\('data-closed', !open\);/);
     assert.match(notes, /offerReady\(LINK_SAYS, \{ open: true \}\);/);
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes\[data-closed\] > \.promises \{ display: none; \}/);
@@ -867,6 +869,98 @@ describe('Make it, with nothing in the box yet', () => {
     assert.match(css, /\n\.mynotes-make\.is-empty:not\(:disabled\) \{ --bg: #fffcf2; --lip: #c9c4a3; --fg: #141b2d; --edge: #141b2d; \}/, 'a cream key framed in ink, not the box\'s grey');
     assert.match(css, /\n\.mynotes\[data-first\]:not\(\.is-listening\) \.mynotes-add:has\(\.mynotes-make\.is-empty:not\(:disabled\)\):not\(:focus-within\) \{[^}]*var\(--gold\)/, 'and the home page\'s line lit in gold until it is pressed into: then the keyboard\'s blue alone, never two frames');
     assert.match(css, /\n\.mynotes\[data-first\] \.mynotes-add \{ margin: var\(--u\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 2\); \}/, 'with room for its gold kept, lit or not, so nothing moves, and the gold\'s edge the column\'s');
+  });
+});
+
+describe('Ready to watch', () => {
+  /**
+   * Just enough of the home page for its box and its things to try (`words`) to wake in, in Node. A screen shows the first
+   * four of those still in the list, as site.css does; each part keeps what is said to it. `asked` has each fetch.
+   */
+  function homePage(words) {
+    const parts = {}, asked = [], heard = {};
+    const part = (id) => ({
+      id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
+      classList: { toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
+    });
+    for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn']) parts[id] = part(id);
+    const items = words.map((text) => ({ text, there: true }));
+    const shown = () => items.filter((li) => li.there).slice(0, 4);
+    const buttons = items.map((li) => ({
+      ...part('try'), textContent: li.text, get isConnected() { return li.there; },
+      closest: (what) => (what === 'li' ? { remove() { li.there = false; } } : null),
+      getClientRects: () => (li.there ? [{}] : []), seen: () => shown().includes(li)
+    }));
+    parts['mynotes-try'].querySelectorAll = () => buttons;
+    const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver', 'localStorage', 'fetch'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    Object.defineProperty(globalThis, 'localStorage', { value: storage(), configurable: true, writable: true });
+    Object.assign(globalThis, {
+      document: { getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElement: (tag) => part(tag), documentElement: { dataset: {} }, addEventListener() {}, readyState: 'complete' },
+      getComputedStyle: (one) => ({ visibility: one.seen?.() === false ? 'hidden' : 'visible' }),
+      addEventListener() {},
+      MutationObserver: class { observe() {} },
+      fetch: async (url, options = {}) => { asked.push({ url, headers: options.headers ?? {} }); return { ok: true, json: async () => ({ paused: false, ready: [words[3]] }) }; }
+    });
+    const put = () => { for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; } };
+    const offered = () => items.filter((li) => li.there).map((li) => li.text);
+    return { parts, asked, offered, put };
+  }
+  const SIX = ['Why do cats knead blankets?', 'Why do songs get stuck in your head?', 'How does noise-cancelling work?', 'How does a plane stay up?', 'Why is the sea salty?', 'How do bees make honey?'];
+
+  // bug hunt, 18 Dec 2026: with 7 of the 128 kept, all were offered, and a press of "songs" was refused again in the same words
+  it('offers only the things to try the service says are kept for the visitor\'s place', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = homePage(SIX);
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      page.asked.length = 0;
+      notes.offer('That is all your new reels for this month.', { still: true, ready: [SIX[0], SIX[3], SIX[4], SIX[5], 'Why is yawning catching?'] });
+      assert.deepEqual(page.offered(), [SIX[0], SIX[3], SIX[4], SIX[5]], 'the songs and noise-cancelling, which are not kept, go');
+      assert.equal(page.parts['mynotes-try-title'].textContent, 'Ready to watch');
+      assert.equal(page.parts['mynotes-try'].hidden, false);
+      assert.equal(page.parts['mynotes-turn'].hidden, true, 'four, all on the screen: the arrow round has no others to bring up');
+      assert.deepEqual(page.asked, [], 'told them, the service is not asked');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('goes, leaving the line alone, where none of them is kept', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = homePage(SIX);
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      notes.offer('That is all the new reels for today.', { still: true, ready: [] });
+      assert.deepEqual(page.offered(), []);
+      assert.equal(page.parts['mynotes-try'].hidden, true);
+      assert.equal(page.parts['mynotes-says'].textContent, 'That is all the new reels for today.');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('asks the service which are kept, for the visitor\'s place, where it was sent from a page with none', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = homePage(SIX);
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      page.asked.length = 0;
+      notes.offer('That is all the new reels for today.', { still: true });
+      assert.deepEqual(page.offered(), SIX, 'all, until it says');
+      assert.equal(page.asked.length, 1);
+      assert.equal(page.asked[0].url, '/try?ready');
+      assert.ok(page.asked[0].headers['x-reel-place'], 'with where the visitor is, as the reel would be asked for');
+      await new Promise((done) => { setTimeout(done, 0); });
+      assert.deepEqual(page.offered(), [SIX[3]], 'then only what it said');
+      notes.offer('That is all the new reels for today.', { still: true });
+      assert.equal(page.asked.length, 1, 'asked once');
+    } finally {
+      page.put();
+    }
   });
 });
 

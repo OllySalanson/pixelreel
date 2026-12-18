@@ -52,7 +52,7 @@ import { MailBudget } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Hearing } from './hear.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, KEPT_PER_HOUR, RateLimit } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, RateLimit, REFUSED_CHECKS } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
 import { NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
@@ -141,6 +141,8 @@ const limits = {
   tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: setting('PIXELREEL_TRIES_PER_DAY', 30), campaign, tally, name: 'tries', db: doorDb, log }),
   // reels given from one kept ready, which cost nothing and are not the tries' (saved.mjs): only so a script cannot fill the store with copies
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity, tally, name: 'kept' }),
+  // checks of meaning for a visitor turned away, who may still be given a reel kept for a question that means the same (server.mjs)
+  refusedChecks: new EachDay({ perDay: REFUSED_CHECKS, counter: tally.counter('refused-checks', DAY) }),
   // pieces of a note said aloud, a few seconds each: about half an hour of speaking an hour, for each visitor
   hearing: new RateLimit({ perHour: 1200, perDay: 20000, tally, name: 'hearing' })
 };

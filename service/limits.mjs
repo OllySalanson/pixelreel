@@ -79,6 +79,15 @@ export function slipProblems(raw) {
 export const KEPT_PER_HOUR = 60;
 
 /**
+ * How many times a day Claude Haiku may be asked, for each connection, whether a question means the same as one kept
+ * (Saved.alike) while its visitor is turned away: their allowance, the free pot or the day used up (server.mjs). Then a kept
+ * reel is the one thing that still plays, and "can you tell me why the sky is blue" was told the day was over with "why is the
+ * sky blue" kept (bug hunt, 18 Dec 2026). At about 0.009 US cents a check, ten cost under a tenth of a cent, and one person
+ * cannot use up the judge's 1,000 a day (alike.mjs) by being turned away.
+ */
+export const REFUSED_CHECKS = 10;
+
+/**
  * The addresses Claude calls a connector from: Anthropic's published outbound ranges
  * (platform.claude.com/docs/en/api/ip-addresses). Everyone who uses Pixel Reel from Claude
  * reaches the service from one of these, so they cannot be told apart, and are counted together.
@@ -194,6 +203,25 @@ export class DayCap {
     const at = this.now();
     if (this.counter.since(dayStart(at) - 1) >= allowed(this.perDay, this.counter)) return false;
     this.counter.add('', at);
+    return true;
+  }
+}
+
+/**
+ * How many of something each caller may have in a UTC day (dayStart): take(caller) is true, and counts one, while fewer than
+ * `perDay` are counted today for the caller, an address counted as its connection (connectionOf), as RateLimit counts one.
+ * Counted in `counter` (a Tally's, tally.mjs, which outlasts a restart and keeps only a shared number for each), or in memory.
+ */
+export class EachDay {
+  constructor({ perDay, counter = null, now = () => Date.now() }) {
+    Object.assign(this, { perDay, now });
+    this.counter = counter ?? memoryCounter(DAY, now);
+  }
+
+  take(caller) {
+    const at = this.now(), key = isIP(String(caller ?? '')) ? connectionOf(caller) : String(caller ?? '');
+    if (this.counter.since(dayStart(at) - 1, key) >= allowed(this.perDay, this.counter)) return false;
+    this.counter.add(key, at);
     return true;
   }
 }

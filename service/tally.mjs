@@ -1,6 +1,6 @@
 // Counts that outlast the service. Every cap on what the service does (the website's reels for everyone and for each
 // visitor, Claude's connector, videos, searches, the critic, the fact check, the matcher, the picker, the drawer, the judge
-// of alike questions, and the front door's counts for each connection) is counted here, and the counts are kept in the
+// of alike questions and its few checks for each connection turned away, and the front door's counts for each connection) is counted here, and the counts are kept in the
 // reels' store (store.mjs) under counts/. A restart (the service starts afresh many times a day: on a deploy, and after
 // it has been idle) begins where the last copy left off, not at nought (18 Dec 2026: 26 starts in 15 hours had each begun
 // every day's count again).

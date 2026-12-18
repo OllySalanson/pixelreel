@@ -258,9 +258,12 @@ async function handleTry(req, res, context) {
   for (const [name, value] of Object.entries(button ?? {})) res.setHeader(name, value);
   // Read, it says whether a reel can be asked for now: not while the Claude API turns the service itself away (Pause), so
   // the box says so as it comes, before anything is written in it (notes.js). Nothing else is said, and nothing is counted.
+  // Asked with ?ready, it says too which of the things to try are kept for the visitor's place (Saved.offered), for the box
+  // to offer only those (offerReady in notes.js), where it was sent from a page with none of its own (readyHref).
   if (req.method === 'GET') {
-    const paused = context.pause.held();
-    res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(paused ? { paused, error: PAUSED_SAYS } : { paused }));
+    const paused = context.pause.held(), asked = new URL(req.url, baseUrl).searchParams.has('ready') || paused;
+    const ready = asked && context.saved ? await context.saved.offered(whereOf(req.headers).place) : null;
+    res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ paused, ...(paused ? { error: PAUSED_SAYS } : {}), ...(ready ? { ready } : {}) }));
     return;
   }
   if (req.method !== 'POST') { res.setHeader('allow', 'GET, POST'); sendJson(res, 405, { error: 'Ask with POST.' }); return; }
@@ -359,7 +362,8 @@ async function handleTry(req, res, context) {
   // Each is a copy in the store, so they have their own much higher hour (limits.kept, KEPT_PER_HOUR). Kept in another
   // voice than theirs, it is read afresh once, for the cost of the reading, and kept in that voice too (Saved.hand).
   // Here it is only one kept for its own words, or for words already found to mean the same: asking Claude Haiku whether
-  // a kept question means the same costs money, so that waits until the visitor is let in to have one written (below).
+  // a kept question means the same costs money, so that waits until the visitor is let in to have one written, or is turned
+  // away, when a few a day are allowed (below: keptInstead).
   let matched = 0;
   const keepable = oneQuestion(source) && context.saved;
   // whether what a kept reel costs (its meaning checked, or its reading in another voice) is the free pot's: it is for
@@ -373,6 +377,13 @@ async function handleTry(req, res, context) {
     return { kept };
   };
   const sendKept = (kept) => sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key });
+  // A refusal that offers the reels that are ready instead (`full`, notes.js) names them (`ready`): the things to try kept
+  // for the visitor's place, which play at once whatever they may not have (Saved.offered). Offered kept or not, most were
+  // refused again in the same words (bug hunt, 18 Dec 2026).
+  const withReady = async (body) => {
+    const ready = body?.full && context.saved ? await context.saved.offered(source.where.place) : null;
+    return ready ? { ...body, ready } : body;
+  };
   if (keepable) {
     const { tooMany, kept } = await giveKept(false);
     if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
@@ -400,10 +411,28 @@ async function handleTry(req, res, context) {
   // None: this one is to be written, and is known as being written from now, before anything more is waited for (the robot
   // check, a check of meaning), so that a press a moment after this one joins it. Turned away, or given one kept, it is not.
   const led = joins ? context.saved.lead(...joins) : null;
-  const away = (status, body) => { led?.(null); sendJson(res, status, body); };
+  // Turned away as their allowance, the free pot or the day is used up (`full`, `signup`), but not for no credit (`paused`) nor
+  // a robot check, somebody whose words have no reel kept may still be given one kept for a question that means the same: just
+  // then the one reel that helps, and free. Claude Haiku is asked as for somebody let in, but at most REFUSED_CHECKS times a
+  // connection a day (limits.refusedChecks): "can you tell me why the sky is blue" was told the day was over, with "why is the
+  // sky blue" kept (bug hunt, 18 Dec 2026). Every check had been put behind the door, so one person could not use up the
+  // judge's day (18 Dec 2026); ten a connection cannot either.
+  const keptInstead = async (body) => {
+    if (!keepable || !limits?.refusedChecks || body?.paused || !(body?.full || body?.signup)) return false;
+    const { kept } = await giveKept(() => limits.refusedChecks.take(caller));
+    if (!kept) return false;
+    led?.(null);
+    sendKept(kept);
+    return true;
+  };
+  const away = async (status, body) => {
+    if (await keptInstead(body)) return;
+    led?.(null);
+    sendJson(res, status, await withReady(body));
+  };
   // the Claude API turned the service itself away a moment ago (no credit left): said at once, asking Claude nothing, with
   // the reels that are ready offered instead (notes.js), never a reel's page that can only fail (Pause, limits.mjs)
-  if (context.pause.held()) { away(503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
+  if (context.pause.held()) { await away(503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
   // The front door, where it is on (door.mjs): the robot check, then the visitor's allowance (an account's, or for nobody in
   // particular the device's and the connection's), the free pot and the day's safety stop. Turned away, somebody without an
   // account is asked to make one (`signup`); an account's reels used up, or the stop reached, are said as a full day is.
@@ -412,7 +441,7 @@ async function handleTry(req, res, context) {
   if (context.door) {
     // it holds the most it is likely to cost, by what it is made from (websiteHold): a reel made again is written from the reel
     const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }) });
-    if (asked.refused) { away(asked.refused.status, asked.refused.body); return; }
+    if (asked.refused) { await away(asked.refused.status, asked.refused.body); return; }
     admitted = asked.admitted;
   }
   const counted = admitted?.counted ?? caller;
@@ -428,7 +457,7 @@ async function handleTry(req, res, context) {
     // words, the visitor's used-up hour (`hour`) as the limit says it
     const day = !limits.tries.check(counted, { daily: false });   // the visitor's hour is not used up, so it is the day's
     // a full day says when new reels come back (`back`, dayEnds), which the page says on the visitor's own clock (refusalSays)
-    away(429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
+    await away(429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;
   }
   // Let in, past the robot check and with their hour allowing it: none kept for its words, one may be for a question that
@@ -455,10 +484,10 @@ async function handleTry(req, res, context) {
     limits?.tries.undo(counted);   // nothing has reached Claude yet
     context.door?.release(admitted);
     if (!(err instanceof TryError || err instanceof BusyError)) throw err;
-    if (err.paused) { pauseFor(context); sendJson(res, 503, { error: err.message, full: true, paused: true }); return; }
+    if (err.paused) { pauseFor(context); sendJson(res, 503, await withReady({ error: err.message, full: true, paused: true })); return; }
     // too much waiting to be recorded is said as a full day is, with the reels that are ready offered instead, which still
     // play at once: a bare "try again in a few minutes" was a dead end at the busiest moment (launch crowd, 18 Dec 2026)
-    if (err instanceof BusyError) { sendJson(res, 503, { error: err.message, full: true, busy: true }); return; }
+    if (err instanceof BusyError) { sendJson(res, 503, await withReady({ error: err.message, full: true, busy: true })); return; }
     sendJson(res, 422, { error: err.message });
     return;
   }
