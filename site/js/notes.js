@@ -347,6 +347,42 @@ export const ONE_FILE_SAYS = 'One photo or document for a reel. This one took th
 /** What kind of file is clipped on, from the type it is sent as (fileGiven in given.js): 'pdf', 'docx' or 'picture', as it is counted too. */
 export const fileKindOf = (type) => (type === 'application/pdf' ? 'pdf' : type === DOCX_TYPE ? 'docx' : 'picture');
 
+/**
+ * What the box says while a file of `kind` (fileKindOf) is on its way to the service, `share` of it sent (0 to 1, in
+ * tens), or null where the browser cannot tell: a scanned letter on a phone's signal takes a minute or more, and the
+ * box said only "One moment." all that while (phones hunt F4, 18 Dec 2026).
+ */
+export function sendingSays(kind, share = null) {
+  const what = `Sending your ${{ pdf: 'PDF', docx: 'document' }[kind] ?? 'photo'}`;
+  return share === null ? `${what}.` : `${what}: ${Math.min(100, Math.floor(share * 10) * 10)}%`;
+}
+
+const NO_BODY = new Set([101, 204, 205, 304]);
+/**
+ * Sends a request as fetch does and resolves to its Response, telling `onSent` how much of the request has gone (0 to 1,
+ * or null where the browser cannot tell), which a fetch cannot. A request that could not be sent rejects with a
+ * TypeError, as a fetch's does, and one stopped by `signal` with an AbortError.
+ */
+export function sendWatched(url, { method = 'POST', headers = {}, body = null, signal = null, onSent = () => {} } = {}) {
+  return new Promise((done, failed) => {
+    const stopped = () => failed(new DOMException('It was stopped.', 'AbortError'));
+    if (signal?.aborted) { stopped(); return; }
+    const request = new XMLHttpRequest();
+    request.open(method, url);
+    for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
+    request.upload.onprogress = (e) => onSent(e.lengthComputable && e.total > 0 ? e.loaded / e.total : null);
+    request.upload.onload = () => onSent(1);
+    request.onload = () => done(new Response(NO_BODY.has(request.status) ? null : request.responseText, {
+      status: request.status, headers: { 'content-type': request.getResponseHeader('content-type') || 'application/json' }
+    }));
+    request.onerror = request.ontimeout = () => failed(new TypeError('It could not be sent.'));
+    request.onabort = stopped;
+    signal?.addEventListener('abort', () => request.abort(), { once: true });
+    onSent(0);
+    request.send(body);
+  });
+}
+
 /** True when there is something to make a reel from: a link, a photo or a PDF, or words in the line. */
 /** What the line is for beside a reel, and on the home page once a link, a photo or a PDF is given with it (the line's hint in notesHtml, service/site.mjs). */
 export const ABOUT_HINT = 'A question about it';
@@ -493,6 +529,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   if (check) for (const near of ['pointerenter', 'focus']) make.addEventListener(near, () => check.warm());
   let followable = false, busy = false;
   let clipped = null;     // the photo or PDF given with it: { file, type, name, thumb }
+  let sending = null;     // while it is on its way with a reel asked for: stopped by its X (an AbortController)
   let listening = null;   // the microphone, while it is on
   let finishing = false;  // while the last words said are written down, after the microphone was pressed to stop
   let givingUp = null;    // the most finishing may take
@@ -592,6 +629,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const remove = cross(`Remove this ${kind === 'pdf' ? 'PDF' : what.toLowerCase()}`);
     item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, remove);   // read in that order: what it is, what happens to it, its X
     remove.addEventListener('click', () => {
+      sending?.abort();   // taken out while it is being sent, it is not sent, and no reel is made of it
       clipped = null;
       says.textContent = `${what} removed.`;
       draw();
@@ -855,11 +893,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // it (NOTE_MAX, as the box beside a reel takes): a reel of its own then, as the service would turn it away
     const follows = more && notes.every((note) => note.length <= NOTE_MAX) ? more : null;
     step('make_pressed', { how, notes: notes.length, file: clip ? fileKindOf(clip.type) : 'none', ...(follows ? { more: true } : {}) });
+    const stop = clip ? (sending = new AbortController()) : null;
     try {
       const data = clip ? await base64Of(clip.file) : null;
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
+      // a file is sent saying how much of it has gone, as it can take minutes on a phone's signal; words alone go at once
+      const sent = (share) => {
+        const now = share === 1 ? 'One moment.' : sendingSays(fileKindOf(clip.type), share);
+        if (says.textContent !== now) says.textContent = now;
+      };
+      const send = (init) => (clip ? sendWatched('/try', { ...init, signal: stop.signal, onSent: sent }) : fetch('/try', init));
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
-      const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify(asked) }), { check, kept: Boolean(picked()) });
+      const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify(asked) }), { check, kept: Boolean(picked()) });
       if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, ready: answer.ready });
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
@@ -878,6 +923,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       location.assign(answer.watch);
     } catch (err) {
+      if (err?.name === 'AbortError') { busy = false; settle(); return; }   // its X was pressed, which says so
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : err.robot ? 'robot' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
       if (err.full) offerReady(err.message, err);
@@ -885,6 +931,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
       if (err.signUp) door?.signUp(err.message);
       settle();
+    } finally {
+      if (sending === stop) sending = null;
     }
   }
 

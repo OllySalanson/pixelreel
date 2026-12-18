@@ -421,7 +421,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n(\s+\/\/[^\n]*\n)*\s+const \{ res, answer \} = await throughDoor\(\(headers\) => fetch\('\/try', \{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body: JSON\.stringify\(asked\) \}\), \{ check, kept: Boolean\(picked\(\)\) \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body: JSON\.stringify\(asked\) \}\), \{ check, kept: Boolean\(picked\(\)\) \}\);/);
   });
 
   it('hears what is said through the browser\'s own speech recognition, but not in Brave, where it never works', () => {
@@ -827,7 +827,7 @@ describe('words typed before the page\'s scripts arrive', () => {
   });
 });
 
-describe('the robot check, where the front door is on', () => {
+describe('the box with the front door on, on a phone\'s signal', () => {
   /**
    * Just enough of the home page for its box to wake in, in Node, with the front door on: its box holds `words` as its
    * scripts arrive, Cloudflare's script is loaded (`cloudflare`) or refused as it is asked for, as with no signal, and the
@@ -842,6 +842,7 @@ describe('the robot check, where the front door is on', () => {
       replaceChildren() {}, append() {}, remove() {}, focus() {}, select() {}, scrollIntoView() {}, showModal() {}, close() {}, addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
+    for (const id of ['mynotes-paper', 'mynotes-cross']) parts[id] = { ...part(id), content: { firstElementChild: { cloneNode: () => part('drawn') } } };
     parts['mynotes-box'].value = words;
     let executed = 0, settings = null;
     const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver', 'localStorage', 'fetch', 'turnstile', 'navigator', 'location'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -889,6 +890,56 @@ describe('the robot check, where the front door is on', () => {
         }
       }
     }
+  });
+
+  // phones hunt F4, 18 Dec 2026: a scanned letter of 5 MB on a phone's signal took a minute or more to send, and all that
+  // while the box said only "One moment.", with no way to stop it
+  it('says how much of a file has gone as it is sent, and its X stops it', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = doorHome();
+    const requests = [];
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest');
+    Object.defineProperty(globalThis, 'XMLHttpRequest', {
+      configurable: true, writable: true,
+      value: class {
+        constructor() { this.upload = {}; this.headers = {}; requests.push(this); }
+        open(method, url) { Object.assign(this, { method, url }); }
+        setRequestHeader(name, value) { this.headers[name] = value; }
+        send(body) { this.body = body; }
+        abort() { this.aborted = true; this.onabort(); }
+      }
+    });
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      const letter = new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(1_200_000)], 'letter.pdf', { type: 'application/pdf' });
+      await notes.file(letter, { andMake: true });
+      const says = () => page.parts['mynotes-says'].textContent;
+      for (let i = 0; i < 20 && !requests.length; i += 1) await new Promise((done) => { setTimeout(done, 5); });
+      const [request] = requests;
+      assert.equal(request.url, '/try');
+      assert.equal(request.headers['x-reel-check'], 'token', 'with its robot check');
+      assert.equal(JSON.parse(request.body).file.data.length, Math.ceil(letter.size / 3) * 4, 'the whole file');
+      assert.equal(says(), 'Sending your PDF: 0%', 'the file named as it starts, not only "One moment."');
+      request.upload.onprogress({ lengthComputable: true, loaded: 650_000, total: 1_600_000 });
+      assert.equal(says(), 'Sending your PDF: 40%');
+      assert.equal(page.parts['mynotes-make'].disabled, true, 'and Make it waits');
+      for (const press of page.heard['button:click']) press();   // its X
+      await new Promise((done) => { setTimeout(done, 0); });
+      assert.equal(request.aborted, true, 'the sending is stopped');
+      assert.equal(says(), 'PDF removed.');
+      assert.equal(page.parts['mynotes-make'].disabled, false, 'and Make it is back for the next');
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
+      page.put();
+    }
+  });
+
+  it('names the file being sent, and how much of it has gone in tens, or not where the browser cannot tell', async () => {
+    const { sendingSays } = await import('../site/js/notes.js');
+    assert.equal(sendingSays('pdf', 0.99), 'Sending your PDF: 90%');
+    assert.equal(sendingSays('picture', 0.25), 'Sending your photo: 20%');
+    assert.equal(sendingSays('docx', null), 'Sending your document.');
   });
 
   // phones hunt F5, 18 Dec 2026: pressed with no signal before Cloudflare's script had loaded, the box said "That did not
