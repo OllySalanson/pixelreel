@@ -12,6 +12,7 @@ import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { RateLimit } from '../service/limits.mjs';
+import { SEARCH_CENTS } from '../service/daybook.mjs';
 import { EXAMPLE_REEL } from '../service/mcp.mjs';
 import { HOLD, Money, penceOf, SPEECHIFY_CENTS, voiceHold, websiteHold } from '../service/money.mjs';
 import { Reels } from '../service/reels.mjs';
@@ -433,6 +434,41 @@ describe('what a reel holds of the day\'s money', () => {
       await reels.idle();
     } finally {
       await client.close();
+      server.close();
+      server.closeAllConnections();
+    }
+  });
+});
+
+describe('a web search in the day\'s money', () => {
+  it('is counted once: at what it was billed where its bill is told, else at a cent', async () => {
+    const db = new MemoryDb(), money = new Money({ db, now: () => DAY });
+    const spent = [];
+    const spend = money.spend.bind(money);
+    money.spend = (cents, about) => { spent.push(cents); return spend(cents, about); };
+    let billed = true;
+    // a writer that looks things up: the lookup's bill told as a cost (as lookedUp does, writer.mjs), or Claude's own search, which its cost leaves out
+    const writer = async (source, more = {}) => {
+      if (billed) more.onCost?.(0.5);
+      more.onSearch?.({ searches: 1, spent: false, ...(billed ? { billed: true } : {}) });
+      more.onCost?.(0.2);
+      return { ...tea, general: false };
+    };
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'search-store')), record: fakeRecord, video: async () => {}, now: () => DAY });
+    const server = createService({ reels, baseUrl: 'https://reels.example', limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer, trustProxy: true, money, log: () => {} });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    const ask = () => fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ notes: ['What happened in the news today?'] }) });
+    try {
+      assert.equal((await ask()).status, 200);
+      await server.written();
+      assert.deepEqual(spent.filter(Boolean), [0.5, 0.2], 'the lookup\'s bill and the writing, and no cent more for the search');
+      spent.length = 0;
+      billed = false;
+      assert.equal((await ask()).status, 200);
+      await server.written();
+      assert.deepEqual(spent.filter(Boolean).sort(), [0.2, SEARCH_CENTS].sort(), 'Claude\'s own search, at a cent');
+      await reels.idle();
+    } finally {
       server.close();
       server.closeAllConnections();
     }

@@ -552,7 +552,7 @@ describe('a question about now, looked up for another writer', () => {
     assert.deepEqual([by.model, over.length, claude.asked.length], [EMBER, 0, 0]);
     assert.deepEqual(reel.checked, { on: '2026-12-17', from: [{ site: 'Sport', url: 'https://www.sport.example/scores' }] }, 'a page it was never given is no source');
     assert.equal(reel.sources, undefined);
-    assert.deepEqual(searched, [{ searches: 1, spent: false }], 'so it is counted, and never kept for the next to ask');
+    assert.deepEqual(searched, [{ searches: 1, spent: false, billed: true }], 'so it is counted, and never kept for the next to ask, and its bill is in the cost told already');
     assert.equal(searches.left(), 99);
     assert.equal(by.cents, 0.71, 'both replies and the search');
     const [first, second] = fetch.sent.map(({ body }) => body.messages);
@@ -593,7 +593,7 @@ describe('a question about now, looked up for another writer', () => {
       const { by, searched } = await wrote(writer, notes('Who won?'));
       assert.equal(by.model, 'claude-sonnet-5-5');
       assert.match(by.from.why, why);
-      assert.deepEqual(searched[0], { searches: 1, spent: false });
+      assert.deepEqual(searched[0], { searches: 1, spent: false, billed: true }, 'its bill told already');
       assert.equal(searches.left(), 99, 'counted once, and Claude\'s own given back');
     }
   });

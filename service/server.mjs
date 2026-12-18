@@ -613,7 +613,8 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null, door
   // the web searches it made, for the day book, and whether it is about the day it was made: one that looked up the latest,
   // or could not because the day's searches were used up, is never kept for the next to ask, whatever Claude says of it
   let searches = 0, dated = false;
-  const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; money?.spend(searched.searches * SEARCH_CENTS, { reel: id }); };
+  // what a search cost is counted once: Claude's at a cent each, as its reply's cost leaves them out; those looked up here are in the cost told already (`billed`)
+  const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; if (!searched.billed) money?.spend(searched.searches * SEARCH_CENTS, { reel: id }); };
   // whoever reads it, the usual narrator unless another was chosen (Reels.reader): Claude is told who, so the narrator never says they are someone else
   const reader = reels.reader?.(source.narrator ?? null, source.language ?? null) ?? 'peter';
   const told = { ...source, narrator: reader === 'peter' ? null : reader };
