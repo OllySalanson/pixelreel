@@ -7,7 +7,7 @@
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
-import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
+import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
@@ -98,6 +98,18 @@ const askedKey = (id) => `pixelreel-asked:${id}`;
 export function sentFirst(storage, id, sent, left = []) {
   try { storage.setItem(askedKey(id), JSON.stringify(sent)); } catch { /* nowhere to keep them */ }
   writeNotes(storage, 'make', left);
+}
+
+/**
+ * What another tab of this browser sent from its home page box (sentFirst there), from a `storage` event this page
+ * heard, or null for any other change. The box in this tab still held the same words, so a press there wrote the
+ * reel again, and counted it again (tabs hunt F5, 18 Dec 2026).
+ */
+export function sentElsewhere({ key, newValue } = {}) {
+  if (typeof key !== 'string' || !key.startsWith(askedKey('')) || !newValue) return null;
+  let sent;
+  try { sent = JSON.parse(newValue); } catch { return null; }
+  return Array.isArray(sent) ? sent.filter((note) => typeof note === 'string') : null;
 }
 
 /** The longest name that what was asked for is shown by, while its reel is written. */
@@ -1184,6 +1196,24 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     makeFrom([note], null, 'shared');
   }
 
+  // what was sent from the same box in another tab leaves this one too, as it leaves the box it was sent from (makeFrom):
+  // left here, a press made the same reel again and spent another of the visitor's reels on it (tabs hunt F5, 18 Dec
+  // 2026). Anything else in the box stays. The line over the box names the reel it went to (showNewest)
+  if (first) {
+    addEventListener('storage', (e) => {
+      const sent = sentElsewhere(e);
+      if (!sent || busy) return;
+      const theirs = aside && picked() ? aside : { link, words: box.value, clipped };   // the visitor's own, under a thing to try picked over it
+      const had = notesOf(theirs, { first }), left = had.filter((note) => !sent.includes(note));
+      if (left.length === had.length) return;
+      const now = { ...keptAs(left, { first }), clipped: theirs.clipped };
+      if (theirs === aside) aside = now;
+      else ({ link, words: box.value } = now);
+      says.textContent = '';   // whatever it said was about what has gone
+      draw();
+      grow();
+    });
+  }
   draw();
   grow();
   // While no reel can be made for anyone (the Claude API turned the service away a moment ago: Pause, limits.mjs), the box
@@ -1336,6 +1366,7 @@ export function moreAbout(reels, now = Date.now()) {
 export function keepNewest() {
   showNewest();
   addEventListener('pageshow', (e) => { if (e.persisted) showNewest(); });
+  addEventListener('storage', (e) => { if (e.key === MINE || e.key === null) showNewest(); });   // a reel made in another tab
   document.addEventListener(MINE_LEARNT, showNewest);
 }
 

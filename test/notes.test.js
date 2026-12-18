@@ -995,6 +995,36 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       page.put();
     }
   });
+
+  // tabs hunt F5, 18 Dec 2026: the same words in the box of two tabs (kept on the device), sent from one, were still in
+  // the other, and a press there wrote the reel again and spent another of the visitor's reels on it
+  it('lets go of words another tab of this browser has sent, and keeps anything else', async () => {
+    const { startNotes, sentElsewhere } = await import('../site/js/notes.js');
+    const words = 'my landlord wants three months rent upfront is that normal';
+    let asked = 0;
+    const page = doorHome({ words, fetch: async (url) => { if (url === '/try') asked += 1; throw new TypeError('Failed to fetch'); } });
+    try {
+      startNotes('make', { first: true }).ready();
+      page.parts['mynotes-says'].textContent = 'Sign in to make more.';
+      // the other tab, as its Make it sends them (makeFrom): every change it makes to the storage both share, as this page hears it
+      const other = storage(), heard = [];
+      const shared = { ...other, setItem: (key, value) => { other.setItem(key, value); heard.push({ key, newValue: String(value) }); }, removeItem: (key) => { other.removeItem(key); heard.push({ key, newValue: null }); } };
+      const hear = (events) => { for (const e of events) for (const fn of page.heard['window:storage'] ?? []) fn(e); };
+      hear([{ key: 'pixelreel-notes:make', newValue: JSON.stringify(['why do cats purr']) }, { key: 'pixelreel-asked:x1', newValue: JSON.stringify(['why do cats purr']) }, { key: 'pixelreel-asked:x1', newValue: null }]);
+      assert.equal(page.parts['mynotes-box'].value, words, 'other words sent elsewhere leave it as it was');
+      assert.equal(page.parts['mynotes-says'].textContent, 'Sign in to make more.');
+      sentFirst(shared, 'aZHSwJLJNAv', [words]);
+      assert.deepEqual(heard.map((e) => sentElsewhere(e)).filter(Boolean), [[words]]);
+      hear(heard);
+      assert.equal(page.parts['mynotes-box'].value, '', 'the same words, sent there, leave it');
+      assert.equal(page.parts['mynotes-says'].textContent, '', 'with what it said about them');
+      await page.press();
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(asked, 0, 'and a press here sends nothing');
+    } finally {
+      page.put();
+    }
+  });
 });
 
 describe('Make it, with nothing in the box yet', () => {
