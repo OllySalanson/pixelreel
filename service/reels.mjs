@@ -1199,8 +1199,9 @@ export class Reels {
     if (!manifest || !files.every(([, bytes]) => bytes) || !there.includes('reel.json')) return false;
     for (const [name, bytes] of files) await this.put(id, name, bytes);
     const who = readerOf(JSON.parse(manifest)), filmed = there.includes('video.mp4');
-    await this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: filmed ? 'ready' : this.videoAfterVoice ? 'queued' : 'none' });
-    if (!filmed && this.videoAfterVoice) this.enqueue({ id, kind: 'video' });
+    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: filmed ? 'ready' : this.videoAfterVoice ? 'queued' : 'none' });
+    if (!filmed && this.videoAfterVoice) this.enqueue({ id, kind: 'video' });   // lined up before it reads ready, as at the end of a voice job
+    await ready;
     return true;
   }
 
@@ -1515,8 +1516,11 @@ export class Reels {
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);
           // and its video straight after, for whoever wants to send it as a file, or paste its link where a video is shown
           const video = this.videoAfterVoice && ['none', 'failed', undefined].includes((await this.status(id))?.video);
-          await this.update(id, { ...VOICE_DONE, seconds, ...(video ? { video: 'queued' } : {}) });
+          // its video is lined up before anyone can read that it is ready, so that whoever asks for it then finds it waiting
+          // (requestVideo); the video's own changes to the status still come after this one, as a reel's are made in turn (update)
+          const ready = this.update(id, { ...VOICE_DONE, seconds, ...(video ? { video: 'queued' } : {}) });
           if (video) this.enqueue({ id, kind: 'video' });
+          await ready;
         } catch (err) {
           if (this.removed.has(id)) return;   // deleted under it: there is nothing left to say failed
           this.log(`${id}: recording failed: ${err.stack ?? err}`);
