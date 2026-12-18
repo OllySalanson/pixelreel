@@ -417,9 +417,10 @@ draws because it did best: on 18 Dec 2026 it passed 15 of 20 test names, and 7 o
 ones that Sonnet passed 3 of, about three times as fast. Both judges look at every drawing,
 eleven to a call, and a drawing they turn down is drawn once more, told why; never a third
 time. It writes `pass.jsonl`, `seen.jsonl` and `pass.txt` for `take`, `sheet.png` to look at
-first, and `miss.jsonl`, each drawing turned down with why, which is left alone. A call that
-fails (the five-hour limit, the internet) stops the lot, and the same line run again later
-carries on: every reply is kept in the lot's folder, and nothing is asked twice.
+first, and `miss.jsonl`, each drawing turned down with why, which is left alone. A call may
+take 40 minutes (`CALL_MS`), as Opus drawing twelve at high effort has thought for over 15. A
+call that fails (the five-hour limit, the internet) stops the lot, and the same line run again
+later carries on: every reply is kept in the lot's folder, and nothing is asked twice.
 
 ### Flags
 
@@ -434,7 +435,7 @@ such as "Congolese" or "Korean", finds neither).
 
 They come from **flag-icons 7.8.0** (https://github.com/lipis/flag-icons), a dev dependency,
 under the MIT licence: "Copyright (c) 2013 Panayiotis Lipiridis", its full notice in
-`node_modules/flag-icons/LICENSE`, and each picture's `by` names it. `scripts/flags.mjs`
+`bank/notices.md`, and each picture's `by` names it. `scripts/flags.mjs`
 (`COUNTRIES`, its words) draws each 4:3 flag on a canvas and gives each of the bank's pixels
 the colour most of its patch is, one of the flag's own, so nothing is blended; then outlines
 it on a pole, 24 by 23. Flags whose stars are too small for any pixel to be mostly star (the

@@ -40,6 +40,12 @@ export const JUDGES = [['sonnet', 'claude-sonnet-5-5'], ['opus', 'claude-opus-5-
 
 /** How many names one call draws, and how many drawings one call judges. */
 export const DRAW_EACH = 12;
+
+/**
+ * How long one call may take: Claude Opus drawing twelve at high effort has thought for over
+ * 15 minutes, and a call killed before it answers has spent the week's use for nothing.
+ */
+export const CALL_MS = 40 * 60_000;
 export const JUDGE_EACH = 11;
 
 /** What the drawer is told: the bank's own brief, up to what to write, then how to write it here. */
@@ -200,7 +206,7 @@ async function main() {
   });
   if (!['draw', 'judge'].includes(mode) || !file || !values.out) { console.error('npm run bank-lot -- draw|judge <file> --out <dir> (see the top of scripts/bank-lot.mjs)'); process.exitCode = 2; return; }
   const settings = loginSettings(), meter = newMeter();
-  const ask = loginAsker({ settings: settings.dir, meter, weeklyMost: Number(values.weekly), most: Number(values['at-once']) });
+  const ask = loginAsker({ settings: settings.dir, meter, weeklyMost: Number(values.weekly), most: Number(values['at-once']), timeout: CALL_MS });
   try {
     const got = await runLot({ mode, file, out: values.out, lot: values.lot ?? null, most: Number(values.most), names: values.names ?? null, dry: values.dry, ask });
     if (values.dry) { console.log(`dry run: ${got.asked} names, ${got.wouldAsk.length} Claude calls would be made first, none was, nothing written: ${got.wouldAsk.slice(0, 4).join(', ')}${got.wouldAsk.length > 4 ? ', ...' : ''}`); return; }
