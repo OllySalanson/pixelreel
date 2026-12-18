@@ -38,6 +38,7 @@
 // PIXELREEL_FLOW_HEAR=1 has the box's microphone heard as live hears it where the browser cannot
 // (Brave, Firefox): by the real Whisper model (service/hear.mjs; faster-whisper must be installed
 // for PIXELREEL_PYTHON), so the wait for words said aloud can be timed.
+// PIXELREEL_TRUST_PROXY=1 takes each visitor's address from X-Forwarded-For, as live does behind its proxy, to try the limits from many addresses.
 // PIXELREEL_FLOW_DOOR=1 has the front door on (service/door.mjs), as it is switched on: the robot check with Cloudflare's
 // published test keys (its script loaded from Cloudflare, and its siteverify asked, which with a test key passes, costs
 // nothing and needs no account; PIXELREEL_FLOW_DOOR_KEY=asks has it want a press first, =blocks never pass), accounts in
@@ -182,7 +183,7 @@ const alike = process.env.PIXELREEL_FLOW_ALIKE;
 const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
 const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
 const door = process.env.PIXELREEL_FLOW_DOOR === '1' ? await frontDoor() : null;
-const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, money: door?.money ?? null });
+const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, money: door?.money ?? null, trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
 // the things to try, made before the stand opens (about 20 seconds, for all of them) and without its waits, so that a press of one plays at once: by the
 // stand-in writer, as npm run ready makes live's on a Claude Code login (keptReady), never by the service itself
 const readied = process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1');

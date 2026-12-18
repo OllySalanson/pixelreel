@@ -1876,6 +1876,16 @@ describe('make it right here, over HTTP', () => {
     await reels.idle();
   });
 
+  it('counts a visitor on IPv6 by their connection, as a home or a phone is given a whole /64 of addresses', async () => {
+    limits.tries = new RateLimit({ perHour: 1, perDay: 100 });
+    assert.equal((await ask('tea', { 'x-forwarded-for': '2a02:c7c:1234:5600::1' })).status, 200);
+    assert.equal((await ask('tea', { 'x-forwarded-for': '2a02:c7c:1234:5600::2' })).status, 429, 'another address in the same /64 is the same visitor');
+    assert.equal((await ask('tea', { 'x-forwarded-for': '2a02:c7c:1234:5600:abcd:1:2:3' })).status, 429);
+    assert.equal((await ask('tea', { 'x-forwarded-for': '2a02:c7c:1234:5601::1' })).status, 200, 'the next /64 is somebody else');
+    await server.written();
+    await reels.idle();
+  });
+
   it('does not count a go that cost nothing', async () => {
     limits.tries = new RateLimit({ perHour: 1, perDay: 100 });
     const from = { 'x-forwarded-for': '203.0.113.20' };

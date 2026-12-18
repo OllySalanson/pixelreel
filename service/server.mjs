@@ -10,7 +10,7 @@ import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
-import { Pause } from './limits.mjs';
+import { connectionOf, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { HOLD } from './money.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
@@ -754,7 +754,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',
     // Speak where the browser cannot hear (Brave, Firefox): the button sends it to /hear, as the box does
     ...(hearing ? { hear: '/hear' } : {}),
-    ...bottle, store: reels.store, origins: [context.baseUrl], caller: (req) => callerOf(req, context.trustProxy), log
+    ...bottle, store: reels.store, origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
   });
   // pages of other sites that may use /hear (each an origin, such as https://agency.example)
   const others = new Set(hearFor.map((address) => new URL(address).origin));

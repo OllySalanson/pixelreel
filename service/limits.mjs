@@ -1,6 +1,7 @@
 // What the service will make, and how often: sizes that keep a reel short enough to watch
 // and quick to record, and rate limits so one caller (or a runaway agent) cannot use it all
 // up or run up a bill. Local tools have no such limits; these apply only to the service.
+import { isIP } from 'node:net';
 import { clockTime, countWords, GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { allowed, counterOf, DAY, dayStart, HOUR, memoryCounter } from './tally.mjs';
 
@@ -87,6 +88,18 @@ export const CLAUDE_ADDRESSES = ['160.79.104.0/21', '153.61.208.0/20'];
 function ipv4Number(address) {
   const parts = /^(?:::ffff:)?(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/i.exec(String(address).trim())?.slice(1).map(Number);
   return parts && parts.every((n) => n <= 255) ? parts.reduce((sum, n) => sum * 256 + n, 0) : null;
+}
+
+/** An internet connection as it is counted: an IPv4 address, or an IPv6 one's first half (its /64, which a home or a phone is given whole). */
+export function connectionOf(address) {
+  const text = String(address ?? '').trim().toLowerCase();
+  const v4 = /^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/.exec(text);
+  if (v4) return v4[1];
+  if (!text.includes(':')) return text || 'unknown';
+  const [head, tail = ''] = text.split('::');
+  const left = head ? head.split(':') : [], right = tail ? tail.split(':') : [];
+  const whole = text.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+  return `${whole.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
 /** True if `address` is in one of `ranges`, each written like 192.0.2.0/24 (or one address). */
@@ -230,9 +243,14 @@ export class RateLimit {
     this.last = new Map();   // each caller's counts in the hour, latest last, for undo()
   }
 
-  /** Who a caller is counted as, and how many they may make in an hour. */
+  /**
+   * Who a caller is counted as, and how many they may make in an hour. An address is counted as its connection
+   * (connectionOf): a home or a phone on IPv6 is given a whole /64 and may write any address in it, so counting each
+   * address on its own gave one person a fresh hour for each. Anything else (an account, 'local') is counted as it is.
+   */
   bucket(caller) {
-    return this.shared && inRanges(caller, this.shared.ranges) ? { key: 'shared', most: this.shared.perHour, together: true } : { key: caller, most: this.perHour, together: false };
+    if (this.shared && inRanges(caller, this.shared.ranges)) return { key: 'shared', most: this.shared.perHour, together: true };
+    return { key: isIP(String(caller ?? '')) ? connectionOf(caller) : caller, most: this.perHour, together: false };
   }
 
   /** How many everyone may make in the day it is at `at`: the campaign's number on a campaign day. */

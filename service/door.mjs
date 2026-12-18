@@ -13,11 +13,14 @@
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
 import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
 import { createGoogle } from './google.mjs';
+import { connectionOf } from './limits.mjs';
 import { HOLD } from './money.mjs';
 import { createRobotCheck } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
 import { FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+
+export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
 
 /** The cookie that lists the new reels a device made without an account, in the allowance's day or month. */
 export const MADE_COOKIE = 'pixelreel_made';
@@ -79,18 +82,6 @@ export function doorSettings(env) {
     pot: poundsOf(env.PIXELREEL_FREE_POT, 'PIXELREEL_FREE_POT'),
     stop: poundsOf(env.PIXELREEL_STOP, 'PIXELREEL_STOP')
   };
-}
-
-/** An internet connection as it is counted: an IPv4 address, or an IPv6 one's first half (its /64, which a home or a phone is given whole). */
-export function connectionOf(address) {
-  const text = String(address ?? '').trim().toLowerCase();
-  const v4 = /^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/.exec(text);
-  if (v4) return v4[1];
-  if (!text.includes(':')) return text || 'unknown';
-  const [head, tail = ''] = text.split('::');
-  const left = head ? head.split(':') : [], right = tail ? tail.split(':') : [];
-  const whole = text.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
-  return `${whole.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
 /**

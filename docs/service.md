@@ -844,7 +844,7 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_OPENROUTER_KEY` | none | OpenRouter's key, for `PIXELREEL_WRITER`: a secret, never in the code or the log. |
 | `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
 | `PIXELREEL_CLAUDE_TOPICS` | none | Topics Claude writes instead of the other writer, with commas, such as `health`: a reel the other files under one is handed to Claude. |
-| `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by address) may make in an hour. |
+| `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by connection: an IPv4 address, or an IPv6 /64) may make in an hour. |
 | `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost. |
 | `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
 | `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
@@ -2048,8 +2048,10 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   sideways, and Claude, seeing it afterwards, would make the whole reel a second time. The
   player still draws such a sprite as it is given, and a reel written for a visitor to the
   site (`/try`) is not sent back for it, as a second go there costs money and their time.
-- Each caller (by address) can make 10 reels and 10 videos an hour, and the service 300 reels
-  a day in all. Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR` and
+- Each caller (by connection: an IPv4 address, or an IPv6 address's /64, which a home or a
+  phone is given whole) can make 10 reels and 10 videos an hour, and the service 300 reels
+  a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,
+  Message in a Bottle's too). Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR` and
   `PIXELREEL_REELS_PER_DAY`. Only a reel that is made counts: one sent back to Claude to be
   fixed does not.
 - **Everyone using Claude shares one, bigger, allowance.** Claude calls a connector from
