@@ -2,6 +2,7 @@
 // and quick to record, and rate limits so one caller (or a runaway agent) cannot use it all
 // up or run up a bill. Local tools have no such limits; these apply only to the service.
 import { clockTime, countWords, GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
+import { allowed, counterOf, DAY, dayStart, HOUR, memoryCounter } from './tally.mjs';
 
 export const LIMITS = {
   scenes: 12,          // a reel explains one thing; more scenes means two reels
@@ -134,20 +135,19 @@ export function campaignDays(days, perDay) {
  * paid for (about a cent), whoever asked. Counted as RateLimit counts a day, over the last 24
  * hours. A reel takes() what it may use before it asks Claude, so that reels written at once
  * can never use more between them than is left, and spent() says how many it used, giving
- * back the rest. Kept in memory: a restart forgets, as the RateLimit's day does.
+ * back the rest. Counted in `counter` (a Tally's, tally.mjs, which outlasts a restart), or in
+ * memory; what reels still being written hold is in memory, as they are.
  */
 export class SearchAllowance {
-  constructor({ perDay, now = () => Date.now() }) {
+  constructor({ perDay, now = () => Date.now(), counter = null }) {
     Object.assign(this, { perDay, now });
-    this.used = [];       // when each search was made
-    this.held = 0;        // taken by reels still being written
+    this.used = counter ?? memoryCounter(DAY, now);   // when each search was made
+    this.held = 0;                                     // taken by reels still being written
   }
 
   /** How many searches are left today, for reels not yet begun. */
   left() {
-    const at = this.now();
-    this.used = this.used.filter((t) => t > at - 86400000);
-    return Math.max(0, this.perDay - this.used.length - this.held);
+    return Math.max(0, allowed(this.perDay, this.used) - this.used.since(this.now() - DAY) - this.held);
   }
 
   /** Holds up to `most` searches for one reel: how many it may make, which may be none. */
@@ -161,7 +161,26 @@ export class SearchAllowance {
   spent(taken, made) {
     this.held = Math.max(0, this.held - taken);
     const at = this.now();
-    for (let i = 0; i < made; i++) this.used.push(at);
+    for (let i = 0; i < made; i++) this.used.add('', at);
+  }
+}
+
+/**
+ * How many of something that costs money may be done in a UTC day (the critic's looks, the fact check's checks, the
+ * matcher's, the picker's, the drawer's, the judge's): take() is true, and counts one, while fewer than `perDay` are
+ * done today. Counted in `counter` (a Tally's, tally.mjs, which outlasts a restart), or in memory.
+ */
+export class DayCap {
+  constructor({ perDay, counter = null, now = () => Date.now() }) {
+    Object.assign(this, { perDay, now });
+    this.counter = counter ?? memoryCounter(DAY, now);
+  }
+
+  take() {
+    const at = this.now();
+    if (this.counter.since(dayStart(at) - 1) >= allowed(this.perDay, this.counter)) return false;
+    this.counter.add('', at);
+    return true;
   }
 }
 
@@ -200,14 +219,15 @@ export class Pause {
  * With `daily: false` only the caller's hour is checked and counted: for something that costs
  * nothing (a reel kept ready, saved.mjs). On a `campaign` day (campaignDays) the day's number
  * is the campaign's; what was made on a campaign day never counts against a day that is not
- * one, nor the other way about, so the day after an advert starts afresh. Kept in memory: a
- * restart forgets, which is fine.
+ * one, nor the other way about, so the day after an advert starts afresh. Counted in `tally`'s
+ * counters `<name>-hour` and `<name>-day` (tally.mjs), which outlast a restart, or in memory.
  */
 export class RateLimit {
-  constructor({ perHour, perDay, campaign = null, shared = null, now = () => Date.now() }) {
+  constructor({ perHour, perDay, campaign = null, shared = null, now = () => Date.now(), tally = null, name = 'limit' }) {
     Object.assign(this, { perHour, perDay, campaign, shared, now });
-    this.callers = new Map();
-    this.day = [];
+    this.hours = counterOf(tally, `${name}-hour`, HOUR, now);
+    this.days = counterOf(tally, `${name}-day`, DAY, now);
+    this.last = new Map();   // each caller's counts in the hour, latest last, for undo()
   }
 
   /** Who a caller is counted as, and how many they may make in an hour. */
@@ -217,15 +237,14 @@ export class RateLimit {
 
   /** How many everyone may make in the day it is at `at`: the campaign's number on a campaign day. */
   allowance(at = this.now()) {
-    return this.campaign?.on(at) ? this.campaign.perDay : this.perDay;
+    return allowed(this.campaign?.on(at) ? this.campaign.perDay : this.perDay, this.days);
   }
 
   /** How many have been made in the day it is at `at`: in the last 24 hours, on days of the same kind. */
   made(at = this.now()) {
-    this.day = this.day.filter((t) => t > at - 86400000);
-    if (!this.campaign) return this.day.length;
+    if (!this.campaign) return this.days.since(at - DAY);
     const raised = this.campaign.on(at);
-    return this.day.filter((t) => this.campaign.on(t) === raised).length;
+    return this.days.times(at - DAY).filter((t) => this.campaign.on(t) === raised).length;
   }
 
   /** True if everyone together has made as many as they may today. */
@@ -236,9 +255,9 @@ export class RateLimit {
 
   check(caller, { daily = true } = {}) {
     const at = this.now(), { key, most, together } = this.bucket(caller);
-    const mine = (this.callers.get(key) ?? []).filter((t) => t > at - 3600000);
+    const mine = this.hours.times(at - HOUR, key);
     if (mine.length >= most) {
-      const minutes = Math.ceil((mine[0] + 3600000 - at) / 60000);
+      const minutes = Math.ceil((mine[0] + HOUR - at) / 60000);
       const wait = `Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`;
       return together ? `People using Claude have made ${most} in the last hour between them, which is as many as Pixel Reel can make. ${wait}`
         : `That is ${most} in the last hour from here. ${wait}`;
@@ -249,9 +268,9 @@ export class RateLimit {
 
   count(caller, { daily = true } = {}) {
     const at = this.now(), { key } = this.bucket(caller);
-    this.callers.set(key, [...(this.callers.get(key) ?? []).filter((t) => t > at - 3600000), at]);
-    if (daily) this.day.push(at);
-    if (this.callers.size > 10000) for (const [k, times] of this.callers) if (!times.some((t) => t > at - 3600000)) this.callers.delete(k);
+    const counted = { hour: this.hours.add(key, at), day: daily ? this.days.add('', at) : null };
+    this.last.set(key, [...(this.last.get(key) ?? []).filter((one) => one.hour.at > at - HOUR), counted]);
+    if (this.last.size > 10000) for (const [k, all] of this.last) if (!all.some((one) => one.hour.at > at - HOUR)) this.last.delete(k);
   }
 
   hit(caller, how) {
@@ -262,9 +281,9 @@ export class RateLimit {
 
   /** Takes back the caller's latest count, for something that was counted and then cost nothing; `daily: false` as it was counted. */
   undo(caller, { daily = true } = {}) {
-    const at = this.callers.get(this.bucket(caller).key)?.pop();
-    if (at === undefined || !daily) return;
-    const i = this.day.lastIndexOf(at);
-    if (i >= 0) this.day.splice(i, 1);
+    const counted = this.last.get(this.bucket(caller).key)?.pop();
+    if (!counted) return;
+    this.hours.remove(counted.hour);
+    if (daily) this.days.remove(counted.day);
   }
 }

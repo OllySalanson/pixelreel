@@ -853,14 +853,15 @@ function whyOf(err) {
  * only if it says more, so that being thin never loses a reel nor hands it over. Never one that was looked up (or that says it could not be):
  * asked again, its writer has not the pages to add from, and would have to guess. What was shown of it stays on its page
  * meanwhile. `onThin(lacks)` is told.
+ * `onCost(cents)` is told what each reply cost as it comes, whatever becomes of the reel (the front door's money, money.mjs).
  * `onAgain(problems)` is told of a reel sent back to be put right, and `onHandOver({ model, why, to })` of one handed to
  * another writer, which starts again: what was shown of it so far is gone. Resolves with what `check` gave; throws what
  * the last writer to try threw.
  */
-export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onAgain = () => {}, onHandOver = () => {} }) {
+export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onAgain = () => {}, onHandOver = () => {}, onCost: told = () => {} }) {
   const writers = writer.writers?.(source) ?? [writer];
   let cents = 0, from = null;
-  const onCost = (spent) => { cents += spent; };
+  const onCost = (spent) => { cents += spent; told(spent); };
   for (const [i, write] of writers.entries()) {
     const last = i === writers.length - 1, model = write.made?.model ?? null;
     const by = () => ({ model, cents: cents4(cents), ...(from ? { from } : {}) });

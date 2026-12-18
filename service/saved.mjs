@@ -51,6 +51,7 @@ import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
 import { everyday } from './everyday.mjs';
+import { HOLD } from './money.mjs';
 import { markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { BusyError, factsStand, languageName, READING, readerOf } from './reels.mjs';
@@ -167,9 +168,11 @@ export class Saved {
    * @param {number} [o.every]        how often to look whether it is, in ms
    * @param {Function} [o.judge]      says which kept question, if any, asks the same as one typed (createJudge in
    *   alike.mjs): with it, and where typed questions are kept, a question is given a reel kept for one that means the same
+   * @param {object} [o.money]        the day's money (money.mjs), where the front door is on: past its safety stop, a kept
+   *   reel is handed out in the voice it has (hand())
    */
-  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, again = null, weak = weakness, marks = MARKS, betterPerDay = BETTER_PER_DAY, readPerDay = READ_PER_DAY, patience = 600_000, every = 1000, judge = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
-    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, again, weak, marks, betterPerDay, readPerDay, patience, every, judge, now, wait, log });
+  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, again = null, weak = weakness, marks = MARKS, betterPerDay = BETTER_PER_DAY, readPerDay = READ_PER_DAY, patience = 600_000, every = 1000, judge = null, money = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
+    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, again, weak, marks, betterPerDay, readPerDay, patience, every, judge, money, now, wait, log });
     this.making = null;
     this.looking = null;   // a look at which are ready, while it is going on (state())
     this.keeping = new Set();
@@ -358,12 +361,20 @@ export class Saved {
     if (copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return chosen ? null : asIs();
     if (this.now() < this.away || (chosen ? this.reels.full(narrator) : !this.reels.freeNow(narrator))) return asIs();
     if (!(await this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED)))) return asIs();
+    // its reading is paid for, so it is held against the day's safety stop where there is one (money.mjs)
+    const held = this.money ? await this.money.hold(HOLD.read) : null;
+    if (held?.refused) return asIs();
     let given;
     try {
       given = await this.reels.adopt(at, entry, { ...options, reader: narrator, spare: !chosen });
     } catch (err) {
+      if (held) this.money.end(held.ticket);
       if (!(err instanceof BusyError)) throw err;
       return asIs();
+    }
+    if (held) {
+      if (given) this.money.bind(held.ticket, given.id);
+      else this.money.end(held.ticket);
     }
     if (given) this.keepReading(entry, narrator, given.id);
     return given;

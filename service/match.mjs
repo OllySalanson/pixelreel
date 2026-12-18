@@ -33,6 +33,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { THINGS } from '../src/library.js';
 import { centsOf, stem } from './alike.mjs';
 import { replyJson } from './try.mjs';
+import { DayCap } from './limits.mjs';
 
 /** The most pictures a thing is set beside. */
 export const MOST = 6;
@@ -111,21 +112,19 @@ export function askOf(asked) {
  * the picture that stands in for it, cents } (what it cost). Null when no look was made:
  * nothing to look at, none left today, or it failed or took too long. Never throws.
  */
-export function createMatcher({ client = new Anthropic({ timeout: 10000, maxRetries: 0 }), model = 'claude-sonnet-5-5', perDay = 1000, now = () => Date.now(), log = () => {} } = {}) {
-  const used = { day: '', count: 0 };
+export function createMatcher({ client = new Anthropic({ timeout: 10000, maxRetries: 0 }), model = 'claude-sonnet-5-5', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+  const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function match(asked) {
     const things = asked.filter((thing) => thing.pictures?.length);
     if (!things.length) return null;
-    const day = new Date(now()).toISOString().slice(0, 10);
-    if (used.day !== day) Object.assign(used, { day, count: 0 });
-    if (used.count >= perDay) { log(`match: no look made: ${perDay} today already`); return null; }
-    used.count += 1;
+    if (!cap.take()) { log(`match: no look made: ${perDay} today already`); return null; }
     try {
       const response = await client.messages.create({
         model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER } },
         system: MATCH, messages: [{ role: 'user', content: askOf(things) }]
       });
       const cents = centsOf(response.usage, model);
+      spend(cents);   // for the front door's money (money.mjs)
       const told = `${response.usage.input_tokens} tokens in, ${response.usage.output_tokens} out (${response.model}), ${cents} cents`;
       if (response.stop_reason !== 'end_turn') { log(`match: no answer (${response.stop_reason}), ${told}`); return { pairs: new Map(), standIns: new Map(), cents }; }
       let picks = [];

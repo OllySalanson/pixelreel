@@ -37,7 +37,8 @@
     "ready": "node scripts/ready.mjs",
     "reels": "node scripts/reels.mjs",
     "zones": "node scripts/zones.mjs",
-    "flags": "node scripts/flags.mjs"
+    "flags": "node scripts/flags.mjs",
+    "throwaway": "node scripts/throwaway.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

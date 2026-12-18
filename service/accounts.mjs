@@ -1,0 +1,375 @@
+// Accounts, for the front door (door.mjs): free ones, with no password. Somebody signs in with Google (google.mjs) or with
+// a link sent to their email, which also carries a number to type where the link opens in another browser. One small
+// record each, in the database (db.mjs): the email address, how they signed in, their plan, and how many new reels they
+// have made in the allowance's day or month. A plan names an allowance (door.mjs), so a paid plan is one more name.
+// Signed in, a browser holds one cookie, signed by the service, which says whose it is and until when.
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { resolveMx } from 'node:dns/promises';
+import { readFileSync } from 'node:fs';
+
+/** The plan an account starts on. */
+export const FIRST_PLAN = 'free';
+
+/** How long a sign-in link and its number work, and how many tries the number has. */
+export const SIGN_IN_MS = 30 * 60_000, NUMBER_TRIES = 5;
+
+/** How many sign-in emails one address may be sent: in an hour, and in a day; and how soon after the last. */
+export const EMAILS_AN_HOUR = 3, EMAILS_A_DAY = 6, EMAIL_GAP_MS = 30_000;
+
+/** How long a browser stays signed in. */
+export const SIGNED_IN_DAYS = 180;
+
+/** The cookie a signed-in browser holds. */
+export const ACCOUNT_COOKIE = 'pixelreel_account';
+
+/** The throwaway email domains (service/throwaway.txt, npm run throwaway). */
+export const THROWAWAY = new Set(readFileSync(new URL('./throwaway.txt', import.meta.url), 'utf8').split('\n').filter((line) => line && !line.startsWith('#')));
+
+/** The day (YYYY-MM-DD) or month (YYYY-MM) a time falls in, in UTC: an allowance's period. */
+export const periodOf = (ms, period = 'day') => new Date(ms).toISOString().slice(0, period === 'month' ? 7 : 10);
+
+/** Something wrong with what somebody gave, in words for the box. */
+export class AccountError extends Error {}
+
+/** What the box says when an address cannot be used: one label each (door.js shows them). */
+export const EMAIL_SAYS = {
+  bad: 'That is not an email address.',
+  throwaway: 'Use your own email address.',
+  nowhere: 'That address cannot get email.',
+  often: 'Sent already. Wait a minute.',
+  many: 'Too many emails to that address today.',
+  full: 'No more sign-in emails today. Continue with Google.',
+  number: 'That number is not right.',
+  gone: 'That link has run out. Send another.'
+};
+
+const EMAIL = /^[^\s@"(),:;<>[\]\\]{1,64}@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+
+/**
+ * An email address as somebody typed it: { to, key }. `to` is where email goes (trimmed, small letters); `key` is the
+ * one account it belongs to, the same for a@gmail.com, A.@gmail.com and a+reels@gmail.com, so one inbox is one account
+ * (a "+word" is dropped from any address, and Gmail's dots too). Throws an AccountError for what is not an address,
+ * or is a throwaway one.
+ */
+export function emailOf(raw) {
+  const to = String(raw ?? '').trim().toLowerCase();
+  if (to.length > 254 || !EMAIL.test(to)) throw new AccountError(EMAIL_SAYS.bad);
+  let [name, domain] = to.split('@');
+  // the domain, or one it is part of (mail.throwaway.example)
+  const parts = domain.split('.');
+  for (let i = 0; i <= parts.length - 2; i++) if (THROWAWAY.has(parts.slice(i).join('.'))) throw new AccountError(EMAIL_SAYS.throwaway);
+  name = name.split('+')[0] || name;
+  if (domain === 'googlemail.com') domain = 'gmail.com';
+  if (domain === 'gmail.com') name = name.replace(/\./g, '');
+  return { to, key: `${name}@${domain}`, domain };
+}
+
+/**
+ * Whether email can reach `domain`: it names a mail server, or failing that is an address itself. Only a domain that
+ * is not there, or says it takes no mail, is refused: a slow or failed answer lets it through.
+ */
+export async function mailable(domain, { resolve = resolveMx, timeout = 3000 } = {}) {
+  try {
+    const servers = await Promise.race([resolve(domain), new Promise((_, no) => { setTimeout(() => no(Object.assign(new Error('slow'), { code: 'ETIMEOUT' })), timeout).unref?.(); })]);
+    return !(servers.length === 1 && servers[0].exchange === '' && servers[0].priority === 0);   // a "null MX": it takes no mail
+  } catch (err) {
+    return !['ENOTFOUND', 'ENODATA', 'ENONAME', 'NXDOMAIN'].includes(err.code);
+  }
+}
+
+/** The id of the account an address belongs to (its `key`, emailOf): a hash, so the id says nothing by itself. */
+export const accountIdOf = (key) => createHash('sha256').update(`pixelreel-account:${key}`).digest('base64url').slice(0, 32);
+
+const hashOf = (words) => createHash('sha256').update(words).digest('base64url');
+const sameHash = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/**
+ * The accounts, kept in `db`. An account is { email, plan, via, joined, made: { period, count } }: `made` counts the
+ * new reels made in the allowance's period (periodOf), which take() and giveBack() change, one at a time even when two
+ * ask at once (each read and written only if nobody wrote between).
+ */
+export class Accounts {
+  constructor({ db, now = () => Date.now() }) {
+    Object.assign(this, { db, now });
+  }
+
+  /** The account with id `id`, as { id, ...it }, or null (none, or closed). */
+  async find(id) {
+    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(id)) return null;
+    const found = await this.db.get(`accounts/${id}`);
+    return found && !found.data.closed ? { id, ...found.data } : null;
+  }
+
+  /** Signs in the owner of `email` (emailOf), by `via` ('google' or 'email'): their account, made if it is new ({ ..., new: true } then). */
+  async signIn(email, via) {
+    const id = accountIdOf(email.key), today = periodOf(this.now());
+    const fresh = { email: email.to, plan: FIRST_PLAN, via, joined: today, seen: today, made: { period: '', count: 0 } };
+    if (await this.db.create(`accounts/${id}`, fresh)) return { id, ...fresh, new: true };
+    // there already: kept as it is, but for the day it was last signed in to
+    for (let tries = 0; tries < 5; tries++) {
+      const found = await this.db.get(`accounts/${id}`);
+      if (!found) return this.signIn(email, via);
+      if (found.data.closed) {
+        // closed, and opened again: new, but with the reels it made this day or month still counted
+        const again = { ...fresh, made: found.data.made ?? fresh.made };
+        if (await this.db.put(`accounts/${id}`, again, { version: found.version })) return { id, ...again, new: true };
+        continue;
+      }
+      if (found.data.seen === today) return { id, ...found.data };
+      if (await this.db.put(`accounts/${id}`, { ...found.data, seen: today }, { version: found.version })) return { id, ...found.data, seen: today };
+    }
+    throw new Error('the account kept changing while it was signed in to');
+  }
+
+  async #change(id, change) {
+    for (let tries = 0; tries < 8; tries++) {
+      const found = await this.db.get(`accounts/${id}`);
+      if (!found) return null;
+      const next = change(found.data);
+      if (next === null) return false;
+      if (await this.db.put(`accounts/${id}`, next, { version: found.version })) return true;
+    }
+    throw new Error('the account kept changing while a reel was counted');
+  }
+
+  /** Counts one new reel against account `id`, if it has made fewer than `most` in this `period`: true if it may, false if not, null if there is no such account. */
+  take(id, { most, period }) {
+    const now = periodOf(this.now(), period);
+    return this.#change(id, (account) => {
+      const count = account.made?.period === now ? account.made.count : 0;
+      return count >= most ? null : { ...account, made: { period: now, count: count + 1 } };
+    });
+  }
+
+  /** Gives back one reel counted in this `period` (it was never made). */
+  giveBack(id, { period }) {
+    const now = periodOf(this.now(), period);
+    return this.#change(id, (account) => (account.made?.period === now && account.made.count > 0 ? { ...account, made: { period: now, count: account.made.count - 1 } } : null));
+  }
+
+  /**
+   * Closes account `id`: its email address, plan and days go at once. Only how many reels it made, and in which day or
+   * month, stays under its id (a hash of the address), so closing it and signing in again makes no new room.
+   */
+  async close(id) {
+    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(id)) return;
+    for (let tries = 0; tries < 5; tries++) {
+      const found = await this.db.get(`accounts/${id}`);
+      if (!found || found.data.closed) return;
+      if (await this.db.put(`accounts/${id}`, { closed: true, made: found.data.made ?? { period: '', count: 0 } }, { version: found.version })) return;
+    }
+    throw new Error('the account kept changing while it was closed');
+  }
+
+  /** How many new reels `account` (find's) has made in this `period`. */
+  made(account, { period }) {
+    return account.made?.period === periodOf(this.now(), period) ? account.made.count : 0;
+  }
+}
+
+/** `email`, sealed with `secret` so that only the service can read it or make one: for a sign-in link. */
+function seal(secret, email) {
+  const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', sealKey(secret), iv);
+  const sealed = Buffer.concat([cipher.update(email, 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), sealed]).toString('base64url');
+}
+
+/** The address seal() sealed, or null for anything else. */
+function unseal(secret, value) {
+  try {
+    const bytes = Buffer.from(String(value ?? ''), 'base64url');
+    if (bytes.length < 29) return null;
+    const decipher = createDecipheriv('aes-256-gcm', sealKey(secret), bytes.subarray(0, 12));
+    decipher.setAuthTag(bytes.subarray(12, 28));
+    return Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+const sealKey = (secret) => createHash('sha256').update(`sign-in links:${secret}`).digest();
+
+/**
+ * Sign-in links, each with a number to type instead, kept in `db` until used or for half an hour (SIGN_IN_MS): one at a
+ * time for each account, the newest. Only hashes of the link's code and the number are kept, under a hash of the
+ * address: the address itself is sealed in the link (with `secret`), or typed again with the number, so nothing
+ * asked for and never used leaves an address behind. Each address is sent no more than EMAILS_AN_HOUR in an hour and
+ * EMAILS_A_DAY in a day.
+ */
+export class SignIns {
+  constructor({ db, secret, now = () => Date.now() }) {
+    if (!secret || String(secret).length < 32) throw new Error('sign-in links need a secret of at least 32 letters (PIXELREEL_DOOR_SECRET)');
+    Object.assign(this, { db, secret: String(secret), now });
+  }
+
+  /**
+   * A new link for `email` (emailOf): { code, number }, the code for the link and the six-digit number for the email.
+   * Throws an AccountError when that address has been sent enough for now.
+   */
+  async ask(email) {
+    const id = accountIdOf(email.key), at = this.now(), doc = `signins/${id}`;
+    const found = await this.db.get(doc);
+    const sent = (found?.data.sent ?? []).filter((time) => time > at - 86_400_000);
+    if (sent.length && sent.at(-1) > at - EMAIL_GAP_MS) throw new AccountError(EMAIL_SAYS.often);
+    if (sent.filter((time) => time > at - 3_600_000).length >= EMAILS_AN_HOUR || sent.length >= EMAILS_A_DAY) throw new AccountError(EMAIL_SAYS.many);
+    const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const data = { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS, tries: 0, sent: [...sent, at] };
+    if (!(await this.db.put(doc, data, found ? { version: found.version } : {}))) throw new AccountError(EMAIL_SAYS.often);
+    return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number };
+  }
+
+  /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */
+  async unask(email) {
+    const doc = `signins/${accountIdOf(email.key)}`, found = await this.db.get(doc);
+    if (found) await this.db.put(doc, { ...found.data, sent: found.data.sent.slice(0, -1), link: '', number: '' }, { version: found.version });
+  }
+
+  /** The address a link's `code` was sent to, using the link up: or null if it is not one, or has run out. */
+  async byLink(code) {
+    const [id, secret, sealed, ...more] = String(code ?? '').split('.');
+    if (more.length || !/^[A-Za-z0-9_-]{32}$/.test(id ?? '') || !/^[A-Za-z0-9_-]{32}$/.test(secret ?? '')) return null;
+    const email = unseal(this.secret, sealed);
+    if (!email) return null;
+    const found = await this.db.get(`signins/${id}`);
+    if (!found || !found.data.link || !sameHash(found.data.link, hashOf(secret)) || found.data.until < this.now()) return null;
+    return (await this.#use(id, found)) ? email : null;
+  }
+
+  /** The same for the `number` in the email sent to `email` (emailOf), with NUMBER_TRIES tries in all: null if it is wrong. */
+  async byNumber(email, number) {
+    const id = accountIdOf(email.key), doc = `signins/${id}`;
+    const found = await this.db.get(doc);
+    if (!found?.data.number || found.data.until < this.now() || found.data.tries >= NUMBER_TRIES) return null;
+    if (!/^\d{6}$/.test(String(number ?? '').replace(/\s/g, '')) || !sameHash(found.data.number, hashOf(`${id}:${String(number).replace(/\s/g, '')}`))) {
+      await this.db.put(doc, { ...found.data, tries: found.data.tries + 1 }, { version: found.version });
+      return null;
+    }
+    return (await this.#use(id, found)) ? email.to : null;
+  }
+
+  /** Uses up the link of account `id` (its code and number both): true if this did, false if another got there first. */
+  #use(id, found) {
+    return this.db.put(`signins/${id}`, { ...found.data, link: '', number: '', until: 0 }, { version: found.version });
+  }
+}
+
+/** A signed value: `words` and the service's signature of them, which nobody without `secret` can make. */
+const signed = (secret, words) => `${words}.${createHmac('sha256', secret).update(words).digest('base64url')}`;
+
+/** The words a signed value (signed) holds, if `secret` signed them; else null. */
+export function unsigned(secret, value) {
+  const text = String(value ?? ''), at = text.lastIndexOf('.');
+  if (at < 1) return null;
+  const words = text.slice(0, at);
+  return sameHash(signed(secret, words), text) ? words : null;
+}
+
+/** Sessions: the cookie a signed-in browser holds, `v1.<account id>.<until>.<signature>`, which says whose it is and until when. */
+export class Sessions {
+  constructor({ secret, secure = true, now = () => Date.now() }) {
+    if (!secret || String(secret).length < 32) throw new Error('signing in needs a secret of at least 32 letters (PIXELREEL_DOOR_SECRET)');
+    Object.assign(this, { secret: String(secret), secure, now });
+  }
+
+  /** The Set-Cookie that signs a browser in to account `id`. */
+  cookie(id) {
+    const until = this.now() + SIGNED_IN_DAYS * 86_400_000;
+    return cookieLine(ACCOUNT_COOKIE, signed(this.secret, `v1.${id}.${until}`), { days: SIGNED_IN_DAYS, secure: this.secure });
+  }
+
+  /** The Set-Cookie that signs it out. */
+  out() {
+    return cookieLine(ACCOUNT_COOKIE, '', { days: 0, secure: this.secure });
+  }
+
+  /** The account id a request's cookie says it is signed in to, if its signature is good and it has not run out; else null. */
+  of(req) {
+    const words = unsigned(this.secret, cookiesOf(req)[ACCOUNT_COOKIE]);
+    const [v, id, until] = words?.split('.') ?? [];
+    return v === 'v1' && /^[A-Za-z0-9_-]{32}$/.test(id ?? '') && Number(until) > this.now() ? id : null;
+  }
+
+  /** `words` signed, for a cookie of the service's own that must not be changed (the state of a Google sign-in). */
+  sign(words) {
+    return signed(this.secret, words);
+  }
+
+  /** The words a value signed by sign() holds, or null. */
+  read(value) {
+    return unsigned(this.secret, value);
+  }
+}
+
+/** The cookies a request came with, by name. */
+export function cookiesOf(req) {
+  const found = {};
+  for (const part of String(req.headers?.cookie ?? '').split(';')) {
+    const at = part.indexOf('=');
+    if (at > 0) found[part.slice(0, at).trim()] = decodeURIComponent(part.slice(at + 1).trim());
+  }
+  return found;
+}
+
+/** A Set-Cookie line: only the site's own pages can read or send it (HttpOnly, SameSite=Lax), kept for `days` (0 takes it away). */
+export const cookieLine = (name, value, { days, secure = true, path = '/' }) => `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${Math.round(days * 86400)}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
+
+/**
+ * The day's emails, everyone's together (sign-in links, Message in a Bottle's, the day's summary), as Resend's free plan
+ * counts them: at most `perDay` (100) in a UTC day, of which other emails may take `others` (60), so that sign-in emails,
+ * which nobody can do without, always have the rest. take(kind) counts one ('sign-in' or 'other') and says if it may go.
+ * Each day's are kept in `db` (days/<day>: mails, otherMails), so a restart does not forget them.
+ */
+export class MailBudget {
+  constructor({ db = null, perDay = 100, others = 60, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { db, perDay, others, now, log });
+    this.days = new Map();
+  }
+
+  async #today() {
+    const day = periodOf(this.now());
+    if (!this.days.has(day)) {
+      this.days.clear();
+      this.days.set(day, (this.db ? this.db.get(`days/${day}`) : Promise.resolve(null)).then((found) => ({ mails: Number(found?.data.mails) || 0, otherMails: Number(found?.data.otherMails) || 0 })));
+    }
+    try {
+      return { day, counts: await this.days.get(day) };
+    } catch (err) {
+      this.days.delete(day);
+      throw err;
+    }
+  }
+
+  /** Counts one email of `kind`: true if it may be sent. */
+  async take(kind = 'other') {
+    const { day, counts } = await this.#today();
+    if (counts.mails >= this.perDay || (kind !== 'sign-in' && counts.otherMails >= this.others)) return false;
+    counts.mails++;
+    if (kind !== 'sign-in') counts.otherMails++;
+    await this.db?.add(`days/${day}`, kind === 'sign-in' ? { mails: 1 } : { mails: 1, otherMails: 1 }).catch((err) => this.log(`door: the day's emails could not be counted in the database: ${err.message}`));
+    return true;
+  }
+
+  /** `mail` (as message-in-a-bottle/mail's resend() makes) held to this budget as `kind`: past it, it throws, and nothing is sent. */
+  wrap(mail, kind = 'other') {
+    return async (message) => {
+      if (!(await this.take(kind))) throw new Error(`no more emails today (Resend's free ${this.perDay} a day${kind === 'sign-in' ? '' : `, ${this.others} of them for anything but sign-in links`})`);
+      return mail(message);
+    };
+  }
+}
+
+/** The sign-in email: the number to type, and the link. Plain words, no picture. */
+export function signInMail({ to, number, link }) {
+  return {
+    to,
+    subject: `Pixel Reel sign-in: ${number}`,
+    text: `Your Pixel Reel sign-in number is ${number}
+
+Or open this link:
+${link}
+
+It works once, for 30 minutes. If you did not ask to sign in, you can leave this email.
+
+Pixel Reel`
+  };
+}

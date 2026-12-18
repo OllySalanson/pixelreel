@@ -18,6 +18,7 @@
 // (centsOf), against the 13 cents a reel costs. At most so many are made in a day (perDay),
 // and one that fails or takes too long is no match.
 import Anthropic from '@anthropic-ai/sdk';
+import { DayCap } from './limits.mjs';
 
 /** Words that say what kind of question it is, or join it up, rather than what it is about. */
 const STOP = new Set(`a an the and or but nor so yet if then than as of to in on at by for from with about into onto upon over under
@@ -106,20 +107,18 @@ export function askOf(question, before) {
  * same as `question`: { same: its index, or -1 for none; cents } (what it cost). Null when no
  * check was made: none left today, or it failed, or took too long. Never throws.
  */
-export function createJudge({ client = new Anthropic({ timeout: 8000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 1000, now = () => Date.now(), log = () => {} } = {}) {
-  const used = { day: '', count: 0 };
+export function createJudge({ client = new Anthropic({ timeout: 8000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+  const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function judge(question, before) {
     if (!before.length) return null;
-    const day = new Date(now()).toISOString().slice(0, 10);
-    if (used.day !== day) Object.assign(used, { day, count: 0 });
-    if (used.count >= perDay) { log(`alike: no check made: ${perDay} today already`); return null; }
-    used.count += 1;
+    if (!cap.take()) { log(`alike: no check made: ${perDay} today already`); return null; }
     try {
       const response = await client.messages.create({
         model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER } },
         system: JUDGE, messages: [{ role: 'user', content: askOf(question, before) }]
       });
       const cents = centsOf(response.usage, model);
+      spend(cents);   // for the front door's money (money.mjs)
       const told = `${response.usage.input_tokens} tokens in, ${response.usage.output_tokens} out (${response.model}), ${cents} cents`;
       if (response.stop_reason !== 'end_turn') { log(`alike: no answer (${response.stop_reason}), ${told}`); return { same: -1, cents }; }
       const said = response.content.filter((block) => block.type === 'text').map((block) => block.text).join('');

@@ -1,0 +1,219 @@
+// Counts that outlast the service (service/tally.mjs): a restart goes on where the last copy left off.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after } from 'node:test';
+import { DayCap, RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { DiskStore } from '../service/store.mjs';
+import { DAY, dayStart, HOUR, Tally, UNSURE_SHARE } from '../service/tally.mjs';
+import { Door, doorSettings } from '../service/door.mjs';
+import { MemoryDb } from '../service/db.mjs';
+import { Money, penceOf } from '../service/money.mjs';
+
+const T = Date.parse('2026-12-18T09:00:00Z');
+const folders = [];
+after(() => Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true }))));
+const disk = async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'pixelreel-tally-'));
+  folders.push(folder);
+  return { folder, store: new DiskStore(folder) };
+};
+
+/** A store in memory that can be made to fail, or never answer. */
+class Shelf {
+  constructor() {
+    this.files = new Map();
+    this.fail = null;
+    this.hang = false;
+  }
+
+  async #ready() {
+    if (this.hang) await new Promise(() => {});
+    if (this.fail) throw this.fail;
+  }
+
+  async list(prefix) { await this.#ready(); return [...this.files.keys()].filter((key) => key.startsWith(`${prefix}/`)); }
+  async get(key) { await this.#ready(); return this.files.get(key) ?? null; }
+  async put(key, data) { await this.#ready(); this.files.set(key, Buffer.from(data)); }
+  async remove(key) { await this.#ready(); this.files.delete(key); }
+}
+
+/** A copy of the service as it starts: its tally, read. */
+async function start(store, now, more = {}) {
+  const logged = [], tally = new Tally({ store, now: () => now.at, log: (line) => logged.push(line), ...more });
+  await tally.load();
+  return { tally, logged };
+}
+
+describe('counts that outlast the service', () => {
+  it('a restart keeps the day\'s reels, each visitor\'s hour, the searches and every day\'s cap', async () => {
+    const { store } = await disk(), now = { at: T };
+    const first = await start(store, now);
+    const tries = new RateLimit({ perHour: 2, perDay: 3, tally: first.tally, name: 'tries', now: () => now.at });
+    assert.equal(tries.hit('203.0.113.7'), null);
+    assert.equal(tries.hit('203.0.113.7'), null);
+    assert.match(tries.hit('203.0.113.7'), /^That is 2 in the last hour from here/);
+    const searches = new SearchAllowance({ perDay: 5, counter: first.tally.counter('searches', DAY), now: () => now.at });
+    searches.spent(searches.take(2), 2);
+    const critic = new DayCap({ perDay: 2, counter: first.tally.counter('critic', DAY), now: () => now.at });
+    assert.ok(critic.take());
+    await first.tally.stop();
+
+    now.at += 10 * 60_000;   // the service starts again ten minutes later
+    const second = await start(store, now);
+    const again = new RateLimit({ perHour: 2, perDay: 3, tally: second.tally, name: 'tries', now: () => now.at });
+    assert.equal(again.made(), 2, 'the day\'s two reels, not nought');
+    assert.match(again.check('203.0.113.7'), /^That is 2 in the last hour from here\. Try again in 50 minutes\./, 'and the visitor\'s hour');
+    assert.equal(again.hit('198.51.100.4'), null);
+    assert.equal(again.hit('198.51.100.5'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.', 'the day\'s three, across the restart');
+    assert.equal(new SearchAllowance({ perDay: 5, counter: second.tally.counter('searches', DAY), now: () => now.at }).left(), 3);
+    const looks = new DayCap({ perDay: 2, counter: second.tally.counter('critic', DAY), now: () => now.at });
+    assert.ok(looks.take());
+    assert.ok(!looks.take(), 'the critic\'s two a day, across the restart');
+    await second.tally.stop();
+
+    now.at = dayStart(T) + DAY + HOUR;   // the next UTC day
+    const third = await start(store, now);
+    assert.ok(new DayCap({ perDay: 2, counter: third.tally.counter('critic', DAY), now: () => now.at }).take(), 'a new day begins at nought');
+    await third.tally.stop();
+  });
+
+  it('keeps the front door\'s counts for each connection across a restart', async () => {
+    const { store } = await disk(), now = { at: T };
+    const settings = doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: '1x00000000000000000000AA', PIXELREEL_TURNSTILE_SECRET: 'secret', PIXELREEL_DOOR_SECRET: 's'.repeat(40), PIXELREEL_DOOR_DB: 'memory', PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day' });
+    const doorOf = (tally) => new Door({ settings, db: new MemoryDb(), reels: null, baseUrl: 'https://reels.example', mail: async () => {}, robot: async () => ({ ok: true }), google: null, tally, now: () => now.at });
+    const first = await start(store, now);
+    const door = doorOf(first.tally);
+    door.connections.add('203.0.113.7');
+    door.connections.add('2001:db8:1:2::9');
+    await first.tally.stop();
+    now.at += 60_000;
+    const second = await start(store, now);
+    const again = doorOf(second.tally);
+    assert.equal(again.connections.count('203.0.113.7'), 1);
+    assert.equal(again.connections.count('2001:db8:1:2:abcd::1'), 1, 'a whole IPv6 /64 is one connection');
+    assert.equal(again.connections.count('198.51.100.4'), 0);
+    await second.tally.stop();
+  });
+
+  it('a restart keeps the day\'s money, which is in the database', async () => {
+    const db = new MemoryDb(), now = () => T;
+    await new Money({ stop: 100, db, now }).spend(30 / penceOf(1));
+    await new Promise((ok) => setImmediate(ok));
+    const sums = await new Money({ stop: 100, db, now }).sums();
+    assert.ok(Math.abs(sums.spent - 30) < 0.01);
+  });
+
+  it('never writes an address: only a number thousands share, the same in every copy', async () => {
+    const { folder, store } = await disk(), now = { at: T };
+    const first = await start(store, now);
+    new RateLimit({ perHour: 5, perDay: 30, tally: first.tally, name: 'tries', now: () => now.at }).hit('203.0.113.7');
+    await first.tally.stop();
+    const files = await readdir(join(folder, 'counts'));
+    assert.deepEqual(files.filter((file) => file !== 'key').length, 1);
+    const written = await readFile(join(folder, 'counts', files.find((file) => file !== 'key')), 'utf8');
+    assert.ok(!written.includes('203.0.113'), written);
+    const names = Object.keys(JSON.parse(written).counts['tries-hour']);
+    assert.equal(names.length, 1);
+    assert.match(names[0], /^[0-9a-f]{5}$/, 'twenty bits: about 4,000 IPv4 addresses to each');
+    const second = await start(store, now);
+    assert.equal(second.tally.nameOf('203.0.113.7'), names[0], 'the same number after a restart, so the hour still counts');
+    second.tally.close();
+  });
+
+  it('counts two copies running at once together, each in its own file', async () => {
+    const store = new Shelf(), now = { at: T };
+    const a = await start(store, now, { copy: 'copy-a', writeMs: 1 });
+    const b = await start(store, now, { copy: 'copy-b', writeMs: 1, lookMs: 5 });
+    const limitA = new RateLimit({ perHour: 50, perDay: 4, tally: a.tally, name: 'tries', now: () => now.at });
+    const limitB = new RateLimit({ perHour: 50, perDay: 4, tally: b.tally, name: 'tries', now: () => now.at });
+    limitA.hit('one');
+    limitA.hit('two');
+    await a.tally.flush();
+    await new Promise((ok) => setTimeout(ok, 40));   // b looks again
+    assert.equal(limitB.made(), 2, 'b sees what a made');
+    limitB.hit('three');
+    await b.tally.flush();
+    assert.deepEqual([...store.files.keys()].sort(), ['counts/copy-a.json', 'counts/copy-b.json', 'counts/key']);
+    a.tally.close();
+    b.tally.close();
+  });
+
+  it('takes a copy that has gone quiet into its own counts, and deletes its file', async () => {
+    const store = new Shelf(), now = { at: T };
+    const old = await start(store, now, { copy: 'old' });
+    new RateLimit({ perHour: 50, perDay: 30, tally: old.tally, name: 'tries', now: () => now.at }).hit('one');
+    await old.tally.stop();
+    now.at += 20 * 60_000;
+    const next = await start(store, now, { copy: 'next' });
+    assert.ok(!store.files.has('counts/old.json'), 'the quiet copy\'s file is gone');
+    assert.equal(new RateLimit({ perHour: 50, perDay: 30, tally: next.tally, name: 'tries', now: () => now.at }).made(), 1);
+    const third = await start(store, now, { copy: 'third' });
+    assert.equal(new RateLimit({ perHour: 50, perDay: 30, tally: third.tally, name: 'tries', now: () => now.at }).made(), 1, 'counted once, not twice');
+    next.tally.close();
+    third.tally.close();
+  });
+
+  it('lets a quarter of each day\'s allowance through while the store cannot be read, and reads it again', async () => {
+    const store = new Shelf(), now = { at: T };
+    const before = await start(store, now, { copy: 'before' });
+    const was = new RateLimit({ perHour: 50, perDay: 20, tally: before.tally, name: 'tries', now: () => now.at });
+    for (let i = 0; i < 6; i++) was.hit(`v${i}`);
+    await before.tally.stop();
+    store.fail = new Error('the bucket cannot be reached');
+    const { tally, logged } = await start(store, now, { copy: 'after', retryMs: 5 });
+    assert.equal(tally.sure, false);
+    assert.match(logged[0], /^counts: the counts so far could not be read, so each day's allowance lets through a quarter of itself until they are: the bucket cannot be reached/);
+    const tries = new RateLimit({ perHour: 50, perDay: 20, tally, name: 'tries', now: () => now.at });
+    const searches = new SearchAllowance({ perDay: 100, counter: tally.counter('searches', DAY), now: () => now.at });
+    assert.equal(tries.allowance(), Math.ceil(20 * UNSURE_SHARE));
+    assert.equal(searches.left(), 25);
+    for (let i = 0; i < 5; i++) assert.equal(tries.hit(`w${i}`), null, 'not every reel stopped');
+    assert.equal(tries.hit('w5'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.', 'but no more than a quarter');
+    store.fail = null;
+    await new Promise((ok) => setTimeout(ok, 40));   // read again
+    assert.equal(tally.sure, true);
+    assert.equal(tries.made(), 11, 'the six before and the five since');
+    assert.equal(tries.allowance(), 20);
+    tally.close();
+  });
+
+  it('starts within a few seconds even when the store never answers', async () => {
+    const store = new Shelf(), now = { at: T };
+    store.hang = true;
+    const began = Date.now(), { tally } = await start(store, now, { readMs: 30, retryMs: 60_000 });
+    assert.ok(Date.now() - began < 1000);
+    assert.equal(tally.sure, false);
+    tally.close();
+  });
+
+  it('says once that the counts cannot be written, and writes them when it can', async () => {
+    const store = new Shelf(), now = { at: T };
+    const { tally, logged } = await start(store, now, { copy: 'one', writeMs: 1, retryMs: 5 });
+    store.fail = new Error('full');
+    new RateLimit({ perHour: 50, perDay: 30, tally, name: 'tries', now: () => now.at }).hit('one');
+    await new Promise((ok) => setTimeout(ok, 30));
+    assert.equal(logged.filter((line) => line.startsWith('counts: could not be written')).length, 1);
+    store.fail = null;
+    await new Promise((ok) => setTimeout(ok, 30));
+    assert.ok(logged.includes('counts: written again'));
+    assert.equal(Object.values(JSON.parse(store.files.get('counts/one.json')).counts['tries-day']).flat().length, 1);
+    tally.close();
+  });
+
+  it('forgets what is older than a day, so a file never grows past one', async () => {
+    const store = new Shelf(), now = { at: T };
+    const { tally } = await start(store, now, { copy: 'one' });
+    const tries = new RateLimit({ perHour: 50, perDay: 30, tally, name: 'tries', now: () => now.at });
+    tries.hit('one');
+    now.at += DAY + 1;
+    tries.hit('two');
+    await tally.flush();
+    const counts = JSON.parse(store.files.get('counts/one.json')).counts;
+    assert.equal(Object.values(counts['tries-day']).flat().length, 1);
+    assert.equal(Object.values(counts['tries-hour']).flat().length, 1);
+    tally.close();
+  });
+});

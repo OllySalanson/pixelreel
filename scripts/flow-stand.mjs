@@ -38,6 +38,12 @@
 // PIXELREEL_FLOW_HEAR=1 has the box's microphone heard as live hears it where the browser cannot
 // (Brave, Firefox): by the real Whisper model (service/hear.mjs; faster-whisper must be installed
 // for PIXELREEL_PYTHON), so the wait for words said aloud can be timed.
+// PIXELREEL_FLOW_DOOR=1 has the front door on (service/door.mjs), as it is switched on: the robot check with Cloudflare's
+// published test keys (its script loaded from Cloudflare, and its siteverify asked, which with a test key passes, costs
+// nothing and needs no account; PIXELREEL_FLOW_DOOR_KEY=asks has it want a press first, =blocks never pass), accounts in
+// memory, each sign-in email written in the log, and Continue with Google answered by a stand-in on the next port up,
+// where any address may be typed. Its allowances are live's settings, PIXELREEL_REELS_WITHOUT_ACCOUNT (here 1/day unless
+// set), PIXELREEL_REELS_PLAN_FREE (3/day), PIXELREEL_REELS_PER_CONNECTION, PIXELREEL_FREE_POT and PIXELREEL_STOP.
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -175,7 +181,8 @@ const limits = {
 const alike = process.env.PIXELREEL_FLOW_ALIKE;
 const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
 const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
-const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing });
+const door = process.env.PIXELREEL_FLOW_DOOR === '1' ? await frontDoor() : null;
+const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, money: door?.money ?? null });
 // the things to try, made before the stand opens (about 20 seconds, for all of them) and without its waits, so that a press of one plays at once: by the
 // stand-in writer, as npm run ready makes live's on a Claude Code login (keptReady), never by the service itself
 const readied = process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1');
@@ -187,6 +194,45 @@ if (readied !== '0') {
   log(`${made} things to try are kept ready: a press of one plays at once`);
 }
 server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data})`));
-const stop = async () => { server.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
+const stop = async () => { server.close(); door?.google?.server?.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
+
+/** The front door, as it is switched on, with Cloudflare's test keys and stand-ins for the database, the email and Google (PIXELREEL_FLOW_DOOR=1). */
+async function frontDoor() {
+  const { AccountError, MailBudget } = await import('../service/accounts.mjs');
+  const { MemoryDb } = await import('../service/db.mjs');
+  const { Door, doorSettings } = await import('../service/door.mjs');
+  const { Money } = await import('../service/money.mjs');
+  const { TURNSTILE_TEST } = await import('../service/robot.mjs');
+  const { createServer } = await import('node:http');
+  const key = { asks: TURNSTILE_TEST.asks, blocks: TURNSTILE_TEST.blocks }[process.env.PIXELREEL_FLOW_DOOR_KEY] ?? TURNSTILE_TEST.passesUnseen;
+  const settings = doorSettings({
+    PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...process.env,
+    PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: key, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses,
+    PIXELREEL_DOOR_SECRET: 'the flow stand\'s own secret, of more than 32 letters', PIXELREEL_DOOR_DB: 'memory'
+  });
+  const db = new MemoryDb();
+  const money = settings.pot !== null || settings.stop !== null ? new Money({ stop: settings.stop, pot: settings.pot, db, log }) : null;
+  // Google, standing in: a page on the next port up that asks for any address, and sends it back as Google would
+  const googlePort = port + 1;
+  const google = {
+    start: (back) => ({ location: `http://localhost:${googlePort}/?back=${encodeURIComponent(back ?? '/#make')}`, cookie: 'pixelreel_google=stand; Path=/; HttpOnly; SameSite=Lax' }),
+    done: () => 'pixelreel_google=; Path=/; Max-Age=0',
+    finish: async (req, query) => {
+      if (!query.get('code')?.includes('@')) throw new AccountError('Google did not sign you in. Try again.');
+      return { email: query.get('code'), back: query.get('state') || '/#make' };
+    }
+  };
+  google.server = createServer((req, res) => {
+    const asked = new URL(req.url, `http://localhost:${googlePort}`);
+    const back = asked.searchParams.get('back') ?? '/#make';
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><title>Google (stand-in)</title><form action="${baseUrl}/account/google/back"><p>Google, standing in</p><input type="hidden" name="state" value="${back.replace(/"/g, '&quot;')}"><label>Google account <input name="code" type="email" required autofocus></label> <button>Continue</button></form>`);
+  }).listen(googlePort);
+  const made = new Door({
+    settings, db, money, reels, baseUrl, google, budget: new MailBudget({ db, log }), log,
+    mail: async (message) => { log(`door: the sign-in email to ${message.to}:\n${message.text}`); return { id: 'log' }; }
+  });
+  log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google stands in at http://localhost:${googlePort}`);
+  return made;
+}

@@ -1693,6 +1693,26 @@ dialog { color: var(--ink); }
 :root[data-font="opendyslexic"] .place .comfort-head h2 { min-width: calc(1.125rem * 5.4); }
 :root[data-font="opendyslexic"] .place .comfort-head h2 > span { font-size: min(1.4rem, 100cqi / 5.4); }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
+/* The free account panel, where the front door is on (door.js): Continue with Google, an email to send and the number from
+   it, as Your country's line to write in; once signed in, who, Sign out and Close account. Labels and buttons only. */
+.account .comfort-in { gap: 1.25rem; }
+.account-ways, .account-in { display: grid; gap: 1.25rem; }
+.account-ways[hidden], .account-in[hidden], .account-form[hidden], .account-check[hidden] { display: none; }
+.account-google { justify-self: stretch; text-align: center; }
+.account-form { display: grid; gap: 0.75rem; }
+.account-form label { font-weight: 700; font-size: 1.125rem; }
+.account-field { box-sizing: border-box; min-height: 2.75rem; margin: var(--u); width: calc(100% - 2 * var(--u)); padding: 0.4rem 0.75rem; font: 500 1.125rem/1.3 var(--font); letter-spacing: inherit; color: var(--ink); background: var(--paper); border: 0; border-radius: 0;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+.account-field:focus-visible { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
+.account-digits { width: calc(8ch + 1.5rem); font-variant-numeric: tabular-nums; letter-spacing: 0.2em; }
+.account-form .btn { justify-self: start; }
+.account-who { margin: 0; font-weight: 700; font-size: 1.125rem; overflow-wrap: anywhere; }
+.account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
+.account-says:empty { display: none; }
+/* Cloudflare's robot check, where it wants a press: under the box, or in the account panel, as wide as it is */
+.mynotes-check, .account-check { min-height: 4.1rem; }
+.mynotes-check[hidden] { display: none; }
 .pick { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); min-width: 0; }
 .pick legend { padding: 0; margin-bottom: 0.75rem; font-weight: 700; font-size: 1.25rem; }
 /* each row as wide as the panel: not two and a third alone under them, short of the edge (round P4 on a phone). Its choices
@@ -2109,7 +2129,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
    the screen's own highlight colours, and how far a reel has played in its highlight. */
 @media (forced-colors: active) {
   .btn, .top-menu, .top-place, .foot-comfort, .reel-big, .reel-full, .reel-keys button, .poster,
-  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input { border: 2px solid ButtonText; }
+  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field { border: 2px solid ButtonText; }
   .place-list button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }

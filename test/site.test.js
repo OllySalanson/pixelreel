@@ -4257,7 +4257,8 @@ describe('your country', () => {
       const code = readFileSync(root(`site/js/${file}`), 'utf8');
       const asks = code.match(/fetch\('\/try', \{ method: 'POST'[^\n]*/g) ?? [];
       assert.ok(asks.length, file);
-      for (const ask of asks) assert.match(ask, /headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\) \}/, file);
+      // and the front door's robot check, where it is on (door.js)
+      for (const ask of asks) assert.match(ask, /headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}/, file);
     }
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /fetch\(`\/r\/\$\{id\}\/play\.json\?seen=\$\{encodeURIComponent\(seen\)\}`, \{ cache: 'no-store', headers: placeHeaders\(\) \}\)/);
   });
@@ -4873,7 +4874,7 @@ describe('the head of Easier reading and of the menu', () => {
     assert.match(css, /\n\.comfort-head h2 \{ font-size: min\(2rem, 100cqi \/ 4\); \}/, 'and the other panels\' titles no bigger than the panel has room for, on a phone zoomed in');
     assert.match(css, /\n\.comfort-in \{[^}]*container-type: inline-size; \}/, 'that room the panel\'s own');
     assert.match(css, /\n {2}\.comfort \.pick \.f-opendyslexic \{ font-size: min\(1rem, \(100cqi - 2 \* var\(--u\) - 1\.5rem\) \/ 10\.4\); \}/, 'and "OpenDyslexic", one word in its own wide letters, as big as its card has room for');
-    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nfor \(const panel of \['comfort', 'place', 'menu'\]\) lineUnderHead\(document\.getElementById\(panel\)\);/);
+    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nfor \(const panel of \['comfort', 'place', 'menu', 'account'\]\) lineUnderHead\(document\.getElementById\(panel\)\);/, 'the free account panel too, where the front door is on');
   });
 
   it('keeps Done or Close on its row, the panel\'s name taking two lines first', () => {

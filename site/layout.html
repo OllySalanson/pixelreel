@@ -1,6 +1,6 @@
 <!-- The shell every page of the site shares. service/site.mjs fills in the {{names}}. -->
 <!doctype html>
-<html lang="en-GB"{{count}}{{opened}}>
+<html lang="en-GB"{{count}}{{opened}}{{door}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -206,7 +206,7 @@
       <a href="/yours">{{icon:book:3}}<span>Your reels</span></a>
       <a href="/app" data-not-app>{{icon:phone:3}}<span>Add to your phone</span></a>
       <button type="button" data-open="comfort"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
-      <button type="button" data-open="place" aria-haspopup="dialog">{{icon:world:3}}<span data-place-name>Your country</span></button>
+      <button type="button" data-open="place" aria-haspopup="dialog">{{icon:world:3}}<span data-place-name>Your country</span></button>{{doormenu}}
       <a href="/claude">{{icon:plug:3}}<span>Add to Claude</span></a>
     </nav>
   </div>
@@ -232,5 +232,5 @@
     </div>
   </div>
 </dialog>
-</body>
+{{doorpanel}}</body>
 </html>

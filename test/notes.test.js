@@ -137,11 +137,12 @@ describe('the box', () => {
     // too (429 { error: 'No more reels just now. ...', full: true, hour: true }), and no reel for now with `paused` (503
     // { error: PAUSED_SAYS, full: true, paused: true }): the remakes under a reel take it as the box does
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(answer\.error \|\| '[^']+'\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true \}\);\n\s+rememberMine\(mine, answer\);/);
+    // (and `signup`, where the front door asks somebody to make a free account first: door.mjs)
+    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(answer\.error \|\| '[^']+'\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
     assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else remakeSays\.textContent = /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour \}\)\);/);
-    assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true \}/);
+    assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, signUp: answer\.signup === true \}/);
     assert.match(notes, /if \(err\.full\) offerReady\(err\.message, err\);/);
     // and the home page's box, come to by any of the ways, says the line that fits
     assert.match(notes, /const READY_SAYS = \{ '#ready': FULL_SAYS, '#paused': PAUSED_SAYS, '#hour': HOUR_SAYS \};/);
@@ -414,7 +415,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n\s+const res = await fetch\('\/try', \{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\) \}, body: JSON\.stringify\(asked\) \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n(\s+\/\/[^\n]*\n)*\s+const \{ res, answer \} = await throughDoor\(\(headers\) => fetch\('\/try', \{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body: JSON\.stringify\(asked\) \}\), \{ check, kept: Boolean\(picked\(\)\) \}\);/);
   });
 
   it('hears what is said through the browser\'s own speech recognition, but not in Brave, where it never works', () => {
@@ -429,12 +430,17 @@ describe('the box', () => {
     const page = sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const make = sitePage('home', 'https://reels.example');
     const lookedIn = (script) => [...readFileSync(new URL(`../site/js/${script}`, import.meta.url), 'utf8').matchAll(/getElementById\('([a-z-]+)'\)/g)].map(([, id]) => id);
-    for (const id of lookedIn('watch.js')) assert.ok(page.includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
+    // the place for the robot check is there only where the front door is on (door.mjs)
+    const door = ['mynotes-check'], on = { sitekey: '1x00000000000000000000AA', google: false };
+    const doorPage = sitePage('reel', 'https://reels.example', { door: on, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
+    const doorMake = sitePage('home', 'https://reels.example', { door: on, values: { here: 'on' } });
+    for (const id of lookedIn('watch.js')) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
     // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty (and their arrow round), are the home page's own
     const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn', 'mynotes-try-says', 'mynotes-more', 'mynotes-more-on', 'mynotes-more-name'];   // and Ask more about, as beside a reel it asks more already
     for (const id of lookedIn('notes.js')) {
-      assert.ok(make.includes(` id="${id}"`), `notes.js: the home page has nothing called ${id}`);
-      if (!own.includes(id)) assert.ok(page.includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);
+      assert.ok((door.includes(id) ? doorMake : make).includes(` id="${id}"`), `notes.js: the home page has nothing called ${id}`);
+      if (!own.includes(id)) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);
+      if (door.includes(id)) assert.ok(!make.includes(` id="${id}"`) && !page.includes(` id="${id}"`), `${id} only where the front door is on`);
     }
     assert.match(page, /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" hidden>/, 'hidden until the script wakes it');
     assert.match(page, new RegExp(`maxlength="${NOTE_MAX}"`));

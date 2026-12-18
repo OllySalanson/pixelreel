@@ -80,9 +80,16 @@ const GOOGLE_SCRIPT = 'https://*.googletagmanager.com', GOOGLE_COUNTS = 'https:/
  * ID, from PIXELREEL_ANALYTICS): SITE_POLICY, and Google Analytics' script and where it sends.
  * Without one, SITE_POLICY itself.
  */
-export const sitePolicy = (counting = null) => (counting
-  ? SITE_POLICY.replace("script-src 'self'", `script-src 'self' ${GOOGLE_SCRIPT}`).replace("img-src 'self' data:", `img-src 'self' data: ${GOOGLE_COUNTS}`).replace("connect-src 'self'", `connect-src 'self' ${GOOGLE_COUNTS}`)
-  : SITE_POLICY);
+export const sitePolicy = (counting = null, door = null) => {
+  const policy = counting
+    ? SITE_POLICY.replace("script-src 'self'", `script-src 'self' ${GOOGLE_SCRIPT}`).replace("img-src 'self' data:", `img-src 'self' data: ${GOOGLE_COUNTS}`).replace("connect-src 'self'", `connect-src 'self' ${GOOGLE_COUNTS}`)
+    : SITE_POLICY;
+  // where the front door is on (door.mjs), Cloudflare's robot check too: its script, and the frame it may show a press in
+  return door ? policy.replace("script-src 'self'", `script-src 'self' ${CLOUDFLARE}`).replace("connect-src 'self'", `frame-src ${CLOUDFLARE}; connect-src 'self'`) : policy;
+};
+
+/** Where Cloudflare's robot check (Turnstile) comes from, and the frame it shows a press in. */
+const CLOUDFLARE = 'https://challenges.cloudflare.com';
 
 /** A Google Analytics measurement ID, such as G-MJV7K1QL78, or null for anything else. */
 export const measurementOf = (id) => (typeof id === 'string' && /^G-[A-Z0-9]{4,16}$/.test(id.trim()) ? id.trim() : null);
@@ -632,6 +639,71 @@ export function howStepsHtml(here = false) {
 const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete any time']];
 
 /**
+ * The free account panel (door.js), where the front door is on: Continue with Google (where it is offered), or an email
+ * with a link and a number; once signed in, who and Sign out. Labels and buttons only. `door` is Door.page (door.mjs).
+ */
+export function accountPanelHtml(door) {
+  return `<dialog class="comfort account" id="account" aria-labelledby="account-title">
+  <div class="comfort-in">
+    <div class="comfort-head">
+      <h2 id="account-title"><span>Free account</span></h2>
+      <button class="btn btn-paper btn-small" type="button" id="account-close">Close</button>
+    </div>
+    <p class="account-says" id="account-says" role="status"></p>
+    <div class="account-ways" id="account-ways">${door.google ? `
+      <a class="btn btn-gold account-google" id="account-google" href="/account/google">Continue with Google</a>` : ''}
+      <form class="account-form" id="account-email">
+        <label for="account-address">Email</label>
+        <input class="account-field" id="account-address" type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" required>
+        <div class="account-check" id="account-check" hidden></div>
+        <button class="btn btn-teal" type="submit">Send me a link</button>
+      </form>
+      <form class="account-form" id="account-number" hidden>
+        <label for="account-digits">Number from the email</label>
+        <input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <div class="account-buttons">
+          <button class="btn btn-teal" type="submit">Sign in</button>
+          <button class="btn btn-paper" type="button" id="account-other">Another email</button>
+        </div>
+      </form>
+      <button class="btn btn-gold" type="button" id="account-link" hidden>Sign in</button>
+    </div>
+    <div class="account-in" id="account-in" hidden>
+      <p class="account-who" id="account-who"></p>
+      <div class="account-buttons">
+        <button class="btn btn-paper" type="button" id="account-out">Sign out</button>
+        <button class="btn btn-paper" type="button" id="account-close-it">Close account</button>
+      </div>
+    </div>
+  </div>
+</dialog>`;
+}
+
+/**
+ * What the privacy page says that the front door changes (site/pages/privacy.md): off, exactly what it said before it,
+ * and on, the robot check, the accounts and the day's counting, in plain words. `door` is Door.page, or null.
+ */
+export function privacyDoor(door) {
+  if (!door) {
+    return {
+      nobody: '**Nothing that says who you are:** there are no accounts, so no names or email addresses.',
+      counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down.',
+      doorwho: '',
+      cookies: ''
+    };
+  }
+  return {
+    nobody: '**An account, only if you make one:** your email address, the day you joined, and how many\n  reels you made in the day or month. Close it any time, under Free account in the menu: the\n  address goes at once.',
+    counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
+    doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${door.google ? '- **[Google](https://policies.google.com/privacy)**, if you continue with Google, tells Pixel Reel\n  your email address and nothing else.\n' : ''}- **[Resend](https://resend.com/legal/privacy-policy)** sends the email to sign in, if you ask for\n  one. It sees your email address.\n`,
+    cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n'
+  };
+}
+
+/** The second promise where the front door may ask somebody to sign in (door.mjs): a first reel still needs none. */
+const NO_SIGN_UP_YET = 'No sign-up to start';
+
+/**
  * The box, as it stands before its script wakes it (site/js/notes.js): one box, as the chat boxes people know are. Its
  * name over it ("Make a reel" on the home page, "Ask more" beside a reel), then the box itself: what was given with it
  * (a link, a photo or a PDF, each one line with its X), the line to write in, which grows as it fills, and under them
@@ -658,7 +730,7 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
  * not at all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo, Maureen). Beside a reel only whoever
  * was sent it sees them (`mynotes-own`, as boot.js says).
  */
-export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '' } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name])}</button>`;
@@ -675,11 +747,12 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" hidden>
-  </form>${first ? `
+  </form>${door ? `
+  <div class="mynotes-check" id="mynotes-check" hidden></div>` : ''}${first ? `
   <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS} <span class="whole" id="mynotes-more-name"></span></span></label>` : ''}
   <p class="mynotes-says" id="mynotes-says" role="status"></p>
   <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know">
-    ${PROMISES.map(([icon, words]) => `<li>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${words}</span></li>`).join('\n    ')}
+    ${PROMISES.map(([icon, words]) => `<li>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${icon === 'person' && signUp ? NO_SIGN_UP_YET : words}</span></li>`).join('\n    ')}
   </ul>${first ? '' : `
   <div class="mynotes-again" id="watch-again"${again}>
     <button class="btn btn-teal" type="button" data-remake="simpler">Make a simpler one</button>
@@ -714,7 +787,7 @@ function art(kind, name, scale, values = {}) {
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
-  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on' });
   if (kind === 'peek') return peekHtml(name);
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -934,13 +1007,18 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
  * for a page that stands for many, such as a reel's. `video` ({ url, width, height }) names
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, door = null } = {}) {
   const { quietly, ...quiet } = QUIET[counting ? 'on' : 'off'];
   path ??= Object.keys(SITE_PAGES).find((p) => SITE_PAGES[p] === name) ?? '/';
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
-  const links = { url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
+  // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the menu's way to it;
+  // off, none of it is there, and every page is as it was to the letter
+  const doorValues = door && values.here === 'on'
+    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doormenu: `\n      <button type="button" data-open="account" aria-haspopup="dialog">${spriteSvg(ICONS.person, { scale: 3 })}<span>Free account</span></button>` }
+    : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '' };
+  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
@@ -964,7 +1042,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // and every plain page offers to be read out, in full (aloud.js shows the button where the browser has a voice)
   const watch = `\n<p class="doc-reel">${facts.reel ? `<button class="btn btn-reel" type="button" data-reel="${escapeHtml(facts.reel)}">Make a pixel reel about this</button>` : ''}<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button></p>`;
   const main = markdown
-    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators) })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
+    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators), ...privacyDoor(links.door ? door : null) })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links);
   const ahead = [
     ...siteModules().map((module) => `<link rel="modulepreload" href="${module}">`),
@@ -1066,11 +1144,12 @@ const endsItself = (title) => /[.?!…]["'”’)]?$/.test(String(title).trim())
 /** What a picture of a reel is, said for anyone who cannot see it: "Tea: a pixel reel. Press Play.", or "Why do cats purr? A pixel reel. Press Play." */
 export const reelPictureAlt = (title) => (endsItself(title) ? `${title} A pixel reel. Press Play.` : `${title}: a pixel reel. Press Play.`);
 
-export function watchPage(name, baseUrl, { listed = false, here = false, counting = null } = {}) {
+export function watchPage(name, baseUrl, { listed = false, here = false, counting = null, door = null } = {}) {
   const title = reelTitle(name), next = WATCH[(WATCH.indexOf(name) + 1) % WATCH.length];
   return sitePage('watch', baseUrl, {
     listed,
     counting,
+    door,
     path: `/watch/${name}`,
     title: `${title} - Pixel Reel`,
     description: `${endsItself(title) ? title : `${title}.`} A pixel reel: a short cartoon with a warm voice. Press Play, and our storyteller will read it to you.`,

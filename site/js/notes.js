@@ -10,6 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
+import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { placeHeaders } from './place.js';
 import { readerHere, readNarrator } from './voice.js';
@@ -464,6 +465,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const turn = document.getElementById('mynotes-turn'), turnSays = document.getElementById('mynotes-try-says');   // other things to try
   const paper = document.getElementById('mynotes-paper'), globe = document.getElementById('mynotes-link'), crossed = document.getElementById('mynotes-cross');
   const storage = deviceStorage();
+  // where the service has the front door on, a reel made here carries a robot check (door.js): fetched as somebody starts
+  // on the box, so it is ready by the press, and shown, under the box, only if Cloudflare wants a press of its own
+  const door = startDoor(), check = door?.check(document.getElementById('mynotes-check')) ?? null;
+  if (check) for (const started of ['input', 'change']) panel.addEventListener(started, () => check.warm());
+  // signed in after the box asked for it: what it said is done with, and Make it is there for the next press
+  addEventListener('pixelreel-account', (e) => { if (e.detail?.signedIn && Object.values(SIGN_UP_SAYS).includes(says.textContent)) says.textContent = ''; });
   const most = first ? TEXT_MAX : NOTE_MAX;
   const kept = keptAs(readNotes(storage, id), { first });   // what was left in it last time
   let link = kept.link;   // the link given, shown as one (linkLook)
@@ -833,9 +840,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     try {
       const data = clip ? await base64Of(clip.file) : null;
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
-      const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify(asked) });
-      const answer = await res.json().catch(() => ({}));
-      if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true });
+      // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
+      const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify(asked) }), { check, kept: Boolean(picked()) });
+      if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, signUp: answer.signup === true });
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
@@ -853,10 +860,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       location.assign(answer.watch);
     } catch (err) {
-      step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : 'full' } : {});
+      step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+      // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
+      if (err.signUp) door?.signUp();
       settle();
     }
   }

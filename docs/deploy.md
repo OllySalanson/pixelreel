@@ -73,6 +73,9 @@ has drawn for the picture bank are kept for good under `bank/drawn/` ([bank.md](
 few hundred bytes each, a name and a drawing, nothing of anybody's reel; and the home page's
 things to try are kept ready under `saved/` ([service.md](service.md#things-to-try-kept-ready)):
 eight reels made by `npm run ready -- make` on a developer machine, with the copy before each.
+Every cap's counts are kept under `counts/` ([service.md](service.md#counts-that-outlast-a-restart)):
+a small file for each copy of the service that ran in the last day, which the service deletes itself,
+and `counts/key`, which keys the numbers visitors are counted by and must stay.
 
 Until 13 Dec 2026 the bucket had a rule deleting objects under `reels/` 30 days old, and the
 service deleted them itself every hour. The service no longer does; the rule is taken away,
@@ -317,6 +320,55 @@ pixelreel-claude-key --data-file=-`) and a redeploy. The model and the caps have
 change them. What each reel took is in the logs: look for lines that start `try:`.
 
 To switch it off again: `--update-env-vars PIXELREEL_TRY=0`.
+
+### Switching on the front door
+
+The front door ([service.md](service.md#the-front-door)) is off, and nothing it needs has been made. In this order,
+each step changing nothing a visitor sees until the last:
+
+1. **Cloudflare Turnstile** (free): in the Cloudflare dashboard, Turnstile, add a widget named Pixel Reel for the
+   hostname `pixelreel.pro` (and any other address the site answers at), Managed mode, no pre-clearance. Never switch
+   on Bot Fight Mode: it would stop Claude's connector and the browser button. Keep its site key and secret key.
+2. **Firestore**: create the default database in Native mode in `europe-west1`, and let the service's account use it:
+
+   ```sh
+   gcloud firestore databases create --location europe-west1 --project pixelreel-515501
+   gcloud projects add-iam-policy-binding pixelreel-515501 \
+     --member serviceAccount:pixelreel-run@pixelreel-515501.iam.gserviceaccount.com --role roles/datastore.user
+   ```
+
+   Nothing there needs a rule that deletes by age: an account is deleted by closing it, a day's sums (`days/`) are a
+   few numbers, and a sign-in (`signins/<id>`) holds no address, only hashes and the day's sending times.
+3. **Google sign-in** (optional; without it there is email only): in Google Cloud, APIs and Services, the OAuth
+   consent screen (External, app name Pixel Reel, scopes `openid` and `email` only, the privacy page's address), then
+   an OAuth client of type Web application with the redirect URI `https://pixelreel.pro/account/google/back`. Keep its
+   client ID and secret.
+4. **Resend**: verify the sending domain (its DNS records) and choose the sign-in address, such as
+   `Pixel Reel <signin@pixelreel.pro>`. The key is Message in a Bottle's `PIXELREEL_RESEND_KEY`, already a secret
+   where it is set; sign-in emails come first on its free 100 a day.
+5. **Secrets**, each from a file so that it is never typed or shown (as above): `pixelreel-turnstile-secret`,
+   `pixelreel-google-secret`, and `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
+   links (`openssl rand -base64 36 | tr -d '\n' > <file>`), each with `roles/secretmanager.secretAccessor` for the
+   service's account.
+6. **The privacy page's reel**: `reels/site-privacy` says there are no accounts. Before switching on, reword it to the
+   page's new words (`privacyDoor` in `service/site.mjs`) and record it again (`npm run voices site-privacy`), and the
+   same for "No sign-up" where it is said of the whole service (`site/pages/how.html`, `reels/site-how-here`,
+   `reels/site-how-more`, `site/pages/press.html`, `site/pages/app.html`); the home page's own promise already says
+   "No sign-up to start" while the door is on.
+7. **Switch it on**, with the amounts decided:
+
+   ```sh
+   gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+     --update-env-vars PIXELREEL_DOOR=1,PIXELREEL_TURNSTILE_SITEKEY=<site key>,PIXELREEL_FIRESTORE_PROJECT=pixelreel-515501,PIXELREEL_GOOGLE_CLIENT_ID=<client id>,PIXELREEL_SIGN_IN_FROM='Pixel Reel <signin@pixelreel.pro>',PIXELREEL_FREE_POT=<pounds>,PIXELREEL_STOP=<pounds> \
+     --update-secrets PIXELREEL_TURNSTILE_SECRET=pixelreel-turnstile-secret:latest,PIXELREEL_GOOGLE_SECRET=pixelreel-google-secret:latest,PIXELREEL_DOOR_SECRET=pixelreel-door-secret:latest
+   ```
+
+   Add `PIXELREEL_REELS_WITHOUT_ACCOUNT`, `PIXELREEL_REELS_PLAN_FREE` (`3/day`, `40/month`) and
+   `PIXELREEL_REELS_PER_CONNECTION` (5 unless set) once their numbers are chosen; unset, nobody has an allowance of
+   their own, as today. The log says at the start what is on (`the front door is on: ...`), or what is missing.
+   Then make a reel on the website from a phone and a computer, sign in both ways, and check `npm run live-check`.
+
+To switch it off again: `--update-env-vars PIXELREEL_DOOR=0`. Accounts and sums stay in Firestore for when it is on.
 
 ### Another writer: Muse Ember, through OpenRouter
 

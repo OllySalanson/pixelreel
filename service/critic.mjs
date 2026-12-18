@@ -12,11 +12,13 @@ import { pictureProblems } from '../src/pictures.js';
 import { ReelError } from '../src/reel.js';
 import { SPOTS } from '../src/stage.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
+import { centsOf } from './costs.mjs';
 import { drawScenes } from './frames.mjs';
 import { laidOut } from './layout.mjs';
 import { formatGuide } from './mcp.mjs';
 import { spokenWords } from './pacing.mjs';
 import { replyJson } from './try.mjs';
+import { DayCap } from './limits.mjs';
 
 /** The smallest a label is drawn at, and roughly how wide a letter of it is, in picture pixels. */
 const LABEL_SIZE = 10, LETTER = 0.48;
@@ -159,14 +161,11 @@ export async function handedPictures(raw, reply, filled) {
  * bank.mjs, which may be async), so the critic may move a stage to one of its places, or swap
  * a thing of the wrong kind for its picture of the right one, or a plain card (handedPictures).
  */
-export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, now = () => Date.now(), log = () => {} } = {}) {
-  const used = { day: '', count: 0 };
+export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+  const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function look(raw, { id = '' } = {}) {
-    const day = new Date(now()).toISOString().slice(0, 10);
-    if (used.day !== day) Object.assign(used, { day, count: 0 });
     const checks = freeChecks(raw);
-    if (used.count >= perDay) { log(`critic: ${id} not looked at: ${perDay} looks today already`); return { raw, faults: checks }; }
-    used.count++;
+    if (!cap.take()) { log(`critic: ${id} not looked at: ${perDay} looks today already`); return { raw, faults: checks }; }
     try {
       // one frame a scene, near the end of its line, at its own size: Claude Haiku looking once found as much as
       // looking twice at twice the size, for a fraction of Claude Sonnet's price (the effort lab, 15 Dec 2026)
@@ -185,6 +184,7 @@ export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRet
         // third of the critic's looks came between five minutes and an hour after the one before (its log, 22 Nov to 16 Dec 2026)
         const response = await client.messages.create({ model, max_tokens: 12000, output_config: { effort }, system: keptToHand(CRITIC, AN_HOUR), messages });
         took = addedUsage(took, response.usage); answered = response.model;
+        spend(centsOf(response.usage, model), { reel: id || null });   // what each look cost, for the front door's money (money.mjs)
         const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
         const reply = replyJson(text);
         if (round === 1) faults = Array.isArray(reply.faults) ? reply.faults.filter((f) => typeof f === 'string') : [];

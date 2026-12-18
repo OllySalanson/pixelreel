@@ -1905,6 +1905,88 @@ On the stand, `PIXELREEL_FLOW_ALIKE=words` keeps typed questions, with a stand-i
 questions the same when they have the same key words, and `PIXELREEL_FLOW_ALIKE=claude` asks
 Claude Haiku, as live (with `ANTHROPIC_API_KEY`).
 
+## The front door
+
+What stands between a visitor and a new reel the website pays for (`service/door.mjs`), behind one switch:
+`PIXELREEL_DOOR=1`, off unless set, and off too (the log says why) unless everything it needs is set. Off, the website is
+as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, which does nothing on a page without
+`data-door`. Saved reels, the things to try, reel pages and videos never meet it. In order:
+
+1. **A robot check** on Make it (and on every other press that makes a new reel: Make a simpler one, Watch this one
+   instead): Cloudflare's Turnstile, unseen unless Cloudflare wants a press (`site/js/door.js`, `RobotCheck`), sent as
+   `x-reel-check` and checked with Cloudflare's siteverify before anything is spent (`service/robot.mjs`). A token is taken
+   once; a bad or missing one is a 403 that costs nothing, and the page fetches a fresh token and tries once more. Never
+   Bot Fight Mode: it would stop Claude's connector and the browser button too.
+2. **Who is asking:** a free account, or nobody in particular. Accounts have no passwords: Continue with Google
+   (`service/google.mjs`, the server's own sign-in with PKCE, asking Google for the email address only), or an emailed
+   link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
+   it is spent; the link only shows a Sign in button, so a mail scanner opening it signs nobody in). Throwaway addresses
+   are refused (`service/throwaway.txt`, a public domain list, remade by `npm run throwaway`), and so is an address whose
+   domain takes no email. A signed-in visitor holds a signed cookie for 180 days; Sign out clears it, Close account
+   deletes the address at once and keeps only the period's count under the account's id, a hash of the address, so
+   closing and signing in again makes no new room.
+3. **Their allowance,** each a setting of so many new reels a day or a month (`3/day`, `40/month`):
+   `PIXELREEL_REELS_WITHOUT_ACCOUNT` for somebody without an account, `PIXELREEL_REELS_PLAN_FREE` for a free account, and
+   `PIXELREEL_REELS_PLAN_<NAME>` for any other plan, as the account's record carries its plan. Unset, as live is, there is
+   no allowance of its own, and the hour's and the day's limits that were there before still hold
+   ([Limits](#limits)). Without an account a reel is counted on the device (a cookie listing the day's or month's reels,
+   from which one that failed through no doing of theirs drops out) and on the internet connection for that UTC day only
+   (an IPv4 address or an IPv6 /64), `PIXELREEL_REELS_PER_CONNECTION` of them (5: a household's devices and one more, or
+   a few in a school or an office before they are asked to sign in). Past either, somebody without an account is asked
+   to sign in, never turned away. A signed-in visitor's hour is counted for their account, not their connection.
+4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
+   out of (past it they are asked to sign in), and `PIXELREEL_STOP`, pounds a day that nothing passes (past it the box
+   says the day's reels are made; kept reels still play), with the owner emailed at three quarters and at the stop.
+   Each new reel holds the most it could cost while it is made (`HOLD`), so reels made at once cannot pass the stop
+   between them, and every call that is paid for is counted as it is made: the writer, its searches, Speechify's
+   letters, the critic, the fact check, the matcher, the picker, the drawer and the judge of alike questions. Claude's
+   connector and a kept reel read in another voice hold and count what they cost too.
+
+The account record (Firestore's default database, europe-west1, `accounts/<id>`) is the email address, the plan
+(`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
+emails are `days/<YYYY-MM-DD>`. Sign-in emails go through Resend and come first on its free 100 a day: other email
+may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails and make 20 accounts a day.
+
+When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
+as somebody without one; the day's money that cannot be read is counted from nought against a quarter of the stop and
+the pot, read again every 30 seconds, and what could not be added is added once it can; Cloudflare out of reach asks
+the visitor to try again in a moment.
+
+The privacy page says what is new (Cloudflare, Google, Resend, the accounts, the counting on the device) only while it
+is on (`privacyDoor` in `service/site.mjs`). The words are labels and buttons only, and none of them differs between
+British and American spelling. `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
+Cloudflare's test keys, a stand-in Google and the sign-in emails in its log, for walking it in a browser.
+
+**Claude's connector and the browser button keep their own doors.** The connector (`/mcp`) is Claude's: Claude writes
+its reels, so only their voice and pictures are paid for (about a third of a website reel), each caller may make 10 an
+hour, everyone on Claude 60 an hour between them, and the service 300 a day, now inside the day's stop; that is enough.
+The browser button (`extension/`) cannot run the robot check, and its extension's address is a header any script can
+write, so its reels are counted as those of somebody without an account: by connection, against the free pot and the
+stop.
+
+`node scripts/door-attack.mjs` runs the real service with stand-ins for Cloudflare, Google, the writer (1p a reel) and
+email, and attacks it (1 a day without an account, 3 a day with one, 5 a connection, a £2 pot and a £10 stop):
+
+| Attack | Tried | Reels written | Emails sent | Spent | At most |
+|---|---:|---:|---:|---:|---|
+| No robot check: 200 requests with no token | 200 | 0 | 0 | 0p | nothing |
+| A forged or made-up token: 200 requests | 200 | 0 | 0 | 0p | nothing |
+| One solved token sent 50 times, at once | 50 | 1 | 0 | 1p | one reel, 8p at the very most |
+| Many devices on one connection (fresh cookies each, every check solved): 50 | 50 | 5 | 0 | 5p | 5 reels, 40p at the very most |
+| One device clearing its cookies on one connection: 50 | 50 | 5 | 0 | 5p | 5 reels, 40p at the very most |
+| Many connections (a botnet, every check solved): 1,000 connections, 3 each | 3000 | 193 | 0 | £1.93 | the free pot: £2.00, and what reels under way held then |
+| The service started again halfway: 25 from one connection (every check solved), a restart, 25 more | 50 | 5 | 0 | 5p | 5 reels: the connection's day, kept across the restart |
+| The browser button's address forged by a script: 100 from one connection | 100 | 5 | 0 | 5p | 5 reels, inside the free pot |
+| Throwaway email addresses: 100 sign-ups, every check solved | 100 | 0 | 0 | 0p | no email sent, no account |
+| Sign-up emails without a robot check: 100 | 100 | 0 | 0 | 0p | no email sent |
+| A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 20 | 0p | 20 emails (a connection's day), nothing spent: Resend's free plan |
+| A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 100 | 0p | 100 emails (Resend's free day), nothing spent; other email waits |
+| Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 300 | 100 | £3.00 | the safety stop: £10.00 (alarm at £7.50) |
+| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 993 | 0 | £9.93 | the safety stop: £10.00, and what reels under way held then |
+
+A reel holds 8p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left out, to
+show what the door holds by itself; it still applies.
+
 ## Limits
 
 So a reel stays short enough to watch, and nobody (or no runaway agent) can use the service up:
@@ -1937,8 +2019,31 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
 - With 20 reels waiting for Peter, or 60 for Speechify, it asks people to try again in a few
   minutes. Videos, and the reels the service makes for itself, keep nobody out
   ([A rush of visitors](#a-rush-of-visitors)).
+- Every one of these counts, and every day's cap on what costs money (the searches, the critic, the fact check, the
+  matcher, the picker, the drawer, the judge, the front door's counts for each connection), outlasts a restart
+  ([Counts that outlast a restart](#counts-that-outlast-a-restart)).
 
 The local tools (`npm run voices`, `page`, `video`) have no such limits.
+
+### Counts that outlast a restart
+
+The service starts afresh many times a day (on a deploy, and whenever it has been idle: 26 times in 15 hours on
+17 Dec 2026), and until 18 Dec 2026 every cap counted in memory began each day again at every start. Now every cap
+counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
+
+- Each copy of the service writes only its own file, `counts/<copy>.json`, two seconds after a change, and when it
+  stops. No two copies write the same file, so none can undo another's counts. A starting copy reads them all before
+  it answers anybody (at most five seconds): one still running is counted beside its own and read again every minute;
+  one quiet for 15 minutes is taken into its own counts and its file deleted, so there are seldom more than two.
+- A visitor's address is never written. What is written is a number of 20 bits it falls in with about 4,000 other IPv4
+  addresses, keyed with `counts/key` so that nobody can aim an address at somebody else's number: what is written
+  cannot say whose it was, and the privacy page's "never written down" holds. Anything older than a day is dropped.
+- While the counts cannot be read, each day's allowance lets through a quarter of itself, and the read is tried again
+  every 30 seconds: fail safe, but never every reel stopped. A write that fails is said once and tried again.
+
+The front door's accounts and the day's money are in Firestore ([The front door](#the-front-door)), which outlasts a
+restart by itself. `test/tally.test.js` restarts the counts, and a real service started twice on one folder turns away
+the third reel of a day of two after the restart, where before it made it.
 
 ## A rush of visitors
 
@@ -1993,6 +2098,9 @@ and Speechify's accounts allow. What a bigger machine costs is in
 
 - The reel as it was sent (with its pictures timed to the voice), its recordings and its video. Nothing else: no
   accounts, no names, no addresses.
+- Every cap's counts, under `counts/` ([Counts that outlast a restart](#counts-that-outlast-a-restart)): times, each
+  under a number thousands of addresses share, never an address, and nothing older than a day. Where the front door is
+  on, a free account's record and the day's sums in Firestore ([The front door](#the-front-door)).
 - Each reel has a random 22-character id, so only people with its link can watch it.
 - A reel is kept until whoever made it deletes it: with `delete_reel` in Claude, or under Your
   reels on the website (`DELETE /r/<id>` with its key). Nothing deletes reels by time. Until
