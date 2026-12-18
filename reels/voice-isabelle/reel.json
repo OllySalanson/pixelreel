@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Isabelle, one of the narrators",
+  "scenes": [
+    {
+      "title": "Isabelle",
+      "caption": "Hello. I'm Isabelle.",
+      "say": "Hello. I'm Isabelle. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "ISABELLE",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

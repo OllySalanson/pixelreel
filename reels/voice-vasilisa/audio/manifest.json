@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "vasilisa",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Vasilisa. I can read your pixel reel to you, if you like.",
+      "file": "19f96f1092fc7439.mp3",
+      "seconds": 4.71
+    }
+  ]
+}

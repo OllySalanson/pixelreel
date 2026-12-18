@@ -52,6 +52,12 @@ export const videosAtOnce = (cores = availableParallelism()) => Math.min(2, Math
 /** How long reels are lined up for this machine's voice once Speechify could not read one, in ms, as Peter reads them all while it cannot. */
 const AWAY_MS = 60_000;
 
+/**
+ * How long a kept reel read afresh for somebody who chose no voice may take to its first line, in seconds, before they are
+ * given it in the voice it has: less than a new reel's first scene takes, and some ten times what Speechify takes for a line.
+ */
+export const SPARE_WAIT = 10;
+
 /** How long a video may go without another two seconds of it being drawn, in ms, before it is given up as stuck. */
 const VIDEO_PATIENCE = 5 * 60_000;
 
@@ -100,6 +106,10 @@ const cutNote = (note) => (typeof note === 'string' && note.length > NOTE_MAX ? 
 
 /** What a reel's status says when its voice could not be recorded, or its video made: the waiting page then says so. */
 const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
+/** What a reading of a kept reel says when it gave way to the copy as it was kept (adopt(), `spare`): there is nothing more to do. */
+const GIVEN = Symbol('given');
+/** What a reel's status says once its voice is recorded: nothing of the recording is left in it. */
+const VOICE_DONE = { state: 'ready', drawing: undefined, reread: undefined, spare: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
 const VIDEO_FAILED = { video: 'failed', videoPart: undefined, videoAsked: undefined };
 
 /** A recording the recorder made and named itself (scripts/voices.mjs), which it will know again by its name. */
@@ -129,9 +139,10 @@ export const isId = (id) => typeof id === 'string' && ID.test(id);
  *
  * A reel Speechify cannot read (no key, its allowance used up, no answer) is read by Peter
  * instead, every line of it, so a reel is never left silent: it resolves to { peter: true } then,
- * and { characters } with what Speechify billed otherwise.
+ * and { characters } with what Speechify billed otherwise. With `spare`, whoever waits has another recording to be given,
+ * so Peter reads nothing: it resolves to { unread: true }.
  */
-export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null } = {}) => {
+export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false } = {}) => {
   const { main, SpeechifyError } = await import('../scripts/voices.mjs');
   const run = (choices) => main([dir, ...choices], { log, onClip: (clip, { done, of }) => onLine(done, of, clip), ...(speaker ? { speaker } : {}) });
   const lang = language ? ['--lang', language] : [];
@@ -140,6 +151,10 @@ export const recordWith = (speaker = null) => async (dir, log, onLine, { languag
     return await run(['--engine', 'speechify', '--voice', voice.voice]);
   } catch (err) {
     if (!(err instanceof SpeechifyError)) throw err;
+    if (spare) {
+      log(`Speechify could not read it (${err.message}), so it is given as it was`);
+      return { unread: true };
+    }
     log(`Speechify could not read it (${err.message}), so Peter reads it`);
     await run(['--engine', 'pocket', ...lang]);
     return { peter: true };
@@ -178,7 +193,43 @@ export const NARRATORS = {
   kim: { engine: 'speechify', voice: 'kim', accent: 'Australian' },
   mihika: { engine: 'speechify', voice: 'mihika', accent: 'Indian' },
   rohit: { engine: 'speechify', voice: 'rohit', accent: 'Indian' },
-  elijah: { engine: 'speechify', voice: 'elijah', accent: 'Nigerian' }
+  elijah: { engine: 'speechify', voice: 'elijah', accent: 'Nigerian' },
+  // and English read by voices born to other languages, in their own accent (18 Dec 2026; docs/service.md, "Speechify's voices"):
+  // each is asked for English (SPEECHIFY_LANGUAGE in scripts/voices.mjs), or it reads numbers in its own language
+  isabelle: { engine: 'speechify', voice: 'isabelle-agent', accent: 'French' },
+  augustin: { engine: 'speechify', voice: 'augustin-agent', accent: 'French' },
+  katharina: { engine: 'speechify', voice: 'katharina-agent', accent: 'German' },
+  benedikt: { engine: 'speechify', voice: 'benedikt-agent', accent: 'German' },
+  ines: { engine: 'speechify', voice: 'iness', accent: 'Spanish' },
+  unai: { engine: 'speechify', voice: 'unai', accent: 'Spanish' },
+  gabi: { engine: 'speechify', voice: 'gabi-agent', accent: 'Mexican' },
+  fidel: { engine: 'speechify', voice: 'fidel-agent', accent: 'Mexican' },
+  rosanna: { engine: 'speechify', voice: 'rosanna', accent: 'Italian' },
+  salvatore: { engine: 'speechify', voice: 'salvatore', accent: 'Italian' },
+  leticia: { engine: 'speechify', voice: 'leticia-agent', accent: 'Brazilian' },
+  thiago: { engine: 'speechify', voice: 'thiago', accent: 'Brazilian' },
+  madalena: { engine: 'speechify', voice: 'madalena', accent: 'Portuguese' },
+  gaspar: { engine: 'speechify', voice: 'gaspar', accent: 'Portuguese' },
+  merel: { engine: 'speechify', voice: 'merel', accent: 'Dutch' },
+  wout: { engine: 'speechify', voice: 'wout', accent: 'Dutch' },
+  iga: { engine: 'speechify', voice: 'iga', accent: 'Polish' },
+  kajetan: { engine: 'speechify', voice: 'kajetan', accent: 'Polish' },
+  ebba: { engine: 'speechify', voice: 'ebba', accent: 'Swedish' },
+  arvid: { engine: 'speechify', voice: 'arvid', accent: 'Swedish' },
+  vasilisa: { engine: 'speechify', voice: 'vasilisa', accent: 'Russian' },
+  vladimir: { engine: 'speechify', voice: 'tikhon', accent: 'Russian' },
+  aseel: { engine: 'speechify', voice: 'aseel', accent: 'Arabic' },
+  ismail: { engine: 'speechify', voice: 'ismail', accent: 'Arabic' },
+  zeynep: { engine: 'speechify', voice: 'zeynep', accent: 'Turkish' },
+  mustafa: { engine: 'speechify', voice: 'mustafa', accent: 'Turkish' },
+  tsumugi: { engine: 'speechify', voice: 'tsumugi', accent: 'Japanese' },
+  saku: { engine: 'speechify', voice: 'saku', accent: 'Japanese' },
+  yunseul: { engine: 'speechify', voice: 'yun-seul', accent: 'Korean' },
+  doyun: { engine: 'speechify', voice: 'do-yun', accent: 'Korean' },
+  thoa: { engine: 'speechify', voice: 'thoa', accent: 'Vietnamese' },
+  trinh: { engine: 'speechify', voice: 'trinh', accent: 'Vietnamese' },
+  mayumi: { engine: 'speechify', voice: 'mayumi', accent: 'Filipino' },
+  bayani: { engine: 'speechify', voice: 'bayani', accent: 'Filipino' }
 };
 
 /** `narrators` (first names, Peter's among them) by their accent: [[accent, names]], each accent where its first narrator stands. */
@@ -576,8 +627,10 @@ export class Reels {
    * With `reader` (a narrator's first name, or 'peter') it is the copy's scenes read afresh by them: nothing is written or
    * drawn, and the critic, who looked at its pictures when it was made, is not asked again, so it costs its reading alone.
    * It waits its turn to be recorded as any reel does. Throws a BusyError if too many reels are waiting for that reader.
+   * With `spare`, the asker never chose that reader, so is not kept waiting for them: where they cannot read it, or have
+   * read nothing in SPARE_WAIT, the copy is given as it is kept (asKept()).
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null } = {}) {
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false } = {}) {
     if (reader && this.full(reader)) throw new BusyError();
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
@@ -602,6 +655,7 @@ export class Reels {
     else if (!reader && this.videoAfterVoice) status.video = 'queued';   // kept before its video was made (Saved.later): this one has its own
     if (who !== 'peter') status.narrator = who;   // so that the reel after it is read by them too
     if (reader) status.reread = true;
+    if (reader && spare) status.spare = from;
     if (notes) await this.put(id, NOTES, JSON.stringify(notes.map(cutNote)));
     if (made) status.made = madeOf(made);
     const noted = this.noted(status, raw, { how: 'a kept copy', topic: of?.topic ?? null, kept });
@@ -1128,6 +1182,27 @@ export class Reels {
     return [...this.active].find((job) => job.id === id) ?? null;
   }
 
+  /** True if `narrator` (by first name) could begin to read a reel over Speechify this moment: nobody is waiting, and Speechify is not known to be failing. */
+  freeNow(narrator) {
+    return this.slotOf({ kind: 'voice', narrator }) === 'away' && this.busy('away') < this.atOnce.away && !this.queue.some((job) => job.kind === 'voice' && this.slotOf(job) === 'away');
+  }
+
+  /**
+   * Gives reel `id`, being read afresh for somebody who never chose that reader (adopt()), the recording of the copy it was
+   * made from, kept at `from`, with its pictures as they are timed to that: it is ready then. False if that copy has gone.
+   */
+  async asKept(id, from) {
+    const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1)).filter((name) => name === 'reel.json' || name === 'video.mp4' || name.startsWith('audio/'));
+    const files = await Promise.all(there.map(async (name) => [name, await this.store.get(`${from}/${name}`)]));
+    const manifest = files.find(([name]) => name === 'audio/manifest.json')?.[1];
+    if (!manifest || !files.every(([, bytes]) => bytes) || !there.includes('reel.json')) return false;
+    for (const [name, bytes] of files) await this.put(id, name, bytes);
+    const who = readerOf(JSON.parse(manifest)), filmed = there.includes('video.mp4');
+    await this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: filmed ? 'ready' : this.videoAfterVoice ? 'queued' : 'none' });
+    if (!filmed && this.videoAfterVoice) this.enqueue({ id, kind: 'video' });
+    return true;
+  }
+
   /**
    * True if too many reels are waiting for `narrator` (by first name) to read one more: `maxQueue` for each read at once.
    * Only visitors' reels count. A video makes a file of what plays already, and the service's own reels wait behind
@@ -1314,7 +1389,7 @@ export class Reels {
         let progress = Promise.resolve();
         const inTurn = (work, what) => (progress = progress.then(work).catch((err) => this.log(`${id}: could not ${what}: ${err.stack ?? err}`)));
         const sofar = [...((await this.manifest(id))?.clips ?? [])];   // a change to an earlier reel starts with the lines it kept
-        let spoken = 0, first = true;
+        let spoken = 0, first = true, given = false;   // `given`: whoever waits has the copy as it was kept, so nothing more of this reading goes in
         // the pictures the bank lacked are drawn while Peter records (drawMissing)
         const drawn = this.drawMissing(id, status.drawing, inTurn);
         // and then the critic looks at the pictures, still while Peter records: pictures only, so the recording stands (critic.mjs)
@@ -1325,7 +1400,11 @@ export class Reels {
             return written ? { written, looked: await this.critic(written, { id }) } : null;
           }).catch(() => null)
           : null;
+        let begun;
+        const beginning = new Promise((ok) => { begun = ok; });   // its first line
         const onLine = (done, of, clip = null) => {
+          if (given) return;
+          begun();
           inTurn(async () => {
             if (!(await this.status(id))) return;   // deleted meanwhile: nothing of it is put back
             if (clip?.file && clip.seconds > 0) {
@@ -1343,7 +1422,19 @@ export class Reels {
         const read = async (heard) => {
           try {
             const reader = (await this.status(id))?.narrator ?? null;   // Peter, once Speechify could not read a line of it
-            const recorded = await this.record(dir, (line) => this.log(`${id}: ${line}`), heard, { language: status.language ?? null, voice: NARRATORS[reader] ?? null });
+            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), heard, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}) });
+            const late = {}, wait = status.spare ? Promise.race([beginning, this.wait(SPARE_WAIT * 1000).then(() => late)]) : null;
+            const recorded = wait && (await Promise.race([recording, wait])) === late ? { unread: true, late: true } : await recording;
+            if (recorded?.unread) {   // nobody chose this reader, so nobody waits for Peter instead: it is given as it was kept
+              given = true;
+              await progress;
+              if (recorded.late) this.log(`${id}: ${languageName(reader)} had read nothing in ${SPARE_WAIT}s, so it is given as it was kept`);
+              else this.noAway = this.now() + AWAY_MS;
+              const kept = !(await this.status(id)) || (await this.asKept(id, status.spare));
+              if (recorded.late) await recording.catch(() => {});   // it writes in this job's folder until it is done
+              if (!kept) throw new Error(`the copy kept at ${status.spare} has gone`);
+              return GIVEN;
+            }
             if (recorded?.peter) {   // Speechify could not read it: Peter did, and will the next until it can
               this.noAway = this.now() + AWAY_MS;
               await this.update(id, { narrator: undefined });
@@ -1376,7 +1467,7 @@ export class Reels {
             }
             await writeFile(join(dir, 'reel.json'), JSON.stringify(facts?.raw ?? whole));
             await read(heard);
-          } else await read(onLine);
+          } else if ((await read(onLine)) === GIVEN) return;   // a kept reel read afresh for somebody who chose nobody, given as it was kept
           this.giveWay(job);   // the voice is free for the next reel: this one waits only for its critic, and perhaps the fact check
           if (!(await this.status(id))) return;   // deleted while it was recording
           await keepVoice();
@@ -1423,7 +1514,7 @@ export class Reels {
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);
           // and its video straight after, for whoever wants to send it as a file, or paste its link where a video is shown
           const video = this.videoAfterVoice && ['none', 'failed', undefined].includes((await this.status(id))?.video);
-          await this.update(id, { state: 'ready', seconds, drawing: undefined, reread: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined, ...(video ? { video: 'queued' } : {}) });
+          await this.update(id, { ...VOICE_DONE, seconds, ...(video ? { video: 'queued' } : {}) });
           if (video) this.enqueue({ id, kind: 'video' });
         } catch (err) {
           if (this.removed.has(id)) return;   // deleted under it: there is nothing left to say failed

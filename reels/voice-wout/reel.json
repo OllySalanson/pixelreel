@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Wout, one of the narrators",
+  "scenes": [
+    {
+      "title": "Wout",
+      "caption": "Hello. I'm Wout.",
+      "say": "Hello. I'm Wout. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "WOUT",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

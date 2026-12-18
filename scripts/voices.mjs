@@ -210,10 +210,16 @@ export class SpeechifyError extends Error {
 export const SPEECHIFY_SPEECH = 'https://api.sws.speechify.com/v1/audio/speech';
 
 /**
- * The language asked of a voice whose own is not English. Left out, a Speechify voice reads numbers in its own:
- * asked plainly, its Filipino and Mexican voices read "45 minutes" in Tagalog and in Spanish (measured 18 Dec 2026).
+ * The language asked of a voice whose own is not English, by Speechify's name for the voice. Left out, a Speechify voice
+ * reads numbers in its own: asked plainly, its Filipino and Mexican voices read "45 minutes" in Tagalog and in Spanish
+ * (measured 18 Dec 2026). Asked for English, each still reads in its own accent, if a milder one.
  */
-const SPEECHIFY_LANGUAGE = { mihika: 'en-IN' };
+export const SPEECHIFY_LANGUAGE = {
+  mihika: 'en-IN',
+  ...Object.fromEntries(['isabelle-agent', 'augustin-agent', 'katharina-agent', 'benedikt-agent', 'iness', 'unai', 'gabi-agent', 'fidel-agent',
+    'rosanna', 'salvatore', 'leticia-agent', 'thiago', 'madalena', 'gaspar', 'merel', 'wout', 'iga', 'kajetan', 'ebba', 'arvid', 'vasilisa',
+    'tikhon', 'aseel', 'ismail', 'zeynep', 'mustafa', 'tsumugi', 'saku', 'yun-seul', 'do-yun', 'thoa', 'trinh', 'mayumi', 'bayani'].map((voice) => [voice, 'en']))
+};
 
 /** How long one line may take Speechify, in ms, before it is given up on: it takes about a second. */
 const SPEECHIFY_PATIENCE = 30_000;

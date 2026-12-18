@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Bayani, one of the narrators",
+  "scenes": [
+    {
+      "title": "Bayani",
+      "caption": "Hello. I'm Bayani.",
+      "say": "Hello. I'm Bayani. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "BAYANI",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

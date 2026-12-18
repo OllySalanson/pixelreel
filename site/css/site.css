@@ -847,11 +847,13 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 /* the same choice from the home page's box, in a panel (voicePanelHtml): a line for each, its name to choose, gold once
    chosen, and beside it a button to hear them, so a phone shows most of them at once */
 .voicing-list { display: grid; gap: calc(var(--u) * 4); max-width: none; margin: 0; padding: var(--u); list-style: none; }
-/* past one accent, a button for each over them all, so the first screen shows there are others: it goes to that accent's voices */
-.voicing-accents { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11ch), 1fr)); gap: calc(var(--u) * 4); padding: var(--u); }
-.voicing-accents .btn { width: auto; margin: 0; padding-inline: 0.5rem; font-size: 1rem; }
-.voicing-accent { margin: 1.25rem 0 0.5rem; font-size: 1.25rem; font-weight: 800; line-height: 1.25; scroll-margin-top: -1.25rem; }
-.voicing-accent:focus { outline: none; }   /* only there for the keyboard to go on from */
+/* past one accent, a button for each over them all, so the first screen shows every one of them: gold while its voices are
+   under them, and ticked where the chosen one is. Each as wide as its word, filling its row, so some twenty take a phone a
+   third of its screen, and some voices show under them */
+.voicing-accents { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 4); margin-bottom: 1.25rem; padding: var(--u); }
+.voicing-accents .btn { flex: 1 1 auto; width: auto; margin: 0; padding-inline: 0.6rem; font-size: 1rem; }
+.voicing-accents [aria-pressed="true"] { --bg: var(--gold); --lip: var(--gold-lip); }
+.voicing-accents [data-mine]::after { content: '\2713'; content: '\2713' / ''; }
 .voicing-one { display: flex; align-items: stretch; gap: calc(var(--u) * 4); margin: 0; }
 .voicing-one label { position: relative; display: grid; flex: 1 1 0; min-width: 0; cursor: pointer; }
 .voicing-one input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

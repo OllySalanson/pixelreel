@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "iga",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Iga. I can read your pixel reel to you, if you like.",
+      "file": "ff4f0aba0572c2d2.mp3",
+      "seconds": 4.38
+    }
+  ]
+}

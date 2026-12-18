@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "saku",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Saku. I can read your pixel reel to you, if you like.",
+      "file": "4626df5d8986b9db.mp3",
+      "seconds": 4.38
+    }
+  ]
+}

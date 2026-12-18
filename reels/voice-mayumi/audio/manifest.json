@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "mayumi",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Mayumi. I can read your pixel reel to you, if you like.",
+      "file": "82fe7ef3bda3e9ed.mp3",
+      "seconds": 4.73
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "thiago",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Thiago. I can read your pixel reel to you, if you like.",
+      "file": "67c56efee306aeb1.mp3",
+      "seconds": 4.04
+    }
+  ]
+}

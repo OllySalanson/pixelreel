@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "merel",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Merel. I can read your pixel reel to you, if you like.",
+      "file": "641807ccb6f4616c.mp3",
+      "seconds": 4.73
+    }
+  ]
+}

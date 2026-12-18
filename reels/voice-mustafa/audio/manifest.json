@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "mustafa",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Mustafa. I can read your pixel reel to you, if you like.",
+      "file": "14d69cf848cab632.mp3",
+      "seconds": 4.4
+    }
+  ]
+}

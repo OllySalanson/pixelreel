@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Doyun, one of the narrators",
+  "scenes": [
+    {
+      "title": "Doyun",
+      "caption": "Hello. I'm Doyun.",
+      "say": "Hello. I'm Doyun. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "DOYUN",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

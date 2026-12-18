@@ -1,16 +1,18 @@
-// Who reads the reels someone makes: the usual narrator (Peter, or Imogen where Speechify's
-// voices read), unless they choose another, where the service offers any: from the key in the home
-// page's box, which says who reads and opens a panel (voicePanelHtml in service/site.mjs), or on the
-// cards of How it works (narratorsHtml there), the usual one first in both. This is the one owner of
+// Who reads the reels someone makes: whoever they chose, where the service offers any, or else the voice from nearest their
+// home (nearer.js), or the usual narrator (Peter, or Imogen where Speechify's voices read). It is chosen from the key in the home
+// page's box, which says who reads and opens a panel (voicePanelHtml in service/site.mjs), or on How it works (narratorsHtml
+// there): in both, a button for each accent, and the voices of the one that is pressed. This is the one owner of
 // the choice: each page has one of the two, with the same names, and both are woken here.
 // The choice is kept on this device only. The make-one box asks for it (maker.js, notes.js).
 // The top half touches no page, so Node can test it.
+import { nearerHome } from './nearer.js';
+import { currentPlace, PLACE } from './place.js';
 import { hush } from './player.js';
 
 /** Where the choice is kept, in the browser's own storage. */
 export const VOICE = 'pixelreel-voice';
 
-/** The narrator kept in `storage` (the browser's localStorage, or anything like it), by first name ('peter' for Peter), or null for the usual one. */
+/** The narrator kept in `storage` (the browser's localStorage, or anything like it), by first name ('peter' for Peter), or null where nobody was chosen. */
 export function readNarrator(storage) {
   try {
     const { narrator } = JSON.parse(storage.getItem(VOICE) ?? '{}');
@@ -20,11 +22,10 @@ export function readNarrator(storage) {
   }
 }
 
-/** Keeps the choice of narrator: a first name, or null (or the `usual` one's) to go back to the usual narrator. */
-export function keepNarrator(storage, narrator, usual = 'peter') {
+/** Keeps the choice of narrator, a first name: the usual one's too, as who reads to somebody who chose nobody depends on where they are. */
+export function keepNarrator(storage, narrator) {
   try {
-    if (narrator && narrator !== usual) storage.setItem(VOICE, JSON.stringify({ narrator }));
-    else storage.removeItem(VOICE);
+    storage.setItem(VOICE, JSON.stringify({ narrator }));
   } catch {
     // nowhere to keep it (private browsing, say): it still lasts until the page is closed
   }
@@ -34,54 +35,69 @@ export function keepNarrator(storage, narrator, usual = 'peter') {
 export const narratorName = (narrator) => narrator[0].toUpperCase() + narrator.slice(1);
 
 let chosen = null;   // the narrator chosen on this page, once it has been looked up
-let usualHere = null;   // who reads unless another is chosen, where this page offers any
+let unchosen = null;   // who reads where nobody is chosen, where this page offers any
 
-/** The narrator chosen on this device, as a name to write ("Anna"), or null for the usual one: only ever one this page offers. */
+/** The narrator chosen on this device, as a name to write ("Anna"), or null where nobody is: only ever one this page offers. */
 export const chosenNarrator = () => (chosen ? narratorName(chosen) : null);
 
-/** Who reads the reels made here now, by first name, the usual narrator included, or null where the page offers nobody to choose. */
-export const readerHere = () => chosen ?? usualHere;
+/** Who reads the reels made here now, by first name, chosen or not, or null where the page offers nobody to choose. */
+export const readerHere = () => chosen ?? unchosen;
 
 export function startVoice() {
   const group = document.getElementById('voices');
   if (!group) return;   // nobody but Peter is offered here
-  // the cards on How it works say who was chosen in a line under them; the home page, on the key of its box
-  const says = document.getElementById('voices-said'), shown = document.querySelector('[data-reader]'), picks = [...group.querySelectorAll('input[name="narrator"]')];
-  const usual = usualHere = group.dataset.usual || 'peter';   // who reads unless another is chosen: the first of them
+  // How it works says who was chosen in a line under the voices; the home page, on the key of its box
+  const says = document.getElementById('voices-said'), shown = document.querySelector('[data-reader]'), picks = [...group.querySelectorAll('input[type="radio"]')];
+  const usual = group.dataset.usual || 'peter', offered = picks.map((pick) => pick.value);   // who reads unless somebody nearer does, or another is chosen
+  const accents = [...group.querySelectorAll('[data-accent]')], voicesOf = (accent) => document.getElementById(accent.dataset.accent);
+  /** Puts one accent's voices in sight, under the buttons, and no others. */
+  const open = (accent) => {
+    for (const one of accents) {
+      one.setAttribute('aria-pressed', String(one === accent));
+      voicesOf(one).hidden = one !== accent;
+    }
+  };
   // said once it changes, not every time the page opens: written on each visit, a screen reader read it out before
   // anything else, before the visitor knew who Peter was (round 139, Lee). The page comes with Peter's
   const say = () => {
-    const name = narratorName(chosen ?? usual), words = `${name} will read the reels you make.`;
+    const name = narratorName(readerHere()), words = `${name} will read the reels you make.`;
     if (says && says.textContent !== words) says.textContent = words;
     if (shown && shown.textContent !== name) shown.textContent = name;
+    for (const pick of picks) pick.checked = pick.value === readerHere();   // each accent's are a set of their own (pickHtml), and only one is chosen
+    for (const accent of accents) accent.toggleAttribute('data-mine', Boolean(voicesOf(accent).querySelector('input:checked')));   // ticked, whichever is in sight
   };
+  const toMine = () => { if (accents.length) open(accents.find((accent) => 'mine' in accent.dataset) ?? accents[0]); };
   const look = () => {
     const kept = readNarrator(localStorage);
-    // a narrator chosen before who is no longer offered is let go, and so is the usual one: the usual one reads
-    chosen = kept !== usual && picks.some((pick) => pick.value === kept) ? kept : null;
-    for (const pick of picks) pick.checked = pick.value === (chosen ?? usual);
+    unchosen = nearerHome(currentPlace(), offered) ?? usual;
+    // a narrator chosen before who is no longer offered is let go
+    chosen = offered.includes(kept) ? kept : null;
     say();
+    toMine();
   };
   look();
   group.addEventListener('change', (e) => {
-    if (e.target.name !== 'narrator') return;
-    chosen = e.target.value === usual ? null : e.target.value;
-    keepNarrator(localStorage, chosen, usual);
+    if (!picks.includes(e.target)) return;
+    chosen = e.target.value;
+    keepNarrator(localStorage, chosen);
     say();
     dispatchEvent(new Event('voice'));   // the make-one box writes its words for Claude again
   });
+  addEventListener('place', look);   // another country was chosen in the bar
   // chosen on the other page that offers it, in another tab or before coming back to this one: both always say the same
-  addEventListener('storage', (e) => { if (e.key === VOICE || e.key === null) look(); });
+  addEventListener('storage', (e) => { if (e.key === VOICE || e.key === null || e.key === PLACE) look(); });
   addEventListener('pageshow', (e) => { if (e.persisted) look(); });
+  for (const accent of accents) accent.addEventListener('click', () => {
+    open(accent);
+    voicesOf(accent).scrollIntoView({ block: 'nearest' });   // on a small screen, or in big letters, they are under the fold
+  });
 
   const panel = document.getElementById('voicing');
   if (!panel) return;
-  for (const opener of document.querySelectorAll('[data-open="voicing"]')) opener.addEventListener('click', () => { panel.showModal(); panel.scrollTop = 0; });
-  // an accent's button goes to its voices, and the keyboard with it
-  for (const button of panel.querySelectorAll('[data-accent]')) button.addEventListener('click', () => {
-    const accent = document.getElementById(button.dataset.accent);
-    accent.scrollIntoView({ block: 'start' });
-    accent.focus({ preventScroll: true });
+  for (const opener of document.querySelectorAll('[data-open="voicing"]')) opener.addEventListener('click', () => {
+    toMine();
+    panel.showModal();
+    panel.scrollTop = 0;
   });
   panel.addEventListener('click', (e) => { if (e.target === panel) panel.close(); });   // a press on the dimmed page beside it
   panel.addEventListener('close', () => hush());   // nobody goes on saying hello to a closed panel

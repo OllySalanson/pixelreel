@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Tsumugi, one of the narrators",
+  "scenes": [
+    {
+      "title": "Tsumugi",
+      "caption": "Hello. I'm Tsumugi.",
+      "say": "Hello. I'm Tsumugi. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "TSUMUGI",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

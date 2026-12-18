@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
 import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
-import { SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
 import { staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } from '../site/js/landscape.js';
@@ -34,6 +34,8 @@ import { sheetOf } from '../site/js/sheet.js';
 import { leadIn, sceneAt, wholeClock } from '../site/js/shots.js';
 import { keptSays } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
+import { NEARER, nearerHome } from '../site/js/nearer.js';
+import { isPlace } from '../site/js/place.js';
 import { keepNarrator, narratorName, readNarrator, VOICE } from '../site/js/voice.js';
 import { parseReelJson } from '../src/format.js';
 import { createKit } from '../src/kit.js';
@@ -2649,7 +2651,7 @@ describe('who reads', () => {
   });
 
   it('offers a card for Peter and for each narrator the service has, each to hear and to choose, Peter chosen', () => {
-    const cards = [...how.matchAll(/<li class="voice">\s*<p class="voice-name">(\w+)<\/p>\s*<p class="voice-kind">([^<]+)<\/p>\s*<button class="btn btn-teal btn-small" type="button" data-hear="([a-z-]+)">Hear (\w+)<\/button>\s*<label class="voice-pick"><input type="radio" name="narrator" value="([a-z]+)"( checked)?>/g)];
+    const cards = [...how.matchAll(/<li class="voice">\s*<p class="voice-name">(\w+)<\/p>\s*<p class="voice-kind">([^<]+)<\/p>\s*<button class="btn btn-teal btn-small" type="button" data-hear="([a-z-]+)">Hear (\w+)<\/button>\s*<label class="voice-pick"><input type="radio" name="narrator-british" value="([a-z]+)"( checked)?>/g)];
     assert.deepEqual(cards.map(([, name]) => name), ['Peter', 'Anna', 'Vera', 'Stuart', 'Charles', 'Paul']);
     assert.deepEqual(cards.map(([, , , , , value]) => value), ['peter', ...others]);
     assert.deepEqual(cards.filter(([, , , , , , checked]) => checked).map(([, name]) => name), ['Peter'], 'Peter reads unless someone chooses otherwise');
@@ -2665,7 +2667,8 @@ describe('who reads', () => {
   it('has a hello recorded in their own voice for every narrator it knows', () => {
     for (const [narrator, { hello }] of Object.entries(NARRATORS)) {
       const { voice } = JSON.parse(readFileSync(root(`reels/${hello}/audio/manifest.json`), 'utf8'));
-      assert.ok(voice.startsWith(narrator), `${hello} is read by ${voice}, not ${narrator}`);
+      // the voice the service records them in (a Speechify name may not be theirs: Vladimir is its tikhon), Peter's as he is
+      assert.ok(VOICES[narrator] ? voice === VOICES[narrator].voice : voice.startsWith(narrator), `${hello} is read by ${voice}, not ${narrator}`);
       const first = parseReelJson(readFileSync(root(`reels/${hello}/reel.json`), 'utf8')).scenes[0];
       assert.match(first.say, new RegExp(`^Hello\\. I'm ${narratorName(narrator)}\\.`), `${hello} starts with their name`);
     }
@@ -2692,12 +2695,12 @@ describe('who reads', () => {
 
   it('puts Imogen first, chosen, where Speechify\'s voices read, and Peter last', () => {
     const imogen = narratorsHtml(['imogen', 'benjamin', 'wren'], 'imogen');
-    assert.deepEqual([...imogen.matchAll(/name="narrator" value="([a-z]+)"( checked)?/g)].map(([, name, on]) => `${name}${on ? '*' : ''}`), ['imogen*', 'benjamin', 'wren', 'peter']);
+    assert.deepEqual([...imogen.matchAll(/name="narrator-british" value="([a-z]+)"( checked)?/g)].map(([, name, on]) => `${name}${on ? '*' : ''}`), ['imogen*', 'benjamin', 'wren', 'peter']);
     assert.match(imogen, /id="voices" data-usual="imogen"/);
     assert.match(imogen, /data-hear="voice-imogen">Hear Imogen</);
     const how = sitePage('how', 'https://reels.example', { narrators: ['imogen', 'benjamin', 'wren'], usual: 'imogen' });
     assert.match(how, /<p>Yes\. Imogen reads it unless you choose Benjamin, Wren or Peter\. Pixel Reel cannot copy anybody else's voice\.<\/p>/);
-    assert.match(how, /<p class="lead">Peter can read your pixel reel, if you would rather hear him than Imogen\. He is warm\./);
+    assert.match(how, /<p class="lead">Peter can read your pixel reel, if you would rather hear him\. He is warm\./);
     assert.match(narratorsHtml(['anna']), /id="voices" data-usual="peter"/, 'Peter is first where he is the usual narrator');
     for (const narrator of SPEECHIFY_NARRATORS) {
       assert.ok(NARRATORS[narrator], `the site knows ${narrator}`);
@@ -2711,10 +2714,10 @@ describe('who reads', () => {
     const home = sitePage('home', 'https://reels.example', { ...offered, values: { here: 'on' } });
     assert.match(home, /<button class="mynotes-key mynotes-voice" id="mynotes-voice" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice"><svg[^]*?<\/svg><span class="sr-only">Read by <\/span><span data-reader>Imogen<\/span><\/button><\/div>\s*<form class="mynotes-add"/, 'beside the box\'s name, over the box');
     const panel = /<dialog class="comfort voicing"[^]*?<\/dialog>/.exec(home)[0];
-    assert.deepEqual([...panel.matchAll(/name="narrator" value="([a-z]+)"( checked)?/g)].map(([, name, on]) => `${name}${on ? '*' : ''}`), ['imogen*', 'hugh', 'wren', 'peter']);
+    assert.deepEqual([...panel.matchAll(/name="narrator-british" value="([a-z]+)"( checked)?/g)].map(([, name, on]) => `${name}${on ? '*' : ''}`), ['imogen*', 'hugh', 'wren', 'peter']);
     assert.deepEqual([...panel.matchAll(/data-hear="([a-z-]+)"/g)].map(([, hello]) => hello), ['voice-imogen', 'voice-hugh', 'voice-wren', 'site-peter']);
     assert.doesNotMatch(panel, /<p/, 'names and buttons, no sentences');
-    assert.doesNotMatch(panel, /data-accent|<h3/, 'and no accents to go to where there is only one');
+    assert.doesNotMatch(panel, /data-accent/, 'and no accents to go to where there is only one');
     // one choice, woken by one script: a page has the panel or the cards, under the same names, never both
     const cards = sitePage('how', 'https://reels.example', { ...offered, values: { here: 'on' } });
     for (const page of [home, cards]) assert.equal(page.match(/id="voices"/g).length, 1);
@@ -2729,22 +2732,40 @@ describe('who reads', () => {
     assert.deepEqual(noteRequest('abc', ['Why?']), { next: 'abc', notes: ['Why?'] });
   });
 
-  it('puts each accent\'s voices together in the panel, with a button for each accent over them all', () => {
+  it('has a button for each accent, in the panel and on How it works, and one accent\'s voices in sight under them', () => {
     const offered = { narrators: SPEECHIFY_NARRATORS, usual: 'imogen' };
-    const home = sitePage('home', 'https://reels.example', { ...offered, values: { here: 'on' } });
-    const panel = /<dialog class="comfort voicing"[^]*?<\/dialog>/.exec(home)[0];
-    const accents = ['British', 'American', 'Scottish', 'Australian', 'Indian', 'Nigerian'];
-    assert.deepEqual([...panel.matchAll(/data-accent="([a-z-]+)">(\w+)</g)].map(([, to, name]) => [to, name]), accents.map((name) => [`voicing-${name.toLowerCase()}`, name]));
-    const groups = panel.split('<h3 ').slice(1).map((group) => [/id="([a-z-]+)" tabindex="-1">/.exec(group)[1], [...group.matchAll(/name="narrator" value="([a-z]+)"/g)].map(([, name]) => name)]);
-    assert.deepEqual(groups.map(([id]) => id), accents.map((name) => `voicing-${name.toLowerCase()}`));
-    assert.equal(groups[0][1][0], 'imogen', 'whoever reads unless another is chosen is first');
-    assert.equal(groups[0][1].at(-1), 'peter');
-    assert.deepEqual(groups.flatMap(([, names]) => names).sort(), [...SPEECHIFY_NARRATORS, 'peter'].sort(), 'everyone, once');
-    assert.equal(panel.match(/ checked>/g).length, 1);
+    const home = sitePage('home', 'https://reels.example', { ...offered, values: { here: 'on' } }), how = sitePage('how', 'https://reels.example', offered);
+    const panel = /<dialog class="comfort voicing"[^]*?<\/dialog>/.exec(home)[0], cards = /<fieldset class="wrap voices"[^]*?<\/fieldset>/.exec(how)[0];
+    const accents = byAccent(['imogen', ...SPEECHIFY_NARRATORS.slice(1), 'peter']), ids = accents.map(([name]) => `voices-${name.toLowerCase()}`);
+    assert.ok(accents.length > 15);
+    for (const choice of [panel, cards]) {
+      assert.deepEqual([...choice.matchAll(/data-accent="([a-z-]+)" aria-pressed="(true|false)"( data-mine)?>(\w+)</g)].map(([, to, on, mine, name]) => [to, on, Boolean(mine), name]),
+        accents.map(([name], i) => [ids[i], String(i === 0), i === 0, name]));
+      const groups = choice.split('<ul ').slice(1).map((group) => [/id="([a-z-]+)" aria-label="\w+"( hidden)?>/.exec(group), [...group.matchAll(/name="narrator-([a-z]+)" value="([a-z]+)"/g)]]);
+      assert.deepEqual(groups.map(([[, id, hidden]]) => [id, Boolean(hidden)]), ids.map((id, i) => [id, i > 0]), 'the first one\'s voices, and no others');
+      assert.deepEqual(groups.map(([, names]) => names.map(([, , name]) => name)), accents.map(([, names]) => names), 'everyone, once, with their own accent');
+      // a browser's Tab key goes by a set of radio buttons whose pressed one is out of sight, so each accent has its own
+      for (const [[, id], names] of groups) assert.ok(names.every(([, set]) => `voices-${set}` === id));
+      assert.equal(choice.match(/ checked>/g).length, 1);
+    }
     assert.doesNotMatch(panel, /<p/, 'names and buttons, no sentences');
-    const how = sitePage('how', 'https://reels.example', offered);
-    assert.match(how, /<p class="voice-kind">Nigerian<\/p>/, 'and each card on How it works says its own');
-    assert.match(how, /<p>Yes\. There are 20 voices: British, American, Scottish, Australian, Indian and Nigerian\. Imogen reads it unless you choose another\. Pixel Reel cannot copy/);
+    assert.match(how, /<p class="voice-name">Elijah<\/p>\s*<p class="voice-kind">Man, deep<\/p>/, 'a card says what the voice is like, as its button says the accent');
+    assert.match(how, new RegExp(`<p>Yes\\. There are ${SPEECHIFY_NARRATORS.length + 1} voices, in ${accents.length} accents: British, American, [^<]+\\. You start with one from near you, or with Imogen\\. You can choose another\\. Pixel Reel cannot copy`));
+  });
+
+  it('starts with a voice from nearer home only where English is a main language, the same in the page as in the service', () => {
+    for (const [place, narrator] of Object.entries(NEARER)) {
+      assert.ok(isPlace(place), place);
+      assert.ok(SPEECHIFY_NARRATORS.includes(narrator), narrator);
+      assert.equal(nearerHome(place, SPEECHIFY_NARRATORS), narrator);
+      assert.equal(nearerHome(place, ['anna']), null, 'only one that reads here');
+    }
+    assert.deepEqual(['US', 'CA', 'GB-SCT', 'IN', 'AU', 'NZ', 'NG', 'GH', 'PH'].map((place) => nearerHome(place, SPEECHIFY_NARRATORS)), ['harper', 'harper', 'catriona', 'mihika', 'linda', 'linda', 'elijah', 'elijah', 'mayumi']);
+    for (const place of ['GB', 'GB-ENG', 'FR', 'DE', 'MX', 'BR', 'JP', 'IE', 'anywhere', null, undefined, 'constructor']) assert.equal(nearerHome(place, SPEECHIFY_NARRATORS), null, String(place));
+    const voice = readFileSync(root('site/js/voice.js'), 'utf8'), server = readFileSync(root('service/server.mjs'), 'utf8');
+    assert.match(voice, /unchosen = nearerHome\(currentPlace\(\), offered\) \?\? usual;/);
+    assert.match(server, /source\.narrator \?\?= nearerHome\(source\.where\.place, reels\.narrators\);/);
+    assert.match(voice, /addEventListener\('place', look\);/, 'and it goes with the country chosen in the bar');
   });
 
   it('credits where every narrator\'s voice comes from, with the licence it is used under', () => {
@@ -2777,12 +2798,8 @@ describe('who reads', () => {
     keepNarrator(storage, 'anna');
     assert.equal(kept.get(VOICE), '{"narrator":"anna"}');
     assert.equal(readNarrator(storage), 'anna');
-    keepNarrator(storage, 'peter');
-    assert.equal(kept.has(VOICE), false, 'choosing Peter, where he is the usual narrator, keeps nothing');
-    keepNarrator(storage, 'peter', 'imogen');
-    assert.equal(readNarrator(storage), 'peter', 'where Imogen is, choosing Peter is kept');
-    keepNarrator(storage, 'imogen', 'imogen');
-    assert.equal(kept.has(VOICE), false, 'and choosing Imogen there keeps nothing');
+    keepNarrator(storage, 'imogen');
+    assert.equal(readNarrator(storage), 'imogen', 'the usual narrator too, once chosen: whoever is somewhere with a nearer one keeps her');
     for (const odd of ['not json', '{"narrator":"<b>"}', '{"narrator":7}', '[]', 'null']) {
       kept.set(VOICE, odd);
       assert.equal(readNarrator(storage), null, odd);
@@ -5681,7 +5698,7 @@ describe('what a screen reader says on the site', () => {
 
   it('announces who reads the reels only when someone else is chosen', () => {
     const voice = readFileSync(root('site/js/voice.js'), 'utf8');
-    assert.match(voice, /const name = narratorName\(chosen \?\? usual\), words = `\$\{name\} will read the reels you make\.`;\n {4}if \(says && says\.textContent !== words\) says\.textContent = words;/);
+    assert.match(voice, /const name = narratorName\(readerHere\(\)\), words = `\$\{name\} will read the reels you make\.`;\n {4}if \(says && says\.textContent !== words\) says\.textContent = words;/);
     assert.match(narratorsHtml(['peter', 'anna']), /<p class="said" id="voices-said" role="status">Peter will read the reels you make\.<\/p>/, 'the page comes with Peter\'s');
     assert.match(narratorsHtml(['imogen', 'benjamin'], 'imogen'), /<p class="said" id="voices-said" role="status">Imogen will read the reels you make\.<\/p>/, 'or the usual narrator\'s');
   });

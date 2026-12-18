@@ -275,7 +275,7 @@ while its model loads.
 ### Speechify's voices: Imogen
 
 Not on yet: it waits for the owner's word. With Speechify's API key in a secret, Imogen reads every
-reel, Speechify's other voices, in six accents, are the choice in place of Anna and the rest, and
+reel, Speechify's other voices, in twenty-three accents, are the choice in place of Anna and the rest, and
 Peter reads any reel Speechify cannot (see [service.md](service.md#speechifys-voices)). Nothing
 needs building in: the voices are Speechify's, reached over its API. With the key in a file
 (here `~/.config/speechify/key`), so that it is never typed or shown:

@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Leticia, one of the narrators",
+  "scenes": [
+    {
+      "title": "Leticia",
+      "caption": "Hello. I'm Leticia.",
+      "say": "Hello. I'm Leticia. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "LETICIA",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}
