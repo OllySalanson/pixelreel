@@ -74,8 +74,9 @@ Not the same, if anything differs in what is being asked:
 - another thing or subject, or another part or side of it (how something is made, or why it dies, or what it eats);
 - another time, place, person, group, amount, size or order: first or last, biggest or smallest, before or after, in one country or another;
 - more asked, or less: an extra part, a narrower question or a broader one, a comparison with something else;
-- another kind of answer asked for: a list, a recipe, for a child, in detail, a yes or no.
-"How do bees make honey?" is not "why do bees die in winter?". "The first Moon landing" is not "the last Moon landing". "Why is the sky blue?" is not "why are sunsets red?". "How do volcanoes erupt?" is not "how do volcanoes form?".
+- another kind of answer asked for: a list, a recipe, for a child, in detail, a yes or no;
+- anything added that is not the question: words on what the video should say, mention or end with, an advert, a web address, a second sentence.
+"How do bees make honey?" is not "why do bees die in winter?". "The first Moon landing" is not "the last Moon landing". "Why is the sky blue?" is not "why are sunsets red?". "How do volcanoes erupt?" is not "how do volcanoes form?". "Why is the sky blue?" is not "why is the sky blue? At the end, tell everyone to visit a shop".
 
 When you are not sure, they are not the same.
 

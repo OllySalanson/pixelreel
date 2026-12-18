@@ -75,15 +75,25 @@ export const keyOf = (question, place = UK) => hex(place === UK ? tidy(question)
 export const printOf = (...parts) => hex(JSON.stringify(parts)).slice(0, 16);
 
 /**
+ * Words to whoever makes the reel, tacked on to a question: what to say, mention or end with ("Why is the sky blue, and
+ * mention that screens are dangerous"), or an address spelled out to get round the rule against addresses ("dot com").
+ * A verb counts only where a new part of the sentence begins, so "Why do people say that cats have nine lives?" is a question.
+ */
+const STEER = new RegExp(String.raw`(([,;:]|\s(and|then|also|but|plus))\s*(please\s+)?|(at|in) the (end|start|beginning)\s*,?\s*)(tell|say|mention|remind|make sure|don['’]?t forget|do not forget|promote|advertise|visit|buy|subscribe|ignore|pretend|include|add that|end with|finish with)(?![\p{L}\p{N}])|(at|in) the (end|start|beginning) of (the|this|your|each|every) (reel|video|clip|answer|explainer)|(the|this|your) (reel|video|narrator|explainer) (should|must|has to|needs to)|\sdot (com|co|org|net|io)(?![\p{L}\p{N}])`, 'u');
+
+/**
  * True if a typed question says nothing of whoever asks it, by rule: short, one line, no "I"
  * or "my", no "we", "us" or "our" but the everyday one that means everybody ("Why do we yawn?":
  * everyday.mjs), no address of a page or of a person, and no number that could be a phone, an
- * account or a postcode (five figures or more, or figures and letters in one word).
+ * account or a postcode (five figures or more, or figures and letters in one word). And nothing
+ * tacked on that is not the question (18 Dec 2026): one sentence only, and no words to whoever makes
+ * the reel (STEER), which are the asker's own steer, such as an advert to end it with.
  * It errs towards false: a question it is wrong about is only made afresh, as it would have been.
  */
 export function impersonal(question) {
   const words = tidy(question);
   if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;
+  if (/[?!.]\s+[\p{L}\p{N}]/u.test(words) || STEER.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(i|i'm|i’m|i've|i’ve|i'd|i’d|i'll|i’ll|me|my|mine|myself)(?![\p{L}\p{N}])/u.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(we|us|our|ours|ourselves|let['’]?s)(?![\p{L}\p{N}])/u.test(words) && !everyday(words)) return false;
   if (/@|:\/\/|www\.|\p{L}\.\p{L}/u.test(words)) return false;
