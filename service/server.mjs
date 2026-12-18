@@ -492,6 +492,32 @@ async function makeKept(context, question) {
   return begun.id;
 }
 
+/** Who the service's own better reels are counted as among the visitors (makeBetter): one more of them, held to a visitor's hour. */
+const KEEPER = 'the saved reels';
+
+/**
+ * Has the writer make a reel of `question` to take the place of a saved one that is weak (Saved.improve): as makeKept()
+ * does, but asked from `place`, read by `narrator`, and one of the day's reels, as it is paid for like a visitor's
+ * (`allow` is asked last, and counts it). { id, fit }, `fit` if its writer says it may be shared, as a visitor's must be
+ * (Saved.later). Null if none can be made now: the day's are all made, too much is waiting, or no reel can be made at all.
+ */
+async function makeBetter(context, question, { place, narrator, allow }) {
+  const { reels, limits, pause } = context;
+  if (pause.held() || limits?.tries.check(KEEPER) || !(await allow()) || limits?.tries.hit(KEEPER)) return null;
+  let begun;
+  try {
+    begun = await reels.begin(WRITING_TITLE, { notes: [question], quiet: true, made: { way: 'saved', place } });
+  } catch (err) {
+    limits?.tries.undo(KEEPER);
+    if (!(err instanceof BusyError)) throw err;
+    return null;
+  }
+  let fit = false;
+  const saved = { later: (_question, _id, { general }) => { fit = general; } };   // whether it may be shared is all that is wanted: Saved.improve keeps it
+  await writeReel({ ...context, saved }, begun.id, { kind: 'notes', notes: [question], language: null, narrator, where: { place, zone: null } }, KEEPER);
+  return { id: begun.id, fit };
+}
+
 /** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer, critic, matcher and picker each say decides their work. */
 export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null, reels.matcher?.made ?? null, ...(reels.picker ? [reels.picker.made] : []));
 
@@ -686,7 +712,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   // The things to try in the box on the home page, each kept ready so that a press plays at once (saved.mjs), under the
   // print of what decides a reel (what the writer, the drawer, the critic and the matcher say of themselves). The service never makes
   // them: `npm run ready -- make` does, on a Claude Code login (keptReady). `kept` is for typed questions, and a test to hurry it.
-  context.saved = writer ? keptReady({ reels, writer, log, ...kept, make: false }) : null;
+  // A weak typed one from before has a better one made behind it, one of the day's as a visitor's is (makeBetter).
+  context.saved = writer ? keptReady({ reels, writer, log, again: (question, how) => makeBetter(context, question, how), ...kept, make: false }) : null;
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches
   const bottles = createBottle({
     home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',

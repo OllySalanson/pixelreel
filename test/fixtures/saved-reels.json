@@ -1,0 +1,799 @@
+[
+ {
+  "question": "How do fireflies glow?",
+  "made": "2026-12-17T19:09:13.377Z",
+  "reel": {
+   "format": "pixelreel/1",
+   "title": "How fireflies glow",
+   "transition": "fade",
+   "scenes": [
+    {
+     "title": "Fireflies",
+     "caption": "How do fireflies make their light?",
+     "say": "Fireflies light up on warm summer nights. Here's how a small beetle makes its own glow.",
+     "picture": {
+      "type": "title",
+      "text": "FIREFLIES",
+      "sub": "How they glow"
+     }
+    },
+    {
+     "title": "A night beetle",
+     "caption": "A firefly is a beetle, not a fly.",
+     "say": "Despite the name, a firefly is a beetle. It has a special part in its tummy that makes light.",
+     "picture": {
+      "type": "stage",
+      "place": "night",
+      "things": [
+       {
+        "id": "fly",
+        "is": "firefly",
+        "spot": "middle",
+        "label": "Firefly"
+       },
+       {
+        "id": "reelie",
+        "is": "reelie",
+        "spot": "far-right"
+       }
+      ],
+      "moves": [
+       {
+        "do": "arrive",
+        "who": "fly",
+        "cue": "a firefly is a beetle",
+        "at": 1
+       },
+       {
+        "do": "glow",
+        "on": "fly",
+        "cue": "makes light",
+        "at": 4.2
+       }
+      ]
+     }
+    },
+    {
+     "title": "The ingredients",
+     "caption": "Four things mix inside the light organ.",
+     "say": "Inside, a chemical called luciferin mixes with oxygen, a spark of energy, and a helper called luciferase.",
+     "picture": {
+      "type": "icons",
+      "heading": "Mixed inside",
+      "items": [
+       {
+        "icon": "bottle",
+        "label": "Luciferin"
+       },
+       {
+        "icon": "cloud",
+        "label": "Oxygen"
+       },
+       {
+        "icon": "battery",
+        "label": "Energy"
+       },
+       {
+        "icon": "cog",
+        "label": "Luciferase"
+       }
+      ],
+      "start": 1.4,
+      "every": 1.4
+     }
+    },
+    {
+     "title": "Chemistry",
+     "caption": "They react, and the reaction gives off light.",
+     "say": "When they meet, they react, and the energy comes out as light. That's the whole trick.",
+     "picture": {
+      "type": "flow",
+      "heading": "The reaction",
+      "items": [
+       {
+        "icon": "bottle",
+        "label": "They react"
+       },
+       {
+        "icon": "bolt",
+        "label": "Energy"
+       },
+       {
+        "icon": "lightbulb",
+        "label": "Light"
+       }
+      ],
+      "start": 0.9,
+      "every": 0.8
+     }
+    },
+    {
+     "title": "No heat",
+     "caption": "Almost all the energy becomes light, not heat.",
+     "say": "Almost no heat is made, so the glow is cool. A bulb wastes far more as heat.",
+     "picture": {
+      "type": "compare",
+      "heading": "Light",
+      "bad": {
+       "icon": "lightbulb",
+       "label": "Bulb: hot"
+      },
+      "good": {
+       "icon": "star",
+       "label": "Firefly: cool"
+      },
+      "start": 0.3,
+      "every": 1.6
+     }
+    },
+    {
+     "title": "Why glow?",
+     "caption": "They flash to find a mate.",
+     "say": "They flash to talk to each other. Each kind has its own pattern, so mates can find the right one.",
+     "picture": {
+      "type": "stage",
+      "place": "night",
+      "things": [
+       {
+        "id": "a",
+        "is": "firefly",
+        "spot": "left",
+        "label": "Male"
+       },
+       {
+        "id": "b",
+        "is": "firefly",
+        "spot": "right",
+        "label": "Female"
+       }
+      ],
+      "moves": [
+       {
+        "do": "glow",
+        "on": "a",
+        "cue": "They flash",
+        "at": 0.3
+       },
+       {
+        "do": "wave",
+        "from": "a",
+        "to": "b",
+        "cue": "talk to each other",
+        "at": 0.5
+       },
+       {
+        "do": "mark",
+        "on": "b",
+        "with": "heart",
+        "cue": "find the right one",
+        "at": 3.5
+       }
+      ]
+     }
+    },
+    {
+     "title": "Remember",
+     "caption": "A firefly glows by chemistry, with almost no heat.",
+     "say": "So next time you see one, remember: it's a tiny chemistry set, making cool light to say hello.",
+     "picture": {
+      "type": "stage",
+      "place": "night",
+      "things": [
+       {
+        "id": "fly",
+        "is": "firefly",
+        "spot": "middle",
+        "label": "Firefly"
+       },
+       {
+        "id": "reelie",
+        "is": "reelie",
+        "spot": "far-left"
+       }
+      ],
+      "moves": [
+       {
+        "do": "glow",
+        "on": "fly",
+        "cue": "tiny chemistry set",
+        "at": 2.2
+       },
+       {
+        "do": "say",
+        "who": "reelie",
+        "text": "Cool light!",
+        "cue": "cool light",
+        "at": 3.6
+       }
+      ]
+     }
+    }
+   ],
+   "drawings": {
+    "firefly": {
+     "rows": [
+      "........kkkkkkkkk.......",
+      ".......kwwwwwwwwwk......",
+      "......kwwwewwewwewk.....",
+      ".k...kkwwwwwwwwwwwwk....",
+      "kNk.kNkkwwwwwwwwwwwkk...",
+      ".kNkNkooookkkkkYYYYYYk..",
+      ".kNNNNNoooNNNNYYyyyyYYk.",
+      "kNNwNNNoooNNNNYyyyyyyYk.",
+      "kNNkNNNoooNNNYYyywwyyYYk",
+      "kNNNNNNoooNNNYYywwwwyYYk",
+      ".kNNNNNkkkNNNYYyywwyyYYk",
+      "..kkNkkkNkkkNkYyyyyyyYk.",
+      "...kNk.kNk.kNkYYyyyyYYk.",
+      "...kNk.kNk.kNkkYYYYYYk..",
+      "....k...k...k..kkkkkk..."
+     ],
+     "colours": {
+      "Y": "#fff1a8"
+     }
+    }
+   }
+  },
+  "manifest": {
+   "engine": "pocket",
+   "voice": "peter_yearsley",
+   "clips": [
+    {
+     "text": "Fireflies light up on warm summer nights. Here's how a small beetle makes its own glow.",
+     "file": "298c2d5f80bd3962.mp3",
+     "seconds": 5.44
+    },
+    {
+     "text": "Despite the name, a firefly is a beetle. It has a special part in its tummy that makes light.",
+     "file": "ef63deaa5d6c76ae.mp3",
+     "seconds": 5.76
+    },
+    {
+     "text": "Inside, a chemical called luciferin mixes with oxygen, a spark of energy, and a helper called luciferase.",
+     "file": "887688fd7d3cbfda.mp3",
+     "seconds": 7.28
+    },
+    {
+     "text": "When they meet, they react, and the energy comes out as light. That's the whole trick.",
+     "file": "b1487bd35aa0e3f4.mp3",
+     "seconds": 5.2
+    },
+    {
+     "text": "Almost no heat is made, so the glow is cool. A bulb wastes far more as heat.",
+     "file": "327434d9b1fcccb6.mp3",
+     "seconds": 5.04
+    },
+    {
+     "text": "They flash to talk to each other. Each kind has its own pattern, so mates can find the right one.",
+     "file": "d5d0dcd303fa1828.mp3",
+     "seconds": 5.2
+    },
+    {
+     "text": "So next time you see one, remember: it's a tiny chemistry set, making cool light to say hello.",
+     "file": "8b5d6f72138b603d.mp3",
+     "seconds": 5.68
+    }
+   ]
+  }
+ },
+ {
+  "question": "Why is the sea salty?",
+  "made": "2026-12-18T00:16:24.757Z",
+  "reel": {
+   "format": "pixelreel/1",
+   "title": "Why the sea is salty",
+   "transition": "dissolve",
+   "scenes": [
+    {
+     "title": "Why salty?",
+     "caption": "Why the sea tastes salty.",
+     "say": "Why is the sea salty? Let's follow the salt from rock to river to sea.",
+     "picture": {
+      "type": "title",
+      "text": "SALTY SEA",
+      "sub": "From rock to shore"
+     }
+    },
+    {
+     "title": "Wearing rocks",
+     "caption": "Rain slowly wears rocks away.",
+     "say": "Rain and wind slowly wear rocks down, washing tiny amounts of salt out of them.",
+     "picture": {
+      "type": "stage",
+      "place": "mountain-valley",
+      "things": [
+       {
+        "id": "rock",
+        "is": "rock",
+        "spot": "left",
+        "label": "Rock"
+       },
+       {
+        "id": "cloud",
+        "is": "cloud",
+        "spot": "middle",
+        "up": true
+       },
+       {
+        "id": "reelie",
+        "is": "reelie",
+        "spot": "far-right"
+       }
+      ],
+      "moves": [
+       {
+        "do": "fall",
+        "what": "rain",
+        "cue": "Rain and wind",
+        "at": 0.3
+       },
+       {
+        "do": "send",
+        "what": "water",
+        "from": "cloud",
+        "to": "rock",
+        "cue": "washing tiny amounts of salt",
+        "at": 1.8
+       }
+      ]
+     }
+    },
+    {
+     "title": "Down the rivers",
+     "caption": "Rivers carry that salt seaward.",
+     "say": "Rivers pick that salt up and carry it, litre by litre, all the way to the sea.",
+     "picture": {
+      "type": "stage",
+      "place": "riverside",
+      "things": [
+       {
+        "id": "rock",
+        "is": "rock",
+        "spot": "left",
+        "label": "Hills"
+       },
+       {
+        "id": "river",
+        "is": "river",
+        "spot": "middle",
+        "label": "River"
+       },
+       {
+        "id": "sea",
+        "is": "sea",
+        "spot": "right",
+        "label": "Sea"
+       }
+      ],
+      "moves": [
+       {
+        "do": "flow",
+        "from": "rock",
+        "to": "sea",
+        "cue": "carry it, litre by litre",
+        "at": 1.2
+       },
+       {
+        "do": "send",
+        "what": "water",
+        "from": "river",
+        "to": "sea",
+        "cue": "all the way to the sea",
+        "at": 2.6
+       }
+      ]
+     }
+    },
+    {
+     "title": "Salt stays",
+     "caption": "Sunshine lifts water, leaves salt behind.",
+     "say": "The sun lifts pure water into clouds, but the salt stays behind in the sea.",
+     "picture": {
+      "type": "stage",
+      "place": "sea",
+      "things": [
+       {
+        "id": "sea",
+        "is": "sea",
+        "spot": "left",
+        "label": "Sea"
+       },
+       {
+        "id": "sun",
+        "is": "sun",
+        "spot": "middle",
+        "up": true
+       },
+       {
+        "id": "cloud",
+        "is": "cloud",
+        "spot": "right",
+        "up": true
+       }
+      ],
+      "moves": [
+       {
+        "do": "rise",
+        "on": "sea",
+        "what": "bubble",
+        "cue": "lifts pure water into clouds",
+        "at": 0.3
+       },
+       {
+        "do": "mark",
+        "on": "sea",
+        "with": "tick",
+        "cue": "the salt stays behind",
+        "at": 2.4
+       }
+      ]
+     }
+    },
+    {
+     "title": "Building up",
+     "caption": "Over ages, the salt builds up.",
+     "say": "For billions of years, that has happened, so the sea slowly became salty.",
+     "picture": {
+      "type": "stage",
+      "place": "sea",
+      "things": [
+       {
+        "id": "sea",
+        "is": "sea",
+        "spot": "middle",
+        "label": "Sea"
+       },
+       {
+        "id": "river",
+        "is": "river",
+        "spot": "right",
+        "label": "Rivers"
+       }
+      ],
+      "moves": [
+       {
+        "do": "flow",
+        "from": "river",
+        "to": "sea",
+        "cue": "For billions of years",
+        "at": 0.3
+       },
+       {
+        "do": "meter",
+        "on": "sea",
+        "to": 0.8,
+        "cue": "slowly became salty",
+        "at": 2.5
+       }
+      ]
+     }
+    },
+    {
+     "title": "Not everywhere",
+     "caption": "More rain means less salty seas.",
+     "say": "In rainy places it stays fresher; where sun beats down, like the Red Sea, it's saltier.",
+     "picture": {
+      "type": "stage",
+      "place": "sea",
+      "things": [
+       {
+        "id": "rainsea",
+        "is": "sea",
+        "spot": "left",
+        "label": "Rainy seas"
+       },
+       {
+        "id": "cloud",
+        "is": "cloud",
+        "spot": "left",
+        "up": true
+       },
+       {
+        "id": "redsea",
+        "is": "sea",
+        "spot": "right",
+        "label": "Red Sea"
+       },
+       {
+        "id": "sun",
+        "is": "sun",
+        "spot": "right",
+        "up": true
+       },
+       {
+        "id": "reelie",
+        "is": "reelie",
+        "spot": "far-left"
+       }
+      ],
+      "moves": [
+       {
+        "do": "fall",
+        "what": "rain",
+        "cue": "In rainy places",
+        "at": 0.3
+       },
+       {
+        "do": "glow",
+        "on": "sun",
+        "cue": "where sun beats down",
+        "at": 1.7
+       }
+      ]
+     }
+    }
+   ],
+   "drawings": {
+    "mountain-valley": {
+     "rows": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakwkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaakaaaaaaaaaaaaaaaaaaaaaaaaaaaaawkwkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaakwkaaaaaaaaaaaaaaaaaaaaaaaaaaawkwwwkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakaaaaaa",
+      "aaaaaaaaaaaaaaaawkwkaaaaaaaaaaaaaaaaaaaaaaaaaawwkwwwkwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakwkaaaaa",
+      "aaaaaaaaaaaaaaawkwwwkaaaaaaaaaaaaaaaaaaaaaaaawwkwwwwwkwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawkwkaaaaa",
+      "aaaaaaaaaaaaaawkwwwwwkaaaaaaaaaaaaaaaaaaaaaawwkwwwwwwwkwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawkwwwkaaaa",
+      "aaaaaaaaaaaaawwkwwwwwkwaaaaaaaaaaaaaaaaaaaaaawkwwiiwwwkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwkwwwkwaaa",
+      "aaaaaaaaaaaawwkwwwwwwwkwaaaaaaaaaaaaaaaffaaaakwwiiihwwhkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwkwwwwwkwaa",
+      "aaaaaaaaaaaaakwwwiiwwwwkaaaaaaaaaaaaaaffffaaikiiiiihhhhkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwkwwwwwkwwa",
+      "aaaaaaaaaaaaikwwiiihwwhhkaaaaaaaaaaaaffffffakiiiiiihhhhhkaaaaaaaaaaaaffaaaaaaaaaaaaaaaaaaaaaaaawkwwiiwwwkaa",
+      "aaaaaaaaaaaikiiiiiihhhhhkaaaaaaaaaaafffffffikiiiiiihhhhhkaaaaaaaaaaaffffaaaaaaaaaaaaaaaaaaaaaaakwwiiihwwhka",
+      "aaaaaaaaaaakiiiiiiihhhhhhkaaaaaaaaaffffffffkiiiiiiihhhhhhkaaaaaaaaafffffffaaaaaaaaaaaaaaaaaaaaikiiiiihhhhka",
+      "aaaaaaaaaakiiiiiiiihhhhhhhkaaaaaaaffffffffkiiiiiiiihhhhhhhkaaaaaaaffffffffffaaaaaaaaaaaaaaaaaakiiiiiihhhhhk",
+      "mmmmmmmmmikiiiiiiiihhhhhhhkmmmmmmffffffffikiiiiiiiihhhhhhhkmmmmmmffffffffffffmmmmmmmmmmmmmmmmikiiiiiihhhhhk",
+      "mmmmmmmmmkiiiiiiiiihhhhhhhhkmmmmfffffffffkiiiiiiiiihhhhhhhhkmmmmfffffffffffffffmmmmmmmmmmmmmfkiiiiiiihhhhhh",
+      "mmmmmmmmkiiiiiiiiiihhhhhhhhhkmmfffffffffikiiiiiiiiihhhhhhhhkmmmfffffffffffffffffmmmmmmmmmmffkiiiiiiiihhhhhh",
+      "mmmmmmmikiiiiiiiiiihhhhhhhhhkmffffffffffkiiiiiiiiiiihhhhhhhhkmffffffffffffffffffffmmmmmmmfffkiiiiiiiihhhhhh",
+      "mmmmmmmkiiiiiiiiiiiihhhhhhhhhkfffffffffkiiiiiiiiiiiihhhhhhhhhkffffffffffffffffffffffmmmmfffkiiiiiiiiihhhhhh",
+      "mmmmmmkiiiiiiiiiiiiihhhhhhhhhhkffffffffkiiiiiiiiiiiihhhhhhhhhkfffffffffffffffffffffffmmfffikiiiiiiiiiihhhhh",
+      "mmmmmikiiiiiiiiiiiiihhhhhhhhhhkfffffffkiiiiiiiiiiiiihhhhhhhhhhkfffffffffffffffffffffffffffkiiiiiiiiiiihhhhh",
+      "mmmmmkiiiiiiiiiiiiiihhhhhhhhhhhkfffffikiiiiiiiiiiiiihhhhhhhhhhkffffffffffffffffffffffffffikiiiiiiiiiiihhhhh",
+      "mmmmkiiiiiiiiiiiiiiihhhhhhhhhhhhkffffkiiiiiiiiiiiiiihhhhhhhhhhhkfffffffffffffffffffffffffkiiiiiiiiiiiihhhhh",
+      "mmmikiiiiiiiiiiiiiiihhhhhhhhhhhhkfffkiiiiiiiiiiiiiiihhhhhhhhhhhhkfffffffffffffffffffffffkiiiiiiiiiiiiihhhhh",
+      "mmmkiiiiiiiiiiiiiiiihhhhhhhhhhhhhkffkiiiiiiiiiiiiiiihhhhhhhhhhhhkfffffffffffffffffffffffkiiiiiiiiiiiiihhhhh",
+      "mmkiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhkkiiiiiiiiiiiiiiiihhhhhhhhhhhhhkfffffffffffffffffffffkiiiiiiiiiiiiiihhhhh",
+      "mikiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhikiiiiiiiiiiiiiiiihhhhhhhhhhhhhkffffffffffffffffffffikiiiiiiiiiiiiiihhhhh",
+      "ikiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhkiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhkfffffffffffffffffffkiiiiiiiiiiiiiiihhhhh",
+      "kiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhikiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhkffffffffffffffffffkiiiiiiiiiiiiiiiihhhhh",
+      "iiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhkiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhkfffffffffffffffffkiiiiiiiiiiiiiiiiihhhh",
+      "iiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhkiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhkfffffffffffffffkiiiiiiiiiiiiiiiiiihhhh",
+      "iiiiiiiiiiiiiiiiiiiiihhhhhhhhhhikiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhkffffffffffffffikiiiiiiiiiiuGGGGGGGGGGG",
+      "GGGGiiiiiiiiiiiiiiiiihhhhhhhhhhkiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhkffGGGGGGGGGGGGGGGGGGGGGGGGuuuuuuuuuuu",
+      "uuuuGGGGGGGGiiiiiiiiihhhhhhhhhikiiiiiiiiiiiiiiiiiiiiihhGGGGGGGGGGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuGGGGGGGaaaaaaaaaaakaaaaaaaaakaaaaGGGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuu",
+      "uuuuuuuuuuuGuuuuuuuGGGGGGGGaaaaaaaaGGGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuu",
+      "uuuuuuuuuuuGuuuuuuuuuuuuuuuGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuGGGuu",
+      "uuuuGuuuuuGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuGGGuuuuuGuuGGGGGGG",
+      "uuuuuuuuGGGGGGGuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuu",
+      "uuuGGGuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGuuuuuuuuuuuGGGGGGGuuuuuGGGGGGGG",
+      "uuuuuuuGGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGuuuuNuuu",
+      "uGGGGGGGuuuNuuuuuGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGGGGGuuuuuuuuGGGGGGGGGuuuuuuuuNuuu",
+      "uuuuuuuuuuuNuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuNuuuGGGGGGGuuuuuu",
+      "GGGGGGGGGuuuuuuGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGGGGGGGuuuuuuuuuuuNuuuuuuuuuuuuuuuu",
+      "uuuuNuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuNuuuuuuuuuuuuuuuuuuGGGGGGGGGuuuuu",
+      "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuu",
+      "uuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuG",
+      "uuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuu",
+      "uuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuceeuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuceeuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuueeeeeuuuuuuuuuuuuuuuuuuceeuuuuuuuuuuuuuuuuuuuuuuuuuuuueeeeeuuuuuuuuuuuuuuuuuuuuuuuuceeuuuuuuuuuuuuuuu",
+      "uuuuuuueeeuuuuuuuuuuuuuuuuuueeeeeuuuuuuuuuuuuuuuuuuuuuuuuuuuueeeuuuuuuuuuuuuuuuuuuuuuuuueeeeeuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuueeeuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuueeeuuuuuuuuuuuuuuu"
+     ],
+     "colours": {
+      "a": "#8fb9d9",
+      "m": "#b3d1e6",
+      "i": "#7d8691",
+      "h": "#646c76",
+      "f": "#a3adb8",
+      "u": "#6a9e4f"
+     }
+    },
+    "riverside": {
+     "rows": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaawwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaawwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaawwwwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaawwwwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaawwwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaawwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "iikaakkkaaaaaaaaaaaaaaaaaaaaakkkaaaaaaaaaaaaaaaaaaaaakkkaaaaaaaaaaaaaaaaaaaaakkkaaaaaaaaaaaaaaaaaaaaakkkaaa",
+      "iiikkiiikkaaaaaaaaaaakkkaaakkiiikkaaaaaaaaaaakkkaaakkiiikkaaaaaaaaaaakkkaaakkiiikkaaaaaaaaaaakkkaaakkiiikka",
+      "iikigggiiikaakkkaaakkiiikkkigggiiikaakkkaaakkiiikkkigggiiikaakkkaaakkiiikkkigggiiikaakkkaaakkiiikkkigggiiik",
+      "ikigggggiiikkiiikkkigggiikigggggiiikkiiikkkigggiikigggggiiikkiiikkkigggiikigggggiiikkiiikkkigggiikigggggiii",
+      "ikigggggiikigggiikigggggikigggggiikigggiikigggggikigggggiikigggiikigggggikigggggiikigggiikigggggikigggggiik",
+      "kiigggggikigggggikigggggkiigggggikigggggikigggggkiigggggikigggggikigggggkiigggggikigggggikigggggkiigggggiki",
+      "kiiigggiikigggggkiigggggkiiigggiikigggggkiigggggkiiigggiikigggggkiigggggkiiigggiikigggggkiigggggkiiigggiiki",
+      "kiiiiiiikiigggggkiiigggikiiiiiiikiigggggkiiigggikiiiiiiikiigggggkiiigggikiiiiiiikiigggggkiiigggikiiiiiiikii",
+      "ikiiiiiikiiigggikiiiiiiiikiiiiiikiiigggikiiiiiiiikiiiiiikiiigggikiiiiiiiikiiiiiikiiigggikiiiiiiiikiiiiiikii",
+      "kkiiiiiikiiiiiiiikiiiiiiikiiiiiikiiiiiiiikiiiiiiikiiiiiikiiiiiiiikiiiiiiikiiiiiikiiiiiiiikiiiiiiikiiiiiikii",
+      "mmkiiiiiikiiiiiiikiiiiiiiikiiiiiikiiiiiiikiiiiiiiikiiiiiikiiiiiiikiiiiiiiikiiiiiikiiiiiiikiiiiiiiikiiiiiiki",
+      "mmmkNNiikkiiiiiiiikiNNiiiikkkiiikkiiNNiiiikiiiiiiikkNNiikkiiiiiiiikiNNiiiikkkiiikkiiNNiiiikiiiiiiikkNNiikki",
+      "mmmmNNkkmmkiiiiiiikkNNiikkmmmkkkmmkiNNiiiikkkiiikkmmNNkkmmkiiiiiiikkNNiikkmmmkkkmmkiNNiiiikkkiiikkmmNNkkmmk",
+      "mmmmNNmmmmmkkiiikkmmNNkkmmmmmmmmmmmkNNiikkmmmkkkmmmmNNmmmmmkkiiikkmmNNkkmmmmmmmmmmmkNNiikkmmmkkkmmmmNNmmmmm",
+      "mmmmNNmmmmmmmkkkmmmmNNmmmmmmmmmmmmmmNNkkmmmmmmmmmmmmNNmmmmmmmkkkmmmmNNmmmmmmmmmmmmmmNNkkmmmmmmmmmmmmNNmmmmm",
+      "mmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmmmm",
+      "mmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmmmmmmmmmmmmmNNmmkmm",
+      "GGGGGGGGkGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGNGG",
+      "hfffhfffNfhfffkhfhffffhffhfhfhhfhffhffhhfffhfffhffffhfhfhhfffhffhfhffhfffhfhhffhhfhffffhffhhffffhffhfhhfNff",
+      "ffffffffNfffffNfffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffNff",
+      "fffhhhhhNfffffNhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhkfffgfkhhhhhgfG",
+      "ffkfffffGfffffNfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffNfffgfNfffGfgfG",
+      "ffNffwffGfffffgffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwffNfffgfNffwGfgfG",
+      "hhNhhfgfGfgfhhghGfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffNfffghNhhfGfgfG",
+      "ffNfffgfGfgfGfgfGfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgfGfgfGfffGfgfG",
+      "ffgfGfgfGfgwGfgfGffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwffffffffgfGwgfGfgfGfgfG",
+      "ffgfGfghGhgfGfgfGfhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhghGfgfGfgfGhghG",
+      "ffgfGfgfGfgfGfgfGfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgfGfgfGfgfGfgfG",
+      "ffgfGfgfGfgfGfgfGfffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffgfGfgfGfgfGfgfG",
+      "ffghGhghGfgfGfghGhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhgfGfgfGhghGhgfG",
+      "ffgfGfgfGfgfGfgfGfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgfGfgfGfgfGfgfG",
+      "ffgfGwgfGfgfGfgfGwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwfffffffffffwffgfGfgfGfgwGfgfG",
+      "hhghGfgfGfgfGhghGfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffffffhhhhhfffgfGfghGhgfGfgfG",
+      "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+      "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+      "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuu",
+      "uuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuu",
+      "uuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuuuuuuGuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     ],
+     "colours": {
+      "a": "#9cc4dd",
+      "m": "#6f9a5c",
+      "i": "#3f7a3c",
+      "f": "#4f86b0",
+      "h": "#76a6c8",
+      "u": "#5f9a4a"
+     }
+    },
+    "rock": {
+     "rows": [
+      ".....kkkkkkk......",
+      "...kkeeeeeeekk....",
+      "..keewweeeeeehk...",
+      ".keeweeeeeeeeehk..",
+      ".keeeeeeeeheeehhk.",
+      "keeeeeeeehheeehhhk",
+      "keeeeeeehheeeehhhk",
+      "keeheeeeeeeeeehhhk",
+      "keehheeeeeeeehhhhk",
+      "khhhhhhhhhhhhhhhhk",
+      ".kkkkkkkkkkkkkkkk."
+     ],
+     "colours": {
+      "h": "#6f7c8a"
+     }
+    },
+    "river": {
+     "rows": [
+      "..kkkkkkkkkkkkkkkk..",
+      ".kgggggggggkbbkgggk.",
+      "kggggggggkkbbkkggggk",
+      "kggggggkkbbbkkgggggk",
+      "kggggkkbbbkkgggggggk",
+      "kggkkbbbkkgggggggggk",
+      "kggkbwbkkggggggggggk",
+      "kggkbbbbkkgggggggggk",
+      "kggkkbbbbkkggggggggk",
+      "kggggkkbbbbkkggggggk",
+      "kggggggkkbbbbkkggggk",
+      "kggggggggkbbwbbkkggk",
+      "kgggggggggkbbbbbbkgk",
+      ".kggggggggkbbbbbbkk.",
+      "..kkkkkkkkkkkkkkkk.."
+     ]
+    },
+    "sea": {
+     "rows": [
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaawwaaaaaaaakkaaakkaaa",
+      "aaawwwwaaaaaakwwkakwwkaa",
+      "aaawwwwwwaaaakaakkkaakaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "BBBBBBBBBBBBBBBBBBBBBBBB",
+      "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "bwwbbbbwwbbbbwwbbbbwwbbb",
+      "wbbwbbwbbwbbwbbwbbwbbwbb",
+      "bbbbwwbbbbwwbbbbwwbbbbww",
+      "bbwwwwwbbwbwwwwwbbwbwwww",
+      "bwbbbbwbbbwbbbbwbbbwbbbb",
+      "bBbbbbwwwwwbbbwwwwwBbbww",
+      "bbbbbwbbbbbwbwbbbbbwbwbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbb"
+     ],
+     "colours": {
+      "a": "#d7ecf8"
+     }
+    },
+    "bubble": {
+     "rows": [
+      ".....kkkkkk.....",
+      "...kkAAAAAAkk...",
+      "..kAAwwAAAAACk..",
+      ".kAwwAAAAAAACCk.",
+      ".kAwAAAAAAAACCk.",
+      "kAAAAAAAAAAAAACk",
+      "kAAAAAAAAAAAACCk",
+      "kAAAAAAAAAAACCCk",
+      "kAAAAAAAAAAACCCk",
+      "kAAAAAAAAAACCCPk",
+      "kCAAAAAAAACCCCPk",
+      ".kCCAAAAACCCCPk.",
+      ".kCCCCCCCCCCPPk.",
+      "..kCCCCCCCPPPk..",
+      "...kkPPPPPPkk...",
+      ".....kkkkkk....."
+     ],
+     "colours": {
+      "A": "#cdf3f0",
+      "C": "#d9c9f2",
+      "P": "#b9a6e6"
+     }
+    }
+   }
+  },
+  "manifest": {
+   "engine": "pocket",
+   "voice": "peter_yearsley",
+   "clips": [
+    {
+     "text": "Why is the sea salty? Let's follow the salt from rock to river to sea.",
+     "file": "b6227f8571bf40fe.mp3",
+     "seconds": 4.72
+    },
+    {
+     "text": "Rain and wind slowly wear rocks down, washing tiny amounts of salt out of them.",
+     "file": "c72699f97f423be0.mp3",
+     "seconds": 4.72
+    },
+    {
+     "text": "Rivers pick that salt up and carry it, litre by litre, all the way to the sea.",
+     "file": "402bac418ecf66a3.mp3",
+     "seconds": 4.48
+    },
+    {
+     "text": "The sun lifts pure water into clouds, but the salt stays behind in the sea.",
+     "file": "95a0d1e6fe4b1981.mp3",
+     "seconds": 4.8
+    },
+    {
+     "text": "For billions of years, that has happened, so the sea slowly became salty.",
+     "file": "4cdf4849ce9cdae5.mp3",
+     "seconds": 4.32
+    },
+    {
+     "text": "In rainy places it stays fresher; where sun beats down, like the Red Sea, it's saltier.",
+     "file": "f17f4d662c765a73.mp3",
+     "seconds": 5.52
+    }
+   ]
+  }
+ }
+]

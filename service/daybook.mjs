@@ -38,10 +38,11 @@ export function plainName(text) {
 
 /**
  * The ways a reel is asked for: the website's box (/try), Claude's connector (make_reel), the
- * Pixel Reel button in a browser's toolbar (extension/), and the site's own things to try, kept
- * ready (npm run ready -- make, makeKept in server.mjs).
+ * Pixel Reel button in a browser's toolbar (extension/), the site's own things to try, kept
+ * ready (npm run ready -- make, makeKept in server.mjs), and a better one the service makes for itself
+ * in place of a weak saved one (makeBetter in server.mjs).
  */
-export const WAYS = ['website', 'connector', 'browser button', 'examples'];
+export const WAYS = ['website', 'connector', 'browser button', 'examples', 'saved'];
 
 /**
  * Where a reel was made from, as its status and the day book keep it: { way, place }. `way` is

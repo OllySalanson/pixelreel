@@ -7,7 +7,7 @@
 // Pressing one gives the visitor a reel of their own, copied from the kept one: their own page, their own key to delete it
 // with, and nothing written, drawn or recorded, so it plays at once and costs nothing.
 //
-// They are made again when the reel maker changes. The service knows a print of what decides
+// The things to try are made again when the reel maker changes. The service knows a print of what decides
 // how a reel comes out (what Claude is told, the models, how the missing pictures are drawn and
 // checked) and every kept reel says which print it was made under. The service never makes
 // them itself, as each would be paid for with the website's Claude key (15 Dec 2026, the
@@ -27,12 +27,17 @@
 // spaces and the last question mark aside, is given a reel of their own from it at once, and so
 // is one who asks the same thing in other words (alike(), alike.mjs). What is kept is the reel,
 // under a hash of the question, and the question's words, tidied, for another to be matched to:
-// never who asked it. It is kept until the reel maker changes. Only where the service is
-// asked to (`typed`). A typed question's reel answers for where its visitor was (whenAndWhere in
+// never who asked it. Only where the service is asked to (`typed`). A typed question's reel answers for where its visitor was (whenAndWhere in
 // writer.mjs: who keeps birth certificates in Scotland is not who does in the United States), so
 // it is kept for that place, and given only to a visitor in the same place, or to one in no place
 // for a reel made for none; those kept before places were known were all made for the UK, and are
 // the UK's. The things to try are general, and given to everyone.
+//
+// A change to the reel maker never throws a typed question's reel away (18 Dec 2026): it goes on being given, at once and
+// for nothing. One made by the reel maker as it was that is weak by what is asked of a reel now is given as it is too, and
+// a better one is made behind it, once, to take its place if it is better (improve()). Only a faulty one is taken away: one
+// a change named (older.mjs), or whose question may no longer be shared by the rules here. One that no longer plays is
+// never given, and the next one written for its question takes its place (sound()).
 //
 // A kept reel is in one narrator's voice. Whoever is to have another (they chose one, or the kept
 // one is Peter's where Imogen is usual) is given the same scenes and pictures read afresh by that
@@ -41,6 +46,7 @@
 import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
+import { markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { BusyError, languageName, READING, readerOf } from './reels.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
@@ -88,6 +94,10 @@ export function timeless(question) {
 const SAVED = 'saved';
 /** The most readings of kept reels in other voices made in one day: each is paid for by the letter where Speechify reads (about a US cent, some 650 letters), out of a month's allowance that new reels need too. */
 const READ_PER_DAY = 60;
+/** The most better reels made in one day to take the place of weak ones (improve()): each costs what a visitor's does, and is one of the day's. */
+const BETTER_PER_DAY = 10;
+/** How long a question waits for the kept questions to be read from the store after a start, in ms, before it is matched to those read so far: thousands take a while. */
+const LISTING_WAIT = 1500;
 /** How long kept reels are handed out as they are once Speechify could not read one, in ms, rather than each be waited for in vain. */
 const AWAY = 10 * 60_000;
 /** How many things to try that are out of date the log names at a start; `npm run ready` lists every one. */
@@ -128,36 +138,48 @@ export class Saved {
    * @param {number} [o.perDay]       the most reels made to be kept in one day
    * @param {boolean} [o.typed]       whether a visitor's own general question is kept too (later())
    * @param {number} [o.typedPerDay]  the most of those kept in one day
+   * @param {(question: string, how: { place: string | null, narrator: string, allow: () => Promise<boolean> }) => Promise<{ id: string, fit: boolean } | null>} [o.again]
+   *   has a reel of a question written behind a weak one (improve()), as a visitor's is and as one of the day's: its id once it is
+   *   written (or has failed to be), and whether it is fit to be kept, or null if none can be made now. `allow` counts it
+   * @param {(reel: object, source: object) => string[]} [o.weak]   what a reel lacks by what is asked of one now (weakness in older.mjs)
+   * @param {object[]} [o.marks]      the saved reels a change wants made better or deleted (MARKS in older.mjs)
+   * @param {number} [o.betterPerDay] the most better reels made in one day
    * @param {number} [o.readPerDay]   the most kept reels read afresh in another voice in one day (hand())
    * @param {number} [o.patience]     how long to wait for one to be recorded and its video made, in ms
    * @param {number} [o.every]        how often to look whether it is, in ms
    * @param {Function} [o.judge]      says which kept question, if any, asks the same as one typed (createJudge in
    *   alike.mjs): with it, and where typed questions are kept, a question is given a reel kept for one that means the same
    */
-  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, readPerDay = READ_PER_DAY, patience = 600_000, every = 1000, judge = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
-    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, readPerDay, patience, every, judge, now, wait, log });
+  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, again = null, weak = weakness, marks = MARKS, betterPerDay = BETTER_PER_DAY, readPerDay = READ_PER_DAY, patience = 600_000, every = 1000, judge = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
+    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, again, weak, marks, betterPerDay, readPerDay, patience, every, judge, now, wait, log });
     this.making = null;
     this.looking = null;   // a look at which are ready, while it is going on (state())
     this.keeping = new Set();
     this.away = 0;         // until when kept reels are handed out as they are, as Speechify could not read one (AWAY)
-    this.index = null;    // every question a reel is kept for, by its key, for matching by meaning (indexed())
+    this.improving = new Set();   // the kept reels a better one is being made for, by key (improve())
+    this.index = new Map();   // every question a reel is kept for, by its key, for matching by meaning: what is read of them so far (indexed())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
   }
 
   /**
-   * Every question a reel is kept for whose words are kept with it, by key: { key, words, question,
-   * entry }. Read from the store once, the first time it is needed, and kept up to date as
+   * Lists every question a reel is kept for whose words are kept with it (`index`), by key: { key, words, question,
+   * entry }; and takes away those that are faulty (faultOf()). Read from the store once, the first time it is needed, and kept up to date as
    * reels are kept and go: the service is one copy (docs/deploy.md), and the one other thing that
    * changes them, build() on a maintainer's machine, only makes things to try again, which give() reads afresh.
+   * Resolves with how many went.
    */
   indexed() {
     this.loading ??= (async () => {
-      const index = new Map();
       const keys = (await this.store.folders(SAVED)).filter((key) => key !== 'made');
-      const entries = await readEach(keys, (key) => this.entryAt(key));
-      keys.forEach((key, i) => { if (entries[i]?.question && this.fresh(entries[i])) index.set(key, this.listing(entries[i])); });
-      this.index = index;
-      return index;
+      const went = await readEach(keys, async (key) => {
+        const entry = await this.entryAt(key);
+        if (!entry) return false;   // one being kept this moment, or cut short: never handed out, and its place is taken when the question is next kept
+        const why = this.faultOf(entry, needsReel(this.marks, 'faulty', entry) ? await this.json(`${SAVED}/${key}/${entry.at}/reel.json`) : null);
+        if (why) return this.gone(key, why, entry);
+        if (entry.question && !this.index.has(key)) this.index.set(key, this.listing(entry));   // one kept while these were read is listed already
+        return false;
+      });
+      return went.filter(Boolean).length;
     })().catch((err) => {
       this.loading = null;
       throw err;
@@ -165,18 +187,51 @@ export class Saved {
     return this.loading;
   }
 
+  /** Every question a reel is kept for (`index`), for somebody who is waiting: all of them, or those read by LISTING_WAIT. */
+  async listed() {
+    await Promise.race([this.indexed(), this.wait(LISTING_WAIT)]);
+    return this.index;
+  }
+
   /** What the index keeps of a kept reel's entry. */
   listing(entry) { return { key: entry.key, words: wordsOf(entry.question), question: entry.question, entry }; }
 
   /** Takes a kept reel out of the index, if it is there, and out of what is known to mean the same as it. */
   unlist(key) {
-    this.index?.delete(key);
+    this.index.delete(key);
     for (const [question, meant] of this.meant) if (meant === key) this.meant.delete(question);
   }
 
-  /** True if what is kept (kept()) may still be handed out: a thing to try always, a typed question while the reel maker is as it was. */
-  fresh(entry) {
-    return Boolean(entry) && (entry.example || entry.print === this.print);
+  /**
+   * Why kept `entry` may not be handed out again, in a few words for the log, or null if it may: a change marked it faulty
+   * (MARKS in older.mjs; a mark that looks at the reel needs `reel`), or it is a typed question that the rules here no
+   * longer let be shared. Whichever reel maker made it makes no difference.
+   */
+  faultOf(entry, reel = null) {
+    const mark = markFor(this.marks, 'faulty', entry, reel);
+    if (mark) return mark.why;
+    if (entry.example || !entry.question) return null;
+    return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : null;
+  }
+
+  /**
+   * What is kept of `entry`'s reel, { reel, manifest }, if it may be handed out; null if not, and the question is written
+   * afresh, as if none were kept. A faulty one (faultOf()) is taken away. One that no longer plays (wontPlay in older.mjs) is
+   * left where it is, for the one written afresh to take its place (later()): so a player that turned good ones away by
+   * mistake would lose none but those asked for while it did.
+   */
+  async sound(entry) {
+    const at = `${SAVED}/${entry.key}/${entry.at}`;
+    const [reel, manifest, files] = await Promise.all([this.json(`${at}/reel.json`), this.json(`${at}/audio/manifest.json`), this.store.list(at)]);
+    const fault = this.faultOf(entry, reel);
+    if (fault) {
+      await this.gone(entry.key, fault, entry);
+      return null;
+    }
+    const broken = wontPlay(reel, manifest, files.map((key) => key.slice(at.length + 1)));
+    if (!broken) return { reel, manifest };
+    this.log(`saved: the reel kept under ${entry.key} is not given, as it no longer plays: ${broken}`);
+    return null;
   }
 
   /** What is kept for a question, or null: { key, at, print, made, title, scenes, seconds, cards } (keep()). A typed one's for `place`. */
@@ -199,9 +254,8 @@ export class Saved {
   /**
    * A reel of the asker's own from the one kept for `question`, ready at once: its status,
    * with the `key` to delete it with. `notes` are what they asked, as they wrote it. Null if
-   * none is kept, so it is made the usual way: nor is a typed question's made by the reel maker
-   * as it was (which goes; one kept when a visitor could choose less drawing was, as the drawer
-   * is part of the reel maker's print, printOf in server.mjs). With none kept
+   * none is kept, so it is made the usual way. Whichever reel maker made it, it is given if it still plays (sound()); a weak
+   * one from before has a better one made behind it (improve()). With none kept
    * for its own words, one kept for a question that means the same is given (alike()), and
    * `onCheck(cents)` is told what a check of meaning cost when one was made and found none, for
    * the reel made instead to count it. Only one kept for the asker's `place` (a typed question's) is given (keyOf). `made` is
@@ -211,14 +265,21 @@ export class Saved {
    */
   async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, onCheck = () => {} } = {}) {
     try {
-      let entry = await this.keptFor(question, place);
-      if (entry && !this.fresh(entry)) { await this.gone(entry.key); entry = null; }
-      if (entry) return await this.hand(entry, narrator, { notes, owned: true, made, kept: { match: 'same words' } });
+      const own = await this.keptFor(question, place), copy = own && await this.sound(own);
+      if (copy) {
+        const given = await this.hand(own, copy, narrator, { notes, owned: true, made, kept: { match: 'same words' } });
+        if (given) this.improve(own, copy.reel, narrator, question);
+        return given;
+      }
       const meant = await this.alike(question, place);
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
-      const now = meant?.entry ? ((await this.entryAt(meant.entry.key)) ?? meant.entry) : null;
-      const given = now ? await this.hand(now, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }) : null;
-      if (given) return given;
+      const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && await this.sound(now);
+      if (meant?.entry && !now) this.unlist(meant.entry.key);
+      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }) : null;
+      if (given) {
+        this.improve(now, same.reel, narrator, question);
+        return given;
+      }
       if (meant?.cents) onCheck(meant.cents);
       return null;
     } catch (err) {
@@ -228,21 +289,21 @@ export class Saved {
   }
 
   /**
-   * A reel of the asker's own from kept `entry`, read by `narrator`: at once where it was kept in their voice, or has been
+   * A reel of the asker's own from kept `entry` (`copy` is what sound() gave of it), read by `narrator`: at once where it was kept in their voice, or has been
    * read by them since; otherwise the same scenes read afresh (Reels.adopt), and that reading kept for the next
    * (keepReading). It is handed out as it is, in the voice it has, where it cannot be read now: the day's readings are
    * all made, too much is waiting, or Speechify could not read one a moment ago. Null where its words name whoever
    * read it, as somebody else cannot say those: it is written afresh for them. `options` go to Reels.adopt.
    */
-  async hand(entry, narrator, options) {
+  async hand(entry, copy, narrator, options) {
     const at = `${SAVED}/${entry.key}/${entry.at}`, asIs = () => this.reels.adopt(at, entry, options);
-    const own = readerOf(await this.json(`${at}/audio/manifest.json`));
+    const own = readerOf(copy.manifest);
     if (narrator === own) return asIs();
     const read = await this.json(`${at}.${narrator}/${READING}`);
     const before = read ? await this.reels.adopt(`${at}.${narrator}`, read, options) : null;
     if (before) return before;
-    const raw = await this.json(`${at}/reel.json`), name = new RegExp(`\\b${languageName(own)}\\b`);
-    if (!raw || (raw.scenes ?? []).some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return null;
+    const name = new RegExp(`\\b${languageName(own)}\\b`);
+    if (copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return null;
     if (this.now() < this.away || this.reels.queue.length >= this.reels.maxQueue || !(await this.allowed('read', this.readPerDay))) return asIs();
     let given;
     try {
@@ -271,6 +332,44 @@ export class Saved {
       await this.store.put(`${to}/${READING}`, JSON.stringify(of));   // last, so that only a whole reading is ever handed out
       this.log(`saved: a kept reel is kept in ${languageName(narrator)}'s voice too (${of.scenes} scenes, ${of.seconds} seconds)`);
     }, 'a reading of a kept reel could not be kept');
+  }
+
+  /**
+   * Has a better reel made behind kept `entry` as it is handed out, where the reel maker has changed since it was made and its
+   * `reel` is weak by what is asked of one now (`weak`), or a change marked it 'better' (older.mjs). Made as a visitor's
+   * is, in the voice asked for, as one of the day's, and after every visitor's own; it takes the old one's place only if it
+   * is fit to be shared and lacks nothing itself. Once: whatever comes of it, the same reel maker is not asked again, which
+   * `tried` in its entry says. Only a typed question's: the things to try are made by npm run ready alone. After returning, as later() does.
+   */
+  improve(entry, reel, narrator, asked) {
+    if (!this.typed || !this.again || entry.example || entry.print === this.print || entry.tried === this.print || this.improving.has(entry.key)) return;
+    const question = entry.question ?? tidy(asked), source = { kind: 'notes', notes: [question] };   // its words were not kept at first
+    const lacks = this.weak(reel, source), mark = lacks.length ? null : markFor(this.marks, 'better', entry, reel);
+    if (!lacks.length && !mark) return;
+    this.improving.add(entry.key);
+    this.afterwards(async () => {
+      let id = null;
+      try {
+        const place = placeOf(entry), made = await this.again(question, { place, narrator, allow: () => this.allowed('better', this.betterPerDay) });
+        if (!made) return;   // none can be made today, or just now: the next to ask may have it made
+        id = made.id;
+        const status = await this.finished(id);
+        if (!status || status.paused) return;   // it was nothing to do with this reel
+        const still = status.state === 'ready' ? this.weak(await this.reels.reel(id), source) : [];
+        const why = status.state !== 'ready' ? 'it could not be made' : !made.fit ? 'it is not one to share' : still.join(', ');
+        const now = await this.entryAt(entry.key);
+        if (now?.at !== entry.at) return;   // gone, or another took its place, meanwhile
+        if (!why && await this.keep(question, id, { place })) {
+          this.log(`saved: a typed question's reel made by the reel maker as it was has a better one in its place (${mark?.why ?? lacks.join(', ')}; now ${status.scenes} scenes, ${status.seconds} seconds)`);
+          return;
+        }
+        await this.store.put(`${SAVED}/${entry.key}/entry.json`, JSON.stringify({ ...now, tried: this.print }));
+        this.log(`saved: a typed question's reel made by the reel maker as it was stays, as the one made to better it did not (${why})`);
+      } finally {
+        this.improving.delete(entry.key);
+        if (id) await this.reels.remove(id);   // what is kept is a copy
+      }
+    }, 'a better reel could not be made for a typed question');
   }
 
   /** Does `work` after whoever asked has been answered (settled() waits for it); if it goes wrong, the log says so, after `what`. Never throws. */
@@ -306,8 +405,8 @@ export class Saved {
       tried.forEach((question) => {
         if (question && shared(question) > (best?.shared ?? 0)) best = { question, shared: shared(question) };
       });
-      for (const one of (await this.indexed()).values()) {
-        if (!one.entry.example && this.fresh(one.entry) && isFor(one.entry, place) && shared(one.question) > (best?.shared ?? 0)) best = { question: one.question, shared: shared(one.question) };
+      for (const one of (await this.listed()).values()) {
+        if (!one.entry.example && isFor(one.entry, place) && shared(one.question) > (best?.shared ?? 0)) best = { question: one.question, shared: shared(one.question) };
       }
       return best?.question ?? null;
     } catch (err) {
@@ -316,10 +415,16 @@ export class Saved {
     }
   }
 
-  /** Takes away what is kept under `key`. */
-  async gone(key) {
+  /**
+   * Takes away what is kept under `key`, for good, saying `why` in the log (never the question): true if it did. Not if
+   * another has taken the place of `entry`, what was found at fault, since it was read.
+   */
+  async gone(key, why, entry) {
+    if ((await this.entryAt(key))?.at !== entry.at) return false;
     await this.store.remove(`${SAVED}/${key}`);
     this.unlist(key);
+    this.log(`saved: the reel kept under ${key} was taken away: ${why}`);
+    return true;
   }
 
   /**
@@ -332,8 +437,8 @@ export class Saved {
    */
   async alike(question, place = null) {
     if (!this.typed || !this.judge || !impersonal(question) || !timeless(question)) return null;
-    const index = await this.indexed(), mine = `${place ?? ''}\n${tidy(question)}`;
-    const enough = (one) => one && this.fresh(one.entry) && isFor(one.entry, place);
+    const index = await this.listed(), mine = `${place ?? ''}\n${tidy(question)}`;
+    const enough = (one) => one && isFor(one.entry, place);
     const known = index.get(this.meant.get(mine));
     if (enough(known)) return { entry: known.entry, cents: 0 };   // found before, so not asked again
     const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== tidy(question)));
@@ -367,7 +472,7 @@ export class Saved {
     for (const old of await this.store.folders(`${SAVED}/${key}`)) {
       if (old !== at && old !== before?.at) await this.store.remove(`${SAVED}/${key}/${old}`);
     }
-    if (this.index) this.index.set(key, this.listing(entry));
+    this.index.set(key, this.listing(entry));
     return entry;
   }
 
@@ -399,8 +504,8 @@ export class Saved {
   }
 
   /**
-   * What the service does at each start: takes away the typed questions' reels made by the reel
-   * maker as it was (sweep()), and says in the log which things to try were made by it, or are
+   * What the service does at each start: takes away the kept reels that are faulty (sweep()), and no
+   * others, and says in the log which things to try were made by the reel maker as it was, or are
    * not kept at all. It makes none of them: each one kept goes on being handed out as it is, and
    * one not kept is written as anything typed is, until `npm run ready -- make` keeps them
    * (scripts/ready.mjs). The things to try it found so; never throws.
@@ -436,7 +541,7 @@ export class Saved {
    * Keeps a visitor's reel `id` as the one for the `question` they typed, once it is recorded,
    * if the question is nobody's own (impersonal) and does not hang on what day it is
    * (timeless), and Claude said the same of the reel it wrote (`general`); and only where
-   * typed questions are kept, none is kept for it already, and not too
+   * typed questions are kept, none is kept for it already that may be handed out (sound()), and not too
    * many have been today. It is kept for the `place` it was made for (keyOf). Their reel stays their own: what is kept is
    * a copy. Does its work after returning (settled() waits for it), and never throws.
    */
@@ -444,7 +549,7 @@ export class Saved {
     if (!this.typed || !general || !impersonal(question) || !timeless(question)) return;
     this.afterwards(async () => {
       const before = await this.keptFor(question, place);
-      if (before?.example || this.fresh(before)) return;
+      if (before && await this.sound(before)) return;
       const status = await this.finished(id);
       if (status?.state !== 'ready' || !(await this.allowed('typed', this.typedPerDay))) return;
       if (await this.keep(question, id, { place })) this.log(`saved: a typed question's reel is kept for the next to ask it (${status.scenes} scenes, ${status.seconds} seconds)`);
@@ -454,25 +559,20 @@ export class Saved {
   /** Resolves once every reel and reading there is to keep (later(), keepReading()) is kept, or not. */
   async settled() { while (this.keeping.size) await Promise.all(this.keeping); }
 
-  /** Takes away every typed question's reel that was made by the reel maker as it was, and the counts of days gone by: how many reels went. Never throws. */
+  /**
+   * Takes away every kept reel that is faulty (faultOf()), and the counts of days gone by: how many reels went. One made by the
+   * reel maker as it was is not, for that. Whether each still plays is looked at when it is asked for (sound()). Never throws.
+   */
   async sweep() {
-    let gone = 0;
     try {
       const today = new Date(this.now()).toISOString().slice(0, 10);
       for (const key of await this.store.list(`${SAVED}/made`)) if (!key.endsWith(`/${today}.json`)) await this.store.remove(key);
-      for (const key of await this.store.folders(SAVED)) {
-        if (key === 'made') continue;
-        let entry = null;
-        try { entry = JSON.parse(await this.store.get(`${SAVED}/${key}/entry.json`) ?? 'null'); } catch { /* not one that can be handed out */ }
-        if (this.fresh(entry)) continue;
-        await this.gone(key);
-        gone += 1;
-      }
-      if (gone) this.log(`saved: ${gone} typed ${gone === 1 ? "question's reel" : "questions' reels"} made by the reel maker as it was ${gone === 1 ? 'was' : 'were'} taken away`);
+      this.loading = null;   // all of them are read, whether they were before or not
+      return await this.indexed();
     } catch (err) {
-      this.log(`saved: the reels made by the reel maker as it was could not all be taken away: ${err.stack ?? err}`);
+      this.log(`saved: the kept reels could not all be looked at: ${err.stack ?? err}`);
+      return 0;
     }
-    return gone;
   }
 
   /** Reel `id` once it is recorded and its video is made, or has failed, or has gone: its status, or null. */

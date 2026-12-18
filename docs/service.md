@@ -1522,14 +1522,82 @@ made, so the next to type it does not wait (`Saved.later`):
   be matched to it ([A question that means the same](#a-question-that-means-the-same)): never
   the notes as typed, the key or who asked. The asker's reel
   stays their own, and deleting it leaves the copy.
-- **How long.** Until the reel maker changes: one made by the reel maker as it was before
-  (another print) is not given, and every start clears them (`sweep`). Nothing else removes
-  them. (Until 13 Dec 2026 they also went 30 days after they were made, as reels did.)
+- **How long.** For good, whatever changes in the reel maker: see
+  [When the reel maker changes](#when-the-reel-maker-changes). (Until 18 Dec 2026 the first
+  start after any change to it deleted them all; until 13 Dec 2026 they also went 30 days after
+  they were made, as reels did.)
 - **A brake.** At most 200 are kept in a day (`typedPerDay`, counted in
   `saved/made/<day>.json`).
+- **What they cost to keep: next to nothing, so there is no cap.** A saved reel is about 2.5 MB
+  (22 of them measured 54.7 MB on 18 Dec 2026; nearly all of it is the video), so 10,000 are
+  about 25 GB: about 50 US cents a month at Google's 2 cents a GB. If every one had been
+  replaced once and read in two more voices, that is about 100 GB, or two dollars. It takes
+  50 days at the least to get there. Every start reads what is known of each (its `entry.json`):
+  for 10,000, under half a cent, and some 20 seconds at a guess, while the service
+  answers; a question typed meanwhile waits at most 1.5 seconds for it (`LISTING_WAIT`), then
+  is matched by meaning to those read so far. Its own words are looked up directly, however
+  many are saved.
 
 It is off from a checkout and in `scripts/flow-stand.mjs`, where the same words typed twice
 should be waited for twice (`PIXELREEL_FLOW_ALIKE` turns it on there: see below).
+
+### When the reel maker changes
+
+A change to the reel maker (what Claude is told, a model, the drawings, the checks) never
+deletes or hides a saved reel (18 Dec 2026). Each goes on being handed out, at once and for
+nothing. What becomes of those saved before a change is one of three things, and a change that
+says nothing gets the first:
+
+| The change says | What happens to a reel saved before it |
+| --- | --- |
+| Nothing: **leave it alone** | It is handed out as it is, for good. What nearly every change wants. |
+| `'better'`: **a better one is wanted** | It is handed out as it is, at once, and the first time somebody asks for it a better one is made behind it. |
+| `'faulty'`: **it must go** | It is deleted at the next start, and never handed out before that either. The next to ask has one written afresh. |
+
+**To mark them**, the change adds one line to `MARKS` in `service/older.mjs`:
+
+```js
+export const MARKS = [
+  { mark: 'better', before: '2026-12-20T18:00:00Z', why: 'people are drawn better now', when: (reel) => JSON.stringify(reel).includes('"is":"woman"') },
+  { mark: 'faulty', before: '2026-12-21T09:00:00Z', why: 'its sums are wrong', keys: ['6beaac579cc6cd6d566f5cf455ef5885'] }
+];
+```
+
+- `before` is when the change goes live: only reels made before it are marked. Always give it,
+  or one made since, with the fault put right, would be marked too.
+- `keys` names reels by hand: what each one's folder is called under `saved/` in the store.
+  `keyOf(question, place)` in `service/saved.mjs` gives it. Never write a question somebody
+  typed in the code.
+- `when` is a rule: it is given the reel and what is saved with it, and says true of those marked.
+- With neither, every reel made before then is marked. A mark can be taken out once a start
+  has nothing left to do for it: the log says `saved: the reel kept under <key> was taken away: <why>`.
+
+**What needs no mark:**
+
+- **A weak one is made better by itself.** A reel made by an older reel maker that lacks what is asked of
+  one now (`weakness` in `service/older.mjs`: fewer than 5 scenes or 60 words said, the least the
+  guide asks for, unless the question asked for something short) is treated as `'better'`. A
+  change that checks how deep a new reel goes puts that check in `weakness`, so the saved ones
+  are held to the same.
+- **One whose question may no longer be shared** by the rules above (`impersonal`, `timeless`), as they
+  are now, is faulty.
+- **One that no longer plays** (`wontPlay`: the player turns it away, a scene has no recording, or it has a picture
+  from another website) is not handed out. It is left in its place until the reel
+  written for whoever asked takes it, so a player that turned good ones away by mistake would not empty the store.
+
+**How a better one is made** (`Saved.improve`, `makeBetter` in `service/server.mjs`): after the
+old one has been handed out, the website's writer writes the same question for the same place,
+and it is recorded in the asker's voice, after every visitor's own reel. It takes the old one's place
+only if its writer says it may be shared and it lacks nothing itself; otherwise the old one
+stays. It is tried once for each reel maker (`tried` in the entry), unless none could be made at all just then. It
+costs what a visitor's reel does, so it is one of the day's (`PIXELREEL_TRIES_PER_DAY`), counted
+as one visitor's, and at most 10 are made in a day (`BETTER_PER_DAY`), so visitors keep most of the day. The day book
+counts them as made by `saved`. Whoever was given the old one keeps it.
+
+The things to try are the same, but for one thing: the service never makes a better one of those.
+`npm run ready` does ([Things to try, kept ready](#things-to-try-kept-ready)), and until then each plays as it is.
+
+A switch back to the cards (`PIXELREEL_PICTURES=cards`) leaves saved reels with the stages they have, as it does every reel made.
 
 ### A question that means the same
 
@@ -1617,7 +1685,8 @@ The local tools (`npm run voices`, `page`, `video`) have no such limits.
   `Reels.status` drops, so it is kept like any other.
 - Where each reel was made from, since 16 Dec 2026 (`madeOf` in `service/daybook.mjs`): `made` in its
   `status.json` and `way` and `place` in its line in the day book. `way` is `website`, `connector`, `browser button`
-  (the toolbar button, `extension/`) or `examples` (`npm run ready -- make`, whose day book stays in its scratch folder);
+  (the toolbar button, `extension/`), `saved` (a better one made in place of a weak saved reel:
+  [When the reel maker changes](#when-the-reel-maker-changes)) or `examples` (`npm run ready -- make`, whose day book stays in its scratch folder);
   a visitor given a kept copy is counted by the way they asked. `place` is the country or UK nation the reel answered
   for (`whereOf` in `service/try.mjs`), else `unknown`: Anywhere, a browser that said nothing, and every connector reel,
   as Claude is told no place. Never an address, a time zone or anything a visitor wrote, and never handed back (not in
@@ -1703,6 +1772,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/try.mjs`, `service/writer.mjs`, `service/docx.mjs` | Make it right here: what a visitor gives (words, a link, writing, a PDF, a Word document or a picture), and Claude asked to write it. Off by default. |
 | `service/site.mjs` | Puts the website's pages together, from `site/`. |
 | `service/static.mjs` | Serves the files those pages load (styles, scripts, fonts, pictures and the site's reels), and nothing else. |
+| `service/older.mjs` | What becomes of saved reels when the reel maker changes: the marks a change leaves on them, and the checks for a weak one and one that no longer plays. |
 | `service/store.mjs` | Where reels are kept: a folder now, behind an interface an S3-style store can take over. |
 
 A job copies its reel out of the store into a folder of its own, runs the same
