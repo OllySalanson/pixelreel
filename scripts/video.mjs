@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Makes a reel into an MP4: npm run video my-reel [-- --out tea.mp4 --fps 20 --scale 4]
+// Makes a reel into an MP4: npm run video my-reel [-- --out tea.mp4 --fps 20 --scale 4 --no-name]
 // Every frame is drawn with the player's own kit on the player's own clock (the same scene
 // lengths, pauses, transitions and typewriter captions), with the caption under the picture,
 // and the recordings are laid on the reel's clock and brought up to phone loudness. For
-// sending a reel where a web page will not go: WhatsApp, a slide deck, a video site.
+// sending a reel where a web page will not go: WhatsApp, a slide deck, a video site. Its last two
+// seconds, after the reel, say what made it and where (drawName), as a video sent on has no link.
 // Needs ffmpeg and @napi-rs/canvas (npm install), and no browser.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -11,7 +12,8 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { createKit, H, W } from '../src/kit.js';
+import { SPRITES } from '../site/js/sprites.js';
+import { createKit, H, rand, W } from '../src/kit.js';
 import { clipLookup } from '../src/reel.js';
 import { clockTime, GAP_MS, locate, narrationMs, timeline, typedLength } from '../src/timing.js';
 import { transitionMs } from '../src/transitions.js';
@@ -21,9 +23,17 @@ import { findFfmpeg, reelDir } from './voices.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PICTURE_FONT = "'Orange Kid'";
 const CAPTION_FONT = "Verdana, 'DejaVu Sans', sans-serif";
-const COLOURS = { band: '#13203a', edge: '#ebeac5', title: '#ffcc4d', words: '#f8f7dd', dot: '#33506e' };
+const COLOURS = { band: '#13203a', edge: '#ebeac5', title: '#ffcc4d', words: '#f8f7dd', dot: '#33506e', night: '#0b1220', star: '#fdf6e3', faint: '#7f93b8' };
 /** Loudness the voice is brought to: about what phones and video sites expect. */
 const LOUDNESS = 'I=-16:TP=-1.5:LRA=11';
+
+/** How long a video's end, saying what made it, is held after the reel: long enough to read six words. */
+export const NAME_MS = 2000;
+/** The words over "Pixel Reel" there, in each language a reel can be in. Nobody who speaks the others has read them over. */
+export const MADE_WITH = {
+  english: 'Made with', french: 'Fait avec', german: 'Erstellt mit', spanish: 'Hecho con',
+  italian: 'Creato con', portuguese: 'Feito com', dutch: 'Gemaakt met'
+};
 
 /** Where everything goes in a frame `scale` times the picture's size: the picture on top, the caption under it. */
 export function frameLayout(scale) {
@@ -82,6 +92,35 @@ function drawCaption(g, layout, scenes, index, shown) {
   });
 }
 
+/**
+ * The video's end: Reelie and "Made with Pixel Reel" where the picture was, and the address where the
+ * caption was, as big as it goes. It stands still, so it adds next to nothing to the file.
+ */
+function drawName(g, px, layout, scale, language) {
+  const { width, picture, band } = layout, edge = Math.max(2, Math.round((6 * width) / 1280));
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.imageSmoothingEnabled = false;
+  px.rect(COLOURS.night, 0, 0, W, H);
+  for (let i = 0; i < 60; i++) {
+    const x = Math.floor(rand(i * 1.37 + 3) * W), y = Math.floor(rand(i * 2.71 + 8) * H);
+    if (x < 52 || x > 268) px.rect(i % 4 ? COLOURS.star : COLOURS.faint, x, y, 1, 1);   // none among the letters, where it looks like dirt
+  }
+  const { rows, colours } = SPRITES.reelie, size = 2;
+  px.sprite(rows, (W - rows[0].length * size) / 2, 14, size, false, colours);
+  px.text(MADE_WITH[language] ?? MADE_WITH.english, W / 2, 78, 32, COLOURS.star, 'center');
+  px.text('Pixel Reel', W / 2, 106, 64, COLOURS.title, 'center');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = COLOURS.edge;
+  g.fillRect(0, picture, width, edge);
+  g.fillStyle = COLOURS.band;
+  g.fillRect(0, picture + edge, width, band);
+  g.font = `${Math.round((264 * width) / 1280)}px ${PICTURE_FONT}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = COLOURS.words;
+  g.fillText('pixelreel.pro', width / 2, picture + edge + (band - edge) / 2);
+}
+
 /** Runs ffmpeg with `args`, failing with what it said. Returns its stderr. */
 function ffmpegSync(ffmpeg, args) {
   const run = spawnSync(ffmpeg, ['-hide_banner', ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -111,10 +150,12 @@ function soundtrack(ffmpeg, clips, starts, totalMs, tmp) {
 
 /**
  * Renders the reel in folder `dir` to the MP4 `out`. Returns { frames, seconds, silent }:
- * how many frames, how long, and which scenes (numbered from 1) had no recording.
+ * how many frames, how long in all, and which scenes (numbered from 1) had no recording.
+ * `named` false leaves off the end that says what made it (drawName); `language` is the one that
+ * end is in, where the reel does not name its own.
  * `progress` is told how much of it is drawn (0 to 1) after every two seconds of the reel.
  */
-export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {}, progress = () => {} } = {}) {
+export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true, language = null, log = () => {}, progress = () => {} } = {}) {
   const canvasLib = await import('@napi-rs/canvas').catch(() => null);
   if (!canvasLib) throw new Error('npm run video needs @napi-rs/canvas: run npm install first.');
   const { createCanvas, GlobalFonts, loadImage } = canvasLib;
@@ -132,6 +173,7 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {
   });
   const durations = reel.scenes.map((s, i) => narrationMs(s, clips[i]));
   const line = timeline(durations, GAP_MS);
+  const total = line.total + (named ? NAME_MS : 0);
   const silent = clips.map((c, i) => (c ? null : i + 1)).filter(Boolean);
 
   const images = {};
@@ -152,8 +194,8 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {
 
   const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-video-'));
   try {
-    const voice = soundtrack(ffmpeg, clips, line.starts, line.total, tmp);
-    const frames = Math.ceil((line.total / 1000) * fps);
+    const voice = soundtrack(ffmpeg, clips, line.starts, total, tmp);
+    const frames = Math.ceil((total / 1000) * fps);
     const encoder = spawn(ffmpeg, [
       '-hide_banner', '-loglevel', 'error', '-y',
       '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${layout.width}x${layout.height}`, '-r', String(fps), '-i', '-',
@@ -169,8 +211,18 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {
     });
     const write = (buf) => new Promise((ok, fail) => encoder.stdin.write(buf, (err) => (err ? fail(err) : ok())));
 
+    const send = () => write(Buffer.from(g.getImageData(0, 0, layout.width, layout.height).data.buffer));
+
     for (let n = 0; n < frames; n++) {
-      const { index, offset } = locate(line, (n * 1000) / fps);
+      if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
+      if (n % (fps * 2) === 0) progress(n / frames);
+      const at = (n * 1000) / fps;
+      if (named && at >= line.total) {
+        drawName(g, px, layout, scale, reel.language ?? language);
+        await send();
+        continue;
+      }
+      const { index, offset } = locate(line, at);
       const t = offset / 1000, kind = reel.scenes[index].transition, ms = transitionMs(kind);
       g.setTransform(scale, 0, 0, scale, 0, 0);
       g.imageSmoothingEnabled = false;
@@ -184,13 +236,11 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {
       const scene = reel.scenes[index];
       const shown = scene.captions === 'typewriter' ? typedLength(scene.caption, offset, durations[index]) : scene.caption.length;
       drawCaption(g, layout, reel.scenes, index, shown);
-      await write(Buffer.from(g.getImageData(0, 0, layout.width, layout.height).data.buffer));
-      if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
-      if (n % (fps * 2) === 0) progress(n / frames);
+      await send();
     }
     encoder.stdin.end();
     await finished;
-    return { frames, seconds: line.total / 1000, silent };
+    return { frames, seconds: total / 1000, silent };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -199,14 +249,14 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, log = () => {
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { out: { type: 'string' }, fps: { type: 'string', default: '20' }, scale: { type: 'string', default: '4' } }
+    options: { out: { type: 'string' }, fps: { type: 'string', default: '20' }, scale: { type: 'string', default: '4' }, 'no-name': { type: 'boolean', default: false } }
   });
   const dir = reelDir(positionals[0], 'video');
   const fps = Number(values.fps), scale = Number(values.scale);
   if (!(fps >= 1 && fps <= 60)) throw new Error('--fps must be a number from 1 to 60');
   if (!Number.isInteger(scale) || scale < 1 || scale > 8) throw new Error('--scale must be a whole number from 1 to 8 (4 makes 1280 x 1080)');
   const out = resolve(values.out ?? `${basename(dir)}.mp4`);
-  const { frames, seconds, silent } = await renderVideo(dir, out, { fps, scale, log: console.log });
+  const { frames, seconds, silent } = await renderVideo(dir, out, { fps, scale, named: !values['no-name'], log: console.log });
   console.log(`Wrote ${out}: ${frames} frames, ${clockTime(seconds * 1000)}.`);
   if (silent.length) console.log(`Scenes with no up-to-date recording are silent: ${silent.join(', ')}. Record them with: npm run voices ${basename(dir)}`);
 }

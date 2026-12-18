@@ -59,6 +59,7 @@ npm run service
 | `PIXELREEL_NARRATORS` | none (all five in the image) | Narrators besides Peter that may be asked for, such as `anna,stuart`. Off, Peter reads every reel. See [Other narrators](#other-narrators). Not used with `PIXELREEL_SPEECHIFY_KEY`. |
 | `PIXELREEL_SPEECHIFY_KEY` | none | Speechify's API key, a secret ([deploy.md](deploy.md#speechifys-voices-imogen)). Set, Imogen reads every reel, Speechify's other voices are the choice, and Peter reads any reel Speechify cannot. See [Speechify's voices](#speechifys-voices). |
 | `PIXELREEL_WARM_VOICE` | on | `0` loads the voice afresh for each reel, instead of once when the service starts. Saves about 1 GB of memory, and makes every reel wait longer. |
+| `PIXELREEL_VIDEO_NAME` | on | `0` leaves "Made with Pixel Reel" and the address off the end of every reel's MP4. See [Send it, and the video](#send-it-and-the-video). |
 | `PIXELREEL_KEEP_LANGUAGES` | `2` | How many languages besides English the loaded voice holds at once. Each is about 450 MB of memory; fewer means a reel in a language not held waits for its model to load. |
 | `PIXELREEL_PICTURES` | `stage` | `cards` switches the pictures back to the cards alone, exactly as before the stage: what Claude is told, and what `make_reel` and Make it right here take. Reels already made with a stage still play. See [The stage, and switching back](#the-stage-and-switching-back). |
 | `PIXELREEL_CRITIC` | on, with the stage and a credential for the Claude API | `0` turns the critic off: nobody looks at a reel's pictures before it is watched. See [The critic](#the-critic). |
@@ -420,6 +421,15 @@ and its link in the words with it.
   drawn, its status says how much is done (`videoPart`, a tenth at a time), and `play.json`
   gives `videoState` (`none`, `queued`, `making` with `videoPart`, or `failed`) until it is
   made, then `video`, its address.
+- **It ends by saying what made it**: two seconds after the reel, never over it, of "Made with
+  Pixel Reel" (in the reel's language) and "pixelreel.pro", silent and still, as a video sent on
+  has lost its link (`drawName` in `scripts/video.mjs`; about 30 KB). Only the MP4 has it: the player,
+  the reel's length as it is said, and its picture are the reel's alone. `PIXELREEL_VIDEO_NAME=0`
+  leaves it off, as `npm run video -- --no-name` does. A video made before this keeps its old end.
+
+  ![Two phones held upright at the end of a video: Reelie on a night sky, "Made with Pixel Reel" on the first and "Fait avec Pixel Reel" on the second, and pixelreel.pro in large letters under each.](site/log/video-name-upright.jpg)
+  ![The same English end on a phone held sideways.](site/log/video-name-sideways.jpg)
+
 - **On a phone that can share files** (`navigator.canShare` with a file, and a finger for a
   pointer), Send it hands the MP4 to the phone's own way of sending things, named after the
   reel, with "<title>, as a pixel reel. Press Play." and the link. A phone opens that only

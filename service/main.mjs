@@ -32,6 +32,7 @@
 // PIXELREEL_SPEECHIFY_KEY (Speechify's API key) has Imogen read every reel, with Speechify's other
 // British voices to choose from in place of PIXELREEL_NARRATORS', and Peter when Speechify cannot.
 // PIXELREEL_PICTURES=cards puts the pictures back to the cards alone, as before the stage.
+// PIXELREEL_VIDEO_NAME=0 leaves "Made with Pixel Reel" and the address off the end of each reel's MP4.
 // PIXELREEL_ANALYTICS (a Google Analytics measurement ID, G-...) counts the website's visits there.
 // PIXELREEL_EXTENSIONS lists the IDs of the Pixel Reel buttons for browsers (extension/, comma-separated)
 // that may ask Make it right here for a reel about the page they are on (docs/extension.md).
@@ -48,7 +49,7 @@ import { resend } from 'message-in-a-bottle/mail';
 import { Hearing } from './hear.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, KEPT_PER_HOUR, RateLimit } from './limits.mjs';
 import { reelMakers } from './makers.mjs';
-import { NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS } from './reels.mjs';
+import { NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videoWith } from './reels.mjs';
 import { createService } from './server.mjs';
 import { measurementOf } from './site.mjs';
 import { DiskStore, S3Store } from './store.mjs';
@@ -87,7 +88,7 @@ const usual = speechify ? 'imogen' : 'peter';
 // What makes a reel: the critic, the picture bank, the matcher and the picker, the drawer (off unless asked for) and the writer, as the settings say (makers.mjs), made
 // there for the command that makes the reels kept ready too (scripts/ready.mjs), so both make reels alike
 const { pictures, critic, bank, matcher, picker, drawer, writer, searchesPerDay } = await reelMakers(process.env, { store, log });
-const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, bank, matcher, picker, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null) });
+const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, bank, matcher, picker, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
 const setting = (name, fallback) => Number(process.env[name]) || fallback;
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance

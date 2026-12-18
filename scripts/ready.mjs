@@ -32,7 +32,7 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reelMakers } from '../service/makers.mjs';
-import { Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { Reels, SPEECHIFY_NARRATORS, videoWith } from '../service/reels.mjs';
 import { Saved } from '../service/saved.mjs';
 import { keptReady } from '../service/server.mjs';
 import { DiskStore, S3Store } from '../service/store.mjs';
@@ -205,7 +205,7 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
     reels = new Reels({
       store: new SplitStore({ local: new DiskStore(scratch), live }), log, pictures, critic, bank, matcher, picker, drawer,
       ...(process.env.PIXELREEL_SPEECHIFY_KEY ? { narrators: SPEECHIFY_NARRATORS, usual: 'imogen' } : {}),
-      ...(record ? { record } : {}), ...(video ? { video } : {}), ...(picture ? { picture } : {}),
+      ...(record ? { record } : {}), video: video ?? videoWith({ named: settings.PIXELREEL_VIDEO_NAME !== '0' }), ...(picture ? { picture } : {}),
       wait: (ms) => wait(ms * SLOWER)
     });
     // no cap on a day's makings here: each run makes each thing to try at most once, and the login's meter stops it (more, below)

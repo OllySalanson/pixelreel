@@ -4,9 +4,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { frameLayout, renderVideo } from '../scripts/video.mjs';
+import { frameLayout, MADE_WITH, NAME_MS, renderVideo } from '../scripts/video.mjs';
 import { findFfmpeg } from '../scripts/voices.mjs';
 import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
+import { LANGUAGES } from '../src/reel.js';
 
 let ffmpeg = null;
 try { ffmpeg = findFfmpeg(); } catch { /* the video tests skip */ }
@@ -45,16 +46,50 @@ describe('npm run video', { skip }, () => {
   spawnSync(ffmpeg, ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', '-ac', '1', join(reel, 'audio', 'kettle.mp3')]);
   writeFileSync(join(reel, 'audio', 'manifest.json'), JSON.stringify({ clips: [{ text: said, file: 'kettle.mp3', seconds: 1 }] }));
 
+  const lasts = (2 * MIN_SCENE_MS + 2 * GAP_MS) / 1000;   // both scenes are shorter than the shortest scene
+
+  /** Every frame of a video, each as its grey dots. */
+  const framesOf = (file) => {
+    const run = spawnSync(ffmpeg, ['-loglevel', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 1 << 28 });
+    const size = 320 * 270;
+    return Array.from({ length: run.stdout.length / size }, (_, i) => run.stdout.subarray(i * size, (i + 1) * size));
+  };
+  /** How far apart two frames are: the mean difference of a dot, of 255. */
+  const apart = (a, b) => a.reduce((sum, dot, i) => sum + Math.abs(dot - b[i]), 0) / a.length;
+
   it('draws the reel on the player clock, with its recordings, and says which scenes are silent', async () => {
     const out = join(dir, 'tea.mp4');
     const result = await renderVideo(reel, out, { fps: 4, scale: 1 });
-    const seconds = (2 * MIN_SCENE_MS + 2 * GAP_MS) / 1000;   // both scenes are shorter than the shortest scene
+    const seconds = lasts + NAME_MS / 1000;   // the reel, then what made it
     assert.deepEqual(result, { frames: Math.ceil(seconds * 4), seconds, silent: [2] });
     const info = probe(out);
     const video = info.streams.find((s) => s.codec_type === 'video'), audio = info.streams.find((s) => s.codec_type === 'audio');
     assert.deepEqual([video.codec_name, video.width, video.height, video.r_frame_rate], ['h264', 320, 270, '4/1']);
     assert.equal(audio?.codec_name, 'aac', 'the recording is in it');
     assert.ok(Math.abs(Number(info.format.duration) - seconds) < 0.5, `about ${seconds}s long, not ${info.format.duration}`);
+  });
+
+  it('says what made it after the reel, never over it, and not at all when told not to', async () => {
+    const files = { named: join(dir, 'named.mp4'), plain: join(dir, 'plain.mp4'), french: join(dir, 'french.mp4') };
+    await renderVideo(reel, files.named, { fps: 4, scale: 1 });
+    const plain = await renderVideo(reel, files.plain, { fps: 4, scale: 1, named: false });
+    await renderVideo(reel, files.french, { fps: 4, scale: 1, language: 'french' });
+    assert.equal(plain.seconds, lasts, 'the reel alone');
+    const [named, bare, french] = [files.named, files.plain, files.french].map(framesOf), of = Math.ceil(lasts * 4);
+    // ffmpeg may leave off the last frame or so, as it stops with the sound
+    assert.ok(bare.length >= of - 1 && bare.length <= of, `${bare.length} frames of ${of}`);
+    assert.ok(named.length > of + 4, 'over a second of its end');
+    bare.forEach((frame, i) => assert.ok(apart(frame, named[i]) < 2, `frame ${i + 1} is the reel's own`));
+    const end = named.slice(of);
+    for (const frame of end) {
+      assert.ok(apart(frame, bare.at(-1)) > 20, 'its end is a picture of its own');
+      assert.ok(apart(frame, end[0]) < 2, 'and stands still');
+    }
+    assert.ok(apart(french.at(-1), end.at(-1)) > 0.5, 'in the language the reel is in');
+  });
+
+  it('has the words for its end in every language a reel can be in', () => {
+    assert.deepEqual(Object.keys(MADE_WITH).sort(), [...LANGUAGES].sort());
   });
 
   it('makes a silent video of a reel with no recordings', async () => {
