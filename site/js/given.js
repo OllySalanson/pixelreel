@@ -1,6 +1,7 @@
 // Make it right here: working out what someone has given the page to explain (typed,
 // pasted, dropped or chosen) and what to send the service for it. Nothing here touches the
 // page, so Node can test it, and the service reads its limits from here too (service/try.mjs).
+import { wordsOfDocument } from './pagewords.js';
 
 /** The most a visitor may type as a request: a link, or a few words. */
 export const ABOUT_MAX = 600;
@@ -67,7 +68,8 @@ const SAYS = {
   bigPdf: 'That PDF is too big. Give it a shorter one, or only the pages that matter.',
   bigWord: 'That Word document is too big. Give it a shorter one, or only the pages that matter.',
   bigPicture: 'That picture is too big. Try a smaller one, or a screenshot.',
-  heic: 'That kind of photo (HEIC) cannot be read here. Take a screenshot of it, or save it as a JPEG.'
+  heic: 'That kind of photo (HEIC) cannot be read here. Take a screenshot of it, or save it as a JPEG.',
+  page: 'Pixel Reel found no words in that page. Copy its words and paste them here.'
 };
 
 /** Something the person can be told, in plain words: what they gave cannot be made into a reel. */
@@ -290,8 +292,32 @@ function otherSays(file, head) {
  */
 export const isDocx = (file, head) => starts(head, 0x50, 0x4b, 0x03, 0x04) && (file.type === DOCX_TYPE || /\.docx$/i.test(file.name ?? ''));
 
-/** True for a file that is plain writing, going by what the browser says it is, or its name. */
-const isWriting = (file) => /^text\//.test(file.type) || /\.(txt|text|md|markdown|csv|html?|json|rtf)$/i.test(file.name ?? '');
+/** True for a web page saved as a file, going by what the browser says it is, or its name. */
+const isPage = (file) => /^(text\/html|application\/xhtml\+xml)$/.test(file.type) || /\.(html?|xhtml)$/i.test(file.name ?? '');
+
+/**
+ * True for a file that is plain writing, going by what the browser says it is, or its name. A web page is not (isPage),
+ * nor is a .rtf, whose words are wrapped in codes: either went into the box as its raw code (odd-data hunt F6, 18 Dec 2026).
+ */
+const isWriting = (file) => (/^text\//.test(file.type) && !/^text\/(rtf|richtext)$/.test(file.type)) || /\.(txt|text|md|markdown|csv|json)$/i.test(file.name ?? '');
+
+/**
+ * The words of a web page saved as a file (`html`), as the box shows them: its article's, read by the browser's own
+ * parser (`parse`, a DOMParser's) by the rules a link's page is read by (site/js/pagewords.js), never its styles,
+ * scripts or menus. Its title goes first where its words do not hold it. Throws a GivenError for a page with no words.
+ */
+export function pageWords(html, parse = (page) => new DOMParser().parseFromString(page, 'text/html')) {
+  let read;
+  try {
+    read = wordsOfDocument(parse(html));
+  } catch {
+    throw new GivenError(SAYS.page);
+  }
+  const text = read.text.replace(/^# /gm, '');   // a heading is its own line, which is enough in the box
+  const words = read.title && !text.includes(read.title) ? `${read.title}\n${text}` : text;
+  if (!/[\p{L}\p{N}]/u.test(words)) throw new GivenError(SAYS.page);
+  return words;
+}
 
 /**
  * What was dropped or pasted, from the browser's DataTransfer: { file }, { words } or null.
@@ -393,10 +419,11 @@ export function languageFor(preferred = [], offered = []) {
 /**
  * A file someone chose, dropped, pasted or shared, as it will be sent: { type, file } for a
  * PDF, a Word document or a picture, the picture made smaller first by `shrink` (a browser's job: see
- * maker.js) when it is a big one; or { words } for a file of plain writing. Throws a
+ * maker.js) when it is a big one; or { words } for a file of plain writing, or for a web page
+ * saved as a file, whose words are read by `parse` (pageWords). Throws a
  * GivenError, to show the person, for anything else, or for one that is too big.
  */
-export async function fileGiven(file, { shrink = null } = {}) {
+export async function fileGiven(file, { shrink = null, parse = undefined } = {}) {
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head);
   if (kind === 'application/pdf') {
     if (file.size > PDF_MAX) throw new GivenError(SAYS.bigPdf);
@@ -414,6 +441,11 @@ export async function fileGiven(file, { shrink = null } = {}) {
     if (!now) throw new GivenError(otherSays(file, head));   // a kind of picture this browser cannot open, and Claude cannot either
     if (sent.size > PICTURE_MAX) throw new GivenError(SAYS.bigPicture);
     return { type: now, file: sent };
+  }
+  if (isPage(file)) {
+    // a page saved whole is mostly its styles and scripts: as big as a PDF may be, for the words in it
+    if (file.size > PDF_MAX) throw new GivenError(SAYS.long);
+    return { words: pageWords(await file.text(), parse) };
   }
   if (!isWriting(file)) throw new GivenError(otherSays(file, head));
   if (file.size > TEXT_MAX * 4) throw new GivenError(SAYS.long);

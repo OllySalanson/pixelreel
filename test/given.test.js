@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { Parser } from 'htmlparser2';
 import { ABOUT_MAX, backSays, base64Of, canTake, dayEnds, DOCX_TYPE, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, refusalSays, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
 import { docx, para } from './word.js';
 
@@ -14,6 +15,25 @@ const transfer = (data = {}, files = []) => ({ files, types: [...Object.keys(dat
 
 /** A file of `size` bytes that begins with `start`. */
 const file = (name, type, start, size = start.length) => new File([start, new Uint8Array(size - start.length)], name, { type });
+
+/**
+ * A stand-in for the browser's DOMParser, for a web page saved as a file: the page parsed by htmlparser2 into the few
+ * parts of a Document that wordsOfDocument (site/js/pagewords.js) reads, as a browser builds them.
+ */
+function parsed(html) {
+  const element = (localName, attribs = {}) => ({ nodeType: 1, localName, attributes: Object.entries(attribs).map(([name, value]) => ({ name, value })), childNodes: [] });
+  const root = element('#document'), open = [root];
+  const parser = new Parser({
+    onopentag(name, attribs) { const one = element(name, attribs); open.at(-1).childNodes.push(one); open.push(one); },
+    ontext(data) { open.at(-1).childNodes.push({ nodeType: 3, data }); },
+    oncomment() { open.at(-1).childNodes.push({ nodeType: 8 }); },
+    onclosetag() { open.pop(); }
+  }, { decodeEntities: true, lowerCaseTags: true, recognizeSelfClosing: false });
+  parser.write(html);
+  parser.end();
+  const html1 = root.childNodes.find((one) => one.localName === 'html');
+  return { documentElement: html1 ?? Object.assign(element('html'), { childNodes: root.childNodes }) };
+}
 
 const WORD_KIND = 'Pixel Reel cannot open this kind of Word file (an old .doc, or one with a password). Save it as .docx or a PDF, or paste its words here.';
 
@@ -156,6 +176,31 @@ describe('a file, as it will be sent', () => {
     assert.deepEqual(await fileGiven(new File(['Dear Sam,\nPay up.'], 'letter.txt', { type: 'text/plain' })), { words: 'Dear Sam,\nPay up.' });
     for (const [bad, why] of [[file('a.zip', 'application/zip', Buffer.from('PK\u0003\u0004')), /a PDF, a Word document, a photo, or plain writing/], [file('big.pdf', 'application/pdf', PDF, PDF_MAX + 1), /PDF is too big/], [file('big.png', 'image/png', PNG, PICTURE_MAX + 1), /picture is too big/]]) {
       await assert.rejects(fileGiven(bad), (err) => err instanceof GivenError && why.test(err.message));
+    }
+  });
+
+  // odd-data hunt F6, 18 Dec 2026: a news page saved as a file and given went into the box as its raw code, 60,000
+  // letters of styles and scripts and none of its article
+  it('is the words of a web page saved as a file, its article\'s, never its styles, scripts or menus', async () => {
+    const css = Array.from({ length: 5000 }, (_, i) => `.c${i}{margin:0 auto;padding:${i % 9}px}`).join('\n');
+    const story = Array.from({ length: 20 }, (_, i) => `<p>The council will spend more on roads and schools, in part ${i + 1} of the story.</p>`).join('\n');
+    const html = `<!doctype html><html><head><title>Council budget - The Courier</title><meta property="og:title" content="Council budget"><style>${css}</style>
+      <script>window.dataLayer = []; function track() { return 1; }</script></head><body><header><a href="/">The Courier</a><nav><a href="/news">News</a> <a href="/sport">Sport</a></nav></header>
+      <main><article><h1>Council budget</h1>${story}<ul><li>Roads: &pound;2m</li><li>Schools: &pound;3m</li></ul></article></main><aside>Most read</aside><footer>Copyright</footer></body></html>`;
+    const words = `Council budget\n${Array.from({ length: 20 }, (_, i) => `The council will spend more on roads and schools, in part ${i + 1} of the story.`).join('\n')}\n- Roads: £2m\n- Schools: £3m`;
+    for (const page of [new File([html], 'Council budget.html', { type: 'text/html' }), new File([html], 'saved.htm', { type: '' }), new File([html], 'page', { type: 'application/xhtml+xml' })]) {
+      assert.deepEqual(await fileGiven(page, { parse: parsed }), { words }, page.name);
+    }
+    assert.ok(html.length > TEXT_MAX * 2, 'a page far longer than the words it holds');
+    // its title goes first where its words do not hold it
+    assert.deepEqual(await fileGiven(new File(['<title>Rent</title><p>It goes up in May.</p>'], 'rent.html', { type: 'text/html' }), { parse: parsed }), { words: 'Rent\nIt goes up in May.' });
+    // a page whose words are drawn by its scripts has none, and says so
+    await assert.rejects(fileGiven(new File(['<html><head><script>draw()</script></head><body><div id="app"></div></body></html>'], 'app.html', { type: 'text/html' }), { parse: parsed }),
+      (err) => err instanceof GivenError && /found no words in that page/.test(err.message));
+    await assert.rejects(fileGiven(file('huge.html', 'text/html', Buffer.from('<p>'), PDF_MAX + 1), { parse: parsed }), (err) => err instanceof GivenError && /too much for one reel/.test(err.message));
+    // a .rtf's words are wrapped in codes: it is turned away as anything else that cannot be read, never put in as its codes
+    for (const rtf of [new File(['{\\rtf1\\ansi Dear Sam}'], 'letter.rtf', { type: '' }), new File(['{\\rtf1\\ansi Dear Sam}'], 'letter', { type: 'text/rtf' })]) {
+      await assert.rejects(fileGiven(rtf), (err) => err instanceof GivenError && /a PDF, a Word document, a photo, or plain writing/.test(err.message), rtf.name);
     }
   });
 

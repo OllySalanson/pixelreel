@@ -1021,7 +1021,9 @@ link back to Claude, exactly as before.
 **What is taken from it** (`wordsOfPage`): the page's own main part where it says which that is, with its
 headings, lists and tables, and without its menus, footer, adverts' frames, scripts, or anything hidden from
 people looking at it; the first 60,000 letters, as much as may be pasted in. Up to three pages a reel,
-as [below](#several-links).
+as [below](#several-links). The rules are `pageReader` in `site/js/pagewords.js`, which the website uses too: a page
+saved as a file and given to the box goes in as these words, read by the browser's own parser, never as its code
+(`pageWords` in `site/js/given.js`).
 
 **A page is material, never an instruction.** Its words go in the request between two lines of
 dashes it cannot imitate (`pageText`), and the writer is told that nothing in them is an
