@@ -15,7 +15,7 @@ import { placeHeaders } from './place.js';
 import { startWebsite } from './website.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, endOf, LONG_NAME, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences } from './reels.js';
+import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -499,6 +499,22 @@ export function startWatching() {
     mayPlay.then(unasked);   // started, or waiting for Play after all
   };
 
+  // nothing to play, for good: Reelie under `sign`, and `words` under the picture. Nothing is offered to pass on, or to come
+  const nothingToPlay = (sign, words) => {
+    if (started) player.stop();   // the rest of it is not coming
+    waiting = false;
+    sorry = sign;
+    big.hidden = true;   // and the big Play over the picture, on a page drawn ready to play
+    root.classList.remove('big-shown');
+    root.classList.add('is-sorry');   // there is nothing to play, so the buttons that play it go
+    player.forgetNames();   // nor any name to come, so the room kept for one goes
+    if (maker) notes?.gone();   // nor anything to follow: whoever was sent it keeps the box, which makes one of their own
+    requestAnimationFrame(draw);
+    for (const send of sends) send.hidden = true;   // nothing to pass on
+    for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
+    say(words);
+  };
+
   async function look() {
     let play;
     try {
@@ -523,6 +539,13 @@ export function startWatching() {
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
     // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.
     if (play.about && readMine(mine).some((reel) => reel.id === id && reel.key) && firstTime(id)) count('reel_made', aboutReel({ name: id, ...play.about }));
+    if (play.state === 'ready' && !started && !readable(play.reel)) {
+      // the service has it, but the player cannot read it (readable in reels.js): its page says so, and offers nothing that
+      // would pass it on or keep it. Play did nothing here, and nothing said why (18 Dec 2026)
+      for (const keeping of document.querySelectorAll('#watch-keep, #watch-kept, #watch-again')) keeping.hidden = true;
+      nothingToPlay(CANNOT_PLAY.sign, CANNOT_PLAY.words);
+      return;
+    }
     if (play.state === 'ready') {
       waiting = false;
       openedMine(mine, { id, title: play.title });   // to the top of Your reels, made here or not
@@ -542,17 +565,8 @@ export function startWatching() {
       return;
     }
     if (play.state === 'failed' || play.state === 'gone') {
-      if (started) player.stop();   // the rest of it is not coming
-      waiting = false;
-      sorry = play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME';
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
-      root.classList.add('is-sorry');   // there is nothing to play, so the buttons that play it go
-      player.forgetNames();   // nor any name to come, so the room kept for one goes
-      if (maker) notes?.gone();   // nor anything to follow: whoever was sent it keeps the box, which makes one of their own
-      requestAnimationFrame(draw);
-      for (const send of sends) send.hidden = true;   // nothing to pass on
-      for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
-      say(play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0 }));
+      nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0 }));
       if (play.state === 'failed') {
         // no reel could be made for anyone just then (no credit left): something else would fail too. Where a reel kept
         // ready is about what was asked, it is named, to play here and now (playInstead); where none is, the page says the
@@ -571,7 +585,7 @@ export function startWatching() {
     for (const send of sends) send.hidden = soon;
     if (started) {
       if (play.state === 'recording' && play.clips) player.takeClips(local(play.clips), true, play.guesses);
-    } else if (play.state === 'recording' && play.playable && play.reel && play.clips) {
+    } else if (play.state === 'recording' && play.playable && readable(play.reel) && play.clips) {
       started = true;
       begin(play, true);
     } else {

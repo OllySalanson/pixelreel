@@ -1115,6 +1115,8 @@ html[data-short] .watch .reel:not(.is-full) > .reel-screen { display: grid; alig
 html[data-short] .watch .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }
 html[data-short] .watch .reel:not(.is-full) > :is(.reel-cap, .reel-keys) { grid-column: 2; border-left: var(--u) solid var(--frame); }
 html[data-short] .watch .reel:not(.is-full) > .reel-keys { grid-row: 2 / 4; align-content: end; }
+/* with nothing to play there are no buttons (.is-sorry), and the line beside the picture, theirs, stopped under the words */
+html[data-short] .watch .reel.is-sorry:not(.is-full) > .reel-cap { grid-row: 1 / 4; }
 html[data-short] .watch-pair.watch-pair:has(> .mynotes:not([hidden])) { display: block; }
 html[data-short] .watch-pair.watch-pair > .mynotes { contain: none; border: 0; border-top: var(--u) solid var(--frame); }
 html[data-short]:not([data-made]) .watch-in.watch-in:has(> .watch-pair > .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); --shade: calc(var(--u) * 4); }

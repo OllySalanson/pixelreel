@@ -1467,6 +1467,29 @@ describe('a saved reel, once the reel maker has changed', () => {
     assert.ok(await store.get(at));
   });
 
+  it('has a slip in where things stand mended as it is given, and is kept so', async () => {
+    // "How bees make honey" as it was written on 11 Dec 2026, by a service from before a walk could not end where something
+    // stands: kept so, it would be given to everybody who asked, and play for none of them
+    const bees = JSON.parse(readFileSync(root('test/fixtures/bees-11-dec.json'), 'utf8'));
+    const { store, said, asked, ask, entry } = await changed('older-mended', { first: deep(6) });
+    const old = await entry(), dir = `saved/${old.key}/${old.at}`;
+    const clips = bees.scenes.map((scene, i) => ({ text: scene.say, file: `clip${i}.mp3`, seconds: 6 }));
+    await store.put(`${dir}/reel.json`, JSON.stringify(bees));
+    await store.put(`${dir}/audio/manifest.json`, JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+    for (const clip of clips) await store.put(`${dir}/audio/${clip.file}`, 'ID3');
+    const given = await ask();
+    assert.equal(given.state, 'ready', 'given at once');
+    assert.equal(asked.length, 0, 'not written afresh');
+    assert.ok(said.includes(`saved: the reel kept under ${old.key} had where things stand mended: scene 3: a thing stands far-left, not left | scene 3: a walk ends left, not middle`), said.join('\n'));
+    const kept = JSON.parse(await store.get(`${dir}/reel.json`)), copy = JSON.parse(await store.get(`reels/${given.id}/reel.json`));
+    assert.doesNotThrow(() => reelFromData(kept), 'kept mended');
+    assert.deepEqual(copy, kept, 'and the copy given is the mended one');
+    assert.deepEqual(kept.scenes.map((scene) => scene.say), bees.scenes.map((scene) => scene.say), 'every word as it was');
+    said.length = 0;
+    await ask();
+    assert.ok(!said.some((line) => line.includes('mended')), 'mended once');
+  });
+
   it('is never given once it no longer plays, and the one written instead takes its place', async () => {
     const spoil = {
       'a scene the player has not': async (store, dir) => store.put(`${dir}/reel.json`, JSON.stringify({ ...deep(6), general: undefined, scenes: [{ title: 'One', caption: 'One.', picture: { type: 'hologram' } }] })),

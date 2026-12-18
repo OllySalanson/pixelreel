@@ -14,6 +14,7 @@ import { embedState } from '../site/js/embed.js';
 import { EMBED_HEIGHT, EMBED_WIDTH, embedCode, websiteWords } from '../site/js/website.js';
 
 const ID = 'G-MJV7K1QL78';
+const TEA = { format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Boil', caption: 'Boil the kettle.' }] };
 
 async function record(dir) {
   const reel = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
@@ -49,12 +50,20 @@ describe('the lines for another website', () => {
 
 describe('a reel in another website\'s frame', () => {
   it('plays a reel that is made, and says why one does not play', () => {
-    assert.deepEqual(embedState({ state: 'ready', reel: { scenes: [] } }), { state: 'ready' });
+    assert.deepEqual(embedState({ state: 'ready', reel: TEA }), { state: 'ready' });
     assert.equal(embedState({ state: 'gone' }).sign, 'THIS REEL HAS GONE');
     assert.equal(embedState({ state: 'failed' }).state, 'failed');
     for (const state of ['writing', 'queued', 'recording']) assert.equal(embedState({ state }).state, 'making', `${state}: asked again`);
     assert.equal(embedState({ state: 'unreachable' }).state, 'making', 'no internet for now: asked again');
     assert.equal(embedState({ state: 'ready' }).state, 'making', 'ready, but with no reel handed over: asked again');
+  });
+
+  it('says a reel that is made but that the player cannot read cannot be played, and stops asking', () => {
+    // "How bees make honey" as it was written on 11 Dec 2026, by a service from before a walk could not end where something stands
+    const bees = JSON.parse(readFileSync(new URL('./fixtures/bees-11-dec.json', import.meta.url), 'utf8'));
+    for (const reel of [bees, null, { scenes: [] }]) {
+      assert.deepEqual(embedState({ state: 'ready', reel }), { state: 'broken', sign: 'THIS REEL CANNOT PLAY', words: 'This reel cannot be played.' }, JSON.stringify(reel).slice(0, 40));
+    }
   });
 
   it('is the one page any website may frame', () => {
@@ -91,7 +100,7 @@ describe('the frame over HTTP', () => {
   });
 
   it('serves a made reel to any website, and its own page to none', async () => {
-    const { id } = await reels.create({ format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Boil', caption: 'Boil the kettle.' }] });
+    const { id } = await reels.create(TEA);
     await reels.idle();
     const framed = await fetch(`${at}/r/${id}/embed`);
     assert.equal(framed.status, 200);

@@ -1418,8 +1418,11 @@ How it is kept safe:
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
   that come in wider than their cards are mended the same way (a drawing with no step to
-  make is drawn narrower, docs/bank.md, "When the bank has no picture"). Two such mends, as the
-  writer wrote each scene and as the service mended it:
+  make is drawn narrower, docs/bank.md, "When the bank has no picture"). A reel already kept is
+  mended the same way as it is read (`Reels.reel`), for its page, its picture and its video,
+  with nothing written: three made on 11 Dec 2026, by a service from before a walk could not end
+  where something stands, were ready but would not play once the player held them to that.
+  Two such mends, as the writer wrote each scene and as the service mended it:
 
   ![Two scenes as the writer wrote them, and as the service mended them](laid-out.png)
 
@@ -1905,7 +1908,9 @@ export const MARKS = [
   change to how deep a new reel goes is made in `service/depth.mjs`, so the saved ones are held to the same.
 - **One whose question may no longer be shared** by the rules above (`impersonal`, `timeless`), as they
   are now, is faulty.
-- **One that no longer plays** (`wontPlay`: the player turns it away, a scene has no recording, or it has a picture
+- **One with a slip in where things stand** is mended as it is handed out, as a reel written now is
+  (`laidOut` in `service/layout.mjs`), and the mended reel is kept in its place, so the log says so once.
+- **One that no longer plays** even then (`wontPlay`: the player turns it away, a scene has no recording, or it has a picture
   from another website) is not handed out. It is left in its place until the reel
   written for whoever asked takes it, so a player that turned good ones away by mistake would not empty the store.
 

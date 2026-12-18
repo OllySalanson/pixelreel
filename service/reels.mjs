@@ -1005,11 +1005,15 @@ export class Reels {
     return status;
   }
 
-  /** The reel.json a reel was made from, parsed, or null. */
+  /**
+   * The reel.json a reel was made from, parsed, or null. A slip in where the things of its stages stand is mended as it is read
+   * (laidOut), as one written now is mended when it is written: a reel made before the service mended them, or before the
+   * player held a stage to a rule it holds now, plays where it can, its page, picture and video alike, and nothing is written.
+   */
   async reel(id) {
     if (!isId(id)) return null;
     const bytes = await this.store.get(`reels/${id}/reel.json`);
-    return bytes ? JSON.parse(bytes) : null;
+    return bytes ? laidOut(JSON.parse(bytes)).raw : null;
   }
 
   /** The recordings' manifest, or null until the voice is recorded. */
@@ -1321,7 +1325,9 @@ export class Reels {
       const name = key.slice(`reels/${id}/`.length);
       if (name === 'status.json' || name === 'video.mp4' || name === 'card.png' || name === OWNER) continue;
       await mkdir(join(dir, name, '..'), { recursive: true });
-      await writeFile(join(dir, name), await this.store.get(key));
+      // its words as they are read (reel()): mended where they need it, for the video to play what the page does
+      const raw = name === 'reel.json' ? await this.reel(id) : null;
+      await writeFile(join(dir, name), raw ? JSON.stringify(raw) : await this.store.get(key));
     }
     return dir;
   }

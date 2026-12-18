@@ -12,7 +12,8 @@
 //                          next start each is kept for everyone, or with `to: 'uk'` for all four nations of the UK
 //
 // Besides the marks, with nobody saying so: a reel too thin by `weakness` is made better the same way; one whose question
-// may no longer be shared by the rules in saved.mjs is faulty; and one that no longer plays (wontPlay) is never handed out,
+// may no longer be shared by the rules in saved.mjs is faulty; one with a slip in where things stand is mended as it is handed
+// out (laidOut in layout.mjs), as a reel written now is; and one that no longer plays even then (wontPlay) is never handed out,
 // and the next reel written for its question takes its place.
 import { reelFromData } from '../src/format.js';
 import { clipLookup, ReelError } from '../src/reel.js';

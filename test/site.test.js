@@ -27,7 +27,7 @@ import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
-import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -1116,7 +1116,7 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
-    assert.match(watch, /import \{ askedToPlay, askToPlay, endOf, LONG_NAME, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     // and not where it plays by itself (below): Press Play said to someone already watching it
@@ -1225,7 +1225,7 @@ describe('waiting for a reel that is being made', () => {
     // and they come in their places once it is made, Keep once Peter's last line is in; or go, if it is not made after all
     const script = readFileSync(root('site/js/watch.js'), 'utf8'), keeping = readFileSync(root('site/js/kept.js'), 'utf8');
     assert.match(script, /for \(const send of sends\) send\.hidden = false;\n[^\n]*\n[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\]:not\(#watch-keep\)'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}\n {6}document\.getElementById\('watch-kept'\)\.hidden = false;/);
-    assert.match(script, /for \(const send of sends\) send\.hidden = true;[^\n]*\n {6}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\], #watch-again\[data-coming\]'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}/);
+    assert.match(script, /for \(const send of sends\) send\.hidden = true;[^\n]*\n {4}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\], #watch-again\[data-coming\]'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}/);
     assert.match(keeping, /show\(\);\n {4}button\.hidden = false;\n {4}delete button\.dataset\.coming;/);
     // Send it, out of sight but keeping its room (.watch-foot button[data-send][hidden]), comes as the reel can be played
     assert.match(script, /const soon = \['queued', 'writing'\]\.includes\(play\.state\) \|\| \(play\.state === 'recording' && !started && !play\.playable\);\n {4}for \(const send of sends\) send\.hidden = soon;\n {4}if \(started\) \{/);
@@ -4634,7 +4634,7 @@ describe("a reel's own QR code", () => {
 
   it('plays a made reel while Peter is still recording it, as the player in a chat does', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8'), kept = readFileSync(root('site/js/kept.js'), 'utf8');
-    assert.match(watch, /play\.state === 'recording' && play\.playable && play\.reel && play\.clips/, 'it starts once the service says a player will not catch Peter up');
+    assert.match(watch, /play\.state === 'recording' && play\.playable && readable\(play\.reel\) && play\.clips/, 'it starts once the service says a player will not catch Peter up');
     assert.match(watch, /player\.takeClips\(local\(play\.clips\), true, play\.guesses\)/, 'and hands over each line as it comes');
     assert.match(watch, /if \(started\) player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
@@ -4972,6 +4972,25 @@ describe('the words for Claude', () => {
     assert.equal(askFor('www.example.com/a'), 'Make me a pixel reel about this page: www.example.com/a');
     assert.equal(askFor('how https://example.com works'), 'Make me a pixel reel about this: how https://example.com works');
     assert.equal(askFor(''), 'Make me a pixel reel about this: my gas bill', 'with nothing typed, it shows an example');
+  });
+
+  it('says a reel that is made but that the player cannot read cannot be played, and offers nothing to pass on', () => {
+    // "How bees make honey" as it was written on 11 Dec 2026, by a service from before a walk could not end where something
+    // stands: its page showed a dark picture, Play did nothing, and Send it and Put it on my website were offered beside it
+    const bees = JSON.parse(readFileSync(root('test/fixtures/bees-11-dec.json'), 'utf8'));
+    assert.equal(readable({ format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Kettle', caption: 'Boil it.' }] }), true);
+    for (const reel of [bees, null, undefined, { title: 'No scenes' }]) assert.equal(readable(reel), false, JSON.stringify(reel)?.slice(0, 40));
+    assert.deepEqual(CANNOT_PLAY, { sign: 'THIS REEL CANNOT PLAY', words: 'This reel cannot be played.' });
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    const nothing = /const nothingToPlay = \(sign, words\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
+    assert.match(nothing, /for \(const send of sends\) send\.hidden = true;/, 'no Send it, no Put it on my website');
+    assert.match(nothing, /root\.classList\.add\('is-sorry'\);/, 'and no buttons that would play it');
+    assert.match(nothing, /say\(words\);/);
+    const ready = /if \(play\.state === 'ready' && !started && !readable\(play\.reel\)\) \{([\s\S]*?)\n {4}\}/.exec(watch)[1];
+    assert.match(ready, /#watch-keep, #watch-kept, #watch-again/, 'nor Save to Your reels');
+    assert.match(ready, /nothingToPlay\(CANNOT_PLAY\.sign, CANNOT_PLAY\.words\);\n {6}return;/, 'and the page stops asking');
+    assert.ok(watch.indexOf("!readable(play.reel)") < watch.indexOf('else begin(play, false);'), 'before the player is given it');
+    assert.match(watch, /play\.state === 'recording' && play\.playable && readable\(play\.reel\)/, 'nor begun early');
   });
 
   it('gets a reel ready to play from its data and its recordings', () => {
