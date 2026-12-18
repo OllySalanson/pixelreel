@@ -15,8 +15,9 @@ import { ReelError } from '../src/reel.js';
 import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
 import { bankPlaces } from './bank.mjs';
+import { AIM, USUAL } from './depth.mjs';
 import { LIMITS } from './limits.mjs';
-import { promptList, promptMessages, WHAT_TO_PUT_IN } from './prompts.mjs';
+import { promptList, promptMessages, QUESTION, WHAT_TO_PUT_IN } from './prompts.mjs';
 import { BusyError, byAccent, languageName } from './reels.mjs';
 import { TOPICS } from './daybook.mjs';
 import { WATCH } from './site.mjs';
@@ -112,6 +113,9 @@ export const PICTURE_MODES = ['stage', 'cards'];
 /** Pictures Claude is not told of: an image (no pictures from elsewhere, limits.mjs), and with cards, the stage. */
 const untold = (pictures) => (pictures === 'cards' ? ['image', 'stage'] : ['image']);
 
+/** AIM's ranges (depth.mjs) as Claude is told them: "6 to 8". */
+const [AIM_SCENES, AIM_WORDS, AIM_SECONDS, AIM_SAY] = [AIM.scenes, AIM.words, AIM.seconds, AIM.say].map((range) => range.join(' to '));
+
 /** The timing fields, which a reel made here has no use for: the service times every picture to the voice (pacing.mjs). */
 const TIMING = ['every', 'start'];
 
@@ -125,12 +129,15 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
   delete reel.$schema;   // a tool's input is a plain object schema
   delete reel.properties.images;   // no pictures from elsewhere (limits.mjs)
   reel.required = reel.required.filter((key) => key !== 'format');   // taken as read (make_reel)
-  reel.properties.scenes.description = 'Five to seven scenes, one idea each, in the order a person needs them: about 40 seconds in all. If the person asked for a number of scenes or a length, that many.';
+  // the cards are told what they always were (test/fixtures/cards-told.json), here and below: how deep a reel goes is the stage's
+  reel.properties.scenes.description = pictures === 'cards' ? 'Five to seven scenes, one idea each, in the order a person needs them: about 40 seconds in all. If the person asked for a number of scenes or a length, that many.'
+    : `${AIM_SCENES} scenes, one idea each, in the order a person needs them, ${AIM_WORDS} spoken words in all: about ${AIM_SECONDS} seconds. If the person asked for a number of scenes or a length, that. Fewer only where there is truly less to say.`;
   reel.properties.scenes.maxItems = LIMITS.scenes;
   const scene = reel.$defs.scene.properties;
   scene.title.description = 'One to three words.';
   scene.caption.description = 'One short sentence on screen, 12 words at most. Not the same words as say.';
-  scene.say.description = 'What Peter, the narrator, says: one or two short sentences, 12 to 25 words, written to be said aloud. Leave it out to read the caption aloud.';
+  scene.say.description = pictures === 'cards' ? 'What Peter, the narrator, says: one or two short sentences, 12 to 25 words, written to be said aloud. Leave it out to read the caption aloud.'
+    : `What Peter, the narrator, says: ${USUAL.say}, written to be said aloud, following on from the scene before. Leave it out to read the caption aloud.`;
   reel.$defs.picture.description = pictures === 'cards' ? 'A ready-made picture. Give every scene one, and mix them so the reel moves.'
     : 'A ready-made picture. Give every scene one: a stage for whatever can be seen happening, which is most scenes, and a card only for what a card is for.';
   reel.$defs.picture.oneOf = reel.$defs.picture.oneOf.filter((picture) => !UNTOLD.includes(picture.title));
@@ -220,7 +227,8 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage', u
         : 'Makes a pixel reel: a short pixel-art explainer that plays like a little cartoon, one idea a scene, read aloud by a warm recorded British storyteller. ') +
         `${WHEN}\n` +
         (pictures === 'cards' ? 'The reel is this tool\'s input: 5 to 7 scenes, about 40 seconds in all, or the number or length the person asked for. Each scene has a title, one short caption, what Peter says (12 to 25 plain words) and a picture. '
-          : 'The reel is this tool\'s input: 5 to 7 scenes, about 40 seconds in all, or the number or length the person asked for. Each scene has a title, one short caption, what the narrator says (12 to 25 plain words) and a picture. ') +
+          : `The reel is this tool's input: ${AIM_SCENES} scenes, ${AIM_WORDS} spoken words, about ${AIM_SECONDS} seconds in all, or the number or length the person asked for. Each scene has a title, one short caption, what the narrator says (${AIM_SAY} plain words) and a picture. ` +
+            'For a question: the answer, then why, step by step, one everyday comparison, and what follows from it. ') +
         (pictures === 'cards' ? 'Open on a title picture, mix the pictures, and label a picture\'s items with words Peter says, so each arrives as he says it. reel_format has the full guide and a finished reel.\n'
           : 'Open on a title picture, then show each idea happening on a stage: a place, the people and things in it, and moves between them, each cued to the words the narrator says. reel_format has the full guide, the library and a finished reel.\n') +
         'To change a reel you made, send the whole reel again with "improves" set to its id: only the lines you changed are recorded again.\n' +
@@ -365,6 +373,17 @@ function STAGE_GUIDE() {
   ];
 }
 
+/** What a question's reel says, a scene a line, for the guide: the answer, the cause step by step, a comparison and what follows from it (QUESTION in prompts.mjs), at AIM's length. */
+export const EXAMPLE_ANSWER = [
+  'Take a metal spoon and a wooden one from the same drawer. The metal feels colder, but it isn\'t.',
+  'Your skin can\'t tell how cold a thing is. It only feels how fast your own heat is leaving.',
+  'Your hand is warmer than the kitchen. So when you touch something, heat flows out of you and into it.',
+  'In metal, that heat races off down the spoon. So your fingers cool quickly, and your brain says cold.',
+  'Wood passes heat along slowly. The bit you touch warms up and stays warm, so your fingers hardly cool.',
+  'It\'s like a crowd leaving a theatre. Metal throws every door open. Wood has one narrow door, and a queue.',
+  'That\'s why a saucepan is metal, but its handle is often wood. One hurries the heat along, the other keeps it from you.'
+];
+
 /** A finished reel for the guide, with the stage: one cast and one place, each move on Peter's words. */
 export const EXAMPLE_STAGE_REEL = {
   format: REEL_FORMAT,
@@ -412,11 +431,14 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
   });
   return [
     `A reel is JSON: { "format": "${REEL_FORMAT}", "title": "...", "scenes": [ ... ] }, and optionally "intro" (shown before Play) and "transition".`,
-    'Each scene has "title" (one to three words), "caption" (one short sentence on screen, 12 words at most), "say" (what the narrator says: one or two short sentences, 12 to 25 words; leave it out to have the caption read) and "picture".',
+    `Each scene has "title" (one to three words), "caption" (one short sentence on screen, 12 words at most), "say" (what the narrator says: ${staged ? USUAL.say : 'one or two short sentences, 12 to 25 words'}; leave it out to have the caption read) and "picture".`,
     '',
     'What makes a good reel:',
-    '- It is short: 5 to 7 scenes, about 40 seconds in all. If the person asks for a number of scenes or a length ("three scenes", "under half a minute"), give them that, not more. One idea a scene, in the order a person needs them. Leave out whatever does not change what they understand or do.',
-    '- It sounds like Peter, the narrator: warm, plain, British, a little dry. Short everyday words, written to be said aloud ("It isn\'t." "That\'s it."). No jargon unless the scene explains it.',
+    ...(staged ? [
+      `- It explains one thing properly, in under a minute: usually ${USUAL.scenes} scenes, each ${USUAL.say}. No need to count words, or to plan it all out first: tell it straight off, as you would aloud. If the person asks for a number of scenes or a length ("three scenes", "under half a minute"), give them that, not more. A letter, a bill or a page takes no more than that, however long it is, and five scenes where little in it matters. Only where there is truly no more to say is a reel shorter: never pad it.`,
+      '- It is one explanation, not a list of facts: one idea a scene, in the order a person needs them, each following from the one before ("so", "because", "but"). Every line tells them something. Leave out lines that only praise the thing ("It is clever"), say what is coming ("Let us see why") or say again what was said.'
+    ] : ['- It is short: 5 to 7 scenes, about 40 seconds in all. If the person asks for a number of scenes or a length ("three scenes", "under half a minute"), give them that, not more. One idea a scene, in the order a person needs them. Leave out whatever does not change what they understand or do.']),
+    '- It sounds like Peter, the narrator: warm, plain, British, a little dry. Short everyday words, written to be said aloud ("It isn\'t." "That\'s it."). No jargon unless the scene explains it.' + (staged ? ' Whole sentences, as one person tells another over a cup of tea, never clipped notes.' : ''),
     '- It opens on a title picture, and ends on what to do next, or the one thing to remember.',
     '- It is honest: every claim is true to what the person gave you. For money, health or the law, say to check with whoever sent the original.',
     '- It keeps private things private. Anyone with the link can watch, so when you explain someone\'s letter, bill or chat, leave out names, addresses and account or reference numbers unless they ask for them.',
@@ -425,8 +447,10 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
     ...(narrators.length ? [`- ${narratorAdvice(narrators, usual)}`] : []),
     '',
     'What to put in, by what you are given:',
-    ...Object.values(WHAT_TO_PUT_IN).map((line) => `- ${line}`),
+    ...(staged ? [QUESTION] : []).concat(Object.values(WHAT_TO_PUT_IN)).map((line) => `- ${line}`),
     '',
+    // what a question's reel says, as words alone: the finished reel below is a letter's, and models write what they are shown
+    ...(staged ? ['What a reel that answers a question sounds like, its words alone ("Why does metal feel colder than wood?"). Write your own: never use its words or its comparison.', ...EXAMPLE_ANSWER.map((say, i) => `${i + 1}. ${say}`), ''] : []),
     ...(staged ? STAGE_GUIDE() : []),
     staged ? 'The cards, for what a card is for:' : 'Pictures (give every scene one, and mix them so the reel moves):',
     ...pictures,

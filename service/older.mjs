@@ -16,7 +16,7 @@
 // and the next reel written for its question takes its place.
 import { reelFromData } from '../src/format.js';
 import { clipLookup, ReelError } from '../src/reel.js';
-import { countWords } from '../src/timing.js';
+import { spokenWords, THIN_WORDS, thinness } from './depth.mjs';
 
 /**
  * The saved reels a change wants made better or deleted, each a mark: { mark, before, why } and, where it is not for
@@ -51,24 +51,13 @@ export const markFor = (marks, mark, entry, reel = null) => marks.find((one) => 
 /** True if any of `marks` that is `mark` can only be settled for `entry` by its reel: whether to read it. */
 export const needsReel = (marks, mark, entry) => marks.some((one) => one.when && markFor([{ ...one, when: null }], mark, entry));
 
-/** The least the writer's guide asks of a reel (formatGuide in mcp.mjs: 5 to 7 scenes, 12 to 25 words said in each). */
-export const LEAST = { scenes: 5, words: 60 };
-/** Words that ask for a length: the reel of a question that did is as short as it was asked to be. */
-const LENGTH = /\b(?:seconds?|secs?|minutes?|mins?|scenes?|sentences?|words?|lines?|short|shorter|brief|briefly|quick|quickly|summary|nutshell)\b/i;
-
 /**
  * What `reel` (reel.json) lacks by what the reel maker asks of one now, for what was asked (`source`, as the writer is
- * given it: sourceOf in try.mjs): a list of reasons, empty where it will do. Whatever the maker checks a new reel's depth
- * with belongs here, so that a saved one is held to the same.
+ * given it: sourceOf in try.mjs): a list of reasons for the log, empty where it will do. It is what a new reel is sent back to
+ * go deeper for (thinness in depth.mjs), so a saved one is held to the same; what the writer would be told is left
+ * out, as some of it is the reel's own words, which the log never has.
  */
-export function weakness(reel, source) {
-  if ((source.notes ?? []).some((note) => LENGTH.test(note))) return [];
-  const scenes = Array.isArray(reel?.scenes) ? reel.scenes : [], words = scenes.reduce((sum, scene) => sum + countWords(scene.say ?? scene.caption ?? ''), 0);
-  return [
-    ...(scenes.length < LEAST.scenes ? [`${scenes.length} scenes, fewer than ${LEAST.scenes}`] : []),
-    ...(words < LEAST.words ? [`${words} words said, fewer than ${LEAST.words}`] : [])
-  ];
-}
+export const weakness = (reel, source) => (thinness(reel, source).length ? [`${spokenWords(reel)} words said, fewer than ${THIN_WORDS}`] : []);
 
 /**
  * Why saved `reel` (reel.json), with its recordings' `manifest` and the `names` of the files saved with it, can no longer

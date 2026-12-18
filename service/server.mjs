@@ -19,6 +19,7 @@ import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, 
 import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
+import { thinness } from './depth.mjs';
 import { fromOf, writeChecked } from './writer.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
@@ -564,8 +565,9 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
   try {
     // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
     const written = await writeChecked(writer, told, {
-      named, onProgress, onSearch,
+      named, onProgress, onSearch, thin: thinness,
       check: (reel, by) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by }),
+      onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks)}`),
       onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended
       onHandOver: ({ model, why, to }) => {
         log(`try: ${id} handed from ${model} to ${to}: ${why}`);
