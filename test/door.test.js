@@ -292,6 +292,28 @@ describe('the day\'s money', () => {
     assert.ok((await money.hold(HOLD.website)).ticket, 'once one ends, only what it spent counts');
   });
 
+  it('holds the stop and the pot for every copy of the service on one database, as two run at once while a new one starts', async () => {
+    const db = new MemoryDb();
+    const old = new Money({ stop: 20, pot: 10, db, now: () => DAY }), fresh = new Money({ stop: 20, pot: 10, db, now: () => DAY });
+    const a = await old.hold(HOLD.website), b = await fresh.hold(HOLD.website);
+    assert.ok(a.ticket && b.ticket);
+    assert.deepEqual(await fresh.hold(HOLD.website), { refused: 'stop' }, 'the old copy\'s 8p and its own: 24p is past 20p');
+    assert.deepEqual(await old.hold(HOLD.website), { refused: 'stop' });
+    old.bind(a.ticket, 'reel-a');
+    await old.spend(2 / penceOf(1), { reel: 'reel-a' });
+    old.end('reel-a');
+    const c = await fresh.hold(HOLD.website);
+    assert.ok(c.ticket, 'once the old copy\'s reel ends, only what it spent counts');
+    assert.deepEqual(await fresh.hold(3), { refused: 'stop' }, '2p spent and 16p held');
+    await old.spend(1 / penceOf(1));
+    assert.ok(Math.abs((await fresh.sums()).spent - 3) < 0.01, 'and what the old copy spends after, the new one sees');
+    assert.deepEqual(await old.hold(HOLD.website, { free: true }), { refused: 'stop' });
+    fresh.end(b.ticket);
+    fresh.end(c.ticket);
+    assert.ok((await old.hold(HOLD.website, { free: true })).ticket);
+    assert.deepEqual(await fresh.hold(HOLD.website, { free: true }), { refused: 'pot' }, 'the free pot is everyone\'s too');
+  });
+
   it('keeps reels for people without an account to the free pot, and asks them to sign in past it', async () => {
     const money = new Money({ pot: 10, now: () => DAY });
     const free = await money.hold(HOLD.website, { free: true });
@@ -710,7 +732,8 @@ describe('a new reel through the front door', () => {
     mails.length = 0;
     await post('/account/email', { email: 'kim@example.org', check: token('email') }, at);
     const account = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
-    db.fail = new Error('unreachable');
+    const get = db.get;   // accounts out of reach, and only they: the day's money is still read
+    db.get = async (doc) => { if (doc.startsWith('accounts/')) throw new Error('unreachable'); return get.call(db, doc); };
     try {
       const res = await ask({ ...at, cookie: account, 'x-reel-check': token() });
       assert.equal(res.status, 200);
@@ -718,7 +741,7 @@ describe('a new reel through the front door', () => {
       assert.ok(logged.some((line) => line.startsWith('door: an account could not be read, so its visitor is counted as one without')));
       await written();
     } finally {
-      db.fail = null;
+      db.get = get;
     }
   });
 

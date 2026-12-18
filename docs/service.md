@@ -2004,7 +2004,9 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    out of (past it they are asked to sign in), and `PIXELREEL_STOP`, pounds a day that nothing passes (past it the box
    says the day's reels are made; kept reels still play), with the owner emailed at three quarters and at the stop.
    Each new reel holds the most it could cost while it is made (`HOLD`), so reels made at once cannot pass the stop
-   between them, and every call that is paid for is counted as it is made: the writer, its searches, Speechify's
+   between them, on any copy of the service: holds are counted with what was spent in the day's record, which every
+   copy reads and writes (`days/<day>`, a hold written only if nobody wrote since it was read), so the two copies that
+   run at once during a deploy cannot each go up to the stop, and every call that is paid for is counted as it is made: the writer, its searches, Speechify's
    letters, the critic, the fact check, the matcher, the picker, the drawer and the judge of alike questions. Claude's
    connector and a kept reel read in another voice hold and count what they cost too.
 
