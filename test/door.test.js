@@ -893,6 +893,8 @@ describe('the website with the front door on', () => {
     assert.equal(leftSays({ signedIn: true, plan: 'free' }), '', 'a plan with no allowance');
     const panel = (free) => /<dialog class="comfort account" id="account"[^>]*>/.exec(sitePage('home', 'https://reels.example', { door: { ...door, free }, values: { here: 'on' } }))[0];
     assert.match(panel({ most: 40, period: 'month' }), / data-offer="40 new reels a month, free\."/);
+    // access hunt F3, 18 Dec 2026: the line was written before the panel opened, so a screen reader heard only "Free account, dialog"
+    assert.match(panel(null), / aria-labelledby="account-title" aria-describedby="account-says"/, 'and a screen reader says that line as it opens');
     assert.doesNotMatch(panel(null), /data-offer/);
   });
 

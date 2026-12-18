@@ -647,11 +647,12 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
  * The free account panel (door.js), where the front door is on: Continue with Google (where it is offered), or an email
  * with a link and a number; once signed in, who and Sign out. Labels and buttons, and one line (account-says) that says
  * why it opened and what a free account gives (`data-offer`, offerSays, from the plan's allowance as set), or once
- * signed in how many are left. `door` is Door.page (door.mjs).
+ * signed in how many are left. That line describes the panel, so a screen reader says why it opened as it does: written
+ * while the panel was still closed, it was never heard (access hunt F3, 18 Dec 2026). `door` is Door.page (door.mjs).
  */
 export function accountPanelHtml(door) {
   const offer = offerSays(door.free);
-  return `<dialog class="comfort account" id="account" aria-labelledby="account-title"${offer ? ` data-offer="${escapeHtml(offer)}"` : ''}>
+  return `<dialog class="comfort account" id="account" aria-labelledby="account-title" aria-describedby="account-says"${offer ? ` data-offer="${escapeHtml(offer)}"` : ''}>
   <div class="comfort-in">
     <div class="comfort-head">
       <h2 id="account-title"><span>Free account</span></h2>
