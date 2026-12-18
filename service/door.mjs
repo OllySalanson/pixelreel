@@ -164,6 +164,12 @@ export class Door {
     return account && (account.outs ?? 0) === session.outs ? account : null;
   }
 
+  /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */
+  renewal(req) {
+    const cookie = this.sessions.renewed(req);
+    return cookie ? { 'set-cookie': cookie, 'cache-control': 'private, no-cache' } : {};
+  }
+
   /** How a device's own reels made without an account stand: { ids, counted }, `counted` leaving out those failed through no doing of theirs. */
   async #device(req, period) {
     const ids = madeOn(cookiesOf(req)[MADE_COOKIE], periodOf(this.now(), period));

@@ -1991,7 +1991,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
    it is spent; the link only shows a Sign in button, so a mail scanner opening it signs nobody in). Throwaway addresses
    are refused (`service/throwaway.txt`, a public domain list, remade by `npm run throwaway`), and so is an address whose
-   domain takes no email. A signed-in visitor holds a signed cookie for 180 days, which carries how many times the
+   domain takes no email. A signed-in visitor holds a signed cookie for 180 days since their last visit (each page renews it,
+   at most once a day: `Sessions.renewed`, `Door.renewal`), which carries how many times the
    account has signed out (`Sessions`): Sign out counts one more, so it ends every copy of the account's cookie, one
    taken from the browser too, and signs the account out on every device. Close account deletes the address at once
    and keeps only the period's count under the account's id, a hash of the address, so closing and signing in again

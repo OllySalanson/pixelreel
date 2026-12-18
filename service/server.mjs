@@ -163,7 +163,7 @@ async function handleReel(req, res, id, rest, context) {
       // what a link sent in a message says under its picture: who reads it, when it is not Peter
       ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
     });
-    sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': sitePolicy(context.counting, context.door?.page ?? null) });
+    sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': sitePolicy(context.counting, context.door?.page ?? null), ...(context.door?.renewal(req) ?? {}), 'cache-control': 'no-store' });
     return;
   }
   if (rest === 'play.json') {
@@ -696,7 +696,8 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
     if (!fresh) pages.set(name, page);
   }
   const keep = status !== 200 ? 'no-store' : 'no-cache';
-  const headers = { ...SAFE, ...extra, 'content-type': 'text/html; charset=utf-8', 'cache-control': keep, 'content-security-policy': sitePolicy(counting, door?.page ?? null), etag: page.tag };
+  // a signed-in visitor's cookie is renewed by the visit (Door.renewal), kept by nobody but their browser
+  const headers = { ...SAFE, ...extra, 'content-type': 'text/html; charset=utf-8', 'cache-control': keep, 'content-security-policy': sitePolicy(counting, door?.page ?? null), etag: page.tag, ...(door?.renewal(req) ?? {}) };
   if (status === 200 && req.headers['if-none-match'] === page.tag) { res.writeHead(304, headers).end(); return; }
   sendSqueezed(req, res, status, page, headers);
 }

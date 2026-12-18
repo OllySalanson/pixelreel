@@ -17,8 +17,11 @@ export const SIGN_IN_MS = 30 * 60_000, NUMBER_TRIES = 5;
 /** How many sign-in emails one address may be sent: in an hour, and in a day; and how soon after the last. */
 export const EMAILS_AN_HOUR = 3, EMAILS_A_DAY = 6, EMAIL_GAP_MS = 30_000;
 
-/** How long a browser stays signed in. */
-export const SIGNED_IN_DAYS = 180;
+/**
+ * How long a browser stays signed in since it was last on the site: each visit to a page renews it (Sessions.renewed),
+ * at most once in RENEW_MS, so somebody who comes back every week is never signed out (18 Dec 2026).
+ */
+export const SIGNED_IN_DAYS = 180, RENEW_MS = 86_400_000;
 
 /** The cookie a signed-in browser holds. */
 export const ACCOUNT_COOKIE = 'pixelreel_account';
@@ -295,6 +298,19 @@ export class Sessions {
   cookie(id, outs = 0) {
     const until = this.now() + SIGNED_IN_DAYS * 86_400_000;
     return cookieLine(ACCOUNT_COOKIE, signed(this.secret, `v2.${id}.${outs}.${until}`), { days: SIGNED_IN_DAYS, secure: this.secure });
+  }
+
+  /**
+   * The Set-Cookie that renews a request's signed-in cookie for SIGNED_IN_DAYS from now, if it is good and was made or
+   * renewed more than RENEW_MS ago; else null. Read from the cookie alone, nothing asked of the database: one from before
+   * its account signed out is renewed as it is, still ended (Door.who).
+   */
+  renewed(req) {
+    const words = unsigned(this.secret, cookiesOf(req)[ACCOUNT_COOKIE]);
+    const [v, id, outs, until, ...more] = words?.split('.') ?? [];
+    if (v !== 'v2' || more.length || !/^[A-Za-z0-9_-]{32}$/.test(id ?? '') || !/^\d{1,9}$/.test(outs ?? '')) return null;
+    const left = Number(until) - this.now();
+    return left > 0 && left < SIGNED_IN_DAYS * 86_400_000 - RENEW_MS ? this.cookie(id, Number(outs)) : null;
   }
 
   /** The Set-Cookie that signs it out. */

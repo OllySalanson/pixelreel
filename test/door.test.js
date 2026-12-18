@@ -260,6 +260,28 @@ describe('a signed-in browser', () => {
     now += 181 * 86_400_000;
     assert.equal(sessions.of(req(value)), null, 'run out');
   });
+
+  it('is renewed by a visit, at most once a day, so somebody who keeps coming back stays signed in', () => {
+    // signed out exactly 180 days after signing in, however often they came (time hunt, 18 Dec 2026)
+    let now = DAY;
+    const sessions = new Sessions({ secret: SECRET, now: () => now });
+    const valueOf = (line) => decodeURIComponent(line.split(';')[0].split('=')[1]);
+    const req = (v) => ({ headers: { cookie: `pixelreel_account=${encodeURIComponent(v)}` } });
+    let value = valueOf(sessions.cookie('a'.repeat(32), 2));
+    assert.equal(sessions.renewed(req(value)), null, 'not again the same day');
+    for (let week = 0; week < 40; week++) {
+      now += 7 * 86_400_000;
+      const renewed = sessions.renewed(req(value));
+      assert.ok(renewed, `week ${week + 1}`);
+      assert.match(renewed, /; Max-Age=15552000;/);
+      value = valueOf(renewed);
+    }
+    assert.deepEqual(sessions.of(req(value)), { id: 'a'.repeat(32), outs: 2 }, 'still signed in after 280 days of visits, with its sign-outs kept');
+    now += 181 * 86_400_000;
+    assert.equal(sessions.renewed(req(value)), null, 'one run out is not renewed');
+    assert.equal(sessions.renewed(req(value.replace('v2.a', 'v2.b'))), null, 'nor one changed');
+    assert.equal(sessions.renewed({ headers: {} }), null, 'nor nobody');
+  });
 });
 
 describe('Resend\'s free hundred emails a day', () => {
@@ -795,6 +817,14 @@ describe('a new reel through the front door', () => {
     const again = await post('/account/in', { code }, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
     assert.deepEqual([again.status, await again.json()], [200, { signedIn: true, email: 'jo@example.org' }]);
     assert.equal(again.headers.get('set-cookie'), null, 'and signs nobody in afresh');
+    // a visit to a page a day on renews the cookie, a visit the same day does not
+    assert.equal((await fetch(`${local}/`, { headers: { cookie: cookieOf(signed, 'pixelreel_account') } })).headers.get('set-cookie'), null, 'the same day');
+    const older = new Sessions({ secret: SECRET, now: () => DAY - 3 * 86_400_000 }).cookie('a'.repeat(32), 0).split(';')[0];
+    for (const page of ['/', '/how']) {
+      const visit = await fetch(`${local}${page}`, { headers: { cookie: older } });
+      assert.match(visit.headers.get('set-cookie') ?? '', /^pixelreel_account=v2\.a{32}\.0\.\d+\.[\w-]+; Path=\/; Max-Age=15552000; HttpOnly; SameSite=Lax; Secure$/, `renewed by a visit to ${page}`);
+      assert.equal(visit.headers.get('cache-control'), 'private, no-cache');
+    }
     const others = await post('/account/in', { code: `${code[0] === 'A' ? 'B' : 'A'}${code.slice(1)}` }, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
     assert.deepEqual([others.status, await others.json()], [422, { error: EMAIL_SAYS.gone }], 'another account\'s link is not taken for this one');
   });
