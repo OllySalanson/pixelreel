@@ -146,7 +146,8 @@ Places go in as every picture does (below), with a brief of their own (`brief --
 places`) and one more sheet, `sheet tray.jsonl --staged`, that shows each place as a scene
 with people and things standing in it and their labels, to see that what stands on it still
 stands out. The first twenty were drawn on 16 Dec 2026 in a Claude Code session, each as a small program that sets its pixels, and all twenty were known
-without their names.
+without their names. On 18 Dec 2026 a cricket ground joined them, and outer space lost the
+ringed planet in its sky, which reels took for Earth: the planet it shows is Earth, below.
 
 ## When the bank has no picture
 
