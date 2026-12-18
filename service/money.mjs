@@ -135,8 +135,8 @@ export class Money {
 
   /**
    * Holds `pence` (the most a reel could cost) for a reel about to be begun: { ticket }, or { refused } with 'stop'
-   * (the day's safety stop would be passed), 'pot' (`free`, and the free pot would be) or 'busy' (the day's sums kept
-   * changing under it).
+   * (what was spent today leaves too little of the safety stop for it), 'pot' (`free`, and the same of the free pot) or
+   * 'busy' (there is room, but reels under way hold it until they end; or the day's sums kept changing under it).
    */
   hold(pence, { free = false } = {}) {
     const decided = this.turn.then(() => this.#hold(units(pence), free));
@@ -157,11 +157,15 @@ export class Money {
         held: Math.max(0, sumOf(data, 'held') + missed.held), heldFree: Math.max(0, sumOf(data, 'heldFree') + missed.heldFree)
       };
       if (this.stop !== null && !today.told.has('alarmed') && sums.spent >= units(this.stop * this.alarm)) await this.#flag(today, 'alarmed');
-      if (this.stop !== null && sums.spent + sums.held + want > units(this.stop)) {
+      // past the stop or the pot with what was spent alone, it is reached; past it only with what reels under way hold,
+      // there is room again once they end, so the reel is asked for again shortly and nobody is told the stop is reached
+      if (this.stop !== null && sums.spent + want > units(this.stop)) {
         await this.#flag(today, 'stopped');
         return { refused: 'stop' };
       }
-      if (free && this.pot !== null && sums.free + sums.heldFree + want > units(this.pot)) return { refused: 'pot' };
+      if (free && this.pot !== null && sums.free + want > units(this.pot)) return { refused: 'pot' };
+      if (this.stop !== null && sums.spent + sums.held + want > units(this.stop)) return { refused: 'busy' };
+      if (free && this.pot !== null && sums.free + sums.heldFree + want > units(this.pot)) return { refused: 'busy' };
       const next = { ...data, ...sums, held: sums.held + want, heldFree: sums.heldFree + (free ? want : 0) };
       let written;
       try {
@@ -254,7 +258,7 @@ export class Money {
         today.told.add(flag);
         const [subject, words] = flag === 'alarmed'
           ? ['Pixel Reel: three quarters of the day\'s money is spent', `${moneySaid(spent / UNIT)} of the day's ${moneySaid(this.stop)} safety stop is spent (${today.day}, UTC). New reels stop once the rest is.`]
-          : ['Pixel Reel: the day\'s safety stop is reached', `The day's ${moneySaid(this.stop)} safety stop is reached (${today.day}, UTC): ${moneySaid(spent / UNIT)} spent, the rest held by reels being made. No new reel is begun until tomorrow; reels kept ready are still given.`];
+          : ['Pixel Reel: the day\'s safety stop is reached', `The day's ${moneySaid(this.stop)} safety stop is reached (${today.day}, UTC): ${moneySaid(spent / UNIT)} spent, too little left for another reel. No new reel is begun until tomorrow but one small enough for the rest; reels kept ready are still given.`];
         this.log(`money: ${flag === 'alarmed' ? 'ALARM' : 'STOP'}: ${words}`);
         this.tell(subject, words).catch((err) => this.log(`money: the ${flag === 'alarmed' ? 'alarm' : 'stop'} could not be told: ${err.message}`));
         return;

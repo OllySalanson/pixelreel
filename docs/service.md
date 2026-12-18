@@ -2006,9 +2006,12 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    Each new reel holds the most it could cost while it is made (`HOLD`), so reels made at once cannot pass the stop
    between them, on any copy of the service: holds are counted with what was spent in the day's record, which every
    copy reads and writes (`days/<day>`, a hold written only if nobody wrote since it was read), so the two copies that
-   run at once during a deploy cannot each go up to the stop, and every call that is paid for is counted as it is made: the writer, its searches, Speechify's
-   letters, the critic, the fact check, the matcher, the picker, the drawer and the judge of alike questions. Claude's
-   connector and a kept reel read in another voice hold and count what they cost too.
+   run at once during a deploy cannot each go up to the stop. A reel turned away only because reels under way hold
+   the rest is told Pixel Reel is busy and to try again in a minute (`BUSY_SAYS`), as what they do not spend is free
+   again when they end; the stop is reached, and the owner told, only once what was spent leaves too little for
+   another. Every call that is paid for is counted as it is made: the writer, its searches, Speechify's letters, the
+   critic, the fact check, the matcher, the picker, the drawer and the judge of alike questions. Claude's connector and
+   a kept reel read in another voice hold and count what they cost too.
 
 The account record (Firestore's default database, europe-west1, `accounts/<id>`) is the email address, the plan
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and

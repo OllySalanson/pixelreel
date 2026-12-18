@@ -17,7 +17,7 @@ import { createService } from '../service/server.mjs';
 import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, throughDoor } from '../site/js/door.js';
-import { RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -285,7 +285,7 @@ describe('the day\'s money', () => {
     const money = new Money({ stop: 20, now: () => DAY });
     const a = await money.hold(HOLD.website), b = await money.hold(HOLD.website);
     assert.ok(a.ticket && b.ticket);
-    assert.deepEqual(await money.hold(HOLD.website), { refused: 'stop' }, '8 + 8 + 8 is past 20');
+    assert.deepEqual(await money.hold(HOLD.website), { refused: 'busy' }, '8 + 8 + 8 is past 20, until one ends');
     money.bind(a.ticket, 'reel-a');
     await money.spend(2 / penceOf(1), { reel: 'reel-a' });   // 2p
     money.end('reel-a');
@@ -297,28 +297,52 @@ describe('the day\'s money', () => {
     const old = new Money({ stop: 20, pot: 10, db, now: () => DAY }), fresh = new Money({ stop: 20, pot: 10, db, now: () => DAY });
     const a = await old.hold(HOLD.website), b = await fresh.hold(HOLD.website);
     assert.ok(a.ticket && b.ticket);
-    assert.deepEqual(await fresh.hold(HOLD.website), { refused: 'stop' }, 'the old copy\'s 8p and its own: 24p is past 20p');
-    assert.deepEqual(await old.hold(HOLD.website), { refused: 'stop' });
+    assert.deepEqual(await fresh.hold(HOLD.website), { refused: 'busy' }, 'the old copy\'s 8p and its own: 24p is past 20p');
+    assert.deepEqual(await old.hold(HOLD.website), { refused: 'busy' });
     old.bind(a.ticket, 'reel-a');
     await old.spend(2 / penceOf(1), { reel: 'reel-a' });
     old.end('reel-a');
     const c = await fresh.hold(HOLD.website);
     assert.ok(c.ticket, 'once the old copy\'s reel ends, only what it spent counts');
-    assert.deepEqual(await fresh.hold(3), { refused: 'stop' }, '2p spent and 16p held');
+    assert.deepEqual(await fresh.hold(3), { refused: 'busy' }, '2p spent and 16p held');
     await old.spend(1 / penceOf(1));
     assert.ok(Math.abs((await fresh.sums()).spent - 3) < 0.01, 'and what the old copy spends after, the new one sees');
-    assert.deepEqual(await old.hold(HOLD.website, { free: true }), { refused: 'stop' });
+    assert.deepEqual(await old.hold(HOLD.website, { free: true }), { refused: 'busy' });
     fresh.end(b.ticket);
     fresh.end(c.ticket);
     assert.ok((await old.hold(HOLD.website, { free: true })).ticket);
-    assert.deepEqual(await fresh.hold(HOLD.website, { free: true }), { refused: 'pot' }, 'the free pot is everyone\'s too');
+    assert.deepEqual(await fresh.hold(HOLD.website, { free: true }), { refused: 'busy' }, 'the free pot is everyone\'s too');
+  });
+
+  it('asks a reel turned away only by reels under way to try again shortly, and says the stop is reached only once it is spent', async () => {
+    const told = [], db = new MemoryDb();
+    const money = new Money({ stop: 25, pot: 10, db, now: () => DAY, tell: async (subject) => { told.push(subject); } });
+    await money.spend(16 / penceOf(1));
+    told.length = 0;   // three quarters is not reached: 16p of 25p
+    const waiting = await money.hold(HOLD.website);
+    assert.ok(waiting.ticket);
+    assert.deepEqual(await money.hold(HOLD.website), { refused: 'busy' }, '16p spent and 8p held: there is room once it ends');
+    assert.deepEqual(told, [], 'and nobody is told the stop is reached');
+    money.end(waiting.ticket);
+    const free = await money.hold(HOLD.website, { free: true });
+    assert.ok(free.ticket);
+    assert.deepEqual(await money.hold(5, { free: true }), { refused: 'busy' }, 'the rest of the pot and the stop are only held, not spent: busy too');
+    money.bind(free.ticket, 'reel-f');
+    await money.spend(8 / penceOf(1), { reel: 'reel-f' });
+    money.end('reel-f');
+    assert.deepEqual(told, ['Pixel Reel: three quarters of the day\'s money is spent'], 'the alarm, at 24p');
+    assert.deepEqual(await money.hold(HOLD.website), { refused: 'stop' }, '24p spent: no room for another');
+    assert.deepEqual(told.at(-1), 'Pixel Reel: the day\'s safety stop is reached', 'after the alarm');
   });
 
   it('keeps reels for people without an account to the free pot, and asks them to sign in past it', async () => {
     const money = new Money({ pot: 10, now: () => DAY });
     const free = await money.hold(HOLD.website, { free: true });
     assert.ok(free.ticket);
-    assert.deepEqual(await money.hold(HOLD.website, { free: true }), { refused: 'pot' });
+    money.bind(free.ticket, 'reel-f');
+    await money.spend(6 / penceOf(1), { reel: 'reel-f' });
+    money.end('reel-f');
+    assert.deepEqual(await money.hold(HOLD.website, { free: true }), { refused: 'pot' }, '6p of the 10p pot spent');
     assert.ok((await money.hold(HOLD.website)).ticket, 'an account\'s reel is not the pot\'s');
   });
 
@@ -751,6 +775,18 @@ describe('a new reel through the front door', () => {
     for (let i = 0; i < 4; i++) said.push((await ask(at)).status);
     assert.deepEqual(said, [200, 200, 200, 401]);
     await written();
+  });
+
+  it('asks a visitor to try again in a minute when only reels under way hold the rest of the day\'s money', async () => {
+    const hold = money.hold;
+    money.hold = async () => ({ refused: 'busy' });
+    try {
+      const res = await ask({ 'x-forwarded-for': '192.0.2.201', 'x-reel-check': token() });
+      assert.equal(res.status, 503);
+      assert.deepEqual(await res.json(), { error: BUSY_SAYS }, 'not that the day\'s reels are all made');
+    } finally {
+      money.hold = hold;
+    }
   });
 
   it('turns new reels away at the day\'s safety stop, and asks for an account past the free pot', async () => {

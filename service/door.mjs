@@ -18,7 +18,7 @@ import { HOLD } from './money.mjs';
 import { createRobotCheck } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
-import { FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
 
@@ -217,6 +217,7 @@ export class Door {
           this.release(admitted);
           if (held.refused === 'pot') return refuse(401, { error: SIGN_UP_SAYS.one, signup: true });
           if (held.refused === 'stop') return refuse(503, { error: FULL_SAYS, full: true });
+          if (held.refused === 'busy') return refuse(503, { error: BUSY_SAYS });
           return refuse(503, { error: PAUSED_SAYS, full: true, paused: true });
         }
         admitted.ticket = held.ticket;

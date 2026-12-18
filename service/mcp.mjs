@@ -594,7 +594,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         if (refused) return failure(`No more reels for now. ${refused}`);
         // its voice and pictures are paid for, so it is held against the day's safety stop where there is one (money.mjs)
         const held = money ? await money.hold(HOLD.connector) : null;
-        if (held?.refused) return failure(held.refused === 'stop' ? 'Pixel Reel has made as many reels as it can today. Try again tomorrow.' : 'Pixel Reel cannot make a reel just now. Try again in a while.');
+        if (held?.refused) return failure(held.refused === 'stop' ? 'Pixel Reel has made as many reels as it can today. Try again tomorrow.' : 'Pixel Reel is busy. Try again in a minute.');
         try {
           // every reel made here is in the one format, so one that does not say is not sent back for it
           // not part of the reel: which earlier reel this one is a change to, the language it is in, and who reads it
