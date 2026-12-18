@@ -8573,3 +8573,27 @@ Looked at on the flow stand at 320, 360, 390 and 1280 wide, with OpenDyslexic to
 | On a phone: the panel as it opens, and after pressing American, with Wyatt chosen. |
 | --- |
 | ![Two phone pictures of the panel called Voice. Left, six buttons, British, American, Scottish, Australian, Indian and Nigerian, over the British voices, Imogen gold with a tick. Right, the American voices, Wyatt gold with a tick, and the Scottish ones under them, each with a Hear button.](log/v412-voices-phone.jpg) |
+
+### Version 413
+
+- **Fifty-four voices in twenty-three accents.** English read by voices born to French, German,
+  Spanish, Mexican Spanish, Italian, Brazilian and European Portuguese, Dutch, Polish, Swedish,
+  Russian, Arabic, Turkish, Japanese, Korean, Vietnamese and Filipino, a woman and a man for each.
+- **One accent's voices at a time.** With so many, the panel and How it works show a button for
+  each accent and only the pressed one's voices under them. It opens on the accent of whoever
+  reads, and that accent's button keeps its tick whichever is in sight.
+- **Each button as wide as its word.** In a grid of equal columns the twenty-three took a 390
+  phone's whole first screen; side by side as wide as their words, they take eight rows, and the
+  first voices show under them. At 320 they go two to a row, and pressing one goes to its voices.
+- **A voice from nearer home.** Somebody who has chosen nobody starts with Harper in the United
+  States and Canada, Catriona in Scotland, Mihika in India, Linda in Australia and New Zealand,
+  Elijah in Nigeria and the English-speaking countries near it, and Mayumi in the Philippines; the
+  key on the box says so before they make a reel, and changes with the country in the bar.
+
+Looked at on the flow stand: `scripts/site-fit.js` on the home page at 320 and 1280 wide and How
+it works at 390, all 27 settings all well, and `scripts/site-press.js` on the home page at 390 and
+1280, all well.
+
+| On a 390 phone: the panel as it opens, and after pressing Japanese. |
+| --- |
+| ![Two phone pictures of the panel called Voice. Left, twenty-three accent buttons in eight rows, British gold with a tick, and under them Imogen, gold with a tick, Hugh and Benjamin, each with a Hear button. Right, Japanese gold, and under the buttons only Tsumugi, a woman, and Saku, a man.](log/v413-accents-phone.jpg) |

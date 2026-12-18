@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Thoa, one of the narrators",
+  "scenes": [
+    {
+      "title": "Thoa",
+      "caption": "Hello. I'm Thoa.",
+      "say": "Hello. I'm Thoa. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "THOA",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

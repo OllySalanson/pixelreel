@@ -14,7 +14,7 @@ export const NATIONS = { 'GB-ENG': 'England', 'GB-SCT': 'Scotland', 'GB-WLS': 'W
 export const ANYWHERE = 'anywhere';
 
 /** Where a choice is kept on this device. */
-const KEY = 'pixelreel-place';
+export const PLACE = 'pixelreel-place';
 
 /** Other words a visitor may look for a country by, besides its name and its code. */
 const ALSO = { GB: 'uk britain great britain', US: 'usa america united states', NL: 'holland', AE: 'uae emirates', CZ: 'czech republic', CI: 'ivory coast', MM: 'burma', SZ: 'swaziland', TR: 'turkey turkiye', KR: 'korea', KP: 'korea', CD: 'congo', CG: 'congo', VA: 'vatican' };
@@ -71,7 +71,7 @@ export function ownZone() {
 /** What was chosen on this device (a place, or ANYWHERE), or null if nothing was. */
 export function chosenPlace(storage = globalThis.localStorage) {
   let kept = null;
-  try { kept = storage?.getItem(KEY) ?? null; } catch { /* nowhere to keep it */ }
+  try { kept = storage?.getItem(PLACE) ?? null; } catch { /* nowhere to keep it */ }
   return kept === ANYWHERE || isPlace(kept) ? kept : null;
 }
 
@@ -116,7 +116,7 @@ function show(place) {
     if (words && opener.closest('.menu')) words.replaceChildren('Your country', Object.assign(document.createElement('span'), { className: 'menu-place', textContent: short }));
     else if (words) words.textContent = short;
   }
-  try { localStorage.setItem(`${KEY}-shown`, short); } catch { /* it is shown again when the page is next opened */ }
+  try { localStorage.setItem(`${PLACE}-shown`, short); } catch { /* it is shown again when the page is next opened */ }
 }
 
 /** Wakes the button in the bar and the list it opens. */
@@ -151,9 +151,10 @@ export function startPlace() {
   };
   const pick = (place) => {
     shown = place;
-    try { localStorage.setItem(KEY, place); } catch { /* it lasts until the page is closed */ }
+    try { localStorage.setItem(PLACE, place); } catch { /* it lasts until the page is closed */ }
     show(place);
     mark();
+    dispatchEvent(new Event('place'));   // who reads may be somebody nearer there (voice.js)
     dialog.close();
   };
   list.addEventListener('click', (e) => {

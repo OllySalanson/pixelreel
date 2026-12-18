@@ -343,8 +343,8 @@ to offer the choice unprompted: Peter stays the narrator unless someone asks.
 **Off until `PIXELREEL_SPEECHIFY_KEY` is set. Imogen was chosen by ear (16 Dec 2026).**
 
 With Speechify's key, Imogen (Speechify's `imogen_32`, model `simba-3.5`) reads every reel
-that nobody chose a voice for, and the choice is eighteen more of Speechify's voices, in six
-accents, or Peter, in place of `PIXELREEL_NARRATORS`' (`NARRATORS` and `SPEECHIFY_NARRATORS` in
+that nobody chose a voice for, unless one from nearer home does, and the choice is fifty-two more of
+Speechify's voices, in twenty-three accents, or Peter, in place of `PIXELREEL_NARRATORS`' (`NARRATORS` and `SPEECHIFY_NARRATORS` in
 `service/reels.mjs`). Each line is one request to Speechify's API (`speakSpeechify` in
 `scripts/voices.mjs`), about a second each, so a reel's voice is ready far sooner than
 Peter's.
@@ -362,9 +362,10 @@ Peter's.
 - **Captions.** Each scene's caption is shown for its whole line, and the pictures are timed to
   the words by `service/pacing.mjs`, as with Peter: Speechify's own word timings
   (`speech_marks`) are not needed, and not kept.
-- **The choice on the website** puts Imogen's card first and chosen, and Peter's last. A
-  choice of Peter is kept on the device; one of a narrator no longer offered (Anna, kept from
-  before) gives way to Imogen. Claude is told who reads, as for any narrator.
+- **The choice on the website** has a button for each accent, and under them the pressed one's
+  voices, Imogen's first and Peter's last among the British. It opens on the accent of whoever reads.
+  A choice is kept on the device; one of a narrator no longer offered (Anna, kept from before) gives
+  way to whoever reads where nobody is chosen. Claude is told who reads, as for any narrator.
 - **Six accents** (18 Dec 2026): British, American, Scottish, Australian, Indian and Nigerian.
   Speechify's list has 127 voices whose own language is English, all priced alike; 37 were tried
   on the same two lines. Those kept were heard back right, every word and number (faster-whisper), and are
@@ -373,6 +374,36 @@ Peter's.
   Caribbean. An accent is Speechify's own word for a voice or, for Catriona, Hamish and Senga, whom
   it calls only British, what an accent recogniser heard. Two recognisers did not hear Linda or Kim
   as Australian, nor Elijah surely as Nigerian, so those three want an ear.
+- **Seventeen more accents** (18 Dec 2026): English read by a woman and a man born to French,
+  German, Spanish of Spain and of Mexico, Italian, Portuguese of Brazil and of Portugal, Dutch,
+  Polish, Swedish, Russian, Arabic, Turkish, Japanese, Korean, Vietnamese and Filipino. 77 of
+  Speechify's voices born to those languages read the same two lines, asked for English. Those
+  kept were heard back right, every word and number (faster-whisper `small`), and were heard as
+  speaking English from somewhere else: VoxLingua107's language recogniser (`speechbrain/lang-id-voxlingua107-ecapa`), which hears
+  Imogen, Hugh, Harper and Dominic as English with 0.95 or more, gave each kept one under 0.65 on at
+  least one line (it named their own language for only a few: it hears an accent, not where from),
+  and the two English accent recognisers used before heard none surely as a speaker from where
+  English is the first language. Merel, Madalena, Thoa, Bayani and Gabi it was least sure of: they
+  want an ear.
+  Chinese is not among them: its voices, Mandarin and Cantonese, were heard as near-native
+  English. None is a voice Speechify marks as a real person's. Asked for English, each reads in a
+  milder accent than when not asked, but reads numbers as English does: their names are in
+  `SPEECHIFY_LANGUAGE` (`scripts/voices.mjs`). Their names are Speechify's, written in plain letters
+  (Ines, Leticia, Yunseul for Yun-seul), but Vladimir, whom Speechify names so and lists as `tikhon`.
+- **Nobody Irish, Caribbean, South African, Kenyan or from New Zealand.** Speechify lists none,
+  and among the samples of its 124 English voices, an accent recogniser that knows Irish, African
+  and South Atlantic English leaned that way only weakly, on three it lists as British or American. Microsoft's Azure has two each for Ireland, South Africa, Kenya and New
+  Zealand, none Caribbean (about $15 a million letters, half a million a month free); Amazon's
+  Polly one woman each for Ireland, South Africa and New Zealand ($16 a million).
+- **A voice from nearer home** (18 Dec 2026). Somebody who has chosen nobody starts with Harper in
+  the United States and Canada, Catriona in Scotland, Mihika in India, Linda in Australia and New
+  Zealand, Elijah in Nigeria, Ghana, Sierra Leone, Liberia and the Gambia, and Mayumi in the
+  Philippines: only where English is a main language, so nobody is read to in English with a French
+  accent for being in France (`NEARER` in `site/js/nearer.js`, which the page and the service
+  share). Their country is the one in the bar, or the one guessed from their time zone
+  (`site/js/place.js`). Anybody's own choice wins,
+  and is kept on their device, Imogen too. A kept reel is read afresh in that voice only where it can
+  be at once ([Things to try](#things-to-try-kept-ready)).
 - **A voice from another language needs telling.** Speechify's voices read every language in their
   own accent, which is how Mihika, whose own is Hindi, is an Indian woman reading English; but
   unless the request says `language`, they read numbers in their own language
@@ -1552,6 +1583,14 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   voice. At most 60 are read in a day (`READ_PER_DAY`), as Speechify's letters are a month's allowance that new reels need too. Past that, with too much waiting, or for
   ten minutes after Speechify could not read one, the kept reel is handed out as it is, at once.
   One whose words name whoever read it is written afresh. Readings go when the reel is made again.
+- **Somebody who chose no voice is never kept waiting for one** (18 Dec 2026). They are read to
+  by a voice from nearer home ([Speechify's voices](#speechifys-voices)), which they did not ask
+  for, so a kept reel is read afresh for them only where that can begin this moment
+  (`Reels.freeNow`) and three quarters of the day's readings are not yet made (`UNASKED`), the
+  rest being kept for those who chose. A reading begun that has said nothing in `SPARE_WAIT`
+  (10 seconds, less than a new reel's first scene takes), or that Speechify cannot read, is
+  given up, and they are given the kept reel as it is, in its own voice, with Peter never asked.
+  Its words naming its reader, they are given it as it is too.
 - **They are made again when the reel maker changes, by the same command.** The writer, the
   drawer, the critic, the matcher and the picker each say what decides their work (`made`: what Claude is
   told, the model, how much it thinks), and a print of them (`printOf`) is kept with each reel.

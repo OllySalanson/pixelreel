@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Iga, one of the narrators",
+  "scenes": [
+    {
+      "title": "Iga",
+      "caption": "Hello. I'm Iga.",
+      "say": "Hello. I'm Iga. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "IGA",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

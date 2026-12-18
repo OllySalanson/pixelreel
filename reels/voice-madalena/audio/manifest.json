@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "madalena",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Madalena. I can read your pixel reel to you, if you like.",
+      "file": "43d9c28fb1b883d1.mp3",
+      "seconds": 4.52
+    }
+  ]
+}

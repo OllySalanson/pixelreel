@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "aseel",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Aseel. I can read your pixel reel to you, if you like.",
+      "file": "2ceb47b4ff4d7050.mp3",
+      "seconds": 5.23
+    }
+  ]
+}

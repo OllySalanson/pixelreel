@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "zeynep",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Zeynep. I can read your pixel reel to you, if you like.",
+      "file": "d06c661c9ccdae48.mp3",
+      "seconds": 4.04
+    }
+  ]
+}

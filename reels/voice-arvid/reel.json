@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Arvid, one of the narrators",
+  "scenes": [
+    {
+      "title": "Arvid",
+      "caption": "Hello. I'm Arvid.",
+      "say": "Hello. I'm Arvid. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "ARVID",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "unai",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Unai. I can read your pixel reel to you, if you like.",
+      "file": "b1171793570d7211.mp3",
+      "seconds": 4.58
+    }
+  ]
+}

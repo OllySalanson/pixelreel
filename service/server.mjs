@@ -11,6 +11,7 @@ import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { Pause } from './limits.mjs';
+import { nearerHome } from '../site/js/nearer.js';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
@@ -287,7 +288,7 @@ async function handleTry(req, res, context) {
   try {
     // the language and the narrator asked for come in the JSON, or beside a file; a reel written again keeps its own
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);
-    source.narrator = narratorOf(source.narrator ?? req.headers['x-reel-narrator'], reels.narrators);   // who reads it, chosen on the home page
+    source.narrator = narratorOf(source.narrator ?? req.headers['x-reel-narrator'], reels.narrators);   // who reads it, chosen on the home page, or null
 
     // a first reel from the box on the home page, where there is no choice of language to make: the one the browser says its reader prefers, if Peter reads it here
     if (source.kind === 'notes' && !source.language) {
@@ -332,6 +333,9 @@ async function handleTry(req, res, context) {
   // where the visitor is, as their page says or as is guessed from their browser, for the reel to answer for (whenAndWhere
   // in writer.mjs): every kind of reel, one made again or following another too, is for whoever asks for it now
   source.where = whereOf(req.headers);
+  // nobody chosen, it is read by a voice from nearer their home, where there is one, as the page says (voice.js)
+  const chosen = Boolean(source.narrator);
+  source.narrator ??= nearerHome(source.where.place, reels.narrators);
   // and where it is made from, kept with it and in the day book (madeOf in daybook.mjs): the way it was asked for, and that place
   const made = { way: button ? 'browser button' : 'website', place: source.where.place };
   const caller = callerOf(req, trustProxy);
@@ -347,7 +351,7 @@ async function handleTry(req, res, context) {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
     if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
     // none kept for its words, one may be for a question that means the same: what checking cost is counted with the reel made instead
-    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, onCheck: (cents) => { matched += cents; } });
     if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key }); return; }
     limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
   }

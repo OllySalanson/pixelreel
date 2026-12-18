@@ -9,9 +9,13 @@ Pixel Reel stands on the shoulders of some generous people.
 ## The voices
 
 - **Imogen's, Hugh's, Benjamin's, Beatrice's, Edmund's, Wren's, Harper's, Dominic's, Lexi's,
-  Wyatt's, Claudette's, Catriona's, Hamish's, Senga's, Linda's, Kim's, Mihika's, Rohit's and
-  Elijah's voices** are [Speechify](https://speechify.ai/)'s own, recorded through its
-  text-to-speech API under Speechify's API terms.
+  Wyatt's, Claudette's, Catriona's, Hamish's, Senga's, Linda's, Kim's, Mihika's, Rohit's,
+  Elijah's, Isabelle's, Augustin's, Katharina's, Benedikt's, Ines's, Unai's, Gabi's, Fidel's,
+  Rosanna's, Salvatore's, Leticia's, Thiago's, Madalena's, Gaspar's, Merel's, Wout's, Iga's,
+  Kajetan's, Ebba's, Arvid's, Vasilisa's, Vladimir's, Aseel's, Ismail's, Zeynep's, Mustafa's,
+  Tsumugi's, Saku's, Yunseul's, Doyun's, Thoa's, Trinh's, Mayumi's and Bayani's voices** are
+  [Speechify](https://speechify.ai/)'s own, recorded through its text-to-speech API under
+  Speechify's API terms.
 - **[Pocket TTS](https://github.com/kyutai-labs/pocket-tts)** by Kyutai is the speech model
   that records Peter and the other narrators. Its code is released under the MIT licence, and its model
   under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

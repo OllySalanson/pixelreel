@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Trinh, one of the narrators",
+  "scenes": [
+    {
+      "title": "Trinh",
+      "caption": "Hello. I'm Trinh.",
+      "say": "Hello. I'm Trinh. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "TRINH",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

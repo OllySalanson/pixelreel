@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "trinh",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Trinh. I can read your pixel reel to you, if you like.",
+      "file": "adb0694544271533.mp3",
+      "seconds": 4.55
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "augustin-agent",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Augustin. I can read your pixel reel to you, if you like.",
+      "file": "a9603d717890d89f.mp3",
+      "seconds": 4.04
+    }
+  ]
+}

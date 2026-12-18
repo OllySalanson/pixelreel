@@ -484,8 +484,8 @@ describe('the reels service', () => {
   });
 
   it('has Imogen read every reel where Speechify reads, unless someone chooses another, and Peter any Speechify cannot', async () => {
-    assert.deepEqual(SPEECHIFY_NARRATORS, ['imogen', 'hugh', 'benjamin', 'beatrice', 'edmund', 'wren', 'harper', 'dominic', 'lexi', 'wyatt', 'claudette', 'catriona', 'hamish', 'senga', 'linda', 'kim', 'mihika', 'rohit', 'elijah'], 'Imogen first, then the man nearest to Peter');
-    assert.deepEqual(byAccent([...SPEECHIFY_NARRATORS, 'peter']).map(([accent, names]) => `${accent} ${names.length}`), ['British 7', 'American 5', 'Scottish 3', 'Australian 2', 'Indian 2', 'Nigerian 1'], 'each accent together, Peter with the British');
+    assert.deepEqual(SPEECHIFY_NARRATORS, ['imogen', 'hugh', 'benjamin', 'beatrice', 'edmund', 'wren', 'harper', 'dominic', 'lexi', 'wyatt', 'claudette', 'catriona', 'hamish', 'senga', 'linda', 'kim', 'mihika', 'rohit', 'elijah', 'isabelle', 'augustin', 'katharina', 'benedikt', 'ines', 'unai', 'gabi', 'fidel', 'rosanna', 'salvatore', 'leticia', 'thiago', 'madalena', 'gaspar', 'merel', 'wout', 'iga', 'kajetan', 'ebba', 'arvid', 'vasilisa', 'vladimir', 'aseel', 'ismail', 'zeynep', 'mustafa', 'tsumugi', 'saku', 'yunseul', 'doyun', 'thoa', 'trinh', 'mayumi', 'bayani'], 'Imogen first, then the man nearest to Peter');
+    assert.deepEqual(byAccent([...SPEECHIFY_NARRATORS, 'peter']).map(([accent, names]) => `${accent} ${names.length}`), ['British 7', 'American 5', 'Scottish 3', 'Australian 2', 'Indian 2', 'Nigerian 1', 'French 2', 'German 2', 'Spanish 2', 'Mexican 2', 'Italian 2', 'Brazilian 2', 'Portuguese 2', 'Dutch 2', 'Polish 2', 'Swedish 2', 'Russian 2', 'Arabic 2', 'Turkish 2', 'Japanese 2', 'Korean 2', 'Vietnamese 2', 'Filipino 2'], 'each accent together, Peter with the British');
     const asked = [];
     let refuse = false;
     // the recorder as recordWith is, Speechify turning it away when told to: Peter reads instead, and it says so
@@ -502,7 +502,7 @@ describe('the reels service', () => {
     assert.equal((await reels.create(tea, { narrator: 'peter' })).narrator, undefined, 'Peter, chosen by name');
     assert.equal((await reels.create(tea, { language: 'french' })).narrator, undefined, 'Speechify reads English here: Peter reads French');
     await assert.rejects(reels.create(tea, { narrator: 'anna' }),
-      (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Imogen, Peter, Hugh, Benjamin, Beatrice, Edmund, Wren, Harper, Dominic, Lexi, Wyatt, Claudette, Catriona, Hamish, Senga, Linda, Kim, Mihika, Rohit, Elijah, not "anna". Leave it out for Imogen.');
+      (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Imogen, Peter, Hugh, Benjamin, Beatrice, Edmund, Wren, Harper, Dominic, Lexi, Wyatt, Claudette, Catriona, Hamish, Senga, Linda, Kim, Mihika, Rohit, Elijah, Isabelle, Augustin, Katharina, Benedikt, Ines, Unai, Gabi, Fidel, Rosanna, Salvatore, Leticia, Thiago, Madalena, Gaspar, Merel, Wout, Iga, Kajetan, Ebba, Arvid, Vasilisa, Vladimir, Aseel, Ismail, Zeynep, Mustafa, Tsumugi, Saku, Yunseul, Doyun, Thoa, Trinh, Mayumi, Bayani, not "anna". Leave it out for Imogen.');
     await reels.idle();
     assert.deepEqual(asked.map((o) => o.voice), [NARRATORS.imogen, NARRATORS.benjamin, null, null]);
     assert.deepEqual([reels.reader(null), reels.reader('anna'), reels.reader('peter'), reels.reader('wren'), reels.reader('wren', 'french')], ['imogen', 'imogen', 'peter', 'wren', 'peter']);
@@ -2528,7 +2528,7 @@ describe('the service over HTTP', async () => {
     await new Promise((ok) => voiced.listen(0, '127.0.0.1', ok));
     try {
       const page = await (await fetch(`http://127.0.0.1:${voiced.address().port}/how`)).text();
-      assert.deepEqual([...page.matchAll(/name="narrator" value="([a-z]+)"/g)].map(([, value]) => value), ['peter', 'anna', 'stuart']);
+      assert.deepEqual([...page.matchAll(/name="narrator-british" value="([a-z]+)"/g)].map(([, value]) => value), ['peter', 'anna', 'stuart']);
       assert.match(page, /unless you choose Anna or Stuart\./);
     } finally {
       voiced.close();

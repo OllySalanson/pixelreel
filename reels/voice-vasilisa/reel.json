@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Vasilisa, one of the narrators",
+  "scenes": [
+    {
+      "title": "Vasilisa",
+      "caption": "Hello. I'm Vasilisa.",
+      "say": "Hello. I'm Vasilisa. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "VASILISA",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Saku, one of the narrators",
+  "scenes": [
+    {
+      "title": "Saku",
+      "caption": "Hello. I'm Saku.",
+      "say": "Hello. I'm Saku. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "SAKU",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

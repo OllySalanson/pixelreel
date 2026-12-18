@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "do-yun",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Doyun. I can read your pixel reel to you, if you like.",
+      "file": "3df8616b55dcc90c.mp3",
+      "seconds": 4.37
+    }
+  ]
+}

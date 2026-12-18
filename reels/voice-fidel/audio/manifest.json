@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "fidel-agent",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Fidel. I can read your pixel reel to you, if you like.",
+      "file": "0d6eaf172f0992c3.mp3",
+      "seconds": 4.89
+    }
+  ]
+}

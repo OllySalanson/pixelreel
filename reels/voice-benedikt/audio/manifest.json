@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "benedikt-agent",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Benedikt. I can read your pixel reel to you, if you like.",
+      "file": "46285aa2554cb2e2.mp3",
+      "seconds": 4.55
+    }
+  ]
+}

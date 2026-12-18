@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "isabelle-agent",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Isabelle. I can read your pixel reel to you, if you like.",
+      "file": "05d08697cfd4fab1.mp3",
+      "seconds": 4.38
+    }
+  ]
+}

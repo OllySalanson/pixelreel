@@ -9,8 +9,8 @@ import { after, describe, it } from 'node:test';
 import { checkReel } from '../scripts/check-reel.mjs';
 import { parseScript, plainWords, reelSource } from '../scripts/from-script.mjs';
 import { createReel, readScript, titleFromName } from '../scripts/new-reel.mjs';
-import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, reelDir, speak, SPEECHIFY_SPEECH, SpeechifyError, speakSpeechify } from '../scripts/voices.mjs';
-import { recordWith } from '../service/reels.mjs';
+import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, reelDir, speak, SPEECHIFY_LANGUAGE, SPEECHIFY_SPEECH, SpeechifyError, speakSpeechify } from '../scripts/voices.mjs';
+import { NARRATORS, recordWith } from '../service/reels.mjs';
 import { normalizeReel } from '../src/reel.js';
 
 describe('npm run new', () => {
@@ -433,6 +433,11 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     const asked = [];
     await speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], { voice: 'mihika', model: 'simba-3.5' }, () => {}, { key: 'k3y', fetch: (url, request) => { asked.push(JSON.parse(request.body).language); return speechify()(url, request); } });
     assert.deepEqual(asked, ['en-IN'], 'a voice whose own language is Hindi is asked for English, or it reads numbers in Hindi');
+    // and so is every voice of an accent from where English is not the first language
+    const english = new Set([undefined, 'American', 'Scottish', 'Australian', 'Nigerian', 'Indian']);
+    const others = Object.values(NARRATORS).filter(({ engine, accent }) => engine === 'speechify' && !english.has(accent));
+    assert.ok(others.length > 30);
+    for (const { voice } of others) assert.equal(SPEECHIFY_LANGUAGE[voice], 'en', voice);
     await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], ENGINES.speechify, () => {}, { key: '', fetch: speechify() }), SpeechifyError, 'no key');
     await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], ENGINES.speechify, () => {}, { key: 'k3y', fetch: speechify(402) }),
       (err) => err instanceof SpeechifyError && err.message === 'Speechify said 402 (quota_exceeded)');

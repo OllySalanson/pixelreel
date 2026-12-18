@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "gaspar",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Gaspar. I can read your pixel reel to you, if you like.",
+      "file": "c3ea651a84deb5e5.mp3",
+      "seconds": 4.37
+    }
+  ]
+}

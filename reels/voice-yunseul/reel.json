@@ -1,0 +1,16 @@
+{
+  "format": "pixelreel/1",
+  "title": "Yunseul, one of the narrators",
+  "scenes": [
+    {
+      "title": "Yunseul",
+      "caption": "Hello. I'm Yunseul.",
+      "say": "Hello. I'm Yunseul. I can read your pixel reel to you, if you like.",
+      "picture": {
+        "type": "title",
+        "text": "YUNSEUL",
+        "sub": "One of the narrators"
+      }
+    }
+  ]
+}

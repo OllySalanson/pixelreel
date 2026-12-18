@@ -44,6 +44,9 @@
 // one is Peter's where Imogen is usual) is given the same scenes and pictures read afresh by that
 // narrator (hand()), which costs the reading alone, and the reading is kept beside the reel
 // (saved/<key>/<at>.<narrator>/) for the next person who has that voice, who is given it at once.
+// Somebody who chose no voice is read to by one from nearer home (site/js/nearer.js), but has not asked for it: where
+// that reading is not there and cannot be begun this moment, they are given the one there is, and never wait longer than
+// for a new reel's first scene (SPARE_WAIT in reels.mjs).
 import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
@@ -104,6 +107,8 @@ export const shareable = (source) => oneQuestion(source) && impersonal(source.no
 const SAVED = 'saved';
 /** The most readings of kept reels in other voices made in one day: each is paid for by the letter where Speechify reads (about a US cent, some 650 letters), out of a month's allowance that new reels need too. */
 const READ_PER_DAY = 60;
+/** How much of a day's readings may go to those who chose no voice (hand()): the rest are kept for those who did. */
+const UNASKED = 0.75;
 /** The most better reels made in one day to take the place of weak ones (improve()): each costs what a visitor's does, and is one of the day's. */
 const BETTER_PER_DAY = 10;
 /** How long a question waits for the kept questions to be read from the store after a start, in ms, before it is matched to those read so far: thousands take a while. */
@@ -303,13 +308,14 @@ export class Saved {
    * the reel made instead to count it. A typed question's is given only where its answer holds in the asker's `place` (isFor). `made` is
    * where the reel given is made from, for its status and the day book (madeOf in daybook.mjs). `narrator` is who is to
    * read it, by first name (Reels.reader), the usual one if not said: one kept in another voice is read afresh (hand()),
-   * so its status may say it is still to be recorded. Never throws.
+   * so its status may say it is still to be recorded; unless they were not `chosen`, only who reads where nobody is, and it
+   * cannot be read afresh this moment. Never throws.
    */
-  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, onCheck = () => {} } = {}) {
+  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {} } = {}) {
     try {
       const own = await this.found(question, place);
       if (own) {
-        const given = await this.hand(own.entry, own.copy, narrator, { notes, owned: true, made, kept: { match: 'same words' } });
+        const given = await this.hand(own.entry, own.copy, narrator, { notes, owned: true, made, kept: { match: 'same words' } }, chosen);
         if (given) this.improve(own.entry, own.copy.reel, narrator, question);
         return given;
       }
@@ -317,7 +323,7 @@ export class Saved {
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && isFor(now, place, question) ? await this.sound(now) : null;
       if (meant?.entry && !now) this.unlist(meant.entry.key);
-      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }) : null;
+      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen) : null;
       if (given) {
         this.improve(now, same.reel, narrator, question);
         return given;
@@ -336,8 +342,12 @@ export class Saved {
    * (keepReading). It is handed out as it is, in the voice it has, where it cannot be read now: the day's readings are
    * all made, too much is waiting, or Speechify could not read one a moment ago. Null where its words name whoever
    * read it, as somebody else cannot say those: it is written afresh for them. `options` go to Reels.adopt.
+   *
+   * Where the narrator was not `chosen`, it is as it is in each of those cases too, its words naming its reader among them, and
+   * once the share of the day's readings for such askers is made (UNASKED), or a reading could not begin this moment
+   * (Reels.freeNow); and one begun that says nothing in time is given as it was kept after all (`spare` in Reels.adopt).
    */
-  async hand(entry, copy, narrator, options) {
+  async hand(entry, copy, narrator, options, chosen = true) {
     const at = `${SAVED}/${entry.key}/${entry.at}`, asIs = () => this.reels.adopt(at, entry, options);
     const own = readerOf(copy.manifest);
     if (narrator === own) return asIs();
@@ -345,11 +355,12 @@ export class Saved {
     const before = read ? await this.reels.adopt(`${at}.${narrator}`, read, options) : null;
     if (before) return before;
     const name = new RegExp(`\\b${languageName(own)}\\b`);
-    if (copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return null;
-    if (this.now() < this.away || this.reels.full(narrator) || !(await this.allowed('read', this.readPerDay))) return asIs();
+    if (copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return chosen ? null : asIs();
+    if (this.now() < this.away || (chosen ? this.reels.full(narrator) : !this.reels.freeNow(narrator))) return asIs();
+    if (!(await this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED)))) return asIs();
     let given;
     try {
-      given = await this.reels.adopt(at, entry, { ...options, reader: narrator });
+      given = await this.reels.adopt(at, entry, { ...options, reader: narrator, spare: !chosen });
     } catch (err) {
       if (!(err instanceof BusyError)) throw err;
       return asIs();

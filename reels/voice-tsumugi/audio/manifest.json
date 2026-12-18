@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "tsumugi",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Tsumugi. I can read your pixel reel to you, if you like.",
+      "file": "914434b0966800ef.mp3",
+      "seconds": 4.21
+    }
+  ]
+}

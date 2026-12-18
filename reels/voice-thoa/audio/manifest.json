@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "thoa",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Thoa. I can read your pixel reel to you, if you like.",
+      "file": "9d2386a76e936efc.mp3",
+      "seconds": 4.73
+    }
+  ]
+}
