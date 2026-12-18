@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import Anthropic from '@anthropic-ai/sdk';
 import { ReelError } from '../src/reel.js';
 import { centsOf } from '../service/costs.mjs';
 import { entryOf, summaryText, writerOf, writersOf } from '../service/daybook.mjs';
@@ -18,7 +19,8 @@ import { sitePage, writersSaid } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { PdfError } from '../service/pdf.mjs';
-import { CAREFUL, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, writeChecked } from '../service/writer.mjs';
+import { PAUSED_SAYS } from '../site/js/given.js';
+import { AWAY_MS, AWAY_SAYS, CAREFUL, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, writeChecked } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -703,14 +705,77 @@ describe('the website', () => {
 });
 
 describe('over HTTP', () => {
-  it('writes a reel with the other writer, hands one to Claude, and notes each in the day book', async () => {
-    const record = async (dir) => {
-      const reel = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
-      mkdirSync(join(dir, 'audio'), { recursive: true });
-      const clips = reel.scenes.map((s, i) => ({ text: s.say, file: `clip${i}.mp3`, seconds: 6 }));
-      clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
-      writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+  const record = async (dir) => {
+    const reel = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
+    mkdirSync(join(dir, 'audio'), { recursive: true });
+    const clips = reel.scenes.map((s, i) => ({ text: s.say, file: `clip${i}.mp3`, seconds: 6 }));
+    clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
+    writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+  };
+  /** The service with `writer`, and how to ask it for a reel (`body` as the box sends it) and read whether one can be asked for, as the box does as it comes. */
+  const serving = async (writer, name, log) => {
+    const reels = new Reels({ store: new DiskStore(join(tmp, name)), record, video: async () => {} });
+    const server = createService({ reels, baseUrl: 'https://reels.example', writer, log });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    const local = `http://127.0.0.1:${server.address().port}`;
+    const ask = async (body) => {
+      const res = await globalThis.fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere' }, body: JSON.stringify(body) });
+      const answer = await res.json();
+      await server.written();
+      await reels.idle();
+      return { status: res.status, answer, play: answer.id ? await (await globalThis.fetch(`${local}/r/${answer.id}/play.json`)).json() : null };
     };
+    const now = async () => (await globalThis.fetch(`${local}/try`)).json();
+    return { ask, now, close: () => { server.close(); server.closeAllConnections(); } };
+  };
+  // the Claude account out of credit: a 402, as the API says it (writer.mjs, turnedAway)
+  const noCredit = () => Object.assign(Object.create(Anthropic.APIError.prototype), { status: 402, message: 'billing', error: { type: 'error', error: { type: 'billing_error', message: 'billing' } } });
+  const letter = { text: 'Dear Sam,\nYour hospital appointment is on 3 January.\nDo not eat for six hours before it.' };
+
+  it('goes on writing what the other may while the Claude account is out of credit: only a reel that needs Claude fails, and the box is never paused', async () => {
+    // a hospital letter, then a plain question (logs hunt F1, 18 Dec 2026): one turned-away letter paused every visitor's box for 10 minutes
+    let clock = Date.parse('2026-12-18T20:00:00Z');
+    const fetch = fakeFetch(streamed('{"careful": true}'), streamed(JSON.stringify(tea)), streamed('{"careful": true}'), streamed('{"careful": true}'));
+    const claude = fakeClaude(noCredit(), JSON.stringify(tea)), logged = [], log = (line) => logged.push(line);
+    const service = await serving(eitherWriter({ other: ember(fetch), claude: sonnet(claude), log, now: () => clock }), 'away', log);
+    try {
+      const paper = await service.ask(letter);
+      assert.equal(paper.status, 200);
+      assert.deepEqual([paper.play.state, paper.play.error, paper.play.paused], ['failed', AWAY_SAYS, undefined], 'the letter alone is told it cannot be made just now, and its page offers the box again');
+      const plain = await service.ask({ notes: ['Why do bees buzz?'] });
+      assert.equal(plain.status, 200, 'the next is not turned away');
+      assert.equal(plain.play.state, 'ready', 'the other writes it');
+      assert.deepEqual(await service.now(), { paused: false }, 'and the box says nothing as it comes');
+      // another letter, while Claude is away: the other is asked first, as ever, and Claude is not asked at all
+      const again = await service.ask(letter);
+      assert.deepEqual([again.play.state, again.play.error], ['failed', AWAY_SAYS]);
+      assert.equal(claude.asked.length, 1, 'Claude is not asked again while it is away');
+      assert.equal(logged.filter((line) => /Claude is away for 10 minutes/.test(line)).length, 1, 'said once in the log');
+      assert.ok(logged.every((line) => !/no new reels/.test(line)), 'and Make it right here is never paused');
+      // ten minutes on, Claude is asked again: once the account is put right, a letter is made with nothing restarted
+      clock += AWAY_MS;
+      const later = await service.ask(letter);
+      assert.equal(later.play.state, 'ready');
+      assert.equal(claude.asked.length, 2);
+    } finally {
+      service.close();
+    }
+  });
+
+  it('pauses the box for everyone when the Claude account is out of credit while the other cannot write either', async () => {
+    const fetch = fakeFetch({ status: 402, body: '{"error":{"message":"Key limit exceeded"}}' }), claude = fakeClaude(noCredit());
+    const service = await serving(eitherWriter({ other: ember(fetch), claude: sonnet(claude) }), 'nobody', () => {});
+    try {
+      const plain = await service.ask({ notes: ['Why do bees buzz?'] });
+      assert.deepEqual([plain.play.state, plain.play.error, plain.play.paused], ['failed', PAUSED_SAYS, true]);
+      assert.deepEqual(await service.now(), { paused: true, error: PAUSED_SAYS });
+      assert.equal((await service.ask({ notes: ['Why is the sky blue?'] })).status, 503);
+    } finally {
+      service.close();
+    }
+  });
+
+  it('writes a reel with the other writer, hands one to Claude, and notes each in the day book', async () => {
     const reels = new Reels({ store: new DiskStore(join(tmp, 'http')), record, video: async () => {} });
     const fetch = fakeFetch(streamed(JSON.stringify(tea)), { status: 500, body: 'no' }), claude = fakeClaude(JSON.stringify(tea));
     const logged = [];

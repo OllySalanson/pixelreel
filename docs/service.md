@@ -1100,6 +1100,16 @@ While the pause holds, `GET /try` says so (`{ "paused": true, "error": PAUSED_SA
 it as the page comes, so the line is said before anything is written in it, with Make it not
 gold (`startNotes` in `site/js/notes.js`): it costs nothing, and asks Claude nothing. The first
 visitor after a quiet spell still finds out on the reel's page, as nobody knows until Claude answers.
+All of that is where Claude writes alone. Where another writer writes first ("Another writer:
+Muse Ember"), the box is never paused while that one can write (18 Dec 2026: one hospital letter
+turned every visitor away for ten minutes, though Ember had credit). Instead Claude is away for
+ten minutes (`AWAY_MS` in `eitherWriter`, `service/writer.mjs`): Ember goes on writing every reel
+it may, and only a reel that needs Claude (a careful paper, a page or file Ember cannot read, one
+Ember gives up) fails, by itself, costing the visitor nothing, its page saying "Sorry, this reel
+could not be made. Claude cannot write this one just now. Try again later." (`AWAY_SAYS`) with
+**Try something else** under it. Claude is not asked again until the ten minutes are up, and
+the log says `try: Claude is away for 10 minutes: ...` once. Only while Ember rests too (its key
+turned away) does the box pause for everyone, as above.
 The critic and the drawer, turned away the same way, let a reel go on as written, with plain
 cards where pictures were missing.
 
