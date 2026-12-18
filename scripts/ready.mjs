@@ -200,10 +200,10 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
   const log = (line) => out(`${new Date().toISOString().slice(11, 19)} ${line}`);
   let reels = null;
   try {
-    const { pictures, critic, bank, matcher, picker, drawer, writer } = await reelMakers(settings, { store: live, log, client: (stage) => loginClient(stage, ask) });
+    const { pictures, critic, facts, bank, matcher, picker, drawer, writer } = await reelMakers(settings, { store: live, log, client: (stage) => loginClient(stage, ask) });
     if (!writer) return stop('the writer could not be made');
     reels = new Reels({
-      store: new SplitStore({ local: new DiskStore(scratch), live }), log, pictures, critic, bank, matcher, picker, drawer,
+      store: new SplitStore({ local: new DiskStore(scratch), live }), log, pictures, critic, facts, bank, matcher, picker, drawer,
       ...(process.env.PIXELREEL_SPEECHIFY_KEY ? { narrators: SPEECHIFY_NARRATORS, usual: 'imogen' } : {}),
       ...(record ? { record } : {}), video: video ?? videoWith({ named: settings.PIXELREEL_VIDEO_NAME !== '0' }), ...(picture ? { picture } : {}),
       wait: (ms) => wait(ms * SLOWER)

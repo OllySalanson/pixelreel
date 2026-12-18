@@ -60,6 +60,7 @@ export function fakeClaude({ keySource = 'none', weekly = () => 0.3 } = {}) {
         ]
       });
     } else if (system.startsWith('You are the critic')) text = '{"faults": [], "pictures": [], "wishes": []}';
+    else if (system.startsWith('You check the facts') || system.startsWith('You have the last word')) text = '{"lines": []}';
     return readCall(written(text, { keySource, weekly: weekly(calls.length) }), 0);
   };
   return { calls, run };

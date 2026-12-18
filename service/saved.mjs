@@ -50,7 +50,7 @@ import { plainCards } from './bank.mjs';
 import { everyday } from './everyday.mjs';
 import { markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
-import { BusyError, languageName, READING, readerOf } from './reels.mjs';
+import { BusyError, factsStand, languageName, READING, readerOf } from './reels.mjs';
 import { oneQuestion } from './try.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
@@ -398,7 +398,7 @@ export class Saved {
         if (!made) return;   // none can be made today, or just now: the next to ask may have it made
         id = made.id;
         const status = await this.finished(id, { filmed: false });
-        if (!status || status.paused) return;   // it was nothing to do with this reel
+        if (!status || status.paused || !factsStand(status)) return;   // it was nothing to do with this reel
         const better = status.state === 'ready' ? await this.reels.reel(id) : null, still = better ? this.weak(better, source) : [];
         const goes = better ? spotOf({ said: made.reach, question, reel: better, place }) : null;
         const asFar = goes?.place === EVERYWHERE || (spot.place !== EVERYWHERE && (goes?.whole || !spot.whole));
@@ -506,17 +506,19 @@ export class Saved {
    * The copy it takes the place of stays until the next one is kept, as somebody may be being
    * given it this moment; any older than that go. Its `cards` are the things in it that
    * nobody had a picture of and nobody could draw, which stand as plain cards. Null if the
-   * reel is not ready. A typed question's is kept for `place` (keyOf), and where that is
+   * reel is not ready, or its facts could not be checked (factsStand in reels.mjs). A typed question's is kept for `place` (keyOf), and where that is
    * the UK, `whole` if it is for each of its nations too (spotOf in reach.mjs).
    */
   async keep(question, id, { example = false, place = null, whole = false } = {}) {
+    const status = await this.reels.status(id);
+    if (!factsStand(status)) { this.log(`saved: a reel is not kept, as its facts could not be checked (${status.facts})`); return null; }
     const key = example ? keyOf(question) : keyOf(question, place), at = String(this.now()), before = await this.entryAt(key);
     const of = await this.reels.lend(id, `${SAVED}/${key}/${at}`);
     if (!of) return null;
     const cards = plainCards(await this.reels.reel(id));
     // a thing to try is the site's own words; a typed question's are kept, tidied, for another that means the same to be
     // matched to it (alike()): it is nobody's own, by rule and by Claude, or it would not be kept at all
-    const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place, whole }), ...of, ...(cards.length ? { cards } : {}) };
+    const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place, whole }), ...of, ...(cards.length ? { cards } : {}), ...(status?.facts ? { facts: status.facts } : {}) };
     await this.store.put(`${SAVED}/${key}/entry.json`, JSON.stringify(entry));
     for (const old of await this.store.folders(`${SAVED}/${key}`)) {
       if (old !== at && old !== before?.at) await this.store.remove(`${SAVED}/${key}/${old}`);
@@ -610,7 +612,7 @@ export class Saved {
       if (await this.found(question, place)) return;
       const status = await this.finished(id, { filmed: false });
       // asked again once it is recorded: somebody else's may have been kept meanwhile
-      if (status?.state !== 'ready' || await this.found(question, place) || !(await this.allowed('typed', this.typedPerDay))) return;
+      if (status?.state !== 'ready' || !factsStand(status) || await this.found(question, place) || !(await this.allowed('typed', this.typedPerDay))) return;
       const spot = spotOf({ said: reach, question, reel: await this.reels.reel(id), place });
       const kept = await this.keep(question, id, spot);
       if (!kept) return;
@@ -696,7 +698,7 @@ export class Saved {
           made += 1;
           this.log(`saved: "${question}" is kept ready (${status.scenes} scenes, ${status.seconds} seconds)${entry.cards ? `, with a plain card for ${entry.cards.join(', ')}` : ''}`);
         } else {
-          this.log(`saved: "${question}" could not be made ready: ${!id ? 'too much is waiting' : !status ? 'its reel has gone' : status.state === 'late' ? 'it took too long' : status.state === 'ready' ? 'part of its making was refused' : status.error ?? status.state}`);
+          this.log(`saved: "${question}" could not be made ready: ${!id ? 'too much is waiting' : !status ? 'its reel has gone' : status.state === 'late' ? 'it took too long' : status.state === 'ready' && !factsStand(status) ? 'its facts could not be checked' : status.state === 'ready' ? 'part of its making was refused' : status.error ?? status.state}`);
         }
       } finally {
         if (id) await this.reels.remove(id);   // the kept copy is what is handed out: this one was only the making of it

@@ -50,9 +50,9 @@ const fakeVideo = async (dir, out) => writeFile(out, 'an mp4');
 const fakePicture = async () => Buffer.from('a png');
 
 /** A service of its own, in a folder of its own, with a writer that notes what it was asked. */
-function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined, reach = null, searched = () => null, pause = new Pause() } = {}) {
+function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined, reach = null, searched = () => null, pause = new Pause(), facts = null } = {}) {
   const store = new DiskStore(join(tmp, name));
-  const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture });
+  const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, facts });
   const asked = [];
   const hold = { until: null };   // a test may hold the writer back
   const writer = async (source, { onSearch = () => {} } = {}) => {
@@ -669,6 +669,32 @@ describe('a question somebody typed', () => {
     assert.equal((await fetch(`${local}/r/${first.id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', 'x-reel-key': first.key } })).status, 200);
     assert.equal((await reels.status((await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json()).id)).state, 'ready');
     assert.equal(asked.length, 1);
+  });
+
+  it('is kept only once its facts are checked, with what was wrong put right', async () => {
+    // the fact check (facts.mjs): one that could not be checked is never kept for anybody else, nor given to them
+    const outcomes = { 'Why is the sky blue?': null, 'Why is the sea salty?': { words: [{ scene: 2, say: 'And then the true rest.' }], refused: 0, taught: null, questioned: 1, cents: 1.2 } };
+    const facts = async (raw, { asked }) => outcomes[Object.keys(outcomes).find((question) => asked.includes(question))];
+    const said = [];
+    const { store, reels, asked, server } = service('typed-facts', { kept: { typed: true }, general: () => true, facts, log: (line) => said.push(line) });
+    const local = await listening(server);
+    const unchecked = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    await server.kept();
+    assert.equal((await reels.status(unchecked.id)).facts, 'unchecked');
+    assert.equal(await store.get(`saved/${keyOf('why is the sky blue')}/entry.json`).catch(() => null), null, 'not kept');
+    const again = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    assert.notEqual((await reels.status(again.id)).state, 'ready', 'so the next to ask has one written for them');
+    assert.equal(asked.length, 2);
+
+    const mended = await (await tryWith(local, { notes: ['Why is the sea salty?'] })).json();
+    await server.kept();
+    assert.equal((await reels.status(mended.id)).facts, 'mended');
+    assert.equal((await reels.reel(mended.id)).scenes[1].say, 'And then the true rest.', 'the one who asked has it put right');
+    const entry = JSON.parse(await store.get(`saved/${keyOf('why is the sea salty')}/entry.json`));
+    assert.equal(entry.facts, 'mended');
+    const next = await (await tryWith(local, { notes: ['why is the sea salty'] })).json();
+    assert.equal((await reels.reel(next.id)).scenes[1].say, 'And then the true rest.', 'and so has everybody after');
+    assert.equal(asked.length, 3);
   });
 
   it('is not kept unless the rule and Claude both say it is nobody\'s own, nor with anything else given', async () => {

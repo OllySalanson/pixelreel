@@ -39,7 +39,11 @@ export const MARKS = [
     keys: ['5a20eede70c51e45f8e13a93b8c694aa', '915ef72c2261175061fbf13f7c572058', 'a367b76b7f1b7010a5cf79f02b9a292b', 'aecb62bcdd779fab7f3b51fb87493dea', 'b1835f064a6105d0b469693ad7a16bb1']
   },
   // "a hundred degrees", of boiling water, is Celsius, as all of the UK says it and the US does not
-  { mark: 'share', to: 'uk', before: '2026-12-18T01:00:00Z', why: 'its answer is the same in the whole UK', keys: ['4fda62a2f1174075ae59a332108ebc29'] }
+  { mark: 'share', to: 'uk', before: '2026-12-18T01:00:00Z', why: 'its answer is the same in the whole UK', keys: ['4fda62a2f1174075ae59a332108ebc29'] },
+  // The fact check (facts.mjs) read every reel kept on 18 Dec 2026 at 03:15, before it was there: these three each say something
+  // that is not so, as the web bears out (which way round a chameleon's cells lie and what their crystals do, what an onion's
+  // layers are, and why onions make you cry). The next to ask has one written and checked.
+  { mark: 'faulty', before: '2026-12-18T03:15:00Z', why: 'the fact check found something in it that is not so', keys: ['518add21b661eda48d850c592c89b765', '1d606b110779440237f99131360aa9c2', 'a6f1484895745065b671ab8e8f26f5de'] }
 ];
 
 /** The first of `marks` that is `mark` and for saved `entry`. One with a `when` needs the `reel`: without it, such a mark is not for it yet. */
