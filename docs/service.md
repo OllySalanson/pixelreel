@@ -2209,6 +2209,8 @@ and Speechify's accounts allow. What a bigger machine costs is in
   service's own files. The page names the reel and points at its first picture (so a link
   sent in a message shows what it is) but holds none of its words: the player fetches those.
 - Search engines are asked not to list any reel, its recordings or its video.
+- At an https address, every answer says to come back over https only, for a year (`Strict-Transport-Security`, `HSTS`
+  in `service/server.mjs`), so nobody on the same network can keep a visitor on plain http after their first visit.
 - Notes left with Message in a Bottle's button ([its README](https://github.com/OllySalanson/message-in-a-bottle#readme)), which
   only the people on a site's list ever see, are kept in the same place under `bottles/`,
   each with a screenshot of the page and the browser it was left from, with the sites, their

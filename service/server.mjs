@@ -30,6 +30,13 @@ const AUDIO_FILE = /^[A-Za-z0-9_-]{1,64}\.mp3$/;
 
 const SAFE = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
 
+/**
+ * Where the service is at an https address, every answer tells the browser to come back over https only, for a year, to
+ * this address and any under it (Strict-Transport-Security): a first visit typed without https:// is redirected, and after
+ * it nobody on the same network can keep a visitor on plain http. Never on this machine's plain http.
+ */
+const HSTS = 'max-age=31536000; includeSubDomains';
+
 /** A reel is for whoever has its link, so search engines are asked to stay out of them all. */
 const UNLISTED = { 'x-robots-tag': 'noindex, nofollow' };
 
@@ -788,8 +795,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   });
   // pages of other sites that may use /hear (each an origin, such as https://agency.example)
   const others = new Set(hearFor.map((address) => new URL(address).origin));
+  const secure = context.baseUrl.startsWith('https:');
   const server = createServer(async (req, res) => {
     try {
+      if (secure) res.setHeader('strict-transport-security', HSTS);
       const path = new URL(req.url, 'http://localhost').pathname;
       if (path === '/mcp') { await handleMcp(req, res, context); return; }
       if (await handleDaybook(req, res, { store: reels.store, reader: bottle.reader ?? '', mail: bottle.mail ?? null, to: bottle.notify ?? bottle.replyTo ?? '' })) return;
