@@ -145,20 +145,27 @@ export async function runLot({ mode, file, out, lot = null, most = 48, names = n
     }
   }
 
-  /** Opus draws `wanted` ([{ name, says, note? }]): the drawings with no fault, one a name. */
+  /**
+   * Opus draws `wanted` ([{ name, says, note? }]): the drawings with no fault, one a name, in
+   * the order of `wanted` whichever call answers first, so the judges are asked the same calls
+   * when a stopped lot is run again, and their kept replies are found.
+   */
   async function draw(tag, wanted) {
-    const tray = new Map(), jobs = [];
+    const parts = [], jobs = [];
     for (let i = 0; i < wanted.length; i += DRAW_EACH) {
-      const part = wanted.slice(i, i + DRAW_EACH);
+      const part = wanted.slice(i, i + DRAW_EACH), drawn = [];
+      parts.push(drawn);
       jobs.push(call(`${tag}-${i}`, DRAWER, 'high', DRAW, [{ type: 'text', text: `Draw these:\n\n${part.map((n) => `- ${n.name}: ${n.says}${n.note ? ` (${n.note})` : ''}`).join('\n')}` }]).then((text) => {
         for (const d of replyLines(text)) {
           if (!part.some((n) => n.name === d.name) || !Array.isArray(d.rows) || !d.rows.length || !d.rows.every((row) => typeof row === 'string')) continue;
           const t = tidy(d);
-          if (!pictureFaults(t).length) tray.set(t.name, t);
+          if (!pictureFaults(t).length) drawn.push(t);
         }
       }));
     }
     for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') log(`not drawn: ${r.reason.message}`);
+    const tray = new Map();
+    for (const d of parts.flat()) tray.set(d.name, d);
     return [...tray.values()];
   }
 
