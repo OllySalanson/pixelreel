@@ -102,7 +102,8 @@ describe('a question, as it is compared', () => {
   it('is what the writer, the drawer and the critic each say of themselves', () => {
     const client = { messages: {} };
     const writer = createWriter({ client }), drawer = createDrawer({ client }), critic = createCritic({ client });
-    assert.deepEqual(Object.keys(writer.made), ['told', 'model', 'effort']);
+    assert.deepEqual(Object.keys(writer.made), ['told', 'deeper', 'model', 'effort']);
+    assert.match(writer.made.deeper, /^That reel does not go deep enough/, 'and what it is told of a thin one');
     assert.match(writer.made.told, /^You write pixel reels for the Pixel Reel website/);
     assert.deepEqual(Object.keys(drawer.made), ['told', 'room', 'model', 'looker', 'how', 'ask']);
     assert.match(drawer.made.told, /^You draw pixel art for Pixel Reel/);

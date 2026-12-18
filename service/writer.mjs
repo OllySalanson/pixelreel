@@ -13,7 +13,7 @@ import { ReelError } from '../src/reel.js';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { cents4, centsOf } from './costs.mjs';
 import { TOPICS, topicOf } from './daybook.mjs';
-import { DEEPER, spokenWords } from './depth.mjs';
+import { DEEPER, spokenWords, thinness } from './depth.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
 import { formatGuide } from './mcp.mjs';
@@ -479,7 +479,7 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * a paper about somebody's health, money or rights it gives up to Claude as a HandOver, asked first whether it is one (CAREFUL);
  * and a reel it files under one of `leaves` (TOPICS, such as "health") it gives up to Claude the same way.
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, thin = pictures === 'cards' ? null : thinness } = {}) {
   client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -691,6 +691,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     log(`try: a pdf of ${size} tokens was turned away (the most is ${maxInputTokens})`);
     throw new TryError('That is too long for one reel. Give it a shorter one, or only the pages that matter.', { free: true });
   };
+  /** What a reel it wrote lacks in depth, which it is then asked for again (writeChecked): thinness in depth.mjs. */
+  if (thin) write.thin = thin;
   /** Whether a page a request names is read here for it. */
   write.reads = Boolean(readPage);
   /** Whether it may write from a file. */
@@ -698,7 +700,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   /** Whether what it needs to know about now is looked up here for it, with another company's search (the privacy page names it). */
   write.looksUp = Boolean(lookUp && searches);
   // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
-  write.made = { told: instructions(null, null, { pictures, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), deeper: DEEPER, model, effort, ...(leaves.length ? { leaves } : {}) };
+  write.made = { told: instructions(null, null, { pictures, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), ...(thin ? { deeper: DEEPER } : {}), model, effort, ...(leaves.length ? { leaves } : {}) };
   return write;
 }
 
@@ -769,6 +771,7 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, look
     }
   };
   timed.made = other.made;
+  timed.thin = other.thin;
   const write = (source, opts) => claude(source, opts);
   write.fits = claude.fits;
   write.looksUp = Boolean(other.looksUp);
@@ -791,14 +794,14 @@ function whyOf(err) {
  * another writer first, whatever goes wrong with it (an error, or a reel still wrong once mended) hands the reel to Claude,
  * which starts again. `by` says who wrote it and what writing it cost: { model, cents, from }, `from` the writer that gave
  * it up and why, if one did. `named(reel)` is the reel as it is taken (a reel made again keeps the service's name).
- * `thin(reel, source)` says what a reel as first written lacks in depth (thinness in depth.mjs; nothing unless given): the same writer is then asked
- * once for a deeper one, which is taken only if it says more, so that being thin never loses a reel nor hands it over. What
- * was shown of it stays on its page meanwhile. `onThin(lacks)` is told.
+ * A reel its writer finds thin as first written (`thin`, thinness in depth.mjs) it is asked for once again, deeper, and that one is taken
+ * only if it says more, so that being thin never loses a reel nor hands it over. What was shown of it stays on its page
+ * meanwhile. `onThin(lacks)` is told.
  * `onAgain(problems)` is told of a reel sent back to be put right, and `onHandOver({ model, why, to })` of one handed to
  * another writer, which starts again: what was shown of it so far is gone. Resolves with what `check` gave; throws what
  * the last writer to try threw.
  */
-export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, thin = () => [], onThin = () => {}, onAgain = () => {}, onHandOver = () => {} }) {
+export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onAgain = () => {}, onHandOver = () => {} }) {
   const writers = writer.writers?.(source) ?? [writer];
   let cents = 0, from = null;
   const onCost = (spent) => { cents += spent; };
@@ -818,7 +821,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
       handOver(err);
       continue;
     }
-    const lacks = thin(reel, source);
+    const lacks = write.thin?.(reel, source) ?? [];
     if (lacks.length) {
       onThin(lacks);
       const shown = reel.scenes.length, onMore = (so) => { if (so.done.length > shown) onProgress(so); };   // never fewer scenes than its page shows already

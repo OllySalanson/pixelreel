@@ -8,7 +8,7 @@
  * What goes into a reel that answers a question, which most do: the first line of what to put in (WHAT_TO_PUT_IN) wherever
  * the stage is told of, and not with the cards, which are told what they always were.
  */
-export const QUESTION = 'A question, or how something works: answer it in the first scene or two. Then say why, one step a scene, each step making the next one happen ("because", "so"), until someone who knew nothing could tell a friend how it works. Set the hardest step beside one everyday thing they have seen or felt, that works the same way ("It is like..."). End on what follows from it (something surprising it explains, where else they have met it, or what they can now do), not on the answer said again. Say only what is well known and you are sure of: leave out any detail, name or number you would want to look up, or that explains nothing.';
+export const QUESTION = 'A question, or how something works: answer it in the first scene, and never say that line again. Then say why, one step a scene, each step making the next one happen ("because", "so"), until someone who knew nothing could tell a friend how it works. Set the hardest step beside one everyday thing they have seen or felt, that works the same way ("It is like..."). End on what follows from it (something surprising it explains, where else they have met it, or what they can now do), not on the answer said again. Say only what is well known and you are sure of. Where you are not sure which way round a thing goes, or of a detail, a name or a number, say it more simply or leave it out: one true cause told well is better than three.';
 
 /** What goes into a reel, by what the person hands over. Each is one line of the guide. */
 export const WHAT_TO_PUT_IN = {

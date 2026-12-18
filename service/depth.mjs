@@ -13,7 +13,7 @@ export const AIM = { scenes: [6, 8], words: [110, 150], seconds: [45, 60], say: 
  * The same as the guide says it, with no total to reach: told one, Muse Ember counted its words before it wrote any, and its
  * first scene came 1.2 s later, for half as much again (18 Dec 2026, 40 reels each way). With this it is as quick as it was.
  */
-export const USUAL = { scenes: 'seven', say: 'two plain sentences, 15 to 20 words together' };
+export const USUAL = { scenes: 'six or seven', say: 'two plain sentences, 15 to 20 words together' };
 
 /** The fewest words a question's reel may say before it is sent back: a little under AIM, as one nearly there is not worth the wait. */
 export const THIN_WORDS = 100;

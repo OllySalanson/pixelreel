@@ -140,7 +140,6 @@ async function openRouterKey() {
 
 async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures, draw, login, weekly, writer: other = null, topics = TOPICS }) {
   const { createWriter, eitherWriter, writeChecked } = await import('../service/writer.mjs');
-  const { thinness } = await import('../service/depth.mjs');
   // --writer: another writer first, through OpenRouter, as the service has it (otherWriter in service/makers.mjs)
   const otherEnv = other ? { PIXELREEL_WRITER: other, PIXELREEL_OPENROUTER_KEY: await openRouterKey() } : null;
   // --login: every Claude call through claude -p on a Claude Code login, never an API key (scripts/claude-login.mjs)
@@ -193,7 +192,6 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
           problems = benchProblems(reel);
           if (problems.length) throw new ReelError(problems);
         },
-        thin: thinness,   // and a thin one goes back once to be made deeper, as the service has it
         onThin: (lacks) => { thin = lacks; },
         onAgain: (again) => { rounds++; firstProblems = again; },
         onHandOver: (from) => { handed = from; firstScene = null; rounds = 1; }

@@ -74,8 +74,8 @@ function fakeClaude(...replies) {
 }
 
 const DAY = () => Date.parse('2026-12-17T12:00:00Z');
-const ember = (fetch, options = {}) => createWriter({ client: openRouterClient({ key: KEY, fetch }), model: EMBER, now: DAY, handsOver: true, ...options });
-const sonnet = (client, options = {}) => createWriter({ client, now: DAY, ...options });
+const ember = (fetch, options = {}) => createWriter({ client: openRouterClient({ key: KEY, fetch }), model: EMBER, now: DAY, handsOver: true, thin: null, ...options });
+const sonnet = (client, options = {}) => createWriter({ client, now: DAY, thin: null, ...options });
 const notes = (...said) => ({ kind: 'notes', notes: said, where: { place: null, zone: null } });
 
 describe('the setting that names another writer', () => {

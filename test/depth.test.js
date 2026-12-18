@@ -1,0 +1,140 @@
+// How deep a reel goes: what is too thin, what is asked of a thin one, and that it goes back to its writer once
+// (service/depth.mjs, and writeChecked in service/writer.mjs).
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { ReelError } from '../src/reel.js';
+import { AIM, DEEPER, spokenWords, THIN_WORDS, thinness, wantsDepth } from '../service/depth.mjs';
+import { weakness } from '../service/older.mjs';
+import { EXAMPLE_ANSWER, formatGuide } from '../service/mcp.mjs';
+import { createWriter, eitherWriter, HandOver, writeChecked } from '../service/writer.mjs';
+
+const notes = (...said) => ({ kind: 'notes', notes: said });
+const reelOf = (...says) => ({ title: 'The Moon', scenes: says.map((say, i) => ({ title: `Part ${i + 1}`, caption: 'So it is.', say, picture: { type: 'big', text: 'MOON' } })) });
+/** What was written of the chameleon on 18 Dec 2026: 70 words, the first of the thin ones that began this. */
+const THIN = reelOf('How does a chameleon turn green, then brown, in moments? It is clever.',
+  'Underneath are pigment cells with yellow and dark colours, ready to show through.',
+  'Above them, crystal cells reflect light. Spread wide, they shine blue and green.',
+  'Nerves tell tiny muscles to shift those crystals. Closer packing reflects red and brown instead.',
+  'So colour helps it hide, signal feelings, or warm up. Crystals, not paint, do the trick.');
+const DEEP = reelOf(...EXAMPLE_ANSWER);
+const question = notes('How do chameleons change colour?');
+
+describe('a reel too thin for its question', () => {
+  it('is one that says too little, and is told exactly what it lacks', () => {
+    assert.equal(spokenWords(THIN), 70);
+    const lacks = thinness(THIN, question);
+    assert.match(lacks[0], /^It is too thin: 70 spoken words in 5 scenes\. It needs 110 to 150 words over 6 to 8 scenes/);
+    assert.match(lacks.join('\n'), /does not join them/);
+    assert.match(lacks.join('\n'), /no comparison/);
+    assert.match(lacks.join('\n'), /filler \("It is clever"\)/);
+    const compared = thinness(reelOf('It is like a key in a lock, because it fits, so it turns, and that makes the door open.'), question).join('\n');
+    assert.doesNotMatch(compared, /no comparison|does not join|filler/, 'and not of what it has');
+  });
+
+  it('is never one that says enough, as the guide\'s own example does', () => {
+    assert.deepEqual(thinness(DEEP, question), []);
+    const words = spokenWords(DEEP);
+    assert.ok(words >= AIM.words[0] && words <= AIM.words[1] && EXAMPLE_ANSWER.length >= AIM.scenes[0] && EXAMPLE_ANSWER.length <= AIM.scenes[1], `${words} words`);
+    for (const say of EXAMPLE_ANSWER) assert.ok(formatGuide().includes(say));
+    assert.ok(!formatGuide([], [], { pictures: 'cards' }).includes(EXAMPLE_ANSWER[0]), 'the cards are told what they always were');
+  });
+
+  it('is only an ordinary question\'s: never where a length was asked for, nor of something to read', () => {
+    for (const asked of ['Why is the sky blue?', 'What actually is inflation?', 'Explain black holes']) assert.ok(wantsDepth(notes(asked)), asked);
+    assert.ok(wantsDepth({ kind: 'words', about: 'black holes' }));
+    assert.ok(wantsDepth({ kind: 'next', notes: ['What about in space?'] }));
+    for (const asked of ['Why is the sky blue? Under 20 seconds', 'bees, in three scenes', 'a quick reel about bees', 'keep it short: bees', 'bees in half a minute', 'Two-sentence answer: bees']) assert.ok(!wantsDepth(notes(asked)), asked);
+    assert.ok(!wantsDepth(notes('https://example.com/bees')));
+    assert.ok(!wantsDepth(notes('what does www.example.com say')));
+    assert.ok(!wantsDepth(notes(`Dear Sam,\n${'your bill is due. '.repeat(9)}`)), 'writing is as long as what matters in it');
+    assert.ok(!wantsDepth({ ...question, language: 'french' }));
+    assert.ok(!wantsDepth({ ...question, file: { kind: 'picture' } }));
+    for (const source of [{ kind: 'text', text: 'bees' }, { kind: 'reel', how: 'shorter', reel: THIN }, { kind: 'pdf' }, { kind: 'next', notes: [] }]) assert.ok(!wantsDepth(source), source.kind);
+  });
+
+  it('is made better where it was saved before, and the log is told none of its words', () => {
+    assert.deepEqual(weakness(THIN, question), [`70 words said, fewer than ${THIN_WORDS}`]);
+    assert.deepEqual(weakness(DEEP, question), []);
+    assert.deepEqual(weakness(THIN, notes('chameleons, in three scenes')), []);
+  });
+});
+
+describe('a thin reel, sent back', () => {
+  /** A writer that gives each of `replies` in turn (a reel, or an error to throw), noting what it was asked. */
+  const writerOf = (model, ...replies) => {
+    const asked = [];
+    const write = async (source, how) => {
+      asked.push(how);
+      const reply = replies.shift();
+      if (reply instanceof Error) throw reply;
+      for (let i = 1; i <= reply.scenes.length; i++) how.onProgress({ title: reply.title, scenes: i, done: reply.scenes.slice(0, i) });
+      how.onCost(0.1);
+      return reply;
+    };
+    return Object.assign(write, { asked, made: { model }, thin: thinness });
+  };
+  const written = async (writer, ...wrong) => {
+    const told = { thin: [], again: [], over: [], shown: [] };
+    const got = await writeChecked(writer, question, {
+      check: async (reel, by) => { const problems = wrong.shift(); if (problems) throw new ReelError(problems); return { reel, by }; },
+      onThin: (lacks) => told.thin.push(lacks), onAgain: (problems) => told.again.push(problems), onHandOver: (from) => told.over.push(from),
+      onProgress: (so) => told.shown.push(so.done.length)
+    });
+    return { ...got, ...told };
+  };
+
+  it('is asked for once more, deeper, while its page keeps what it showed', async () => {
+    const writer = writerOf('ember', THIN, DEEP), { reel, by, thin, shown } = await written(writer);
+    assert.deepEqual(reel, DEEP);
+    assert.deepEqual([writer.asked.length, writer.asked[1].deeper, writer.asked[1].before, writer.asked[1].problems], [2, true, THIN, thin[0]]);
+    assert.deepEqual(shown, [1, 2, 3, 4, 5, 6, 7], 'never fewer scenes than before');
+    assert.equal(by.cents, 0.2, 'and both are counted');
+  });
+
+  it('goes back no more than once, and stays as it was where the second is no deeper', async () => {
+    const still = writerOf('ember', THIN, reelOf('It just does.'));
+    assert.deepEqual((await written(still)).reel, THIN);
+    assert.equal(still.asked.length, 2);
+    const little = reelOf(...THIN.scenes.map(({ say }) => `${say} Really.`));
+    const more = writerOf('ember', THIN, little);
+    assert.deepEqual((await written(more)).reel, little, 'a little deeper is better than not');
+    assert.equal(more.asked.length, 2);
+    const deep = writerOf('ember', DEEP);
+    assert.deepEqual((await written(deep)).thin, []);
+    assert.equal(deep.asked.length, 1);
+  });
+
+  it('is never lost, nor handed to Claude, for being thin: whatever goes wrong, it is there', async () => {
+    const ember = writerOf('ember', THIN, new HandOver('no first scene in 12 s')), claude = writerOf('claude', DEEP);
+    const { reel, by, over } = await written(eitherWriter({ other: ember, claude }));
+    assert.deepEqual([reel, by.model, over, claude.asked.length], [THIN, 'ember', [], 0]);
+  });
+
+  it('may still be put right once after, or handed over, as any reel may', async () => {
+    const mended = writerOf('ember', THIN, DEEP, DEEP), { again, by } = await written(mended, ['scene 2: no']);
+    assert.deepEqual([again, by.model, mended.asked.length, mended.asked[2].deeper], [[['scene 2: no']], 'ember', 3, undefined]);
+    const claude = writerOf('claude', DEEP), { by: wrote, over } = await written(eitherWriter({ other: writerOf('ember', THIN, DEEP, DEEP), claude }), ['one'], ['two']);
+    assert.deepEqual([wrote.model, over.length], ['claude', 1]);
+  });
+
+  it('is told of with the question itself, and what it lacks', async () => {
+    const asked = [], replies = [THIN, DEEP];
+    const client = { beta: { messages: { stream: (params) => {
+      asked.push(structuredClone(params));
+      const text = JSON.stringify(replies.shift()), stream = { on: () => stream, finalMessage: async () => ({ model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text }], usage: { input_tokens: 1, output_tokens: 1 } }) };
+      return stream;
+    } } } };
+    assert.deepEqual((await written(createWriter({ client }))).reel, DEEP);
+    const [first, before, back] = asked[1].messages;
+    assert.match(JSON.stringify(first.content), /How do chameleons change colour\?/);
+    assert.deepEqual(JSON.parse(before.content), THIN);
+    assert.ok(back.content.startsWith(DEEPER) && back.content.includes('70 spoken words in 5 scenes'));
+    assert.equal(createWriter({ client, pictures: 'cards' }).thin, undefined, 'the cards are as they were');
+  });
+
+  it('keeps the name a reel has where its writer gave none: what its first scene is called', async () => {
+    const nameless = { ...DEEP, title: undefined };
+    const client = { beta: { messages: { stream: () => { const stream = { on: () => stream, finalMessage: async () => ({ model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(nameless) }], usage: { input_tokens: 1, output_tokens: 1 } }) }; return stream; } } } };
+    assert.equal((await createWriter({ client })(question)).title, 'Part 1');
+  });
+});
