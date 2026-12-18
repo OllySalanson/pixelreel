@@ -1751,8 +1751,13 @@ made, so the next to type it does not wait (`Saved.later`):
   "How many days is it until Christmas?" is answered for the day it was asked, and must not be
   handed to whoever asks it a week later. By rule (`timeless` in `service/saved.mjs`): no word
   of a time that moves on, such as today, tomorrow, now, current, latest, this week, next,
-  last, ago, until, so far or a day of the week. And by Claude: `"general"` is true only if
-  nothing the reel says depends on what day it is. A reel that searched the web, or could not
+  last, ago, until, so far or a day of the week, and no age, how long since or what time it is
+  ("how old", "since", "anniversary", "how long has", "what time is it"; an age in deep time, of the
+  universe, the Earth or the dinosaurs, is as true any year). And by Claude: `"general"` is true only if
+  nothing the reel says depends on what day it is. And by the reel's own words (`countsFromNow` in
+  `service/older.mjs`): none that counts from the day it was made, such as "137 years old", "12 days ago" or
+  "turns 139 this March" (18 Dec 2026: "how old is the Eiffel Tower?" was kept saying 137 years, and handed out
+  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
 - **Only once its facts are checked**: a reel the fact check could not read, or whose mend would

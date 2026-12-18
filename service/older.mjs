@@ -49,8 +49,24 @@ export const MARKS = [
   // was kept for its question. None of the live store's had one when read that day, but any kept until the change is live goes, and
   // the next to ask has one written that says something new in every scene. Its time is past when the change can be live, as only
   // those that really repeat are marked, and none can be kept since.
-  { mark: 'faulty', before: '2027-01-01T00:00:00Z', why: 'a scene says word for word what another says', when: (reel) => repeats(reel).length > 0 }
+  { mark: 'faulty', before: '2027-01-01T00:00:00Z', why: 'a scene says word for word what another says', when: (reel) => repeats(reel).length > 0 },
+  // Until 18 Dec 2026 a reel that says how old something is, or how long ago, counted from the day it was made, could be kept
+  // ("how old is the Eiffel Tower?": "137 years old", handed out as that a year on). None can be kept since (countsFromNow), so
+  // any kept until the change is live goes, and the next to ask has one written for their own day.
+  { mark: 'faulty', before: '2027-01-01T00:00:00Z', why: 'its answer hangs on the day', when: (reel) => countsFromNow(reel) }
 ];
+
+/**
+ * A count from the day a reel was made, in its words: an age in years or a time ago to the year, month, week or day ("137 years old",
+ * "12 days ago"; not "8 weeks old", a puppy's age that is as true of every puppy), a birthday or anniversary by its number ("its 138th birthday"), or what something turns, and when ("turns 139
+ * this March"). A rough one ("over 130 years old", "about 300 years ago") and a great one ("66 million years ago", "15,000 years
+ * ago") stay as true. Spelled out it is rough too ("a hundred years ago").
+ */
+const FROM_NOW = /(?<!\b(?:about|around|over|nearly|almost|roughly|some|than|under|at least|up to|getting on for)\s+)(?<![\d,.])\b\d{1,3}\s+(?:years?\s+(?:old|ago)|(?:months?|weeks?|days?)\s+ago)\b|\b\d{1,3}(?:st|nd|rd|th)\s+(?:birthday|anniversary)\b|\bturns?\s+\d{1,3}\s+(?:this|next|on|in)\b/i;
+
+/** True if anything `reel` (reel.json) says or shows counts from the day it was made (FROM_NOW): such a reel is never kept for anybody else (Saved.later). */
+export const countsFromNow = (reel) => [reel?.title, ...(Array.isArray(reel?.scenes) ? reel.scenes.flatMap((scene) => [scene?.title, scene?.caption, scene?.say]) : [])]
+  .some((words) => typeof words === 'string' && FROM_NOW.test(words));
 
 /** The first of `marks` that is `mark` and for saved `entry`. One with a `when` needs the `reel`: without it, such a mark is not for it yet. */
 export const markFor = (marks, mark, entry, reel = null) => marks.find((one) => one.mark === mark
