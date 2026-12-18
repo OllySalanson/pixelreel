@@ -143,7 +143,8 @@ describe('the box', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour, busy: crowded \}\)\);/);
     // with the things to try that are kept for the visitor's place, to offer only those (offerOnly)
-    assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, signUp: answer\.signup === true, ready: answer\.ready \}/);
+    // (and `robot`, where the robot check could not be passed or the network blocks it, for the count of why: throughDoor)
+    assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, robot: answer\.robot === true, signUp: answer\.signup === true, ready: answer\.ready \}/);
     assert.match(notes, /if \(err\.full\) offerReady\(err\.message, err\);/);
     // and the home page's box, come to by any of the ways, says the line that fits
     // (a full day with when new reels come back on this device's clock: backSays)

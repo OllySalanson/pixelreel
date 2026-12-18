@@ -4,8 +4,12 @@
 // A reel kept ready needs none. And the free account panel (#account): Continue with Google, or a link sent by email
 // with a number to type, signing out and closing the account. Labels and buttons only. The words here are the service's too.
 
-/** What the box says when the robot check did not pass, or could not be made. */
-export const ROBOT_SAYS = { check: 'That did not work. Try again.', unreached: 'That did not work. Try again in a minute.' };
+/**
+ * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
+ * Cloudflare at all, as a school's or an office's filter, or a blocker, stops it (outside hunt, 18 Dec 2026): "try again
+ * in a minute" was said there at every press, for ever.
+ */
+export const ROBOT_SAYS = { check: 'That did not work. Try again.', unreached: 'That did not work. Try again in a minute.', blocked: 'This network blocks a check Pixel Reel needs. Try on another network.' };
 
 /** What the box says as it opens the account panel: more reels need an account, or the day's free ones are gone. */
 export const SIGN_UP_SAYS = { more: 'Sign in to make more.', one: 'Sign in to make one.' };
@@ -50,17 +54,27 @@ export const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/
 /** How long a token is kept for a press to come: Cloudflare's last five minutes, less a minute to spare. */
 export const TOKEN_KEEP_MS = 240_000;
 
+/**
+ * How long a token is waited for, Cloudflare's script loading too, unless Cloudflare has asked for a press: a network that
+ * never answered left the box saying One moment for ever (outside hunt, 18 Dec 2026).
+ */
+export const CHECK_WAIT_MS = 10_000;
+
 /** The front door on this page: its robot check's site key, or null where it is off. */
 export const doorKey = (doc = globalThis.document) => doc?.documentElement?.dataset?.door || null;
 
 let loading = null;
-/** Cloudflare's script, loaded once, the first time a check is wanted. */
+/**
+ * Cloudflare's script, loaded once, the first time a check is wanted. Refused, or answered with something else (a filter's
+ * page saying it is blocked), it is 'unreached', and asked for again next time.
+ */
 function turnstile() {
+  if (globalThis.turnstile) return Promise.resolve(globalThis.turnstile);
   loading ??= new Promise((done, failed) => {
-    if (globalThis.turnstile) { done(globalThis.turnstile); return; }
     const script = Object.assign(document.createElement('script'), { src: TURNSTILE_SCRIPT, async: true });
-    script.addEventListener('load', () => (globalThis.turnstile ? done(globalThis.turnstile) : failed(new Error('no turnstile'))));
-    script.addEventListener('error', () => { loading = null; failed(new Error('unreached')); });
+    const lost = () => { loading = null; script.remove(); failed(new Error('unreached')); };
+    script.addEventListener('load', () => (globalThis.turnstile ? done(globalThis.turnstile) : lost()));
+    script.addEventListener('error', lost);
     document.head.append(script);
   });
   return loading;
@@ -68,11 +82,12 @@ function turnstile() {
 
 /**
  * A robot check in `container` (hidden until Cloudflare wants a press), for `action` ('make' or 'email'). warm() fetches
- * a token ahead; token() gives one, kept or fresh, and forgets it, as each is used once.
+ * a token ahead; token() gives one, kept or fresh, and forgets it, as each is used once. One not had in `wait` ms
+ * (CHECK_WAIT_MS), with no press asked for, is given up on as 'unreached'; should it come later, it is kept for the next.
  */
 export class RobotCheck {
-  constructor(container, sitekey, action, { now = () => Date.now() } = {}) {
-    Object.assign(this, { container, sitekey, action, now });
+  constructor(container, sitekey, action, { now = () => Date.now(), wait = CHECK_WAIT_MS } = {}) {
+    Object.assign(this, { container, sitekey, action, now, wait });
     this.widget = null;
     this.kept = null;       // { token, at }
     this.waiting = null;    // { done, failed } while a token is on its way
@@ -91,7 +106,8 @@ export class RobotCheck {
       'expired-callback': () => { this.kept = null; },
       // a press asked for and never made: given up on, so the box is not left saying One moment
       'timeout-callback': () => { this.container.hidden = true; this.waiting?.failed(new Error('check')); this.waiting = null; },
-      'before-interactive-callback': () => { this.container.hidden = false; },
+      // a press asked for is waited for as long as Cloudflare waits (timeout-callback), not CHECK_WAIT_MS
+      'before-interactive-callback': () => { this.container.hidden = false; clearTimeout(this.waiting?.timer); },
       'after-interactive-callback': () => { this.container.hidden = true; }
     });
     return api;
@@ -105,7 +121,14 @@ export class RobotCheck {
 
   #ask() {
     this.kept = null;
-    this.asked = new Promise((done, failed) => { this.waiting = { done, failed }; });
+    this.asked = new Promise((done, failed) => {
+      const waiting = {
+        done: (token) => { clearTimeout(waiting.timer); done(token); },
+        failed: (err) => { clearTimeout(waiting.timer); failed(err); },
+        timer: setTimeout(() => { if (this.waiting === waiting) this.waiting = null; failed(new Error('unreached')); }, this.wait)
+      };
+      this.waiting = waiting;
+    });
     this.#render().then((api) => { api.reset(this.widget); api.execute(this.container); }, (err) => { this.waiting?.failed(err); this.waiting = null; });
     const asked = this.asked;
     asked.finally(() => { if (this.asked === asked) this.asked = null; }).catch(() => {});
@@ -125,23 +148,34 @@ export class RobotCheck {
 /**
  * Asks for a new reel through the front door: `send(headers)` makes the request with those headers too. With a `check`,
  * it carries a token, unless `kept` (a thing to try, kept ready, which needs none); turned away for the check, it asks
- * once more with a fresh one. Resolves to { res, answer }. Throws an Error with ROBOT_SAYS when no token can be had.
+ * once more with a fresh one. Resolves to { res, answer }. With no token to be had it asks all the same, with an empty
+ * check, as a reel kept for the words asked needs none: a network that blocks Cloudflare had every question refused,
+ * one kept and free too (outside hunt, 18 Dec 2026). Turned away for the check in the end, the answer is `full` and
+ * `robot`, so the box offers the reels that are ready instead, as for a full day, and says why in ROBOT_SAYS.
  */
 export async function throughDoor(send, { check = null, kept = false } = {}) {
   const ask = async (headers) => {
     const res = await send(headers);
     return { res, answer: await res.json().catch(() => ({})) };
   };
+  // a token's header, or none to be had: then an empty check, never none, as a request with none is from a page opened while the door was off (Door.admit)
   const token = async (fresh) => {
-    try { return { 'x-reel-check': await check.token({ fresh }) }; } catch (err) {
-      throw new Error(err.message === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, { cause: err });
+    try { return { headers: { 'x-reel-check': await check.token({ fresh }) } }; } catch (err) {
+      return { headers: { 'x-reel-check': '' }, lost: err };
     }
   };
   if (!check) return ask({});
-  // an empty check for a thing kept ready, never none: a request with none is from a page opened while the door was off (Door.admit)
-  const first = await ask(kept ? { 'x-reel-check': '' } : await token(false));
-  if (!(first.res.status === 403 && first.answer.check)) return first;
-  return ask(await token(true));
+  const refused = ({ res, answer }) => res.status === 403 && answer.check;
+  const turnedAway = ({ res, answer }, lost) => ({
+    res, answer: { ...answer, full: true, robot: true, ...(lost ? { error: lost.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check } : {}) }
+  });
+  const sent = kept ? { headers: { 'x-reel-check': '' } } : await token(false);
+  const first = await ask(sent.headers);
+  if (!refused(first)) return first;
+  if (sent.lost) return turnedAway(first, sent.lost);
+  const fresh = await token(true);
+  const second = fresh.lost ? first : await ask(fresh.headers);
+  return refused(second) ? turnedAway(second, fresh.lost) : second;
 }
 
 /** What GET /account says: { signedIn, email, left, period, google }, or null where it could not be asked. */
@@ -237,8 +271,8 @@ export function startDoor() {
       show('number');
       digits.value = '';
       digits.focus();
-    } catch {
-      says.textContent = ROBOT_SAYS.check;
+    } catch (err) {
+      says.textContent = err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check;
     } finally {
       button.disabled = false;
     }

@@ -22,7 +22,7 @@ import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -961,6 +961,70 @@ describe('a page asking through the front door', () => {
     await throughDoor(send([[{ id: 'a' }]]), { check: null });
     assert.deepEqual(sent, [{}]);
   });
+
+  /**
+   * A page whose Cloudflare script is refused (`error`), answered with a filter's own page (`page`), or never answered
+   * (`hang`), as on a network that blocks Cloudflare (outside hunt F1, 18 Dec 2026): a RobotCheck on it, given up on after `wait` ms.
+   */
+  const blockedCheck = (how, wait = 60) => {
+    const kept = Object.fromEntries(['document', 'turnstile'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+    const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    set('turnstile', undefined);
+    set('document', {
+      documentElement: { dataset: {} },
+      createElement: () => {
+        const heard = {};
+        return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard };
+      },
+      head: { append: (script) => { if (how !== 'hang') setTimeout(() => script.heard[how === 'error' ? 'error' : 'load'](), 1); } }
+    });
+    const restore = () => { for (const [name, was] of Object.entries(kept)) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; } };
+    return { check: new RobotCheck({ hidden: true }, 'key', 'make', { wait }), restore };
+  };
+
+  for (const how of ['error', 'page', 'hang']) {
+    it(`gives a kept reel all the same where Cloudflare cannot be reached (its script ${how === 'error' ? 'refused' : how === 'page' ? 'answered with a block page' : 'never answered'}), and offers the ready reels for a new one`, async () => {
+      const { check, restore } = blockedCheck(how);
+      try {
+        sent.length = 0;
+        const at = Date.now();
+        const given = await throughDoor(send([[{ id: 'k', watch: '/r/k' }]]), { check });
+        assert.deepEqual(given.answer, { id: 'k', watch: '/r/k' }, 'a typed question kept for its words plays, as it needs no check');
+        assert.deepEqual(sent, [{ 'x-reel-check': '' }], 'asked with an empty check, never none');
+        assert.ok(Date.now() - at < 1000, 'within the limit');
+        const refused = await throughDoor(send([[{ error: ROBOT_SAYS.check, check: true }, { status: 403 }]]), { check });
+        assert.equal(refused.res.status, 403);
+        assert.deepEqual(refused.answer, { error: ROBOT_SAYS.blocked, check: true, full: true, robot: true }, 'the network said, with the ready reels (full)');
+        assert.equal(sent.length, 2, 'and not asked again, as no token can be had');
+      } finally {
+        restore();
+      }
+    });
+  }
+
+  it('waits for a press Cloudflare asks for, as long as Cloudflare waits, not the limit', async () => {
+    const kept = Object.getOwnPropertyDescriptor(globalThis, 'turnstile');
+    let settings = null;
+    Object.defineProperty(globalThis, 'turnstile', { value: { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings['before-interactive-callback'](); setTimeout(() => settings.callback('pressed'), 80); } }, configurable: true, writable: true });
+    const documentWas = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    Object.defineProperty(globalThis, 'document', { value: { documentElement: { dataset: {} } }, configurable: true, writable: true });
+    try {
+      const container = { hidden: true };
+      assert.equal(await new RobotCheck(container, 'key', 'make', { wait: 20 }).token(), 'pressed');
+    } finally {
+      if (kept) Object.defineProperty(globalThis, 'turnstile', kept); else delete globalThis.turnstile;
+      if (documentWas) Object.defineProperty(globalThis, 'document', documentWas); else delete globalThis.document;
+    }
+  });
+
+  it('says a check Cloudflare would not pass as before, and keeps the service\'s own words when it could not reach Cloudflare', async () => {
+    sent.length = 0;
+    const said = await throughDoor(send([[{ error: ROBOT_SAYS.check, check: true }, { status: 403 }]]), { check: { token: async () => { throw new Error('check'); } } });
+    assert.deepEqual(said.answer, { error: ROBOT_SAYS.check, check: true, full: true, robot: true });
+    const down = await throughDoor(send([[{ error: ROBOT_SAYS.unreached, check: true }, { status: 403 }], [{ error: ROBOT_SAYS.unreached, check: true }, { status: 403 }]]), { check });
+    assert.deepEqual(down.answer, { error: ROBOT_SAYS.unreached, check: true, full: true, robot: true }, 'asked twice, as a fresh token may pass');
+    assert.deepEqual(sent.slice(1), [{ 'x-reel-check': 'kept' }, { 'x-reel-check': 'fresh' }]);
+  });
 });
 
 describe('sign-in emails while Resend has trouble', () => {
@@ -1436,6 +1500,7 @@ describe('a new reel through the front door', () => {
         assert.equal((await asking(headers, ['how is honey made by bees'])).status, 403);
       }
       assert.equal((await asking({}, ['How do bees make honey?'])).status, 200, 'the reel kept for its very words costs nothing, so it needs no check');
+      assert.equal((await asking({ 'x-reel-check': '' }, ['How do bees make honey?'])).status, 200, 'nor an empty one, from a page that could not reach Cloudflare');
       assert.deepEqual(judged, [], 'Claude is asked nothing for a visitor who has not passed it');
       const given = await asking({ 'x-reel-check': token(), 'x-forwarded-for': '192.0.2.121' }, ['how is honey made by bees']);
       assert.equal(given.status, 200);
