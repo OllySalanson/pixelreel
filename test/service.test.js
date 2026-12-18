@@ -786,7 +786,8 @@ describe('the reels service', () => {
     store.folders = async (prefix) => { read.push(`folders ${prefix}`); return folders(prefix); };
     const after = new Reels({ store, record: fakeRecord, video: fakeVideo });
     assert.deepEqual(await after.resume(), { queued: 1, failed: 0 });
-    assert.ok(read.length <= 3, `it read ${read.length} files to find it: ${read.slice(0, 5).join(', ')}`);
+    const others = read.filter((key) => !key.includes(id));
+    assert.deepEqual(others, ['making/since.json'], `of the others, it read ${others.length}: ${others.slice(0, 5).join(', ')}`);
     await after.idle();
     assert.equal((await after.status(id)).state, 'ready');
     assert.deepEqual(await store.list('making'), ['making/since.json'], 'once it is ready, its mark goes');

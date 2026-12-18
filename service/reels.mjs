@@ -104,6 +104,18 @@ const OWNER = 'owner.txt';
 const NOTES = 'notes.json';
 /** In a kept reel's reading by another narrator (saved.mjs), what is known of it, written once it is whole: never part of a reel. */
 export const READING = 'reading.json';
+/**
+ * What a kept copy (lend()) has once a reel has been handed out from it (adopt()): such a reel is played from the copy (`copy` in
+ * its status, file()), so the copy is kept for good, as the reel is (Saved.drop). A press of a thing to try once copied the whole
+ * reel, about 1.3 MB, for good, and for each press again (scale hunt F3, 18 Dec 2026).
+ */
+export const HANDED = 'handed.json';
+
+/**
+ * True if a reel played from kept copy `copy` (`{ from, voice }` in its status) plays `name` from it, where it has none of its own:
+ * any of a reel's files the copy has; but where `voice` is false, as for the copy's scenes read afresh by another, none of its voice.
+ */
+const fromCopy = (copy, name) => typeof copy?.from === 'string' && name !== READING && name !== HANDED && (copy.voice === true || !(name.startsWith('audio/') || name === 'video.mp4'));
 /** A note as far as a reel after it is told it: NOTE_MAX letters, and "..." where it goes on. */
 const cutNote = (note) => (typeof note === 'string' && note.length > NOTE_MAX ? `${note.slice(0, NOTE_MAX)}...` : note);
 
@@ -621,7 +633,7 @@ export class Reels {
     const wanted = new Set(lines), kept = [];
     for (const clip of manifest?.clips ?? []) {
       if (!wanted.has(clip?.text) || !MADE_CLIP.test(clip.file)) continue;
-      const bytes = await this.store.get(`reels/${from}/audio/${clip.file}`);
+      const bytes = await this.file(from, `audio/${clip.file}`);
       if (!bytes) continue;
       await this.put(to, `audio/${clip.file}`, bytes);
       kept.push(clip);
@@ -668,7 +680,7 @@ export class Reels {
    * or null where either reel has gone, or leader was never written, or `id` is no longer waiting for its scenes.
    */
   async took(id, leader) {
-    const theirs = await this.status(leader), raw = theirs && ['queued', 'recording', 'ready'].includes(theirs.state) ? await this.store.get(`reels/${leader}/reel.json`) : null;
+    const theirs = await this.status(leader), raw = theirs && ['queued', 'recording', 'ready'].includes(theirs.state) ? await this.file(leader, 'reel.json', theirs) : null;
     const mine = raw ? await this.status(id) : null;
     if (mine?.state !== 'writing') return null;
     await this.put(id, 'reel.json', raw);
@@ -692,8 +704,7 @@ export class Reels {
     if (status?.state !== 'ready') return null;
     await this.card(id);   // its picture for a link, drawn now if nobody has asked for it yet
     const copied = new Map();
-    for (const key of await this.store.list(`reels/${id}`)) {
-      const name = key.slice(`reels/${id}/`.length);
+    for (const [name, key] of await this.files(id, status)) {
       if (name === 'status.json' || name === OWNER || name === NOTES || (name === 'video.mp4' && status.video !== 'ready')) continue;
       const bytes = await this.store.get(key);
       if (!bytes) continue;
@@ -709,7 +720,8 @@ export class Reels {
 
   /**
    * A reel of somebody's own from a copy kept under `from` (lend()): ready at once, with
-   * nothing written, drawn or recorded. `of` is what lend() said of the copy. `notes` are
+   * nothing written, drawn or recorded, and nothing of the copy's copied: it is played from the copy (`copy` in its status,
+   * file()), which is kept for good from now on (HANDED). `of` is what lend() said of the copy. `notes` are
    * what was asked for, kept for the reels after it to be told (chain()), and with `owned`
    * what comes back has a `key`, as begin() gives one. It has its own line in the day book,
    * as made from a kept copy, with what `kept` says of how it was found: { match, cents }
@@ -717,7 +729,7 @@ export class Reels {
    *
    * With `reader` (a narrator's first name, or 'peter') it is the copy's scenes read afresh by them: nothing is written or
    * drawn, and the critic, who looked at its pictures when it was made, is not asked again, so it costs its reading alone.
-   * It waits its turn to be recorded as any reel does. Throws a BusyError if too many reels are waiting for that reader.
+   * Its scenes and pictures are the copy's, and its voice its own. It waits its turn to be recorded as any reel does. Throws a BusyError if too many reels are waiting for that reader.
    * With `spare`, the asker never chose that reader, so is not kept waiting for them: where they cannot read it, or have
    * read nothing in SPARE_WAIT, the copy is given as it is kept (asKept()).
    * With `alongside`, the same scenes are being read by that reader for another reel already: this one is not lined up to be
@@ -727,24 +739,22 @@ export class Reels {
     if (reader && !alongside && this.full(reader)) throw new BusyError();
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
-    const names = there.filter((name) => name !== READING && !(reader && (name.startsWith('audio/') || name === 'video.mp4')));
     const status = { ...this.blank(String(of?.title ?? ''), reader ? 'queued' : 'ready'), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
     const id = status.id;
-    let raw = null, who = reader;
+    let raw, who = reader;
     try {
-      await Promise.all(names.map(async (name) => {
-        const bytes = await this.store.get(`${from}/${name}`);
-        if (!bytes) throw new Error(`${from}/${name} has gone`);   // the copy was being taken away: nothing of it is handed out
-        if (name === 'reel.json') raw = JSON.parse(bytes);
-        if (name === 'audio/manifest.json') who = readerOf(JSON.parse(bytes));
-        await this.put(id, name, bytes);
-      }));
+      const [reel, manifest] = await Promise.all([this.store.get(`${from}/reel.json`), reader ? null : this.store.get(`${from}/audio/manifest.json`)]);
+      if (!reel || (!reader && !manifest)) throw new Error('part of it has gone');   // the copy was being taken away: nothing of it is handed out
+      raw = JSON.parse(reel);
+      if (manifest) who = readerOf(JSON.parse(manifest));
+      // kept for good from now on, as this reel is played from it
+      if (!there.includes(HANDED)) await this.store.put(`${from}/${HANDED}`, JSON.stringify({ since: new Date(this.now()).toISOString() }));
     } catch (err) {
       this.log(`${id}: could not be made from the copy kept at ${from}: ${err.message}`);
-      await this.store.remove(`reels/${id}`);
       return null;
     }
-    if (names.includes('video.mp4')) status.video = 'ready';
+    status.copy = { from, voice: !reader };
+    if (!reader && there.includes('video.mp4')) status.video = 'ready';
     else if (!reader && this.videoAfterVoice) status.video = 'queued';   // kept before its video was made (Saved.later): this one has its own
     if (who !== 'peter') status.narrator = who;   // so that the reel after it is read by them too
     if (reader) status.reread = true;
@@ -1100,8 +1110,7 @@ export class Reels {
    * It shows too the pictures it was made wanting that the bank has since (shown()).
    */
   async reel(id) {
-    if (!isId(id)) return null;
-    const bytes = await this.store.get(`reels/${id}/reel.json`);
+    const bytes = await this.file(id, 'reel.json');
     return bytes ? laidOut(await this.shown(id, JSON.parse(bytes))).raw : null;
   }
 
@@ -1128,11 +1137,33 @@ export class Reels {
     }
   }
 
-  /** The recordings' manifest, or null until the voice is recorded. */
-  async manifest(id) {
-    if (!isId(id)) return null;
-    const bytes = await this.store.get(`reels/${id}/audio/manifest.json`);
+  /** The recordings' manifest, or null until the voice is recorded. `status` is the reel's, where the caller has it (file()). */
+  async manifest(id, status = undefined) {
+    const bytes = await this.file(id, 'audio/manifest.json', status);
     return bytes ? JSON.parse(bytes) : null;
+  }
+
+  /**
+   * File `name` of reel `id` (such as 'reel.json', 'video.mp4' or 'audio/<clip>.mp3'), or null: its own, or where it was handed
+   * out from a kept copy and has none of its own, the copy's (fromCopy). `status` is its status, where the caller has it.
+   */
+  async file(id, name, status = undefined) {
+    if (!isId(id) || this.removed.has(id)) return null;
+    const own = await this.store.get(`reels/${id}/${name}`);
+    if (own) return own;
+    const copy = (status === undefined ? await this.status(id) : status)?.copy;
+    return fromCopy(copy, name) ? this.store.get(`${copy.from}/${name}`) : null;
+  }
+
+  /** Every file reel `id` plays from, by name, with the key it is kept under: its own, and those of the copy it was handed out from that it has none of its own of (file()). */
+  async files(id, status = undefined) {
+    const found = new Map((await this.store.list(`reels/${id}`)).map((key) => [key.slice(`reels/${id}/`.length), key]));
+    const copy = (status === undefined ? await this.status(id) : status)?.copy;
+    for (const key of fromCopy(copy, 'reel.json') ? await this.store.list(copy.from) : []) {
+      const name = key.slice(copy.from.length + 1);
+      if (fromCopy(copy, name) && !found.has(name)) found.set(name, key);
+    }
+    return found;
   }
 
   /**
@@ -1143,7 +1174,7 @@ export class Reels {
   async card(id) {
     const status = await this.status(id);
     if (!status || status.state === 'writing') return null;   // nothing to draw until it is written
-    const kept = await this.store.get(`reels/${id}/card.png`);
+    const kept = await this.file(id, 'card.png', status);
     if (kept) return kept;
     const raw = await this.reel(id);
     if (!raw) return null;   // one that could not be written has nothing to draw either
@@ -1169,7 +1200,7 @@ export class Reels {
    */
   async early(id) {
     const status = await this.status(id);
-    const manifest = status?.state === 'recording' ? await this.manifest(id) : null;
+    const manifest = status?.state === 'recording' ? await this.manifest(id, status) : null;
     if (!manifest?.clips?.length) return null;
     const raw = await this.reel(id), reel = reelFromData(raw), clipFor = clipLookup(manifest);
     const lines = reel.scenes.map((scene) => {
@@ -1391,16 +1422,27 @@ export class Reels {
 
   /**
    * Gives reel `id`, being read afresh for somebody who never chose that reader (adopt()), the recording of the copy it was
-   * made from, kept at `from`, with its pictures as they are timed to that: it is ready then. False if that copy has gone.
+   * made from, kept at `from`, with its pictures as they are timed to that: it is ready then. Where `from` is a kept copy
+   * (saved/), it is played from it, as one handed out as it is kept is (adopt()), and nothing of it is copied; where it is
+   * another reel (`reels/<id>`, read alongside, Saved.alongside), whose maker may delete it, its files are copied. False if that
+   * copy has gone.
    */
   async asKept(id, from) {
-    const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1)).filter((name) => name === 'reel.json' || name === 'video.mp4' || name.startsWith('audio/'));
-    const files = await Promise.all(there.map(async (name) => [name, await this.store.get(`${from}/${name}`)]));
+    const leader = from.startsWith('reels/') ? from.slice('reels/'.length) : null;
+    const there = leader ? await this.files(leader) : new Map((await this.store.list(from)).map((key) => [key.slice(from.length + 1), key]));
+    const names = [...there.keys()].filter((name) => name === 'reel.json' || name === 'video.mp4' || name.startsWith('audio/'));
+    if (!names.includes('reel.json') || !names.includes('audio/manifest.json')) return false;
+    const files = await Promise.all((leader ? names : ['audio/manifest.json']).map(async (name) => [name, await this.store.get(there.get(name))]));
     const manifest = files.find(([name]) => name === 'audio/manifest.json')?.[1];
-    if (!manifest || !files.every(([, bytes]) => bytes) || !there.includes('reel.json')) return false;
-    for (const [name, bytes] of files) await this.put(id, name, bytes);
-    const who = readerOf(JSON.parse(manifest)), filmed = there.includes('video.mp4');
-    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: filmed ? 'ready' : this.videoAfterVoice ? 'queued' : 'none' });
+    if (!manifest || !files.every(([, bytes]) => bytes)) return false;
+    if (leader) for (const [name, bytes] of files) await this.put(id, name, bytes);
+    else {
+      // what was read of it afresh before it gave way, so that the copy's voice and timing are what it plays
+      await this.store.remove(`reels/${id}/audio`);
+      await this.store.remove(`reels/${id}/reel.json`);
+    }
+    const who = readerOf(JSON.parse(manifest)), filmed = names.includes('video.mp4');
+    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: filmed ? 'ready' : this.videoAfterVoice ? 'queued' : 'none', ...(leader ? {} : { copy: { from, voice: true } }) });
     if (!filmed && this.videoAfterVoice) this.enqueue({ id, kind: 'video' });   // lined up before it reads ready, as at the end of a voice job
     await ready;
     return true;
@@ -1414,11 +1456,11 @@ export class Reels {
   async follow(id, leader, had) {
     const status = await this.status(leader);
     if (status?.state !== 'recording') return status?.state ?? null;
-    const manifest = await this.manifest(leader);
+    const manifest = await this.manifest(leader, status);
     if (!manifest?.clips?.length) return status.state;
     for (const clip of manifest.clips) {
       if (had.has(clip.file)) continue;
-      const bytes = await this.store.get(`reels/${leader}/audio/${clip.file}`);
+      const bytes = await this.file(leader, `audio/${clip.file}`, status);
       if (!bytes) return status.state;   // being taken away: the next look will say
       await this.put(id, `audio/${clip.file}`, bytes);
       had.add(clip.file);
@@ -1498,8 +1540,7 @@ export class Reels {
   /** Copies a reel's files out of the store into a folder of its own, for the tools that work on folders. */
   async checkOut(id) {
     const dir = await mkdtemp(join(tmpdir(), 'pixelreel-job-'));
-    for (const key of await this.store.list(`reels/${id}`)) {
-      const name = key.slice(`reels/${id}/`.length);
+    for (const [name, key] of await this.files(id)) {
       if (name === 'status.json' || name === 'video.mp4' || name === 'card.png' || name === OWNER) continue;
       await mkdir(join(dir, name, '..'), { recursive: true });
       // its words as they are read (reel()): mended where they need it, for the video to play what the page does

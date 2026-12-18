@@ -224,10 +224,11 @@ async function handleReel(req, res, id, rest, context) {
     return;
   }
   const audio = /^audio\/(.+)$/.exec(rest);
-  const key = audio && AUDIO_FILE.test(audio[1]) ? `reels/${id}/audio/${audio[1]}` : rest === 'video.mp4' ? `reels/${id}/video.mp4` : null;
-  const bytes = key && (await reels.store.get(key));
+  // its own, or the copy's it was handed out from (Reels.file)
+  const name = audio && AUDIO_FILE.test(audio[1]) ? `audio/${audio[1]}` : rest === 'video.mp4' ? 'video.mp4' : null;
+  const bytes = name && (await reels.file(id, name, status));
   if (!bytes) { sendSitePage(req, res, 404, 'not-found', context, UNLISTED); return; }
-  sendBytes(req, res, bytes, { ...SAFE, ...UNLISTED, 'content-type': key.endsWith('.mp4') ? 'video/mp4' : 'audio/mpeg', 'cache-control': 'private, max-age=3600' });
+  sendBytes(req, res, bytes, { ...SAFE, ...UNLISTED, 'content-type': name.endsWith('.mp4') ? 'video/mp4' : 'audio/mpeg', 'cache-control': 'private, max-age=3600' });
 }
 
 const sendJson = (res, status, value, extra = {}) => res.writeHead(status, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store', ...extra }).end(JSON.stringify(value));

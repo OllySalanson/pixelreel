@@ -4,8 +4,9 @@
 // nothing each time one was pressed: Claude wrote it and Peter recorded it, half a minute's
 // wait and a few cents, for the same question, for every visitor. Now the service makes each
 // of them once itself, with the most drawing there is, and keeps it under saved/ in the store.
-// Pressing one gives the visitor a reel of their own, copied from the kept one: their own page, their own key to delete it
-// with, and nothing written, drawn or recorded, so it plays at once and costs nothing.
+// Pressing one gives the visitor a reel of their own, played from the kept one (Reels.adopt): their own page, their own key
+// to delete it with, and nothing written, drawn or recorded, so it plays at once and costs nothing. A kept copy a reel was
+// handed out from is kept for good (drop()).
 //
 // The things to try are made again when the reel maker changes. The service knows a print of what decides
 // how a reel comes out (what Claude is told, the models, how the missing pictures are drawn and
@@ -56,7 +57,7 @@ import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
 import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
-import { BusyError, factsStand, languageName, READING, readerOf } from './reels.mjs';
+import { BusyError, factsStand, HANDED, languageName, READING, readerOf } from './reels.mjs';
 import { oneQuestion } from './try.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
@@ -404,14 +405,28 @@ export class Saved {
     const from = `${SAVED}/${entry.key}`, to = `${SAVED}/${key}`, there = key === entry.key ? null : await this.entryAt(key);
     if (!there) {
       if (key !== entry.key) {
-        const files = (await this.store.list(from)).filter((file) => file !== `${from}/entry.json`);
+        const files = (await this.store.list(from)).filter((file) => file !== `${from}/entry.json` && !file.endsWith(`/${HANDED}`));
         await readEach(files, async (file) => this.store.put(`${to}${file.slice(from.length)}`, await this.store.get(file)));
       }
       await this.store.put(`${to}/entry.json`, JSON.stringify(now));
     }
-    if (key !== entry.key) await this.store.remove(from);
+    if (key !== entry.key) await this.drop(entry.key);
     this.log(`saved: the reel kept under ${entry.key} is for ${spot.whole ? 'the whole UK' : 'everyone'} now, under ${key}: ${mark.why}`);
     return there ?? now;
+  }
+
+  /**
+   * Takes away what is kept under `key` in saved/, as if nothing were kept for its question, but for each copy a reel was handed
+   * out from (HANDED in reels.mjs): every such reel is played from its copy, and is kept until its maker deletes it, so the copy is kept for good.
+   */
+  async drop(key) {
+    await this.store.remove(`${SAVED}/${key}/entry.json`);
+    for (const folder of await this.store.folders(`${SAVED}/${key}`)) await this.clear(`${SAVED}/${key}/${folder}`);
+  }
+
+  /** Takes away the copy (or reading, hand()) kept at `at`, unless a reel was handed out from it (drop()). */
+  async clear(at) {
+    if ((await this.store.size(`${at}/${HANDED}`)) === null) await this.store.remove(at);
   }
 
   /** What is kept under `key` in saved/, or null. */
@@ -676,7 +691,7 @@ export class Saved {
    */
   async gone(key, why, entry) {
     if ((await this.entryAt(key))?.at !== entry.at) return false;
-    await this.store.remove(`${SAVED}/${key}`);
+    await this.drop(key);
     this.unlist(key);
     this.log(`saved: the reel kept under ${key} was taken away: ${why}`);
     return true;
@@ -735,7 +750,7 @@ export class Saved {
     const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place, whole }), ...of, ...(cards.length ? { cards } : {}), ...(status?.facts ? { facts: status.facts } : {}) };
     await this.store.put(`${SAVED}/${key}/entry.json`, JSON.stringify(entry));
     for (const old of await this.store.folders(`${SAVED}/${key}`)) {
-      if (old !== at && old !== before?.at) await this.store.remove(`${SAVED}/${key}/${old}`);
+      if (old !== at && old !== before?.at) await this.clear(`${SAVED}/${key}/${old}`);
     }
     this.list(entry);
     return entry;
@@ -952,7 +967,7 @@ export class Saved {
    */
   async addVideo(id, entry, at = `${SAVED}/${entry.key}/${entry.at}`) {
     if (!(await this.reels.filmed(id)) || (await this.store.size(`${at}/video.mp4`)) !== null) return;
-    const bytes = await this.store.get(`reels/${id}/video.mp4`);
+    const bytes = await this.reels.file(id, 'video.mp4');
     if (bytes && (await this.entryAt(entry.key))?.at === entry.at) await this.store.put(`${at}/video.mp4`, bytes);   // not if another took its place meanwhile
   }
 

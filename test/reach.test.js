@@ -116,7 +116,8 @@ describe('a saved reel, by place and voice', () => {
       await reels.idle();
       return given ? { how: 'kept', title: given.title, narrator: (await reels.status(given.id)).narrator } : { how: 'written', title: `Reel ${made}` };
     };
-    const entries = async () => Promise.all((await store.folders('saved')).filter((key) => key !== 'made').map(async (key) => JSON.parse(await store.get(`saved/${key}/entry.json`))));
+    // what is kept for a question, in each folder that has an entry: one moved or taken away leaves the copies a reel was handed out from, and no entry
+    const entries = async () => (await Promise.all((await store.folders('saved')).filter((key) => key !== 'made').map(async (key) => JSON.parse(await store.get(`saved/${key}/entry.json`))))).filter(Boolean);
     return { store, reels, saved, read, said, ask, write, entries };
   }
 
