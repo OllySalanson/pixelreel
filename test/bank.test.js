@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
-import { bankName, bankPlaces, builtIn, BUILT_IN_WORDS, builtInFor, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, SPELLINGS, STAND_IN, trimmed, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { bankName, bankPlaces, builtIn, BUILT_IN_WORDS, builtInFor, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, SPELLINGS, STAND_IN, trimmed, wishedFor, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { bankCounts, bankFaults, brief, FAIR, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
@@ -429,6 +429,37 @@ describe('a reel and the bank', () => {
     assert.deepEqual(withPicturesThatFit(raw, { capsule: wide(8), lander: 'person' }).raw, withPictures(raw, { capsule: wide(8), lander: 'person' }));
     const broken = { ...raw, title: '' };
     assert.deepEqual(withPicturesThatFit(broken, { capsule: wide(26) }), { raw: withPictures(broken, { capsule: wide(26) }), moved: [], shrunk: [], unfit: [] }, 'one that never played gets them all: there is nothing to keep');
+  });
+
+  it('shows a reel the pictures it was made wanting once the bank has them, where its label names one, and nothing else', () => {
+    // as a reel was made before the service handed reels the bank's pictures (11 Dec 2026): a person labelled "Bee" for the bee it wished for
+    const given = reel(
+      stage([{ id: 'b', is: 'woman', spot: 'left', label: 'Bee', skin: 'deep', hair: 'black' }, { id: 'o', is: 'person', spot: 'middle', label: 'Other bee' }, { id: 'h', is: 'house', spot: 'far-right', label: 'Hive' }]),
+      stage([{ id: 'f', is: 'woman', spot: 'left', label: 'Fan' }, { id: 'p', is: 'plant-pot', spot: 'right', label: 'Honey pot' }]));
+    const before = structuredClone(given), { raw, shown } = wishedFor(given, bank(), ['bee', 'honey jar']);
+    assert.deepEqual(given, before, 'the reel given is not changed');
+    assert.deepEqual(shown, ['bee', 'honey-jar']);
+    assert.deepEqual(raw.scenes[0].picture.things.map((th) => th.is), ['bee', 'bee', 'house'], 'a hive it never asked for stays a house, though the bank has one');
+    assert.deepEqual(raw.scenes[0].picture.things[0], { id: 'b', is: 'bee', spot: 'left', label: 'Bee' }, 'its label kept, and a person\'s looks gone with the person');
+    assert.deepEqual(raw.scenes[1].picture.things.map((th) => th.is), ['woman', 'honey-jar'], 'a label alone says too little: a fan is a person');
+    assert.deepEqual(Object.keys(raw.drawings), ['bee', 'honey-jar']);
+    assert.ok(reelFromData(raw));
+    assert.deepEqual(wishedFor(given, bank(), []), { raw: given, shown: [] }, 'nothing wished for, nothing changed');
+    // a plain card the bank has a picture for now shows it, as fill would hand it today
+    const carded = fill(reel(stage([{ id: 'h', is: 'honey pot', spot: 'left' }])), createBank([])).raw;
+    assert.deepEqual(wishedFor(carded, bank(), []).raw.drawings['honey-pot'], { rows: jar().rows });
+  });
+
+  it('draws a wished-for picture narrower where it is too wide to stand where its stand-in stood, and leaves a reel that never played', () => {
+    const wideBee = { name: 'bee', says: 'a bee', words: [], rows: Array.from({ length: 12 }, () => 'k'.repeat(24)) };
+    // the bee beside the hive, with no room for either to step aside
+    const given = reel(stage([{ id: 'f', is: 'kettle', spot: 'far-left' }, { id: 'b', is: 'person', spot: 'left', label: 'Bee' }, { id: 'h', is: 'house', spot: 'middle', label: 'Hive' }, { id: 'k', is: 'kettle', spot: 'right' }, { id: 'p', is: 'plant-pot', spot: 'far-right' }]));
+    const { raw, shown } = wishedFor(given, createBank([wideBee]), ['bee']);
+    assert.deepEqual(shown, ['bee']);
+    assert.ok(Math.max(...raw.drawings.bee.rows.map((row) => row.length)) < 24, 'drawn narrower, so it walks up to the house');
+    assert.ok(reelFromData(raw));
+    const broken = { ...given, title: '' };
+    assert.deepEqual(wishedFor(broken, createBank([wideBee]), ['bee']), { raw: broken, shown: [] });
   });
 });
 

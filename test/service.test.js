@@ -781,6 +781,26 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual(asked, []);
   });
 
+  it('shows a reel made before the bank the pictures it wished for, once the bank has them, and writes nothing', async () => {
+    // "How bees make honey" as a build from before the bank wrote it on 11 Dec 2026: lacking a bee, it stood a person
+    // labelled "Bee" in for one, and a house labelled "Hive", and said it wished for a bee, honeycomb and a nectar drop
+    const old = JSON.parse(readFileSync(new URL('./fixtures/bees-11-dec.json', import.meta.url), 'utf8'));
+    const wideBee = { name: 'bee', says: 'a bee', words: ['honeybee'], rows: Array.from({ length: 14 }, () => 'k'.repeat(20)) };
+    const hive = { name: 'beehive', says: 'a beehive', words: ['hive'], rows: TEA_BAG };
+    const store = freshStore(), id = newId();
+    await store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: old.title, scenes: old.scenes.length, state: 'ready', created: '2026-12-11T00:42:25.579Z', missing: ['bee', 'honeycomb', 'nectar drop'] }));
+    await store.put(`reels/${id}/reel.json`, JSON.stringify(old));
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank([wideBee, hive])) });
+    const raw = await reels.reel(id), things = raw.scenes.flatMap((scene) => scene.picture.things ?? []);
+    assert.deepEqual([...new Set(things.filter((th) => /bee/i.test(th.label)).map((th) => th.is))], ['bee'], 'every bee a bee, "Other bee" and "House bee" too');
+    assert.deepEqual([...new Set(things.filter((th) => th.label === 'Hive').map((th) => th.is))], ['house'], 'it never asked for a hive');
+    assert.ok(Math.max(...raw.drawings.bee.rows.map((row) => row.length)) < 20, 'drawn narrower, to fly up to the hive\'s side');
+    assert.doesNotThrow(() => reelFromData(raw));
+    assert.deepEqual(JSON.parse(await store.get(`reels/${id}/reel.json`)), old, 'nothing is written: it is shown as it is read');
+    const cards = new Reels({ store, record: fakeRecord, video: fakeVideo, pictures: 'cards', bank: keptBank(store, createBank([wideBee, hive])) });
+    assert.equal((await cards.reel(id)).drawings, undefined, 'with the cards back, as before');
+  });
+
   it('shows the kind of thing a reel means where it names a general one, and says so in the log', async () => {
     // 18 Dec 2026: "Earth" was a ringed purple planet, as the writer named it "planet"
     const said = [], planet = { name: 'planet', says: 'a planet', words: [], rows: BEE }, earth = { name: 'earth', says: 'the Earth seen from space', words: ['planet earth'], rows: TEA_BAG };
