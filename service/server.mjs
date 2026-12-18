@@ -15,7 +15,7 @@ import { nearerHome } from '../site/js/nearer.js';
 import { HOLD } from './money.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
-import { BusyError, isId, languageName, VIDEO_SIZE } from './reels.mjs';
+import { BusyError, isId, languageName, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
@@ -402,7 +402,12 @@ async function handleTry(req, res, context) {
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key }, admitted ? context.door.begun(admitted, begun.id) : {});
   const job = writeReel(context, begun.id, source, counted, matched, admitted).finally(() => context.writing.delete(job));
-  context.writing.add(job);
+  // what is done if the service stops before it is written (server.finish): its visitor is told, and has their go back
+  context.writing.set(job, async () => {
+    limits?.tries.undo(counted, { daily: false });
+    if (admitted) context.door.giveBack(admitted);
+    await reels.fail(begun.id, RESTARTED_SAYS, { givenBack: Boolean(admitted) });
+  });
 }
 
 /**
@@ -740,7 +745,7 @@ const DEPLOYED = (() => {
  */
 export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null }) {
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, pages: new Map(), cards: new Map(), writing: new Set(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, pages: new Map(), cards: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
@@ -838,7 +843,20 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     }
   });
   /** Resolves once every reel that Make it right here has begun is written, or given up on. */
-  server.written = async () => { while (context.writing.size) await Promise.all(context.writing); };
+  server.written = async () => { while (context.writing.size) await Promise.all(context.writing.keys()); };
+  /**
+   * As the service stops (main.mjs): waits at most `ms` for the reels being written, then fails those that are not, as no
+   * other copy can pick up a reel part written, and gives their visitors their go back. Cloud Run's new copy is awake before the
+   * old one is told to stop, so it never sees them as cut short (bug hunt, 18 Dec 2026). Resolves with how many it failed.
+   */
+  server.finish = async (ms) => {
+    let timer;
+    await Promise.race([server.written(), new Promise((ok) => { timer = setTimeout(ok, ms); })]);
+    clearTimeout(timer);
+    const cut = [...context.writing.values()];
+    await Promise.all(cut.map((fail) => fail().catch((err) => log(`stopping: a reel being written could not be marked as failed: ${err.stack ?? err}`))));
+    return cut.length;
+  };
   /** Resolves once every typed question's reel that is to be kept is kept, or not (Saved.later). */
   server.kept = async () => { await server.written(); await context.saved?.settled(); };
   /**

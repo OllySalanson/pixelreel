@@ -118,6 +118,9 @@ const VIDEO_FAILED = { video: 'failed', videoPart: undefined, videoAsked: undefi
 /** A recording the recorder made and named itself (scripts/voices.mjs), which it will know again by its name. */
 const MADE_CLIP = /^[0-9a-f]{16}\.mp3$/;
 
+/** What a reel's page says when the service stopped while it was being written: no other copy can pick that up. */
+export const RESTARTED_SAYS = 'Pixel Reel was restarted while it was being written. Make it again.';
+
 /** Too many jobs are waiting: the reel is not made, and the person should try again soon. */
 export class BusyError extends Error {
   constructor() {
@@ -1112,7 +1115,8 @@ export class Reels {
   /**
    * After a restart: queues again every job that was waiting or under way. A reel that was
    * still being written cannot be picked up, so whoever is waiting on it is told. The service
-   * answers while this runs, so a reel begun since it started is its own, and left alone.
+   * answers while this runs, so a reel begun since it started is its own, and left alone, as is
+   * one it picked up before: it runs again once the copy it replaced has gone (main.mjs, HANDOVER_MS).
    * Returns how many jobs it queued again and how many reels it failed, for the log.
    */
   async resume() {
@@ -1123,9 +1127,12 @@ export class Reels {
       if (!status) continue;
       // one the service was making for itself: whatever was waiting to keep it has gone with the restart, and will make it again
       if (status.quiet) { await this.remove(id); continue; }
-      if (status.state === 'writing') { await this.fail(id, 'Pixel Reel was restarted while it was being written. Make it again.'); failed++; }
-      else if (status.state === 'queued' || status.state === 'recording') { this.enqueue(this.voiceJob(status)); queued++; }
-      else if (status.video === 'queued' || status.video === 'making') { this.enqueue({ id, kind: 'video', ...(status.videoAsked ? { asked: true } : {}) }); queued++; }
+      if (status.state === 'writing') { await this.fail(id, RESTARTED_SAYS); failed++; continue; }
+      if (status.state === 'queued' || status.state === 'recording') this.enqueue(this.voiceJob(status));
+      else if (status.video === 'queued' || status.video === 'making') this.enqueue({ id, kind: 'video', ...(status.videoAsked ? { asked: true } : {}) });
+      else continue;
+      this.made.add(id);   // this copy's now: looked at again, it is left alone, as it is being made here
+      queued++;
     }
     return { queued, failed };
   }

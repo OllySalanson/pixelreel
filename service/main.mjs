@@ -63,6 +63,11 @@ import { DiskStore, S3Store } from './store.mjs';
 import { POCKET_LANGUAGES } from '../scripts/voices.mjs';
 import { WarmVoice } from './voice.mjs';
 
+/** How long a stopping copy waits for the reels being written: Cloud Run gives it ten seconds after SIGTERM. */
+const STOP_WRITING_MS = 8_000;
+/** When a copy looks again for what the copy it replaced left: after that one's ten seconds are surely over. */
+const HANDOVER_MS = 30_000;
+
 const port = Number(process.env.PORT) || 8787;
 const baseUrl = process.env.PIXELREEL_URL || `http://localhost:${port}`;
 const data = process.env.PIXELREEL_DATA || join(process.cwd(), '.service-data');
@@ -231,10 +236,22 @@ log(`awake: ${cutShort(resumed)}, ${((performance.now() - answering) / 1000).toF
 // saved reels that are faulty are taken away, and no others (Saved.review, older.mjs).
 if (writer && process.env.PIXELREEL_READY === '1') server.review();
 
+// A rollout wakes this copy before the one it replaces is told to stop, and that one has ten seconds to go (Cloud Run): what
+// it leaves, a reel written as it stopped but not recorded, or one being recorded, is picked up once it has gone.
+setTimeout(() => {
+  reels.resume().then((again) => { if (again.queued || again.failed) log(`after the copy before stopped: ${cutShort(again)}`); },
+    (err) => log(`after the copy before stopped, what it left could not be picked up: ${err.stack ?? err}`));
+}, HANDOVER_MS).unref();
+
 const stop = () => {
   log('stopping: finishing the job in hand first');
   server.close();
-  reels.stop().then(() => tally.stop()).then(() => { voice?.stop(); hearing?.stop(); process.exit(0); });
+  // no job is started, and the reels being written are waited for a moment, as no other copy can pick those up: whoever
+  // waits on one still not written by then is told to make it again (server.finish), not left watching "Writing it"
+  const jobs = reels.stop();
+  server.finish(STOP_WRITING_MS)
+    .then((cut) => { if (cut) log(`stopping: ${cut} reel${cut === 1 ? '' : 's'} still being written failed, and ${cut === 1 ? 'its visitor was' : 'their visitors were'} told to make it again`); })
+    .then(() => jobs).then(() => tally.stop()).then(() => { voice?.stop(); hearing?.stop(); process.exit(0); });
 };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
