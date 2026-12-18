@@ -10,7 +10,7 @@ import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
-import { connectionOf, Pause } from './limits.mjs';
+import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { HOLD, websiteHold } from './money.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
@@ -393,7 +393,12 @@ async function handleTry(req, res, context) {
     admitted = asked.admitted;
   }
   const counted = admitted?.counted ?? caller;
-  const refused = limits?.tries.hit(counted);
+  // and the day's count every copy shares, where there is one (claim): this copy's own reaches the others only every minute
+  let refused = limits?.tries.hit(counted);
+  if (!refused && limits && !(await limits.tries.claim(counted))) {
+    limits.tries.undo(counted);
+    refused = dayFullSays(limits.tries.now());
+  }
   if (refused) {
     context.door?.release(admitted);
     // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
@@ -563,6 +568,7 @@ const KEEPER = 'the saved reels';
 async function makeBetter(context, question, { place, narrator, allow }) {
   const { reels, limits, pause, money } = context;
   if (pause.held() || limits?.tries.check(KEEPER) || !(await allow()) || limits?.tries.hit(KEEPER)) return null;
+  if (limits && !(await limits.tries.claim(KEEPER))) { limits.tries.undo(KEEPER); return null; }
   // held against the day's safety stop, where the front door is on (money.mjs): past it, none is made today
   const held = money ? await money.hold(HOLD.question) : null;
   if (held?.refused) { limits?.tries.undo(KEEPER); return null; }

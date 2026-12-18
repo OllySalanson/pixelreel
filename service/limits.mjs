@@ -247,11 +247,12 @@ export function dayFullSays(at) {
  * counters `<name>-hour` and `<name>-day` (tally.mjs), which outlast a restart, or in memory.
  */
 export class RateLimit {
-  constructor({ perHour, perDay, campaign = null, shared = null, now = () => Date.now(), tally = null, name = 'limit' }) {
-    Object.assign(this, { perHour, perDay, campaign, shared, now });
+  constructor({ perHour, perDay, campaign = null, shared = null, now = () => Date.now(), tally = null, name = 'limit', db = null, log = () => {} }) {
+    Object.assign(this, { perHour, perDay, campaign, shared, now, name, db, log });
     this.hours = counterOf(tally, `${name}-hour`, HOUR, now);
     this.days = counterOf(tally, `${name}-day`, DAY, now);
     this.last = new Map();   // each caller's counts in the hour, latest last, for undo()
+    this.turn = null;        // this copy's claims, one at a time (claim)
   }
 
   /**
@@ -318,6 +319,45 @@ export class RateLimit {
     const counted = this.last.get(this.bucket(caller).key)?.pop();
     if (!counted) return;
     this.hours.remove(counted.hour);
-    if (daily) this.days.remove(counted.day);
+    if (!daily) return;
+    this.days.remove(counted.day);
+    if (counted.claimed) this.db.add(`days/${counted.claimed}`, { [this.name]: -1 }).catch((err) => this.log(`limits: a reel could not be given back to the day's count in the database: ${err.message}`));
+  }
+
+  /**
+   * Counts the caller's latest count (count(), hit()) in the day's record in `db` too, the one place every copy of the
+   * service counts against, as the day's money is (money.mjs): true if the day still had room for it there. The counts
+   * in `tally` reach other copies only every minute (LOOK_MS, tally.mjs), so two copies running at once (a new one starts
+   * before the old one stops, at every deploy) could each let in the whole day's reels (crowd hunt, 18 Dec 2026). False
+   * means the day is full: the caller takes its count back with undo(). With no `db`, or while it cannot be reached, the
+   * tally's count alone decides, as before (a quarter of the day while that is unread too: allowed). undo() takes it back.
+   */
+  claim(caller) {
+    const counted = this.last.get(this.bucket(caller).key)?.at(-1);
+    if (!this.db || !counted?.day) return Promise.resolve(true);
+    // this copy's claims one at a time, as its money holds are, so only another copy's can come between a read and its write
+    const claimed = (this.turn ?? Promise.resolve()).then(() => this.#claim(counted));
+    this.turn = claimed.catch(() => {});
+    return claimed;
+  }
+
+  async #claim(counted) {
+    const at = counted.day.at, day = new Date(dayStart(at)).toISOString().slice(0, 10), doc = `days/${day}`, most = this.allowance(at);
+    try {
+      for (let tries = 0; tries < 8; tries++) {
+        const found = await this.db.get(doc), made = Number(found?.data?.[this.name]) || 0;
+        if (made >= most) return false;
+        const next = { ...(found?.data ?? {}), [this.name]: made + 1 };
+        if (await (found ? this.db.put(doc, next, { version: found.version }) : this.db.create(doc, next))) {
+          counted.claimed = day;
+          return true;
+        }
+      }
+      this.log('limits: the day\'s count in the database kept changing, so a reel was not let in');
+      return false;
+    } catch (err) {
+      this.log(`limits: the day's count could not be read from the database, so this copy's count decides: ${err.message}`);
+      return true;
+    }
   }
 }

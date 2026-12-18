@@ -116,6 +116,35 @@ describe('counts that outlast the service', () => {
     assert.equal(door.connections.count('203.0.113.7'), 0);
   });
 
+  it('lets two copies at once make no more than the day\'s reels between them, counted in the database they share', async () => {
+    // two copies sharing one store each let in the whole day's 10 within a minute, 20 in all (crowd hunt, 18 Dec 2026)
+    const { store } = await disk(), now = { at: T }, db = new MemoryDb();
+    const one = await start(store, now, { copy: 'one' }), two = await start(store, now, { copy: 'two' });
+    const copies = [one, two].map(({ tally }) => new RateLimit({ perHour: 100, perDay: 10, tally, name: 'tries', db, now: () => now.at }));
+    const ask = async (limit, caller) => {
+      if (limit.hit(caller)) return false;
+      if (await limit.claim(caller)) return true;
+      limit.undo(caller);
+      return false;
+    };
+    const letIn = await Promise.all(Array.from({ length: 20 }, (_, i) => ask(copies[i % 2], `203.0.113.${i}`)));
+    assert.equal(letIn.filter(Boolean).length, 10, 'the day\'s ten, not twenty');
+    assert.equal((await db.get(`days/${new Date(T).toISOString().slice(0, 10)}`)).data.tries, 10);
+    // one taken back (it cost nothing) is free again, for either copy
+    const first = letIn.indexOf(true);
+    copies[first % 2].undo(`203.0.113.${first}`);
+    await new Promise((ok) => setImmediate(ok));
+    assert.equal(await ask(copies[(first + 1) % 2], '198.51.100.1'), true);
+    assert.equal(await ask(copies[0], '198.51.100.2'), false);
+    // and the next day starts afresh
+    now.at += DAY;
+    assert.equal(await ask(copies[1], '198.51.100.3'), true);
+    // with no database (the front door off), the copy's own count decides, as before
+    assert.equal(await new RateLimit({ perHour: 1, perDay: 1, now: () => now.at }).claim('x'), true);
+    await one.tally.stop();
+    await two.tally.stop();
+  });
+
   it('a restart keeps the day\'s money, which is in the database', async () => {
     const db = new MemoryDb(), now = () => T;
     await new Money({ stop: 100, db, now }).spend(30 / penceOf(1));

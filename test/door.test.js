@@ -21,7 +21,7 @@ import { createService } from '../service/server.mjs';
 import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, throughDoor } from '../site/js/door.js';
-import { BUSY_SAYS, dayEnds, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -477,6 +477,25 @@ describe('a web search in the day\'s money', () => {
       await server.written();
       assert.deepEqual(spent.filter(Boolean).sort(), [0.2, SEARCH_CENTS].sort(), 'Claude\'s own search, at a cent');
       await reels.idle();
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
+  });
+
+  it('turns a reel away when another copy has made the day\'s, as the day\'s record they share says', async () => {
+    const db = new MemoryDb(), at = Date.parse('2026-12-18T21:00:00Z');
+    const tries = new RateLimit({ perHour: 1000, perDay: 2, db, now: () => at, name: 'tries' });
+    await db.create('days/2026-12-18', { tries: 2 });   // the other copy's two, which this copy's own counts have not heard of
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'shared-day-store')), record: fakeRecord, video: async () => {}, now: () => at });
+    const server = createService({ reels, baseUrl: 'https://reels.example', limits: { tries }, writer: async () => tea, trustProxy: true, log: () => {} });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    try {
+      const refused = await fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ notes: ['Why is the sea salty?'] }) });
+      assert.equal(refused.status, 429);
+      assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: Date.parse('2026-12-19T00:00:00Z') });
+      assert.equal(tries.made(), 0, 'and this copy\'s own count is taken back');
+      assert.equal((await db.get('days/2026-12-18')).data.tries, 2);
     } finally {
       server.close();
       server.closeAllConnections();
