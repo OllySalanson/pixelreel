@@ -143,9 +143,8 @@ claude -p "Make me a pixel reel about how to read my gas meter." --mcp-config mc
 Read what it wrote, how many tries it took, and what it said to the person afterwards:
 
 - **A reel like the site's own.** `make_reel`'s description, its schema and the guide all ask
-  for what the [examples on the site](site/README.md#the-reels-it-plays) are: 5 to 7 scenes,
-  about 40 seconds, 12 to 25 spoken words a scene in Peter's voice, a title picture first,
-  the pictures mixed. Left to itself Claude wrote reels twice as long.
+  for what the [examples on the site](site/README.md#the-reels-it-plays) are: a title picture first,
+  the pictures mixed, in Peter's voice. How long, and how deep, is [below](#how-deep-a-reel-goes).
 - **One press where it can be.** The essentials are in `make_reel` itself, so Claude can write
   a good reel without calling `reel_format` first, and a first-timer has one fewer thing to
   allow. A reel that leaves out `"format"` is taken as `pixelreel/1` rather than sent back.
@@ -169,6 +168,32 @@ Read what it wrote, how many tries it took, and what it said to the person after
 - **A reel can be changed from another chat.** There, Claude has only the reel's link.
   Every tool that takes a reel takes its id or its link, and `get_reel` gives the reel's
   scenes as they were written, so Claude can change them and send them back.
+
+### How deep a reel goes
+
+A reel that answers a question runs 6 to 8 scenes, 110 to 150 spoken words, 45 to 60 seconds
+(`AIM` in `service/depth.mjs`), unless whoever asked wants another length, which always wins, or there is truly no
+more to say. It gives the answer, then why, step by step, each step making the next happen, one
+everyday comparison, and what follows from it (`QUESTION` in `service/prompts.mjs`). The guide shows
+the words of one such reel (`EXAMPLE_ANSWER` in `service/mcp.mjs`). A letter or a page runs no longer.
+
+Until 18 December 2026 the guide asked for 5 to 7 scenes and 12 to 25 words in each, and said
+nothing of what an answer holds. Muse Ember mostly wrote the least that allows: of 20 ordinary questions, 14 came out
+at five scenes and under 71 words, half a minute of facts with nothing joining them.
+
+**The guide gives no total of words to reach.** Told one, Muse Ember counted its words before writing any: its
+first scene came 1.2 seconds later and the reel cost half as much again (40 reels each way). Told "usually
+seven scenes, each two plain sentences" and that there is no need to count, it is as quick as it was (`USUAL`). `make_reel`'s own
+description, which only people's own Claude reads, does give the total.
+
+**A thin one goes back once** (`thinness`, and `writeChecked` in `service/writer.mjs`). Where the website's writer answers a
+typed question, in English, with no length asked for, in fewer than 100 words (`THIN_WORDS`), the same writer is told
+exactly what the reel lacks (its length, steps that are not joined, no comparison, filler) and asked for a deeper one. Nobody's first
+scene waits for it: what was written stays on the reel's page meanwhile, and the whole reel comes about 4 seconds later. The deeper one is
+taken only if it says more, so a thin reel is never lost, nor handed to Claude, for being thin. One that was
+looked up, or that says today's searches are used up, is left as it is: asked again, its writer would have no pages to add from. The
+log says `try: <id> sent back to go deeper`. A saved reel is held to the same check ([When the reel maker changes](#when-the-reel-maker-changes)).
+Cards (`PIXELREEL_PICTURES=cards`) keep the old lengths and have no such check.
 
 ### Ready-made things to ask for
 
@@ -1730,10 +1755,9 @@ export const MARKS = [
 **What needs no mark:**
 
 - **A weak one is made better by itself.** A reel made by an older reel maker that lacks what is asked of
-  one now (`weakness` in `service/older.mjs`: fewer than 5 scenes or 60 words said, the least the
-  guide asks for, unless the question asked for something short) is treated as `'better'`. A
-  change that checks how deep a new reel goes puts that check in `weakness`, so the saved ones
-  are held to the same.
+  one now (`weakness` in `service/older.mjs`: what sends a new reel back, under 100 words said unless
+  the question asked for something short, [How deep a reel goes](#how-deep-a-reel-goes)) is treated as `'better'`. A
+  change to how deep a new reel goes is made in `service/depth.mjs`, so the saved ones are held to the same.
 - **One whose question may no longer be shared** by the rules above (`impersonal`, `timeless`), as they
   are now, is faulty.
 - **One that no longer plays** (`wontPlay`: the player turns it away, a scene has no recording, or it has a picture
@@ -1927,6 +1951,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/try.mjs`, `service/writer.mjs`, `service/docx.mjs` | Make it right here: what a visitor gives (words, a link, writing, a PDF, a Word document or a picture), and Claude asked to write it. Off by default. |
 | `service/site.mjs` | Puts the website's pages together, from `site/`. |
 | `service/static.mjs` | Serves the files those pages load (styles, scripts, fonts, pictures and the site's reels), and nothing else. |
+| `service/depth.mjs` | How long a question's reel runs, and the check that sends a thin one back to its writer once, or has a saved one made better. |
 | `service/older.mjs` | What becomes of saved reels when the reel maker changes: the marks a change leaves on them, and the checks for a weak one and one that no longer plays. |
 | `service/store.mjs` | Where reels are kept: a folder now, behind an interface an S3-style store can take over. |
 

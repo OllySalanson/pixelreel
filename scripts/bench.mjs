@@ -164,7 +164,7 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
     const started = Date.now();
     let reel = null, given, problems = [], rounds = 1, error = null, wishes = [], filed = null, firstProblems = [], found = [], missing = [], matched = {}, matchCents = 0, written = 0;
     // the visitor's wait for a first whole scene, from the start, of the writer that wrote it; and who that was
-    let firstScene = null, by = null, handed = null;
+    let firstScene = null, by = null, handed = null, thin = [];
     const onProgress = (so) => { if (so.done.length && firstScene === null) firstScene = Math.round((Date.now() - started) / 100) / 10; };
     const laid = [];
     // and what the service mends itself, where things stand (layout.mjs), it mends here too, before the checks
@@ -192,6 +192,7 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
           problems = benchProblems(reel);
           if (problems.length) throw new ReelError(problems);
         },
+        onThin: (lacks) => { thin = lacks; },
         onAgain: (again) => { rounds++; firstProblems = again; },
         onHandOver: (from) => { handed = from; firstScene = null; rounds = 1; }
       });
@@ -212,7 +213,7 @@ async function write(run, { model = 'claude-sonnet-5-5', effort, only, pictures,
       Object.assign(drawn, { seconds: Math.round((Date.now() - began) / 100) / 10, log: drawLogs.slice(from), cents: usageCents(drawLogs.slice(from)) });
     }
     const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs);
-    const kept = { topic, model, ...(other ? { other, by: by?.model ?? null, ...(handed ? { handed } : {}) } : {}), effort, pictures, seconds, written, firstScene, rounds, firstProblems, ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((usageCents(logs, model) + drawn.cents + matchCents) * 100) / 100, problems, ...(bank ? { bank: { found, missing, matched, matchCents: Math.round(matchCents * 1e4) / 1e4, draw, drawn } } : {}), ...(error ? { error } : {}), ...(onLogin ? { keySources: [...onLogin.meter.keySources] } : {}), reel };
+    const kept = { topic, model, ...(other ? { other, by: by?.model ?? null, ...(handed ? { handed } : {}) } : {}), effort, pictures, seconds, written, firstScene, rounds, firstProblems, ...(thin.length ? { thin } : {}), ...(laid.length ? { laid: layoutInShort(laid) } : {}), tokens, wishes, filed, cents: Math.round((usageCents(logs, model) + drawn.cents + matchCents) * 100) / 100, problems, ...(bank ? { bank: { found, missing, matched, matchCents: Math.round(matchCents * 1e4) / 1e4, draw, drawn } } : {}), ...(error ? { error } : {}), ...(onLogin ? { keySources: [...onLogin.meter.keySources] } : {}), reel };
     writeFileSync(join(dir, `${topic}.json`), `${JSON.stringify(kept, null, 1)}\n`);
     const alike = Object.entries(matched).map(([name, picture]) => `${name} is ${picture}`);
     const banked = found.length || missing.length ? `  [bank: ${found.join(', ') || 'none'}${alike.length ? ` (${alike.join(', ')})` : ''}; ${drawn.names.length ? `drawn: ${drawn.names.join(', ')}` : `missing: ${missing.join(', ') || 'none'}`}]` : '';

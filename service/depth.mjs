@@ -1,0 +1,69 @@
+// How deep a reel goes: how long one that answers a question runs, and whether one the website's
+// writer has just written is too thin to be worth watching. On 18 Dec 2026 two reels in three came out at the
+// least the guide allowed, five scenes of 14 words, about half a minute: a list of facts with nothing
+// joining them, which told nobody why. So the guide now says what an answer holds (QUESTION in
+// prompts.mjs) and how long that takes (AIM), and a thin one is sent back to its writer once, told
+// exactly what it lacks (writeChecked in writer.mjs).
+import { fewWords, isLink } from '../site/js/given.js';
+import { countWords } from '../src/timing.js';
+
+/** What a reel that answers a question runs to, unless whoever asked wants another length: the guide's words (mcp.mjs) are made from these. */
+export const AIM = { scenes: [6, 8], words: [110, 150], seconds: [45, 60], say: [15, 22] };
+/**
+ * The same as the guide says it, with no total to reach: told one, Muse Ember counted its words before it wrote any, and its
+ * first scene came 1.2 s later, for half as much again (18 Dec 2026, 40 reels each way). With this it is as quick as it was.
+ */
+export const USUAL = { scenes: 'six or seven', say: 'two plain sentences, 15 to 20 words together' };
+
+/** The fewest words a question's reel may say before it is sent back: a little under AIM, as one nearly there is not worth the wait. */
+export const THIN_WORDS = 100;
+
+const NUMBER = '(?:\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|half an?|couple of)';
+/** Words that ask for a length: "in three scenes", "under 30 seconds", "keep it short", "a quick reel". */
+const LENGTH = new RegExp(`\\b${NUMBER}[\\s-]+(?:seconds?|secs?|minutes?|mins?|scenes?|sentences?|words?|lines?|parts?)\\b|\\b(?:short|shorter|brief|briefly|quick|quickly|nutshell|tl;?dr|summary|summarise|one-liner)\\b`, 'i');
+
+/**
+ * Whether what the visitor gave (`source`, from sourceOf in try.mjs) is an ordinary question, in English, whose
+ * reel should go to the usual depth: a few words, or notes of a few words each, with no page, no file and no length asked
+ * for. A document's or a page's reel is as long as what matters in it, and one made shorter is meant to be short.
+ */
+export function wantsDepth(source) {
+  if (source.file || source.language) return false;
+  const asked = source.kind === 'words' ? [source.about] : source.kind === 'notes' || source.kind === 'next' ? source.notes : [];
+  return asked.length > 0 && asked.every((words) => fewWords(words) && !isLink(words) && !/https?:\/\/|\bwww\./i.test(words) && !LENGTH.test(words));
+}
+
+/** What a reel's writer has said in each scene: its words, or the caption that is read where it has none. */
+const saysOf = (reel) => (Array.isArray(reel?.scenes) ? reel.scenes.map((scene) => String(scene?.say ?? scene?.caption ?? '')) : []);
+
+/** How many words a reel says in all. */
+export const spokenWords = (reel) => saysOf(reel).reduce((sum, say) => sum + countWords(say), 0);
+
+/** Words that set one thing beside another. */
+const LIKENED = /\b(?:like|as if|as though|imagine|picture|think of|just as|same as|the way)\b/i;
+/** Words that join a cause to what it does. */
+const JOINED = /\b(?:because|so|that's why|that is why|which means|that means|means|therefore|makes?|causes?|until|if)\b/gi;
+/** Lines that say nothing: praise for the thing, or word that something is about to be said. */
+const FILLER = /\b(?:it(?:'s| is) (?:very |quite |rather |pretty )?(?:clever|amazing|fascinating|neat|simple|complicated)|remember (?:that|this)\b(?=[.:]|$)|(?:let us|let's) (?:see|find out|take a look|explore)|here(?:'s| is) (?:how|why)|here is the plain idea|neatly|clever trick)/i;
+
+/**
+ * What a reel its writer gave (raw) lacks, where `source` wants depth and it is too thin: [] where it will do. Only its
+ * length sends it back, which the service can count for certain; what else it seems to lack is said with it, so that
+ * the words it gains are the cause, the comparison and the point, not padding.
+ */
+export function thinness(reel, source) {
+  if (!wantsDepth(source) || !Array.isArray(reel?.scenes) || !reel.scenes.length) return [];
+  const says = saysOf(reel), words = spokenWords(reel);
+  if (words >= THIN_WORDS) return [];
+  const all = says.join(' '), filler = says.map((say) => FILLER.exec(say)?.[0]).filter(Boolean);
+  return [
+    `It is too thin: ${words} spoken words in ${reel.scenes.length} ${reel.scenes.length === 1 ? 'scene' : 'scenes'}. It needs ${AIM.words.join(' to ')} words over ${AIM.scenes.join(' to ')} scenes, gained by explaining more, never by padding.`,
+    ...((all.match(JOINED) ?? []).length < 3 ? ['It lists facts and does not join them: say what makes each step happen, and what that makes happen next ("because", "so").'] : []),
+    ...(LIKENED.test(all) ? [] : ['It has no comparison: set the hardest step beside one everyday thing the viewer has seen or felt.']),
+    ...(filler.length ? [`It has filler (${filler.map((words) => `"${words}"`).join(', ')}): put something worth knowing in its place.`] : []),
+    'It should end on what follows from the answer (something surprising it explains, where else they have met it, or what they can now do), not on the answer said again.'
+  ];
+}
+
+/** What a writer is told before what its reel lacks (thinness()): to keep what is good, and not to pad an answer that really is short. */
+export const DEEPER = 'That reel does not go deep enough. Write it again, deeper, and reply with the whole reel as JSON. Keep its title and whatever is good in it, and add only what you are sure is true. If there is truly nothing more worth saying, reply with the same reel as it was. What it lacks:';

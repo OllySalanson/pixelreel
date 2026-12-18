@@ -566,6 +566,7 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
     const written = await writeChecked(writer, told, {
       named, onProgress, onSearch,
       check: (reel, by) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by }),
+      onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended
       onHandOver: ({ model, why, to }) => {
         log(`try: ${id} handed from ${model} to ${to}: ${why}`);

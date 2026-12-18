@@ -1571,7 +1571,7 @@ describe('the service over HTTP', async () => {
   it('tells Claude how to write a good reel where it will read it: in make_reel itself', async () => {
     const client = await connect();
     const make = (await client.listTools()).tools.find((t) => t.name === 'make_reel');
-    assert.match(make.description, /5 to 7 scenes, about 40 seconds/);
+    assert.match(make.description, /6 to 8 scenes, 110 to 150 spoken words, about 45 to 60 seconds/);
     assert.match(make.description, /or the number or length the person asked for/, 'and what the person asked for comes first');
     assert.match(make.description, /a letter, a bill, a document, a web page, how something works, or the chat so far/);
     assert.ok(make.description.length < 2000, 'short enough for clients that cut a long description off');
@@ -1580,7 +1580,7 @@ describe('the service over HTTP', async () => {
     const { properties, $defs } = make.inputSchema;
     assert.equal(properties.format.const, 'pixelreel/1');
     assert.equal(properties.images, undefined, 'no pictures from elsewhere, so none are offered');
-    assert.match($defs.scene.properties.say.description, /12 to 25 words/);
+    assert.match($defs.scene.properties.say.description, /two plain sentences, 15 to 20 words together/);
     const pictures = $defs.picture.oneOf;
     assert.deepEqual(pictures.map((p) => p.title), ['title', 'list', 'terminal', 'code', 'chat', 'big', 'icons', 'flow', 'compare', 'table', 'sprite', 'stage']);
     for (const picture of pictures) {
@@ -2032,7 +2032,7 @@ describe('the service over HTTP', async () => {
     await assert.rejects(client.getPrompt({ name: 'nothing' }), /There is no prompt called nothing/);
 
     const guide = words(await client.callTool({ name: 'reel_format', arguments: {} }));
-    assert.match(guide, /What to put in, by what you are given:\n- A letter, bill or form: who it is from/, 'the same advice is in the guide, for someone who asks in their own words');
+    assert.match(guide, /What to put in, by what you are given:\n- A question, or how something works: [^\n]+\n- A letter, bill or form: who it is from/, 'the same advice is in the guide, for someone who asks in their own words');
     await client.close();
   });
 

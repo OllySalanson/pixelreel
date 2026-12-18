@@ -102,7 +102,8 @@ describe('a question, as it is compared', () => {
   it('is what the writer, the drawer and the critic each say of themselves', () => {
     const client = { messages: {} };
     const writer = createWriter({ client }), drawer = createDrawer({ client }), critic = createCritic({ client });
-    assert.deepEqual(Object.keys(writer.made), ['told', 'model', 'effort']);
+    assert.deepEqual(Object.keys(writer.made), ['told', 'deeper', 'model', 'effort']);
+    assert.match(writer.made.deeper, /^That reel does not go deep enough/, 'and what it is told of a thin one');
     assert.match(writer.made.told, /^You write pixel reels for the Pixel Reel website/);
     assert.deepEqual(Object.keys(drawer.made), ['told', 'room', 'model', 'looker', 'how', 'ask']);
     assert.match(drawer.made.told, /^You draw pixel art for Pixel Reel/);
@@ -1115,8 +1116,8 @@ describe('a kept reel in another voice', () => {
 });
 
 describe('a saved reel, once the reel maker has changed', () => {
-  const question = 'Why is the sky blue?', words = 'the light of the sun is made of every colour there is'.split(' ');
-  /** A reel of `scenes` scenes that says enough of each: weak with fewer than the guide asks for (LEAST in older.mjs). */
+  const question = 'Why is the sky blue?', words = 'the light of the sun is made of every colour there is, and the air scatters the blue'.split(' ');
+  /** A reel of `scenes` scenes of 19 words: weak with fewer than six (THIN_WORDS in depth.mjs). */
   const deep = (scenes = 6) => ({ ...reelOf(question), title: `Sky in ${scenes}`, general: true, scenes: Array.from({ length: scenes }, (_, i) => ({ title: `Part ${i + 1}`, caption: 'So it is.', say: `${i + 1}: ${words.join(' ')}`, picture: { type: 'big', text: 'BLUE' } })) });
 
   /** A question's reel of `first`, kept by one reel maker, and the website with the next, whose writer writes what `next()` gives: what it was asked, and a way to ask it. */
@@ -1164,7 +1165,7 @@ describe('a saved reel, once the reel maker has changed', () => {
     assert.deepEqual([(await ask()).title, (await reels.status(first.id)).title], ['Sky in 6', 'Sky in 2'], 'the next is given the better one, and whoever had the old one still has it');
     await server.kept();
     assert.equal(asked.length, 1);
-    assert.ok(said.includes('saved: a typed question\'s reel made by the reel maker as it was has a better one in its place (2 scenes, fewer than 5, 26 words said, fewer than 60; now 6 scenes, 43 seconds)'), said.join('\n'));
+    assert.ok(said.includes('saved: a typed question\'s reel made by the reel maker as it was has a better one in its place (38 words said, fewer than 100; now 6 scenes, 43 seconds)'), said.join('\n'));
     assert.equal((await store.folders('reels')).length, 4, 'what was made is kept as a copy: no reel of nobody\'s is left (the first asker\'s, and three given)');
     const book = await Promise.all((await store.list('daybook')).map(async (key) => JSON.parse(await store.get(key)).way));
     assert.equal(book.filter((way) => way === 'saved').length, 1, 'and the day book says whose it was');
@@ -1172,7 +1173,7 @@ describe('a saved reel, once the reel maker has changed', () => {
 
   it('stays where the one made to better it is no better, or is not to be shared, and that is not tried again', async () => {
     for (const [name, next, why] of [
-      ['short', () => deep(3), /did not \(3 scenes, fewer than 5, 39 words said, fewer than 60\)/],
+      ['short', () => deep(3), /did not \(57 words said, fewer than 100\)/],
       ['own', () => ({ ...deep(), general: false }), /did not \(it is not one to share\)/],
       ['dated', ({ onSearch }) => { onSearch({ searches: 1, spent: false }); return deep(); }, /did not \(it is not one to share\)/],
       ['failed', () => { throw new TryError('No.'); }, /did not \(it could not be made\)/]

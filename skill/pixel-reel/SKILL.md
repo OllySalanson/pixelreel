@@ -22,10 +22,10 @@ reads the words in the device's own voice, not the storyteller's.
 
 ## Steps
 
-1. **Plan the scenes.** 5 to 7 scenes, about 40 seconds in all, one idea each, in the order
-   a person needs them. If the person asked for a number of scenes or a length, give them
-   that, not more. Only things that change what the person understands or does get their
-   own scene.
+1. **Plan the scenes.** 6 to 8 scenes, 110 to 150 spoken words, about 45 to 60 seconds in all,
+   one idea each, in the order a person needs them, each following from the one before ("so",
+   "because"). If the person asked for a number of scenes or a length, give them that, not
+   more. Never pad: a line that only praises the thing, or says what is coming, goes.
 2. **Write `reel.json`** in the format below.
 3. **Make the page:**
 
@@ -43,7 +43,7 @@ reads the words in the device's own voice, not the storyteller's.
 
 - Short, everyday words. One idea per sentence. No jargon unless the scene explains it.
 - `title`: one to three words. `caption`: one short sentence, about 12 words at most.
-- `say`: one or two short spoken sentences, 12 to 25 words, written to be said aloud and
+- `say`: two plain spoken sentences, 15 to 20 words together, written to be said aloud and
   saying a little more than the caption. Leave it out to have the caption read as it is.
 - Open on a `title` picture, and end on what to do next, or the one thing to remember.
 - Be honest: every claim must be true to what the person gave you. For money, health or the
@@ -55,6 +55,10 @@ reads the words in the device's own voice, not the storyteller's.
 
 What to put in, by what you are given:
 
+- **A question, or how something works:** the answer in the first scene or two; then why, one
+  step a scene, each making the next happen; one comparison with something everyday that works
+  the same way; and last what follows from it (something surprising it explains, or what they can
+  now do), not the answer again. Only what is well known and you are sure of.
 - **A letter, bill or form:** who it is from and what it is about; what the person has to
   do, if anything; by when; what happens if they do not; and who to ring. Use its real
   amounts and dates.
