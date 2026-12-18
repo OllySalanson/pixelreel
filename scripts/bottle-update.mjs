@@ -8,8 +8,8 @@
 //
 // A version is released when a commit on main raises the version in its package.json, so the
 // newest is read from main, never from tags: tags stopped at v0.7.2 while main went on to 0.8.10,
-// and a script that read only tags would have kept Pixel Reel on 0.7.1 without a word (18 Dec
-// 2026). It takes the commit that made the version, not later commits that are not in one yet,
+// and a script that read only tags kept Pixel Reel on 0.7.1 without a word (18 Dec 2026). The
+// bottle's own `bottles update-all` names the tag (`-- v<version>`), which is taken as named. It takes the commit that made the version, not later commits that are not in one yet,
 // says when tags or main have moved past it, and refuses to put back an older version than the
 // copy here unless that version is named.
 import { execFileSync } from 'node:child_process';
