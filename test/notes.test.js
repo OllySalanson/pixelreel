@@ -761,7 +761,10 @@ describe('the way back to the newest reel made here, on the home page', () => {
       // its two parts each kept whole where they fit, the name with the mark after it, so it breaks between them first:
       // "Your newest reel: Why / cold drains your phone" on a phone (flow round, 15 Dec 2026)
       assert.deepEqual(line.children[0].children.map((one) => (typeof one === 'string' ? one : `${one.className}: ${words(one)}`)), ['whole: Your newest reel:', ' ', 'whole: How to read your gas meter ']);
-      assert.equal(line.children[0].children[2].children[1].className, 'make-newest-mark');
+      assert.equal(line.children[0].children[2].children[2].className, 'make-newest-mark');
+      // the name kept apart from the words round it, so one in Arabic leaves the colon where it is (odd-data hunt, 18 Dec 2026)
+      assert.equal(line.children[0].children[2].children[0].tagName, 'bdi');
+      assert.deepEqual(line.children[0].children[2].children[0].children, ['How to read your gas meter']);
     } finally {
       [globalThis.document, globalThis.localStorage, globalThis.addEventListener] = was;
       for (const [name, value] of Object.entries({ document: was[0], localStorage: was[1], addEventListener: was[2] })) if (value === undefined) delete globalThis[name];

@@ -1439,7 +1439,12 @@ function showNewest() {
     part.append(...parts);
     return part;
   };
-  if (newest.called) link.append(whole('Your newest reel:'), ' ', whole(`${newest.called} `, mark));
-  else link.append('Your newest reel ', mark);
+  if (newest.called) {
+    // the name kept apart from the words round it (<bdi>): a name in Arabic or Hebrew took the colon over to its own side,
+    // "Your newest reel" then the name then ":" (odd-data hunt, 18 Dec 2026)
+    const name = document.createElement('bdi');
+    name.append(newest.called);
+    link.append(whole('Your newest reel:'), ' ', whole(name, ' ', mark));
+  } else link.append('Your newest reel ', mark);
   line.replaceChildren(link);
 }
