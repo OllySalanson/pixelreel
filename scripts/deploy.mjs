@@ -14,7 +14,8 @@
 //    them back, if not;
 // 6. checks every setting, secret and env var is as it was (unless settings were given), and
 //    runs the live check (scripts/live-check.mjs): the site, the commit served, a reel made end
-//    to end, and the log.
+//    to end, and the log; and where any of it needs a look, names the revision that served before,
+//    for npm run rollback (scripts/rollback.mjs), which refuses one too old for the store.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -53,7 +54,8 @@ export function changedSettings(before, after) {
   return [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key)).sort();
 }
 
-const describe = () => settingsOf(JSON.parse(gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=json')));
+const described = () => JSON.parse(gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=json'));
+const describe = () => settingsOf(described());
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // 1. clean, and exactly main, and main is green
@@ -87,7 +89,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const made = await backup({ store, out });
   if (made.lost.length) stop('put the lost notes back first.');
   const before = await liveIds({ reader: store.reader() });
-  const settings = describe();
+  const live = described(), settings = settingsOf(live);
+  // the revision serving now, to roll back to if this one goes wrong; traffic sent to one by hand (a rollback) stays there
+  const [serving] = live.status?.traffic ?? [];
+  if (serving && !serving.latestRevision) out(`Live traffic is held on ${serving.revisionName} (rolled back): the new revision gets none until npm run rollback -- --latest.`);
   const since = new Date().toISOString();
   out(`The service lists ${before.length} notes. Deploying ${commit}...`);
 
@@ -124,5 +129,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   out(`Live revision: ${revision}`);
   if (!(await liveCheck({ commit, since, out }))) ok = false;
   out(ok ? `DEPLOYED ${commit} (${revision})` : `DEPLOY OF ${commit} NEEDS A LOOK: see above.`);
+  if (!ok && serving?.revisionName && serving.revisionName !== revision) out(`To put back the revision that served before: npm run rollback -- ${serving.revisionName}`);
   process.exit(ok ? 0 : 1);
 }

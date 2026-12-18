@@ -2076,8 +2076,10 @@ describe('make it right here, over HTTP', () => {
 });
 
 describe('a deploy, as the copy that was running hands over to the next', () => {
-  // Cloud Run starts the new copy, which picks up what a restart cut short (Reels.resume) as it wakes, and only then tells the
-  // old one to stop: the old copy's reels were never picked up, and one being written said "Writing it" for ever (bug hunt, 18 Dec 2026)
+  // Cloud Run wakes the new copy before it tells the old one to stop. The new copy once picked up what a restart cut short as it
+  // woke: it failed under the old copy a reel that copy was still writing, keeping its visitor's go, and recorded twice one it
+  // was recording. Before that, the old copy's reels were never picked up at all (bug hunts, 18 Dec 2026). Now it leaves them
+  // to the old copy, and picks up what that one left once it has gone (Reels.wake).
   const baseUrl = 'https://reels.example';
   let stores = 0;
   const twoCopies = async (writer) => {
@@ -2085,15 +2087,48 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
     const limits = { tries: new RateLimit({ perHour: 1, perDay: 1000 }) };
     const copies = [0, 1].map(() => {
       const reels = new Reels({ store, record: fakeRecord, video: async () => {} });
-      return { reels, server: createService({ reels, baseUrl, limits, writer, log: () => {} }) };
+      return { reels, limits, server: createService({ reels, baseUrl, limits, writer, log: () => {} }) };
     });
     await Promise.all(copies.map(({ server }) => new Promise((ok) => server.listen(0, '127.0.0.1', ok))));
     for (const copy of copies) copy.local = `http://127.0.0.1:${copy.server.address().port}`;
     return copies;
   };
-  const closeAll = (copies) => { for (const { server } of copies) { server.close(); server.closeAllConnections(); } };
+  const closeAll = (copies) => { for (const { reels, server } of copies) { reels.stop(); server.close(); server.closeAllConnections(); } };
   const ask = (local, about) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: baseUrl, 'x-reel-place': 'anywhere' }, body: JSON.stringify({ about }) });
   const stateOf = async (local, id) => (await (await fetch(`${local}/r/${id}/play.json`)).json());
+  /** When the old copy has gone, as the test says: `gone()` says it. */
+  const goneLater = () => {
+    let gone;
+    const after = new Promise((ok) => { gone = ok; });
+    return { after, gone };
+  };
+
+  it('lets the old copy finish a reel it was writing as the new copy woke, and the new copy records it once that one has gone', async () => {
+    let release;
+    const held = new Promise((ok) => { release = ok; });
+    const copies = await twoCopies(async () => { await held; return tea; });
+    const [old, fresh] = copies;
+    try {
+      const { id } = await (await ask(old.local, 'why do owls hoot at night')).json();
+      const { after, gone } = goneLater();
+      const handedOver = fresh.reels.wake(after);   // the new copy wakes as it is written
+      await new Promise((ok) => setTimeout(ok, 20));
+      assert.equal((await stateOf(fresh.local, id)).state, 'writing', 'the new copy leaves it to the old one');
+      old.reels.stop();
+      const finishing = old.server.finish(5000);
+      release();   // written in the old copy's time
+      assert.equal(await finishing, 0, 'nothing was cut short');
+      assert.equal((await stateOf(fresh.local, id)).state, 'queued', 'written, never failed');
+      gone();
+      assert.deepEqual(await handedOver, { queued: 1, failed: 0 }, 'the new copy picks it up once the old one has gone');
+      await fresh.reels.idle();
+      assert.equal((await stateOf(fresh.local, id)).state, 'ready');
+      assert.equal(old.limits.tries.made(), 1, 'one go, and the visitor has their reel for it');
+    } finally {
+      release();
+      closeAll(copies);
+    }
+  });
 
   it('never leaves a reel being written for ever: the copy told to stop waits a moment for it, then fails it, and gives its visitor their go back', async () => {
     let release;
@@ -2101,7 +2136,8 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
     const copies = await twoCopies(async () => { await held; return tea; });
     const [old, fresh] = copies;
     try {
-      await fresh.reels.resume();   // the new copy is awake first
+      const { after, gone } = goneLater();
+      const handedOver = fresh.reels.wake(after);   // the new copy is awake first
       const { id } = await (await ask(old.local, 'how do submarines dive')).json();
       // the old copy is told to stop (main.mjs): it starts no more jobs, and waits a moment for what is being written
       old.reels.stop();
@@ -2112,6 +2148,8 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
       release();
       await old.server.written();
       assert.equal((await fresh.reels.status(id)).state, 'failed', 'and a write that ends after is not taken');
+      gone();
+      assert.deepEqual(await handedOver, { queued: 0, failed: 0 }, 'the old copy failed it itself: nothing was left');
       assert.equal((await ask(fresh.local, 'how do submarines dive')).status, 200, 'their go this hour was given back');
       await fresh.server.written();
       await fresh.reels.idle();
@@ -2127,20 +2165,47 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
     const copies = await twoCopies(async () => { await held; return tea; });
     const [old, fresh] = copies;
     try {
-      assert.deepEqual(await fresh.reels.resume(), { queued: 0, failed: 0 }, 'awake before the old copy is told to stop');
+      const { after, gone } = goneLater();
+      const handedOver = fresh.reels.wake(after);
       const { id } = await (await ask(old.local, 'why is the sea salty')).json();
       old.reels.stop();
       const finishing = old.server.finish(5000);
       release();   // written while the old copy waits for it, but it records nothing more
       assert.equal(await finishing, 0, 'nothing was cut short');
       assert.equal((await stateOf(fresh.local, id)).state, 'queued');
-      assert.deepEqual(await fresh.reels.resume(), { queued: 1, failed: 0 }, 'the new copy picks it up when it looks again');
+      gone();
+      assert.deepEqual(await handedOver, { queued: 1, failed: 0 }, 'the new copy picks it up once the old one has gone');
       await fresh.reels.idle();
       assert.equal((await stateOf(fresh.local, id)).state, 'ready');
     } finally {
       release();
       closeAll(copies);
     }
+  });
+
+  it('never records a reel twice: the old copy finishes the recording in hand, and the new copy leaves it to it', async () => {
+    const store = new DiskStore(join(tmp, `handover-${++stores}`));
+    let recorded = 0, release;
+    const held = new Promise((ok) => { release = ok; });
+    const record = async (dir) => { recorded++; await held; await fakeRecord(dir); };
+    const video = async (dir, out) => writeFileSync(out, 'an mp4');
+    const old = new Reels({ store, record, video });
+    const { id } = await old.create(tea);
+    while (!recorded) await new Promise((ok) => setImmediate(ok));
+    const fresh = new Reels({ store, record, video });
+    const { after, gone } = goneLater();
+    const handedOver = fresh.wake(after);   // the new copy wakes while the old one records
+    await new Promise((ok) => setTimeout(ok, 20));
+    const stopping = old.stop();   // told to stop, it finishes the job in hand
+    release();
+    await stopping;
+    assert.equal((await fresh.status(id)).state, 'ready');
+    assert.equal((await fresh.status(id)).video, 'queued', 'its video waits, as the old copy starts no more jobs');
+    gone();
+    assert.deepEqual(await handedOver, { queued: 1, failed: 0 }, 'only its video was left');
+    await fresh.idle();
+    assert.equal((await fresh.status(id)).video, 'ready');
+    assert.equal(recorded, 1, 'read once, not by both copies side by side');
   });
 
   it('picks up what a restart cut short only once, however often it looks, so nothing is recorded twice', async () => {
@@ -2151,12 +2216,25 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
     let recorded = 0, release;
     const held = new Promise((ok) => { release = ok; });
     const after = new Reels({ store, record: async (dir) => { recorded++; await held; await fakeRecord(dir); }, video: async () => {} });
-    assert.deepEqual(await after.resume(), { queued: 1, failed: 0 });
+    assert.deepEqual(await after.wake(Promise.resolve()), { queued: 1, failed: 0 });
     while (!recorded) await new Promise((ok) => setImmediate(ok));
     assert.deepEqual(await after.resume(), { queued: 0, failed: 0 }, 'it is being recorded here already');
+    after.enqueue(after.voiceJob(await after.status(id)));
+    assert.equal(after.queue.length, 0, 'nor is a job in hand queued again');
     release();
     await after.idle();
     assert.equal(recorded, 1);
     assert.equal((await after.status(id)).state, 'ready');
+  });
+
+  it('leaves what the copy before left to the next copy, if it is itself told to stop before it has looked', async () => {
+    const store = new DiskStore(join(tmp, `handover-${++stores}`));
+    const before = new Reels({ store, record: fakeRecord, video: async () => {} });
+    const { id } = await before.begin('Being written');
+    const after = new Reels({ store, record: fakeRecord, video: async () => {} });
+    const handedOver = after.wake();   // thirty seconds
+    await after.stop();
+    assert.equal(await handedOver, null, 'it stops waiting at once');
+    assert.equal((await after.status(id)).state, 'writing', 'and fails nothing it never looked at');
   });
 });

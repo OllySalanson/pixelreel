@@ -55,7 +55,7 @@ import { Hearing } from './hear.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, RateLimit, REFUSED_CHECKS } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
-import { NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
+import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
 import { createService } from './server.mjs';
 import { Money, moneySaid } from './money.mjs';
 import { measurementOf } from './site.mjs';
@@ -65,8 +65,6 @@ import { WarmVoice } from './voice.mjs';
 
 /** How long a stopping copy waits for the reels being written: Cloud Run gives it ten seconds after SIGTERM. */
 const STOP_WRITING_MS = 8_000;
-/** When a copy looks again for what the copy it replaced left: after that one's ten seconds are surely over. */
-const HANDOVER_MS = 30_000;
 
 const port = Number(process.env.PORT) || 8787;
 const baseUrl = process.env.PIXELREEL_URL || `http://localhost:${port}`;
@@ -214,7 +212,8 @@ if (doorSet && writer) {
 }
 const server = createService({ reels, baseUrl, log, limits, writer, door, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
-// What it does on waking that reads every reel in the store (picking up the jobs a restart cut short) comes after, while it answers, and so does the voice, loading all the while (voice.mjs).
+// What it does on waking that reads every reel in the store (picking up the jobs a restart cut short) comes later, and the
+// voice loads while it answers (voice.mjs).
 await tallied;
 const answering = performance.now();
 server.listen(port, () => log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}; answering ${(performance.now() / 1000).toFixed(1)} seconds after starting`));
@@ -222,16 +221,14 @@ if (bank) {
   const seed = bank.size;
   bank.ready().then(() => log(`the picture bank has ${bank.size} pictures${bank.size > seed ? `, ${bank.size - seed} of them drawn here and kept` : ''}`));
 }
-const resumed = await reels.resume().catch((err) => { log(`the jobs a restart cut short could not be picked up: ${err.message}`); return null; });
-// what the restart cut short, counted, so the log shows when one really did
+// what the copy before left, counted, so the log shows when a restart or a deploy really did cut something short
 const jobs = (n) => `${n} job${n === 1 ? '' : 's'}`;
 const cutShort = (r) => {
-  if (!r) return 'start-up work done, without picking up what a restart cut short';
-  if (!r.queued && !r.failed) return 'start-up work done; a restart cut nothing short';
+  if (!r.queued && !r.failed) return 'it cut nothing short';
   const lost = r.failed ? `${r.failed} reel${r.failed === 1 ? '' : 's'} being written could not be picked up and failed` : '';
-  return r.queued ? `picked up ${jobs(r.queued)} a restart cut short${lost ? `; ${lost}` : ''}` : lost;
+  return r.queued ? `picked up ${jobs(r.queued)} it cut short${lost ? `; ${lost}` : ''}` : lost;
 };
-log(`awake: ${cutShort(resumed)}, ${((performance.now() - answering) / 1000).toFixed(1)} seconds after answering`);
+log(`awake: ${((performance.now() - answering) / 1000).toFixed(1)} seconds after answering; what the copy before left is picked up ${HANDOVER_MS / 1000} seconds on, once it has gone`);
 
 // The things to try under the box on the home page are kept ready so that a press plays at once (saved.mjs). The service
 // never makes them itself, as each would be paid for with the website's Claude key: they are made on a Claude Code login
@@ -240,12 +237,12 @@ log(`awake: ${cutShort(resumed)}, ${((performance.now() - answering) / 1000).toF
 // saved reels that are faulty are taken away, and no others (Saved.review, older.mjs).
 if (writer && process.env.PIXELREEL_READY === '1') server.review();
 
-// A rollout wakes this copy before the one it replaces is told to stop, and that one has ten seconds to go (Cloud Run): what
-// it leaves, a reel written as it stopped but not recorded, or one being recorded, is picked up once it has gone.
-setTimeout(() => {
-  reels.resume().then((again) => { if (again.queued || again.failed) log(`after the copy before stopped: ${cutShort(again)}`); },
-    (err) => log(`after the copy before stopped, what it left could not be picked up: ${err.stack ?? err}`));
-}, HANDOVER_MS).unref();
+// A deploy wakes this copy before the one it replaces is told to stop, and that one goes on writing and recording until it
+// has (ten seconds on Cloud Run): what it leaves, a reel written as it stopped but not recorded, or one cut short, is picked
+// up once it has gone (Reels.wake). Picked up at once, a reel it was writing failed under it, and one it was recording was
+// recorded twice (bug hunt, 18 Dec 2026).
+reels.wake().then((again) => { if (again) log(`after the copy before stopped: ${cutShort(again)}`); },
+  (err) => log(`after the copy before stopped, what it left could not be picked up: ${err.stack ?? err}`));
 
 const stop = () => {
   log('stopping: finishing the job in hand first');

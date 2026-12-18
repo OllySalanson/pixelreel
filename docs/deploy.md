@@ -22,13 +22,18 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   that matches. If it does not, fix the setting: with it too low everyone looks like one
   caller and shares one allowance.
 - `GET /health` answers `ok` once it is up. It is up within a second or so of starting: the
-  voice loads (a few seconds) and the jobs a restart cut short are picked up while it
-  already answers, and the log's `answering ... seconds after starting` line says how soon.
+  voice loads (a few seconds) while it already answers, and the log's `answering ... seconds
+  after starting` line says how soon.
 - A deploy wakes the new copy before the old one is told to stop (SIGTERM, then ten seconds on
-  Cloud Run), so the new copy looks again 30 seconds after it wakes and picks up what the old one
-  left (`after the copy before stopped:` in the log). The old copy starts no more jobs and waits up
+  Cloud Run), and the old one goes on writing and recording until then. So the new copy leaves
+  every reel the store says is being written, recorded or drawn to it, and picks up what it left
+  30 seconds after waking, once it has surely gone (`Reels.wake`, `HANDOVER_MS`;
+  `after the copy before stopped:` in the log). Picked up at once, a reel the old copy was still
+  writing failed under it, its visitor's go kept, and one it was recording was recorded twice
+  (bug hunt, 18 Dec 2026). The old copy starts no more jobs, finishes the one in hand, and waits up
   to 8 seconds for the reels being written; any still not written fail, with their visitors told
-  to make them again and given their go back (`stopping: ... still being written failed`).
+  to make them again and given their go back (`stopping: ... still being written failed`). After a
+  crash, with no old copy, what it was making waits those 30 seconds too.
 - `PIXELREEL_LISTED=1` lets search engines list the website, for once Pixel Reel is open to
   everyone. Until then leave it off: every page asks them to keep out, which also keeps
   their robots from waking a sleeping copy.
@@ -159,10 +164,24 @@ When something goes wrong:
   `gcloud builds describe <id> --region europe-west1 --format="value(results.images[0].name,results.images[0].digest)"`,
   then `gcloud run deploy pixelreel --image <name>@<digest> --region europe-west1 --project pixelreel-515501 --quiet`
   and `npm run live-check -- --commit <sha>`. That keeps every setting too.
-- **The live check fails**: the earlier revision is still there. To put it back,
-  `gcloud run revisions list --service pixelreel --region europe-west1 --limit 3`, then
-  `gcloud run services update-traffic pixelreel --to-revisions <earlier revision>=100 --region europe-west1`
-  (and `--to-latest` once fixed and deployed again).
+- **The live check fails**: the earlier revision is still there, and the deploy names it. Put it
+  back with `npm run rollback -- <earlier revision>` (`scripts/rollback.mjs`; `npm run rollback`
+  alone lists the latest revisions, the one serving and those too old). A deploy after a rollback
+  gets no traffic until `npm run rollback -- --latest` sends it there, so put main right, deploy,
+  then run that. Never send traffic to a revision with `gcloud run services update-traffic` by hand.
+- **The oldest revision it is safe to roll back to is `pixelreel-00168-lq8`** (18 Dec 2026, commit
+  46541e88). Every revision before it was built before pull 678, and as it starts it deletes every
+  kept reel of a typed question made since (`saved: ... were taken away` in its log), so they are
+  written and paid for again. `npm run rollback` refuses those (`TOO_OLD` in `scripts/rollback.mjs`,
+  where a later change of the same kind adds its own line) unless given `--force`. If an older
+  build has run on the store all the same, roll forward first, then bring back what it deleted:
+  the bucket keeps a deleted file for 7 days (soft delete).
+  `gcloud storage ls --soft-deleted -r -l gs://pixelreel-515501-reels/saved/` lists each, with when
+  it was made and its generation (`#...`), and `gcloud storage restore gs://pixelreel-515501-reels/saved/<file>#<generation>`
+  brings one back: restore only the newest copy of each file that is no longer there, never an
+  older copy of one still there, which was replaced on purpose. The deploy's backup holds the notes only: `saved/` is 69 MB (26 reels on 18 Dec
+  2026) and would be copied at every deploy, about a dozen a day, and never pruned, so it is left
+  to the soft delete.
 - The Windows gcloud resets the folder it is run from, and each call takes about a minute.
 
 Never deploy with `gcloud run deploy` on its own, and never change a setting with
