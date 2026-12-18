@@ -723,6 +723,9 @@ export class HandOver extends Error {
 /** How long a visitor may wait for another writer's first whole scene before Claude writes the reel instead, in ms. */
 export const FIRST_SCENE_MS = 12_000;
 
+/** And how long for each whole scene after that, from the one before, before Claude writes the reel instead, in ms: a writer whose host stops sending part of the way through, the connection held open (healthy, Muse Ember's scenes came 1 to 3.3 s apart in 146 reels). */
+export const SCENE_GAP_MS = 15_000;
+
 /** And how long once something is being looked up for it, from then: the search, reading the pages found, and the first scene, in ms. */
 export const LOOKED_UP_MS = 20_000;
 
@@ -756,7 +759,7 @@ export function otherMay(source, { reads = false, files = false } = {}) {
 /**
  * Two writers as one (createWriter's, both): `other`, a cheaper one through OpenRouter, writes every reel it may (otherMay),
  * and Claude (`claude`) every other, and any the other gives up on: a failure of any kind, a reel still wrong once mended
- * (writeChecked), a page or a PDF that could not be read here (PageError, PdfError), a question about now it cannot have looked up (HandOver, LookupError), and no first whole scene within `firstWithin` ms (FIRST_SCENE_MS), or `lookedUpWithin` from when the looking up began (LOOKED_UP_MS).
+ * (writeChecked), a page or a PDF that could not be read here (PageError, PdfError), a question about now it cannot have looked up (HandOver, LookupError), no first whole scene within `firstWithin` ms (FIRST_SCENE_MS), or `lookedUpWithin` from when the looking up began (LOOKED_UP_MS), and no next whole scene within `gapWithin` ms of the one before (SCENE_GAP_MS).
  * Called as a writer it is Claude; `writers(source)` is the writers to try for `source`, in turn, for writeChecked. After
  * OpenRouter turns the key itself away, Claude writes everything for REST_MS. After the Claude API turns the service itself
  * away (no credit left, its key refused: the TryError createWriter marks `paused`), Claude is away for `awayFor` ms (AWAY_MS):
@@ -764,7 +767,7 @@ export function otherMay(source, { reads = false, files = false } = {}) {
  * nothing, so the box is paused for everyone (Pause, server.mjs) only while the other cannot write either (logs hunt F1,
  * 18 Dec 2026). `made` is both writers' (saved.mjs).
  */
-export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, lookedUpWithin = LOOKED_UP_MS, awayFor = AWAY_MS, log = () => {}, now = () => Date.now() }) {
+export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, gapWithin = SCENE_GAP_MS, lookedUpWithin = LOOKED_UP_MS, awayFor = AWAY_MS, log = () => {}, now = () => Date.now() }) {
   let restUntil = 0, awayUntil = 0;
   /**
    * What fails a reel only Claude could write while Claude is away: that reel's alone, costing the visitor nothing, and no
@@ -780,11 +783,16 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, look
   };
   const timed = async (source, opts = {}) => {
     const stop = new AbortController();
-    const within = (ms) => setTimeout(() => stop.abort(new HandOver(`no first scene in ${ms / 1000} s`)), ms);
-    let timer = within(firstWithin);
+    const within = (ms, what = 'first scene') => setTimeout(() => stop.abort(new HandOver(`no ${what} in ${ms / 1000} s`)), ms);
+    let timer = within(firstWithin), whole = 0;
     const onLookUp = () => { clearTimeout(timer); timer = within(lookedUpWithin); };
     const onProgress = (so) => {
-      if (so.done.length) clearTimeout(timer);
+      // each whole scene starts the wait for the next afresh: one that never comes hands the reel on, as a first scene that never comes does
+      if (so.done.length !== whole) {
+        whole = so.done.length;
+        clearTimeout(timer);
+        timer = within(gapWithin, 'new scene');
+      }
       opts.onProgress?.(so);
     };
     try {
