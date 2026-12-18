@@ -265,6 +265,20 @@ describe('a reel whose facts are checked', () => {
     assert.deepEqual(said, [LINES[0], LINES[1], SUN, LINES[3]]);
   });
 
+  it('is never asked of a draft the checks send back to its writer: only the one that will be read is checked', async () => {
+    const said = [], asked = [];
+    const reels = new Reels({ store: freshStore(), record: readingRecord(said), video, facts: async (...given) => { asked.push(given); return findsThree()(); }, videoAfterVoice: false });
+    const begun = await reels.begin('Why is the sea salty'), slipped = salty();
+    slipped.scenes[1] = { ...slipped.scenes[1], picture: { type: 'no such picture' } };
+    await assert.rejects(reels.write(begun.id, slipped, { asked: 'Why is the sea salty?' }), (err) => err instanceof ReelError && /^scene 2: picture/.test(err.problems.join('\n')));
+    await new Promise((ok) => setImmediate(ok));
+    assert.equal(asked.length, 0, 'the draft sent back cost no check');
+    await reels.write(begun.id, salty(), { asked: 'Why is the sea salty?' });
+    await reels.idle();
+    assert.equal(asked.length, 1, 'only the one put right is checked');
+    assert.deepEqual(said, [LINES[0], LINES[1], SUN, LINES[3]], 'and what it found is still put right before its line is read');
+  });
+
   it('notes in the day book what the check did and cost', async () => {
     const reels = new Reels({ store: freshStore(), record: readingRecord([]), video, facts: findsThree(), videoAfterVoice: false });
     const id = await written(reels);

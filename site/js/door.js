@@ -110,7 +110,8 @@ export async function throughDoor(send, { check = null, kept = false } = {}) {
     }
   };
   if (!check) return ask({});
-  const first = await ask(kept ? {} : await token(false));
+  // an empty check for a thing kept ready, never none: a request with none is from a page opened while the door was off (Door.admit)
+  const first = await ask(kept ? { 'x-reel-check': '' } : await token(false));
   if (!(first.res.status === 403 && first.answer.check)) return first;
   return ask(await token(true));
 }

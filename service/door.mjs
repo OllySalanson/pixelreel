@@ -17,7 +17,7 @@ import { HOLD } from './money.mjs';
 import { createRobotCheck } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
-import { FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+import { FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 /** The cookie that lists the new reels a device made without an account, in the allowance's day or month. */
 export const MADE_COOKIE = 'pixelreel_made';
@@ -187,6 +187,10 @@ export class Door {
   async admit(req, { caller, button = false, hold = HOLD.website }) {
     const refuse = (status, body) => ({ refused: { status, body } });
     if (!button) {
+      // A page that has the robot check always says so (throughDoor in site/js/door.js), with an empty one for a thing to try. One
+      // that says nothing was opened while the door was off: a tab left open as the door was switched on, or an app a phone kept.
+      // Told to try again, its visitor would fail at every press (bug hunt, 18 Dec 2026), so it is asked to reload, as an old page is.
+      if (req.headers['x-reel-check'] === undefined) return refuse(409, { error: RELOAD_SAYS });
       const checked = await this.robot(req.headers['x-reel-check'], { address: caller, action: 'make' });
       if (!checked.ok) return refuse(403, { error: checked.why === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, check: true });
     }

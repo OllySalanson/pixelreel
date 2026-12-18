@@ -24,6 +24,11 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
 - `GET /health` answers `ok` once it is up. It is up within a second or so of starting: the
   voice loads (a few seconds) and the jobs a restart cut short are picked up while it
   already answers, and the log's `answering ... seconds after starting` line says how soon.
+- A deploy wakes the new copy before the old one is told to stop (SIGTERM, then ten seconds on
+  Cloud Run), so the new copy looks again 30 seconds after it wakes and picks up what the old one
+  left (`after the copy before stopped:` in the log). The old copy starts no more jobs and waits up
+  to 8 seconds for the reels being written; any still not written fail, with their visitors told
+  to make them again and given their go back (`stopping: ... still being written failed`).
 - `PIXELREEL_LISTED=1` lets search engines list the website, for once Pixel Reel is open to
   everyone. Until then leave it off: every page asks them to keep out, which also keeps
   their robots from waking a sleeping copy.

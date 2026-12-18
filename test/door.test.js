@@ -16,7 +16,8 @@ import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot
 import { createService } from '../service/server.mjs';
 import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, throughDoor } from '../site/js/door.js';
+import { RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -471,6 +472,26 @@ describe('the website with the front door on', () => {
   });
 });
 
+describe('a page asking through the front door', () => {
+  const check = { token: async ({ fresh }) => (fresh ? 'fresh' : 'kept') };
+  const sent = [];
+  const send = (answers) => async (headers) => { sent.push(headers); return Response.json(...answers.shift()); };
+
+  it('always says it has the robot check, even for a thing to try that needs no token, so it is never taken for a page from before the door', async () => {
+    sent.length = 0;
+    await throughDoor(send([[{ id: 'a' }]]), { check, kept: true });
+    assert.deepEqual(sent, [{ 'x-reel-check': '' }]);
+    await throughDoor(send([[{ error: ROBOT_SAYS.check, check: true }, { status: 403 }], [{ id: 'b' }]]), { check, kept: true });
+    assert.deepEqual(sent.slice(1), [{ 'x-reel-check': '' }, { 'x-reel-check': 'fresh' }], 'turned away for want of one, it asks again with a token');
+  });
+
+  it('sends no check at all where the door was off when the page was opened', async () => {
+    sent.length = 0;
+    await throughDoor(send([[{ id: 'a' }]]), { check: null });
+    assert.deepEqual(sent, [{}]);
+  });
+});
+
 describe('a new reel through the front door', () => {
   const BASE = 'https://reels.example', BUTTON = 'abcdefghijklmnopabcdefghijklmnop';
   const now = DAY;
@@ -511,8 +532,15 @@ describe('a new reel through the front door', () => {
   const cookieOf = (res, name) => res.headers.getSetCookie().find((line) => line.startsWith(`${name}=`))?.split(';')[0] ?? null;
   const written = async () => { await server.written(); await reels.idle(); };
 
+  it('asks a page opened before the door was on to reload, as it has no robot check to send, rather than to try again', async () => {
+    const res = await ask();   // a tab left open while the door was off says where its visitor is, and has no x-reel-check at all
+    assert.equal(res.status, 409);
+    assert.deepEqual(await res.json(), { error: RELOAD_SAYS });
+    assert.ok(!logged.some((line) => line.startsWith('try:')), 'nothing was asked of the writer');
+  });
+
   it('is not begun without a robot check that passes, and nothing is spent', async () => {
-    for (const headers of [{}, { 'x-reel-check': 'forged' }, { 'x-reel-check': 'x'.repeat(3000) }]) {
+    for (const headers of [{ 'x-reel-check': '' }, { 'x-reel-check': 'forged' }, { 'x-reel-check': 'x'.repeat(3000) }]) {
       const res = await ask(headers);
       assert.equal(res.status, 403);
       assert.deepEqual(await res.json(), { error: ROBOT_SAYS.check, check: true });

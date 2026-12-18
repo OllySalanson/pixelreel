@@ -2017,3 +2017,89 @@ describe('make it right here, over HTTP', () => {
     assert.equal(limits.tries.made(), 2, 'but the day counts both, as Claude was paid to write them');
   });
 });
+
+describe('a deploy, as the copy that was running hands over to the next', () => {
+  // Cloud Run starts the new copy, which picks up what a restart cut short (Reels.resume) as it wakes, and only then tells the
+  // old one to stop: the old copy's reels were never picked up, and one being written said "Writing it" for ever (bug hunt, 18 Dec 2026)
+  const baseUrl = 'https://reels.example';
+  let stores = 0;
+  const twoCopies = async (writer) => {
+    const store = new DiskStore(join(tmp, `handover-${++stores}`));
+    const limits = { tries: new RateLimit({ perHour: 1, perDay: 1000 }) };
+    const copies = [0, 1].map(() => {
+      const reels = new Reels({ store, record: fakeRecord, video: async () => {} });
+      return { reels, server: createService({ reels, baseUrl, limits, writer, log: () => {} }) };
+    });
+    await Promise.all(copies.map(({ server }) => new Promise((ok) => server.listen(0, '127.0.0.1', ok))));
+    for (const copy of copies) copy.local = `http://127.0.0.1:${copy.server.address().port}`;
+    return copies;
+  };
+  const closeAll = (copies) => { for (const { server } of copies) { server.close(); server.closeAllConnections(); } };
+  const ask = (local, about) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: baseUrl, 'x-reel-place': 'anywhere' }, body: JSON.stringify({ about }) });
+  const stateOf = async (local, id) => (await (await fetch(`${local}/r/${id}/play.json`)).json());
+
+  it('never leaves a reel being written for ever: the copy told to stop waits a moment for it, then fails it, and gives its visitor their go back', async () => {
+    let release;
+    const held = new Promise((ok) => { release = ok; });
+    const copies = await twoCopies(async () => { await held; return tea; });
+    const [old, fresh] = copies;
+    try {
+      await fresh.reels.resume();   // the new copy is awake first
+      const { id } = await (await ask(old.local, 'how do submarines dive')).json();
+      // the old copy is told to stop (main.mjs): it starts no more jobs, and waits a moment for what is being written
+      old.reels.stop();
+      assert.equal(await old.server.finish(50), 1, 'one reel was still being written');
+      const play = await stateOf(fresh.local, id);
+      assert.equal(play.state, 'failed', 'the visitor, now on the new copy, is told at once');
+      assert.match(play.error, /restarted while it was being written\. Make it again\./);
+      release();
+      await old.server.written();
+      assert.equal((await fresh.reels.status(id)).state, 'failed', 'and a write that ends after is not taken');
+      assert.equal((await ask(fresh.local, 'how do submarines dive')).status, 200, 'their go this hour was given back');
+      await fresh.server.written();
+      await fresh.reels.idle();
+    } finally {
+      release();
+      closeAll(copies);
+    }
+  });
+
+  it('picks up, once the old copy has gone, a reel it wrote as it stopped but never recorded', async () => {
+    let release;
+    const held = new Promise((ok) => { release = ok; });
+    const copies = await twoCopies(async () => { await held; return tea; });
+    const [old, fresh] = copies;
+    try {
+      assert.deepEqual(await fresh.reels.resume(), { queued: 0, failed: 0 }, 'awake before the old copy is told to stop');
+      const { id } = await (await ask(old.local, 'why is the sea salty')).json();
+      old.reels.stop();
+      const finishing = old.server.finish(5000);
+      release();   // written while the old copy waits for it, but it records nothing more
+      assert.equal(await finishing, 0, 'nothing was cut short');
+      assert.equal((await stateOf(fresh.local, id)).state, 'queued');
+      assert.deepEqual(await fresh.reels.resume(), { queued: 1, failed: 0 }, 'the new copy picks it up when it looks again');
+      await fresh.reels.idle();
+      assert.equal((await stateOf(fresh.local, id)).state, 'ready');
+    } finally {
+      release();
+      closeAll(copies);
+    }
+  });
+
+  it('picks up what a restart cut short only once, however often it looks, so nothing is recorded twice', async () => {
+    const store = new DiskStore(join(tmp, `handover-${++stores}`));
+    const before = new Reels({ store, record: () => new Promise(() => {}), video: async () => {} });
+    const { id } = await before.create(tea);   // its recording never finishes: the copy stopped
+    while ((await before.status(id)).state !== 'recording') await new Promise((ok) => setImmediate(ok));
+    let recorded = 0, release;
+    const held = new Promise((ok) => { release = ok; });
+    const after = new Reels({ store, record: async (dir) => { recorded++; await held; await fakeRecord(dir); }, video: async () => {} });
+    assert.deepEqual(await after.resume(), { queued: 1, failed: 0 });
+    while (!recorded) await new Promise((ok) => setImmediate(ok));
+    assert.deepEqual(await after.resume(), { queued: 0, failed: 0 }, 'it is being recorded here already');
+    release();
+    await after.idle();
+    assert.equal(recorded, 1);
+    assert.equal((await after.status(id)).state, 'ready');
+  });
+});
