@@ -532,6 +532,38 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.match(said.at(-1), /of speech\. Speechify billed 32 characters\.$/);
   });
 
+  it('has a kept reel read afresh take its turns with the reels being made, so neither gives up in a rush', async () => {
+    // as the service records them (recordWith): two visitors' reels and a kept one read afresh (spare), side by side,
+    // against a Speechify that turns away any line asked for while two others are in flight
+    let inFlight = 0, refusals = 0;
+    const speech = speechify(), key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch = globalThis.fetch;
+    process.env.PIXELREEL_SPEECHIFY_KEY = 'k3y';
+    globalThis.fetch = async (...asked) => {
+      if (inFlight >= 2) {
+        refusals++;
+        return new Response(JSON.stringify({ error: { code: 'concurrency_limit_reached' } }), { status: 429, headers: { 'retry-after': '1' } });
+      }
+      inFlight++;
+      try {
+        await new Promise((ok) => { setTimeout(ok, 5); });
+        return await speech(...asked);
+      } finally {
+        inFlight--;
+      }
+    };
+    let recorded;
+    try {
+      const imogen = { engine: 'speechify', voice: 'imogen_32' };
+      recorded = await Promise.all([['turns-a', {}], ['turns-b', {}], ['turns-kept', { spare: true }]]
+        .map(([name, more]) => recordWith()(reelIn(name), () => {}, () => {}, { voice: imogen, ...more })));
+    } finally {
+      globalThis.fetch = fetch;
+      if (key === undefined) delete process.env.PIXELREEL_SPEECHIFY_KEY; else process.env.PIXELREEL_SPEECHIFY_KEY = key;
+    }
+    assert.deepEqual(recorded, [{ characters: 32 }, { characters: 32 }, { characters: 32 }], 'all three in Imogen\'s voice: none to Peter, none given unread');
+    assert.equal(refusals, 0);
+  });
+
   it('has Peter read every line when Speechify cannot, so a reel is never silent', async () => {
     const reel = reelIn('fallback'), said = [], key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch = globalThis.fetch;
     // Peter, as Pocket TTS reads: a tone for each line; Speechify turns the reel away after its first line
