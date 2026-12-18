@@ -2069,7 +2069,9 @@ the pot, read again every 30 seconds, and what could not be added is added once 
 the visitor to try again in a moment.
 
 The privacy page says what is new (Cloudflare, Google, Resend, the accounts, the counting on the device) only while it
-is on (`privacyDoor` in `service/site.mjs`). The words are labels and buttons only, and none of them differs between
+is on (`privacyDoor` in `service/site.mjs`), and no page or reel says there are no accounts, or nothing to sign up for
+where somebody may be asked to (`doorWords`, and `doorReel`, which plays a copy of each such reel, `reels/*-door`), nor
+that it keeps no cookies or loads nothing from anywhere else (`quietOf`). The words are labels and buttons only, and none of them differs between
 British and American spelling, but for one line in the account panel (`account-says`, `site/js/door.js`): opened by
 the box, it says why and what a free account gives ("Sign in to make more: 5 new reels a month, free.", the number
 always `PIXELREEL_REELS_PLAN_FREE` as set, `Door.page`), as on a phone the panel covers the box's own line; signed in,
