@@ -9,7 +9,7 @@ import { after, describe, it } from 'node:test';
 import { checkReel } from '../scripts/check-reel.mjs';
 import { parseScript, plainWords, reelSource } from '../scripts/from-script.mjs';
 import { createReel, readScript, titleFromName } from '../scripts/new-reel.mjs';
-import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, reelDir, speak, SPEECHIFY_LANGUAGE, SPEECHIFY_SPEECH, SpeechifyError, speakSpeechify } from '../scripts/voices.mjs';
+import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, reelDir, speak, SPEECHIFY_LANGUAGE, SPEECHIFY_SPEECH, SpeechifyError, SpeechifyTurns, speakSpeechify } from '../scripts/voices.mjs';
 import { NARRATORS, recordWith } from '../service/reels.mjs';
 import { normalizeReel } from '../src/reel.js';
 
@@ -451,16 +451,68 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     const waited = [], done = [], line = () => [{ text: 'Hello there.', wav: join(dir, 'again.wav') }];
     let turned = 2;
     const full = (after) => new Response(JSON.stringify({ error: { code: 'rate_limited' } }), { status: 429, headers: after ? { 'retry-after': after } : {} });
-    const speech = speechify(), options = { key: 'k3y', sleep: async (ms) => { waited.push(ms); } };
-    await speakSpeechify(line(), ENGINES.speechify, (wav) => done.push(wav), { ...options, fetch: async (...asked) => (turned-- > 0 ? full('2') : speech(...asked)) });
-    assert.deepEqual([waited, done.length], [[2000, 2000], 1]);
-    // but not for ever, nor for a long time, nor where it does not say when to ask again
+    // turns on a clock of their own, which moves as they wait
+    const turns = () => { let clock = 0; return new SpeechifyTurns({ now: () => clock, sleep: async (ms) => { waited.push(ms); clock += ms; } }); };
+    const spread = [0, 1, 0.5], speech = speechify(), options = { key: 'k3y', random: () => spread.shift() ?? 0.5 };
+    await speakSpeechify(line(), ENGINES.speechify, (wav) => done.push(wav), { ...options, turns: turns(), fetch: async (...asked) => (turned-- > 0 ? full('2') : speech(...asked)) });
+    assert.deepEqual([waited, done.length], [[2000, 3500], 1], 'as long as it says, and up to a second and a half more at random, so readers turned away together do not ask again together');
+    // but not for ever (20 seconds in all), nor for a long time, nor where it does not say when to ask again
     const refused = (err) => err instanceof SpeechifyError && err.message === 'Speechify said 429 (rate_limited)';
-    for (const [after, waits] of [['1', 5], ['3600', 0], [null, 0]]) {
+    for (const [after, waits] of [['1', 11], ['3600', 0], [null, 0]]) {
       waited.length = 0;
-      await assert.rejects(speakSpeechify(line(), ENGINES.speechify, () => {}, { ...options, fetch: async () => full(after) }), refused);
+      await assert.rejects(speakSpeechify(line(), ENGINES.speechify, () => {}, { ...options, turns: turns(), fetch: async () => full(after) }), refused);
       assert.equal(waited.length, waits);
     }
+  });
+
+  it('reads three reels side by side all in Speechify\'s voice, though it turns away a third ask while two are in flight', async () => {
+    // Speechify's limits are for the whole account: a stand-in that refuses (429, Retry-After 1) any ask arriving while
+    // two others are in flight, and takes a moment over each line
+    let inFlight = 0, refusals = 0;
+    const speech = speechify();
+    const fetch = async (...asked) => {
+      if (inFlight >= 2) {
+        refusals++;
+        return new Response(JSON.stringify({ error: { code: 'concurrency_limit_reached' } }), { status: 429, headers: { 'retry-after': '1' } });
+      }
+      inFlight++;
+      try {
+        await new Promise((ok) => { setTimeout(ok, 5); });
+        return await speech(...asked);
+      } finally {
+        inFlight--;
+      }
+    };
+    // each reel read as the service reads it, with nothing shared but this program
+    const reader = (r) => speakSpeechify(Array.from({ length: 8 }, (_, i) => ({ text: `Line ${i} of reel ${r}.`, wav: join(dir, `side-${r}-${i}.wav`) })), ENGINES.speechify,
+      () => {}, { key: 'k3y', fetch });
+    const read = await Promise.allSettled([1, 2, 3].map(reader));
+    assert.deepEqual(read.map((r) => r.status === 'fulfilled' || r.reason.message), [true, true, true], 'every visitor hears the voice they chose');
+    assert.equal(refusals, 0, 'no more is asked at once than Speechify takes');
+  });
+
+  it('reads three reels side by side all in Speechify\'s voice at its plan\'s rate, ten lines at once and then one a second', async () => {
+    // Speechify as measured on 18 Dec 2026: ten lines at once, then one more for each second, saying in each answer
+    // how many more it will take now, and turning away (429, Retry-After 1) a line it has no room for
+    let clock = 0, room = 10, filled = 0, refusals = 0;
+    const speech = speechify();
+    const fetch = async (...asked) => {
+      const more = Math.floor((clock - filled) / 1000);
+      [room, filled] = [Math.min(10, room + more), filled + more * 1000];
+      if (room === 0) {
+        refusals++;
+        return new Response(JSON.stringify({ error: { code: 'rate_limited' } }), { status: 429, headers: { 'retry-after': '1', 'ratelimit-remaining': '0' } });
+      }
+      room--;
+      const answer = await speech(...asked);
+      return new Response(answer.body, { headers: { 'content-type': 'application/json', 'ratelimit-remaining': String(room) } });
+    };
+    const turns = new SpeechifyTurns({ now: () => clock, sleep: async (ms) => { clock += ms; } });
+    const reader = (r) => speakSpeechify(Array.from({ length: 8 }, (_, i) => ({ text: `Line ${i} of reel ${r}.`, wav: join(dir, `rate-${r}-${i}.wav`) })), ENGINES.speechify,
+      () => {}, { key: 'k3y', fetch, turns, random: () => 0.5 });
+    const read = await Promise.allSettled([1, 2, 3].map(reader));
+    assert.deepEqual(read.map((r) => r.status === 'fulfilled' || r.reason.message), [true, true, true], 'every visitor hears the voice they chose');
+    assert.deepEqual([refusals, clock], [0, 14_000], 'the 14 lines past the first ten go one a second, none turned away');
   });
 
   it('records a reel in Imogen\'s voice, keeping how many letters it billed in the log', async () => {
@@ -478,6 +530,38 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.deepEqual([m.engine, m.voice, m.model], ['speechify', 'imogen_32', 'simba-3.5']);
     assert.deepEqual(m.clips.map((c) => [c.text, c.seconds]), [['Hello there.', 0.6], ['Twenty characters!!!', 1]]);
     assert.match(said.at(-1), /of speech\. Speechify billed 32 characters\.$/);
+  });
+
+  it('has a kept reel read afresh take its turns with the reels being made, so neither gives up in a rush', async () => {
+    // as the service records them (recordWith): two visitors' reels and a kept one read afresh (spare), side by side,
+    // against a Speechify that turns away any line asked for while two others are in flight
+    let inFlight = 0, refusals = 0;
+    const speech = speechify(), key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch = globalThis.fetch;
+    process.env.PIXELREEL_SPEECHIFY_KEY = 'k3y';
+    globalThis.fetch = async (...asked) => {
+      if (inFlight >= 2) {
+        refusals++;
+        return new Response(JSON.stringify({ error: { code: 'concurrency_limit_reached' } }), { status: 429, headers: { 'retry-after': '1' } });
+      }
+      inFlight++;
+      try {
+        await new Promise((ok) => { setTimeout(ok, 5); });
+        return await speech(...asked);
+      } finally {
+        inFlight--;
+      }
+    };
+    let recorded;
+    try {
+      const imogen = { engine: 'speechify', voice: 'imogen_32' };
+      recorded = await Promise.all([['turns-a', {}], ['turns-b', {}], ['turns-kept', { spare: true }]]
+        .map(([name, more]) => recordWith()(reelIn(name), () => {}, () => {}, { voice: imogen, ...more })));
+    } finally {
+      globalThis.fetch = fetch;
+      if (key === undefined) delete process.env.PIXELREEL_SPEECHIFY_KEY; else process.env.PIXELREEL_SPEECHIFY_KEY = key;
+    }
+    assert.deepEqual(recorded, [{ characters: 32 }, { characters: 32 }, { characters: 32 }], 'all three in Imogen\'s voice: none to Peter, none given unread');
+    assert.equal(refusals, 0);
   });
 
   it('has Peter read every line when Speechify cannot, so a reel is never silent', async () => {

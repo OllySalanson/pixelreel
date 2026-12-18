@@ -223,20 +223,82 @@ export const SPEECHIFY_LANGUAGE = {
 
 /** How long one line may take Speechify, in ms, before it is given up on: it takes about a second. */
 const SPEECHIFY_PATIENCE = 30_000;
-/** How many times one line is asked for again when Speechify says too much was asked at once (429), and the longest it is waited for each time, in ms, where it says. */
-const SPEECHIFY_AGAIN = 5, SPEECHIFY_WAIT = 10_000;
+/**
+ * When Speechify says too much was asked of it at once (429): the longest it may say to wait, in ms, for the line to be
+ * asked for again (longer is its allowance, not the moment); the most a line waits so in all before it is given up on; and
+ * the most that is added to each wait at random, so readers turned away together do not ask again together.
+ */
+const SPEECHIFY_WAIT = 10_000, SPEECHIFY_WAITING = 20_000, SPEECHIFY_SPREAD = 1_500;
+
+/** How many lines are asked of Speechify at once, and how far apart, in ms, once it has said it will take no more for now: its plan's rate. */
+export const SPEECHIFY_AT_ONCE = 2, SPEECHIFY_GAP = 1_000;
+
+/**
+ * Turns at Speechify for every reel read by one program, as its limits are for the whole account: measured 18 Dec 2026,
+ * it takes 10 lines at once and then one a second (its answers' ratelimit-remaining says how many more it will take now),
+ * and three reels read side by side, each asking as soon as it could, were turned away again and again until about 1
+ * reel in 12 gave up and went to Peter. So no more than `atOnce` lines are asked for at once, in the order asked, and once
+ * Speechify says it has no more room (an answer's ratelimit-remaining of none, or a 429), they go one `gap` apart, or
+ * after as long as a 429 said, until it says there is room again.
+ */
+export class SpeechifyTurns {
+  constructor({ atOnce = SPEECHIFY_AT_ONCE, gap = SPEECHIFY_GAP, now = Date.now, sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
+    Object.assign(this, { atOnce, gap, now, sleep });
+    this.asking = 0;          // lines asked for and not yet answered, or waiting for their moment
+    this.waiting = [];        // lines waiting for one of those to be answered, in the order asked
+    this.out = 0;             // lines asked for and not yet answered
+    this.room = Infinity;     // how many more Speechify will take now, as its last answer said, less those asked for since
+    this.next = 0;            // with no room, when the next line may be asked for
+  }
+
+  /**
+   * Resolves once a line may be asked for, with what to call once its answer is in: done(headers) with the answer's
+   * headers, or done(null, wait) with how long, in ms, a 429 said to wait.
+   */
+  async turn() {
+    if (this.asking < this.atOnce) this.asking++;
+    else await new Promise((ok) => { this.waiting.push(ok); });   // handed its turn by the line before
+    if (this.room <= 0) {
+      const at = Math.max(this.now(), this.next);
+      this.next = at + this.gap;
+      if (at > this.now()) await this.sleep(at - this.now());
+    }
+    this.room--;
+    this.out++;
+    let over = false;
+    return (headers, wait = 0) => {
+      if (over) return;
+      over = true;
+      this.out--;
+      const left = headers?.get?.('ratelimit-remaining');
+      if (wait) [this.room, this.next] = [0, Math.max(this.next, this.now() + wait)];
+      // what it says it will take, less the lines on their way to it, which it may not have counted yet
+      else if (headers) this.room = left == null || !Number.isFinite(Number(left)) ? Infinity : Number(left) - this.out;
+      if (this.room <= 0 && !wait) this.next = Math.max(this.next, this.now() + this.gap);
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.asking--;
+    };
+  }
+}
+
+/** The turns every reel read by this program takes (speakSpeechify). */
+const SPEECHIFY_TURNS = new SpeechifyTurns();
 
 /**
  * Has Speechify read `lines` ([{ text, wav }]) one after another, writing each as a WAV file where
  * it says, and calling onDone(wav, seconds, { characters }) as each is written: `characters` is what
- * Speechify counted to bill for it. The key is PIXELREEL_SPEECHIFY_KEY. Told that too much was asked of it at
- * once (its limits are for a whole account, and several reels are read side by side), it waits as long as it is told and
- * asks again, as a rush is no reason for somebody else's voice. Throws a SpeechifyError if a line cannot be read, having
- * told onDone of the lines before it.
+ * Speechify counted to bill for it. The key is PIXELREEL_SPEECHIFY_KEY. Its limits are for a whole account, and several
+ * reels are read side by side, so each line waits its turn (SpeechifyTurns); told that too much was asked of it at once
+ * all the same (by another program on the same account, say), it waits as long as it is told and a little more, at random,
+ * and asks again, as a rush is no reason for somebody else's voice. Throws a SpeechifyError if a line cannot be read,
+ * having told onDone of the lines before it.
  */
-export async function speakSpeechify(lines, { voice, model }, onDone, { key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch: get = globalThis.fetch, patience = SPEECHIFY_PATIENCE, sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
+export async function speakSpeechify(lines, { voice, model }, onDone, { key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch: get = globalThis.fetch, patience = SPEECHIFY_PATIENCE, turns = SPEECHIFY_TURNS, random = Math.random } = {}) {
   if (!key) throw new SpeechifyError('there is no key for Speechify (PIXELREEL_SPEECHIFY_KEY)');
   const ask = async (text) => {
+    const done = await turns.turn();
+    let headers = null, wait = 0;
     // a timer of its own, not AbortSignal.timeout: that one's never keeps Node waiting, so with nothing
     // else to wait on (a socket never opened) Node 22 would end before the line was given up on
     const giveUp = new AbortController();
@@ -248,27 +310,29 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
         body: JSON.stringify({ input: text, voice_id: voice, model, audio_format: 'wav', language: SPEECHIFY_LANGUAGE[voice] }),
         signal: giveUp.signal
       });
+      headers = res.headers;
       if (!res.ok) {
         // its error says why (an allowance used up, a voice it does not have) in a word or two: never the key
         const said = await res.json().then((body) => body?.error?.code ?? body?.error?.message ?? body?.message, () => null);
-        const after = Number(res.headers?.get?.('retry-after'));   // in seconds; only with one is it the moment, not the month's allowance, that is full
-        throw Object.assign(new SpeechifyError(`Speechify said ${res.status}${typeof said === 'string' ? ` (${said.slice(0, 80)})` : ''}`), res.status === 429 && after > 0 ? { again: after * 1000 } : {});
+        const after = Number(res.headers?.get?.('retry-after')) * 1000;   // only with one, and soon, is it the moment, not the month's allowance, that is full
+        if (res.status === 429 && after > 0 && after <= SPEECHIFY_WAIT) wait = after + Math.round(random() * SPEECHIFY_SPREAD);
+        throw Object.assign(new SpeechifyError(`Speechify said ${res.status}${typeof said === 'string' ? ` (${said.slice(0, 80)})` : ''}`), wait ? { wait } : {});
       }
       return await res.json();
     } catch (err) {
       throw err instanceof SpeechifyError ? err : new SpeechifyError(`Speechify did not answer (${err.name === 'TimeoutError' ? `nothing in ${patience / 1000} seconds` : err.message})`);
     } finally {
       clearTimeout(timer);
+      done(wait ? null : headers, wait);
     }
   };
   for (const { text, wav } of lines) {
     let answer;
-    for (let again = 0; answer === undefined; again++) {
+    for (let waited = 0; answer === undefined;) {
       try {
         answer = await ask(text);
       } catch (err) {
-        if (!(err.again <= SPEECHIFY_WAIT) || again >= SPEECHIFY_AGAIN) throw err;
-        await sleep(err.again);
+        if (!err.wait || (waited += err.wait) > SPEECHIFY_WAITING) throw err;   // its turn waits as long as it was told
       }
     }
     if (typeof answer?.audio_data !== 'string' || !answer.audio_data) throw new SpeechifyError('Speechify sent no audio');

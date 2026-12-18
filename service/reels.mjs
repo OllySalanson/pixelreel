@@ -37,8 +37,9 @@ export const CRITIC_WAIT = 20;
 /**
  * How many jobs of each kind are done at once (Reels.mayStart), on the two processors the service has (docs/deploy.md):
  *   here   reels read by a voice on this machine: one, as the loaded voice reads one at a time and keeps both busy
- *   away   reels read by Speechify, whose voices are on its own machines, so this one only waits: three is what its
- *          smallest plan lets an account ask for at once, and reads some 15 reels a minute
+ *   away   reels read by Speechify, whose voices are on its own machines, so this one only waits: three, whose lines
+ *          take turns at Speechify's account (SpeechifyTurns in scripts/voices.mjs: two at once, and one a second once its
+ *          plan's ten are used), so a rush of them is read a little slower, never by somebody else
  *   video  MP4s: one, as drawing one keeps both busy (more on a bigger machine: videosAtOnce); it is drawn in a program of its own that gives way to all else (videoWith)
  */
 export const AT_ONCE = { here: 1, away: 3, video: 1 };

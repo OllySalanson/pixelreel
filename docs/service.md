@@ -353,8 +353,18 @@ Peter's.
   pauses), an error, or no answer in 30 seconds for a line, and Peter reads the whole reel
   again, every line, so no reel is silent or in two voices (`recordWith`). The log says
   "Speechify could not read it (...), so Peter reads it", and the reel no longer names Imogen.
-- **Told that too much was asked at once** (429, with how long to wait), it waits that long and
-  asks again, five times at most and never over ten seconds, rather than change the voice.
+- **Lines take turns.** Speechify's limits are for the whole account: on its plan (measured 18
+  Dec 2026) it takes ten lines at once and then one a second, and each answer says how many more
+  it will take now (`ratelimit-remaining`). So every reel the service reads asks for its lines in
+  turn, two at once at most, and once Speechify says it has no more room they go one a second
+  until it has (`SpeechifyTurns` in `scripts/voices.mjs`). Three reels read side by side all come
+  in their own voice, the last of them in about 19 seconds rather than 13: before, each asked as
+  soon as it could, they were turned away together and asked again together, and about 1 reel in
+  12 gave up and went to Peter, with every reel for a minute after it.
+- **Told that too much was asked at once** all the same (429, with how long to wait; by another
+  program on the same account, say), it waits that long and up to a second and a half more at
+  random, and asks again, for twenty seconds in all and never one wait over ten seconds, rather
+  than change the voice.
 - **English only.** A reel in another language is Peter's, in that language.
 - **What it costs.** Speechify bills by the letter; the line that ends `of speech.` says how
   many it billed for that reel ("Speechify billed 539 characters.", for the 45-second volcano
@@ -1934,9 +1944,10 @@ towards its limit of 20 waiting jobs: after 23 visitors in a rush the next was t
 Now (`AT_ONCE`, `enqueue`, `mayStart` and `full` in `service/reels.mjs`):
 
 - **Side by side:** three reels read by Speechify (its voices are on its own machines, and
-  three at once is what its smallest plan allows), one read on this machine by Peter, and one
-  video. A reel's voice is free for the next as soon as its last line is read, while the critic
-  finishes looking. A machine with four processors draws two videos at once (`videosAtOnce`).
+  their lines take turns at its account: [Speechify's voices](#speechifys-voices)), one read
+  on this machine by Peter, and one video. A reel's voice is free for the next as soon as its
+  last line is read, while the critic finishes looking. A machine with four processors draws
+  two videos at once (`videosAtOnce`).
 - **In this order:** visitors' reels, videos somebody asked for, the service's own reels,
   videos nobody has asked for. The last wait for as long as Peter is reading.
 - **A video gives way.** It is drawn in a program of its own at a low priority
