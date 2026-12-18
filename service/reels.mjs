@@ -129,6 +129,12 @@ export class BusyError extends Error {
   }
 }
 
+/**
+ * What a reel begun beside another takes from that one's status once it is written (Reels.took): what its scenes are, who
+ * reads them, and what its page says of them. Not its facts, which are that one's to check: that is where its reading comes from.
+ */
+const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
+
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
 export const newId = () => randomBytes(16).toString('base64url');
 
@@ -373,6 +379,12 @@ export class Reels {
     this.drafts = new Map();  // and the pictures of its scenes written whole so far: sketch()
     this.checks = new Map();  // and what the fact check says of each whose words are written: checkFacts()
     this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
+    // the visitors' reels begun here and still being written, with who is to read each: each will want a voice, so they count
+    // towards full() as those already waiting for one do (launch crowd, 18 Dec 2026: 80 let in at once, 77 waiting)
+    this.writing = new Map();
+    // the reels begun beside another being written for the same question (begin() with `beside`): each is given that one's
+    // scenes and reading (took()), and its page shows how far that one has got meanwhile (progress(), sketches())
+    this.beside = new Map();
     // the reels deleted since it started: a job, the writer or a link's picture still at work on one never puts any of it
     // back (put()). One copy of the service runs (docs/deploy.md), so this sees every delete; ids are never used twice.
     this.removed = new Set();
@@ -588,11 +600,16 @@ export class Reels {
    * (owns()). With `quiet` it is the service's own, made with nobody waiting for it (a reel
    * to keep ready, saved.mjs): every visitor's reel is recorded before it. Throws a BusyError
    * if too many reels are waiting for whoever is to read it: `narrator`, in `language`, as write() is told them.
+   * With `beside`, the id of a reel being written for the same question this moment, it is not written: it is given that
+   * one's scenes once they are (took()), and its reading as it comes, so it costs nothing and keeps nobody out.
    */
-  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null } = {}) {
-    if (this.full(this.reader(narrator, language))) throw new BusyError();
+  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null } = {}) {
+    const reader = this.reader(narrator, language);
+    if (!beside && this.full(reader)) throw new BusyError();
     const status = this.blank(title, 'writing');
     if (quiet) status.quiet = true;
+    else if (beside) this.beside.set(status.id, beside);
+    else this.writing.set(status.id, reader);   // counted from now, before anything is waited for, so that a press a moment after this one counts it
     // where it is made from (madeOf in daybook.mjs): which way it was asked for, and the place it answers for
     if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
@@ -605,6 +622,24 @@ export class Reels {
     if (notes) await this.put(status.id, NOTES, JSON.stringify(notes.map(cutNote)));
     await this.save(status);
     return owned ? { ...status, key: await this.keyFor(status.id) } : status;
+  }
+
+  /**
+   * Gives reel `id`, begun beside reel `leader` (begin() with `beside`), leader's scenes now that they are written, and what its
+   * status says of them: it is then waiting for its voice, which it is to be given by leader's reading (follow(), asKept()),
+   * so it is lined up for none. Its line in the day book has it made from a copy of another's, as a kept reel's is. Its status,
+   * or null where either reel has gone, or leader was never written, or `id` is no longer waiting for its scenes.
+   */
+  async took(id, leader) {
+    const theirs = await this.status(leader), raw = theirs && ['queued', 'recording', 'ready'].includes(theirs.state) ? await this.store.get(`reels/${leader}/reel.json`) : null;
+    const mine = raw ? await this.status(id) : null;
+    if (mine?.state !== 'writing') return null;
+    await this.put(id, 'reel.json', raw);
+    const changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), state: 'queued' };
+    const noted = this.noted({ ...mine, ...changes }, JSON.parse(raw), { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
+    const status = await this.update(id, changes);
+    if (status) await this.book(id, noted);
+    return status;
   }
 
   /**
@@ -755,6 +790,7 @@ export class Reels {
     if ((await this.status(id))?.state !== 'writing') {
       this.notes.delete(id);
       this.drafts.delete(id);
+      this.writing.delete(id);
       return null;
     }
     const { wishes = null, topic = null, general = null, reach = null, checked: said = null, taught = null, ...rest } = takes ? given : {};
@@ -775,7 +811,10 @@ export class Reels {
     if (steps.length) this.log(`${id}: laid out by the service: ${layoutInShort(steps)}`);
     const reel = this.check(raw);
     const status = await this.status(id);
-    if (status?.state !== 'writing') return null;
+    if (status?.state !== 'writing') {
+      this.writing.delete(id);
+      return null;
+    }
     // only a draft that will be read has its facts checked: one the checks send back costs no check (its pictures took a moment)
     this.checkFacts(id, formatted, { asked, given: from, writer: writer?.model ?? null, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
     this.notes.delete(id);
@@ -796,6 +835,7 @@ export class Reels {
     await this.want(pictured);
     await this.save(written);
     await this.book(id, noted);
+    this.writing.delete(id);   // and waiting for its voice instead, in the same moment (full())
     this.enqueue(this.voiceJob(written));
     return written;
   }
@@ -916,6 +956,8 @@ export class Reels {
    * `givenBack` if it is not counted as one of its maker's reels, as it failed through no doing of theirs (door.mjs).
    */
   async fail(id, error, { paused = false, givenBack = false } = {}) {
+    this.writing.delete(id);
+    this.beside.delete(id);
     this.notes.delete(id);
     this.drafts.delete(id);
     this.checks.delete(id);
@@ -966,7 +1008,7 @@ export class Reels {
    * drawer leave them. Null when none are known.
    */
   async sketches(id, state) {
-    if (state === 'writing') return this.drafts.get(id) ?? null;
+    if (state === 'writing') return this.drafts.get(this.beside.get(id) ?? id) ?? null;
     if (state !== 'queued' && state !== 'recording') return null;
     try {
       return sketchOf(await this.reel(id));
@@ -983,6 +1025,7 @@ export class Reels {
    * (`recorded`, of `lines`).
    */
   progress(id) {
+    id = this.beside.get(id) ?? id;   // one begun beside another is as far on as that one
     const note = this.notes.get(id);
     if (note) return { written: note.scenes, ...(note.title ? { title: note.title } : {}) };
     const job = this.queue.find((each) => each.id === id && each.kind === 'voice');
@@ -1111,6 +1154,8 @@ export class Reels {
   async remove(id) {
     if (!isId(id) || this.removed.has(id) || !(await this.store.get(`reels/${id}/status.json`))) return false;
     this.removed.add(id);
+    this.writing.delete(id);
+    this.beside.delete(id);
     this.ended(id);
     for (const job of this.queue.filter((each) => each.id === id)) job.end();
     this.queue = this.queue.filter((job) => job.id !== id);
@@ -1260,12 +1305,17 @@ export class Reels {
 
   /**
    * True if too many reels are waiting for `narrator` (by first name) to read one more: `maxQueue` for each read at once.
-   * Only visitors' reels count. A video makes a file of what plays already, and the service's own reels wait behind
+   * Only visitors' reels count: those waiting for a voice, and those still being written here (`writing`), which will
+   * be in a moment. Counted only once written, 80 pressed in the same second were all let in, the last to hear its first
+   * line nearly 8 minutes later, when "try again in a few minutes" had been the promise (launch crowd, 18 Dec 2026).
+   * A video makes a file of what plays already, and the service's own reels wait behind
    * everybody's, so neither keeps anybody out: 20 videos nobody had asked for once shut the door on the next visitor.
    */
   full(narrator) {
     const kind = this.slotOf({ kind: 'voice', narrator });
-    return this.queue.filter((job) => job.kind === 'voice' && !job.quiet && this.slotOf(job) === kind).length >= this.maxQueue * this.atOnce[kind];
+    const waiting = this.queue.filter((job) => job.kind === 'voice' && !job.quiet && this.slotOf(job) === kind).length;
+    const written = [...this.writing.values()].filter((reader) => this.slotOf({ kind: 'voice', narrator: reader }) === kind).length;
+    return waiting + written >= this.maxQueue * this.atOnce[kind];
   }
 
   /**

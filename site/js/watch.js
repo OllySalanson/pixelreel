@@ -453,7 +453,7 @@ export function startWatching() {
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
         const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ again: id, how: button.dataset.remake }) }), { check });
-        if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, signUp: answer.signup === true });
+        if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes

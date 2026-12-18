@@ -138,21 +138,23 @@ describe('the box', () => {
     // { error: PAUSED_SAYS, full: true, paused: true }): the remakes under a reel take it as the box does
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     // (and `signup`, where the front door asks somebody to make a free account first: door.mjs)
-    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
+    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
     assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else remakeSays\.textContent = /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour \}\)\);/);
-    assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, signUp: answer\.signup === true \}/);
+    assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour, busy: crowded \}\)\);/);
+    assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, signUp: answer\.signup === true \}/);
     assert.match(notes, /if \(err\.full\) offerReady\(err\.message, err\);/);
     // and the home page's box, come to by any of the ways, says the line that fits
     // (a full day with when new reels come back on this device's clock: backSays)
-    assert.match(notes, /const READY_SAYS = \{ '#ready': \(now\) => `\$\{FULL_SAYS\} \$\{backSays\(dayEnds\(now\), \{ now \}\)\}`, '#paused': \(\) => PAUSED_SAYS, '#hour': \(\) => HOUR_SAYS \};/);
+    assert.match(notes, /const READY_SAYS = \{ '#ready': \(now\) => `\$\{FULL_SAYS\} \$\{backSays\(dayEnds\(now\), \{ now \}\)\}`, '#paused': \(\) => PAUSED_SAYS, '#hour': \(\) => HOUR_SAYS, '#busy': \(\) => BUSY_SAYS \};/);
     assert.match(notes, /if \(Object\.hasOwn\(READY_SAYS, location\.hash\)\) notes\.offer\(READY_SAYS\[location\.hash\]\(Date\.now\(\)\), \{ paused: location\.hash === PAUSED_HREF\.slice\(1\), hour: location\.hash === HOUR_HREF\.slice\(1\) \}\);/);
   });
 
   it('sends a visitor whose hour is used up to the reels that are ready with the hour\'s words, not the full day\'s', () => {
     // beside a reel, "Try again in 60 minutes" led to a box saying "That is all the new reels for today." (15 Dec 2026)
     assert.deepEqual([readyHref(), readyHref({ hour: true }), readyHref({ paused: true }), readyHref({ paused: true, hour: true })], ['/#ready', '/#hour', '/#paused', '/#paused']);
+    // too much waiting to be made (503 { error, full: true, busy: true }) leads to a box that says to try again soon, not that the day's are all made (launch crowd, 18 Dec 2026)
+    assert.equal(readyHref(Object.assign(new Error('Pixel Reel is busy recording other reels.'), { full: true, busy: true })), '/#busy');
     // as the box beside a reel and the remakes under it take it: the error made of the service's answer
     assert.equal(readyHref(Object.assign(new Error(HOUR_SAYS), { full: true, hour: true, paused: false })), '/#hour');
     assert.equal(HOUR_SAYS, 'No more reels just now.');
@@ -221,7 +223,7 @@ describe('the box', () => {
     const offer = notes.slice(notes.indexOf('function offerReady('), notes.indexOf('function offerMore('));
     // nothing can be made from the box at all (no credit, the day's or the hour's reels all made), but a link that did not
     // work leaves words that still make one, so its promises stay
-    assert.match(offer, /\{ paused: none = false, hour = false, still = false, open = false \} = \{\}/);
+    assert.match(offer, /\{ paused: none = false, hour = false, busy: crowded = false, still = false, open = false \} = \{\}/);
     assert.match(offer, /offering = true;(\s*\/\/[^\n]*)*\s*panel\.toggleAttribute\('data-closed', !open\);/);
     assert.match(notes, /offerReady\(LINK_SAYS, \{ open: true \}\);/);
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');

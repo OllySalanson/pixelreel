@@ -1784,6 +1784,19 @@ made, so the next to type it does not wait (`Saved.later`):
   [When the reel maker changes](#when-the-reel-maker-changes). (Until 18 Dec 2026 the first
   start after any change to it deleted them all; until 13 Dec 2026 they also went 30 days after
   they were made, as reels did.)
+- **Asked again while it is written, it is written once** (18 Dec 2026). From the moment one
+  that would be kept (by the rules above) is let in to be written, until it is kept or not, or
+  fails (`Saved.lead`, `unlead`), anybody else who types it in the same place, to be read by the
+  same voice, is given a reel of their own beside it (`Reels.begin` with `beside`): its page shows
+  how far that one has got, it takes that one's scenes once they are written (`Reels.took`), and
+  plays its reading as it comes (`Saved.besides`, `alongside`). Like a kept one, it costs nothing,
+  so it counts towards neither their hour nor the day's, keeps nobody out (`full()`), and has a
+  line in the day book as a copy (`a kept copy`, `same words`). Where that one is never written,
+  it fails as that one did, or asks them to make it again where its maker deleted it: it was let
+  in without the robot check, so it is never written itself. Thirty people typing a question from
+  a post in the same half minute had thirty reels written, read and paid for, and used up the
+  day's thirty. This copy of the service alone knows what it is writing; two copies run only
+  during a deploy.
 - **A brake.** At most 200 are kept in a day (`typedPerDay`, counted in
   `saved/made/<day>.json`).
 - **What they cost to keep: next to nothing, so there is no cap.** A saved reel is about 2.5 MB
@@ -2039,7 +2052,7 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    what was spent in the day's record, which every copy reads and writes (`days/<day>`, a hold written only if nobody
    wrote since it was read), so the two copies that run at once during a deploy cannot each go up to the stop. A reel
    turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
-   (`BUSY_SAYS`), as what they do not spend is free again when they end; the stop is reached, and the owner told, only
+   (`BUSY_SAYS`), with the reels that are ready offered, as what they do not spend is free again when they end; the stop is reached, and the owner told, only
    once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the
    writer, its searches, Speechify's letters, the critic, the fact check, the matcher, the picker, the drawer and the
    judge of alike questions.
@@ -2121,7 +2134,10 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   themselves. The service logs once how many addresses arrive (never the addresses), and
   says if that is not what the setting expects.
 - With 20 reels waiting for Peter, or 60 for Speechify, it asks people to try again in a few
-  minutes. Videos, and the reels the service makes for itself, keep nobody out
+  minutes; a reel still being written counts as waiting, as it will be in a moment (80 pressed in
+  the same second were all let in, the last waiting nearly 8 minutes: launch crowd, 18 Dec 2026).
+  It offers the reels that are ready, which still play at once, as a full day does
+  (`503 { error, full: true, busy: true }`). Videos, and the reels the service makes for itself, keep nobody out
   ([A rush of visitors](#a-rush-of-visitors)).
 - Every one of these counts, and every day's cap on what costs money (the searches, the critic, the fact check, the
   matcher, the picker, the drawer, the judge, the front door's counts for each connection), outlasts a restart
@@ -2279,7 +2295,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

@@ -378,9 +378,32 @@ async function handleTry(req, res, context) {
     if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
     if (kept) { sendKept(kept); return; }
   }
+  // None kept, a question that would be is written once however many ask it at once (Saved.lead): one being written for it
+  // here, in their voice, is joined, and the visitor given a reel of their own beside it, which plays its reading as it
+  // comes. As a kept one, it costs nothing, so it counts towards neither their hour nor the day's (but the kept reels' own
+  // hour), and is given when either is used up. Thirty people typing a question from a post in the same half minute once
+  // each paid for a reel, and used up the day's thirty (launch crowd, 18 Dec 2026).
+  const joins = keepable && context.saved.joinable(source.notes[0]) ? [source.notes[0], source.where.place, reels.reader(source.narrator)] : null;
+  for (let lead; joins && (lead = context.saved.leading(...joins));) {
+    const leader = await lead.id;
+    if (leader && ['writing', 'queued', 'recording', 'ready'].includes((await reels.status(leader))?.state)) {
+      const tooMany = limits?.kept?.hit(caller, { daily: false });
+      if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
+      const beside = await reels.begin(WRITING_TITLE, { owned: true, from, made, language: source.language, narrator: source.narrator, notes: keptNotes(source), beside: leader });
+      sendJson(res, 200, { id: beside.id, watch: `/r/${beside.id}`, title: beside.title, key: beside.key });
+      const job = writeBeside(context, beside.id, leader, joins).finally(() => context.writing.delete(job));
+      context.writing.set(job, () => reels.fail(beside.id, RESTARTED_SAYS));
+      return;
+    }
+    if (context.saved.leading(...joins) === lead) break;   // that one has failed or gone since: this one is written in its place
+  }
+  // None: this one is to be written, and is known as being written from now, before anything more is waited for (the robot
+  // check, a check of meaning), so that a press a moment after this one joins it. Turned away, or given one kept, it is not.
+  const led = joins ? context.saved.lead(...joins) : null;
+  const away = (status, body) => { led?.(null); sendJson(res, status, body); };
   // the Claude API turned the service itself away a moment ago (no credit left): said at once, asking Claude nothing, with
   // the reels that are ready offered instead (notes.js), never a reel's page that can only fail (Pause, limits.mjs)
-  if (context.pause.held()) { sendJson(res, 503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
+  if (context.pause.held()) { away(503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
   // The front door, where it is on (door.mjs): the robot check, then the visitor's allowance (an account's, or for nobody in
   // particular the device's and the connection's), the free pot and the day's safety stop. Turned away, somebody without an
   // account is asked to make one (`signup`); an account's reels used up, or the stop reached, are said as a full day is.
@@ -389,7 +412,7 @@ async function handleTry(req, res, context) {
   if (context.door) {
     // it holds the most it is likely to cost, by what it is made from (websiteHold): a reel made again is written from the reel
     const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }) });
-    if (asked.refused) { sendJson(res, asked.refused.status, asked.refused.body); return; }
+    if (asked.refused) { away(asked.refused.status, asked.refused.body); return; }
     admitted = asked.admitted;
   }
   const counted = admitted?.counted ?? caller;
@@ -405,7 +428,7 @@ async function handleTry(req, res, context) {
     // words, the visitor's used-up hour (`hour`) as the limit says it
     const day = !limits.tries.check(counted, { daily: false });   // the visitor's hour is not used up, so it is the day's
     // a full day says when new reels come back (`back`, dayEnds), which the page says on the visitor's own clock (refusalSays)
-    sendJson(res, 429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
+    away(429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;
   }
   // Let in, past the robot check and with their hour allowing it: none kept for its words, one may be for a question that
@@ -414,6 +437,7 @@ async function handleTry(req, res, context) {
   if (keepable) {
     const { kept } = await giveKept(true);
     if (kept) {
+      led?.(null);
       limits?.tries.undo(counted);
       context.door?.release(admitted);
       sendKept(kept);
@@ -427,16 +451,21 @@ async function handleTry(req, res, context) {
       owned: true, from, made, language: source.language, narrator: source.narrator, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
+    led?.(null);
     limits?.tries.undo(counted);   // nothing has reached Claude yet
     context.door?.release(admitted);
     if (!(err instanceof TryError || err instanceof BusyError)) throw err;
     if (err.paused) { pauseFor(context); sendJson(res, 503, { error: err.message, full: true, paused: true }); return; }
+    // too much waiting to be recorded is said as a full day is, with the reels that are ready offered instead, which still
+    // play at once: a bare "try again in a few minutes" was a dead end at the busiest moment (launch crowd, 18 Dec 2026)
+    if (err instanceof BusyError) { sendJson(res, 503, { error: err.message, full: true, busy: true }); return; }
     sendJson(res, 422, { error: err.message });
     return;
   }
   // The visitor goes to the reel's own page at once, and waits there with something to
   // watch. Claude writes the scenes after this request has been answered.
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
+  led?.(begun.id);
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key }, admitted ? context.door.begun(admitted, begun.id) : {});
   const job = writeReel(context, begun.id, source, counted, matched, admitted).finally(() => context.writing.delete(job));
   // what is done if the service stops before it is written (server.finish): its visitor is told, and has their go back
@@ -650,7 +679,9 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null, door
     });
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
+    else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)
   } catch (err) {
+    saved?.unlead?.(id);
     if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
     // Claude wrote it wrongly twice, or could not answer a question about now as today's web searches were used up (time hunt F3,
     // 18 Dec 2026): that was not the visitor's doing, so their hour is given back. The day keeps it, as the calls were paid for,
@@ -671,6 +702,36 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null, door
     await reels.fail(id, why, { paused, givenBack: Boolean(admitted) && givenBack }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
   }
 }
+
+/**
+ * Gives reel `id`, begun beside reel `leader` being written for the same typed question (`joins`: the question, the place and
+ * the reader, Saved.lead), that one's scenes and reading once they are written (Saved.besides). Where leader is never
+ * written, it joins another written for the question since, or fails as leader did, or with BESIDE_SAYS where leader was
+ * deleted: it was let in without the robot check or the visitor's allowance, as it cost nothing, so it is not written
+ * itself, and a press of Make it again goes through them. Never throws.
+ */
+async function writeBeside({ reels, saved, log }, id, leader, joins) {
+  try {
+    for (;;) {
+      const how = await saved.besides(id, leader);
+      if (how === 'written' || how === 'gone') return;
+      const lead = saved.leading(...joins), next = lead ? await lead.id : null;
+      if (next && next !== leader && ['writing', 'queued', 'recording', 'ready'].includes((await reels.status(next))?.state)) {
+        reels.beside.set(id, next);
+        leader = next;
+        continue;
+      }
+      await reels.fail(id, how.failed ?? BESIDE_SAYS, { paused: how.paused === true });
+      return;
+    }
+  } catch (err) {
+    log(`try: ${id} could not be given the reel it was begun beside: ${err.stack ?? err}`);
+    await reels.fail(id, BESIDE_SAYS).catch(() => {});
+  }
+}
+
+/** What the page of a reel begun beside another says where that one was deleted before it was written (writeBeside). */
+const BESIDE_SAYS = 'That reel could not be made. Make it again.';
 
 /**
  * The languages a reel can be asked for in, as the choices of the make-one box: English and

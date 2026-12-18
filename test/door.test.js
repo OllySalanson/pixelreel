@@ -966,7 +966,7 @@ describe('a new reel through the front door', () => {
     try {
       const res = await ask({ 'x-forwarded-for': '192.0.2.201', 'x-reel-check': token() });
       assert.equal(res.status, 503);
-      assert.deepEqual(await res.json(), { error: BUSY_SAYS }, 'not that the day\'s reels are all made');
+      assert.deepEqual(await res.json(), { error: BUSY_SAYS, full: true, busy: true }, 'not that the day\'s reels are all made, but with the ready ones offered');
     } finally {
       money.hold = hold;
     }
