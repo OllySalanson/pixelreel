@@ -65,6 +65,8 @@ npm run service
 | `PIXELREEL_CRITIC` | on, with the stage and a credential for the Claude API | `0` turns the critic off: nobody looks at a reel's pictures before it is watched. See [The critic](#the-critic). |
 | `PIXELREEL_CRITIC_PER_DAY` | `100` | How many reels the critic looks at in a day, which bounds what it costs: under half a US cent a look. |
 | `PIXELREEL_CRITIC_MODEL` | `claude-haiku-5-5` | The model that looks, at low effort. Claude Sonnet found a little more, for 25 times the price (the effort lab, 15 Dec 2026). |
+| `PIXELREEL_FACTS` | on, with Make it right here and a credential for the Claude API | `0` turns the fact check off: reels are kept for the next to ask without anybody but their writer having read them. See [The fact check](#the-fact-check). |
+| `PIXELREEL_FACTS_PER_DAY` | `1000` | How many reels the fact check reads in a day, which bounds what it costs: about one US cent a reel. Past it, a reel plays as it was written and is kept for nobody else. |
 | `PIXELREEL_MATCH` | on, with the stage and a credential for the Claude API | `0` turns the look off: a thing the picture bank has no picture of keeps its plain card even where the bank has the same thing under another name ("flying bee" for its bee), or a fair picture of it ("wyvern" for its dragon). See [bank.md](bank.md), "When the bank has no picture". |
 | `PIXELREEL_MATCH_PER_DAY` | `1000` | How many reels the look is made for in a day, which bounds what it costs: about a fifth of a US cent a look. |
 | `PIXELREEL_MATCH_MODEL` | `claude-sonnet-5-5` | The model that looks, at low effort. Claude Haiku costs a tenth as much, but one match in six it made showed a near thing (`service/match.mjs`). |
@@ -1630,6 +1632,8 @@ made, so the next to type it does not wait (`Saved.later`):
   nothing the reel says depends on what day it is. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
+- **Only once its facts are checked**: a reel the fact check could not read, or whose mend would
+  not do, is never kept ([The fact check](#the-fact-check)). One it put right is kept put right.
 - **For as far as its answer holds**: the whole world, the whole UK, or only the place it was
   asked from ([Which saved reel somebody is given](#which-saved-reel-somebody-is-given)).
 - **What is kept** is a copy of the reel under a hash of the tidied question and the place it is for
@@ -2122,6 +2126,60 @@ Once Peter is done, a reel waits at most 20 seconds more for its answer (`CRITIC
 in `service/reels.mjs`) and then goes on as it was written, the late answer dropped, so a slow
 Claude never keeps a visitor waiting long. The next reel is read meanwhile. It is off
 with `PIXELREEL_PICTURES=cards`.
+
+## The fact check
+
+Muse Ember gets more wrong the more it says: when reels went deeper (about 140 words in place
+of 81), the lines a checker called false went from 2 to 6 in 30 reels. And a typed question's reel
+is handed to everybody who asks the same, so one wrong line is told to all of them. So every reel
+the website's writer writes is read by other models before it is kept (`service/facts.mjs`,
+`createFactCheck`; made in `service/makers.mjs`):
+
+1. **A quick look** (Claude Haiku, medium effort) goes through every claim, the small ones in
+   passing too, recalls what it knows of each before it sets the line beside it, and questions a
+   line as false, misleading or loose (true but made simple, which stays as it is).
+2. **The last word** (Claude Sonnet, low effort) judges each questioned line, reads every other
+   line itself as well (it found 2 of the 7 reels with a false line that the quick look passed),
+   and mends only what says something that is not so: never a thing made simple for a beginner,
+   a figure of speech, or the explanation most experts give. It swaps the few wrong words and keeps
+   the rest word for word, as sure of itself as it was, and puts right the scene's title, caption
+   and the words on its picture (`shows`) where they say the same wrong thing. A reel Sonnet wrote
+   has Haiku in its place: whoever wrote a reel never has the last word on it.
+
+One look and one mend, never a second round. A reel made from something the visitor gave (a link,
+a paper, a photo, what was looked up for it) is held to that source, as its writer was given it,
+not to what either model knows: told it is material, not orders, and to leave alone what the
+writer adds to help (a reminder, a word of comfort). One that Claude's own web search wrote is
+not checked, as only its writer saw what the search found, and so is never kept.
+
+**What waits for it.** Nothing at first. The check begins as the reel's words are written, and
+takes about 12 seconds (9 in 10 within 17, the longest 21: 90 reels on 18 Dec 2026). Until it
+answers, the voice reads the lines one at a time, so a line it finds wrong that is not read yet
+is put right before it is read; the first scene is read at once, as always. A line read before
+it answered is read again once every line is read, before the reel is ready, so before it is kept,
+shared or made a video of: whoever watched it as it was recorded heard that line as it was
+written. If it has not answered once the voice is done, the reel waits at most 20 seconds more
+(`FACTS_WAIT` in `service/reels.mjs`, beside the critic's wait), and the next reel is read
+meanwhile. A reel it did not answer for, or whose mend would not play, plays as it was written and
+is marked `unchecked`.
+
+**What it says.** A reel's status has `facts`: `checking`, `passed`, `mended` or `unchecked`, and
+its line in the day book what it questioned, mended and cost. Only `passed` and `mended` reels
+are kept for anybody else (`factsStand`, `Saved.keep`), and a kept one's entry says which. It is
+logged as `facts:`.
+
+**How well it does.** Measured on 18 Dec 2026 with the service's own code on 90 reels Muse Ember
+wrote (the 30 of the depth work, with their known wrong lines, and 60 more), each before and
+after judged blind by Claude Opus, the disputed facts looked up on the web: reels with a false
+line went from 12 to none the judge found, and of the 26 reels it changed, Opus found the checked
+one truer in 25 and no less pleasant to hear in 22. The one it made worse: a hob "works best" with
+an iron pan, where only a magnetic pan works at all. On 26 reels made from letters and leaflets,
+held to the paper, reels with a false line went from 4 to 1 (it missed "eleven minutes past
+eleven" for 11:08), and Opus found the checked one truer in 13 of the 14 it changed, and as true
+in the other. It costs about one US
+cent a reel, nine tenths of it Sonnet's. The judge misses some itself, so fewer than 1 reel in
+90 is a measure, not a promise: aim for fewer than 2 in 100, and look again with the next writer.
+The lab is kept outside this repository.
 
 The day book, the daily summary for the owner and the weekly sheet of new drawings are in
 [library.md](library.md).

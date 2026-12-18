@@ -19,7 +19,7 @@ import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, 
 import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
-import { fromOf, writeChecked } from './writer.mjs';
+import { askedWith, fromOf, writeChecked } from './writer.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -309,6 +309,8 @@ async function handleTry(req, res, context) {
     from = first.from ?? null;
     source = {
       kind: 'reel', how: source.how, reel: unpaced(reel), again: source.id,
+      // one made from something the visitor gave is held to what the first said, as that is all there is of it now (facts.mjs)
+      ...(from && from.what !== 'question' ? { held: true } : {}),
       // named for what it is, beside the one it was made from (Your reels): "Why leap years? Simpler"
       title: againTitle(reel.title ?? first.title, source.how, { remade: Boolean(first.again) }),
       // it stays in the language it is in, and with whoever read it
@@ -516,8 +518,8 @@ async function makeBetter(context, question, { place, narrator, allow }) {
   return { id: begun.id, fit, reach };
 }
 
-/** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer, critic, matcher and picker each say decides their work. */
-export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null, reels.matcher?.made ?? null, ...(reels.picker ? [reels.picker.made] : []));
+/** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer, critic, matcher, picker and fact check each say decides their work. */
+export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null, reels.matcher?.made ?? null, ...(reels.picker ? [reels.picker.made] : []), ...(reels.facts ? [reels.facts.made] : []));
 
 /**
  * The things to try under the box on the home page (TRY_ONE and TRY_MORE), kept ready for a
@@ -566,7 +568,7 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
     // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
     const written = await writeChecked(writer, told, {
       named, onProgress, onSearch,
-      check: (reel, by) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by }),
+      check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), given }),
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended
       onHandOver: ({ model, why, to }) => {

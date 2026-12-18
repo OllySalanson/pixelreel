@@ -416,6 +416,9 @@ export function whenAndWhere(at, { place = null, zone = null } = {}) {
   return `(Today is ${day}. Where the visitor is: ${placeName(place)}. If the answer differs between its parts, such as its nations or states, answer for most of it and name the main difference in one short line at most.)`;
 }
 
+/** What a reel was asked for with, for whoever checks its facts (facts.mjs): what was typed, and when and where it was asked, as its writer was told. */
+export const askedWith = (source, at = Date.now()) => [...(source.notes ?? [source.about ?? source.title ?? '']), whenAndWhere(at, source.where)].filter(Boolean).join('\n');
+
 /** Where web search is told the visitor is, for what it finds (the API's user_location): nothing where nothing says. */
 export function searchedFrom({ place = null, zone = null } = {}) {
   if (!place) return {};
@@ -528,7 +531,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     }
   }
 
-  async function write(source, { before = null, problems = null, deeper = false, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, onLookUp = () => {}, signal = null, looked = null } = {}) {
+  async function write(source, { before = null, problems = null, deeper = false, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, onLookUp = () => {}, onGiven = () => {}, signal = null, looked = null } = {}) {
     // a reel being mended keeps the sources its search gave it: the mend never searches, and Claude is not shown them
     let carried = null;
     if (before && typeof before === 'object' && Object.hasOwn(before, 'checked')) ({ checked: carried, ...before } = before);
@@ -621,6 +624,11 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       if (taken || made) searches.spent(taken, made);
       if (asking) onSearch({ searches: made, spent: search === 'spent' });
     }
+    // what its facts are held to (facts.mjs): what it was made from, as it was given it, or null for a question, which is held to what is so
+    if (!before) {
+      const held = Boolean(read.length || given.length || looked || fetched.length || found.length || source.held || paperIn(source));
+      onGiven(held ? { content: messages[0].content, fetched, unread: found.length > 0 && !looked } : null);
+    }
     if (response.stop_reason === 'refusal') throw new TryError('Claude would not write a reel about that. Try something else.');
     if (response.stop_reason !== 'end_turn') throw new TryError('Claude did not finish that reel. Try again, or give it less.');
     const texts = response.content.filter((block) => block.type === 'text').map((block) => block.text), text = texts.join('');
@@ -641,7 +649,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       if (!asked.length) throw new HandOver('a question about now');
       const about = topicOf(reply.topic);
       if (about === null || CAREFUL.includes(about) || leaves.includes(about)) throw new HandOver(`a question about now, about ${about ?? 'nothing it named'}`);
-      return write(source, { onProgress, onSearch, onCost, signal, ...await lookedUp(asked, { onSearch, onCost, onLookUp, signal }) });
+      return write(source, { onProgress, onSearch, onCost, onGiven, signal, ...await lookedUp(asked, { onSearch, onCost, onLookUp, signal }) });
     }
     // a reel made from what was looked up that turns out to be about somebody's health, money or rights, or that says nowhere where its facts are from
     if (found.length && handsOver && typeof reply.cannot !== 'string') {
@@ -793,7 +801,7 @@ function whyOf(err) {
  * a ReelError if it has problems (Reels.write): then the same writer is asked once to put it right. Where eitherWriter has
  * another writer first, whatever goes wrong with it (an error, or a reel still wrong once mended) hands the reel to Claude,
  * which starts again. `by` says who wrote it and what writing it cost: { model, cents, from }, `from` the writer that gave
- * it up and why, if one did. `named(reel)` is the reel as it is taken (a reel made again keeps the service's name).
+ * it up and why, if one did; and `given` what the reel was made from (onGiven in createWriter's write), or null for a question. `named(reel)` is the reel as it is taken (a reel made again keeps the service's name).
  * A reel its writer finds thin as first written (`thin`, thinness in depth.mjs) it is asked for once again, deeper, and that one is taken
  * only if it says more, so that being thin never loses a reel nor hands it over. Never one that was looked up (or that says it could not be):
  * asked again, its writer has not the pages to add from, and would have to guess. What was shown of it stays on its page
@@ -810,7 +818,8 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     const last = i === writers.length - 1, model = write.made?.model ?? null;
     const by = () => ({ model, cents: cents4(cents), ...(from ? { from } : {}) });
     let looked = false;   // whether this reel was looked up, or could not be
-    const asked = { onProgress, onSearch: (so) => { looked ||= so.spent || so.searches > 0; onSearch(so); }, onCost };
+    let given = null;   // what it was made from, for whoever checks its facts (facts.mjs)
+    const asked = { onProgress, onSearch: (so) => { looked ||= so.spent || so.searches > 0; onSearch(so); }, onCost, onGiven: (what) => { given = what; } };
     const handOver = (err) => {
       if (last || !(err instanceof Error) || err.final) throw err;   // `final`: no other writer could do better (TryError)
       from = { model, why: whyOf(err) };
@@ -831,7 +840,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
       if (more && spokenWords(more) > spokenWords(reel)) reel = more;
     }
     try {
-      return await check(reel, by());
+      return await check(reel, by(), given);
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       onAgain(err.problems);
@@ -843,7 +852,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
       }
     }
     try {
-      return await check(reel, by());
+      return await check(reel, by(), given);
     } catch (err) {
       if (!(err instanceof ReelError)) throw err;
       handOver(err);

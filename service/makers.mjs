@@ -1,5 +1,5 @@
 // What makes a reel here, as the service's settings say: the critic, the picture bank, the
-// matcher and the picker, the drawer (off unless asked for) and the writer. The service makes them here (main.mjs), and so does the command that
+// matcher and the picker, the drawer (off unless asked for), the writer and the fact check. The service makes them here (main.mjs), and so does the command that
 // makes the reels kept ready on a Claude Code login (scripts/ready.mjs): so the two make reels
 // alike from the same settings, and a reel the command makes has the print the service looks
 // for (printOf in saved.mjs).
@@ -9,11 +9,11 @@ import { SearchAllowance } from './limits.mjs';
 
 /**
  * The reel makers, from `env` (the settings: process.env, or the live service's own, for
- * scripts/ready.mjs): { pictures, critic, bank, matcher, picker, drawer, writer, searchesPerDay }. Each of the
- * six is null where it is off, or could not be made, which `log` is told (no credential for
+ * scripts/ready.mjs): { pictures, critic, bank, matcher, picker, drawer, writer, facts, searchesPerDay }. Each of the
+ * seven is null where it is off, or could not be made, which `log` is told (no credential for
  * the Claude API, most likely). `store` is where the pictures drawn here are kept (keptBank).
- * `client(stage)`, if given, is what the critic, the matcher, the picker, the drawer and the writer each ask Claude
- * through ('critic', 'matcher', 'picker', 'drawer', 'writer'); otherwise each asks the Claude API with the
+ * `client(stage)`, if given, is what the critic, the matcher, the picker, the drawer, the writer and the fact check each ask Claude
+ * through ('critic', 'matcher', 'picker', 'drawer', 'writer', 'facts'); otherwise each asks the Claude API with the
  * service's key. `fetch` is what another writer asks OpenRouter with (otherWriter).
  */
 export async function reelMakers(env, { store, log = () => {}, client = null, fetch = globalThis.fetch }) {
@@ -104,7 +104,22 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       log(`Make it right here stays off: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  return { pictures, critic, bank, matcher, picker, drawer, writer, searchesPerDay };
+  // The fact check reads every reel that writer writes before it is kept for anybody else, and puts right what is not so
+  // (facts.mjs): Claude Haiku questions the lines, and Claude Sonnet has the last word, but on a reel Sonnet wrote. It needs
+  // a credential for the Claude API; PIXELREEL_FACTS=0 turns it off, and PIXELREEL_FACTS_PER_DAY (default 1000) bounds what
+  // it costs, about 1 US cent a reel. A reel it could not check is never kept for anybody else.
+  let facts = null;
+  if (writer && env.PIXELREEL_FACTS !== '0') {
+    try {
+      const { createFactCheck } = await import('./facts.mjs');
+      const perDay = Number(env.PIXELREEL_FACTS_PER_DAY) || 1000;
+      facts = createFactCheck({ ...asks('facts'), perDay, log });
+      log(`the facts of every reel the website writes are checked, at most ${perDay} a day, and none unchecked is kept for anybody else`);
+    } catch (err) {
+      log(`no reel's facts are checked: ${err.message}`);   // no credential for the Claude API, most likely
+    }
+  }
+  return { pictures, critic, bank, matcher, picker, drawer, writer, facts, searchesPerDay };
 }
 
 /**
