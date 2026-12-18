@@ -48,7 +48,7 @@
 // Every limit above is counted in the store under counts/ (tally.mjs), so a restart keeps the day's counts.
 import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
-import { MailBudget } from './accounts.mjs';
+import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Hearing } from './hear.mjs';
@@ -197,14 +197,15 @@ if (writer && process.env.PIXELREEL_READY === '1') {
   const { createJudge } = await import('./alike.mjs');
   judge = createJudge({ spend, counter: tally.counter('alike', DAY), log });
 }
-// the front door's sign-in emails: through Resend from PIXELREEL_SIGN_IN_FROM; from a checkout without it, written in the log
+// the front door's sign-in emails: through Resend from PIXELREEL_SIGN_IN_FROM, each given up on after ten seconds
+// (signInSender); from a checkout without it, written in the log
 let door = null;
 if (doorSet && writer) {
   const signInMail = resendKey && doorSet.mailFrom
-    ? resend({ key: resendKey, from: doorSet.mailFrom, log })
+    ? signInSender({ key: resendKey, from: doorSet.mailFrom, log })
     : /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(baseUrl)
       ? async (message) => { log(`door: the sign-in email to ${message.to} (no email is set up here):\n${message.text}`); return { id: 'log' }; }
-      : async () => { throw new Error('no email is set up for signing in: PIXELREEL_RESEND_KEY and PIXELREEL_SIGN_IN_FROM'); };
+      : async () => { throw Object.assign(new Error('no email is set up for signing in: PIXELREEL_RESEND_KEY and PIXELREEL_SIGN_IN_FROM'), { unsent: true }); };
   door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: signInMail, budget: mailBudget, log });
   const allowance = (one) => (one ? `${one.most} a ${one.period}` : 'no limit of its own');
   log(`the front door is on: a robot check on every new reel, ${door.google ? 'Google and ' : ''}email sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);

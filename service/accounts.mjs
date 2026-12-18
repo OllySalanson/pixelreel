@@ -7,6 +7,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { resolveMx } from 'node:dns/promises';
 import { readFileSync } from 'node:fs';
+import { resend } from 'message-in-a-bottle/mail';
 
 /** The plan an account starts on. */
 export const FIRST_PLAN = 'free';
@@ -42,6 +43,7 @@ export const EMAIL_SAYS = {
   nowhere: 'That address cannot get email.',
   often: 'Sent already. Wait a minute.',
   many: 'Too many emails to that address today.',
+  fromHere: 'Too many sign-in emails from here today. Continue with Google.',
   full: 'No more sign-in emails today. Continue with Google.',
   number: 'That number is not right.',
   gone: 'That link has run out. Send another.',
@@ -393,14 +395,26 @@ export class MailBudget {
     }
   }
 
-  /** Counts one email of `kind`: true if it may be sent. */
+  /** Counts one email of `kind`: false if it may not be sent, else what to give giveBack() if it then is not. */
   async take(kind = 'other') {
     const { day, counts } = await this.#today();
     if (counts.mails >= this.perDay || (kind !== 'sign-in' && counts.otherMails >= this.others)) return false;
     counts.mails++;
     if (kind !== 'sign-in') counts.otherMails++;
     await this.db?.add(`days/${day}`, kind === 'sign-in' ? { mails: 1 } : { mails: 1, otherMails: 1 }).catch((err) => this.log(`door: the day's emails could not be counted in the database: ${err.message}`));
-    return true;
+    return { day, kind };
+  }
+
+  /**
+   * Takes back the one email take() counted (`taken`, what it gave), on the day it was counted: it was surely not sent.
+   * Each one Resend refused used up the day, so an hour of its trouble left nobody a sign-in email (outside hunt, 18 Dec 2026).
+   */
+  async giveBack(taken) {
+    if (!taken) return;
+    const less = taken.kind === 'sign-in' ? { mails: -1 } : { mails: -1, otherMails: -1 };
+    const counts = await this.days.get(taken.day)?.catch(() => null);
+    if (counts) for (const [name, by] of Object.entries(less)) counts[name] = Math.max(0, counts[name] + by);
+    await this.db?.add(`days/${taken.day}`, less).catch((err) => this.log(`door: an email not sent could not be taken off the day's in the database: ${err.message}`));
   }
 
   /** `mail` (as message-in-a-bottle/mail's resend() makes) held to this budget as `kind`: past it, it throws, and nothing is sent. */
@@ -410,6 +424,41 @@ export class MailBudget {
       return mail(message);
     };
   }
+}
+
+/** Answers that come from a gateway in front of Resend that gave up waiting on it, which may have taken the email all the same. */
+const MAYBE_TAKEN = [502, 504, 522, 524];
+
+/** How long a sign-in email may take to reach Resend before it is given up on: with none, a stuck Resend held the Send button five minutes (outside hunt, 18 Dec 2026). */
+export const MAIL_MS = 10_000;
+
+/**
+ * A `mail(message)` for sign-in emails through Resend, with the API `key` of the account whose sending domain `from` is on,
+ * as message-in-a-bottle/mail's resend() sends (its own fetch has no time limit): each is given up on after `ms`, and
+ * carries an Idempotency-Key made from it, so Resend never sends the same email twice. What it throws says whether the
+ * email surely did not go (`unsent`: Resend answered, and not with a yes), or may have (no answer, a line that dropped, or
+ * a gateway that gave up waiting on Resend: MAYBE_TAKEN), when its number and link must stay good, as it may yet arrive.
+ * Resend's own faults (500) are taken as not sent: an hour of them counted as sent would leave a school no email.
+ */
+export function signInSender({ key, from, fetch = globalThis.fetch, ms = MAIL_MS, log = () => {} }) {
+  return async (message) => {
+    let answered = null;
+    const send = resend({
+      key, from, log,
+      fetch: async (url, init = {}) => {
+        const idempotency = createHash('sha256').update(String(init.body ?? '')).digest('base64url');
+        const res = await fetch(url, { ...init, headers: { ...init.headers, 'idempotency-key': idempotency }, signal: AbortSignal.timeout(ms) });
+        answered = res.status;
+        return res;
+      }
+    });
+    try {
+      return await send(message);
+    } catch (err) {
+      const said = err?.name === 'TimeoutError' ? `Resend did not answer in ${ms / 1000} s` : err?.message ?? String(err);
+      throw Object.assign(new Error(said, { cause: err }), { unsent: answered !== null && !MAYBE_TAKEN.includes(answered) });
+    }
+  };
 }
 
 /** The sign-in email: the number to type, and the link. Plain words, no picture. */

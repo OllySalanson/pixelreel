@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, THROWAWAY } from '../service/accounts.mjs';
+import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, signInSender, THROWAWAY } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
@@ -22,7 +22,7 @@ import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, SIGN_UP_SAYS, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -961,6 +961,155 @@ describe('a page asking through the front door', () => {
     await throughDoor(send([[{ id: 'a' }]]), { check: null });
     assert.deepEqual(sent, [{}]);
   });
+
+  /**
+   * A page whose Cloudflare script is refused (`error`), answered with a filter's own page (`page`), or never answered
+   * (`hang`), as on a network that blocks Cloudflare (outside hunt F1, 18 Dec 2026): a RobotCheck on it, given up on after `wait` ms.
+   */
+  const blockedCheck = (how, wait = 60) => {
+    const kept = Object.fromEntries(['document', 'turnstile'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+    const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    set('turnstile', undefined);
+    set('document', {
+      documentElement: { dataset: {} },
+      createElement: () => {
+        const heard = {};
+        return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard };
+      },
+      head: { append: (script) => { if (how !== 'hang') setTimeout(() => script.heard[how === 'error' ? 'error' : 'load'](), 1); } }
+    });
+    const restore = () => { for (const [name, was] of Object.entries(kept)) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; } };
+    return { check: new RobotCheck({ hidden: true }, 'key', 'make', { wait }), restore };
+  };
+
+  for (const how of ['error', 'page', 'hang']) {
+    it(`gives a kept reel all the same where Cloudflare cannot be reached (its script ${how === 'error' ? 'refused' : how === 'page' ? 'answered with a block page' : 'never answered'}), and offers the ready reels for a new one`, async () => {
+      const { check, restore } = blockedCheck(how);
+      try {
+        sent.length = 0;
+        const at = Date.now();
+        const given = await throughDoor(send([[{ id: 'k', watch: '/r/k' }]]), { check });
+        assert.deepEqual(given.answer, { id: 'k', watch: '/r/k' }, 'a typed question kept for its words plays, as it needs no check');
+        assert.deepEqual(sent, [{ 'x-reel-check': '' }], 'asked with an empty check, never none');
+        assert.ok(Date.now() - at < 1000, 'within the limit');
+        const refused = await throughDoor(send([[{ error: ROBOT_SAYS.check, check: true }, { status: 403 }]]), { check });
+        assert.equal(refused.res.status, 403);
+        assert.deepEqual(refused.answer, { error: ROBOT_SAYS.blocked, check: true, full: true, robot: true }, 'the network said, with the ready reels (full)');
+        assert.equal(sent.length, 2, 'and not asked again, as no token can be had');
+      } finally {
+        restore();
+      }
+    });
+  }
+
+  it('waits for a press Cloudflare asks for, as long as Cloudflare waits, not the limit', async () => {
+    const kept = Object.getOwnPropertyDescriptor(globalThis, 'turnstile');
+    let settings = null;
+    Object.defineProperty(globalThis, 'turnstile', { value: { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings['before-interactive-callback'](); setTimeout(() => settings.callback('pressed'), 80); } }, configurable: true, writable: true });
+    const documentWas = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    Object.defineProperty(globalThis, 'document', { value: { documentElement: { dataset: {} } }, configurable: true, writable: true });
+    try {
+      const container = { hidden: true };
+      assert.equal(await new RobotCheck(container, 'key', 'make', { wait: 20 }).token(), 'pressed');
+    } finally {
+      if (kept) Object.defineProperty(globalThis, 'turnstile', kept); else delete globalThis.turnstile;
+      if (documentWas) Object.defineProperty(globalThis, 'document', documentWas); else delete globalThis.document;
+    }
+  });
+
+  it('says a check Cloudflare would not pass as before, and keeps the service\'s own words when it could not reach Cloudflare', async () => {
+    sent.length = 0;
+    const said = await throughDoor(send([[{ error: ROBOT_SAYS.check, check: true }, { status: 403 }]]), { check: { token: async () => { throw new Error('check'); } } });
+    assert.deepEqual(said.answer, { error: ROBOT_SAYS.check, check: true, full: true, robot: true });
+    const down = await throughDoor(send([[{ error: ROBOT_SAYS.unreached, check: true }, { status: 403 }], [{ error: ROBOT_SAYS.unreached, check: true }, { status: 403 }]]), { check });
+    assert.deepEqual(down.answer, { error: ROBOT_SAYS.unreached, check: true, full: true, robot: true }, 'asked twice, as a fresh token may pass');
+    assert.deepEqual(sent.slice(1), [{ 'x-reel-check': 'kept' }, { 'x-reel-check': 'fresh' }]);
+  });
+});
+
+describe('sign-in emails while Resend has trouble', () => {
+  const BASE = 'https://reels.example', LIMIT_MS = 300;
+  const db = new MemoryDb(), logged = [], delivered = [];
+  // Resend, standing in: `answer` says what it does with each email, given what was sent and the request's signal
+  let answer = async () => Response.json({ id: 're' });
+  const resend = async (url, init) => {
+    assert.equal(url, 'https://api.resend.com/emails');
+    return answer({ body: JSON.parse(init.body), headers: init.headers, signal: init.signal });
+  };
+  const take = (body) => { delivered.push(body); return /sign-in: (\d{6})/.exec(body.subject)[1]; };
+  const never = ({ signal }) => new Promise((_, failed) => signal.addEventListener('abort', () => failed(signal.reason)));
+  const settings = doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory' });
+  const budget = new MailBudget({ db, now: () => DAY });
+  const door = new Door({
+    settings, db, reels: new Reels({ store: new DiskStore(join(tmp, 'mail-store')), record: fakeRecord, video: async () => {} }), baseUrl: BASE, budget,
+    mail: signInSender({ key: 're_key', from: 'Pixel Reel <in@reels.example>', fetch: resend, ms: LIMIT_MS }),
+    robot: async () => ({ ok: true }), resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], now: () => DAY, log: (line) => logged.push(line)
+  });
+  const server = createService({ reels: door.reels, baseUrl: BASE, writer: async () => tea, trustProxy: true, door, log: () => {} });
+  let local;
+  before(() => new Promise((ok) => server.listen(0, '127.0.0.1', () => { local = `http://127.0.0.1:${server.address().port}`; ok(); })));
+  after(() => { server.close(); server.closeAllConnections(); });
+  const post = (path, body, from = '203.0.113.9') => fetch(`${local}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': from }, body: JSON.stringify({ check: 'token', ...body }) });
+  const said = async (res) => [res.status, await res.json()];
+
+  it('gives up on a Resend that never answers within the limit, not after five minutes', async () => {
+    // outside hunt F4, 18 Dec 2026: no answer from Resend held the Send button 301 seconds
+    answer = never;
+    const at = Date.now();
+    const res = await post('/account/email', { email: 'ada@example.org' }, '203.0.113.10');
+    assert.ok(Date.now() - at < LIMIT_MS + 1000, `answered in ${Date.now() - at} ms`);
+    assert.equal(res.status, 200, 'it may have gone all the same');
+    assert.ok(logged.some((line) => line === `door: a sign-in email may not have been sent: Resend did not answer in ${LIMIT_MS / 1000} s`));
+  });
+
+  it('keeps the number and link of an email that may have gone, and sends Resend each email once', async () => {
+    // outside hunt F5, 18 Dec 2026: Resend took the email and the line dropped, so the number in it had "run out"
+    const keys = [];
+    answer = async ({ body, headers }) => { keys.push(headers['idempotency-key']); take(body); throw new TypeError('fetch failed'); };
+    const res = await post('/account/email', { email: 'bo@example.org' }, '203.0.113.11');
+    assert.deepEqual(await said(res), [200, { sent: true, to: 'bo@example.org', unsure: true }], 'said with MAYBE_SENT_SAYS on the page');
+    const number = /sign-in: (\d{6})/.exec(delivered.at(-1).subject)[1];
+    const signed = await post('/account/in', { email: 'bo@example.org', number }, '203.0.113.11');
+    assert.equal(signed.status, 200, 'the number from the email that came signs in');
+    assert.match(keys[0], /^[\w-]{43}$/);
+    const again = signInSender({ key: 're_key', from: 'a@reels.example', fetch: async (url, init) => { keys.push(init.headers['idempotency-key']); return Response.json({ id: 'x' }); } });
+    const mail = signInMail({ to: 'cy@example.org', number: '123456', link: `${BASE}/#signin=abc` });
+    await again(mail);
+    await again(mail);
+    assert.equal(keys[1], keys[2], 'the same email, sent twice, is one to Resend');
+    assert.notEqual(keys[0], keys[1]);
+  });
+
+  it('takes back what an email Resend refused counted, so a refusal costs nobody an email', async () => {
+    // outside hunt F6, 18 Dec 2026: 19 refused emails from one school's connection left a new address "too many emails"
+    const from = '203.0.113.12', mails = async () => (await db.get(`days/${new Date(DAY).toISOString().slice(0, 10)}`)).data.mails;
+    const first = await mails();
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    assert.equal((await post('/account/email', { email: 'school0@example.org' }, from)).status, 200);
+    let refusals = 0;
+    answer = async () => (++refusals === 1 ? Response.json({ message: 'slow down' }, { status: 429 }) : Response.json({ message: 'down' }, { status: 500 }));
+    for (let i = 1; i <= 20; i++) assert.deepEqual(await said(await post('/account/email', { email: `school${i}@example.org` }, from)), [503, { error: DOOR_LOST_SAYS }]);
+    const sent = await mails();
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    const res = await post('/account/email', { email: 'school.new@example.org' }, from);
+    assert.deepEqual(await said(res), [200, { sent: true, to: 'school.new@example.org' }], 'the 22nd, working, is sent');
+    assert.equal(sent, first + 1, 'only the email that went counts against the day\'s');
+    const number = /sign-in: (\d{6})/.exec(delivered.at(-1).subject)[1];
+    assert.equal((await post('/account/in', { email: 'school.new@example.org', number }, from)).status, 200);
+    // a refused email to an address can be asked for again at once, as it never went
+    answer = async () => Response.json({ message: 'no' }, { status: 422 });
+    assert.equal((await post('/account/email', { email: 'dee@example.org' }, from)).status, 503);
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    assert.equal((await post('/account/email', { email: 'dee@example.org' }, from)).status, 200);
+  });
+
+  it('says when a connection has asked for too many, in words that do not blame the address', async () => {
+    const from = '203.0.113.13';
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    for (let i = 0; i < 20; i++) assert.equal((await post('/account/email', { email: `many${i}@example.org` }, from)).status, 200);
+    assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: EMAIL_SAYS.fromHere }]);
+    assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
+  });
 });
 
 describe('a new reel through the front door', () => {
@@ -1201,6 +1350,25 @@ describe('a new reel through the front door', () => {
     assert.equal(failed.headers.get('location'), '/#signed=no');
   });
 
+  it('comes back from Google to the box, never a line of code, when the accounts cannot be read', async () => {
+    // outside hunt F3, 18 Dec 2026: Firestore failing, a good sign-in from Google was answered with JSON and a 503
+    const start = await fetch(`${local}/account/google?back=%2Fr%2Fabc`, { redirect: 'manual' });
+    const sent = new URL(start.headers.get('location'));
+    googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'ash@gmail.com', email_verified: true })).toString('base64url')}.y`;
+    db.fail = new Error('Firestore did not answer in 8 s');
+    try {
+      const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { cookie: cookieOf(start, GOOGLE_COOKIE) } });
+      assert.equal(back.status, 303);
+      assert.equal(back.headers.get('location'), '/#signed=no');
+      assert.notEqual(back.headers.get('content-type'), 'application/json');
+      assert.equal(cookieOf(back, GOOGLE_COOKIE), `${GOOGLE_COOKIE}=`, 'the trip is over');
+      assert.equal(cookieOf(back, 'pixelreel_account'), null, 'and nobody is signed in');
+      assert.ok(logged.some((line) => line === 'door: a Google sign-in could not be finished: Firestore did not answer in 8 s'));
+    } finally {
+      db.fail = null;
+    }
+  });
+
   it('reads a visitor\'s own cookie whatever else the browser sends, a stray % in another cookie among them', async () => {
     mails.length = 0;
     const at = { 'x-forwarded-for': '192.0.2.92' };
@@ -1332,6 +1500,7 @@ describe('a new reel through the front door', () => {
         assert.equal((await asking(headers, ['how is honey made by bees'])).status, 403);
       }
       assert.equal((await asking({}, ['How do bees make honey?'])).status, 200, 'the reel kept for its very words costs nothing, so it needs no check');
+      assert.equal((await asking({ 'x-reel-check': '' }, ['How do bees make honey?'])).status, 200, 'nor an empty one, from a page that could not reach Cloudflare');
       assert.deepEqual(judged, [], 'Claude is asked nothing for a visitor who has not passed it');
       const given = await asking({ 'x-reel-check': token(), 'x-forwarded-for': '192.0.2.121' }, ['how is honey made by bees']);
       assert.equal(given.status, 200);

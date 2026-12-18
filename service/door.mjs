@@ -17,7 +17,7 @@ import { connectionOf } from './limits.mjs';
 import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
-import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
@@ -329,7 +329,9 @@ export class Door {
         const signed = await this.#signIn(emailOf(email), 'google', caller);
         if (signed) { to = back; cookies = [...cookies, signed.cookie]; } else to = '/#signed=many';
       } catch (err) {
-        if (!(err instanceof AccountError)) throw err;
+        // anything else, such as the accounts' database out of reach, is said as Google's own failure is, back on the page: a
+        // browser that came here by Google's link was answered in JSON, a white page with a line of code (outside hunt, 18 Dec 2026)
+        if (!(err instanceof AccountError)) this.log(`door: a Google sign-in could not be finished: ${err.message}`);
       }
       res.writeHead(303, { location: to, 'set-cookie': cookies, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return;
@@ -361,17 +363,29 @@ export class Door {
     try {
       email = emailOf(body.email);
       if (!(await mailable(email.domain, this.resolve ? { resolve: this.resolve } : {}))) throw new AccountError(EMAIL_SAYS.nowhere);
-      if (this.emailsBy.count(caller) >= EMAILS_PER_CONNECTION) throw new AccountError(EMAIL_SAYS.many);
+      // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
+      if (this.emailsBy.count(caller) >= EMAILS_PER_CONNECTION) throw new AccountError(EMAIL_SAYS.fromHere);
       const { code, number } = await this.signIns.ask(email);
-      if (!(await this.budget.take('sign-in'))) {
+      const taken = await this.budget.take('sign-in');
+      if (!taken) {
         await this.signIns.unask(email);
         throw new AccountError(EMAIL_SAYS.full);
       }
-      this.emailsBy.add(caller);
+      const counted = this.emailsBy.add(caller);
       try {
         await this.mail(signInMail({ to: email.to, number, link: `${this.baseUrl}/#signin=${code}` }));
       } catch (err) {
+        if (!err?.unsent) {
+          // No answer, or a line that dropped, does not mean it was not sent: its number and link stay good, and it counts,
+          // as it may yet arrive. Taken back, the email that came said its number had run out (outside hunt, 18 Dec 2026).
+          this.log(`door: a sign-in email may not have been sent: ${err?.message}`);
+          json(res, 200, { sent: true, to: email.to, unsure: true });
+          return;
+        }
+        // surely not sent: nothing of it counts, the day's emails, the connection's and the address's
         this.log(`door: a sign-in email could not be sent: ${err.message}`);
+        this.emailsBy.remove(counted);
+        await this.budget.giveBack(taken);
         await this.signIns.unask(email);
         json(res, 503, { error: DOOR_LOST_SAYS });
         return;
@@ -403,7 +417,7 @@ export class Door {
     }
     if (!address) { json(res, 422, { error: typeof body.code === 'string' ? EMAIL_SAYS.gone : said ?? EMAIL_SAYS.number }); return; }
     const signed = await this.#signIn(emailOf(address), 'email', caller);
-    if (!signed) { json(res, 429, { error: EMAIL_SAYS.many }); return; }
+    if (!signed) { json(res, 429, { error: SIGNED_SAYS.many }); return; }   // the connection's new accounts, not the address's emails
     json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookie });
   }
 }

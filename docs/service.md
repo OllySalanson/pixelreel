@@ -2037,7 +2037,11 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    once; a bad or empty one (a thing to try sends an empty one) is a 403 that costs nothing, and the page fetches a fresh
    token and tries once more. A request with no `x-reel-check` at all is from a page opened while the door was off (a tab
    left open as it is switched on), which has no check to send: a 409 asks it to reload (`RELOAD_SAYS`). Never
-   Bot Fight Mode: it would stop Claude's connector and the browser button too.
+   Bot Fight Mode: it would stop Claude's connector and the browser button too. Where the page cannot reach Cloudflare
+   (a school's or an office's filter, a blocker, or Cloudflare down), a token is given up on after ten seconds
+   (`CHECK_WAIT_MS`) and the reel asked for with an empty check all the same, so a reel kept for its words still plays;
+   a new one is refused, as it must be to keep the money safe (18 Dec 2026), saying the network blocks a check Pixel Reel
+   needs (`ROBOT_SAYS.blocked`) and offering the reels that are ready, as a full day does.
 2. **Who is asking:** a free account, or nobody in particular. Accounts have no passwords: Continue with Google
    (`service/google.mjs`, the server's own sign-in with PKCE, asking Google for the email address only), or an emailed
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
@@ -2079,12 +2083,17 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
 The account record (Firestore's default database, europe-west1, `accounts/<id>`) is the email address, the plan
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
 emails are `days/<YYYY-MM-DD>`. Sign-in emails go through Resend and come first on its free 100 a day: other email
-may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails and make 20 accounts a day.
+may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails and make 20 accounts a day. Each sign-in
+email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
+a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
+line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`).
 
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
-as somebody without one; the day's money that cannot be read is counted from nought against a quarter of the stop and
-the pot, read again every 30 seconds, and what could not be added is added once it can; Cloudflare out of reach asks
-the visitor to try again in a moment.
+as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's
+money that cannot be read is counted from nought against a quarter of the stop and the pot, read again every 30 seconds,
+and what could not be added is added once it can; Cloudflare out of reach from the service asks the visitor to try again
+in a moment, and out of reach from the page (a filter that blocks it) still gives a kept reel, and offers the ready ones
+for a new reel (`ROBOT_SAYS.blocked`).
 
 The privacy page says what is new (Cloudflare, Google, Resend, the accounts, the counting on the device) only while it
 is on (`privacyDoor` in `service/site.mjs`), and no page or reel says there are no accounts, or nothing to sign up for
@@ -2321,7 +2330,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",
