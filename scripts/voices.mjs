@@ -223,6 +223,14 @@ export const SPEECHIFY_LANGUAGE = {
 
 /** How long one line may take Speechify, in ms, before it is given up on: it takes about a second. */
 const SPEECHIFY_PATIENCE = 30_000;
+
+/**
+ * How long a whole reel may take Speechify, in ms: SPEECHIFY_LINE_MS a line, and SPEECHIFY_REEL_MS at the least, before it is
+ * given up on and read by another narrator. On live a line took 0.8 s (half of them less) and a whole reel at most 1.9 s a
+ * line (126 reels, 5 days to 18 Dec 2026). Slow but answering, 20 s a line, a 5-line reel took 100 s and a 10-line one would
+ * take over 3 minutes, played in bursts, and never went to Peter, as no one line took 30 s (outside services hunt F8, 18 Dec 2026).
+ */
+export const SPEECHIFY_LINE_MS = 6_000, SPEECHIFY_REEL_MS = 30_000;
 /**
  * When Speechify says too much was asked of it at once (429): the longest it may say to wait, in ms, for the line to be
  * asked for again (longer is its allowance, not the moment); the most a line waits so in all before it is given up on; and
@@ -292,17 +300,27 @@ const SPEECHIFY_TURNS = new SpeechifyTurns();
  * reels are read side by side, so each line waits its turn (SpeechifyTurns); told that too much was asked of it at once
  * all the same (by another program on the same account, say), it waits as long as it is told and a little more, at random,
  * and asks again, as a rush is no reason for somebody else's voice. Throws a SpeechifyError if a line cannot be read,
- * having told onDone of the lines before it.
+ * having told onDone of the lines before it, and if the whole reel takes longer than `perLine` ms a line (SPEECHIFY_LINE_MS),
+ * and `least` ms at the least (SPEECHIFY_REEL_MS): Speechify slow but answering.
  */
-export async function speakSpeechify(lines, { voice, model }, onDone, { key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch: get = globalThis.fetch, patience = SPEECHIFY_PATIENCE, turns = SPEECHIFY_TURNS, random = Math.random } = {}) {
+export async function speakSpeechify(lines, { voice, model }, onDone, { key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch: get = globalThis.fetch, patience = SPEECHIFY_PATIENCE, perLine = SPEECHIFY_LINE_MS, least = SPEECHIFY_REEL_MS, turns = SPEECHIFY_TURNS, random = Math.random, now = Date.now } = {}) {
   if (!key) throw new SpeechifyError('there is no key for Speechify (PIXELREEL_SPEECHIFY_KEY)');
+  const most = Math.max(least, lines.length * perLine), by = now() + most;
+  let read = 0;
+  const tooSlow = () => new SpeechifyError(`Speechify was too slow: ${read} of ${lines.length} ${lines.length === 1 ? 'line' : 'lines'} in ${most / 1000} seconds`);
   const ask = async (text) => {
     const done = await turns.turn();
     let headers = null, wait = 0;
+    const left = by - now();
+    if (left <= 0) {
+      done(null);
+      throw tooSlow();
+    }
     // a timer of its own, not AbortSignal.timeout: that one's never keeps Node waiting, so with nothing
-    // else to wait on (a socket never opened) Node 22 would end before the line was given up on
-    const giveUp = new AbortController();
-    const timer = setTimeout(() => giveUp.abort(new DOMException('The operation timed out.', 'TimeoutError')), patience);
+    // else to wait on (a socket never opened) Node 22 would end before the line was given up on.
+    // A line has as long as is left of the reel's time, if that is less than its own
+    const giveUp = new AbortController(), late = left < patience;
+    const timer = setTimeout(() => giveUp.abort(late ? tooSlow() : new DOMException('The operation timed out.', 'TimeoutError')), Math.min(patience, left));
     try {
       const res = await get(SPEECHIFY_SPEECH, {
         method: 'POST',
@@ -338,6 +356,7 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
     if (typeof answer?.audio_data !== 'string' || !answer.audio_data) throw new SpeechifyError('Speechify sent no audio');
     writeFileSync(wav, Buffer.from(answer.audio_data, 'base64'));
     await onDone(wav, undefined, { characters: Number(answer.billable_characters_count) || text.length });
+    read++;
   }
 }
 
