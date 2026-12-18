@@ -265,8 +265,8 @@ export function dayFullSays(at) {
 
 /**
  * Counts what each caller does in a sliding hour, and what everyone does in a day. check()
- * says why not, or null; count() counts one; hit() does both; undo() takes the last one
- * back; full() says whether the day's are all made. Callers in `shared.ranges` (many people
+ * says why not, or null; count() counts one, and gives what undo() takes back; hit() checks
+ * and counts; full() says whether the day's are all made. Callers in `shared.ranges` (many people
  * behind a few addresses, as with Claude) are counted together, against `shared.perHour`.
  * With `daily: false` only the caller's hour is checked and counted: for something that costs
  * nothing (a reel kept ready, saved.mjs). On a `campaign` day (campaignDays) the day's number
@@ -279,7 +279,6 @@ export class RateLimit {
     Object.assign(this, { perHour, perDay, campaign, shared, now, name, db, log });
     this.hours = counterOf(tally, `${name}-hour`, HOUR, now);
     this.days = counterOf(tally, `${name}-day`, DAY, now);
-    this.last = new Map();   // each caller's counts in the hour, latest last, for undo()
     this.turn = null;        // this copy's claims, one at a time (claim)
   }
 
@@ -329,11 +328,10 @@ export class RateLimit {
     return null;
   }
 
+  /** Counts one for the caller: what to give claim() and undo(). */
   count(caller, { daily = true } = {}) {
     const at = this.now(), { key } = this.bucket(caller);
-    const counted = { hour: this.hours.add(key, at), day: daily ? this.days.add('', at) : null };
-    this.last.set(key, [...(this.last.get(key) ?? []).filter((one) => one.hour.at > at - HOUR), counted]);
-    if (this.last.size > 10000) for (const [k, all] of this.last) if (!all.some((one) => one.hour.at > at - HOUR)) this.last.delete(k);
+    return { hour: this.hours.add(key, at), day: daily ? this.days.add('', at) : null, claimed: null };
   }
 
   hit(caller, how) {
@@ -342,26 +340,32 @@ export class RateLimit {
     return refused;
   }
 
-  /** Takes back the caller's latest count, for something that was counted and then cost nothing; `daily: false` as it was counted. */
-  undo(caller, { daily = true } = {}) {
-    const counted = this.last.get(this.bucket(caller).key)?.pop();
+  /**
+   * Takes back what count() counted, and only it, for something that was counted and then cost nothing: its hour, and,
+   * but with `daily: false`, its day too. Taking back the caller's newest count instead gave a reel begun before midnight,
+   * failed after it, the new day's count (test hunt, 18 Dec 2026), as it did the front door's (ByConnection, door.mjs).
+   * What is taken back once is not taken back again.
+   */
+  undo(counted, { daily = true } = {}) {
     if (!counted) return;
-    this.hours.remove(counted.hour);
-    if (!daily) return;
+    if (counted.hour) this.hours.remove(counted.hour);
+    counted.hour = null;
+    if (!daily || !counted.day) return;
     this.days.remove(counted.day);
+    counted.day = null;
     if (counted.claimed) this.db.add(`days/${counted.claimed}`, { [this.name]: -1 }).catch((err) => this.log(`limits: a reel could not be given back to the day's count in the database: ${err.message}`));
+    counted.claimed = null;
   }
 
   /**
-   * Counts the caller's latest count (count(), hit()) in the day's record in `db` too, the one place every copy of the
+   * Counts what count() counted (`counted`) in the day's record in `db` too, the one place every copy of the
    * service counts against, as the day's money is (money.mjs): true if the day still had room for it there. The counts
    * in `tally` reach other copies only every minute (LOOK_MS, tally.mjs), so two copies running at once (a new one starts
    * before the old one stops, at every deploy) could each let in the whole day's reels (crowd hunt, 18 Dec 2026). False
    * means the day is full: the caller takes its count back with undo(). With no `db`, or while it cannot be reached, the
    * tally's count alone decides, as before (a quarter of the day while that is unread too: allowed). undo() takes it back.
    */
-  claim(caller) {
-    const counted = this.last.get(this.bucket(caller).key)?.at(-1);
+  claim(counted) {
     if (!this.db || !counted?.day) return Promise.resolve(true);
     // this copy's claims one at a time, as its money holds are, so only another copy's can come between a read and its write
     const claimed = (this.turn ?? Promise.resolve()).then(() => this.#claim(counted));

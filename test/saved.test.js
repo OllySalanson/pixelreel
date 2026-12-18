@@ -1601,11 +1601,11 @@ describe('a saved reel, once the reel maker has changed', () => {
   it('has a better one made only inside the day\'s limits, and never at a visitor\'s cost', async () => {
     const tries = new RateLimit({ perHour: 100, perDay: 2 });
     const full = await changed('older-full', { limits: { tries } });   // the first asker's was one of the two
-    tries.count('somebody');
+    const somebody = tries.count('somebody');
     assert.equal((await full.ask()).title, 'Sky in 2', 'given though the day is full');
     await full.server.kept();
     assert.deepEqual([full.asked.length, (await full.entry()).tried], [0, undefined], 'none is made, and it may be another day');
-    tries.undo('somebody');
+    tries.undo(somebody);
     await full.ask();
     await full.server.kept();
     assert.deepEqual([full.asked.length, tries.full(), (await full.entry()).scenes], [1, true, 6], 'it is one of the day\'s');

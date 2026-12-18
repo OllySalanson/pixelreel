@@ -625,6 +625,37 @@ describe('a web search in the day\'s money', () => {
   });
 });
 
+describe('a reel given back across midnight', () => {
+  it('gives back the day it was begun on, never the new day a later reel of the same visitor was begun on', async () => {
+    let now = Date.parse('2026-12-18T23:59:50Z'), letGo = () => {};
+    const tries = new RateLimit({ perHour: 10, perDay: 3, now: () => now, name: 'tries' });
+    const gate = new Promise((ok) => { letGo = ok; });
+    // reel A's writer gives up before any paid writer is asked (a free failure), once reel B is begun after midnight
+    const writer = async (source) => {
+      if (JSON.stringify(source).includes('bees')) { await gate; throw new TryError('That page could not be read.', { free: true }); }
+      return tea;
+    };
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'midnight-store')), record: fakeRecord, video: async () => {} });
+    const server = createService({ reels, baseUrl: 'https://reels.example', limits: { tries }, writer, trustProxy: true, log: () => {} });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    const ask = (from, notes) => fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', 'x-forwarded-for': from }, body: JSON.stringify({ notes }) });
+    try {
+      for (const [i, other] of ['192.0.2.1', '192.0.2.2'].entries()) assert.equal((await ask(other, [`Why is the sea salty, ${i}?`])).status, 200);
+      assert.equal((await ask('192.0.2.7', ['How do bees make honey?'])).status, 200, 'reel A, the day\'s third');
+      now = Date.parse('2026-12-19T00:00:10Z');
+      assert.equal((await ask('192.0.2.7', ['Why is the sky blue?'])).status, 200, 'reel B, the new day\'s first');
+      assert.equal(tries.made(), 1);
+      letGo();
+      await server.written();
+      assert.equal(tries.made(), 1, 'A was the day before\'s: giving it back leaves B counted today');
+      await reels.idle();
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
+  });
+});
+
 describe('Firestore, by its web address', () => {
   const calls = [];
   const answers = [];
