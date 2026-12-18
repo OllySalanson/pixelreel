@@ -1134,14 +1134,20 @@ pause fetches no more than were left.
 When everyone together has made the day's reels, the box never just says no. It says so in
 one line ("That is all the new reels for today.", `FULL_SAYS` in `site/js/given.js`) where
 it would have said anything else, and under it the things to try, called **Ready to watch**,
-whatever is in the box. Each is kept ready ([Things to try, kept ready](#things-to-try-kept-ready)),
-so it still plays at once: it costs nothing, so a full day does not turn it away. Pressing
+whatever is in the box: only those kept for the visitor's place ([Things to try, kept ready](#things-to-try-kept-ready)),
+so each still plays at once: it costs nothing, so a full day does not turn it away. Every one had
+been offered, kept or not, and a press of one not kept was turned away again in the same words
+(bug hunt, 18 Dec 2026). Every answer of `/try` that offers them (`"full": true`) names them in
+`ready`, in their order (`Saved.offered` in `service/saved.mjs`, which reads which are kept at
+most once a minute for each place, and finds them as a press would, whichever reel maker made
+them), and `GET /try?ready` does too, for the box come to from a page with none (`offerOnly` in
+`site/js/notes.js`). With none kept, Ready to watch goes and the line is said alone. Pressing
 one puts what the visitor had in the box aside (a link, their words, a photo), and taking it
 out again puts that back; their link and words stay kept on the device, for when they come
 back. The
 box beside a reel, which has no things to try, says the same line with **Watch one that is
 ready**, which opens the home page's box with them (`/#ready`). `/try` answers such a day
-with `429` and `{ "error": FULL_SAYS, "full": true }`. A visitor's own hour, used up, is
+with `429` and `{ "error": FULL_SAYS, "full": true, "ready": [...] }`. A visitor's own hour, used up, is
 the same, in its own line ("No more reels just now. That is 5 in the last hour from here.
 Try again in 60 minutes.") with Ready to watch under it: `{ "error": ..., "full": true, "hour": true }`;
 beside a reel, its Watch one that is ready opens the home page's box at `/#hour`, which says

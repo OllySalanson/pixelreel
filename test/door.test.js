@@ -575,7 +575,7 @@ describe('a web search in the day\'s money', () => {
     try {
       const refused = await fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ notes: ['Why is the sea salty?'] }) });
       assert.equal(refused.status, 429);
-      assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: Date.parse('2026-12-19T00:00:00Z') });
+      assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: Date.parse('2026-12-19T00:00:00Z'), ready: [] });
       assert.equal(tries.made(), 0, 'and this copy\'s own count is taken back');
       assert.equal((await db.get('days/2026-12-18')).data.tries, 2);
     } finally {
@@ -1026,7 +1026,7 @@ describe('a new reel through the front door', () => {
     for (let i = 0; i < 4; i++) said.push((await ask({ ...at, cookie: account, 'x-reel-check': token() })).status);
     assert.deepEqual(said, [200, 200, 200, 429]);
     const full = await ask({ ...at, cookie: account, 'x-reel-check': token() });
-    assert.deepEqual(await full.json(), { error: ACCOUNT_FULL_SAYS.day, full: true, account: true, back: dayEnds(Date.now()) }, 'with when they come back, as a full day says');
+    assert.deepEqual(await full.json(), { error: ACCOUNT_FULL_SAYS.day, full: true, account: true, back: dayEnds(Date.now()), ready: [] }, 'with when they come back, as a full day says');
     assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).left, 0);
     await written();
   });
@@ -1130,7 +1130,7 @@ describe('a new reel through the front door', () => {
     try {
       const res = await ask({ 'x-forwarded-for': '192.0.2.201', 'x-reel-check': token() });
       assert.equal(res.status, 503);
-      assert.deepEqual(await res.json(), { error: BUSY_SAYS, full: true, busy: true }, 'not that the day\'s reels are all made, but with the ready ones offered');
+      assert.deepEqual(await res.json(), { error: BUSY_SAYS, full: true, busy: true, ready: [] }, 'not that the day\'s reels are all made, but with the ready ones offered');
     } finally {
       money.hold = hold;
     }

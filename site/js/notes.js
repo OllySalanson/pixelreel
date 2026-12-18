@@ -491,6 +491,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // the things to try, offered whatever is in the box, once a reel cannot be made of it (offerReady); and what the
   // visitor had in the box while one of them is picked over it, to come back when it is taken out again
   let offering = false, aside = null;
+  // once offering them, whether none of the things to try is kept for the visitor (offerOnly), and the service asked which are
+  let noneReady = false, readyAsked = null;
   // once the service has said no reel can be made for anyone just now (offerReady): Make it is not gold for the visitor's
   // own words, which would only be turned away again, but is for a thing to try picked over them, which still plays
   let paused = false;
@@ -544,12 +546,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (trying) {
       const ticked = picked();
       // the things to try give way, keeping their room, to anything of the visitor's own, unless they are offered instead of it
-      trying.hidden = !offering && !ticked && (words || Boolean(link) || Boolean(clipped));
+      trying.hidden = offering ? noneReady : !ticked && (words || Boolean(link) || Boolean(clipped));
       for (const one of tries) {
         one.disabled = busy;
         one.setAttribute('aria-pressed', String(one === ticked));
       }
       if (turn) turn.disabled = busy;
+      // offered, with no more than the screen shows (offerOnly), the arrow round has no others to bring up; a phone turned may show fewer
+      if (turn && offering) turn.hidden = !tries.some((one) => one.isConnected && !inSight(one));
     }
   }
 
@@ -848,7 +852,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify(asked) }), { check, kept: Boolean(picked()) });
-      if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, signUp: answer.signup === true });
+      if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, signUp: answer.signup === true, ready: answer.ready });
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
@@ -877,12 +881,32 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
 
   /**
+   * Leaves under Ready to watch only the things to try in `ready` (Saved.offered): those kept for the visitor's place, each of
+   * which plays at once. Every one had been offered, kept or not, and a press of one not kept was refused in the same words
+   * again (bug hunt, 18 Dec 2026). Not told, the service is asked (GET /try?ready); not reached, all stay, as before. None
+   * kept, the list goes, and the line alone is said. The others are taken out for good: nothing brings this state back.
+   */
+  function offerOnly(ready) {
+    if (!trying) return;
+    if (!Array.isArray(ready)) {
+      readyAsked ??= fetch('/try?ready', { cache: 'no-store', headers: placeHeaders() }).then((res) => (res.ok ? res.json() : null))
+        .then((now) => { if (Array.isArray(now?.ready)) offerOnly(now.ready); })
+        .catch(() => { /* not reached: all are offered, as before */ });
+      return;
+    }
+    const kept = new Set(ready);
+    for (const one of tries) if (!kept.has(one.textContent.trim())) one.closest('li')?.remove();
+    noneReady = !tries.some((one) => one.isConnected);
+    settle();
+  }
+
+  /**
    * Says `line` (the day's reels are all made, the visitor's `hour` is used up, a link did not work, or no reel can be made just
    * now: `paused`) and offers what can be watched instead, so a reel that cannot be made is never a dead end (11 Dec 2026). On the
-   * home page that is the things to try, each kept ready, called Ready to watch (READY_TITLE) and shown whatever is in the box; a press of one puts
-   * that aside. Elsewhere it is a way to them.
+   * home page that is the things to try kept ready for the visitor's place (`ready`, as the service said, or asks it: offerOnly),
+   * called Ready to watch (READY_TITLE) and shown whatever is in the box; a press of one puts that aside. Elsewhere it is a way to them.
    */
-  function offerReady(line, { paused: none = false, hour = false, busy: crowded = false, still = false, open = false } = {}) {
+  function offerReady(line, { paused: none = false, hour = false, busy: crowded = false, still = false, open = false, ready = null } = {}) {
     // no reel can be made for anyone just now: what the visitor gave waits in the box (keep), and the box says so
     if (none) {
       paused = true;
@@ -894,6 +918,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       return;
     }
     offering = true;
+    offerOnly(ready);
     // where no reel can be made from the box at all (not a link that did not work, as words still make one), its promises
     // (Free, No sign-up, Delete any time) give way (site.css): right under the sorry, "Free" clashed with it, and pushed the
     // reels that are ready, the one thing that still works, down past the foot of a phone (flow round 1216f, Mia and Rachel)
@@ -1101,8 +1126,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // Mark type and Aisha paste her shop's page for nothing (flow round of 16 Dec 2026). The first to ask after a quiet spell
   // still finds out on the reel's page, as nobody knows until Claude answers. Not reached, nothing is said.
   if (panel.closest('[data-here]')?.dataset.here === 'on') {
-    fetch('/try', { cache: 'no-store' }).then((res) => (res.ok ? res.json() : null))
-      .then((now) => { if (now?.paused && !busy) offerReady(now.error || PAUSED_SAYS, { paused: true, still: true }); })
+    fetch('/try', { cache: 'no-store', headers: placeHeaders() }).then((res) => (res.ok ? res.json() : null))
+      .then((now) => { if (now?.paused && !busy) offerReady(now.error || PAUSED_SAYS, { paused: true, still: true, ready: now.ready }); })
       .catch(() => { /* not reached: Make it says why, if it is pressed */ });
   }
   // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home

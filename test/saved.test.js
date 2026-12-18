@@ -256,7 +256,7 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual({ state, error, paused }, { state: 'failed', error: PAUSED_SAYS, paused: true });
     const refused = await tryWith(local, { notes: ['Why is the sky blue?'] });
     assert.equal(refused.status, 503);
-    assert.deepEqual(await refused.json(), { error: PAUSED_SAYS, full: true, paused: true });
+    assert.deepEqual(await refused.json(), { error: PAUSED_SAYS, full: true, paused: true, ready: THINGS_TO_TRY });
     const ready = await tryWith(local, { notes: [TRY_ONE[0]] });
     assert.equal(ready.status, 200);
     assert.equal((await reels.status((await ready.json()).id)).state, 'ready');
@@ -331,13 +331,38 @@ describe('the things to try, kept ready', () => {
     // now anything to be written is turned away in one line, which the box shows with the ones that are ready (notes.js)
     const refused = await tryWith(local, { notes: ['Why is the sky blue?'] });
     assert.equal(refused.status, 429);
-    // with when new reels come back, the next midnight UTC, which the page says on the visitor's own clock (refusalSays)
-    assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: dayEnds(Date.now()) });
+    // with when new reels come back, the next midnight UTC, which the page says on the visitor's own clock (refusalSays), and
+    // the things to try that are kept, every one of them here, for the box to offer (Saved.offered)
+    assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: dayEnds(Date.now()), ready: THINGS_TO_TRY });
     // and those still play
     const ready = await tryWith(local, { notes: [TRY_MORE[0]] });
     assert.equal(ready.status, 200);
     assert.equal((await reels.status((await ready.json()).id)).state, 'ready');
     assert.equal(asked.length, before + 1, 'only the one was written');
+  });
+
+  // bug hunt, 18 Dec 2026: with 7 of the 128 kept, all were offered as Ready to watch, and a press of one not kept was
+  // refused again in the same words ("That is all your new reels for this month.")
+  it('are offered, once no reel can be made, only where kept for the visitor\'s place', async () => {
+    const tries = new RateLimit({ perHour: 1000, perDay: 0 });
+    const { store, server, maker } = service('offered', { limits: { tries } });
+    const local = await listening(server);
+    await maker().build({ only: [TRY_ONE[0]] });
+    // and one kept only as a typed question, for the whole world: given to anybody in Spain who presses it, as found() would
+    const typed = keyOf(TRY_ONE[2], 'everywhere'), at = '1797565801575';
+    await store.put(`saved/${typed}/entry.json`, JSON.stringify({ key: typed, at, print: 'older', made: '2026-12-18T10:00:00.000Z', question: tidy(TRY_ONE[2]), place: 'everywhere', whole: false }));
+    const refused = await tryWith(local, { notes: ['Why is the sky blue?'] }, { 'x-reel-place': 'ES' });
+    assert.equal(refused.status, 429);
+    const said = await refused.json();
+    assert.equal(said.full, true);
+    assert.deepEqual(said.ready, [TRY_ONE[0], TRY_ONE[2]], 'the two kept, in their order, and none of the six that are not');
+    // and to a page sent to the box from one with no things to try (readyHref), as it asks (offerOnly in notes.js)
+    const asked = await (await fetch(`${local}/try?ready`, { headers: { 'x-reel-place': 'ES' } })).json();
+    assert.deepEqual(asked, { paused: false, ready: [TRY_ONE[0], TRY_ONE[2]] });
+    assert.deepEqual(await (await fetch(`${local}/try`)).json(), { paused: false }, 'never read unless asked for');
+    // a press of one not kept would be written, and is refused; one kept still plays
+    assert.equal((await tryWith(local, { notes: [TRY_ONE[1]] }, { 'x-reel-place': 'ES' })).status, 429);
+    assert.equal((await tryWith(local, { notes: [TRY_ONE[0]] }, { 'x-reel-place': 'ES' })).status, 200);
   });
 
   it('never count towards the visitor\'s hour, which is for reels Claude writes, and still play once it is used up', async () => {
@@ -363,7 +388,7 @@ describe('the things to try, kept ready', () => {
     // a sixth typed one is turned away in one line, with the ones that are ready under it, as a full day is (notes.js)
     const over = await tryWith(local, { notes: ['How do bats see?'] }, from);
     assert.equal(over.status, 429);
-    assert.deepEqual(await over.json(), { error: 'No more reels just now. That is 5 in the last hour from here. Try again in 60 minutes.', full: true, hour: true });
+    assert.deepEqual(await over.json(), { error: 'No more reels just now. That is 5 in the last hour from here. Try again in 60 minutes.', full: true, hour: true, ready: THINGS_TO_TRY });
     // and those still play
     const ready = await tryWith(local, { notes: [TRY_MORE[2]] }, from);
     assert.equal(ready.status, 200);

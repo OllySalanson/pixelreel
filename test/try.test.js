@@ -1983,7 +1983,7 @@ describe('make it right here, over HTTP', () => {
     await server.written();
     await reels.idle();
     // and now none can, so the box says so as it comes, before anything is written in it (notes.js); asking costs nothing
-    assert.deepEqual(await now(), { paused: true, error: PAUSED_SAYS });
+    assert.deepEqual(await now(), { paused: true, error: PAUSED_SAYS, ready: [] });
     // the reel it was asked for fails, and its page is told none could be made, so it offers the ready ones (watch.js)
     const play = await (await fetch(`${local}/r/${first.id}/play.json`)).json();
     assert.deepEqual([play.state, play.error, play.paused], ['failed', PAUSED_SAYS, true]);
@@ -1991,7 +1991,7 @@ describe('make it right here, over HTTP', () => {
     // the next is told so at once, with the ready ones offered (full), and Claude is not asked: nobody is sent to a page that can only fail
     const next = await ask('a volcano', from);
     assert.equal(next.status, 503);
-    assert.deepEqual(await next.json(), { error: PAUSED_SAYS, full: true, paused: true });
+    assert.deepEqual(await next.json(), { error: PAUSED_SAYS, full: true, paused: true, ready: [] });
     assert.equal(calls.length, 1, 'Claude is not asked');
     assert.equal(limits.tries.made(), 0, 'and none of it counts against the day, nor the visitor\'s hour');
     assert.equal(logged.filter((line) => /no new reels for 10 minutes: the Claude API turned the service itself away/.test(line)).length, 1, 'said once in the log');
@@ -2011,7 +2011,7 @@ describe('make it right here, over HTTP', () => {
     try {
       const refused = await give('application/pdf', PDF, { 'x-forwarded-for': '203.0.113.31' });
       assert.equal(refused.status, 503);
-      assert.deepEqual(await refused.json(), { error: PAUSED_SAYS, full: true, paused: true });
+      assert.deepEqual(await refused.json(), { error: PAUSED_SAYS, full: true, paused: true, ready: [] });
       assert.ok(pause.held());
     } finally {
       delete writer.fits;

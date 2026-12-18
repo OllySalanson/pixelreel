@@ -138,6 +138,8 @@ const BETTER_PER_DAY = 10;
 const LISTING_WAIT = 1500;
 /** How long kept reels are handed out as they are once Speechify could not read one, in ms, rather than each be waited for in vain. */
 const AWAY = 10 * 60_000;
+/** How long the things to try kept for a place are known for before they are read again (offered()), in ms. */
+const OFFERED_MS = 60_000;
 /** How many things to try that are out of date the log names at a start; `npm run ready` lists every one. */
 const NAMED = 10;
 /** The place every typed question's reel was kept for before places were known (keyOf). */
@@ -204,6 +206,7 @@ export class Saved {
     this.asked = new Map();       // the typed questions whose reel is being written now, by key and reader: { id, of } (lead())
     this.index = new Map();   // every question a reel is kept for, by its key, for matching by meaning: what is read of them so far (indexed())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
+    this.offers = new Map();  // the things to try kept for each place, as last read: { at, list } (offered())
   }
 
   /**
@@ -658,6 +661,34 @@ export class Saved {
     this.looking ??= this.stale().then((stale) => ({ ready: this.examples.length - stale.length, of: this.examples.length, print: this.print }))
       .finally(() => { this.looking = null; });
     return this.looking;
+  }
+
+  /**
+   * The things to try that are kept for somebody in `place`, so a press of one plays at once whatever the visitor may not
+   * have (offerReady in site/js/notes.js, Ready to watch), in their order: those found() would give, whichever reel maker
+   * made them. Read afresh at most every OFFERED_MS for each place, as `npm run ready -- make` keeps them from another
+   * machine, and shared by all who ask meanwhile. Every thing to try had been offered, kept or not, so with 7 of 128 kept
+   * a press of most was refused in the same words again (bug hunt, 18 Dec 2026). Null if they could not be read.
+   */
+  offered(place = null) {
+    const at = this.now(), memo = this.offers.get(place);
+    if (memo && at - memo.at < OFFERED_MS) return memo.list;
+    if (this.offers.size >= 300) this.offers.clear();   // one for each place there is, at most
+    const list = readEach(this.examples, async (question) => ((await this.offering(question, place)) ? question : null))
+      .then((all) => all.filter(Boolean))
+      .catch((err) => {
+        this.log(`saved: the things to try that are kept could not be read: ${err.stack ?? err}`);
+        this.offers.delete(place);
+        return null;
+      });
+    this.offers.set(place, { at, list });
+    return list;
+  }
+
+  /** True if a thing to try, `question`, is kept for `place` (offered()): as found() would look, the reel itself aside. */
+  async offering(question, place) {
+    const entries = await Promise.all([...new Set([place, UK, EVERYWHERE])].map((where) => this.kept(question, where)));
+    return entries.some((entry) => entry && isFor(entry, place, question) && !this.faultOf(entry));
   }
 
   /**
