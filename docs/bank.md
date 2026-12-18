@@ -200,6 +200,20 @@ thing. Claude Haiku, as the look, matched half as many again, but about one in s
 matches was a near thing (a fence for a fence post, a pin badge for a police badge), so it
 only picks, and Sonnet looks.
 
+### Once the bank has it
+
+A reel keeps what it was made with, so a picture drawn after it was made reaches it only as
+it is read (18 Dec 2026: `Reels.reel`, `wishedFor` in `service/bank.mjs`; nothing is written).
+A plain card the bank now has a picture for shows that picture. A thing of the player's own
+that stood in under a label, as a reel made before the service handed reels the bank's
+pictures (11 Dec 2026) did ("How bees make honey": a person labelled "Bee", a house labelled
+"Hive"), becomes the picture its label names, by itself or by its last word ("Other bee"),
+only where the reel wished for that picture (`missing` in its status): a label alone says too
+little, as a woman labelled "Fan" or a plane labelled "Airlines" shows. A picture too wide for
+where its stand-in stood is drawn narrower, as one drawn for a reel is, and one that fits
+nowhere is left out. On the live store (68 reels, 18 Dec 2026) seven reels took a picture so:
+four on bees, a phone charger and a pillow, a weight, and a text message for a card.
+
 ### The pictures wanted
 
 Every thing a reel lacked (a card or a stand-in showed it), and every place a stage was plain

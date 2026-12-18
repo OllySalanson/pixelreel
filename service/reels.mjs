@@ -11,7 +11,7 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
-import { withPicturesThatFit } from './bank.mjs';
+import { plainCards, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
@@ -1052,11 +1052,35 @@ export class Reels {
    * The reel.json a reel was made from, parsed, or null. A slip in where the things of its stages stand is mended as it is read
    * (laidOut), as one written now is mended when it is written: a reel made before the service mended them, or before the
    * player held a stage to a rule it holds now, plays where it can, its page, picture and video alike, and nothing is written.
+   * It shows too the pictures it was made wanting that the bank has since (shown()).
    */
   async reel(id) {
     if (!isId(id)) return null;
     const bytes = await this.store.get(`reels/${id}/reel.json`);
-    return bytes ? laidOut(JSON.parse(bytes)).raw : null;
+    return bytes ? laidOut(await this.shown(id, JSON.parse(bytes))).raw : null;
+  }
+
+  /**
+   * Reel `id`'s reel.json, `raw`, with the pictures it was made wanting (`missing` in its status) that the bank has drawn since, in
+   * place of what stood in for them (wishedFor in bank.mjs): its plain cards, or a thing of the player's own labelled as one, as a
+   * reel made before the service handed reels the bank's pictures has, a person labelled "Bee". Where anything fails, `raw` as it is.
+   */
+  async shown(id, raw) {
+    if (!this.bank?.find || this.pictures === 'cards') return raw;
+    try {
+      const cards = plainCards(raw), labels = [];
+      for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
+        for (const th of scene?.picture?.type === 'stage' && Array.isArray(scene.picture.things) ? scene.picture.things : []) if (typeof th?.label === 'string') labels.push(th.label, th.label.trim().split(/\s+/).at(-1));   // a label names a thing by its last word too (wishedFor)
+      }
+      const wished = labels.length ? (await this.status(id))?.missing ?? [] : [];
+      if (!cards.length && !wished.length) return raw;
+      const found = new Map();
+      for (const text of new Set([...cards, ...labels, ...wished].filter((text) => typeof text === 'string'))) found.set(text, await this.bank.find(text));
+      return wishedFor(raw, { find: (text) => found.get(text) ?? null }, wished).raw;
+    } catch (err) {
+      this.log(`${id}: the pictures it was made wanting could not be looked for: ${err.message}`);
+      return raw;
+    }
   }
 
   /** The recordings' manifest, or null until the voice is recorded. */

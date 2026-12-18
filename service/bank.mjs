@@ -828,6 +828,68 @@ export function withPicturesThatFit(given, pictures) {
   return { raw: raw === given ? structuredClone(given) : raw, moved, shrunk: smaller, unfit };
 }
 
+/**
+ * Reel `given` (reel.json, parsed) with the pictures it was made wanting, now the bank has
+ * them (18 Dec 2026): `wished` are what it lacked when it was made (`missing` in its status).
+ * It stood in for each as best it could then, and a reel keeps what it was made with, so
+ * without this it would for good: by a plain card (fill), or, made before the service handed
+ * reels the bank's pictures (11 Dec 2026), by a thing of the player's own with a label that
+ * says what it is, a person labelled "Bee" or a house labelled "Hive". A card the bank now has
+ * a picture for shows that picture, as fill would hand it today; a thing of the player's own
+ * becomes the picture its label names only where the reel wished for that picture, as a label
+ * alone says too little (a woman labelled "Fan" is somebody's fan, not an electric one), and
+ * a label names it by itself or by its last word ("Other bee"). A
+ * person's looks and clothes go with the person. Each picture goes in only where the reel still
+ * plays with it, its things stepped aside where they need to be (laidOut). `bank` needs only
+ * find(). Gives { raw, shown }: the reel, and the pictures it now shows. The reel given is not changed.
+ */
+export function wishedFor(given, bank, wished = []) {
+  if (given === null || typeof given !== 'object' || Array.isArray(given) || !plays(laidOut(given).raw)) return { raw: given, shown: [] };
+  const own = given.drawings !== null && typeof given.drawings === 'object' && !Array.isArray(given.drawings) ? given.drawings : {};
+  const pictureOf = (text) => (typeof text === 'string' ? bank.find(text) ?? null : null);
+  const wants = new Set((Array.isArray(wished) ? wished : []).map((name) => pictureOf(name)?.name).filter((name) => name && !somebody(name)));
+  /** Whether a label names wished picture `want`, by itself or by its last word: "Other bee" is a bee too. */
+  const names = (label, want) => typeof label === 'string' && [label, label.trim().split(/\s+/).at(-1)].some((said) => pictureOf(said)?.name === want);
+  let raw = given;
+  const shown = [];
+  const drawing = (picture) => ({ rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) });
+  /**
+   * Puts `picture` in by `change(reel, drawing)` on a copy of the reel, kept where the reel still plays: as it is drawn, or
+   * else drawn narrower a letter at a time (shrunk), as a picture drawn for a reel is (withPicturesThatFit), for what stood
+   * in for it fit. Where nothing does, what stood in stays.
+   */
+  const putIn = (picture, change) => {
+    for (let cols = across(picture); cols >= 1; cols--) {
+      const next = structuredClone(raw);
+      change(next, drawing(cols === across(picture) ? picture : shrunk(picture, cols)));
+      if (!plays(laidOut(next).raw)) continue;
+      raw = next;
+      shown.push(picture.name);
+      return;
+    }
+  };
+  for (const name of plainCards(given)) {
+    const picture = pictureOf(name);
+    if (picture && !isPlaceDrawing(picture)) putIn(picture, (next, drawn) => { next.drawings[name] = drawn; });
+  }
+  for (const want of wants) {
+    const picture = pictureOf(want);
+    if (!picture || isPlaceDrawing(picture) || Object.hasOwn(raw.drawings ?? {}, want)) continue;
+    const standing = (th) => th !== null && typeof th === 'object' && th.rows === undefined && typeof th.is === 'string' && th.is !== want && !Object.hasOwn(own, th.is) && names(th.label, want);
+    if (!stagesOf(raw).some(({ things }) => things.some(standing)) || Object.keys(raw.drawings ?? {}).length >= DRAWN_MAX.count) continue;
+    putIn(picture, (next, drawn) => {
+      for (const { things } of stagesOf(next)) {
+        for (const th of things.filter(standing)) {
+          th.is = want;
+          delete th.wears; delete th.skin; delete th.hair;
+        }
+      }
+      next.drawings = { ...(next.drawings ?? {}), [want]: drawn };
+    });
+  }
+  return { raw, shown };
+}
+
 /** Where the service keeps the pictures it drew, beside the reels and never among them, so nothing deletes them after a month. */
 const KEPT = 'bank/drawn';
 
