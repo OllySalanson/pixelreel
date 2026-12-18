@@ -872,12 +872,30 @@ describe('a question somebody typed, asked again while it is written', () => {
     const first = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
     const second = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
     assert.equal((await fetch(`${local}/r/${first.id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', 'x-reel-key': first.key } })).status, 200);
+    for (let tries = 0; (await reels.status(second.id)).state === 'writing'; tries++) {
+      assert.ok(tries < 500, 'it is told');
+      await new Promise((ok) => { setTimeout(ok, 2); });
+    }
+    assert.deepEqual(await reels.status(second.id).then((s) => [s.state, s.error]), ['failed', 'That reel could not be made. Make it again.']);
     const third = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
     free();
     await settled(server, reels);
-    assert.deepEqual(await reels.status(second.id).then((s) => [s.state, s.error]), ['failed', 'That reel could not be made. Make it again.']);
     assert.equal((await reels.status(third.id)).state, 'ready', 'one asked after it went is written in its place');
     assert.equal(asked.length, 2);
+  });
+
+  it('joins the one written in its place where the first was deleted, if there is one by then', async () => {
+    // it looks at how the first is getting on only now and then (`every`): a press in between has begun another
+    const { reels, asked, server, free } = crowd('crowd-next', { kept: { typed: true, every: 300 } });
+    const local = await listening(server);
+    const first = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    const second = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    assert.equal((await fetch(`${local}/r/${first.id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', 'x-reel-key': first.key } })).status, 200);
+    const third = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    free();
+    await settled(server, reels);
+    for (const one of [second, third]) assert.equal((await reels.status(one.id)).state, 'ready', one.id);
+    assert.equal(asked.length, 2, 'the deleted one, and the one in its place');
   });
 
   it('fails as the first did where no reel can be made just now', async () => {
