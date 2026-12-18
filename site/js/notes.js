@@ -1287,7 +1287,14 @@ export function startMaking() {
   notes.ready();
   // sent here for the reels that are ready (readyHref), from a page that has none, as the day's are all made, as the
   // visitor's hour is used up, as too much was waiting to be made, or as no reel can be made just now
-  if (Object.hasOwn(READY_SAYS, location.hash)) notes.offer(READY_SAYS[location.hash](Date.now()), { paused: location.hash === PAUSED_HREF.slice(1), hour: location.hash === HOUR_HREF.slice(1) });
+  // Said once, as the visitor is sent here: the way to it leaves the address, as a sign-in link's does (door.js). Kept there,
+  // the page said "That is all the new reels for today" again whenever it was opened again, from a bookmark, from history or
+  // as a browser reopened its tabs the next day, whatever that day held (tabs hunt F7, 18 Dec 2026)
+  const sentHere = location.hash;
+  if (Object.hasOwn(READY_SAYS, sentHere)) {
+    try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* it is said again if the page is opened again */ }
+    notes.offer(READY_SAYS[sentHere](Date.now()), { paused: sentHere === PAUSED_HREF.slice(1), hour: sentHere === HOUR_HREF.slice(1) });
+  }
   // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
   // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to
   // its place alone, the theatre stayed open over it, and the keyboard was wherever it had been

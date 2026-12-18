@@ -149,7 +149,6 @@ describe('the box', () => {
     // and the home page's box, come to by any of the ways, says the line that fits
     // (a full day with when new reels come back on this device's clock: backSays)
     assert.match(notes, /const READY_SAYS = \{ '#ready': \(now\) => `\$\{FULL_SAYS\} \$\{backSays\(dayEnds\(now\), \{ now \}\)\}`, '#paused': \(\) => PAUSED_SAYS, '#hour': \(\) => HOUR_SAYS, '#busy': \(\) => BUSY_SAYS \};/);
-    assert.match(notes, /if \(Object\.hasOwn\(READY_SAYS, location\.hash\)\) notes\.offer\(READY_SAYS\[location\.hash\]\(Date\.now\(\)\), \{ paused: location\.hash === PAUSED_HREF\.slice\(1\), hour: location\.hash === HOUR_HREF\.slice\(1\) \}\);/);
   });
 
   it('sends a visitor whose hour is used up to the reels that are ready with the hour\'s words, not the full day\'s', () => {
@@ -993,6 +992,29 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(globalThis.document.activeElement, page.parts['mynotes-make']);
     } finally {
       page.put();
+    }
+  });
+
+  // tabs hunt F7, 18 Dec 2026: sent to /#ready once, the address kept it, and the page said "That is all the new reels for
+  // today" again whenever it was opened again (a bookmark, history, tabs reopened the next day)
+  it('says why it was sent to the reels that are ready once, with the line that fits, and takes the way to it out of the address', async () => {
+    const { startMaking } = await import('../site/js/notes.js');
+    for (const [hash, line] of [['#ready', /^That is all the new reels for today\. More from /], ['#hour', /^No more reels just now\./], ['#busy', /^Pixel Reel is busy\./], ['#paused', /^Sorry, Pixel Reel cannot make new reels just now\./], ['#make', /^$/], ['', /^$/]]) {
+      const page = doorHome();
+      const addresses = [];
+      try {
+        Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null) });
+        page.parts['mynotes-says'].replaceChildren = function said(...parts) { this.textContent = parts.map((part) => (typeof part === 'string' ? part : part.textContent)).join(''); };
+        globalThis.document.querySelector = () => null;
+        Object.assign(globalThis.location, { hash, search: '?from=x' });
+        Object.defineProperty(globalThis, 'history', { value: { replaceState: (state, title, to) => { addresses.push(to); } }, configurable: true, writable: true });
+        startMaking();
+        assert.match(page.parts['mynotes-says'].textContent, line, hash);
+        assert.deepEqual(addresses, hash && hash !== '#make' ? ['/?from=x#make'] : [], `${hash}: the box's own place, and nothing more`);
+      } finally {
+        delete globalThis.history;
+        page.put();
+      }
     }
   });
 
