@@ -43,6 +43,7 @@ export const EMAIL_SAYS = {
   nowhere: 'That address cannot get email.',
   often: 'Sent already. Wait a minute.',
   many: 'Too many emails to that address today.',
+  fromHere: 'Too many sign-in emails from here today. Continue with Google.',
   full: 'No more sign-in emails today. Continue with Google.',
   number: 'That number is not right.',
   gone: 'That link has run out. Send another.',
@@ -394,14 +395,26 @@ export class MailBudget {
     }
   }
 
-  /** Counts one email of `kind`: true if it may be sent. */
+  /** Counts one email of `kind`: false if it may not be sent, else what to give giveBack() if it then is not. */
   async take(kind = 'other') {
     const { day, counts } = await this.#today();
     if (counts.mails >= this.perDay || (kind !== 'sign-in' && counts.otherMails >= this.others)) return false;
     counts.mails++;
     if (kind !== 'sign-in') counts.otherMails++;
     await this.db?.add(`days/${day}`, kind === 'sign-in' ? { mails: 1 } : { mails: 1, otherMails: 1 }).catch((err) => this.log(`door: the day's emails could not be counted in the database: ${err.message}`));
-    return true;
+    return { day, kind };
+  }
+
+  /**
+   * Takes back the one email take() counted (`taken`, what it gave), on the day it was counted: it was surely not sent.
+   * Each one Resend refused used up the day, so an hour of its trouble left nobody a sign-in email (outside hunt, 18 Dec 2026).
+   */
+  async giveBack(taken) {
+    if (!taken) return;
+    const less = taken.kind === 'sign-in' ? { mails: -1 } : { mails: -1, otherMails: -1 };
+    const counts = await this.days.get(taken.day)?.catch(() => null);
+    if (counts) for (const [name, by] of Object.entries(less)) counts[name] = Math.max(0, counts[name] + by);
+    await this.db?.add(`days/${taken.day}`, less).catch((err) => this.log(`door: an email not sent could not be taken off the day's in the database: ${err.message}`));
   }
 
   /** `mail` (as message-in-a-bottle/mail's resend() makes) held to this budget as `kind`: past it, it throws, and nothing is sent. */

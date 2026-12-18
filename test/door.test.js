@@ -22,7 +22,7 @@ import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, SIGN_UP_SAYS, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -1014,6 +1014,37 @@ describe('sign-in emails while Resend has trouble', () => {
     await again(mail);
     assert.equal(keys[1], keys[2], 'the same email, sent twice, is one to Resend');
     assert.notEqual(keys[0], keys[1]);
+  });
+
+  it('takes back what an email Resend refused counted, so a refusal costs nobody an email', async () => {
+    // outside hunt F6, 18 Dec 2026: 19 refused emails from one school's connection left a new address "too many emails"
+    const from = '203.0.113.12', mails = async () => (await db.get(`days/${new Date(DAY).toISOString().slice(0, 10)}`)).data.mails;
+    const first = await mails();
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    assert.equal((await post('/account/email', { email: 'school0@example.org' }, from)).status, 200);
+    let refusals = 0;
+    answer = async () => (++refusals === 1 ? Response.json({ message: 'slow down' }, { status: 429 }) : Response.json({ message: 'down' }, { status: 500 }));
+    for (let i = 1; i <= 20; i++) assert.deepEqual(await said(await post('/account/email', { email: `school${i}@example.org` }, from)), [503, { error: DOOR_LOST_SAYS }]);
+    const sent = await mails();
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    const res = await post('/account/email', { email: 'school.new@example.org' }, from);
+    assert.deepEqual(await said(res), [200, { sent: true, to: 'school.new@example.org' }], 'the 22nd, working, is sent');
+    assert.equal(sent, first + 1, 'only the email that went counts against the day\'s');
+    const number = /sign-in: (\d{6})/.exec(delivered.at(-1).subject)[1];
+    assert.equal((await post('/account/in', { email: 'school.new@example.org', number }, from)).status, 200);
+    // a refused email to an address can be asked for again at once, as it never went
+    answer = async () => Response.json({ message: 'no' }, { status: 422 });
+    assert.equal((await post('/account/email', { email: 'dee@example.org' }, from)).status, 503);
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    assert.equal((await post('/account/email', { email: 'dee@example.org' }, from)).status, 200);
+  });
+
+  it('says when a connection has asked for too many, in words that do not blame the address', async () => {
+    const from = '203.0.113.13';
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    for (let i = 0; i < 20; i++) assert.equal((await post('/account/email', { email: `many${i}@example.org` }, from)).status, 200);
+    assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: EMAIL_SAYS.fromHere }]);
+    assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
   });
 });
 
