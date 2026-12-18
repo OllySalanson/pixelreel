@@ -7,6 +7,7 @@ import { after, describe, it } from 'node:test';
 import { createFactCheck, mendsOf, shownOn, sourceParts, SOURCE_MOST, wholeLine, withWords } from '../service/facts.mjs';
 import { FACTS_WAIT, factsStand, Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { ReelError } from '../src/reel.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-facts-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -249,6 +250,19 @@ describe('a reel whose facts are checked', () => {
     await reels.idle();
     const raw = await reels.reel(id);
     assert.deepEqual([raw.scenes[0].picture.text, raw.scenes[2].say, raw.scenes[2].picture.text], ['ROCKS', SUN, 'WARMING']);
+  });
+
+  it('is never asked of a reel that says a line twice: that goes back to its writer first, with nothing read', async () => {
+    const said = [], asked = [];
+    const reels = new Reels({ store: freshStore(), record: readingRecord(said), video, facts: async (...given) => { asked.push(given); return findsThree()(); }, videoAfterVoice: false });
+    const begun = await reels.begin('Why is the sea salty'), twice = salty();
+    twice.scenes[1] = { ...twice.scenes[1], say: LINES[0] };
+    await assert.rejects(reels.write(begun.id, twice, { asked: 'Why is the sea salty?' }), (err) => err instanceof ReelError && /^scene 2: say is word for word what scene 1 says;/.test(err.problems.join('\n')));
+    assert.equal((await reels.status(begun.id)).state, 'writing', 'it waits for the one put right');
+    await reels.write(begun.id, salty(), { asked: 'Why is the sea salty?' });
+    await reels.idle();
+    assert.equal(asked.length, 1, 'only the one put right is checked');
+    assert.deepEqual(said, [LINES[0], LINES[1], SUN, LINES[3]]);
   });
 
   it('notes in the day book what the check did and cost', async () => {

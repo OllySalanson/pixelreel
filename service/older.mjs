@@ -16,7 +16,7 @@
 // and the next reel written for its question takes its place.
 import { reelFromData } from '../src/format.js';
 import { clipLookup, ReelError } from '../src/reel.js';
-import { spokenWords, THIN_WORDS, thinness } from './depth.mjs';
+import { repeats, spokenWords, THIN_WORDS, thinness } from './depth.mjs';
 
 /**
  * The saved reels a change wants made better or deleted, each a mark: { mark, before, why } and, where it is not for
@@ -43,7 +43,12 @@ export const MARKS = [
   // The fact check (facts.mjs) read every reel kept on 18 Dec 2026 at 03:15, before it was there: these three each say something
   // that is not so, as the web bears out (which way round a chameleon's cells lie and what their crystals do, what an onion's
   // layers are, and why onions make you cry). The next to ask has one written and checked.
-  { mark: 'faulty', before: '2026-12-18T03:15:00Z', why: 'the fact check found something in it that is not so', keys: ['518add21b661eda48d850c592c89b765', '1d606b110779440237f99131360aa9c2', 'a6f1484895745065b671ab8e8f26f5de'] }
+  { mark: 'faulty', before: '2026-12-18T03:15:00Z', why: 'the fact check found something in it that is not so', keys: ['518add21b661eda48d850c592c89b765', '1d606b110779440237f99131360aa9c2', 'a6f1484895745065b671ab8e8f26f5de'] },
+  // Until 18 Dec 2026 nothing sent back a scene that says word for word what another says (repeats in depth.mjs), and one such reel
+  // was kept for its question. None of the live store's had one when read that day, but any kept until the change is live goes, and
+  // the next to ask has one written that says something new in every scene. Its time is past when the change can be live, as only
+  // those that really repeat are marked, and none can be kept since.
+  { mark: 'faulty', before: '2027-01-01T00:00:00Z', why: 'a scene says word for word what another says', when: (reel) => repeats(reel).length > 0 }
 ];
 
 /** The first of `marks` that is `mark` and for saved `entry`. One with a `when` needs the `reel`: without it, such a mark is not for it yet. */

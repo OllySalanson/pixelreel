@@ -1347,6 +1347,22 @@ describe('a saved reel, once the reel maker has changed', () => {
     await quick.server.kept();
   });
 
+  it('is taken away where a scene says word for word what another does, as none can be kept now, and is written afresh', async () => {
+    // as "why do we get hiccups" was kept on 18 Dec 2026, before a reel that says a line twice was sent back (repeats in depth.mjs)
+    const { store, server, said, asked, ask, entry, at } = await changed('older-repeats', { first: deep(6) });
+    const old = await entry(), dir = `saved/${old.key}/${old.at}`, reel = JSON.parse(await store.get(`${dir}/reel.json`));
+    reel.scenes[1] = { ...reel.scenes[1], say: reel.scenes[0].say };
+    await store.put(`${dir}/reel.json`, JSON.stringify(reel));
+    await store.put(at, JSON.stringify({ ...old, made: '2026-12-18T12:00:00Z' }));   // kept on that day, whenever this runs
+    assert.equal(await server.saved.sweep(), 1);
+    assert.equal(await store.get(at), null);
+    assert.ok(said.includes(`saved: the reel kept under ${old.key} was taken away: a scene says word for word what another says`));
+    await ask();
+    await server.kept();
+    assert.equal(asked.length, 1, 'the next to ask has one written');
+    assert.equal((await entry()).title, 'Sky in 6');
+  });
+
   it('is taken away where the rules no longer let its question be shared', async () => {
     const { store, server, said, entry, at } = await changed('older-rules', { first: deep(6) });
     for (const [asked, why] of [['why is my sky blue', 'its question may be somebody\'s own'], ['why is the sky blue today', 'its answer hangs on the day']]) {

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ReelError } from '../src/reel.js';
-import { AIM, DEEPER, spokenWords, THIN_WORDS, thinness, wantsDepth } from '../service/depth.mjs';
+import { AIM, DEEPER, repeats, spokenWords, THIN_WORDS, thinness, wantsDepth } from '../service/depth.mjs';
 import { weakness } from '../service/older.mjs';
 import { EXAMPLE_ANSWER, formatGuide } from '../service/mcp.mjs';
 import { createWriter, eitherWriter, HandOver, writeChecked } from '../service/writer.mjs';
@@ -145,5 +145,27 @@ describe('a thin reel, sent back', () => {
     const nameless = { ...DEEP, title: undefined };
     const client = { beta: { messages: { stream: () => { const stream = { on: () => stream, finalMessage: async () => ({ model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(nameless) }], usage: { input_tokens: 1, output_tokens: 1 } }) }; return stream; } } } };
     assert.equal((await createWriter({ client })(question)).title, 'Part 1');
+  });
+});
+
+describe('a reel that says a line twice', () => {
+  // what was written for "why do we get hiccups" on 18 Dec 2026, and kept for everyone who asked it: its second scene said its first again
+  const HIC = 'Hiccups are sudden squeezes underneath your lungs. Each pulls air in, then your throat snaps shut and makes that hic.';
+
+  it('is one in which a scene says word for word what another does, and the problem names both', () => {
+    assert.deepEqual(repeats(reelOf(HIC, HIC, 'The squeeze comes from your diaphragm, a muscle like a trampoline under your lungs.')),
+      ['scene 2: say is word for word what scene 1 says; every scene must say something new, so write scene 2\'s words afresh']);
+    assert.deepEqual(repeats(reelOf(HIC, 'Something else.', `  ${HIC.toUpperCase().replace(/\./g, '!')}`)), [
+      'scene 3: say is word for word what scene 1 says; every scene must say something new, so write scene 3\'s words afresh'
+    ], 'however it is spaced, lettered or ended');
+    assert.equal(repeats(reelOf('One.', 'Two.', 'One.', 'Two.')).length, 2, 'each one that says it again');
+  });
+
+  it('is not one whose scenes each say something of their own', () => {
+    assert.deepEqual(repeats(DEEP), []);
+    assert.deepEqual(repeats(reelOf(HIC, `${HIC} It stops on its own.`)), [], 'saying more than before moves on');
+    assert.deepEqual(repeats({ title: 'Quiet', scenes: [{ caption: 'A' }, { caption: 'B' }] }), []);
+    assert.deepEqual(repeats({ title: 'Not a reel' }), []);
+    assert.deepEqual(repeats(null), []);
   });
 });
