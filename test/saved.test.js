@@ -973,7 +973,7 @@ describe('a question somebody typed, from somewhere', () => {
   it('is written once for the world where the writer says its answer is the same everywhere', async () => {
     const { reels, asked, server } = service('places-world', { kept: { typed: true }, general: () => true, reach: 'world' });
     const local = await listening(server);
-    for (const place of ['GB-ENG', 'GB', 'US', 'anywhere']) {
+    for (const place of ['GB-ENG', 'GB', 'AU', 'anywhere', 'US', 'US']) {
       const given = await (await tryWith(local, { notes: ['How do volcanoes erupt?'] }, { 'x-reel-place': place })).json();
       await server.kept();
       const status = await reels.status(given.id);
@@ -981,7 +981,7 @@ describe('a question somebody typed, from somewhere', () => {
       if (place === 'GB-ENG') assert.equal(status.reach, 'world', 'kept in its status, and no part of the reel');
       assert.equal((await reels.reel(given.id)).reach, undefined);
     }
-    assert.equal(asked.length, 1);
+    assert.equal(asked.length, 2, 'and once more for the US, in American English');
   });
 
   it('kept before places were known was made for the UK, and is the UK\'s; a thing to try is everyone\'s', async () => {

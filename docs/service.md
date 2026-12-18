@@ -752,6 +752,16 @@ again ([Things to try, kept ready](#things-to-try-kept-ready)): in it they would
 every day. Before (12 December 2026, a photo of a parking notice and "how many days have I got
 left?"), Claude could only say "Count from today to see what you've got left."
 
+**American English for a visitor in the US** (18 Dec 2026). Every English reel is told British spelling and
+words, unless its request asks for American English, which the request of a visitor whose place is the US does
+(`spellingOf` in `service/writer.mjs`), whoever reads it, and as it is put right too: "Write this reel in American
+English, whoever reads it: American spelling ("color", "center", "favorite") and the words Americans use...". Before,
+an American who chose an American voice read "centre", "veg", "queuing for a bus" and "athletics track" in reels that
+gave pounds and Fahrenheit (6 of 9 reels, 18 Dec 2026). It is in the request, beside where they are, for the same
+reason. Such a reel is never kept for everyone, nor is one kept for everyone given to them (`american` in
+`service/reach.mjs`, [Which saved reel somebody is given](#which-saved-reel-somebody-is-given)). Everywhere else
+stays British, Canada and Australia too; the things to try are British wherever they are pressed.
+
 **Your reels.** `/yours` lists the reels a visitor has made here, and the home page their
 four newest under the box, so that they can find them again, call them what they like, and
 delete them (on `/yours`). The list is kept
@@ -1817,10 +1827,12 @@ catch a reel on the seasons that said "summer here, winter down under", and no l
 GPS for doctors. The writer called the inside of a plug the same everywhere once, and the rules
 stopped it, as they did when Claude said so too.
 
-**American spelling**, if it is ever wanted, is a third thing beside place and voice. A shared
-reel is in British spelling, as every English reel is, and nothing here says who is given it by
-spelling: the words on screen would be kept as another copy inside the same folder, as a voice is,
-not under another key.
+**American spelling** (18 Dec 2026): a reel for a visitor in the US is in American English
+([Told what day it is](#make-it-right-here)), and one kept for everyone is in British. So the US has
+its own: a reel its writer and the rules say holds everywhere, written for an American, is kept for the US alone,
+and an American is never given one kept for everyone, but has one written and kept for the US
+(`american`, `spotOf` and `reaches` in `service/reach.mjs`). That costs one reel more for each such question asked
+in the US, about a cent. The things to try stay one for everybody.
 
 ### When the reel maker changes
 

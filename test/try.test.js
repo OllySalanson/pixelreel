@@ -338,6 +338,22 @@ describe('the writer', () => {
     assert.match(toldOf(client.asked[0]), /\n- Add "taught" to the reel: the one thing it teaches, as one plain sentence of at most six short words that the visitor could repeat to a friend, .*It is shown when the reel ends, in the reel's language, on a phone's narrow screen\.$/m);
   });
 
+  it('asks for American English in the request of a visitor in the US, whoever reads it, and for nobody else', async () => {
+    const client = fakeClient(...Array.from({ length: 6 }, () => reply(JSON.stringify(tea))));
+    const asked = (place, more = {}) => ({ kind: 'notes', notes: ['How does the offside rule work?'], where: { place, zone: null }, ...more });
+    await writerOf({ client })(asked('US', { narrator: 'claudette' }));
+    await writerOf({ client })(asked('US'), { before: tea, problems: ['a slip'] });
+    for (const other of [asked('GB'), asked('AU'), asked(null), asked('US', { language: 'french' })]) await writerOf({ client })(other);
+    const american = /\n\nWrite this reel in American English, whoever reads it: American spelling \("color", "center", "favorite"\) and the words Americans use/;
+    assert.deepEqual(client.asked.map(({ messages }) => american.test(messages[0].content)), [true, true, false, false, false, false], 'again as it is put right; not in Britain, Australia, nowhere known, or in French');
+    assert.match(client.asked[0].messages[0].content, /even where what you were told says British\.\n\n[^]*\(Today is .*Where the visitor is: United States\./);
+    assert.equal(toldOf(client.asked[1]), toldOf(client.asked[2]), 'never in what every reel is told, which stays the same for every reel');
+    assert.match(toldOf(client.asked[2]), /Use British spelling and words, unless the request asks for American English\./);
+    const cards = fakeClient(reply(JSON.stringify(tea)));
+    await writerOf({ client: cards, pictures: 'cards' })(asked('US'));
+    assert.doesNotMatch(cards.asked[0].messages[0].content, /American English/, 'the cards are told exactly what they always were');
+  });
+
   it('asks how far the answer holds in the request, where the reel may be kept for others, and never in what every reel is told', async () => {
     const client = fakeClient(...Array.from({ length: 5 }, () => reply(JSON.stringify({ ...tea, reach: 'world' }))));
     const write = writerOf({ client }), notes = (...words) => ({ kind: 'notes', notes: words, where: { place: 'GB', zone: null } });
@@ -583,7 +599,7 @@ describe('the writer', () => {
     assert.match(asked, /asked for this reel in French, whatever language what they gave is in\. Write every word of it in French/);
     assert.match(asked, /Peter can also read French/, 'and the guide agrees that he can');
     assert.doesNotMatch(asked, /Write the reel in English/);
-    assert.match(english, /Write the reel in English, whatever language what the visitor gave is in\. Use British spelling\./);
+    assert.match(english, /Write the reel in English, whatever language what the visitor gave is in\. Use British spelling and words, unless the request asks for American English\./);
     assert.match(english, /Peter reads English only/);
     assert.deepEqual(said, ['try: words in french, 1200 tokens in, 600 out (claude-sonnet-5-5)', 'try: words, 1200 tokens in, 600 out (claude-sonnet-5-5)']);
   });
