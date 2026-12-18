@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "rohit",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Rohit. I can read your pixel reel to you, if you like.",
+      "file": "326a954bac3f30c3.mp3",
+      "seconds": 4.39
+    }
+  ]
+}

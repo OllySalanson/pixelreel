@@ -187,6 +187,12 @@ export class SpeechifyError extends Error {
 /** Where Speechify's API reads a line aloud (docs.speechify.ai, "Create speech"). */
 export const SPEECHIFY_SPEECH = 'https://api.sws.speechify.com/v1/audio/speech';
 
+/**
+ * The language asked of a voice whose own is not English. Left out, a Speechify voice reads numbers in its own:
+ * asked plainly, its Filipino and Mexican voices read "45 minutes" in Tagalog and in Spanish (measured 18 Dec 2026).
+ */
+const SPEECHIFY_LANGUAGE = { mihika: 'en-IN' };
+
 /** How long one line may take Speechify, in ms, before it is given up on: it takes about a second. */
 const SPEECHIFY_PATIENCE = 30_000;
 
@@ -208,7 +214,7 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
       const res = await get(SPEECHIFY_SPEECH, {
         method: 'POST',
         headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ input: text, voice_id: voice, model, audio_format: 'wav' }),
+        body: JSON.stringify({ input: text, voice_id: voice, model, audio_format: 'wav', language: SPEECHIFY_LANGUAGE[voice] }),
         signal: giveUp.signal
       });
       if (!res.ok) {

@@ -14,6 +14,7 @@ import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { PLAINLY } from './openrouter.mjs';
+import { byAccent } from './reels.mjs';
 import { readShelf } from './shelf.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
@@ -116,25 +117,38 @@ const siteFile = (path) => new URL(`../site/${path}`, import.meta.url);
 
 /**
  * Every narrator the site knows, by first name: the reel in reels/ whose first line is their
- * hello, for "Hear Anna", a few words on the voice, and where the recording the voice is
- * modelled on comes from (`from`, one of VOICE_SOURCES: Pocket TTS's own table of voices
- * says which). Peter reads unless someone chooses otherwise, or Imogen where Speechify's
- * voices read (service/reels.mjs, NARRATORS).
+ * hello, for "Hear Anna", whether it is a woman's voice or a man's and, where its maker says,
+ * what it is like (`manner`, in Speechify's own words for it or plainer ones), and where the
+ * recording the voice is modelled on comes from (`from`, one of VOICE_SOURCES: Pocket TTS's own
+ * table of voices says which). Their accents are in service/reels.mjs, beside the voice each one
+ * is. Peter reads unless someone chooses otherwise, or Imogen where Speechify's voices read.
  */
 export const NARRATORS = {
-  peter: { hello: 'site-peter', kind: "A man's voice", from: 'voice-zero' },
-  anna: { hello: 'voice-anna', kind: "A woman's voice", from: 'vctk' },
-  vera: { hello: 'voice-vera', kind: "A woman's voice", from: 'vctk' },
-  stuart: { hello: 'voice-stuart', kind: "A man's voice", from: 'voice-zero' },
-  charles: { hello: 'voice-charles', kind: "A man's voice", from: 'vctk' },
-  paul: { hello: 'voice-paul', kind: "A man's voice", from: 'vctk' },
-  imogen: { hello: 'voice-imogen', kind: "A woman's voice", from: 'speechify' },
-  benjamin: { hello: 'voice-benjamin', kind: "A man's voice", from: 'speechify' },
-  beatrice: { hello: 'voice-beatrice', kind: "A woman's voice", from: 'speechify' },
-  hugh: { hello: 'voice-hugh', kind: "A man's voice", from: 'speechify' },
-  edmund: { hello: 'voice-edmund', kind: "A man's voice", from: 'speechify' },
-  catriona: { hello: 'voice-catriona', kind: "A woman's voice", from: 'speechify' },
-  wren: { hello: 'voice-wren', kind: "A woman's voice", from: 'speechify' }
+  peter: { hello: 'site-peter', who: 'man', manner: 'warm', from: 'voice-zero' },
+  anna: { hello: 'voice-anna', who: 'woman', from: 'vctk' },
+  vera: { hello: 'voice-vera', who: 'woman', from: 'vctk' },
+  stuart: { hello: 'voice-stuart', who: 'man', from: 'voice-zero' },
+  charles: { hello: 'voice-charles', who: 'man', from: 'vctk' },
+  paul: { hello: 'voice-paul', who: 'man', from: 'vctk' },
+  imogen: { hello: 'voice-imogen', who: 'woman', manner: 'calm', from: 'speechify' },
+  hugh: { hello: 'voice-hugh', who: 'man', manner: 'deep', from: 'speechify' },
+  benjamin: { hello: 'voice-benjamin', who: 'man', manner: 'very deep', from: 'speechify' },
+  beatrice: { hello: 'voice-beatrice', who: 'woman', manner: 'warm', from: 'speechify' },
+  edmund: { hello: 'voice-edmund', who: 'man', manner: 'lively', from: 'speechify' },
+  wren: { hello: 'voice-wren', who: 'woman', manner: 'soft', from: 'speechify' },
+  harper: { hello: 'voice-harper', who: 'woman', manner: 'playful', from: 'speechify' },
+  dominic: { hello: 'voice-dominic', who: 'man', manner: 'deep', from: 'speechify' },
+  lexi: { hello: 'voice-lexi', who: 'woman', manner: 'bright', from: 'speechify' },
+  wyatt: { hello: 'voice-wyatt', who: 'man', manner: 'husky', from: 'speechify' },
+  claudette: { hello: 'voice-claudette', who: 'woman', manner: 'older', from: 'speechify' },
+  catriona: { hello: 'voice-catriona', who: 'woman', manner: 'lively', from: 'speechify' },
+  hamish: { hello: 'voice-hamish', who: 'man', manner: 'friendly', from: 'speechify' },
+  senga: { hello: 'voice-senga', who: 'woman', manner: 'relaxed', from: 'speechify' },
+  linda: { hello: 'voice-linda', who: 'woman', manner: 'young', from: 'speechify' },
+  kim: { hello: 'voice-kim', who: 'woman', manner: 'deep', from: 'speechify' },
+  mihika: { hello: 'voice-mihika', who: 'woman', from: 'speechify' },
+  rohit: { hello: 'voice-rohit', who: 'man', from: 'speechify' },
+  elijah: { hello: 'voice-elijah', who: 'man', manner: 'deep', from: 'speechify' }
 };
 
 /**
@@ -149,6 +163,9 @@ export const VOICE_SOURCES = {
 };
 
 const named = (narrator) => narrator[0].toUpperCase() + narrator.slice(1);
+
+/** A narrator's voice in a word or two: "Woman, calm", or "Woman" where nobody has said more. */
+const kind = (narrator) => [named(NARRATORS[narrator].who), NARRATORS[narrator].manner].filter(Boolean).join(', ');
 
 /** Names as a sentence lists them: "Anna", "Anna or Vera", "Anna, Vera or Stuart". */
 const oneOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`);
@@ -165,11 +182,12 @@ export function whoChoices(narrators = []) {
     `<label><input type="radio" name="who" value="${narrator}"${narrator === 'peter' ? ' checked' : ''}><span>${named(narrator)}</span></label>`).join('\n          ') : '';
 }
 
-/** Everyone who may read here, the usual narrator first: `narrators` besides Peter, as the service offers them, and Peter. */
+/** Everyone who may read here, those of one accent together and the usual narrator first: `narrators` besides Peter, as the service offers them, and Peter. */
 const readers = (narrators, usual) => {
   const offered = narrators.filter((narrator) => narrator !== 'peter' && NARRATORS[narrator]);
   const first = offered.includes(usual) ? usual : 'peter';
-  return offered.length ? [first, ...offered.filter((narrator) => narrator !== first), ...(first === 'peter' ? [] : ['peter'])] : [];
+  const all = offered.length ? [first, ...offered.filter((narrator) => narrator !== first), ...(first === 'peter' ? [] : ['peter'])] : [];
+  return byAccent(all).flatMap(([, narrators]) => narrators);
 };
 
 /**
@@ -181,12 +199,14 @@ const readers = (narrators, usual) => {
 export function narratorsHtml(narrators = [], usual = 'peter') {
   const all = readers(narrators, usual);
   if (!all.length) return '';
-  const first = all[0];
+  const first = all[0], accents = byAccent(all);
+  // past one accent a card says whose it is, in the one word that fits a phone's card
+  const says = (narrator) => (accents.length > 1 ? accents.find(([, names]) => names.includes(narrator))[0] : `A ${NARRATORS[narrator].who}'s voice`);
   const cards = all.map((narrator) => {
-    const name = named(narrator), { hello, kind } = NARRATORS[narrator];
+    const name = named(narrator), { hello } = NARRATORS[narrator];
     return `      <li class="voice">
         <p class="voice-name">${name}</p>
-        <p class="voice-kind">${kind}</p>
+        <p class="voice-kind">${says(narrator)}</p>
         <button class="btn btn-teal btn-small" type="button" data-hear="${hello}">Hear ${name}</button>
         <label class="voice-pick"><input type="radio" name="narrator" value="${narrator}"${narrator === first ? ' checked' : ''}><span><span class="voice-off">Choose<span class="sr-only"> ${name}</span></span><span class="voice-on">Chosen<span class="sr-only">: ${name}</span></span></span></label>
       </li>`;
@@ -213,31 +233,43 @@ export function voiceKeyHtml(narrators = [], usual = 'peter') {
 /**
  * The panel the box's voice key opens: everyone who may read, each a line to choose, with a button to hear them. It is
  * the same choice as the cards on How it works (narratorsHtml), in the same names, so voice.js wakes whichever of the
- * two a page has.
+ * two a page has. Where they have more than one accent, they stand under each accent's name, with a button for each
+ * at the top that goes to it, so a phone's first screen shows that there are others than the first.
  */
 export function voicePanelHtml(narrators = [], usual = 'peter') {
   const all = readers(narrators, usual);
   if (!all.length) return '';
-  const rows = all.map((narrator) => `      <li class="voicing-one">
-        <label><input type="radio" name="narrator" value="${narrator}"${narrator === all[0] ? ' checked' : ''}><span class="voicing-who"><span class="voicing-name">${named(narrator)}</span> <span class="voicing-kind">${NARRATORS[narrator].kind}</span></span></label>
+  const row = (narrator) => `      <li class="voicing-one">
+        <label><input type="radio" name="narrator" value="${narrator}"${narrator === all[0] ? ' checked' : ''}><span class="voicing-who"><span class="voicing-name">${named(narrator)}</span> <span class="voicing-kind">${kind(narrator)}</span></span></label>
         <button class="btn btn-teal btn-small" type="button" data-hear="${NARRATORS[narrator].hello}">Hear<span class="sr-only"> ${named(narrator)}</span></button>
-      </li>`);
+      </li>`;
+  const groups = byAccent(all), list = (narrators, more = '') => `      <ul class="voicing-list"${more}>
+${narrators.map(row).join('\n')}
+      </ul>`;
+  const at = (accent) => `voicing-${accent.toLowerCase()}`;
+  const body = groups.length === 1 ? list(all) : `      <div class="voicing-accents" role="group" aria-label="Accents">
+${groups.map(([accent]) => `        <button class="btn btn-paper btn-small" type="button" data-accent="${at(accent)}">${accent}</button>`).join('\n')}
+      </div>
+${groups.map(([accent, narrators]) => `      <h3 class="voicing-accent" id="${at(accent)}" tabindex="-1">${accent}</h3>
+${list(narrators, ` aria-labelledby="${at(accent)}"`)}`).join('\n')}`;
   return `<dialog class="comfort voicing" id="voicing" aria-labelledby="voicing-title">
   <form method="dialog" class="comfort-in">
     <div class="comfort-head">
       <h2 id="voicing-title"><span>Voice</span></h2>
       <button class="btn btn-paper btn-small" value="close">Done</button>
     </div>
-    <ul class="voicing-list" id="voices" data-usual="${all[0]}" role="radiogroup" aria-labelledby="voicing-title">
-${rows.join('\n')}
-    </ul>
+    <div id="voices" data-usual="${all[0]}" role="radiogroup" aria-labelledby="voicing-title">
+${body}
+    </div>
   </form>
 </dialog>`;
 }
 
 /** The answer to "Can another voice read it?", for the narrators the service offers besides Peter, and who reads unless another is chosen. */
 export const whoReads = (narrators = [], usual = 'peter') => {
-  const [first, ...others] = readers(narrators, usual);
+  const all = readers(narrators, usual), [first, ...others] = all, accents = byAccent(all).map(([accent]) => accent);
+  // past one accent they are too many to name
+  if (accents.length > 1) return `Yes. There are ${all.length} voices: ${accents.slice(0, -1).join(', ')} and ${accents.at(-1)}. ${named(first)} reads it unless you choose another. Pixel Reel cannot copy anybody else's voice.`;
   return first
     ? `Yes. ${named(first)} reads it unless you choose ${oneOf(others.map(named))}. Pixel Reel cannot copy anybody else's voice.`
     : "Not here, yet. Peter reads every reel. Pixel Reel cannot copy anybody's voice.";

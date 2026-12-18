@@ -77,6 +77,12 @@ export function startVoice() {
   const panel = document.getElementById('voicing');
   if (!panel) return;
   for (const opener of document.querySelectorAll('[data-open="voicing"]')) opener.addEventListener('click', () => { panel.showModal(); panel.scrollTop = 0; });
+  // an accent's button goes to its voices, and the keyboard with it
+  for (const button of panel.querySelectorAll('[data-accent]')) button.addEventListener('click', () => {
+    const accent = document.getElementById(button.dataset.accent);
+    accent.scrollIntoView({ block: 'start' });
+    accent.focus({ preventScroll: true });
+  });
   panel.addEventListener('click', (e) => { if (e.target === panel) panel.close(); });   // a press on the dimmed page beside it
   panel.addEventListener('close', () => hush());   // nobody goes on saying hello to a closed panel
 }

@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "lexi",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Lexi. I can read your pixel reel to you, if you like.",
+      "file": "2b40315a64a11021.mp3",
+      "seconds": 4.73
+    }
+  ]
+}

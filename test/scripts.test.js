@@ -430,6 +430,9 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.deepEqual(sent, [{ url: SPEECHIFY_SPEECH, auth: 'Bearer k3y', input: 'Hello there.', voice_id: 'imogen_32', model: 'simba-3.5', audio_format: 'wav' }]);
     assert.deepEqual(written, [[join(dir, 'a.wav'), 12]]);
     assert.ok(readFileSync(join(dir, 'a.wav')).length > 1000);
+    const asked = [];
+    await speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], { voice: 'mihika', model: 'simba-3.5' }, () => {}, { key: 'k3y', fetch: (url, request) => { asked.push(JSON.parse(request.body).language); return speechify()(url, request); } });
+    assert.deepEqual(asked, ['en-IN'], 'a voice whose own language is Hindi is asked for English, or it reads numbers in Hindi');
     await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], ENGINES.speechify, () => {}, { key: '', fetch: speechify() }), SpeechifyError, 'no key');
     await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, 'b.wav') }], ENGINES.speechify, () => {}, { key: 'k3y', fetch: speechify(402) }),
       (err) => err instanceof SpeechifyError && err.message === 'Speechify said 402 (quota_exceeded)');

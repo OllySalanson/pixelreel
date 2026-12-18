@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "dominic_32",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Dominic. I can read your pixel reel to you, if you like.",
+      "file": "c22a6a10053b4aa0.mp3",
+      "seconds": 4.56
+    }
+  ]
+}

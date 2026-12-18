@@ -316,8 +316,8 @@ to offer the choice unprompted: Peter stays the narrator unless someone asks.
 **Off until `PIXELREEL_SPEECHIFY_KEY` is set. Imogen was chosen by ear (16 Dec 2026).**
 
 With Speechify's key, Imogen (Speechify's `imogen_32`, model `simba-3.5`) reads every reel
-that nobody chose a voice for, and the choice is Hugh, Benjamin, Beatrice, Edmund, Catriona,
-Wren or Peter, in place of `PIXELREEL_NARRATORS`' (`NARRATORS` and `SPEECHIFY_NARRATORS` in
+that nobody chose a voice for, and the choice is eighteen more of Speechify's voices, in six
+accents, or Peter, in place of `PIXELREEL_NARRATORS`' (`NARRATORS` and `SPEECHIFY_NARRATORS` in
 `service/reels.mjs`). Each line is one request to Speechify's API (`speakSpeechify` in
 `scripts/voices.mjs`), about a second each, so a reel's voice is ready far sooner than
 Peter's.
@@ -336,6 +336,20 @@ Peter's.
 - **The choice on the website** puts Imogen's card first and chosen, and Peter's last. A
   choice of Peter is kept on the device; one of a narrator no longer offered (Anna, kept from
   before) gives way to Imogen. Claude is told who reads, as for any narrator.
+- **Six accents** (18 Dec 2026): British, American, Scottish, Australian, Indian and Nigerian.
+  Speechify's list has 127 voices whose own language is English, all priced alike; 37 were tried
+  on the same two lines. Those kept were heard back right, every word and number (faster-whisper), and are
+  none that Speechify marks as a real person's or a partner's (`label:real-person`,
+  `label:partner`): leave those out of any later choice too. Speechify lists nobody Irish or
+  Caribbean. An accent is Speechify's own word for a voice or, for Catriona, Hamish and Senga, whom
+  it calls only British, what an accent recogniser heard. Two recognisers did not hear Linda or Kim
+  as Australian, nor Elijah surely as Nigerian, so those three want an ear.
+- **A voice from another language needs telling.** Speechify's voices read every language in their
+  own accent, which is how Mihika, whose own is Hindi, is an Indian woman reading English; but
+  unless the request says `language`, they read numbers in their own language
+  (`SPEECHIFY_LANGUAGE` in `scripts/voices.mjs`).
+- **Adding one** takes a line in `NARRATORS` here and in `service/site.mjs`, a hello
+  (`reels/voice-<name>`, recorded once, so hearing it costs nothing after) and the credits page.
 - **Hugh is second, the man nearest to Peter** (18 Dec 2026). Benjamin, Hugh and Edmund each
   read two of Peter's own lines (`site-peter`), and the recordings were measured, not judged by
   ear. Peter's pitch is 95 Hz; Hugh's 96, Edmund's 97, Benjamin's 79, over three semitones lower

@@ -6,9 +6,9 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
-import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId } from '../service/mcp.mjs';
+import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
-import { BusyError, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { BusyError, byAccent, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { PLACE_SIZE, PLACES } from '../src/stage.js';
@@ -484,7 +484,8 @@ describe('the reels service', () => {
   });
 
   it('has Imogen read every reel where Speechify reads, unless someone chooses another, and Peter any Speechify cannot', async () => {
-    assert.deepEqual(SPEECHIFY_NARRATORS, ['imogen', 'hugh', 'benjamin', 'beatrice', 'edmund', 'catriona', 'wren'], 'Imogen first, then the man nearest to Peter');
+    assert.deepEqual(SPEECHIFY_NARRATORS, ['imogen', 'hugh', 'benjamin', 'beatrice', 'edmund', 'wren', 'harper', 'dominic', 'lexi', 'wyatt', 'claudette', 'catriona', 'hamish', 'senga', 'linda', 'kim', 'mihika', 'rohit', 'elijah'], 'Imogen first, then the man nearest to Peter');
+    assert.deepEqual(byAccent([...SPEECHIFY_NARRATORS, 'peter']).map(([accent, names]) => `${accent} ${names.length}`), ['British 7', 'American 5', 'Scottish 3', 'Australian 2', 'Indian 2', 'Nigerian 1'], 'each accent together, Peter with the British');
     const asked = [];
     let refuse = false;
     // the recorder as recordWith is, Speechify turning it away when told to: Peter reads instead, and it says so
@@ -501,7 +502,7 @@ describe('the reels service', () => {
     assert.equal((await reels.create(tea, { narrator: 'peter' })).narrator, undefined, 'Peter, chosen by name');
     assert.equal((await reels.create(tea, { language: 'french' })).narrator, undefined, 'Speechify reads English here: Peter reads French');
     await assert.rejects(reels.create(tea, { narrator: 'anna' }),
-      (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Imogen, Peter, Hugh, Benjamin, Beatrice, Edmund, Catriona, Wren, not "anna". Leave it out for Imogen.');
+      (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Imogen, Peter, Hugh, Benjamin, Beatrice, Edmund, Wren, Harper, Dominic, Lexi, Wyatt, Claudette, Catriona, Hamish, Senga, Linda, Kim, Mihika, Rohit, Elijah, not "anna". Leave it out for Imogen.');
     await reels.idle();
     assert.deepEqual(asked.map((o) => o.voice), [NARRATORS.imogen, NARRATORS.benjamin, null, null]);
     assert.deepEqual([reels.reader(null), reels.reader('anna'), reels.reader('peter'), reels.reader('wren'), reels.reader('wren', 'french')], ['imogen', 'imogen', 'peter', 'wren', 'peter']);
@@ -1900,6 +1901,10 @@ describe('the service over HTTP', async () => {
     const client = await connect();
     assert.equal((await client.listTools()).tools.find((t) => t.name === 'make_reel').inputSchema.properties.narrator, undefined);
     assert.doesNotMatch(words(await client.callTool({ name: 'reel_format', arguments: {} })), /different voice/);
+    // past one accent, whose is whose, for somebody who asks for an American
+    assert.match(formatGuide([], ['imogen', 'hugh', 'harper', 'hamish'], { usual: 'imogen' }), /they can have Hugh, Peter \(British\); Harper \(American\); Hamish \(Scottish\): set "narrator"\./);
+    const make = toolList([], ['imogen', 'hugh', 'harper'], { usual: 'imogen' }).find((tool) => tool.name === 'make_reel');
+    assert.match(make.inputSchema.properties.narrator.description, / By accent: British: imogen, peter, hugh; American: harper\.$/);
     await client.close();
 
     const mine = new Reels({ store: freshStore(), video: fakeVideo, picture: fakePicture, narrators: ['anna', 'stuart'], record: () => new Promise(() => {}) });

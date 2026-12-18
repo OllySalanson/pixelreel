@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "wyatt_32",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Wyatt. I can read your pixel reel to you, if you like.",
+      "file": "9fe0b9e2920ff601.mp3",
+      "seconds": 4.21
+    }
+  ]
+}

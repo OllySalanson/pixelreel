@@ -1,0 +1,12 @@
+{
+  "engine": "speechify",
+  "voice": "senga",
+  "model": "simba-3.5",
+  "clips": [
+    {
+      "text": "Hello. I'm Senga. I can read your pixel reel to you, if you like.",
+      "file": "22f2fa87f336147c.mp3",
+      "seconds": 4.89
+    }
+  ]
+}

@@ -97,7 +97,8 @@ export const recordWith = (speaker = null) => async (dir, log, onLine, { languag
 /**
  * The narrators besides Peter that a service may offer, by the first name people ask for
  * them by, and the voice each one is: Pocket TTS's, as Peter is, or Speechify's (read by its
- * API, where PIXELREEL_SPEECHIFY_KEY is set). All speak British English.
+ * API, where PIXELREEL_SPEECHIFY_KEY is set). Each speaks English in the `accent` named, or
+ * in British English, as Peter does, where none is.
  */
 export const NARRATORS = {
   anna: { engine: 'pocket', voice: 'anna' },
@@ -105,16 +106,38 @@ export const NARRATORS = {
   stuart: { engine: 'pocket', voice: 'stuart_bell' },
   charles: { engine: 'pocket', voice: 'charles' },
   paul: { engine: 'pocket', voice: 'paul' },
-  // Speechify's, chosen from its British voices (16 Dec 2026): Imogen reads unless someone chooses another
+  // Speechify's, never one it marks as a real person's (docs/service.md, "Speechify's voices"): Imogen reads unless someone chooses another
   imogen: { engine: 'speechify', voice: 'imogen_32' },
   // and Hugh is offered second, the man among them nearest to Peter (18 Dec 2026; docs/service.md, "Speechify's voices")
   hugh: { engine: 'speechify', voice: 'hugh_32' },
   benjamin: { engine: 'speechify', voice: 'benjamin' },
   beatrice: { engine: 'speechify', voice: 'beatrice_32' },
   edmund: { engine: 'speechify', voice: 'edmund_32' },
-  catriona: { engine: 'speechify', voice: 'catriona' },
-  wren: { engine: 'speechify', voice: 'wren' }
+  wren: { engine: 'speechify', voice: 'wren' },
+  harper: { engine: 'speechify', voice: 'harper_32', accent: 'American' },
+  dominic: { engine: 'speechify', voice: 'dominic_32', accent: 'American' },
+  lexi: { engine: 'speechify', voice: 'lexi', accent: 'American' },
+  wyatt: { engine: 'speechify', voice: 'wyatt_32', accent: 'American' },
+  claudette: { engine: 'speechify', voice: 'claudette', accent: 'American' },
+  catriona: { engine: 'speechify', voice: 'catriona', accent: 'Scottish' },
+  hamish: { engine: 'speechify', voice: 'hamish', accent: 'Scottish' },
+  senga: { engine: 'speechify', voice: 'senga', accent: 'Scottish' },
+  linda: { engine: 'speechify', voice: 'linda', accent: 'Australian' },
+  kim: { engine: 'speechify', voice: 'kim', accent: 'Australian' },
+  mihika: { engine: 'speechify', voice: 'mihika', accent: 'Indian' },
+  rohit: { engine: 'speechify', voice: 'rohit', accent: 'Indian' },
+  elijah: { engine: 'speechify', voice: 'elijah', accent: 'Nigerian' }
 };
+
+/** `narrators` (first names, Peter's among them) by their accent: [[accent, names]], each accent where its first narrator stands. */
+export function byAccent(narrators) {
+  const groups = new Map();
+  for (const narrator of narrators) {
+    const accent = NARRATORS[narrator]?.accent ?? 'British';
+    groups.set(accent, [...(groups.get(accent) ?? []), narrator]);
+  }
+  return [...groups];
+}
 
 /** Who read a recording, by first name, as its manifest says: one of NARRATORS, or 'peter' for anyone else. */
 export const readerOf = (manifest) => Object.keys(NARRATORS).find((narrator) => NARRATORS[narrator].engine === manifest?.engine && NARRATORS[narrator].voice === manifest?.voice) ?? 'peter';
