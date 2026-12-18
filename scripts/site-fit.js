@@ -1,8 +1,9 @@
 // Checks a page of the website in a browser, at every setting of Easier reading: that the bar
 // across the top is on one row, that no word is cut in two at the end of a line, that no
-// words sit on a pattern in the night scenes, and that nothing is wider than the screen. It
-// opens each panel that lies over the page (the menu, Easier reading, a reel over the page)
-// and checks those too. Paste it into the console of a page (or hand it to a
+// words sit on a pattern in the night scenes, that nothing is wider than the screen, and that
+// no part held to a size runs its words out past its foot. It opens each panel that lies over
+// the page (the menu, Easier reading, a reel over the page) and checks those too. Paste it into
+// the console of a page (or hand it to a
 // browser driver) at each screen width you care about. It answers with what it found.
 // docs/site/README.md says when to run it.
 (async () => {
@@ -61,6 +62,14 @@
     }
     return [...found];
   };
+  // a part held to a size not its own (contain: size, as the box beside a player is held to the player's height) whose
+  // words run on past its foot, through its frame: it must scroll them instead. A letter pasted into the box beside a
+  // reel at 1280 x 657 ran out through the frame (odd-data hunt F8, 18 Dec 2026): fill the box with 2,000 letters to try it
+  const spilt = () => [...document.querySelectorAll('body *')].filter((el) => {
+    const style = getComputedStyle(el);
+    return /size|strict/.test(style.contain) && style.overflowY === 'visible' && el.offsetParent && el.scrollHeight > el.clientHeight + 1;
+  }).map((el) => (el.id ? `#${el.id}` : `.${[...el.classList].join('.')}`));
+
   // a page with no bar (a reel in another website's frame, /r/<id>/embed) has nothing to be on two rows
   const barRows = () => {
     const bar = document.querySelector('.top-in');
@@ -83,6 +92,8 @@
         if (root.scrollWidth > root.clientWidth) wrong.push(`the page is ${root.scrollWidth - root.clientWidth}px wider than the screen`);
         const cut = cutWords();
         if (cut.length) wrong.push(`cut in two: ${cut.slice(0, 8).join(' ')}`);
+        const over = spilt();
+        if (over.length) wrong.push(`words run out past the foot of ${over.slice(0, 4).join(', ')}`);
         const patterned = onPattern();
         if (patterned.length) wrong.push(`on a pattern: ${patterned.slice(0, 5).join(' | ')}`);
         // each panel that opens over the page: opened, measured, and closed again

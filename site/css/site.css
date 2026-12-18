@@ -1336,8 +1336,10 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { width: min(100% - 2 * var(--gutter), var(--page), var(--player, 60rem) + 23rem); --player: min(60rem, max(32rem, (100svh - var(--room) - var(--fit, 0px)) * 16 / 9)); }   /* no wider than the page: at its biggest the player and its notes were 83rem, 8 pixels past the bar and the foot at each side of a page over 983 pixels tall (round 151, Priya, at 2560 x 1305) */
   /* the notes' column is 23rem less the frame's room at its right (a frame alone round the player took 2 more at its left) */
   .watch-pair:has(> .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) calc(23rem - var(--u) * 4); align-items: stretch; }
-  /* as tall as the player, and no taller: many notes scroll within it */
-  .watch-pair > .mynotes { contain: size; border: 0; border-left: var(--u) solid var(--frame); }
+  /* as tall as the player, and no taller: what it holds past the player's foot scrolls within it. Letting it run on, a
+     letter pasted into the box at 1280 x 657 pushed what was said under it and the promises out through the frame's foot,
+     "Delete any time" under its line (odd-data hunt F8, 18 Dec 2026) */
+  .watch-pair > .mynotes { contain: size; overflow-y: auto; border: 0; border-left: var(--u) solid var(--frame); }
 }
 /* Where the box goes under the player rather than beside it, what is under the reel (Send it, Save and the small print)
    stands between them, and the box in a frame of its own under that. For whoever was sent a reel: under the box, the big
@@ -1367,11 +1369,12 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
    pasted in a long article). Where a browser cannot draw it so (Firefox), its colours. On a track of dusk blue, and never
    shorter than four times its width, as the page's own is never shorter than three: with nothing under it, a letter pasted
    in whole (round 150, Lee) left a cream block the size of a key's edge standing loose, a stray mark, not a bar that scrolls. */
-.mynotes-box::-webkit-scrollbar { width: calc(var(--u) * 2); background: transparent; }
-.mynotes-box::-webkit-scrollbar-track { margin-block: var(--u); background: var(--box-chip-line); }
-.mynotes-box::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 8); background: var(--box-line); }
-.mynotes-box::-webkit-scrollbar-button { display: none; }
-@supports not selector(::-webkit-scrollbar) { .mynotes-box { scrollbar-color: var(--box-line) var(--box-chip-line); } }
+/* The panel beside a player, which scrolls where it holds more than the player is tall, has the same */
+.mynotes-box::-webkit-scrollbar, .watch-pair > .mynotes::-webkit-scrollbar { width: calc(var(--u) * 2); background: transparent; }
+.mynotes-box::-webkit-scrollbar-track, .watch-pair > .mynotes::-webkit-scrollbar-track { margin-block: var(--u); background: var(--box-chip-line); }
+.mynotes-box::-webkit-scrollbar-thumb, .watch-pair > .mynotes::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 8); background: var(--box-line); }
+.mynotes-box::-webkit-scrollbar-button, .watch-pair > .mynotes::-webkit-scrollbar-button { display: none; }
+@supports not selector(::-webkit-scrollbar) { .mynotes-box, .watch-pair > .mynotes { scrollbar-color: var(--box-line) var(--box-chip-line); } }
 /* on a phone the room inside its edges stays 12 pixels whatever the letters, and the words have the rest: grown with them, it
    was 18 with the biggest letters, and the first thing to try and the line each missed one line fewer by 2 pixels, which
    put the button under the foot of a 360 x 740 screen with all three raised (round P12 on a phone, Maureen) */

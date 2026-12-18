@@ -244,8 +244,10 @@ No test can see how a page is laid out, so [`scripts/site-fit.js`](../../scripts
 does it in a browser: paste it into the console of a page, at a phone's width and at a
 laptop's, and it tries all 27 settings of Make it comfy and says where the bar across the
 top is on two rows, where a word is cut in two, where words sit on a pattern in one of the
-scenes (the morning's clouds and sun, the night's stars), and where the page is wider than the
-screen. It opens each panel that lies
+scenes (the morning's clouds and sun, the night's stars), where the page is wider than the
+screen, and where a part held to a size (`contain: size`, as the box beside a player is held to
+the player's height) runs its words out past its foot. On a reel's page, fill the box with
+2,000 letters first, or the box beside it is never full. It opens each panel that lies
 over the page (the menu, Make it comfy, a reel over the page) and checks those the same way. Fix a layout it complains about by letting it reflow (a `flex-basis` or a column
 width in `ch`, which grows with the letters), not by a rule for one size of screen.
 
