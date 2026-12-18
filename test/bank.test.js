@@ -286,6 +286,7 @@ describe('a reel and the bank', () => {
     assert.equal(raw.scenes[0].picture.moves[0].what, 'shirt');
     assert.deepEqual([found, missing, raw.drawings], [[], [], undefined], 'no picture to carry and no card to draw');
     assert.equal(builtInFor('Rucksacks'), 'backpack');
+    assert.deepEqual(['Aeroplanes', 'airplane', 'bicycles'].map((word) => builtInFor(word)), ['plane', 'plane', 'bike'], 'the plane says it is an aeroplane, whichever the spelling');
     assert.equal(builtInFor('mobile home'), null, 'a whole name only: a mobile home is not a phone');
     for (const [name, words] of Object.entries(BUILT_IN_WORDS)) {
       assert.ok(builtIn(name), `${name} is the player's own`);
