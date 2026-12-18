@@ -44,8 +44,18 @@ export const SHRINK_OVER = 1024 * 1024;
 /** The longest side, in pixels, of a picture made smaller: enough to read the small print of a letter. */
 export const PICTURE_SIDE = 2000;
 
+/** What is said of a box with nothing in it to explain: empty, or only marks with no letter, number or emoji in them ("???"). */
+export const NOTHING_SAYS = 'Say what you want explained.';
+
+/**
+ * True if `words` hold something to explain: a letter, a number or an emoji ("🌋🔥❓" makes a volcano reel), in any language.
+ * Only marks ("???!!...") are nothing, and turned away for free, by the page and by the service: sent, they cost two paid
+ * writers' calls and one of the visitor's reels, each saying there was nothing to explain (time hunt F4, 18 Dec 2026).
+ */
+export const saysSomething = (words) => /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(String(words ?? ''));
+
 const SAYS = {
-  nothing: 'Say what you want explained.',
+  nothing: NOTHING_SAYS,
   long: 'That is too much for one reel. Give it less: a few pages at most.',
   other: 'Pixel Reel can read a PDF, a Word document, a photo, or plain writing. Save that as a PDF, then give it again.',
   sound: 'Pixel Reel cannot listen to a recording. If it has a transcript, paste that here.',
@@ -336,7 +346,7 @@ const json = (value) => ({ headers: { 'content-type': 'application/json' }, body
 /** What to send for words: a short line is a request (a link, or a few words); anything longer is writing to explain. */
 function wordsRequest(words, language, narrator) {
   const whole = words.replace(/\r\n?/g, '\n').trim();
-  if (!whole) throw new GivenError(SAYS.nothing);
+  if (!saysSomething(whole)) throw new GivenError(SAYS.nothing);
   const tidy = linkWithTitle(whole) ?? whole;   // a link copied with its headline is asked about as the link
   if (tidy.length > TEXT_MAX) throw new GivenError(SAYS.long);
   const more = { ...(language ? { language } : {}), ...(narrator ? { narrator } : {}) };

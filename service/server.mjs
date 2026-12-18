@@ -652,14 +652,15 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null, door
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
   } catch (err) {
     if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
-    if (err instanceof ReelError) {
-      // Claude wrote it wrongly twice: that was Claude's doing, not the visitor's, so their hour is given back. The day keeps
-      // it, as two calls were paid for, so the day's limit still caps what this can cost (bug hunt F3, 12 Dec 2026).
-      limits?.tries.undo(caller, { daily: false });
-      log(`try: ${id} written wrongly twice: ${problemsInShort(err.problems)}`);
-    }
+    // Claude wrote it wrongly twice, or could not answer a question about now as today's web searches were used up (time hunt F3,
+    // 18 Dec 2026): that was not the visitor's doing, so their hour is given back. The day keeps it, as the calls were paid for,
+    // so the day's limit still caps what this can cost (bug hunt F3, 12 Dec 2026).
+    const ours = err instanceof ReelError || (err instanceof TryError && err.ours);
+    if (ours) limits?.tries.undo(caller, { daily: false });
+    if (err instanceof ReelError) log(`try: ${id} written wrongly twice: ${problemsInShort(err.problems)}`);
+    if (err instanceof TryError && err.ours) log(`try: ${id} could not be written with today's web searches used up, so it is given back`);
     // and either way, it is not one of their allowance's reels (door.mjs): what it cost stays counted in the day's money
-    const givenBack = (err instanceof TryError && err.free) || err instanceof ReelError;
+    const givenBack = (err instanceof TryError && err.free) || ours;
     if (givenBack) door?.giveBack(admitted);
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);

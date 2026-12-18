@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, refusalSays, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
@@ -526,12 +526,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);
     if (refused) says.textContent = refused;
-    else if (UNREAD_SAYS.includes(says.textContent)) says.textContent = '';
+    else if (UNREAD_SAYS.includes(says.textContent) || (says.textContent === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
     // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
-    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused }) || (paused && !(trying && picked()))));
+    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked()))));
     // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
     // a reel yet. Drawn off, as it still is for what cannot be made, every visitor of flow round 1216f asked if it was broken
     make.classList.toggle('is-empty', !words && !link && !clipped && !paused);
@@ -920,6 +920,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // a link that cannot be read is said so at once, and stays in the line, rather than cost a reel that cannot be made
     const refused = cannotRead(box.value);
     if (refused) { says.textContent = refused; box.select(); return; }
+    // only marks in the line ("???"), with nothing else given: said at once, for nothing, as the service would turn it away (saysSomething)
+    if (!link && !clipped && box.value.trim() && !saysSomething(box.value)) { says.textContent = NOTHING_SAYS; box.select(); return; }
     if (canMake({ link: Boolean(link), clipped: Boolean(clipped), words: notes.length > (link ? 1 : 0) })) makeFrom(notes, clipped, how);
     else box.focus();   // nothing to make a reel from yet: here is where to write it
   });
@@ -1084,7 +1086,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (!andMake) { put(words); return; }
     const lone = loneLink(words), note = lone ?? tidyNote(words, { first });
     if (!note) return;
-    if (cannotRead(note)) { put(words); return; }   // a link that cannot be read (a video, a closed site, a PDF): in the line, where it is said
+    if (cannotRead(note) || !saysSomething(note)) { put(words); return; }   // nor only marks ("???"), which say nothing: in the line, where Make it says so   // a link that cannot be read (a video, a closed site, a PDF): in the line, where it is said
     if (String(words ?? '').replace(/\s+/g, ' ').trim().length > most) says.textContent = cutShort(first);
     makeFrom([note], null, 'shared');
   }

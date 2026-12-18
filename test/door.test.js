@@ -18,6 +18,7 @@ import { HOLD, Money, penceOf, SPEECHIFY_CENTS, voiceHold, websiteHold } from '.
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
+import { TryError } from '../service/try.mjs';
 import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, throughDoor } from '../site/js/door.js';
@@ -789,6 +790,25 @@ describe('a new reel through the front door', () => {
     const device = cookieOf(failed, MADE_COOKIE);
     for (let i = 0; i < 2; i++) assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 200, 'it does not count');
     await written();
+  });
+
+  it('gives back a question about now that could not be answered as today\'s web searches were used up', async () => {
+    // time hunt F3, 18 Dec 2026: Pixel Reel's own daily searches ran out, so the writer said it could not, and the visitor lost a reel for it
+    const at = { 'x-forwarded-for': '192.0.2.78' };
+    answers = [new TryError('Today\'s live search allowance is used up, so I cannot say who is prime minister today.', { ours: true })];
+    const failed = await ask({ ...at, 'x-reel-check': token() });
+    assert.equal(failed.status, 200);
+    await written();
+    const { id } = await failed.json();
+    assert.deepEqual([(await reels.status(id)).state, (await reels.status(id)).givenBack], ['failed', true]);
+    const device = cookieOf(failed, MADE_COOKIE);
+    for (let i = 0; i < 2; i++) assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 200, 'it does not count');
+    await written();
+    // a writer that would not make one for the visitor's own words is theirs, and counts
+    answers = [new TryError('That asks for something harmful.')];
+    const refused = await ask({ 'x-forwarded-for': '192.0.2.79', 'x-reel-check': token() });
+    await written();
+    assert.equal((await reels.status((await refused.json()).id)).givenBack, undefined);
   });
 
   it('signs somebody in with an emailed link or its number, never to a throwaway address', async () => {

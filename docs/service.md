@@ -722,22 +722,24 @@ read, so that the narrator never says they are Peter. A reel made simpler or sho
 beside another, keeps whoever read that one; one asked for with Ask more about, in the home
 page's box, is read by whoever the box says.
 
-**Told what day it is, and where the visitor is.** Claude cannot know either, and
-a letter's deadline ("you have seventeen days left"), "how many days until Christmas", or
-which law, office or price is meant all need them. So every request ends with them
+**Told what day and time it is, and where the visitor is.** Claude cannot know either, and
+a letter's deadline ("you have seventeen days left"), "how many days until Christmas", "what time
+is it in Tokyo?", or which law, office or price is meant all need them. So every request ends with them
 (`whenAndWhere` in `service/writer.mjs`), after any file, whatever was given and whether or
 not it may search:
 
-- a country: "(Today is Saturday, 12 December 2026. Where the visitor is: United States. If
+- a country: "(Today is Saturday, 12 December 2026, 04:00 in the visitor's time zone, America/Los_Angeles. Where the visitor is: United States. If
   the answer differs between its parts, such as its nations or states, answer for most of it
   and name the main difference in one short line at most.)";
-- one of the UK's nations: "(Today is Saturday, 12 December 2026. Where the visitor is:
+- one of the UK's nations: "(Today is Saturday, 12 December 2026, 12:00 in the visitor's time zone, Europe/London. Where the visitor is:
   Scotland, in the UK.)";
-- nowhere known: "(Today is Saturday, 12 December 2026. Answer generally, for anyone in any
+- nowhere known: "(Today is Saturday, 12 December 2026, 12:00 UK time. Answer generally, for anyone in any
   country.)". Never that where they are is not known: told so, Claude may say so in the reel.
   Told only to answer generally, it answered for the UK.
 
-The day is the visitor's, in their own time zone where it is known, else Britain's, and a
+The day and the time (since 18 Dec 2026: before, Claude said it could not see a clock) are the visitor's, in their own time zone where it is known, else Britain's, said as
+UK time. Both are in the request, never in what the website tells Claude, so what every reel is told stays the same, and a
+question that asks the time or the day is never kept for the next to ask (`timeless` in `service/saved.mjs`). And a
 question about now searches the web from their country, and nation, and time zone (the
 search's `user_location`; none where nothing is known).
 
@@ -1345,7 +1347,10 @@ added on 12 December 2026, after a question about today's football scores.
   are left, and gives back those it did not make; one that searched and then came to nothing
   still counts them, as each was paid for. Past the day's, reels are still made, without
   searching, and Claude is told to say plainly in the first scene that today's live search
-  allowance is used up, rather than make anything up.
+  allowance is used up, rather than make anything up. Where it says it cannot make the reel at all
+  then, that was Pixel Reel's doing, not the visitor's, so the reel is given back as one Claude wrote
+  wrongly twice is (below): not counted against their hour nor their allowance (`ours` on its `TryError`;
+  `try: <id> could not be written with today's web searches used up, so it is given back`).
 - **What it costs.** A search is $10 for 1,000, about a cent, besides the tokens of what it
   finds (about 8,600 a search). The most it can add is about $1 a day. Each one is in the
   reel's `try:` log line ("1 web search"), in its line in the day book (`searches`), and in
@@ -1381,6 +1386,12 @@ keeps it in the line rather than as a link of its own. The service turns away th
 few words (any address in them, as each is read), in a note that is such a link and nothing
 else, and, for a first reel, in a note of a few words, whose links are read too ([Several
 links](#several-links)) (`tidyAbout`, `tidyNotes`, `tidyFirstNotes` in `service/try.mjs`).
+
+**Nothing to explain is turned away before it costs anything**, by the page and by the service
+alike (`saysSomething` in `site/js/given.js`): words with no letter, number or emoji in them, only
+marks such as "???", are "Say what you want explained.", as an empty box is, and a note of only marks
+beside others is left out. Sent, "???" cost two writers' calls and one of the visitor's reels, each
+saying there was nothing to explain (18 Dec 2026). An emoji is something: "🌋🔥❓" makes a volcano reel.
 
 The service logs what each reel was made from and every kind of token it took (`try: words,
 48617 tokens in, 1227 out, 1 page fetched (claude-sonnet-5-5)`), so the real figure can be
@@ -1751,8 +1762,13 @@ made, so the next to type it does not wait (`Saved.later`):
   "How many days is it until Christmas?" is answered for the day it was asked, and must not be
   handed to whoever asks it a week later. By rule (`timeless` in `service/saved.mjs`): no word
   of a time that moves on, such as today, tomorrow, now, current, latest, this week, next,
-  last, ago, until, so far or a day of the week. And by Claude: `"general"` is true only if
-  nothing the reel says depends on what day it is. A reel that searched the web, or could not
+  last, ago, until, so far or a day of the week, and no age, how long since or what time it is
+  ("how old", "since", "anniversary", "how long has", "what time is it"; an age in deep time, of the
+  universe, the Earth or the dinosaurs, is as true any year). And by Claude: `"general"` is true only if
+  nothing the reel says depends on what day it is. And by the reel's own words (`countsFromNow` in
+  `service/older.mjs`): none that counts from the day it was made, such as "137 years old", "12 days ago" or
+  "turns 139 this March" (18 Dec 2026: "how old is the Eiffel Tower?" was kept saying 137 years, and handed out
+  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
 - **Only once its facts are checked**: a reel the fact check could not read, or whose mend would

@@ -54,7 +54,7 @@ import { plainCards } from './bank.mjs';
 import { everyday } from './everyday.mjs';
 import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
-import { markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
+import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { BusyError, factsStand, languageName, READING, readerOf } from './reels.mjs';
 import { oneQuestion } from './try.mjs';
@@ -106,13 +106,23 @@ export function impersonal(question) {
 /**
  * True if a typed question's answer stays right from one day to the next, by rule: it names no
  * time that moves on, such as today, tomorrow, now, the latest, this week, next or last, a day
- * of the week, or how long until or ago. Claude is told what day it is (writer.mjs), so "how
+ * of the week, or how long until or ago; and asks no age, nor how long since (18 Dec 2026: "how
+ * old is the Eiffel Tower?" was kept saying 137 years, and handed out as that in 2028), nor what
+ * time or day it is. Claude is told what day it is (writer.mjs), so "how
  * many days until Christmas?" is answered for the day it was asked, and must not be handed to
  * whoever asks it a week later. It errs towards false, as impersonal does.
  */
 export function timeless(question) {
-  return !/(^|[^\p{L}\p{N}])(today|today's|today’s|tonight|tonight's|tonight’s|tomorrow|tomorrow's|tomorrow’s|yesterday|yesterday's|yesterday’s|now|nowadays|currently|current|latest|recent|recently|this (morning|afternoon|evening|week|month|year|season|spring|summer|autumn|winter|christmas)|next|last|ago|until|till|til|(days|weeks|months|years|hours|minutes|sleeps) (left|to go)|so far|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend)(?![\p{L}\p{N}])/u.test(tidy(question));
+  const words = tidy(question);
+  if (AGED.test(words) && !DEEP_TIME.test(words)) return false;
+  return !/(^|[^\p{L}\p{N}])(today|today's|today’s|tonight|tonight's|tonight’s|tomorrow|tomorrow's|tomorrow’s|yesterday|yesterday's|yesterday’s|now|nowadays|currently|current|latest|recent|recently|this (morning|afternoon|evening|week|month|year|season|spring|summer|autumn|winter|christmas)|next|last|ago|until|till|til|(days|weeks|months|years|hours|minutes|sleeps) (left|to go)|so far|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|since|anniversary|how long (has|have|is it|was it)|(what|which) (time|day|date|month|year) is it|(what is|what's|what’s|whats) the (time|date))(?![\p{L}\p{N}])/u.test(words);
 }
+
+/** Words that ask an age, which is counted from the day it is asked (timeless). */
+const AGED = /(^|[^\p{L}\p{N}])(how old|(days|weeks|months|years) old|(what is|what's|what’s|whats) the age of)(?![\p{L}\p{N}])/u;
+
+/** Things whose age is in millions or billions of years, as true any year ("How old is our solar system?"): a reel that gives one to the year is still never kept (countsFromNow in older.mjs). */
+const DEEP_TIME = /(^|[^\p{L}\p{N}])(universe|earth|solar system|sun|moon|planets?|stars?|galaxy|galaxies|milky way|dinosaurs?|fossils?|big bang)(?![\p{L}\p{N}])/u;
 
 /** True if a reel of what a visitor gave (`source`, sourceOf in try.mjs) may be kept for others, as far as the question says: one question in English that is nobody's own and is as true any day. */
 export const shareable = (source) => oneQuestion(source) && impersonal(source.notes[0]) && timeless(source.notes[0]);
@@ -711,7 +721,8 @@ export class Saved {
   /**
    * Keeps a visitor's reel `id` as the one for the `question` they typed, once it is recorded,
    * if the question is nobody's own (impersonal) and does not hang on what day it is
-   * (timeless), and Claude said the same of the reel it wrote (`general`); and only where
+   * (timeless), and Claude said the same of the reel it wrote (`general`), and nothing it says counts from the day it was
+   * made (countsFromNow in older.mjs); and only where
    * typed questions are kept, none is kept for it already that may be handed out (sound()), and not too
    * many have been today. It is kept for as far as its answer holds: the `place` it was made for, the whole UK or everyone, as Claude
    * said (`reach`) and the rules in reach.mjs agree (spotOf). Their reel stays their own: what is kept is
@@ -723,8 +734,11 @@ export class Saved {
       if (await this.found(question, place)) return;
       const status = await this.finished(id, { filmed: false });
       // asked again once it is recorded: somebody else's may have been kept meanwhile
-      if (status?.state !== 'ready' || !factsStand(status) || await this.found(question, place) || !(await this.allowed('typed', this.typedPerDay))) return;
-      const spot = spotOf({ said: reach, question, reel: await this.reels.reel(id), place });
+      if (status?.state !== 'ready' || !factsStand(status) || await this.found(question, place)) return;
+      // nor one whose own words count from the day it was made ("137 years old"), whatever its question and its writer said
+      const reel = await this.reels.reel(id);
+      if (countsFromNow(reel) || !(await this.allowed('typed', this.typedPerDay))) return;
+      const spot = spotOf({ said: reach, question, reel, place });
       const kept = await this.keep(question, id, spot);
       if (!kept) return;
       this.log(`saved: a typed question's reel is kept for the next to ask it, ${spot.place === EVERYWHERE ? 'anywhere' : spot.whole ? 'in the whole UK' : 'in the same place'} (${status.scenes} scenes, ${status.seconds} seconds)`);

@@ -51,7 +51,7 @@ const fakeVideo = async (dir, out) => writeFile(out, 'an mp4');
 const fakePicture = async () => Buffer.from('a png');
 
 /** A service of its own, in a folder of its own, with a writer that notes what it was asked. */
-function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined, reach = null, searched = () => null, pause = new Pause(), facts = null } = {}) {
+function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined, reach = null, searched = () => null, pause = new Pause(), facts = null, written = reelOf } = {}) {
   const store = new DiskStore(join(tmp, name));
   const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, facts });
   const asked = [];
@@ -62,7 +62,7 @@ function service(name, { made = { told: 'as it is told now' }, kept = {}, limits
     const search = searched(source.notes[0]);   // what the writer says of searching the web for it, if it could have
     if (search) onSearch(search);
     const says = general(source.notes[0]);
-    return { ...reelOf(source.notes[0]), ...(says === undefined ? {} : { general: says }), ...(reach ? { reach } : {}) };
+    return { ...written(source.notes[0]), ...(says === undefined ? {} : { general: says }), ...(reach ? { reach } : {}) };
   };
   writer.made = made;
   const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept } });
@@ -649,8 +649,12 @@ describe('a question somebody typed', () => {
     for (const dated of [
       'How many days is it until Christmas?', 'How many sleeps till Christmas', 'What are today’s football scores?', 'Will it rain tomorrow?', 'Who won the match last night?',
       'What is on this weekend?', 'What is on Saturday?', 'Who is the current prime minister?', 'What is the latest iPhone?', 'What time is it now?',
-      'How many days left to Easter?', 'What is the weather this week?', 'Who is top of the league so far?', 'When is the next full moon?', 'What happened ten years ago?'
+      'How many days left to Easter?', 'What is the weather this week?', 'Who is top of the league so far?', 'When is the next full moon?', 'What happened ten years ago?',
+      // an age, or how long since, is counted from the day it is asked (18 Dec 2026: "137 years old", handed out a year on)
+      'how old is the eiffel tower', 'How old is the Queen?', 'What is the age of the Eiffel Tower?', 'How long has the Queen reigned?', 'How long have humans had dogs?',
+      'How many years since the Moon landing?', 'When is the anniversary of D-Day?', 'What time is it in Tokyo?', 'What day is it?', 'What’s the time in New York?', 'What is the date?'
     ]) assert.equal(timeless(dated), false, dated);
+    for (const fine of ['What was the ice age?', 'How long was the Hundred Years War?', 'When was the Eiffel Tower built?', 'How long do dogs live?', 'How old is the universe?', 'How old is the Earth?']) assert.equal(timeless(fine), true, fine);
   });
 
   it('has its reel kept once it is made, and the next to type it is given one of their own at once', async () => {
@@ -728,6 +732,18 @@ describe('a question somebody typed', () => {
     for (let i = 0; i < 2; i += 1) { await tryWith(local, { notes: ['How many days is it until Christmas?'] }); await server.kept(); }
     assert.equal(asked.length, 2, 'written afresh for whoever asks it next');
     assert.deepEqual(await store.folders('saved'), []);
+  });
+
+  it('is not kept when its question asks an age, or its words count from the day it was made, whatever Claude says of it', async () => {
+    // 18 Dec 2026: "how old is the eiffel tower" was kept on 2 Jan 2027 as "137 years old", and handed out as that in April 2028
+    const aged = (question) => ({ ...reelOf(question), scenes: [{ title: 'One', caption: 'Finished in 1889.', say: 'The Eiffel Tower is 137 years old. It was finished in Paris in 1889.', picture: { type: 'big', text: '1889' } }, ...reelOf(question).scenes.slice(1)] });
+    const { store, asked, server } = service('typed-aged', { kept: { typed: true }, general: () => true, written: aged });
+    const local = await listening(server);
+    for (const question of ['how old is the eiffel tower', 'When was the Eiffel Tower finished?']) {
+      for (let i = 0; i < 2; i += 1) { assert.equal((await tryWith(local, { notes: [question] })).status, 200); await server.kept(); }
+    }
+    assert.equal(asked.length, 4, 'each was written afresh for whoever asked it next');
+    assert.deepEqual((await store.folders('saved')).filter((name) => name !== 'made'), []);
   });
 
   it('is not kept when it looked up the latest, or could not because the day\'s searches were used up, and its searches go in the day book', async () => {
@@ -1456,9 +1472,23 @@ describe('a saved reel, once the reel maker has changed', () => {
     assert.equal((await entry()).title, 'Sky in 6');
   });
 
+  it('is taken away where its words count from the day it was made, as none can be kept now, and is written afresh', async () => {
+    const { store, server, said, asked, ask, entry, at } = await changed('older-aged', { first: deep(6) });
+    const old = await entry(), dir = `saved/${old.key}/${old.at}`, reel = JSON.parse(await store.get(`${dir}/reel.json`));
+    reel.scenes[0] = { ...reel.scenes[0], say: 'The first photo of the sky was taken 187 years ago, and it turns 188 this March.' };
+    await store.put(`${dir}/reel.json`, JSON.stringify(reel));
+    await store.put(at, JSON.stringify({ ...old, made: '2026-12-18T12:00:00Z' }));   // kept on that day, whenever this runs
+    assert.equal(await server.saved.sweep(), 1);
+    assert.equal(await store.get(at), null);
+    assert.ok(said.includes(`saved: the reel kept under ${old.key} was taken away: its answer hangs on the day`));
+    await ask();
+    await server.kept();
+    assert.equal(asked.length, 1, 'the next to ask has one written');
+  });
+
   it('is taken away where the rules no longer let its question be shared', async () => {
     const { store, server, said, entry, at } = await changed('older-rules', { first: deep(6) });
-    for (const [asked, why] of [['why is my sky blue', 'its question may be somebody\'s own'], ['why is the sky blue today', 'its answer hangs on the day']]) {
+    for (const [asked, why] of [['why is my sky blue', 'its question may be somebody\'s own'], ['why is the sky blue today', 'its answer hangs on the day'], ['how old is the blue sky', 'its answer hangs on the day']]) {
       const key = keyOf(asked);
       await store.put(`saved/${key}/entry.json`, JSON.stringify({ ...(await entry()), key, question: asked }));
       assert.equal(await server.saved.sweep(), 1);
