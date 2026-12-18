@@ -19,12 +19,14 @@ export const MAX_JSON_BODY = MAX_WORDS_BODY + Math.ceil(PDF_MAX / 3) * 4;
  * reel. `free` says Claude was never paid to look at it, so it should not count as one of
  * the visitor's goes. `paused` says the Claude API turned the service itself away (no credit
  * left, a key refused): no reel can be made for anyone until that is put right (Pause, limits.mjs).
+ * `final` says no other writer could do better, so none is asked (writeChecked in writer.mjs).
  */
 export class TryError extends Error {
-  constructor(message, { free = false, paused = false } = {}) {
+  constructor(message, { free = false, paused = false, final = false } = {}) {
     super(message);
     this.free = free;
     this.paused = paused;
+    this.final = final;
   }
 }
 

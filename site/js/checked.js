@@ -76,8 +76,9 @@ export function checkedParts(checked, language = 'english') {
   return { day: words.checked.replace('{day}', checkedDay(checked.on, language)), from: sources.length ? words.from : '', sources, end: sources.length ? '.' : '' };
 }
 
-/** All of it, as one line: "Checked on 12 December. From: Sky Sports and LiveScore." */
+/** All of it, as one line: "Checked on 12 December. From: Sky Sports and LiveScore." Two pages of one website are one name here; the page links both. */
 export function checkedLine(checked, language = 'english') {
-  const { day, from, sources, end } = checkedParts(checked, language);
+  const named = checked.from.filter((source, i, all) => all.findIndex((other) => other.site === source.site) === i);
+  const { day, from, sources, end } = checkedParts({ ...checked, from: named }, language);
   return sources.length ? `${day} ${from} ${sources.map((source) => `${source.join}${source.site}`).join('')}${end}` : day;
 }

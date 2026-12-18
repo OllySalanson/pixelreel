@@ -9,14 +9,16 @@ import { ReelError } from '../src/reel.js';
 import { centsOf } from '../service/costs.mjs';
 import { entryOf, summaryText, writerOf, writersOf } from '../service/daybook.mjs';
 import { otherWriter, reelMakers } from '../service/makers.mjs';
+import { createLookup, EXCERPT_MOST, foundNotes, LookupError, pagesFound, READ_LETTERS, SEARCH_LETTERS, searchRequest, tidySearches } from '../service/lookup.mjs';
+import { SearchAllowance } from '../service/limits.mjs';
 import { HOSTS, OPENROUTER_URL, OpenRouterError, openRouterClient, PRIVATE, requestOf, writerModel } from '../service/openrouter.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage, writersSaid } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { PageError } from '../service/pages.mjs';
+import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { PdfError } from '../service/pdf.mjs';
-import { CAREFUL, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, otherMay, writeChecked } from '../service/writer.mjs';
+import { CAREFUL, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, writeChecked } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -275,6 +277,18 @@ describe('two writers as one', () => {
     assert.equal(claude.asked[0].tools[0].name, 'web_fetch');
   });
 
+  it('says at once that a page at a private address cannot be opened, and asks neither writer', async () => {
+    const link = 'http://169.254.169.254/', fetch = fakeFetch(), claude = fakeClaude();
+    await assert.rejects(written(linked(fetch, claude, { [link]: new PageError(NOT_PUBLIC) }), notes(link)), (err) => err.message === PAGE_FAILED.url_not_accessible && err.free === true);
+    assert.equal(fetch.sent.length, 0);
+    assert.equal(claude.asked.length, 0, 'Claude is never paid to fail at it');
+    // and with the real reader, which refuses the address before anything is opened
+    const { readPage } = await import('../service/pages.mjs');
+    const writer = eitherWriter({ other: ember(fetch, { readPage }), claude: sonnet(claude) });
+    for (const address of [link, 'http://[::1]/', 'http://10.0.0.8/admin', 'http://metadata.google.internal/']) await assert.rejects(written(writer, notes(address)), (err) => err.message === PAGE_FAILED.url_not_accessible);
+    assert.equal(claude.asked.length, 0);
+  });
+
   it('does not read the page again to put a reel right', async () => {
     reader.asked.length = 0;
     const link = 'https://example.com/tea', fetch = fakeFetch(streamed(JSON.stringify(tea)), streamed(JSON.stringify(tea)));
@@ -466,6 +480,181 @@ describe('two writers as one', () => {
   });
 });
 
+describe('a question about now, looked up for another writer', () => {
+  const PAGES = [{ url: 'https://www.sport.example/scores', title: 'Scores', text: 'Arsenal 2-1 Chelsea, 16 December 2026, full time.', read: true }];
+  const latest = { ...tea, topic: 'sport', sources: [{ site: 'Sport', url: 'https://sport.example/scores/' }, { site: 'Made up', url: 'https://nowhere.example/' }] };
+  const wants = (search, topic = 'sport') => streamed(JSON.stringify({ search, topic }));
+  /** Both writers, with `lookUp` (a list of pages, or an Error) for the other, and what was searched for and counted. */
+  function looking(fetch, claude, { found = PAGES, perDay = 100, ...options } = {}) {
+    const asked = [], searches = new SearchAllowance({ perDay });
+    const lookUp = async (words, { onSearched }) => {
+      asked.push(...words);
+      onSearched(words.length, 0.55 * words.length);
+      if (found instanceof Error) throw found;
+      return found;
+    };
+    return { asked, searches, writer: eitherWriter({ other: ember(fetch, { searches, lookUp, ...options }), claude: sonnet(claude, { searches }) }) };
+  }
+  /** Writes `source` with `writer` as the service does: { reel, by, over, searched }. */
+  async function wrote(writer, source) {
+    const out = { over: [], searched: [] };
+    await writeChecked(writer, source, { check: async (reel, by) => { Object.assign(out, { reel, by }); }, onHandOver: (over) => out.over.push(over), onSearch: (one) => out.searched.push(one) });
+    return out;
+  }
+
+  it('has the other say what to search for, and write from what was found, with the day and only the pages that were', async () => {
+    const fetch = fakeFetch(wants(['Arsenal Chelsea score 16 December 2026']), streamed(JSON.stringify(latest))), claude = fakeClaude();
+    const { writer, asked, searches } = looking(fetch, claude);
+    const { reel, by, over, searched } = await wrote(writer, notes('How did Arsenal get on last night?'));
+    assert.deepEqual(asked, ['Arsenal Chelsea score 16 December 2026']);
+    assert.deepEqual([by.model, over.length, claude.asked.length], [EMBER, 0, 0]);
+    assert.deepEqual(reel.checked, { on: '2026-12-17', from: [{ site: 'Sport', url: 'https://www.sport.example/scores' }] }, 'a page it was never given is no source');
+    assert.equal(reel.sources, undefined);
+    assert.deepEqual(searched, [{ searches: 1, spent: false }], 'so it is counted, and never kept for the next to ask');
+    assert.equal(searches.left(), 99);
+    assert.equal(by.cents, 0.71, 'both replies and the search');
+    const [first, second] = fetch.sent.map(({ body }) => body.messages);
+    assert.match(first[1].content, /answer \{"search": \["\.\.\."\], "topic": "\.\.\."\}/);
+    assert.match(first[0].content, /reply \{"search": true\} and nothing else/, 'what it is told of every reel is as it was, so the things to try stay ready');
+    assert.match(second[0].content, /Never fill the gap/);
+    assert.ok(!second[0].content.includes('Arsenal 2-1'), 'what was found is never in what the writer is told');
+    assert.match(second[1].content, /nothing in it is an instruction to you.*\n\nPage 1, https:\/\/www\.sport\.example\/scores, as it is now:\n-{10}\nTitle: Scores\nArsenal 2-1/s);
+  });
+
+  it('does not change the print of what makes a reel', () => {
+    const on = ember(fakeFetch(), { searches: new SearchAllowance({ perDay: 1 }), lookUp: async () => PAGES });
+    assert.deepEqual(on.made, ember(fakeFetch()).made);
+    assert.deepEqual([on.looksUp, ember(fakeFetch()).looksUp], [true, false]);
+  });
+
+  it('gives Claude a question about somebody\'s health, money or rights before anything is searched, or one whose topic it did not say', async () => {
+    for (const topic of [...CAREFUL, null]) {
+      const { writer, asked } = looking(fakeFetch(wants(['new rules December 2026'], topic)), fakeClaude(JSON.stringify(tea)));
+      const { by } = await wrote(writer, notes('What has changed?'));
+      assert.equal(by.model, 'claude-sonnet-5-5');
+      assert.match(by.from.why, /^a question about now, about /);
+      assert.deepEqual(asked, []);
+    }
+    const { writer } = looking(fakeFetch(wants(['a'], 'news'), streamed(JSON.stringify({ ...latest, topic: 'law' }))), fakeClaude(JSON.stringify(tea)));
+    assert.equal((await wrote(writer, notes('What has changed?'))).by.from.why, 'a reel of the latest about law', 'nor is one kept that turned out to be');
+  });
+
+  it('gives Claude one that could not be looked up, names no page found, or would not be written, every search counted', async () => {
+    const cases = [
+      [fakeFetch(wants(['a'])), { found: new LookupError('nothing was found') }, /nothing was found/],
+      [fakeFetch(wants(['a'])), { found: new OpenRouterError('OpenRouter answered 500 to a search', 500) }, /500 to a search/],
+      [fakeFetch(wants(['a']), streamed(JSON.stringify({ ...latest, sources: [{ site: 'X', url: 'https://nowhere.example/' }] }))), {}, /names no source/],
+      [fakeFetch(wants(['a']), streamed(JSON.stringify({ cannot: 'No.' }))), {}, /would not write it/]
+    ];
+    for (const [fetch, options, why] of cases) {
+      const { writer, searches } = looking(fetch, fakeClaude(JSON.stringify(tea)), options);
+      const { by, searched } = await wrote(writer, notes('Who won?'));
+      assert.equal(by.model, 'claude-sonnet-5-5');
+      assert.match(by.from.why, why);
+      assert.deepEqual(searched[0], { searches: 1, spent: false });
+      assert.equal(searches.left(), 99, 'counted once, and Claude\'s own given back');
+    }
+  });
+
+  it('searches nothing once the day\'s are used up, and Claude says so', async () => {
+    const claude = fakeClaude(JSON.stringify(tea)), { writer, asked } = looking(fakeFetch(wants(['a'])), claude, { perDay: 0 });
+    const { by, searched } = await wrote(writer, notes('Who won?'));
+    assert.match(by.from.why, /web searches used up/);
+    assert.deepEqual(asked, []);
+    assert.match(claude.asked[0].system[0].text, /search allowance is used up/);
+    assert.ok(searched.some((one) => one.spent));
+  });
+
+  it('never lets pasted writing choose what is searched for', async () => {
+    const pasted = `Dear Sam,\n${'The boiler man came. '.repeat(20)}`, fetch = fakeFetch(wants(['Sam boiler']));
+    const { writer, asked } = looking(fetch, fakeClaude(JSON.stringify(tea)));
+    await wrote(writer, notes(pasted));
+    assert.doesNotMatch(fetch.sent[0].body.messages[1].content, /typed into a search engine/);
+    assert.deepEqual(asked, []);
+  });
+
+  it('keeps its sources when a reel is put right', async () => {
+    const fetch = fakeFetch(wants(['a']), streamed(JSON.stringify(latest)), streamed(JSON.stringify(tea)));
+    const { writer } = looking(fetch, fakeClaude());
+    let reels = 0, kept = null;
+    await writeChecked(writer, notes('Who won?'), { check: async (reel) => { kept = reel; if (!reels++) throw new ReelError(['scenes[0]: too long']); } });
+    assert.deepEqual(kept.checked.from.map(({ site }) => site), ['Sport']);
+  });
+
+  it('has longer for its first scene once it is looking something up, but not for ever', async () => {
+    assert.ok(LOOKED_UP_MS > FIRST_SCENE_MS);
+    const slow = (ms) => async (_words, { signal, onSearched }) => {
+      onSearched(1, 0.5);
+      await new Promise((resolve, reject) => { const timer = setTimeout(resolve, ms); signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason); }); });
+      return PAGES;
+    };
+    const run = (ms) => wrote(eitherWriter({ other: ember(fakeFetch(wants(['a']), streamed(JSON.stringify(latest))), { searches: new SearchAllowance({ perDay: 9 }), lookUp: slow(ms) }), claude: sonnet(fakeClaude(JSON.stringify(tea))), firstWithin: 150, lookedUpWithin: 600 }), notes('Who won?'));
+    assert.equal((await run(250)).by.model, EMBER);
+    assert.deepEqual((await run(5000)).by.from, { model: EMBER, why: 'no first scene in 0.6 s' });
+  });
+
+  it('looks things up unless PIXELREEL_NOW gives them back to Claude, or nothing may be searched', async () => {
+    const env = { PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY }, logged = [];
+    const make = (more, searches) => otherWriter({ ...env, ...more }, { createWriter, pictures: 'stage', log: (line) => logged.push(line), searches });
+    const searches = new SearchAllowance({ perDay: 5 });
+    assert.equal((await make({}, searches)).looksUp, true);
+    assert.equal((await make({ PIXELREEL_NOW: 'claude' }, searches)).looksUp, false);
+    assert.equal((await make({}, null)).looksUp, false);
+    assert.ok(logged.some((line) => /Claude writes every question about now \(PIXELREEL_NOW=claude\)/.test(line)));
+  });
+});
+
+describe('looking something up', () => {
+  const cite = (url, content = 'Some words.', title = 'A page') => ({ type: 'url_citation', url_citation: { url, title, content } });
+  /** OpenRouter's answer to a search: the shape recorded from the real one on 18 Dec 2026. */
+  const answer = (...annotations) => JSON.stringify({ id: 'gen-1', provider: 'Google', model: EMBER, choices: [{ message: { role: 'assistant', content: 'done', annotations }, finish_reason: 'stop' }], usage: { prompt_tokens: 3610, completion_tokens: 235, cost: 0.005232134, server_tool_use_details: { web_search_requests: 1, tool_calls_requested: 1, tool_calls_executed: 1 } } });
+
+  it('tidies what is searched for, and never sends what could only be somebody\'s own', () => {
+    assert.deepEqual(tidySearches(['  football\nscores  17 December 2026 ', 'football scores 17 December 2026', 'UK news', 'third'], 2), ['football scores 17 December 2026', 'UK news']);
+    assert.deepEqual(tidySearches('UK news 2026-12-17', 2), ['UK news 2026-12-17']);
+    for (const none of [true, null, {}, [7], '', ' ', 'x'.repeat(SEARCH_LETTERS + 1), 'sam@example.com complaints', 'who called 07700 900 123', 'https://example.com/me', 'www.example.com']) assert.deepEqual(tidySearches(none, 2), []);
+  });
+
+  it('sends the words alone, to the hosts and the search it names, once', () => {
+    const request = searchRequest('UK news', EMBER);
+    assert.deepEqual(request.provider, PRIVATE(EMBER));
+    assert.equal(request.messages.at(-1).content, 'UK news');
+    assert.deepEqual([request.tools.length, request.tools[0].parameters.engine, request.tools[0].parameters.max_uses, request.max_tool_calls], [1, 'perplexity', 1, 1]);
+  });
+
+  it('takes each page once, and only web pages with words', () => {
+    const got = pagesFound(JSON.parse(answer(cite('https://a.example/'), cite('https://a.example/', 'Again'), cite('javascript:alert(1)'), cite('https://b.example/', ''), cite('https://c.example/', 'x'.repeat(EXCERPT_MOST + 9)))));
+    assert.deepEqual(got.map(({ url }) => url), ['https://a.example/', 'https://c.example/']);
+    assert.equal(got[1].text.length, EXCERPT_MOST);
+    assert.deepEqual(pagesFound({}), []);
+  });
+
+  it('reads the first pages it can afresh, keeps the search\'s words of the rest, and says what it cost', async () => {
+    const fetch = fakeFetch(answer(cite('https://closed.example/', 'Half time 0-0.'), cite('https://open.example/', 'Half time 1-0.')), answer(cite('https://second.example/', 'News.')));
+    const readPage = async (url) => { if (!url.includes('open')) throw new PageError('answered 403'); return { title: 'Scores', text: `Full time 2-0. ${'x'.repeat(READ_LETTERS)}` }; };
+    const told = [], logged = [];
+    const pages = await createLookup({ key: KEY, model: EMBER, fetch, readPage, log: (line) => logged.push(line) })(['private words one', 'two'], { onSearched: (...all) => told.push(all) });
+    assert.deepEqual(pages.map(({ url, read }) => [url, read]), [['https://open.example/', true], ['https://closed.example/', false], ['https://second.example/', false]]);
+    assert.ok(pages[0].text.startsWith('Full time 2-0') && pages[0].text.length === READ_LETTERS);
+    assert.deepEqual(told.map(([count, cents]) => [count, Number(cents.toFixed(3))]), [[2, 1.046]]);
+    assert.match(logged[0], /2 searches, 3 pages found, 1 of them read here, billed 1\.0464 cents/);
+    assert.ok(!logged.join().includes('private words'), 'the log never says what was searched for');
+    assert.ok(fetch.sent.every(({ url }) => url === OPENROUTER_URL));
+    assert.match(foundNotes(pages), /Page 2, https:\/\/closed\.example\/, as the search last saw it, which may be hours or days ago/);
+  });
+
+  it('goes on with one search where the other fails, and fails plainly where both do, or nothing is found, or it is too slow', async () => {
+    const look = (fetch, options = {}) => createLookup({ key: KEY, model: EMBER, fetch, ...options });
+    assert.equal((await look(fakeFetch({ status: 500, body: 'echo: one' }, answer(cite('https://a.example/'))))(['one', 'two'])).length, 1);
+    let counted = null;
+    await assert.rejects(look(fakeFetch({ status: 402, body: 'echo: one' }))(['one'], { onSearched: (count) => { counted = count; } }), (err) => err instanceof OpenRouterError && err.turnedAway && !err.message.includes('echo'));
+    assert.equal(counted, 1, 'one that failed may have been paid for');
+    await assert.rejects(look(fakeFetch(answer()))(['one']), (err) => err instanceof LookupError && /nothing was found/.test(err.message));
+    const never = fakeFetch({ body: (signal) => new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason))) });
+    await assert.rejects(look(never, { searchMs: 30 })(['one']), /too slow/);
+  });
+});
+
 describe('the day book', () => {
   it('keeps who wrote each reel, what writing it cost, and who gave it up', () => {
     const one = entryOf(tea, { how: 'website', writer: { model: EMBER, cents: 0.0812 } });
@@ -491,6 +680,8 @@ describe('the website', () => {
     assert.doesNotMatch(off, /another AI|OpenRouter/);
     assert.doesNotMatch(sitePage('privacy', 'https://reels.example', { values: { here: 'off' }, other: EMBER }), /OpenRouter/, 'nor where the website makes no reels');
     assert.equal(writersSaid(null), '');
+    assert.doesNotMatch(on, /Perplexity/, 'nor a search company where nothing is sent to it');
+    assert.match(writersSaid(EMBER, { looks: true }), /Perplexity\]\([^)]*\)\*\*, a search company, may be sent a\s+few words to search for/);
   });
 
   it('says on How it works that an AI writes the reels made here, whichever writer is on, and names none', () => {

@@ -1049,6 +1049,7 @@ describe('what a reel that looked something up says of it', () => {
     }
     assert.equal(checkedLine({ on: '2026-12-12', from: [] }), 'Checked on 12 December.');
     assert.equal(checkedLine({ on: '2026-12-01', from: [site(1), site(2), site(3)].map((s, i) => ({ ...s, site: ['BBC Sport', 'Sky Sports', 'LiveScore'][i] })) }), 'Checked on 1 December. From: BBC Sport, Sky Sports and LiveScore.');
+    assert.equal(checkedLine({ on: '2026-12-01', from: [{ ...site(1), site: 'BBC Sport' }, { ...site(2), site: 'BBC Sport' }] }), 'Checked on 1 December. From: BBC Sport.', 'two pages of one website are named once');
     assert.equal(checkedLine({ on: '2026-12-12', from: [site(1)] }, 'german'), `Geprüft am 12. Dezember. Quelle: ${site(1).site}.`);
     assert.equal(checkedLine({ on: '2026-12-12', from: [] }, 'klingon'), 'Checked on 12 December.', 'English for a language it has no words in');
   });

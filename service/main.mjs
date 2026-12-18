@@ -22,7 +22,8 @@
 // several with commas; UTC days) and PIXELREEL_CAMPAIGN_TRIES_PER_DAY raise the day's number on
 // days with an advert running; with neither set, every day is PIXELREEL_TRIES_PER_DAY's.
 // A question about now (today's scores, the news) is looked up with Claude's web search, at most
-// two searches a reel and PIXELREEL_SEARCHES_PER_DAY (everyone, default 100; 0 for none) a day.
+// two searches a reel and PIXELREEL_SEARCHES_PER_DAY (everyone, default 100; 0 for none) a day; where PIXELREEL_WRITER
+// names another writer, it is looked up for that one instead (lookup.mjs), unless PIXELREEL_NOW=claude.
 // Recording needs Pocket TTS set up (scripts/setup-voices.sh) and ffmpeg; videos need
 // @napi-rs/canvas. The voice is loaded once, when the service starts, and kept ready
 // (service/voice.mjs); PIXELREEL_WARM_VOICE=0 loads it afresh for each reel instead.

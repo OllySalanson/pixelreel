@@ -14,10 +14,11 @@ import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { cents4, centsOf } from './costs.mjs';
 import { TOPICS, topicOf } from './daybook.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
+import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
 import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
 import { OpenRouterError } from './openrouter.mjs';
-import { between, PageError, pageText } from './pages.mjs';
+import { between, NOT_PUBLIC, PageError, pageText } from './pages.mjs';
 import { PdfError } from './pdf.mjs';
 import { languageName } from './reels.mjs';
 import { AGAIN, bracedIn, called, replyJson, TryError, writtenSoFar } from './try.mjs';
@@ -38,8 +39,8 @@ export const SEARCHES_PER_REEL = 2;
 
 /**
  * What Claude is told of searching the web, by whether it may (`on`), may not today because the day's searches are used up
- * (`spent`), cannot but may hand a question about now to a writer that can (`elsewhere`: another writer, eitherWriter), or
- * is not offered it at all (null).
+ * (`spent`), cannot but may hand a question about now to a writer that can (`elsewhere`: another writer, eitherWriter), is given
+ * what was looked up for it (`found`: lookup.mjs), or is not offered it at all (null).
  */
 function searchRules(search) {
   if (search === 'on') return `- You may look things up with web_search, at most ${SEARCHES_PER_REEL} times, but only when the visitor asks about something that changes and that you cannot know: what is happening now or lately, such as today's football scores, the news, the weather or prices. For anything else (how something works, history, science, advice) answer from what you know, and do not search.
@@ -48,6 +49,12 @@ function searchRules(search) {
 - When you have searched, add "sources" to the reel: the one to three pages you took the facts from, most used first, each as {"site": "the website's own short name, such as BBC Sport", "url": "the page's web address, exactly as your search gave it"}. Name only pages your search gave you. Pixel Reel says the day and the sources in the last scene's caption, in place of what you write there, and links them under the reel: so name no website and no web address in the scenes.
 `;
   if (search === 'elsewhere') return `- You cannot look anything up. If the visitor asks about something that changes and that you cannot know: what is happening now or lately, such as today's football scores, the news, the weather or prices, reply {"search": true} and nothing else, and a writer that can look it up will make the reel.
+`;
+  if (search === 'found') return `- The visitor asks about something that changes, so it has been looked up on the web for you: the pages found are given with the request. Take every fact from them, and add none of your own, from memory or by guessing: what you remember may be out of date.
+- Check the date of everything you take. A page may be about another day, another year or another event of the same name: use only what is about the day, week or event asked for, and say in the reel what day each result, number or piece of news is for. Where two pages differ, take the one from closest to now, and a page marked as it is now over one the search saw. A match, vote or event still going on when its page was seen has no final result: say it was still going on, never that it ended so. Say who won, lost or drew only where a page says so or gives both sides' final scores.
+- Give scores, names, numbers and amounts exactly as they are there, each with the thing it belongs to: never work one out, round one or join two facts into a new one. Where a page says something is expected, planned, claimed or a forecast, say it as that.
+- If the pages do not answer it, or only part of it, say plainly in the reel what could not be found, and make the reel of what was. Never fill the gap.
+- Add "sources" to the reel: the one to three pages you took the facts from, most used first, each as {"site": "the website's own short name, such as BBC Sport", "url": "the page's web address, exactly as it is given"}. Pixel Reel says the day and the sources in the last scene's caption, in place of what you write there, and links them under the reel: so name no website and no web address in the scenes.
 `;
   if (search === 'spent') return `- Today's live web search allowance is used up, so nothing can be looked up. If the visitor asks about something happening now or lately that you cannot know (today's scores, the news, the weather, prices), say plainly in the first scene that today's live search allowance is used up, so this reel cannot give the latest; then explain what you can from what you know, and make up nothing recent.
 `;
@@ -298,6 +305,13 @@ const shown = (file) => {
  */
 export const CAREFUL = ['health', 'money', 'bills', 'law'];
 
+/**
+ * Asked of another writer where what it wants looked up can be (createWriter's `lookUp`): what to search for, and what it is about, so that one
+ * about somebody's health, money or rights goes to Claude before anything is searched (CAREFUL). Said in the request, not in the
+ * instructions every reel is given, so that the reels kept ready (saved.mjs), which look nothing up, are not made again for it.
+ */
+const SEARCH_FOR = `If it asks about something that is happening now or lately, or that may have changed since you learned it, so that you would answer {"search": true}, answer {"search": ["..."], "topic": "..."} and nothing else instead. "search" is one search, or ${SEARCHES_PER_REEL} where one cannot cover it: each a few words, as typed into a search engine, with the day, the month or the year it is about in words ("17 December 2026", never "today"), and the place where the answer depends on it. What you search for is sent to a search company: search only for the public thing asked about, and never put in anything about the visitor or any other private person. "topic" is what it is about, as one of these: ${TOPICS.map((t) => `"${t}"`).join(', ')}. Anything about illness, medicines or health care is "health"; anything about prices, rates, pay, tax, benefits, shares or other money is "money" or "bills"; and anything about laws, rules or rights is "law", whatever else it is about too.`;
+
 /** Asked of another writer first about anything that could be such a paper: a second's answer, where a whole reel given up after it was written would be ten. */
 const CAREFUL_FIRST = 'Before anything else, decide what it is about. If any part that matters in it is about somebody\'s health (a medical letter or result, medicines, a hospital or a care sheet), money (a bill, tax, benefits, pay, a pension, a loan, insurance, a fine) or rights and duties (a contract, a tenancy, a court, a council or government decision, a penalty notice), reply {"careful": true} and nothing else: another writer makes the reel of those. A price, a fee or a ticket for something to do, a delivery, a recipe, a school or club notice or a note about the home is not one of them: make the reel of it.';
 
@@ -450,6 +464,10 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * `onCost(cents)` is told what each reply cost, in US cents (costs.mjs). `signal` stops a reply part of the way.
  * With `handsOver`, it is a writer that cannot search (another writer, through OpenRouter: openrouter.mjs), told to
  * answer a question about now with {"search": true}, which it throws as a HandOver for Claude to write (eitherWriter).
+ * With `lookUp` (createLookup in lookup.mjs) such a writer says what to search for instead, is given what was found, and writes the
+ * reel from it, its searches counted in `searches` as Claude's are; a question about somebody's health, money or rights (CAREFUL), one there
+ * are no searches left for, one nothing is found for, and a reel that names none of the pages found are still given up to Claude.
+ * `onLookUp()` is told as the looking up begins.
  * Such a writer cannot open a page either: with `readPage` (pages.mjs) the pages a request names are read here and
  * given to it as words (write.reads says so), and one that cannot be read throws its PageError, for Claude to read instead;
  * nor can it be given a PDF: with `readPdf` (pdf.mjs) it may write from a file (write.files says so), a PDF's words read here, and one
@@ -457,7 +475,7 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * a paper about somebody's health, money or rights it gives up to Claude as a HandOver, asked first whether it is one (CAREFUL);
  * and a reel it files under one of `leaves` (TOPICS, such as "health") it gives up to Claude the same way.
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null } = {}) {
   client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -480,16 +498,44 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     }
   };
 
-  async function write(source, { before = null, problems = null, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, signal = null } = {}) {
+  /** A page somebody named, read here (readPage); one at an address that is not on the public internet nobody can read, Claude included, so the visitor is told so at once. */
+  async function openedHere(address, options) {
+    try {
+      return await readPage(address, options);
+    } catch (err) {
+      if (!(err instanceof PageError && err.why === NOT_PUBLIC)) throw err;
+      log(`try: ${err.message}`);
+      throw new TryError(PAGE_FAILED.url_not_accessible, { free: true, final: true });
+    }
+  }
+
+  /** What was found for `asked` (tidySearches), as write() takes it, within the day's searches, each counted whatever comes of it. */
+  async function lookedUp(asked, { onSearch, onCost, onLookUp, signal }) {
+    const taken = searches.take(asked.length);
+    if (!taken) throw new HandOver("a question about now, with today's web searches used up");
+    let made = 0;
+    try {
+      onLookUp();
+      const looked = await lookUp(asked.slice(0, taken), { signal, onSearched: (count, cents) => { made = count; onCost(cents); } });
+      return { looked, found: looked };
+    } finally {
+      searches.spent(taken, made);
+      onSearch({ searches: made, spent: false });
+    }
+  }
+
+  async function write(source, { before = null, problems = null, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, onLookUp = () => {}, signal = null, looked = null } = {}) {
     // a reel being mended keeps the sources its search gave it: the mend never searches, and Claude is not shown them
     let carried = null;
     if (before && typeof before === 'object' && Object.hasOwn(before, 'checked')) ({ checked: carried, ...before } = before);
     // a question about now may be looked up, while the day's searches last: those it may make are held for it until it is written.
     // Mending a reel needs no search: what was wrong was its shape, not what it said.
-    const asking = Boolean(searches) && !before && searchable(source);
+    const asking = Boolean(searches) && !handsOver && !before && searchable(source);
     const taken = asking ? searches.take(SEARCHES_PER_REEL) : 0;
     let made = 0;
-    let search = asking ? (taken ? 'on' : 'spent') : handsOver && !before && searchable(source) ? 'elsewhere' : null;
+    let search = asking ? (taken ? 'on' : 'spent') : looked ? 'found' : handsOver && !before && searchable(source) ? 'elsewhere' : null;
+    // whether it may say what to look up: never from writing pasted in, which is not to choose what is sent to a search company
+    const asksFor = search === 'elsewhere' && Boolean(lookUp && searches) && !paperIn(source);
     const told = () => instructions(source.language ?? null, source.narrator ?? null, { pictures, search });
     let system = told();
     // a GitHub repository is read here, before Claude is asked: its own pages turn Claude's page reader away.
@@ -499,13 +545,13 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // each page named may be read, up to PAGES_MOST: the less of each, the more there are
     const named = before ? [] : pagesIn(source).slice(0, PAGES_MOST);
     // a writer that cannot open a page is given its words, read here, all of them at once; Claude reads its own
-    const given = readPage ? await Promise.all(named.map(async (asked) => ({ ...await readPage(asked, { signal }), asked }))) : [];
+    const given = readPage ? await Promise.all(named.map(async (asked) => ({ ...await openedHere(asked, { signal }), asked }))) : [];
     const pages = readPage ? 0 : named.length;
     const { source: shownAs, rule } = handsOver && !before ? await inWords(source, { readPdf, signal }) : { source, rule: null };
     let fetches = 0;   // the pages fetched so far, by the API's count
     // Claude cannot know what day it is, nor where the visitor is, so every request says (dated): it is in the request, not what
     // Claude is told by the website, which keeps the reels kept ready (saved.mjs) from being made again every day
-    const messages = [{ role: 'user', content: dated(before ? askAgain(source) : ask(shownAs, read, given), now(), source.where, rule) }];
+    const messages = [{ role: 'user', content: dated(before ? askAgain(source) : ask(shownAs, read, given), now(), source.where, looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : rule) }];
     if (before && problems) {
       messages.push({ role: 'assistant', content: typeof before === 'string' ? before : JSON.stringify(before) });
       messages.push({ role: 'user', content: `That reel has problems. Fix every one, and reply with the whole corrected reel as JSON:\n- ${problems.join('\n- ')}` });
@@ -556,7 +602,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         onCost(centsOf(response.usage, model));
         made += searchesIn(response.usage);
         fetches += fetchesIn(response.usage);
-        log(`try: ${source.kind}${source.file ? ` with a ${source.file.kind}` : ''}${source.language ? ` in ${source.language}` : ''}${read.length ? `, ${read.length} GitHub ${read.length === 1 ? 'repository' : 'repositories'} read` : ''}${given.length ? `, ${given.length} ${given.length === 1 ? 'page' : 'pages'} read here` : ''}${search === 'spent' ? ", with today's web searches used up" : ''}, ${took(response.usage)} (${response.model}${response.host ? ` at ${response.host}` : ''})`);
+        log(`try: ${source.kind}${source.file ? ` with a ${source.file.kind}` : ''}${source.language ? ` in ${source.language}` : ''}${read.length ? `, ${read.length} GitHub ${read.length === 1 ? 'repository' : 'repositories'} read` : ''}${given.length ? `, ${given.length} ${given.length === 1 ? 'page' : 'pages'} read here` : ''}${search === 'spent' ? ", with today's web searches used up" : ''}${looked ? ', from what was looked up here' : ''}, ${took(response.usage)} (${response.model}${response.host ? ` at ${response.host}` : ''})`);
         fetched = [...fetched, ...response.content.filter((block) => block.type === 'web_fetch_tool_result')];
         found = [...found, ...foundIn(response.content)];
         // the page fetch or a search can pause a turn part of the way through: send it back and it carries on
@@ -582,8 +628,19 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       // one chance to put it right, from what it wrote: the page is not read again
       return write(source, { before: text, problems: [UNREADABLE], onProgress, fetched, found, onCost, signal });
     }
-    // a writer that cannot search, asked about now: Claude, which can, writes it instead (eitherWriter)
-    if (search === 'elsewhere' && reply.search === true) throw new HandOver('a question about now');
+    // a writer that cannot search, asked about now: it is looked up here for it to write from, or Claude, which can, writes it instead (eitherWriter)
+    if (search === 'elsewhere' && reply.search) {
+      const asked = asksFor ? tidySearches(reply.search, SEARCHES_PER_REEL) : [];
+      if (!asked.length) throw new HandOver('a question about now');
+      const about = topicOf(reply.topic);
+      if (about === null || CAREFUL.includes(about) || leaves.includes(about)) throw new HandOver(`a question about now, about ${about ?? 'nothing it named'}`);
+      return write(source, { onProgress, onSearch, onCost, signal, ...await lookedUp(asked, { onSearch, onCost, onLookUp, signal }) });
+    }
+    // a reel made from what was looked up that turns out to be about somebody's health, money or rights, or that says nowhere where its facts are from
+    if (found.length && handsOver && typeof reply.cannot !== 'string') {
+      if (CAREFUL.includes(topicOf(reply.topic))) throw new HandOver(`a reel of the latest about ${topicOf(reply.topic)}`);
+      if (!sourcesOf(reply.sources, found).length) throw new HandOver('a reel of the latest that names no source');
+    }
     // a paper about somebody's health, money or rights: Claude writes it, whether the other said so first, as asked (CAREFUL_FIRST), or filed the reel so
     if (handsOver && !before && reply.careful === true) throw new HandOver('a paper about health, money or rights');
     if (handsOver && paperIn(source) && CAREFUL.includes(topicOf(reply.topic))) throw new HandOver(`a paper about ${topicOf(reply.topic)}`);
@@ -629,8 +686,10 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   write.reads = Boolean(readPage);
   /** Whether it may write from a file. */
   write.files = Boolean(readPdf);
+  /** Whether what it needs to know about now is looked up here for it, with another company's search (the privacy page names it). */
+  write.looksUp = Boolean(lookUp && searches);
   // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
-  write.made = { told: instructions(null, null, { pictures, search: searches ? 'on' : handsOver ? 'elsewhere' : null }), model, effort, ...(leaves.length ? { leaves } : {}) };
+  write.made = { told: instructions(null, null, { pictures, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), model, effort, ...(leaves.length ? { leaves } : {}) };
   return write;
 }
 
@@ -645,6 +704,9 @@ export class HandOver extends Error {
 /** How long a visitor may wait for another writer's first whole scene before Claude writes the reel instead, in ms. */
 export const FIRST_SCENE_MS = 12_000;
 
+/** And how long once something is being looked up for it, from then: the search, reading the pages found, and the first scene, in ms. */
+export const LOOKED_UP_MS = 20_000;
+
 /** How long another writer rests after OpenRouter turned its key away (refused, or its spending limit reached), in ms. */
 export const REST_MS = 15 * 60_000;
 
@@ -656,7 +718,7 @@ export const PICTURES = ['image/jpeg', 'image/png', 'image/webp'];
  * gave (`source`): only words, in English: typed, spoken or pasted, or a reel's own words to write again or follow on from.
  * A page to read only where the service reads it for the writer (`reads`: readPage in createWriter), and a file only where it
  * may have one (`files`: readPdf in createWriter), a PDF as its words, and a picture unless it is a kind its host does not take (PICTURES).
- * A question about now it hands back itself (HandOver).
+ * A question about now it has looked up for it (lookUp in createWriter), or hands back itself (HandOver).
  */
 export function otherMay(source, { reads = false, files = false } = {}) {
   const file = source.file ?? (source.kind === 'pdf' || source.kind === 'picture' ? source : null);
@@ -669,21 +731,23 @@ export function otherMay(source, { reads = false, files = false } = {}) {
 /**
  * Two writers as one (createWriter's, both): `other`, a cheaper one through OpenRouter, writes every reel it may (otherMay),
  * and Claude (`claude`) every other, and any the other gives up on: a failure of any kind, a reel still wrong once mended
- * (writeChecked), a page or a PDF that could not be read here (PageError, PdfError), a question about now (HandOver), and no first whole scene within `firstWithin` ms (FIRST_SCENE_MS).
+ * (writeChecked), a page or a PDF that could not be read here (PageError, PdfError), a question about now it cannot have looked up (HandOver, LookupError), and no first whole scene within `firstWithin` ms (FIRST_SCENE_MS), or `lookedUpWithin` from when the looking up began (LOOKED_UP_MS).
  * Called as a writer it is Claude; `writers(source)` is the writers to try for `source`, in turn, for writeChecked. After
  * OpenRouter turns the key itself away, Claude writes everything for REST_MS. `made` is both writers' (saved.mjs).
  */
-export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, log = () => {}, now = () => Date.now() }) {
+export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, lookedUpWithin = LOOKED_UP_MS, log = () => {}, now = () => Date.now() }) {
   let restUntil = 0;
   const timed = async (source, opts = {}) => {
     const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(new HandOver(`no first scene in ${firstWithin / 1000} s`)), firstWithin);
+    const within = (ms) => setTimeout(() => stop.abort(new HandOver(`no first scene in ${ms / 1000} s`)), ms);
+    let timer = within(firstWithin);
+    const onLookUp = () => { clearTimeout(timer); timer = within(lookedUpWithin); };
     const onProgress = (so) => {
       if (so.done.length) clearTimeout(timer);
       opts.onProgress?.(so);
     };
     try {
-      return await other(source, { ...opts, onProgress, signal: stop.signal });
+      return await other(source, { ...opts, onProgress, onLookUp, signal: stop.signal });
     } catch (err) {
       if (stop.signal.aborted && stop.signal.reason instanceof HandOver) throw stop.signal.reason;
       if (err instanceof OpenRouterError && err.turnedAway) {
@@ -698,6 +762,7 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, log 
   timed.made = other.made;
   const write = (source, opts) => claude(source, opts);
   write.fits = claude.fits;
+  write.looksUp = Boolean(other.looksUp);
   write.writers = (source) => (otherMay(source, { reads: other.reads, files: other.files }) && now() >= restUntil ? [timed, claude] : [claude]);
   write.made = { ...claude.made, other: other.made };
   return write;
@@ -705,7 +770,7 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, log 
 
 /** Why a writer gave a reel up, for the log: never anything it or the visitor wrote. */
 function whyOf(err) {
-  if (err instanceof HandOver || err instanceof OpenRouterError || err instanceof PageError || err instanceof PdfError) return err.message;
+  if (err instanceof HandOver || err instanceof OpenRouterError || err instanceof PageError || err instanceof PdfError || err instanceof LookupError) return err.message;
   if (err instanceof ReelError) return `still wrong once mended (${err.problems.length} ${err.problems.length === 1 ? 'problem' : 'problems'})`;
   if (err instanceof TryError) return 'it would not write it';
   return err?.name === 'AbortError' ? 'stopped' : String(err?.message ?? err).slice(0, 200);
@@ -730,7 +795,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     const by = () => ({ model, cents: cents4(cents), ...(from ? { from } : {}) });
     const asked = { onProgress, onSearch, onCost };
     const handOver = (err) => {
-      if (last || !(err instanceof Error)) throw err;
+      if (last || !(err instanceof Error) || err.final) throw err;   // `final`: no other writer could do better (TryError)
       from = { model, why: whyOf(err) };
       onHandOver({ ...from, to: writers[i + 1].made?.model ?? null });
     };

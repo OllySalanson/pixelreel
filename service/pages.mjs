@@ -39,6 +39,9 @@ export const WORDS_LEAST = 100;
 /** The deepest that one thing on a page may stand in another: no real page comes near it, and a page made to be slow to read does. */
 const DEEPEST = 1_000;
 
+/** Why a page at an address that is not on the public internet is not read: nobody else can read it either (writer.mjs). */
+export const NOT_PUBLIC = 'not a public address';
+
 /** A page that was not read: `why` is one of a few words for the log, and never says which page. */
 export class PageError extends Error {
   constructor(why) {
@@ -91,7 +94,7 @@ export function allowed(address, base = undefined) {
   if (url.username || url.password) throw new PageError('a name or password in the address');
   if (url.port) throw new PageError('not the usual port');   // URL leaves the usual one out
   const host = hostOf(url);
-  if (!isIP(host) && (!host.includes('.') || /\.(localhost|local|internal|intranet|lan|home|corp|arpa|onion|test|invalid)$/i.test(host))) throw new PageError('not a public address');
+  if (!isIP(host) && (!host.includes('.') || /\.(localhost|local|internal|intranet|lan|home|corp|arpa|onion|test|invalid)$/i.test(host))) throw new PageError(NOT_PUBLIC);
   // a video, a PDF, or a site that does not want to be read: a link given by itself was turned away before, but a redirect can lead to one
   if (linkSays(url.href)) throw new PageError('a kind of page that is not read');
   return url;
@@ -109,7 +112,7 @@ async function publicAddress(url, lookup) {
     try { found = await lookup(host, { all: true }); } catch { throw new PageError('no such website'); }
   }
   if (!found.length) throw new PageError('no such website');
-  if (!found.every(({ address }) => isPublic(address))) throw new PageError('not a public address');
+  if (!found.every(({ address }) => isPublic(address))) throw new PageError(NOT_PUBLIC);
   const { address } = found.find(({ address: one }) => isIP(one) === 4) ?? found[0];
   return { address, family: isIP(address) };
 }

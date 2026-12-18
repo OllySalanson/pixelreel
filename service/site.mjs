@@ -816,18 +816,24 @@ function scanCode(body, name, address, label) {
 /** How many pictures the bank has drawn so far, for the picture bank's page ({{bankdrawn}}): read from the bank only for a page that says it. */
 const bankValues = (body) => (body.includes('{{bankdrawn}}') ? { bankdrawn: readShelf().drawn.toLocaleString('en-GB') } : {});
 
+/** The privacy page's line on the search company a question about now may go to, where it does (ENGINE in lookup.mjs). Its terms: never used to train a generative model; how long it keeps a search it does not say. */
+const LOOKS_SAID = `- **[Perplexity](https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service)**, a search company, may be sent a
+  few words to search for, if you ask about today or lately, such as a score or the news. It may keep them for a time. Its terms say it never trains generative AI on them.
+`;
+
 /**
  * The privacy page's line on the companies a visitor's words go to where `other`, the model of another writer besides
  * Claude, writes reels here (null for none), ending in a new line (PLAINLY in openrouter.mjs: whose computers run it, what
- * they may keep). It names the companies, whose terms a visitor may want to read, and never the model; the other pages
+ * they may keep). `looks` says whether a question about now is looked up for it (lookup.mjs), with whose search. It names
+ * the companies, whose terms a visitor may want to read, and never the model; the other pages
  * say only that an AI writes a reel made here, which is true whoever writes it.
  */
-export function writersSaid(other = null) {
+export function writersSaid(other = null, { looks = false } = {}) {
   if (!other) return '';
   const said = PLAINLY[other] ?? { runs: 'the computers of other companies', keeps: null };
   return `- **[OpenRouter](https://openrouter.ai/privacy)** passes your words, a page you
   link to, a photo or a file to another AI for some reels, on ${said.runs}. They are never used to train an AI, and they are not kept${said.keeps ? `, except that ${said.keeps}` : ''}.
-`;
+${looks ? LOOKS_SAID : ''}`;
 }
 
 /** The privacy page's line on who reads the reels aloud, ending in a new line: Speechify where its voices are offered (`narrators`), and nobody outside otherwise. */
@@ -846,7 +852,7 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
  * for a page that stands for many, such as a reel's. `video` ({ url, width, height }) names
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false } = {}) {
   const { quietly, ...quiet } = QUIET[counting ? 'on' : 'off'];
   path ??= Object.keys(SITE_PAGES).find((p) => SITE_PAGES[p] === name) ?? '/';
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
@@ -876,7 +882,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // and every plain page offers to be read out, in full (aloud.js shows the button where the browser has a voice)
   const watch = `\n<p class="doc-reel">${facts.reel ? `<button class="btn btn-reel" type="button" data-reel="${escapeHtml(facts.reel)}">Make a pixel reel about this</button>` : ''}<button class="btn btn-paper" type="button" data-read-page data-needs-speech>Read this page to me</button></p>`;
   const main = markdown
-    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null), voice: voiceSaid(narrators) })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
+    ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators) })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links);
   const ahead = [
     ...siteModules().map((module) => `<link rel="modulepreload" href="${module}">`),

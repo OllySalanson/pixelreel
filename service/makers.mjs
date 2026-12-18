@@ -98,7 +98,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       writer = createWriter({ ...asks('writer'), model: env.PIXELREEL_TRY_MODEL || undefined, effort: env.PIXELREEL_TRY_EFFORT || undefined, pictures, log, searches });
       // PIXELREEL_WRITER=openrouter:<model> has another writer, through OpenRouter, write what it may, and Claude the rest
       // and whatever it gives up (eitherWriter): only with PIXELREEL_OPENROUTER_KEY. Unset (or "claude"), Claude writes all.
-      const other = await otherWriter(env, { createWriter, pictures, log, fetch });
+      const other = await otherWriter(env, { createWriter, pictures, log, fetch, searches });
       if (other) writer = eitherWriter({ other, claude: writer, log });
     } catch (err) {
       log(`Make it right here stays off: ${err.message}`);   // no credential for the Claude API, most likely
@@ -111,9 +111,10 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
  * The writer PIXELREEL_WRITER names besides Claude (openrouter:<model>), asked through OpenRouter with the key
  * PIXELREEL_OPENROUTER_KEY (openrouter.mjs), at the effort PIXELREEL_WRITER_EFFORT (low unless said), giving Claude any
  * reel it files under a topic PIXELREEL_CLAUDE_TOPICS names (TOPICS in daybook.mjs, with commas), or null where it
- * names none, or it cannot be made: `log` is told which, never the key.
+ * names none, or it cannot be made: `log` is told which, never the key. `searches` is the day's web searches, the same
+ * ones Claude's come out of (SearchAllowance), or none where nothing may be searched.
  */
-export async function otherWriter(env, { createWriter, pictures, log, fetch }) {
+export async function otherWriter(env, { createWriter, pictures, log, fetch, searches = null }) {
   const { openRouterClient, writerModel } = await import('./openrouter.mjs');
   let model;
   try {
@@ -136,10 +137,15 @@ export async function otherWriter(env, { createWriter, pictures, log, fetch }) {
   if (links) log(`links are read here for ${model} (pages.mjs), and by Claude where that cannot be done (PIXELREEL_LINKS=claude gives them all to Claude)`);
   else log('Claude reads and writes every link (PIXELREEL_LINKS=claude)');
   const { readPage } = links ? await import('./pages.mjs') : {};
+  // PIXELREEL_NOW=claude gives every question about today or lately back to Claude, which searches for itself; otherwise it is looked up here for the other writer (lookup.mjs)
+  const latest = Boolean(searches) && env.PIXELREEL_NOW !== 'claude';
+  if (latest) log(`a question about now is looked up here for ${model} (lookup.mjs), within the day's web searches, and by Claude where that cannot be done (PIXELREEL_NOW=claude gives them all to Claude)`);
+  else log(`Claude writes every question about now (${searches ? 'PIXELREEL_NOW=claude' : 'no web searches'})`);
+  const lookUp = latest ? (await import('./lookup.mjs')).createLookup({ key: env.PIXELREEL_OPENROUTER_KEY, model, fetch, readPage: (await import('./pages.mjs')).readPage, log }) : null;
   // PIXELREEL_FILES=claude gives every file back to Claude; otherwise the other writer has photos as they are, and the words of a document, a PDF's read here (pdf.mjs)
   const files = env.PIXELREEL_FILES !== 'claude';
   if (files) log(`photos and documents go to ${model}, a PDF as its words, read here (pdf.mjs), and to Claude where that cannot be done (PIXELREEL_FILES=claude gives them all to Claude)`);
   else log('Claude reads and writes every photo and document (PIXELREEL_FILES=claude)');
   const { readPdf } = files ? await import('./pdf.mjs') : {};
-  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)), readPage, readPdf });
+  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)), readPage, readPdf, searches, lookUp });
 }

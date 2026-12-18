@@ -343,6 +343,9 @@ Links alone go back to Claude with `--update-env-vars PIXELREEL_LINKS=claude` (d
 by the service"); unset, they are Muse Ember's, with nothing more to set and no thing to try to make again.
 Photos and documents alone go back to Claude with `--update-env-vars PIXELREEL_FILES=claude` (docs/service.md,
 "Photos, documents and pasted letters"), in the same way.
+Questions about today or lately alone go back to Claude with `--update-env-vars PIXELREEL_NOW=claude` (docs/service.md,
+"A question about now, looked up for another writer"), in the same way. Each takes about a cent off the OpenRouter key's limit,
+and while they are on the privacy page names Perplexity, whose search it is.
 
 ### Campaign days
 
@@ -558,3 +561,4 @@ on the key, and that day the key's credit ran out with four of them still to mak
 A reel about now (today's scores, the news) may search the web, on the same Claude key:
 about a cent a search, at most two a reel and 100 a day (`PIXELREEL_SEARCHES_PER_DAY`), so
 never more than about $1 a day besides the tokens ([service.md](service.md#a-question-about-now-web-search)).
+Where Muse Ember writes, most are looked up on OpenRouter's key instead, for about a cent a reel in all.

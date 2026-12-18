@@ -56,7 +56,7 @@ export function madeOf(made) {
   return { way, place };
 }
 
-/** What a web search costs, in US cents: $10 for 1,000, besides the tokens of what it finds (SEARCHER in writer.mjs). */
+/** What a web search costs at most, in US cents: $10 for 1,000, besides the tokens of what it finds (SEARCHER in writer.mjs). One made for another writer is about half as much, and is in what its reel's writing cost (lookup.mjs). */
 export const SEARCH_CENTS = 1;
 
 /**
