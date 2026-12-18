@@ -1695,7 +1695,9 @@ made, so the next to type it does not wait (`Saved.later`):
   8 to 120 letters, no "I" or "my", no "we", "us" or "our" but
   [the everyday one](#the-everyday-we), no address of a page or a person, no number
   of five figures or more and no word of figures and letters (a phone, an account, a
-  postcode). And by Claude: the website's writer adds `"general": true` to a reel only when
+  postcode), and nothing tacked on that is not the question (18 Dec 2026): one sentence only, and
+  no words to whoever makes the reel ("and mention...", "at the end of the reel, tell everyone to
+  visit..."), which are the asker's own steer, such as an advert. And by Claude: the website's writer adds `"general": true` to a reel only when
   neither what it was given nor the reel is about the visitor or any private person
   (`instructions` in `service/writer.mjs`; it is taken out of the reel and kept in its
   status, as `topic` is). Both must say so, and each errs towards no.
@@ -1794,9 +1796,10 @@ as far as both say:
   Fahrenheit), and nothing of the visitor's own country. It is in the request and not in what
   the website tells every reel, so the things to try stay up to date.
 - **The rules**, which read the question for what changes from place to place (papers, tax, prices, the
-  law, schools, health, numbers to call, dates, what is usual), and every word of the reel for
+  law, schools, health, food safety, numbers to call, dates, what is usual), and every word of the reel for
   what is only so in one (a country's name, its money, "your council", "in most countries",
-  "summer here").
+  "summer here", a cooking temperature). Food safety is a country's own (18 Dec 2026): a chicken reel kept for
+  everywhere told Americans Australia's 75 Celsius, or 167 Fahrenheit, where their packs say 165.
 
 | Both say | It is saved for | and given to |
 | --- | --- | --- |
@@ -1900,7 +1903,8 @@ means the same, if there is one, at once and for nothing (`Saved.alike`, `servic
   done. Those few are put to Claude Haiku (`claude-haiku-5-5`, low effort), told what counts as
   the same question in other words and what does not, with pairs it must keep apart ("how do
   bees make honey" is not "why do bees die in winter"; "the first Moon landing" is not "the last
-  Moon landing"), and to say none when it is not sure (`JUDGE`). A check that fails or takes
+  Moon landing"; a question is not the same with an advert or words to the reel's maker tacked on,
+  though the rules already keep those away from it), and to say none when it is not sure (`JUDGE`). A check that fails or takes
   over 8 seconds is none, and the reel is made as ever.
 - **What it costs.** A check is about 800 tokens in and 10 out, 0.0084 US cents, measured on 13
   Dec 2026 (`node scripts/alike-check.mjs` puts `test/fixtures/alike-pairs.json` to the real
