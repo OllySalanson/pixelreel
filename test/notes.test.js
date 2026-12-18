@@ -935,6 +935,27 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  // access hunt F5, 18 Dec 2026: a letter chosen with the paperclip showed as a chip and said nothing, so a screen reader
+  // user could not tell whether it went in, though its X said "Document removed."
+  it('says a photo or document has gone in, by its name, and a second one that it took the place of the first', async () => {
+    const { startNotes, addedSays } = await import('../site/js/notes.js');
+    assert.equal(addedSays('picture', 'IMG_0412.jpg'), 'Photo added.', 'a photo as its chip names it');
+    assert.equal(addedSays('pdf', ''), 'PDF added.');
+    assert.equal(addedSays('docx', ''), 'Document added.');
+    const page = doorHome();
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      const pdf = (name) => new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(2_000)], name, { type: 'application/pdf' });
+      await notes.file(pdf('letter.pdf'));
+      assert.equal(page.parts['mynotes-says'].textContent, 'letter.pdf added.');
+      await notes.file(pdf('page-two.pdf'));
+      assert.equal(page.parts['mynotes-says'].textContent, ONE_FILE_SAYS);
+    } finally {
+      page.put();
+    }
+  });
+
   it('names the file being sent, and how much of it has gone in tens, or not where the browser cannot tell', async () => {
     const { sendingSays } = await import('../site/js/notes.js');
     assert.equal(sendingSays('pdf', 0.99), 'Sending your PDF: 90%');

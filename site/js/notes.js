@@ -341,6 +341,9 @@ export function noteRequest(id, notes, { first = false, storage = null, data = n
  */
 export const FILE_SAYS = ['An AI reads it to write your reel.', 'Pixel Reel does not keep it.'];
 
+/** What the box says as a photo, PDF or Word document goes in: a photo as its chip names it, the others by their file's `name`. */
+export const addedSays = (kind, name = '') => `${kind === 'picture' ? 'Photo' : name || { pdf: 'PDF', docx: 'Document' }[kind] || 'Document'} added.`;
+
 /** What the page says when a second photo or document takes the place of the first: a reel is made from one. */
 export const ONE_FILE_SAYS = 'One photo or document for a reel. This one took the place of the first.';
 
@@ -1035,6 +1038,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // left the box saying Photo as before, and the reel was made from the second page alone (overnight round 5,
       // someone who makes a reel of every letter and bill). The page says so, as it says a photo is removed.
       if (second) says.textContent = ONE_FILE_SAYS;
+      // and the first is said as it comes, as its X says it went: shown only as a chip, a screen reader heard nothing, and
+      // somebody who cannot see it could not tell whether their letter went in (access hunt F5, 18 Dec 2026)
+      else says.textContent = addedSays(fileKindOf(held.type), clipped.name);
       list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
       // something shared from a phone is a reel of its own: anything already in the box is not mixed into it
       if (andMake) makeFrom([], clipped, 'shared');
