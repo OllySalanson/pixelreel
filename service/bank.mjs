@@ -84,7 +84,10 @@ export const BUILT_IN_WORDS = Object.freeze({
   backpack: ['school bag', 'rucksack'],
   gift: ['gift box', 'present'],
   door: ['front door'],
-  speaker: ['loudspeaker']
+  speaker: ['loudspeaker'],
+  plane: ['aeroplane', 'airplane'],
+  bike: ['bicycle'],
+  'electric-meter': ['electricity meter']
 });
 
 /** Each other name's keys (filedUnder), and the player's thing it names. */
