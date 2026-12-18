@@ -49,7 +49,9 @@ describe('an address that may be asked for', () => {
     for (const [bad, said] of [['file:///etc/passwd', 'not http or https'], ['ftp://example.com/', 'not http or https'], ['gopher://example.com/', 'not http or https'], ['data:text/html,hello', 'not http or https'], ['not an address', 'not a web address'],
       ['https://sam:secret@example.com/', 'a name or password in the address'], ['https://example.com:8443/', 'not the usual port'], ['http://example.com:22/', 'not the usual port'], ['http://example.com:443/', 'not the usual port'],
       ['http://localhost/', 'not a public address'], ['http://metadata/', 'not a public address'], ['http://metadata.google.internal/computeMetadata/v1/', 'not a public address'], ['http://printer.local/', 'not a public address'], ['http://app.localhost./', 'not a public address'],
-      ['https://www.youtube.com/watch?v=1', 'a kind of page that is not read'], ['https://example.com/a.pdf', 'a kind of page that is not read']]) {
+      ['https://www.youtube.com/watch?v=1', 'a kind of page that is not read'], ['https://example.com/a.pdf', 'a kind of page that is not read'],
+      // an address that is not public is said to be so on any port, for nothing, and never handed to Claude for not being on the usual one
+      ['http://[::ffff:127.0.0.1]:8867/', 'not a public address'], ['http://192.168.1.1:8080/', 'not a public address'], ['http://127.0.0.1:3000/', 'not a public address'], ['http://localhost:3000/', 'not a public address'], ['http://router.local:8443/', 'not a public address'], ['http://[::1]:8080/', 'not a public address']]) {
       assert.throws(() => allowed(bad), (err) => err instanceof PageError && err.why === said, bad);
     }
   });
@@ -66,7 +68,8 @@ describe('fetching a page', () => {
   it('never asks a private, loopback, link-local or metadata address, by name, by number, or among several', async () => {
     const lookup = dns({ 'inside.example': '10.0.0.5', 'loop.example': '127.0.0.1', 'meta.example': '169.254.169.254', 'six.example': '::1', 'both.example': [PUBLIC, '192.168.0.1'], 'mapped.example': '::ffff:169.254.169.254' });
     for (const bad of ['https://inside.example/', 'https://loop.example/', 'http://meta.example/latest/meta-data/', 'https://six.example/', 'https://both.example/', 'https://mapped.example/',
-      'http://127.0.0.1/', 'http://2130706433/', 'http://0x7f.1/', 'http://017700000001/', 'http://169.254.169.254/', 'http://[::1]/', 'http://[::ffff:127.0.0.1]/', 'http://[fd00:ec2::254]/', 'http://0/']) {
+      'http://127.0.0.1/', 'http://2130706433/', 'http://0x7f.1/', 'http://017700000001/', 'http://169.254.169.254/', 'http://[::1]/', 'http://[::ffff:127.0.0.1]/', 'http://[fd00:ec2::254]/', 'http://0/',
+      'http://[::ffff:127.0.0.1]:8867/', 'http://inside.example:8080/', 'http://loop.example:3000/']) {
       const ask = asker({});
       assert.equal(await why(fetchPage(bad, { lookup, ask })), 'not a public address', bad);
       assert.equal(ask.asked.length, 0, `${bad}: nothing is asked of it`);
