@@ -729,6 +729,12 @@ export const LOOKED_UP_MS = 20_000;
 /** How long another writer rests after OpenRouter turned its key away (refused, or its spending limit reached), in ms. */
 export const REST_MS = 15 * 60_000;
 
+/** How long Claude is away, where another writer writes first, after the Claude API turned the service itself away (no credit left, its key refused), in ms: as long as the box pauses where Claude writes alone (Pause in limits.mjs). */
+export const AWAY_MS = 10 * 60_000;
+
+/** What the page of a reel only Claude could write says while Claude is away (eitherWriter), after "Sorry, this reel could not be made.": other reels are still made. */
+export const AWAY_SAYS = 'Claude cannot write this one just now. Try again later.';
+
 /** The kinds of picture another writer is given: those Muse Ember's host takes (tried 18 Dec 2026). */
 export const PICTURES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -752,10 +758,26 @@ export function otherMay(source, { reads = false, files = false } = {}) {
  * and Claude (`claude`) every other, and any the other gives up on: a failure of any kind, a reel still wrong once mended
  * (writeChecked), a page or a PDF that could not be read here (PageError, PdfError), a question about now it cannot have looked up (HandOver, LookupError), and no first whole scene within `firstWithin` ms (FIRST_SCENE_MS), or `lookedUpWithin` from when the looking up began (LOOKED_UP_MS).
  * Called as a writer it is Claude; `writers(source)` is the writers to try for `source`, in turn, for writeChecked. After
- * OpenRouter turns the key itself away, Claude writes everything for REST_MS. `made` is both writers' (saved.mjs).
+ * OpenRouter turns the key itself away, Claude writes everything for REST_MS. After the Claude API turns the service itself
+ * away (no credit left, its key refused: the TryError createWriter marks `paused`), Claude is away for `awayFor` ms (AWAY_MS):
+ * the other goes on writing every reel it may, and one that only Claude could write fails by itself (AWAY_SAYS), asking Claude
+ * nothing, so the box is paused for everyone (Pause, server.mjs) only while the other cannot write either (logs hunt F1,
+ * 18 Dec 2026). `made` is both writers' (saved.mjs).
  */
-export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, lookedUpWithin = LOOKED_UP_MS, log = () => {}, now = () => Date.now() }) {
-  let restUntil = 0;
+export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, lookedUpWithin = LOOKED_UP_MS, awayFor = AWAY_MS, log = () => {}, now = () => Date.now() }) {
+  let restUntil = 0, awayUntil = 0;
+  /**
+   * What fails a reel only Claude could write while Claude is away: that reel's alone, costing the visitor nothing, and no
+   * other writer is tried; or, while the other rests too (REST_MS), so that nobody can write, what pauses the box for everyone (server.mjs).
+   */
+  const away = () => (now() < restUntil ? new TryError(PAUSED_SAYS, { free: true, paused: true }) : new TryError(AWAY_SAYS, { free: true, final: true }));
+  /** What to throw for `err`, from Claude: the Claude API turning the service itself away makes Claude away for `awayFor`, said in the log once. */
+  const awayIf = (err) => {
+    if (!(err instanceof TryError && err.paused)) return err;
+    if (now() >= awayUntil) log(`try: Claude is away for ${awayFor / 60_000} minutes: the Claude API turned the service itself away, so ${other.made?.model ?? 'the other writer'} writes what it may, and what only Claude can write is turned away`);
+    awayUntil = now() + awayFor;
+    return away();
+  };
   const timed = async (source, opts = {}) => {
     const stop = new AbortController();
     const within = (ms) => setTimeout(() => stop.abort(new HandOver(`no first scene in ${ms / 1000} s`)), ms);
@@ -780,10 +802,27 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, look
   };
   timed.made = other.made;
   timed.thin = other.thin;
-  const write = (source, opts) => claude(source, opts);
-  write.fits = claude.fits;
+  const byClaude = async (source, opts) => {
+    if (now() < awayUntil) throw away();
+    try {
+      return await claude(source, opts);
+    } catch (err) {
+      throw awayIf(err);
+    }
+  };
+  byClaude.made = claude.made;
+  byClaude.thin = claude.thin;
+  const write = (source, opts) => byClaude(source, opts);
+  // a PDF is measured by Claude first, for nothing: turned away, that PDF fails alone
+  write.fits = claude.fits && (async (source) => {
+    try {
+      return await claude.fits(source);
+    } catch (err) {
+      throw awayIf(err);
+    }
+  });
   write.looksUp = Boolean(other.looksUp);
-  write.writers = (source) => (otherMay(source, { reads: other.reads, files: other.files }) && now() >= restUntil ? [timed, claude] : [claude]);
+  write.writers = (source) => (otherMay(source, { reads: other.reads, files: other.files }) && now() >= restUntil ? [timed, byClaude] : [byClaude]);
   write.made = { ...claude.made, other: other.made };
   return write;
 }

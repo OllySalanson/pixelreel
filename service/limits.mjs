@@ -170,7 +170,9 @@ export class SearchAllowance {
  * key refused: turnedAway in writer.mjs), which no visitor can mend and trying again does not. Once hold() is called,
  * held() is true for `ms`, and /try says so at once (PAUSED_SAYS), asking Claude nothing, so nobody is sent to a reel's
  * page that can only fail; after that the next reel asks Claude again, and either goes through or holds it again. So
- * once the account is put right, reels are made again within `ms`, with nothing to restart. Kept in memory.
+ * once the account is put right, reels are made again within `ms`, with nothing to restart. Kept in memory. Where another
+ * writer writes first, only a reel that needs Claude fails meanwhile, and this holds only while that writer cannot write
+ * either (eitherWriter in writer.mjs).
  */
 export class Pause {
   constructor({ ms = 10 * 60_000, now = () => Date.now() } = {}) {
