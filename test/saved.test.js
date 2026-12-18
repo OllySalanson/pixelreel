@@ -9,7 +9,7 @@ import { createKit } from '../src/kit.js';
 import { STAND_IN, plainCards } from '../service/bank.mjs';
 import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
-import { KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
+import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Money } from '../service/money.mjs';
 import { NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { MARKS, wontPlay } from '../service/older.mjs';
@@ -1060,9 +1060,11 @@ describe('a question that means the same as one kept', () => {
     assert.equal(notKept.asked.length, 4);
   });
 
-  it('asks nobody whether it means the same once the visitor\'s hour is used up, though one kept for its own words is still given', async () => {
+  // bug hunt, 18 Dec 2026: "can you tell me why the sky is blue" was told the day's reels were all made, with "why is the sky
+  // blue" kept. Turned away, a kept reel is the one thing that still plays, so a few checks a connection a day are allowed
+  it('is still found once the visitor is turned away, at most a few checks a connection a day, though one kept for its own words always is', async () => {
     const { judge, asked: checked } = judgeOf();
-    const limits = { tries: new RateLimit({ perHour: 1, perDay: 100 }), kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }) };
+    const limits = { tries: new RateLimit({ perHour: 1, perDay: 100 }), kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }), refusedChecks: new EachDay({ perDay: 2 }) };
     const { asked, server } = service('alike-hour', { kept: { typed: true, judge }, general: () => true, limits, trustProxy: 1 });
     const local = await listening(server);
     await tryWith(local, { notes: ['How do bees make honey?'] }, { 'x-forwarded-for': '203.0.113.50' });
@@ -1071,13 +1073,37 @@ describe('a question that means the same as one kept', () => {
     assert.equal((await tryWith(local, { notes: ['How do bees make wax?'] }, from)).status, 200);
     await server.kept();
     assert.deepEqual([checked.length, asked.length], [1, 2], 'the first is checked, and written');
-    for (const typed of ['Why do bees die in winter?', 'How do bees make honey so sweet?', 'how is honey made by bees']) {
-      assert.equal((await tryWith(local, { notes: [typed] }, from)).status, 429, typed);
-    }
-    assert.deepEqual([checked.length, asked.length], [1, 2], 'and past their hour, Claude is asked nothing');
+    // past their hour: Claude is asked, and one that means the same is given, free and at once
+    const given = await tryWith(local, { notes: ['how is honey made by bees'] }, from);
+    assert.equal(given.status, 200);
+    const play = await (await fetch(`${local}/r/${(await given.json()).id}/play.json`)).json();
+    assert.deepEqual([play.state, play.title], ['ready', 'How do bees make honey']);
+    // one that does not is turned away as before, its check counted
+    const refused = await tryWith(local, { notes: ['Why do bees die in winter?'] }, from);
+    assert.equal(refused.status, 429);
+    assert.equal((await refused.json()).hour, true);
+    assert.deepEqual([checked.length, asked.length], [3, 2]);
+    // and the connection's two a day are used: Claude is asked nothing more for it, though it means the same
+    assert.equal((await tryWith(local, { notes: ['I have always wondered how bees make honey'] }, from)).status, 429);
+    assert.equal(checked.length, 3);
     const own = await tryWith(local, { notes: ['How do bees make honey?'] }, from);
     assert.equal(own.status, 200, 'the reel kept for its very words costs nothing, so it is given');
-    assert.equal(checked.length, 1);
+    assert.equal(checked.length, 3);
+    // a question matched before is known, and costs no check
+    assert.equal((await tryWith(local, { notes: ['how is honey made by bees'] }, from)).status, 200);
+    assert.equal(checked.length, 3);
+  });
+
+  it('asks nobody whether it means the same once the visitor is turned away where no few checks are allowed', async () => {
+    const { judge, asked: checked } = judgeOf();
+    const limits = { tries: new RateLimit({ perHour: 1, perDay: 100 }), kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }) };
+    const { server } = service('alike-hour-none', { kept: { typed: true, judge }, general: () => true, limits, trustProxy: 1 });
+    const local = await listening(server);
+    await tryWith(local, { notes: ['How do bees make honey?'] }, { 'x-forwarded-for': '203.0.113.50' });
+    await server.kept();
+    assert.equal(checked.length, 0);
+    assert.equal((await tryWith(local, { notes: ['how is honey made by bees'] }, { 'x-forwarded-for': '203.0.113.50' })).status, 429);
+    assert.equal(checked.length, 0);
   });
 
   it('is made afresh when the check could not be made, at no cost', async () => {

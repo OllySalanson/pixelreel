@@ -362,7 +362,8 @@ async function handleTry(req, res, context) {
   // Each is a copy in the store, so they have their own much higher hour (limits.kept, KEPT_PER_HOUR). Kept in another
   // voice than theirs, it is read afresh once, for the cost of the reading, and kept in that voice too (Saved.hand).
   // Here it is only one kept for its own words, or for words already found to mean the same: asking Claude Haiku whether
-  // a kept question means the same costs money, so that waits until the visitor is let in to have one written (below).
+  // a kept question means the same costs money, so that waits until the visitor is let in to have one written, or is turned
+  // away, when a few a day are allowed (below: keptInstead).
   let matched = 0;
   const keepable = oneQuestion(source) && context.saved;
   // whether what a kept reel costs (its meaning checked, or its reading in another voice) is the free pot's: it is for
@@ -410,7 +411,25 @@ async function handleTry(req, res, context) {
   // None: this one is to be written, and is known as being written from now, before anything more is waited for (the robot
   // check, a check of meaning), so that a press a moment after this one joins it. Turned away, or given one kept, it is not.
   const led = joins ? context.saved.lead(...joins) : null;
-  const away = async (status, body) => { led?.(null); sendJson(res, status, await withReady(body)); };
+  // Turned away as their allowance, the free pot or the day is used up (`full`, `signup`), but not for no credit (`paused`) nor
+  // a robot check, somebody whose words have no reel kept may still be given one kept for a question that means the same: just
+  // then the one reel that helps, and free. Claude Haiku is asked as for somebody let in, but at most REFUSED_CHECKS times a
+  // connection a day (limits.refusedChecks): "can you tell me why the sky is blue" was told the day was over, with "why is the
+  // sky blue" kept (bug hunt, 18 Dec 2026). Every check had been put behind the door, so one person could not use up the
+  // judge's day (18 Dec 2026); ten a connection cannot either.
+  const keptInstead = async (body) => {
+    if (!keepable || !limits?.refusedChecks || body?.paused || !(body?.full || body?.signup)) return false;
+    const { kept } = await giveKept(() => limits.refusedChecks.take(caller));
+    if (!kept) return false;
+    led?.(null);
+    sendKept(kept);
+    return true;
+  };
+  const away = async (status, body) => {
+    if (await keptInstead(body)) return;
+    led?.(null);
+    sendJson(res, status, await withReady(body));
+  };
   // the Claude API turned the service itself away a moment ago (no credit left): said at once, asking Claude nothing, with
   // the reels that are ready offered instead (notes.js), never a reel's page that can only fail (Pause, limits.mjs)
   if (context.pause.held()) { await away(503, { error: PAUSED_SAYS, full: true, paused: true }); return; }

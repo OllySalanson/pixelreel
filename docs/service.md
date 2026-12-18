@@ -1997,11 +1997,17 @@ means the same, if there is one, at once and for nothing (`Saved.alike`, `servic
   Moon landing"; a question is not the same with an advert or words to the reel's maker tacked on),
   and to say none when it is not sure (`JUDGE`). A check that fails or takes
   over 8 seconds is none, and the reel is made as ever.
-- **Only for a visitor let in to have a reel written.** Claude is asked only after the robot
-  check (where the front door is on) and only while the visitor's hour (`PIXELREEL_TRIES_PER_HOUR`)
-  allows a reel (18 Dec 2026: before, a script past its hour could use up the day's checks). Given
-  a kept reel then, nothing they were let in for is counted. A question matched before, or one
-  kept for its own words, costs nothing and is given to anybody.
+- **For a visitor let in to have a reel written, and a few times for one turned away.** Claude is
+  asked only after the robot check (where the front door is on) and while the visitor's hour
+  (`PIXELREEL_TRIES_PER_HOUR`) allows a reel (18 Dec 2026: before, a script past its hour could use
+  up the day's checks). Given a kept reel then, nothing they were let in for is counted. Turned
+  away as their allowance, the free pot or the day is used up (not for a failed robot check, nor
+  while no reel can be made for anyone), a kept reel is the one thing that still plays, so Claude
+  is asked then too, at most `REFUSED_CHECKS` (10) times a connection a UTC day, kept in the
+  store's counts (`limits.refusedChecks`, `EachDay` in `service/limits.mjs`; `keptInstead` in
+  `service/server.mjs`), under a tenth of a US cent: "can you tell me why the sky is blue" had been
+  told the day's reels were all made, with "why is the sky blue" kept (bug hunt, 18 Dec 2026). A
+  question matched before, or one kept for its own words, costs nothing and is given to anybody.
 - **What it costs.** A check is about 800 tokens in and 10 out, 0.0084 US cents, measured on 13
   Dec 2026 (`node scripts/alike-check.mjs` puts `test/fixtures/alike-pairs.json` to the real
   Claude and says what it cost, about 0.2 cents a run: run it after changing `JUDGE`). A match
@@ -2159,7 +2165,8 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   (`503 { error, full: true, busy: true }`). Videos, and the reels the service makes for itself, keep nobody out
   ([A rush of visitors](#a-rush-of-visitors)).
 - Every one of these counts, and every day's cap on what costs money (the searches, the critic, the fact check, the
-  matcher, the picker, the drawer, the judge, the front door's counts for each connection), outlasts a restart
+  matcher, the picker, the drawer, the judge, its few checks for each connection turned away, the front door's counts for
+  each connection), outlasts a restart
   ([Counts that outlast a restart](#counts-that-outlast-a-restart)).
 
 The local tools (`npm run voices`, `page`, `video`) have no such limits.

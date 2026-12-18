@@ -11,7 +11,7 @@ import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, Mai
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
-import { RateLimit } from '../service/limits.mjs';
+import { EachDay, RateLimit } from '../service/limits.mjs';
 import { SEARCH_CENTS } from '../service/daybook.mjs';
 import { EXAMPLE_REEL } from '../service/mcp.mjs';
 import { HOLD, Money, penceOf, SPEECHIFY_CENTS, voiceHold, websiteHold } from '../service/money.mjs';
@@ -1161,7 +1161,8 @@ describe('a new reel through the front door', () => {
     // a door of its own, as the reels made above have used up this one's free pot
     const own = new MemoryDb(), purse = new Money({ stop: 200, pot: 100, db: own, now: () => now });
     const entry = new Door({ settings, db: own, money: purse, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), budget: new MailBudget({ db: own, now: () => now }), robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google, now: () => now });
-    const keeping = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => ({ ...tea, general: true }), trustProxy: true, door: entry, money: purse, kept: { typed: true, judge } });
+    // (and the few checks a turned-away visitor may have are never a robot's: server.mjs, keptInstead)
+    const keeping = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }), refusedChecks: new EachDay({ perDay: 10 }) }, writer: async () => ({ ...tea, general: true }), trustProxy: true, door: entry, money: purse, kept: { typed: true, judge } });
     await new Promise((ok) => keeping.listen(0, '127.0.0.1', ok));
     try {
       const there = `http://127.0.0.1:${keeping.address().port}`;

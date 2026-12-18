@@ -611,7 +611,8 @@ export class Saved {
    * and the device's one free reel of the day, when the same was kept (bug hunt, 18 Dec 2026); Claude still tells a question
    * about somebody's own apart ("why is my cat being sick" is not "why do cats get sick": alike-pairs.json). Only those that
    * may be given in the asker's `place`, to the question as they put it, are looked at (isFor).
-   * With `judge: false` Claude is not asked: only a question matched before is found.
+   * With `judge: false` Claude is not asked: only a question matched before is found; with a function, Claude is asked only if
+   * it says so, asked just before (for a visitor turned away, a few times a day: REFUSED_CHECKS in limits.mjs).
    */
   async alike(question, place = null, { judge = true, free = false } = {}) {
     if (!this.typed || !this.judge || tidy(question).length > ASKED_MOST || !timeless(question)) return null;
@@ -621,7 +622,7 @@ export class Saved {
     if (enough(known)) return { entry: known.entry, cents: 0 };   // found before, so not asked again
     if (!judge) return null;
     const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== tidy(question)));
-    if (!few.length) return null;
+    if (!few.length || (typeof judge === 'function' && !judge())) return null;
     const judged = await this.judge(question, few.map((one) => one.question), { free });
     if (!judged) return null;
     const same = few[judged.same];
