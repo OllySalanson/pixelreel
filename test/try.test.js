@@ -962,6 +962,19 @@ describe('the writer', () => {
       assert.equal(allowance.left(), 3);
     });
 
+    it('says a question about now it cannot answer with today\'s searches used up is Pixel Reel\'s doing, not the visitor\'s', async () => {
+      // time hunt F3, 18 Dec 2026: such a reel is given back (writeReel in server.mjs); a "cannot" with searches left is not
+      const cannot = { content: [{ type: 'text', text: JSON.stringify({ cannot: 'Today\'s live search allowance is used up, so I cannot say who is prime minister today.' }) }] };
+      const spent = new SearchAllowance({ perDay: 1, now: () => NOON });
+      spent.spent(spent.take(1), 1);
+      const failure = await createWriter({ client: fakeClient(searched(0, cannot)), searches: spent, now: () => NOON })(words('who is the prime minister of the uk')).catch((err) => err);
+      assert.ok(failure instanceof TryError);
+      assert.deepEqual([failure.ours, failure.free], [true, false]);
+      const left = new SearchAllowance({ perDay: 3, now: () => NOON });
+      const theirs = await createWriter({ client: fakeClient(searched(0, cannot)), searches: left, now: () => NOON })(words('who is the prime minister of the uk')).catch((err) => err);
+      assert.deepEqual([theirs instanceof TryError, theirs.ours], [true, false]);
+    });
+
     it('holds a reel\'s searches while it is written, so reels written at once cannot use more than the day has', async () => {
       const allowance = new SearchAllowance({ perDay: 3 });
       const gate = { open: null }, opened = new Promise((ok) => { gate.open = ok; });

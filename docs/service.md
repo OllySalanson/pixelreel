@@ -1345,7 +1345,10 @@ added on 12 December 2026, after a question about today's football scores.
   are left, and gives back those it did not make; one that searched and then came to nothing
   still counts them, as each was paid for. Past the day's, reels are still made, without
   searching, and Claude is told to say plainly in the first scene that today's live search
-  allowance is used up, rather than make anything up.
+  allowance is used up, rather than make anything up. Where it says it cannot make the reel at all
+  then, that was Pixel Reel's doing, not the visitor's, so the reel is given back as one Claude wrote
+  wrongly twice is (below): not counted against their hour nor their allowance (`ours` on its `TryError`;
+  `try: <id> could not be written with today's web searches used up, so it is given back`).
 - **What it costs.** A search is $10 for 1,000, about a cent, besides the tokens of what it
   finds (about 8,600 a search). The most it can add is about $1 a day. Each one is in the
   reel's `try:` log line ("1 web search"), in its line in the day book (`searches`), and in

@@ -22,9 +22,16 @@ export const MAX_JSON_BODY = MAX_WORDS_BODY + Math.ceil(PDF_MAX / 3) * 4;
  * `final` says no other writer could do better, so none is asked (writeChecked in writer.mjs).
  */
 export class TryError extends Error {
-  constructor(message, { free = false, paused = false, final = false } = {}) {
+  /**
+   * `free`: it never reached a paid writer, so it is none of the visitor's goes. `ours`: a paid writer was asked, but it failed
+   * through Pixel Reel's own doing, not the visitor's (today's web searches used up), so it is given back to the visitor as `free`
+   * is, but the day's limit keeps it, as what it cost was paid. `paused`: the box is paused for everyone. `final`: no other writer
+   * is to try it.
+   */
+  constructor(message, { free = false, ours = false, paused = false, final = false } = {}) {
     super(message);
     this.free = free;
+    this.ours = ours;
     this.paused = paused;
     this.final = final;
   }
