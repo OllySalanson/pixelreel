@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, THROWAWAY } from '../service/accounts.mjs';
+import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, signInSender, THROWAWAY } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
@@ -22,7 +22,7 @@ import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, SIGN_UP_SAYS, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, panelSays, ROBOT_SAYS, SIGN_UP_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -961,6 +961,43 @@ describe('a page asking through the front door', () => {
     await throughDoor(send([[{ id: 'a' }]]), { check: null });
     assert.deepEqual(sent, [{}]);
   });
+});
+
+describe('sign-in emails while Resend has trouble', () => {
+  const BASE = 'https://reels.example', LIMIT_MS = 300;
+  const db = new MemoryDb(), logged = [], delivered = [];
+  // Resend, standing in: `answer` says what it does with each email, given what was sent and the request's signal
+  let answer = async () => Response.json({ id: 're' });
+  const resend = async (url, init) => {
+    assert.equal(url, 'https://api.resend.com/emails');
+    return answer({ body: JSON.parse(init.body), headers: init.headers, signal: init.signal });
+  };
+  const take = (body) => { delivered.push(body); return /sign-in: (\d{6})/.exec(body.subject)[1]; };
+  const never = ({ signal }) => new Promise((_, failed) => signal.addEventListener('abort', () => failed(signal.reason)));
+  const settings = doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory' });
+  const budget = new MailBudget({ db, now: () => DAY });
+  const door = new Door({
+    settings, db, reels: new Reels({ store: new DiskStore(join(tmp, 'mail-store')), record: fakeRecord, video: async () => {} }), baseUrl: BASE, budget,
+    mail: signInSender({ key: 're_key', from: 'Pixel Reel <in@reels.example>', fetch: resend, ms: LIMIT_MS }),
+    robot: async () => ({ ok: true }), resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], now: () => DAY, log: (line) => logged.push(line)
+  });
+  const server = createService({ reels: door.reels, baseUrl: BASE, writer: async () => tea, trustProxy: true, door, log: () => {} });
+  let local;
+  before(() => new Promise((ok) => server.listen(0, '127.0.0.1', () => { local = `http://127.0.0.1:${server.address().port}`; ok(); })));
+  after(() => { server.close(); server.closeAllConnections(); });
+  const post = (path, body, from = '203.0.113.9') => fetch(`${local}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': from }, body: JSON.stringify({ check: 'token', ...body }) });
+  const said = async (res) => [res.status, await res.json()];
+
+  it('gives up on a Resend that never answers within the limit, not after five minutes', async () => {
+    // outside hunt F4, 18 Dec 2026: no answer from Resend held the Send button 301 seconds
+    answer = never;
+    const at = Date.now();
+    const res = await post('/account/email', { email: 'ada@example.org' }, '203.0.113.10');
+    assert.ok(Date.now() - at < LIMIT_MS + 1000, `answered in ${Date.now() - at} ms`);
+    assert.deepEqual(await said(res), [503, { error: DOOR_LOST_SAYS }]);
+    assert.ok(logged.some((line) => line === `door: a sign-in email could not be sent: Resend did not answer in ${LIMIT_MS / 1000} s`));
+  });
+
 });
 
 describe('a new reel through the front door', () => {

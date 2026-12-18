@@ -48,7 +48,7 @@
 // Every limit above is counted in the store under counts/ (tally.mjs), so a restart keeps the day's counts.
 import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
-import { MailBudget } from './accounts.mjs';
+import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Hearing } from './hear.mjs';
@@ -197,11 +197,12 @@ if (writer && process.env.PIXELREEL_READY === '1') {
   const { createJudge } = await import('./alike.mjs');
   judge = createJudge({ spend, counter: tally.counter('alike', DAY), log });
 }
-// the front door's sign-in emails: through Resend from PIXELREEL_SIGN_IN_FROM; from a checkout without it, written in the log
+// the front door's sign-in emails: through Resend from PIXELREEL_SIGN_IN_FROM, each given up on after ten seconds
+// (signInSender); from a checkout without it, written in the log
 let door = null;
 if (doorSet && writer) {
   const signInMail = resendKey && doorSet.mailFrom
-    ? resend({ key: resendKey, from: doorSet.mailFrom, log })
+    ? signInSender({ key: resendKey, from: doorSet.mailFrom, log })
     : /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(baseUrl)
       ? async (message) => { log(`door: the sign-in email to ${message.to} (no email is set up here):\n${message.text}`); return { id: 'log' }; }
       : async () => { throw new Error('no email is set up for signing in: PIXELREEL_RESEND_KEY and PIXELREEL_SIGN_IN_FROM'); };

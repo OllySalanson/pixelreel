@@ -7,6 +7,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { resolveMx } from 'node:dns/promises';
 import { readFileSync } from 'node:fs';
+import { resend } from 'message-in-a-bottle/mail';
 
 /** The plan an account starts on. */
 export const FIRST_PLAN = 'free';
@@ -410,6 +411,28 @@ export class MailBudget {
       return mail(message);
     };
   }
+}
+
+/** How long a sign-in email may take to reach Resend before it is given up on: with none, a stuck Resend held the Send button five minutes (outside hunt, 18 Dec 2026). */
+export const MAIL_MS = 10_000;
+
+/**
+ * A `mail(message)` for sign-in emails through Resend, with the API `key` of the account whose sending domain `from` is on,
+ * as message-in-a-bottle/mail's resend() sends (its own fetch has no time limit): each is given up on after `ms`.
+ */
+export function signInSender({ key, from, fetch = globalThis.fetch, ms = MAIL_MS, log = () => {} }) {
+  return async (message) => {
+    const send = resend({
+      key, from, log,
+      fetch: (url, init = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(ms) })
+    });
+    try {
+      return await send(message);
+    } catch (err) {
+      const said = err?.name === 'TimeoutError' ? `Resend did not answer in ${ms / 1000} s` : err?.message ?? String(err);
+      throw new Error(said, { cause: err });
+    }
+  };
 }
 
 /** The sign-in email: the number to type, and the link. Plain words, no picture. */
