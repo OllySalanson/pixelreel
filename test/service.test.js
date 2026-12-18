@@ -153,6 +153,35 @@ describe('the store', () => {
     s3.failNext = 0;
   });
 
+  it('gives up a call the bucket never answers within its time, tries again, and fails cleanly if it stays stuck', async () => {
+    // outside services hunt F7, 18 Dec 2026: a stuck bucket held a reel's play.json 301 s a try, and four tries were made
+    s3.objects.clear();
+    const live = new S3Store(s3.options);
+    await live.put('reels/a/reel.json', '{"title":"Tea"}');
+    let stuck = 0;   // how many calls from now never answer at all, even when told to stop
+    const calls = [];
+    const fetch = (url, init) => {
+      calls.push(init.method);
+      if (stuck-- > 0) return new Promise(() => {});
+      return globalThis.fetch(url, init);
+    };
+    const store = new S3Store({ ...s3.options, fetch, waitMs: 50, retryMs: 1 });
+    stuck = 1;
+    assert.equal(String(await store.get('reels/a/reel.json')), '{"title":"Tea"}', 'the next try is answered');
+    stuck = 100;
+    const started = Date.now();
+    await assert.rejects(store.get('reels/a/reel.json'), /the store did not answer GET reels\/a\/reel\.json in 0 s/);
+    assert.ok(Date.now() - started < 4 * 50 + 300, `given up after four tries within their time (${Date.now() - started} ms)`);
+    assert.equal(calls.length, 2 + 4);
+    await assert.rejects(store.put('reels/a/x.json', '{}'), /did not answer PUT/);
+    await assert.rejects(store.list('reels/a'), /did not answer GET listing/);
+    stuck = 0;
+    assert.equal(await store.size('reels/a/reel.json'), 15, 'a look that is answered says the size');
+    // a bucket that starts to answer and then stops part of the way through is given up the same way
+    const halfway = () => Promise.resolve(new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"ti')); } }), { status: 200, headers: { 'content-length': '15' } }));
+    await assert.rejects(new S3Store({ ...s3.options, fetch: halfway, waitMs: 50, retryMs: 1, retries: 1 }).get('reels/a/reel.json'), /did not answer GET/);
+  });
+
   it('is refused by a bucket that does not know its secret', async () => {
     const store = new S3Store({ ...s3.options, secretKey: 'wrong' });
     await assert.rejects(store.put('reels/a/reel.json', '{}'), /could not save reels\/a\/reel.json: 403/);

@@ -3,6 +3,7 @@
 // up or run up a bill. Local tools have no such limits; these apply only to the service.
 import { isIP } from 'node:net';
 import { clockTime, countWords, GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
+import { Rounds } from './db.mjs';
 import { allowed, counterOf, DAY, dayStart, HOUR, memoryCounter } from './tally.mjs';
 import { dayEnds } from '../site/js/given.js';
 
@@ -279,7 +280,7 @@ export class RateLimit {
     Object.assign(this, { perHour, perDay, campaign, shared, now, name, db, log });
     this.hours = counterOf(tally, `${name}-hour`, HOUR, now);
     this.days = counterOf(tally, `${name}-day`, DAY, now);
-    this.turn = null;        // this copy's claims, one at a time (claim)
+    this.claims = null;      // this copy's claims, decided in rounds (claim)
   }
 
   /**
@@ -367,29 +368,44 @@ export class RateLimit {
    */
   claim(counted) {
     if (!this.db || !counted?.day) return Promise.resolve(true);
-    // this copy's claims one at a time, as its money holds are, so only another copy's can come between a read and its write
-    const claimed = (this.turn ?? Promise.resolve()).then(() => this.#claim(counted));
-    this.turn = claimed.catch(() => {});
-    return claimed;
+    // this copy's claims in rounds, as its money holds are (Rounds, db.mjs): those made together are read and written in one,
+    // so only another copy's can come between a read and its write, and a crowd waits two rounds, not for each other
+    this.claims ??= new Rounds((all) => this.#claimAll(all));
+    return this.claims.ask(counted);
   }
 
-  async #claim(counted) {
-    const at = counted.day.at, day = new Date(dayStart(at)).toISOString().slice(0, 10), doc = `days/${day}`, most = this.allowance(at);
+  /** Claims each of `all` (counts, in the order made) in its day's record: a list of true or false. */
+  async #claimAll(all) {
+    const days = new Map();
+    for (const counted of all) {
+      const day = new Date(dayStart(counted.day.at)).toISOString().slice(0, 10);
+      if (!days.has(day)) days.set(day, []);
+      days.get(day).push(counted);
+    }
+    const came = new Map();
+    for (const [day, those] of days) for (const [i, ok] of (await this.#claimDay(day, those)).entries()) came.set(those[i], ok);
+    return all.map((counted) => came.get(counted));
+  }
+
+  async #claimDay(day, those) {
+    const doc = `days/${day}`, most = this.allowance(those[0].day.at);
     try {
       for (let tries = 0; tries < 8; tries++) {
-        const found = await this.db.get(doc), made = Number(found?.data?.[this.name]) || 0;
-        if (made >= most) return false;
-        const next = { ...(found?.data ?? {}), [this.name]: made + 1 };
+        const found = await this.db.get(doc);
+        let made = Number(found?.data?.[this.name]) || 0;
+        const came = those.map(() => (made < most ? (made++, true) : false));
+        if (!came.some(Boolean)) return came;
+        const next = { ...(found?.data ?? {}), [this.name]: made };
         if (await (found ? this.db.put(doc, next, { version: found.version }) : this.db.create(doc, next))) {
-          counted.claimed = day;
-          return true;
+          those.forEach((counted, i) => { if (came[i]) counted.claimed = day; });
+          return came;
         }
       }
-      this.log('limits: the day\'s count in the database kept changing, so a reel was not let in');
-      return false;
+      this.log(`limits: the day's count in the database kept changing, so ${those.length === 1 ? 'a reel was' : `${those.length} reels were`} not let in`);
+      return those.map(() => false);
     } catch (err) {
       this.log(`limits: the day's count could not be read from the database, so this copy's count decides: ${err.message}`);
-      return true;
+      return those.map(() => true);
     }
   }
 }

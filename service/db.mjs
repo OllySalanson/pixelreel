@@ -20,6 +20,46 @@ export function checkDoc(doc) {
 
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 
+/**
+ * Asks of one record decided in rounds, by `decide(asks)`, which reads it once, decides each ask in the order asked, and
+ * writes it once (with the version it read, so that only another copy of the service can come between): resolving with
+ * a list of what each ask comes to, or throwing, which each of them throws. Asks made while a round is under way are the
+ * next round's, together. So asks made at once wait at most two rounds, however many there are, where one at a time
+ * each waited for every one before it: with the database slow (3 s a call), six visitors pressing Make it together waited
+ * 42 to 102 s (outside services hunt F9, 18 Dec 2026). The first round waits for the asks made in the same moment.
+ */
+export class Rounds {
+  #waiting = [];
+  #running = false;
+
+  constructor(decide) {
+    this.decide = decide;
+  }
+
+  ask(what) {
+    return new Promise((resolve, reject) => {
+      this.#waiting.push({ what, resolve, reject });
+      if (!this.#running) {
+        this.#running = true;
+        queueMicrotask(() => this.#run());
+      }
+    });
+  }
+
+  async #run() {
+    while (this.#waiting.length) {
+      const round = this.#waiting.splice(0);
+      try {
+        const came = await this.decide(round.map((one) => one.what));
+        round.forEach((one, i) => one.resolve(came[i]));
+      } catch (err) {
+        for (const one of round) one.reject(err);
+      }
+    }
+    this.#running = false;
+  }
+}
+
 /** The database kept in memory: forgotten when the service stops. For this machine and the tests. */
 export class MemoryDb {
   constructor() {

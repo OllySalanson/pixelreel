@@ -201,6 +201,23 @@ describe('counts that outlast the service', () => {
     await two.tally.stop();
   });
 
+  it('counts a crowd\'s reels in the database together, rather than each waiting for every one before it', async () => {
+    // outside services hunt F9, 18 Dec 2026: with the database at 3 s a call, each claim waited 6 s for every one before it
+    const db = new MemoryDb(), now = { at: T };
+    for (const name of ['get', 'create', 'put']) {
+      const was = db[name].bind(db);
+      db[name] = async (...args) => { await new Promise((ok) => setTimeout(ok, 100)); return was(...args); };
+    }
+    const doc = `days/${new Date(T).toISOString().slice(0, 10)}`;
+    await db.create(doc, { tries: 2 });   // another copy's two
+    const limit = new RateLimit({ perHour: 100, perDay: 6, name: 'tries', db, now: () => now.at });
+    const started = Date.now();
+    const letIn = await Promise.all(Array.from({ length: 6 }, (_, i) => { assert.equal(limit.check(`203.0.113.${i}`), null); return limit.claim(limit.count(`203.0.113.${i}`)); }));
+    assert.deepEqual(letIn, [true, true, true, true, false, false], 'in the order asked, the four the day has left');
+    assert.ok(Date.now() - started < 500, `one read and one write for them all (${Date.now() - started} ms)`);
+    assert.equal((await db.get(doc)).data.tries, 6);
+  });
+
   it('a restart keeps the day\'s money, which is in the database', async () => {
     const db = new MemoryDb(), now = () => T;
     await new Money({ stop: 100, db, now }).spend(30 / penceOf(1));

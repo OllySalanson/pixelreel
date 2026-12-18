@@ -518,8 +518,11 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * whose words cannot all be read throws its PdfError, for Claude, which is shown its pages;
  * a paper about somebody's health, money or rights it gives up to Claude as a HandOver, asked first whether it is one (CAREFUL);
  * and a reel it files under one of `leaves` (TOPICS, such as "health") it gives up to Claude the same way.
+ * Each reply's first whole scene is waited for `firstWithin` ms (CLAUDE_FIRST_SCENE_MS), and each after it `gapWithin` ms from the
+ * one before (CLAUDE_SCENE_GAP_MS): a reply that keeps whoever waits longer is given up, asked nothing again, and the reel fails with a
+ * TryError that gives the visitor's reel back (`free` with no scene yet, `ours` once it was writing and so may have been paid for).
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS } = {}) {
   client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -619,7 +622,21 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // the reply is read as it is written, so that whoever is waiting can be told how far it has got
     const stream = () => {
       const offered = tools();
-      return client.beta.messages.stream({
+      // a reply that sends no whole scene in time is stopped here, the outside `signal` too stopping it (stuck, outside services hunt F2, 18 Dec 2026)
+      const stop = new AbortController(), onStop = () => stop.abort(signal.reason);
+      if (signal?.aborted) onStop();
+      else signal?.addEventListener('abort', onStop, { once: true });
+      let timer, whole = 0, late = null;
+      const within = (ms, what) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { late = { what, ms, whole }; stop.abort(); }, ms);
+      };
+      within(firstWithin, 'first scene');
+      // stopped is stopped, even by a client that does not end its reply when told to
+      const stopped = new Promise((_ok, fail) => { stop.signal.addEventListener('abort', () => fail(stop.signal.reason), { once: true }); });
+      stopped.catch(() => {});
+      // (a client that throws at once fails as one that fails later does: its timer is let go of below)
+      const reply = new Promise((ok) => { ok(client.beta.messages.stream({
         model,
         max_tokens: 16000,
         // a request Claude declines on safety grounds is offered to a fallback model before it is given up on
@@ -631,10 +648,22 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         system: keptToHand(system),
         ...(offered.length ? { tools: offered } : {}),
         messages
-      }, signal ? { signal } : undefined).on('text', (_more, text) => {
+      }, { signal: stop.signal }).on('text', (_more, text) => {
         const so = writtenSoFar(text), news = `${so.scenes} ${so.done.length} ${so.title}`;
+        // each whole scene starts the wait for the next afresh
+        if (so.done.length !== whole) { whole = so.done.length; within(gapWithin, 'new scene'); }
         if (news !== shown) { shown = news; onProgress(so); }   // only when there is news
-      }).finalMessage();
+      }).finalMessage()); });
+      reply.catch(() => {});   // one that fails after it was stopped
+      return Promise.race([reply, stopped]).catch((err) => {
+        if (!late) throw err;
+        log(`try: ${model} sent no ${late.what} in ${late.ms / 1000} s, so the reel is given up`);
+        // the visitor's reel is given back either way: before its first scene nothing was written to pay for, after it something may have been
+        throw new TryError('Claude could not be reached. Try again in a minute.', late.whole ? { ours: true } : { free: true });
+      }).finally(() => {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', onStop);
+      });
     };
     try {
       for (let turn = 0; ; turn++) {
@@ -736,7 +765,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
    */
   write.fits = async (source) => {
     if (source.kind !== 'pdf' && source.file?.kind !== 'pdf') return;
-    const { input_tokens: size } = await call(() => client.messages.countTokens({ model, system: instructions(source.language ?? null, source.narrator ?? null, { pictures }), messages: [{ role: 'user', content: dated(ask(source), now(), source.where, materialRule(source)) }] }));
+    // counting takes well under a second: stuck, it is not waited for as long as writing is, nor asked again
+    const { input_tokens: size } = await call(() => client.messages.countTokens({ model, system: instructions(source.language ?? null, source.narrator ?? null, { pictures }), messages: [{ role: 'user', content: dated(ask(source), now(), source.where, materialRule(source)) }] }, { timeout: COUNT_MS, maxRetries: 0 }));
     if (size <= maxInputTokens) return;
     log(`try: a pdf of ${size} tokens was turned away (the most is ${maxInputTokens})`);
     throw new TryError('That is too long for one reel. Give it a shorter one, or only the pages that matter.', { free: true });
@@ -764,6 +794,19 @@ export class HandOver extends Error {
     if (careful) this.careful = true;
   }
 }
+
+/**
+ * How long a visitor may wait for Claude's first whole scene before the reel is given up, in ms (createWriter): from when it is
+ * asked, through any page it reads and search it makes. Healthy, Claude wrote a whole reel 6 to 10 s after it was asked on live
+ * (7 days to 18 Dec 2026), and its first scene came 7.1 s after it was asked with a web search, 7.3 s with a page to read; stuck, the Claude API's own limit of two minutes, tried twice, kept a visitor 4 minutes (outside services hunt F2).
+ */
+export const CLAUDE_FIRST_SCENE_MS = 30_000;
+
+/** And how long for each whole scene after that, from the one before, in ms: healthy, about a second. */
+export const CLAUDE_SCENE_GAP_MS = 20_000;
+
+/** How long a PDF is waited for while Claude counts how long it is (write.fits), in ms, asked once. */
+export const COUNT_MS = 15_000;
 
 /** How long a visitor may wait for another writer's first whole scene before Claude writes the reel instead, in ms. */
 export const FIRST_SCENE_MS = 12_000;

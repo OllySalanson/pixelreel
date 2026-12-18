@@ -8,7 +8,7 @@
 // Each day's sums are kept in the database (days/<day>: spent, free, and what reels under way hold), where every copy
 // of the service counts against them, so neither a restart nor two copies at once can pass the stop. Days are UTC.
 import { periodOf } from './accounts.mjs';
-import { MemoryDb } from './db.mjs';
+import { MemoryDb, Rounds } from './db.mjs';
 import { UNSURE_SHARE } from './tally.mjs';
 
 /** Pounds for a US dollar, as the business plan counts them. */
@@ -66,7 +66,9 @@ const sumOf = (data, name) => Number(data?.[name]) || 0;
  * once (a new one starts before the old one stops, at every deploy) cannot each go up to the stop: `spent` and `free`,
  * what was spent, all of it and on reels for people without an account, and `held` and `heldFree`, what reels under way
  * hold and have not spent yet. A hold reads them and adds itself only if nobody wrote between (else it reads again), and
- * one copy decides its own holds one at a time; what is spent and what a reel ends without spending are added to them.
+ * one copy decides its own holds in rounds (Rounds, db.mjs): those asked together are decided in the order asked against one
+ * read, each counting those let in before it, and written in one, so a crowd waits for two rounds, not for each other; what
+ * is spent and what a reel ends without spending are added to them.
  * A copy that stops without ending its reels leaves what they held counted for the rest of the day: fail safe.
  *
  * While the database cannot be read, what this copy spends and holds is counted from nought against a quarter of the
@@ -80,7 +82,7 @@ export class Money {
     this.days = new Map();     // today: { day, seen, since, unwritten, unsure, again, told }, all sums in UNITs
     this.holds = new Map();    // each reel under way: { units, spent, free, day, shared, reel, until }
     this.reels = new Map();    // a reel's id to its hold
-    this.turn = Promise.resolve();   // this copy's holds, decided one at a time
+    this.rounds = new Rounds((asks) => this.#holdAll(asks));   // this copy's holds, decided together
   }
 
   /**
@@ -151,47 +153,52 @@ export class Money {
    * 'busy' (there is room, but reels under way hold it until they end; or the day's sums kept changing under it).
    */
   hold(pence, { free = false } = {}) {
-    const decided = this.turn.then(() => this.#hold(units(pence), free));
-    this.turn = decided.catch(() => {});
-    return decided;
+    return this.rounds.ask({ want: units(pence), free });
   }
 
-  async #hold(want, free) {
+  /** Decides `asks` ([{ want, free }], in UNITs) together, in the order asked, as hold() says of each: a list of what each comes to. */
+  async #holdAll(asks) {
     this.#sweep();
     const today = this.#today(), doc = `days/${today.day}`;
     for (let tries = 0; tries < HOLD_TRIES; tries++) {
       const found = await this.#read(today);
-      if (!found) return this.#holdUnsure(today, want, free);
-      // what could not be added before is counted now, and written with this hold
+      if (!found) return asks.map(({ want, free }) => this.#holdUnsure(today, want, free));
+      // what could not be added before is counted now, and written with these holds
       const { data } = found, missed = today.unwritten;
       const sums = {
         spent: sumOf(data, 'spent') + missed.spent, free: sumOf(data, 'free') + missed.free,
         held: Math.max(0, sumOf(data, 'held') + missed.held), heldFree: Math.max(0, sumOf(data, 'heldFree') + missed.heldFree)
       };
       if (this.stop !== null && !today.told.has('alarmed') && sums.spent >= units(this.stop * this.alarm)) await this.#flag(today, 'alarmed');
-      // past the stop or the pot with what was spent alone, it is reached; past it only with what reels under way hold,
-      // there is room again once they end, so the reel is asked for again shortly and nobody is told the stop is reached
-      if (this.stop !== null && sums.spent + want > units(this.stop)) {
-        await this.#flag(today, 'stopped');
-        return { refused: 'stop' };
-      }
-      if (free && this.pot !== null && sums.free + want > units(this.pot)) return { refused: 'pot' };
-      if (this.stop !== null && sums.spent + sums.held + want > units(this.stop)) return { refused: 'busy' };
-      if (free && this.pot !== null && sums.free + sums.heldFree + want > units(this.pot)) return { refused: 'busy' };
-      const next = { ...data, ...sums, held: sums.held + want, heldFree: sums.heldFree + (free ? want : 0) };
+      // each is decided against what was read and what those before it hold. Past the stop or the pot with what was spent alone, it
+      // is reached; past it only with what reels under way hold, there is room again once they end, so the reel is asked for again
+      // shortly and nobody is told the stop is reached
+      let { held, heldFree } = sums;
+      const came = asks.map(({ want, free }) => {
+        if (this.stop !== null && sums.spent + want > units(this.stop)) return { refused: 'stop' };
+        if (free && this.pot !== null && sums.free + want > units(this.pot)) return { refused: 'pot' };
+        if (this.stop !== null && sums.spent + held + want > units(this.stop)) return { refused: 'busy' };
+        if (free && this.pot !== null && sums.free + heldFree + want > units(this.pot)) return { refused: 'busy' };
+        held += want;
+        if (free) heldFree += want;
+        return null;   // let in, once written
+      });
+      if (came.some((one) => one?.refused === 'stop')) await this.#flag(today, 'stopped');
+      if (came.every(Boolean)) return came;   // nobody let in: nothing to write
+      const next = { ...data, ...sums, held, heldFree };
       let written;
       try {
         written = found.version ? await this.db.put(doc, next, { version: found.version }) : await this.db.create(doc, next);
       } catch (err) {
         this.#lost(today, err);
-        return this.#holdUnsure(today, want, free);
+        return asks.map(({ want, free }, i) => came[i] ?? this.#holdUnsure(today, want, free));
       }
-      if (!written) continue;   // changed since it was read: read again
+      if (!written) continue;   // changed since it was read: read again, and decide them all again
       today.unwritten = nothing();
-      return { ticket: this.#keep(want, free, today.day, true) };
+      return asks.map(({ want, free }, i) => came[i] ?? { ticket: this.#keep(want, free, today.day, true) });
     }
-    this.log('money: a reel was not begun, as the day\'s sums kept changing while it was held');
-    return { refused: 'busy' };
+    this.log(`money: ${asks.length === 1 ? 'a reel was' : `${asks.length} reels were`} not begun, as the day's sums kept changing while ${asks.length === 1 ? 'it was' : 'they were'} held`);
+    return asks.map(() => ({ refused: 'busy' }));
   }
 
   /** A hold while the day's sums cannot be read: against a quarter of the stop and the pot, counting only this copy's own. */
