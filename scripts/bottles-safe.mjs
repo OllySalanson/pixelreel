@@ -20,7 +20,7 @@
 //
 // A note is never deleted by anything in Pixel Reel or the bottle, so a note in an earlier backup
 // that the service no longer lists is lost, and is said so. Needs a gcloud signed in to the
-// project, and for NameHero the SFTP key ~/.ssh/namehero_deploy.
+// project, and for NameHero the SFTP key ~/.ssh/namehero_deploy and its login, kept on this machine (sftpAddress).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -33,11 +33,33 @@ export const BACKUPS = 'gs://pixelreel-515501-bottle-backups';
 export const SERVICE = 'https://pixelreel.pro';
 const READER_SECRET = 'pixelreel-bottle-reader';
 
-/** NameHero: where ollysalanson.com's Bottle keeps its notes, and how to reach it. */
+/** NameHero: where ollysalanson.com's Bottle keeps its notes. Its SFTP login is not here: see sftpAddress. */
 export const NAMEHERO = {
-  service: 'https://ollysalanson.com', host: 'thelazyn@node613.namehero.net', port: '37980',
+  service: 'https://ollysalanson.com',
   key: join(homedir(), '.ssh', 'namehero_deploy'), data: 'bottle-data', settings: 'bottle-app/settings.env'
 };
+
+/** Where the SFTP login to NameHero is kept on this machine, when NAMEHERO_SFTP is not set. */
+export const SFTP_SETTING = join(homedir(), '.config', 'ollysalanson-bottle', 'sftp');
+
+/**
+ * NameHero's SFTP login, { host, port }: NAMEHERO_SFTP, else the one line in SFTP_SETTING, either written
+ * login@server:port (the port 22 if left out). Kept on the machine, never in this repository, which is public:
+ * the login and its port tell anybody where to aim guesses. Throws, saying where to put it, if neither is there.
+ */
+export function sftpAddress({ env = process.env, read = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : null) } = {}) {
+  const said = String(env.NAMEHERO_SFTP || read(SFTP_SETTING) || '').trim();
+  if (!said) throw new Error(`NameHero's SFTP login is not set: put it in ${SFTP_SETTING} (or NAMEHERO_SFTP), as login@server:port`);
+  const parts = /^([^\s@:]+@[^\s@:]+)(?::(\d+))?$/.exec(said);
+  if (!parts) throw new Error(`NameHero's SFTP login must be written login@server:port, not as it is in ${env.NAMEHERO_SFTP ? 'NAMEHERO_SFTP' : SFTP_SETTING}`);
+  return { host: parts[1], port: parts[2] ?? '22' };
+}
+
+/** Runs one batch of SFTP commands on NameHero, with its key and the login kept on this machine. */
+function sftpOn(batch) {
+  const { host, port } = sftpAddress();
+  return execFileSync('sftp', ['-i', NAMEHERO.key, '-P', port, '-o', 'BatchMode=yes', '-q', '-b', '-', host], { input: batch, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
+}
 
 /** A note's folder in a listing: bottles/<id>/note.json, where an id is when it was left and a random part. */
 const NOTE = /(?:^|\/)bottles\/(\d{8}-\d{6}-[0-9a-f]{8})\/note\.json$/;
@@ -132,7 +154,7 @@ export function cloud({ run = gcloud } = {}) {
  * backups bucket. A copy is made by fetching the whole folder, which is small (notes and their
  * screenshots), and putting it in the bucket.
  */
-export function namehero({ run = gcloud, sftp = (batch) => execFileSync('sftp', ['-i', NAMEHERO.key, '-P', NAMEHERO.port, '-o', 'BatchMode=yes', '-q', '-b', '-', NAMEHERO.host], { input: batch, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }), env = process.env } = {}) {
+export function namehero({ run = gcloud, sftp = sftpOn, env = process.env } = {}) {
   /** NameHero's bottles/ fetched into a new folder here: give back the folder, and remove it once done with. */
   const fetched = () => {
     const dir = mkdtempSync(join(tmpdir(), 'bottles-namehero-'));
