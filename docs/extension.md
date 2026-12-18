@@ -50,7 +50,7 @@ upload it.
 1. The browser lets the button see the address of the page it was pressed on (activeTab).
 2. Its little window shows Reelie with "Making your reel..." and sends the address to
    `POST https://pixelreel.pro/try` as `{ about: <address> }`, exactly as the box on the home page sends
-   a link (docs/service.md, "Make it right here"). Claude reads the page from the address, so
+   a link (docs/service.md, "Make it right here"). The page is read from its address, by the service or by Claude, so
    a page behind a sign-in cannot be made into a reel, and nothing of the page itself is sent.
 3. The service answers at once with the reel's page. The button opens it in a new tab beside
    the page, with the reel's delete key after the `#` (`/r/<id>#key=...`), and closes. The

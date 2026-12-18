@@ -131,5 +131,10 @@ export async function otherWriter(env, { createWriter, pictures, log, fetch }) {
   const leaves = (env.PIXELREEL_CLAUDE_TOPICS ?? '').split(',').map((topic) => topic.trim().toLowerCase()).filter(Boolean);
   for (const topic of leaves) if (!TOPICS.includes(topic)) log(`PIXELREEL_CLAUDE_TOPICS: "${topic}" is not one of ${TOPICS.join(', ')}`);
   if (leaves.length) log(`Claude writes every reel about ${leaves.join(', ')} (PIXELREEL_CLAUDE_TOPICS)`);
-  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)) });
+  // PIXELREEL_LINKS=claude gives every link back to Claude, which opens the page itself; otherwise the service reads it for the other writer (pages.mjs)
+  const links = env.PIXELREEL_LINKS !== 'claude';
+  if (links) log(`links are read here for ${model} (pages.mjs), and by Claude where that cannot be done (PIXELREEL_LINKS=claude gives them all to Claude)`);
+  else log('Claude reads and writes every link (PIXELREEL_LINKS=claude)');
+  const { readPage } = links ? await import('./pages.mjs') : {};
+  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)), readPage });
 }

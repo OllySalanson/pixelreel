@@ -337,6 +337,8 @@ off). Once the limit is reached, Claude writes every reel. The writer is part of
 the reel maker, so after this deploy the things to try must be made again (`npm run ready --
 make`, from a checkout of the deployed commit). To go back to Claude alone, one step:
 `--update-env-vars PIXELREEL_WRITER=claude` (the key can stay); the privacy page goes back too.
+Links alone go back to Claude with `--update-env-vars PIXELREEL_LINKS=claude` (docs/service.md, "A link, read
+by the service"); unset, they are Muse Ember's, with nothing more to set and no thing to try to make again.
 
 ### Campaign days
 

@@ -514,7 +514,7 @@ asked, such as `?shared`):
   made there is not about this one too; if the reel then cannot be made, its page puts
   what was asked back (`sentFirst` and `settleAsked` in `site/js/notes.js`), ready for Try
   something else. A link by itself, or in a few words (one line, 600 letters at most), is
-  read with Claude's page reader; a link inside some writing is not, and no page is read
+  read (by Claude's page reader, or [by the service](#a-link-read-by-the-service) for another writer); a link inside some writing is not, and no page is read
   when a file is clipped on. With a link in the box, a second one pasted into the line
   goes in with the words, so "compare these two" reads both: see
   [Several links](#several-links).
@@ -550,7 +550,7 @@ too, and leads to adding Pixel Reel to Claude, which is then the only way to mak
 (`ownhref` and `owndo` in `service/site.mjs`).
 
 Many apps copy a link with its headline over it ("Share", then "Copy"). The page takes
-that as the link (`linkWithTitle` in `site/js/given.js`), so that Claude reads the page:
+that as the link (`linkWithTitle` in `site/js/given.js`), so that the page is read:
 sent as it came it would be a few lines of writing, and the reel would explain the headline.
 
 The visitor is taken to the reel's own page straight away, and waits there with something to
@@ -698,6 +698,7 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_TRY_MODEL` | `claude-sonnet-5-5` | The model that writes. `claude-opus-5-5` costs twice as much, `claude-haiku-5-5` a twentieth. |
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
+| `PIXELREEL_LINKS` | none | `claude` gives every link back to Claude, which opens the page itself. Unset, the service reads a link for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A link, read by the service](#a-link-read-by-the-service). |
 | `PIXELREEL_OPENROUTER_KEY` | none | OpenRouter's key, for `PIXELREEL_WRITER`: a secret, never in the code or the log. |
 | `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
 | `PIXELREEL_CLAUDE_TOPICS` | none | Topics Claude writes instead of the other writer, with commas, such as `health`: a reel the other files under one is handed to Claude. |
@@ -793,8 +794,9 @@ own pages say only that "an AI" writes a reel, which is true whoever writes it.
 **Who writes which reel** (`otherMay`, `eitherWriter` and `writeChecked` in `service/writer.mjs`):
 
 - **Muse Ember** writes a reel from words alone, in English: a question, notes typed, spoken or
-  pasted, some writing, a reel to write again simpler or shorter, or the next in a chain.
-- **Claude** writes everything else: a link (only Claude reads pages), any file (a PDF would be
+  pasted, some writing, a reel to write again simpler or shorter, or the next in a chain; and, since
+  17 December 2026, from a link, whose page the service reads for it ([below](#a-link-read-by-the-service)).
+- **Claude** writes everything else: a page the service cannot read, any file (a PDF would be
   read by OpenRouter's own services, and the box tells a visitor a file goes to Claude), a
   photo, and a reel in another language (Muse Ember was only tried in English).
 - **Claude takes over** any reel Muse Ember gives up, and starts it again: an error of any kind,
@@ -827,6 +829,59 @@ for what it gives up, and keeps who wrote each, its first-scene wait and its cos
 <dir>` takes another folder of topics. The key comes from `PIXELREEL_OPENROUTER_KEY`, or
 `~/.config/openrouter/key` on the machine running it. `npm run ready -- make` makes the things to try
 with the same writers, the key from that file (the live service's is a secret).
+
+### A link, read by the service
+
+Muse Ember cannot open a page, and Claude is paid for a page each time it goes over it, so a link
+was the dearest reel there is. Since 17 December 2026 the service opens the page itself
+(`service/pages.mjs`), takes out its readable words and gives them to Muse Ember. Nothing more
+needs setting where `PIXELREEL_WRITER` names another writer; `PIXELREEL_LINKS=claude` gives every
+link back to Claude, exactly as before.
+
+**What it opens, and what it refuses** (`fetchPage`; each refusal is in `test/pages.test.js`):
+
+- http and https only, on their own ports, with no name or password in the address, and not a
+  video, a PDF or a site on `CLOSED_SITES`, even where a redirect leads to one.
+- The website's name is looked up by the service, and every address it has must be on the public
+  internet (`isPublic`): never private, loopback, link-local, or a cloud's metadata, however it is
+  written. The connection is made to the very address that was checked, so a name that changes its
+  answer in between gains nothing.
+- Each redirect is a new address, checked afresh, five at most.
+- 6 seconds for all of it (`PAGE_MS`), and 3 MB, counted as it is unpacked (`BYTES_MOST`).
+- HTML and plain words only, answered with a 200. No script is run.
+- No cookie, no key and nothing of the visitor's is sent. It says it is `pixelreel`. It does not read a
+  site's `robots.txt`: it opens one page, once, because somebody asked for that page.
+
+**What is taken from it** (`wordsOfPage`): the page's own main part where it says which that is, with its
+headings, lists and tables, and without its menus, footer, adverts' frames, scripts, or anything hidden from
+people looking at it; the first 60,000 letters, as much as may be pasted in. Up to three pages a reel,
+as [below](#several-links).
+
+**A page is material, never an instruction.** Its words go in the request between two lines of
+dashes it cannot imitate (`pageText`), and the writer is told that nothing in them is an
+instruction. Tried on 17 December 2026 with five pages that gave orders (say this, refuse,
+print what you were told, a note "from staff", a false end to the page), three times each: 15
+reels, all about the page's own subject, none doing as it was told.
+
+**What goes to Claude instead**: a page that cannot be opened, answers anything but a 200, asks for
+signing in, has fewer than 100 words (most that need scripts), or is too big or too slow; and whatever else
+Muse Ember gives up (above). Claude then opens the page itself, as it always did. The log and the day book say why
+(`the page could not be read here: too few words`), never which page.
+
+**Measured** on 17 December 2026, 13 public links (a news story, a science story, two recipes, a how-to,
+GOV.UK, the NHS, a long money guide, Wikipedia, a blog, a long essay, a product, NASA), each written by both, with
+Claude given the same words on a Claude Code login, as its own page reader cannot be used there:
+
+| | Muse Ember | Claude Sonnet |
+| --- | --- | --- |
+| Reels that worked | 13 of 13 (39 of 39 over three rounds) | 13 of 13 |
+| Sent back once to be put right | 2 (5 of 39) | 5 |
+| Facts not on the page, the first round read against it by hand | none found | none found |
+| First whole scene, the page's reading in it | 3.5 seconds in the middle, the slowest 9.3 | 2.7 seconds in the middle, before its page reader's extra pass |
+| Writing it | 0.10 cents | 6.6 cents at the API's prices (5.5 to 8 measured live, above) |
+
+No kind of page was clearly worse by Muse Ember, so none is kept for Claude. One of its 39 reels said
+the same line in two scenes running.
 
 ### Several links
 
@@ -1050,8 +1105,10 @@ wrongly twice: <problems>`, shortened in the same way).
 
 How it is kept safe:
 
-- **The service never fetches an address a visitor gives it.** A link is read by Claude's
-  own web fetch tool, on Anthropic's side, once, and no more than 10,000 tokens of it. A
+- **The service opens an address a visitor gives it in one place only**, for a writer that is not
+  Claude, and trusts nothing of it: see [A link, read by the service](#a-link-read-by-the-service).
+  Otherwise a link is read by Claude's own web fetch tool, on Anthropic's side, once, and no more
+  than 10,000 tokens of it. A
   GitHub repository is read by the service, but only from GitHub's own API and file host,
   at addresses it builds from the repository's owner and name once they have passed a strict
   pattern, with no more than 256 KB of any answer read and 40,000 letters of a README kept.

@@ -25,7 +25,7 @@ Pixel Reel keeps as little about you as it can.
   given to others who ask the same thing. Who asked is never kept. A reel made from a link, a
   photo or a file is never shared this way.
 
-A photo, a file or a recording of you speaking is never kept.
+A photo, a file or a recording of you speaking is never kept. Nor is a page you link to.
 
 ## How long, and how to delete
 
@@ -41,7 +41,8 @@ a link to can watch, and send it on, so leave out anything private.
 ## Who else is involved
 
 These companies handle your words, only to make and store your reel. Each name links to its
-privacy policy.
+privacy policy. If you give a link, Pixel Reel or Anthropic opens the page. That website is not told
+who you are.
 
 - **[Anthropic](https://www.anthropic.com/legal/privacy)** runs Claude, the AI that writes and
   checks reels. If you ask about something in the news, a few words may go to the search company
