@@ -83,15 +83,20 @@ export function isPublic(address) {
   return inside ? isPublic(inside) : given6.check(address, 'ipv6') && !refused6.check(address, 'ipv6');
 }
 
-/** A web address that may be asked for, as a URL, or a PageError: http or https, on its own port, with no name or password in it, at a name the public internet could have. */
-export function allowed(address, base = undefined) {
+/**
+ * A web address that may be asked for, as a URL, or a PageError: http or https, on its own port, with no name or password in it, at a name the public internet could have.
+ * An address that is not public is said to be so whatever its port (NOT_PUBLIC, which costs the visitor nothing: writer.mjs), before the port is looked at: one on
+ * another port is handed to Claude, which was paid to say it could not open a router's address (odd-data hunt S2, 18 Dec 2026). With `anyPort` its port is left
+ * for the caller to look at, once its name is looked up (fetchPage).
+ */
+export function allowed(address, base = undefined, { anyPort = false } = {}) {
   let url;
   try { url = new URL(address, base); } catch { throw new PageError('not a web address'); }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new PageError('not http or https');
   if (url.username || url.password) throw new PageError('a name or password in the address');
-  if (url.port) throw new PageError('not the usual port');   // URL leaves the usual one out
   const host = hostOf(url);
-  if (!isIP(host) && (!host.includes('.') || /\.(localhost|local|internal|intranet|lan|home|corp|arpa|onion|test|invalid)$/i.test(host))) throw new PageError(NOT_PUBLIC);
+  if (isIP(host) ? !isPublic(host) : !host.includes('.') || /\.(localhost|local|internal|intranet|lan|home|corp|arpa|onion|test|invalid)$/i.test(host)) throw new PageError(NOT_PUBLIC);
+  if (url.port && !anyPort) throw new PageError('not the usual port');   // URL leaves the usual one out
   // a video, a PDF, or a site that does not want to be read: a link given by itself was turned away before, but a redirect can lead to one
   if (linkSays(url.href)) throw new PageError('a kind of page that is not read');
   return url;
@@ -178,16 +183,18 @@ export async function fetchPage(address, { lookup = lookUp, ask = askAt, timeout
   });
   stopped.catch(() => {});
   const follow = async () => {
-    let url = allowed(address);
+    // a name on another port is looked up first, so that one that leads somewhere private is said to be so (allowed)
+    let url = allowed(address, undefined, { anyPort: true });
     for (let hops = 0; ; hops++) {
       const at = await publicAddress(url, lookup);
+      if (url.port) throw new PageError('not the usual port');
       stop.throwIfAborted();
       const response = await ask(url, at, { signal: stop, ...(agent ? { agent } : {}) });
       try {
         const { statusCode: status, headers } = response;
         if ([301, 302, 303, 307, 308].includes(status) && headers.location) {
           if (hops >= REDIRECTS_MOST) throw new PageError('too many redirects');
-          url = allowed(headers.location, url);
+          url = allowed(headers.location, url, { anyPort: true });
           continue;
         }
         if (status !== 200) throw new PageError(`answered ${status}`);

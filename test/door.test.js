@@ -141,6 +141,8 @@ describe('an email address for an account', () => {
   it('must have somewhere to receive email, unless that cannot be told', async () => {
     const nowhere = async () => { throw Object.assign(new Error('no'), { code: 'ENOTFOUND' }); };
     assert.equal(await mailable('nowhere.example', { resolve: nowhere }), false);
+    const noMx = async () => { throw Object.assign(new Error('no'), { code: 'ENODATA' }); };
+    assert.equal(await mailable('website-only.example', { resolve: noMx }), false, 'a domain with a website and no mail server is refused too');
     assert.equal(await mailable('null.example', { resolve: async () => [{ exchange: '', priority: 0 }] }), false, 'a null MX says it takes none');
     assert.equal(await mailable('x.example', { resolve: async () => [{ exchange: 'mx.x.example', priority: 10 }] }), true);
     assert.equal(await mailable('slow.example', { resolve: async () => { throw Object.assign(new Error('timeout'), { code: 'ETIMEOUT' }); } }), true, 'a slow DNS is not held against anybody');

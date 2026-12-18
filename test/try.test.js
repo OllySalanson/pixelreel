@@ -6,7 +6,7 @@ import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { REACH_ASK } from '../service/reach.mjs';
-import { NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { EMPTY_FILE_SAYS, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
@@ -183,7 +183,7 @@ describe('what a visitor asks for', () => {
     // and with no reel before it, a file with no notes is the file alone, as if its own bytes had been sent
     assert.deepEqual(sourceOf('application/json', json({ file: clip(PDF), language: 'french' })), { ...pdf, language: 'french', narrator: undefined });
     assert.deepEqual(sourceOf('application/json', json({ notes: [], file: clip(JPEG), narrator: 'anna' })), { ...jpeg, language: undefined, narrator: 'anna' });
-    for (const bad of [null, 7, 'JVBERi0=', {}, { data: 7 }, { data: '' }, { data: '%PDF-1.7' }, clip(ZIP)]) {
+    for (const bad of [null, 7, 'JVBERi0=', {}, { data: 7 }, { data: '%PDF-1.7' }, clip(ZIP)]) {
       assert.throws(() => sourceOf('application/json', json({ notes: ['a'], file: bad })), (err) => err instanceof TryError && /a PDF, a Word document, a photo, or plain writing/.test(err.message), JSON.stringify(bad));
     }
     assert.throws(() => sourceOf('application/json', json({ notes: ['a'], file: clip(Buffer.concat([JPEG, Buffer.alloc(PICTURE_MAX)])) })), /picture is too big/);
@@ -235,6 +235,10 @@ describe('what a visitor asks for', () => {
     assert.deepEqual(sourceOf(undefined, PDF), { kind: 'pdf', data: PDF.toString('base64') });
     assert.throws(() => sourceOf('application/pdf', ZIP), (err) => err instanceof TryError && /a PDF, a Word document, a photo, or plain writing/.test(err.message));
     assert.throws(() => sourceOf('image/png', Buffer.from('<svg onload="x()">')), TryError);
+    // an empty file, sent by itself or clipped to notes, is said to be empty
+    for (const [type, body] of [['application/pdf', Buffer.alloc(0)], ['image/jpeg', Buffer.alloc(0)], ['application/json', json({ notes: ['what is this?'], file: { data: '' } })]]) {
+      assert.throws(() => sourceOf(type, body), (err) => err instanceof TryError && err.message === EMPTY_FILE_SAYS, type);
+    }
     assert.throws(() => sourceOf('image/jpeg', Buffer.concat([JPEG, Buffer.alloc(PICTURE_MAX)])), /too big/);
     for (const bad of ['{oops', '', 'null', '{"about":7}']) assert.throws(() => sourceOf('application/json', Buffer.from(bad)), TryError);
     // a reel made earlier, to be written again
@@ -870,6 +874,34 @@ describe('the writer', () => {
       'try: the Claude API turned the service itself away (403): not allowed',
       'try: the Claude API answered 400: fallbacks: not supported'
     ]);
+  });
+
+  it('says a PDF locked with a password is locked, as Claude finds it, whether counting it or writing from it, and never "try again"', async () => {
+    const locked = Object.assign(Object.create(Anthropic.BadRequestError.prototype), { status: 400, message: '400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.0.content.0.pdf.source.base64.data: The PDF specified is password protected."}}' });
+    const pdf = { kind: 'pdf', data: Buffer.from('%PDF-1.4 locked').toString('base64') };
+    const isLocked = (err) => err instanceof TryError && err.free && err.final && err.message === LOCKED_PDF_SAYS;
+    const counting = fakeClient();
+    counting.size = locked;
+    await assert.rejects(createWriter({ client: counting }).fits(pdf), isLocked);
+    await assert.rejects(createWriter({ client: fakeClient(locked) })(pdf), isLocked);
+  });
+
+  it('shows Claude a long picture cut to be read as its pieces, in order, told they are one picture', async () => {
+    const client = fakeClient(reply(JSON.stringify(tea)), reply(JSON.stringify(tea)));
+    const write = createWriter({ client });
+    const cut = { kind: 'picture', type: 'image/jpeg', pieces: ['/9j/AA==', '/9j/BB==', '/9j/CC=='], down: true };
+    await write(cut);
+    await write({ kind: 'notes', notes: ['when do I pay?'], file: cut });
+    for (const content of client.asked.map((request) => request.messages[0].content)) {
+      assert.deepEqual(content.slice(0, 3).map((part) => part.source.data), cut.pieces);
+      assert.ok(content.slice(0, 3).every((part) => part.type === 'image' && part.source.media_type === 'image/jpeg'));
+      assert.match(content[3].text, /^Those 3 pictures are one long picture the visitor gave, cut into pieces to be read, in order from its top to its bottom\. .*count nothing twice\.$/);
+    }
+  });
+
+  it('says a picture too long for Claude is too long, and how to give it, never "try again"', async () => {
+    const tall = Object.assign(Object.create(Anthropic.BadRequestError.prototype), { status: 400, message: '400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.0.content.0.image.source.base64.data: At least one of the image dimensions exceed max allowed size: 8000 pixels","details":{"error_code":"image_dimensions_too_large"}}}' });
+    await assert.rejects(createWriter({ client: fakeClient(tall) })({ kind: 'picture', type: 'image/jpeg', data: '/9j/AA==' }), (err) => err instanceof TryError && err.free && err.final && err.message === LONG_PICTURE_SAYS);
   });
 
   describe('looking up what is happening now', () => {
@@ -1857,6 +1889,27 @@ describe('make it right here, over HTTP', () => {
     assert.equal(long.status, 400);
     assert.match((await long.json()).error, /too much for one reel/);
     assert.equal(calls.length, before, 'and none of them reaches Claude');
+  });
+
+  it('cuts a long screenshot into pieces the writer can read, and turns away one too long to read, for nothing', async () => {
+    const { createCanvas } = await import('@napi-rs/canvas');
+    const shot = (high) => {
+      const canvas = createCanvas(1080, high), g = canvas.getContext('2d');
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, 1080, high);
+      return canvas.toBuffer('image/jpeg', 80);
+    };
+    const tall = shot(9000);
+    assert.ok(tall.length < 1024 * 1024, 'under a megabyte, so the page sends it as it is');
+    const before = calls.length;
+    assert.equal((await outcome(await give('image/jpeg', tall))).state, 'ready');
+    const [source] = calls.at(-1);
+    assert.deepEqual([source.kind, source.type, source.down, source.pieces.length, 'data' in source], ['picture', 'image/jpeg', true, 4, false]);
+    assert.equal(calls.length, before + 1);
+    const tooLong = await give('image/jpeg', shot(30000));
+    assert.equal(tooLong.status, 422);
+    assert.equal((await tooLong.json()).error, LONG_PICTURE_SAYS);
+    assert.equal(calls.length, before + 1, 'and it never reaches a writer');
   });
 
   it('says on the reel\'s page, in plain words, why it could not be written', async () => {

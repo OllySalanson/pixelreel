@@ -27,6 +27,9 @@ const PAGE_WORDS_LEAST = 5;
 /** The widest a line is laid out, in letters. */
 const ACROSS = 160;
 
+/** Why a PDF locked with a password was not read (pdf-worker.mjs): nobody can read it, Claude included (writer.mjs). */
+export const LOCKED = 'it is locked with a password';
+
 /** A PDF that was not read here: `why` is a few words for the log, and never says anything the PDF does. */
 export class PdfError extends Error {
   constructor(why) {

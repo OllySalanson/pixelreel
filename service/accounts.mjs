@@ -74,8 +74,9 @@ export function emailOf(raw) {
 }
 
 /**
- * Whether email can reach `domain`: it names a mail server, or failing that is an address itself. Only a domain that
- * is not there, or says it takes no mail, is refused: a slow or failed answer lets it through.
+ * Whether email can reach `domain`: it names a mail server (an MX record) that is not a "null MX". A domain that is not
+ * there, that has no MX record (ENODATA: one with a website and no mail server, such as münchen.de, is refused too,
+ * as mail to one is so seldom delivered), or that says it takes no mail is refused. A slow or failed answer lets it through.
  */
 export async function mailable(domain, { resolve = resolveMx, timeout = 3000 } = {}) {
   try {

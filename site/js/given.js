@@ -45,6 +45,21 @@ export const SHRINK_OVER = 1024 * 1024;
 /** The longest side, in pixels, of a picture made smaller: enough to read the small print of a letter. */
 export const PICTURE_SIDE = 2000;
 
+/** How wide a long picture made smaller is kept, at most, and its most pixels: the service cuts it into pieces to be read (service/picture.mjs). */
+export const LONG_ACROSS = 1400;
+export const LONG_PIXELS = 12_000_000;
+
+/**
+ * The size, { width, height }, a picture `width` by `height` is made smaller to: an everyday one to PICTURE_SIDE along its longest
+ * side, and a long one (a phone's scroll capture, twice as long as it is wide or more) by its width, to LONG_ACROSS and
+ * LONG_PIXELS, never by its length, which made a 1080 by 12,000 recipe 180 pixels wide, and its 275g of flour 225g (18 Dec 2026).
+ */
+export function shrunkSize(width, height) {
+  const long = Math.max(width, height), short = Math.min(width, height);
+  const scale = long >= 2 * short ? Math.min(1, LONG_ACROSS / short, Math.sqrt(LONG_PIXELS / (width * height))) : Math.min(1, PICTURE_SIDE / long);
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
+
 /** What is said of a box with nothing in it to explain: empty, or only marks with no letter, number or emoji in them ("???"). */
 export const NOTHING_SAYS = 'Say what you want explained.';
 
@@ -54,6 +69,18 @@ export const NOTHING_SAYS = 'Say what you want explained.';
  * writers' calls and one of the visitor's reels, each saying there was nothing to explain (time hunt F4, 18 Dec 2026).
  */
 export const saysSomething = (words) => /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(String(words ?? ''));
+
+/** What is said of a picture too big to be sent, or to be opened to be read (service/picture.mjs). */
+export const BIG_PICTURE_SAYS = 'That picture is too big. Try a smaller one, or a screenshot.';
+
+/** What is said of a picture too long to read even cut into pieces, or by Claude (service/picture.mjs, writer.mjs): a scroll capture of many pages. */
+export const LONG_PICTURE_SAYS = 'That picture is too long to read. Give the part that matters, in two or three screenshots, or as a PDF.';
+
+/** What is said of a file with nothing in it: a download that failed, or one still in the cloud and not yet on the device. */
+export const EMPTY_FILE_SAYS = 'That file is empty. Download it again, then give it here.';
+
+/** What is said of a PDF locked with a password, which no writer can open: said by the service (writer.mjs), as only reading it shows it. */
+export const LOCKED_PDF_SAYS = 'That PDF is locked with a password. Open it, save a copy without the password (or print it to PDF), then give it again.';
 
 const SAYS = {
   nothing: NOTHING_SAYS,
@@ -67,7 +94,7 @@ const SAYS = {
   pdfLink: 'That is a link to a PDF. Download it, then clip it on with the paperclip.',
   bigPdf: 'That PDF is too big. Give it a shorter one, or only the pages that matter.',
   bigWord: 'That Word document is too big. Give it a shorter one, or only the pages that matter.',
-  bigPicture: 'That picture is too big. Try a smaller one, or a screenshot.',
+  bigPicture: BIG_PICTURE_SAYS,
   heic: 'That kind of photo (HEIC) cannot be read here. Take a screenshot of it, or save it as a JPEG.',
   page: 'Pixel Reel found no words in that page. Copy its words and paste them here.'
 };
@@ -424,6 +451,8 @@ export function languageFor(preferred = [], offered = []) {
  * GivenError, to show the person, for anything else, or for one that is too big.
  */
 export async function fileGiven(file, { shrink = null, parse = undefined } = {}) {
+  // an empty file has no first bytes to say what it is: it is told it is empty, never to save a PDF as a PDF (odd-data hunt F7, 18 Dec 2026)
+  if (!file.size) throw new GivenError(EMPTY_FILE_SAYS);
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head);
   if (kind === 'application/pdf') {
     if (file.size > PDF_MAX) throw new GivenError(SAYS.bigPdf);

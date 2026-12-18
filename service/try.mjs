@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
-import { ABOUT_MAX, CHAIN_MAX, fewWords, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, wordsOfDocx } from './docx.mjs';
 
@@ -174,6 +174,7 @@ const WORDLESS_WORD = 'That Word document has no words in it to read. Save it as
  * a TryError saying why it will not do. `data` is base64, as the Claude API takes it.
  */
 export function fileOf(bytes) {
+  if (!bytes.length) throw new TryError(EMPTY_FILE_SAYS);
   const kind = fileKind(bytes);
   if (!kind) return docxOf(bytes);
   if (kind === 'application/pdf') {
@@ -215,7 +216,8 @@ export const called = (file) => (file.kind === 'picture' ? 'picture' : 'document
 
 /** A file that came inside JSON, as { data } (its bytes in base64), with notes beside it: see fileOf. */
 function fileIn(file) {
-  if (typeof file?.data !== 'string' || !file.data || !/^[A-Za-z0-9+/]*={0,2}$/.test(file.data)) throw new TryError(UNREADABLE_FILE);
+  if (file?.data === '') throw new TryError(EMPTY_FILE_SAYS);
+  if (typeof file?.data !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(file.data)) throw new TryError(UNREADABLE_FILE);
   return fileOf(Buffer.from(file.data, 'base64'));
 }
 

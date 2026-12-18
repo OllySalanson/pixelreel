@@ -2,6 +2,7 @@
 // one made to be slow or to fill the memory must not be able to hold up the service. It is given the PDF's
 // bytes, and answers { pages: [{ items, width, height, pictured, drawn }], filled } or { why }, once.
 import { parentPort, workerData } from 'node:worker_threads';
+import { LOCKED } from './pdf.mjs';
 import { AnnotationType, getDocument, OPS, PasswordException, Util, VerbosityLevel } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 /** The biggest picture in a PDF that is looked at, in pixels: a page with a bigger one is a scan, most likely, and the reading stops there. */
@@ -60,5 +61,5 @@ async function read(bytes) {
 try {
   parentPort.postMessage(await read(new Uint8Array(workerData)));
 } catch (err) {
-  parentPort.postMessage({ why: err instanceof PasswordException ? 'it is locked with a password' : 'it is broken, or has a picture too big to look at' });
+  parentPort.postMessage({ why: err instanceof PasswordException ? LOCKED : 'it is broken, or has a picture too big to look at' });
 }
