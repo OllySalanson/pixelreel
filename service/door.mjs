@@ -176,7 +176,7 @@ export class Door {
    * give begun() once it is begun or release() if it is not; or { refused: { status, body } } to answer with. `button`:
    * asked by the browser button, which cannot run the robot check nor hold a cookie. `hold` is the most it may cost, in pence.
    */
-  async admit(req, { caller, button = false, hold = HOLD.website }) {
+  async admit(req, { caller, button = false, hold = HOLD.question }) {
     const refuse = (status, body) => ({ refused: { status, body } });
     if (!button) {
       // A page that has the robot check always says so (throughDoor in site/js/door.js), with an empty one for a thing to try. One

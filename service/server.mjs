@@ -12,7 +12,7 @@ import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
-import { HOLD } from './money.mjs';
+import { HOLD, websiteHold } from './money.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
@@ -377,7 +377,8 @@ async function handleTry(req, res, context) {
   // A signed-in visitor's hour is their account's, not their connection's, so a school's shared address is no one's limit.
   let admitted = null;
   if (context.door) {
-    const asked = await context.door.admit(req, { caller, button: Boolean(button) });
+    // it holds the most it is likely to cost, by what it is made from (websiteHold): a reel made again is written from the reel
+    const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }) });
     if (asked.refused) { sendJson(res, asked.refused.status, asked.refused.body); return; }
     admitted = asked.admitted;
   }
@@ -552,7 +553,7 @@ async function makeBetter(context, question, { place, narrator, allow }) {
   const { reels, limits, pause, money } = context;
   if (pause.held() || limits?.tries.check(KEEPER) || !(await allow()) || limits?.tries.hit(KEEPER)) return null;
   // held against the day's safety stop, where the front door is on (money.mjs): past it, none is made today
-  const held = money ? await money.hold(HOLD.better) : null;
+  const held = money ? await money.hold(HOLD.question) : null;
   if (held?.refused) { limits?.tries.undo(KEEPER); return null; }
   let begun;
   try {

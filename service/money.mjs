@@ -25,11 +25,23 @@ const units = (pence) => Math.ceil(pence * UNIT);
 export const SPEECHIFY_CENTS = 15 / 1_000_000 * 100;
 
 /**
- * The most a reel may cost, in pence, held while it is made: well over what one costs (about 1p, 5p at the dearest,
- * measured 18 Dec 2026), so that reels made at once cannot pass a stop between them. Claude's connector writes its
- * own reels, so only their voice and pictures are paid for, and a kept reel read afresh in another voice only its voice.
+ * The most a reel may cost, in pence, held while it is made, by what is known of it before it is begun, so that reels
+ * made at once cannot pass a stop between them (measured 18 Dec 2026: an everyday reel 1.8p, a question about now 5.5p,
+ * a letter Claude writes 4.8p; a long paper Claude reads whole, more than once, and has checked, 20p and more). A website
+ * reel asked in words of the visitor's own, which may still be looked up (`question`), and one made from anything given
+ * or a careful paper (`given`: websiteHold). A connector reel and a kept reel read afresh have their words before they are
+ * begun, so they hold what reading them costs (voiceHold) and `around` it, for the critic, the matcher and the picker.
  */
-export const HOLD = { website: 8, connector: 3, better: 8, read: 2 };
+export const HOLD = { question: 12, given: 30, around: 1 };
+
+/** How many letters a reel's scenes have to be read aloud: each scene's words, or its caption where it has none, as the voice reads them. */
+export const lettersOf = (scenes) => (Array.isArray(scenes) ? scenes.reduce((sum, scene) => sum + String(scene?.say ?? scene?.caption ?? '').length, 0) : 0);
+
+/** What a reel of `scenes` holds when its words are known: Speechify's price for every letter (Peter costs nothing, so this is the most), and HOLD.around. */
+export const voiceHold = (scenes) => penceOf(lettersOf(scenes) * SPEECHIFY_CENTS) + HOLD.around;
+
+/** What a website reel made from `from` (fromOf, writer.mjs; null for a reel made again from one) holds: a question's, or, `careful` or given anything to read, more. */
+export const websiteHold = (from, { careful = false } = {}) => (!careful && (!from || from.what === 'question') ? HOLD.question : HOLD.given);
 
 /** How long a reel holds what it might cost, at most, if nobody says it ended. */
 const HOLD_MS = 60 * 60_000;

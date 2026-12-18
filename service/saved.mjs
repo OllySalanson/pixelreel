@@ -51,7 +51,7 @@ import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
 import { everyday } from './everyday.mjs';
-import { HOLD } from './money.mjs';
+import { voiceHold } from './money.mjs';
 import { markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { BusyError, factsStand, languageName, READING, readerOf } from './reels.mjs';
@@ -389,7 +389,7 @@ export class Saved {
     this.reading.set(under, lead);
     let given = null;
     try {
-      given = await this.readAfresh(at, entry, narrator, options, chosen);
+      given = await this.readAfresh(at, entry, copy, narrator, options, chosen);
       if (given) this.keepReading(entry, narrator, given.id, lead);
       return given ?? (await asIs());
     } finally {
@@ -398,12 +398,12 @@ export class Saved {
     }
   }
 
-  /** hand()'s reading afresh of kept `entry`, kept at `at`, by `narrator`: the reel being read, or null where it cannot be read now. */
-  async readAfresh(at, entry, narrator, options, chosen) {
+  /** hand()'s reading afresh of kept `entry`, kept at `at` (`copy` is what sound() gave of it), by `narrator`: the reel being read, or null where it cannot be read now. */
+  async readAfresh(at, entry, copy, narrator, options, chosen) {
     if (this.now() < this.away || (chosen ? this.reels.full(narrator) : !this.reels.freeNow(narrator))) return null;
     if (!(await this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED)))) return null;
-    // its reading is paid for, so it is held against the day's safety stop where there is one (money.mjs)
-    const held = this.money ? await this.money.hold(HOLD.read) : null;
+    // its reading is paid for, so what it costs is held against the day's safety stop where there is one (money.mjs)
+    const held = this.money ? await this.money.hold(voiceHold(copy.reel.scenes)) : null;
     if (held?.refused) return null;
     let given;
     try {
