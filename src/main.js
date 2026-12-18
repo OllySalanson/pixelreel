@@ -112,7 +112,8 @@ async function start() {
     expecting: (scene) => coming && !clipNow(scene),
     onArrive: () => player.resync(),
     onWait: () => player.stall(),
-    onSound: (ms) => player.resync(ms)   // a recording slow to come: the pictures wait for the words
+    onSound: (ms) => player.resync(ms),   // a recording slow to come: the pictures wait for the words
+    onHalt: (ms) => player.pause(ms)   // the device stopped the sound (a call, headphones out): paused where the words stopped
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
   let total = player.timeline.total;

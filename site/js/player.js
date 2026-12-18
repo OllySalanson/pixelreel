@@ -570,7 +570,8 @@ export class ReelPlayer {
       scenes: reel.scenes, clipFor, audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now,
       expecting: (scene) => this.coming && !clipFor(scene),   // still being recorded: waited for, not read in the browser's voice
       onArrive: () => this.player?.resync(),
-      onWait: () => this.player?.stall(), onSound: (ms) => this.player?.resync(ms)   // a recording slow to come: the pictures wait for the words
+      onWait: () => this.player?.stall(), onSound: (ms) => this.player?.resync(ms),   // a recording slow to come: the pictures wait for the words
+      onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
     this.player.muted = soundKeptOff(kept());   // as it was left, on the reel before or the visit before

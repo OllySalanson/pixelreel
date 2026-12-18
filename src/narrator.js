@@ -22,9 +22,12 @@ const WAIT_MS = 250;
  * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
  * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
  *   connection a scene's recording took seconds to come, and its pictures ran on without it
+ * @param {(ms: number) => void} [o.onHalt]   called when the device stops a recording's sound by itself (a call, a
+ *   notification, headphones out, the phone locked), with how far into it it is: the player pauses there. Its pictures
+ *   ran on to the scene's end and stayed there, still saying Pause (bug hunt on phones, 18 Dec 2026)
  * @returns {import('./player.js').Narrator & { lastSource: string }}
  */
-export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {}, onWait = () => {}, onSound = () => {} }) {
+export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {}, onWait = () => {}, onSound = () => {}, onHalt = () => {} }) {
   timer ??= { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
   const narrator = { lastSource: 'none', speak };
   let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
@@ -108,6 +111,9 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     audio.onerror = fail;
     audio.onwaiting = () => { if (!stopped && !fallback) onWait(); };
     audio.onplaying = () => { if (!stopped && !fallback) onSound(Math.round(audio.currentTime * 1000)); };
+    // stopped by the device, not by stop() (which lets go of it first), nor at its end (which pauses it too), nor a pause
+    // from before it was asked to play again (an event is heard only after what set it off has finished)
+    audio.onpause = () => { if (!stopped && !fallback && !audio.ended && audio.paused) onHalt(Math.round(audio.currentTime * 1000)); };
     if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
     audio.currentTime = from / 1000;
     const playing = audio.play();
@@ -116,7 +122,7 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       from,
       stop() {
         stopped = true;
-        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = null;
+        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.onpause = null;
         audio.pause();
         if (fallback) fallback();
       }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { createNarrator } from '../src/narrator.js';
+import { Player } from '../src/player.js';
 import { estimateSpeechMs, speechWatchdogMs } from '../src/timing.js';
 
 const scenes = [{ say: 'Recorded line.' }, { say: 'A line with no recording at all.' }];
@@ -9,7 +10,7 @@ const clipFor = (s) => (s === scenes[0] ? { url: 'audio/a.mp3', seconds: 6 } : n
 function fakeAudio({ fails = false } = {}) {
   let src = '';
   return {
-    loads: 0, currentTime: 0, paused: true, onended: null, onerror: null,
+    loads: 0, currentTime: 0, paused: true, ended: false, onended: null, onerror: null,
     get src() { return src; },
     set src(v) { src = v; this.loads++; },
     play() { this.paused = false; return fails ? Promise.reject(Object.assign(new Error('nope'), { name: 'NotSupportedError' })) : Promise.resolve(); },
@@ -230,5 +231,39 @@ describe('createNarrator', () => {
     assert.equal(createNarrator({ scenes, clipFor, audio, speech, Utterance }).speak(1, { muted: false }, () => {}).from, 0);
     assert.equal(n.speak(0, { muted: false }, () => {}).from, 0, 'a scene that has its recording is said at once');
     assert.equal(n.lastSource, 'clip');
+  });
+
+  it('pauses the player where the words stopped when the device stops the sound itself, and Play carries on from that word', () => {
+    // a call comes in, headphones come out, the phone is locked: the browser pauses the recording, not the player
+    const audio = fakeAudio();
+    const n = createNarrator({ scenes, clipFor, audio, speech: fakeSpeech(), Utterance, onHalt: (ms) => player.pause(ms) });
+    const player = new Player({ count: 2, narrator: n, durations: [6000, 3000], now: () => Date.now() });
+    player.play();
+    mock.timers.tick(3800);
+    audio.currentTime = 3.8;
+    audio.pause();
+    audio.onpause();
+    assert.deepEqual([player.playing, player.index, player.positionMs], [false, 0, 3800]);
+    mock.timers.tick(20_000);
+    assert.deepEqual([player.playing, player.index, player.positionMs], [false, 0, 3800], 'the pictures wait with the words');
+
+    player.play();
+    assert.deepEqual([player.playing, player.index, audio.currentTime, audio.paused, audio.loads], [true, 0, 3.8, false, 1], 'the same clip, from that word, not fetched again');
+    assert.equal(n.lastSource, 'clip');
+  });
+
+  it('takes no pause of its own for the device stopping the sound', () => {
+    const audio = fakeAudio(), halts = [];
+    const n = createNarrator({ scenes, clipFor, audio, speech: fakeSpeech(), Utterance, onHalt: (ms) => halts.push(ms) });
+    const said = n.speak(0, { muted: false }, () => {});
+    audio.ended = true;
+    audio.pause();
+    audio.onpause();   // at its end the browser pauses it too, just before it says it has ended
+    audio.ended = false;
+    said.stop();
+    assert.equal(audio.onpause, null, 'stopped: a pause it asked for is not heard');
+    n.speak(0, { muted: false, from: 1000 }, () => {});
+    audio.onpause();   // heard late, from the pause before it was asked to play again (a seek): it is playing
+    assert.deepEqual(halts, []);
   });
 });

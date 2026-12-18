@@ -94,9 +94,13 @@ export class Player {
     else this._narrate(from);
   }
 
-  pause() {
+  /**
+   * Pauses where the scene is, or `at` ms into it: where the narrator's sound stopped when the device stopped it by itself
+   * (a call, headphones out), as the scene's clock ran on without it.
+   */
+  pause(at) {
     if (!this.playing) return;
-    const held = this.elapsedMs;
+    const held = Number.isFinite(at) ? Math.max(0, at) : this.elapsedMs;
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
     this._silence();
