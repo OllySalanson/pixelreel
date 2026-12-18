@@ -49,7 +49,7 @@ const SAYS = {
   long: 'That is too much for one reel. Give it less: a few pages at most.',
   other: 'Pixel Reel can read a PDF, a Word document, a photo, or plain writing. Save that as a PDF, then give it again.',
   sound: 'Pixel Reel cannot listen to a recording. If it has a transcript, paste that here.',
-  word: 'Pixel Reel cannot open a Word file. Paste its words here, or save it as a PDF.',
+  word: 'Pixel Reel cannot open this kind of Word file (an old .doc, or one with a password). Save it as .docx or a PDF, or paste its words here.',
   sheet: 'Pixel Reel cannot open a spreadsheet. Copy the part that matters and paste it here.',
   video: 'Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here.',
   closed: 'That site does not let Pixel Reel read it. Paste its words here instead.',
