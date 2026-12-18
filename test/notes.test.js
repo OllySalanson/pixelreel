@@ -831,9 +831,10 @@ describe('the robot check, where the front door is on', () => {
   /**
    * Just enough of the home page for its box to wake in, in Node, with the front door on: its box holds `words` as its
    * scripts arrive, Cloudflare's script is loaded (`cloudflare`) or refused as it is asked for, as with no signal, and the
-   * browser is `online` or not. `fetch` answers the page's asks. `executed` counts the robot checks started.
+   * browser is `online` or not, and the page `loaded` or still loading. `fetch` answers the page's asks. `executed`
+   * counts the robot checks started.
    */
-  function doorHome({ words = '', cloudflare = true, online = true, fetch = async () => { throw new TypeError('Failed to fetch'); } } = {}) {
+  function doorHome({ words = '', cloudflare = true, online = true, loaded = true, fetch = async () => { throw new TypeError('Failed to fetch'); } } = {}) {
     const parts = {}, heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
@@ -848,11 +849,11 @@ describe('the robot check, where the front door is on', () => {
     set('localStorage', storage());
     set('document', {
       getElementById: (id) => parts[id] ?? (id.startsWith('account') ? (parts[id] = part(id)) : null), querySelectorAll: () => [], createElement: (tag) => part(tag),
-      documentElement: { dataset: { door: '1x00000000000000000000AA' } }, addEventListener() {}, readyState: 'complete',
+      documentElement: { dataset: { door: '1x00000000000000000000AA' } }, addEventListener() {}, readyState: loaded ? 'complete' : 'interactive',
       head: { append: () => setTimeout(() => { for (const fn of heard['script:error'] ?? []) fn(); }, 1) }   // Cloudflare's script, refused
     });
     set('getComputedStyle', () => ({ visibility: 'visible' }));
-    set('addEventListener', () => {});
+    set('addEventListener', (type, fn) => { (heard[`window:${type}`] ??= []).push(fn); });
     set('MutationObserver', class { observe() {} });
     set('fetch', fetch);
     set('location', { hash: '', pathname: '/', search: '' });
@@ -862,6 +863,33 @@ describe('the robot check, where the front door is on', () => {
     const press = async () => { for (const fn of heard['mynotes-add:submit']) await fn({ preventDefault() {} }); };
     return { parts, heard, put, press, executed: () => executed };
   }
+
+  // phones hunt F7, 18 Dec 2026: typed on a slow phone before the page's scripts ran, no input came, and Cloudflare's
+  // script was fetched only at the press, which waited 14 s on it
+  it('starts the check as the box wakes with words already in it, once the page has loaded, and not for an empty one', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const tick = () => new Promise((done) => { setTimeout(done, 0); });
+    for (const [words, starts] of [['How do bees make honey?', 1], ['', 0], ['   ', 0]]) {
+      for (const loaded of [true, false]) {
+        const page = doorHome({ words, loaded });
+        try {
+          startNotes('make', { first: true }).ready();
+          await tick();
+          if (!loaded) {
+            assert.equal(page.executed(), 0, 'not while the page is still loading, which Cloudflare\'s script would hold back');
+            for (const fn of page.heard['window:load']) fn();
+            await tick();
+          }
+          assert.equal(page.executed(), starts, JSON.stringify(words));
+          for (const fn of page.heard['mynotes-make:focus'] ?? []) fn();
+          await tick();
+          assert.equal(page.executed(), 1, 'and as Make it is come near, once');
+        } finally {
+          page.put();
+        }
+      }
+    }
+  });
 
   // phones hunt F5, 18 Dec 2026: pressed with no signal before Cloudflare's script had loaded, the box said "That did not
   // work. Try again in a minute."

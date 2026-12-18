@@ -483,6 +483,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // words typed while the page's scripts were still on their way (a slow phone's first visit) stay where they are:
   // what was kept last time goes back only into an empty line (bug hunt F2, 12 Dec 2026)
   box.value = (box.value.trim() ? box.value : kept.words).slice(0, most);
+  // words already in it as the scripts arrive, typed or kept, fire no input of their own: the check starts as the page has
+  // loaded, or on a slow phone it was fetched only at the press, which then waited 14 s on it (phones hunt F7, 18 Dec 2026).
+  // Not before: Cloudflare's script and frame would hold the page's load back, and what waits for it (the offline helper)
+  // with it. And as Make it is come near, as the remakes' buttons do (watch.js)
+  const warmIfGiven = () => { if (box.value.trim() || link) check.warm(); };
+  if (check && document.readyState === 'complete') warmIfGiven();
+  else if (check) addEventListener('load', warmIfGiven, { once: true });
+  if (check) for (const near of ['pointerenter', 'focus']) make.addEventListener(near, () => check.warm());
   let followable = false, busy = false;
   let clipped = null;     // the photo or PDF given with it: { file, type, name, thumb }
   let listening = null;   // the microphone, while it is on
