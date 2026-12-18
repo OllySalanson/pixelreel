@@ -901,7 +901,7 @@ describe('the website with the front door on', () => {
    * `answer(path)` (which may throw, as a fetch with no signal does) and the browser `online` or not. Each event the page
    * fires is in `fired`; `put()` puts the real globals back.
    */
-  function accountPage(answer, { online = true } = {}) {
+  function accountPage(answer, { online = true, cloudflare = true } = {}) {
     const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
     const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
     const handlers = new Map();
@@ -917,10 +917,17 @@ describe('the website with the front door on', () => {
     const asked = [], fired = [];
     const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-    set('document', { documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, querySelectorAll: () => [] });
+    set('document', {
+      documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, querySelectorAll: () => [],
+      // Cloudflare's script, where it is not loaded yet (`cloudflare` false), is refused, as with no signal
+      createElement: () => { const heard = {}; return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard }; },
+      head: { append: (script) => setTimeout(() => script.heard.error(), 1) }
+    });
     set('location', { hash: '', pathname: '/', search: '' });
     set('history', { replaceState() {} });
-    set('turnstile', { render: () => 1, reset() {}, execute() {} });
+    // a check loaded answers at once with a token
+    let settings = null;
+    set('turnstile', cloudflare ? { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings.callback('token'); } } : undefined);
     set('dispatchEvent', (event) => { fired.push(event.detail); return true; });
     set('navigator', { onLine: online });
     set('fetch', async (path) => { asked.push(path); return answer(path); });
@@ -1001,6 +1008,52 @@ describe('the website with the front door on', () => {
       }
     });
   }
+
+  // phones hunt F5, 18 Dec 2026: Send me a link pressed with no signal said "That did not work. Try again.", and the
+  // number "Try again in a minute", where the rest of the site says the visitor is not online
+  const offline = () => { throw new TypeError('Failed to fetch'); };
+  for (const [why, cloudflare] of [['before the robot check has loaded', false], ['once the robot check has loaded', true]]) {
+    it(`says Send me a link pressed with no signal is for want of a signal, ${why}`, async () => {
+      const page = accountPage(offline, { online: false, cloudflare });
+      try {
+        startDoor();
+        page.elements.get('account-address').value = 'jo@example.org';
+        await page.press('account-email', 'submit');
+        assert.equal(page.says.textContent, 'You are not online. Check your internet, then try again.');
+        assert.equal(page.elements.get('account-number').hidden, false, 'and the number is not asked for yet');
+      } finally {
+        page.put();
+      }
+    });
+  }
+
+  it('says Send me a link is for want of Pixel Reel where the browser has a network but the service cannot be reached', async () => {
+    const page = accountPage(offline, { online: true });
+    try {
+      startDoor();
+      await page.press('account-email', 'submit');
+      assert.equal(page.says.textContent, 'Pixel Reel could not be reached. Check your internet, then try again.');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('says a number, or a sign-in link, used with no signal is for want of a signal, and keeps the link for a press once it is back', async () => {
+    let signal = false;
+    const page = accountPage((path) => (signal ? signedInAnswer(path) : offline()), { online: false });
+    try {
+      startDoor();
+      await page.press('account-number', 'submit');
+      assert.equal(page.says.textContent, 'You are not online. Check your internet, then try again.');
+      await page.press('account-link');
+      assert.equal(page.says.textContent, 'You are not online. Check your internet, then try again.');
+      signal = true;
+      await page.press('account-link');
+      assert.equal(page.elements.get('account-who').textContent, 'jo@example.org', 'the link still signs in');
+    } finally {
+      page.put();
+    }
+  });
 });
 
 describe('a page asking through the front door', () => {

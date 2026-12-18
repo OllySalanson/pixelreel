@@ -4,6 +4,8 @@
 // A reel kept ready needs none. And the free account panel (#account): Continue with Google, or a link sent by email
 // with a number to type, signing out and closing the account. Labels and buttons only. The words here are the service's too.
 
+import { unreached } from './mine.js';
+
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
  * Cloudflare at all, as a school's or an office's filter, or a blocker, stops it (outside hunt, 18 Dec 2026): "try again
@@ -225,6 +227,9 @@ export function startDoor() {
   const emailForm = $('account-email'), address = $('account-address'), numberForm = $('account-number'), digits = $('account-digits');
   const linkButton = $('account-link'), google = $('account-google');
   const emailCheck = new RobotCheck($('account-check'), sitekey, 'email');
+  // with no signal, or Pixel Reel out of reach (a fetch that threw: `err`, or none given), the panel says so as the rest of
+  // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
+  const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
   let sentTo = null, code = null;
 
   const show = (state) => {
@@ -283,7 +288,7 @@ export function startDoor() {
       digits.value = '';
       digits.focus();
     } catch (err) {
-      says.textContent = err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check;
+      says.textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
     } finally {
       button.disabled = false;
     }
@@ -293,13 +298,15 @@ export function startDoor() {
     e.preventDefault();
     const done = await post('/account/in', { email: sentTo, number: digits.value }).catch(() => null);
     if (done?.ok) signedIn(done.answer.email);
-    else says.textContent = done?.answer.error || ROBOT_SAYS.unreached;
+    else says.textContent = done ? done.answer.error || ROBOT_SAYS.unreached : lostSays();
   });
   linkButton.addEventListener('click', async () => {
     const done = await post('/account/in', { code }).catch(() => null);
+    // not reached, the link is kept, for a press once the signal is back
+    if (!done) { says.textContent = lostSays(); return; }
     code = null;
-    if (done?.ok) signedIn(done.answer.email);
-    else { says.textContent = done?.answer.error || ROBOT_SAYS.unreached; show('email'); }
+    if (done.ok) signedIn(done.answer.email);
+    else { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   const out = async (path) => {
     const done = await post(path).catch(() => null);

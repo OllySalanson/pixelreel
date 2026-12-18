@@ -827,6 +827,59 @@ describe('words typed before the page\'s scripts arrive', () => {
   });
 });
 
+describe('the robot check, where the front door is on', () => {
+  /**
+   * Just enough of the home page for its box to wake in, in Node, with the front door on: its box holds `words` as its
+   * scripts arrive, Cloudflare's script is loaded (`cloudflare`) or refused as it is asked for, as with no signal, and the
+   * browser is `online` or not. `fetch` answers the page's asks. `executed` counts the robot checks started.
+   */
+  function doorHome({ words = '', cloudflare = true, online = true, fetch = async () => { throw new TypeError('Failed to fetch'); } } = {}) {
+    const parts = {}, heard = {};
+    const part = (id) => ({
+      id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
+      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], querySelector: () => null,
+      replaceChildren() {}, append() {}, remove() {}, focus() {}, select() {}, scrollIntoView() {}, showModal() {}, close() {}, addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
+    });
+    for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
+    parts['mynotes-box'].value = words;
+    let executed = 0, settings = null;
+    const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver', 'localStorage', 'fetch', 'turnstile', 'navigator', 'location'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    set('localStorage', storage());
+    set('document', {
+      getElementById: (id) => parts[id] ?? (id.startsWith('account') ? (parts[id] = part(id)) : null), querySelectorAll: () => [], createElement: (tag) => part(tag),
+      documentElement: { dataset: { door: '1x00000000000000000000AA' } }, addEventListener() {}, readyState: 'complete',
+      head: { append: () => setTimeout(() => { for (const fn of heard['script:error'] ?? []) fn(); }, 1) }   // Cloudflare's script, refused
+    });
+    set('getComputedStyle', () => ({ visibility: 'visible' }));
+    set('addEventListener', () => {});
+    set('MutationObserver', class { observe() {} });
+    set('fetch', fetch);
+    set('location', { hash: '', pathname: '/', search: '' });
+    set('navigator', { onLine: online, languages: ['en-GB'] });
+    set('turnstile', cloudflare ? { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { executed += 1; settings.callback('token'); } } : undefined);
+    const put = () => { for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; } };
+    const press = async () => { for (const fn of heard['mynotes-add:submit']) await fn({ preventDefault() {} }); };
+    return { parts, heard, put, press, executed: () => executed };
+  }
+
+  // phones hunt F5, 18 Dec 2026: pressed with no signal before Cloudflare's script had loaded, the box said "That did not
+  // work. Try again in a minute."
+  it('says Make it pressed with no signal is for want of a signal, before the robot check has loaded', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = doorHome({ words: 'How do bees make honey?', cloudflare: false, online: false });
+    try {
+      startNotes('make', { first: true }).ready();
+      await page.press();
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(page.parts['mynotes-says'].textContent, 'You are not online. Check your internet, then try again.');
+      assert.equal(page.parts['mynotes-box'].value, 'How do bees make honey?', 'and the words stay for a press once it is back');
+    } finally {
+      page.put();
+    }
+  });
+});
+
 describe('Make it, with nothing in the box yet', () => {
   // flow round 1216f: drawn off, in the box's tint with a grey edge, every visitor and marker asked if it was broken.
   // Flow round 1216g: it waits for words, and the home page's line is lit, chosen over an outlined gold Make it
