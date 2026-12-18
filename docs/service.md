@@ -338,7 +338,7 @@ Peter's.
   before) gives way to Imogen. Claude is told who reads, as for any narrator.
 - **Six accents** (18 Dec 2026): British, American, Scottish, Australian, Indian and Nigerian.
   Speechify's list has 127 voices whose own language is English, all priced alike; 37 were tried
-  on the same two lines. Those kept read every word and number back right (faster-whisper) and are
+  on the same two lines. Those kept were heard back right, every word and number (faster-whisper), and are
   none that Speechify marks as a real person's or a partner's (`label:real-person`,
   `label:partner`): leave those out of any later choice too. Speechify lists nobody Irish or
   Caribbean. An accent is Speechify's own word for a voice or, for Catriona, Hamish and Senga, whom
