@@ -6,7 +6,7 @@ import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { REACH_ASK } from '../service/reach.mjs';
-import { LOCKED_PDF_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { EMPTY_FILE_SAYS, LOCKED_PDF_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
@@ -183,7 +183,7 @@ describe('what a visitor asks for', () => {
     // and with no reel before it, a file with no notes is the file alone, as if its own bytes had been sent
     assert.deepEqual(sourceOf('application/json', json({ file: clip(PDF), language: 'french' })), { ...pdf, language: 'french', narrator: undefined });
     assert.deepEqual(sourceOf('application/json', json({ notes: [], file: clip(JPEG), narrator: 'anna' })), { ...jpeg, language: undefined, narrator: 'anna' });
-    for (const bad of [null, 7, 'JVBERi0=', {}, { data: 7 }, { data: '' }, { data: '%PDF-1.7' }, clip(ZIP)]) {
+    for (const bad of [null, 7, 'JVBERi0=', {}, { data: 7 }, { data: '%PDF-1.7' }, clip(ZIP)]) {
       assert.throws(() => sourceOf('application/json', json({ notes: ['a'], file: bad })), (err) => err instanceof TryError && /a PDF, a Word document, a photo, or plain writing/.test(err.message), JSON.stringify(bad));
     }
     assert.throws(() => sourceOf('application/json', json({ notes: ['a'], file: clip(Buffer.concat([JPEG, Buffer.alloc(PICTURE_MAX)])) })), /picture is too big/);
@@ -235,6 +235,10 @@ describe('what a visitor asks for', () => {
     assert.deepEqual(sourceOf(undefined, PDF), { kind: 'pdf', data: PDF.toString('base64') });
     assert.throws(() => sourceOf('application/pdf', ZIP), (err) => err instanceof TryError && /a PDF, a Word document, a photo, or plain writing/.test(err.message));
     assert.throws(() => sourceOf('image/png', Buffer.from('<svg onload="x()">')), TryError);
+    // an empty file, sent by itself or clipped to notes, is said to be empty
+    for (const [type, body] of [['application/pdf', Buffer.alloc(0)], ['image/jpeg', Buffer.alloc(0)], ['application/json', json({ notes: ['what is this?'], file: { data: '' } })]]) {
+      assert.throws(() => sourceOf(type, body), (err) => err instanceof TryError && err.message === EMPTY_FILE_SAYS, type);
+    }
     assert.throws(() => sourceOf('image/jpeg', Buffer.concat([JPEG, Buffer.alloc(PICTURE_MAX)])), /too big/);
     for (const bad of ['{oops', '', 'null', '{"about":7}']) assert.throws(() => sourceOf('application/json', Buffer.from(bad)), TryError);
     // a reel made earlier, to be written again

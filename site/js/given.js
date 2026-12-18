@@ -72,6 +72,9 @@ const SAYS = {
   page: 'Pixel Reel found no words in that page. Copy its words and paste them here.'
 };
 
+/** What is said of a file with nothing in it: a download that failed, or one still in the cloud and not yet on the device. */
+export const EMPTY_FILE_SAYS = 'That file is empty. Download it again, then give it here.';
+
 /** What is said of a PDF locked with a password, which no writer can open: said by the service (writer.mjs), as only reading it shows it. */
 export const LOCKED_PDF_SAYS = 'That PDF is locked with a password. Open it, save a copy without the password (or print it to PDF), then give it again.';
 
@@ -427,6 +430,8 @@ export function languageFor(preferred = [], offered = []) {
  * GivenError, to show the person, for anything else, or for one that is too big.
  */
 export async function fileGiven(file, { shrink = null, parse = undefined } = {}) {
+  // an empty file has no first bytes to say what it is: it is told it is empty, never to save a PDF as a PDF (odd-data hunt F7, 18 Dec 2026)
+  if (!file.size) throw new GivenError(EMPTY_FILE_SAYS);
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head);
   if (kind === 'application/pdf') {
     if (file.size > PDF_MAX) throw new GivenError(SAYS.bigPdf);

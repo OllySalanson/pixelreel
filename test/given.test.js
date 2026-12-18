@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Parser } from 'htmlparser2';
-import { ABOUT_MAX, backSays, base64Of, canTake, dayEnds, DOCX_TYPE, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, refusalSays, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, backSays, base64Of, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, refusalSays, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
 import { docx, para } from './word.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
@@ -202,6 +202,13 @@ describe('a file, as it will be sent', () => {
     for (const rtf of [new File(['{\\rtf1\\ansi Dear Sam}'], 'letter.rtf', { type: '' }), new File(['{\\rtf1\\ansi Dear Sam}'], 'letter', { type: 'text/rtf' })]) {
       await assert.rejects(fileGiven(rtf), (err) => err instanceof GivenError && /a PDF, a Word document, a photo, or plain writing/.test(err.message), rtf.name);
     }
+  });
+
+  it('is said to be empty when there is nothing in it, whatever it is called', async () => {
+    for (const empty of [file('zero.pdf', 'application/pdf', Buffer.alloc(0)), file('photo.jpg', 'image/jpeg', Buffer.alloc(0)), new File([], 'empty.txt', { type: 'text/plain' }), new File([], 'notes.docx', { type: DOCX_TYPE })]) {
+      await assert.rejects(fileGiven(empty, { shrink: async () => new Blob([JPEG]) }), (err) => err instanceof GivenError && err.message === EMPTY_FILE_SAYS, empty.name);
+    }
+    await assert.rejects(requestFor({ file: new File([], 'empty.txt', { type: 'text/plain' }) }), (err) => err.message === EMPTY_FILE_SAYS);
   });
 
   it('is written as base64 to go inside JSON, however big it is', async () => {
