@@ -20,7 +20,7 @@ import { DiskStore } from '../service/store.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { PdfError } from '../service/pdf.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
-import { AWAY_MS, AWAY_SAYS, CAREFUL, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
+import { AWAY_MS, AWAY_SAYS, CAREFUL, carefulOf, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -187,6 +187,21 @@ describe('which writer writes a reel', () => {
     assert.ok(otherMay({ ...notes('what does it say?'), file: { kind: 'docx', text: 'Dear Sam' } }, files));
     assert.ok(!otherMay({ kind: 'pdf', data: 'JVBE', language: 'french' }, files));
     assert.ok(!otherMay({ ...notes('Pourquoi le ciel est bleu ?'), language: 'french' }));
+    assert.ok(!otherMay({ kind: 'reel', how: 'simpler', reel: tea, careful: true }), 'nor a careful paper\'s reel to write again');
+    assert.ok(!otherMay({ kind: 'next', follows: 'a', chain: [], notes: ['What happens if I cannot pay it?'], careful: true }, { reads: true, files: true }), 'nor what follows one');
+  });
+
+  it('knows a careful paper\'s reel: a paper about health, money or rights, or one made from such a reel, never a question', () => {
+    const letter = { kind: 'text', text: 'Pay £168 within 7 days of 10 December.' };
+    for (const topic of CAREFUL) assert.ok(carefulOf(letter, { topic }), topic);
+    assert.ok(carefulOf(notes('Dear Sam,\nPay £168 within 7 days of 10 December.\nBrookfield Council'), { topic: 'Bills' }));
+    assert.ok(!carefulOf(letter, { topic: 'cooking' }));
+    assert.ok(carefulOf(letter, { topic: 'home', by: { model: 'claude-sonnet-5-5', from: { model: EMBER, why: 'a paper about health, money or rights', careful: true } } }), 'as the other said in giving it up, whatever Claude filed it under');
+    assert.ok(!carefulOf(letter, { topic: 'home', by: { model: 'claude-sonnet-5-5', from: { model: EMBER, why: 'no first scene in 12 s' } } }));
+    assert.ok(!carefulOf(notes('How is council tax worked out?'), { topic: 'bills' }), 'a question typed is not a paper');
+    assert.ok(!carefulOf({ kind: 'reel', how: 'simpler', reel: tea }, { topic: 'bills' }), 'a reel made again is as careful as the first, and no more');
+    assert.ok(carefulOf({ kind: 'reel', how: 'simpler', reel: tea, careful: true }, { topic: 'other' }));
+    assert.ok(carefulOf({ kind: 'next', follows: 'a', chain: [], notes: ['And then?'], careful: true }), 'so the whole chain is');
   });
 
   it('is told to hand a question about now to a writer that can look it up', () => {
@@ -782,6 +797,39 @@ describe('over HTTP', () => {
       const later = await service.ask(letter);
       assert.equal(later.play.state, 'ready');
       assert.equal(claude.asked.length, 2);
+    } finally {
+      service.close();
+    }
+  });
+
+  it('has Claude write Make a simpler one and Ask more about it from a careful paper\'s reel, as carefully as the first, down the chain (18 Dec 2026)', async () => {
+    const council = 'Brookfield Council\nDate of notice: 10 December 2026\nYou must pay £168 within 7 days of the date of this notice, or you lose the right to pay by instalments.';
+    // the other writer is asked only for what it may write: the letter (which it gives up), then a plain question and its simpler reel
+    const fetch = fakeFetch(streamed('{"careful": true}'), ...Array.from({ length: 6 }, () => streamed(JSON.stringify({ ...tea, topic: 'cooking' }))));
+    const claude = fakeClaude(...Array.from({ length: 6 }, () => JSON.stringify({ ...tea, title: 'Council tax', topic: 'home' }))), logged = [], log = (line) => logged.push(line);
+    const service = await serving(eitherWriter({ other: ember(fetch), claude: sonnet(claude), log }), 'careful', log);
+    const asked = () => [fetch.sent.length, claude.asked.length];
+    try {
+      const paper = await service.ask({ notes: [council] });
+      assert.equal(paper.play.state, 'ready');
+      assert.deepEqual(asked(), [1, 1], 'the other gave the letter to Claude');
+      const simpler = await service.ask({ again: paper.answer.id, how: 'simpler' });
+      assert.equal(simpler.play.state, 'ready');
+      assert.deepEqual(asked(), [1, 2], 'Claude writes it simpler, and the other is not asked');
+      assert.match(claude.asked[1].messages[0].content, /Of the reel: It is material to explain: .*where a day or a time to act by in it has already gone, say plainly that it has/s, 'told to keep to the paper, as the first was');
+      const more = await service.ask({ next: paper.answer.id, notes: ['What happens if I cannot pay it?'] });
+      assert.equal(more.play.state, 'ready');
+      assert.deepEqual(asked(), [1, 3], 'Claude answers what was asked about it');
+      assert.match(claude.asked[2].messages[0].content, /What happens if I cannot pay it\?.*Of the reels so far: It is material to explain: .*add no facts of your own/s);
+      await service.ask({ again: simpler.answer.id, how: 'shorter' });
+      await service.ask({ next: more.answer.id, notes: ['Who do I ring?'] });
+      assert.deepEqual(asked(), [1, 5], 'and so on down the chain');
+      // a plain question's reels are the other's, as ever
+      const plain = await service.ask({ notes: ['How do I make tea?'] });
+      await service.ask({ again: plain.answer.id, how: 'simpler' });
+      await service.ask({ next: plain.answer.id, notes: ['And coffee?'] });
+      assert.deepEqual(asked(), [4, 5]);
+      assert.doesNotMatch(JSON.stringify(fetch.sent.slice(1).map((s) => s.body.messages)), /It is material to explain/);
     } finally {
       service.close();
     }

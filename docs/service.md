@@ -1029,6 +1029,11 @@ pass on), three times each before the rule on health, money and rights and three
 tax, benefits, a pension, a contract, a penalty. Muse Ember is asked first whether it is one, and answers
 `{"careful": true}` in about a second; a reel it files under such a topic all the same is given up too. This is so of a
 letter pasted in as well, as a PDF reaches it as words just the same. A question typed is not a paper.
+Such a reel is kept as `careful` in its status (`carefulOf`: filed under one of those topics, or given up by Muse
+Ember as one), and so is every reel made from it: Make a simpler one, Make a shorter one and Ask more about it are
+Claude's, told that the reel (or the chain so far) is only material to explain, as the paper was, and a question asked
+about it is never sent back to go deeper. Until 18 December 2026 Muse Ember wrote both from a council tax letter's reel,
+and the one after it added facts the letter never gave.
 
 **Measured** with 14 made-up papers, no real person's, each number, date, amount and instruction read against the paper by hand:
 three reels of each by Muse Ember and two by Claude Sonnet, on a Claude Code login, no voice recorded.

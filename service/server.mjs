@@ -21,7 +21,7 @@ import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, 
 import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
-import { askedWith, fromOf, writeChecked } from './writer.mjs';
+import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -313,6 +313,8 @@ async function handleTry(req, res, context) {
       kind: 'reel', how: source.how, reel: unpaced(reel), again: source.id,
       // one made from something the visitor gave is held to what the first said, as that is all there is of it now (facts.mjs)
       ...(from && from.what !== 'question' ? { held: true } : {}),
+      // a careful paper's is Claude's, as the first was (carefulOf)
+      ...(first.careful === true ? { careful: true } : {}),
       // named for what it is, beside the one it was made from (Your reels): "Why leap years? Simpler"
       title: againTitle(reel.title ?? first.title, source.how, { remade: Boolean(first.again) }),
       // it stays in the language it is in, and with whoever read it
@@ -326,6 +328,8 @@ async function handleTry(req, res, context) {
     if (!chain.length) { sendJson(res, 404, { error: 'That reel has gone, so it cannot be followed.' }); return; }
     source = {
       kind: 'next', follows: source.id, chain, notes: source.notes, ...(source.file ? { file: source.file } : {}),
+      // what follows a careful paper's is Claude's, as that was (carefulOf): a reel that follows one is careful too, so the whole chain is
+      ...(first.careful === true ? { careful: true } : {}),
       // it carries on in the language it is in, and with whoever read it, unless it is asked for from the home page's box, which says who reads (notes.js)
       language: reels.languages.includes(first.language) ? first.language : null, narrator: source.narrator ?? (reels.narrators.includes(first.narrator) ? first.narrator : 'peter')
     };
@@ -591,7 +595,7 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null, door
     // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
     const written = await writeChecked(writer, told, {
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
-      check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), given }),
+      check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), given, careful: (topic) => carefulOf(source, { by, topic }) }),
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended
       onHandOver: ({ model, why, to }) => {
