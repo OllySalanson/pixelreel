@@ -143,11 +143,14 @@ export function sketchOf(raw) {
   return { mark: createHash('sha256').update(JSON.stringify([scenes, drawings])).digest('base64url').slice(0, 12), scenes, drawings };
 }
 
-/** Draws the reel in folder `dir` into the MP4 `out`, with npm run video, telling `progress` how much is drawn (0 to 1). */
-async function drawVideo(dir, out, progress = () => {}) {
+/**
+ * What draws the reel in folder `dir` into the MP4 `out`, with npm run video, telling `progress` how much is drawn
+ * (0 to 1). Each ends with "Made with Pixel Reel" and the address, in the reel's `language`, unless `named` is false.
+ */
+export const videoWith = ({ named = true } = {}) => async (dir, out, progress = () => {}, { language = null } = {}) => {
   const { renderVideo } = await import('../scripts/video.mjs');
-  await renderVideo(dir, out, { fps: 20, scale: VIDEO_SCALE, progress });
-}
+  await renderVideo(dir, out, { fps: 20, scale: VIDEO_SCALE, named, language, progress });
+};
 
 /**
  * A reel that looked something up, with what it looked up said in its last caption, in its own
@@ -178,7 +181,7 @@ export class Reels {
    * @param {object} options
    * @param {import('./store.mjs').DiskStore} options.store   where reels are kept
    * @param {(dir: string, log: Function, onLine: (done: number, of: number, clip?: object) => void) => Promise<void>} [options.record]   records a folder's voices, saying as each line is done
-   * @param {(dir: string, out: string, progress?: (part: number) => void) => Promise<void>} [options.video]   draws a folder's reel as an MP4, saying how much is drawn
+   * @param {(dir: string, out: string, progress?: (part: number) => void, said?: { language: string | null }) => Promise<void>} [options.video]   draws a folder's reel as an MP4, saying how much is drawn (videoWith)
    * @param {boolean} [options.videoAfterVoice]   makes each reel's MP4 as soon as its voice is recorded, not only when it is asked for: the
    *   reel's page shares it as a file (Send it, site/js/sendit.js) and names it for a link's preview (og:video)
    * @param {(raw: object) => Promise<Uint8Array>} [options.picture]   draws a reel's picture for link previews, as a PNG
@@ -197,7 +200,7 @@ export class Reels {
    * @param {(ms: number) => Promise<void>} [options.wait]   resolves after so long: how long a reel waits for its drawings, and for the critic (CRITIC_WAIT)
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = drawVideo, picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, bank = null, drawer = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
+  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, bank = null, drawer = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, log = () => {} }) {
     Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, bank, drawer, matcher, picker, wait, videoAfterVoice, log });
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.queue = [];
@@ -1102,7 +1105,7 @@ export class Reels {
         try {
           const out = join(dir, 'video.mp4');
           try {
-            await this.video(dir, out, onPart);
+            await this.video(dir, out, onPart, { language: status.language ?? null });
           } finally {
             await progress;
           }

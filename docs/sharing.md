@@ -65,6 +65,7 @@ fetches.
 | `--out` | `<name>.mp4` | Where to write the video. |
 | `--fps` | `20` | Frames a second, as the player draws. 30 is a little smoother and bigger. |
 | `--scale` | `4` | How many video pixels each picture pixel becomes: 4 makes 1280 x 1080. |
+| `--no-name` | off | Leaves off the last two seconds, after the reel, which say "Made with Pixel Reel" and "pixelreel.pro" in the reel's language. |
 
 A scene with no up-to-date recording is silent in the video (there is no browser to read it
 aloud), and the command says which ones, so record first with `npm run voices`.

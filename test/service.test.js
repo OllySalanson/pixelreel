@@ -443,13 +443,15 @@ describe('the reels service', () => {
     const asked = [];
     const record = async (dir, log, onLine, options) => { asked.push(options); await fakeRecord(dir); };
     const french = { ...tea, title: 'Le thé', scenes: [{ title: 'La bouilloire', caption: "Faites bouillir l'eau.", picture: { type: 'big', text: 'CHAUFFEZ' } }] };
-    const reels = new Reels({ store: freshStore(), record, video: fakeVideo, languages: ['french', 'spanish'] });
+    const ends = [], video = async (dir, out, progress, options) => { ends.push(options); await fakeVideo(dir, out); };
+    const reels = new Reels({ store: freshStore(), record, video, languages: ['french', 'spanish'] });
     const made = await reels.create(french, { language: 'french' });
     assert.equal(made.language, 'french');
     const plain = await reels.create(tea, { language: 'english' });
     assert.equal(plain.language, undefined, 'English is what a reel is in unless it says otherwise');
     await reels.idle();
     assert.deepEqual(asked.map((options) => options.language), ['french', null], 'the recorder is told which language to read in');
+    assert.deepEqual(ends, [{ language: 'french' }, { language: null }], "and the video which its end is in, as the reel does not say");
     assert.equal((await reels.status(made.id)).language, 'french');
     await assert.rejects(reels.create(french, { language: 'german' }),
       (err) => err instanceof ReelError && err.problems[0] === 'language: Peter reads English, French, Spanish here, not "german". Write the reel in English, and tell the person so.');
