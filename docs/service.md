@@ -1586,7 +1586,8 @@ Where `PIXELREEL_READY=1`, a visitor's own question is kept the same way once it
 made, so the next to type it does not wait (`Saved.later`):
 
 - **Only if nothing in it is anybody's own, said twice.** By rule (`impersonal`): one line of
-  8 to 120 letters, no "I", "my", "we" or "our", no address of a page or a person, no number
+  8 to 120 letters, no "I" or "my", no "we", "us" or "our" but
+  [the everyday one](#the-everyday-we), no address of a page or a person, no number
   of five figures or more and no word of figures and letters (a phone, an account, a
   postcode). And by Claude: the website's writer adds `"general": true` to a reel only when
   neither what it was given nor the reel is about the visitor or any private person
@@ -1625,6 +1626,25 @@ made, so the next to type it does not wait (`Saved.later`):
 
 It is off from a checkout and in `scripts/flow-stand.mjs`, where the same words typed twice
 should be waited for twice (`PIXELREEL_FLOW_ALIKE` turns it on there: see below).
+
+#### The everyday "we"
+
+"Why do we yawn?" is about everybody, "Why did we argue?" about two people. The first is saved
+for others and the second never is. Private ones often look general ("Why do we have mice?"), so
+`service/everyday.mjs` does not look for private words: it lists whole sentences that are true of
+everyone alive, and a question is let through only if all of it, to the last word, is one of them.
+"Why do we sleep?" is; "Why do we sleep in separate beds?" is not. "Why can't we sleep?" is not either,
+though many ask it in general: any doubt means not saved, which only costs a reel made afresh.
+
+This rule is the guard that counts. Asked on 18 Dec 2026, Muse Ember called "Why did we argue?" and "Why do we
+have mice?" general knowledge, as its reels of them were. So add to the lists with care, reading each new
+sentence as a couple, a family or a firm would mean it, and add both kinds to
+`test/everyday.test.js`.
+
+**Tried** on 18 Dec 2026 with questions Muse Ember made up, for about a US cent. Of 720 private ones worded
+to look general, two are let through, both the same words anybody would use and with nothing of the asker in them
+("Why do we get goosebumps?", "Why can't we remember dreams?"). Of the last 200 everyday ones,
+which the lists had not been filled from, 95 are.
 
 ### Which saved reel somebody is given
 
@@ -1687,8 +1707,7 @@ shared with the world. Then 20 local questions chosen to look worldwide were wri
 see a snake, though the first aid for a bite differs between countries. The rules now keep such advice local. They also now
 catch a reel on the seasons that said "summer here, winter down under", and no longer take
 GPS for doctors. The writer called the inside of a plug the same everywhere once, and the rules
-stopped it, as they did when Claude said so too. "Why do we yawn?" and "Why do we have seasons?"
-are never saved at all, as "we" is taken for somebody's own (`impersonal`).
+stopped it, as they did when Claude said so too.
 
 **American spelling**, if it is ever wanted, is a third thing beside place and voice. A shared
 reel is in British spelling, as every English reel is, and nothing here says who is given it by

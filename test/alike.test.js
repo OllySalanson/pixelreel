@@ -16,6 +16,7 @@ describe('the words a question is about', () => {
     assert.deepEqual(wordsOf('What is 2 + 2?'), ['2']);
     assert.deepEqual(wordsOf('How does it work?'), ['work']);
     assert.deepEqual(wordsOf('Why?'), []);
+    assert.deepEqual(wordsOf('Why do we yawn?'), ['yawn'], 'an everyday "we" is no likeness to every other');
     for (const [word, stemmed] of [['bees', 'bee'], ['glasses', 'glass'], ['boxes', 'box'], ['boiled', 'boil'], ['landing', 'land'], ['bus', 'bus'], ['is', 'is'], ['cat’s', 'cat']]) assert.equal(stem(word), stemmed, word);
   });
 });
