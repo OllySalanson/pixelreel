@@ -1,11 +1,11 @@
 // The picture bank as the website shows it: service/shelf.mjs, which reads it for the page, and site/js/bank.js, the page.
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { readPictures } from '../service/bank.mjs';
 import { GROUP_NAME, GROUP_TITLES, groupTitle, readShelf, shelfGroup, shelfIndex } from '../service/shelf.mjs';
 import { sitePage } from '../service/site.mjs';
-import { found, hayOf, nameWords, picturePixels, searchForms } from '../site/js/bank.js';
+import { found, hayOf, nameWords, pictureLabel, picturePixels, searchForms } from '../site/js/bank.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const shelf = readShelf();
@@ -67,6 +67,16 @@ describe('the picture bank\'s page', () => {
     assert.equal(found(hay, searchForms('  ')), true, 'nothing typed finds everything');
     assert.deepEqual(searchForms('berries'), ['berries', 'berry', 'berri', 'berrie']);
     assert.equal(nameWords('honey-jar'), 'Honey jar');
+  });
+
+  it('lets a note (Suggest a change) be about one picture, saying which: its name and its group', () => {
+    // a point anywhere on a card is the card's, so the part chosen is the card (its words are the picture's name, and its
+    // place is in its group's section, #group-<group>), never the drawing alone, which has no words (18 Dec 2026)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /^\.bank-tile > \* \{ pointer-events: none; \}$/m);
+    assert.match(readFileSync(root('site/js/bank.js'), 'utf8'), /section\.id = `group-\$\{group\}`;/);
+    // and the large picture says both, as a screen reader and a note read it
+    assert.equal(pictureLabel('arctic-fox', 'Animals'), 'Arctic fox, in Animals');
   });
 
   it('draws a picture one pixel a letter, in its own colours and then the palette\'s', () => {

@@ -1269,6 +1269,9 @@ html:not([data-scripts]) :is(.bank-find, .bank-loading) { display: none; }   /* 
 .bank-tiles > li { display: flex; }
 .bank-tile { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; width: 100%; padding: 0.6rem 0.25rem 0.5rem; border: 0; background: var(--card-pic); color: #141b2d; text-align: center; cursor: pointer; }
 @media (hover: hover) { .bank-tile:hover { box-shadow: inset 0 0 0 var(--u) #141b2d; } }
+/* a point or a press anywhere on a picture's card is the card's own, so Suggest a change (Message in a Bottle) picks the
+   whole picture, with its name and its group, never the drawing alone, which has no words (18 Dec 2026) */
+.bank-tile > * { pointer-events: none; }
 .bank-pic { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: calc(26 * var(--px)); }
 .bank-group.is-places .bank-pic { height: auto; aspect-ratio: 107 / 61; }
 .bank-px { width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); image-rendering: pixelated; }
