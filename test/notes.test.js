@@ -377,8 +377,8 @@ describe('the box', () => {
     assert.equal(ONE_FILE_SAYS, 'One photo or document for a reel. This one took the place of the first.');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /const second = Boolean\(clipped\);\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
-    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');
-    assert.match(notes, /async function clip\(file, \{ andMake = false \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
+    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(left\.length\) says\.textContent = leftOutSays\(left\);\n {6}else if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');
+    assert.match(notes, /async function clip\(file, \{ andMake = false, left = \[\] \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
 
   it('can make a reel from a link, from a photo or a PDF alone, or from words in the line', () => {
@@ -951,6 +951,40 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(page.parts['mynotes-says'].textContent, 'letter.pdf added.');
       await notes.file(pdf('page-two.pdf'));
       assert.equal(page.parts['mynotes-says'].textContent, ONE_FILE_SAYS);
+    } finally {
+      page.put();
+    }
+  });
+
+  // odd-data hunt F4, 18 Dec 2026: a letter's two pages, photographed as two photos and dropped on the box together, said
+  // "Photo added." and the second page was dropped without a word, so the reel explained half a letter
+  it('says, of photos dropped or pasted together, that only the first went in, naming those that did not', async () => {
+    const { startNotes, leftOutSays } = await import('../site/js/notes.js');
+    assert.equal(leftOutSays(['letter page 2.jpg']), 'One photo or document for a reel. "letter page 2.jpg" was not added.');
+    assert.equal(leftOutSays(['b.jpg', 'c.jpg', 'd.jpg']), 'One photo or document for a reel. The other 3 were not added.');
+    assert.equal(leftOutSays(['']), 'One photo or document for a reel. The other was not added.', 'one with no name');
+    const page = doorHome(), section = { heard: {}, addEventListener(type, fn) { (this.heard[type] ??= []).push(fn); } };
+    page.parts.mynotes.closest = (what) => (what === 'section' ? section : null);
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      const jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
+      const transfer = (files) => ({ files, getData: () => '' });
+      let prevented = 0;
+      const drop = (files) => { for (const fn of section.heard.drop) fn({ dataTransfer: transfer(files), preventDefault() { prevented += 1; } }); };
+      drop([jpg('letter page 1.jpg'), jpg('letter page 2.jpg')]);
+      await new Promise((done) => { setTimeout(done, 0); });
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(prevented, 1);
+      assert.equal(page.parts['mynotes-says'].textContent, leftOutSays(['letter page 2.jpg']));
+      // pasted into the line, the same
+      for (const fn of page.heard['mynotes-box:paste']) fn({ clipboardData: transfer([jpg('one.jpg'), jpg('two.jpg'), jpg('three.jpg')]), preventDefault() {} });
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(page.parts['mynotes-says'].textContent, leftOutSays(['two.jpg', 'three.jpg']));
+      // one alone is said as before
+      drop([jpg('alone.jpg')]);
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(page.parts['mynotes-says'].textContent, ONE_FILE_SAYS, 'one taking the place of one already there');
     } finally {
       page.put();
     }

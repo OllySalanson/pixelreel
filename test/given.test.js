@@ -82,6 +82,9 @@ describe('what someone gives the page', () => {
     const sheet = transfer({ 'text/plain': 'Gas\t£41' }, [file('image.png', 'image/png', PNG)]);
     assert.deepEqual(givenFrom(sheet, { words: true }), { words: 'Gas\t£41' }, 'pasted words win over a picture of the same words');
     assert.deepEqual(givenFrom(transfer({}, [letter]), { words: true }), { file: letter });
+    // a letter's two pages dropped together: the first is given, and the second named as left out (odd-data hunt F4)
+    const second = file('letter page 2.jpg', 'image/jpeg', PNG);
+    assert.deepEqual(givenFrom(transfer({}, [letter, second])), { file: letter, left: ['letter page 2.jpg'] });
   });
 
   it('knows what can be dropped on it', () => {

@@ -297,13 +297,15 @@ const isWriting = (file) => /^text\//.test(file.type) || /\.(txt|text|md|markdow
  * What was dropped or pasted, from the browser's DataTransfer: { file }, { words } or null.
  * A file wins over words (a dragged picture brings both), unless `words` says otherwise: a
  * spreadsheet or a letter copied from its own program brings a picture of itself along with
- * its words, and the words are what was meant. A link wins over the words round it.
+ * its words, and the words are what was meant. A link wins over the words round it. A reel
+ * takes one file: of several, the first is given, and `left` names the rest, to say they did
+ * not go in (two pages of a letter dropped together, odd-data hunt F4, 18 Dec 2026).
  */
 export function givenFrom(transfer, { words: wordsFirst = false } = {}) {
-  const file = transfer?.files?.[0];
+  const [file, ...more] = transfer?.files ?? [];
   const link = (transfer?.getData('text/uri-list') ?? '').split(/\r?\n/).find((line) => line && !line.startsWith('#'));
   const words = (link || transfer?.getData('text/plain') || '').trim();
-  if (file && !(wordsFirst && words)) return { file };
+  if (file && !(wordsFirst && words)) return more.length ? { file, left: more.map((one) => one.name ?? '') } : { file };
   return words ? { words } : null;
 }
 
