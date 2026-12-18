@@ -329,7 +329,9 @@ export class Door {
         const signed = await this.#signIn(emailOf(email), 'google', caller);
         if (signed) { to = back; cookies = [...cookies, signed.cookie]; } else to = '/#signed=many';
       } catch (err) {
-        if (!(err instanceof AccountError)) throw err;
+        // anything else, such as the accounts' database out of reach, is said as Google's own failure is, back on the page: a
+        // browser that came here by Google's link was answered in JSON, a white page with a line of code (outside hunt, 18 Dec 2026)
+        if (!(err instanceof AccountError)) this.log(`door: a Google sign-in could not be finished: ${err.message}`);
       }
       res.writeHead(303, { location: to, 'set-cookie': cookies, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return;

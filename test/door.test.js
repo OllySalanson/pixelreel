@@ -1201,6 +1201,25 @@ describe('a new reel through the front door', () => {
     assert.equal(failed.headers.get('location'), '/#signed=no');
   });
 
+  it('comes back from Google to the box, never a line of code, when the accounts cannot be read', async () => {
+    // outside hunt F3, 18 Dec 2026: Firestore failing, a good sign-in from Google was answered with JSON and a 503
+    const start = await fetch(`${local}/account/google?back=%2Fr%2Fabc`, { redirect: 'manual' });
+    const sent = new URL(start.headers.get('location'));
+    googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'ash@gmail.com', email_verified: true })).toString('base64url')}.y`;
+    db.fail = new Error('Firestore did not answer in 8 s');
+    try {
+      const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { cookie: cookieOf(start, GOOGLE_COOKIE) } });
+      assert.equal(back.status, 303);
+      assert.equal(back.headers.get('location'), '/#signed=no');
+      assert.notEqual(back.headers.get('content-type'), 'application/json');
+      assert.equal(cookieOf(back, GOOGLE_COOKIE), `${GOOGLE_COOKIE}=`, 'the trip is over');
+      assert.equal(cookieOf(back, 'pixelreel_account'), null, 'and nobody is signed in');
+      assert.ok(logged.some((line) => line === 'door: a Google sign-in could not be finished: Firestore did not answer in 8 s'));
+    } finally {
+      db.fail = null;
+    }
+  });
+
   it('reads a visitor\'s own cookie whatever else the browser sends, a stray % in another cookie among them', async () => {
     mails.length = 0;
     const at = { 'x-forwarded-for': '192.0.2.92' };
