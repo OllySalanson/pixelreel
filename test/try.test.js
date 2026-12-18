@@ -90,6 +90,28 @@ describe('what a visitor asks for', () => {
     assert.equal(tidyText('x'.repeat(TEXT_MAX)).length, TEXT_MAX);
   });
 
+  it('tidies what is pasted in time that grows only with its length, and turns away far too much before tidying it', () => {
+    // every other visitor waits while it is tidied: a long run of spaces with no line end after it once took the square of its length (25 s for these)
+    const timed = (tidy, words) => {
+      const start = performance.now();
+      try { tidy(words); } catch (err) { if (!(err instanceof TryError)) throw err; }
+      return performance.now() - start;
+    };
+    for (const words of [' '.repeat(200_000), ' \t'.repeat(100_000), `a${' '.repeat(200_000)}b`]) {
+      const took = timed(tidyText, words);
+      assert.ok(took < 100, `${words.length} letters tidied in ${took.toFixed(0)} ms`);
+    }
+    // a request may carry about 14 MB: far more than any box takes is turned away untouched, saying why
+    const most = 'x'.repeat(MAX_JSON_BODY - 1024);
+    for (const [tidy, given] of [[tidyText, most], [tidyAbout, most], [tidyNotes, [most]], [tidyFirstNotes, [most]], [tidyFirstNotes, Array(NOTES_MAX).fill(most.slice(0, TEXT_MAX))]]) {
+      const took = timed(tidy, given);
+      assert.ok(took < 50, `${tidy.name} turned it away in ${took.toFixed(0)} ms`);
+      assert.throws(() => tidy(given), /too much for one reel|letters at most/, tidy.name);
+    }
+    // what a page sends at its most is tidied as before, spaces at the ends of its lines taken off
+    assert.equal(tidyText('word  \t\r\n'.repeat(TEXT_MAX / 5)), 'word\n'.repeat(TEXT_MAX / 5).trimEnd());
+  });
+
   it('reads no drawing asked for: an effort an old page or button still sends is dropped, never an error', () => {
     // Drawing: Low, Medium or High is gone (16 Dec 2026): every reel is drawn the one way (DRAW in service/drawer.mjs)
     const json = (value) => Buffer.from(JSON.stringify(value));
