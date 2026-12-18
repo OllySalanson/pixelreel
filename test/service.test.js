@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, slipProblems } from '../service/limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, byAccent, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
@@ -1368,7 +1368,7 @@ describe('the service limits', () => {
     assert.equal(limit.hit('a'), 'That is 2 in the last hour from here. Try again in a minute.', 'not "1 minutes" (seen on live, 5 Dec 2026)');
     clock -= 3599000;
     assert.equal(limit.hit('b'), null);
-    assert.equal(limit.hit('c'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.');
+    assert.equal(limit.hit('c'), 'Pixel Reel has made as many reels as it can today. Try again in 24 hours, after midnight UTC.');
     clock += 86400001;
     assert.equal(limit.hit('a'), null, 'a new day, a new hour');
   });
@@ -1420,21 +1420,47 @@ describe('the service limits', () => {
     assert.equal(limit.allowance(), 4);
     assert.equal(limit.full(), false, 'what was made the evening before does not use up the campaign');
     for (let i = 0; i < 4; i++) assert.equal(limit.hit('b'), null);
-    assert.equal(limit.hit('b'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.');
+    assert.equal(limit.hit('b'), 'Pixel Reel has made as many reels as it can today. Try again in 15 hours, after midnight UTC.');
     clock = Date.parse('2026-12-21T08:00:00Z');
     assert.equal(limit.allowance(), 2);
     assert.equal(limit.made(), 0, 'nor the campaign the morning after, though it was in the last 24 hours');
     assert.equal(limit.hit('c'), null);
     assert.equal(limit.hit('c'), null);
     assert.equal(limit.full(), true);
-    // with no campaign, every day is the same as it always was: the last 24 hours
+    // with no campaign, every day is the same: the calendar day in UTC
     const plain = new RateLimit({ perHour: 1000, perDay: 2, now: () => clock });
     plain.hit('a');
     plain.hit('a');
-    clock += 23 * 3600000;
+    clock = Date.parse('2026-12-21T23:59:59Z');
     assert.equal(plain.full(), true);
-    clock += 3600001;
+    clock = Date.parse('2026-12-22T00:00:00Z');
     assert.equal(plain.full(), false);
+  });
+
+  it('counts the day\'s reels and searches by the calendar day in UTC, so a day filled late opens again at midnight', () => {
+    // filled at 23:58 UTC, the day stayed shut until 23:58 the next, saying "for today" all day (time hunt, 18 Dec 2026)
+    let clock = Date.parse('2026-12-18T23:58:00Z');
+    const limit = new RateLimit({ perHour: 1000, perDay: 6, now: () => clock });
+    for (let i = 0; i < 6; i++) assert.equal(limit.hit(`203.0.113.${i}`), null);
+    assert.equal(limit.full(), true);
+    assert.equal(limit.check('203.0.113.9'), 'Pixel Reel has made as many reels as it can today. Try again in 2 minutes, after midnight UTC.');
+    clock = Date.parse('2026-12-19T00:01:00Z');
+    assert.equal(limit.full(), false, 'a new day at midnight');
+    assert.equal(limit.made(), 0);
+    clock = Date.parse('2026-12-19T22:30:00Z');
+    assert.equal(limit.check('203.0.113.9'), null);
+    // the web searches the same: 100 used at 23:30 leave all 100 at 00:30
+    clock = Date.parse('2026-12-18T23:30:00Z');
+    const searches = new SearchAllowance({ perDay: 100, now: () => clock });
+    searches.spent(searches.take(100), 100);
+    assert.equal(searches.left(), 0);
+    clock = Date.parse('2026-12-19T00:30:00Z');
+    assert.equal(searches.left(), 100);
+    clock = Date.parse('2026-12-19T23:29:00Z');
+    assert.equal(searches.left(), 100);
+    // and Claude's connector is told when, by the hour, as a chat knows nothing of the visitor's clock
+    assert.equal(dayFullSays(Date.parse('2026-12-19T23:00:00Z')), 'Pixel Reel has made as many reels as it can today. Try again in an hour, after midnight UTC.');
+    assert.equal(dayFullSays(Date.parse('2026-12-19T23:59:30Z')), 'Pixel Reel has made as many reels as it can today. Try again in a minute, after midnight UTC.');
   });
 
   it('checks without counting, so only what is made is counted', () => {

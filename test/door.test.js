@@ -21,7 +21,7 @@ import { createService } from '../service/server.mjs';
 import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, throughDoor } from '../site/js/door.js';
-import { BUSY_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, dayEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -768,7 +768,7 @@ describe('a new reel through the front door', () => {
     for (let i = 0; i < 4; i++) said.push((await ask({ ...at, cookie: account, 'x-reel-check': token() })).status);
     assert.deepEqual(said, [200, 200, 200, 429]);
     const full = await ask({ ...at, cookie: account, 'x-reel-check': token() });
-    assert.deepEqual(await full.json(), { error: ACCOUNT_FULL_SAYS.day, full: true, account: true });
+    assert.deepEqual(await full.json(), { error: ACCOUNT_FULL_SAYS.day, full: true, account: true, back: dayEnds(Date.now()) }, 'with when they come back, as a full day says');
     assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).left, 0);
     await written();
   });

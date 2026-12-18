@@ -18,7 +18,7 @@ import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
-import { BUSY_SAYS, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
 
@@ -203,7 +203,7 @@ export class Door {
       const allowance = account ? this.allowanceOf(account) : null;
       if (account && allowance) {
         const taken = await this.accounts.take(account.id, allowance).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
-        if (taken === false) return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true });
+        if (taken === false) return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, ...(allowance.period === 'day' ? { back: dayEnds(this.now()) } : {}) });
         if (taken) admitted.taken = allowance; else account = null;
       }
       if (account) {
@@ -224,7 +224,7 @@ export class Door {
         if (held.refused) {
           this.release(admitted);
           if (held.refused === 'pot') return refuse(401, { error: SIGN_UP_SAYS.one, signup: true });
-          if (held.refused === 'stop') return refuse(503, { error: FULL_SAYS, full: true });
+          if (held.refused === 'stop') return refuse(503, { error: FULL_SAYS, full: true, back: dayEnds(this.now()) });
           if (held.refused === 'busy') return refuse(503, { error: BUSY_SAYS });
           return refuse(503, { error: PAUSED_SAYS, full: true, paused: true });
         }

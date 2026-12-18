@@ -4,6 +4,7 @@
 import { isIP } from 'node:net';
 import { clockTime, countWords, GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { allowed, counterOf, DAY, dayStart, HOUR, memoryCounter } from './tally.mjs';
+import { dayEnds } from '../site/js/given.js';
 
 export const LIMITS = {
   scenes: 12,          // a reel explains one thing; more scenes means two reels
@@ -145,8 +146,8 @@ export function campaignDays(days, perDay) {
 
 /**
  * How many web searches the website's writer may make, everyone together, in a day: each is
- * paid for (about a cent), whoever asked. Counted as RateLimit counts a day, over the last 24
- * hours. A reel takes() what it may use before it asks Claude, so that reels written at once
+ * paid for (about a cent), whoever asked. Counted as RateLimit counts a day, the calendar day
+ * in UTC (dayStart). A reel takes() what it may use before it asks Claude, so that reels written at once
  * can never use more between them than is left, and spent() says how many it used, giving
  * back the rest. Counted in `counter` (a Tally's, tally.mjs, which outlasts a restart), or in
  * memory; what reels still being written hold is in memory, as they are.
@@ -160,7 +161,7 @@ export class SearchAllowance {
 
   /** How many searches are left today, for reels not yet begun. */
   left() {
-    return Math.max(0, allowed(this.perDay, this.used) - this.used.since(this.now() - DAY) - this.held);
+    return Math.max(0, allowed(this.perDay, this.used) - this.used.since(dayStart(this.now()) - 1) - this.held);
   }
 
   /** Holds up to `most` searches for one reel: how many it may make, which may be none. */
@@ -225,6 +226,16 @@ export class Pause {
 }
 
 /**
+ * What Claude's connector is told when the day's reels are all made, at `at`: when they come back, in hours from now, as
+ * a chat knows nothing of the visitor's clock, and the UTC midnight that is (dayEnds in site/js/given.js).
+ */
+export function dayFullSays(at) {
+  const minutes = Math.max(1, Math.ceil((dayEnds(at) - at) / 60_000));
+  const wait = minutes < 60 ? (minutes === 1 ? 'a minute' : `${minutes} minutes`) : Math.round(minutes / 60) === 1 ? 'an hour' : `${Math.round(minutes / 60)} hours`;
+  return `Pixel Reel has made as many reels as it can today. Try again in ${wait}, after midnight UTC.`;
+}
+
+/**
  * Counts what each caller does in a sliding hour, and what everyone does in a day. check()
  * says why not, or null; count() counts one; hit() does both; undo() takes the last one
  * back; full() says whether the day's are all made. Callers in `shared.ranges` (many people
@@ -258,11 +269,16 @@ export class RateLimit {
     return allowed(this.campaign?.on(at) ? this.campaign.perDay : this.perDay, this.days);
   }
 
-  /** How many have been made in the day it is at `at`: in the last 24 hours, on days of the same kind. */
+  /**
+   * How many have been made in the day it is at `at`: the calendar day in UTC (dayStart), never the last 24 hours, which
+   * kept a day filled in the evening shut all the next day (time hunt, 18 Dec 2026); and only on days of the same kind, so
+   * that a campaign and the days either side of it never count against each other, whatever a day is counted as.
+   */
   made(at = this.now()) {
-    if (!this.campaign) return this.days.since(at - DAY);
+    const today = this.days.times(dayStart(at) - 1);
+    if (!this.campaign) return today.length;
     const raised = this.campaign.on(at);
-    return this.days.times(at - DAY).filter((t) => this.campaign.on(t) === raised).length;
+    return today.filter((t) => this.campaign.on(t) === raised).length;
   }
 
   /** True if everyone together has made as many as they may today. */
@@ -280,7 +296,7 @@ export class RateLimit {
       return together ? `People using Claude have made ${most} in the last hour between them, which is as many as Pixel Reel can make. ${wait}`
         : `That is ${most} in the last hour from here. ${wait}`;
     }
-    if (daily && this.full()) return 'Pixel Reel has made as many reels as it can today. Try again tomorrow.';
+    if (daily && this.full()) return dayFullSays(at);
     return null;
   }
 

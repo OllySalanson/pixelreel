@@ -1207,9 +1207,14 @@ cards where pictures were missing.
 day's number may be raised: `PIXELREEL_CAMPAIGN_DAYS` says which days and
 `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` how many on each ([deploy.md](deploy.md#campaign-days) has the command).
 Nothing changes until both are set. Days are UTC days, as the day book's (one hour off UK
-time in summer). The day is counted as it always was, over the last 24 hours, but what was
-made on a campaign day never counts against a day that is not one, nor the other way about:
-the morning after an advert has its usual 30, not what is left of the campaign's. Set
+time in summer). Every day's count is the calendar day in UTC, never the last 24 hours
+(18 Dec 2026: a day filled at 23:58 stayed shut until 23:58 the next), and what was made on a
+campaign day never counts against a day that is not one, nor the other way about: the morning
+after an advert has its usual 30, not what is left of the campaign's. A full day's answer
+carries `back`, the next midnight UTC (`dayEnds` in `site/js/given.js`), which the box says on the
+visitor's own clock ("That is all the new reels for today. More from 4 pm.", `backSays`), and
+Claude's connector is told in hours ("Try again in 3 hours, after midnight UTC."). `dayEnds`
+and `dayStart` (`service/tally.mjs`) are the one switch to count the visitor's own day instead. Set
 wrongly, the service says so in its log at start ("no campaign days: ...") and every day
 keeps the usual number; set rightly, its start line says the campaign's number and days.
 The critic, the look and the picker have their own day's limits (`PIXELREEL_CRITIC_PER_DAY`,
@@ -1335,7 +1340,7 @@ added on 12 December 2026, after a question about today's football scores.
   page says a few words may go to that company.
 - **How many.** At most two searches a reel (`SEARCHES_PER_REEL`), and 100 a day for everyone
   together (`PIXELREEL_SEARCHES_PER_DAY`, another writer's counted in; `SearchAllowance` in `service/limits.mjs`, over the
-  last 24 hours as the reels' own day is, and forgotten at a restart, as that is). A reel holds
+  calendar day in UTC as the reels' own day is, and kept across a restart, as that is). A reel holds
   the searches it may make while it is written, so reels written at once cannot use more than
   are left, and gives back those it did not make; one that searched and then came to nothing
   still counts them, as each was paid for. Past the day's, reels are still made, without

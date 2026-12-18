@@ -5,7 +5,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
-import { DayCap, RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { DayCap, dayFullSays, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { DAY, dayStart, HOUR, Tally, UNSURE_SHARE } from '../service/tally.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
@@ -67,7 +67,7 @@ describe('counts that outlast the service', () => {
     assert.equal(again.made(), 2, 'the day\'s two reels, not nought');
     assert.match(again.check('203.0.113.7'), /^That is 2 in the last hour from here\. Try again in 50 minutes\./, 'and the visitor\'s hour');
     assert.equal(again.hit('198.51.100.4'), null);
-    assert.equal(again.hit('198.51.100.5'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.', 'the day\'s three, across the restart');
+    assert.equal(again.hit('198.51.100.5'), dayFullSays(now.at), 'the day\'s three, across the restart');
     assert.equal(new SearchAllowance({ perDay: 5, counter: second.tally.counter('searches', DAY), now: () => now.at }).left(), 3);
     const looks = new DayCap({ perDay: 2, counter: second.tally.counter('critic', DAY), now: () => now.at });
     assert.ok(looks.take());
@@ -171,7 +171,7 @@ describe('counts that outlast the service', () => {
     assert.equal(tries.allowance(), Math.ceil(20 * UNSURE_SHARE));
     assert.equal(searches.left(), 25);
     for (let i = 0; i < 5; i++) assert.equal(tries.hit(`w${i}`), null, 'not every reel stopped');
-    assert.equal(tries.hit('w5'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.', 'but no more than a quarter');
+    assert.equal(tries.hit('w5'), dayFullSays(now.at), 'but no more than a quarter');
     store.fail = null;
     await new Promise((ok) => setTimeout(ok, 40));   // read again
     assert.equal(tally.sure, true);

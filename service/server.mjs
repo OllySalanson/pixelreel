@@ -9,7 +9,7 @@ import { ReelError } from '../src/reel.js';
 import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
-import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { HOLD, websiteHold } from './money.mjs';
@@ -399,7 +399,8 @@ async function handleTry(req, res, context) {
     // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
     // words, the visitor's used-up hour (`hour`) as the limit says it
     const day = !limits.tries.check(counted, { daily: false });   // the visitor's hour is not used up, so it is the day's
-    sendJson(res, 429, day ? { error: FULL_SAYS, full: true } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
+    // a full day says when new reels come back (`back`, dayEnds), which the page says on the visitor's own clock (refusalSays)
+    sendJson(res, 429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;
   }
   // Let in, past the robot check and with their hour allowing it: none kept for its words, one may be for a question that

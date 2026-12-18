@@ -16,7 +16,7 @@ import { MARKS, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import * as site from '../service/site.mjs';
-import { FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+import { dayEnds, FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { TryError } from '../service/try.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createWriter } from '../service/writer.mjs';
@@ -331,7 +331,8 @@ describe('the things to try, kept ready', () => {
     // now anything to be written is turned away in one line, which the box shows with the ones that are ready (notes.js)
     const refused = await tryWith(local, { notes: ['Why is the sky blue?'] });
     assert.equal(refused.status, 429);
-    assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true });
+    // with when new reels come back, the next midnight UTC, which the page says on the visitor's own clock (refusalSays)
+    assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: dayEnds(Date.now()) });
     // and those still play
     const ready = await tryWith(local, { notes: [TRY_MORE[0]] });
     assert.equal(ready.status, 200);

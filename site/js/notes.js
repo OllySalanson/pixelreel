@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, base64Of, BOX_ASKS, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, refusalSays, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
@@ -248,8 +248,11 @@ export const HOUR_HREF = '/#hour';
 /** The way to the reels that are ready for why no reel could be made: no reel just now (`paused`), the visitor's `hour`, or the day's. */
 export const readyHref = ({ paused = false, hour = false } = {}) => (paused ? PAUSED_HREF : hour ? HOUR_HREF : READY_HREF);
 
-/** What the home page's box says as it offers the reels that are ready, for each way to them (startMaking). */
-const READY_SAYS = { '#ready': FULL_SAYS, '#paused': PAUSED_SAYS, '#hour': HOUR_SAYS };
+/**
+ * What the home page's box says as it offers the reels that are ready, for each way to them (startMaking): a full day
+ * with when new reels come back on this device's clock (backSays), as the page sent here said it.
+ */
+const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), { now })}`, '#paused': () => PAUSED_SAYS, '#hour': () => HOUR_SAYS };
 
 /** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady). */
 export const READY_LINK = 'Watch one that is ready';
@@ -842,7 +845,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify(asked) }), { check, kept: Boolean(picked()) });
-      if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, signUp: answer.signup === true });
+      if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, signUp: answer.signup === true });
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
@@ -1159,7 +1162,7 @@ export function startMaking() {
   notes.ready();
   // sent here for the reels that are ready (readyHref), from a page that has none, as the day's are all made, as the
   // visitor's hour is used up, or as no reel can be made just now
-  if (Object.hasOwn(READY_SAYS, location.hash)) notes.offer(READY_SAYS[location.hash], { paused: location.hash === PAUSED_HREF.slice(1), hour: location.hash === HOUR_HREF.slice(1) });
+  if (Object.hasOwn(READY_SAYS, location.hash)) notes.offer(READY_SAYS[location.hash](Date.now()), { paused: location.hash === PAUSED_HREF.slice(1), hour: location.hash === HOUR_HREF.slice(1) });
   // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
   // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to
   // its place alone, the theatre stayed open over it, and the keyboard was wherever it had been

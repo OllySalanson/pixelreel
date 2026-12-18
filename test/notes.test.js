@@ -138,15 +138,16 @@ describe('the box', () => {
     // { error: PAUSED_SAYS, full: true, paused: true }): the remakes under a reel take it as the box does
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     // (and `signup`, where the front door asks somebody to make a free account first: door.mjs)
-    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(answer\.error \|\| '[^']+'\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
+    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
     assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else remakeSays\.textContent = /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(!trying\) \{\n\s+sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour \}\)\);/);
     assert.match(notes, /\{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, signUp: answer\.signup === true \}/);
     assert.match(notes, /if \(err\.full\) offerReady\(err\.message, err\);/);
     // and the home page's box, come to by any of the ways, says the line that fits
-    assert.match(notes, /const READY_SAYS = \{ '#ready': FULL_SAYS, '#paused': PAUSED_SAYS, '#hour': HOUR_SAYS \};/);
-    assert.match(notes, /if \(Object\.hasOwn\(READY_SAYS, location\.hash\)\) notes\.offer\(READY_SAYS\[location\.hash\], \{ paused: location\.hash === PAUSED_HREF\.slice\(1\), hour: location\.hash === HOUR_HREF\.slice\(1\) \}\);/);
+    // (a full day with when new reels come back on this device's clock: backSays)
+    assert.match(notes, /const READY_SAYS = \{ '#ready': \(now\) => `\$\{FULL_SAYS\} \$\{backSays\(dayEnds\(now\), \{ now \}\)\}`, '#paused': \(\) => PAUSED_SAYS, '#hour': \(\) => HOUR_SAYS \};/);
+    assert.match(notes, /if \(Object\.hasOwn\(READY_SAYS, location\.hash\)\) notes\.offer\(READY_SAYS\[location\.hash\]\(Date\.now\(\)\), \{ paused: location\.hash === PAUSED_HREF\.slice\(1\), hour: location\.hash === HOUR_HREF\.slice\(1\) \}\);/);
   });
 
   it('sends a visitor whose hour is used up to the reels that are ready with the hour\'s words, not the full day\'s', () => {
