@@ -47,6 +47,7 @@
 import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
+import { everyday } from './everyday.mjs';
 import { markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { BusyError, languageName, READING, readerOf } from './reels.mjs';
@@ -70,15 +71,17 @@ export const keyOf = (question, place = UK) => hex(place === UK ? tidy(question)
 export const printOf = (...parts) => hex(JSON.stringify(parts)).slice(0, 16);
 
 /**
- * True if a typed question says nothing of whoever asks it, by rule: short, one line, no "I",
- * "my", "we" or "our", no address of a page or of a person, and no number that could be a
- * phone, an account or a postcode (five figures or more, or figures and letters in one word).
+ * True if a typed question says nothing of whoever asks it, by rule: short, one line, no "I"
+ * or "my", no "we", "us" or "our" but the everyday one that means everybody ("Why do we yawn?":
+ * everyday.mjs), no address of a page or of a person, and no number that could be a phone, an
+ * account or a postcode (five figures or more, or figures and letters in one word).
  * It errs towards false: a question it is wrong about is only made afresh, as it would have been.
  */
 export function impersonal(question) {
   const words = tidy(question);
   if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;
-  if (/(^|[^\p{L}\p{N}])(i|i'm|i’m|i've|i’ve|i'd|i’d|i'll|i’ll|me|my|mine|myself|we|we're|we’re|we've|we’ve|us|our|ours|ourselves)(?![\p{L}\p{N}])/u.test(words)) return false;
+  if (/(^|[^\p{L}\p{N}])(i|i'm|i’m|i've|i’ve|i'd|i’d|i'll|i’ll|me|my|mine|myself)(?![\p{L}\p{N}])/u.test(words)) return false;
+  if (/(^|[^\p{L}\p{N}])(we|us|our|ours|ourselves|let['’]?s)(?![\p{L}\p{N}])/u.test(words) && !everyday(words)) return false;
   if (/@|:\/\/|www\.|\p{L}\.\p{L}/u.test(words)) return false;
   if (/\d{5,}|\d[\s-]\d|\p{L}\d|\d\p{L}/u.test(words)) return false;
   return true;

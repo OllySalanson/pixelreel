@@ -23,7 +23,7 @@ import Anthropic from '@anthropic-ai/sdk';
 const STOP = new Set(`a an the and or but nor so yet if then than as of to in on at by for from with about into onto upon over under
   is are was were be been being am do does did doing done have has had having can could will would should shall may might must
   how why what whats when where which who whom whose that this these those there here it its itself they them their he she his her
-  him you your yours one ones some any all each every no not very much many more most such just also really actually ever even
+  him you your yours we us our ours ourselves one ones some any all each every no not very much many more most such just also really actually ever even
   get gets got getting make makes made making happen happens happened cause causes caused explain tell show describe please
   mean means meaning like kind sort way ways thing things something anything lot lots well good use used`.split(/\s+/));
 

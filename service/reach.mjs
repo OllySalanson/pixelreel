@@ -55,7 +55,7 @@ const BY_COUNTRY = word(String.raw`
   medicines?|medications?|tablets?|painkillers?|paracetamol|acetaminophen|ibuprofen|antibiotics?|doses?|dosage|diets?|calories|safe to
   post office|postage|stamps?|parcels?|postcodes?|zip codes?|drive on|side of the road|motorways?|highways?|roundabouts?|petrol|train tickets?|plugs?|plug sockets?|sockets?|voltage|mains|broadband
   president|prime minister|mps?|senators?|the (king|queen)|royal family|minister|political part(y|ies)|army|national service|flag|anthem
-  mother['’]?s['’]? day|father['’]?s['’]? day|thanksgiving|clocks (go|change)|daylight saving|in (january|february|march|april|may|june|july|august|september|october|november|december)|(to|you|i|we) (plant|sow|prune|grow)|gardens?|gardening|weather|climate
+  mother['’]?s['’]? day|father['’]?s['’]? day|thanksgiving|clocks (go|change)|(change|put) the clocks|daylight saving|in (january|february|march|april|may|june|july|august|september|october|november|december)|(to|you|i|we) (plant|sow|prune|grow)|gardens?|gardening|weather|climate
   tips?|tipping|rude|polite|manners|etiquette|normal|usual|usually|typical\w*|average|most popular|most common|traditions?|traditional|customary|football|pudding|chips|public school|(shoe|dress|clothes|clothing|bra|ring|paper|bed) sizes?|tap water
   here|this country|nearby|locally|local|abroad|jobs?`);
 
