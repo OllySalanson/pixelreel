@@ -1,0 +1,81 @@
+// What becomes of a saved reel (saved.mjs) when the reel maker has changed since it was made. Left alone, unless
+// something here says otherwise: a change to the reel maker never throws the saved reels away (18 Dec 2026). Before
+// that every typed question's went at the first start after any change, and the popular ones were paid for again.
+//
+// A change that should touch the reels saved before it says so in MARKS, below, and nowhere else:
+//
+//   nothing                they are left alone, and handed out as they are: what nearly every change wants
+//   { mark: 'better' }     they play, but the maker can now do better: each is handed out as it is, at once, and the
+//                          first time it is asked for a better one is made behind it (Saved.improve)
+//   { mark: 'faulty' }     nobody should be given one again: each is deleted at the next start
+//
+// Besides the marks, with nobody saying so: a reel too thin by `weakness` is made better the same way; one whose question
+// may no longer be shared by the rules in saved.mjs is faulty; and one that no longer plays (wontPlay) is never handed out,
+// and the next reel written for its question takes its place.
+import { reelFromData } from '../src/format.js';
+import { clipLookup, ReelError } from '../src/reel.js';
+import { countWords } from '../src/timing.js';
+
+/**
+ * The saved reels a change wants made better or deleted, each a mark: { mark, before, why } and, where it is not for
+ * every reel made before then, which:
+ *
+ *   mark     'better' or 'faulty', as above
+ *   before   only reels made before this time (an ISO time, such as '2026-12-20T18:00:00Z'): when the change went live. Always
+ *            given, or a reel made since, with the fault put right, would be marked as well
+ *   why      a few plain words, for the log
+ *   keys     only these: what a saved reel's folder is called under saved/ in the store (keyOf in saved.mjs gives it
+ *            for a question and a place). This names reels by hand
+ *   when     only those this says true of: (reel, entry) => boolean, the reel.json and the entry.json saved with it
+ *
+ * A mark may go once every start since has had nothing left to do for it.
+ */
+export const MARKS = [];
+
+/** The first of `marks` that is `mark` and for saved `entry`. One with a `when` needs the `reel`: without it, such a mark is not for it yet. */
+export const markFor = (marks, mark, entry, reel = null) => marks.find((one) => one.mark === mark
+  && Date.parse(entry.made) < Date.parse(one.before)
+  && (!one.keys || one.keys.includes(entry.key))
+  && (!one.when || (reel !== null && one.when(reel, entry)))) ?? null;
+
+/** True if any of `marks` that is `mark` can only be settled for `entry` by its reel: whether to read it. */
+export const needsReel = (marks, mark, entry) => marks.some((one) => one.when && markFor([{ ...one, when: null }], mark, entry));
+
+/** The least the writer's guide asks of a reel (formatGuide in mcp.mjs: 5 to 7 scenes, 12 to 25 words said in each). */
+export const LEAST = { scenes: 5, words: 60 };
+/** Words that ask for a length: the reel of a question that did is as short as it was asked to be. */
+const LENGTH = /\b(?:seconds?|secs?|minutes?|mins?|scenes?|sentences?|words?|lines?|short|shorter|brief|briefly|quick|quickly|summary|nutshell)\b/i;
+
+/**
+ * What `reel` (reel.json) lacks by what the reel maker asks of one now, for what was asked (`source`, as the writer is
+ * given it: sourceOf in try.mjs): a list of reasons, empty where it will do. Whatever the maker checks a new reel's depth
+ * with belongs here, so that a saved one is held to the same.
+ */
+export function weakness(reel, source) {
+  if ((source.notes ?? []).some((note) => LENGTH.test(note))) return [];
+  const scenes = Array.isArray(reel?.scenes) ? reel.scenes : [], words = scenes.reduce((sum, scene) => sum + countWords(scene.say ?? scene.caption ?? ''), 0);
+  return [
+    ...(scenes.length < LEAST.scenes ? [`${scenes.length} scenes, fewer than ${LEAST.scenes}`] : []),
+    ...(words < LEAST.words ? [`${words} words said, fewer than ${LEAST.words}`] : [])
+  ];
+}
+
+/**
+ * Why saved `reel` (reel.json), with its recordings' `manifest` and the `names` of the files saved with it, can no longer
+ * be handed out, in a few words for the log, or null if it plays as it did: the player must still take it, with a
+ * recording of every line, and nothing in it from another website. Its length is not looked at: a limit brought down
+ * since is for new reels.
+ */
+export function wontPlay(reel, manifest, names) {
+  if (!reel || !manifest) return 'part of it is missing';
+  let scenes;
+  try {
+    ({ scenes } = reelFromData(reel));
+  } catch (err) {
+    if (!(err instanceof ReelError)) throw err;
+    return `the player no longer takes it (${err.problems.length} ${err.problems.length === 1 ? 'problem' : 'problems'})`;
+  }
+  if (Object.keys(reel.images ?? {}).length) return 'it has pictures from another website';
+  const clipFor = clipLookup(manifest), unread = scenes.filter((scene) => !names.includes(`audio/${clipFor(scene)?.url}`)).length;
+  return unread ? `${unread} of its ${scenes.length} scenes ${unread === 1 ? 'has' : 'have'} no recording` : null;
+}

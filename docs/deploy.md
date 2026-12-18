@@ -129,7 +129,9 @@ wrong:
    maker the ones kept before play on, out of date, which is never a failure, until
    `npm run ready -- make` makes them again on a Claude Code login
    ([service.md](service.md#things-to-try-kept-ready)). Run it then, from a checkout of the
-   commit deployed.
+   commit deployed. The reels saved for questions people typed are never deleted by a deploy
+   unless the change marks them faulty
+   ([service.md](service.md#when-the-reel-maker-changes)).
 
 It ends with `DEPLOYED <commit> (<revision>)`, or says what needs a look. The live check can be
 run on its own at any time: `npm run live-check -- --commit <sha>` (`--commit none` skips the

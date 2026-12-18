@@ -180,7 +180,7 @@ log(`awake: ${cutShort(resumed)}, ${((performance.now() - answering) / 1000).toF
 // never makes them itself, as each would be paid for with the website's Claude key: they are made on a Claude Code login
 // with `npm run ready -- make` (scripts/ready.mjs), and a kept one is handed out wherever there is one. At each start, where
 // they are kept (PIXELREEL_READY=1, which the image has), the log says which were made by the reel maker as it was, and
-// typed questions' reels made by it are cleared away (Saved.review).
+// saved reels that are faulty are taken away, and no others (Saved.review, older.mjs).
 if (writer && process.env.PIXELREEL_READY === '1') server.review();
 
 const stop = () => {

@@ -4,11 +4,14 @@ import { writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { reelFromData } from '../src/format.js';
+import { createKit } from '../src/kit.js';
 import { STAND_IN, plainCards } from '../service/bank.mjs';
 import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
 import { KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { NARRATORS, readerOf, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { MARKS, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import * as site from '../service/site.mjs';
@@ -16,6 +19,7 @@ import { FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { TryError } from '../service/try.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createWriter } from '../service/writer.mjs';
+import { fakeContext } from './fake-canvas.js';
 import { EIGHT as THINGS_TO_TRY, TRY_MORE, TRY_ONE } from './ready-fakes.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -590,7 +594,7 @@ describe('the live service and the things to try', () => {
     const main = readFileSync(root('service/main.mjs'), 'utf8');
     assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) server\.review\(\);\n/);
     assert.doesNotMatch(main, /prebuild|make: true/);
-    assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /\n {2}context\.saved = writer \? keptReady\(\{ reels, writer, log, \.\.\.kept, make: false \}\) : null;\n/);
+    assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /\n {2}context\.saved = writer \? keptReady\(\{ reels, writer, log, again: [^\n]*, \.\.\.kept, make: false \}\) : null;\n/);
     assert.match(readFileSync(root('Dockerfile'), 'utf8'), /\nENV PIXELREEL_READY=1\n/);
   });
 
@@ -711,7 +715,7 @@ describe('a question somebody typed', () => {
     assert.deepEqual(await store.folders('saved'), []);
   });
 
-  it('is kept however long ago it was made, until the reel maker changes', async () => {
+  it('is kept however long ago it was made, and whatever the reel maker is now', async () => {
     const clock = { now: Date.UTC(2026, 11, 11) };
     const { store, asked, server } = service('typed-days', { kept: { typed: true, now: () => clock.now }, general: () => true });
     const local = await listening(server);
@@ -725,12 +729,13 @@ describe('a question somebody typed', () => {
     assert.equal(asked.length, 1, 'and more than a year on: it no longer goes after 30 days');
     assert.equal(await server.saved.sweep(), 0, 'nor does a start clear it');
 
-    // another reel maker gives none of them out, and clears them away when it starts; a thing to try stays until its new one is made
+    // another reel maker takes none of them away when it starts, and gives them all out as they are
     await server.saved.keep(TRY_ONE[0], (await ask()).id, { example: true });
+    const before = (await store.list('saved')).sort();
     const changed = new Saved({ reels: server.saved.reels, print: 'another', typed: true, now: () => clock.now });
-    assert.equal(await changed.sweep(), 1);
-    assert.deepEqual((await store.folders('saved')).filter((name) => name !== 'made'), [keyOf(TRY_ONE[0])]);
-    assert.equal(await changed.give('Why is the sky blue?'), null);
+    assert.equal(await changed.sweep(), 0);
+    assert.deepEqual((await store.list('saved')).sort(), before.filter((key) => !key.startsWith('saved/made/') || key.includes(new Date(clock.now).toISOString().slice(0, 10))));
+    assert.equal((await changed.give('Why is the sky blue?', { place: 'GB' })).state, 'ready');
     assert.ok(await changed.give(TRY_ONE[0]));
   });
 
@@ -846,7 +851,7 @@ describe('a question that means the same as one kept', () => {
     assert.equal(JSON.parse(await store.get(`daybook/${day()}/${made.id}.json`)).kept, undefined);
   });
 
-  it('is not given one made by the reel maker as it was, and finds the kept ones after a restart', async () => {
+  it('is given one made by the reel maker as it was, and finds the kept ones after a restart', async () => {
     const clock = { now: Date.UTC(2026, 11, 13) };
     const { judge, asked: checked } = judgeOf();
     const { asked, server } = service('alike-kept', { kept: { typed: true, judge, now: () => clock.now }, general: () => true });
@@ -869,10 +874,31 @@ describe('a question that means the same as one kept', () => {
     clock.now += 400 * DAY;
     assert.ok(await new Saved({ reels: server.saved.reels, print: server.saved.print, typed: true, judge, now: () => clock.now }).give(erupts, { place: 'GB' }), 'more than a year on, still given: nothing goes after 30 days');
     const changed = new Saved({ reels: server.saved.reels, print: 'another', typed: true, judge, now: () => clock.now });
-    assert.equal(await changed.give(erupts), null, 'made by the reel maker as it was, nothing is given');
-    assert.equal(await changed.sweep(), 2);
-    assert.equal(changed.index.size, 0, 'and what is swept goes from the index');
+    assert.ok(await changed.give(erupts, { place: 'GB' }), 'one made by the reel maker as it was is given too');
+    assert.equal(await changed.sweep(), 0);
+    assert.equal(changed.index.size, 2);
   });
+
+  it('does not wait long for thousands of kept questions to be read after a start', async () => {
+    const { judge } = judgeOf();
+    const { server } = service('alike-slow', { kept: { typed: true, judge }, general: () => true });
+    const local = await listening(server);
+    const [kept, typed] = PAIRS.same[1];
+    await tryWith(local, { notes: [kept] });
+    await server.kept();
+    const waits = [];
+    const started = new Saved({ reels: server.saved.reels, print: 'p', typed: true, judge, wait: async (ms) => { waits.push(ms); } });
+    const read = started.entryAt.bind(started);
+    let open;
+    const slow = new Promise((ok) => { open = ok; });
+    started.entryAt = async (key) => { if (waits.length < 2) await slow; return read(key); };
+    started.keptFor = async () => null;   // none is kept for its own words
+    assert.equal(await started.give(typed, { place: 'GB' }), null, 'written afresh, as none has been read yet');
+    open();
+    await started.indexed();
+    assert.ok(await started.give(typed, { place: 'GB' }), 'and matched once they are');
+  });
+
   it('is only matched to one kept for the same place', async () => {
     const { judge, asked: checked } = judgeOf();
     const { asked, server } = service('alike-places', { kept: { typed: true, judge }, general: () => true });
@@ -1071,5 +1097,209 @@ describe('a kept reel in another voice', () => {
     assert.equal((await make({ next: wren.id, notes: ['and then what'] })).narrator, 'wren');
     assert.equal((await make({ next: wren.id, notes: ['and then what'], narrator: 'imogen' })).narrator, 'imogen');
     assert.equal(NARRATORS.hugh.voice, 'hugh_32');
+  });
+});
+
+describe('a saved reel, once the reel maker has changed', () => {
+  const question = 'Why is the sky blue?', words = 'the light of the sun is made of every colour there is'.split(' ');
+  /** A reel of `scenes` scenes that says enough of each: weak with fewer than the guide asks for (LEAST in older.mjs). */
+  const deep = (scenes = 6) => ({ ...reelOf(question), title: `Sky in ${scenes}`, general: true, scenes: Array.from({ length: scenes }, (_, i) => ({ title: `Part ${i + 1}`, caption: 'So it is.', say: `${i + 1}: ${words.join(' ')}`, picture: { type: 'big', text: 'BLUE' } })) });
+
+  /** A question's reel of `first`, kept by one reel maker, and the website with the next, whose writer writes what `next()` gives: what it was asked, and a way to ask it. */
+  async function changed(name, { first = deep(2), next = () => deep(), limits = null, ...kept } = {}) {
+    const store = new DiskStore(join(tmp, name)), reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture }), said = [], asked = [];
+    const website = (told, write, more = {}) => {
+      const writer = async (source, how) => { asked.push({ told, ...source }); return write(how); };
+      writer.made = { told };
+      return createService({ reels, baseUrl: 'https://reels.example', writer, limits, log: (line) => said.push(line), kept: { examples: THINGS_TO_TRY, typed: true, every: 2, patience: 5000, ...more } });
+    };
+    const before = website('before', () => first);
+    await tryWith(await listening(before), { notes: [question] });
+    await before.kept();
+    asked.length = 0;
+    said.length = 0;
+    const server = website('now', next, kept), local = await listening(server), at = `saved/${keyOf(question)}/entry.json`;
+    const ask = async (notes = [question], headers = {}) => {
+      const answer = await tryWith(local, { notes }, headers), given = await answer.json();
+      const there = given.id ? { answer: answer.status, ...(await reels.status(given.id)) } : { answer: answer.status, ...given };
+      return there;
+    };
+    return { store, reels, server, said, asked, ask, at, entry: async () => JSON.parse(await store.get(at)) };
+  }
+
+  it('is given at once where it is good, and nothing more is made', async () => {
+    const { server, asked, ask, entry } = await changed('older-good', { first: deep(6) });
+    const old = await entry();
+    assert.deepEqual(await server.review(), THINGS_TO_TRY.map((one) => ({ question: one, entry: null })));
+    for (let i = 0; i < 2; i += 1) assert.deepEqual((({ state, title }) => [state, title])(await ask()), ['ready', 'Sky in 6']);
+    await server.kept();
+    assert.equal(asked.length, 0);
+    assert.deepEqual(await entry(), old, 'it is as it was');
+  });
+
+  it('is given at once where it is weak, and a better one made behind it, once, takes its place', async () => {
+    const { store, reels, server, said, asked, ask, entry } = await changed('older-weak');
+    const old = await entry();
+    const [first, second] = await Promise.all([ask(), ask()]);
+    assert.deepEqual([first.state, first.title, second.state, second.title], ['ready', 'Sky in 2', 'ready', 'Sky in 2'], 'nobody waits for the better one');
+    await server.kept();
+    assert.equal(asked.length, 1, 'made once, for both');
+    assert.deepEqual([asked[0].notes, asked[0].where], [['why is the sky blue'], { place: 'GB', zone: null }], 'for the same question, from the same place');
+    const now = await entry();
+    assert.deepEqual([now.title, now.scenes, now.place, now.print, now.key], ['Sky in 6', 6, 'GB', server.saved.print, old.key]);
+    assert.deepEqual([(await ask()).title, (await reels.status(first.id)).title], ['Sky in 6', 'Sky in 2'], 'the next is given the better one, and whoever had the old one still has it');
+    await server.kept();
+    assert.equal(asked.length, 1);
+    assert.ok(said.includes('saved: a typed question\'s reel made by the reel maker as it was has a better one in its place (2 scenes, fewer than 5, 26 words said, fewer than 60; now 6 scenes, 43 seconds)'), said.join('\n'));
+    assert.equal((await store.folders('reels')).length, 4, 'what was made is kept as a copy: no reel of nobody\'s is left (the first asker\'s, and three given)');
+    const book = await Promise.all((await store.list('daybook')).map(async (key) => JSON.parse(await store.get(key)).way));
+    assert.equal(book.filter((way) => way === 'saved').length, 1, 'and the day book says whose it was');
+  });
+
+  it('stays where the one made to better it is no better, or is not to be shared, and that is not tried again', async () => {
+    for (const [name, next, why] of [
+      ['short', () => deep(3), /did not \(3 scenes, fewer than 5, 39 words said, fewer than 60\)/],
+      ['own', () => ({ ...deep(), general: false }), /did not \(it is not one to share\)/],
+      ['dated', ({ onSearch }) => { onSearch({ searches: 1, spent: false }); return deep(); }, /did not \(it is not one to share\)/],
+      ['failed', () => { throw new TryError('No.'); }, /did not \(it could not be made\)/]
+    ]) {
+      const { store, server, said, asked, ask, entry } = await changed(`older-${name}`, { next });
+      const old = await entry();
+      for (let i = 0; i < 3; i += 1) { assert.equal((await ask()).title, 'Sky in 2', name); await server.kept(); }
+      assert.equal(asked.length, 1, `${name}: tried once`);
+      assert.deepEqual(await entry(), { ...old, tried: server.saved.print });
+      assert.match(said.filter((line) => line.startsWith('saved:')).join('\n'), why);
+      assert.equal((await store.folders('reels')).length, 4, `${name}: nothing of it is left`);
+      // the reel maker after that may try again
+      const later = new Saved({ reels: server.saved.reels, print: 'later', typed: true, again: async () => { asked.push('again'); return null; } });
+      assert.ok(await later.give(question, { place: 'GB' }));
+      await later.settled();
+      assert.equal(asked.at(-1), 'again', name);
+    }
+  });
+
+  it('has a better one made only inside the day\'s limits, and never at a visitor\'s cost', async () => {
+    const tries = new RateLimit({ perHour: 100, perDay: 2 });
+    const full = await changed('older-full', { limits: { tries } });   // the first asker's was one of the two
+    tries.count('somebody');
+    assert.equal((await full.ask()).title, 'Sky in 2', 'given though the day is full');
+    await full.server.kept();
+    assert.deepEqual([full.asked.length, (await full.entry()).tried], [0, undefined], 'none is made, and it may be another day');
+    tries.undo('somebody');
+    await full.ask();
+    await full.server.kept();
+    assert.deepEqual([full.asked.length, tries.full(), (await full.entry()).scenes], [1, true, 6], 'it is one of the day\'s');
+
+    const capped = await changed('older-capped', { betterPerDay: 0 });
+    assert.equal((await capped.ask()).title, 'Sky in 2');
+    await capped.server.kept();
+    assert.equal(capped.asked.length, 0);
+    const off = await changed('older-off', { typed: false });
+    assert.equal((await off.ask()).title, 'Sky in 2', 'and where typed questions are not kept, none is made');
+    await off.server.kept();
+    assert.equal(off.asked.length, 0);
+  });
+
+  it('is made again in the voice of whoever asked, and stays with its place', async () => {
+    const { server, asked, ask, entry } = await changed('older-place');
+    await ask([question], { 'x-reel-place': 'FR' });
+    await server.kept();
+    assert.deepEqual(asked.map(({ where }) => where.place), ['FR'], 'nobody in France is given the UK\'s: theirs is written, and the UK\'s is left alone');
+    assert.equal((await entry()).title, 'Sky in 2');
+  });
+
+  it('is given as it was meant, however weak, where the question asked for something short', async () => {
+    const asked = [], { server } = await changed('older-asked');
+    const short = new Saved({ reels: server.saved.reels, print: 'now', typed: true, again: async () => { asked.push('again'); return null; } });
+    await short.keep('Why is the sky blue, in two scenes?', (await short.give(question, { place: 'GB' })).id, { place: 'GB' });
+    await short.settled();
+    asked.length = 0;
+    short.print = 'later';
+    assert.ok(await short.give('why is the sky blue, in two scenes', { place: 'GB' }));
+    await short.settled();
+    assert.deepEqual(asked, []);
+  });
+
+  it('is made better or taken away where a change marks it, and left alone where it does not', async () => {
+    const later = '2126-01-01T00:00:00Z', earlier = '2020-01-01T00:00:00Z';
+    const better = await changed('mark-better', { first: deep(6), next: () => deep(7), marks: [{ mark: 'better', before: later, why: 'the people are drawn better now' }] });
+    assert.equal((await better.ask()).title, 'Sky in 6');
+    await better.server.kept();
+    assert.equal((await better.entry()).title, 'Sky in 7');
+    assert.ok(better.said.some((line) => line.includes('(the people are drawn better now; now 7 scenes')));
+
+    const marks = { named: [{ keys: [keyOf(question)] }, true], rule: [{ when: (reel) => /every colour/.test(reel.scenes[0].say) }, true], all: [{}, true], another: [{ keys: [keyOf('Why is grass green?')] }, false], otherwise: [{ when: () => false }, false], since: [{ before: earlier }, false] };
+    for (const [name, [which, goes]] of Object.entries(marks)) {
+      const faulty = await changed(`mark-${name}`, { first: deep(6), marks: [{ mark: 'faulty', before: later, why: 'the sun is not green', ...which }] });
+      assert.equal(await faulty.server.saved.sweep(), goes ? 1 : 0, name);
+      assert.equal(await faulty.store.get(faulty.at) === null, goes, name);
+      assert.equal((await faulty.store.list(`saved/${keyOf(question)}`)).length === 0, goes, `${name}: all of it`);
+      assert.equal(faulty.said.includes(`saved: the reel kept under ${keyOf(question)} was taken away: the sun is not green`), goes);
+      await faulty.ask();
+      await faulty.server.kept();
+      assert.equal(faulty.asked.length, goes ? 1 : 0, `${name}: written afresh only where it went`);
+    }
+    // and one asked for before the start has looked through them all is never given either
+    const quick = await changed('mark-quick', { first: deep(6), marks: [{ mark: 'faulty', before: later, why: 'the sun is not green', when: () => true }] });
+    assert.equal((await quick.ask()).state, 'writing');
+    await quick.server.kept();
+  });
+
+  it('is taken away where the rules no longer let its question be shared', async () => {
+    const { store, server, said, entry, at } = await changed('older-rules', { first: deep(6) });
+    for (const [asked, why] of [['why is my sky blue', 'its question may be somebody\'s own'], ['why is the sky blue today', 'its answer hangs on the day']]) {
+      const key = keyOf(asked);
+      await store.put(`saved/${key}/entry.json`, JSON.stringify({ ...(await entry()), key, question: asked }));
+      assert.equal(await server.saved.sweep(), 1);
+      assert.equal(await store.get(`saved/${key}/entry.json`), null);
+      assert.ok(said.includes(`saved: the reel kept under ${key} was taken away: ${why}`));
+    }
+    assert.ok(await store.get(at));
+  });
+
+  it('is never given once it no longer plays, and the one written instead takes its place', async () => {
+    const spoil = {
+      'a scene the player has not': async (store, dir) => store.put(`${dir}/reel.json`, JSON.stringify({ ...deep(6), general: undefined, scenes: [{ title: 'One', caption: 'One.', picture: { type: 'hologram' } }] })),
+      'a picture from elsewhere': async (store, dir) => store.put(`${dir}/reel.json`, JSON.stringify({ ...JSON.parse(await store.get(`${dir}/reel.json`)), images: { sky: 'https://elsewhere.example/sky.png' } })),
+      'a recording gone': async (store, dir) => store.remove(`${dir}/audio/clip3.mp3`),
+      'its words gone': async (store, dir) => store.remove(`${dir}/reel.json`)
+    };
+    for (const [how, spoiling] of Object.entries(spoil)) {
+      const { store, server, said, asked, ask, entry } = await changed(`older-${how.replace(/ /g, '-')}`, { first: deep(6), next: () => deep(7) });
+      const old = await entry();
+      await spoiling(store, `saved/${old.key}/${old.at}`);
+      assert.equal((await ask()).state, 'writing', how);
+      await server.kept();
+      assert.equal(asked.length, 1);
+      assert.ok(said.some((line) => line.startsWith(`saved: the reel kept under ${old.key} is not given, as it no longer plays: `)), how);
+      assert.deepEqual([(await entry()).title, (await ask()).title], ['Sky in 7', 'Sky in 7'], how);
+    }
+  });
+});
+
+describe('the marks a change leaves on the saved reels', () => {
+  it('each say what is to be done, to which, and why', () => {
+    for (const one of MARKS) {
+      assert.ok(['better', 'faulty'].includes(one.mark), JSON.stringify(one));
+      assert.ok(Date.parse(one.before) > Date.parse('2026-12-01'), 'a time, or every reel made since would be marked as well');
+      assert.ok(one.why, 'a few words for the log');
+      assert.ok(one.keys === undefined || (Array.isArray(one.keys) && one.keys.every((key) => /^[0-9a-f]{32}$/.test(key))));
+      assert.ok(one.when === undefined || typeof one.when === 'function');
+    }
+  });
+});
+
+describe('reels saved by older versions', () => {
+  // two of the things to try as the live store had them on 18 Dec 2026, made by two reel makers, with their recordings' names alone
+  const SAVED = JSON.parse(readFileSync(root('test/fixtures/saved-reels.json'), 'utf8'));
+
+  it('still play, pictures and voice, under the player as it is', async () => {
+    for (const { question, reel, manifest } of SAVED) {
+      const names = ['reel.json', 'audio/manifest.json', ...manifest.clips.map((clip) => `audio/${clip.file}`)];
+      assert.equal(wontPlay(reel, manifest, names), null, question);
+      assert.equal(wontPlay(reel, manifest, names.slice(0, -1)), `1 of its ${reel.scenes.length} scenes has no recording`);
+      const px = createKit(fakeContext());
+      for (const scene of reelFromData(reel).scenes) for (let t = 0; t < 10; t += 0.5) scene.draw(t, px);
+    }
   });
 });
