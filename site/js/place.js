@@ -103,13 +103,25 @@ export function placeMatches({ place, name }, typed) {
   return words.split(/[^a-z]+/).some((word, i, all) => all.slice(i).join(' ').startsWith(looked));
 }
 
+/**
+ * The name of a button that opens the list, for `place`: it starts with the words it shows, so someone who presses by saying
+ * what they see ("Click UK") reaches it (WCAG 2.5.3). The bar's shows the short name alone (UK), the menu's Your country over
+ * it; each says the whole name too. Named "Your country: United Kingdom", the bar's UK was never found by voice (access hunt
+ * F7, 18 Dec 2026).
+ */
+export function placeLabel(place, { inMenu = false } = {}) {
+  const name = place === ANYWHERE ? 'Anywhere' : placeName(place), short = place === ANYWHERE ? 'Anywhere' : shortName(place);
+  const whole = name === short ? '' : `, ${name}`;
+  return inMenu ? `Your country: ${short}${whole}. Change it` : `${short}: your country${whole}. Change it`;
+}
+
 /** Shows where reels are made for on every button that opens the list (data-open="place"), and on the page (data-place, which boot.js fits the bar to). */
 function show(place) {
   const root = document.documentElement;
-  const name = place === ANYWHERE ? 'Anywhere' : placeName(place), short = place === ANYWHERE ? 'Anywhere' : shortName(place);
+  const short = place === ANYWHERE ? 'Anywhere' : shortName(place);
   root.dataset.place = place;
   for (const opener of document.querySelectorAll('[data-open="place"]')) {
-    opener.setAttribute('aria-label', `Your country: ${name}. Change it`);
+    opener.setAttribute('aria-label', placeLabel(place, { inMenu: Boolean(opener.closest('.menu')) }));
     const words = opener.querySelector('[data-place-name]');
     // in the menu, the country's name goes under the row's own words, smaller: "Netherlands" beside them in OpenDyslexic at
     // the biggest letters on a 320 phone held the menu wider than the screen (scripts/site-fit.js, 16 Dec 2026)

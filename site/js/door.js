@@ -57,6 +57,15 @@ export function notDoneSays(how, { closing = false } = {}) {
   return `${why} ${closing ? 'Your account is still open.' : 'You are still signed in.'}`;
 }
 
+/** Where this device remembers whether it was signed in last ('in' or 'out'), to show it on the keys to the panel as a page opens. */
+export const ACCOUNT_SEEN = 'pixelreel-account';
+
+/**
+ * What the account panel says once signing out, or closing the account, is done. It stays open to say it, with the ways to sign
+ * in under it: it closed without a word, and nobody could tell whether their address had gone (access hunt F4, 18 Dec 2026).
+ */
+export const OUT_SAYS = { out: 'Signed out.', close: 'Account closed. Your email address is deleted.' };
+
 /** What the box says when the front door itself could not answer (its database, say). */
 export const DOOR_LOST_SAYS = 'Sorry, that did not work. Try again in a minute.';
 
@@ -231,6 +240,26 @@ export function startDoor() {
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
   const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
   let sentTo = null, code = null;
+  // the button that asked for the panel (the box's Make it), for the keyboard to be put back on once it closes: pressed, it
+  // was busy and off, so the page itself had the keyboard when the panel opened, and closing it left it at the top of the page
+  let back = null;
+
+  // the keys to the panel, in the bar and the menu (accountKeysHtml in service/site.mjs), say whether this device is signed in
+  // (data-in, site.css), as it was last seen here; the service is asked as the page opens unless it was signed out here last,
+  // so an account whose sign-in has run out, or one signed in by Google, is shown as it is
+  const mark = (signedIn) => {
+    for (const opener of document.querySelectorAll('[data-open="account"]')) opener.toggleAttribute('data-in', signedIn);
+    try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
+  };
+  const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
+  const look = () => {
+    const last = seen();
+    for (const opener of document.querySelectorAll('[data-open="account"]')) opener.toggleAttribute('data-in', last === 'in');
+    if (last !== 'out') accountNow().then((now) => { if (now) mark(now.signedIn); });
+  };
+  look();
+  addEventListener('storage', (e) => { if (e.key === ACCOUNT_SEEN || e.key === null) look(); });   // signed in or out in another tab
+  google?.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
 
   const show = (state) => {
     // signed in, or which way in: an email to send, a number to type, or a link to use
@@ -247,11 +276,15 @@ export function startDoor() {
     who.textContent = email;
     says.textContent = '';
     show('in');
+    mark(true);
+    // the number's field, which had the keyboard, is gone: it goes to the panel's Close, never to the page (access hunt F2, 18 Dec 2026)
+    $('account-close').focus();
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
     accountNow().then((now) => { if (now?.signedIn && !inside.hidden) says.textContent = leftSays(now); });
   };
-  const open = ({ state = 'email', said = state === 'email' ? offer : '' } = {}) => {
+  const open = ({ state = 'email', said = state === 'email' ? offer : '', from = null } = {}) => {
     says.textContent = said;
+    back = from;
     // back from Google to this page, at the box on the home page
     if (google) google.href = `/account/google?back=${encodeURIComponent(location.pathname + (location.pathname === '/' ? '#make' : ''))}`;
     show(state);
@@ -263,7 +296,10 @@ export function startDoor() {
   for (const opener of document.querySelectorAll('[data-open="account"]')) {
     opener.addEventListener('click', (e) => {
       e.preventDefault();
-      accountNow().then((now) => { if (now?.signedIn) { who.textContent = now.email; open({ state: 'in', said: leftSays(now) }); } else open(); });
+      accountNow().then((now) => {
+        if (now) mark(now.signedIn);
+        if (now?.signedIn) { who.textContent = now.email; open({ state: 'in', said: leftSays(now) }); } else open();
+      });
     });
   }
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
@@ -316,8 +352,11 @@ export function startDoor() {
       return;
     }
     show('email');
+    mark(false);
+    says.textContent = OUT_SAYS[path === '/account/close' ? 'close' : 'out'];
+    // the button pressed is gone with the account's part of the panel: the keyboard goes to Close, beside what was said
+    $('account-close').focus();
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
-    dialog.close();
   };
   $('account-out').addEventListener('click', () => out('/account/out'));
   // closing an account asks twice: the first press only turns the button into its yes
@@ -326,7 +365,14 @@ export function startDoor() {
     if (closeIt.dataset.sure) out('/account/close');
     else { closeIt.dataset.sure = 'yes'; closeIt.textContent = 'Yes, close it'; }
   });
-  dialog.addEventListener('close', () => { delete closeIt.dataset.sure; closeIt.textContent = 'Close account'; });
+  dialog.addEventListener('close', () => {
+    delete closeIt.dataset.sure;
+    closeIt.textContent = 'Close account';
+    // the browser puts the keyboard back where it was before the panel opened, unless that was nowhere: then on what asked for it
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (back?.isConnected && lost) back.focus();
+    back = null;
+  });
 
   // opened from the email's link (#signin=<code>), or back from Google: the code is taken out of the address at once, and used only by a press, so a mail scanner that opens the link uses nothing
   const hash = new URLSearchParams(location.hash.slice(1));
@@ -346,8 +392,8 @@ export function startDoor() {
       if (!checks.has(container)) checks.set(container, new RobotCheck(container, sitekey, 'make'));
       return checks.get(container);
     },
-    /** Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives. */
-    signUp(why = '') { open({ said: panelSays(why, offer) }); }
+    /** Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives; closed, the keyboard goes back to `from`, the button pressed. */
+    signUp(why = '', { from = null } = {}) { open({ said: panelSays(why, offer), from }); }
   };
   return door;
 }

@@ -36,7 +36,7 @@ import { keptSays } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { NEARER, nearerHome } from '../site/js/nearer.js';
 import { isPlace } from '../site/js/place.js';
-import { keepNarrator, narratorName, readNarrator, VOICE } from '../site/js/voice.js';
+import { accentAfter, keepNarrator, narratorName, readNarrator, scrolledToShow, VOICE } from '../site/js/voice.js';
 import { parseReelJson } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { PALETTE } from '../src/palette.js';
@@ -3242,7 +3242,7 @@ describe('before the page is drawn', () => {
   it('stands its framed boxes a frame\'s width from Make', () => {
     // round P6 on a phone, Sam: their frames are drawn outside them and Make's dark edge all but vanishes into the bar
     const css = readFileSync(root('site/css/site.css'), 'utf8'), layout = readFileSync(root('site/layout.html'), 'utf8');
-    assert.match(css, /\n\.top-place, \.top-menu \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
+    assert.match(css, /\n\.top-place, \.top-menu, \.top-account \{[^}]*box-shadow: [^}]*; margin: var\(--u\); \}/, 'each framed outside itself, a frame\'s width from its neighbours');
     assert.match(css, /\n\.top \.top-make \{ margin-block: 0;/, 'Make keeps the button\'s own margin at its sides, a frame\'s width');
     assert.match(layout, /class="btn btn-gold top-make"[^\n]*<\/a>\n(\s*<!--[^\n]*-->\n)*\s*<button class="top-place"/, 'the country straight after Make');
   });
@@ -4716,6 +4716,27 @@ describe('the menu, where the bar has no room for its links', () => {
     for (const found of hidden) assert.ok(found[1], 'the links are hidden and nothing takes their place');
   });
 
+  // access hunt F1, 18 Dec 2026: the way to the account was in the menu alone, which a computer at 1280 or wider never shows,
+  // so nobody signed in there could sign out or close their account, as the privacy page promises
+  it('has a way to the free account in sight at every width, where the front door is on: in the bar wherever Menu is not', () => {
+    const door = { sitekey: '1x00000000000000000000AA', google: false, signUp: true, free: { most: 5, period: 'month' } };
+    for (const name of pages.filter((one) => !one.startsWith('watch/'))) {   // a site reel's page is drawn by watchPage, with the same layout
+      const page = sitePage(name, 'https://reels.example', { ...(name === 'reel' ? forReel : {}), door, values: { ...(name === 'reel' ? forReel.values : {}), here: 'on' } });
+      const bar = /<header class="top">[\s\S]*?<\/header>/.exec(page)[0];
+      assert.match(bar, /<button class="top-account" type="button" data-open="account" aria-haspopup="dialog" title="Free account"><svg class="px"[^>]*>.*?<\/svg><span class="account-tick account-in"><svg class="px"[^>]*>.*?<\/svg><\/span><span class="sr-only account-out">Free account<\/span><span class="sr-only account-in">Free account: signed in<\/span><\/button>\n {2}<\/div>\n<\/header>/, `${name}: last in the bar, beside the country`);
+      assert.match(menuOf(page), /data-open="account"/, `${name}: and in the menu`);
+      assert.doesNotMatch(html[name], /data-open="account"/, `${name}: none where the door is off`);
+    }
+    // it goes exactly where Menu comes, at each step boot.js takes and on a narrower screen, and never otherwise
+    const tight = (key) => new RegExp(`\\n\\.top-in:is\\((\\[data-tight="\\d"\\](?:, )?)+\\) \\.${key} \\{ display: ([a-z-]+); \\}`).exec(css);
+    assert.equal(tight('top-account')[0].replace(/\.top-account \{ display: none/, ''), tight('top-menu')[0].replace(/\.top-menu \{ display: inline-flex/, ''));
+    assert.match(css, /\n {2}\.top-nav \{ display: none; \}\n {2}\.top-menu \{ display: inline-flex; \}\n {2}\.top-account \{ display: none; \}/);
+    assert.equal([...css.matchAll(/\.top-account \{ display: none; \}/g)].length, 2, 'hidden nowhere else');
+    assert.match(css, /\n\.top-account \{ position: relative; display: inline-flex;/);
+    assert.match(css, /\n\.top-account \.account-tick \{ position: absolute;/, 'its tick on the person, so it is as wide signed in, and the bar still fits');
+    assert.match(css, /\n\[data-open="account"\]:not\(\[data-in\]\) \.account-in, \[data-open="account"\]\[data-in\] \.account-out \{ display: none; \}/, 'the tick, and Signed in, only once signed in');
+  });
+
   it('holds every link the bar has, and more, each with a picture and its words', () => {
     for (const name of pages) {
       const page = html[name].replaceAll(' aria-current="page"', '');   // the page someone is on is marked in both
@@ -5730,5 +5751,27 @@ describe('what a screen reader says on the site', () => {
     assert.match(voice, /const name = narratorName\(readerHere\(\)\), words = `\$\{name\} will read the reels you make\.`;\n {4}if \(says && says\.textContent !== words\) says\.textContent = words;/);
     assert.match(narratorsHtml(['peter', 'anna']), /<p class="said" id="voices-said" role="status">Peter will read the reels you make\.<\/p>/, 'the page comes with Peter\'s');
     assert.match(narratorsHtml(['imogen', 'benjamin'], 'imogen'), /<p class="said" id="voices-said" role="status">Imogen will read the reels you make\.<\/p>/, 'or the usual narrator\'s');
+  });
+
+  // access hunt F6, 18 Dec 2026: 23 accents were 23 stops for Tab before the first voice, and a focused one could be half off
+  // the panel's edge ("Port" for Portuguese), as the browser scrolls the row only for one wholly out of sight
+  it('has its accents one stop for Tab, moved along by the arrows, the one with the keyboard wholly in sight', () => {
+    assert.equal(accentAfter('ArrowRight', 0, 23), 1);
+    assert.equal(accentAfter('ArrowDown', 21, 23), 22);
+    assert.equal(accentAfter('ArrowRight', 22, 23), 0, 'round from the last to the first');
+    assert.equal(accentAfter('ArrowLeft', 0, 23), 22, 'and back');
+    assert.equal(accentAfter('ArrowUp', 5, 23), 4);
+    assert.deepEqual([accentAfter('Home', 9, 23), accentAfter('End', 9, 23)], [0, 22]);
+    assert.equal(accentAfter('Tab', 3, 23), null, 'Tab leaves the row');
+    assert.equal(accentAfter('Enter', 3, 23), null);
+    const row = { left: 100, width: 400, scrollLeft: 50 };
+    assert.equal(scrolledToShow(row, { left: 200, width: 100 }), 50, 'wholly in sight already: left where it is');
+    assert.equal(scrolledToShow(row, { left: 450, width: 113 }), 50 + 450 + 113 + 8 - 500, 'cut at the right: scrolled until its ring shows');
+    assert.equal(scrolledToShow(row, { left: 60, width: 75 }), 50 - (100 - 60 + 8), 'cut at the left');
+    assert.equal(scrolledToShow(row, { left: 300, width: 600 }), 50 + 300 - 8 - 100, 'wider than the row: its start');
+    const voice = readFileSync(root('site/js/voice.js'), 'utf8');
+    assert.match(voice, /one\.tabIndex = one === accent \? 0 : -1;/, 'the pressed one the only stop');
+    assert.match(voice, /row\.addEventListener\('keydown', [\s\S]*?accentAfter\(e\.key, at, accents\.length\)[\s\S]*?open\(accents\[to\]\);\n {6}accents\[to\]\.focus\(\);/, 'an arrow presses the next, as it chooses the next voice');
+    assert.match(voice, /row\.addEventListener\('focusin', [\s\S]*?row\.scrollLeft = scrolledToShow\(/);
   });
 });

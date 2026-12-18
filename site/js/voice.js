@@ -34,6 +34,29 @@ export function keepNarrator(storage, narrator) {
 /** A narrator's name as it is written: anna is Anna. */
 export const narratorName = (narrator) => narrator[0].toUpperCase() + narrator.slice(1);
 
+/**
+ * Which accent an arrow key moves to in the row of them, from the one at `at` of `count`: the next or the one before, round
+ * from the end to the start, or the first or last with Home and End; null for any other key. The row is one stop for Tab,
+ * as the voices under it are: it was 23 stops, and the first voice 25 presses of Tab from the top (access hunt F6, 18 Dec 2026).
+ */
+export function accentAfter(key, at, count) {
+  const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: count - 1 }[key];
+  return to === undefined ? null : (to + count) % count;
+}
+
+/**
+ * Where a row that scrolls sideways (`row`, its left and width on the screen, and how far it has scrolled) is scrolled to
+ * so that a button in it (`it`, its left and width) is wholly in sight, `room` beside it for its focus ring; where it is,
+ * if it is already. The browser scrolls to one only when it is wholly out of sight, and a half-hidden one read "Port"
+ * for Portuguese, its ring off the panel's edge (access hunt F6, 18 Dec 2026).
+ */
+export function scrolledToShow(row, it, room = 8) {
+  const before = it.left - room - row.left, after = it.left + it.width + room - (row.left + row.width);
+  if (before < 0) return row.scrollLeft + before;
+  if (after > 0) return row.scrollLeft + Math.min(after, before);
+  return row.scrollLeft;
+}
+
 let chosen = null;   // the narrator chosen on this page, once it has been looked up
 let unchosen = null;   // who reads where nobody is chosen, where this page offers any
 
@@ -54,6 +77,7 @@ export function startVoice() {
   const open = (accent) => {
     for (const one of accents) {
       one.setAttribute('aria-pressed', String(one === accent));
+      one.tabIndex = one === accent ? 0 : -1;   // the row is one stop for Tab, on the pressed one; the arrows go along it
       voicesOf(one).hidden = one !== accent;
     }
   };
@@ -91,6 +115,22 @@ export function startVoice() {
     open(accent);
     voicesOf(accent).scrollIntoView({ block: 'nearest' });   // on a small screen, or in big letters, they are under the fold
   });
+  for (const row of new Set(accents.map((accent) => accent.parentElement))) {
+    // an arrow presses the next accent along, as it chooses the next voice under them
+    row.addEventListener('keydown', (e) => {
+      const at = accents.indexOf(e.target), to = at < 0 || e.altKey || e.ctrlKey || e.metaKey ? null : accentAfter(e.key, at, accents.length);
+      if (to === null) return;
+      e.preventDefault();
+      open(accents[to]);
+      accents[to].focus();
+    });
+    // and the accent with the keyboard on it is wholly in sight, its ring too
+    row.addEventListener('focusin', (e) => {
+      if (!accents.includes(e.target) || row.scrollWidth <= row.clientWidth) return;
+      const seen = row.getBoundingClientRect(), it = e.target.getBoundingClientRect();
+      row.scrollLeft = scrolledToShow({ left: seen.left, width: row.clientWidth, scrollLeft: row.scrollLeft }, { left: it.left, width: it.width });
+    });
+  }
 
   const panel = document.getElementById('voicing');
   if (!panel) return;
