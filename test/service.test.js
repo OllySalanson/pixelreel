@@ -1462,7 +1462,7 @@ describe('the service limits', () => {
   });
 
   it('sends back a drawing with a row of the wrong length, before anything is recorded', async () => {
-    const drawn = (rows) => ({ ...tea, scenes: [scene(), scene({ picture: { type: 'sprite', rows } })] });
+    const drawn = (rows) => ({ ...tea, scenes: [scene(), scene({ say: 'And here it is, drawn.', picture: { type: 'sprite', rows } })] });
     assert.deepEqual(slipProblems(tea), []);
     assert.deepEqual(slipProblems(drawn(['.kk.', 'kyyk', '.kk.'])), []);
     // the slip a real session made: a space typed into two rows of a rainbow, each pushing the rest of its row along

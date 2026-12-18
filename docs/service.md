@@ -197,6 +197,12 @@ looked up, or that says today's searches are used up, is left as it is: asked ag
 log says `try: <id> sent back to go deeper`. A saved reel is held to the same check ([When the reel maker changes](#when-the-reel-maker-changes)).
 Cards (`PIXELREEL_PICTURES=cards`) keep the old lengths and have no such check.
 
+**A scene that says another's line again goes back too** (`repeats` in `service/depth.mjs`, run by `Reels.write`). On 18 Dec 2026
+two reels in seventeen said their first line word for word as their second, which the player reads again from the same recording,
+so the reel seemed stuck. Such a reel goes back to its writer once, as any reel with problems does, before its facts are checked,
+its pictures found or a line of it read; the log says `try: <id> written again: scene 2: say is word for word what scene 1 says`.
+A saved one with such a scene is marked faulty in `MARKS` (none of the live store's had one that day).
+
 ### Ready-made things to ask for
 
 The connector also offers four prompts (`service/prompts.mjs`), which Claude lists in its own

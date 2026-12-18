@@ -67,3 +67,19 @@ export function thinness(reel, source) {
 
 /** What a writer is told before what its reel lacks (thinness()): to keep what is good, and not to pad an answer that really is short. */
 export const DEEPER = 'That reel does not go deep enough. Write it again, deeper, and reply with the whole reel as JSON. Keep its title and whatever is good in it, and add only what you are sure is true. If there is truly nothing more worth saying, reply with the same reel as it was. What it lacks:';
+
+/** A scene's words as said aloud, for telling whether two scenes say the same: case, spacing and punctuation aside. */
+const aloud = (say) => say.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/**
+ * Each scene of a reel its writer gave (raw) that says word for word what an earlier one says, as a problem to put right:
+ * [] where none does. On 18 Dec 2026 two reels in seventeen said their first line again as their second, which the
+ * player reads once more from the same recording, so the reel seemed stuck in its first ten seconds.
+ */
+export function repeats(reel) {
+  const says = saysOf(reel).map(aloud);
+  return says.flatMap((say, i) => {
+    const first = say ? says.indexOf(say) : i;
+    return first < i ? [`scene ${i + 1}: say is word for word what scene ${first + 1} says; every scene must say something new, so write scene ${i + 1}'s words afresh`] : [];
+  });
+}

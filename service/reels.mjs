@@ -22,6 +22,7 @@ import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { SPEECHIFY_CENTS } from './money.mjs';
 import { paceReel } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName } from './daybook.mjs';
+import { repeats } from './depth.mjs';
 import { narrationMs, timeline } from '../src/timing.js';
 import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { NOTE_MAX } from '../site/js/given.js';
@@ -753,6 +754,9 @@ export class Reels {
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
     // the website's reels are all one format, the service's to name: one named wrongly ("pixelreel") is not written again for that
     const named = takes ? rest : given, formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
+    // a scene that says what another said goes back to its writer before its facts are checked, its pictures found or a line of it read
+    const repeated = repeats(formatted);
+    if (repeated.length) throw new ReelError(repeated);
     this.checkFacts(id, formatted, { asked, given: from, writer: writer?.model ?? null, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
     const pictured = await this.pictured(formatted);
     // a slip in where things stand is mended here, rather than the whole reel written again (layout.mjs)

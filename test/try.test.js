@@ -1431,6 +1431,19 @@ describe('make it right here, over HTTP', () => {
     assert.match(twice.error, /could not write that reel/);
   });
 
+  it('sends back a reel that says its first line again, before a line of it is read', async () => {
+    // as "why do we get hiccups" was written on 18 Dec 2026: its second scene said its first word for word, and only 6 of its 7 scenes were recorded
+    const hic = { title: 'Hic', caption: 'Hic.', say: 'Hiccups are sudden squeezes underneath your lungs.', picture: { type: 'big', text: 'HIC' } };
+    const why = { title: 'Why', caption: 'Why.', say: 'A muscle under your lungs twitches, so air rushes in.', picture: { type: 'big', text: 'WHY' } };
+    answers = [{ ...tea, title: 'Hiccups', scenes: [hic, { ...hic, title: 'Again', caption: 'Again.' }] }, { ...tea, title: 'Hiccups', scenes: [hic, why] }];
+    const res = await ask('why do we get hiccups'), { id } = await res.clone().json();
+    assert.equal((await outcome(res)).state, 'ready');
+    const [, more] = calls.at(-1);
+    assert.deepEqual(more.problems, ['scene 2: say is word for word what scene 1 says; every scene must say something new, so write scene 2\'s words afresh']);
+    assert.deepEqual((await reels.reel(id)).scenes.map((scene) => scene.say), [hic.say, why.say], 'and the one put right is the one recorded');
+    assert.deepEqual(logged.filter((line) => line.startsWith(`try: ${id} `)), [`try: ${id} written again: scene 2: say is word for word what scene 1 says`]);
+  });
+
   it('logs only what was wrong with a reel, never the words Claude chose for it', () => {
     const problems = [
       'scene 2: picture.things[0]: "grandma\'s insulin pen" is not something the stage can draw (did you mean "pen"?); it can draw bank, home, and many more',
