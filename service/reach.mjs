@@ -28,7 +28,7 @@ export const REACH_ASK = `Other people may ask this too, so decide first who the
 - "world": the right answer is the same in every country: how nature, the body, space or a thing works, history, an idea.
 - "country": it changes from one country to another, but is the same in every part of the visitor's own country: a passport, a national tax, a price, an emergency number.
 - "place": it may differ between parts of their country too, such as its nations or states (schools, courts, health services, local councils), or you are not sure.
-Anything about laws, money to pay, prices, official papers, schools, health services, medicines, what is sold, dates kept, seasons in named months, or what is usual or polite is never "world".
+Anything about laws, money to pay, prices, official papers, schools, health services, medicines, food safety and cooking temperatures, what is sold, dates kept, seasons in named months, or what is usual or polite is never "world".
 A "world" reel is shown to people in every country, as lively as any other and with real examples, but ones known everywhere: never name the visitor's country, or its money, shops, brands or services. Say a measurement both ways, such as "ten metres, or 33 feet" or "100 Celsius, or 212 Fahrenheit", unless it needs no number, and where a thing has another name elsewhere, use the word known in most countries. Never leave "reach" out.`;
 
 const word = (list) => new RegExp(`(^|[^\\p{L}\\p{N}])(${list.trim().split(/\s*\n\s*/).join('|')})(?![\\p{L}\\p{N}])`, 'iu');
@@ -53,6 +53,7 @@ const BY_COUNTRY = word(String.raw`
   what should (you|i|people)|first aid|bites?|bitten|stings?|stung|burns?|poison\w*|venomous|dangerous
   emergenc\w+|ambulances?|fire brigade|999|911|112|111|000|phone numbers?|dial\w*
   medicines?|medications?|tablets?|painkillers?|paracetamol|acetaminophen|ibuprofen|antibiotics?|doses?|dosage|diets?|calories|safe to
+  cook(ed|ing)? to|(safe|core|internal|cooking) temperatures?|food (safety|hygiene)|undercooked|raw (meat|chicken|poultry|eggs?|pork|fish|milk|flour)|reheat\w*|leftovers|use[- ]by|best[- ]before
   post office|postage|stamps?|parcels?|postcodes?|zip codes?|drive on|side of the road|motorways?|highways?|roundabouts?|petrol|train tickets?|plugs?|plug sockets?|sockets?|voltage|mains|broadband
   president|prime minister|mps?|senators?|the (king|queen)|royal family|minister|political part(y|ies)|army|national service|flag|anthem
   mother['’]?s['’]? day|father['’]?s['’]? day|thanksgiving|clocks (go|change)|(change|put) the clocks|daylight saving|in (january|february|march|april|may|june|july|august|september|october|november|december)|(to|you|i|we) (plant|sow|prune|grow)|gardens?|gardening|weather|climate
@@ -65,9 +66,12 @@ const LOCAL_WORDS = word(String.raw`
   pounds?|quid|pence|penny|pennies|dollars?|(?<!per )cents?|euros?
   gov\.uk|www\.gov|nhs|hmrc|dvla|irs|medicare|999|911|112|111
   (your|this|our|the visitor['’]?s) (own )?(country|state|council|local \w+|region|area|government|school|doctor|gp|town hall)|where you live|(some|most|many|other|different|certain) (countries|states|places)|(country|place|state) to (country|place|state)|(each|every) (country|state) has
-  councils?|illegal|legally|by law|the law|licen[cs]es?|gp|high street|bank holidays?|emergency (help|number|services?)|ambulances?|down under|(spring|summer|autumn|winter)( time)? here|(round|around|over|up|down) here`);
+  councils?|illegal|legally|by law|the law|licen[cs]es?|gp|high street|bank holidays?|emergency (help|number|services?)|ambulances?|down under|(spring|summer|autumn|winter)( time)? here|(round|around|over|up|down) here
+  (safe|core|internal) temperatures?|food safety`);
 /** Money, and the US by its two letters, which are "us" in any other case. */
 const MONEY = /[£€]|\$\s?\d|\bUS\b/u;
+/** How hot food must get to be safe, which each country's own guidance says (75 Celsius in Australia, 165 Fahrenheit in the US): a line with both. */
+const COOKED = word(String.raw`cook\w*|undercooked|reheat\w*|safe|safely|germs|bacteria|salmonella|thickest part`), HEAT = word('celsius|fahrenheit|degrees');
 const MONTH = word('january|february|april|june|july|august|september|october|november|december|christmas');
 const SEASON = word('spring|summer|autumn|winter'), HALF = /north|south|hemisphere/i;
 /** One of the UK's nations named: the reel, or the question, is about that one, not them all. */
@@ -101,7 +105,7 @@ export function saysLocal(reel, question, place = null) {
   const own = (found) => asked.includes(found.trim().toLowerCase());
   for (const line of words) {
     for (let rest = line, hit; (hit = LOCAL_WORDS.exec(rest)); rest = rest.slice(hit.index + hit[0].length)) if (!own(hit[2])) return true;
-    if (MONEY.test(line) || names.some((name) => line.toLowerCase().includes(name) && !own(name))) return true;
+    if (MONEY.test(line) || (COOKED.test(line) && HEAT.test(line)) || names.some((name) => line.toLowerCase().includes(name) && !own(name))) return true;
   }
   // December is winter in half the world only: a line that says so must say which half
   return SEASON.test(words.join('\n')) && words.some((line) => MONTH.test(line) && !HALF.test(line));

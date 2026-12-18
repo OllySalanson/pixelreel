@@ -1787,9 +1787,10 @@ as far as both say:
   Fahrenheit), and nothing of the visitor's own country. It is in the request and not in what
   the website tells every reel, so the things to try stay up to date.
 - **The rules**, which read the question for what changes from place to place (papers, tax, prices, the
-  law, schools, health, numbers to call, dates, what is usual), and every word of the reel for
+  law, schools, health, food safety, numbers to call, dates, what is usual), and every word of the reel for
   what is only so in one (a country's name, its money, "your council", "in most countries",
-  "summer here").
+  "summer here", a cooking temperature). Food safety is a country's own (18 Dec 2026): a chicken reel kept for
+  everywhere told Americans Australia's 75 Celsius, or 167 Fahrenheit, where their packs say 165.
 
 | Both say | It is saved for | and given to |
 | --- | --- | --- |
