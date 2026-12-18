@@ -15,10 +15,10 @@ import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS,
 import { createGoogle } from './google.mjs';
 import { connectionOf } from './limits.mjs';
 import { HOLD } from './money.mjs';
-import { createRobotCheck } from './robot.mjs';
+import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
-import { FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
 
@@ -72,8 +72,16 @@ export function doorSettings(env) {
   const secret = need('PIXELREEL_DOOR_SECRET');
   if (secret.length < 32) throw new Error('PIXELREEL_DOOR_SECRET must be at least 32 letters long');
   const db = env.PIXELREEL_DOOR_DB === 'memory' ? { memory: true } : { project: need('PIXELREEL_FIRESTORE_PROJECT') };
+  const sitekey = need('PIXELREEL_TURNSTILE_SITEKEY'), robotSecret = need('PIXELREEL_TURNSTILE_SECRET');
+  // live (the image sets NODE_ENV=production), never Cloudflare's test keys, whose check passes everyone (or nobody), nor a
+  // database in memory, which a restart empties and which two copies at once do not share (money.mjs): this machine's only
+  if (env.NODE_ENV === 'production') {
+    if (isTestSecret(robotSecret)) throw new Error('PIXELREEL_TURNSTILE_SECRET is one of Cloudflare\'s test keys, whose check passes everyone: set the site\'s own');
+    if (isTestSiteKey(sitekey)) throw new Error('PIXELREEL_TURNSTILE_SITEKEY is one of Cloudflare\'s test keys: set the site\'s own');
+    if (db.memory) throw new Error('PIXELREEL_DOOR_DB=memory keeps accounts and the day\'s money only until a restart: set PIXELREEL_FIRESTORE_PROJECT instead');
+  }
   return {
-    sitekey: need('PIXELREEL_TURNSTILE_SITEKEY'), robotSecret: need('PIXELREEL_TURNSTILE_SECRET'), secret, db,
+    sitekey, robotSecret, secret, db,
     google: env.PIXELREEL_GOOGLE_CLIENT_ID || env.PIXELREEL_GOOGLE_SECRET ? { clientId: need('PIXELREEL_GOOGLE_CLIENT_ID'), clientSecret: need('PIXELREEL_GOOGLE_SECRET') } : null,
     mailFrom: env.PIXELREEL_SIGN_IN_FROM || null,
     without: allowanceOf(env.PIXELREEL_REELS_WITHOUT_ACCOUNT, 'PIXELREEL_REELS_WITHOUT_ACCOUNT'),
@@ -153,10 +161,11 @@ export class Door {
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
 
-  /** The account a request is signed in to, or null. */
+  /** The account a request is signed in to, or null: none, or its cookie is from before the account last signed out. */
   async who(req) {
-    const id = this.sessions.of(req);
-    return id ? this.accounts.find(id) : null;
+    const session = this.sessions.of(req);
+    const account = session ? await this.accounts.find(session.id) : null;
+    return account && (account.outs ?? 0) === session.outs ? account : null;
   }
 
   /** How a device's own reels made without an account stand: { ids, counted }, `counted` leaving out those failed through no doing of theirs. */
@@ -175,7 +184,7 @@ export class Door {
    * give begun() once it is begun or release() if it is not; or { refused: { status, body } } to answer with. `button`:
    * asked by the browser button, which cannot run the robot check nor hold a cookie. `hold` is the most it may cost, in pence.
    */
-  async admit(req, { caller, button = false, hold = HOLD.website }) {
+  async admit(req, { caller, button = false, hold = HOLD.question }) {
     const refuse = (status, body) => ({ refused: { status, body } });
     if (!button) {
       // A page that has the robot check always says so (throughDoor in site/js/door.js), with an empty one for a thing to try. One
@@ -216,6 +225,7 @@ export class Door {
           this.release(admitted);
           if (held.refused === 'pot') return refuse(401, { error: SIGN_UP_SAYS.one, signup: true });
           if (held.refused === 'stop') return refuse(503, { error: FULL_SAYS, full: true });
+          if (held.refused === 'busy') return refuse(503, { error: BUSY_SAYS });
           return refuse(503, { error: PAUSED_SAYS, full: true, paused: true });
         }
         admitted.ticket = held.ticket;
@@ -278,7 +288,7 @@ export class Door {
       this.joinedBy.add(caller);
       this.log(`door: a new free account, by ${via}`);
     }
-    return { account, cookie: this.sessions.cookie(account.id) };
+    return { account, cookie: this.sessions.cookie(account.id, account.outs ?? 0) };
   }
 
   /**
@@ -326,11 +336,12 @@ export class Door {
     if (!this.#own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     if (path === '/account/out' || path === '/account/close') {
       req.resume();
-      const id = path === '/account/close' ? this.sessions.of(req) : null;
-      if (id) {
-        await this.accounts.close(id);
+      // signing out ends every cookie of the account, a copy taken from this browser too; one already ended changes nothing
+      const account = await this.who(req);
+      if (account && path === '/account/close') {
+        await this.accounts.close(account.id);
         this.log('door: a free account closed');
-      }
+      } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
       return;
     }

@@ -1986,9 +1986,11 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
    it is spent; the link only shows a Sign in button, so a mail scanner opening it signs nobody in). Throwaway addresses
    are refused (`service/throwaway.txt`, a public domain list, remade by `npm run throwaway`), and so is an address whose
-   domain takes no email. A signed-in visitor holds a signed cookie for 180 days; Sign out clears it, Close account
-   deletes the address at once and keeps only the period's count under the account's id, a hash of the address, so
-   closing and signing in again makes no new room.
+   domain takes no email. A signed-in visitor holds a signed cookie for 180 days, which carries how many times the
+   account has signed out (`Sessions`): Sign out counts one more, so it ends every copy of the account's cookie, one
+   taken from the browser too, and signs the account out on every device. Close account deletes the address at once
+   and keeps only the period's count under the account's id, a hash of the address, so closing and signing in again
+   makes no new room, and no cookie from before it was closed works again.
 3. **Their allowance,** each a setting of so many new reels a day or a month (`3/day`, `40/month`):
    `PIXELREEL_REELS_WITHOUT_ACCOUNT` for somebody without an account, `PIXELREEL_REELS_PLAN_FREE` for a free account, and
    `PIXELREEL_REELS_PLAN_<NAME>` for any other plan, as the account's record carries its plan. Unset, as live is, there is
@@ -1999,12 +2001,21 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    a few in a school or an office before they are asked to sign in). Past either, somebody without an account is asked
    to sign in, never turned away. A signed-in visitor's hour is counted for their account, not their connection.
 4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
-   out of (past it they are asked to sign in), and `PIXELREEL_STOP`, pounds a day that nothing passes (past it the box
-   says the day's reels are made; kept reels still play), with the owner emailed at three quarters and at the stop.
-   Each new reel holds the most it could cost while it is made (`HOLD`), so reels made at once cannot pass the stop
-   between them, and every call that is paid for is counted as it is made: the writer, its searches, Speechify's
-   letters, the critic, the fact check, the matcher, the picker, the drawer and the judge of alike questions. Claude's
-   connector and a kept reel read in another voice hold and count what they cost too.
+   out of, with what their kept reels cost (one read afresh in another voice, or a typed question checked for one that
+   means the same: past it, a kept reel is given in the voice it has), and past it they are asked to sign in; and
+   `PIXELREEL_STOP`, pounds a day that nothing passes (past it the box says the day's reels are made; kept reels still
+   play), with the owner emailed at three quarters and at the stop.
+   Each new reel holds the most it could cost while it is made, so reels made at once cannot pass the stop between
+   them (`HOLD`): a website reel asked in words 12p, one made from anything given to read, or a careful paper, 30p
+   (`websiteHold`), and a connector reel or a kept reel read afresh, whose words are known before it begins, what
+   Speechify charges to read them and 1p (`voiceHold`). That holds on any copy of the service: holds are counted with
+   what was spent in the day's record, which every copy reads and writes (`days/<day>`, a hold written only if nobody
+   wrote since it was read), so the two copies that run at once during a deploy cannot each go up to the stop. A reel
+   turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
+   (`BUSY_SAYS`), as what they do not spend is free again when they end; the stop is reached, and the owner told, only
+   once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the
+   writer, its searches, Speechify's letters, the critic, the fact check, the matcher, the picker, the drawer and the
+   judge of alike questions.
 
 The account record (Firestore's default database, europe-west1, `accounts/<id>`) is the email address, the plan
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
@@ -2035,10 +2046,10 @@ email, and attacks it (1 a day without an account, 3 a day with one, 5 a connect
 |---|---:|---:|---:|---:|---|
 | No robot check: 200 requests with no token | 200 | 0 | 0 | 0p | nothing |
 | A forged or made-up token: 200 requests | 200 | 0 | 0 | 0p | nothing |
-| One solved token sent 50 times, at once | 50 | 1 | 0 | 1p | one reel, 8p at the very most |
-| Many devices on one connection (fresh cookies each, every check solved): 50 | 50 | 5 | 0 | 5p | 5 reels, 40p at the very most |
-| One device clearing its cookies on one connection: 50 | 50 | 5 | 0 | 5p | 5 reels, 40p at the very most |
-| Many connections (a botnet, every check solved): 1,000 connections, 3 each | 3000 | 193 | 0 | £1.93 | the free pot: £2.00, and what reels under way held then |
+| One solved token sent 50 times, at once | 50 | 1 | 0 | 1p | one reel, 12p at the very most |
+| Many devices on one connection (fresh cookies each, every check solved): 50 | 50 | 5 | 0 | 5p | 5 reels, 60p at the very most |
+| One device clearing its cookies on one connection: 50 | 50 | 5 | 0 | 5p | 5 reels, 60p at the very most |
+| Many connections (a botnet, every check solved): 1,000 connections, 3 each | 3000 | 189 | 0 | £1.89 | the free pot: £2.00, and what reels under way held then |
 | The service started again halfway: 25 from one connection (every check solved), a restart, 25 more | 50 | 5 | 0 | 5p | 5 reels: the connection's day, kept across the restart |
 | The browser button's address forged by a script: 100 from one connection | 100 | 5 | 0 | 5p | 5 reels, inside the free pot |
 | Throwaway email addresses: 100 sign-ups, every check solved | 100 | 0 | 0 | 0p | no email sent, no account |
@@ -2046,9 +2057,9 @@ email, and attacks it (1 a day without an account, 3 a day with one, 5 a connect
 | A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 20 | 0p | 20 emails (a connection's day), nothing spent: Resend's free plan |
 | A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 100 | 0p | 100 emails (Resend's free day), nothing spent; other email waits |
 | Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 300 | 100 | £3.00 | the safety stop: £10.00 (alarm at £7.50) |
-| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 993 | 0 | £9.93 | the safety stop: £10.00, and what reels under way held then |
+| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 986 | 0 | £9.86 | the safety stop: £10.00, and what reels under way held then |
 
-A reel holds 8p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left out, to
+A reel asked in words holds 12p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left out, to
 show what the door holds by itself; it still applies.
 
 ## Limits
@@ -2198,6 +2209,8 @@ and Speechify's accounts allow. What a bigger machine costs is in
   service's own files. The page names the reel and points at its first picture (so a link
   sent in a message shows what it is) but holds none of its words: the player fetches those.
 - Search engines are asked not to list any reel, its recordings or its video.
+- At an https address, every answer says to come back over https only, for a year (`Strict-Transport-Security`, `HSTS`
+  in `service/server.mjs`), so nobody on the same network can keep a visitor on plain http after their first visit.
 - Notes left with Message in a Bottle's button ([its README](https://github.com/OllySalanson/message-in-a-bottle#readme)), which
   only the people on a site's list ever see, are kept in the same place under `bottles/`,
   each with a screenshot of the page and the browser it was left from, with the sites, their

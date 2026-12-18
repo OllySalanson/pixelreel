@@ -5,19 +5,23 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, THROWAWAY } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { RateLimit } from '../service/limits.mjs';
-import { HOLD, Money, penceOf, SPEECHIFY_CENTS } from '../service/money.mjs';
+import { SEARCH_CENTS } from '../service/daybook.mjs';
+import { EXAMPLE_REEL } from '../service/mcp.mjs';
+import { HOLD, Money, penceOf, SPEECHIFY_CENTS, voiceHold, websiteHold } from '../service/money.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, throughDoor } from '../site/js/door.js';
-import { RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -74,6 +78,15 @@ describe('the front door\'s settings', () => {
     assert.throws(() => doorSettings({ ...on, PIXELREEL_GOOGLE_CLIENT_ID: 'id' }), /PIXELREEL_GOOGLE_SECRET/);
     assert.throws(() => doorSettings({ ...on, PIXELREEL_REELS_WITHOUT_ACCOUNT: 'three' }), /3\/day or 40\/month/);
     assert.throws(() => doorSettings({ ...on, PIXELREEL_STOP: 'ten pounds' }), /PIXELREEL_STOP/);
+  });
+
+  it('refuse, where the service is live, Cloudflare\'s test keys, which pass everyone, and a database kept in memory', () => {
+    const live = { ...on, NODE_ENV: 'production', PIXELREEL_DOOR_DB: '', PIXELREEL_FIRESTORE_PROJECT: 'p', PIXELREEL_TURNSTILE_SITEKEY: '0x4AAAAAAAlive', PIXELREEL_TURNSTILE_SECRET: '0x4AAAAAAAAlivesecret' };
+    assert.ok(doorSettings(live));
+    for (const secret of [TURNSTILE_TEST.secretPasses, TURNSTILE_TEST.secretFails, TURNSTILE_TEST.secretSpent]) assert.throws(() => doorSettings({ ...live, PIXELREEL_TURNSTILE_SECRET: secret }), /PIXELREEL_TURNSTILE_SECRET is one of Cloudflare's test keys/);
+    for (const sitekey of [TURNSTILE_TEST.passes, TURNSTILE_TEST.passesUnseen, TURNSTILE_TEST.blocks, TURNSTILE_TEST.asks]) assert.throws(() => doorSettings({ ...live, PIXELREEL_TURNSTILE_SITEKEY: sitekey }), /PIXELREEL_TURNSTILE_SITEKEY is one of Cloudflare's test keys/);
+    assert.throws(() => doorSettings({ ...live, PIXELREEL_DOOR_DB: 'memory' }), /PIXELREEL_DOOR_DB=memory/);
+    assert.ok(doorSettings(on), 'on this machine, as the flow stand and the attack test use them');
   });
 
   it('take every allowance as a number in a day or a month, and a plan of any name, for paid plans to come', () => {
@@ -168,7 +181,7 @@ describe('accounts', () => {
     const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
     await accounts.take(id, { most: 2, period: 'day' });
     await accounts.close(id);
-    assert.deepEqual(db.docs.get(`accounts/${id}`).data, { closed: true, made: { period: '2026-12-18', count: 1 } }, 'no address');
+    assert.deepEqual(db.docs.get(`accounts/${id}`).data, { closed: true, made: { period: '2026-12-18', count: 1 }, outs: 1 }, 'no address');
     assert.equal(await accounts.find(id), null);
     const back = await accounts.signIn(emailOf('jo@example.org'), 'email');
     assert.equal(back.new, true);
@@ -220,12 +233,13 @@ describe('a signed-in browser', () => {
   it('holds a cookie only the service can make, for half a year', () => {
     let now = DAY;
     const sessions = new Sessions({ secret: SECRET, now: () => now });
-    const cookie = sessions.cookie('a'.repeat(32));
-    assert.match(cookie, /^pixelreel_account=v1\.a{32}\.\d+\.[\w-]+; Path=\/; Max-Age=15552000; HttpOnly; SameSite=Lax; Secure$/);
+    const cookie = sessions.cookie('a'.repeat(32), 2);
+    assert.match(cookie, /^pixelreel_account=v2\.a{32}\.2\.\d+\.[\w-]+; Path=\/; Max-Age=15552000; HttpOnly; SameSite=Lax; Secure$/);
     const value = decodeURIComponent(cookie.split(';')[0].split('=')[1]);
     const req = (v) => ({ headers: { cookie: `x=1; pixelreel_account=${encodeURIComponent(v)}` } });
-    assert.equal(sessions.of(req(value)), 'a'.repeat(32));
-    assert.equal(sessions.of(req(value.replace('v1.a', 'v1.b'))), null, 'changed');
+    assert.deepEqual(sessions.of(req(value)), { id: 'a'.repeat(32), outs: 2 });
+    assert.equal(sessions.of(req(value.replace('v2.a', 'v2.b'))), null, 'changed');
+    assert.equal(sessions.of(req(value.replace(`${'a'.repeat(32)}.2.`, `${'a'.repeat(32)}.3.`))), null, 'its sign-outs changed');
     assert.equal(new Sessions({ secret: `${SECRET}!` }).of(req(value)), null, 'another service\'s');
     now += 181 * 86_400_000;
     assert.equal(sessions.of(req(value)), null, 'run out');
@@ -280,23 +294,70 @@ describe('the robot check', () => {
 });
 
 describe('the day\'s money', () => {
+  const REEL = 8;   // a reel that holds 8p, the sums easy to follow
   it('holds what a reel may cost, so reels made at once cannot pass the stop between them', async () => {
     const money = new Money({ stop: 20, now: () => DAY });
-    const a = await money.hold(HOLD.website), b = await money.hold(HOLD.website);
+    const a = await money.hold(REEL), b = await money.hold(REEL);
     assert.ok(a.ticket && b.ticket);
-    assert.deepEqual(await money.hold(HOLD.website), { refused: 'stop' }, '8 + 8 + 8 is past 20');
+    assert.deepEqual(await money.hold(REEL), { refused: 'busy' }, '8 + 8 + 8 is past 20, until one ends');
     money.bind(a.ticket, 'reel-a');
     await money.spend(2 / penceOf(1), { reel: 'reel-a' });   // 2p
     money.end('reel-a');
-    assert.ok((await money.hold(HOLD.website)).ticket, 'once one ends, only what it spent counts');
+    assert.ok((await money.hold(REEL)).ticket, 'once one ends, only what it spent counts');
+  });
+
+  it('holds the stop and the pot for every copy of the service on one database, as two run at once while a new one starts', async () => {
+    const db = new MemoryDb();
+    const old = new Money({ stop: 20, pot: 10, db, now: () => DAY }), fresh = new Money({ stop: 20, pot: 10, db, now: () => DAY });
+    const a = await old.hold(REEL), b = await fresh.hold(REEL);
+    assert.ok(a.ticket && b.ticket);
+    assert.deepEqual(await fresh.hold(REEL), { refused: 'busy' }, 'the old copy\'s 8p and its own: 24p is past 20p');
+    assert.deepEqual(await old.hold(REEL), { refused: 'busy' });
+    old.bind(a.ticket, 'reel-a');
+    await old.spend(2 / penceOf(1), { reel: 'reel-a' });
+    old.end('reel-a');
+    const c = await fresh.hold(REEL);
+    assert.ok(c.ticket, 'once the old copy\'s reel ends, only what it spent counts');
+    assert.deepEqual(await fresh.hold(3), { refused: 'busy' }, '2p spent and 16p held');
+    await old.spend(1 / penceOf(1));
+    assert.ok(Math.abs((await fresh.sums()).spent - 3) < 0.01, 'and what the old copy spends after, the new one sees');
+    assert.deepEqual(await old.hold(REEL, { free: true }), { refused: 'busy' });
+    fresh.end(b.ticket);
+    fresh.end(c.ticket);
+    assert.ok((await old.hold(REEL, { free: true })).ticket);
+    assert.deepEqual(await fresh.hold(REEL, { free: true }), { refused: 'busy' }, 'the free pot is everyone\'s too');
+  });
+
+  it('asks a reel turned away only by reels under way to try again shortly, and says the stop is reached only once it is spent', async () => {
+    const told = [], db = new MemoryDb();
+    const money = new Money({ stop: 25, pot: 10, db, now: () => DAY, tell: async (subject) => { told.push(subject); } });
+    await money.spend(16 / penceOf(1));
+    told.length = 0;   // three quarters is not reached: 16p of 25p
+    const waiting = await money.hold(REEL);
+    assert.ok(waiting.ticket);
+    assert.deepEqual(await money.hold(REEL), { refused: 'busy' }, '16p spent and 8p held: there is room once it ends');
+    assert.deepEqual(told, [], 'and nobody is told the stop is reached');
+    money.end(waiting.ticket);
+    const free = await money.hold(REEL, { free: true });
+    assert.ok(free.ticket);
+    assert.deepEqual(await money.hold(5, { free: true }), { refused: 'busy' }, 'the rest of the pot and the stop are only held, not spent: busy too');
+    money.bind(free.ticket, 'reel-f');
+    await money.spend(8 / penceOf(1), { reel: 'reel-f' });
+    money.end('reel-f');
+    assert.deepEqual(told, ['Pixel Reel: three quarters of the day\'s money is spent'], 'the alarm, at 24p');
+    assert.deepEqual(await money.hold(REEL), { refused: 'stop' }, '24p spent: no room for another');
+    assert.deepEqual(told.at(-1), 'Pixel Reel: the day\'s safety stop is reached', 'after the alarm');
   });
 
   it('keeps reels for people without an account to the free pot, and asks them to sign in past it', async () => {
     const money = new Money({ pot: 10, now: () => DAY });
-    const free = await money.hold(HOLD.website, { free: true });
+    const free = await money.hold(REEL, { free: true });
     assert.ok(free.ticket);
-    assert.deepEqual(await money.hold(HOLD.website, { free: true }), { refused: 'pot' });
-    assert.ok((await money.hold(HOLD.website)).ticket, 'an account\'s reel is not the pot\'s');
+    money.bind(free.ticket, 'reel-f');
+    await money.spend(6 / penceOf(1), { reel: 'reel-f' });
+    money.end('reel-f');
+    assert.deepEqual(await money.hold(REEL, { free: true }), { refused: 'pot' }, '6p of the 10p pot spent');
+    assert.ok((await money.hold(REEL)).ticket, 'an account\'s reel is not the pot\'s');
   });
 
   it('counts every call that is paid for, alarms once at three quarters, and says when the stop is reached', async () => {
@@ -309,8 +370,8 @@ describe('the day\'s money', () => {
     assert.deepEqual(told, ['Pixel Reel: three quarters of the day\'s money is spent']);
     assert.ok(logged.some((line) => line.startsWith('money: ALARM:')));
     await money.spend(20 / penceOf(1));
-    assert.deepEqual(await money.hold(HOLD.website), { refused: 'stop' });
-    await money.hold(HOLD.website);
+    assert.deepEqual(await money.hold(REEL), { refused: 'stop' });
+    await money.hold(REEL);
     assert.equal(told.length, 2, 'the stop told once');
     assert.equal(db.docs.get('days/2026-12-18').data.spent, 9700, 'in hundredths of a penny');
     assert.ok(Math.abs((await money.sums()).spent - 97) < 0.01);
@@ -323,12 +384,12 @@ describe('the day\'s money', () => {
     let now = DAY;
     const money = new Money({ stop: 100, pot: 40, db, now: () => now, log: (line) => logged.push(line) });
     const tickets = [];
-    for (let i = 0; i < 3; i++) tickets.push((await money.hold(HOLD.website)).ticket);
+    for (let i = 0; i < 3; i++) tickets.push((await money.hold(REEL)).ticket);
     assert.ok(tickets.every(Boolean), 'not every reel stopped');
-    assert.deepEqual(await money.hold(HOLD.website), { refused: 'stop' }, 'a quarter of the £1 stop: three 8p holds, not four');
+    assert.deepEqual(await money.hold(REEL), { refused: 'stop' }, 'a quarter of the £1 stop: three 8p holds, not four');
     for (const ticket of tickets) money.end(ticket);
-    assert.ok((await money.hold(HOLD.website, { free: true })).ticket);
-    assert.deepEqual(await money.hold(HOLD.website, { free: true }), { refused: 'pot' }, 'a quarter of the 40p pot: one');
+    assert.ok((await money.hold(REEL, { free: true })).ticket);
+    assert.deepEqual(await money.hold(REEL, { free: true }), { refused: 'pot' }, 'a quarter of the 40p pot: one');
     await money.spend(10 / penceOf(1));
     await new Promise((ok) => setImmediate(ok));
     assert.equal(logged.filter((line) => line.startsWith('money: the day\'s sums could not be read')).length, 1, 'said once, not at every reel');
@@ -345,6 +406,81 @@ describe('the day\'s money', () => {
 
   it('prices Speechify\'s reading by the letter, as billed', () => {
     assert.equal(Math.round(penceOf(1000 * SPEECHIFY_CENTS) * 1000) / 1000, 1.125);   // a long reel's thousand letters: about a penny
+  });
+});
+
+describe('what a reel holds of the day\'s money', () => {
+  it('is, for a website reel, more for anything given to read than for a question, and for a kept reel read afresh, its voice', () => {
+    assert.equal(websiteHold({ what: 'question' }), HOLD.question);
+    assert.equal(websiteHold(null), HOLD.question, 'a reel made again, from the reel');
+    for (const what of ['writing', 'page', 'document', 'picture', 'pdf']) assert.equal(websiteHold({ what }), HOLD.given, what);
+    assert.equal(websiteHold({ what: 'question' }, { careful: true }), HOLD.given, 'a careful paper\'s, which Claude writes');
+    assert.ok(HOLD.given >= 25, 'a long paper Claude reads whole, more than once, and has checked costs 20p and more');
+    const scenes = [{ say: 'a'.repeat(1000) }, { caption: 'b'.repeat(500) }];
+    assert.ok(Math.abs(voiceHold(scenes) - (penceOf(1500 * SPEECHIFY_CENTS) + HOLD.around)) < 1e-9);
+  });
+
+  it('is what a connector reel\'s voice costs, known before it is begun, so long reels let in near the stop cannot pass it', async () => {
+    const db = new MemoryDb(), money = new Money({ stop: 6, db, now: () => DAY });
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'connector-store')), record: fakeRecord, video: async () => {}, spend: (cents, about) => money.spend(cents, about), ended: (id) => money.end(id), now: () => DAY });
+    const server = createService({ reels, baseUrl: 'https://reels.example', money, log: () => {} });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    const client = new Client({ name: 'test', version: '1' });
+    await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${server.address().port}/mcp`)));
+    try {
+      // about the longest reel the connector takes: ten scenes of 68 words, over 2,500 letters, about 3p of Speechify's voice
+      const words = (n) => [`Part ${n + 1}`, ...Array.from({ length: 66 }, (_, i) => ['the', 'kettle', 'boils', 'and', 'warm', 'water', 'meets', 'leaves'][i % 8])].join(' ');
+      const example = EXAMPLE_REEL;
+      const scenes = Array.from({ length: 10 }, (_, n) => ({ ...example.scenes[0], say: `${words(n)}.` }));
+      const letters = scenes.reduce((sum, scene) => sum + scene.say.length, 0);
+      assert.ok(letters > 2500);
+      const said = await Promise.all([1, 2, 3].map(() => client.callTool({ name: 'make_reel', arguments: { ...example, scenes } })));
+      const made = said.filter((one) => !one.isError);
+      assert.equal(made.length, 1, 'one is let in: what two would cost passes 6p (held at 3p each, two were)');
+      assert.match(said.find((one) => one.isError).content[0].text, /busy/);
+      const voice = penceOf(letters * SPEECHIFY_CENTS);
+      assert.ok((await money.sums()).waiting >= voice, `it holds its voice, ${voice.toFixed(2)}p, and more`);
+      await reels.idle();
+    } finally {
+      await client.close();
+      server.close();
+      server.closeAllConnections();
+    }
+  });
+});
+
+describe('a web search in the day\'s money', () => {
+  it('is counted once: at what it was billed where its bill is told, else at a cent', async () => {
+    const db = new MemoryDb(), money = new Money({ db, now: () => DAY });
+    const spent = [];
+    const spend = money.spend.bind(money);
+    money.spend = (cents, about) => { spent.push(cents); return spend(cents, about); };
+    let billed = true;
+    // a writer that looks things up: the lookup's bill told as a cost (as lookedUp does, writer.mjs), or Claude's own search, which its cost leaves out
+    const writer = async (source, more = {}) => {
+      if (billed) more.onCost?.(0.5);
+      more.onSearch?.({ searches: 1, spent: false, ...(billed ? { billed: true } : {}) });
+      more.onCost?.(0.2);
+      return { ...tea, general: false };
+    };
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'search-store')), record: fakeRecord, video: async () => {}, now: () => DAY });
+    const server = createService({ reels, baseUrl: 'https://reels.example', limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer, trustProxy: true, money, log: () => {} });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    const ask = () => fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ notes: ['What happened in the news today?'] }) });
+    try {
+      assert.equal((await ask()).status, 200);
+      await server.written();
+      assert.deepEqual(spent.filter(Boolean), [0.5, 0.2], 'the lookup\'s bill and the writing, and no cent more for the search');
+      spent.length = 0;
+      billed = false;
+      assert.equal((await ask()).status, 200);
+      await server.written();
+      assert.deepEqual(spent.filter(Boolean).sort(), [0.2, SEARCH_CENTS].sort(), 'Claude\'s own search, at a cent');
+      await reels.idle();
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
   });
 });
 
@@ -651,16 +787,55 @@ describe('a new reel through the front door', () => {
     assert.equal(failed.headers.get('location'), '/#signed=no');
   });
 
+  it('reads a visitor\'s own cookie whatever else the browser sends, a stray % in another cookie among them', async () => {
+    mails.length = 0;
+    const at = { 'x-forwarded-for': '192.0.2.92' };
+    await post('/account/email', { email: 'pat@example.org', check: token('email') }, at);
+    const account = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
+    const stray = `theme=100%; ${account}; size=%E0%A4%A`;
+    const me = await fetch(`${local}/account`, { headers: { cookie: stray } });
+    assert.equal(me.status, 200);
+    assert.equal((await me.json()).signedIn, true);
+    const res = await ask({ ...at, cookie: stray, 'x-reel-check': token() });
+    assert.equal(res.status, 200, 'and a new reel is let in');
+    await written();
+  });
+
+  it('ends every copy of a signed-in cookie when its account signs out, and when it is closed and opened again', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.93' };
+    const signIn = async () => {   // with Google, as an address is sent only one sign-in email every half a minute
+      const start = await fetch(`${local}/account/google`, { redirect: 'manual' });
+      const sent = new URL(start.headers.get('location'));
+      googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'robin@gmail.com', email_verified: true })).toString('base64url')}.y`;
+      const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { ...at, cookie: cookieOf(start, GOOGLE_COOKIE) } });
+      return cookieOf(back, 'pixelreel_account');
+    };
+    const me = async (cookie) => (await (await fetch(`${local}/account`, { headers: { cookie } })).json()).signedIn;
+    const kept = await signIn();   // a copy of the cookie, as one taken from the browser would be
+    assert.equal(await me(kept), true);
+    assert.equal((await post('/account/out', {}, { ...at, cookie: kept })).status, 200);
+    assert.equal(await me(kept), false, 'signed out, the copy signs nobody in');
+    const again = await signIn();
+    assert.equal(await me(again), true, 'signing in again works');
+    assert.equal(await me(kept), false, 'and does not bring the old one back');
+    assert.equal((await post('/account/out', {}, { ...at, cookie: kept })).status, 200);
+    assert.equal(await me(again), true, 'an old cookie cannot sign the account out again');
+    await post('/account/close', {}, { ...at, cookie: again });
+    const reopened = await signIn();
+    assert.equal(await me(reopened), true);
+    assert.equal(await me(again), false, 'a cookie from before it was closed stays ended once it is opened again');
+  });
+
   it('signs out, and closes an account, from the website only', async () => {
     mails.length = 0;
     const at = { 'x-forwarded-for': '192.0.2.91' };
     await post('/account/email', { email: 'max@example.org', check: token('email') }, at);
     const signed = await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at);
     const account = cookieOf(signed, 'pixelreel_account');
-    const out = await post('/account/out', {}, { ...at, cookie: account });
-    assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);
     const closed = await post('/account/close', {}, { ...at, cookie: account });
     assert.equal(closed.status, 200);
+    const out = await post('/account/out', {}, { ...at, cookie: account });
+    assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);
     assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).signedIn, false);
     assert.ok(![...db.docs.values()].some(({ data }) => JSON.stringify(data).includes('max@example.org')), 'the address is gone');
   });
@@ -670,7 +845,8 @@ describe('a new reel through the front door', () => {
     mails.length = 0;
     await post('/account/email', { email: 'kim@example.org', check: token('email') }, at);
     const account = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
-    db.fail = new Error('unreachable');
+    const get = db.get;   // accounts out of reach, and only they: the day's money is still read
+    db.get = async (doc) => { if (doc.startsWith('accounts/')) throw new Error('unreachable'); return get.call(db, doc); };
     try {
       const res = await ask({ ...at, cookie: account, 'x-reel-check': token() });
       assert.equal(res.status, 200);
@@ -678,7 +854,7 @@ describe('a new reel through the front door', () => {
       assert.ok(logged.some((line) => line.startsWith('door: an account could not be read, so its visitor is counted as one without')));
       await written();
     } finally {
-      db.fail = null;
+      db.get = get;
     }
   });
 
@@ -688,6 +864,18 @@ describe('a new reel through the front door', () => {
     for (let i = 0; i < 4; i++) said.push((await ask(at)).status);
     assert.deepEqual(said, [200, 200, 200, 401]);
     await written();
+  });
+
+  it('asks a visitor to try again in a minute when only reels under way hold the rest of the day\'s money', async () => {
+    const hold = money.hold;
+    money.hold = async () => ({ refused: 'busy' });
+    try {
+      const res = await ask({ 'x-forwarded-for': '192.0.2.201', 'x-reel-check': token() });
+      assert.equal(res.status, 503);
+      assert.deepEqual(await res.json(), { error: BUSY_SAYS }, 'not that the day\'s reels are all made');
+    } finally {
+      money.hold = hold;
+    }
   });
 
   it('turns new reels away at the day\'s safety stop, and asks for an account past the free pot', async () => {
@@ -710,8 +898,8 @@ describe('a new reel through the front door', () => {
   });
 
   it('asks nobody whether a typed question means a kept one\'s until the robot check has passed', async () => {
-    const judged = [];
-    const judge = async (question, before) => { judged.push(question); return { same: before.indexOf('how do bees make honey'), cents: 0.02 }; };
+    const judged = [], hows = [];
+    const judge = async (question, before, how) => { judged.push(question); hows.push(how); return { same: before.indexOf('how do bees make honey'), cents: 0.02 }; };
     // a door of its own, as the reels made above have used up this one's free pot
     const own = new MemoryDb(), purse = new Money({ stop: 200, pot: 100, db: own, now: () => now });
     const entry = new Door({ settings, db: own, money: purse, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), budget: new MailBudget({ db: own, now: () => now }), robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google, now: () => now });
@@ -732,6 +920,7 @@ describe('a new reel through the front door', () => {
       assert.deepEqual(judged, [], 'Claude is asked nothing for a visitor who has not passed it');
       const given = await asking({ 'x-reel-check': token(), 'x-forwarded-for': '192.0.2.121' }, ['how is honey made by bees']);
       assert.equal(given.status, 200);
+      assert.deepEqual(hows, [{ free: true }], 'what checking cost is the free pot\'s, as the asker has no account');
       assert.deepEqual(judged, ['how is honey made by bees']);
       assert.equal(cookieOf(given, MADE_COOKIE), null, 'given a kept reel, nothing is counted on their device');
     } finally { keeping.close(); keeping.closeAllConnections(); }

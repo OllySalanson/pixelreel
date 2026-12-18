@@ -12,7 +12,7 @@ import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
-import { HOLD } from './money.mjs';
+import { HOLD, websiteHold } from './money.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
@@ -29,6 +29,13 @@ export const MAX_BODY = 256 * 1024;
 const AUDIO_FILE = /^[A-Za-z0-9_-]{1,64}\.mp3$/;
 
 const SAFE = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
+
+/**
+ * Where the service is at an https address, every answer tells the browser to come back over https only, for a year, to
+ * this address and any under it (Strict-Transport-Security): a first visit typed without https:// is redirected, and after
+ * it nobody on the same network can keep a visitor on plain http. Never on this machine's plain http.
+ */
+const HSTS = 'max-age=31536000; includeSubDomains';
 
 /** A reel is for whoever has its link, so search engines are asked to stay out of them all. */
 const UNLISTED = { 'x-robots-tag': 'noindex, nofollow' };
@@ -355,10 +362,13 @@ async function handleTry(req, res, context) {
   // a kept question means the same costs money, so that waits until the visitor is let in to have one written (below).
   let matched = 0;
   const keepable = oneQuestion(source) && context.saved;
+  // whether what a kept reel costs (its meaning checked, or its reading in another voice) is the free pot's: it is for
+  // somebody without an account, as the browser button's are (door.mjs). Only a signed cookie is looked up.
+  const free = keepable && context.door ? Boolean(button) || !(await context.door.who(req).catch(() => null)) : false;
   const giveKept = async (judge) => {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
     if (tooMany) return { tooMany };
-    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, onCheck: (cents) => { matched += cents; } });
     if (!kept) limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
     return { kept };
   };
@@ -377,7 +387,8 @@ async function handleTry(req, res, context) {
   // A signed-in visitor's hour is their account's, not their connection's, so a school's shared address is no one's limit.
   let admitted = null;
   if (context.door) {
-    const asked = await context.door.admit(req, { caller, button: Boolean(button) });
+    // it holds the most it is likely to cost, by what it is made from (websiteHold): a reel made again is written from the reel
+    const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }) });
     if (asked.refused) { sendJson(res, asked.refused.status, asked.refused.body); return; }
     admitted = asked.admitted;
   }
@@ -552,7 +563,7 @@ async function makeBetter(context, question, { place, narrator, allow }) {
   const { reels, limits, pause, money } = context;
   if (pause.held() || limits?.tries.check(KEEPER) || !(await allow()) || limits?.tries.hit(KEEPER)) return null;
   // held against the day's safety stop, where the front door is on (money.mjs): past it, none is made today
-  const held = money ? await money.hold(HOLD.better) : null;
+  const held = money ? await money.hold(HOLD.question) : null;
   if (held?.refused) { limits?.tries.undo(KEEPER); return null; }
   let begun;
   try {
@@ -612,7 +623,8 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null, door
   // the web searches it made, for the day book, and whether it is about the day it was made: one that looked up the latest,
   // or could not because the day's searches were used up, is never kept for the next to ask, whatever Claude says of it
   let searches = 0, dated = false;
-  const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; money?.spend(searched.searches * SEARCH_CENTS, { reel: id }); };
+  // what a search cost is counted once: Claude's at a cent each, as its reply's cost leaves them out; those looked up here are in the cost told already (`billed`)
+  const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; if (!searched.billed) money?.spend(searched.searches * SEARCH_CENTS, { reel: id }); };
   // whoever reads it, the usual narrator unless another was chosen (Reels.reader): Claude is told who, so the narrator never says they are someone else
   const reader = reels.reader?.(source.narrator ?? null, source.language ?? null) ?? 'peter';
   const told = { ...source, narrator: reader === 'peter' ? null : reader };
@@ -783,8 +795,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   });
   // pages of other sites that may use /hear (each an origin, such as https://agency.example)
   const others = new Set(hearFor.map((address) => new URL(address).origin));
+  const secure = context.baseUrl.startsWith('https:');
   const server = createServer(async (req, res) => {
     try {
+      if (secure) res.setHeader('strict-transport-security', HSTS);
       const path = new URL(req.url, 'http://localhost').pathname;
       if (path === '/mcp') { await handleMcp(req, res, context); return; }
       if (await handleDaybook(req, res, { store: reels.store, reader: bottle.reader ?? '', mail: bottle.mail ?? null, to: bottle.notify ?? bottle.replyTo ?? '' })) return;

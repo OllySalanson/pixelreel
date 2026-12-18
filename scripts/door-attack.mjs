@@ -125,12 +125,12 @@ await attack('One solved token sent 50 times, at once', async ({ ask, solve }) =
   const token = solve();
   await Promise.all(Array.from({ length: 50 }, () => ask({ 'x-reel-check': token })));
   return 50;
-}, () => `one reel, ${pence(HOLD.website)} at the very most`);
+}, () => `one reel, ${pence(HOLD.question)} at the very most`);
 
 await attack('Many devices on one connection (fresh cookies each, every check solved): 50', async ({ ask, solve }) => {
   for (let i = 0; i < 50; i++) await ask({ 'x-reel-check': solve() });
   return 50;
-}, (s) => `${connection(s)} reels, ${pence(connection(s) * HOLD.website)} at the very most`);
+}, (s) => `${connection(s)} reels, ${pence(connection(s) * HOLD.question)} at the very most`);
 
 await attack('One device clearing its cookies on one connection: 50', async ({ ask, solve }) => {
   let cookie = null;
@@ -139,7 +139,7 @@ await attack('One device clearing its cookies on one connection: 50', async ({ a
     cookie = cookieOf(res, MADE_COOKIE) ?? cookie;
   }
   return 50;
-}, (s) => `${connection(s)} reels, ${pence(connection(s) * HOLD.website)} at the very most`);
+}, (s) => `${connection(s)} reels, ${pence(connection(s) * HOLD.question)} at the very most`);
 
 await attack('Many connections (a botnet, every check solved): 1,000 connections, 3 each', async ({ ask, solve, settle }) => {
   for (let c = 0; c < 1000; c++) {
@@ -220,6 +220,6 @@ say(`The front door, attacked (${of.without} without an account, ${of.free} with
 say('| Attack | Tried | Reels written | Emails sent | Spent | At most |');
 say('|---|---:|---:|---:|---:|---|');
 for (const row of rows) say(`| ${row.name} | ${row.tried} | ${row.begun} | ${row.mails} | ${pence(row.spent)} | ${row.most} |`);
-say(`\nA reel is held at ${pence(HOLD.website)} while it is made (money.mjs, HOLD), so "at the very most" is that many held; spent is what the stand-in writer's ${pence(cost)} a reel came to.`);
+say(`\nA reel is held at ${pence(HOLD.question)} while it is made (money.mjs, HOLD), so "at the very most" is that many held; spent is what the stand-in writer's ${pence(cost)} a reel came to.`);
 say('The live limit for everyone together in a day (PIXELREEL_TRIES_PER_DAY) was left out, to show what the front door holds by itself: it still applies.');
 await rm(dir, { recursive: true, force: true });

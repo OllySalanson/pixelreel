@@ -495,9 +495,10 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * so its cost can be watched. With `searches` (a SearchAllowance, service/limits.mjs, shared
  * by every reel) Claude may look up what is happening now, as searchable() allows: at most
  * SEARCHES_PER_REEL a reel, and no more in a day than the allowance has. `onSearch({ searches,
- * spent })` is told, for a reel that could have searched, how many searches it made, and
+ * spent, billed })` is told, for a reel that could have searched, how many searches it made, and
  * whether it could make none because the day's were used up: either way it is about the day
- * it was made. Without an allowance, nothing is ever searched. A reel whose search found pages
+ * it was made. `billed` where what they cost was told already through `onCost` (searches looked up
+ * here, with what they were billed); Claude's own are not in its reply's cost (centsOf). Without an allowance, nothing is ever searched. A reel whose search found pages
  * comes back with `checked` (site/js/checked.js): the day where the visitor is, and those of the pages Claude
  * named as its sources that the search really gave (sourcesOf); a reel mended keeps the one it had.
  * `onCost(cents)` is told what each reply cost, in US cents (costs.mjs). `signal` stops a reply part of the way.
@@ -559,7 +560,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       return { looked, found: looked };
     } finally {
       searches.spent(taken, made);
-      onSearch({ searches: made, spent: false });
+      onSearch({ searches: made, spent: false, billed: true });   // what they cost is told already, as billed (onSearched)
     }
   }
 

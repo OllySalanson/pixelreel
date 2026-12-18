@@ -370,7 +370,9 @@ each step changing nothing a visitor sees until the last:
 
    Add `PIXELREEL_REELS_WITHOUT_ACCOUNT`, `PIXELREEL_REELS_PLAN_FREE` (`3/day`, `40/month`) and
    `PIXELREEL_REELS_PER_CONNECTION` (5 unless set) once their numbers are chosen; unset, nobody has an allowance of
-   their own, as today. The log says at the start what is on (`the front door is on: ...`), or what is missing.
+   their own, as today. The log says at the start what is on (`the front door is on: ...`), or what is missing or
+   wrong: live, the door stays off rather than take Cloudflare's test keys (they pass everyone) or
+   `PIXELREEL_DOOR_DB=memory` (`doorSettings`).
    Then make a reel on the website from a phone and a computer, sign in both ways, and check `npm run live-check`.
 
 To switch it off again: `--update-env-vars PIXELREEL_DOOR=0`. Accounts and sums stay in Firestore for when it is on.

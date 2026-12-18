@@ -2,7 +2,8 @@
 // a link sent to their email, which also carries a number to type where the link opens in another browser. One small
 // record each, in the database (db.mjs): the email address, how they signed in, their plan, and how many new reels they
 // have made in the allowance's day or month. A plan names an allowance (door.mjs), so a paid plan is one more name.
-// Signed in, a browser holds one cookie, signed by the service, which says whose it is and until when.
+// Signed in, a browser holds one cookie, signed by the service, which says whose it is, until when, and how many times
+// the account had signed out when it was made: signing out counts one more, so every copy of an older cookie ends.
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { resolveMx } from 'node:dns/promises';
 import { readFileSync } from 'node:fs';
@@ -84,9 +85,10 @@ const hashOf = (words) => createHash('sha256').update(words).digest('base64url')
 const sameHash = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /**
- * The accounts, kept in `db`. An account is { email, plan, via, joined, made: { period, count } }: `made` counts the
+ * The accounts, kept in `db`. An account is { email, plan, via, joined, made: { period, count }, outs }: `made` counts the
  * new reels made in the allowance's period (periodOf), which take() and giveBack() change, one at a time even when two
- * ask at once (each read and written only if nobody wrote between).
+ * ask at once (each read and written only if nobody wrote between); `outs` how many times it has signed out (or been
+ * closed), which a signed-in cookie must match (Sessions).
  */
 export class Accounts {
   constructor({ db, now = () => Date.now() }) {
@@ -111,7 +113,7 @@ export class Accounts {
       if (!found) return this.signIn(email, via);
       if (found.data.closed) {
         // closed, and opened again: new, but with the reels it made this day or month still counted
-        const again = { ...fresh, made: found.data.made ?? fresh.made };
+        const again = { ...fresh, made: found.data.made ?? fresh.made, outs: found.data.outs ?? 0 };
         if (await this.db.put(`accounts/${id}`, again, { version: found.version })) return { id, ...again, new: true };
         continue;
       }
@@ -132,6 +134,11 @@ export class Accounts {
     throw new Error('the account kept changing while a reel was counted');
   }
 
+  /** Signs account `id` out everywhere: every signed-in cookie made before now ends (Sessions). */
+  signOut(id) {
+    return this.#change(id, (account) => (account.closed ? null : { ...account, outs: (account.outs ?? 0) + 1 }));
+  }
+
   /** Counts one new reel against account `id`, if it has made fewer than `most` in this `period`: true if it may, false if not, null if there is no such account. */
   take(id, { most, period }) {
     const now = periodOf(this.now(), period);
@@ -149,14 +156,15 @@ export class Accounts {
 
   /**
    * Closes account `id`: its email address, plan and days go at once. Only how many reels it made, and in which day or
-   * month, stays under its id (a hash of the address), so closing it and signing in again makes no new room.
+   * month, stays under its id (a hash of the address), so closing it and signing in again makes no new room, and how
+   * many times it signed out, one more, so no cookie from before works again once it is opened again.
    */
   async close(id) {
     if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(id)) return;
     for (let tries = 0; tries < 5; tries++) {
       const found = await this.db.get(`accounts/${id}`);
       if (!found || found.data.closed) return;
-      if (await this.db.put(`accounts/${id}`, { closed: true, made: found.data.made ?? { period: '', count: 0 } }, { version: found.version })) return;
+      if (await this.db.put(`accounts/${id}`, { closed: true, made: found.data.made ?? { period: '', count: 0 }, outs: (found.data.outs ?? 0) + 1 }, { version: found.version })) return;
     }
     throw new Error('the account kept changing while it was closed');
   }
@@ -264,17 +272,21 @@ export function unsigned(secret, value) {
   return sameHash(signed(secret, words), text) ? words : null;
 }
 
-/** Sessions: the cookie a signed-in browser holds, `v1.<account id>.<until>.<signature>`, which says whose it is and until when. */
+/**
+ * Sessions: the cookie a signed-in browser holds, `v2.<account id>.<outs>.<until>.<signature>`, which says whose it is,
+ * until when, and how many times the account had signed out when it was made (Accounts' `outs`): it works only while
+ * that is still so, so signing out ends every copy of it, one taken from the browser too.
+ */
 export class Sessions {
   constructor({ secret, secure = true, now = () => Date.now() }) {
     if (!secret || String(secret).length < 32) throw new Error('signing in needs a secret of at least 32 letters (PIXELREEL_DOOR_SECRET)');
     Object.assign(this, { secret: String(secret), secure, now });
   }
 
-  /** The Set-Cookie that signs a browser in to account `id`. */
-  cookie(id) {
+  /** The Set-Cookie that signs a browser in to account `id`, which has signed out `outs` times. */
+  cookie(id, outs = 0) {
     const until = this.now() + SIGNED_IN_DAYS * 86_400_000;
-    return cookieLine(ACCOUNT_COOKIE, signed(this.secret, `v1.${id}.${until}`), { days: SIGNED_IN_DAYS, secure: this.secure });
+    return cookieLine(ACCOUNT_COOKIE, signed(this.secret, `v2.${id}.${outs}.${until}`), { days: SIGNED_IN_DAYS, secure: this.secure });
   }
 
   /** The Set-Cookie that signs it out. */
@@ -282,11 +294,15 @@ export class Sessions {
     return cookieLine(ACCOUNT_COOKIE, '', { days: 0, secure: this.secure });
   }
 
-  /** The account id a request's cookie says it is signed in to, if its signature is good and it has not run out; else null. */
+  /**
+   * What a request's cookie says: { id, outs }, the account it is signed in to and how many times that had signed out,
+   * if its signature is good and it has not run out; else null. Whether the account has signed out since is the door's
+   * to ask (Door.who).
+   */
   of(req) {
     const words = unsigned(this.secret, cookiesOf(req)[ACCOUNT_COOKIE]);
-    const [v, id, until] = words?.split('.') ?? [];
-    return v === 'v1' && /^[A-Za-z0-9_-]{32}$/.test(id ?? '') && Number(until) > this.now() ? id : null;
+    const [v, id, outs, until, ...more] = words?.split('.') ?? [];
+    return v === 'v2' && !more.length && /^[A-Za-z0-9_-]{32}$/.test(id ?? '') && /^\d{1,9}$/.test(outs ?? '') && Number(until) > this.now() ? { id, outs: Number(outs) } : null;
   }
 
   /** `words` signed, for a cookie of the service's own that must not be changed (the state of a Google sign-in). */
@@ -300,12 +316,14 @@ export class Sessions {
   }
 }
 
-/** The cookies a request came with, by name. */
+/** The cookies a request came with, by name. One that is not encoded as the service encodes its own (a stray %) is kept as it came. */
 export function cookiesOf(req) {
   const found = {};
   for (const part of String(req.headers?.cookie ?? '').split(';')) {
     const at = part.indexOf('=');
-    if (at > 0) found[part.slice(0, at).trim()] = decodeURIComponent(part.slice(at + 1).trim());
+    if (at <= 0) continue;
+    const value = part.slice(at + 1).trim();
+    try { found[part.slice(0, at).trim()] = decodeURIComponent(value); } catch { found[part.slice(0, at).trim()] = value; }
   }
   return found;
 }

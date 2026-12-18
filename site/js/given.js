@@ -133,6 +133,13 @@ export const linksSay = (words) => linkSays(words) ?? (String(words ?? '').match
 export const FULL_SAYS = 'That is all the new reels for today.';
 
 /**
+ * What the box says when the day's money (or the free pot) has room left, but reels being made just now hold it: once
+ * they end, what they did not spend is free again (service/money.mjs). It never says the day's reels are all made, as
+ * it did while a third of the day's money was unspent (money hunt, 18 Dec 2026).
+ */
+export const BUSY_SAYS = 'Pixel Reel is busy. Try again in a minute.';
+
+/**
  * What the box, and the page of a reel that could not be made, say when the Claude API turns the service itself away
  * (its account has no credit left, or its key is refused): Pixel Reel's own fault, which no visitor can mend and trying
  * again does not, so it never says "Try again in a minute" (it did, on 15 Dec 2026, every time). One line, with the

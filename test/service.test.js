@@ -1550,6 +1550,20 @@ describe('the service over HTTP', async () => {
   };
   const words = (result) => result.content.map((c) => c.text).join('\n');
 
+  it('tells browsers to come back only over https, on every answer, where the service is at an https address', async () => {
+    for (const path of ['/', '/health', '/how', '/nowhere', '/version']) {
+      assert.equal((await fetch(`${local}${path}`)).headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains', path);
+    }
+    const plain = createService({ reels, baseUrl: 'http://localhost:8787' });
+    await new Promise((ok) => plain.listen(0, '127.0.0.1', ok));
+    try {
+      assert.equal((await fetch(`http://127.0.0.1:${plain.address().port}/health`)).headers.get('strict-transport-security'), null, 'never over plain http on this machine');
+    } finally {
+      plain.close();
+      plain.closeAllConnections();
+    }
+  });
+
   it("names who reads a reel under its link in a message, when it is not Peter", async () => {
     reels.narrators.push('anna');
     try {

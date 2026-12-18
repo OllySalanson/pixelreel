@@ -51,7 +51,7 @@ import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
 import { everyday } from './everyday.mjs';
-import { HOLD } from './money.mjs';
+import { voiceHold } from './money.mjs';
 import { markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { BusyError, factsStand, languageName, READING, readerOf } from './reels.mjs';
@@ -324,21 +324,22 @@ export class Saved {
    * read it, by first name (Reels.reader), the usual one if not said: one kept in another voice is read afresh (hand()),
    * so its status may say it is still to be recorded; unless they were not `chosen`, only who reads where nobody is, and it
    * cannot be read afresh this moment. With `judge: false` nobody is asked what means the same: only a question found
-   * to before is known, for a visitor not yet let in to be given what costs nothing. Never throws.
+   * to before is known, for a visitor not yet let in to be given what costs nothing. `free`: the asker has no account,
+   * so what checking or reading it afresh costs comes out of the day's free pot (money.mjs). Never throws.
    */
-  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {}, judge = true } = {}) {
+  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {}, judge = true, free = false } = {}) {
     try {
       const own = await this.found(question, place);
       if (own) {
-        const given = await this.hand(own.entry, own.copy, narrator, { notes, owned: true, made, kept: { match: 'same words' } }, chosen);
+        const given = await this.hand(own.entry, own.copy, narrator, { notes, owned: true, made, kept: { match: 'same words' } }, chosen, free);
         if (given) this.improve(own.entry, own.copy.reel, narrator, question);
         return given;
       }
-      const meant = await this.alike(question, place, { judge });
+      const meant = await this.alike(question, place, { judge, free });
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && isFor(now, place, question) ? await this.sound(now) : null;
       if (meant?.entry && !now) this.unlist(meant.entry.key);
-      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen) : null;
+      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen, free) : null;
       if (given) {
         this.improve(now, same.reel, narrator, question);
         return given;
@@ -364,8 +365,9 @@ export class Saved {
    *
    * While it is being read afresh in a voice, everyone else who asks for it in that voice is given that same reading as it
    * comes (alongside()), not one more paid for: a second press, or five people sent to it at once, once each cost a reading.
+   * A reading for somebody without an account (`free`) is held against the free pot, and past it is handed out as it is.
    */
-  async hand(entry, copy, narrator, options, chosen = true) {
+  async hand(entry, copy, narrator, options, chosen = true, free = false) {
     const at = `${SAVED}/${entry.key}/${entry.at}`, asIs = () => this.reels.adopt(at, entry, options);
     const own = readerOf(copy.manifest);
     if (narrator === own) return asIs();
@@ -378,7 +380,7 @@ export class Saved {
     const under = `${at}.${narrator}`, reading = this.reading.get(under);
     if (reading && (reading.chosen || !chosen)) {
       const leader = await reading.id;
-      if (!leader) return this.hand(entry, copy, narrator, options, chosen);   // it could not be begun after all: asked afresh
+      if (!leader) return this.hand(entry, copy, narrator, options, chosen, free);   // it could not be begun after all: asked afresh
       const joined = await this.reels.adopt(at, entry, { ...options, reader: narrator, alongside: true });
       if (joined) this.alongside(joined.id, leader, at);
       return joined;
@@ -389,7 +391,7 @@ export class Saved {
     this.reading.set(under, lead);
     let given = null;
     try {
-      given = await this.readAfresh(at, entry, narrator, options, chosen);
+      given = await this.readAfresh(at, entry, copy, narrator, options, chosen, free);
       if (given) this.keepReading(entry, narrator, given.id, lead);
       return given ?? (await asIs());
     } finally {
@@ -398,12 +400,12 @@ export class Saved {
     }
   }
 
-  /** hand()'s reading afresh of kept `entry`, kept at `at`, by `narrator`: the reel being read, or null where it cannot be read now. */
-  async readAfresh(at, entry, narrator, options, chosen) {
+  /** hand()'s reading afresh of kept `entry`, kept at `at` (`copy` is what sound() gave of it), by `narrator`: the reel being read, or null where it cannot be read now. */
+  async readAfresh(at, entry, copy, narrator, options, chosen, free) {
     if (this.now() < this.away || (chosen ? this.reels.full(narrator) : !this.reels.freeNow(narrator))) return null;
     if (!(await this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED)))) return null;
-    // its reading is paid for, so it is held against the day's safety stop where there is one (money.mjs)
-    const held = this.money ? await this.money.hold(HOLD.read) : null;
+    // its reading is paid for, so what it costs is held against the day's safety stop where there is one (money.mjs)
+    const held = this.money ? await this.money.hold(voiceHold(copy.reel.scenes), { free }) : null;
     if (held?.refused) return null;
     let given;
     try {
@@ -581,7 +583,7 @@ export class Saved {
    * says it asks the same thing. Only those that may be given in the asker's `place`, to the question as they put it, are looked at (isFor).
    * With `judge: false` Claude is not asked: only a question matched before is found.
    */
-  async alike(question, place = null, { judge = true } = {}) {
+  async alike(question, place = null, { judge = true, free = false } = {}) {
     if (!this.typed || !this.judge || !impersonal(question) || !timeless(question)) return null;
     const index = await this.listed(), mine = `${place ?? ''}\n${tidy(question)}`;
     const enough = (one) => one && isFor(one.entry, place, question);
@@ -590,7 +592,7 @@ export class Saved {
     if (!judge) return null;
     const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== tidy(question)));
     if (!few.length) return null;
-    const judged = await this.judge(question, few.map((one) => one.question));
+    const judged = await this.judge(question, few.map((one) => one.question), { free });
     if (!judged) return null;
     const same = few[judged.same];
     if (!same) return { cents: judged.cents };
