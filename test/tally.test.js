@@ -27,6 +27,7 @@ class Shelf {
     this.files = new Map();
     this.fail = null;
     this.hang = false;
+    this.keep = false;   // true: files cannot be deleted
   }
 
   async #ready() {
@@ -37,7 +38,7 @@ class Shelf {
   async list(prefix) { await this.#ready(); return [...this.files.keys()].filter((key) => key.startsWith(`${prefix}/`)); }
   async get(key) { await this.#ready(); return this.files.get(key) ?? null; }
   async put(key, data) { await this.#ready(); this.files.set(key, Buffer.from(data)); }
-  async remove(key) { await this.#ready(); this.files.delete(key); }
+  async remove(key) { await this.#ready(); if (this.keep) throw new Error('cannot delete'); this.files.delete(key); }
 }
 
 /** A copy of the service as it starts: its tally, read. */
@@ -223,6 +224,48 @@ describe('counts that outlast the service', () => {
     assert.equal(new RateLimit({ perHour: 50, perDay: 30, tally: third.tally, name: 'tries', now: () => now.at }).made(), 1, 'counted once, not twice');
     next.tally.close();
     third.tally.close();
+  });
+
+  it('takes a quiet copy in once, even while its file cannot be deleted and is read again', async () => {
+    const store = new Shelf(), now = { at: T };
+    const old = await start(store, now, { copy: 'old' });
+    new RateLimit({ perHour: 50, perDay: 30, tally: old.tally, name: 'tries', now: () => now.at }).hit('one');
+    await old.tally.stop();
+    now.at += 20 * 60_000;
+    store.keep = true;
+    const next = await start(store, now, { copy: 'next', lookMs: 5 });
+    const tries = new RateLimit({ perHour: 50, perDay: 30, tally: next.tally, name: 'tries', now: () => now.at });
+    assert.equal(tries.made(), 1);
+    assert.ok(store.files.has('counts/old.json'), 'its file is still there');
+    await new Promise((ok) => setTimeout(ok, 40));   // looked at again, more than once
+    assert.equal(tries.made(), 1, 'and it is not taken in again');
+    next.tally.close();
+  });
+
+  it('writes a copy\'s file now and then while it counts nothing, so another never takes a running copy for a quiet one', async () => {
+    const store = new Shelf(), now = { at: T };
+    const a = await start(store, now, { copy: 'copy-a', lookMs: 5 });
+    const limitA = new RateLimit({ perHour: 50, perDay: 30, tally: a.tally, name: 'tries', now: () => now.at });
+    limitA.hit('one');
+    await a.tally.flush();
+    now.at += 11 * 60_000;   // nothing counted for 11 minutes
+    await new Promise((ok) => setTimeout(ok, 40));
+    a.tally.close();
+    now.at += 5 * 60_000;    // 16 minutes since a last counted, 5 since it last looked
+    const b = await start(store, now, { copy: 'copy-b' });
+    assert.ok(store.files.has('counts/copy-a.json'), 'a is still running: its file is not taken in and deleted');
+    assert.deepEqual([...b.tally.others.keys()], ['counts/copy-a.json']);
+    assert.equal(new RateLimit({ perHour: 50, perDay: 30, tally: b.tally, name: 'tries', now: () => now.at }).made(), 1);
+    b.tally.close();
+  });
+
+  it('lets a quarter of each day\'s cap through while the store cannot be read', async () => {
+    const store = new Shelf(), now = { at: T };
+    store.fail = new Error('the bucket cannot be reached');
+    const { tally } = await start(store, now, { copy: 'unsure', retryMs: 60_000 });
+    const cap = new DayCap({ perDay: 8, counter: tally.counter('critic', DAY), now: () => now.at });
+    assert.deepEqual([cap.take(), cap.take(), cap.take()], [true, true, false], 'two of eight, not the whole day');
+    tally.close();
   });
 
   it('lets a quarter of each day\'s allowance through while the store cannot be read, and reads it again', async () => {

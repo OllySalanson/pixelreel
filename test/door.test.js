@@ -109,6 +109,11 @@ describe('an internet connection, as it is counted', () => {
     assert.equal(connectionOf('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1:2::/64');
     assert.equal(connectionOf('2001:db8:1:2::9'), connectionOf('2001:0db8:0001:0002:ffff::1'), 'however it is written');
     assert.notEqual(connectionOf('2001:db8:1:3::9'), connectionOf('2001:db8:1:2::9'));
+    // the common short form, with the zeros of its /64 left out: one connection, however the rest is written
+    assert.equal(connectionOf('2001:db8::1'), '2001:db8:0:0::/64');
+    assert.equal(connectionOf('2001:db8::1'), connectionOf('2001:db8::2'));
+    assert.equal(connectionOf('2001:db8::1'), connectionOf('2001:db8:0:0:1::'));
+    assert.notEqual(connectionOf('2001:db8::1'), connectionOf('2001:db8:0:1::1'));
   });
 
   it('lists a device\'s reels for the day or month it is in, and only real ids', () => {
